@@ -31,6 +31,7 @@ export interface WriterEditableParagraphProps {
   readonly cellPosition?: Readonly<{ rowIndex: number; cellIndex: number; paragraphIndex: number }>;
   readonly isActive: boolean;
   readonly readOnly?: boolean;
+  readonly protectedContent?: boolean;
   readonly index: number;
   readonly listMarker: string | undefined;
   readonly paragraph: WriterParagraph;
@@ -69,6 +70,7 @@ function graphicVerticalAlign(orientation: number, heightPt: number): string {
 export function WriterEditableParagraph({
   index,
   readOnly = false,
+  protectedContent = false,
   cellPosition,
   isActive,
   listMarker,
@@ -292,6 +294,7 @@ export function WriterEditableParagraph({
         <p
           aria-label={readOnly ? undefined : label}
           aria-multiline={readOnly ? undefined : "true"}
+          aria-readonly={protectedContent || undefined}
           data-writer-table-cell={
             cellPosition === undefined
               ? undefined

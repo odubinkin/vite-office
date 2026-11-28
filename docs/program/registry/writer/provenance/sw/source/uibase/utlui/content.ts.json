@@ -25,7 +25,8 @@
       "Lists the attached hyperlink and annotation owners in native order, and routes their address-based navigation and cursor tracking.",
       "Retains the native category root and updates only the selected category display order through the original sort state.",
       "Routes directional navigation to original headings, table starts, bookmark ranges and visible annotation fields.",
-      "Uses the live table node and cursor eligibility for Navigator traversal and table actions."
+      "Uses the live table node and cursor eligibility for Navigator traversal and table actions.",
+      "Reads named-table protection and invokes the native whole-table unprotect command."
     ],
     "omittedResponsibilities": [
       "The represented tree serves the active document and the three connected native content families."
@@ -83,6 +84,14 @@
         {
           "path": "apps/office/src/sw/source/uibase/uiview/view-navigation.test.ts",
           "marker": "deletes and restores the native table section with its cell bookmarks"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/utlui/content.ts",
+          "marker": "GetTableProtection"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/uiview/view-navigation.test.ts",
+          "marker": "projects native table protection and unprotects the named table with undo"
         }
       ],
       "upstream": [
@@ -141,6 +150,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/uibase/utlui/content.cxx",
           "marker": "SwContentTree::DeleteAllContentOfEntryContentType"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/utlui/content.cxx",
+          "marker": "HasTableAnyProtection"
         }
       ]
     }

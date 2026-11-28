@@ -6640,3 +6640,16 @@ rule even when the label is invisible. Writer preserves this ordering.
 
 - [Original first-line offset for a bound numbering rule](../../vendor/libreoffice-reference/sw/source/core/txtnode/ndtxt.cxx#L3440)
 - [Original automatic first-line layout gate](../../vendor/libreoffice-reference/sw/source/core/text/itrcrsr.cxx#L257)
+
+### WRITER-794 — Mixed table protection can disable Navigator Edit and Delete
+
+`SwDoc::HasTableAnyProtection` traverses the sorted cell boxes in reverse.
+A protected box assigns true to the full-protection result. The first
+unprotected box seen after that sets it to false and ends the search. An
+unprotected box seen earlier is ignored, so a table with a protected
+first cell and an unprotected last cell can be reported as fully protected.
+Navigator uses this result for Edit and Delete sensitivity. Writer retains
+the source ordering and result.
+
+- [Original reverse traversal and output flag](../../vendor/libreoffice-reference/sw/source/core/docnode/ndtbl.cxx#L4854)
+- [Navigator table action sensitivity](../../vendor/libreoffice-reference/sw/source/uibase/utlui/content.cxx#L2277)

@@ -424,6 +424,7 @@ export class SwEditWin {
 
   /** Handles Backspace numbering and indentation before text deletion. @param shift - ShiftBackspace restores numbering. @returns Whether the document changed. */
   public DeleteLeft(shift = false): boolean {
+    if (this.m_rView.GetWrtShell().HasReadonlyTableSelection()) return false;
     const cursor = this.m_rView.GetWrtShell().getShellCursor(),
       point = cursor.GetPoint(),
       node = point.GetNode() as SwTextNode;
@@ -455,6 +456,7 @@ export class SwEditWin {
 
   /** Handles ordinary Enter before deciding whether to split,as native KeyInput does. @returns Whether the document changed. */
   public InsertParagraph(): boolean {
+    if (this.m_rView.GetWrtShell().HasReadonlyTableSelection()) return false;
     const cursor = this.m_rView.GetWrtShell().getShellCursor();
     const node = cursor.GetPoint().GetNode() as SwTextNode;
     const rule = node.GetNumRule();
@@ -526,6 +528,7 @@ export class SwEditWin {
 
   /** Inserts a Writer transfer document into the current target pool through the shell. @param paste - Writer-owned transfer document. @returns Whether the document changed. */
   public PasteTransfer(paste: WriterTransferDocument): boolean {
+    if (this.m_rView.GetWrtShell().HasReadonlyTableSelection()) return false;
     return this.Complete(this.m_rView.GetWrtShell().CreateTransferable().Paste(paste));
   }
 

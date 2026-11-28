@@ -151,12 +151,32 @@ export class SwContentTree {
     return true;
   }
 
+  /** Reads the native protection status of a connected Navigator table. @param id - Stable table row identity. @returns Current protection state. */
+  public GetTableProtection(
+    id: string,
+  ): { readonly any: boolean; readonly full: boolean } | undefined {
+    const table = this.FindTableTarget(id);
+    return table && this.shell.GetDoc().HasTableAnyProtection(table.GetTable().GetName());
+  }
+
+  /** Clears cell protection through the native named-table command. @param id - Stable table row identity. @returns Whether any cell changed. */
+  public UnProtectTable(id: string): boolean {
+    const table = this.FindTableTarget(id);
+    if (!table || this.shell.GetViewOptions().IsReadonly()) return false;
+    this.GotoContent(id);
+    return this.shell.UnProtectCells(table.GetTable().GetName());
+  }
+
   /** Reports whether a table row or category permits a native Delete action. @param id - Specific Navigator table identity, or undefined for the category. @returns Whether a writable table can be deleted. */
   public CanDeleteTable(id?: string): boolean {
     if (this.shell.GetViewOptions().IsReadonly()) return false;
     if (id !== undefined) {
       const table = this.FindTableTarget(id);
-      return table !== undefined && GetTableCursorStart(table, false) !== undefined;
+      return (
+        table !== undefined &&
+        !this.GetTableProtection(id)?.full &&
+        GetTableCursorStart(table, false) !== undefined
+      );
     }
     return this.shell
       .GetDoc()

@@ -72,3 +72,31 @@ test("Writer native keyboard box selection and caret properties context agree", 
       .getByLabel("Table width (cm)", { exact: true }),
   ).not.toHaveAttribute("aria-valuenow", "0");
 });
+
+test("Writer protects selected cells and unprotects the table from Navigator", /** Uses browser table and Navigator menus with protected editing and native Undo. @param fixtures - Browser fixtures. @param fixtures.page - Writer page. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/writer");
+  await insert(page);
+  const first = page.getByLabel("Row 1 column 1 paragraph 1", { exact: true });
+  await first.click();
+  await page.keyboard.insertText("Protected text");
+  await selectBrowserTableRow(page, "Table1", 1);
+  await page.getByRole("menuitem", { name: "Table", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Protect Cells", exact: true }).click();
+  await expect(first).toHaveAttribute("aria-readonly", "true");
+  await first.click();
+  await page.keyboard.insertText("Blocked");
+  await expect(first).toHaveText("Protected text");
+  await page.keyboard.press("F5");
+  const navigator = page.getByRole("dialog", { name: "Navigator", exact: true });
+  const table = navigator.getByRole("treeitem", { name: "Table1", exact: true });
+  await table.click({ button: "right" });
+  await page.getByRole("menuitem", { name: "Unprotect", exact: true }).click();
+  await expect(first).not.toHaveAttribute("aria-readonly", "true");
+  await page
+    .getByRole("toolbar", { name: "Writer standard toolbar" })
+    .getByRole("button", { name: "Undo", exact: true })
+    .click();
+  await expect(first).toHaveAttribute("aria-readonly", "true");
+});

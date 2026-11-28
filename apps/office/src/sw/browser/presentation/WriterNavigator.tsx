@@ -605,6 +605,13 @@ export function WriterNavigator({
       hasContents: !row.group || row.children === true,
       readOnly: view.GetWrtShell().GetViewOptions().IsReadonly(),
       canDeleteTable: row.type === "table" && tree.CanDeleteTable(row.group ? undefined : row.id),
+      tableProtection:
+        row.type === "table" && !row.group ? tree.GetTableProtection(row.id) : undefined,
+      unprotectTable:
+        /** Clears the actual selected table's box protection. @returns Nothing. */
+        () => {
+          if (tree.UnProtectTable(row.id)) reveal();
+        },
       label,
       toggleOutlineBranch:
         /** Applies the native expand or collapse operation to the whole outline branch. @returns Nothing. */ () => {

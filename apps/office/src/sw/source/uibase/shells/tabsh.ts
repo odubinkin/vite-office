@@ -460,6 +460,24 @@ export class SwTableShell {
           }),
         ),
         {
+          id: WRITER_COMMAND_IDS.protectCells,
+          capabilityId: "CAP-0137",
+          /** Protects the selected native table cells. @returns Whether applied. */
+          execute: () => this.wrtShell.ProtectCells(),
+          /** Admits protection in the active writable table. @returns Whether available. */
+          isEnabled: () =>
+            this.wrtShell.IsCursorInTable() !== undefined &&
+            !this.wrtShell.GetViewOptions().IsReadonly(),
+        },
+        {
+          id: WRITER_COMMAND_IDS.unprotectCells,
+          capabilityId: "CAP-0137",
+          /** Clears protection from the selected native cells. @returns Whether applied. */
+          execute: () => this.wrtShell.UnProtectCells(),
+          /** Tests the current native table selection for protected cells. @returns Whether available. */
+          isEnabled: () => this.wrtShell.CanUnProtectCells(),
+        },
+        {
           id: WRITER_COMMAND_IDS.deleteTable,
           capabilityId: "CAP-0137",
           /** Removes the active table through native structural history. @returns Whether it was removed. */

@@ -83,6 +83,8 @@
     "clearDirectFormatting": ".uno:ResetAttributes",
     "tableDialog": ".uno:TableDialog",
     "deleteTable": ".uno:DeleteTable",
+    "protectCells": ".uno:Protect",
+    "unprotectCells": ".uno:UnsetCellsReadOnly",
     "tableRowHeight": ".uno:TableRowHeight",
     "tableColumnWidth": ".uno:TableColumWidth",
     "tableAlignment": ".uno:TableAlignment",
@@ -1639,6 +1641,39 @@
       "shortcuts": [],
       "slotId": 20529
     },
+    ".uno:Protect": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0137",
+      "controlLabel": "Protect Cells",
+      "label": "Protect Cells",
+      "iconName": "lc_protect.svg",
+      "placements": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
+      ],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 20517
+    },
+    ".uno:UnsetCellsReadOnly": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0137",
+      "controlLabel": "Unprotect Cells",
+      "label": "Unprotect Cells",
+      "iconName": "lc_unsetcellsreadonly.svg",
+      "placements": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/table.xml",
+        "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
+      ],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 20519
+    },
     ".uno:SetRowHeight": {
       "browserOwned": false,
       "argumentSchema": [],
@@ -2553,6 +2588,23 @@
     {
       "classification": "supported-upstream",
       "commandUrl": ".uno:DeleteTable",
+      "sources": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/table.xml",
+        "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:Protect",
+      "sources": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:UnsetCellsReadOnly",
       "sources": [
         "sw/uiconfig/swriter/menubar/menubar.xml",
         "sw/uiconfig/swriter/popupmenu/table.xml",
@@ -5417,22 +5469,6 @@
       "classification": "X",
       "context": [".uno:TableMenu"],
       "entryKind": "command",
-      "sourceUrl": ".uno:Protect",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:TableMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:UnsetCellsReadOnly",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:TableMenu"],
-      "entryKind": "command",
       "sourceUrl": ".uno:AutoFormat",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
@@ -7337,14 +7373,6 @@
       "classification": "X",
       "context": [],
       "entryKind": "command",
-      "sourceUrl": ".uno:UnsetCellsReadOnly",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/table.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
       "sourceUrl": ".uno:MergeCells",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/popupmenu/table.xml"
@@ -7953,22 +7981,6 @@
       "classification": "X",
       "context": [],
       "entryKind": "command",
-      "sourceUrl": ".uno:Protect",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
-      "sourceUrl": ".uno:UnsetCellsReadOnly",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
       "sourceUrl": ".uno:AutoSum",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
@@ -8209,6 +8221,9 @@
             "label": "Size"
           },
           { "kind": "separator" },
+          { "commandUrl": ".uno:Protect", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:UnsetCellsReadOnly", "kind": "command", "visible": true },
+          { "kind": "separator" },
           { "commandUrl": ".uno:HeadingRowsRepeat", "kind": "command", "visible": true },
           { "commandUrl": ".uno:RowSplit", "kind": "command", "visible": true },
           { "kind": "separator" },
@@ -8282,6 +8297,7 @@
       { "commandUrl": ".uno:Copy", "kind": "command", "visible": true },
       { "commandUrl": ".uno:Paste", "kind": "command", "visible": true },
       { "kind": "separator" },
+      { "commandUrl": ".uno:UnsetCellsReadOnly", "kind": "command", "visible": true },
       {
         "id": ".uno:TableInsertMenu",
         "items": [
@@ -8448,6 +8464,9 @@
       { "commandUrl": ".uno:CellVertTop", "kind": "command", "visible": true },
       { "commandUrl": ".uno:CellVertCenter", "kind": "command", "visible": true },
       { "commandUrl": ".uno:CellVertBottom", "kind": "command", "visible": true },
+      { "kind": "separator" },
+      { "commandUrl": ".uno:Protect", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:UnsetCellsReadOnly", "kind": "command", "visible": true },
       { "kind": "separator" },
       { "commandUrl": ".uno:TableDialog", "kind": "command", "visible": true }
     ]
@@ -10498,18 +10517,6 @@
         "classification": "X",
         "context": [".uno:TableMenu"],
         "entryKind": "command",
-        "sourceUrl": ".uno:Protect"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:TableMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:UnsetCellsReadOnly"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:TableMenu"],
-        "entryKind": "command",
         "sourceUrl": ".uno:AutoFormat"
       },
       {
@@ -11888,12 +11895,6 @@
         "classification": "X",
         "context": [],
         "entryKind": "command",
-        "sourceUrl": ".uno:UnsetCellsReadOnly"
-      },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
         "sourceUrl": ".uno:MergeCells"
       },
       {
@@ -12347,13 +12348,6 @@
         "context": [],
         "entryKind": "command",
         "sourceUrl": ".uno:TableSort"
-      },
-      { "classification": "X", "context": [], "entryKind": "command", "sourceUrl": ".uno:Protect" },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
-        "sourceUrl": ".uno:UnsetCellsReadOnly"
       },
       { "classification": "X", "context": [], "entryKind": "command", "sourceUrl": ".uno:AutoSum" },
       {

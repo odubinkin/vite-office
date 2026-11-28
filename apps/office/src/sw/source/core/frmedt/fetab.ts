@@ -18,7 +18,9 @@ import { SwTabCols } from "../bastyp/tabcol";
 import { SwDoc } from "../doc/doc";
 import type { SwFormatFrameSize } from "../../../inc/fmtfsize";
 import type { SwFormatRowSplit } from "../../../inc/fmtrowsplt";
-import type { SwPosition } from "../crsr/pam";
+import { SwPosition } from "../crsr/pam";
+import { SvxProtectItem } from "../../../../editeng/source/items/frmitems";
+import { RES_PROTECT } from "../../../inc/hintids";
 import { SfxItemSet } from "../../../../svl/source/items/itemset";
 
 /** Resolves the original row-frame line identity for the represented horizontal table graph. @param position - Original native endpoint. @returns Native uint16 row or USHRT_MAX when no cell frame is represented. */
@@ -540,6 +542,95 @@ export abstract class SwFEShell extends SwEditShell {
   /** Reads common alignment through the native document getter. @returns Native orientation or mixed/absent65535. */
   public GetBoxAlign(): number {
     return SwDoc.GetBoxAlign(this.getShellCursor());
+  }
+
+  /** Protects the native current or table-selected cell content. @returns Whether the Writer document accepted the protection item. */
+  public ProtectCells(): boolean {
+    if (this.GetViewOptions().IsReadonly()) return false;
+    const protection = new SvxProtectItem(RES_PROTECT);
+    protection.SetContentProtect(true);
+    const before = this.CaptureCursorState();
+    try {
+      return this.RunNotificationTransaction(
+        /** Applies protection and moves the native editing cursor away from the selection. @returns Whether protection was applied. */
+        () => {
+          if (!this.GetDoc().SetBoxAttr(this.getShellCursor(), protection, before)) return false;
+          this.ParkCursorInTab();
+          return true;
+        },
+      );
+    } finally {
+      before.pendingCharacterItems.Dispose();
+      protection.Dispose();
+    }
+  }
+
+  /** Clears protection from the displayed table selection or from a named table in Navigator. @param name - Whole table name when invoked by Navigator. @returns Whether any cell changed. */
+  public UnProtectCells(name?: string): boolean {
+    if (this.GetViewOptions().IsReadonly()) return false;
+    const before = this.CaptureCursorState();
+    try {
+      return this.RunNotificationTransaction(
+        /** Applies the document operation without changing selection. @returns Whether any cell changed. */
+        () => this.GetDoc().UnProtectCells(name ?? this.GetTableProtectionSelection(), before),
+      );
+    } finally {
+      before.pendingCharacterItems.Dispose();
+    }
+  }
+
+  /** Reads availability for a protected selected cell in an editable table. @returns Whether any selected cell protection can be removed. */
+  public CanUnProtectCells(): boolean {
+    return (
+      !this.GetViewOptions().IsReadonly() &&
+      this.GetTableProtectionSelection().some(
+        /** Reads native content protection on the cell owner. @param box - Selected cell. @returns Whether protected. */
+        (box) => box.GetFrameFormat().GetProtect().IsContentProtected(),
+      )
+    );
+  }
+
+  /** Uses the native selected table boxes or only the current cell without table mode. @returns Source-owned boxes. */
+  private GetTableProtectionSelection(): readonly SwTableBox[] {
+    const table = this.GetTableCrs();
+    if (table) return table.GetSelectedBoxes();
+    const box = this.getShellCursor().GetPoint().GetNode().GetTableBox();
+    return box ? [box] : [];
+  }
+
+  /** Preserves native cellwise movement, with a previous-cell preference at the end of a row. @returns Nothing. */
+  private ParkCursorInTab(): void {
+    const cursor = this.GetCursor();
+    let start = cursor.Start(),
+      end = cursor.End();
+    for (const member of cursor.GetRingContainer()) {
+      if (member.Start().compare(start) < 0) start = member.Start();
+      if (member.End().compare(end) > 0) end = member.End();
+    }
+    const first = new SwPosition(start),
+      last = new SwPosition(end);
+    try {
+      this.ClearMark();
+      const active = this.GetCursor();
+      const box = last.GetNode().GetTableBox();
+      if (box && box.GetUpper()?.GetTabBoxes().at(-1) === box) {
+        active.GetPoint().Assign(first);
+        if (!active.GoPrevCell()) {
+          active.GetPoint().Assign(last);
+          active.GoNextCell();
+        }
+      } else {
+        active.GetPoint().Assign(last);
+        if (!active.GoNextCell()) {
+          active.GetPoint().Assign(first);
+          active.GoPrevCell();
+        }
+      }
+      this.UpdateTableCursor();
+    } finally {
+      first.Dispose();
+      last.Dispose();
+    }
   }
 
   /** Resolves original boxes from native selected-cell rings. @param table - Connected table. @returns Actual boxes. */

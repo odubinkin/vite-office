@@ -32,9 +32,12 @@
         "vendor/libreoffice-reference/sw/source/uibase/utlui/content.cxx#if (!pType->IsAlphabeticSort())",
         "apps/office/src/sw/browser/presentation/writer-navigator-menu.ts#canDeleteTable",
         "apps/office/e2e/writer-navigator.spec.ts#selects, edits, renames and deletes a table",
-        "vendor/libreoffice-reference/sw/source/uibase/utlui/content.cxx#SwContentTree::DeleteAllContentOfEntryContentType"
+        "vendor/libreoffice-reference/sw/source/uibase/utlui/content.cxx#SwContentTree::DeleteAllContentOfEntryContentType",
+        "apps/office/src/sw/browser/presentation/writer-navigator-menu.ts#unprotectTable",
+        "apps/office/e2e/writer-native-table-selection.spec.ts#protects selected cells and unprotects the table from Navigator",
+        "vendor/libreoffice-reference/sw/uiconfig/swriter/ui/navigatorcontextmenu.ui#STR_REMOVE_TBL_PROTECTION"
       ],
-      "justification": "Projects applicable Navigator context entries in pinned resource order, connecting local handlers, radio preferences and disabled action state. Projects the hyperlink and comment tracking, edit and delete menu entries admitted by the selected category or row. Projects the native per-category Display Alphabetically checkbox and omits contextual chapter moves while the outline is sorted. Projects the native table row and category actions, including deletion sensitivity.",
+      "justification": "Projects applicable Navigator context entries in pinned resource order, connecting local handlers, radio preferences and disabled action state. Projects the hyperlink and comment tracking, edit and delete menu entries admitted by the selected category or row. Projects the native per-category Display Alphabetically checkbox and omits contextual chapter moves while the outline is sorted. Projects the native table row and category actions, including deletion sensitivity. Projects the original Navigator menu sensitivity for protected table cells.",
       "knownViolations": [],
       "localSymbols": [
         "getWriterNavigatorMenuItems"

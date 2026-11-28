@@ -73,7 +73,8 @@
       "Task ACR55N connects consumed native table sidebar typed metric/alignment state and Execute, original column geometry, module metric units, history and ODT. Horizontal flat layout projection only; complete RTL/vertical/complex-table/sidebar toolbar composition remains unverified.",
       "Task DZ4EH4 connects native cell alignment, complete default row-height reset, count-only headline toggle and typed/common/mixed row-split behavior to actual table Sfx slots. Full shell and protected/deleted-table parity remain unverified.",
       "Task TV1H69 connects DistributeRows and SetOptimalRowHeight with native multiple-row state and literal maximum versus mean-then-maximum execution. Both source history actions are retained. Complete optimize popup, column auto-fit and shell parity remain unverified.",
-      "Dispatches the native complete table-delete slot to the Writer shell."
+      "Dispatches the native complete table-delete slot to the Writer shell.",
+      "Binds the two native cell protection slots including their current table state."
     ],
     "omittedResponsibilities": [
       "Full native item-format,complex-table,frame-cache and UI lifecycle parity remains unverified."
@@ -439,6 +440,14 @@
         {
           "path": "apps/office/e2e/writer-navigator.spec.ts",
           "marker": "selects, edits, renames and deletes a table"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/shells/tabsh.ts",
+          "marker": "unprotectCells"
+        },
+        {
+          "path": "apps/office/e2e/writer-native-table-selection.spec.ts",
+          "marker": "protects selected cells and unprotects the table from Navigator"
         }
       ],
       "upstream": [
@@ -653,6 +662,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/uibase/shells/tabsh.cxx",
           "marker": "case FN_TABLE_DELETE_TABLE"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/shells/tabsh.cxx",
+          "marker": "FN_TABLE_UNSET_READ_ONLY_CELLS"
         }
       ]
     }

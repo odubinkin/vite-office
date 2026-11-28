@@ -16,7 +16,10 @@ import {
 } from "../../core/undo/undel";
 import { createWriterInsertTextAction } from "../../core/edit/editsh";
 import { createWriterDeleteSelectionOperation } from "../../core/edit/eddel";
-import { createWriterReadTextOperation } from "../../filter/basflt/shellio";
+import {
+  createWriterReadFragmentAction,
+  createWriterReadTextOperation,
+} from "../../filter/basflt/shellio";
 import { SwUndoInsert } from "../../core/undo/unins";
 import { sw_GetJoinFlags } from "../../core/doc/docedt";
 import { GetAutoParagraphDirectionItem } from "../../core/doc/DocumentContentOperationsManager.attr";
@@ -31,6 +34,8 @@ import { GetTableCursorStart } from "../../core/crsr/trvltbl";
 import { SwUndoDeleteTable } from "../../core/undo/undel-table";
 import { SvxFirstLineIndentItem } from "../../../../editeng/inc/lrspitem";
 import { RES_FRAMEDIR, RES_MARGIN_FIRSTLINE, RES_TXTATR_ANNOTATION } from "../../../inc/hintids";
+
+import { pasteWriterTransfer, type WriterPasteDocument } from "../dochdl/swdtflvr";
 
 /** Logical paragraph indentation values accepted by the browser ruler shell boundary. */
 export interface WriterParagraphIndentValue {
@@ -177,6 +182,7 @@ function applyTextAndDirection(
 
 /** Inserts text at the persistent point, replacing any selection. @param text - Inserted text. @param allowGrouping - Whether typing may merge with the preceding action. @param shell - Actual native cursor, document and history owner. @returns Whether changed. */
 export function InsertAtCursor(shell: SwWrtShell, text: string, allowGrouping: boolean): boolean {
+  if (shell.HasReadonlyTableSelection()) return false;
   const before = shell.CaptureCursorState();
   const cursor = shell.GetCursor();
   const point = cursor.GetPoint();
@@ -412,6 +418,23 @@ export function ReplaceRange(
   } finally {
     removedFragment.hints.Dispose();
   }
+}
+
+/** Applies clipboard content to the native current selection. @param shell - Active Writer shell. @param paste - Parsed clipboard content. @returns Whether content changed. */
+export function PasteAtCursor(shell: SwWrtShell, paste: WriterPasteDocument): boolean {
+  if (shell.HasReadonlyTableSelection()) return false;
+  const first = paste.paragraphs[0];
+  if (
+    shell.HasBoxSelection() &&
+    !paste.isBlock &&
+    paste.paragraphs.length === 1 &&
+    first?.listKind === "none"
+  ) {
+    const before = shell.CaptureCursorState();
+    const action = createWriterReadFragmentAction(shell.GetCursor(), first.fragment, before);
+    return action === undefined ? false : shell.ApplyAction(action);
+  }
+  return pasteWriterTransfer(paste, shell);
 }
 
 /** Reads plain clipboard text through native cursor rings and document-insertion history. @param text - Plain clipboard text. @param shell - Actual native cursor, document and history owner. @returns Whether imported. */

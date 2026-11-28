@@ -268,11 +268,8 @@ function GetBoxSelection(cursor: SwCursor, allCursors = false): readonly SwTable
   if (cursor instanceof SwTableCursor) return cursor.GetSelectedBoxes();
   const result = new Set<SwTableBox>();
   for (const member of allCursors ? cursor.GetRingContainer() : [cursor]) {
-    const section = member.GetPoint().GetNode().StartOfSectionNode();
-    if (!(section instanceof SwTableBoxStartNode)) continue;
-    const table = (section.StartOfSectionNode() as SwTableNode).GetTable();
-    for (const row of table.GetTabLines())
-      for (const box of row.GetTabBoxes()) if (box.GetStartNode() === section) result.add(box);
+    const box = member.GetPoint().GetNode().GetTableBox();
+    if (box) result.add(box);
   }
   return [...result];
 }
@@ -298,11 +295,11 @@ export function GetSwBoxAlign(cursor: SwCursor): number {
   return align;
 }
 
-/** Applies a complete native box item with document-owned attribute history. @param doc - Owning document. @param cursor - Actual cursor. @param value - Complete vertical item. @param cursorState - Optional shell history state. @returns Whether admitted. */
+/** Applies a complete native box item with document-owned attribute history. @param doc - Owning document. @param cursor - Actual cursor. @param value - Complete box format item. @param cursorState - Optional shell history state. @returns Whether admitted. */
 export function SetSwBoxAttr(
   doc: SwDoc,
   cursor: SwCursor,
-  value: SwFormatVertOrient,
+  value: SfxPoolItem,
   cursorState?: SwUndoCursorState,
 ): boolean {
   const node = cursor.GetPoint().GetNode() as SwTextNode;
@@ -310,7 +307,7 @@ export function SetSwBoxAttr(
   const section = node.StartOfSectionNode();
   if (!(section instanceof SwTableBoxStartNode)) return false;
   const table = (section.StartOfSectionNode() as SwTableNode).GetTable();
-  if (!doc.GetTables().includes(table)) return false;
+  if (doc.nodes.indexOfOrUndefined(table.GetTableNode()) === undefined) return false;
   const boxes = GetBoxSelection(cursor, true);
   if (boxes.length === 0) return false;
   return doc.RunModelTransaction(

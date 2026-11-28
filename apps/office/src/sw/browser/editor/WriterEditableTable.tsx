@@ -7,6 +7,7 @@ import { VertOrientation } from "../../../offapi/com/sun/star/text/VertOrientati
 import { SwRowFrame, SwCellFrame } from "../../source/core/layout/tabfrm";
 
 import type { SwTable } from "../../source/core/table/swtable";
+import { isInProtectedTable } from "../../source/core/crsr/trvltbl";
 import { SwTableNode } from "../../source/core/docnode/node";
 import { SwTabFrame, type SwTablePrintArea } from "../../source/core/layout/tabfrm";
 import type { WriterParagraphProjection } from "../presentation/writer-view-projection";
@@ -304,6 +305,7 @@ export type RenderAnchoredFrames = (nodeIndex: number, availableWidth: number) =
                                 listMarker={projection.listMarker}
                                 paragraph={projection}
                                 readOnly={readOnly}
+                                protectedContent={isInProtectedTable(paragraph)}
                                 retainElement={
                                   /** Registers visible paragraphs;measurement uses the same render without a live selection surface. @param id - Stable display ID. @param element - Paragraph mount or cleanup. @returns Nothing. */ (
                                     id,

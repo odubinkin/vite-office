@@ -14,7 +14,7 @@ import { HoriOrientation } from "../../../../offapi/com/sun/star/text/HoriOrient
 import { SwTabCols } from "../bastyp/tabcol";
 import { SwFormatFrameSize, SwFrameSize } from "../../../inc/fmtfsize";
 import { SwFormatHoriOrient, SwFormatVertOrient } from "../../../inc/fmtornt";
-import { SwClient, type SwModify } from "../../../inc/calbck";
+import { SwClient, SwIterator, type SwModify } from "../../../inc/calbck";
 import type { SwModelHint } from "../../../inc/hints";
 import { SwTableBoxFormat as SwNativeTableBoxFormat } from "../../../inc/swtblfmt";
 import type { SwFormatRowSplit } from "../../../inc/fmtrowsplt";
@@ -58,6 +58,12 @@ export interface SwTableBoxFormat {
 
 /** Owns ordered rows, columns and a node-array section like upstream SwTable. */
 export class SwTable extends SwClient {
+  /** Finds the native table registered at its frame format. @param format - Used table frame format. @returns Original table when connected. */
+  public static FindTable(format?: SwFrameFormat): SwTable | undefined {
+    if (format) for (const table of new SwIterator(SwTable, format)) return table;
+    return undefined;
+  }
+
   private m_xHTMLLayout: SwHTMLTableLayout | null = null;
   /** Original shared HTML layout borrow; null until assigned by native construction. @returns Actual layout or null. */
   public GetHTMLTableLayout(): SwHTMLTableLayout | null {

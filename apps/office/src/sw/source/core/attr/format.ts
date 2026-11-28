@@ -7,6 +7,7 @@ import type { SwFormatFollowTextFlow } from "../../../inc/fmtfollowtextflow";
 import type { SwFormatWrapInfluenceOnObjPos } from "../../../inc/fmtwrapinfluenceonobjpos";
 import {
   RES_FLY_SPLIT,
+  RES_PROTECT,
   RES_FOLLOW_TEXT_FLOW,
   RES_WRAP_INFLUENCE_ON_OBJPOS,
 } from "../../../inc/hintids";
@@ -33,12 +34,21 @@ import {
 } from "../../../inc/hints";
 import type { SwDoc } from "../doc/doc";
 import { SwAttrSet, type SwAttrPool } from "./swatrset";
-import type { SvxULSpaceItem, SvxLRSpaceItem } from "../../../../editeng/source/items/frmitems";
+import type {
+  SvxProtectItem,
+  SvxULSpaceItem,
+  SvxLRSpaceItem,
+} from "../../../../editeng/source/items/frmitems";
 import type { SwFormatHoriOrient } from "../../../inc/fmtornt";
 import { RES_LR_SPACE, RES_HORI_ORIENT, RES_UL_SPACE, RES_PAGEDESC } from "../../../inc/hintids";
 
 /** Base class for identity-bearing Writer styles and formats. */
 export class SwFormat extends BroadcastingModify {
+  /** Reads the effective native frame protection item. @returns Borrowed protection item. */
+  public GetProtect(): SvxProtectItem {
+    return this.attributeSet.Get(RES_PROTECT) as SvxProtectItem;
+  }
+
   /** Original inline fmtfordr.hxx effective item query. @param searchInParent - Native inheritance flag. @returns Borrowed fill-order item. */
   public GetFillOrder(searchInParent = true): SwFormatFillOrder {
     return this.attributeSet.GetFillOrder(searchInParent);

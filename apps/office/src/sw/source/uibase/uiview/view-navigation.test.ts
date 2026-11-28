@@ -227,3 +227,71 @@ it("deletes the Navigator table category in one undo group", /** Checks adjacent
     session.Close();
   }
 });
+
+it("projects native table protection and unprotects the named table with undo", /** Covers Writer slots, read-only editing, mixed protection and whole-table history. @returns Nothing. */ () => {
+  const session = createWriterDocumentSession();
+  try {
+    const { view } = session;
+    const shell = view.GetWrtShell();
+    const doc = shell.GetDoc();
+    const table = doc.nodes.MakeTableNode("Protection", { width: 6000 });
+    table.AddColumnWidth(3000);
+    table.AddColumnWidth(3000);
+    const [first, second] = doc.nodes.AppendTableRow(table, 2).GetTabBoxes();
+    assert(first);
+    assert(second);
+    const firstText = first.GetParagraphs()[0];
+    assert(firstText);
+    const start = new SwPosition(firstText, 0);
+    try {
+      shell.SetCursor(start);
+      expect(view.Execute(WRITER_COMMAND_IDS.protectCells)).toMatchObject({
+        status: "executed",
+        value: true,
+      });
+      expect(second.GetFrameFormat().GetProtect().IsContentProtected()).toBe(false);
+      const navigator = view.GetNavigator();
+      const id = navigator.GetContents().find(
+        /** Finds the native table category. @param group - Navigator category. @returns Whether it holds the table. */
+        (group) => group.type === "table",
+      )?.contents[0]?.id;
+      assert(id);
+      // Reverse source traversal ignores the writable later box before finding protection.
+      expect(navigator.GetTableProtection(id)).toEqual({ any: true, full: true });
+      expect(navigator.CanDeleteTable(id)).toBe(false);
+      shell.SetCursor(start);
+      expect(shell.Insert("blocked")).toBe(false);
+      expect(view.Execute(WRITER_COMMAND_IDS.unprotectCells)).toMatchObject({
+        status: "executed",
+        value: true,
+      });
+      expect(shell.Undo()).toBe(true);
+      expect(first.GetFrameFormat().GetProtect().IsContentProtected()).toBe(true);
+      expect(navigator.UnProtectTable(id)).toBe(true);
+      expect(navigator.GetTableProtection(id)).toEqual({ any: false, full: false });
+      expect(shell.Undo()).toBe(true);
+      expect(navigator.GetTableProtection(id)?.any).toBe(true);
+      expect(shell.Redo()).toBe(true);
+      expect(navigator.GetTableProtection(id)?.any).toBe(false);
+      shell.SetCursor(start);
+      expect(shell.SelectTable()).toBe(true);
+      expect(view.Execute(WRITER_COMMAND_IDS.protectCells)).toMatchObject({
+        status: "executed",
+        value: true,
+      });
+      expect(second.GetFrameFormat().GetProtect().IsContentProtected()).toBe(true);
+      shell.SetCursor(start);
+      expect(view.Execute(WRITER_COMMAND_IDS.unprotectCells)).toMatchObject({
+        status: "executed",
+        value: true,
+      });
+      expect(first.GetFrameFormat().GetProtect().IsContentProtected()).toBe(false);
+      expect(second.GetFrameFormat().GetProtect().IsContentProtected()).toBe(true);
+      expect(navigator.GetTableProtection(id)).toEqual({ any: true, full: false });
+    } finally {
+      start.Dispose();
+    }
+  } finally {
+    session.Close();
+  }
+});
