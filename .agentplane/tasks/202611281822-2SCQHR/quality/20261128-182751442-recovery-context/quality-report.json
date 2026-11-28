@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "task_id": "202611281822-2SCQHR",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-11-28T18:27:51.442Z",
+  "verdict": "pass",
+  "summary": "Native visibility commands and context placement are verified.",
+  "evaluated_sha": "bcb06f45e480576409795b296093ee521018b1dd",
+  "blueprint_digest": "f054a83252e5bbefff7887671839f8feeedc8daff83874e5a125b1f1ed3efd4e",
+  "findings": [
+    "The actual Calc popup and native undo restore mixed note visibility and the ODS file retains this state."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202611281822-2SCQHR/README.md",
+    "output/calc-next/2SCQHR-final-tests.log",
+    "output/calc-next/2SCQHR-types.log"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
