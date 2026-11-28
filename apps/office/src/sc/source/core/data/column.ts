@@ -502,15 +502,22 @@ export class ScColumn extends ScColumnData {
   }
   /** Collects actual note blocks, including rows with no scalar cell. @param notes - Native note entries. @returns Nothing. */
   GetAllNoteEntries(notes: NoteEntry[]): void {
-    if (!this.mnBlkCountCellNotes) return;
+    this.GetNotesInRange(0, this.rDocument.MaxRow(), notes);
+  }
+  /** Visits note blocks intersecting the original inclusive row band. @param first - First native row. @param last - Last native row. @param notes - Native note entries. @returns Nothing. */
+  GetNotesInRange(first: number, last: number, notes: NoteEntry[]): void {
+    if (!this.mnBlkCountCellNotes || !this.rDocument.ValidRow(first)) return;
     for (
-      const block = this.maCellNotes.cbegin(), end = this.maCellNotes.cend();
+      const block = this.maCellNotes.cposition(first).first, end = this.maCellNotes.cend();
       !block.equals(end);
       block.increment()
     ) {
       const { data, position, size, type } = block.get();
+      if (position > last) break;
       if (type !== element_type_cellnote) continue;
-      for (let offset = 0; offset < size; offset++) {
+      const start = Math.max(0, first - position);
+      const stop = Math.min(size, last - position + 1);
+      for (let offset = start; offset < stop; offset++) {
         const note = cellnote_block.at(data as base_element_block, offset);
         if (note)
           notes.push(new NoteEntry(new ScAddress(this.nCol, position + offset, this.nTab), note));

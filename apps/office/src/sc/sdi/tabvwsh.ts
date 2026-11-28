@@ -1,5 +1,11 @@
 /** @fileoverview Original view-option slots from scalc.sdi/tabvwsh.sdi,sc.hrc and solar.hrc;browser dispatch retains native request/state owners. */
-import { GetToggleNotesState, ToggleNotes } from "../source/ui/view/cellsh1";
+import {
+  ExecuteNoteVisibility,
+  GetNoteVisibilityState,
+  GetToggleNotesState,
+  ToggleNotes,
+  type ScNoteVisibility,
+} from "../source/ui/view/cellsh1";
 import type { ScDocShell } from "../source/ui/docshell/docsh";
 import type { ScViewData } from "../source/ui/inc/viewdata";
 import { createCalcNumberFormatSlots } from "./formatsh.numformat";
@@ -26,6 +32,20 @@ export const calcToggleNotesCommand = {
   slotId: 11098,
   label: "Show Comments",
 } as const;
+/** Original note slots at SID_NEW_SLOTS (26571) plus the offsets in sc.hrc. */
+export const calcNoteVisibilityCommands = [
+  { id: ".uno:NoteVisible", slotId: 26630, label: "Show Comment", kind: "cursor" },
+  { id: ".uno:ShowNote", slotId: 26671, label: "Show Comment", kind: "show" },
+  { id: ".uno:HideNote", slotId: 26672, label: "Hide Comment", kind: "hide" },
+  { id: ".uno:ShowAllNotes", slotId: 26673, label: "Show All Comments", kind: "showAll" },
+  { id: ".uno:HideAllNotes", slotId: 26674, label: "Hide All Comments", kind: "hideAll" },
+] as const satisfies readonly {
+  id: string;
+  slotId: number;
+  label: string;
+  kind: ScNoteVisibility;
+}[];
+
 export const SID_STYLE_APPLY = 5552;
 /** Cell format and selection slots at SID_NEW_SLOTS + 105 and +106. */
 export const SID_SCATTR_CELLPROTECTION = 26676;
@@ -119,6 +139,21 @@ export function createCalcViewSlots(): SfxSlotDefinition<CalcViewCommandTarget>[
         target.SyncSheetView();
       },
     },
+    ...calcNoteVisibilityCommands.map<SfxSlotDefinition<CalcViewCommandTarget>>(
+      /** Maps the source note command to the live cell-shell owner. @param command - Native slot metadata. @returns Bound Sfx slot. */
+      (command) => ({
+        commandUrl: command.id,
+        slotId: command.slotId,
+        label: command.label,
+        /** Reads the source state. @param target - Active view. @returns Slot state. */
+        getState: (target) => GetNoteVisibilityState(target.viewData, command.kind),
+        /** Dispatches the original request and updates the browser view. @param target - Active view. @param request - Sfx request. @returns Nothing. */
+        execute: (target, request) => {
+          ExecuteNoteVisibility(target.viewData, target.shell, request, command.kind);
+          target.SyncSheetView();
+        },
+      }),
+    ),
     ...createCalcNumberFormatSlots(),
     {
       commandUrl: ".uno:StyleApply",

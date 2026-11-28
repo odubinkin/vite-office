@@ -350,3 +350,44 @@ it("shows mixed comment captions through the native View command and groups thei
     reopened.Dispose();
   }
 });
+
+it("shows and hides selected comments from the original cell popup", /** Exercises the existing Calc popup, native group Undo and ODS visibility. @returns Completion. */ async () => {
+  const controller = mount();
+  const shell = controller.shell;
+  const doc = shell.GetDocument();
+  const a1 = new ScAddress(0, 0, 0);
+  const b1 = new ScAddress(1, 0, 0);
+  const hidden = new ScPostIt(false, "Left comment");
+  const shown = new ScPostIt(true, "Right comment");
+  act(
+    /** Creates a mixed comment selection. @returns Nothing. */ () => {
+      doc.SetNote(a1, hidden);
+      doc.SetNote(b1, shown);
+      controller.viewData.GetMarkData().SetMarkArea(new ScRange(a1, b1));
+      controller.SyncSheetView();
+    },
+  );
+  /** Opens the actual cell context menu over the first marked cell. @returns Popup queries. */
+  function popup() {
+    fireEvent.contextMenu(screen.getByRole("gridcell", { name: "A1" }));
+    return within(screen.getByRole("menu", { name: "Calc cell context menu" }));
+  }
+  fireEvent.click(popup().getByRole("menuitem", { name: "Show Comment" }));
+  expect(screen.getAllByRole("note")).toHaveLength(2);
+  const menu = popup();
+  expect(menu.getByRole("menuitem", { name: "Show Comment" })).toBeDisabled();
+  fireEvent.click(menu.getByRole("menuitem", { name: "Hide Comment" }));
+  expect(screen.queryByRole("note")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: /^Undo$/u }));
+  expect(screen.getAllByRole("note")).toHaveLength(2);
+  fireEvent.click(screen.getByRole("button", { name: /^Undo$/u }));
+  expect(screen.getByRole("note")).toHaveTextContent("Right comment");
+
+  const reopened = await readOdsDocument(await shell.SerializeOds());
+  try {
+    expect(reopened.GetNote(a1)?.IsCaptionShown()).toBe(false);
+    expect(reopened.GetNote(b1)?.IsCaptionShown()).toBe(true);
+  } finally {
+    reopened.Dispose();
+  }
+});

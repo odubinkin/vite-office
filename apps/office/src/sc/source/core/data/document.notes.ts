@@ -1,5 +1,6 @@
 /** @fileoverview Calc workbook cell note access and comment-person ownership. */
 import type { ScDocument } from "../../../inc/document";
+import type { ScRangeList } from "../../../inc/rangelst";
 import type { ScAddress } from "../../../inc/address";
 import { ScPostIt, type NoteEntry, type ScPersonData } from "../../../inc/postit";
 
@@ -49,4 +50,11 @@ export function GetPersonById(this: ScDocument, id: string): ScPersonData | null
 /** Collects borrowed native note entries for a sheet. @param this - Actual workbook. @param tab - Sheet. @param notes - Output vector. @returns Nothing. */
 export function GetAllNoteEntries(this: ScDocument, tab: number, notes: NoteEntry[]): void {
   this.FetchTable(tab)?.GetAllNoteEntries(notes);
+}
+
+/** Visits the original range list in range and sheet order. @param this - Actual workbook. @param ranges - Native ranges. @param notes - Output vector. @returns Nothing. */
+export function GetNotesInRange(this: ScDocument, ranges: ScRangeList, notes: NoteEntry[]): void {
+  for (const range of ranges)
+    for (let tab = range.aStart.Tab(); tab <= range.aEnd.Tab(); tab++)
+      this.FetchTable(tab)?.GetNotesInRange(range, notes);
 }

@@ -18,18 +18,21 @@
       "evidence": [
         "apps/office/src/sc/source/ui/view/cellsh1.ts",
         "apps/office/src/sc/browser/presentation/calc-options.test.tsx",
-        "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx"
+        "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+        "apps/office/src/sc/source/ui/view/comment-visibility.test.ts"
       ],
       "justification": "Reads the selected sheets’ sparse note store and groups the original Show Comments operation in the native undo manager.",
       "knownViolations": [],
       "localSymbols": [
         "ToggleNotes",
-        "GetToggleNotesState"
+        "GetToggleNotesState",
+        "ExecuteNoteVisibility"
       ],
       "sourceResponsibility": "unverified",
       "upstreamFile": "sc/source/ui/view/cellsh1.cxx",
       "upstreamSymbols": [
-        "ScCellShell::ExecuteEdit"
+        "ScCellShell::ExecuteEdit",
+        "case FID_NOTE_VISIBLE:"
       ]
     }
   }

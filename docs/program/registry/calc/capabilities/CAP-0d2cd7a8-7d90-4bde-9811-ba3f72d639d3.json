@@ -12,7 +12,8 @@
     "assertions": [
       "Note markers follow the active document view option and the pane containing the note anchor.",
       "Temporary comment captions use the Calc module authorship default and shown captions use the stored visibility.",
-      "Show Comments uses selected sheets and applies one native list action to mixed comment visibility."
+      "Show Comments uses selected sheets and applies one native list action to mixed comment visibility.",
+      "Native cursor, marked-range and selected-sheet comment visibility commands read the document note store and share native undo history."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -34,6 +35,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/view/output.cxx",
           "marker": "ScOutputData::DrawNoteMarks"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "case FID_NOTE_VISIBLE:"
         }
       ],
       "tests": [
@@ -66,6 +71,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/ScNoteOverlay.tsx",
           "marker": "useScNoteOverlay"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/cellsh1.ts",
+          "marker": "ExecuteNoteVisibility"
         }
       ],
       "tests": [
@@ -76,12 +85,24 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-options.test.tsx",
           "marker": "shows mixed comment captions"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/comment-visibility.test.ts",
+          "marker": "preserves the first-range-sheet protection lookup"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-options.test.tsx",
+          "marker": "shows and hides selected comments from the original cell popup"
         }
       ],
       "docs": [
         {
           "path": "docs/program/calc-upstream-suspected-issues.md",
           "marker": "CALC-863"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-865"
         }
       ]
     },
@@ -93,7 +114,7 @@
     "aspect": "command-state",
     "atomicOperation": "calc-comment-caption-visibility",
     "scopeLimitations": [
-      "Covers classic note captions, the represented View controls and the sheet-wide Show Comments command."
+      "Covers classic note captions, represented View controls and native cursor, selection and whole-sheet visibility commands."
     ]
   }
 }

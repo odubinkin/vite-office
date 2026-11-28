@@ -8601,3 +8601,23 @@ coordinates and still calls `GetNote` with the visible column index. A note
 stored on the off-screen anchor is therefore absent from that marker pass.
 Calc admits the marker when the canonical anchor is in the painted pane.
 [Marker paint loop](../../vendor/libreoffice-reference/sc/source/ui/view/output.cxx)
+
+## CALC-865: Marked comment visibility checks the range's first sheet during execution
+
+When a mark spans sheets, the state query for Show Comment and Hide Comment
+checks editability on each note's own sheet. The execution case finds the
+containing range and uses its start sheet for the same check. One editable
+note can enable the command, after which the first sheet's editability can
+also admit a later protected note. Calc preserves both native lookups.
+[Cell-shell state](../../vendor/libreoffice-reference/sc/source/ui/view/cellsh.cxx)
+[Cell-shell execution](../../vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx)
+
+## CALC-866: Direct and marked comment commands complete the native request differently
+
+Show Comment and Hide Comment can change a cursor caption without calling
+`Done` in the cell shell. Their marked path calls `Done` when it visits an
+editable note, including when the note already has the requested visibility.
+The whole-sheet explicit commands also leave the request open. Calc keeps
+these outcomes in the cell-shell methods and leaves outer dispatch completion
+with Sfx.
+[Cell-shell execution](../../vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx)

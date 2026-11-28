@@ -920,6 +920,7 @@ export class ScDocument {
   }
 
   GetAllNoteEntries = documentNotes.GetAllNoteEntries;
+  GetNotesInRange = documentNotes.GetNotesInRange;
   /** Checks native column/row bounds. @param col - Column. @param row - Row. @returns Validity. */
   ValidColRow(col: number, row: number): boolean {
     return ValidCol(col, MAXCOL) && this.ValidRow(row);

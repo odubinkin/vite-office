@@ -7,14 +7,17 @@
     "localPath": "apps/office/src/sc/source/ui/view/cellsh1.ts",
     "localSymbols": [
       "ToggleNotes",
-      "GetToggleNotesState"
+      "GetToggleNotesState",
+      "ExecuteNoteVisibility"
     ],
     "upstreamPath": "sc/source/ui/view/cellsh1.cxx",
     "upstreamSymbols": [
-      "ScCellShell::ExecuteEdit"
+      "ScCellShell::ExecuteEdit",
+      "case FID_NOTE_VISIBLE:"
     ],
     "preservedResponsibilities": [
-      "Reads the selected sheets’ sparse note store and groups the original Show Comments operation in the native undo manager."
+      "Reads the selected sheets’ sparse note store and groups the original Show Comments operation in the native undo manager.",
+      "Dispatches native cursor, range and selected-sheet note visibility with original completion and undo grouping."
     ],
     "omittedResponsibilities": [
       "Other native edit cases and drawing-layer collaboration are outside this leaf."
@@ -28,12 +31,24 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-options.test.tsx",
           "marker": "shows mixed comment captions"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/cellsh1.ts",
+          "marker": "ExecuteNoteVisibility"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/comment-visibility.test.ts",
+          "marker": "preserves the first-range-sheet protection lookup"
         }
       ],
       "upstream": [
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
           "marker": "case SID_TOGGLE_NOTES:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "case FID_NOTE_VISIBLE:"
         }
       ]
     }

@@ -8,6 +8,7 @@ import type { ScExtDocOptions } from "./scextopt";
 import { ScMergeAttr } from "../../../inc/attrib";
 import { ATTR_MERGE } from "../../../inc/scitems";
 import { SfxItemState } from "../../../../svl/inc/itemset";
+import { ScRangeList } from "../../../inc/rangelst";
 import { ScAddress, ScRange, ValidTab } from "../../../inc/address";
 import {
   getSheetCursor,
@@ -114,6 +115,17 @@ export class ScViewData {
       } else range.assign(new ScRange(col, row, tab));
     }
     return type;
+  }
+  /** Returns the native current range or the independent fragments of the multi-mark. @returns Selection ranges. */
+  GetMultiArea(): ScRangeList {
+    const marks = new ScMarkData(this.maMarkData);
+    if (marks.IsMultiMarked()) {
+      marks.MarkToSimple();
+      if (marks.IsMultiMarked()) return marks.GetMarkedRanges();
+    }
+    const simple = new ScRange();
+    this.GetSimpleArea(simple);
+    return new ScRangeList(simple);
   }
   /** Original bounded fill heuristic uses integer division and23Mi-cell limit. @param range - Valid native range. @returns Fill is too large. */
   static SelectionFillDOOM(range: ScRange): boolean {

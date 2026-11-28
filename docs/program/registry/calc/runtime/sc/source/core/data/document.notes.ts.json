@@ -20,7 +20,8 @@
       "CAP-d9e3bd7a-f47f-4958-81a7-e7ef31935bf3",
       "CAP-17e6ea35-6788-440f-af21-d5647d785cd0",
       "CAP-7563ff44-544f-463b-9ac0-f12ec35866d4",
-      "CAP-4dc9be05-d644-4470-af83-b28d4da3de3b"
+      "CAP-4dc9be05-d644-4470-af83-b28d4da3de3b",
+      "CAP-0d2cd7a8-7d90-4bde-9811-ba3f72d639d3"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -29,7 +30,8 @@
       "divergenceClass": "none",
       "evidence": [
         "apps/office/src/sc/source/core/data/document.notes.ts#GetNote",
-        "vendor/libreoffice-reference/sc/source/core/data/document.cxx#ScDocument::GetNote"
+        "vendor/libreoffice-reference/sc/source/core/data/document.cxx#ScDocument::GetNote",
+        "apps/office/src/sc/source/ui/view/comment-visibility.test.ts"
       ],
       "justification": "Keeps the original workbook note access and comment-person lookup together while each note remains owned by its native sheet and column.",
       "knownViolations": [],
@@ -40,11 +42,13 @@
         "GetOrCreateNote",
         "AddPerson",
         "GetPersonById",
-        "GetAllNoteEntries"
+        "GetAllNoteEntries",
+        "GetNotesInRange"
       ],
       "upstreamSymbols": [
         "ScDocument::GetNote",
-        "ScDocument::AddPerson"
+        "ScDocument::AddPerson",
+        "ScDocument::GetNotesInRange"
       ],
       "upstreamFile": "sc/source/core/data/document.cxx",
       "sourceResponsibility": "unverified"

@@ -13,14 +13,17 @@
       "GetOrCreateNote",
       "AddPerson",
       "GetPersonById",
-      "GetAllNoteEntries"
+      "GetAllNoteEntries",
+      "GetNotesInRange"
     ],
     "upstreamSymbols": [
       "ScDocument::GetNote",
-      "ScDocument::AddPerson"
+      "ScDocument::AddPerson",
+      "ScDocument::GetNotesInRange"
     ],
     "preservedResponsibilities": [
-      "Keeps the original workbook note access and comment-person lookup together while each note remains owned by its native sheet and column."
+      "Keeps the original workbook note access and comment-person lookup together while each note remains owned by its native sheet and column.",
+      "Collects notes by range and sheet using bounded native note blocks."
     ],
     "omittedResponsibilities": [
       "Workbook lifecycle, sheet allocation and independent document settings remain in ScDocument."
@@ -59,6 +62,14 @@
         {
           "path": "apps/office/src/sc/source/core/data/document.notes.ts",
           "marker": "GetAllNoteEntries"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.notes.ts",
+          "marker": "GetNotesInRange"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/comment-visibility.test.ts",
+          "marker": "preserves the first-range-sheet protection lookup"
         }
       ],
       "upstream": [
@@ -69,6 +80,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
           "marker": "ScDocument::AddPerson"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::GetNotesInRange"
         }
       ]
     }

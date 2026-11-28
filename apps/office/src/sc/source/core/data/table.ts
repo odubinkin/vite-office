@@ -959,6 +959,12 @@ export class ScTable {
   GetAllNoteEntries(notes: NoteEntry[]): void {
     for (const column of this.aCol) column.GetAllNoteEntries(notes);
   }
+  /** Visits the allocated columns intersecting the note rectangle. @param range - Native range. @param notes - Output entries. @returns Nothing. */
+  GetNotesInRange(range: ScRange, notes: NoteEntry[]): void {
+    const last = Math.min(range.aEnd.Col(), this.aCol.length - 1);
+    for (let col = range.aStart.Col(); col <= last; col++)
+      this.aCol[col]?.GetNotesInRange(range.aStart.Row(), range.aEnd.Row(), notes);
+  }
   /** Reads native scalar type with empty default. @param col - Column. @param row - Row. @returns Type. */
   GetCellType(col: number, row: number): CellType {
     return this.rDocument.ValidColRow(col, row) && col < this.aCol.length
