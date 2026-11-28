@@ -1,10 +1,11 @@
 ---
 id: "202611281822-2SCQHR"
 title: "Connect native Calc comment visibility commands to selection and cell menus"
-status: "DOING"
+result_summary: "Connected the native cursor, selection and selected-sheet comment visibility commands."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 7
+revision: 8
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "output/calc-next/2SCQHR-types.log"
   findings:
     - "The actual Calc popup and native undo restore mixed note visibility and the ODS file retains this state."
-commit: null
+commit:
+  hash: "bcb06f45e480576409795b296093ee521018b1dd"
+  message: "🧩 2SCQHR code: connect native comment visibility commands"
 comments:
   -
     author: "CODER"
     body: "Start: continue direct-mode task in current checkout."
+  -
+    author: "CODER"
+    body: "Verified: 17 focused Calc tests and scoped source checks passed."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "17 focused Calc scenarios and scoped static checks passed."
+  -
+    type: "status"
+    at: "2026-11-28T18:28:52.606Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 17 focused Calc tests and scoped source checks passed."
 doc_version: 3
-doc_updated_at: "2026-11-28T18:27:50.173Z"
+doc_updated_at: "2026-11-28T18:28:52.606Z"
 doc_updated_by: "CODER"
 description: "Connect NoteVisible, ShowNote, HideNote, ShowAllNotes and HideAllNotes using the pinned native request, eligibility, multi-area and undo contracts. Reuse note storage, caption state and existing context/Sheet menu placements. Document source quirks and verify isolated Calc UI and persistence."
 sections:
