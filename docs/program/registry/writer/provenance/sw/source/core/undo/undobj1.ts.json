@@ -16,6 +16,14 @@
         {
           "path": "apps/office/src/sw/source/uibase/wrtsh/native-cross-node-deletion.test.ts",
           "marker": "replaces a multi-paragraph selection and restores its middle"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/undo/undobj1.ts",
+          "marker": "GetFlyDeletionSource"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/uiview/view-navigation.test.ts",
+          "marker": "renames and deletes native frames and images without replacing"
         }
       ],
       "upstream": [
@@ -30,6 +38,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/qa/extras/uiwriter/uiwriter9.cxx",
           "marker": "testSetStringDeletesShape"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/undo/undobj1.cxx",
+          "marker": "SwUndoDelLayFormat::RedoImpl"
         }
       ]
     },
@@ -42,7 +54,8 @@
     ],
     "preservedResponsibilities": [
       "Retains the actual inline graphic format and moves its graphic section into Writer undo ownership, unlinks the dummy, then restores the original section and reinserts an as-character hint.",
-      "For text selection deletion, retains the live floating text frame or graphic and its section when its anchor is on a completely selected middle paragraph. Undo restores the section, format, and original character or paragraph anchor."
+      "For text selection deletion, retains the live floating text frame or graphic and its section when its anchor is on a completely selected middle paragraph. Undo restores the section, format, and original character or paragraph anchor.",
+      "Resolves the exact native inline marker or connected floating format for layout undo."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/core/undo/undobj1.cxx",

@@ -574,7 +574,7 @@ test("Writer Navigator selects, edits, renames and deletes a table", /** Uses th
   await expect(cell).toHaveText("Retained cell");
 });
 
-test("Writer Navigator selects and traverses actual inline images", /** Drives the native image rows and directional controls through Chromium. @param fixtures - Browser fixtures. @param fixtures.page - Writer page. @returns Completion. */ async ({
+test("Writer Navigator selects and traverses actual inline images, then renames and deletes them", /** Drives the native image rows and directional controls through Chromium. @param fixtures - Browser fixtures. @param fixtures.page - Writer page. @returns Completion. */ async ({
   page,
 }) => {
   const fixture = fileURLToPath(
@@ -606,4 +606,33 @@ test("Writer Navigator selects and traverses actual inline images", /** Drives t
   await expect(images.first()).toHaveAttribute("data-writer-object-selected", "");
   await page.keyboard.press("Escape");
   await expect(images.first()).not.toHaveAttribute("data-writer-object-selected", "");
+  const imageRow = navigator.getByRole("treeitem", { name: name ?? "", exact: true });
+  const menu = page.getByRole("menu", { name: "Navigator context menu" });
+  await imageRow.click({ button: "right" });
+  await menu.getByRole("menuitem", { name: "Rename", exact: true }).click();
+  const field = navigator.getByRole("textbox", { name: "Image name", exact: true });
+  await field.fill("Renamed image");
+  await field.press("Enter");
+  const renamed = navigator.getByRole("treeitem", { name: "Renamed image", exact: true });
+  await expect(renamed).toBeVisible();
+  await expect(page.locator('[data-writer-inline-graphic="Renamed image"]')).toHaveCount(1);
+  await renamed.click({ button: "right" });
+  await menu.getByRole("menuitem", { name: "Delete Image", exact: true }).click();
+  await expect(images).toHaveCount(1);
+  const undo = page
+    .getByRole("toolbar", { name: "Writer standard toolbar" })
+    .getByRole("button", { name: "Undo", exact: true });
+  await undo.click();
+  await expect(renamed).toBeVisible();
+  await expect(images).toHaveCount(2);
+  await expect(page.locator('[data-writer-inline-graphic="Renamed image"]')).toHaveAttribute(
+    "data-writer-object-selected",
+    "",
+  );
+  const category = navigator.getByRole("treeitem", { name: "Images", exact: true });
+  await category.click({ button: "right" });
+  await menu.getByRole("menuitem", { name: "Delete All Images", exact: true }).click();
+  await expect(images).toHaveCount(0);
+  await undo.click();
+  await expect(images).toHaveCount(2);
 });

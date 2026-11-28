@@ -30,6 +30,7 @@ interface NavigatorMenuOptions {
   readonly selectContent: () => void;
   readonly readOnly: boolean;
   readonly canDeleteTable: boolean;
+  readonly canDeleteFly: boolean;
   readonly tableProtection: ReturnType<SwContentTree["GetTableProtection"]>;
   readonly unprotectTable: () => void;
   readonly runHeadingCommand: (command: SwNavigatorHeadingCommand) => void;
@@ -78,6 +79,7 @@ export function getWriterNavigatorMenuItems(
     selectContent,
     readOnly,
     canDeleteTable,
+    canDeleteFly,
     tableProtection,
     unprotectTable,
     runHeadingCommand,
@@ -163,6 +165,29 @@ export function getWriterNavigatorMenuItems(
       disabled: !canDeleteTable,
       activate: deleteContent,
     });
+  if ((type === "frame" || type === "graphic") && canDeleteFly)
+    items.push({
+      kind: "local",
+      id:
+        type === "frame"
+          ? group
+            ? "deleteallframes"
+            : "deleteframe"
+          : group
+            ? "deleteallimages"
+            : "deleteimage",
+      label:
+        type === "frame"
+          ? group
+            ? label("delete-all-frames", "Delete All Frames")
+            : label("delete-frame", "Delete Frame")
+          : group
+            ? label("delete-all-images", "Delete All Images")
+            : label("delete-image", "Delete Image"),
+      semantics: "action",
+      activate: deleteContent,
+    });
+
   if (type === "bookmark" && hasContents)
     items.push({
       kind: "local",
@@ -192,7 +217,7 @@ export function getWriterNavigatorMenuItems(
       semantics: "action",
       activate: deleteContent,
     });
-  if (!group && !readOnly && type === "table")
+  if (!group && !readOnly && (type === "table" || type === "frame" || type === "graphic"))
     items.push({
       kind: "local",
       id: "502",

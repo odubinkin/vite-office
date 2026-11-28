@@ -28,3 +28,24 @@ export function GetFlyFrameFormats(document: SwDoc): SwNavigatorFly[] {
   }
   return result;
 }
+
+/** Applies the Navigator's unique-name admission before the registered native fly rename. @param format - Connected fly format. @param name - Proposed label. @returns Whether the document changed. */
+export function RenameFlyFormat(format: SwFlyFrameFormat, name: string): boolean {
+  const document = format.GetDoc();
+  const formats = document.GetSpzFrameFormats();
+  if (
+    !name ||
+    name === format.GetName() ||
+    !formats.IsAlive(format) ||
+    formats.FindFormatByName(name)
+  )
+    return false;
+  return document.RunModelTransaction(
+    /** Broadcasts the native registered filename and marks the document modified. @returns Whether changed. */
+    () => {
+      format.SetFormatName(name, true);
+      document.NotifyModelChange({ kind: "document-modified", modified: true });
+      return true;
+    },
+  );
+}

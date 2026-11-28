@@ -424,6 +424,8 @@ export class SwEditWin {
 
   /** Handles Backspace numbering and indentation before text deletion. @param shift - ShiftBackspace restores numbering. @returns Whether the document changed. */
   public DeleteLeft(shift = false): boolean {
+    if (this.m_rView.GetWrtShell().GetSelectedFlyFrame())
+      return this.Complete(this.m_rView.GetWrtShell().DelLeft());
     if (this.m_rView.GetWrtShell().HasReadonlyTableSelection()) return false;
     const cursor = this.m_rView.GetWrtShell().getShellCursor(),
       point = cursor.GetPoint(),

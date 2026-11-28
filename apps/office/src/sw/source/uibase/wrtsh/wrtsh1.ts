@@ -58,6 +58,7 @@ import {
   InsertAtCursor,
   DeleteAtCursor,
   DeleteCurrentTable,
+  DeleteSelectedFly,
   SplitAtCursor,
   ReplaceRange,
   PasteAtCursor,
@@ -124,6 +125,12 @@ export class SwWrtShell extends SwFEShell {
         /** Restores one action cursor boundary. @param state - Stored state. @returns Nothing. */ (
           state,
         ) => this.RestoreCursorState(state),
+      RestoreFlySelection:
+        /** Restores original frame mode for Writer undo. @param format - Restored layout object, if any. @returns Nothing. */
+        (format) => {
+          if (format) this.SelectFlyFrame(format);
+          else this.UnselectFrame();
+        },
     };
     this.textShell = new SwTextShell(
       this,
@@ -581,12 +588,15 @@ export class SwWrtShell extends SwFEShell {
   }
   /** Deletes the preceding grapheme or the current selection. @returns Whether content changed. */
   public DelLeft(): boolean {
-    return !this.HasReadonlyTableSelection() && DeleteAtCursor(this, "backspace");
+    return this.GetSelectedFlyFrame()
+      ? DeleteSelectedFly(this)
+      : !this.HasReadonlyTableSelection() && DeleteAtCursor(this, "backspace");
   }
-
   /** Deletes the following grapheme or the current selection. @returns Whether content changed. */
   public DelRight(): boolean {
-    return !this.HasReadonlyTableSelection() && DeleteAtCursor(this, "delete");
+    return this.GetSelectedFlyFrame()
+      ? DeleteSelectedFly(this)
+      : !this.HasReadonlyTableSelection() && DeleteAtCursor(this, "delete");
   }
 
   /** Begins browser extended text input while retaining the exact Writer selection it may replace. @returns Nothing. */

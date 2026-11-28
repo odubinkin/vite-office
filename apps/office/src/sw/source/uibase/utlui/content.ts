@@ -1,6 +1,10 @@
 /** @fileoverview Connects the represented native Writer Navigator content index and cursor targets. */
 import type { SwFlyFrameFormat } from "../../core/layout/atrfrm";
-import { GetFlyFrameFormats } from "../../core/doc/docfly";
+import {
+  GetFlyFrameFormats,
+  RenameFlyFormat,
+  type SwNavigatorFlyType,
+} from "../../core/doc/docfly";
 import { RES_TXTATR_ANNOTATION, RES_TXTATR_INETFMT } from "../../../inc/hintids";
 import type { SwFormatField } from "../../../inc/fmtfld";
 import { SwPaM, SwPosition } from "../../core/crsr/pam";
@@ -153,6 +157,62 @@ export class SwContentTree {
       }
     }
     return this.SetCursor(target.node, target.offset, oldBookmark !== this.selectedBookmarkName);
+  }
+
+  /** Applies source inline rename through the matching document name owner. @param id - Navigator content identity. @param name - New name. @returns Whether renamed. */
+  public RenameContent(id: string, name: string): boolean {
+    if (this.shell.GetViewOptions().IsReadonly()) return false;
+    const target = this.GetTargets().find(
+      /** Resolves the still attached original fly. @param entry - Current Navigator target. @returns Whether it matches. */
+      (entry) => entry.id === id,
+    );
+    return target?.fly ? RenameFlyFormat(target.fly, name) : this.RenameTable(id, name);
+  }
+
+  /** Reads whether any requested fly row can execute native deletion. @param type - Original frame or image category. @param id - Specific row or whole category. @returns Whether deletion is available. */
+  public CanDeleteFlyContent(type: SwNavigatorFlyType, id?: string): boolean {
+    return this.GetDeletableFlies(type, id).length > 0;
+  }
+
+  /** Runs the original selected-object deletion path, grouping category removal as one action. @param type - Frame or image category. @param id - Optional single row. @returns Whether any object changed. */
+  public DeleteFlyContent(type: SwNavigatorFlyType, id?: string): boolean {
+    const flies = this.GetDeletableFlies(type, id);
+    if (flies.length === 0) return false;
+    const document = this.shell.GetDoc();
+    const history = document.GetUndoManager();
+    return this.shell.RunNotificationTransaction(
+      /** Publishes object removal and caret state together. @returns Whether changed. */
+      () =>
+        document.RunModelTransaction(
+          /** Uses one native undo group for a category. @returns Whether changed. */
+          () => {
+            if (id === undefined)
+              history.StartUndo(type === "frame" ? "Delete Frames" : "Delete Images");
+            let changed = false;
+            try {
+              for (const fly of flies)
+                if (this.shell.GotoFly(fly)) changed = this.shell.DelRight() || changed;
+            } finally {
+              if (id === undefined) history.EndUndo();
+            }
+            return changed;
+          },
+        ),
+    );
+  }
+
+  /** Resolves visible, still admitted native frame formats. @param type - Original category. @param id - Specific row or whole group. @returns Deletable fly owners in tree order. */
+  private GetDeletableFlies(type: SwNavigatorFlyType, id?: string): SwFlyFrameFormat[] {
+    return this.GetTargets().flatMap(
+      /** Keeps only the original requested fly format. @param entry - Live tree row. @returns A deletable format or empty. */
+      (entry) =>
+        entry.type === type &&
+        (id === undefined || id === entry.id) &&
+        entry.fly &&
+        this.shell.CanDeleteFly(entry.fly)
+          ? [entry.fly]
+          : [],
+    );
   }
 
   /** Applies the native Navigator table-name admission before changing the real frame format. @param id - Stable Navigator table identity. @param name - Requested tree label. @returns Whether the table was renamed. */

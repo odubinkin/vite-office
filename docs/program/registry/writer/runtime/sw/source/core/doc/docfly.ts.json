@@ -18,9 +18,12 @@
       "evidence": [
         "apps/office/src/sw/source/core/doc/docfly.ts#GetFlyFrameFormats",
         "apps/office/src/sw/source/uibase/uiview/view-navigation.test.ts#tracks native frame identity and selects the next physical frame",
-        "vendor/libreoffice-reference/sw/source/core/doc/docfly.cxx#SwDoc::GetFlyFrameFormats"
+        "vendor/libreoffice-reference/sw/source/core/doc/docfly.cxx#SwDoc::GetFlyFrameFormats",
+        "apps/office/src/sw/source/core/doc/docfly.ts#RenameFlyFormat",
+        "apps/office/src/sw/source/uibase/uiview/view-navigation.test.ts#renames and deletes native frames and images without replacing",
+        "vendor/libreoffice-reference/sw/source/core/doc/doclay.cxx#SwDoc::SetFlyName"
       ],
-      "justification": "Enumerates connected Writer text frames and graphics from the original fly formats and their content sections.",
+      "justification": "Enumerates connected Writer text frames and graphics from the original fly formats and their content sections. Applies the existing registered frame-name transition with Navigator uniqueness and modification state.",
       "knownViolations": [],
       "localSymbols": [
         "GetFlyFrameFormats"

@@ -3,6 +3,7 @@
  * to the shared SwUndo/SwUndRng infrastructure in pinned LibreOffice undobj.cxx.
  */
 
+import type { SwFlyFrameFormat } from "../layout/atrfrm";
 import { SwRewriter } from "./SwRewriter";
 import { SfxUndoAction } from "../../../../svl/source/undo/undo";
 import { SfxItemSet } from "../../../../svl/source/items/itemset";
@@ -351,6 +352,8 @@ export interface SwUndoRedoContext {
   GetDoc(): SwDoc;
   /** Restores persistent shell cursor and pending attributes. @param state - Stored action endpoint state. @returns Nothing. */
   RestoreCursor(state: SwUndoCursorState): void;
+  /** Restores native fly mode after layout undo. @param format - Restored fly or no object after redo. @returns Nothing. */
+  RestoreFlySelection?(format?: SwFlyFrameFormat): void;
 }
 
 /** Writer action base that brackets its model payload with complete cursor states. */

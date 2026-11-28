@@ -4,6 +4,8 @@ import { SwTable, type SwTableBox, type SwTableFormat } from "../table/swtable";
 import { SwTableNode, SwTableBoxStartNode } from "../docnode/node";
 import { CheckSplitCells } from "./tblsel";
 import type { SwTextNode } from "../txtnode/ndtxt";
+import { GetFlyDeletionSource } from "../undo/undobj1";
+import { isInProtectedTable } from "../crsr/trvltbl";
 import { SwUndoAttrTable } from "../undo/untbl";
 import type { SwUndoCursorState } from "../undo/undobj";
 import { SwTab, type SwTableMousePoint } from "../../../inc/fesh";
@@ -105,6 +107,18 @@ export abstract class SwFEShell extends SwEditShell {
     return changed;
   }
 
+  /** Admits a connected, unprotected fly for native layout removal. @param format - Selected object. @returns Whether the deletion is available. */
+  public CanDeleteFly(format: SwFlyFrameFormat): boolean {
+    const anchor = format.GetAnchor().GetAnchorNode();
+    return (
+      !this.GetViewOptions().IsReadonly() &&
+      !format.GetProtect().IsContentProtected() &&
+      !!anchor &&
+      !isInProtectedTable(anchor) &&
+      GetFlyDeletionSource(format) !== undefined
+    );
+  }
+
   /** Returns from object selection to the retained Writer text cursor. @returns Whether selection changed. */
   public UnselectFrame(): boolean {
     if (!this.ClearFlySelection()) return false;
@@ -114,8 +128,14 @@ export abstract class SwFEShell extends SwEditShell {
 
   /** Selects the connected named fly without moving the text caret. @param format - Native fly owner found by Navigator. @returns Whether the object is selectable. */
   public GotoFly(format: SwFlyFrameFormat): boolean {
+    return (
+      (!this.flyNavigationLayout || !!this.GetFlyPosition(format)) && this.SelectFlyFrame(format)
+    );
+  }
+
+  /** Selects the original connected fly before its pending layout paint. @param format - Selected native fly. @returns Whether the owner is live. */
+  protected SelectFlyFrame(format: SwFlyFrameFormat): boolean {
     if (!this.GetDoc().GetSpzFrameFormats().IsAlive(format)) return false;
-    if (this.flyNavigationLayout && !this.GetFlyPosition(format)) return false;
     this.ClearMark();
     this.selectedFly = format;
     this.UpdateTableCursor(true);

@@ -72,6 +72,14 @@
         {
           "path": "apps/office/src/sw/source/uibase/uiview/view-navigation.test.ts",
           "marker": "projects native table protection and unprotects the named table with undo"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/wrtsh/wrtsh-editing.ts",
+          "marker": "DeleteSelectedFly"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/uiview/view-navigation.test.ts",
+          "marker": "renames and deletes native frames and images without replacing"
         }
       ],
       "upstream": [
@@ -102,6 +110,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/uibase/docvw/edtwin.cxx",
           "marker": "SwEditWin::KeyInput"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/wrtsh/delete.cxx",
+          "marker": "DelSelectedObj"
         }
       ]
     },
@@ -135,7 +147,8 @@
       "Iteration184 removes SwWrtShellEditingPort/SwWrtShellEditingOperations and WriterPasteOperations callback layers. Split shell algorithms accept the actual SwWrtShell identity via erased type-only imports and invoke native cursor/document/history/notification methods directly. Transfer insertion and imported list history call the same actual shell directly; no synthetic editing object, callback port, runtime cycle or new DTO projection. The shell alone supplies its native undo context for sequential initial operations. Existing482 test files and represented algorithm ordering/admission/grouping/attributes/table sections/composition and registered I/O deviations are preserved. No native clipboard/layout/mode/default or semantic-status promotion.",
       "Leaf4586BY removes the fragment-shaped SwUndoReplace dependency. Explicit rich-fragment replacement now composes actual SwUndoDelete/SwUndoInsert into one list command, or uses SwUndoAttr for equal-text formatting changes. Preserve original before/after cursor state and no-op guards without routing imported fragment styling into native string ReplaceText.",
       "Native lifetime checkpoint: logical history/action destructors release unique item, item-set and automatic-style owners on rollback, discard and replacement; temporary fragment snapshots and reduced reset-style handles are balanced in represented editing paths. Real font collection observes undo-held styles until the final owner is discarded. Browser fragment and disconnected-node ID carriers remain explicit bindings, not native SwNodes undo sections or full C++ ABI. Complete UNO/import/cache/temporary-owner closure and native item-instance interning remain unverified; no whole-filter parity promotion.",
-      "Uses native cell read-only state before inserting at the cursor."
+      "Uses native cell read-only state before inserting at the cursor.",
+      "Deletes the selected native fly using the original layout payload."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/uibase/wrtsh/wrtsh1.cxx",

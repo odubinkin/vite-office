@@ -27,7 +27,8 @@
       "Routes directional navigation to original headings, table starts, bookmark ranges and visible annotation fields.",
       "Uses the live table node and cursor eligibility for Navigator traversal and table actions.",
       "Reads named-table protection and invokes the native whole-table unprotect command.",
-      "Exposes actual frame and image formats as stable Navigator entries."
+      "Exposes actual frame and image formats as stable Navigator entries.",
+      "Routes frame and image actions through named native format and object deletion owners."
     ],
     "omittedResponsibilities": [
       "The represented tree serves the active document and the three connected native content families."
@@ -101,6 +102,14 @@
         {
           "path": "apps/office/src/sw/source/uibase/uiview/view-navigation.test.ts",
           "marker": "tracks native frame identity and selects the next physical frame"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/utlui/content.ts",
+          "marker": "DeleteFlyContent"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/uiview/view-navigation.test.ts",
+          "marker": "renames and deletes native frames and images without replacing"
         }
       ],
       "upstream": [

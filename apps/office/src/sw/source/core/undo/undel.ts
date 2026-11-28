@@ -2,7 +2,7 @@
 
 import { RndStdIds } from "../../../../svx/inc/swframetypes";
 import { SwFlyFrameFormat } from "../layout/atrfrm";
-import { GetUndoFlySection } from "./undobj1";
+import { GetFlyDeletionSource, GetUndoFlySection, SwUndoDelLayFormat } from "./undobj1";
 import { SwInsertFlags } from "../../../inc/IDocumentContentOperations";
 import { RES_CHRATR_BEGIN, RES_CHRATR_END, RES_BREAK, RES_PAGEDESC } from "../../../inc/hintids";
 import { SwPaM, SwPosition } from "../crsr/pam";
@@ -299,5 +299,70 @@ export class SwUndoJoinParagraphs extends SwUndo {
     document
       .GetDocumentContentOperationsManager()
       .JoinTextNodes(preceding, this.undoNodes.GetNode(this.removedNodeId));
+  }
+}
+
+/** Connects the retained SwUndoDelLayFormat payload to ordinary Writer shell history. */
+export class SwUndoDeleteFly extends SwUndo {
+  private removed: SwUndoDelLayFormat | undefined;
+
+  /** Records the original cursor and actual selected frame format. @param format - Document fly. @param before - Native cursor state. @returns Nothing. */
+  public constructor(
+    private readonly format: SwFlyFrameFormat,
+    before: SwUndoCursorState,
+  ) {
+    const start = format.GetContent().GetContentIdx()?.GetNode();
+    const first = start && start.GetNodes().at(start.GetIndex() + 1);
+    super(first?.GetGrfNode() ? "Delete Image" : "Delete Frame", before, before);
+  }
+
+  /** Selects the restored fly after its original cursor boundary has been recovered. @param context - Writer undo context. @returns Nothing. */
+  public override UndoWithContext(context: SwUndoRedoContext): void {
+    super.UndoWithContext(context);
+    context.RestoreFlySelection?.(this.format);
+  }
+
+  /** Leaves ordinary caret mode before the recorded object is removed again. @param context - Writer redo context. @returns Nothing. */
+  public override RedoWithContext(context: SwUndoRedoContext): void {
+    context.RestoreFlySelection?.();
+    super.RedoWithContext(context);
+  }
+
+  /** Reconnects the retained section and format before restoring the original cursor. @param context - Writer history context. @returns Nothing. */
+  protected override UndoImpl(context: SwUndoRedoContext): void {
+    this.removed?.Restore();
+    this.removed = undefined;
+    const node = this.format.GetAnchor().GetAnchorNode();
+    if (node)
+      context
+        .GetDoc()
+        .NotifyModelChange({ kind: "node-content-changed", nodeIndex: node.GetIndex() });
+  }
+
+  /** Removes the native fly and parks the text caret at its surviving anchor. @param context - Writer history context. @returns Nothing. */
+  protected override RedoImpl(context: SwUndoRedoContext): void {
+    const source = GetFlyDeletionSource(this.format);
+    const anchor = this.format.GetAnchor();
+    const node = anchor.GetAnchorNode()?.GetTextNode();
+    if (!source || !node)
+      throw new Error("Writer fly deletion requires a connected layout format.");
+    const offset = anchor.GetAnchorContentOffset();
+    this.removed = new SwUndoDelLayFormat(source);
+    const point = new SwPosition(node, Math.min(offset, node.Len()));
+    try {
+      this.SetAfterCursorPosition(point);
+      context
+        .GetDoc()
+        .NotifyModelChange({ kind: "node-content-changed", nodeIndex: node.GetIndex() });
+    } finally {
+      point.Dispose();
+    }
+  }
+
+  /** Releases detached format and section ownership if the history entry expires. @returns Nothing. */
+  public override Dispose(): void {
+    super.Dispose();
+    this.removed?.Dispose();
+    this.removed = undefined;
   }
 }

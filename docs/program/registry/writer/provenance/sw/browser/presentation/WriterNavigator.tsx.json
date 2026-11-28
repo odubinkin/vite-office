@@ -19,7 +19,8 @@
       "Selects the native category corresponding to the Navigate By chooser.",
       "Connects native table selection, properties, inline rename and deletion in the Navigator tree.",
       "Connects Navigator to named-table unprotect through the original content tree.",
-      "Projects the original frame and image Navigator categories."
+      "Projects the original frame and image Navigator categories.",
+      "Connects row rename, deletion and category deletion to the Navigator content tree."
     ],
     "evidence": {
       "local": [
@@ -86,6 +87,14 @@
         {
           "path": "apps/office/e2e/writer-navigator.spec.ts",
           "marker": "selects and traverses actual inline images"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterNavigator.tsx",
+          "marker": "DeleteFlyContent"
+        },
+        {
+          "path": "apps/office/e2e/writer-navigator.spec.ts",
+          "marker": "traverses actual inline images, then renames and deletes them"
         }
       ],
       "upstream": [

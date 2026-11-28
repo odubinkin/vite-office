@@ -376,6 +376,14 @@
         {
           "path": "apps/office/src/sw/source/uibase/uiview/view-navigation.test.ts",
           "marker": "tracks native frame identity and selects the next physical frame"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/wrtsh/wrtsh1.ts",
+          "marker": "DeleteSelectedFly"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/uiview/view-navigation.test.ts",
+          "marker": "renames and deletes native frames and images without replacing"
         }
       ],
       "upstream": [
@@ -626,6 +634,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/uibase/wrtsh/move.cxx",
           "marker": "SwWrtShell::GotoFly"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/wrtsh/delete.cxx",
+          "marker": "DelSelectedObj"
         }
       ]
     },
@@ -685,7 +697,8 @@
       "S3HW1E HTML56: FocusNode now releases its actual temporary SwPosition after SetPaM copies the endpoint, matching native stack lifetime. Original table undo RemoveIdxFromSection/DelNodes must not be replaced by blanket relocation of all unowned content indices; source destruction assertions are preserved. Actual shell/UNO correction and raw SwNodeIndex destruction-correction tests replace the old external raw-content-position lifetime assumption. Whole native module parity remains unverified.",
       "Executes complete table deletion with native selection and undo storage.",
       "Uses native cell read-only state for clipboard, paragraph and composition ingress.",
-      "Returns to ordinary cursor selection when the Writer PaM changes."
+      "Returns to ordinary cursor selection when the Writer PaM changes.",
+      "Routes shell Delete and Backspace to the active object selection."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/uibase/wrtsh/wrtsh1.cxx",

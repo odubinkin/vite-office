@@ -15,7 +15,8 @@
       "Projects the native per-category Display Alphabetically checkbox and omits contextual chapter moves while the outline is sorted.",
       "Projects the native table row and category actions, including deletion sensitivity.",
       "Projects the original Navigator menu sensitivity for protected table cells.",
-      "Projects frame and image tracking menu state from the native tree."
+      "Projects frame and image tracking menu state from the native tree.",
+      "Projects the native frame and image deletion and rename menu placements."
     ],
     "evidence": {
       "local": [
@@ -66,6 +67,14 @@
         {
           "path": "apps/office/e2e/writer-navigator.spec.ts",
           "marker": "selects and traverses actual inline images"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/writer-navigator-menu.ts",
+          "marker": "deleteallimages"
+        },
+        {
+          "path": "apps/office/e2e/writer-navigator.spec.ts",
+          "marker": "traverses actual inline images, then renames and deletes them"
         }
       ],
       "upstream": [
@@ -108,6 +117,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/uiconfig/swriter/ui/navigatorcontextmenu.ui",
           "marker": "STR_IMAGE_TRACKING"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/uiconfig/swriter/ui/navigatorcontextmenu.ui",
+          "marker": "id=\"deleteallimages\""
         }
       ]
     },

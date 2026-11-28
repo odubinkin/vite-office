@@ -11,6 +11,7 @@ import {
 } from "../../core/txtnode/ndtxt";
 import {
   SwUndoDelete,
+  SwUndoDeleteFly,
   SwUndoJoinParagraphs,
   type SwUndoDeleteDirection,
 } from "../../core/undo/undel";
@@ -42,6 +43,24 @@ export interface WriterParagraphIndentValue {
   readonly firstLine: number;
   readonly left: number;
   readonly right: number;
+}
+
+/** Deletes the selected native frame as one Writer action. @param shell - Active Writer shell. @returns Whether a frame was removed. */
+export function DeleteSelectedFly(shell: SwWrtShell): boolean {
+  const format = shell.GetSelectedFlyFrame();
+  if (!format || !shell.CanDeleteFly(format)) return false;
+  const before = shell.CaptureCursorState();
+  try {
+    return shell.RunNotificationTransaction(
+      /** Clears frame mode and delegates destruction and restore to native layout history. @returns Whether removed. */
+      () => {
+        shell.UnselectFrame();
+        return shell.ApplyAction(new SwUndoDeleteFly(format, before));
+      },
+    );
+  } finally {
+    before.pendingCharacterItems.Dispose();
+  }
 }
 
 /** Deletes the current native table as one history action. @param shell - Active Writer shell. @returns Whether the table was removed. */

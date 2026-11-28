@@ -233,8 +233,11 @@ export class BrowserWriterEditWindow {
         if (event.key === "Escape") {
           shell.UnselectFrame();
           event.preventDefault();
-        } else if (event.key === "Backspace" || event.key === "Delete" || event.key === "Enter")
+        } else if (event.key === "Backspace" || event.key === "Delete") {
           event.preventDefault();
+          if (event.key === "Backspace") this.editWindow.DeleteLeft();
+          else this.editWindow.DeleteRight();
+        } else if (event.key === "Enter") event.preventDefault();
         return;
       }
       if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === "a") {

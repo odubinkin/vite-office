@@ -121,3 +121,17 @@ export class SwUndoDelLayFormat {
     this.sectionId = undefined;
   }
 }
+
+/** Finds the exact native floating format or inline marker admitted by layout undo. @param format - Selected frame. @returns Current deletion source. */
+export function GetFlyDeletionSource(
+  format: SwFlyFrameFormat,
+): SwTextFlyCnt | SwFlyFrameFormat | undefined {
+  if (!format.GetDoc().GetSpzFrameFormats().IsAlive(format) || !GetUndoFlySection(format))
+    return undefined;
+  const anchor = format.GetAnchor();
+  const node = anchor.GetAnchorNode()?.GetTextNode();
+  if (!node) return undefined;
+  if (anchor.GetAnchorId() !== RndStdIds.FLY_AS_CHAR) return format;
+  const hint = node.GetpSwpHints()?.GetTextAttrForCharAt(anchor.GetAnchorContentOffset());
+  return hint?.GetAttr().GetFrameFormat() === format ? hint : undefined;
+}

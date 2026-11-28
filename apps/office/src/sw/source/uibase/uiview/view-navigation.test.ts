@@ -377,3 +377,65 @@ it("tracks native frame identity and selects the next physical frame without mov
     session.Close();
   }
 });
+
+it("renames and deletes native frames and images without replacing their model identity", /** Exercises native ownership, protected admission and grouped undo from Navigator. @returns Nothing. */ () => {
+  const session = createWriterDocumentSession();
+  const { view } = session;
+  const shell = view.GetWrtShell();
+  const document = shell.GetDoc();
+  const anchor = new SwPosition(shell.GetActiveParagraph(), 0);
+  const items = new SfxItemSet(document.GetAttrPool(), [[RES_FRMATR_BEGIN, RES_FRMATR_END - 1]]);
+  const range = new SwPaM(anchor);
+  const protect = new SvxProtectItem(RES_PROTECT);
+  try {
+    const first = MakeFlySection(document, RndStdIds.FLY_AT_PARA, anchor, items);
+    const second = MakeFlySection(document, RndStdIds.FLY_AT_PARA, anchor, items);
+    const image = document
+      .GetDocumentContentOperationsManager()
+      .InsertGraphic(
+        range,
+        new Graphic(new Uint8Array([137, 80, 78, 71]), "image/png", new Size(100, 100)),
+      );
+    assert(first);
+    assert(second);
+    first.SetFormatName("One");
+    second.SetFormatName("Two");
+    image.SetFormatName("Picture");
+    const navigator = view.GetNavigator();
+    const frames = navigator.GetContents().find(
+      /** Selects the native frame group. @param group - Navigator group. @returns Whether it contains text frames. */
+      (group) => group.type === "frame",
+    );
+    const entry = frames?.contents[0];
+    assert(entry);
+    expect(navigator.RenameContent(entry.id, "Picture")).toBe(false);
+    expect(navigator.RenameContent(entry.id, "New frame")).toBe(true);
+    expect(document.GetSpzFrameFormats().FindFormatByName("New frame")).toBe(first);
+    const original = first.GetContent().GetContentIdx()?.GetNode();
+    assert(original);
+    protect.SetContentProtect(true);
+    second.SetFormatAttr(protect);
+    expect(navigator.DeleteFlyContent("frame")).toBe(true);
+    expect(document.GetSpzFrameFormats().IsAlive(first)).toBe(false);
+    expect(document.GetSpzFrameFormats().IsAlive(second)).toBe(true);
+    expect(shell.Undo()).toBe(true);
+    expect(first.GetContent().GetContentIdx()?.GetNode()).toBe(original);
+    second.ResetFormatAttr(RES_PROTECT);
+    expect(navigator.DeleteFlyContent("frame")).toBe(true);
+    expect(document.GetSpzFrameFormats().IsAlive(first)).toBe(false);
+    expect(document.GetSpzFrameFormats().IsAlive(second)).toBe(false);
+    expect(shell.Undo()).toBe(true);
+    expect(document.GetSpzFrameFormats().IsAlive(first)).toBe(true);
+    expect(document.GetSpzFrameFormats().IsAlive(second)).toBe(true);
+    expect(shell.Redo()).toBe(true);
+    expect(document.GetSpzFrameFormats().IsAlive(first)).toBe(false);
+    expect(document.GetSpzFrameFormats().IsAlive(second)).toBe(false);
+    expect(document.GetSpzFrameFormats().IsAlive(image)).toBe(true);
+  } finally {
+    protect.Dispose();
+    range.Dispose();
+    items.Dispose();
+    anchor.Dispose();
+    session.Close();
+  }
+});
