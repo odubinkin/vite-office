@@ -1,10 +1,11 @@
 ---
 id: "202611281806-AXJ3M5"
 title: "Connect Calc cell comment presentation and view options"
-status: "DOING"
+result_summary: "Connected Calc comment presentation, View options and the Show Comments command."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 7
+revision: 8
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "output/calc-next/AXJ3M5-verified-types.log"
   findings:
     - "Native note storage, option changes, real menu dispatch, grouped undo and ODS reopen passed together."
-commit: null
+commit:
+  hash: "9ac5b43075b81e9c60bdcbcbba78207ea36fbf86"
+  message: "🧩 AXJ3M5 code: connect Calc cell comment display and visibility"
 comments:
   -
     author: "CODER"
     body: "Start: continue direct-mode task in current checkout."
+  -
+    author: "CODER"
+    body: "Verified: Calc comment markers, temporary help, shown captions and visibility history passed 27 targeted tests and static checks."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "27 focused Calc tests and the declared source, type, provenance and inventory checks passed."
+  -
+    type: "status"
+    at: "2026-11-28T18:20:49.274Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Calc comment markers, temporary help, shown captions and visibility history passed 27 targeted tests and static checks."
 doc_version: 3
-doc_updated_at: "2026-11-28T18:19:07.917Z"
+doc_updated_at: "2026-11-28T18:20:49.274Z"
 doc_updated_by: "CODER"
 description: "Paint existing Calc cell notes using native marker, transient hover and keyboard help, and shown caption semantics. Connect comment indicator and authorship options, the sheet-wide Show Comments command, and ODS view persistence. Preserve distinct formula help, merged and clipped pane geometry, and existing note content, authorship and visibility."
 sections:
