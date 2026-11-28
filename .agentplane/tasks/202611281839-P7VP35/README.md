@@ -1,10 +1,11 @@
 ---
 id: "202611281839-P7VP35"
 title: "Connect native Writer wrap commands for selected frames and images"
-status: "DOING"
+result_summary: "Connected selected fly Wrap, opacity, contour and first-paragraph slot state and commands."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -41,11 +42,16 @@ quality_review:
     - "output/playwright/writer-wrap-final-chromium.log"
   findings:
     - "Original popup order, item transitions, protection admission, native selected-object Undo/Redo and real rendered image height were verified."
-commit: null
+commit:
+  hash: "25eca92d202eefff8c1dcbd970211b47cdbe7053"
+  message: "🧩 P7VP35 code: Connect Writer selected-object wrap commands"
 comments:
   -
     author: "CODER"
     body: "Start: continue direct-mode task in current checkout."
+  -
+    author: "CODER"
+    body: "Verified: selected Writer frame and graphic Wrap commands through native menu resources and original attribute history."
 events:
   -
     type: "status"
@@ -60,8 +66,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "33 affected Writer tests, two Chromium scenarios, two Writer resource tests, TypeScript, Vite build, static checks and scoped provenance passed."
+  -
+    type: "status"
+    at: "2026-11-28T18:50:13.413Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: selected Writer frame and graphic Wrap commands through native menu resources and original attribute history."
 doc_version: 3
-doc_updated_at: "2026-11-28T18:49:12.899Z"
+doc_updated_at: "2026-11-28T18:50:13.414Z"
 doc_updated_by: "CODER"
 description: "Expose the native Writer wrap mode, background, contour and first-paragraph commands through generated menus and selected frame state. Reuse the existing SwFormatSurround, RES_OPAQUE and document format history."
 sections:
