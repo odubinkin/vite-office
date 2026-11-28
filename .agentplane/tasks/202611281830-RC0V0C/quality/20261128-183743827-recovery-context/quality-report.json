@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "task_id": "202611281830-RC0V0C",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-11-28T18:37:43.827Z",
+  "verdict": "pass",
+  "summary": "Native Calc note deletion and restoration are verified.",
+  "evaluated_sha": "9dd7b27354ee76c1c53ba2d8fe1405cdf6f62849",
+  "blueprint_digest": "3aa143b8c1925ec90ae51892d10506ab85e3d82290b27b32f25a23083a0e6787",
+  "findings": [
+    "The real Calc menu, protected and grouped selections, note snapshot ownership and ODS round trip passed."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202611281830-RC0V0C/README.md",
+    "output/calc-next/RC0V0C-tests.log",
+    "output/calc-next/RC0V0C-types.log"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
