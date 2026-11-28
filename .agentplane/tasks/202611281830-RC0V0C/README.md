@@ -1,10 +1,11 @@
 ---
 id: "202611281830-RC0V0C"
 title: "Connect Calc comment deletion and document undo snapshots"
-status: "DOING"
+result_summary: "Connected native note deletion, selected-sheet deletion and complete note restoration in Undo."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 7
+revision: 8
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "output/calc-next/RC0V0C-types.log"
   findings:
     - "The real Calc menu, protected and grouped selections, note snapshot ownership and ODS round trip passed."
-commit: null
+commit:
+  hash: "9dd7b27354ee76c1c53ba2d8fe1405cdf6f62849"
+  message: "🧩 RC0V0C code: connect Calc note deletion and undo snapshots"
 comments:
   -
     author: "CODER"
     body: "Start: continue direct-mode task in current checkout."
+  -
+    author: "CODER"
+    body: "Verified: 26 focused Calc tests and declared static checks passed."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "26 focused Calc scenarios and declared code checks passed."
+  -
+    type: "status"
+    at: "2026-11-28T18:38:51.354Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 26 focused Calc tests and declared static checks passed."
 doc_version: 3
-doc_updated_at: "2026-11-28T18:37:42.313Z"
+doc_updated_at: "2026-11-28T18:38:51.356Z"
 doc_updated_by: "CODER"
 description: "Bind DeleteNote and DeleteAllNotes to the native cell shell and existing selection deletion operations. Complete the Calc note cloning and snapshot path needed for source-aligned Undo and Redo, including rich text, authorship, visibility and thread metadata. Preserve native menu placements, protection and source request behavior."
 sections:
