@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202611281806-AXJ3M5",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-11-28T18:19:21.006Z",
+  "verdict": "pass",
+  "summary": "The approved Calc comment display and visibility slice is verified.",
+  "evaluated_sha": "9ac5b43075b81e9c60bdcbcbba78207ea36fbf86",
+  "blueprint_digest": "7699ae7bbaaf699f12b0280b0fe8b9a17c5797d87ba69faccab4085086d5dfa9",
+  "findings": [
+    "Native note storage, option changes, real menu dispatch, grouped undo and ODS reopen passed together."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202611281806-AXJ3M5/README.md",
+    "output/calc-next/AXJ3M5-verified-tests.log",
+    "output/calc-next/AXJ3M5-verified-types.log"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Browser captions project plain text and the module defaults live in the workbench session."
+  ]
+}
