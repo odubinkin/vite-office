@@ -1,10 +1,11 @@
 ---
 id: "202611281829-SAY0PH"
 title: "Connect Writer Navigator frame and image rename and delete actions"
-status: "DOING"
+result_summary: "Connected Navigator frame and image rename, deletion and selection restoration to the existing layout owners."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -41,11 +42,16 @@ quality_review:
     - "output/playwright/writer-fly-actions-final-chromium.log"
   findings:
     - "Name collisions, protected admission, individual and grouped deletion, native section and selection restoration passed."
-commit: null
+commit:
+  hash: "d84ea675e418a5c9caf54f97000a8705a0844ba4"
+  message: "🧩 SAY0PH code: Connect Writer Navigator fly actions"
 comments:
   -
     author: "CODER"
     body: "Start: continue direct-mode task in current checkout."
+  -
+    author: "CODER"
+    body: "Verified: Writer frame and image names, individual and grouped deletion, and selection restoration through native retained history."
 events:
   -
     type: "status"
@@ -60,8 +66,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "847 affected Writer tests, two Chromium scenarios, TypeScript, Vite build, static checks and scoped provenance passed."
+  -
+    type: "status"
+    at: "2026-11-28T18:37:45.977Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Writer frame and image names, individual and grouped deletion, and selection restoration through native retained history."
 doc_version: 3
-doc_updated_at: "2026-11-28T18:36:36.668Z"
+doc_updated_at: "2026-11-28T18:37:45.978Z"
 doc_updated_by: "CODER"
 description: "Connect native inline rename and individual and category deletion for represented Writer frames and images to existing frame format names and original retained fly removal history. Verify object selection, protection, identity, undo and existing Navigator actions."
 sections:
