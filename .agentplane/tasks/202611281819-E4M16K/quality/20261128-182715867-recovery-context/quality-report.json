@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "task_id": "202611281819-E4M16K",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-11-28T18:27:15.867Z",
+  "verdict": "pass",
+  "summary": "Original Writer frame and graphic owners are selectable through Navigator and directional view slots.",
+  "evaluated_sha": "d3570aa7aaa63653cb04f375b94c67afbfcf5263",
+  "blueprint_digest": "d009d3adfda1d6d78e6ef774aa66d566925c01015b7d75290486e9ae6011424b",
+  "findings": [
+    "Physical ordering, selected object identity, retained text cursor, persisted tracking and native same-height scan were verified."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202611281819-E4M16K/README.md",
+    "output/playwright/writer-fly-navigation-verified.log",
+    "output/playwright/writer-fly-navigation-chromium.log"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
