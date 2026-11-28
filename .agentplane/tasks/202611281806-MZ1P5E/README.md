@@ -1,10 +1,11 @@
 ---
 id: "202611281806-MZ1P5E"
 title: "Connect Writer table cell protection commands and Navigator state"
-status: "DOING"
+result_summary: "Connected native cell protection and named-table unprotect, cursor editing admission and attribute undo."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -41,11 +42,16 @@ quality_review:
     - "output/playwright/writer-protection-chromium.log"
   findings:
     - "Selected and whole-table protection, blocked typing, mixed sensitivity, accessible state, and Undo passed."
-commit: null
+commit:
+  hash: "49d2b1b58652009fbc89d89b23e0ce86e8b9ac36"
+  message: "🧩 MZ1P5E code: Connect Writer table cell protection"
 comments:
   -
     author: "CODER"
     body: "Start: continue direct-mode task in current checkout."
+  -
+    author: "CODER"
+    body: "Verified: Writer table protection commands and Navigator state through focused model and Chromium checks."
 events:
   -
     type: "status"
@@ -60,8 +66,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "56 focused Writer tests, two Chromium scenarios, TypeScript, production build and scoped static and provenance checks passed."
+  -
+    type: "status"
+    at: "2026-11-28T18:17:31.534Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Writer table protection commands and Navigator state through focused model and Chromium checks."
 doc_version: 3
-doc_updated_at: "2026-11-28T18:15:36.665Z"
+doc_updated_at: "2026-11-28T18:17:31.536Z"
 doc_updated_by: "CODER"
 description: "Expose the existing native box protection item and selection through Writer table shell Protect and Unset Cells Read-only commands and the Navigator table protection state and unprotect action. Reuse document table attribute undo and box format ownership, preserve ODT protection and cursor behavior, and verify only affected Writer modules and one browser flow."
 sections:
