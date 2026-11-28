@@ -15,7 +15,12 @@ import { ScCellDiagonalBorders } from "./ScCellDiagonalBorders";
 import { ScCellDataBar } from "./ScCellDataBar";
 import { ScCellIconSet } from "./ScCellIconSet";
 import { handleConditionalFormat } from "../../source/core/data/fillinfo";
-import { ScIndentItem, type ScMergeAttr, type ScMergeFlagAttr } from "../../inc/attrib";
+import {
+  ScIndentItem,
+  type ScMergeAttr,
+  type ScMergeFlagAttr,
+  type ScProtectionAttr,
+} from "../../inc/attrib";
 import type { ScDocument } from "../../inc/document";
 import type { SvxBoxItem } from "../../../editeng/source/items/frmitems";
 import { SvxMarginItem } from "../../../svx/source/items/algitem";
@@ -45,21 +50,20 @@ import {
   type PointerEvent,
   type UIEvent,
 } from "react";
-import type { ScProtectionAttr } from "../../inc/attrib";
 import { ATTR_PROTECTION } from "../../inc/scitems";
-import { text } from "../../../i18nlangtag/source/isolang/isolang.tables";
-import { setSyntaxColor } from "../../source/ui/view/output2";
 import { ViewOption } from "../../inc/viewopti";
 import { CellType, ScInputMode } from "../../inc/global";
 import { FontLineStyle } from "../../../tools/inc/fontenum";
 import { SvxFrameDirection as D } from "../../../editeng/inc/frmdir";
 import type { SvxFrameDirectionItem } from "../../../editeng/source/items/frmitems.direction";
 import { ATTR_BORDER, ATTR_MERGE, ATTR_MERGE_FLAG, ATTR_WRITINGDIR } from "../../inc/scitems";
+import { ScFormulaMark, ScNoteMark } from "./ScCellCornerMarks";
+import { readFormulaHint, useScNoteOverlay } from "./ScNoteOverlay";
 import { ScCellText } from "./ScCellText";
-import { getCellTextLayout } from "../../source/ui/view/output2";
+import { getCellTextLayout, setSyntaxColor } from "../../source/ui/view/output2";
 import { calcCellTextLayoutStyle, cellTypography } from "./calc-cell-text-layout";
 import type { SvxBrushItem } from "../../../editeng/inc/brushitem";
-import { COL_LIGHTBLUE, COL_LIGHTGRAY, type Color } from "../../../tools/inc/color";
+import { COL_LIGHTGRAY, type Color } from "../../../tools/inc/color";
 import { browserColor } from "../../../vcl/browser/color";
 import { ScAddress, ScRange } from "../../inc/address";
 import type { ScSplitPos, ScViewData } from "../../source/ui/inc/viewdata";
@@ -72,6 +76,7 @@ export interface CalcCellPresentation {
 }
 /** Controller contracts corresponding to native grid painting and input routing. */
 export interface ScGridWindowProps {
+  readonly showNoteAuthor?: boolean;
   readonly referenceMode?: boolean;
   readonly referenceRange?: ScRange | null;
   readonly onPointerEnd?: () => void;
@@ -132,7 +137,6 @@ function mergeRange(
     tab,
   );
 }
-
 /** Paints a bounded window of actual view-owned cells and emits platform input intents. @param props - Read-only view and controller bindings. @returns Accessible Calc grid. */
 export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
   const { viewData, viewport, inputMode } = props;
@@ -152,6 +156,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
     row = viewData.GetCurY(),
     tab = viewData.GetTabNumber();
   const document = viewData.GetDocument();
+  const noteOverlay = useScNoteOverlay(editing);
   const table = document.FetchTable(tab) as ScTable;
   const xAxis = new CalcGridAxis(table, viewport, true, document.MaxCol());
   const yAxis = new CalcGridAxis(table, viewport, false, document.MaxRow());
@@ -185,9 +190,11 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
   const options = viewData.GetOptions();
   const showGrid = options.GetOption(ViewOption.GRID) && viewData.GetShowGrid();
   const showFormulaMarks = options.GetOption(ViewOption.FORMULAS_MARKS);
+  const showNoteMarks = options.GetOption(ViewOption.NOTES);
+  const showNoteAuthor = props.showNoteAuthor ?? true;
   const syntaxMode = viewData.IsSyntaxMode();
   const showProtection = syntaxMode && document.IsTabProtected(tab);
-  const sheetRtl = showFormulaMarks && document.IsLayoutRTL(tab);
+  const sheetRtl = document.IsLayoutRTL(tab);
   const headers = viewData.IsHeaderMode();
   const {
     left: headerWidth,
@@ -392,6 +399,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
   }
   const formats = table.GetCondFormList();
   formats.startRendering();
+  const captions: React.JSX.Element[] = [];
   const content = (
     <div className="relative flex min-h-0 flex-1 overflow-hidden text-[13px] text-slate-900">
       <div
@@ -407,7 +415,12 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
           /** Leaves nested editor and header keys with their owners. @param event - Platform key. @returns Nothing. */ (
             event,
           ) => {
-            if (event.target === event.currentTarget) props.onKeyDown(event);
+            if (
+              event.target !== event.currentTarget ||
+              noteOverlay.handleKey(event, activeId, document.GetNote(cursor))
+            )
+              return;
+            props.onKeyDown(event);
           }
         }
         className="min-h-0 flex-1 select-none overflow-auto bg-white text-[13px] text-slate-900 outline-none"
@@ -583,6 +596,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                     )
                       return null;
                     const cell = props.getCell(position);
+                    const note = document.GetNote(position);
                     const pattern = merge
                       ? (document.GetPattern(position) as ScPatternAttr)
                       : visiblePattern;
@@ -606,19 +620,10 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                       syntaxMode || showFormulaMarks
                         ? document.GetCellType(position)
                         : CellType.CELLTYPE_NONE;
-                    let formulaHint: string | undefined;
-                    if (showFormulaMarks && type === CellType.CELLTYPE_FORMULA) {
-                      const expression = document
-                        .GetFormulaCell(position)
-                        ?.GetFormula(document.GetGrammar());
-                      if (expression) {
-                        try {
-                          formulaHint = text(expression) || undefined;
-                        } finally {
-                          expression.dispose();
-                        }
-                      }
-                    }
+                    const formulaHint =
+                      showFormulaMarks && type === CellType.CELLTYPE_FORMULA
+                        ? readFormulaHint(document, position)
+                        : undefined;
                     const {
                       style: fontStyle,
                       outlined,
@@ -663,6 +668,15 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                       ? yAxis.ClipSpan(band, top, height)
                       : cellInsets(band, top, height);
                     const mergeOffset = merge ? top - yAxis.Position(band, r) : 0;
+                    const comment = noteOverlay.cell(
+                      note,
+                      cellId,
+                      showNoteAuthor,
+                      headerWidth,
+                      headerWidth + left + width - clipRight,
+                      headerHeight + top + clipTop,
+                    );
+                    if (comment?.caption) captions.push(comment.caption);
                     const textLayout = getCellTextLayout(document, position, pattern, conditional);
                     const textAlign =
                       ([undefined, "left", "center", "right", "justify", "left"] as const)[
@@ -735,6 +749,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                         aria-colspan={merge ? lastCol - firstCol + 1 : undefined}
                         aria-rowspan={merge ? lastRow - firstRow + 1 : undefined}
                         title={formulaHint}
+                        {...comment?.attributes}
                         aria-selected={selected}
                         aria-label={`${columnLabel(firstCol)}${firstRow + 1}`}
                         // Upstream exposes address and text separately. ARIA composes the address
@@ -758,26 +773,11 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                         {dataBar && <ScCellDataBar info={dataBar} width={width} height={height} />}
                         {iconSet && <ScCellIconSet info={iconSet} />}
                         <ScCellDiagonalBorders pattern={pattern} width={width} height={height} />
+                        {showNoteMarks && note && firstCol === col && firstRow === r && (
+                          <ScNoteMark rtl={sheetRtl} />
+                        )}
                         {formulaHint && !document.ColHidden(firstCol, tab) && (
-                          <span
-                            aria-hidden="true"
-                            data-calc-formula-mark=""
-                            className="pointer-events-none absolute bottom-[2px] z-[1] size-[11px] bg-white"
-                            style={{
-                              left: sheetRtl ? undefined : 0,
-                              right: sheetRtl ? 0 : undefined,
-                              transform: sheetRtl ? "scaleX(-1)" : undefined,
-                              clipPath: "polygon(0 0, 0 100%, 100% 100%)",
-                            }}
-                          >
-                            <span
-                              className="absolute inset-0"
-                              style={{
-                                backgroundColor: browserColor(COL_LIGHTBLUE),
-                                clipPath: "polygon(1px 2px, 1px 10px, 9px 10px)",
-                              }}
-                            />
-                          </span>
+                          <ScFormulaMark rtl={sheetRtl} />
                         )}
                         {props.referenceRange?.Contains(position) && (
                           <div
@@ -852,6 +852,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
           )}
         </div>
       </div>
+      {captions}
       {rowGutter > 0 && rowOutline && props.onOutline && (
         <ScOutlineWindow
           columns={false}

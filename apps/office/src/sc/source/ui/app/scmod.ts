@@ -1,5 +1,5 @@
 /** @fileoverview Original normal-input ScModule reference dispatch;active-view lookup is an explicit browser host borrow. Reference dialogs and edit-command services remain unported. */
-import type { ScTpViewItem } from "../../../inc/viewopti";
+import { ScViewOptions, type ScTpViewItem } from "../../../inc/viewopti";
 import type { ScViewData } from "../inc/viewdata";
 import type { Grammar } from "../../../../formula/inc/grammar";
 import type { ScCalcConfig } from "../../../inc/calcconfig";
@@ -11,6 +11,7 @@ import type { ScDocument } from "../../../inc/document";
 import type { ScInputHandler } from "../inc/inputhdl";
 /** Actual module-owned reference-input receiver,scoped to one browser Calc host rather than a process-global window singleton. */
 export class ScModule {
+  private readonly viewOptions = new ScViewOptions();
   private m_pRefInputHandler: ScInputHandler | null = null;
   /** Borrows the actual active-view lookup. @param activeInput - Active native input handler. @returns Module. */
   constructor(private readonly activeInput: () => ScInputHandler | null) {}
@@ -71,11 +72,17 @@ export class ScModule {
     shell.SetDocumentModified();
     return true;
   }
+  /** Borrows Calc application defaults independently of the document view. @returns Module view defaults. */
+  GetViewOptions(): Readonly<ScViewOptions> {
+    return this.viewOptions;
+  }
   /** Applies the view item to the active view and document. @param shell - Document shell. @param view - Active view. @param item - Changed view item. @returns Whether the item was applied. */
   ModifyViewOptions(shell: ScDocShell, view: ScViewData, item?: ScTpViewItem): boolean {
     if (!item) return false;
     const options = item.GetViewOptions();
-    if (view.GetOptions().equals(options)) return false;
+    const defaultsChanged = !this.viewOptions.equals(options);
+    this.viewOptions.copy_assign(options);
+    if (view.GetOptions().equals(options)) return defaultsChanged;
     view.SetOptions(options);
     shell.GetDocument().SetViewOptions(options);
     shell.SetDocumentModified();

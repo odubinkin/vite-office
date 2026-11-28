@@ -1,4 +1,7 @@
 /** @fileoverview Original view-option slots from scalc.sdi/tabvwsh.sdi,sc.hrc and solar.hrc;browser dispatch retains native request/state owners. */
+import { GetToggleNotesState, ToggleNotes } from "../source/ui/view/cellsh1";
+import type { ScDocShell } from "../source/ui/docshell/docsh";
+import type { ScViewData } from "../source/ui/inc/viewdata";
 import { createCalcNumberFormatSlots } from "./formatsh.numformat";
 import type { SfxSlotState } from "../../sfx2/source/control/bindings";
 import type { SfxRequest } from "../../sfx2/source/control/request";
@@ -17,6 +20,12 @@ export const calcViewCommands = [
   },
   { id: ".uno:ToggleSheetGrid", slotId: 25018, label: "View Grid Lines", option: "grid" },
 ] as const;
+/** Original SID_TOGGLE_NOTES at SID_SVX_START + 1098. */
+export const calcToggleNotesCommand = {
+  id: ".uno:ShowAnnotations",
+  slotId: 11098,
+  label: "Show Comments",
+} as const;
 export const SID_STYLE_APPLY = 5552;
 /** Cell format and selection slots at SID_NEW_SLOTS + 105 and +106. */
 export const SID_SCATTR_CELLPROTECTION = 26676;
@@ -62,6 +71,9 @@ export const FN_PRINT_ENTIRE_SHEET = 21163;
 
 /** Active view contract;the core owns all persistent values. */
 export interface CalcViewCommandTarget {
+  readonly shell: ScDocShell;
+  readonly viewData: ScViewData;
+  SyncSheetView(): void;
   GetCellStyleState(): SfxSlotState;
   GetNumFormatState(slot: number): SfxSlotState;
   ExecuteNumFormat(request: SfxRequest): boolean;
@@ -95,6 +107,18 @@ export function createCalcViewSlots(): SfxSlotDefinition<CalcViewCommandTarget>[
   );
   return [
     ...viewOptions,
+    {
+      commandUrl: calcToggleNotesCommand.id,
+      slotId: calcToggleNotesCommand.slotId,
+      label: calcToggleNotesCommand.label,
+      /** Queries the selected sheets' actual note captions. @param target - Active view. @returns Sfx state. */
+      getState: (target) => GetToggleNotesState(target.viewData),
+      /** Toggles the actual captions in one native operation. @param target - Active view. @param request - Native request. @returns Nothing. */
+      execute: (target, request) => {
+        ToggleNotes(target.viewData, target.shell, request);
+        target.SyncSheetView();
+      },
+    },
     ...createCalcNumberFormatSlots(),
     {
       commandUrl: ".uno:StyleApply",

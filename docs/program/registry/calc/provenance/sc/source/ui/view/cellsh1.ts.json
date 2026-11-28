@@ -1,0 +1,41 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "status": "mapped",
+    "localPath": "apps/office/src/sc/source/ui/view/cellsh1.ts",
+    "localSymbols": [
+      "ToggleNotes",
+      "GetToggleNotesState"
+    ],
+    "upstreamPath": "sc/source/ui/view/cellsh1.cxx",
+    "upstreamSymbols": [
+      "ScCellShell::ExecuteEdit"
+    ],
+    "preservedResponsibilities": [
+      "Reads the selected sheets’ sparse note store and groups the original Show Comments operation in the native undo manager."
+    ],
+    "omittedResponsibilities": [
+      "Other native edit cases and drawing-layer collaboration are outside this leaf."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/view/cellsh1.ts",
+          "marker": "ToggleNotes"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-options.test.tsx",
+          "marker": "shows mixed comment captions"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "case SID_TOGGLE_NOTES:"
+        }
+      ]
+    }
+  }
+}

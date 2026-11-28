@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "mouse-reference-selection",
     "capabilityIds": [
-      "CAP-52bb76b0-ff2d-4a8c-86df-79f033c21d86"
+      "CAP-52bb76b0-ff2d-4a8c-86df-79f033c21d86",
+      "CAP-0d2cd7a8-7d90-4bde-9811-ba3f72d639d3"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -26,7 +27,8 @@
       "justification": "Task77 adds normal unmerged local-reference mouse input using actual ScInputHandler selected UTF16 text,ScModule ordered dispatch,ScViewData reference start/end and ScTabView block/function-set owners. Browser formula pointing precedes Commit and preserves the edit origin;ordinary cell dragging retains the active anchor while headers move their native cursor endpoint. Shift extends;Ctrl adds/subtracts native ScMarkData/ScMultiSel selections. This is bounded source-backed foundation work,not full Calc parity. Merged cells,fill/transfer/move,protected/alternate/split views,reference dialogs,external/3D/matrix calculation,EditEngine and complete VCL painting remain unported. Applies the represented Calculate and Formula items to the document, with the source ordering and recalculation triggers.",
       "knownViolations": [],
       "localSymbols": [
-        "ScModule"
+        "ScModule",
+        "GetViewOptions"
       ],
       "sourceResponsibility": "unverified",
       "upstreamFile": "sc/source/ui/app/scmod.cxx",

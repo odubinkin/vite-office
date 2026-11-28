@@ -72,7 +72,7 @@
           "marker": "setSyntaxColor"
         },
         {
-          "path": "apps/office/src/sc/browser/presentation/ScGridWindow.tsx",
+          "path": "apps/office/src/sc/browser/presentation/ScCellCornerMarks.tsx",
           "marker": "data-calc-formula-mark"
         }
       ],

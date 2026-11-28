@@ -8580,3 +8580,24 @@ Calc retains the shared formatter entry and the original export rule.
 - [Original format key reuse](../../vendor/libreoffice-reference/xmloff/source/style/xmlnumfi.cxx#L1666)
 - [Original title assignment](../../vendor/libreoffice-reference/xmloff/source/style/xmlnumfi.cxx#L1715)
 - [Original title export](../../vendor/libreoffice-reference/xmloff/source/style/xmlnumfe.cxx#L1181)
+
+## CALC-863: Transient comment captions use the application authorship setting
+
+`ScViewData::ReadUserDataSequence` reads `ShowNoteAuthor` into the document
+view. `ScNoteUtil::CreateTempCaption` reads the application configuration for
+`NoteAuthor` when deciding whether to insert the author and date. A document
+can therefore restore its unchecked View control while the temporary caption
+still shows the author under the current application defaults. Applying
+Options updates both owners through `ScModule::ModifyOptions`. Calc keeps
+these two owners separate for the browser module and the document.
+[View settings import](../../vendor/libreoffice-reference/sc/source/ui/view/viewdata.cxx)
+[Temporary caption](../../vendor/libreoffice-reference/sc/source/core/data/postit.cxx)
+
+## CALC-864: A left-clipped merged comment marker still looks up the visible cell
+
+The pinned `ScOutputData::DrawNoteMarks` calls `ExtendOverlapped` in its
+first-visible-column overlap branch. It computes the merged start into local
+coordinates and still calls `GetNote` with the visible column index. A note
+stored on the off-screen anchor is therefore absent from that marker pass.
+Calc admits the marker when the canonical anchor is in the painted pane.
+[Marker paint loop](../../vendor/libreoffice-reference/sc/source/ui/view/output.cxx)

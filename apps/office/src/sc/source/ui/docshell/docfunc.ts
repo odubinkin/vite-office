@@ -20,7 +20,7 @@ import { text } from "../../../../i18nlangtag/source/isolang/isolang.tables";
 import { Color } from "../../../../tools/inc/color";
 import { CreateNames, type ConfirmCreateName } from "./docfunc.names";
 import type { CreateNameFlags } from "../inc/scui_def";
-import { ScUndoPageBreak, ScUndoRangeNames } from "../undo/undocell";
+import { ScUndoPageBreak, ScUndoRangeNames, ScUndoShowHideNote } from "../undo/undocell";
 import { ScUndoTabColor, type ScUndoTabColorInfo } from "../undo/undotab";
 import type { OUStringConstReference } from "../../../../sal/inc/rtl/ustring";
 import { SetNormalStringOperation } from "../operation/SetNormalStringOperation";
@@ -46,6 +46,18 @@ import { ScPatternAttr } from "../../../inc/patattr";
 export class ScDocFunc {
   /** Borrows the actual shell. @param shell - Document owner. @returns Function owner. */
   constructor(private readonly shell: ScDocShell) {}
+
+  /** Moves the existing caption between the hidden and shown layers. @param position - Note address. @param shown - Desired visibility. @returns Whether visibility changed. */
+  ShowNote(position: ScAddress, shown: boolean): boolean {
+    const doc = this.shell.GetDocument();
+    const note = doc.GetNote(position);
+    if (!note || note.IsCaptionShown() === shown) return false;
+    note.ShowCaption(position, shown);
+    this.shell.GetUndoManager().AddUndoAction(new ScUndoShowHideNote(position, shown));
+    doc.FetchTable(position.Tab())?.SetStreamValid(false);
+    this.shell.SetDocumentModified();
+    return true;
+  }
 
   /** Installs native protection and records the actual sheet mutation. @param tab - Original sheet. @param protection - Requested settings. @returns Whether the sheet was present. */
   ProtectSheet(tab: number, protection: ScTableProtection): boolean {

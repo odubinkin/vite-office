@@ -679,6 +679,7 @@ export function CalcWorkbench({
         </div>
         <CalcSheetDock commandSource={source} controller={controller} focusDocument={focusGrid}>
           <ScGridWindow
+            showNoteAuthor={controller.scModule.GetViewOptions().GetOption(ViewOption.NOTEAUTHOR)}
             onOutline={
               /** Routes native outline window controls. @param control - Selected group or level. @returns Nothing. */
               (control) => {

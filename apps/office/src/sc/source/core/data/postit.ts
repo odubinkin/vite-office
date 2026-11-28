@@ -50,7 +50,7 @@ class ScNoteData {
 
   /** Initializes source note data. @param mbShown - Caption visibility. @param caption - Owned caption contents. @returns The initialized ScNoteData instance. */
   constructor(
-    readonly mbShown: boolean,
+    public mbShown: boolean,
     caption: string | EditTextObject,
   ) {
     this.mxInitData = new ScCaptionInitData(caption);
@@ -121,6 +121,12 @@ export class ScPostIt {
   /** Returns the native requested caption visibility. @returns Whether the caption is visible. */
   IsCaptionShown(): boolean {
     return this.maNoteData.mbShown;
+  }
+
+  /** Updates the visibility of the caption owned by the note. @param position - Cell address. @param shown - Desired visibility. @returns Nothing. */
+  ShowCaption(position: ScAddress, shown: boolean): void {
+    void position;
+    this.maNoteData.mbShown = shown;
   }
 
   /** Borrows the lazy rich text object. @returns Edit text, if present. */

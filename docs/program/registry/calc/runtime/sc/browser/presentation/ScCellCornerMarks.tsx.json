@@ -1,0 +1,34 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/browser/presentation/ScCellCornerMarks.tsx",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "cell-metadata",
+    "capabilityIds": [
+      "CAP-0d2cd7a8-7d90-4bde-9811-ba3f72d639d3",
+      "CAP-bcb73c6a-178b-4e5e-b348-1b3183bdb882"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/browser/presentation/ScCellCornerMarks.tsx",
+        "apps/office/src/sc/browser/presentation/calc-options.test.tsx"
+      ],
+      "justification": "Paints separate native-positioned comment and formula corner indicators in CSS pixels.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScNoteMark",
+        "ScFormulaMark"
+      ],
+      "sourceResponsibility": "browser-owned",
+      "upstreamFile": null,
+      "upstreamSymbols": []
+    }
+  }
+}

@@ -305,3 +305,39 @@ export class ScUndoRangeNames extends SfxUndoAction<ScDocShell> {
     return "Edit range names";
   }
 }
+
+/** Original history action for visibility of an existing comment caption. */
+export class ScUndoShowHideNote extends SfxUndoAction<ScDocShell> {
+  private readonly maPos: ScAddress;
+
+  /** Captures the address and command direction. @param position - Native note address. @param shown - New visibility. @returns History action. */
+  constructor(
+    position: ScAddress,
+    private readonly shown: boolean,
+  ) {
+    super();
+    this.maPos = new ScAddress(position);
+  }
+
+  /** Restores the previous visibility. @param shell - Document owner. @returns Nothing. */
+  override UndoWithContext(shell: ScDocShell): void {
+    this.Change(shell, !this.shown);
+  }
+
+  /** Reapplies the requested visibility. @param shell - Document owner. @returns Nothing. */
+  override RedoWithContext(shell: ScDocShell): void {
+    this.Change(shell, this.shown);
+  }
+
+  /** Replays the visibility and invalidates the serialized sheet. @param shell - Document owner. @param shown - Desired visibility. @returns Nothing. */
+  private Change(shell: ScDocShell, shown: boolean): void {
+    const doc = shell.GetDocument();
+    doc.GetNote(this.maPos)?.ShowCaption(this.maPos, shown);
+    doc.FetchTable(this.maPos.Tab())?.SetStreamValid(false);
+  }
+
+  /** Returns the original undo caption. @returns Caption. */
+  override GetComment(): string {
+    return this.shown ? "Show Comment" : "Hide Comment";
+  }
+}

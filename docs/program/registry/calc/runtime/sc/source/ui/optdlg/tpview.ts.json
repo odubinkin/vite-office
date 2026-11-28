@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "document-view-options",
     "capabilityIds": [
-      "CAP-bcb73c6a-178b-4e5e-b348-1b3183bdb882"
+      "CAP-bcb73c6a-178b-4e5e-b348-1b3183bdb882",
+      "CAP-0d2cd7a8-7d90-4bde-9811-ba3f72d639d3"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -23,7 +24,8 @@
       "justification": "Copies the active ScViewOptions for the represented Display controls and supplies the changed view value to ScModule when accepted.",
       "knownViolations": [],
       "localSymbols": [
-        "ScTpContentOptions"
+        "ScTpContentOptions",
+        "viewDisplayOptions"
       ],
       "sourceResponsibility": "unverified",
       "upstreamFile": "sc/source/ui/optdlg/tpview.cxx",
