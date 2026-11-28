@@ -1,10 +1,11 @@
 ---
 id: "202611281841-0M0WYW"
 title: "Connect Calc comment insertion and inline caption editing"
-status: "DOING"
+result_summary: "Connected Calc comment insertion and editing in the grid, with native note slots and document undo."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 7
+revision: 8
 origin:
   system: "manual"
 depends_on: []
@@ -42,11 +43,16 @@ quality_review:
   findings:
     - "Cursor admission, typed argument targeting, caption completion, empty text, Undo/Redo, preserved rich spans and ODS round trip are exercised."
     - "The changed Office and Calc registry files pass the recorded static checks. CALC-898 documents native typed replacement behavior."
-commit: null
+commit:
+  hash: "076da4d1c9ae683c1ec2b6827ae31dc9112c841d"
+  message: "🧩 0M0WYW code: connect Calc inline comment editing"
 comments:
   -
     author: "CODER"
     body: "Start: continue direct-mode task in current checkout."
+  -
+    author: "CODER"
+    body: "Verified: inline insert and edit commands, typed note arguments, protection, note history, rich spans and ODS round trip. 25 focused tests and the declared static checks passed."
 events:
   -
     type: "status"
@@ -61,8 +67,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "25 focused tests in six modules passed with one worker. Office types, scoped lint, format and JSDoc, Calc registry and scoped provenance, module boundaries, file size and routing passed. Implementation 076da4d1c9ae."
+  -
+    type: "status"
+    at: "2026-11-28T18:51:23.918Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: inline insert and edit commands, typed note arguments, protection, note history, rich spans and ODS round trip. 25 focused tests and the declared static checks passed."
 doc_version: 3
-doc_updated_at: "2026-11-28T18:50:11.802Z"
+doc_updated_at: "2026-11-28T18:51:23.919Z"
 doc_updated_by: "CODER"
 description: "Bind InsertAnnotation and EditAnnotation to the native grid caption editor and typed ReplaceNote path. Share actual note ownership, editability, stamp, drawing-independent undo snapshots, existing menu placements and resilient browser focus. Preserve existing rich caption text values and comment metadata where the native edit path retains them."
 sections:
