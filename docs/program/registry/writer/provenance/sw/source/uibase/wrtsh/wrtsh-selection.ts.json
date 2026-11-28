@@ -32,6 +32,14 @@
         {
           "path": "apps/office/e2e/writer-headline-selection.spec.ts",
           "marker": "Writer native table range"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/wrtsh/wrtsh-selection.ts",
+          "marker": "GetSelectedFlyFrame"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/shells/native-frame-wrap.test.ts",
+          "marker": "dispatches native wrap for the selected image"
         }
       ],
       "upstream": [
@@ -74,6 +82,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/layout/trvlfrm.cxx",
           "marker": "pTab->IsFollow() && pTab->IsInHeadline"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/wrtsh/wrtsh1.cxx",
+          "marker": "SwWrtShell::GetSelectionType"
         }
       ]
     },
@@ -86,7 +98,8 @@
     ],
     "preservedResponsibilities": [
       "Iteration168 gives list-kind and continuation operations to existing SwTextShell, retaining their bounded semantics while removing the old list-owner forwarding. SwListShell current-point GetNumLevel state preserves native MAXLEVEL10 sentinel and independent whole-range execution rejection. Represented SwWrtShell SelectionType requires actual rule, list membership and non-NONE level format; SwView conditionally places list shell below text shell using cached selection flags and TableCell masking. Source-owned registry/query splits retain the1000-line gate without compatibility wrappers or new models. Actual native, mounted DOM and Chromium cases cover the bounded flow. Other selection contexts, table row-column subtypes, native framework/layout/readonly gates and full core/UI/list/table behavior remain unverified; prior semantic/default/classification/IO deviations and evidence are preserved.",
-      "Iteration174 restores represented flat same-table cross-cell cursor admission and repeated headline restrictions through existing owners. Native moving/fixed endpoints, selected boxes and ordinary cell history are preserved; selected original boxes do not paint on repeated headline copies. Actual native, mounted and Chromium cases cover bounded behavior. Full nested/merged/rowspan/split rows/cross-table/vertical/RTL/protection/frame/core/UI parity remains unverified; states/defaults/classes/IO exceptions and prior evidence preserved."
+      "Iteration174 restores represented flat same-table cross-cell cursor admission and repeated headline restrictions through existing owners. Native moving/fixed endpoints, selected boxes and ordinary cell history are preserved; selected original boxes do not paint on repeated headline copies. Actual native, mounted and Chromium cases cover bounded behavior. Full nested/merged/rowspan/split rows/cross-table/vertical/RTL/protection/frame/core/UI parity remains unverified; states/defaults/classes/IO exceptions and prior evidence preserved.",
+      "Reports native graphical or text-frame selection before ordinary text selection."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/uibase/wrtsh/wrtsh1.cxx",

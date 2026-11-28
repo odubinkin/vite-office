@@ -415,6 +415,15 @@ export class BrowserWriterEditWindow {
       event.preventDefault();
       return true;
     }
+    if (event.target instanceof Element && event.target.closest("[data-writer-object-selected]")) {
+      const handled = this.editWindow.ContextMenu(
+        undefined,
+        /** Presents the native object context shelf. @param name - Native popup resource. @returns Nothing. */
+        (name) => execute(name, { x: event.clientX, y: event.clientY }),
+      );
+      if (handled) event.preventDefault();
+      return handled;
+    }
     const doc = this.environment.document;
     const caret = getBrowserWriterCaretFromPoint(
       {
@@ -455,7 +464,8 @@ export class BrowserWriterEditWindow {
       !((event.key === "ContextMenu" && !event.shiftKey) || (event.key === "F10" && event.shiftKey))
     )
       return false;
-    this.SynchronizeSelection();
+    const object = event.currentTarget.querySelector("[data-writer-object-selected]");
+    if (!object) this.SynchronizeSelection();
     const selection = this.environment.getSelection();
     const range =
       selection !== null && selection.focusNode !== null
@@ -468,7 +478,10 @@ export class BrowserWriterEditWindow {
       );
       range.collapse(true);
     }
-    const rect = range?.getBoundingClientRect?.() ?? event.currentTarget.getBoundingClientRect();
+    const rect =
+      object?.getBoundingClientRect() ??
+      range?.getBoundingClientRect?.() ??
+      event.currentTarget.getBoundingClientRect();
     this.editWindow.ContextMenu(
       undefined,
       /** Uses device geometry only at final presentation. @param name - Original resource. @returns Nothing. */

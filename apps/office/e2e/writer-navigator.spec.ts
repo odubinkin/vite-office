@@ -636,3 +636,44 @@ test("Writer Navigator selects and traverses actual inline images, then renames 
   await undo.click();
   await expect(images).toHaveCount(2);
 });
+
+test("Writer uses the selected image Wrap menu and native undo", /** Exercises the original graphic popup and real layout. @param fixtures - Browser fixtures. @param fixtures.page - Writer page. @returns Completion. */ async ({
+  page,
+}) => {
+  const fixture = fileURLToPath(
+    new URL(
+      "../../../vendor/libreoffice-reference/sw/qa/extras/ooxmlexport/data/tdf134114_allowOverlap.docx",
+      import.meta.url,
+    ),
+  );
+  await page.goto("/writer");
+  await page.getByRole("button", { name: "Open", exact: true }).click();
+  await page.getByRole("tab", { name: "On computer" }).click();
+  await page.getByLabel("Browse").setInputFiles(fixture);
+  const picture = page.locator("[data-writer-graphic-fly]").first();
+  await expect(picture.getByRole("img")).toBeVisible({ timeout: 20000 });
+  const name = await picture.getAttribute("data-writer-graphic-fly");
+  await page.keyboard.press("F5");
+  const navigator = page.getByRole("dialog", { name: "Navigator", exact: true });
+  await navigator.getByRole("treeitem", { name: name ?? "", exact: true }).dblclick();
+  await expect(picture).toHaveAttribute("data-writer-object-selected", "");
+  const menu = page.getByRole("menu", { name: "Writer context menu" });
+  await page.keyboard.press("Shift+F10");
+  const wrap = menu.getByRole("menuitem", { name: "Wrap", exact: true });
+  await wrap.focus();
+  await wrap.press("ArrowRight");
+  const none = page.getByRole("menuitemcheckbox", { name: "None", exact: true });
+  await none.click();
+  await expect(picture).not.toHaveCSS("height", "0px");
+  await page.keyboard.press("Shift+F10");
+  await wrap.focus();
+  await wrap.press("ArrowRight");
+  await expect(none).toHaveAttribute("aria-checked", "true");
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Escape");
+  await page
+    .getByRole("toolbar", { name: "Writer standard toolbar" })
+    .getByRole("button", { name: "Undo", exact: true })
+    .click();
+  await expect(picture).toHaveCSS("height", "0px");
+});

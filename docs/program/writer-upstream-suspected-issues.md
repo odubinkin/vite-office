@@ -6664,3 +6664,25 @@ navigation, when both lie at the same height. Writer preserves this
 choice for represented fly objects.
 
 - [Original filter and same-height rescan](../../vendor/libreoffice-reference/sw/source/core/frmedt/feshview.cxx#L1671)
+
+### WRITER-796 — In Background can place a fly in front of text on the first click
+
+The checked state requires both Through wrap and false opacity.
+The command sets Through wrap and reverses the existing opacity
+regardless of the previous wrap mode. A fly with another wrap mode
+and false opacity displays an unchecked In Background command.
+Activating it selects Through with true opacity. Writer preserves
+this state transition.
+
+- [Original wrap toggle state and mutation](../../vendor/libreoffice-reference/sw/source/uibase/shells/basesh.cxx#L2358)
+
+### WRITER-797 — Renaming a fly can disconnect earlier format undo from that object
+
+The native format-attribute undo records a fly's name and kind, then
+looks it up under the recorded name during undo. Renaming a fly changes
+the name in the format registry and marks the document modified without
+adding a rename action. Earlier format undo can then miss the renamed
+fly. Writer preserves the native lookup.
+
+- [Original format history lookup](../../vendor/libreoffice-reference/sw/source/core/undo/unattr.cxx#L304)
+- [Original fly rename](../../vendor/libreoffice-reference/sw/source/core/doc/doclay.cxx#L1433)

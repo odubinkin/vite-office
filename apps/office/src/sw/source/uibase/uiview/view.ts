@@ -27,6 +27,7 @@ import {
 import { SwPostItMgr } from "../docvw/PostItMgr";
 import { SwEditWin } from "../docvw/edtwin";
 import { SwAnnotationShell } from "../shells/annotsh";
+import { SwFlyCommandShell } from "../shells/basesh";
 import { SwTableShell } from "../shells/tabsh";
 import { SwNavigationElement } from "../ribbar/workctrl";
 import { GetNavigationPage, type SwNavigationViewport } from "./viewmdi";
@@ -64,6 +65,8 @@ export class SwView {
   private readonly viewCommandShell: SwViewCommandShell;
   private readonly annotationShell: SwAnnotationShell;
   private readonly tableShell: SwTableShell;
+  private readonly frameShell: SwFlyCommandShell;
+  private readonly graphicShell: SwFlyCommandShell;
   private readonly viewOptions: SwViewOption;
   private readonly wrtShell: SwWrtShell;
   private readonly navigator: SwContentTree;
@@ -131,6 +134,8 @@ export class SwView {
     );
     this.viewCommandShell = new SwViewCommandShell(this);
     this.tableShell = new SwTableShell(this.wrtShell);
+    this.frameShell = new SwFlyCommandShell(this.wrtShell, "frame");
+    this.graphicShell = new SwFlyCommandShell(this.wrtShell, "graphic");
     this.wrtShellSubscription = this.wrtShell.Subscribe(
       /** Converts typed Writer hints into dispatcher dependency invalidation. @param hint - Typed Writer hint. @returns Nothing. */ (
         hint,
@@ -155,7 +160,7 @@ export class SwView {
     if (this.frame !== undefined) throw new Error("SwView is already attached to an SfxViewFrame.");
     this.frame = frame;
   }
-  /** Selects the annotation shell or the represented native text/list/table stack. @returns Nothing. */
+  /** Selects the native annotation, fly or text/list/table dispatch shell. @returns Nothing. */
   public SelectShell(): void {
     if (this.frame === undefined || this.frame.GetActiveView() !== this) return;
     const selectionType = this.postItMgr.GetActiveField()
@@ -166,14 +171,22 @@ export class SwView {
     const dispatcher = this.frame.GetDispatcher(),
       annotation = this.annotationShell.GetShell(),
       table = this.tableShell.GetCommandShell(),
+      graphic = this.graphicShell.GetCommandShell(),
+      frame = this.frameShell.GetCommandShell(),
       list = this.wrtShell.GetListShell().GetCommandShell(),
       text = this.wrtShell.GetCommandShell();
     dispatcher.Pop(annotation);
+    dispatcher.Pop(graphic);
+    dispatcher.Pop(frame);
     dispatcher.Pop(table);
     dispatcher.Pop(text);
     dispatcher.Pop(list);
     if (selectionType === SelectionType.PostIt) {
       dispatcher.Push(annotation);
+      return;
+    }
+    if (selectionType === SelectionType.Frame || selectionType === SelectionType.Graphic) {
+      dispatcher.Push(selectionType === SelectionType.Frame ? frame : graphic);
       return;
     }
     if ((selectionType & SelectionType.NumberList) !== 0) dispatcher.Push(list);

@@ -27,6 +27,7 @@ interface CommandSpec {
   readonly browserSlotId?: number;
   readonly commandUrl: string;
   readonly internalLabel?: string;
+  readonly popupLabelProperty?: "ContextLabel";
   readonly showsDialog?: boolean;
   readonly semantics?: "action" | "check" | "radio";
   readonly sourceUrl?: string;
@@ -149,6 +150,15 @@ const specs: readonly CommandSpec[] = [
   { commandUrl: ".uno:StyleUpdateByExample" },
   { commandUrl: ".uno:FormatPaintbrush", semantics: "check" },
   { commandUrl: ".uno:TableDialog", showsDialog: true },
+  { commandUrl: ".uno:WrapOff", semantics: "check" },
+  { commandUrl: ".uno:WrapOn", semantics: "check" },
+  { commandUrl: ".uno:WrapIdeal", semantics: "check" },
+  { commandUrl: ".uno:WrapLeft", semantics: "check" },
+  { commandUrl: ".uno:WrapRight", semantics: "check" },
+  { commandUrl: ".uno:WrapThrough", semantics: "check" },
+  { commandUrl: ".uno:WrapThroughTransparencyToggle", semantics: "check" },
+  { commandUrl: ".uno:WrapContour", semantics: "check", popupLabelProperty: "ContextLabel" },
+  { commandUrl: ".uno:WrapAnchorOnly", semantics: "check" },
   { commandUrl: ".uno:DeleteTable" },
   { commandUrl: ".uno:Protect" },
   { commandUrl: ".uno:UnsetCellsReadOnly" },
@@ -253,6 +263,15 @@ const commandAliases = {
   formatPaintbrush: ".uno:FormatPaintbrush",
   clearDirectFormatting: ".uno:ResetAttributes",
   tableDialog: ".uno:TableDialog",
+  wrapOff: ".uno:WrapOff",
+  wrapOn: ".uno:WrapOn",
+  wrapIdeal: ".uno:WrapIdeal",
+  wrapLeft: ".uno:WrapLeft",
+  wrapRight: ".uno:WrapRight",
+  wrapThrough: ".uno:WrapThrough",
+  wrapThroughToggle: ".uno:WrapThroughTransparencyToggle",
+  wrapContour: ".uno:WrapContour",
+  wrapAnchorOnly: ".uno:WrapAnchorOnly",
   deleteTable: ".uno:DeleteTable",
   protectCells: ".uno:Protect",
   unprotectCells: ".uno:UnsetCellsReadOnly",
@@ -385,6 +404,15 @@ const commandCapabilities: Readonly<Record<string, `CAP-${string}`>> = {
   ".uno:Underline": "CAP-0109",
   ".uno:UnderlineSingle": "CAP-0109",
   ".uno:TableDialog": "CAP-0137",
+  ".uno:WrapOff": "CAP-0112",
+  ".uno:WrapOn": "CAP-0112",
+  ".uno:WrapIdeal": "CAP-0112",
+  ".uno:WrapLeft": "CAP-0112",
+  ".uno:WrapRight": "CAP-0112",
+  ".uno:WrapThrough": "CAP-0112",
+  ".uno:WrapThroughTransparencyToggle": "CAP-0112",
+  ".uno:WrapContour": "CAP-0112",
+  ".uno:WrapAnchorOnly": "CAP-0112",
   ".uno:DeleteTable": "CAP-0137",
   ".uno:Protect": "CAP-0137",
   ".uno:UnsetCellsReadOnly": "CAP-0137",
@@ -500,6 +528,8 @@ const resourcePaths = [
   "sw/uiconfig/swriter/popupmenu/text.xml",
   "sw/uiconfig/swriter/popupmenu/table.xml",
   "sw/uiconfig/swriter/toolbar/tableobjectbar.xml",
+  "sw/uiconfig/swriter/popupmenu/frame.xml",
+  "sw/uiconfig/swriter/popupmenu/graphic.xml",
 ] as const;
 
 const sdiPaths = ["sw/sdi/swriter.sdi", "sfx2/sdi/sfx.sdi", "svx/sdi/svx.sdi"] as const;
@@ -554,7 +584,12 @@ const commands = Object.fromEntries(
         findEnglishLabel(spec.commandUrl, genericCommands, writerCommands);
       const popupLabel =
         spec.browserLabel === undefined
-          ? findEnglishLabelProperty(spec.commandUrl, "PopupLabel", genericCommands, writerCommands)
+          ? findEnglishLabelProperty(
+              spec.commandUrl,
+              spec.popupLabelProperty ?? "PopupLabel",
+              genericCommands,
+              writerCommands,
+            )
           : undefined;
       const shortcuts =
         spec.browserLabel === undefined
@@ -639,6 +674,8 @@ const surfaces = {
   numobjectbar: resourceGraphs[resourcePaths[3]]?.nodes ?? [],
   popupText: resourceGraphs[resourcePaths[4]]?.nodes ?? [],
   popupTable: resourceGraphs[resourcePaths[5]]?.nodes ?? [],
+  popupFrame: resourceGraphs[resourcePaths[7]]?.nodes ?? [],
+  popupGraphic: resourceGraphs[resourcePaths[8]]?.nodes ?? [],
   standardbar: resourceGraphs[resourcePaths[1]]?.nodes ?? [],
   textobjectbar: resourceGraphs[resourcePaths[2]]?.nodes ?? [],
   tableobjectbar: resourceGraphs[resourcePaths[6]]?.nodes ?? [],

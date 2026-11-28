@@ -1,4 +1,5 @@
 /** @fileoverview Implements direct character and paragraph attribute undo from pinned LibreOffice unattr.cxx. */
+import { SwFlyFrameFormat } from "../layout/atrfrm";
 import { SfxItemIter } from "../../../../svl/inc/itemiter";
 import { SwClient, type SwModify } from "../../../inc/calbck";
 import type { SwModelHint } from "../../../inc/hints";
@@ -613,6 +614,7 @@ export class SwUndoFormatAttr extends SfxUndoAction<SwUndoRedoContext> {
     } finally {
       helper.Dispose();
     }
+    if (format instanceof SwFlyFrameFormat) context.RestoreFlySelection?.(format);
   }
   /** Original represented name lookup branches over real family tables. Volatile table/section/box node-index capture, fly-anchor restore and draw-selection responsibilities remain unported. @param document - Actual document. @returns Actual named owner or absence. */
   private GetFormat(document: SwDoc): SwFormat | undefined {

@@ -14,7 +14,8 @@
     ],
     "preservedResponsibilities": [
       "Enumerates connected Writer text frames and graphics from the original fly formats and their content sections.",
-      "Applies the existing registered frame-name transition with Navigator uniqueness and modification state."
+      "Applies the existing registered frame-name transition with Navigator uniqueness and modification state.",
+      "Applies the native fly wrap items with original format attribute undo capture."
     ],
     "omittedResponsibilities": [
       "OLE objects, shape-owned text boxes and anchors outside the represented Writer layout are outside this navigation slice."
@@ -36,6 +37,14 @@
         {
           "path": "apps/office/src/sw/source/uibase/uiview/view-navigation.test.ts",
           "marker": "renames and deletes native frames and images without replacing"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/doc/docfly.ts",
+          "marker": "SetFlyWrapAttr"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/shells/native-frame-wrap.test.ts",
+          "marker": "dispatches native wrap for the selected image"
         }
       ],
       "upstream": [
@@ -46,6 +55,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/doc/doclay.cxx",
           "marker": "SwDoc::SetFlyName"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/docfly.cxx",
+          "marker": "SwDoc::SetFlyFrameAttr"
         }
       ]
     }

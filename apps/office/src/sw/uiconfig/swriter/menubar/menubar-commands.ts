@@ -135,6 +135,11 @@ export const writerMenuCommandIds = writerMenuPlacements.flatMap(
 const writerPopupPlacements = new Map<string, readonly WriterMenuItemPlacement[]>([
   ["text", adaptItems(generated.surfaces.popupText as unknown as readonly GeneratedMenuNode[])],
   ["table", adaptItems(generated.surfaces.popupTable as unknown as readonly GeneratedMenuNode[])],
+  ["frame", adaptItems(generated.surfaces.popupFrame as unknown as readonly GeneratedMenuNode[])],
+  [
+    "graphic",
+    adaptItems(generated.surfaces.popupGraphic as unknown as readonly GeneratedMenuNode[]),
+  ],
 ]);
 
 /** Resolves an original interface resource name without inventing a fallback for missing registrations. @param resourceName - Original native popup resource. @returns Generated supported placements, or no registered graph. */

@@ -108,3 +108,26 @@ it("an unregistered overlay keeps the original text owner while moving body/cell
   }
   expect(names).toEqual(["text", "table", "text"]);
 });
+
+it("frame and graphic Wrap popups retain the original command order", /** Checks the generated supported fragment of the real Writer popup resource. @returns Nothing. */ () => {
+  const c = WRITER_COMMAND_IDS;
+  for (const resource of ["frame", "graphic"]) {
+    const root = getWriterPopupMenuPlacements(resource);
+    const wrap = root?.find(
+      /** Finds the source Wrap resource in the popup. @param item - Original placement. @returns Whether it is Wrap. */
+      (item) => item.kind === "submenu" && item.id === "wrapmenu",
+    );
+    if (wrap?.kind !== "submenu") throw Error("Missing native Wrap popup");
+    expect(ids(wrap.items)).toEqual([
+      c.wrapOff,
+      c.wrapOn,
+      c.wrapIdeal,
+      c.wrapLeft,
+      c.wrapRight,
+      c.wrapThrough,
+      c.wrapThroughToggle,
+      c.wrapContour,
+      c.wrapAnchorOnly,
+    ]);
+  }
+});

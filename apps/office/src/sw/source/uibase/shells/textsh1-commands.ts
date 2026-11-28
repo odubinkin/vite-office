@@ -1,4 +1,5 @@
 /** @fileoverview Keeps native textsh1 command registration under the mandatory source-size limit. */
+import { createWriterHistorySlots } from "./basesh";
 import { SfxBoolItem } from "../../../../svl/inc/eitem";
 import { SwNumRuleItem } from "../../core/para/paratr";
 import { GetNumRuleFromPool, GetParagraphListStyleNames } from "../../core/doc/poolfmt-num";
@@ -320,22 +321,7 @@ export function createWriterTextCommandRegistry(
         /** Reads native preceding-list search availability. @returns Whether eligible. */ () =>
           target.CanContinueNumbering(),
     },
-    {
-      capabilityId: "CAP-0102",
-      /** Restores the previous history state. @returns Whether navigation occurred. */
-      execute: (): boolean => target.Undo(),
-      id: WRITER_COMMAND_IDS.undo,
-      /** Reads Undo availability. @returns Whether Undo is enabled. */
-      isEnabled: (): boolean => target.CanUndo(),
-    },
-    {
-      capabilityId: "CAP-0102",
-      /** Restores the following history state. @returns Whether navigation occurred. */
-      execute: (): boolean => target.Redo(),
-      id: WRITER_COMMAND_IDS.redo,
-      /** Reads Redo availability. @returns Whether Redo is enabled. */
-      isEnabled: (): boolean => target.CanRedo(),
-    },
+    ...createWriterHistorySlots(target),
     {
       id: WRITER_COMMAND_IDS.strikeout,
       capabilityId: "CAP-0109",

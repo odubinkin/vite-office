@@ -1,4 +1,6 @@
 /** @fileoverview Enumerates the original connected text and graphic fly formats from docfly.cxx. */
+import type { SfxItemSet } from "../../../../svl/source/items/itemset";
+import { SwUndoFormatAttrHelper } from "../undo/unattr";
 import type { SwDoc } from "./doc";
 import { SwFlyFrameFormat } from "../layout/atrfrm";
 import type { SwTextNode } from "../txtnode/ndtxt";
@@ -48,4 +50,22 @@ export function RenameFlyFormat(format: SwFlyFrameFormat, name: string): boolean
       return true;
     },
   );
+}
+
+/** Applies admitted native fly wrap items and captures the original format notification for history. @param format - Selected fly. @param items - Native surround and opaque items. @returns Whether the format changed. */
+export function SetFlyWrapAttr(format: SwFlyFrameFormat, items: SfxItemSet): boolean {
+  const document = format.GetDoc();
+  const undo = document.GetUndoManager();
+  const helper = undo.DoesUndo() ? new SwUndoFormatAttrHelper(format) : undefined;
+  try {
+    if (!format.SetFormatAttrSet(items)) return false;
+    const action = helper?.ReleaseUndo();
+    if (action) undo.AddUndoAction(action);
+    const anchor = format.GetAnchor().GetAnchorNode();
+    if (anchor)
+      document.NotifyModelChange({ kind: "node-content-changed", nodeIndex: anchor.GetIndex() });
+    return true;
+  } finally {
+    helper?.Dispose();
+  }
 }
