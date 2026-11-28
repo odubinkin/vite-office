@@ -8,16 +8,19 @@
     "localSymbols": [
       "ToggleNotes",
       "GetToggleNotesState",
-      "ExecuteNoteVisibility"
+      "ExecuteNoteVisibility",
+      "ExecuteDeleteNotes"
     ],
     "upstreamPath": "sc/source/ui/view/cellsh1.cxx",
     "upstreamSymbols": [
       "ScCellShell::ExecuteEdit",
-      "case FID_NOTE_VISIBLE:"
+      "case FID_NOTE_VISIBLE:",
+      "case SID_DELETE_NOTE:"
     ],
     "preservedResponsibilities": [
       "Reads the selected sheets’ sparse note store and groups the original Show Comments operation in the native undo manager.",
-      "Dispatches native cursor, range and selected-sheet note visibility with original completion and undo grouping."
+      "Dispatches native cursor, range and selected-sheet note visibility with original completion and undo grouping.",
+      "Dispatches note-only deletion for the cursor, marks and selected sheets."
     ],
     "omittedResponsibilities": [
       "Other native edit cases and drawing-layer collaboration are outside this leaf."
@@ -39,6 +42,14 @@
         {
           "path": "apps/office/src/sc/source/ui/view/comment-visibility.test.ts",
           "marker": "preserves the first-range-sheet protection lookup"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/cellsh1.ts",
+          "marker": "ExecuteDeleteNotes"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/comment-delete.test.ts",
+          "marker": "retains full note ownership across native cursor deletion"
         }
       ],
       "upstream": [
@@ -49,6 +60,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
           "marker": "case FID_NOTE_VISIBLE:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "case SID_DELETE_NOTE:"
         }
       ]
     }

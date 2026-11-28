@@ -98,11 +98,11 @@
       "docs": [
         {
           "path": "docs/program/calc-upstream-suspected-issues.md",
-          "marker": "CALC-863"
+          "marker": "CALC-893"
         },
         {
           "path": "docs/program/calc-upstream-suspected-issues.md",
-          "marker": "CALC-865"
+          "marker": "CALC-895"
         }
       ]
     },

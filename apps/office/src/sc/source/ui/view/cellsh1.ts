@@ -2,7 +2,15 @@
 import type { SfxSlotState } from "../../../../sfx2/source/control/bindings";
 import type { SfxRequest } from "../../../../sfx2/source/control/request";
 import { SfxBoolItem } from "../../../../svl/source/items/cenumitm";
-import { ScAddress } from "../../../inc/address";
+import { SfxStringItem } from "../../../../svl/source/items/stritem";
+import { SID_ATTR_POSTIT_ID } from "../../../../svx/inc/svxids";
+import { toUInt32 } from "../../../../o3tl/inc/string_view";
+import { unicode } from "../../../../i18nlangtag/source/isolang/isolang.tables";
+import { ScAddress, ScRange } from "../../../inc/address";
+import { ScRangeList } from "../../../inc/rangelst";
+import { ScMarkData } from "../../../inc/markdata";
+import { InsertDeleteFlags } from "../../../inc/global";
+import type { ScTabViewShell } from "../inc/tabvwsh";
 import type { ScDocument } from "../../../inc/document";
 import type { NoteEntry } from "../../../inc/postit";
 import type { ScDocShell } from "../docshell/docsh";
@@ -148,4 +156,70 @@ export function ExecuteNoteVisibility(
   showNotes(shell, notes, show, false);
   if (notes.length) request.Done();
   else request.Ignore();
+}
+
+/** Reads the native Delete Comment or Delete All Comments state. @param view - Active view. @param all - Whole selected sheets. @returns Native slot state. */
+export function GetDeleteNotesState(view: ScViewData, all: boolean): SfxSlotState {
+  if (all) return { enabled: selectedNotes(view).length > 0 };
+  const doc = view.GetDocument();
+  const marks = view.GetMarkData();
+  if (marks.IsMarked() || marks.IsMultiMarked()) {
+    if (!doc.IsSelectionEditable(marks)) return { enabled: false };
+    const entries: NoteEntry[] = [];
+    doc.GetNotesInRange(marks.GetMarkedRanges(), entries);
+    return { enabled: entries.length > 0 };
+  }
+  const pos = cursorAddress(view);
+  return { enabled: noteEditable(doc, pos) && doc.HasNote(pos) };
+}
+
+/** Selects an existing note addressed by the native post-it ID argument. @param view - Active view shell. @param value - Nonempty original ID. @returns Nothing. */
+function SetTabNoAndCursor(view: ScTabViewShell, value: string): void {
+  const doc = view.GetViewData().GetDocument();
+  const native = unicode(value);
+  let id: number;
+  try {
+    id = toUInt32(native.subView(0));
+  } finally {
+    native.dispose();
+  }
+  for (let tab = 0; tab < doc.GetTableCount(); tab++) {
+    const notes: NoteEntry[] = [];
+    doc.GetAllNoteEntries(tab, notes);
+    const entry = notes.find(
+      /** Compares the actual session note ID. @param note - Candidate entry. @returns Whether it matches. */
+      (note) => note.mpNote.GetId() === id,
+    );
+    if (!entry) continue;
+    view.SetTabNo(tab);
+    view.SetCursor(entry.maPos.Col(), entry.maPos.Row());
+    return;
+  }
+}
+
+/** Routes note-only deletion through the actual marked document operations. @param view - Active view shell. @param shell - Document shell. @param request - Native request. @param all - Whole selected sheets. @returns Nothing. */
+export function ExecuteDeleteNotes(
+  view: ScTabViewShell,
+  shell: ScDocShell,
+  request: SfxRequest,
+  all: boolean,
+): void {
+  if (!all) {
+    const item = request.GetArgs().find(
+      /** Finds the native note ID slot when provided. @param candidate - Pooled item. @returns Whether this is the native ID item. */
+      (candidate) => candidate.Which() === SID_ATTR_POSTIT_ID,
+    );
+    if (item instanceof SfxStringItem && item.GetValue()) SetTabNoAndCursor(view, item.GetValue());
+    view.DeleteContents(InsertDeleteFlags.NOTE);
+    request.Done();
+    return;
+  }
+  const data = view.GetViewData();
+  const doc = data.GetDocument();
+  const ranges = new ScRangeList();
+  for (const tab of data.GetMarkData().GetSelectedTabs())
+    ranges.push_back(new ScRange(0, 0, tab, doc.MaxCol(), doc.MaxRow(), tab));
+  const marks = new ScMarkData(doc.GetSheetLimits());
+  marks.MarkFromRangeList(ranges, true);
+  shell.GetDocFunc().DeleteContents(marks, InsertDeleteFlags.NOTE, true, false);
 }

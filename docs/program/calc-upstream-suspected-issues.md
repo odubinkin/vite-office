@@ -8581,7 +8581,7 @@ Calc retains the shared formatter entry and the original export rule.
 - [Original title assignment](../../vendor/libreoffice-reference/xmloff/source/style/xmlnumfi.cxx#L1715)
 - [Original title export](../../vendor/libreoffice-reference/xmloff/source/style/xmlnumfe.cxx#L1181)
 
-## CALC-863: Transient comment captions use the application authorship setting
+## CALC-893: Transient comment captions use the application authorship setting
 
 `ScViewData::ReadUserDataSequence` reads `ShowNoteAuthor` into the document
 view. `ScNoteUtil::CreateTempCaption` reads the application configuration for
@@ -8593,7 +8593,7 @@ these two owners separate for the browser module and the document.
 [View settings import](../../vendor/libreoffice-reference/sc/source/ui/view/viewdata.cxx)
 [Temporary caption](../../vendor/libreoffice-reference/sc/source/core/data/postit.cxx)
 
-## CALC-864: A left-clipped merged comment marker still looks up the visible cell
+## CALC-894: A left-clipped merged comment marker still looks up the visible cell
 
 The pinned `ScOutputData::DrawNoteMarks` calls `ExtendOverlapped` in its
 first-visible-column overlap branch. It computes the merged start into local
@@ -8602,7 +8602,7 @@ stored on the off-screen anchor is therefore absent from that marker pass.
 Calc admits the marker when the canonical anchor is in the painted pane.
 [Marker paint loop](../../vendor/libreoffice-reference/sc/source/ui/view/output.cxx)
 
-## CALC-865: Marked comment visibility checks the range's first sheet during execution
+## CALC-895: Marked comment visibility checks the range's first sheet during execution
 
 When a mark spans sheets, the state query for Show Comment and Hide Comment
 checks editability on each note's own sheet. The execution case finds the
@@ -8612,7 +8612,7 @@ also admit a later protected note. Calc preserves both native lookups.
 [Cell-shell state](../../vendor/libreoffice-reference/sc/source/ui/view/cellsh.cxx)
 [Cell-shell execution](../../vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx)
 
-## CALC-866: Direct and marked comment commands complete the native request differently
+## CALC-896: Direct and marked comment commands complete the native request differently
 
 Show Comment and Hide Comment can change a cursor caption without calling
 `Done` in the cell shell. Their marked path calls `Done` when it visits an
@@ -8621,3 +8621,11 @@ The whole-sheet explicit commands also leave the request open. Calc keeps
 these outcomes in the cell-shell methods and leaves outer dispatch completion
 with Sfx.
 [Cell-shell execution](../../vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx)
+
+## CALC-897: An unmatched comment ID leaves the current selection as the deletion target
+
+The pinned Delete Comment case calls `SetTabNoAndCursor` when the request
+has a nonempty comment ID. If the lookup fails, the helper leaves the sheet
+and cursor in place. The subsequent note-only deletion then uses the
+current selection. Calc preserves the original lookup and dispatch order.
+[Cell-shell request](../../vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx)

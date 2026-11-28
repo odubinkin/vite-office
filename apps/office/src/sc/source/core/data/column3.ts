@@ -1,4 +1,5 @@
 /** @fileoverview Original column3.cxx GroupFormulaCells functor and whole-column regrouping over actual typed storage. */
+import { CopyCellNotesToDocument } from "./column2";
 import { SvNumberFormatter } from "../../../../svl/source/numbers/zforlist";
 import type { SetFormulaDirtyContext } from "../../../inc/refupdatecontext";
 import type { ScRange } from "../../../inc/address";
@@ -544,6 +545,7 @@ export function CopyToColumn(
       }
     } else this["pAttrArray"].CopyArea(first, last, 0, target["pAttrArray"]);
   }
+  if (flags & InsertDeleteFlags.NOTE) CopyCellNotesToDocument.call(this, first, last, target);
   if (!content) return;
   const pool =
       this.GetDoc().GetPool() === target.GetDoc().GetPool()

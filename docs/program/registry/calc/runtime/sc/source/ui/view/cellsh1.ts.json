@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "cell-metadata",
     "capabilityIds": [
-      "CAP-0d2cd7a8-7d90-4bde-9811-ba3f72d639d3"
+      "CAP-0d2cd7a8-7d90-4bde-9811-ba3f72d639d3",
+      "CAP-64820c30-3696-47d3-a134-24fda6138a00"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -19,20 +20,23 @@
         "apps/office/src/sc/source/ui/view/cellsh1.ts",
         "apps/office/src/sc/browser/presentation/calc-options.test.tsx",
         "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
-        "apps/office/src/sc/source/ui/view/comment-visibility.test.ts"
+        "apps/office/src/sc/source/ui/view/comment-visibility.test.ts",
+        "apps/office/src/sc/source/ui/view/comment-delete.test.ts"
       ],
       "justification": "Reads the selected sheets’ sparse note store and groups the original Show Comments operation in the native undo manager.",
       "knownViolations": [],
       "localSymbols": [
         "ToggleNotes",
         "GetToggleNotesState",
-        "ExecuteNoteVisibility"
+        "ExecuteNoteVisibility",
+        "ExecuteDeleteNotes"
       ],
       "sourceResponsibility": "unverified",
       "upstreamFile": "sc/source/ui/view/cellsh1.cxx",
       "upstreamSymbols": [
         "ScCellShell::ExecuteEdit",
-        "case FID_NOTE_VISIBLE:"
+        "case FID_NOTE_VISIBLE:",
+        "case SID_DELETE_NOTE:"
       ]
     }
   }

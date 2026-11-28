@@ -175,6 +175,28 @@ export class ScPostIt {
     this.mpThreadedCommentData = data;
   }
 
+  /** Copies an owned note record for document snapshots and caption restoration. @returns Independently owned note with the original ID. */
+  Clone(): ScPostIt {
+    const init = this.maNoteData.mxInitData;
+    const clone = new ScPostIt(
+      this.IsCaptionShown(),
+      init.mxEditTextObject?.Clone() ?? init.maSimpleText,
+      this.mnPostItId,
+    );
+    clone.SetAuthor(this.GetAuthor());
+    clone.SetDate(this.GetDate());
+    const thread = this.GetThreadedCommentData();
+    if (thread) {
+      const copy = new ScThreadedCommentData();
+      Object.assign(copy.maRoot, thread.maRoot);
+      for (const reply of thread.maReplies)
+        copy.maReplies.push(Object.assign(new ScThreadedCommentEntry(), reply));
+      copy.mbDone = thread.mbDone;
+      clone.SetThreadedCommentData(copy);
+    }
+    return clone;
+  }
+
   /** Releases the native edit payload when the note leaves storage. @returns Nothing. */
   Dispose(): void {
     const init = this.maNoteData.mxInitData;

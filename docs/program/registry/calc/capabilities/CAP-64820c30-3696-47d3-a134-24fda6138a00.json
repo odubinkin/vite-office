@@ -1,0 +1,99 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-64820c30-3696-47d3-a134-24fda6138a00",
+    "capabilityId": "CAP-64820c30-3696-47d3-a134-24fda6138a00",
+    "suite": "calc",
+    "subsystem": "cell-metadata",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc note deletion and document undo snapshots",
+    "assertions": [
+      "Deletes only comments on the addressed cursor or marked range, or all comments in the selected sheets.",
+      "Captures native note clones in the existing undo document and restores text, metadata and visibility.",
+      "Native cell context and Sheet menu commands share the same deletion ownership."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "The represented owned caption text and metadata preserve comment contents without a native drawing-object lifetime."
+    },
+    "gaps": [
+      "LibreOfficeKit notifications and Sdr caption geometry are outside this port."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "case SID_DELETE_NOTE:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "case FID_DELETE_ALL_NOTES:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/postit.cxx",
+          "marker": "ScPostIt::Clone"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table2.cxx",
+          "marker": "ScTable::CopyCaptionsToTable"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/ucalc.cxx",
+          "marker": "testNoteContainsNotesInRange"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/ucalc.cxx",
+          "marker": "testNoteLifeCycle"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/menubar/menubar.xml",
+          "marker": ".uno:DeleteAllNotes"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/source/ui/view/cellsh1.ts",
+          "marker": "ExecuteDeleteNotes"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/column2.ts",
+          "marker": "CopyCellNotesToDocument"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/source/ui/view/comment-delete.test.ts",
+          "marker": "retains full note ownership across native cursor deletion"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-options.test.tsx",
+          "marker": "deletes comments through the Calc cell popup and Sheet submenu"
+        }
+      ],
+      "docs": [
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-897"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-state",
+    "atomicOperation": "calc-note-delete",
+    "scopeLimitations": [
+      "Covers classic and represented threaded comment contents on the selected cells and sheets."
+    ]
+  }
+}

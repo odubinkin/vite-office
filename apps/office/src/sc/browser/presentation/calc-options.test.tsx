@@ -391,3 +391,45 @@ it("shows and hides selected comments from the original cell popup", /** Exercis
     reopened.Dispose();
   }
 });
+
+it("deletes comments through the Calc cell popup and Sheet submenu with reversible ODS state", /** Verifies both native menu placements, selection and history. @returns Completion. */ async () => {
+  const controller = mount();
+  const shell = controller.shell;
+  const doc = shell.GetDocument();
+  const first = new ScAddress(0, 0, 0);
+  const second = new ScAddress(1, 0, 0);
+  act(
+    /** Seeds shown and hidden notes alongside a normal scalar. @returns Nothing. */ () => {
+      doc.SetValue(first, 42);
+      doc.SetNote(first, new ScPostIt(true, "First marker"));
+      doc.SetNote(second, new ScPostIt(false, "Second marker"));
+      controller.SyncSheetView();
+    },
+  );
+  const cell = screen.getByRole("gridcell", { name: /^A1 42$/u });
+  fireEvent.contextMenu(cell);
+  const popup = within(screen.getByRole("menu", { name: "Calc cell context menu" }));
+  fireEvent.click(popup.getByRole("menuitem", { name: "Delete Comment" }));
+  expect(screen.queryByRole("note")).toBeNull();
+  expect(doc.HasNote(first)).toBe(false);
+  expect(doc.HasNote(second)).toBe(true);
+  expect(doc.GetValue(first)).toBe(42);
+  fireEvent.click(screen.getByRole("button", { name: /^Undo$/u }));
+  expect(screen.getByRole("note")).toHaveTextContent("First marker");
+
+  fireEvent.click(screen.getByRole("menuitem", { name: /^Sheet$/u }));
+  fireEvent.click(screen.getByRole("menuitem", { name: "Cell Comments" }));
+  fireEvent.click(screen.getByRole("menuitem", { name: "Delete All Comments" }));
+  expect(doc.HasNote(first)).toBe(false);
+  expect(doc.HasNote(second)).toBe(false);
+  fireEvent.click(screen.getByRole("button", { name: /^Undo$/u }));
+
+  const reopened = await readOdsDocument(await shell.SerializeOds());
+  try {
+    expect(reopened.GetNote(first)?.IsCaptionShown()).toBe(true);
+    expect(reopened.GetNote(second)?.GetText()).toBe("Second marker");
+    expect(reopened.GetValue(first)).toBe(42);
+  } finally {
+    reopened.Dispose();
+  }
+});

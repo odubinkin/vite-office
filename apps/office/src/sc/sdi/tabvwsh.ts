@@ -1,12 +1,15 @@
 /** @fileoverview Original view-option slots from scalc.sdi/tabvwsh.sdi,sc.hrc and solar.hrc;browser dispatch retains native request/state owners. */
 import {
   ExecuteNoteVisibility,
+  ExecuteDeleteNotes,
+  GetDeleteNotesState,
   GetNoteVisibilityState,
   GetToggleNotesState,
   ToggleNotes,
   type ScNoteVisibility,
 } from "../source/ui/view/cellsh1";
 import type { ScDocShell } from "../source/ui/docshell/docsh";
+import type { ScTabViewShell } from "../source/ui/inc/tabvwsh";
 import type { ScViewData } from "../source/ui/inc/viewdata";
 import { createCalcNumberFormatSlots } from "./formatsh.numformat";
 import type { SfxSlotState } from "../../sfx2/source/control/bindings";
@@ -45,6 +48,12 @@ export const calcNoteVisibilityCommands = [
   label: string;
   kind: ScNoteVisibility;
 }[];
+
+/** Original SID_DELETE_NOTE and FID_DELETE_ALL_NOTES IDs. */
+export const calcNoteDeleteCommands = [
+  { id: ".uno:DeleteNote", slotId: 26491, label: "Delete Comment", all: false },
+  { id: ".uno:DeleteAllNotes", slotId: 26675, label: "Delete All Comments", all: true },
+] as const;
 
 export const SID_STYLE_APPLY = 5552;
 /** Cell format and selection slots at SID_NEW_SLOTS + 105 and +106. */
@@ -93,6 +102,7 @@ export const FN_PRINT_ENTIRE_SHEET = 21163;
 export interface CalcViewCommandTarget {
   readonly shell: ScDocShell;
   readonly viewData: ScViewData;
+  GetViewShell(): ScTabViewShell;
   SyncSheetView(): void;
   GetCellStyleState(): SfxSlotState;
   GetNumFormatState(slot: number): SfxSlotState;
@@ -150,6 +160,21 @@ export function createCalcViewSlots(): SfxSlotDefinition<CalcViewCommandTarget>[
         /** Dispatches the original request and updates the browser view. @param target - Active view. @param request - Sfx request. @returns Nothing. */
         execute: (target, request) => {
           ExecuteNoteVisibility(target.viewData, target.shell, request, command.kind);
+          target.SyncSheetView();
+        },
+      }),
+    ),
+    ...calcNoteDeleteCommands.map<SfxSlotDefinition<CalcViewCommandTarget>>(
+      /** Registers one native deletion slot. @param command - Slot descriptor. @returns Bound command. */
+      (command) => ({
+        commandUrl: command.id,
+        slotId: command.slotId,
+        label: command.label,
+        /** Reads the source eligibility. @param target - Active Calc view. @returns Native state. */
+        getState: (target) => GetDeleteNotesState(target.viewData, command.all),
+        /** Executes native note deletion and publishes the updated grid. @param target - Active Calc view. @param request - Original request. @returns Nothing. */
+        execute: (target, request) => {
+          ExecuteDeleteNotes(target.GetViewShell(), target.shell, request, command.all);
           target.SyncSheetView();
         },
       }),

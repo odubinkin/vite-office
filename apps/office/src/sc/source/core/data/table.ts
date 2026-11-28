@@ -465,6 +465,7 @@ export class ScTable {
     )
       for (let col = firstCol; col <= lastCol; col++)
         (this.aCol[col] as ScColumn).DeleteArea(firstRow, lastRow, flags);
+    this.SetStreamValid(false);
   }
   /** Original table2 single-item assignment validates coordinates before allocation. @param col - Column. @param row - Row. @param attr - Actual item. @returns Nothing. */
   ApplyAttr(col: number, row: number, attr: SfxPoolItem): void {
@@ -488,6 +489,7 @@ export class ScTable {
   /** Original DeleteSelection traverses allocated columns only and forwards the native broadcast policy. @param flags - Native deletion flags. @param marks - Actual native marks. @param broadcast - Original defaulttrue. @returns Nothing. */
   DeleteSelection(flags: InsertDeleteFlags, marks: ScMarkData, broadcast = true): void {
     for (const column of this.aCol) column.DeleteSelection(flags, marks, broadcast);
+    this.SetStreamValid(false);
   }
   /** Original multi-column spans clamp to allocated columns and retain sparse storage. @param state - Selection accumulator. @param marks - Actual marks. @param deep - Include inherited items. @returns Nothing. */
   MergeSelectionPattern(state: ScMergePatternState, marks: ScMarkData, deep: boolean): void {
