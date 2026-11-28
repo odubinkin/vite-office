@@ -1,9 +1,15 @@
 /** @fileoverview Calc cell-shell commands over the selected sheets' comment captions. */
 import type { SfxSlotState } from "../../../../sfx2/source/control/bindings";
+import { SfxUnoAnyItem } from "../../../../sfx2/source/view/frame";
 import type { SfxRequest } from "../../../../sfx2/source/control/request";
 import { SfxBoolItem } from "../../../../svl/source/items/cenumitm";
 import { SfxStringItem } from "../../../../svl/source/items/stritem";
-import { SID_ATTR_POSTIT_ID } from "../../../../svx/inc/svxids";
+import {
+  SID_ATTR_POSTIT_AUTHOR,
+  SID_ATTR_POSTIT_DATE,
+  SID_ATTR_POSTIT_ID,
+  SID_ATTR_POSTIT_TEXT,
+} from "../../../../svx/inc/svxids";
 import { toUInt32 } from "../../../../o3tl/inc/string_view";
 import { unicode } from "../../../../i18nlangtag/source/isolang/isolang.tables";
 import { ScAddress, ScRange } from "../../../inc/address";
@@ -222,4 +228,50 @@ export function ExecuteDeleteNotes(
   const marks = new ScMarkData(doc.GetSheetLimits());
   marks.MarkFromRangeList(ranges, true);
   shell.GetDocFunc().DeleteContents(marks, InsertDeleteFlags.NOTE, true, false);
+}
+
+/** Reads native Insert Comment and Edit Comment eligibility at the cursor. @param view - Current view. @param edit - Editing an existing note. @returns Slot state. */
+export function GetEditNoteState(view: ScViewData, edit: boolean): SfxSlotState {
+  const doc = view.GetDocument();
+  const position = cursorAddress(view);
+  return { enabled: doc.HasNote(position) === edit && noteEditable(doc, position) };
+}
+
+/** Reads the corresponding typed string item or the browser's named UNO payload. @param request - Slot request. @param which - Native Which ID. @param name - UNO parameter name. @returns Optional argument. */
+function noteArgument(request: SfxRequest, which: number, name: string): string | undefined {
+  for (const item of request.GetArgs()) {
+    if (item instanceof SfxStringItem && item.Which() === which) return item.GetValue();
+    if (item instanceof SfxUnoAnyItem) {
+      const payload = item.GetValue();
+      if (payload && typeof payload === "object" && name in payload) {
+        const value = (payload as Record<string, unknown>)[name];
+        if (typeof value === "string") return value;
+      }
+    }
+  }
+  return undefined;
+}
+
+/** Opens the native caption editor or replaces caption text via typed command arguments. @param view - Active shell. @param shell - Actual document owner. @param request - Source request. @returns Nothing. */
+export function ExecuteEditNote(
+  view: ScTabViewShell,
+  shell: ScDocShell,
+  request: SfxRequest,
+): void {
+  const data = view.GetViewData();
+  const value = noteArgument(request, SID_ATTR_POSTIT_TEXT, "Text");
+  if (value === undefined) view.noteEditor.Open(shell, cursorAddress(data));
+  else {
+    const id = noteArgument(request, SID_ATTR_POSTIT_ID, "Id");
+    if (id) SetTabNoAndCursor(view, id);
+    shell
+      .GetDocFunc()
+      .ReplaceNote(
+        cursorAddress(data),
+        value,
+        noteArgument(request, SID_ATTR_POSTIT_AUTHOR, "Author"),
+        noteArgument(request, SID_ATTR_POSTIT_DATE, "Date"),
+      );
+  }
+  request.Done();
 }

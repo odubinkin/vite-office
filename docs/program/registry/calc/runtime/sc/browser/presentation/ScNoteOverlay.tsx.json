@@ -9,7 +9,8 @@
     "subsystem": "cell-metadata",
     "capabilityIds": [
       "CAP-0d2cd7a8-7d90-4bde-9811-ba3f72d639d3",
-      "CAP-bcb73c6a-178b-4e5e-b348-1b3183bdb882"
+      "CAP-bcb73c6a-178b-4e5e-b348-1b3183bdb882",
+      "CAP-86484811-79a4-4d70-a41d-4aa66ba85573"
     ],
     "semantic": {
       "behaviorStatus": "unverified",

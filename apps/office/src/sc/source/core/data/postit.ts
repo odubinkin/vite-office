@@ -155,6 +155,14 @@ export class ScPostIt {
     init.maSimpleText = value;
   }
 
+  /** Transfers the edited caption object into the existing note. @param object - Owned edit text. @returns Nothing. */
+  SetEditTextObject(object: EditTextObject): void {
+    const init = this.maNoteData.mxInitData;
+    init.mxEditTextObject?.dispose();
+    init.mxEditTextObject = object;
+    init.maSimpleText = "";
+  }
+
   /** Indicates whether this note has been resolved. @returns Resolved state. */
   IsResolved(): boolean {
     return this.mpThreadedCommentData?.mbDone ?? false;

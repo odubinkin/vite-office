@@ -433,3 +433,40 @@ it("deletes comments through the Calc cell popup and Sheet submenu with reversib
     reopened.Dispose();
   }
 });
+
+it("inserts and edits Calc comments in the actual grid caption", /** Uses native menu slots, focus transitions, Undo and ODS reopen. @returns Completion. */ async () => {
+  const controller = mount();
+  const shell = controller.shell;
+  const address = new ScAddress(0, 0, 0);
+  const doc = shell.GetDocument();
+  /** Opens the original popup for the marked cell. @returns Popup queries. */
+  function context() {
+    fireEvent.contextMenu(screen.getByRole("gridcell", { name: "A1" }));
+    return within(screen.getByRole("menu", { name: "Calc cell context menu" }));
+  }
+  fireEvent.click(context().getByRole("menuitem", { name: "Insert Comment" }));
+  const editor = screen.getByRole("textbox", { name: "Comment text" });
+  expect(editor).toHaveFocus();
+  fireEvent.change(editor, { target: { value: "First line\nSecond line" } });
+  fireEvent.keyDown(editor, { key: "Escape" });
+  expect(screen.queryByRole("textbox", { name: "Comment text" })).toBeNull();
+  expect(screen.getByRole("grid")).toHaveFocus();
+  expect(doc.GetNote(address)?.GetText()).toBe("First line\nSecond line");
+
+  fireEvent.click(context().getByRole("menuitem", { name: "Edit Comment" }));
+  const existing = screen.getByRole("textbox", { name: "Comment text" });
+  expect(existing).toHaveValue("First line\nSecond line");
+  fireEvent.change(existing, { target: { value: "" } });
+  fireEvent.blur(existing);
+  expect(doc.HasNote(address)).toBe(false);
+  fireEvent.click(screen.getByRole("button", { name: /^Undo$/u }));
+  expect(doc.GetNote(address)?.GetText()).toBe("First line\nSecond line");
+
+  const reopened = await readOdsDocument(await shell.SerializeOds());
+  try {
+    expect(reopened.GetNote(address)?.GetText()).toBe("First line\nSecond line");
+    expect(reopened.GetNote(address)?.IsCaptionShown()).toBe(false);
+  } finally {
+    reopened.Dispose();
+  }
+});

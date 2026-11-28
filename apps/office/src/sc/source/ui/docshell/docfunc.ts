@@ -23,6 +23,7 @@ import type { CreateNameFlags } from "../inc/scui_def";
 import { ScUndoPageBreak, ScUndoRangeNames, ScUndoShowHideNote } from "../undo/undocell";
 import { ScUndoTabColor, type ScUndoTabColorInfo } from "../undo/undotab";
 import type { OUStringConstReference } from "../../../../sal/inc/rtl/ustring";
+import { ReplaceNoteTextOperation } from "../operation/ReplaceNoteTextOperation";
 import { SetNormalStringOperation } from "../operation/SetNormalStringOperation";
 import { SetFormulaOperation } from "../operation/SetFormulaOperation";
 import type { ScFormulaCell } from "../../../inc/formulacell";
@@ -57,6 +58,17 @@ export class ScDocFunc {
     doc.FetchTable(position.Tab())?.SetStreamValid(false);
     this.shell.SetDocumentModified();
     return true;
+  }
+
+  /** Executes native typed note replacement. @param position - Note cell. @param value - Replacement text. @param author - Optional author. @param date - Optional date. @param api - API request. @returns Whether applied. */
+  ReplaceNote(
+    position: ScAddress,
+    value: string,
+    author?: string,
+    date?: string,
+    api = false,
+  ): boolean {
+    return new ReplaceNoteTextOperation(this.shell, position, value, author, date, api).run();
   }
 
   /** Installs native protection and records the actual sheet mutation. @param tab - Original sheet. @param protection - Requested settings. @returns Whether the sheet was present. */

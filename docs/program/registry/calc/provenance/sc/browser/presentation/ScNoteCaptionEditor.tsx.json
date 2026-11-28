@@ -1,0 +1,29 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/presentation/ScNoteCaptionEditor.tsx",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScNoteCaptionEditor.tsx",
+          "marker": "ScNoteCaptionEditor"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-options.test.tsx",
+          "marker": "inserts and edits Calc comments in the actual grid caption"
+        }
+      ]
+    },
+    "status": "local-only",
+    "rationale": "Edits the temporary caption in the grid with a focused HTML textarea and completes the draft when text editing ends.",
+    "responsibilities": [
+      "Edits the temporary caption in the grid with a focused HTML textarea and completes the draft when text editing ends."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Edits the temporary caption in the grid with a focused HTML textarea and completes the draft when text editing ends."
+    }
+  }
+}

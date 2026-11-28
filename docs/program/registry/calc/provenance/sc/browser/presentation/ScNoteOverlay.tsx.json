@@ -7,7 +7,8 @@
     "localPath": "apps/office/src/sc/browser/presentation/ScNoteOverlay.tsx",
     "rationale": "Projects the comment caption layer and transient mouse and keyboard help onto HTML grid geometry.",
     "responsibilities": [
-      "Projects the comment caption layer and transient mouse and keyboard help onto HTML grid geometry."
+      "Projects the comment caption layer and transient mouse and keyboard help onto HTML grid geometry.",
+      "Displays the active editor in the caption layer and completes it before a grid pointer transition."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -22,6 +23,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-options.test.tsx",
           "marker": "independently controls Calc comment markers"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-options.test.tsx",
+          "marker": "inserts and edits Calc comments in the actual grid caption"
         }
       ]
     }

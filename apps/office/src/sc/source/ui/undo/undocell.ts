@@ -10,6 +10,7 @@ import {
 } from "../../core/data/document10.rangenames";
 import type { ScRangeName } from "../../core/tool/rangenam";
 import { SfxUndoAction } from "../../../../svl/source/undo/undo";
+import type { ScPostIt } from "../../../inc/postit";
 import type { ScDocShell } from "../docshell/docsh";
 import { ScAddress, ScRange } from "../../../inc/address";
 import type { ScFormulaCell } from "../../../inc/formulacell";
@@ -339,5 +340,48 @@ export class ScUndoShowHideNote extends SfxUndoAction<ScDocShell> {
   /** Returns the original undo caption. @returns Caption. */
   override GetComment(): string {
     return this.shown ? "Show Comment" : "Hide Comment";
+  }
+}
+
+/** Original reversible insertion, removal and replacement of a cell note. */
+export class ScUndoReplaceNote extends SfxUndoAction<ScDocShell> {
+  private readonly position: ScAddress;
+
+  /** Takes independent snapshots of both note states. @param position - Note position. @param before - Original note. @param after - Replacement note. @returns History action. */
+  constructor(
+    position: ScAddress,
+    private readonly before: ScPostIt | null,
+    private readonly after: ScPostIt | null,
+  ) {
+    super();
+    this.position = new ScAddress(position);
+  }
+
+  /** Restores the original note. @param shell - Owner. @returns Nothing. */
+  override UndoWithContext(shell: ScDocShell): void {
+    this.Apply(shell, this.before);
+  }
+
+  /** Restores the replacement note. @param shell - Owner. @returns Nothing. */
+  override RedoWithContext(shell: ScDocShell): void {
+    this.Apply(shell, this.after);
+  }
+
+  /** Installs a clone in the live document and invalidates the addressed sheet. @param shell - Owner. @param note - Snapshot. @returns Nothing. */
+  private Apply(shell: ScDocShell, note: ScPostIt | null): void {
+    const doc = shell.GetDocument();
+    doc.SetNote(this.position, note?.Clone() ?? null);
+    doc.FetchTable(this.position.Tab())?.SetStreamValid(false);
+  }
+
+  /** Returns the native history caption. @returns Caption. */
+  override GetComment(): string {
+    return this.after ? (this.before ? "Edit Comment" : "Insert Comment") : "Delete Comment";
+  }
+
+  /** Releases the two independently owned snapshots. @returns Nothing. */
+  override Dispose(): void {
+    this.before?.Dispose();
+    this.after?.Dispose();
   }
 }

@@ -8629,3 +8629,15 @@ has a nonempty comment ID. If the lookup fails, the helper leaves the sheet
 and cursor in place. The subsequent note-only deletion then uses the
 current selection. Calc preserves the original lookup and dispatch order.
 [Cell-shell request](../../vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx)
+
+## CALC-898: Typed comment edits recreate the caption and discard its visibility
+
+The pinned cell shell sends a request with a Text argument through
+`ReplaceNoteTextOperation`. The operation releases the current note and
+creates a hidden caption while carrying forward the note ID. The new note
+uses the supplied author and date or their creation defaults. Its previous
+formatting and discussion metadata are also discarded. Editing through
+`FuText` updates the existing caption. Calc preserves the different outcomes
+for typed replacement and interactive caption editing.
+[Typed replacement](../../vendor/libreoffice-reference/sc/source/ui/operation/ReplaceNoteTextOperation.cxx)
+[Caption completion](../../vendor/libreoffice-reference/sc/source/ui/drawfunc/futext3.cxx)

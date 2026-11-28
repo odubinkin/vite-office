@@ -1,0 +1,99 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-86484811-79a4-4d70-a41d-4aa66ba85573",
+    "capabilityId": "CAP-86484811-79a4-4d70-a41d-4aa66ba85573",
+    "suite": "calc",
+    "subsystem": "cell-metadata",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc inline comment insertion and editing",
+    "assertions": [
+      "Opens the caption editor beside the cursor cell and commits on editor exit.",
+      "Records inserts, edits and removal of emptied existing captions in document history.",
+      "Typed requests use the native note arguments and retain the note ID."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "The browser uses a native textarea and the existing EditEngine for rich caption ranges."
+    },
+    "gaps": [
+      "Sdr drawing-object editing and LibreOfficeKit comment notifications are outside this port."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/operation/ReplaceNoteTextOperation.cxx",
+          "marker": "ReplaceNoteTextOperation::runImplementation"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun6.cxx",
+          "marker": "ScViewFunc::EditNote"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/drawfunc/futext3.cxx",
+          "marker": "FuText::StopEditMode"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/ucalc.cxx",
+          "marker": "testNoteBasic"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/tiledrendering/tiledrendering.cxx",
+          "marker": "testCommentCallback"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/popupmenu/cell.xml",
+          "marker": ".uno:InsertAnnotation"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/source/ui/operation/ReplaceNoteTextOperation.ts",
+          "marker": "ReplaceNoteTextOperation"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun6.ts",
+          "marker": "ScNoteEditSession"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScNoteCaptionEditor.tsx",
+          "marker": "ScNoteCaptionEditor"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/source/ui/view/comment-edit.test.ts",
+          "marker": "replaces a caption through native text, author, date and ID items"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-options.test.tsx",
+          "marker": "inserts and edits Calc comments in the actual grid caption"
+        }
+      ],
+      "docs": [
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-898"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-state",
+    "atomicOperation": "calc-note-edit",
+    "scopeLimitations": [
+      "Covers classic captions and represented discussion metadata."
+    ]
+  }
+}

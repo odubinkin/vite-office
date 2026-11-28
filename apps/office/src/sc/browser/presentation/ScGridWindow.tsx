@@ -58,6 +58,7 @@ import { SvxFrameDirection as D } from "../../../editeng/inc/frmdir";
 import type { SvxFrameDirectionItem } from "../../../editeng/source/items/frmitems.direction";
 import { ATTR_BORDER, ATTR_MERGE, ATTR_MERGE_FLAG, ATTR_WRITINGDIR } from "../../inc/scitems";
 import { ScFormulaMark, ScNoteMark } from "./ScCellCornerMarks";
+import type { ScNoteEditor } from "../../source/ui/view/viewfun6";
 import { readFormulaHint, useScNoteOverlay } from "./ScNoteOverlay";
 import { ScCellText } from "./ScCellText";
 import { getCellTextLayout, setSyntaxColor } from "../../source/ui/view/output2";
@@ -77,6 +78,7 @@ export interface CalcCellPresentation {
 /** Controller contracts corresponding to native grid painting and input routing. */
 export interface ScGridWindowProps {
   readonly showNoteAuthor?: boolean;
+  readonly noteEditor?: ScNoteEditor;
   readonly referenceMode?: boolean;
   readonly referenceRange?: ScRange | null;
   readonly onPointerEnd?: () => void;
@@ -156,7 +158,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
     row = viewData.GetCurY(),
     tab = viewData.GetTabNumber();
   const document = viewData.GetDocument();
-  const noteOverlay = useScNoteOverlay(editing);
+  const noteOverlay = useScNoteOverlay(editing, props.noteEditor);
   const table = document.FetchTable(tab) as ScTable;
   const xAxis = new CalcGridAxis(table, viewport, true, document.MaxCol());
   const yAxis = new CalcGridAxis(table, viewport, false, document.MaxRow());
@@ -670,6 +672,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                     const mergeOffset = merge ? top - yAxis.Position(band, r) : 0;
                     const comment = noteOverlay.cell(
                       note,
+                      active ? position : undefined,
                       cellId,
                       showNoteAuthor,
                       headerWidth,
@@ -759,6 +762,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                           /** Focuses the grid and routes selection with button/modifiers intact. @param event - Platform pointer. @returns Nothing. */ (
                             event,
                           ) => {
+                            noteOverlay.finish();
                             point(position, pane, event);
                           }
                         }
