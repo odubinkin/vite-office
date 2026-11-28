@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "task_id": "202611281829-SAY0PH",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-11-28T18:36:37.233Z",
+  "verdict": "pass",
+  "summary": "Navigator frame and image actions use native registered formats and retained fly undo.",
+  "evaluated_sha": "d84ea675e418a5c9caf54f97000a8705a0844ba4",
+  "blueprint_digest": "488310fbdfc3c7ef2bfe173ce02609282d64f4bca9ed9e0713b426b9ab5ea4a1",
+  "findings": [
+    "Name collisions, protected admission, individual and grouped deletion, native section and selection restoration passed."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202611281829-SAY0PH/README.md",
+    "output/playwright/writer-fly-actions-verified.log",
+    "output/playwright/writer-fly-actions-final-chromium.log"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
