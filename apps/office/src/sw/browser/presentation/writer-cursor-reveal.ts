@@ -3,6 +3,24 @@ import { useEffect, type RefObject } from "react";
 import { SvxSearchCmd } from "../../../svl/inc/srchitem";
 import type { WriterSearchFeedback } from "../../source/uibase/uiview/viewsrch";
 
+const flyNameAttributes = [
+  "data-writer-fly-frame",
+  "data-writer-graphic-fly",
+  "data-writer-inline-graphic",
+] as const;
+
+/** Finds the actual mounted object by its native frame-format name. @param host - Writer editing surface. @param name - Native frame name. @returns Mounted paint owner. */
+export function findWriterFlyElement(host: HTMLElement, name: string): HTMLElement | null {
+  return host.querySelector<HTMLElement>(
+    flyNameAttributes
+      .map(
+        /** Projects one native object owner. @param attribute - Object geometry selector. @returns Selector with escaped name. */
+        (attribute) => `[${attribute}="${CSS.escape(name)}"]`,
+      )
+      .join(","),
+  );
+}
+
 /** Scrolls to the projected Writer cursor or an explicitly requested physical page. @param host - Retained editing surface. @param page - Optional physical page number. @returns Pending scroll cancellation. */
 export function queueWriterCursorReveal(
   host: RefObject<HTMLElement | null>,
@@ -17,6 +35,11 @@ export function queueWriterCursorReveal(
         content
           .querySelector(`[data-writer-page="${page}"]`)
           ?.scrollIntoView?.({ block: "start", inline: "nearest" });
+        return;
+      }
+      const object = content.querySelector("[data-writer-object-selected]");
+      if (object) {
+        object.scrollIntoView?.({ block: "nearest", inline: "nearest" });
         return;
       }
       const point = content.ownerDocument.getSelection()?.focusNode;

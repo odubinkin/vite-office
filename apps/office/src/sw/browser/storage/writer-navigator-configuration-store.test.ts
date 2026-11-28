@@ -19,6 +19,8 @@ it("keeps native defaults and round-trips tracking preferences while preserving 
     expect(config.IsAlphabeticSort("table")).toBe(false);
     expect(config.GetOutlineTracking()).toBe(OutlineTrackingMode.Default);
     expect(config.GetContentTypeTrack("table")).toBe(true);
+    expect(config.GetContentTypeTrack("frame")).toBe(true);
+    expect(config.GetContentTypeTrack("graphic")).toBe(true);
     expect(config.GetContentTypeTrack("bookmark")).toBe(true);
     expect(config.GetContentTypeTrack("hyperlink")).toBe(true);
     expect(config.GetContentTypeTrack("comment")).toBe(true);
@@ -26,12 +28,15 @@ it("keeps native defaults and round-trips tracking preferences while preserving 
     config.SetOutlineTracking(OutlineTrackingMode.Focus);
     config.SetContentTypeTrack("table", false);
     config.SetContentTypeTrack("bookmark", false);
+    config.SetContentTypeTrack("graphic", false);
     expect(store.Load()).toEqual({
       RootType: 1,
       SortAlphabeticallyBlock: 0,
       OutlineLevel: 3,
       OutlineTracking: 2,
       TableTracking: false,
+      FrameTracking: true,
+      ImageTracking: false,
       BookmarkTracking: false,
       HyperlinkTracking: true,
       CommentTracking: true,
@@ -41,6 +46,7 @@ it("keeps native defaults and round-trips tracking preferences while preserving 
     expect(reloaded.GetOutlineTracking()).toBe(OutlineTrackingMode.Focus);
     expect(reloaded.GetContentTypeTrack("table")).toBe(false);
     expect(reloaded.GetContentTypeTrack("bookmark")).toBe(false);
+    expect(reloaded.GetContentTypeTrack("graphic")).toBe(false);
   } finally {
     localStorage.removeItem(WRITER_NAVIGATOR_CONFIGURATION_KEY);
   }
@@ -59,7 +65,8 @@ it("persists the native root ID and toggles sort bits independently", /** Checks
   );
   try {
     const config = new SwNavigationConfig(store);
-    expect(config.GetRootType()).toBeUndefined();
+    expect(config.GetRootType()).toBe("graphic");
+    expect(config.IsAlphabeticSort("graphic")).toBe(true);
     expect(config.IsAlphabeticSort("bookmark")).toBe(true);
     config.SetAlphabeticSort("outline", true);
     expect(store.Load().RootType).toBe(3);

@@ -6653,3 +6653,14 @@ the source ordering and result.
 
 - [Original reverse traversal and output flag](../../vendor/libreoffice-reference/sw/source/core/docnode/ndtbl.cxx#L4854)
 - [Navigator table action sensitivity](../../vendor/libreoffice-reference/sw/source/uibase/utlui/content.cxx#L2277)
+
+### WRITER-795 — Same-height image or frame navigation can select a different object kind
+
+The first scan in `SwFEShell::GetBestObject` filters for the requested
+object kind. A matching candidate at the current vertical position
+triggers a second scan that omits that kind filter. This can select a
+nearer text frame during image navigation, or an image during frame
+navigation, when both lie at the same height. Writer preserves this
+choice for represented fly objects.
+
+- [Original filter and same-height rescan](../../vendor/libreoffice-reference/sw/source/core/frmedt/feshview.cxx#L1671)

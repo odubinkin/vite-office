@@ -248,6 +248,10 @@ export class SwView {
       }
       case SwNavigationElement.Table:
         return this.navigator.MoveContent("table", forward);
+      case SwNavigationElement.Frame:
+        return this.GetWrtShell().GotoObj("frame", forward);
+      case SwNavigationElement.Graphic:
+        return this.GetWrtShell().GotoObj("graphic", forward);
       case SwNavigationElement.Heading:
         return this.navigator.MoveContent("outline", forward);
       case SwNavigationElement.Bookmark:

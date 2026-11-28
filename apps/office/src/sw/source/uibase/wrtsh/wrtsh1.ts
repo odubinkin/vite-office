@@ -412,6 +412,7 @@ export class SwWrtShell extends SwFEShell {
         this.pendingCharacterItems = pointNode.GetCharacterItemsAt(point.GetContentIndex());
         SwTextCursor.SetRightMargin(false);
         this.docShell.GetUndoManager().BreakUndoGrouping();
+        this.ClearFlySelection();
         this.ClearTableCursor();
         this.cursor.Assign(point, mark);
         if (inFrontOfLabel || this.IsInFrontOfLabel())
@@ -519,7 +520,7 @@ export class SwWrtShell extends SwFEShell {
   }
   /** Inserts text at the persistent Writer cursor, matching the bounded SwWrtShell insertion boundary. @param text - Text to insert or replace the selection with. @returns Whether the document changed. */
   public Insert(text: string): boolean {
-    if (text.length === 0) return false;
+    if (text.length === 0 || this.GetSelectedFlyFrame()) return false;
     return this.RunNotificationTransaction(
       /** Clears Insert2 label affinity before final publication. @returns Whether text changed. */ () => {
         const changed = InsertAtCursor(this, text, true);

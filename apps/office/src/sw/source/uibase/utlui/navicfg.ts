@@ -12,13 +12,16 @@ export enum OutlineTrackingMode {
 }
 
 /** Native content types with implemented tracking. */
-export type TrackedContentType = "table" | "bookmark" | "hyperlink" | "comment";
+export type TrackedContentType =
+  "table" | "frame" | "graphic" | "bookmark" | "hyperlink" | "comment";
 
 /** Represented content categories and their native ContentTypeId values. */
 export type NavigatorContentType = "outline" | TrackedContentType;
 const contentTypeIds: Readonly<Record<NavigatorContentType, number>> = {
   outline: 0,
   table: 1,
+  frame: 2,
+  graphic: 3,
   bookmark: 5,
   hyperlink: 7,
   comment: 10,
@@ -26,6 +29,8 @@ const contentTypeIds: Readonly<Record<NavigatorContentType, number>> = {
 
 const trackingProperties = {
   table: "TableTracking",
+  frame: "FrameTracking",
+  graphic: "ImageTracking",
   bookmark: "BookmarkTracking",
   hyperlink: "HyperlinkTracking",
   comment: "CommentTracking",
@@ -38,6 +43,8 @@ export interface NavigatorProperties {
   readonly OutlineLevel: number;
   readonly OutlineTracking: OutlineTrackingMode;
   readonly TableTracking: boolean;
+  readonly FrameTracking: boolean;
+  readonly ImageTracking: boolean;
   readonly BookmarkTracking: boolean;
   readonly HyperlinkTracking: boolean;
   readonly CommentTracking: boolean;
@@ -76,6 +83,8 @@ export class SwNavigationConfig {
           ? outline
           : OutlineTrackingMode.Default,
       TableTracking: values.TableTracking !== false,
+      FrameTracking: values.FrameTracking !== false,
+      ImageTracking: values.ImageTracking !== false,
       BookmarkTracking: values.BookmarkTracking !== false,
       HyperlinkTracking: values.HyperlinkTracking !== false,
       CommentTracking: values.CommentTracking !== false,

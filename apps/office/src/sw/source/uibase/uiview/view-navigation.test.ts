@@ -1,7 +1,12 @@
 /** @fileoverview Verifies the native Writer view slots for directional navigation. */
 import { assert, expect, it, vi } from "vitest";
 import { SvxProtectItem } from "../../../../editeng/source/items/frmitems";
-import { RES_PROTECT } from "../../../inc/hintids";
+import { Size } from "../../../../tools/inc/gen";
+import { Graphic } from "../../../../vcl/source/gdi/graph";
+import { RndStdIds } from "../../../../svx/inc/swframetypes";
+import { SfxItemSet } from "../../../../svl/source/items/itemset";
+import { MakeFlySection } from "../../core/doc/doclay";
+import { RES_FRMATR_BEGIN, RES_FRMATR_END, RES_PROTECT } from "../../../inc/hintids";
 import { SfxUInt32Item } from "../../../../svl/source/items/intitem";
 import { createWriterDocumentSession } from "../../../browser/composition/writer-module";
 import { getWriterSlotId } from "../../../sdi/swriter";
@@ -292,6 +297,83 @@ it("projects native table protection and unprotects the named table with undo", 
       start.Dispose();
     }
   } finally {
+    session.Close();
+  }
+});
+
+it("tracks native frame identity and selects the next physical frame without moving the caret", /** Exercises original frame content, selection, track state and physical ordering. @returns Nothing. */ () => {
+  const session = createWriterDocumentSession();
+  const { view } = session;
+  const shell = view.GetWrtShell();
+  const document = shell.GetDoc();
+  const anchor = new SwPosition(shell.GetActiveParagraph(), 0);
+  const items = new SfxItemSet(document.GetAttrPool(), [[RES_FRMATR_BEGIN, RES_FRMATR_END - 1]]);
+  try {
+    const upper = MakeFlySection(document, RndStdIds.FLY_AT_PARA, anchor, items);
+    const lower = MakeFlySection(document, RndStdIds.FLY_AT_PARA, anchor, items);
+    assert(upper);
+    assert(lower);
+    upper.SetFormatName("Upper frame");
+    lower.SetFormatName("Lower frame");
+    const anchorRange = new SwPaM(anchor);
+    const graphic = document
+      .GetDocumentContentOperationsManager()
+      .InsertGraphic(
+        anchorRange,
+        new Graphic(new Uint8Array([137, 80, 78, 71]), "image/png", new Size(100, 100)),
+      );
+    anchorRange.Dispose();
+    graphic.SetFormatName("Near graphic");
+    let sameHeight = false;
+    const release = shell.SetFlyNavigationLayout({
+      GetFramePosition:
+        /** Supplies a measured origin opposite to construction order. @param format - Writer frame. @returns Physical position. */
+        (format) => ({
+          x: format === graphic ? 15 : format === upper ? 20 : 10,
+          y: format === upper && !sameHeight ? 100 : 50,
+        }),
+      GetCursorPosition:
+        /** Supplies the retained caret position. @returns Physical center. */
+        () => ({ x: 0, y: 0 }),
+    });
+    try {
+      const navigator = view.GetNavigator();
+      const frames = navigator.GetContents().find(
+        /** Resolves the native text-frame category. @param group - Navigator category. @returns Whether it contains text frames. */
+        (group) => group.type === "frame",
+      );
+      expect(
+        frames?.contents.map(
+          /** Reads native frame names. @param row - Navigator entry. @returns Display name. */
+          (row) => row.title,
+        ),
+      ).toEqual(["Lower frame", "Upper frame"]);
+      const firstRow = frames?.contents[0];
+      assert(firstRow);
+      view.SetMoveType(SwNavigationElement.Frame);
+      expect(view.Execute(WRITER_COMMAND_IDS.scrollToNext)).toMatchObject({ value: true });
+      expect(shell.GetSelectedFlyFrame()).toBe(lower);
+      expect(navigator.UpdateTracking("frame")).toBe(firstRow.id);
+      navigator.SetContentTypeTracking("frame", false);
+      expect(navigator.UpdateTracking("frame")).toBeNull();
+      sameHeight = true;
+      expect(view.Execute(WRITER_COMMAND_IDS.scrollToNext)).toMatchObject({ value: true });
+      expect(shell.GetSelectedFlyFrame()).toBe(graphic);
+      sameHeight = false;
+      expect(view.Execute(WRITER_COMMAND_IDS.scrollToNext)).toMatchObject({ value: true });
+      expect(shell.GetSelectedFlyFrame()).toBe(upper);
+      expect(shell.getShellCursor().GetPoint().compare(anchor)).toBe(0);
+      expect(navigator.GotoContent(firstRow.id)).toBe(true);
+      expect(shell.GetSelectedFlyFrame()).toBe(lower);
+      expect(shell.UnselectFrame()).toBe(true);
+      expect(shell.GetSelectedFlyFrame()).toBeUndefined();
+    } finally {
+      release();
+    }
+  } finally {
+    anchor.Dispose();
+    items.Dispose();
+    view.SetMoveType(SwNavigationElement.Page);
     session.Close();
   }
 });

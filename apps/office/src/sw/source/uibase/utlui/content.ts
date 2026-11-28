@@ -1,4 +1,6 @@
 /** @fileoverview Connects the represented native Writer Navigator content index and cursor targets. */
+import type { SwFlyFrameFormat } from "../../core/layout/atrfrm";
+import { GetFlyFrameFormats } from "../../core/doc/docfly";
 import { RES_TXTATR_ANNOTATION, RES_TXTATR_INETFMT } from "../../../inc/hintids";
 import type { SwFormatField } from "../../../inc/fmtfld";
 import { SwPaM, SwPosition } from "../../core/crsr/pam";
@@ -47,9 +49,18 @@ interface SwNavigatorTarget extends SwNavigatorContent {
   readonly offset: number;
   readonly hyperlink?: SwTextINetFormat;
   readonly comment?: SwFormatField;
+  readonly fly?: SwFlyFrameFormat;
 }
 
-const contentTypes = ["outline", "table", "bookmark", "hyperlink", "comment"] as const;
+const contentTypes = [
+  "outline",
+  "table",
+  "frame",
+  "graphic",
+  "bookmark",
+  "hyperlink",
+  "comment",
+] as const;
 const naturalNameOrder = new Intl.Collator(undefined, { numeric: true });
 
 /** Builds the native content tree from the active document and moves its real editing cursor. */
@@ -83,6 +94,8 @@ export class SwContentTree {
     this.outlineTracking = config.GetOutlineTracking();
     this.trackContentType = {
       table: config.GetContentTypeTrack("table"),
+      frame: config.GetContentTypeTrack("frame"),
+      graphic: config.GetContentTypeTrack("graphic"),
       bookmark: config.GetContentTypeTrack("bookmark"),
       hyperlink: config.GetContentTypeTrack("hyperlink"),
       comment: config.GetContentTypeTrack("comment"),
@@ -126,6 +139,7 @@ export class SwContentTree {
       target.type === "outline"
         ? this.shell.GetDoc().GetNodes().GetOutLineNds().Seek_Entry(target.node).position
         : undefined;
+    if (target.fly) return this.shell.GotoFly(target.fly);
     if (target.hyperlink) {
       const start = new SwPosition(target.node, target.offset);
       const position = new SwPaM(start);
@@ -432,6 +446,18 @@ export class SwContentTree {
 
   /** Resolves the native cursor tracking priority in the current tree scope. @param root - Optional original content category root. @returns Tracked identity, undefined to clear, or null when tracking stops without changing selection. */
   public UpdateTracking(root?: SwNavigatorContentType): string | null | undefined {
+    const selectedFly = this.shell.GetSelectedFlyFrame();
+    const cursorFly = this.shell.getShellCursor().GetPoint().GetNode().GetFlyFormat();
+    const fly = selectedFly ?? cursorFly;
+    if (fly) {
+      const entry = GetFlyFrameFormats(this.shell.GetDoc()).find(
+        /** Resolves the actual selected or enclosing fly. @param candidate - Connected object. @returns Whether it is the active owner. */
+        (candidate) => candidate.format === fly,
+      );
+      if (entry && (root === undefined || root === entry.type))
+        return this.GetContentTypeTracking(entry.type) ? this.GetIdentity(fly) : null;
+      if (selectedFly) return undefined;
+    }
     const outline = this.shell.GetOutlinePos();
     const afterOutlineNavigation =
       this.lastGotoOutline !== undefined && outline === this.lastGotoOutline;
@@ -734,6 +760,31 @@ export class SwContentTree {
           node,
           offset: 0,
         });
+    }
+    const flies = GetFlyFrameFormats(document);
+    flies.sort(
+      /** Orders fly rows by their physical top, retaining the anchor order for unformatted objects. @param first - First fly. @param second - Second fly. @returns Sort order. */
+      (first, second) => {
+        const a = this.shell.GetFlyPosition(first.format),
+          b = this.shell.GetFlyPosition(second.format);
+        return a && b
+          ? a.y - b.y
+          : a
+            ? -1
+            : b
+              ? 1
+              : first.anchor.GetIndex() - second.anchor.GetIndex();
+      },
+    );
+    for (const { format, type, anchor } of flies) {
+      entries.push({
+        type,
+        id: this.GetIdentity(format),
+        title: format.GetName(),
+        node: anchor,
+        offset: format.GetAnchor().GetAnchorContentOffset(),
+        fly: format,
+      });
     }
     for (const bookmark of document.GetIDocumentMarkAccess().GetBookmarks()) {
       const point = bookmark.GetMarkStart();

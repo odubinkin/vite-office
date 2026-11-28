@@ -228,6 +228,15 @@ export class BrowserWriterEditWindow {
     /** Translates selection, deletion and table traversal keys to the platform-neutral edit-window owner. @param event - React keyboard event. @returns Nothing. */ (
       event: React.KeyboardEvent<HTMLElement>,
     ): void => {
+      const shell = this.editWindow.GetView().GetWrtShell();
+      if (shell.GetSelectedFlyFrame()) {
+        if (event.key === "Escape") {
+          shell.UnselectFrame();
+          event.preventDefault();
+        } else if (event.key === "Backspace" || event.key === "Delete" || event.key === "Enter")
+          event.preventDefault();
+        return;
+      }
       if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === "a") {
         event.preventDefault();
         this.SynchronizeSelection();
@@ -389,6 +398,7 @@ export class BrowserWriterEditWindow {
     /** Prevents activation of semantic hyperlinks inside the editable surface. @param event - React click event. @returns Nothing. */ (
       event: React.MouseEvent<HTMLElement>,
     ): void => {
+      this.editWindow.GetView().GetWrtShell().UnselectFrame();
       if ((event.target as HTMLElement).closest("a[data-writer-hyperlink]") !== null)
         event.preventDefault();
     };
@@ -678,6 +688,10 @@ export class BrowserWriterEditWindow {
 
   /** Routes one native input intent before browser DOM mutation. @param input - Native input event. @returns Nothing. */
   private HandleBeforeInput(input: InputEvent): void {
+    if (this.editWindow.GetView().GetWrtShell().GetSelectedFlyFrame()) {
+      input.preventDefault();
+      return;
+    }
     if (input.inputType === "insertFromComposition" && this.suppressNextCommittedInput) {
       this.suppressNextCommittedInput = false;
       input.preventDefault();

@@ -1,0 +1,40 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "status": "mapped",
+    "localPath": "apps/office/src/sw/source/core/doc/docfly.ts",
+    "upstreamPath": "sw/source/core/doc/docfly.cxx",
+    "localSymbols": [
+      "GetFlyFrameFormats"
+    ],
+    "upstreamSymbols": [
+      "SwDoc::GetFlyFrameFormats"
+    ],
+    "preservedResponsibilities": [
+      "Enumerates connected Writer text frames and graphics from the original fly formats and their content sections."
+    ],
+    "omittedResponsibilities": [
+      "OLE objects, shape-owned text boxes and anchors outside the represented Writer layout are outside this navigation slice."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/core/doc/docfly.ts",
+          "marker": "GetFlyFrameFormats"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/uiview/view-navigation.test.ts",
+          "marker": "tracks native frame identity and selects the next physical frame"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/docfly.cxx",
+          "marker": "SwDoc::GetFlyFrameFormats"
+        }
+      ]
+    }
+  }
+}

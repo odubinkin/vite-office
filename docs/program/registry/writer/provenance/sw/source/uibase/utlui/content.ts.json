@@ -26,7 +26,8 @@
       "Retains the native category root and updates only the selected category display order through the original sort state.",
       "Routes directional navigation to original headings, table starts, bookmark ranges and visible annotation fields.",
       "Uses the live table node and cursor eligibility for Navigator traversal and table actions.",
-      "Reads named-table protection and invokes the native whole-table unprotect command."
+      "Reads named-table protection and invokes the native whole-table unprotect command.",
+      "Exposes actual frame and image formats as stable Navigator entries."
     ],
     "omittedResponsibilities": [
       "The represented tree serves the active document and the three connected native content families."
@@ -92,6 +93,14 @@
         {
           "path": "apps/office/src/sw/source/uibase/uiview/view-navigation.test.ts",
           "marker": "projects native table protection and unprotects the named table with undo"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/utlui/content.ts",
+          "marker": "GetFlyFrameFormats"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/uiview/view-navigation.test.ts",
+          "marker": "tracks native frame identity and selects the next physical frame"
         }
       ],
       "upstream": [
@@ -154,6 +163,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/uibase/utlui/content.cxx",
           "marker": "HasTableAnyProtection"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/utlui/content.cxx",
+          "marker": "GetFlyFrameFormats"
         }
       ]
     }

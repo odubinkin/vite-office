@@ -18,7 +18,8 @@
       "Restores the native root and projects display-sorted outlines as sibling rows while preserving their original identities.",
       "Selects the native category corresponding to the Navigate By chooser.",
       "Connects native table selection, properties, inline rename and deletion in the Navigator tree.",
-      "Connects Navigator to named-table unprotect through the original content tree."
+      "Connects Navigator to named-table unprotect through the original content tree.",
+      "Projects the original frame and image Navigator categories."
     ],
     "evidence": {
       "local": [
@@ -77,6 +78,14 @@
         {
           "path": "apps/office/e2e/writer-native-table-selection.spec.ts",
           "marker": "protects selected cells and unprotects the table from Navigator"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterNavigator.tsx",
+          "marker": "SwNavigationElement.Graphic"
+        },
+        {
+          "path": "apps/office/e2e/writer-navigator.spec.ts",
+          "marker": "selects and traverses actual inline images"
         }
       ],
       "upstream": [
@@ -115,6 +124,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/uibase/utlui/content.cxx",
           "marker": "HasTableAnyProtection"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/utlui/content.cxx",
+          "marker": "GetFlyFrameFormats"
         }
       ]
     },

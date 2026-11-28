@@ -32,6 +32,7 @@ import {
 } from "../../source/core/layout/flycnt";
 import { SvxFrameDirection } from "../../../editeng/inc/frmdir";
 import type { SwTextFrame, SwTextFrameSettings, SwTextLine } from "../../source/core/text/txtfrm";
+import { findWriterFlyElement } from "../presentation/writer-cursor-reveal";
 import { createWriterLineMeasurements, measureWriterTextLines } from "./writer-line-measurement";
 
 /** Defines immutable render values plus the persistent Writer edit-window owner. */
@@ -63,6 +64,47 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
   const rulerLane = useContext(WriterRulerLaneContext);
   const localRootElement = useRef<HTMLElement | null>(null);
   const rootElement = props.editingHostRef ?? localRootElement;
+  const shell = props.editWindow.GetView().GetWrtShell();
+  useLayoutEffect(
+    /** Supplies original caret and painted object positions for native navigation. @returns Device cleanup. */
+    () =>
+      shell.SetFlyNavigationLayout({
+        /** Measures the mounted original object. @param format - Native frame format. @returns Top-left or absent. */
+        GetFramePosition: (format) => {
+          const host = rootElement.current;
+          const rect =
+            host && findWriterFlyElement(host, format.GetName())?.getBoundingClientRect();
+          return rect ? { x: Math.round(rect.left * 15), y: Math.round(rect.top * 15) } : undefined;
+        },
+        /** Measures the document caret from the existing selection surface. @returns Native caret center. */
+        GetCursorPosition: () => {
+          const host = rootElement.current;
+          const selection = host?.ownerDocument.getSelection();
+          if (!selection?.focusNode || !host?.contains(selection.focusNode)) return undefined;
+          const focus = host.ownerDocument.createRange();
+          focus.setStart(selection.focusNode, selection.focusOffset);
+          focus.collapse(true);
+          const rect = focus.getBoundingClientRect();
+          return {
+            x: Math.round((rect.left + rect.width / 2) * 15),
+            y: Math.round((rect.top + rect.height / 2) * 15),
+          };
+        },
+      }),
+    [rootElement, shell],
+  );
+  useLayoutEffect(
+    /** Marks the actual selected object after each document paint. @returns Selection projection cleanup. */
+    () => {
+      const host = rootElement.current;
+      const selected = shell.GetSelectedFlyFrame();
+      const object = host && selected && findWriterFlyElement(host, selected.GetName());
+      if (!object) return;
+      object.setAttribute("data-writer-object-selected", "");
+      return /** Releases the projected object selection. @returns Nothing. */ () =>
+        object.removeAttribute("data-writer-object-selected");
+    },
+  );
   const measurementHost = useRef<HTMLDivElement | null>(null);
   const measurementRootRef = useRef<ShadowRoot | null>(null);
   const [measurementRoot, setMeasurementRoot] = useState<ShadowRoot | null>(null);

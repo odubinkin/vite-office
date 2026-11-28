@@ -7,13 +7,28 @@
     "localPath": "apps/office/src/sw/browser/presentation/writer-cursor-reveal.ts",
     "rationale": "Reveals the projected Writer model cursor after Navigator and Find commands using the mounted editing surface and the browser paint callback.",
     "responsibilities": [
-      "Reveals the projected Writer model position after Navigator and Find commands."
+      "Reveals the projected Writer model position after Navigator and Find commands.",
+      "Reveals the existing physical browser paint owner on object selection."
     ],
     "evidence": {
       "local": [
         {
           "path": "apps/office/src/sw/browser/presentation/writer-cursor-reveal.ts",
           "marker": "queueWriterCursorReveal"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/writer-cursor-reveal.ts",
+          "marker": "findWriterFlyElement"
+        },
+        {
+          "path": "apps/office/e2e/writer-navigator.spec.ts",
+          "marker": "selects and traverses actual inline images"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/frmedt/feshview.cxx",
+          "marker": "SwFEShell::GetBestObject"
         }
       ]
     },

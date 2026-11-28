@@ -1,0 +1,30 @@
+/** @fileoverview Enumerates the original connected text and graphic fly formats from docfly.cxx. */
+import type { SwDoc } from "./doc";
+import { SwFlyFrameFormat } from "../layout/atrfrm";
+import type { SwTextNode } from "../txtnode/ndtxt";
+
+/** Represents the native FlyCntType branches with implemented document and layout owners. */
+export type SwNavigatorFlyType = "frame" | "graphic";
+
+/** Native fly content and its text anchor, available independently of the browser paint. */
+export interface SwNavigatorFly {
+  readonly format: SwFlyFrameFormat;
+  readonly type: SwNavigatorFlyType;
+  readonly anchor: SwTextNode;
+}
+
+/** Enumerates connected represented fly formats, classifying graphic content from its section. @param document - Native document. @returns Original fly owners. */
+export function GetFlyFrameFormats(document: SwDoc): SwNavigatorFly[] {
+  const result: SwNavigatorFly[] = [];
+  const nodes = document.GetNodes();
+  for (const format of document.GetSpzFrameFormats()) {
+    if (!(format instanceof SwFlyFrameFormat)) continue;
+    const anchor = format.GetAnchor().GetAnchorNode()?.GetTextNode();
+    const start = format.GetContent().GetContentIdx()?.GetNode();
+    if (!anchor || !start?.IsStartNode() || nodes.indexOfOrUndefined(start) === undefined) continue;
+    const first = nodes.at(start.GetIndex() + 1);
+    if (first === start.EndOfSectionNode()) continue;
+    result.push({ format, type: first.GetGrfNode() ? "graphic" : "frame", anchor });
+  }
+  return result;
+}

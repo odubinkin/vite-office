@@ -50,6 +50,8 @@ const headingActions = [
 
 const trackingLabels = {
   table: ["table-tracking", "Table Tracking"],
+  frame: ["frame-tracking", "Frame Tracking"],
+  graphic: ["image-tracking", "Image Tracking"],
   bookmark: ["bookmark-tracking", "Bookmark Tracking"],
   hyperlink: ["hyperlink-tracking", "Hyperlink Tracking"],
   comment: ["comment-tracking", "Comment Tracking"],

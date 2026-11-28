@@ -19,6 +19,8 @@ import { SwDoc } from "../doc/doc";
 import type { SwFormatFrameSize } from "../../../inc/fmtfsize";
 import type { SwFormatRowSplit } from "../../../inc/fmtrowsplt";
 import { SwPosition } from "../crsr/pam";
+import type { SwFlyFrameFormat } from "../layout/atrfrm";
+import { GetFlyFrameFormats, type SwNavigatorFlyType } from "../doc/docfly";
 import { SvxProtectItem } from "../../../../editeng/source/items/frmitems";
 import { RES_PROTECT } from "../../../inc/hintids";
 import { SfxItemSet } from "../../../../svl/source/items/itemset";
@@ -64,8 +66,110 @@ function contains(rect: SwTableMouseRect, point: SwTableMousePoint, fuzzy = 0): 
   );
 }
 
+/** Document-relative position of a painted Writer object. */
+export interface SwFlyNavigationPoint {
+  readonly x: number;
+  readonly y: number;
+}
+
+/** Retains the device queries used by GetBestObject on the actual layout surface. */
+export interface SwFlyNavigationLayout {
+  GetFramePosition(format: SwFlyFrameFormat): SwFlyNavigationPoint | undefined;
+  GetCursorPosition(): SwFlyNavigationPoint | undefined;
+}
+
 /** Native frame-editing shell inherits the existing editing shell without an operation adapter. */
 export abstract class SwFEShell extends SwEditShell {
+  private selectedFly: SwFlyFrameFormat | undefined;
+  private flyNavigationLayout: SwFlyNavigationLayout | undefined;
+
+  /** Installs the physical layout queries for fly navigation. @param layout - Current layout device. @returns Cleanup for that device. */
+  public SetFlyNavigationLayout(layout: SwFlyNavigationLayout): () => void {
+    this.flyNavigationLayout = layout;
+    return /** Drops the device when its owner unmounts. @returns Nothing. */ () => {
+      if (this.flyNavigationLayout === layout) this.flyNavigationLayout = undefined;
+    };
+  }
+
+  /** Reads the current attached fly selection. @returns Selected native format. */
+  public GetSelectedFlyFrame(): SwFlyFrameFormat | undefined {
+    return this.selectedFly && this.GetDoc().GetSpzFrameFormats().IsAlive(this.selectedFly)
+      ? this.selectedFly
+      : undefined;
+  }
+
+  /** Clears the selected object before entering ordinary text selection. @returns Whether selection changed. */
+  protected ClearFlySelection(): boolean {
+    const changed = this.selectedFly !== undefined;
+    this.selectedFly = undefined;
+    return changed;
+  }
+
+  /** Returns from object selection to the retained Writer text cursor. @returns Whether selection changed. */
+  public UnselectFrame(): boolean {
+    if (!this.ClearFlySelection()) return false;
+    this.UpdateTableCursor(true);
+    return true;
+  }
+
+  /** Selects the connected named fly without moving the text caret. @param format - Native fly owner found by Navigator. @returns Whether the object is selectable. */
+  public GotoFly(format: SwFlyFrameFormat): boolean {
+    if (!this.GetDoc().GetSpzFrameFormats().IsAlive(format)) return false;
+    if (this.flyNavigationLayout && !this.GetFlyPosition(format)) return false;
+    this.ClearMark();
+    this.selectedFly = format;
+    this.UpdateTableCursor(true);
+    return true;
+  }
+
+  /** Reads the actual fly layout origin. @param format - Native fly owner. @returns Painted layout position. */
+  public GetFlyPosition(format: SwFlyFrameFormat): SwFlyNavigationPoint | undefined {
+    return this.flyNavigationLayout?.GetFramePosition(format);
+  }
+
+  /** Selects the preceding or following object by physical Y and X, with native wrap. @param type - Native fly kind. @param forward - True for next. @returns Whether an object was selected. */
+  public GotoObj(type: SwNavigatorFlyType, forward: boolean): boolean {
+    const selected = this.GetSelectedFlyFrame();
+    const start = selected
+      ? this.GetFlyPosition(selected)
+      : this.flyNavigationLayout?.GetCursorPosition();
+    const positioned = GetFlyFrameFormats(this.GetDoc()).flatMap(
+      /** Resolves actual physical position for selectable objects. @param fly - Native connected fly. @returns Positioned fly or empty. */
+      (fly) => {
+        const position = this.GetFlyPosition(fly.format);
+        return position ? [{ ...fly, ...position }] : [];
+      },
+    );
+    const direction = forward ? 1 : -1;
+    positioned.sort(
+      /** Compares in the source physical reading order. @param first - First object. @param second - Second object. @returns Directional comparison. */
+      (first, second) => direction * (first.y - second.y || first.x - second.x),
+    );
+    const eligible = positioned.filter(
+      /** Matches the requested native fly kind. @param fly - Positioned object. @returns Whether eligible. */
+      (fly) => fly.type === type,
+    );
+    const sameRow =
+      start &&
+      eligible.some(
+        /** Detects the native same-height secondary scan. @param fly - Type-matched object. @returns Whether ahead on the same row. */
+        (fly) => fly.y === start.y && direction * (fly.x - start.x) > 0,
+      );
+    const match =
+      start &&
+      (sameRow
+        ? positioned.find(
+            /** Preserves the source scan across frame kinds on the same row. @param fly - Represented object. @returns Whether ahead horizontally. */
+            (fly) => fly.y === start.y && direction * (fly.x - start.x) > 0,
+          )
+        : eligible.find(
+            /** Selects the closest object in the requested vertical direction. @param fly - Type-matched object. @returns Whether ahead vertically. */
+            (fly) => direction * (fly.y - start.y) > 0,
+          ));
+    const target = match || eligible[0];
+    return target ? this.GotoFly(target.format) : false;
+  }
+
   /** Resolves current native cell-frame row geometry without a projected height array. @param result - Output carrier. @returns Whether represented. */
   public GetTabRows(result: SwTabCols): boolean {
     for (const frame of this.tableMouseFrames)

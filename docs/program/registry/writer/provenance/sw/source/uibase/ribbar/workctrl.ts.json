@@ -17,6 +17,14 @@
         {
           "path": "apps/office/src/sw/source/uibase/uiview/view-navigation.test.ts",
           "marker": "dispatches the source navigation slots"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/ribbar/workctrl.ts",
+          "marker": "SwNavigationElement.Graphic"
+        },
+        {
+          "path": "apps/office/e2e/writer-navigator.spec.ts",
+          "marker": "selects and traverses actual inline images"
         }
       ],
       "upstream": [
@@ -31,7 +39,8 @@
       "aNavigationInsertIds"
     ],
     "preservedResponsibilities": [
-      "Uses the source navigation IDs and chooser order for the represented Writer elements."
+      "Uses the source navigation IDs and chooser order for the represented Writer elements.",
+      "Represents original frame and image direction choices."
     ],
     "omittedResponsibilities": [
       "Other navigation families outside the represented Writer document profile."

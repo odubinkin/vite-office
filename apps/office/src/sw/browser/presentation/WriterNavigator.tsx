@@ -56,6 +56,8 @@ interface NavigatorRow {
 const contentTitles = {
   outline: "Headings",
   table: "Tables",
+  frame: "Frames",
+  graphic: "Images",
   bookmark: "Bookmarks",
   hyperlink: "Hyperlinks",
   comment: "Comments",
@@ -696,6 +698,8 @@ export function WriterNavigator({
             (type) => {
               const category = {
                 [SwNavigationElement.Table]: "table",
+                [SwNavigationElement.Frame]: "frame",
+                [SwNavigationElement.Graphic]: "graphic",
                 [SwNavigationElement.Heading]: "outline",
                 [SwNavigationElement.Bookmark]: "bookmark",
                 [SwNavigationElement.Comment]: "comment",

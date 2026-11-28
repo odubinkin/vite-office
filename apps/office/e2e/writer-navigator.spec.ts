@@ -1,4 +1,5 @@
 /** @fileoverview Verifies the modeless Writer Navigator menu, shortcut and native cursor activation. */
+import { fileURLToPath } from "node:url";
 import { expect, test } from "@playwright/test";
 import { openBrowserMenu } from "../test-support/menu-pointer-e2e";
 
@@ -571,4 +572,38 @@ test("Writer Navigator selects, edits, renames and deletes a table", /** Uses th
     .click();
   await expect(renamed).toBeVisible();
   await expect(cell).toHaveText("Retained cell");
+});
+
+test("Writer Navigator selects and traverses actual inline images", /** Drives the native image rows and directional controls through Chromium. @param fixtures - Browser fixtures. @param fixtures.page - Writer page. @returns Completion. */ async ({
+  page,
+}) => {
+  const fixture = fileURLToPath(
+    new URL(
+      "../../../vendor/libreoffice-reference/sw/qa/extras/ooxmlexport/data/n783638.docx",
+      import.meta.url,
+    ),
+  );
+  await page.goto("/writer");
+  await page.getByRole("button", { name: "Open" }).click();
+  await page.getByRole("tab", { name: "On computer" }).click();
+  await page.getByLabel("Browse").setInputFiles(fixture);
+  const images = page.locator("[data-writer-inline-graphic]");
+  await expect(images).toHaveCount(2, { timeout: 20000 });
+  const name = await images.first().getAttribute("data-writer-inline-graphic");
+  expect(name).toBeTruthy();
+  await page.keyboard.press("F5");
+  const navigator = page.getByRole("dialog", { name: "Navigator", exact: true });
+  await expect(navigator.getByRole("treeitem", { name: "Images", exact: true })).toBeVisible();
+  await navigator.getByRole("treeitem", { name: name ?? "", exact: true }).dblclick();
+  await expect(images.first()).toHaveAttribute("data-writer-object-selected", "");
+  await navigator
+    .getByRole("combobox", { name: "Navigate By", exact: true })
+    .selectOption({ label: "Images" });
+  await navigator.getByRole("button", { name: "Next graphic", exact: true }).click();
+  await expect(images.last()).toHaveAttribute("data-writer-object-selected", "");
+  await expect(images.first()).not.toHaveAttribute("data-writer-object-selected", "");
+  await navigator.getByRole("button", { name: "Previous graphic", exact: true }).click();
+  await expect(images.first()).toHaveAttribute("data-writer-object-selected", "");
+  await page.keyboard.press("Escape");
+  await expect(images.first()).not.toHaveAttribute("data-writer-object-selected", "");
 });
