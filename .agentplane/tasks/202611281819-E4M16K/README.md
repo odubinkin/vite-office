@@ -1,10 +1,11 @@
 ---
 id: "202611281819-E4M16K"
 title: "Connect Writer frame and image navigation"
-status: "DOING"
+result_summary: "Connected original frame and image categories, tracking and physical directional selection to the Writer Navigator."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -41,11 +42,16 @@ quality_review:
     - "output/playwright/writer-fly-navigation-chromium.log"
   findings:
     - "Physical ordering, selected object identity, retained text cursor, persisted tracking and native same-height scan were verified."
-commit: null
+commit:
+  hash: "d3570aa7aaa63653cb04f375b94c67afbfcf5263"
+  message: "🧩 E4M16K code: Connect Writer frame and image navigation"
 comments:
   -
     author: "CODER"
     body: "Start: continue direct-mode task in current checkout."
+  -
+    author: "CODER"
+    body: "Verified: Writer frame and image navigation through the native shell, Navigator and actual Chromium document rendering."
 events:
   -
     type: "status"
@@ -60,8 +66,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "50 focused Writer tests, two Chromium scenarios, TypeScript, production build, static checks and scoped provenance passed."
+  -
+    type: "status"
+    at: "2026-11-28T18:28:15.752Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Writer frame and image navigation through the native shell, Navigator and actual Chromium document rendering."
 doc_version: 3
-doc_updated_at: "2026-11-28T18:27:15.435Z"
+doc_updated_at: "2026-11-28T18:28:15.753Z"
 doc_updated_by: "CODER"
 description: "Project native text frames and images into Writer Navigator with stable object identity, category order, root and tracking preferences. Connect GotoFly-shaped object activation and directional Navigator slots to represented anchored objects and reveal their actual browser paint owner."
 sections:
