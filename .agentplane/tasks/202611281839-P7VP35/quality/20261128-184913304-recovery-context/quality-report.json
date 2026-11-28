@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "task_id": "202611281839-P7VP35",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-11-28T18:49:13.304Z",
+  "verdict": "pass",
+  "summary": "Native frame and graphic Wrap slots are driven by the selected fly and existing format history.",
+  "evaluated_sha": "25eca92d202eefff8c1dcbd970211b47cdbe7053",
+  "blueprint_digest": "f99220cd2fafb30578822e3dd9d825252c283fed19007a335c25a4ef3b06ec62",
+  "findings": [
+    "Original popup order, item transitions, protection admission, native selected-object Undo/Redo and real rendered image height were verified."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202611281839-P7VP35/README.md",
+    "output/playwright/writer-wrap-verified.log",
+    "output/playwright/writer-wrap-final-chromium.log"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
