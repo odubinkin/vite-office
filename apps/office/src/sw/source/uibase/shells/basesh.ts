@@ -144,7 +144,12 @@ export class SwFlyCommandShell {
   /** Resolves native selection and ancestor content protection. @returns Writable native format, if any. */
   private GetAnchorFormat(): SwFlyFrameFormat | undefined {
     const format = this.shell.GetSelectedFlyFrame();
-    if (!format || this.shell.GetViewOptions().IsReadonly()) return undefined;
+    if (
+      !format ||
+      format.GetProtect().IsContentProtected() ||
+      this.shell.GetViewOptions().IsReadonly()
+    )
+      return undefined;
     const node = format.GetAnchor().GetAnchorNode();
     return node &&
       (isInProtectedTable(node) || node.GetFlyFormat()?.GetProtect().IsContentProtected())
@@ -154,7 +159,10 @@ export class SwFlyCommandShell {
 
   /** Checks whether the browser can retain the new type on its current layout surface. @param type - Native anchor category. @returns Whether admission succeeded. */
   private CanSetAnchor(type: RndStdIds): boolean {
-    return this.GetAnchorFormat() !== undefined && type !== RndStdIds.FLY_AT_FLY;
+    return (
+      this.GetAnchorFormat() !== undefined &&
+      (type !== RndStdIds.FLY_AT_FLY || this.shell.IsFlyInFly() !== undefined)
+    );
   }
 
   /** Resolves the source Boolean slot state and admission. @param command - Native command. @returns State for the current selection. */

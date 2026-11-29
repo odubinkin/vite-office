@@ -8,7 +8,8 @@
     "rationale": "Resolves the selected fly origin and nearest text position on the mounted browser page for native content anchoring.",
     "responsibilities": [
       "Resolves the selected fly origin and nearest text position on the mounted browser page for native content anchoring.",
-      "Uses native DOM range positions and the existing UTF-16 model mapping for actual paragraph fragments."
+      "Uses native DOM range positions and the existing UTF-16 model mapping for actual paragraph fragments.",
+      "Hits the mounted parent fly from the selected object origin and maps it to the original native section."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -23,6 +24,14 @@
         {
           "path": "apps/office/e2e/writer-fly-anchor.spec.ts",
           "marker": "reanchors the selected floating picture"
+        },
+        {
+          "path": "apps/office/src/sw/browser/editor/writer-fly-anchor.ts",
+          "marker": "findWriterFlyFrameAnchor"
+        },
+        {
+          "path": "apps/office/e2e/writer-fly-anchor.spec.ts",
+          "marker": "switches a nested text fly between frame and text anchors"
         }
       ],
       "upstream": []

@@ -9,7 +9,7 @@ import { RES_TXTATR_ANNOTATION, RES_TXTATR_INETFMT } from "../../../inc/hintids"
 import type { SwFormatField } from "../../../inc/fmtfld";
 import { SwPaM, SwPosition } from "../../core/crsr/pam";
 import { GetTableCursorStart } from "../../core/crsr/trvltbl";
-import { SwTableNode } from "../../core/docnode/node";
+import { SwTableNode, type SwNode } from "../../core/docnode/node";
 import { WRITER_MAX_LIST_LEVEL } from "../../core/doc/list";
 import { SwPostItFieldType } from "../../core/fields/docufld";
 import type { SwRootFrame } from "../../core/layout/newfrm";
@@ -49,7 +49,7 @@ export interface SwNavigatorContentGroup {
 /** Internal target borrows its registered owner until the next snapshot. */
 interface SwNavigatorTarget extends SwNavigatorContent {
   readonly type: SwNavigatorContentType;
-  readonly node: SwTextNode;
+  readonly node: SwNode;
   readonly offset: number;
   readonly hyperlink?: SwTextINetFormat;
   readonly comment?: SwFormatField;
@@ -913,8 +913,8 @@ export class SwContentTree {
   }
 
   /** Transfers an owned position into the persistent Writer cursor. @param node - Native text node. @param offset - UTF-16 content position. @param updateTracking - Whether the Navigator bookmark identity changed. @returns Whether the position belongs to the active document. */
-  private SetCursor(node: SwTextNode, offset: number, updateTracking = false): boolean {
-    if (node.GetDoc() !== this.shell.GetDoc()) return false;
+  private SetCursor(node: SwNode, offset: number, updateTracking = false): boolean {
+    if (!node.IsTextNode() || node.GetDoc() !== this.shell.GetDoc()) return false;
     const position = new SwPosition(node, offset);
     try {
       if (!this.shell.SetCursor(position) && updateTracking) this.shell.NotifySelectionChanged();

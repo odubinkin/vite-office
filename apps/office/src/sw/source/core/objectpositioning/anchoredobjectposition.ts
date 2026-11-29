@@ -3,6 +3,7 @@ import { VertOrientation as V } from "../../../../offapi/com/sun/star/text/VertO
 import { HoriOrientation as H } from "../../../../offapi/com/sun/star/text/HoriOrientation";
 import { RelOrientation as R } from "../../../../offapi/com/sun/star/text/RelOrientation";
 import { WrapTextMode } from "../../../../offapi/com/sun/star/text/WrapTextMode";
+import { RndStdIds } from "../../../../svx/inc/swframetypes";
 import type { SwFlyFrameFormat } from "../layout/atrfrm";
 import type { WriterPageDescriptorValue } from "../layout/pagedesc";
 
@@ -59,6 +60,7 @@ export interface SwFlyVertEnvironment {
   readonly body: WriterPageDescriptorValue;
   readonly anchorTop: number;
   readonly anchorHeight: number;
+  readonly anchorFixedSize?: boolean;
 }
 
 /** Resolves the native vertical relation and alignment in the paragraph coordinate system. @param format - Actual fly format. @param height - Graphic height in twips. @param environment - Native page and paragraph bounds. @returns Relative top in twips. */
@@ -95,7 +97,17 @@ export function CalcRelPosY(
   const upper = spacing.GetUpper();
   const lower = spacing.GetLower();
   const atLine = relation === R.TEXT_LINE;
-  switch (item.GetVertOrient()) {
+  const atFly = format.GetAnchor().GetAnchorId() === RndStdIds.FLY_AT_FLY;
+  const wrap = format.GetSurround().GetSurround();
+  const stored = item.GetVertOrient();
+  const orientation =
+    atFly &&
+    (stored === V.CENTER || stored === V.BOTTOM) &&
+    wrap !== WrapTextMode.THROUGH &&
+    !environment.anchorFixedSize
+      ? V.TOP
+      : stored;
+  switch (orientation) {
     case V.CENTER:
       if (relation === R.PAGE_PRINT_AREA_TOP)
         return (
@@ -111,8 +123,9 @@ export function CalcRelPosY(
       if (relation === R.PAGE_PRINT_AREA_TOP) return offset + body.topMargin - height - lower;
       if (
         atLine ||
-        ((relation === R.FRAME || relation === R.PRINT_AREA) &&
-          format.GetSurround().GetSurround() === WrapTextMode.NONE)
+        (!atFly &&
+          (relation === R.FRAME || relation === R.PRINT_AREA) &&
+          wrap === WrapTextMode.NONE)
       )
         return offset + length + upper;
       return offset + length - height - lower;

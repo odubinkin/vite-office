@@ -8,6 +8,7 @@ import { RES_CHRATR_BEGIN, RES_CHRATR_END, RES_BREAK, RES_PAGEDESC } from "../..
 import { SwPaM, SwPosition } from "../crsr/pam";
 import { SwHistory } from "./rolbck";
 import type { SfxUndoAction } from "../../../../svl/source/undo/undo";
+import { SwNodes } from "../docnode/nodes";
 import { SwTextNode } from "../txtnode/ndtxt";
 import type { SwUndoNodes } from "./docundo";
 import {
@@ -343,17 +344,21 @@ export class SwUndoDeleteFly extends SwUndo {
   protected override RedoImpl(context: SwUndoRedoContext): void {
     const source = GetFlyDeletionSource(this.format);
     const anchor = this.format.GetAnchor();
-    const node = anchor.GetAnchorNode()?.GetTextNode();
-    if (!source || !node)
+    const target = anchor.GetAnchorNode();
+    if (!source || !target)
       throw new Error("Writer fly deletion requires a connected layout format.");
     const offset = anchor.GetAnchorContentOffset();
-    this.removed = new SwUndoDelLayFormat(source);
-    const point = new SwPosition(node, Math.min(offset, node.Len()));
+    const point = new SwPosition(target, offset);
     try {
-      this.SetAfterCursorPosition(point);
+      this.removed = new SwUndoDelLayFormat(source);
+      if (target.IsStartNode()) {
+        const next = SwNodes.GoNext(point);
+        if (next?.IsTextNode() && next.FindFlyStartNode() === target)
+          this.SetAfterCursorPosition(point);
+      } else this.SetAfterCursorPosition(point);
       context
         .GetDoc()
-        .NotifyModelChange({ kind: "node-content-changed", nodeIndex: node.GetIndex() });
+        .NotifyModelChange({ kind: "node-content-changed", nodeIndex: target.GetIndex() });
     } finally {
       point.Dispose();
     }

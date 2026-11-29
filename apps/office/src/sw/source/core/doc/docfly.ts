@@ -6,16 +6,17 @@ import { RES_ANCHOR } from "../../../inc/hintids";
 import { SwUndoFormatAttrHelper } from "../undo/unattr";
 import type { SwDoc } from "./doc";
 import { SwFlyFrameFormat } from "../layout/atrfrm";
-import type { SwTextNode } from "../txtnode/ndtxt";
+import type { SwNode } from "../docnode/node";
+import { RndStdIds } from "../../../../svx/inc/swframetypes";
 
 /** Represents the native FlyCntType branches with implemented document and layout owners. */
 export type SwNavigatorFlyType = "frame" | "graphic";
 
-/** Native fly content and its text anchor, available independently of the browser paint. */
+/** Native fly content and its native anchor, available independently of the browser paint. */
 export interface SwNavigatorFly {
   readonly format: SwFlyFrameFormat;
   readonly type: SwNavigatorFlyType;
-  readonly anchor: SwTextNode;
+  readonly anchor: SwNode;
 }
 
 /** Enumerates connected represented fly formats, classifying graphic content from its section. @param document - Native document. @returns Original fly owners. */
@@ -24,9 +25,17 @@ export function GetFlyFrameFormats(document: SwDoc): SwNavigatorFly[] {
   const nodes = document.GetNodes();
   for (const format of document.GetSpzFrameFormats()) {
     if (!(format instanceof SwFlyFrameFormat)) continue;
-    const anchor = format.GetAnchor().GetAnchorNode()?.GetTextNode();
+    const item = format.GetAnchor();
+    const anchor = item.GetAnchorNode();
     const start = format.GetContent().GetContentIdx()?.GetNode();
-    if (!anchor || !start?.IsStartNode() || nodes.indexOfOrUndefined(start) === undefined) continue;
+    if (
+      !anchor ||
+      (!anchor.IsTextNode() &&
+        (item.GetAnchorId() !== RndStdIds.FLY_AT_FLY || anchor.FindFlyStartNode() !== anchor)) ||
+      !start?.IsStartNode() ||
+      nodes.indexOfOrUndefined(start) === undefined
+    )
+      continue;
     const first = nodes.at(start.GetIndex() + 1);
     if (first === start.EndOfSectionNode()) continue;
     result.push({ format, type: first.GetGrfNode() ? "graphic" : "frame", anchor });

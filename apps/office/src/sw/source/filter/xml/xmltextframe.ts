@@ -42,12 +42,13 @@ import type {
 import type { XMLTextFrameExportSource } from "../../../../xmloff/source/text/XMLTextFrameExport";
 import type { XMLTextExportBlock } from "../../../../xmloff/source/table/XMLTableExport";
 import type { SwDoc } from "../../core/doc/doc";
-import { SwTableNode } from "../../core/docnode/node";
+import { SwTableNode, type SwStartNode } from "../../core/docnode/node";
 import type { SwSectionBlock } from "../../core/docnode/nodes";
 import type { SwTextNode } from "../../core/txtnode/ndtxt";
 import type { XMLTextParagraphMarker } from "../../../../xmloff/source/text/txtparae";
 import type { SwFlyFrameFormat } from "../../core/layout/atrfrm";
-import type { BoundGraphicFrame, BoundTextFrames } from "../../core/layout/flycnt";
+import type { BoundFlyAtFly, BoundGraphicFrame, BoundTextFrames } from "../../core/layout/flycnt";
+import { SwPosition } from "../../core/crsr/pam";
 import { MakeFlySection } from "../../core/doc/doclay";
 import type { SwXTextCursor } from "../../core/unocore/unoobj";
 import { SwXText } from "../../core/unocore/unotext";
@@ -87,8 +88,10 @@ function importFrame(
 ): SwFlyFrameFormat {
   const doc = parent.GetDoc();
   const position = parent.GetPaM().GetPoint();
-  const type =
-    value.anchor === "as-char"
+  const parentFly = value.anchor === "frame" ? position.GetNode().FindFlyStartNode() : null;
+  const type = parentFly
+    ? RndStdIds.FLY_AT_FLY
+    : value.anchor === "as-char"
       ? RndStdIds.FLY_AS_CHAR
       : value.anchor === "char"
         ? RndStdIds.FLY_AT_CHAR
@@ -104,8 +107,14 @@ function importFrame(
   }
   try {
     const anchor = new SwFormatAnchor(type);
-    anchor.SetAnchor(position);
-    put(anchor);
+    const flyPosition = parentFly ? new SwPosition(parentFly) : undefined;
+    try {
+      anchor.SetAnchor(flyPosition ?? position);
+      set.Put(anchor);
+    } finally {
+      anchor.Dispose();
+      flyPosition?.Dispose();
+    }
     const defaults = doc
       .getIDocumentStylePoolAccess()
       .GetFrameFormatFromPool(
@@ -257,11 +266,13 @@ export function exportTextFrame(
     name: format.GetName(),
     parentStyle: format.DerivedFrom()?.GetName() ?? "",
     anchor:
-      anchor === RndStdIds.FLY_AS_CHAR
-        ? "as-char"
-        : anchor === RndStdIds.FLY_AT_CHAR
-          ? "char"
-          : "paragraph",
+      anchor === RndStdIds.FLY_AT_FLY
+        ? "frame"
+        : anchor === RndStdIds.FLY_AS_CHAR
+          ? "as-char"
+          : anchor === RndStdIds.FLY_AT_CHAR
+            ? "char"
+            : "paragraph",
     x: horizontal.GetPos(),
     y: vertical.GetPos(),
     width: widthType === SwFrameSize.Fixed ? size.GetWidth() : undefined,
@@ -330,6 +341,7 @@ export function exportTextFrame(
 /** Package-aware bindings for the existing automatic graphic style exporter. */
 export interface XMLBoundWriterFrames {
   readonly text: BoundTextFrames;
+  readonly flyChildren: ReadonlyMap<SwStartNode, readonly BoundFlyAtFly[]>;
   readonly bitmapStyles?: XMLBitmapStyleExport;
   readonly graphics?: ReadonlyMap<SwTextNode, readonly BoundGraphicFrame[]>;
   readonly graphicHelper?: SvXMLGraphicHelper;
@@ -344,47 +356,57 @@ export function projectAnchoredTextFrames(
   projectBlock: (block: SwSectionBlock, frames: XMLBoundWriterFrames) => XMLTextExportBlock,
 ): XMLTextParagraphMarker[] {
   if (anchored === undefined) return [];
-  const markers: XMLTextParagraphMarker[] = (anchored.text.get(node) ?? []).map(
-    /** Projects one bound frame with its direct native section. @param item - Native frame owner and content. @returns Inline frame portion. */
-    ({ format }) => {
-      const start = format.GetContent().GetContentIdx()?.GetNode();
-      if (!start?.IsStartNode()) throw new Error("assert(Writer text fly section)");
-      return {
-        kind: "frame",
-        frame: exportTextFrame(
-          format,
-          start
-            .GetNodes()
-            .GetSectionBlocks(start)
-            .map(
-              /** Projects a structural text frame child. @param block - Actual direct child. @returns Neutral ODF block. */
-              (block) => projectBlock(block, anchored),
-            ),
-          anchored.bitmapStyles,
-        ),
-        offset: format.GetAnchor().GetAnchorContentOffset(),
-      };
-    },
-  );
-  const helper = anchored.graphicHelper;
-  if (helper) {
-    for (const { format, graphic } of anchored.graphics?.get(node) ?? []) {
-      const picture = graphic.GetGraphic();
-      const mediaType = picture.mediaType;
-      const href = helper.saveGraphic({ bytes: picture.GetNativeData(), mediaType });
-      const frame = exportTextFrame(format, [], anchored.bitmapStyles);
+  const frames: readonly BoundFlyAtFly[] = [
+    ...(anchored.text.get(node) ?? []),
+    ...(anchored.graphics?.get(node) ?? []),
+  ];
+  const markers: XMLTextParagraphMarker[] = [];
+  for (const child of frames) {
+    const frame = projectFrame(child, anchored, projectBlock);
+    if (frame)
       markers.push({
         kind: "frame",
-        offset: format.GetAnchor().GetAnchorContentOffset(),
-        frame: {
-          ...frame,
-          graphic: { href, mediaType },
-          style: { ...frame.style, opaque: format.GetOpaque().GetValue() },
-        },
+        frame,
+        offset: child.format.GetAnchor().GetAnchorContentOffset(),
       });
-    }
   }
   return markers;
+}
+
+/** Projects the real XML text box or raster with its own frame-bound dependants. @param child - Original frame and content kind. @param anchored - Native document frame index. @param projectBlock - Original content projection. @returns Frame export source. */
+function projectFrame(
+  child: BoundFlyAtFly,
+  anchored: XMLBoundWriterFrames,
+  projectBlock: (block: SwSectionBlock, frames: XMLBoundWriterFrames) => XMLTextExportBlock,
+): XMLTextFrameExportSource | undefined {
+  const { format } = child;
+  if ("graphic" in child) {
+    if (!anchored.graphicHelper) return undefined;
+    const picture = child.graphic.GetGraphic();
+    const mediaType = picture.mediaType;
+    const href = anchored.graphicHelper.saveGraphic({ bytes: picture.GetNativeData(), mediaType });
+    const frame = exportTextFrame(format, [], anchored.bitmapStyles);
+    return {
+      ...frame,
+      graphic: { href, mediaType },
+      style: { ...frame.style, opaque: format.GetOpaque().GetValue() },
+    };
+  }
+  const start = format.GetContent().GetContentIdx()?.GetNode();
+  if (!start?.IsStartNode()) throw new Error("assert(Writer text fly section)");
+  const content = start
+    .GetNodes()
+    .GetSectionBlocks(start)
+    .map(
+      /** Projects an original section child. @param block - Native text or structural node. @returns ODF content projection. */
+      (block) => projectBlock(block, anchored),
+    );
+  const nested: XMLTextFrameExportSource[] = [];
+  for (const original of anchored.flyChildren.get(start) ?? []) {
+    const frame = projectFrame(original, anchored, projectBlock);
+    if (frame) nested.push(frame);
+  }
+  return { ...exportTextFrame(format, content, anchored.bitmapStyles), frames: nested };
 }
 
 /** Enumerates the actual text paragraphs in one body or fly section. @param blocks - Direct section blocks. @returns Paragraphs used by the export pass. */
@@ -399,14 +421,16 @@ export function* sectionParagraphs(
   }
 }
 
-/** Visits body text followed by the bound text-frame content for automatic styles. @param document - Actual native model. @param anchored - Bound text frame sets. @returns Original text nodes. */
+/** Visits body text followed by the bound text-frame content for automatic styles. @param document - Actual native model. @param anchored - Bound native frame sets. @returns Original text nodes. */
 export function* getTextFrameExportParagraphs(
   document: SwDoc,
-  anchored: BoundTextFrames,
+  anchored: XMLBoundWriterFrames,
 ): Generator<SwTextNode> {
   yield* sectionParagraphs(document.nodes.getBodyContent());
-  for (const frames of anchored.values())
+  for (const frames of anchored.text.values())
     for (const frame of frames) yield* sectionParagraphs(frame.content);
+  for (const frames of anchored.flyChildren.values())
+    for (const frame of frames) if ("content" in frame) yield* sectionParagraphs(frame.content);
 }
 
 /** Orders the original bookmark phases around floating frames and inline fly characters. @param left - First marker. @param right - Second marker. @param framed - Positions of floating frames. @returns Portion order. */

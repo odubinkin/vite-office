@@ -10,6 +10,7 @@ import { SwInsertFlags } from "../../../inc/IDocumentContentOperations";
 import { PaMCorrAbs } from "./doccorr";
 import { DelBookmarks } from "./docbm";
 import { SwNodeIndex } from "../crsr/pam";
+import { SwFormatAnchor } from "../../../inc/fmtanchr";
 import { SwFormatField } from "../../../inc/fmtfld";
 import { SwTextField } from "../../../inc/txtfld";
 import { SwTextAnnotationField } from "../../../inc/txtannotationfld";
@@ -29,6 +30,7 @@ import { RndStdIds } from "../../../../svx/inc/swframetypes";
 import { MakeFlySection_ } from "./doclay";
 import type { SwFlyFrameFormat } from "../layout/atrfrm";
 import {
+  RES_ANCHOR,
   RES_PARATR_LIST_ID,
   RES_PARATR_LIST_ISCOUNTED,
   WRITER_TEXT_NODE_WHICH_RANGES,
@@ -57,8 +59,15 @@ export class DocumentContentOperationsManager {
   ): SwFlyFrameFormat {
     const doc = this.document;
     const position = range.GetPoint();
-    if (position.GetNode().GetDoc() !== doc || !position.GetNode().IsTextNode())
-      throw new Error("Writer graphic insertion requires a text position in its document.");
+    const anchor = flyItems?.GetItemIfSet(RES_ANCHOR, false);
+    const target = position.GetNode();
+    const atFly =
+      anchor instanceof SwFormatAnchor &&
+      anchor.GetAnchorId() === RndStdIds.FLY_AT_FLY &&
+      target.FindFlyStartNode() === target &&
+      anchor.GetAnchorNode() === target;
+    if (target.GetDoc() !== doc || (!target.IsTextNode() && !atFly))
+      throw new Error("Writer graphic insertion requires a valid anchor in its document.");
     const parent = doc
       .getIDocumentStylePoolAccess()
       .GetFrameFormatFromPool(SwPoolFormatId.FRM_GRAPHIC);

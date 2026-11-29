@@ -52,7 +52,7 @@ export interface XMLTextFrameStyle
 /** Original draw:frame attributes with dimensions read from the text box when present. */
 export interface XMLTextFrameAttributes {
   readonly name: string;
-  readonly anchor: "paragraph" | "char" | "as-char";
+  readonly anchor: "paragraph" | "char" | "as-char" | "frame";
   readonly styleName: string;
   readonly x?: number | undefined;
   readonly y?: number | undefined;
@@ -239,7 +239,8 @@ export class XMLTextFrameContext extends SvXMLImportContext {
     const frame = this.attrs;
     const anchor =
       frame.get(T.TEXT_ANCHOR_TYPE) ?? (element === T.DRAW_IMAGE ? "as-char" : "paragraph");
-    if (anchor !== "paragraph" && anchor !== "char" && anchor !== "as-char") return null;
+    if (anchor !== "paragraph" && anchor !== "char" && anchor !== "as-char" && anchor !== "frame")
+      return null;
     const value: XMLTextFrameAttributes = {
       name: frame.get(T.DRAW_NAME) ?? "",
       styleName: frame.get(T.DRAW_STYLE_NAME) ?? "",
@@ -334,7 +335,9 @@ class XMLTextBoxContext extends SvXMLImportContext {
     element: T,
     attrs: FastAttributeList,
   ): SvXMLImportContext | null {
-    return this.helper.CreateTextChildContext(element, attrs, "TextBox");
+    return element === T.DRAW_FRAME
+      ? this.helper.CreateTextFrameContext(attrs)
+      : this.helper.CreateTextChildContext(element, attrs, "TextBox");
   }
 
   /** Removes the trailing import paragraph and restores the original parent cursor. @returns Nothing. */

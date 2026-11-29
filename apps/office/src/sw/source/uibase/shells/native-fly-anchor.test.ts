@@ -155,3 +155,80 @@ it("binds the original Anchor popup radio order and respects selected-frame prot
     session.Close();
   }
 });
+
+it("anchors a selected nested fly to its containing section and refuses cyclic ownership", /** Checks an original frame-bound owner, protection, conversion, and native history. @returns Nothing. */ () => {
+  const session = createWriterDocumentSession();
+  const { view } = session;
+  const shell = view.GetWrtShell();
+  const doc = shell.GetDoc();
+  const position = new SwPosition(shell.GetActiveParagraph());
+  const items = new SfxItemSet(doc.GetAttrPool(), [[RES_FRMATR_BEGIN, RES_FRMATR_END - 1]]);
+  const protect = new SvxProtectItem(RES_PROTECT);
+  try {
+    const child = MakeFlySection(doc, RndStdIds.FLY_AT_PARA, position, items);
+    const parent = MakeFlySection(doc, RndStdIds.FLY_AT_PARA, position, items);
+    const parentStart = parent.GetContent().GetContentIdx()?.GetNode();
+    const childStart = child.GetContent().GetContentIdx()?.GetNode();
+    assert(parentStart?.IsStartNode() && childStart?.IsStartNode());
+    const text = doc
+      .GetNodes()
+      .at(parentStart.GetIndex() + 1)
+      .GetTextNode();
+    assert(text);
+    let hit = parentStart;
+    const disposeLayout = shell.SetFlyNavigationLayout({
+      GetFramePosition:
+        /** Gives the native fly a mounted device position. @returns Device point. */ () => ({
+          x: 0,
+          y: 0,
+        }),
+      GetCursorPosition: /** Leaves the caret unaltered. @returns Nothing. */ () => undefined,
+      GetFrameAnchor:
+        /** Gives the shell the physically containing fly section. @returns Actual fly section. */ () =>
+          hit,
+      GetAnchorPosition:
+        /** Places the restored text anchor inside the parent fly. @returns Native text coordinate. */ () => ({
+          node: text,
+          offset: 0,
+        }),
+    });
+    try {
+      assert(shell.GotoFly(child));
+      expect(view.QueryState(ids.anchorToFrame)).toMatchObject({ enabled: true, checked: false });
+      expect(view.Execute(ids.anchorToFrame)).toMatchObject({ value: true });
+      expect(child.GetAnchor().GetAnchorNode()).toBe(parentStart);
+      expect(child.GetAnchor().GetAnchorId()).toBe(RndStdIds.FLY_AT_FLY);
+      expect(view.QueryState(ids.anchorToFrame).checked).toBe(true);
+      expect(shell.CanDeleteFly(child)).toBe(true);
+      expect(shell.CanDeleteFly(parent)).toBe(false);
+      expect(shell.Undo()).toBe(true);
+      expect(child.GetAnchor().GetAnchorNode()).toBe(position.GetNode());
+      expect(shell.Redo()).toBe(true);
+      expect(child.GetAnchor().GetAnchorNode()).toBe(parentStart);
+      expect(view.Execute(ids.anchorToCharacter)).toMatchObject({ value: true });
+      expect(child.GetAnchor().GetAnchorNode()).toBe(text);
+      expect(shell.Undo()).toBe(true);
+      expect(child.GetAnchor().GetAnchorNode()).toBe(parentStart);
+      expect(shell.DelRight()).toBe(true);
+      expect(doc.GetSpzFrameFormats().IsAlive(child)).toBe(false);
+      expect(shell.Undo()).toBe(true);
+      expect(doc.GetSpzFrameFormats().IsAlive(child)).toBe(true);
+      expect(child.GetAnchor().GetAnchorNode()).toBe(parentStart);
+
+      assert(shell.GotoFly(parent));
+      hit = childStart;
+      expect(view.QueryState(ids.anchorToFrame).enabled).toBe(false);
+      assert(shell.GotoFly(child));
+      protect.SetContentProtect(true);
+      parent.SetFormatAttr(protect);
+      expect(view.QueryState(ids.anchorToFrame).enabled).toBe(false);
+    } finally {
+      disposeLayout();
+    }
+  } finally {
+    protect.Dispose();
+    items.Dispose();
+    position.Dispose();
+    session.Close();
+  }
+});

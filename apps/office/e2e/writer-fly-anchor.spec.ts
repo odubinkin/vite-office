@@ -158,3 +158,52 @@ test("Writer displays and edits the original as-character text frame from ODT", 
   await expect(paragraph).not.toContainText("EDIT");
   await expect(frame).toBeVisible();
 });
+
+test("Writer switches a nested text fly between frame and text anchors", /** Checks the pinned nested frame, native radio state, and selection history in Chromium. @param fixtures - Browser fixtures. @param fixtures.page - Writer page. @returns Completion. */ async ({
+  page,
+}) => {
+  const fixture = fileURLToPath(
+    new URL(
+      "../../../vendor/libreoffice-reference/sw/qa/extras/uiwriter/data/tdf169651.odt",
+      import.meta.url,
+    ),
+  );
+  await page.goto("/writer");
+  await page.getByRole("button", { name: "Open", exact: true }).click();
+  await page.getByRole("tab", { name: "On computer" }).click();
+  await page.getByLabel("Browse").setInputFiles(fixture);
+
+  const parent = page.locator('[data-writer-fly-frame="Frame1"]');
+  const child = parent.locator('[data-writer-fly-frame="Frame2"]');
+  await expect(child).toBeVisible({ timeout: 20000 });
+  await expect(child).toHaveCSS("position", "absolute");
+  await page.keyboard.press("F5");
+  const navigator = page.getByRole("dialog", { name: "Navigator", exact: true });
+  await navigator.getByRole("treeitem", { name: "Frame2", exact: true }).dblclick();
+  await expect(child).toHaveAttribute("data-writer-object-selected", "");
+
+  /** Opens the selected fly's native Anchor menu. @returns Completion. */
+  async function openAnchor(): Promise<void> {
+    await openBrowserMenu(page, "Format");
+    const anchor = page.getByRole("menuitem", { name: "Anchor", exact: true });
+    await anchor.focus();
+    await anchor.press("ArrowRight");
+  }
+  await openAnchor();
+  const submenu = page.getByRole("menu", { name: "Anchor menu", exact: true });
+  const toFrame = submenu.getByRole("menuitemradio", { name: "To Frame", exact: true });
+  await expect(toFrame).toHaveAttribute("aria-checked", "true");
+  await submenu.getByRole("menuitemradio", { name: "To Character", exact: true }).click();
+  await expect(child).toHaveCSS("position", "relative");
+
+  await openAnchor();
+  await expect(toFrame).toBeEnabled();
+  await toFrame.click();
+  await expect(child).toHaveCSS("position", "absolute");
+  const toolbar = page.getByRole("toolbar", { name: "Writer standard toolbar" });
+  await toolbar.getByRole("button", { name: "Undo", exact: true }).click();
+  await expect(child).toHaveCSS("position", "relative");
+  await toolbar.getByRole("button", { name: "Redo", exact: true }).click();
+  await expect(child).toHaveCSS("position", "absolute");
+  await expect(child).toHaveAttribute("data-writer-object-selected", "");
+});

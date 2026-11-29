@@ -17,12 +17,14 @@
       "divergenceClass": "B",
       "evidence": [
         "apps/office/src/sw/browser/editor/writer-fly-anchor.ts#findWriterFlyAnchorPosition",
-        "apps/office/e2e/writer-fly-anchor.spec.ts#reanchors the selected floating picture"
+        "apps/office/e2e/writer-fly-anchor.spec.ts#reanchors the selected floating picture",
+        "apps/office/e2e/writer-fly-anchor.spec.ts#switches a nested text fly between frame and text anchors"
       ],
       "justification": "Resolves the selected fly origin and nearest text position on the mounted browser page for native content anchoring.",
       "knownViolations": [],
       "localSymbols": [
-        "findWriterFlyAnchorPosition"
+        "findWriterFlyAnchorPosition",
+        "findWriterFlyFrameAnchor"
       ],
       "sourceResponsibility": "browser-owned",
       "upstreamFile": null,

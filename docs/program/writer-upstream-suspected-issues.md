@@ -6710,3 +6710,12 @@ left. Writer retains the original restoration order and resulting offset.
 
 - [Original stored numeric anchor offset](../../vendor/libreoffice-reference/sw/source/core/undo/unattr.cxx#L423)
 - [Original registration before marker deletion](../../vendor/libreoffice-reference/sw/source/core/undo/unattr.cxx#L464)
+
+### WRITER-800 — To Frame vertical alignment accepts either through wrap or a fixed anchor
+
+The source comment requires through wrap and a fixed-size parent to retain
+center or bottom alignment. The condition switches to top only when both
+properties are absent. A frame with through wrap alone or a fixed-size parent
+alone therefore retains its authored alignment. Writer preserves that branch.
+
+- [Original frame-bound alignment condition](../../vendor/libreoffice-reference/sw/source/core/objectpositioning/tolayoutanchoredobjectposition.cxx#L67)

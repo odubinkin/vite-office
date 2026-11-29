@@ -1,6 +1,6 @@
 /** @fileoverview Projects Writer paragraphs through one browser implementation of SwEditWin. */
 
-import { findWriterFlyAnchorPosition } from "./writer-fly-anchor";
+import { findWriterFlyAnchorPosition, findWriterFlyFrameAnchor } from "./writer-fly-anchor";
 import { writerPageBorderStyle } from "./frame-decoration";
 import { writerPageBackgroundStyle } from "./page-background";
 import { WriterBaselineGrid, WriterPageTextGrid } from "./WriterTextGrid";
@@ -15,6 +15,7 @@ import { BrowserWriterEditWindow } from "./browser-writer-edit-window";
 import { WriterEditableParagraph } from "./WriterEditableParagraph";
 import { WriterInlineFrameRenderer } from "./writer-inline-frame-renderer";
 import type { BoundTextFrame } from "../../source/core/layout/flycnt";
+import type { SwTextNode } from "../../source/core/txtnode/ndtxt";
 import { WriterEditableFlyFrame } from "./WriterEditableFlyFrame";
 import { WriterPageStories } from "./WriterPageStories";
 import { PreparePageStories } from "../../source/core/layout/hffrm";
@@ -29,6 +30,7 @@ import {
 } from "../../source/core/layout/newfrm";
 import { SwLineNumberInfo, type SwLineNumberInfoValue } from "../../inc/lineinfo";
 import {
+  CollectFlyAtFlyFrames,
   CollectGraphicFlyFrames,
   CollectTextFlyFrames,
   IsTextFlyAnchorFrame,
@@ -84,6 +86,12 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
           const host = rootElement.current;
           const object = host && findWriterFlyElement(host, format.GetName());
           return object ? findWriterFlyAnchorPosition(object, format) : undefined;
+        },
+        /** Finds the actual enclosing fly section at the selected object's origin. @param format - Native selected owner. @returns Parent anchor node. */
+        GetFrameAnchor: (format) => {
+          const host = rootElement.current;
+          const object = host && findWriterFlyElement(host, format.GetName());
+          return object ? findWriterFlyFrameAnchor(object, format) : undefined;
         },
         /** Measures the document caret from the existing selection surface. @returns Native caret center. */
         GetCursorPosition: () => {
@@ -192,6 +200,7 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
   const document = props.editWindow.GetDoc();
   const anchored = CollectTextFlyFrames(document);
   const graphics = CollectGraphicFlyFrames(document);
+  const flyChildren = CollectFlyAtFlyFrames(document);
   const tables = document.GetTables();
   const tableMeasurements = tables.map(
     /** map handles this value. @param table - Input 1. @returns The result. */ (table) => ({
@@ -253,14 +262,21 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
   const lastFrame = new Map<string, string>();
   for (const [pageIndex, page] of pages.entries())
     for (const frame of page.textFrames) lastFrame.set(frame.nodeId, `${pageIndex}:${frame.start}`);
-  /** Paints an original inline fly section on either the physical page or the measuring device. @param page - Current physical page, or the offscreen measurement device. @param fly - Actual native inline fly. @param marker - One native marker. @param width - Actual cell/section print width, if known. @param readOnly - Whether the containing text is editable. @returns Inline text frame for this page. */
-  function renderInlineFly(
+  /** Paints a text fly in the current layout, retaining its original editable section. @param page - Physical page, or offscreen measurement device. @param fly - Original native fly. @param width - Native available width, if known. @param options - Optional paragraph and inline device geometry. @returns Text frame paint. */
+  function renderTextFly(
     page: SwPageFrame | undefined,
     fly: BoundTextFrame,
-    marker: string,
     width: number | undefined,
-    readOnly: boolean,
+    options: {
+      marker?: string;
+      readOnly?: boolean;
+      node?: SwTextNode;
+      fragment?: SwTextFrame;
+    } = {},
   ): ReactNode {
+    const { marker, readOnly, node, fragment } = options;
+    const start = fly.format.GetContent().GetContentIdx()?.GetNode();
+    const children = start?.IsStartNode() ? flyChildren.get(start) : undefined;
     const descriptor = page?.descriptor ?? props.pageDescriptor;
     return (
       <WriterEditableFlyFrame
@@ -269,23 +285,49 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
         page={descriptor}
         pageNumber={page?.number ?? 1}
         availableWidth={width ?? descriptor.width - descriptor.leftMargin - descriptor.rightMargin}
-        paragraphLeft={0}
-        paragraphRight={0}
-        rightToLeft={false}
+        paragraphLeft={node?.GetParagraphTextLeftMargin() ?? 0}
+        paragraphRight={node?.GetParagraphRightMargin() ?? 0}
+        rightToLeft={
+          fragment?.IsRightToLeft() ??
+          node?.GetSwAttrSet().GetFrameDir().GetValue() === SvxFrameDirection.Horizontal_RL_TB
+        }
         paragraphs={paragraphByNodeIndex}
         activeParagraphId={page ? props.activeParagraphId : ""}
         selectedBoxes={page ? props.selectedTableBoxes : undefined}
-        inlineMarker={marker}
-        readOnly={readOnly || !page}
+        {...(marker === undefined ? {} : { inlineMarker: marker })}
+        readOnly={(readOnly ?? false) || !page}
         measure={!page}
         retainParagraphElement={
           /** Registers actual page occurrences of editable section paragraphs. @param id - Native paragraph identity. @param element - Mounted paragraph or cleanup. @returns Nothing. */
           (id, element) => {
             if (!page) return;
-            const key = `inline:${page.number}:${fly.format.GetName()}:${id}`;
+            const key = `fly:${page.number}:${fly.format.GetName()}:${id}`;
             if (element === null) paragraphElements.delete(key);
             else paragraphElements.set(key, element);
           }
+        }
+        renderFlyChildren={
+          /** Paints the original frame-bound children against this frame's own box. @param childWidth - Measured frame width in twips. @param childHeight - Resolved frame height in twips. @returns Native child paints. */
+          (childWidth, childHeight) =>
+            page &&
+            children?.map(
+              /** Paints a child according to its actual section content. @param child - Native child frame. @returns Text or graphic paint. */
+              (child) =>
+                "graphic" in child ? (
+                  <WriterFloatingGraphic
+                    key={child.format.GetName()}
+                    frame={child}
+                    page={descriptor}
+                    pageNumber={page.number}
+                    width={childWidth}
+                    height={childHeight}
+                  />
+                ) : (
+                  renderTextFly(page, child, childWidth, {
+                    readOnly: readOnly || fly.format.GetProtect().IsContentProtected(),
+                  })
+                ),
+            )
         }
         renderAnchoredFrames={
           /** Paints connected anchored descendants on the same visible page. @param nodeIndex - Native child paragraph. @param childWidth - Its available width. @returns Child fly elements. */
@@ -309,39 +351,10 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
     if (!flies?.length && !pictures?.length) return null;
     const text = flies?.map(
       /** Resolves the actual anchor owner in this fragment. @param fly - Original native format and section. @returns Browser frame or absent. */
-      (fly) => {
-        if (fragment && !IsTextFlyAnchorFrame(fly.format, fragment)) return null;
-        return (
-          <WriterEditableFlyFrame
-            key={fly.format.GetName()}
-            fly={fly}
-            page={page.descriptor}
-            pageNumber={page.number}
-            availableWidth={width}
-            paragraphLeft={node.GetParagraphTextLeftMargin()}
-            paragraphRight={node.GetParagraphRightMargin()}
-            rightToLeft={
-              fragment?.IsRightToLeft() ??
-              node.GetSwAttrSet().GetFrameDir().GetValue() === SvxFrameDirection.Horizontal_RL_TB
-            }
-            paragraphs={paragraphByNodeIndex}
-            activeParagraphId={props.activeParagraphId}
-            selectedBoxes={props.selectedTableBoxes}
-            retainParagraphElement={
-              /** Registers fly text and cells in the common native cursor surface. @param id - Display paragraph identity. @param element - Mounted element or cleanup. @returns Nothing. */
-              (id, element) => {
-                const key = `fly:${page.number}:${fly.format.GetName()}:${id}`;
-                if (element === null) paragraphElements.delete(key);
-                else paragraphElements.set(key, element);
-              }
-            }
-            renderAnchoredFrames={
-              /** Paints child text-frame anchors on the same physical page. @param index - Actual text anchor. @param availableWidth - Enclosing native width. @returns Editable child frames. */
-              (index, availableWidth) => renderAnchoredFrames(page, index, availableWidth)
-            }
-          />
-        );
-      },
+      (fly) =>
+        fragment && !IsTextFlyAnchorFrame(fly.format, fragment)
+          ? null
+          : renderTextFly(page, fly, width, { node, ...(fragment ? { fragment } : {}) }),
     );
     const images = pictures?.map(
       /** Paints only the fragment holding the actual native anchor. @param frame - Graphic fly. @returns Picture or absence. */
@@ -619,7 +632,8 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
               <WriterInlineFrameRenderer.Provider
                 value={
                   /** Measures native inline reservations in the same offscreen paragraph projection. @param fly - Native frame. @param marker - One anchor marker. @param width - Actual cell width. @returns Measured frame. */
-                  (fly, marker, width) => renderInlineFly(undefined, fly, marker, width, true)
+                  (fly, marker, width) =>
+                    renderTextFly(undefined, fly, width, { marker, readOnly: true })
                 }
               >
                 <style>{`.flex{display:flex}.items-start{align-items:flex-start}.shrink-0{flex-shrink:0}.min-w-0{min-width:0}.flex-1{flex:1}.whitespace-pre-wrap{white-space:pre-wrap}p{margin:0}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}`}</style>
@@ -754,7 +768,7 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
               value={
                 /** Resolves inline portions for this physical page and its section widths. @param fly - Native section. @param marker - Anchor marker. @param width - Available native width. @param readOnly - Whether the containing surface is read-only. @returns Inline frame paint. */
                 (fly, marker, width, readOnly) =>
-                  renderInlineFly(page, fly, marker, width, readOnly)
+                  renderTextFly(page, fly, width, { marker, readOnly })
               }
             >
               <div className="relative">

@@ -1,4 +1,6 @@
 /** @fileoverview Resolves the native fly's new content anchor from mounted browser text positions. */
+import { IsFlyAnchorCycle } from "../../source/core/doc/docfly-anchor";
+import type { SwStartNode } from "../../source/core/docnode/node";
 import type { SwFlyFrameFormat } from "../../source/core/layout/atrfrm";
 import type { SwTextNode } from "../../source/core/txtnode/ndtxt";
 import { getBrowserWriterCaretFromPoint } from "./writer-geometry";
@@ -64,4 +66,26 @@ export function findWriterFlyAnchorPosition(
   const offset =
     caret?.paragraph === best ? getWriterDomPosition(caret.node, caret.offset)?.offset : undefined;
   return { node, offset: offset ?? (rect.bottom < y ? start : end) };
+}
+
+/** Hits the outer fly at the selected object's top-left, excluding the selected fly and its descendants. @param object - Mounted selected fly. @param format - Original Writer owner. @returns Actual parent section when hit. */
+export function findWriterFlyFrameAnchor(
+  object: HTMLElement,
+  format: SwFlyFrameFormat,
+): SwStartNode | undefined {
+  const image = object.querySelector(":scope > img");
+  const origin = (image ?? object).getBoundingClientRect();
+  const frames = object.ownerDocument.elementsFromPoint(origin.left - 1 / 15, origin.top);
+  const current = object.parentElement?.closest<HTMLElement>("[data-writer-fly-frame]");
+  for (const element of current ? [...frames, current] : frames) {
+    if (object.contains(element)) continue;
+    const frame = element.closest<HTMLElement>("[data-writer-fly-frame]");
+    const name = frame?.dataset.writerFlyFrame;
+    if (!name || frame?.closest("[data-writer-page]") !== object.closest("[data-writer-page]"))
+      continue;
+    const owner = format.GetDoc().GetSpzFrameFormats().FindFormatByName(name);
+    const start = owner?.GetContent().GetContentIdx()?.GetNode();
+    if (start?.IsStartNode() && !IsFlyAnchorCycle(format, start)) return start;
+  }
+  return undefined;
 }

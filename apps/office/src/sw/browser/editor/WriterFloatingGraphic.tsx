@@ -3,6 +3,7 @@ import { useEffect, useRef } from "react";
 import type { Graphic } from "../../../vcl/source/gdi/graph";
 import type { WriterInlineGraphicProjection } from "../presentation/writer-view-projection";
 import { WrapTextMode } from "../../../offapi/com/sun/star/text/WrapTextMode";
+import { RndStdIds } from "../../../svx/inc/swframetypes";
 import { SvxFrameDirection } from "../../../editeng/inc/frmdir";
 import { CalcFlyRelativeSize } from "../../source/core/layout/fly";
 import { CalcRelPosX } from "../../source/core/objectpositioning/anchoredobjectposition";
@@ -27,7 +28,7 @@ export function WriterFloatingGraphic({
   pageNumber: number;
   width: number;
   height: number;
-  node: SwTextNode;
+  node?: SwTextNode;
 }>): React.JSX.Element {
   const paint = useRef<HTMLDivElement | null>(null);
   const { format, graphic } = frame;
@@ -37,28 +38,31 @@ export function WriterFloatingGraphic({
     availableWidth: width,
     page,
     pageNumber,
-    paragraphLeft: node.GetParagraphTextLeftMargin(),
-    paragraphRight: node.GetParagraphRightMargin(),
+    paragraphLeft: node?.GetParagraphTextLeftMargin() ?? 0,
+    paragraphRight: node?.GetParagraphRightMargin() ?? 0,
     rightToLeft:
-      node.GetSwAttrSet().GetFrameDir().GetValue() === SvxFrameDirection.Horizontal_RL_TB,
+      node?.GetSwAttrSet().GetFrameDir().GetValue() === SvxFrameDirection.Horizontal_RL_TB,
   }).left;
 
   const top = useFlyVerticalPosition(paint, format, page, body, size.height);
 
   const surround = format.GetSurround().GetSurround();
-  const reservesHeight = surround === WrapTextMode.NONE;
+  const atFly = format.GetAnchor().GetAnchorId() === RndStdIds.FLY_AT_FLY;
+  const reservesHeight = !atFly && surround === WrapTextMode.NONE;
   return (
     <div
       contentEditable={false}
       data-writer-graphic-fly={format.GetName()}
-      data-writer-fly-anchor={node.GetIndex()}
+      data-writer-fly-anchor={format.GetAnchor().GetAnchorNode()?.GetIndex()}
       ref={paint}
       style={{
         height: reservesHeight
           ? Math.max(0, top + size.height + format.GetULSpace().GetLower()) / 15
           : 0,
         flexShrink: 0,
-        position: "relative",
+        position: atFly ? "absolute" : "relative",
+        top: atFly ? 0 : undefined,
+        left: atFly ? 0 : undefined,
         pointerEvents: "none",
       }}
     >

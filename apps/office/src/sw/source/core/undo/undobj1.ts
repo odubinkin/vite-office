@@ -29,7 +29,7 @@ export function GetUndoFlySection(format: SwFlyFrameFormat): SwStartNode | undef
   }
   for (const candidate of doc.GetSpzFrameFormats()) {
     const index = candidate.GetAnchor().GetAnchorNode()?.GetIndex();
-    if (index !== undefined && inside(index)) return undefined;
+    if (index !== undefined && (index === start.GetIndex() || inside(index))) return undefined;
   }
   for (const mark of doc.GetIDocumentMarkAccess().GetAllMarks())
     if (inside(mark.GetMarkStart().GetNodeIndex()) || inside(mark.GetMarkEnd().GetNodeIndex()))
@@ -53,7 +53,7 @@ export class SwUndoDelLayFormat {
       throw new Error("Writer fly history requires a fly format.");
     const section = hint ? hint.GetGraphicSection() : GetUndoFlySection(format);
     const anchor = format.GetAnchor();
-    const node = anchor.GetAnchorNode()?.GetTextNode();
+    const node = anchor.GetAnchorNode();
     if (!section || !node) throw new Error("Writer fly history requires an anchored fly section.");
     this.format = format;
     this.anchorType = anchor.GetAnchorId();
@@ -69,7 +69,7 @@ export class SwUndoDelLayFormat {
     this.nodePosition = node.GetIndex();
     if (hint) {
       hint.GetAttr().SetFlyFormat();
-      node.EraseText(this.contentPosition, 1);
+      node.GetTextNode()?.EraseText(this.contentPosition, 1);
     }
     format.ResetFormatAttr(RES_ANCHOR);
     doc.GetSpzFrameFormats().erase(format);
@@ -83,8 +83,7 @@ export class SwUndoDelLayFormat {
     if (id === undefined) return;
     const doc = this.format.GetDoc();
     const nodes = doc.GetNodes();
-    const node = nodes.at(this.nodePosition).GetTextNode();
-    if (!node) throw new Error("Writer fly history requires a text anchor.");
+    const node = nodes.at(this.nodePosition);
     const section = doc.GetUndoManager().GetUndoNodes().TakeSection(id);
     const start = section[0];
     if (!start?.IsStartNode()) throw new Error("Writer fly history requires a section start.");
@@ -98,7 +97,9 @@ export class SwUndoDelLayFormat {
     }
     if (this.anchorType === RndStdIds.FLY_AS_CHAR) {
       const hint = new SwTextFlyCnt(new SwFormatFlyCnt(this.format), this.contentPosition);
-      node.InsertHint(hint, SetAttrMode.NOHINTEXPAND);
+      const text = node.GetTextNode();
+      if (!text) throw new Error("Writer inline history requires a text anchor.");
+      text.InsertHint(hint, SetAttrMode.NOHINTEXPAND);
     } else {
       const position = new SwPosition(node, this.contentPosition);
       const anchor = new SwFormatAnchor(this.anchorType);
@@ -129,7 +130,10 @@ export function GetFlyDeletionSource(
   if (!format.GetDoc().GetSpzFrameFormats().IsAlive(format) || !GetUndoFlySection(format))
     return undefined;
   const anchor = format.GetAnchor();
-  const node = anchor.GetAnchorNode()?.GetTextNode();
+  const target = anchor.GetAnchorNode();
+  if (anchor.GetAnchorId() === RndStdIds.FLY_AT_FLY)
+    return target?.IsStartNode() && target.FindFlyStartNode() === target ? format : undefined;
+  const node = target?.GetTextNode();
   if (!node) return undefined;
   if (anchor.GetAnchorId() !== RndStdIds.FLY_AS_CHAR) return format;
   const hint = node.GetpSwpHints()?.GetTextAttrForCharAt(anchor.GetAnchorContentOffset());

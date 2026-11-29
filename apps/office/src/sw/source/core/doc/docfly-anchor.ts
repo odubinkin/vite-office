@@ -6,8 +6,20 @@ import type { SwFormatAnchor } from "../../../inc/fmtanchr";
 import { SwFormatFlyCnt } from "../../../inc/fmtflcnt";
 import { RES_VERT_ORIENT } from "../../../inc/hintids";
 import { SwTextFlyCnt } from "../../../inc/txtflcnt";
-import type { SwFlyFrameFormat } from "../layout/atrfrm";
+import type { SwNode } from "../docnode/node";
+import type { SwFlyFrameFormat, SwFrameFormat } from "../layout/atrfrm";
 import { MAX_HINTS } from "../txtnode/thints-nesting";
+
+/** Checks the actual chain of owning fly formats before a new anchor is installed. @param format - Moving fly. @param target - Proposed anchor node. @returns Whether the anchor would enter a cyclic fly chain. */
+export function IsFlyAnchorCycle(format: SwFlyFrameFormat, target: SwNode): boolean {
+  const visited = new Set<SwFrameFormat>([format]);
+  for (let owner = target.GetFlyFormat(); owner;) {
+    if (visited.has(owner)) return true;
+    visited.add(owner);
+    owner = owner.GetAnchor().GetAnchorNode()?.GetFlyFormat();
+  }
+  return false;
+}
 
 /** Applies or restores a fly's anchor and original inline marker. @param format - Connected fly owner. @param anchor - Target native anchor. @param items - Other admitted format attributes. @param restore - Restore exact recorded formatting rather than converting inline orientation. @returns Whether the anchor exchange succeeded. */
 export function ApplyFlyFrameAnchor(
@@ -26,13 +38,14 @@ export function ApplyFlyFrameAnchor(
   const offset = anchor.GetAnchorContentOffset();
   if (
     (target &&
-      (target.GetFlyFormat() === format ||
+      (IsFlyAnchorCycle(format, target) ||
         target.GetDoc() !== doc ||
         doc.GetNodes().indexOfOrUndefined(target) === undefined)) ||
     (next === A.FLY_AT_PAGE ? anchor.GetPageNum() === 0 : !target) ||
     ((next === A.FLY_AS_CHAR || next === A.FLY_AT_CHAR) &&
       (!text || !Number.isInteger(offset) || offset < 0 || offset > text.Len())) ||
-    (next === A.FLY_AT_FLY && target?.FindFlyStartNode() !== target)
+    (next === A.FLY_AT_FLY &&
+      (!target || target.FindFlyStartNode() !== target || !target.GetFlyFormat()))
   )
     return false;
 

@@ -21,6 +21,7 @@ export interface XMLTextFrameExportSource extends Omit<XMLTextFrameAttributes, "
   readonly backgroundImage?: OdfBackgroundImageExport;
   readonly graphic?: { readonly href: string; readonly mediaType: string };
   readonly content: readonly XMLTextExportBlock[];
+  readonly frames?: readonly XMLTextFrameExportSource[];
 }
 
 /** Formats one optional XML attribute after lexical conversion. @param name - Qualified name. @param value - Converted value. @returns Attribute text. */

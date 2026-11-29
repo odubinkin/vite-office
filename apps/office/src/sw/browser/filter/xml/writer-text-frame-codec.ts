@@ -36,10 +36,15 @@ function isTextFlyAnchor(type: number): type is TextFlyAnchor {
     type === RndStdIds.FLY_AS_CHAR
   );
 }
+/** Attachment serialized as an original text position or an earlier native fly section. */
+type WriterFrameAnchorRecord =
+  | Readonly<{ type: TextFlyAnchor; node: number; offset: number }>
+  | Readonly<{ type: RndStdIds.FLY_AT_FLY; frame: number }>;
+
 /** Native shared fly format with its actual attachment. */
 interface WriterFlyFrameFormatRecord {
   readonly name: string;
-  readonly anchor: Readonly<{ type: TextFlyAnchor; node: number; offset: number }>;
+  readonly anchor: WriterFrameAnchorRecord;
   readonly items: readonly SfxPoolItemSnapshot[];
 }
 
@@ -69,36 +74,17 @@ export function* encodeTextFrames(
   textOwners: SwTextNode[],
 ): Generator<void, WriterTextFrameRecord[]> {
   const frames: WriterTextFrameRecord[] = [];
-  for (const format of document.GetSpzFrameFormats()) {
-    if (!(format instanceof SwFlyFrameFormat)) continue;
-    const start = format.GetContent().GetContentIdx()?.GetNode();
-    if (
-      !(start instanceof SwStartNode) ||
-      start.GetStartNodeType() !== SwStartNodeType.SwFlyStartNode
-    )
-      continue;
-    const anchor = format.GetAnchor();
-    const type = anchor.GetAnchorId();
-    const text = anchor.GetAnchorNode()?.GetTextNode();
-    const node = text ? textOwners.indexOf(text) : -1;
-    if (
-      node < 0 ||
-      !isTextFlyAnchor(type) ||
-      (type === RndStdIds.FLY_AS_CHAR &&
-        text
-          ?.GetpSwpHints()
-          ?.GetTextAttrForCharAt(anchor.GetAnchorContentOffset())
-          ?.GetAttr()
-          .GetFrameFormat() !== format)
-    )
-      throw new Error("Writer text-frame anchor cannot be transported.");
+  const frameIndices = new Map<SwFlyFrameFormat, number>();
+  for (const [format, start] of orderedFlySections(document)) {
+    const anchor = encodeFlyAnchor(format, textOwners, frameIndices);
+    frameIndices.set(format, frames.length);
     const items: SfxPoolItemSnapshot[] = [];
     for (const item of format.GetAttrSet().entries())
       if (item.Which() !== RES_ANCHOR && item.Which() !== RES_CNTNT)
         items.push(encodeSfxPoolItem(item));
     const formatRecord = {
       name: format.GetName(),
-      anchor: { type, node, offset: anchor.GetAnchorContentOffset() },
+      anchor,
       items,
     };
     const graphic = document
@@ -116,6 +102,72 @@ export function* encodeTextFrames(
   return frames;
 }
 
+/** Visits native fly sections in ownership order even after reanchoring changes registry dependencies. @param document - Actual native document. @returns Original sections in dependency order. */
+function* orderedFlySections(
+  document: SwDoc,
+): IterableIterator<readonly [SwFlyFrameFormat, SwStartNode]> {
+  const sections = new Map<SwFlyFrameFormat, SwStartNode>();
+  const owners = new Map<SwStartNode, SwFlyFrameFormat>();
+  for (const format of document.GetSpzFrameFormats()) {
+    if (!(format instanceof SwFlyFrameFormat)) continue;
+    const start = format.GetContent().GetContentIdx()?.GetNode();
+    if (
+      !(start instanceof SwStartNode) ||
+      start.GetStartNodeType() !== SwStartNodeType.SwFlyStartNode
+    )
+      continue;
+    sections.set(format, start);
+    owners.set(start, format);
+  }
+  const emitted = new Set<SwFlyFrameFormat>();
+  for (const original of sections.keys()) {
+    const chain = new Set<SwFlyFrameFormat>();
+    let format: SwFlyFrameFormat | undefined = original;
+    while (format && !emitted.has(format)) {
+      if (chain.has(format)) throw new Error("Writer fly anchors form a cycle.");
+      chain.add(format);
+      const parent: SwStartNode | null | undefined = format
+        .GetAnchor()
+        .GetAnchorNode()
+        ?.FindFlyStartNode();
+      format = parent ? owners.get(parent) : undefined;
+    }
+    for (const member of [...chain].reverse()) {
+      const section = sections.get(member);
+      if (!section) throw new Error("Writer fly section cannot be transported.");
+      emitted.add(member);
+      yield [member, section];
+    }
+  }
+}
+
+/** Encodes the anchor against its visited section or text coordinate. @param format - Original fly format. @param texts - Previously encoded text owners. @param frames - Previously encoded fly owners. @returns Transfer attachment. */
+function encodeFlyAnchor(
+  format: SwFlyFrameFormat,
+  texts: readonly SwTextNode[],
+  frames: ReadonlyMap<SwFlyFrameFormat, number>,
+): WriterFrameAnchorRecord {
+  const anchor = format.GetAnchor();
+  const type = anchor.GetAnchorId();
+  const target = anchor.GetAnchorNode();
+  if (type === RndStdIds.FLY_AT_FLY) {
+    const owner = target?.GetFlyFormat();
+    const frame = owner instanceof SwFlyFrameFormat ? frames.get(owner) : undefined;
+    if (frame !== undefined && target?.FindFlyStartNode() === target) return { type, frame };
+  } else if (isTextFlyAnchor(type)) {
+    const text = target?.GetTextNode();
+    const node = text ? texts.indexOf(text) : -1;
+    const offset = anchor.GetAnchorContentOffset();
+    if (
+      node >= 0 &&
+      (type !== RndStdIds.FLY_AS_CHAR ||
+        text?.GetpSwpHints()?.GetTextAttrForCharAt(offset)?.GetAttr().GetFrameFormat() === format)
+    )
+      return { type, node, offset };
+  }
+  throw new Error("Writer text-frame anchor cannot be transported.");
+}
+
 /** Restores native text frames and ordered contents through the same actual section creation used by HTML import. @param document - Actual destination. @param frames - Optional frame records. @param textOwners - Body and already-connected fly text owners. @returns Completion. */
 export function* decodeTextFrames(
   document: SwDoc,
@@ -124,6 +176,7 @@ export function* decodeTextFrames(
 ): Generator<void, void> {
   if (frames === undefined) return;
   if (!Array.isArray(frames)) throw new Error("Stored Writer text frames are invalid.");
+  const frameSections: SwStartNode[] = [];
   for (const record of frames as readonly WriterTextFrameRecord[]) {
     if (
       typeof record !== "object" ||
@@ -136,22 +189,8 @@ export function* decodeTextFrames(
         : !Array.isArray(record.blocks) || record.blocks.length === 0)
     )
       throw new Error("Stored Writer text frame is invalid.");
-    const { type, node, offset } = record.anchor;
-    const owner = textOwners[node];
-    if (
-      !isTextFlyAnchor(type) ||
-      !Number.isInteger(node) ||
-      owner === undefined ||
-      !Number.isInteger(offset) ||
-      offset < 0 ||
-      offset > owner.Len() ||
-      (type === RndStdIds.FLY_AT_PARA && offset !== 0) ||
-      (type === RndStdIds.FLY_AS_CHAR &&
-        (owner.GetText().charAt(offset) !== CH_TXTATR_BREAKWORD ||
-          owner.GetpSwpHints()?.GetTextAttrForCharAt(offset) !== undefined))
-    )
-      throw new Error("Stored Writer text-frame anchor is invalid.");
-    const position = new SwPosition(owner, offset);
+    const type = record.anchor.type;
+    const position = decodeFlyAnchor(record.anchor, textOwners, frameSections);
     const anchor = new SwFormatAnchor(type);
     const set = new SfxItemSet(document.GetAttrPool(), aFrameFormatSetRange);
     let start: SwStartNode;
@@ -168,6 +207,7 @@ export function* decodeTextFrames(
       const content = format.GetContent().GetContentIdx()?.GetNode();
       if (!(content instanceof SwStartNode)) throw new Error("assert(Writer text-frame section)");
       start = content;
+      frameSections.push(start);
     } finally {
       set.Dispose();
       anchor.Dispose();
@@ -177,6 +217,35 @@ export function* decodeTextFrames(
     if ("graphic" in record) yield;
     else yield* decodeSectionBlocks(document, start, record.blocks, textOwners);
   }
+}
+
+/** Resolves one original attachment, validating its existing owner. @param anchor - Encoded native attachment. @param texts - Already decoded text owners. @param frames - Already decoded fly owners. @returns Owned native position. */
+function decodeFlyAnchor(
+  anchor: WriterFrameAnchorRecord,
+  texts: readonly SwTextNode[],
+  frames: readonly SwStartNode[],
+): SwPosition {
+  const { type } = anchor;
+  if (type === RndStdIds.FLY_AT_FLY) {
+    const owner = frames[anchor.frame];
+    if (Number.isInteger(anchor.frame) && owner) return new SwPosition(owner);
+  } else if (isTextFlyAnchor(type)) {
+    const { node, offset } = anchor;
+    const owner = texts[node];
+    if (
+      Number.isInteger(node) &&
+      owner &&
+      Number.isInteger(offset) &&
+      offset >= 0 &&
+      offset <= owner.Len() &&
+      (type !== RndStdIds.FLY_AT_PARA || offset === 0) &&
+      (type !== RndStdIds.FLY_AS_CHAR ||
+        (owner.GetText().charAt(offset) === CH_TXTATR_BREAKWORD &&
+          owner.GetpSwpHints()?.GetTextAttrForCharAt(offset) === undefined))
+    )
+      return new SwPosition(owner, offset);
+  }
+  throw new Error("Stored Writer text-frame anchor is invalid.");
 }
 
 /** Captures the original graphic independently of its Writer fly format. @param node - Actual graphic content. @returns Transfer record. */

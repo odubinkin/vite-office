@@ -114,7 +114,11 @@ export function exportTableBlocks(
   function renderFrame(frame: XMLTextFrameExportSource): string {
     const name = `fr${++frameIndex}`;
     automaticStyles += exportTextFrameStyle(frame, name);
-    return exportTextFrameElement(frame, name, renderBlocks(frame.content));
+    return exportTextFrameElement(
+      frame,
+      name,
+      (frame.frames?.map(renderFrame).join("") ?? "") + renderBlocks(frame.content),
+    );
   }
   /** Exports ordered text and nested tables with one shared style identity counter. @param content - Blocks in this text section. @returns Ordered XML for the section. */
   function renderBlocks(content: Iterable<XMLTextExportBlock>): string {

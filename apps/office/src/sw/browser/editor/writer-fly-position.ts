@@ -1,4 +1,5 @@
 /** @fileoverview Measures the mounted paragraph and page for native vertical fly positioning. */
+import { RndStdIds } from "../../../svx/inc/swframetypes";
 import { VertOrientation } from "../../../offapi/com/sun/star/text/VertOrientation";
 import { useLayoutEffect, useState, type RefObject } from "react";
 import { CalcRelPosY } from "../../source/core/objectpositioning/anchoredobjectposition";
@@ -30,7 +31,12 @@ export function useFlyVerticalPosition(
       )
         sibling = sibling.nextElementSibling;
       const selector = `[data-writer-node-index="${format.GetAnchor().GetAnchorNode()?.GetIndex()}"]`;
-      const paragraph = sibling?.matches(selector) ? sibling : sibling?.querySelector(selector);
+      const atFly = format.GetAnchor().GetAnchorId() === RndStdIds.FLY_AT_FLY;
+      const anchor = atFly
+        ? fly.parentElement?.closest("[data-writer-fly-frame]")
+        : sibling?.matches(selector)
+          ? sibling
+          : sibling?.querySelector(selector);
 
       /** Resolves the original placement relative to the unshifted fly origin. @returns Nothing. */
       function update(): void {
@@ -39,13 +45,18 @@ export function useFlyVerticalPosition(
         const isTextFrame = graphicHeight === undefined;
         const shiftedBy = isTextFrame ? Number.parseFloat(fly.style.top || "0") : 0;
         const margin = isTextFrame ? spacing.GetUpper() : 0;
+        const anchorBounds = anchor?.getBoundingClientRect();
         const offset = CalcRelPosY(format, graphicHeight ?? Math.round(bounds.height * 15), {
           page,
           body,
           anchorTop:
-            Math.round((bounds.top - shiftedBy - container.getBoundingClientRect().top) * 15) -
-            margin,
-          anchorHeight: Math.round((paragraph?.getBoundingClientRect().height ?? 0) * 15),
+            Math.round(
+              ((atFly && anchorBounds ? anchorBounds.top : bounds.top - shiftedBy) -
+                container.getBoundingClientRect().top) *
+                15,
+            ) - margin,
+          anchorHeight: Math.round((anchorBounds?.height ?? 0) * 15),
+          anchorFixedSize: anchor?.hasAttribute("data-writer-fly-fixed-height") === true,
         });
         setTop(offset - margin);
       }
@@ -54,7 +65,7 @@ export function useFlyVerticalPosition(
         typeof ResizeObserver === "function" ? new ResizeObserver(update) : undefined;
       observer?.observe(container);
       if (graphicHeight === undefined) observer?.observe(fly);
-      if (paragraph) observer?.observe(paragraph);
+      if (anchor) observer?.observe(anchor);
       return /** Removes the native paint geometry observer. @returns Nothing. */ () =>
         observer?.disconnect();
     },

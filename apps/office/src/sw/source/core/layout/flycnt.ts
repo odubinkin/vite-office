@@ -2,7 +2,7 @@
 import { RndStdIds } from "../../../../svx/inc/swframetypes";
 import type { SwDoc } from "../doc/doc";
 import type { SwGrfNode } from "../graphic/ndgrf";
-import type { SwTableNode } from "../docnode/node";
+import type { SwStartNode, SwTableNode } from "../docnode/node";
 import type { SwTextFrame } from "../text/txtfrm";
 import type { SwTextNode } from "../txtnode/ndtxt";
 import { SwFlyFrameFormat } from "./atrfrm";
@@ -81,4 +81,31 @@ export function CollectGraphicFlyFrames(
     anchored.set(node, frames);
   }
   return anchored;
+}
+
+/** Native formats positioned against the parent fly's actual section rather than a text portion. */
+export type BoundFlyAtFly = BoundTextFrame | BoundGraphicFrame;
+
+/** Finds original frame-bound dependants indexed by the parent fly section node. @param document - Native document. @returns Children in native format order. */
+export function CollectFlyAtFlyFrames(
+  document: SwDoc,
+): ReadonlyMap<SwStartNode, readonly BoundFlyAtFly[]> {
+  const children = new Map<SwStartNode, BoundFlyAtFly[]>();
+  const nodes = document.GetNodes();
+  for (const format of document.GetSpzFrameFormats()) {
+    if (!(format instanceof SwFlyFrameFormat)) continue;
+    const anchor = format.GetAnchor();
+    if (anchor.GetAnchorId() !== RndStdIds.FLY_AT_FLY) continue;
+    const parent = anchor.GetAnchorNode();
+    const start = format.GetContent().GetContentIdx()?.GetNode();
+    if (!parent?.IsStartNode() || parent.FindFlyStartNode() !== parent || !start?.IsStartNode())
+      continue;
+    const graphic = nodes.at(start.GetIndex() + 1).GetGrfNode();
+    const siblings = children.get(parent) ?? [];
+    siblings.push(
+      graphic ? { format, graphic } : { format, content: nodes.GetSectionContent(start) },
+    );
+    children.set(parent, siblings);
+  }
+  return children;
 }

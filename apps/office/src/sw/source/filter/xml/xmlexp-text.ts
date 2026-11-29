@@ -26,7 +26,11 @@ import {
 } from "./xmltextframe";
 import { projectParagraphMarkers, projectStructuralRedline } from "./xmlexp-markers";
 import type { SvXMLGraphicHelper } from "../../../../xmloff/source/core/xmlgrhlp";
-import { CollectGraphicFlyFrames, CollectTextFlyFrames } from "../../core/layout/flycnt";
+import {
+  CollectFlyAtFlyFrames,
+  CollectGraphicFlyFrames,
+  CollectTextFlyFrames,
+} from "../../core/layout/flycnt";
 import type { XMLTextExportBlock } from "../../../../xmloff/source/table/XMLTableExport";
 import { getFillProperties, XMLBitmapStyleExport, XML_FILL_WHICH_IDS } from "./xmlexp-fill";
 import { RES_CHRATR_BOX, RES_CHRATR_ESCAPEMENT, RES_CHRATR_KERNING } from "../../../inc/hintids";
@@ -212,6 +216,7 @@ export function exportWriterText(
   }
   const anchored: XMLBoundWriterFrames = {
     text: CollectTextFlyFrames(document, true),
+    flyChildren: CollectFlyAtFlyFrames(document),
     exportNumberStyle,
     ...(bitmapStyles ? { bitmapStyles } : {}),
     ...(graphicHelper ? { graphicHelper, graphics: CollectGraphicFlyFrames(document, true) } : {}),
@@ -224,7 +229,7 @@ export function exportWriterText(
       ...(redlineStyles === undefined ? {} : { redlineStyles }),
       /** Iterates live Writer nodes without retaining a projection. @returns Paragraph source iterator. */
       *paragraphs(): Iterable<XMLTextParagraphSource> {
-        for (const node of getTextFrameExportParagraphs(document, anchored.text))
+        for (const node of getTextFrameExportParagraphs(document, anchored))
           yield projectParagraph(node);
         for (const section of sections ?? [])
           for (const node of sectionParagraphs(document.nodes.GetSectionContent(section)))

@@ -3,6 +3,8 @@ import { expect, it } from "vitest";
 import { RelOrientation as R } from "../../../../offapi/com/sun/star/text/RelOrientation";
 import { VertOrientation as V } from "../../../../offapi/com/sun/star/text/VertOrientation";
 import { WrapTextMode } from "../../../../offapi/com/sun/star/text/WrapTextMode";
+import { RndStdIds } from "../../../../svx/inc/swframetypes";
+import { SwFormatAnchor } from "../../../inc/fmtanchr";
 import { SwFormatVertOrient } from "../../../inc/fmtornt";
 import { SwFormatSurround } from "../../../inc/fmtsrnd";
 import { SwDoc } from "../doc/doc";
@@ -45,6 +47,36 @@ it("uses the actual fly item and physical page or paragraph extents for vertical
       surround.Dispose();
     }
   } finally {
+    doc.Dispose();
+  }
+});
+
+it("retains frame-bound center and bottom alignment with either through wrap or fixed parent size", /** Covers all branches of the native to-layout positioning condition. @returns Nothing. */ () => {
+  const doc = new SwDoc();
+  const format = doc.MakeFlyFrameFormat("Nested", doc.GetDfltFrameFormat());
+  const anchor = new SwFormatAnchor(RndStdIds.FLY_AT_FLY);
+  const bottom = new SwFormatVertOrient(0, V.BOTTOM, R.FRAME);
+  const center = new SwFormatVertOrient(0, V.CENTER, R.FRAME);
+  const none = new SwFormatSurround(WrapTextMode.NONE);
+  const through = new SwFormatSurround(WrapTextMode.THROUGH);
+  try {
+    const page = doc.GetPageDesc().GetValue();
+    const env = { page, body: page, anchorTop: 2000, anchorHeight: 400 };
+    format.SetFormatAttr(anchor);
+    format.SetFormatAttr(bottom);
+    format.SetFormatAttr(none);
+    expect(CalcRelPosY(format, 100, env)).toBe(0);
+    expect(CalcRelPosY(format, 100, { ...env, anchorFixedSize: true })).toBe(300);
+    format.SetFormatAttr(through);
+    expect(CalcRelPosY(format, 100, env)).toBe(300);
+    format.SetFormatAttr(center);
+    expect(CalcRelPosY(format, 100, env)).toBe(150);
+  } finally {
+    through.Dispose();
+    none.Dispose();
+    bottom.Dispose();
+    center.Dispose();
+    anchor.Dispose();
     doc.Dispose();
   }
 });

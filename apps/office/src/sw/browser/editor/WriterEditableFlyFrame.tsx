@@ -1,7 +1,8 @@
 /** @fileoverview Browser paint boundary for native content-anchored Writer text fly frames. */
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { HoriOrientation } from "../../../offapi/com/sun/star/text/HoriOrientation";
 import { WrapTextMode } from "../../../offapi/com/sun/star/text/WrapTextMode";
+import { RndStdIds } from "../../../svx/inc/swframetypes";
 import { SwFrameSize } from "../../inc/fmtfsize";
 import type { BoundTextFrame } from "../../source/core/layout/flycnt";
 import { CalcFlyRelativeSize } from "../../source/core/layout/fly";
@@ -27,6 +28,7 @@ export function WriterEditableFlyFrame({
   selectedBoxes,
   retainParagraphElement,
   renderAnchoredFrames,
+  renderFlyChildren,
   inlineMarker,
   readOnly = false,
   measure = false,
@@ -43,6 +45,7 @@ export function WriterEditableFlyFrame({
   selectedBoxes?: readonly number[] | undefined;
   retainParagraphElement: (id: string, element: HTMLElement | null) => void;
   renderAnchoredFrames: RenderAnchoredFrames;
+  renderFlyChildren?: (width: number, height: number) => ReactNode;
   inlineMarker?: string;
   readOnly?: boolean;
   measure?: boolean;
@@ -79,6 +82,7 @@ export function WriterEditableFlyFrame({
             : undefined;
   const heightType = size.GetHeightSizeType();
   const inline = inlineMarker !== undefined;
+  const atFly = format.GetAnchor().GetAnchorId() === RndStdIds.FLY_AT_FLY;
   const verticalOrientation = format.GetVertOrient().GetVertOrient();
   const protectedContent = format.GetProtect().IsContentProtected();
   useLayoutEffect(
@@ -147,6 +151,7 @@ export function WriterEditableFlyFrame({
       contentEditable={inline ? false : undefined}
       data-writer-fly-frame={format.GetName()}
       data-writer-inline-text-frame={inline ? "" : undefined}
+      data-writer-fly-fixed-height={heightType === SwFrameSize.Fixed ? "" : undefined}
       data-writer-fly-anchor={format.GetAnchor().GetAnchorNode()?.GetIndex()}
       style={
         inline
@@ -164,13 +169,14 @@ export function WriterEditableFlyFrame({
             }
           : {
               display: "flow-root",
-              position: "relative",
+              position: atFly ? "absolute" : "relative",
               top: top / 15,
-              float: side,
+              left: atFly ? left / 15 : undefined,
+              float: atFly ? undefined : side,
               width: width / 15,
               height: heightType === SwFrameSize.Fixed ? height / 15 : undefined,
               minHeight: heightType === SwFrameSize.Minimum ? height / 15 : undefined,
-              marginLeft: (side === "right" ? lr.ResolveLeft() : left) / 15,
+              marginLeft: atFly ? undefined : (side === "right" ? lr.ResolveLeft() : left) / 15,
               marginRight:
                 (side === "right" ? availableWidth - left - width : lr.ResolveRight()) / 15,
               marginTop: ul.GetUpper() / 15,
@@ -192,11 +198,15 @@ export function WriterEditableFlyFrame({
             contentEditable={!readOnly && !protectedContent}
             suppressContentEditableWarning
           >
+            {renderFlyChildren?.(width, height)}
             {blocks}
           </div>
         </>
       ) : (
-        blocks
+        <>
+          {renderFlyChildren?.(width, height)}
+          {blocks}
+        </>
       )}
     </div>
   );
