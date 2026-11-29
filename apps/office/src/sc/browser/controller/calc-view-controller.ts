@@ -454,6 +454,7 @@ export class CalcViewController {
     row = Math.max(0, Math.min(doc.MaxRow(), row));
     if (!this.Commit()) return false;
     if (!this.viewShell.CanSelectCell(col, row)) return false;
+    this.viewShell.dataSelect.Close();
     if (!keepOld) this.viewData.ResetOldCursor();
     this.viewShell.DoneBlockMode();
     this.viewShell.GetFunctionSet().SetAnchorFlag(false);

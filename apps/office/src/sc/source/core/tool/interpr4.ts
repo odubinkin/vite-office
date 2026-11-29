@@ -34,7 +34,7 @@ import { FormulaError, GetDoubleErrorValue } from "../../../../formula/inc/error
 import { OpCode } from "../../../../formula/inc/opcode";
 import { approxAdd, approxCeil, approxFloor, approxSub } from "../../../../sal/inc/rtl/math";
 import { div, power } from "../../../inc/math";
-import type { ScFormulaCell } from "../../../inc/formulacell";
+import { ScMatrixMode, type ScFormulaCell } from "../../../inc/formulacell";
 import type { ScDocument } from "../../../inc/document";
 import { ScAddress, ScRange } from "../../../inc/address";
 import type { ScTokenArray } from "../../../inc/tokenarray";
@@ -908,7 +908,7 @@ export class ScInterpreter {
       const range = this.PopDoubleRef(),
         address = new ScAddress();
       if (this.nGlobalError === FormulaError.NONE) {
-        if (this.pMyFormulaCell?.GetMatColsRows()) {
+        if (this.pMyFormulaCell?.GetMatrixFlag() === ScMatrixMode.Formula) {
           if (range.aStart.Tab() === range.aEnd.Tab())
             this.QueryMatrixType(this.MatrixFromRange(range));
           else this.SetError(FormulaError.NoRef);

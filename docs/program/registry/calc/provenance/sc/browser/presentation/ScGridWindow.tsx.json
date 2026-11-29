@@ -38,7 +38,8 @@
       "Projects fillinfo conditional results and paints imported ODS data bars beneath cell contents. The display-only setting clips the presented value while retaining the accessible label and input value.",
       "Paints the native conditional icon alongside the data bar and suppresses the cell paint text when either result requests it.",
       "Paints the view-owned syntax colors, protected-cell backgrounds and anchored formula markers with native browser hover hints.",
-      "Paints comment markers, temporary hints and shown captions for notes owned by the Calc document."
+      "Paints comment markers, temporary hints and shown captions for notes owned by the Calc document.",
+      "Projects active-cell validation against the visible pane geometry."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -109,6 +110,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-options.test.tsx",
           "marker": "independently controls Calc comment markers"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScGridWindow.tsx",
+          "marker": "ScValidationOverlay"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-validation.test.tsx",
+          "marker": "shows active-cell validation help and enters a sorted validation-list choice through Calc history"
         }
       ],
       "upstream": [

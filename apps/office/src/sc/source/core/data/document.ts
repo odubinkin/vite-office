@@ -362,6 +362,7 @@ export class ScDocument {
     return this.pValidationList;
   }
 
+  GetValidationDataEntries = documen3.GetValidationDataEntries;
   /** Finds the rule selected by a native cell pattern. @param index - Validation identity. @returns Borrowed rule, if present. */
   GetValidationEntry(index: number): ScValidationData | undefined {
     return this.pValidationList?.GetData(index);

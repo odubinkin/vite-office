@@ -1,10 +1,23 @@
 /** @fileoverview Native Calc validation data and indexed rule collection from validat.cxx. */
 import { FormulaGrammar, type Grammar } from "../../../../formula/inc/grammar";
-import { FormulaDoubleToken, FormulaStringToken } from "../../../../formula/inc/token";
-import type { ScAddress } from "../../../inc/address";
+import {
+  FormulaDoubleToken,
+  FormulaIndexToken,
+  FormulaStringToken,
+} from "../../../../formula/inc/token";
+import { FormulaError } from "../../../../formula/inc/errorcodes";
+import { OpCode } from "../../../../formula/inc/opcode";
+import { text, unicode } from "../../../../i18nlangtag/source/isolang/isolang.tables";
+import { ScAddress, ScRange } from "../../../inc/address";
+import { ScGlobal } from "../../../inc/global";
+import { ScCellFormat } from "../tool/cellform";
+import { ScMatrix } from "../tool/scmatrix";
+import { ScFormulaCell, ScMatrixMode } from "./formulacell";
 import type { ScTokenArray } from "../../../inc/tokenarray";
 import { ScConditionEntry, ScConditionMode } from "./conditio.entry";
 import type { ScDocument } from "./document";
+import { TableValidationVisibility } from "./validat.list";
+export { TableValidationVisibility } from "./validat.list";
 
 /** Original Calc validation modes. */
 export enum ScValidationMode {
@@ -27,11 +40,10 @@ export enum ScValidErrorStyle {
   None,
 }
 
-/** Original stored list visibility. */
-export enum TableValidationVisibility {
-  Invisible,
-  Unsorted,
-  SortedAscending,
+/** A native validation list item keeps its display input and numeric identity. */
+export interface ScValidationListEntry {
+  readonly input: string;
+  readonly value?: number;
 }
 
 /** One Calc validation condition and the attributes associated with the condition. */
@@ -81,6 +93,138 @@ export class ScValidationData extends ScConditionEntry {
   /** Updates the raw native list visibility. @param value - List visibility. @returns Nothing. */
   public SetListType(value: TableValidationVisibility): void {
     this.listType = value;
+  }
+
+  /** Tests whether the native cursor gets a validation selection button. @returns List visibility. */
+  public HasSelectionList(): boolean {
+    return (
+      this.dataMode === ScValidationMode.List &&
+      this.listType !== TableValidationVisibility.Invisible
+    );
+  }
+
+  /** Collects native literal or formula list entries at the cell's reference origin. @param entries - Appended list entries. @param pos - Validated cell. @returns Whether a list was produced. */
+  public FillSelectionList(entries: ScValidationListEntry[], pos: ScAddress): boolean {
+    if (!this.HasSelectionList()) return false;
+    const code = this.CreateFlatCopiedTokenArray(0);
+    if (!code) return true;
+    try {
+      const formatter = this.mrDoc.GetFormatTable();
+      const format = this.mrDoc.GetNumberFormat(...pos.GetVars());
+      for (let index = 0; index < code.GetLen(); index++) {
+        const token = code.TokenAt(index);
+        const opcode = token?.GetOpCode();
+        if (opcode === OpCode.ocSep || opcode === OpCode.ocSpaces) continue;
+        if (!(token instanceof FormulaStringToken)) {
+          this.GetSelectionFromFormula(entries, pos, code);
+          return true;
+        }
+        const input = text(token.GetString().getString());
+        if (!input) continue;
+        const source = unicode(input);
+        const value: [number] = [0];
+        try {
+          entries.push(
+            formatter.IsNumberFormat(source, [format], value)
+              ? { input, value: value[0] }
+              : { input },
+          );
+        } finally {
+          source.dispose();
+        }
+      }
+      return true;
+    } finally {
+      code.Clear();
+    }
+  }
+
+  /** Evaluates a validation formula in matrix mode and formats numeric reference values at their source. @param entries - Appended result entries. @param pos - Validated cell. @param code - Borrowed operand. @returns Nothing. */
+  private GetSelectionFromFormula(
+    entries: ScValidationListEntry[],
+    pos: ScAddress,
+    code: ScTokenArray,
+  ): void {
+    const doc = this.mrDoc;
+    const formatter = doc.GetFormatTable();
+    const format = doc.GetNumberFormat(...pos.GetVars());
+    const range = new ScRange();
+    const token = code.GetLen() === 1 ? code.TokenAt(0) : undefined;
+    const reference =
+      token instanceof FormulaIndexToken && token.GetOpCode() === OpCode.ocName
+        ? doc.GetRangeName(token.GetSheet())?.findByIndex(token.GetIndex())?.IsReference(range)
+        : code.IsReference(range, pos);
+    const source = new ScFormulaCell(
+      doc,
+      pos,
+      code.CloneValue(),
+      FormulaGrammar.Grammar.GRAM_DEFAULT,
+      ScMatrixMode.Formula,
+    );
+    const numeric =
+      /** Formats one matrix number or formula error. @param value - Numeric payload. @param error - Encoded formula error. @param col - Result column. @param row - Result row. @returns Typed list entry. */ (
+        value: number,
+        error: FormulaError,
+        col = 0,
+        row = 0,
+      ): ScValidationListEntry => {
+        const origin = new ScAddress(
+          range.aStart.Col() + col,
+          range.aStart.Row() + row,
+          range.aStart.Tab(),
+        );
+        const display =
+          error !== FormulaError.NONE
+            ? ScGlobal.GetErrorString(error)
+            : reference
+              ? ScCellFormat.GetInputString(
+                  doc.GetRefCellValue(origin),
+                  doc.GetNumberFormat(...origin.GetVars()),
+                  null,
+                  doc,
+                )
+              : formatter.GetInputLineString(value, format);
+        try {
+          return { input: text(display), value };
+        } finally {
+          display.dispose();
+        }
+      };
+    try {
+      source.SetNeedNumberFormat(false);
+      source.Interpret();
+      const matrix = source.GetMatrix();
+      if (!matrix) {
+        const error = source.GetErrCode();
+        entries.push(
+          error !== FormulaError.NONE || source.IsValue()
+            ? numeric(source.GetValue(), error)
+            : { input: text(source.GetString().getString()) },
+        );
+        return;
+      }
+      const dimensions = { column: 0, row: 0 };
+      matrix.GetDimensions(dimensions);
+      let haveEmpty = false;
+      for (let row = 0; row < dimensions.row; row++) {
+        for (let col = 0; col < dimensions.column; col++) {
+          const item = matrix.Get(col, row);
+          try {
+            if (!ScMatrix.IsNonValueType(item.nType)) {
+              entries.push(numeric(item.fVal, item.GetError(), col, row));
+              continue;
+            }
+            const input = text(item.GetString().getString());
+            if (input || !haveEmpty) entries.push({ input });
+            haveEmpty ||= !input;
+          } finally {
+            item.dispose();
+          }
+        }
+      }
+    } finally {
+      source.Dispose();
+    }
   }
 
   /** Reads the saved input prompt even when display is disabled. @returns Input visibility and strings. */

@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "ods-content-filter",
     "capabilityIds": [
-      "CAP-eec4dd5f-723f-4652-b275-5ad5817f761d"
+      "CAP-eec4dd5f-723f-4652-b275-5ad5817f761d",
+      "CAP-83295757-d1f5-4a82-b53c-408e68681fab"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -19,19 +20,22 @@
         "apps/office/src/sc/source/core/data/validat.ts",
         "apps/office/src/sc/source/filter/xml/ods-data-validation.test.ts",
         "vendor/libreoffice-reference/sc/source/core/data/validat.cxx",
-        "vendor/libreoffice-reference/sc/qa/unit/subsequent_filters_test.cxx"
+        "vendor/libreoffice-reference/sc/qa/unit/subsequent_filters_test.cxx",
+        "apps/office/src/sc/source/core/data/validation-selection.test.ts"
       ],
-      "justification": "Owns native validation conditions, modes, list visibility and saved input and error messages. Interactive input admission, selection list population and macro invocation are outside this slice.",
+      "justification": "Owns native validation conditions, modes, list visibility and saved input and error messages. The represented list path evaluates literals and formulas. Arbitrary input admission and macro invocation are outside this slice.",
       "knownViolations": [],
       "localSymbols": [
         "ScValidationData",
-        "EqualEntries"
+        "EqualEntries",
+        "FillSelectionList"
       ],
       "sourceResponsibility": "unverified",
       "upstreamFile": "sc/source/core/data/validat.cxx",
       "upstreamSymbols": [
         "ScValidationData::ScValidationData",
-        "ScValidationData::EqualEntries"
+        "ScValidationData::EqualEntries",
+        "ScValidationData::FillSelectionList"
       ]
     }
   }

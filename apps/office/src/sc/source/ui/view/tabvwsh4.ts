@@ -20,6 +20,7 @@ import type { SfxRequest } from "../../../../sfx2/source/control/request";
 import { SfxBoolItem } from "../../../../svl/source/items/cenumitm";
 import { ExecProtectTable, ToggleSyntax } from "./tabvwsh3";
 import { ExecStyle, GetStyleState } from "./tabvwsha";
+import { ScDataSelectPopup } from "./gridwin";
 import { ScNoteEditor } from "./viewfun6";
 import { ScViewFunc } from "./viewfunc";
 import { ScViewData } from "./viewdata";
@@ -29,6 +30,7 @@ import { COL_BLACK } from "../../../../tools/inc/color";
 /** Native view-shell state persists across commands and is replaced with its actual document view. */
 export class ScTabViewShell extends ScViewFunc {
   readonly noteEditor = new ScNoteEditor();
+  readonly dataSelect = new ScDataSelectPopup();
   ExecStyle = ExecStyle.bind(null, this);
   ExecProtectTable = ExecProtectTable.bind(null, this);
   ToggleSyntax = ToggleSyntax.bind(null, this);

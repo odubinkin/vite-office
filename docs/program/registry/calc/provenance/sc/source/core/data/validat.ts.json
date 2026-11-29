@@ -8,17 +8,20 @@
     "upstreamPath": "sc/source/core/data/validat.cxx",
     "localSymbols": [
       "ScValidationData",
-      "EqualEntries"
+      "EqualEntries",
+      "FillSelectionList"
     ],
     "upstreamSymbols": [
       "ScValidationData::ScValidationData",
-      "ScValidationData::EqualEntries"
+      "ScValidationData::EqualEntries",
+      "ScValidationData::FillSelectionList"
     ],
     "preservedResponsibilities": [
-      "Owns native validation conditions, modes, list visibility and saved input and error messages."
+      "Owns native validation conditions, modes, list visibility and saved input and error messages.",
+      "Collects typed literals and matrix results in their original cell reference frame."
     ],
     "omittedResponsibilities": [
-      "Interactive input admission, selection list population and macro invocation are outside this slice."
+      "The represented list path evaluates literals and formulas. Arbitrary input admission and macro invocation are outside this slice."
     ],
     "evidence": {
       "local": [
@@ -29,6 +32,14 @@
         {
           "path": "apps/office/src/sc/source/filter/xml/ods-data-validation.test.ts",
           "marker": "dataValidity.ods"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/validat.ts",
+          "marker": "FillSelectionList"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/validation-selection.test.ts",
+          "marker": "retains native list order, numeric identity, and formula-reference blanks"
         }
       ],
       "upstream": [
@@ -43,6 +54,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/qa/unit/subsequent_filters_test.cxx",
           "marker": "testDataValidityODS"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/validat.cxx",
+          "marker": "ScValidationData::FillSelectionList"
         }
       ]
     }

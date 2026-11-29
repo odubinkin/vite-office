@@ -15,13 +15,7 @@ import { ScCellDiagonalBorders } from "./ScCellDiagonalBorders";
 import { ScCellDataBar } from "./ScCellDataBar";
 import { ScCellIconSet } from "./ScCellIconSet";
 import { handleConditionalFormat } from "../../source/core/data/fillinfo";
-import {
-  ScIndentItem,
-  type ScMergeAttr,
-  type ScMergeFlagAttr,
-  type ScProtectionAttr,
-} from "../../inc/attrib";
-import type { ScDocument } from "../../inc/document";
+import { ScIndentItem, type ScProtectionAttr } from "../../inc/attrib";
 import type { SvxBoxItem } from "../../../editeng/source/items/frmitems";
 import { SvxMarginItem } from "../../../svx/source/items/algitem";
 import { SvxCellHorJustify } from "../../../editeng/inc/svxenum";
@@ -34,6 +28,7 @@ import {
   calcGridInsets,
   cellInsets,
   firstVisible,
+  getMergedCellRange,
   paneClip,
   CalcGridAxis,
   type CalcGridViewport,
@@ -56,17 +51,18 @@ import { CellType, ScInputMode } from "../../inc/global";
 import { FontLineStyle } from "../../../tools/inc/fontenum";
 import { SvxFrameDirection as D } from "../../../editeng/inc/frmdir";
 import type { SvxFrameDirectionItem } from "../../../editeng/source/items/frmitems.direction";
-import { ATTR_BORDER, ATTR_MERGE, ATTR_MERGE_FLAG, ATTR_WRITINGDIR } from "../../inc/scitems";
+import { ATTR_BORDER, ATTR_WRITINGDIR } from "../../inc/scitems";
 import { ScFormulaMark, ScNoteMark } from "./ScCellCornerMarks";
 import type { ScNoteEditor } from "../../source/ui/view/viewfun6";
 import { readFormulaHint, useScNoteOverlay } from "./ScNoteOverlay";
+import { ScValidationOverlay } from "./ScValidationOverlay";
 import { ScCellText } from "./ScCellText";
 import { getCellTextLayout, setSyntaxColor } from "../../source/ui/view/output2";
 import { calcCellTextLayoutStyle, cellTypography } from "./calc-cell-text-layout";
 import type { SvxBrushItem } from "../../../editeng/inc/brushitem";
 import { COL_LIGHTGRAY, type Color } from "../../../tools/inc/color";
 import { browserColor } from "../../../vcl/browser/color";
-import { ScAddress, ScRange } from "../../inc/address";
+import { ScAddress, type ScRange } from "../../inc/address";
 import type { ScSplitPos, ScViewData } from "../../source/ui/inc/viewdata";
 export type { CalcGridViewport } from "./calc-grid-axis";
 /** Read-only presentation of one canonical cell, formatted by the controller's display owner. */
@@ -115,29 +111,6 @@ function columnLabel(column: number): string {
   for (let value = column + 1; value > 0; value = Math.floor((value - 1) / 26))
     label = String.fromCharCode(65 + ((value - 1) % 26)) + label;
   return label;
-}
-/** Resolves the original merge rectangle, including a hidden origin, from the document attributes. @param document - Actual Calc document. @param cell - Visible candidate. @param pattern - Actual candidate attributes. @returns Complete source range, if merged. */
-function mergeRange(
-  document: ScDocument,
-  cell: ScAddress,
-  pattern: ScPatternAttr,
-): ScRange | undefined {
-  const overlap = (pattern.GetItem(ATTR_MERGE_FLAG) as ScMergeFlagAttr).IsOverlapped();
-  const tab = cell.Tab();
-  const [col, row] = overlap
-    ? document.SkipOverlapped(cell.Col(), cell.Row(), tab)
-    : [cell.Col(), cell.Row()];
-  const anchor = overlap ? document.GetPattern(new ScAddress(col, row, tab)) : pattern;
-  const merge = anchor?.GetItem(ATTR_MERGE) as ScMergeAttr | undefined;
-  if (!merge?.IsMerged()) return undefined;
-  return new ScRange(
-    col,
-    row,
-    tab,
-    col + merge.GetColMerge() - 1,
-    row + merge.GetRowMerge() - 1,
-    tab,
-  );
 }
 /** Paints a bounded window of actual view-owned cells and emits platform input intents. @param props - Read-only view and controller bindings. @returns Accessible Calc grid. */
 export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
@@ -221,7 +194,11 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
     return `${props.idPrefix}-${tab}-${col}-${rowIndex}${normal || (merged && xAxis.bands.length * yAxis.bands.length > 1) ? `-${pane}` : ""}`;
   }
   const cursor = new ScAddress(column, row, tab);
-  const activeMerge = mergeRange(document, cursor, document.GetPattern(cursor) as ScPatternAttr);
+  const activeMerge = getMergedCellRange(
+    document,
+    cursor,
+    document.GetPattern(cursor) as ScPatternAttr,
+  );
   const startColumn = activeMerge?.aStart.Col() ?? column,
     startRow = activeMerge?.aStart.Row() ?? row,
     endColumn = activeMerge?.aEnd.Col() ?? column,
@@ -585,7 +562,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                     const fixedColumn = viewport.frozenColumns && x.leading;
                     const visible = new ScAddress(col, r, tab);
                     const visiblePattern = document.GetPattern(visible) as ScPatternAttr;
-                    const merge = mergeRange(document, visible, visiblePattern);
+                    const merge = getMergedCellRange(document, visible, visiblePattern);
                     const position = merge?.aStart ?? visible;
                     const firstCol = position.Col(),
                       firstRow = position.Row(),
@@ -680,6 +657,21 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                       headerHeight + top + clipTop,
                     );
                     if (comment?.caption) captions.push(comment.caption);
+                    if (active && !editing && !props.referenceMode)
+                      captions.push(
+                        <ScValidationOverlay
+                          key={`validation-${cellId}`}
+                          cellId={cellId}
+                          data={viewData}
+                          rtl={sheetRtl}
+                          cell={{
+                            x: headerWidth + left + clipLeft,
+                            y: headerHeight + top + clipTop,
+                            width: width - clipLeft - clipRight,
+                            height: height - clipTop - clipBottom,
+                          }}
+                        />,
+                      );
                     const textLayout = getCellTextLayout(document, position, pattern, conditional);
                     const textAlign =
                       ([undefined, "left", "center", "right", "justify", "left"] as const)[

@@ -3,8 +3,19 @@ import { ScViewFunctionSet, ScHeaderFunctionSet } from "./select";
 import * as tabview2 from "./tabview2";
 import * as tabview4 from "./tabview4";
 import type { ScModule } from "../../../inc/scmod";
-import { ScRange, ValidTab } from "../../../inc/address";
+import { ScAddress, ScRange, ValidTab } from "../../../inc/address";
 import type { ScViewData } from "../inc/viewdata";
+import { GetCellValidation } from "../../core/data/documen3";
+
+/** Resolves the native input hint and list button for the active cell. @param data - Live view state. @returns Active cursor validation or absence. */
+export function TestHintWindow(data: ScViewData) {
+  const pos = new ScAddress(data.GetCurX(), data.GetCurY(), data.CurrentTabForData());
+  const rule = GetCellValidation(data.GetDocument(), pos);
+  if (!rule) return undefined;
+  const [show, title, message] = rule.GetInput();
+  return { rule, pos, hint: show && message ? { title, message } : undefined };
+}
+
 /** Native view navigation,reference and selection owner for the represented visible/unmerged document slice. */
 export class ScTabView {
   private errorMessageHandler: ((message: string) => void) | undefined;
@@ -153,6 +164,7 @@ export class ScTabView {
     this.DoneBlockMode();
     this.aFunctionSet.SetAnchorFlag(false);
     rMark.ResetMark();
+    this.aViewData.GetViewShell()?.dataSelect.Close();
     this.aViewData.SetTabNo(nTab);
     document.SetVisibleTab(nTab);
     let bAllSelected = true;
@@ -199,6 +211,7 @@ export class ScTabView {
   /** Original normal-grid cursor assignment;window/overlay notifications are projected by the browser. @param col - Column. @param row - Row. @param refresh - Force same-position update. @returns Nothing. */
   SetCursor(col: number, row: number, refresh = false): void {
     if (col === this.aViewData.GetCurX() && row === this.aViewData.GetCurY() && !refresh) return;
+    this.aViewData.GetViewShell()?.dataSelect.Close();
     this.aViewData.SetCurX(col);
     this.aViewData.SetCurY(row);
   }

@@ -12,6 +12,7 @@ import {
 } from "../source/ui/view/cellsh1";
 import type { ScDocShell } from "../source/ui/docshell/docsh";
 import type { ScTabViewShell } from "../source/ui/inc/tabvwsh";
+import { TestHintWindow } from "../source/ui/view/tabview3";
 import type { ScViewData } from "../source/ui/inc/viewdata";
 import { createCalcNumberFormatSlots } from "./formatsh.numformat";
 import type { SfxSlotState } from "../../sfx2/source/control/bindings";
@@ -214,6 +215,21 @@ export function createCalcViewSlots(): SfxSlotDefinition<CalcViewCommandTarget>[
         },
       }),
     ),
+    {
+      commandUrl: ".uno:DataSelect",
+      slotId: 26610,
+      label: "Selection List",
+      shortcuts: ["Alt+DOWN"],
+      /** Reads whether the active cell provides a native validation list. @param target - Calc view. @returns Sfx command state. */
+      getState: (target) => ({
+        enabled: TestHintWindow(target.viewData)?.rule.HasSelectionList() ?? false,
+      }),
+      /** Opens the native list on the current validated cell. @param target - Calc view. @returns Nothing. */
+      execute: (target) => {
+        const validation = TestHintWindow(target.viewData);
+        if (validation) target.GetViewShell().dataSelect.Open(target.viewData, validation.pos);
+      },
+    },
     ...createCalcNumberFormatSlots(),
     {
       commandUrl: ".uno:StyleApply",

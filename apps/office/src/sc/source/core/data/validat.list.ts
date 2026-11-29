@@ -5,6 +5,13 @@ import type {
 } from "../../../inc/refupdatecontext";
 import type { ScValidationData } from "./validat";
 
+/** Original stored list visibility. */
+export enum TableValidationVisibility {
+  Invisible,
+  Unsorted,
+  SortedAscending,
+}
+
 /** The document-owned ordered table of native validation identities. */
 export class ScValidationDataList {
   private readonly entries = new Map<number, ScValidationData>();

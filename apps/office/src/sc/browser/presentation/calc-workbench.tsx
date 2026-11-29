@@ -481,7 +481,7 @@ export function CalcWorkbench({
       }
       return;
     }
-    if (event.key === "Home") {
+    if (event.key === "Home" || (event.altKey && event.key === "ArrowDown")) {
       const d = frame.GetDispatcher();
       const command = d.FindCommandByShortcut(getBrowserShortcut(event) as string);
       if (command) {

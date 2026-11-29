@@ -4,6 +4,11 @@ import type { ScViewData } from "../../source/ui/view/viewdata";
 import type { ScTable } from "../../inc/table";
 import { columnAtPixel, columnPixels, visibleColumns } from "./column-geometry";
 import { rowAtPixel, rowPixels, visibleRows } from "./row-geometry";
+import { ScAddress, ScRange } from "../../inc/address";
+import type { ScMergeAttr, ScMergeFlagAttr } from "../../inc/attrib";
+import type { ScDocument } from "../../inc/document";
+import type { ScPatternAttr } from "../../inc/patattr";
+import { ATTR_MERGE, ATTR_MERGE_FLAG } from "../../inc/scitems";
 
 /** Visible range and pixel width or height of the fixed side of one axis. */
 export interface CalcFrozenBand {
@@ -210,5 +215,29 @@ export function firstVisible(band: CalcPaintBand, first: number, last: number): 
   return band.cells.find(
     /** Checks the intersection with the span. @param index - Visible coordinate. @returns Whether the coordinate is in range. */
     (index) => index >= first && index <= last,
+  );
+}
+
+/** Resolves the original merge rectangle, including a hidden origin, from the document attributes. @param document - Actual Calc document. @param cell - Visible candidate. @param pattern - Actual candidate attributes. @returns Complete source range, if merged. */
+export function getMergedCellRange(
+  document: ScDocument,
+  cell: ScAddress,
+  pattern: ScPatternAttr,
+): ScRange | undefined {
+  const overlap = (pattern.GetItem(ATTR_MERGE_FLAG) as ScMergeFlagAttr).IsOverlapped();
+  const tab = cell.Tab();
+  const [col, row] = overlap
+    ? document.SkipOverlapped(cell.Col(), cell.Row(), tab)
+    : [cell.Col(), cell.Row()];
+  const anchor = overlap ? document.GetPattern(new ScAddress(col, row, tab)) : pattern;
+  const merge = anchor?.GetItem(ATTR_MERGE) as ScMergeAttr | undefined;
+  if (!merge?.IsMerged()) return undefined;
+  return new ScRange(
+    col,
+    row,
+    tab,
+    col + merge.GetColMerge() - 1,
+    row + merge.GetRowMerge() - 1,
+    tab,
   );
 }

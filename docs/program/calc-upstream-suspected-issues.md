@@ -8641,3 +8641,13 @@ formatting and discussion metadata are also discarded. Editing through
 for typed replacement and interactive caption editing.
 [Typed replacement](../../vendor/libreoffice-reference/sc/source/ui/operation/ReplaceNoteTextOperation.cxx)
 [Caption completion](../../vendor/libreoffice-reference/sc/source/ui/drawfunc/futext3.cxx)
+
+## CALC-899: Literal validation lists skip blanks before the Allow Empty Cells check
+
+The pinned `ScStringTokenIterator` skips empty string tokens in explicit
+lists. For formula and range lists, `GetSelectionFromFormula` keeps the
+first empty value. The grid then removes empty entries if the rule
+disallows them. A literal list therefore cannot offer an empty item even
+when an equivalent reference list can. Calc preserves both paths.
+[Validation list collection](../../vendor/libreoffice-reference/sc/source/core/data/validat.cxx)
+[Grid list filter](../../vendor/libreoffice-reference/sc/source/ui/view/gridwin.cxx)
