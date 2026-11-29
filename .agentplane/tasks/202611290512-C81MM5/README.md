@@ -1,10 +1,11 @@
 ---
 id: "202611290512-C81MM5"
 title: "Connect Writer native content anchor commands"
-status: "DOING"
+result_summary: "Connected native content Anchor menus, fly origin geometry, inline image markers and format history."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -41,11 +42,16 @@ quality_review:
     - "apps/office/e2e/writer-fly-anchor.spec.ts"
   findings:
     - "Tests cover selected image and text frame admission, the original radio order, undo and redo, and source restoration ordering in WRITER-799."
-commit: null
+commit:
+  hash: "08fb9478e4ce1e2ecc2661790a671a9e05f1a50c"
+  message: "🧩 C81MM5 code: Connect Writer content anchor commands and history"
 comments:
   -
     author: "CODER"
     body: "Start: continue direct-mode task in current checkout."
+  -
+    author: "CODER"
+    body: "Verified: targeted Writer native state, format history, source resource, and Chromium Anchor flows passed for the original selected fly."
 events:
   -
     type: "status"
@@ -60,8 +66,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "77 focused Writer and native history tests, two production Chromium anchor flows, two resource tests, both type checks, the build, static checks and complete provenance passed."
+  -
+    type: "status"
+    at: "2026-11-29T05:23:52.277Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: targeted Writer native state, format history, source resource, and Chromium Anchor flows passed for the original selected fly."
 doc_version: 3
-doc_updated_at: "2026-11-29T05:22:41.602Z"
+doc_updated_at: "2026-11-29T05:23:52.278Z"
 doc_updated_by: "CODER"
 description: "Generate the selected-object Anchor popup from pinned resources; resolve paragraph and character attachment through represented browser geometry, migrate inline graphic markers without replacing their formats, and preserve the source fly-anchor format undo contract."
 sections:
