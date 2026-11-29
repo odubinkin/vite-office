@@ -4,7 +4,7 @@ title: "Connect Calc Cut and same-workbook move paste"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 6
+revision: 8
 origin:
   system: "manual"
 depends_on: []
@@ -18,11 +18,27 @@ plan_approval:
   updated_by: "ORCHESTRATOR"
   note: null
 verification:
-  state: "pending"
-  updated_at: null
-  updated_by: null
-  note: null
+  state: "ok"
+  updated_at: "2026-11-29T06:55:05.035Z"
+  updated_by: "CODER"
+  note: "118 focused Calc tests in 13 files passed with one worker, plus a 9-test repeat. Office types, scoped lint/format/JSDoc, boundaries, size, routing, Calc registry and source provenance passed. No full suite."
   attempts: 0
+quality_review:
+  state: "pass"
+  updated_at: "2026-11-29T06:55:06.283Z"
+  updated_by: "EVALUATOR"
+  note: "The approved rectangular Cut and default same-workbook move paste works through native view and history owners."
+  evaluated_sha: "7c4b9a226599b7763d7ec847d1f0bcd41ed8b666"
+  blueprint_digest: "ec542b51918db8c0c65f75e238a678fa2728260985d2cec1187a71be6cc76aa6"
+  evidence_refs:
+    - ".agentplane/tasks/202611290636-3CZTAN/README.md"
+    - ".agentplane/tasks/202611290636-3CZTAN/quality/20261129-065506283-recovery-context/quality-report.json"
+    - ".agentplane/tasks/202611290636-3CZTAN/quality/20261129-065506283-recovery-context/evaluator-prompt.md"
+    - ".agentplane/tasks/202611290636-3CZTAN/quality/20261129-065506283-recovery-context/evaluator-opinion.md"
+    - ".agentplane/tasks/202611290636-3CZTAN/blueprint/resolved-snapshot.json"
+    - "output/calc-next/3CZTAN-final-tests.log"
+  findings:
+    - "The two pinned regression scenarios, stale and denied clipboard writes, Undo and Redo, notes, format ranges, and cross-sheet references pass. Unsupported clipboard and reference owners are recorded."
 commit: null
 comments:
   -
@@ -36,8 +52,14 @@ events:
     from: "TODO"
     to: "DOING"
     note: "Start: continue direct-mode task in current checkout."
+  -
+    type: "verify"
+    at: "2026-11-29T06:55:05.035Z"
+    author: "CODER"
+    state: "ok"
+    note: "118 focused Calc tests in 13 files passed with one worker, plus a 9-test repeat. Office types, scoped lint/format/JSDoc, boundaries, size, routing, Calc registry and source provenance passed. No full suite."
 doc_version: 3
-doc_updated_at: "2026-11-29T06:54:39.130Z"
+doc_updated_at: "2026-11-29T06:55:05.096Z"
 doc_updated_by: "CODER"
 description: "Port native cut clipboard ownership, deletion history and supported same-workbook move paste with reference updates and undo. Bind Cut command and grid clipboard event. Preserve upstream clipboard defaults and browser-only transport. Cover the represented single selected sheet, ordinary cell types and normal rectangular paste."
 sections:
@@ -52,6 +74,36 @@ sections:
   Verify Steps: "Read native cut, paste, reference translation and undo at the pinned source. Run affected clipboard, formula-reference, history, editability and Detective tests with one worker. Cover successful and rejected Cut, valid native move in both directions across sheets, old/new relative and absolute references, stationary formulas referring to moved cells, Undo/Redo, asynchronous browser clipboard failure, tab/group limits, and regressions tdf150219 and tdf153790. Run Office types, scoped lint/format/JSDoc, file size, dependencies, routing, inventory and source provenance. Do not run the full suite."
   Verification: |-
     <!-- BEGIN VERIFICATION RESULTS -->
+    ### 2026-11-29T06:55:05.035Z — VERIFY — ok
+
+    By: CODER
+
+    Note: 118 focused Calc tests in 13 files passed with one worker, plus a 9-test repeat. Office types, scoped lint/format/JSDoc, boundaries, size, routing, Calc registry and source provenance passed. No full suite.
+    Attempts: 0
+
+    VerifyStepsRef: doc_version=3, doc_updated_at=2026-11-29T06:54:39.130Z, excerpt_hash=sha256:bc4b4a4ddbea363a7b67ed70a2f046a956c1ada9b091461cdbaa0cebcc1e0aa6
+
+    Details:
+
+    BlueprintSnapshotRef:
+    - state: current
+    - path: /Users/odubinkin/Projects/vite-office-calc/.agentplane/tasks/202611290636-3CZTAN/blueprint/resolved-snapshot.json
+    - old_digest: ec542b51918db8c0c65f75e238a678fa2728260985d2cec1187a71be6cc76aa6
+    - current_digest: ec542b51918db8c0c65f75e238a678fa2728260985d2cec1187a71be6cc76aa6
+    - route_changed: no
+    - safe_command: agentplane blueprint snapshot 202611290636-3CZTAN
+
+    DecisionContextRef:
+    - operator_action: run_exact_argv
+    - can_execute_now: true
+    - safe_command: agentplane task verify-show 202611290636-3CZTAN
+    - diagnostic_command: none
+    - source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+    - freshness: route=computed_local remote=remote_skipped
+    - repeat_allowed: false
+    - repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+    - risks: none
+
     <!-- END VERIFICATION RESULTS -->
   Rollback Plan: |-
     - Revert task-related commit(s).
@@ -86,6 +138,36 @@ Read native cut, paste, reference translation and undo at the pinned source. Run
 ## Verification
 
 <!-- BEGIN VERIFICATION RESULTS -->
+### 2026-11-29T06:55:05.035Z — VERIFY — ok
+
+By: CODER
+
+Note: 118 focused Calc tests in 13 files passed with one worker, plus a 9-test repeat. Office types, scoped lint/format/JSDoc, boundaries, size, routing, Calc registry and source provenance passed. No full suite.
+Attempts: 0
+
+VerifyStepsRef: doc_version=3, doc_updated_at=2026-11-29T06:54:39.130Z, excerpt_hash=sha256:bc4b4a4ddbea363a7b67ed70a2f046a956c1ada9b091461cdbaa0cebcc1e0aa6
+
+Details:
+
+BlueprintSnapshotRef:
+- state: current
+- path: /Users/odubinkin/Projects/vite-office-calc/.agentplane/tasks/202611290636-3CZTAN/blueprint/resolved-snapshot.json
+- old_digest: ec542b51918db8c0c65f75e238a678fa2728260985d2cec1187a71be6cc76aa6
+- current_digest: ec542b51918db8c0c65f75e238a678fa2728260985d2cec1187a71be6cc76aa6
+- route_changed: no
+- safe_command: agentplane blueprint snapshot 202611290636-3CZTAN
+
+DecisionContextRef:
+- operator_action: run_exact_argv
+- can_execute_now: true
+- safe_command: agentplane task verify-show 202611290636-3CZTAN
+- diagnostic_command: none
+- source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+- freshness: route=computed_local remote=remote_skipped
+- repeat_allowed: false
+- repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+- risks: none
+
 <!-- END VERIFICATION RESULTS -->
 
 ## Rollback Plan

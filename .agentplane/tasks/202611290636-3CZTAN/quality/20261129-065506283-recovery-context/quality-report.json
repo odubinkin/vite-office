@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202611290636-3CZTAN",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-11-29T06:55:06.283Z",
+  "verdict": "pass",
+  "summary": "The approved rectangular Cut and default same-workbook move paste works through native view and history owners.",
+  "evaluated_sha": "7c4b9a226599b7763d7ec847d1f0bcd41ed8b666",
+  "blueprint_digest": "ec542b51918db8c0c65f75e238a678fa2728260985d2cec1187a71be6cc76aa6",
+  "findings": [
+    "The two pinned regression scenarios, stale and denied clipboard writes, Undo and Redo, notes, format ranges, and cross-sheet references pass. Unsupported clipboard and reference owners are recorded."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202611290636-3CZTAN/README.md",
+    "output/calc-next/3CZTAN-final-tests.log"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
