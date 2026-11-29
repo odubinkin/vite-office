@@ -1,0 +1,29 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/presentation/ScDeleteContentsDlg.tsx",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScDeleteContentsDlg.tsx",
+          "marker": "ScDeleteContentsDlg"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-clear-contents.test.tsx",
+          "marker": "opens from Backspace, uses the pinned default checks and discards canceled choices"
+        }
+      ]
+    },
+    "status": "local-only",
+    "rationale": "Projects the original dialog grouping and checkbox grid through semantic browser form input and the Calc modal theme.",
+    "responsibilities": [
+      "Projects the original dialog grouping and checkbox grid through semantic browser form input and the Calc modal theme."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Projects the original dialog grouping and checkbox grid through semantic browser form input and the Calc modal theme."
+    }
+  }
+}

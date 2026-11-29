@@ -3,6 +3,10 @@ import { CalcCellFormatWorkflow, createCellFormatSlot } from "./calc-cell-format
 import { CalcClipboardWorkflow } from "./calc-clipboard-workflow";
 import { CalcOptionsWorkflow } from "./calc-options-workflow";
 import { CalcLabelRangeWorkflow } from "./calc-label-range-workflow";
+import {
+  CalcDeleteContentsWorkflow,
+  createCalcDeleteContentsSlots,
+} from "./calc-delete-contents-workflow";
 import { CalcMergeWorkflow } from "./calc-merge-workflow";
 import { STD_COL_WIDTH, MAX_COL_WIDTH, MAX_ROW_HEIGHT, ScInputMode } from "../../inc/global";
 import { ScMetricInputDlg } from "../../source/ui/miscdlgs/mtrindlg";
@@ -103,6 +107,7 @@ export class CalcSheetWorkflows {
   readonly clipboard: CalcClipboardWorkflow;
   readonly labelRanges: CalcLabelRangeWorkflow;
   readonly validation: CalcValidationWorkflow;
+  readonly clearContents: CalcDeleteContentsWorkflow;
   readonly merge: CalcMergeWorkflow;
   readonly protection: CalcSheetProtectionWorkflow;
   readonly dialogs = new SfxDialogController<CalcGoToSheetRequest, string>();
@@ -144,6 +149,11 @@ export class CalcSheetWorkflows {
       /** Checks whether the sheet workflow currently permits opening the label range dialog. @returns Whether the dialog can open. */ () =>
         !this.HasSheetDialog(),
     );
+    this.clearContents = new CalcDeleteContentsWorkflow(
+      controller,
+      /** Admits a Clear Cells dialog when sheet input is available. @returns Whether the command can open. */ () =>
+        !this.HasSheetDialog(),
+    );
     this.merge = new CalcMergeWorkflow(
       controller,
       /** Checks whether the sheet workflow currently permits opening a merge confirmation. @returns Whether the dialog can open. */ () =>
@@ -171,6 +181,7 @@ export class CalcSheetWorkflows {
       new SfxInterface<CalcSheetWorkflows>([
         createCellFormatSlot(),
         ...createValidationSlots(),
+        ...createCalcDeleteContentsSlots(),
         ...calcMergeCommands.map(
           /** Registers one original merge or split cell command. @param entry - Merge command metadata and operation. @returns Browser slot definition. */ ({
             id,
@@ -732,6 +743,7 @@ export class CalcSheetWorkflows {
       this.validation.dialogs.GetSnapshot() ||
       this.clipboard.dialogs.GetSnapshot() ||
       this.merge.dialogs.GetSnapshot() ||
+      this.clearContents.dialogs.GetSnapshot() ||
       this.protection.IsOpen() ||
       this.options.dialogs.GetSnapshot() ||
       this.conditionals.IsOpen(),
@@ -954,6 +966,7 @@ export class CalcSheetWorkflows {
     this.options.Close();
     this.clipboard.Close();
     this.merge.Close();
+    this.clearContents.Close();
     this.protection.Close();
     this.conditionals.Close();
     this.labelRanges.Close();

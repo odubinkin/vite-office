@@ -201,15 +201,17 @@ it("rejects nondefault copy services before mutation and retains NONE as a no-co
       source.CopyToColumn(context, 0, 0, InsertDeleteFlags.CONTENTS, false, target, null, true),
   ).toThrow("Nondefault");
   expect(
-    /** Selective number/date masks require number-type classification. @returns Nothing. */ () =>
-      source.CopyToColumn(context, 0, 0, InsertDeleteFlags.VALUE, false, target),
-  ).toThrow("Nondefault");
-  expect(
     /** Drawing-copy flags require their native owner outside this column profile. @returns Nothing. */ () =>
       source.CopyToColumn(context, 0, 0, InsertDeleteFlags.OBJECTS, false, target),
   ).toThrow("Nondefault");
   source.CopyToColumn(context, 0, 0, InsertDeleteFlags.NONE, false, target);
   expect(target.GetValue(0)).toBe(9);
+  source.CopyToColumn(context, 0, 0, InsertDeleteFlags.VALUE, false, target);
+  expect(target.GetValue(0)).toBe(5);
+  source.SetFormula(1, unicode("=A1+1"), grammar);
+  source.CopyToColumn(context, 1, 1, InsertDeleteFlags.VALUE, false, target);
+  expect(target.GetCellType(1)).toBe(CellType.CELLTYPE_VALUE);
+  expect(target.GetValue(1)).toBe(6);
   doc.Dispose();
 });
 it("copies and restores a real long formula group with native bulk teardown and listener restoration", /** Actual compiled owners cross the upstream1024 threshold. @returns Nothing. */ () => {

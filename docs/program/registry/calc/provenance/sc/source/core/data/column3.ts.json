@@ -69,7 +69,8 @@
       "B8TCAE verifies SetEditText rejects negative and above-MaxRow rows before adopting the actual rich-text owner. The live valid cell and caller-owned text remain intact; no column store or ownership callback is replaced.",
       "Restored original document/table/column SetString parse-and-release chain and single-cell shared-group listener teardown using the actual formatter, policies, cell values, stores and listeners. Single-line SetTextCell uses the supplied ScSetStringParam or original setTextInput defaults. Cell-value string commit/release uses SetString instead of promoting newline-bearing string variants through SetTextCell. Edit release transfers the exact object without Clone/destruction; nullable edit arguments and rejected-destination destruction follow source unique_ptr semantics. Column release forwards listening modes and content-only DeleteContent preserves text attributes. Existing unrepresented formula-group compute/stream-cache services are not replaced with fake callbacks; full native module/allocator/thread/cache QA and original multiline EditEngine generation remain unverified/incomplete. No UI save/autosave/recovery policy changes.",
       "Steers the actual clipboard column through source hidden-cell removal and hidden-formula result conversion.",
-      "Copies note clones within the marked range into the deletion snapshot."
+      "Copies note clones within the marked range into the deletion snapshot.",
+      "Classifies source number and date formats in a selective undo snapshot before copying cells."
     ],
     "omittedResponsibilities": [
       "Remaining task75 document modes,delayed-start batching,group compileCode and final raw100/history/native differential acceptance remain pending."
@@ -151,6 +152,14 @@
         {
           "path": "apps/office/src/sc/source/ui/view/comment-delete.test.ts",
           "marker": "retains full note ownership across native cursor deletion"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/column3.ts",
+          "marker": "CopyByCloneHandler"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-clear-contents.test.tsx",
+          "marker": "clears dates independently of numbers and restores them with native Undo"
         }
       ],
       "upstream": [
@@ -221,6 +230,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/column.cxx",
           "marker": "ScColumn::CopyToColumn"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/column.cxx",
+          "marker": "CopyByCloneHandler"
         }
       ]
     }

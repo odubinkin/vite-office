@@ -238,7 +238,11 @@ export function GetEditNoteState(view: ScViewData, edit: boolean): SfxSlotState 
 }
 
 /** Reads the corresponding typed string item or the browser's named UNO payload. @param request - Slot request. @param which - Native Which ID. @param name - UNO parameter name. @returns Optional argument. */
-function noteArgument(request: SfxRequest, which: number, name: string): string | undefined {
+export function ReadCellStringArgument(
+  request: SfxRequest,
+  which: number,
+  name: string,
+): string | undefined {
   for (const item of request.GetArgs()) {
     if (item instanceof SfxStringItem && item.Which() === which) return item.GetValue();
     if (item instanceof SfxUnoAnyItem) {
@@ -259,18 +263,18 @@ export function ExecuteEditNote(
   request: SfxRequest,
 ): void {
   const data = view.GetViewData();
-  const value = noteArgument(request, SID_ATTR_POSTIT_TEXT, "Text");
+  const value = ReadCellStringArgument(request, SID_ATTR_POSTIT_TEXT, "Text");
   if (value === undefined) view.noteEditor.Open(shell, cursorAddress(data));
   else {
-    const id = noteArgument(request, SID_ATTR_POSTIT_ID, "Id");
+    const id = ReadCellStringArgument(request, SID_ATTR_POSTIT_ID, "Id");
     if (id) SetTabNoAndCursor(view, id);
     shell
       .GetDocFunc()
       .ReplaceNote(
         cursorAddress(data),
         value,
-        noteArgument(request, SID_ATTR_POSTIT_AUTHOR, "Author"),
-        noteArgument(request, SID_ATTR_POSTIT_DATE, "Date"),
+        ReadCellStringArgument(request, SID_ATTR_POSTIT_AUTHOR, "Author"),
+        ReadCellStringArgument(request, SID_ATTR_POSTIT_DATE, "Date"),
       );
   }
   request.Done();

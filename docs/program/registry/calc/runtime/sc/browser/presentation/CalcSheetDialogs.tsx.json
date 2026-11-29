@@ -9,7 +9,8 @@
     "subsystem": "editable-workspace",
     "capabilityIds": [
       "CAP-52bb76b0-ff2d-4a8c-86df-79f033c21d86",
-      "CAP-e250e4c4-51c8-49b3-8a70-17c6014842d1"
+      "CAP-e250e4c4-51c8-49b3-8a70-17c6014842d1",
+      "CAP-8d625630-bc6b-43c1-81b2-e4c58e969c94"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -19,7 +20,8 @@
       "evidence": [
         "apps/office/src/sc/browser/presentation/CalcSheetDialogs.tsx",
         "apps/office/src/sc/browser/presentation/calc-print-areas.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-validity-dialog.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-validity-dialog.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-clear-contents.test.tsx"
       ],
       "justification": "Mounts existing Calc sheet modal presenters for active Sfx dialog requests.",
       "knownViolations": [],

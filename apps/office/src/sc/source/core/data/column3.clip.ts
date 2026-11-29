@@ -265,6 +265,7 @@ export function CopyFromClip(
       for (const { mnRow1, mnRow2 } of GetClipNonEmptySpans(source, first - delta, last - delta))
         sourceAttrs.CopyArea(mnRow1 + delta, mnRow2 + delta, delta, targetAttrs);
     } else sourceAttrs.CopyArea(first, last, delta, targetAttrs);
+    targetAttrs.RemoveCondFormat(first, last, 0);
   }
   if (flags & InsertDeleteFlags.NOTE && context.getClipDoc().GetClipParam().mbCutMode)
     CopyCellNotesToDocument.call(source, first - delta, last - delta, this, delta);

@@ -14,6 +14,7 @@ import { SfxHintId } from "../../../../svl/inc/hint";
 import { scMergeResourcesEnglish } from "../../../inc/globstr";
 import type { ScCellMergeOption } from "../view/cellmergeoption";
 import { ApplyMergeAlignment } from "../../core/data/documen3";
+import type { ScDeleteObjectsUndo } from "../../core/data/drwlayer";
 
 /** Original merge history restores the saved block and replays the recorded merge. */
 export class ScUndoMerge extends ScSimpleUndo {
@@ -182,7 +183,7 @@ export class ScUndoSelectionAttr extends ScSimpleUndo {
 export class ScUndoDeleteContents extends ScSimpleUndo {
   private readonly marks: ScMarkData;
   private readonly range: ScRange;
-  /** Takes ownership of the source snapshot and selected marks. @param shell - Live shell. @param marks - Source selection. @param range - Native affected range. @param undo - Real attribute snapshot. @param multi - Source copy mode. @param flags - Original delete flags. @returns History action. */
+  /** Takes ownership of the source snapshot and selected marks. @param shell - Live shell. @param marks - Source selection. @param range - Native affected range. @param undo - Real attribute snapshot. @param multi - Source copy mode. @param flags - Original delete flags. @param drawings - The recorded drawing removal. @returns History action. */
   constructor(
     private readonly shell: ScDocShell,
     marks: ScMarkData,
@@ -190,6 +191,7 @@ export class ScUndoDeleteContents extends ScSimpleUndo {
     private readonly undo: ScDocument,
     private readonly multi: boolean,
     private readonly flags: InsertDeleteFlags,
+    private readonly drawings: readonly ScDeleteObjectsUndo[] = [],
   ) {
     super();
     this.marks = new ScMarkData(marks);
@@ -206,6 +208,7 @@ export class ScUndoDeleteContents extends ScSimpleUndo {
     if (this.flags & InsertDeleteFlags.ATTRIB) flags |= InsertDeleteFlags.ATTRIB;
     if (this.flags & InsertDeleteFlags.EDITATTR) flags |= InsertDeleteFlags.STRING;
     this.undo.CopyToDocument(range, flags, this.multi, this.shell.GetDocument(), this.marks);
+    for (const drawing of this.drawings) drawing.page.RestoreDetective(drawing.before);
     AdjustBlockHeight(
       this.shell.GetDocument(),
       this.marks,
@@ -216,7 +219,13 @@ export class ScUndoDeleteContents extends ScSimpleUndo {
   /** Original redo converts marks to multi,performs deletion and returns them to simple when possible. @returns Nothing. */
   protected override RedoAction(): void {
     this.marks.MarkToMulti();
-    this.shell.GetDocument().DeleteSelection(this.flags | InsertDeleteFlags.NOCAPTIONS, this.marks);
+    for (const drawing of this.drawings) drawing.page.RestoreDetective(drawing.after);
+    this.shell
+      .GetDocument()
+      .DeleteSelection(
+        (this.flags & ~InsertDeleteFlags.OBJECTS) | InsertDeleteFlags.NOCAPTIONS,
+        this.marks,
+      );
     this.marks.MarkToSimple();
     AdjustBlockHeight(
       this.shell.GetDocument(),

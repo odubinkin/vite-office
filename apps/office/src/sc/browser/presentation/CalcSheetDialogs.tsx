@@ -22,6 +22,7 @@ import { ScHFEditDlg } from "./pagedlg/ScHFEditDlg";
 import { ScPageStyleDlg } from "./pagedlg/ScPageStyleDlg";
 import { ScGoToTabDlg } from "./ScGoToTabDlg";
 import { ScProtectSheetDialog } from "./ScProtectSheetDialog";
+import { ScDeleteContentsDlg } from "./ScDeleteContentsDlg";
 import { ScMergeCellsDialog } from "./ScMergeCellsDialog";
 
 /** Requests from the existing native sheet workflow controllers. */
@@ -37,6 +38,9 @@ interface CalcSheetDialogsProps {
     CalcSheetWorkflows["pageStyles"]["pageStyleDialogs"]["GetSnapshot"]
   >;
   readonly protectionDialog: ReturnType<CalcSheetWorkflows["protection"]["dialogs"]["GetSnapshot"]>;
+  readonly clearContentsDialog: ReturnType<
+    CalcSheetWorkflows["clearContents"]["dialogs"]["GetSnapshot"]
+  >;
   readonly mergeDialog: ReturnType<CalcSheetWorkflows["merge"]["dialogs"]["GetSnapshot"]>;
   readonly condEditor: ReturnType<CalcSheetWorkflows["conditionals"]["editors"]["GetSnapshot"]>;
   readonly condManager: ReturnType<CalcSheetWorkflows["conditionals"]["managers"]["GetSnapshot"]>;
@@ -62,6 +66,7 @@ export function CalcSheetDialogs({
   cellFormat,
   headerFooterDialog,
   mergeDialog,
+  clearContentsDialog,
   protectionDialog,
   tabDialog,
   sheetDialog,
@@ -114,6 +119,21 @@ export function CalcSheetDialogs({
             /** Completes the current protection dialog. @param result - Accepted dialog values. @returns Whether the request was still active. */ (
               result,
             ) => sheetWorkflows.protection.dialogs.Complete(protectionDialog.id, result)
+          }
+        />
+      )}
+      {clearContentsDialog && (
+        <ScDeleteContentsDlg
+          key={clearContentsDialog.id}
+          model={clearContentsDialog.request}
+          onCancel={
+            /** Cancels the Clear Cells modal. @returns Dialog cancellation. */ () =>
+              sheetWorkflows.clearContents.dialogs.Cancel(clearContentsDialog.id)
+          }
+          onSubmit={
+            /** Completes Clear Cells with the checked categories. @param selection - Dialog values. @returns Dialog completion. */ (
+              selection,
+            ) => sheetWorkflows.clearContents.dialogs.Complete(clearContentsDialog.id, selection)
           }
         />
       )}

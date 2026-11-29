@@ -68,7 +68,8 @@
       "J0Z0KF attribute-import checkpoint: SetAttrEntries preserves source finite-range copies, last-column move, full-width sparse default-column handling and original reversed-range admission (CALC681). SetMergedCells applies the actual anchor ScMergeAttr and Hor/Ver flags, preserving stored values.",
       "Checks native block protection and enhanced exceptions before the existing matrix boundary.",
       "Tests protected attribute runs in actual multi-mark spans, preserving selection holes and the source tab coordinates in enhanced exceptions.",
-      "Restores notes separately from ordinary cell transfer when caption copying is enabled."
+      "Restores notes separately from ordinary cell transfer when caption copying is enabled.",
+      "Clones the captured conditional formats into the destination, including when Cut removed the source formatting."
     ],
     "omittedResponsibilities": [
       "Range-dependent conditional-format visual entry families and their deduplication predicate,foreign style-pool copying,names/database/outline/sparkline/caption owners and complete table services remain unported. Full document paste/history/EnterBlock and AutoSum acceptance remain pending."
@@ -142,6 +143,14 @@
         {
           "path": "apps/office/src/sc/source/ui/view/comment-delete.test.ts",
           "marker": "retains full note ownership across native cursor deletion"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table2.ts",
+          "marker": "CopyFromClip"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-clear-contents.test.tsx",
+          "marker": "clears all from the Sheet menu and restores notes and drawing objects with the cells"
         }
       ],
       "upstream": [

@@ -1,6 +1,6 @@
 /** @fileoverview Sheet drawing page ownership for native Detective validation circles. */
 
-import { MAXCOLCOUNT } from "../../../inc/address";
+import { MAXCOLCOUNT, ScRange } from "../../../inc/address";
 
 /** Original cell anchor of a decorative validation circle. */
 export interface ScValidationCircle {
@@ -31,6 +31,13 @@ export interface ScDetectiveSnapshot {
   readonly arrows?: readonly ScDetectiveArrow[];
 }
 
+/** Drawing changes retained by the native deletion undo action. */
+export interface ScDeleteObjectsUndo {
+  readonly page: ScDrawPage;
+  readonly before: ScDetectiveSnapshot;
+  readonly after: ScDetectiveSnapshot;
+}
+
 /** Sheet-owned page for the represented internal drawing objects. */
 export class ScDrawPage {
   private arrows: ScDetectiveArrow[] = [];
@@ -40,6 +47,43 @@ export class ScDrawPage {
   RestoreDetective(snapshot: ScDetectiveSnapshot): void {
     if (snapshot.circles) this.SetValidationCircles(snapshot.circles);
     if (snapshot.arrows) this.SetDetectiveArrows(snapshot.arrows);
+  }
+
+  /** Removes the represented drawing objects contained in the selected cells. @param tab - Owning sheet. @param contains - Native rectangle or multi-mark containment. @returns Drawing changes, when present. */
+  DeleteObjectsInArea(
+    tab: number,
+    contains: (range: ScRange) => boolean,
+  ): ScDeleteObjectsUndo | undefined {
+    const arrows = this.arrows.filter(
+      /** Keeps arrows extending beyond the selected range. @param arrow - Current drawing object. @returns Whether to keep it. */ ({
+        source,
+        destination,
+      }) => {
+        const start = source ?? destination;
+        const end = destination ?? source;
+        if (!start || !end) return true;
+        const range = new ScRange(
+          Math.min(start[0], end[0]),
+          Math.min(start[1], end[1]),
+          tab,
+          Math.max(source?.[2] ?? start[0], end[0]),
+          Math.max(source?.[3] ?? start[1], end[1]),
+          tab,
+        );
+        return !contains(range);
+      },
+    );
+    const circles = this.circles.filter(
+      /** Native validation circles use their associated cell. @param circle - Current drawing object. @returns Whether to keep it. */ ({
+        column,
+        row,
+      }) => !contains(new ScRange(column, row, tab, column, row, tab)),
+    );
+    if (arrows.length === this.arrows.length && circles.length === this.circles.length) return;
+    const before = { arrows: this.GetDetectiveArrows(), circles: this.GetValidationCircles() };
+    const after = { arrows, circles };
+    this.RestoreDetective(after);
+    return { page: this, before, after };
   }
 
   /** Captures the native arrow objects in drawing order. @returns Page arrows. */

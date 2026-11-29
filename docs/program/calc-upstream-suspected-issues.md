@@ -8743,3 +8743,12 @@ referenced range. Partial intersection leaves the original range
 coordinates intact, including cells that Cut has now emptied. Calc
 preserves the containment rule.
 [Formula reference move](../../vendor/libreoffice-reference/sc/source/core/tool/token.cxx)
+
+## CALC-910: Clear Cells can remove Detective drawings through the Objects checkbox
+
+The pinned drawing layer excludes note captions from Objects deletion and
+explicitly questions whether it should also exclude Detective drawings.
+The delete action currently removes those drawings when they lie in the
+selected cells. Calc preserves this behavior for the represented Detective
+arrows and validation circles and restores them with deletion Undo.
+[Drawing object deletion](../../vendor/libreoffice-reference/sc/source/core/data/drwlayer.cxx)

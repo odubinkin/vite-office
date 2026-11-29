@@ -17,6 +17,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-detective-traces.test.tsx",
           "marker": "round-trips cross-sheet arrows and range frames across Worker and ODS"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-clear-contents.test.tsx",
+          "marker": "clears all from the Sheet menu and restores notes and drawing objects with the cells"
         }
       ],
       "upstream": [
@@ -27,20 +31,31 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx",
           "marker": "ScDocFunc::DetectiveMarkInvalid"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/drwlayer.cxx",
+          "marker": "ScDrawLayer::DeleteObjectsInArea"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/drwlayer.cxx",
+          "marker": "ScDrawLayer::DeleteObjectsInSelection"
         }
       ]
     },
     "status": "mapped",
     "upstreamPath": "sc/source/core/data/drwlayer.cxx",
     "upstreamSymbols": [
-      "ScDrawLayer::GetCellRect"
+      "ScDrawLayer::GetCellRect",
+      "ScDrawLayer::DeleteObjectsInArea",
+      "ScDrawLayer::DeleteObjectsInSelection"
     ],
     "localSymbols": [
       "ScDrawPage"
     ],
     "preservedResponsibilities": [
       "Retains the represented sheet drawing page objects and original cell anchoring.",
-      "Stores sheet-local connectors and joins their range anchors to the original drawing page."
+      "Stores sheet-local connectors and joins their range anchors to the original drawing page.",
+      "Removes represented Detective arrows and validation circles inside the marked selection and retains their original draw state."
     ],
     "omittedResponsibilities": [
       "Full Sdr drawing and precedent or dependent trace services."

@@ -8,7 +8,8 @@
     "rationale": "Hosts the existing Calc sheet dialog presenters within the browser workspace and forwards their native Sfx responses.",
     "responsibilities": [
       "Mounts existing Calc sheet modal presenters for active Sfx dialog requests.",
-      "Connects validity to the active dialog and worksheet reference owner."
+      "Connects validity to the active dialog and worksheet reference owner.",
+      "Routes the active clear request to the shared Calc sheet modal host and completes the corresponding native dialog controller."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -27,6 +28,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-validity-dialog.test.tsx",
           "marker": "creates literal validation for the marked cells and retains its messages through Undo and ODS"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-clear-contents.test.tsx",
+          "marker": "clears all from the Sheet menu and restores notes and drawing objects with the cells"
         }
       ]
     }

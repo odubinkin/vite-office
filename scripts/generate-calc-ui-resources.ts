@@ -75,7 +75,7 @@ const excluded = new Map<string, string>([
   [".uno:DefaultCellStylesmenu", "unregistered-source-cell-popup-command"],
 ]);
 // Original key-only cell-shell command:catalog metadata is required without adding a visible surface placement.
-const urls = new Set<string>([".uno:Deselect"]);
+const urls = new Set<string>([".uno:Deselect", ".uno:ClearContents"]);
 const radioCommands = new Set<string>();
 for (const path of [
   ...Object.values(surfaces),

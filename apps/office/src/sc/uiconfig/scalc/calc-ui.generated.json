@@ -473,6 +473,12 @@
       "shortcuts": [],
       "semantics": "action"
     },
+    ".uno:ClearContents": {
+      "label": "Clear Contents",
+      "showsDialog": false,
+      "shortcuts": ["DELETE"],
+      "semantics": "action"
+    },
     ".uno:ClearOutline": {
       "label": "Remove Outline",
       "showsDialog": false,

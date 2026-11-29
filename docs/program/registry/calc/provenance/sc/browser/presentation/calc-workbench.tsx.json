@@ -36,7 +36,8 @@
       "Reveals cursor and pointer endpoints within the movable part of each view axis, preserving the fixed part.",
       "Routes wheel input by the pane under the pointer and reveals the cursor in the active pane.",
       "Routes the grid and formula line through native input completion and defers keyboard navigation until the alert resolves.",
-      "Binds the audited pointer route and active frame to the shared sheet grid and context popup."
+      "Binds the audited pointer route and active frame to the shared sheet grid and context popup.",
+      "Routes pinned Delete and Backspace accelerators through native dispatch and gives focus and input ownership to the active Calc modal."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -99,6 +100,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-detective-fill.test.tsx",
           "marker": "dispatches unmodified cell presses through the default precedent tool without starting a drag or edit"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-clear-contents.test.tsx",
+          "marker": "routes context menu formatting, typed Flags and the direct Delete key"
         }
       ]
     }

@@ -9,7 +9,8 @@
     "subsystem": "cell-validation",
     "capabilityIds": [
       "CAP-57bdccc6-f201-4d90-bbc8-38f8f6c459d7",
-      "CAP-5ea6a577-35c1-44b0-a754-ecf52a03abce"
+      "CAP-5ea6a577-35c1-44b0-a754-ecf52a03abce",
+      "CAP-8d625630-bc6b-43c1-81b2-e4c58e969c94"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -19,7 +20,8 @@
       "evidence": [
         "apps/office/src/sc/source/core/data/drwlayer.ts",
         "apps/office/src/sc/browser/presentation/calc-detective.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-detective-traces.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-detective-traces.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-clear-contents.test.tsx"
       ],
       "justification": "Retains the represented sheet drawing page objects and original cell anchoring.",
       "knownViolations": [],
@@ -29,7 +31,9 @@
       "sourceResponsibility": "divergent",
       "upstreamFile": "sc/source/core/data/drwlayer.cxx",
       "upstreamSymbols": [
-        "ScDrawLayer::GetCellRect"
+        "ScDrawLayer::GetCellRect",
+        "ScDrawLayer::DeleteObjectsInArea",
+        "ScDrawLayer::DeleteObjectsInSelection"
       ]
     }
   }

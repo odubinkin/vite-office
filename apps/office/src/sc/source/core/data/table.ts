@@ -1,4 +1,5 @@
 /** @fileoverview ScTable scalar/local-reference,cell-attribute and standard row-height operations over lazy contiguous columns. Device layout and full sheet services remain unported. */
+import { ScRangeList } from "../../../inc/rangelst";
 import { ScDrawPage } from "./drwlayer";
 import { ScLinkMode, ScScenarioFlags } from "../../../inc/global";
 import type { NoteEntry, ScPostIt } from "../../../inc/postit";
@@ -464,9 +465,12 @@ export class ScTable {
     if (
       this.rDocument.ValidColRow(firstCol, firstRow) &&
       this.rDocument.ValidColRow(lastCol, lastRow)
-    )
+    ) {
       for (let col = firstCol; col <= lastCol; col++)
         (this.aCol[col] as ScColumn).DeleteArea(firstRow, lastRow, flags);
+      if (flags & InsertDeleteFlags.ATTRIB)
+        this.mpCondFormatList?.DeleteArea(firstCol, firstRow, lastCol, lastRow);
+    }
     this.SetStreamValid(false);
   }
   /** Original table2 single-item assignment validates coordinates before allocation. @param col - Column. @param row - Row. @param attr - Actual item. @returns Nothing. */
@@ -491,6 +495,13 @@ export class ScTable {
   /** Original DeleteSelection traverses allocated columns only and forwards the native broadcast policy. @param flags - Native deletion flags. @param marks - Actual native marks. @param broadcast - Original defaulttrue. @returns Nothing. */
   DeleteSelection(flags: InsertDeleteFlags, marks: ScMarkData, broadcast = true): void {
     for (const column of this.aCol) column.DeleteSelection(flags, marks, broadcast);
+    if (flags & InsertDeleteFlags.ATTRIB) {
+      const ranges = new ScRangeList();
+      marks.FillRangeListWithMarks(ranges, false);
+      for (const { aStart, aEnd } of ranges)
+        if (aStart.Tab() === this.nTab)
+          this.mpCondFormatList?.DeleteArea(aStart.Col(), aStart.Row(), aEnd.Col(), aEnd.Row());
+    }
     this.SetStreamValid(false);
   }
   /** Original multi-column spans clamp to allocated columns and retain sparse storage. @param state - Selection accumulator. @param marks - Actual marks. @param deep - Include inherited items. @returns Nothing. */

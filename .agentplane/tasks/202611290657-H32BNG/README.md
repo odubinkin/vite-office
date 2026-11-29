@@ -4,7 +4,7 @@ title: "Connect Calc Clear Cells commands and selective deletion dialog"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 5
+revision: 6
 origin:
   system: "manual"
 depends_on: []
@@ -37,7 +37,7 @@ events:
     to: "DOING"
     note: "Start: connect the native Calc clear-contents slots and selective deletion dialog."
 doc_version: 3
-doc_updated_at: "2026-11-29T06:58:11.925Z"
+doc_updated_at: "2026-11-29T07:16:37.271Z"
 doc_updated_by: "CODER"
 description: "Wire native SID_DELETE and SID_DELETE_CONTENTS to existing marked-range and cursor deletion owners. Port the pinned Delete Contents dialog structure, default and accepted-session checkbox state, typed Flags parameter and keyboard/menu routing. Verify selective deletion, protection, cancellation and Undo/Redo."
 sections:
@@ -56,7 +56,19 @@ sections:
   Rollback Plan: |-
     - Revert task-related commit(s).
     - Re-run required checks to confirm rollback safety.
-  Findings: ""
+  Findings: |-
+    Connected SID_DELETE and SID_DELETE_CONTENTS to the original Calc view's marked-range and cursor delete operations. The pinned dialog's Select All and category state, typed Flags item, named UNO dispatch, Backspace, Delete, Sheet menu and cell context menu use the normal frame and its modal lifecycle. Cancel leaves the preceding accepted checkbox selection intact. Deletion tests preserve filtered rows and worksheet protection. The original deletion history restores notes, cell attributes and native Detective drawings.
+
+    The column snapshot now recognizes selective number and date masks using the existing format classifier, preserves compiled formulas in Undo, and maps numeric formula results for ordinary column copies. Table deletion removes conditional-format ranges with cell attributes. Cut and Paste now copies conditional formats from the actual clipboard sheet through ScTable::CopyConditionalFormat and reinstalls destination keys. CALC-910 records the pinned drawing-layer TODO about removal of Detective objects. The port covers the current worksheet and represented Detective drawing model. Independent shape families, complete matrix and change-tracking behavior and the native Help service remain outside the represented slice.
+
+    No complete test run was started. Only the named Calc test files were run with one worker.
+
+    - Command: vitest run -c ../../output/calc-next/vitest.GE34WV.config.ts --maxWorkers 1 src/sc/browser/presentation/{calc-clear-contents,calc-clear-format,calc-conditional-format,calc-cell-protection,calc-workbench,calc-cut,calc-detective-fill,calc-cell-clipboard}.test.tsx src/sc/source/core/data/{clipboard-undo-copy,conditional-copy}.test.ts src/sc/source/ui/view/{comment-delete,paste-block,paste-editability,tabview2-protection}.test.ts
+      Result: initial failure followed by a passing focused repeat. Evidence: 13 adjacent modules fully passed and a single named Flags scenario initially reached the default deletion mask. The final repeat consumes the named Flags parameter through the shared cell string argument binding.
+    - Command: vitest run -c ../../output/calc-next/vitest.GE34WV.config.ts --maxWorkers 1 src/sc/browser/presentation/calc-clear-contents.test.tsx src/sc/source/ui/view/{comment-delete,comment-visibility}.test.ts
+      Result: pass. Evidence: 14 tests in 3 modules, exit 0. Scope: final native and named arguments, deletion and Undo/Redo, sheet protection, filtered selection and existing note behavior.
+    - Command: npm run typecheck --workspace @vite-office/office, npm run check:dependencies, npm run check:calc-resources, npm run check:file-size, node .agentplane/policy/check-routing.mjs, npm run inventory:parity:calc, scoped eslint, prettier --check, JSDoc, source provenance and semantics, and git diff --check.
+      Result: pass. Evidence: 18 applicable changed runtime owners validated, 489 generated commands checked, 21 changed source files passed JSDoc, and all scoped static checks passed.
 id_source: "generated"
 ---
 ## Summary
@@ -89,3 +101,16 @@ Read pinned cellsh1.cxx, delcodlg.cxx, deletecontents.ui, the two native deletio
 - Re-run required checks to confirm rollback safety.
 
 ## Findings
+
+Connected SID_DELETE and SID_DELETE_CONTENTS to the original Calc view's marked-range and cursor delete operations. The pinned dialog's Select All and category state, typed Flags item, named UNO dispatch, Backspace, Delete, Sheet menu and cell context menu use the normal frame and its modal lifecycle. Cancel leaves the preceding accepted checkbox selection intact. Deletion tests preserve filtered rows and worksheet protection. The original deletion history restores notes, cell attributes and native Detective drawings.
+
+The column snapshot now recognizes selective number and date masks using the existing format classifier, preserves compiled formulas in Undo, and maps numeric formula results for ordinary column copies. Table deletion removes conditional-format ranges with cell attributes. Cut and Paste now copies conditional formats from the actual clipboard sheet through ScTable::CopyConditionalFormat and reinstalls destination keys. CALC-910 records the pinned drawing-layer TODO about removal of Detective objects. The port covers the current worksheet and represented Detective drawing model. Independent shape families, complete matrix and change-tracking behavior and the native Help service remain outside the represented slice.
+
+No complete test run was started. Only the named Calc test files were run with one worker.
+
+- Command: vitest run -c ../../output/calc-next/vitest.GE34WV.config.ts --maxWorkers 1 src/sc/browser/presentation/{calc-clear-contents,calc-clear-format,calc-conditional-format,calc-cell-protection,calc-workbench,calc-cut,calc-detective-fill,calc-cell-clipboard}.test.tsx src/sc/source/core/data/{clipboard-undo-copy,conditional-copy}.test.ts src/sc/source/ui/view/{comment-delete,paste-block,paste-editability,tabview2-protection}.test.ts
+  Result: initial failure followed by a passing focused repeat. Evidence: 13 adjacent modules fully passed and a single named Flags scenario initially reached the default deletion mask. The final repeat consumes the named Flags parameter through the shared cell string argument binding.
+- Command: vitest run -c ../../output/calc-next/vitest.GE34WV.config.ts --maxWorkers 1 src/sc/browser/presentation/calc-clear-contents.test.tsx src/sc/source/ui/view/{comment-delete,comment-visibility}.test.ts
+  Result: pass. Evidence: 14 tests in 3 modules, exit 0. Scope: final native and named arguments, deletion and Undo/Redo, sheet protection, filtered selection and existing note behavior.
+- Command: npm run typecheck --workspace @vite-office/office, npm run check:dependencies, npm run check:calc-resources, npm run check:file-size, node .agentplane/policy/check-routing.mjs, npm run inventory:parity:calc, scoped eslint, prettier --check, JSDoc, source provenance and semantics, and git diff --check.
+  Result: pass. Evidence: 18 applicable changed runtime owners validated, 489 generated commands checked, 21 changed source files passed JSDoc, and all scoped static checks passed.

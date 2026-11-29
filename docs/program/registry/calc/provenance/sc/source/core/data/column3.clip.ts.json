@@ -17,7 +17,8 @@
     "preservedResponsibilities": [
       "Copies typed cell blocks, edit text and original pattern spans through the native clipboard column cursors.",
       "The general copy handler observes the native content masks and copies scalar formula results, rich multiline text and hard errors with native cell ownership.",
-      "Retains cell notes when moving ordinary cells through the clipboard document."
+      "Retains cell notes when moving ordinary cells through the clipboard document.",
+      "Removes copied source conditional keys so the destination rule owners can assign sheet-local keys."
     ],
     "omittedResponsibilities": [
       "Notes, sparklines, copy-as-link, filtered masks and nondefault clone families remain outside the active copy slice."
@@ -43,6 +44,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-cut.test.tsx",
           "marker": "moves a range and updates references from formulas inside and outside the source"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/column3.clip.ts",
+          "marker": "CopyFromClip"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-clear-contents.test.tsx",
+          "marker": "clears all from the Sheet menu and restores notes and drawing objects with the cells"
         }
       ],
       "upstream": [

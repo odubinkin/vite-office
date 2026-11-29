@@ -77,6 +77,7 @@ export function CalcWorkbench({
   const headerFooterDialog = useCalcDialog(sheetWorkflows.pageStyles.headerFooterDialogs);
   const cellFormat = useCalcDialog(sheetWorkflows.cellFormat.dialogs);
   const pageStyleDialog = useCalcDialog(sheetWorkflows.pageStyles.pageStyleDialogs);
+  const clearContentsDialog = useCalcDialog(sheetWorkflows.clearContents.dialogs);
   const mergeDialog = useCalcDialog(sheetWorkflows.merge.dialogs);
   const protectionDialog = useCalcDialog(sheetWorkflows.protection.dialogs);
   const printDialog = useCalcDialog(sheetWorkflows.printDialogs);
@@ -132,6 +133,7 @@ export function CalcWorkbench({
     createNames !== undefined ||
     optionsDialog !== undefined ||
     mergeDialog !== undefined ||
+    clearContentsDialog !== undefined ||
     protectionDialog !== undefined ||
     pasteText !== undefined ||
     validityAlert !== undefined;
@@ -476,25 +478,12 @@ export function CalcWorkbench({
       return;
     }
     if (
-      event.key === "Backspace" &&
-      event.shiftKey &&
-      !event.ctrlKey &&
-      !event.metaKey &&
-      !event.altKey
+      ["Backspace", "Delete", "Home"].includes(event.key) ||
+      (event.altKey && event.key === "ArrowDown")
     ) {
-      // Backspace is a non-modifier key,so the shared adapter result is defined.
-      const command = frame
-        .GetDispatcher()
-        .FindCommandByShortcut(getBrowserShortcut(event) as string);
-      if (command) {
-        event.preventDefault();
-        frame.GetDispatcher().Execute(command.command.id);
-      }
-      return;
-    }
-    if (event.key === "Home" || (event.altKey && event.key === "ArrowDown")) {
       const d = frame.GetDispatcher();
-      const command = d.FindCommandByShortcut(getBrowserShortcut(event) as string);
+      const shortcut = getBrowserShortcut(event);
+      const command = shortcut === undefined ? undefined : d.FindCommandByShortcut(shortcut);
       if (command) {
         event.preventDefault();
         d.Execute(command.command.id);
@@ -971,6 +960,7 @@ export function CalcWorkbench({
           cellFormat,
           headerFooterDialog,
           mergeDialog,
+          clearContentsDialog,
           protectionDialog,
           condEditor,
           condManager,

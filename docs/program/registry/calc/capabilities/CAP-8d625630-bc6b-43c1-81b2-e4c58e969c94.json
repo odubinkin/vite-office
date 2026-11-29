@@ -1,0 +1,208 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-8d625630-bc6b-43c1-81b2-e4c58e969c94",
+    "capabilityId": "CAP-8d625630-bc6b-43c1-81b2-e4c58e969c94",
+    "suite": "calc",
+    "subsystem": "cell-edit",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc direct and selective Clear Cells commands",
+    "assertions": [
+      "Delete clears cell contents, while the Sheet and cell context commands and Backspace open the original selective checkbox dialog.",
+      "Accepted native checkbox choices persist, while Cancel discards changes. Protected sheets exclude drawing deletion.",
+      "Dates and numbers are selected by source cell format and the native deletion action retains cell and drawing history."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Browser form widgets use the original native Delete Contents model and dispatch through the existing Sfx frame and modal controller."
+    },
+    "gaps": [
+      "The represented drawing page contains Detective arrows and validation circles. Independent shapes and drawing object geometry outside this model remain unverified.",
+      "Help has the standard browser dialog placeholder. Matrix fragments, dynamic-array restore and native change tracking are not covered by the represented deletion operations."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "case SID_DELETE_CONTENTS:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "case SID_DELETE:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/miscdlgs/delcodlg.cxx",
+          "marker": "ScDeleteContentsDlg::GetDelContentsCmdBits"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/calc_tests3/clearCells.py",
+          "marker": "test_clear_cells_text"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/calc_tests3/clearCells.py",
+          "marker": "test_clear_cells_date_tdf101904"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/calc_tests3/clearCells.py",
+          "marker": "test_clear_cells_number"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/calc_tests3/clearCells.py",
+          "marker": "test_clear_cells_formulas"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/calc_tests3/clearCells.py",
+          "marker": "test_clear_cells_formats"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/calc_tests3/clearCells.py",
+          "marker": "test_clear_cells_all"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/calc_tests3/clearCells.py",
+          "marker": "test_cancel_clear_cells_all"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/deletecontents.ui",
+          "marker": "DeleteContentsDialog"
+        },
+        {
+          "path": "vendor/libreoffice-reference/officecfg/registry/data/org/openoffice/Office/Accelerators.xcu",
+          "marker": ".uno:ClearContents"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/source/ui/view/cellsh1.ts",
+          "marker": "ReadCellStringArgument"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/cellsh1.clear.ts",
+          "marker": "ExecuteDeleteContents"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/miscdlgs/delcodlg.ts",
+          "marker": "ScDeleteContentsDlg"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfunc.ts",
+          "marker": "ScViewFunc"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/operation/DeleteCellOperation.ts",
+          "marker": "DeleteCellOperation"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/operation/DeleteContentOperation.ts",
+          "marker": "DeleteContentOperation"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docfuncutil.ts",
+          "marker": "DeleteContentsObjects"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undoblk3.ts",
+          "marker": "ScUndoDeleteContents"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/column3.ts",
+          "marker": "CopyByCloneHandler"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/drwlayer.ts",
+          "marker": "ScDrawPage"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table2.ts",
+          "marker": "CopyFromClip"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/column3.clip.ts",
+          "marker": "CopyFromClip"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table.ts",
+          "marker": "ScTable"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-delete-contents-workflow.ts",
+          "marker": "CalcDeleteContentsWorkflow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-workflows.ts",
+          "marker": "CalcSheetWorkflows"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScDeleteContentsDlg.tsx",
+          "marker": "ScDeleteContentsDlg"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcSheetDialogs.tsx",
+          "marker": "CalcSheetDialogs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbench.tsx",
+          "marker": "CalcWorkbench"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-clear-contents.test.tsx",
+          "marker": "opens from Backspace, uses the pinned default checks and discards canceled choices"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-clear-contents.test.tsx",
+          "marker": "clears dates independently of numbers and restores them with native Undo"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-clear-contents.test.tsx",
+          "marker": "routes context menu formatting, typed Flags and the direct Delete key"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-clear-contents.test.tsx",
+          "marker": "clears all from the Sheet menu and restores notes and drawing objects with the cells"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-clear-contents.test.tsx",
+          "marker": "keeps filtered cells outside clear and restores only visible marks"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-clear-contents.test.tsx",
+          "marker": "disables Objects on a protected sheet even when its selected cell is editable"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-clear-contents.test.tsx",
+          "marker": "keeps the native delete commands unavailable for protected cells"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-cut.test.tsx",
+          "marker": "restores the conditional format list around paste undo and redo"
+        }
+      ],
+      "docs": [
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-910"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-state",
+    "atomicOperation": "calc-clear-cells",
+    "scopeLimitations": [
+      "Ordinary cursor and marked selections, their represented cell contents, styles, notes and Detective drawing objects."
+    ]
+  }
+}

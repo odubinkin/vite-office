@@ -192,6 +192,8 @@ export function CopyFromClip(
     const sourceColumn = source.CreateColumnIfNotExists(col - dx);
     (this["aCol"][col] as ScColumn).CopyFromClip(context, row1, row2, dy, sourceColumn);
   }
+  if (context.getInsertFlag() & InsertDeleteFlags.ATTRIB)
+    this.CopyConditionalFormat(col1, row1, col2, row2, dx, dy, source);
 }
 
 /** Original allocated-column clipping for deferred clipboard dirty processing. @param this - Actual sheet. @param col1 - First column. @param row1 - First row. @param col2 - Last column. @param row2 - Last row. @param spans - Deferred changes. @returns Nothing. */

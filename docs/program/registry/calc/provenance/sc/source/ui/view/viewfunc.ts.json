@@ -39,7 +39,8 @@
       "Checks the existing native input operation and sends the resolved protection message to the view host.",
       "Uses the original cursor default and explicit optional position for native page break changes.",
       "Applies the validity attribute through the existing marked or cursor operation.",
-      "Exposes Cut through the existing native view-function owner."
+      "Exposes Cut through the existing native view-function owner.",
+      "Uses native filtered marks and the original cursor or marked-range operation entry point."
     ],
     "omittedResponsibilities": [
       "Full native services and device/widget parity remain unported; shared item ownership uses existing JS lifetime rules."
@@ -97,6 +98,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-cut.test.tsx",
           "marker": "moves a range and updates references from formulas inside and outside the source"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-clear-contents.test.tsx",
+          "marker": "keeps filtered cells outside clear and restores only visible marks"
         }
       ],
       "upstream": [
@@ -119,6 +124,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx",
           "marker": "ScViewFunc::CutToClip"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfunc.cxx",
+          "marker": "ScViewFunc::DeleteContents"
         }
       ]
     }

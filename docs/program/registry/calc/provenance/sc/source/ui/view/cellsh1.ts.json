@@ -10,20 +10,23 @@
       "GetToggleNotesState",
       "ExecuteNoteVisibility",
       "ExecuteDeleteNotes",
-      "ExecuteEditNote"
+      "ExecuteEditNote",
+      "ReadCellStringArgument"
     ],
     "upstreamPath": "sc/source/ui/view/cellsh1.cxx",
     "upstreamSymbols": [
       "ScCellShell::ExecuteEdit",
       "case FID_NOTE_VISIBLE:",
       "case SID_DELETE_NOTE:",
-      "case SID_INSERT_POSTIT:"
+      "case SID_INSERT_POSTIT:",
+      "case SID_DELETE:"
     ],
     "preservedResponsibilities": [
       "Reads the selected sheets’ sparse note store and groups the original Show Comments operation in the native undo manager.",
       "Dispatches native cursor, range and selected-sheet note visibility with original completion and undo grouping.",
       "Dispatches note-only deletion for the cursor, marks and selected sheets.",
-      "Dispatches typed replacement or opens the interactive editor on the cursor note."
+      "Dispatches typed replacement or opens the interactive editor on the cursor note.",
+      "Shares native string-item and named UNO payload handling between the represented cell shell commands."
     ],
     "omittedResponsibilities": [
       "Other native edit cases and drawing-layer collaboration are outside this leaf."
@@ -61,6 +64,14 @@
         {
           "path": "apps/office/src/sc/source/ui/view/comment-edit.test.ts",
           "marker": "replaces a caption through native text, author, date and ID items"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/cellsh1.ts",
+          "marker": "ReadCellStringArgument"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-clear-contents.test.tsx",
+          "marker": "routes context menu formatting, typed Flags and the direct Delete key"
         }
       ],
       "upstream": [
@@ -79,6 +90,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
           "marker": "case SID_INSERT_POSTIT:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "case SID_DELETE:"
         }
       ]
     }

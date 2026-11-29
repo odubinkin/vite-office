@@ -41,7 +41,7 @@ import {
 import { ScViewUtil } from "./viewutil";
 import { ScTabView } from "./tabview3";
 import type { ScDocShell } from "../docshell/docsh";
-import { InsertDeleteFlags, ScSizeMode } from "../../../inc/global";
+import { HasAttrFlags, InsertDeleteFlags, ScSizeMode } from "../../../inc/global";
 import { ScPatternAttr, type ScPatternStyleReference } from "../../../inc/patattr";
 import { ScUndoSelectionStyle } from "../undo/undoblk";
 import { createDeleteContentsUndoDoc } from "../docshell/docfuncutil";
@@ -772,18 +772,23 @@ export class ScViewFunc extends ScTabView {
     }
     this.shell.SetDocumentModified();
   }
-  /** Original plain-cell DeleteContents chooses DeleteCell for an unmarked cursor and DeleteContents for marked selections. @param flags - HARDATTR|EDITATTR for native Clear. @returns Operation result. */
+  /** Original DeleteContents clears only unfiltered marks and chooses the cursor or marked-range operation. @param flags - Native deletion categories. @returns Operation result. */
   DeleteContents(flags: InsertDeleteFlags): boolean {
+    const doc = this.data.GetDocument();
     const marks = new ScMarkData(this.data.GetMarkData()),
       docFunc = this.shell.GetDocFunc();
-    if (!marks.IsMarked() && !marks.IsMultiMarked())
-      return docFunc.DeleteCell(
-        new ScAddress(this.data.GetCurX(), this.data.GetCurY(), this.data.GetTabNumber()),
-        marks,
-        flags,
-        true,
-        false,
+    ScViewUtil.UnmarkFiltered(marks, doc);
+    if (!marks.IsMarked() && !marks.IsMultiMarked()) {
+      const position = new ScAddress(
+        this.data.GetCurX(),
+        this.data.GetCurY(),
+        this.data.GetTabNumber(),
       );
+      const range = new ScRange(position);
+      if (!doc.HasAttrib(range, HasAttrFlags.Merged))
+        return docFunc.DeleteCell(position, marks, flags, true, false);
+      marks.SetMarkArea(range);
+    }
     return docFunc.DeleteContents(marks, flags, true, false);
   }
 }

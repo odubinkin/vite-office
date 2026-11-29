@@ -1,0 +1,65 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/view/cellsh1.clear.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/view/cellsh1.clear.ts",
+          "marker": "ExecuteDeleteContents"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/cellsh1.clear.ts",
+          "marker": "FlagsFromString"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/cellsh1.clear.ts",
+          "marker": "TestClearContents"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-clear-contents.test.tsx",
+          "marker": "routes context menu formatting, typed Flags and the direct Delete key"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "case SID_DELETE_CONTENTS:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "case SID_DELETE:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "FlagsFromString"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sc/source/ui/view/cellsh1.cxx",
+    "upstreamSymbols": [
+      "case SID_DELETE_CONTENTS:",
+      "case SID_DELETE:",
+      "FlagsFromString"
+    ],
+    "localSymbols": [
+      "ExecuteDeleteContents",
+      "FlagsFromString",
+      "TestClearContents"
+    ],
+    "preservedResponsibilities": [
+      "Dispatches original direct and selective deletion slot semantics and the typed Flags argument."
+    ],
+    "omittedResponsibilities": [
+      "Limited to the Clear Cells requests and cell and drawing types represented by the current Calc model."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/ui/view/cellsh1.clear.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the ownership and implementation of the corresponding native Clear Cells responsibilities together while respecting the repository limit for independently reviewable TypeScript source files."
+    }
+  }
+}
