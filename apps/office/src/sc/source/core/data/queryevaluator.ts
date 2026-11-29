@@ -1,6 +1,6 @@
 /** @fileoverview Native Calc query evaluation for worksheet filtering and referenced-cell lookups. */
 import { FormulaError } from "../../../../formula/inc/errorcodes";
-import { text } from "../../../../i18nlangtag/source/isolang/isolang.tables";
+import { text, unicode } from "../../../../i18nlangtag/source/isolang/isolang.tables";
 import { approxEqual } from "../../../../sal/inc/rtl/math";
 import { ScAddress } from "../../../inc/address";
 import type { ScRefCellValue } from "../../../inc/cellvalue";
@@ -15,6 +15,7 @@ import type {
   ScQueryParamEntry,
 } from "../tool/queryparam";
 import { OpCode } from "../../../../formula/inc/opcode";
+import { SearchParam, TextSearch } from "../../../../unotools/source/i18n/textsearch";
 
 /** Value and original output text used by the native filter list. */
 export interface ScFilterValue {
@@ -43,6 +44,72 @@ export function GetFilterValue(doc: ScDocument, at: ScAddress): ScFilterValue {
     return { text: display, empty: cell.hasEmptyValue() };
   } finally {
     output.dispose();
+  }
+}
+
+/** Cached worksheet pattern search scoped to one native query descriptor. */
+export class ScQueryFilterSearch {
+  private readonly searches = new Map<string, TextSearch>();
+
+  /** Borrows the workbook search backend. @param doc - Current workbook. @param query - Filter criteria and formatting options. @returns Query search owner. */
+  constructor(
+    private readonly doc: ScDocument,
+    private readonly query: ScQueryParam,
+  ) {}
+
+  /** Matches one criterion with its native edge and case restrictions. @param value - Cell text. @param pattern - Search expression. @param op - Comparison operation. @returns Match, or undefined for a scalar comparison. */
+  Match(value: string, pattern: string, op: ScQueryOp): boolean | undefined {
+    const { query, doc } = this;
+    const equality = op === ScQueryOp.SC_EQUAL || op === ScQueryOp.SC_NOT_EQUAL;
+    const wholeCell = equality && doc.GetDocOptions().IsMatchWholeCell();
+    if (query.eSearchType === SearchParam.SearchType.Normal) {
+      if (!equality || wholeCell) return;
+      const lhs = query.bCaseSens ? value : value.toLocaleUpperCase();
+      const rhs = query.bCaseSens ? pattern : pattern.toLocaleUpperCase();
+      return lhs.includes(rhs) === (op === ScQueryOp.SC_EQUAL);
+    }
+    if (!equality && op < ScQueryOp.SC_CONTAINS) return;
+    const cacheKey = `${Number(wholeCell)}${pattern}`;
+    let search = this.searches.get(cacheKey);
+    if (!search) {
+      const spelling = unicode(pattern);
+      const parameters = new SearchParam(
+        spelling,
+        query.eSearchType,
+        query.bCaseSens,
+        126,
+        wholeCell,
+      );
+      try {
+        search = new TextSearch(parameters, ScGlobal.getCharClass(), doc.regexMatcherFactory);
+        this.searches.set(cacheKey, search);
+      } finally {
+        parameters.dispose();
+        spelling.dispose();
+      }
+    }
+    const candidate = unicode(value);
+    const length = candidate.getLength();
+    const fromEnd = op === ScQueryOp.SC_ENDS_WITH || op === ScQueryOp.SC_DOES_NOT_END_WITH;
+    const start: [number] = [fromEnd ? length : 0];
+    const end: [number] = [fromEnd ? 0 : length];
+    try {
+      let match = fromEnd
+        ? search.SearchBackward(candidate, start, end)
+        : search.SearchForward(candidate, start, end);
+      if (fromEnd) match &&= end[0] === length;
+      if (op === ScQueryOp.SC_BEGINS_WITH || op === ScQueryOp.SC_DOES_NOT_BEGIN_WITH)
+        match &&= start[0] === 0;
+      if (wholeCell) match &&= start[0] === 0 && end[0] === length;
+      return op === ScQueryOp.SC_NOT_EQUAL ||
+        op === ScQueryOp.SC_DOES_NOT_CONTAIN ||
+        op === ScQueryOp.SC_DOES_NOT_BEGIN_WITH ||
+        op === ScQueryOp.SC_DOES_NOT_END_WITH
+        ? !match
+        : match;
+    } finally {
+      candidate.dispose();
+    }
   }
 }
 
@@ -116,18 +183,32 @@ export class ScQueryEvaluator {
     }
   }
 
-  /** Evaluates one native field criterion against the actual cell. @param cell - Candidate cell. @param entry - Native comparison. @param caseSensitive - Whether case participates. @returns Query match. */
+  /** Evaluates one native field criterion against the actual cell. @param cell - Candidate cell. @param entry - Native comparison. @param caseSensitive - Whether case participates. @param search - Query pattern evaluator. @returns Query match. */
   static ValidQueryValue(
     cell: ScFilterValue,
     entry: ScQueryParamEntry,
     caseSensitive: boolean,
+    search?: ScQueryFilterSearch,
   ): boolean {
     if (entry.empty !== undefined) return cell.empty === entry.empty;
     const op = entry.eOp;
     return entry.items.some(
       /** Compares one alternative from the native value list. @param item - Accepted value. @returns Whether matched. */ (
         item,
-      ) => ScQueryEvaluator.MatchQueryItem(cell, item, op, caseSensitive),
+      ) => {
+        const lexical = item.type === "number" ? item.lexical : undefined;
+        const operand: ScDBQueryItem =
+          lexical !== undefined &&
+          (op >= ScQueryOp.SC_CONTAINS ||
+            (cell.value === undefined &&
+              (op === ScQueryOp.SC_EQUAL || op === ScQueryOp.SC_NOT_EQUAL)))
+            ? { type: "string", value: lexical }
+            : item;
+        return (
+          (operand.type === "string" ? search?.Match(cell.text, operand.value, op) : undefined) ??
+          ScQueryEvaluator.MatchQueryItem(cell, operand, op, caseSensitive)
+        );
+      },
     );
   }
 
@@ -180,12 +261,13 @@ export class ScQueryEvaluator {
     }
   }
 
-  /** Combines AND groups separated by OR in the original row query order. @param doc - Workbook. @param query - Source descriptor. @param row - Candidate worksheet row. @param ignoredField - Column whose filter is omitted from popup availability. @returns Whether the row passes. */
+  /** Combines AND groups separated by OR in the original row query order. @param doc - Workbook. @param query - Source descriptor. @param row - Candidate worksheet row. @param ignoredField - Column whose filter is omitted from popup availability. @param search - Shared pattern evaluator. @returns Whether the row passes. */
   static ValidQuery(
     doc: ScDocument,
     query: ScQueryParam,
     row: number,
     ignoredField?: number,
+    search?: ScQueryFilterSearch,
   ): boolean {
     let group: boolean | undefined;
     for (const entry of query.entries) {
@@ -199,6 +281,7 @@ export class ScQueryEvaluator {
         GetFilterValue(doc, new ScAddress(entry.nField, row, query.nTab)),
         entry,
         query.bCaseSens,
+        search,
       );
     }
     return group ?? true;

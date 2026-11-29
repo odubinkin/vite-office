@@ -4,10 +4,17 @@ import { SfxDialogController } from "../../../sfx2/source/dialog/basedlgs";
 import type { SfxSlotDefinition } from "../../../sfx2/source/control/msg";
 import { ScAddress } from "../../inc/address";
 import { ScInputMode } from "../../inc/global";
+import { ScFilterDlg } from "../../source/ui/dbgui/filtdlg";
+import type { ScQueryParam } from "../../source/core/tool/queryparam";
+import { ScDBData } from "../../source/core/tool/dbdata";
+import { STR_DB_LOCAL_NONAME } from "../../inc/globalnames";
+import { FormatNameReference } from "../../source/ui/namedlg/namedefdlg";
 import { CanQuery } from "../../source/core/data/table3.query";
 import { GetFilterEntries, type ScCheckListMember } from "../../source/ui/cctrl/checklistmenu";
 import {
+  AdoptFilterRange,
   ApplyFilterQuery,
+  ApplyQueryParam,
   CanUseAutoFilter,
   ExecuteAutoFilter,
   FilterEntry,
@@ -30,11 +37,12 @@ export interface CalcAutoFilterPopupRequest {
 /** Native checklist response and context commands. */
 export type CalcAutoFilterResult =
   | { readonly kind: "values"; readonly selected: ReadonlySet<string> }
-  | { readonly kind: "clear" }
+  | { readonly kind: "clear" | "standard" }
   | { readonly kind: "empty" | "nonempty" };
 
 /** Owns browser modal and native AutoFilter operations for a view session. */
 export class CalcAutoFilterWorkflow {
+  readonly standard = new SfxDialogController<ScFilterDlg, ScQueryParam>();
   readonly dialogs = new SfxDialogController<"header", boolean>();
   readonly popups = new SfxDialogController<CalcAutoFilterPopupRequest, CalcAutoFilterResult>();
   private closed = false;
@@ -92,6 +100,64 @@ export class CalcAutoFilterWorkflow {
     return changed;
   }
 
+  /** Reads the Standard Filter slot state independently of the AutoFilter toolbar check. @returns Native command state. */
+  GetStandardState(): { enabled: boolean } {
+    return {
+      enabled: this.standard.GetSnapshot() !== undefined || this.GetState("toggle").enabled,
+    };
+  }
+
+  /** Opens the native modeless range filter and applies the resulting query item. @param position - Optional AutoFilter header origin. @returns Whether handled. */
+  async OpenStandard(position?: ScAddress): Promise<boolean> {
+    const active = this.standard.GetSnapshot();
+    if (active) return this.standard.Cancel(active.id);
+    if (position ? !this.CanUseCells() : !this.GetStandardState().enabled) return false;
+    const { controller } = this;
+    const view = controller.GetViewShell();
+    const data = view.GetViewData();
+    const doc = controller.shell.GetDocument();
+    if (position) {
+      const owner = doc.GetDBCollection().GetDBAtCursor(position);
+      if (!owner) return false;
+      view.MarkRange(owner.GetArea(), false);
+      view.SetCursor(position.Col(), position.Row());
+    }
+    const range = GetAutoFilterRange(view);
+    if (!range) return false;
+    const initial =
+      range.database?.Clone() ?? new ScDBData(STR_DB_LOCAL_NONAME, range.area, true, range.header);
+    initial.SetArea(range.area);
+    const query = initial.GetQueryParam();
+    const column = data.GetCurX();
+    view.MarkRange(range.area, false);
+    controller.SyncSheetView();
+    const response = await this.standard.Request(
+      new ScFilterDlg(
+        doc,
+        query,
+        column,
+        initial.GetName() === STR_DB_LOCAL_NONAME
+          ? ""
+          : `${FormatNameReference(doc, range.area)} (${initial.GetName()})`,
+      ),
+    );
+    if (
+      response.kind !== "accepted" ||
+      this.closed ||
+      doc !== controller.shell.GetDocument() ||
+      controller.GetViewShell() !== view ||
+      !doc.FetchTable(query.nTab) ||
+      !CanUseAutoFilter(doc, query.nTab) ||
+      !CanQuery(response.result)
+    )
+      return true;
+    if (data.CurrentTabForData() !== query.nTab) view.SetTabNo(query.nTab);
+    const database = AdoptFilterRange(doc, range, query.bHasHeader);
+    if (!ApplyQueryParam(controller.shell, database, response.result)) return false;
+    controller.SyncSheetView();
+    return true;
+  }
+
   /** Opens the source column checklist and applies its accepted criteria. @param position - Filter header position. @returns Whether filtering was applied. */
   async OpenPopup(position: ScAddress): Promise<boolean> {
     const { controller } = this;
@@ -125,6 +191,7 @@ export class CalcAutoFilterWorkflow {
     )
       return false;
     const { result } = response;
+    if (result.kind === "standard") return this.OpenStandard(position);
     let entry;
     if (result.kind === "empty" || result.kind === "nonempty")
       entry = FilterEntry(column, [], result.kind === "empty");
@@ -161,6 +228,8 @@ export class CalcAutoFilterWorkflow {
   /** Releases the view's popup and question on session close. @returns Nothing. */
   Close(): void {
     this.closed = true;
+    const standard = this.standard.GetSnapshot();
+    if (standard) this.standard.Cancel(standard.id);
     const popup = this.popups.GetSnapshot();
     if (popup) this.popups.Cancel(popup.id);
     const dialog = this.dialogs.GetSnapshot();
@@ -179,7 +248,7 @@ export function createCalcAutoFilterSlots(): SfxSlotDefinition<Target>[] {
     [".uno:DataFilterRemoveFilter", 26334, "remove"],
     [".uno:ClearAutoFilter", 26689, "clear"],
   ] as const;
-  return slots.map(
+  const commands: SfxSlotDefinition<Target>[] = slots.map(
     /** Binds a pinned slot and original menu shortcuts. @param slot - Slot definition. @returns Native command binding. */ ([
       commandUrl,
       slotId,
@@ -202,4 +271,18 @@ export function createCalcAutoFilterSlots(): SfxSlotDefinition<Target>[] {
       };
     },
   );
+  commands.push({
+    commandUrl: ".uno:DataFilterStandardFilter",
+    slotId: 26331,
+    label: getCalcCommandResource(".uno:DataFilterStandardFilter").label,
+    getState:
+      /** Reads the child-window slot state. @param target - Active sheet shell. @returns Availability. */ (
+        target,
+      ) => target.autoFilter.GetStandardState(),
+    execute:
+      /** Opens or closes the modeless Standard Filter window. @param target - Active sheet shell. @returns Completion. */ (
+        target,
+      ) => target.autoFilter.OpenStandard(),
+  });
+  return commands;
 }

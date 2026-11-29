@@ -24,6 +24,7 @@ import { ScGoToTabDlg } from "./ScGoToTabDlg";
 import { ScProtectSheetDialog } from "./ScProtectSheetDialog";
 import { ScDbNameDlg } from "./dbgui/ScDbNameDlg";
 import { ScSelEntryDlg } from "./dbgui/ScSelEntryDlg";
+import { ScStandardFilterDialogHost } from "./dbgui/ScFilterDlg";
 import { ScAutoFilterHeaderDlg } from "./ScAutoFilterHeaderDlg";
 import { ScDeleteContentsDlg } from "./ScDeleteContentsDlg";
 import { ScMergeCellsDialog } from "./ScMergeCellsDialog";
@@ -94,6 +95,7 @@ export function CalcSheetDialogs({
   return (
     <>
       <ScAutoFilterHeaderDlg workflow={sheetWorkflows.autoFilter} />
+      <ScStandardFilterDialogHost workflow={sheetWorkflows.autoFilter} />
       {validity && (
         <ScValidationDlg
           key={validity.id}

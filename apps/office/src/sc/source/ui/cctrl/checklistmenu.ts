@@ -5,6 +5,7 @@ import { ScQueryConnect } from "../../../inc/global";
 import {
   GetFilterValue,
   ScQueryEvaluator,
+  ScQueryFilterSearch,
   type ScFilterValue,
 } from "../../core/data/queryevaluator";
 import { GetCollator } from "../../core/tool/queryentry";
@@ -35,6 +36,7 @@ export function GetFilterEntries(
       entry,
     ) => entry.eConnect === ScQueryConnect.SC_AND,
   );
+  const search = new ScQueryFilterSearch(doc, query);
   const position = new ScAddress(col, query.nRow1, query.nTab);
   for (
     let row = query.nRow1 + Number(query.bHasHeader);
@@ -49,12 +51,12 @@ export function GetFilterEntries(
         : "text:" + (query.bCaseSens ? value.text : value.text.toLocaleUpperCase());
     const previous = values.get(id);
     if (previous?.available) continue;
-    const available = !filterEntries || ScQueryEvaluator.ValidQuery(doc, query, row, col);
+    const available = !filterEntries || ScQueryEvaluator.ValidQuery(doc, query, row, col, search);
     const selected = criteria.length
       ? criteria.some(
           /** Checks the value against applied field criteria. @param entry - Field criterion. @returns Whether selected. */ (
             entry,
-          ) => ScQueryEvaluator.ValidQueryValue(value, entry, query.bCaseSens),
+          ) => ScQueryEvaluator.ValidQueryValue(value, entry, query.bCaseSens, search),
         )
       : available;
     values.set(id, { id, value, available, selected });

@@ -21,6 +21,18 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
           "marker": "hides buttons independently of filter criteria and preserves distinct clear commands"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/dbfunc.autofilter.ts",
+          "marker": "ApplyQueryParam"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/dbfunc.autofilter.ts",
+          "marker": "AdoptFilterRange"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "ports Standard Filter OR criteria, native initial field, reopen and restore"
         }
       ],
       "upstream": [
@@ -35,6 +47,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/view/dbfunc.cxx",
           "marker": "ScDBFunc::ClearAutoFilter"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/dbfunc.cxx",
+          "marker": "ScDBFunc::Query"
         }
       ]
     },
@@ -43,15 +59,19 @@
     "upstreamSymbols": [
       "ScDBFunc::ToggleAutoFilter",
       "ScDBFunc::HideAutoFilter",
-      "ScDBFunc::ClearAutoFilter"
+      "ScDBFunc::ClearAutoFilter",
+      "ScDBFunc::Query"
     ],
     "localSymbols": [
       "ToggleAutoFilter",
       "GetAutoFilterState",
-      "ApplyFilterQuery"
+      "ApplyFilterQuery",
+      "ApplyQueryParam",
+      "AdoptFilterRange"
     ],
     "preservedResponsibilities": [
-      "Owns native AutoFilter database discovery, header flag handling and the different clear, hide and remove commands."
+      "Owns native AutoFilter database discovery, header flag handling and the different clear, hide and remove commands.",
+      "Reuses the original query history and database range ownership when applying an accepted Standard Filter descriptor."
     ],
     "omittedResponsibilities": [
       "Limited to in-place AutoFilter and represented checklist query values."

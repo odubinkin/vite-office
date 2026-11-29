@@ -9,7 +9,7 @@ import { ScTableProtectionOption } from "../../../inc/tabprotection";
 import { SearchParam } from "../../../../unotools/source/i18n/textsearch";
 import { ScDBData } from "../../core/tool/dbdata";
 import { CanQuery } from "../../core/data/table3.query";
-import type { ScQueryParamEntry } from "../../core/tool/queryparam";
+import type { ScQueryParam, ScQueryParamEntry } from "../../core/tool/queryparam";
 import { ScMarkType } from "../inc/viewdata";
 import type { ScDocShell } from "../docshell/docsh";
 import { ScUndoAutoFilter, ScUndoQuery } from "../undo/undodat.filter";
@@ -199,6 +199,15 @@ export function ApplyFilterQuery(
     query.eSearchType = SearchParam.SearchType.Normal;
     query.bCaseSens = false;
   } else if (!entries.length) query.eSearchType = SearchParam.SearchType.Normal;
+  return ApplyQueryParam(shell, database, query);
+}
+
+/** Executes an in-place native query and records its original history action. @param shell - Workbook shell. @param database - Bound database range. @param query - Accepted output of the filter dialog. @returns Whether applied. */
+export function ApplyQueryParam(
+  shell: ScDocShell,
+  database: ScDBData,
+  query: ScQueryParam,
+): boolean {
   if (!CanQuery(query)) return false;
   const action = new ScUndoQuery(shell.GetDocument(), database, query);
   action.RedoWithContext(shell);
@@ -207,20 +216,14 @@ export function ApplyFilterQuery(
   return true;
 }
 
-/** Applies the original toggle or Hide action. @param shell - Live shell. @param range - Resolved range. @param header - Whether the first row supplies labels. @returns Whether applied. */
-export function ToggleAutoFilter(
-  shell: ScDocShell,
+/** Adopts a discovered database range, replacing an older anonymous owner when necessary. @param doc - Workbook. @param range - Resolved range. @param header - Initial header flag. @returns Database descriptor. */
+export function AdoptFilterRange(
+  doc: ScDocument,
   range: ScAutoFilterRange,
   header: boolean,
-): boolean {
-  const doc = shell.GetDocument();
-  const { aStart, aEnd } = range.area;
-  const tab = aStart.Tab();
+): ScDBData {
+  const tab = range.area.aStart.Tab();
   let database = range.database;
-  if (!range.buttons && doc.IsBlockEmpty(aStart.Col(), aStart.Row(), aEnd.Col(), aEnd.Row(), tab)) {
-    shell.ErrorMessage("AutoFilter not possible");
-    return false;
-  }
   if (!database) {
     const previous = doc.GetAnonymousDBData(tab);
     if (previous) {
@@ -237,6 +240,23 @@ export function ToggleAutoFilter(
     database = new ScDBData(STR_DB_LOCAL_NONAME, range.area, true, header);
     doc.SetAnonymousDBData(tab, database);
   } else if (database.GetName() === STR_DB_LOCAL_NONAME) database.SetArea(range.area);
+  return database;
+}
+
+/** Applies the original toggle or Hide action. @param shell - Live shell. @param range - Resolved range. @param header - Whether the first row supplies labels. @returns Whether applied. */
+export function ToggleAutoFilter(
+  shell: ScDocShell,
+  range: ScAutoFilterRange,
+  header: boolean,
+): boolean {
+  const doc = shell.GetDocument();
+  const { aStart, aEnd } = range.area;
+  const tab = aStart.Tab();
+  if (!range.buttons && doc.IsBlockEmpty(aStart.Col(), aStart.Row(), aEnd.Col(), aEnd.Row(), tab)) {
+    shell.ErrorMessage("AutoFilter not possible");
+    return false;
+  }
+  const database = AdoptFilterRange(doc, range, header);
   database.SetByRow(true);
   database.SetHeader(header);
   const manager = shell.GetUndoManager();

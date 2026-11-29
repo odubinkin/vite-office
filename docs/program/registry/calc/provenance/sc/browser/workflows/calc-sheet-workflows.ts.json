@@ -12,7 +12,8 @@
       "Shares active validity requests with the existing sheet workflow lifecycle.",
       "Shares modal admission and disposal with the existing Calc sheet workflow after registering the native deletion slots.",
       "Registers both database commands and shares sheet commitment, reference dialog admission and view shutdown with existing commands.",
-      "Registers native AutoFilter slot commands with the browser Calc sheet workflow and coordinates dialog admission."
+      "Registers native AutoFilter slot commands with the browser Calc sheet workflow and coordinates dialog admission.",
+      "Coordinates native Standard Filter window admission with existing Calc sheet workflow and dialog ownership."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -43,6 +44,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
           "marker": "keeps the native non-Yes header outcome on an all-text range"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "ports Standard Filter OR criteria, native initial field, reopen and restore"
         }
       ]
     }

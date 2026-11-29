@@ -9,7 +9,8 @@
     "subsystem": "range-formula-execution",
     "capabilityIds": [
       "CAP-df5573ca-0907-47d8-a385-6cd7af847f1d",
-      "CAP-9771b324-e4ec-4662-a937-6951667be7e4"
+      "CAP-9771b324-e4ec-4662-a937-6951667be7e4",
+      "CAP-79413b8c-a128-4ff8-a202-6f934f24c3d7"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -28,7 +29,9 @@
         "ScQueryEvaluator",
         "evaluate",
         "ValidQuery",
-        "GetFilterValue"
+        "GetFilterValue",
+        "ScQueryFilterSearch",
+        "ValidQueryValue"
       ],
       "sourceResponsibility": "divergent",
       "upstreamFile": "sc/source/core/data/queryevaluator.cxx",
@@ -36,7 +39,9 @@
         "ScQueryEvaluator",
         "compareByValue",
         "compareByString",
-        "ScQueryEvaluator::ValidQuery"
+        "ScQueryEvaluator::ValidQuery",
+        "ScQueryEvaluator::compareByString",
+        "ScQueryEvaluator::isMatchWholeCell"
       ]
     }
   }

@@ -1,0 +1,60 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/dbgui/filtdlg.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/dbgui/filtdlg.ts",
+          "marker": "ScFilterDlg"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/dbgui/filtdlg.ts",
+          "marker": "GetOutputItem"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/dbgui/filtdlg.ts",
+          "marker": "UpdateValueList"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "ports Standard Filter OR criteria, native initial field, reopen and restore"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/dbgui/filtdlg.cxx",
+          "marker": "ScFilterDlg::GetOutputItem"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/dbgui/filtdlg.cxx",
+          "marker": "ScFilterDlg::UpdateValueList"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/dbgui/filtdlg.cxx",
+          "marker": "ScFilterDlg::Init"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sc/source/ui/dbgui/filtdlg.cxx",
+    "upstreamSymbols": [
+      "ScFilterDlg::GetOutputItem",
+      "ScFilterDlg::UpdateValueList",
+      "ScFilterDlg::Init"
+    ],
+    "localSymbols": [
+      "ScFilterDlg",
+      "GetOutputItem",
+      "UpdateValueList"
+    ],
+    "preservedResponsibilities": [
+      "Holds the native ordered condition draft and filter options, resolves formatted field members and builds an independent native query parameter."
+    ],
+    "omittedResponsibilities": [
+      "The represented in-place Standard Filter criteria exclude destination copying and specialized color and ranking queries."
+    ]
+  }
+}

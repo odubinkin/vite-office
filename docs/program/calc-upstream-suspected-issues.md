@@ -8779,3 +8779,12 @@ the buttons are installed in the first row. The checked command state
 requires a header. Calc preserves these outcomes.
 [AutoFilter toggle](../../vendor/libreoffice-reference/sc/source/ui/view/dbfunc.cxx)
 [AutoFilter command state](../../vendor/libreoffice-reference/sc/source/core/data/documen3.cxx)
+
+## CALC-914: Standard Filter treats the localized Empty labels as reserved values
+
+The Standard Filter value editor compares the entered text with the localized
+Empty and Not Empty labels. It builds the corresponding null test whenever the
+text matches, including when a user types the literal text or selects an
+identically spelled cell value. Calc preserves this interpretation.
+[Standard Filter value handler](../../vendor/libreoffice-reference/sc/source/ui/dbgui/filtdlg.cxx)
+[Filter labels](../../vendor/libreoffice-reference/sc/inc/strings.hrc)

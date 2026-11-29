@@ -5,14 +5,16 @@ import type { ScDocument } from "../../../inc/document";
 import { ScQueryOp } from "../../../inc/global";
 import type { ScQueryParam } from "../tool/queryparam";
 
-import { GetFilterValue, ScQueryEvaluator } from "./queryevaluator";
+import { GetFilterValue, ScQueryEvaluator, ScQueryFilterSearch } from "./queryevaluator";
 
 /** Identifies the represented in-place comparison descriptors. @param query - Database query. @returns Whether rows can be evaluated. */
 export function CanQuery(query: ScQueryParam): boolean {
   return (
     query.bByRow &&
     query.bInplace &&
-    query.eSearchType === SearchParam.SearchType.Normal &&
+    (query.eSearchType === SearchParam.SearchType.Normal ||
+      query.eSearchType === SearchParam.SearchType.Regexp ||
+      query.eSearchType === SearchParam.SearchType.Wildcard) &&
     query.entries.every(
       /** Admits normal comparison and string criteria. @param entry - Criterion. @returns Whether it can be evaluated. */ (
         entry,
@@ -34,6 +36,7 @@ export function Query(doc: ScDocument, query: ScQueryParam): boolean {
   if (!table) return false;
   const first = query.nRow1 + Number(query.bHasHeader);
   const last = query.nRow2;
+  const search = new ScQueryFilterSearch(doc, query);
   const seen = query.bDuplicate ? undefined : new Set<string>();
 
   /** Writes the same filtered and hidden flags as DBShowRows. @param start - First row. @param end - Last row. @param visible - Query result. @returns Nothing. */
@@ -53,7 +56,8 @@ export function Query(doc: ScDocument, query: ScQueryParam): boolean {
     let visible = true;
     for (let row = first; row <= last; row++) {
       let result =
-        (query.bHasTotals && row === last) || ScQueryEvaluator.ValidQuery(doc, query, row);
+        (query.bHasTotals && row === last) ||
+        ScQueryEvaluator.ValidQuery(doc, query, row, undefined, search);
       if (result && seen) {
         const values: string[] = [];
         for (let col = query.nCol1; col <= query.nCol2; col++)

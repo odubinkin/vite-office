@@ -206,3 +206,261 @@ it("uses a named database range and honors the sheet protection AutoFilter permi
   expect(doc.RowFiltered(2, 0)).toBe(false);
   expect(screen.getByRole("button", { name: "AutoFilter A1" })).toBeInTheDocument();
 });
+
+/** Opens the original modeless filter dialog without waiting for its response. @returns Dialog controls. */
+async function standard() {
+  await act(
+    /** Starts the slot and lets render mount the pending dialog. @returns Nothing. */ async () => {
+      void session?.frame.GetDispatcher().Execute(".uno:DataFilterStandardFilter");
+    },
+  );
+  return within(screen.getByRole("dialog", { name: "Standard Filter" }));
+}
+
+it("ports Standard Filter OR criteria, native initial field, reopen and restore", /** Applies an ordered native query from the menu. @returns Completion. */ async () => {
+  const { controller } = mount([
+    ["a", "b"],
+    ["1", "2"],
+    ["2", "3"],
+    ["3", "4"],
+    ["4", "5"],
+  ]);
+  const doc = controller.shell.GetDocument();
+  const dialog = await standard();
+  expect(dialog.getByRole("combobox", { name: "Field name 1" })).toHaveValue("0");
+  expect(dialog.getByRole("combobox", { name: "Field name 2" })).toBeDisabled();
+  fireEvent.change(dialog.getByRole("combobox", { name: "Value 1" }), { target: { value: "1" } });
+  fireEvent.change(dialog.getByRole("combobox", { name: "Operator 2" }), {
+    target: { value: "1" },
+  });
+  fireEvent.change(dialog.getByRole("combobox", { name: "Field name 2" }), {
+    target: { value: "1" },
+  });
+  fireEvent.change(dialog.getByRole("combobox", { name: "Value 2" }), { target: { value: "3" } });
+  await act(
+    /** Accepts the original query. @returns Event result. */ async () =>
+      fireEvent.click(dialog.getByRole("button", { name: "OK" })),
+  );
+  expect(
+    [1, 2, 3, 4].map(
+      /** Reads native visibility. @param row - Sheet row. @returns Whether filtered. */ (row) =>
+        doc.RowFiltered(row, 0),
+    ),
+  ).toEqual([false, false, true, true]);
+  const reopened = await standard();
+  expect(reopened.getByRole("combobox", { name: "Operator 2" })).toHaveValue("1");
+  expect(reopened.getByRole("combobox", { name: "Value 2" })).toHaveValue("3");
+  fireEvent.click(reopened.getByRole("button", { name: "Clear" }));
+  expect(reopened.getByRole("combobox", { name: "Field name 1" })).toHaveValue("");
+  fireEvent.click(reopened.getByRole("button", { name: "Cancel" }));
+  expect(doc.RowFiltered(4, 0)).toBe(true);
+  act(
+    /** Restores the prior range visibility. @returns Nothing. */ () => {
+      expect(controller.Undo()).toBe(true);
+    },
+  );
+  expect(doc.RowFiltered(4, 0)).toBe(false);
+});
+
+it("ports Standard Filter regular expressions, case and distinct results through the AutoFilter menu", /** Enters the original filter child from its native header. @returns Completion. */ async () => {
+  const { controller } = mount([
+    ["First", "Numeric"],
+    ["apple", "1"],
+    ["Apple", "2"],
+    ["apple", "1"],
+    ["berry", "3"],
+  ]);
+  const doc = controller.shell.GetDocument();
+  await command(".uno:DataFilterAutoFilter");
+  const popup = open("A1");
+  fireEvent.click(popup.getByRole("button", { name: "Filter by Condition" }));
+  await act(
+    /** Opens the standard criterion editor from the native popup. @returns Event result. */ async () =>
+      fireEvent.click(popup.getByRole("button", { name: "Standard Filter…" })),
+  );
+  const dialog = within(screen.getByRole("dialog", { name: "Standard Filter" }));
+  fireEvent.click(dialog.getByText("Options"));
+  fireEvent.click(dialog.getByRole("checkbox", { name: "Case sensitive" }));
+  fireEvent.click(dialog.getByRole("checkbox", { name: "Regular expressions" }));
+  fireEvent.click(dialog.getByRole("checkbox", { name: "No duplications" }));
+  fireEvent.change(dialog.getByRole("combobox", { name: "Value 1" }), {
+    target: { value: "^a.*" },
+  });
+  await act(
+    /** Accepts the case-sensitive expression and duplicate policy. @returns Event result. */ async () =>
+      fireEvent.click(dialog.getByRole("button", { name: "OK" })),
+  );
+  expect(
+    [1, 2, 3, 4].map(
+      /** Checks the sheet's retained unique result. @param row - Sheet row. @returns Whether it was excluded. */ (
+        row,
+      ) => doc.RowFiltered(row, 0),
+    ),
+  ).toEqual([false, true, true, true]);
+  const reopened = await standard();
+  fireEvent.click(reopened.getByText("Options"));
+  expect(reopened.getByRole("checkbox", { name: "Regular expressions" })).toBeChecked();
+  expect(reopened.getByRole("checkbox", { name: "Case sensitive" })).toBeChecked();
+  expect(reopened.getByRole("checkbox", { name: "No duplications" })).toBeChecked();
+  fireEvent.click(reopened.getByRole("button", { name: "Cancel" }));
+});
+
+it("keeps a fifth Standard Filter criterion and compares a formatted percentage", /** Exercises typed percent and criterion beyond the four visible rows. @returns Completion. */ async () => {
+  const { controller } = mount([
+    ["Text", "Fraction"],
+    ["even", "20%"],
+    ["odd", "50%"],
+    ["even", "80%"],
+  ]);
+  const doc = controller.shell.GetDocument();
+  const dialog = await standard();
+  for (let index = 1; index <= 5; index++) {
+    if (index > 1)
+      fireEvent.change(dialog.getByRole("combobox", { name: `Operator ${index}` }), {
+        target: { value: "0" },
+      });
+    fireEvent.change(dialog.getByRole("combobox", { name: `Field name ${index}` }), {
+      target: { value: index === 5 ? "1" : "0" },
+    });
+    fireEvent.change(dialog.getByRole("combobox", { name: `Value ${index}` }), {
+      target: { value: index === 5 ? "80%" : "even" },
+    });
+  }
+  await act(
+    /** Submits the entire scrolled criterion list. @returns Event result. */ async () =>
+      fireEvent.click(dialog.getByRole("button", { name: "OK" })),
+  );
+  expect(doc.RowFiltered(1, 0)).toBe(true);
+  expect(doc.RowFiltered(3, 0)).toBe(false);
+  const query = doc.GetAnonymousDBData(0)?.GetQueryParam();
+  expect(query?.entries).toHaveLength(5);
+  expect(query?.entries[4]?.items[0]).toEqual({ type: "number", value: 0.8, lexical: "80%" });
+});
+
+it("applies an anonymous Standard Filter header and the Does not end with condition independently", /** Ports the native negative suffix condition and header switch. @returns Completion. */ async () => {
+  const { controller } = mount([["Kind"], ["cab"], ["ABC"], ["label"]]);
+  const doc = controller.shell.GetDocument();
+  const dialog = await standard();
+  fireEvent.click(dialog.getByText("Options"));
+  const header = dialog.getByRole("checkbox", { name: "Range contains column labels" });
+  expect(header).not.toBeChecked();
+  expect(dialog.getByRole("combobox", { name: "Field name 1" })).toHaveDisplayValue("Column A");
+  fireEvent.click(header);
+  expect(dialog.getByRole("combobox", { name: "Field name 1" })).toHaveDisplayValue("Kind");
+  fireEvent.change(dialog.getByRole("combobox", { name: "Condition 1" }), {
+    target: { value: "15" },
+  });
+  fireEvent.change(dialog.getByRole("combobox", { name: "Value 1" }), { target: { value: "ab" } });
+  await act(
+    /** Applies the anonymous header and suffix test. @returns Event result. */ async () =>
+      fireEvent.click(dialog.getByRole("button", { name: "OK" })),
+  );
+  expect(doc.RowFiltered(0, 0)).toBe(false);
+  expect(doc.RowFiltered(1, 0)).toBe(true);
+  expect(doc.RowFiltered(2, 0)).toBe(false);
+  expect(doc.GetAnonymousDBData(0)?.GetQueryParam().bHasHeader).toBe(true);
+  act(
+    /** Restores the newly chosen header and original row visibility. @returns Nothing. */ () => {
+      expect(controller.Undo()).toBe(true);
+    },
+  );
+  expect(doc.GetAnonymousDBData(0)?.GetQueryParam().bHasHeader).toBe(false);
+  expect(doc.RowHidden(1, 0)).toBe(false);
+});
+
+it("applies the Standard Filter Empty value and cancels the reopened child with Escape", /** Uses the source sentinel member rather than a literal string predicate. @returns Completion. */ async () => {
+  const { controller } = mount([
+    ["Name", "Amount"],
+    ["filled", "1"],
+    ["", "2"],
+  ]);
+  const doc = controller.shell.GetDocument();
+  const dialog = await standard();
+  expect(dialog.getByRole("combobox", { name: "Value 1" })).toBeEnabled();
+  fireEvent.change(dialog.getByRole("combobox", { name: "Condition 1" }), {
+    target: { value: "10" },
+  });
+  fireEvent.change(dialog.getByRole("combobox", { name: "Value 1" }), {
+    target: { value: "Empty" },
+  });
+  expect(dialog.getByRole("combobox", { name: "Condition 1" })).toHaveValue("0");
+  expect(dialog.getByRole("combobox", { name: "Condition 1" })).toBeDisabled();
+  await act(
+    /** Applies the original query-by-empty member. @returns Event result. */ async () =>
+      fireEvent.click(dialog.getByRole("button", { name: "OK" })),
+  );
+  expect(doc.RowFiltered(1, 0)).toBe(true);
+  expect(doc.RowFiltered(2, 0)).toBe(false);
+  const reopened = await standard();
+  expect(reopened.getByRole("combobox", { name: "Value 1" })).toHaveValue("Empty");
+  fireEvent.keyDown(screen.getByRole("dialog", { name: "Standard Filter" }), { key: "Escape" });
+  expect(screen.queryByRole("dialog", { name: "Standard Filter" })).not.toBeInTheDocument();
+});
+
+it("ports the Standard Filter contains, prefix and suffix conditions with their complements", /** Exercises the native partial-text operation table against worksheet values. @returns Completion. */ async () => {
+  const { controller } = mount([
+    ["Text", "Ordinal"],
+    ["ab", "1"],
+    ["abc", "2"],
+    ["cab", "3"],
+    ["xaby", "4"],
+    ["other", "5"],
+  ]);
+  const doc = controller.shell.GetDocument();
+  const expected = [
+    ["10", [1, 2, 3, 4]],
+    ["11", [5]],
+    ["12", [1, 2]],
+    ["13", [3, 4, 5]],
+    ["14", [1, 3]],
+    ["15", [2, 4, 5]],
+  ] as const;
+  for (const [op, visible] of expected) {
+    const dialog = await standard();
+    fireEvent.change(dialog.getByRole("combobox", { name: "Condition 1" }), {
+      target: { value: op },
+    });
+    fireEvent.change(dialog.getByRole("combobox", { name: "Value 1" }), {
+      target: { value: "ab" },
+    });
+    await act(
+      /** Applies a native partial-match condition. @returns Event result. */ async () =>
+        fireEvent.click(dialog.getByRole("button", { name: "OK" })),
+    );
+    expect(
+      [1, 2, 3, 4, 5].filter(
+        /** Collects retained worksheet positions. @param row - Sheet row. @returns Whether retained. */ (
+          row,
+        ) => !doc.RowFiltered(row, 0),
+      ),
+    ).toEqual(visible);
+  }
+});
+
+it("updates the AutoFilter worksheet and checklist after replacing a Standard Filter condition", /** Ports tdf149907 with a live AutoFilter range. @returns Completion. */ async () => {
+  const { controller } = mount([["Test"], ["1"], ["2"], ["3"], ["4"], ["5"], ["6"]]);
+  const doc = controller.shell.GetDocument();
+  await command(".uno:DataFilterAutoFilter");
+  const initial = await standard();
+  fireEvent.change(initial.getByRole("combobox", { name: "Value 1" }), { target: { value: "1" } });
+  await act(
+    /** Applies the original numeric member. @returns Event result. */ async () =>
+      fireEvent.click(initial.getByRole("button", { name: "OK" })),
+  );
+  const reopened = await standard();
+  expect(reopened.getByRole("combobox", { name: "Value 1" })).toHaveValue("1");
+  fireEvent.change(reopened.getByRole("combobox", { name: "Condition 1" }), {
+    target: { value: "2" },
+  });
+  await act(
+    /** Updates the existing native criteria. @returns Event result. */ async () =>
+      fireEvent.click(reopened.getByRole("button", { name: "OK" })),
+  );
+  expect(doc.RowFiltered(0, 0)).toBe(false);
+  expect(doc.RowFiltered(1, 0)).toBe(true);
+  expect(doc.RowFiltered(2, 0)).toBe(false);
+  expect(doc.RowFiltered(6, 0)).toBe(false);
+  const popup = open("A1");
+  expect(popup.getByRole("checkbox", { name: "1" })).not.toBeChecked();
+  expect(popup.getByRole("checkbox", { name: "6" })).toBeChecked();
+});

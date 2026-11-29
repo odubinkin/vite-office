@@ -729,6 +729,7 @@ export class CalcSheetWorkflows {
       this.labelRanges.dialogs.GetSnapshot() ||
       this.validation.dialogs.GetSnapshot() ||
       this.autoFilter.dialogs.GetSnapshot() ||
+      this.autoFilter.standard.GetSnapshot() ||
       this.clipboard.dialogs.GetSnapshot() ||
       this.merge.dialogs.GetSnapshot() ||
       this.clearContents.dialogs.GetSnapshot() ||

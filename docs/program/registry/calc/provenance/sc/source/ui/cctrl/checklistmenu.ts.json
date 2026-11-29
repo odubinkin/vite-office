@@ -13,6 +13,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
           "marker": "draws native header buttons and filters several columns with undo and ODS persistence"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "ports Standard Filter regular expressions, case and distinct results through the AutoFilter menu"
         }
       ],
       "upstream": [
@@ -31,7 +35,8 @@
       "GetFilterEntries"
     ],
     "preservedResponsibilities": [
-      "Builds and sorts original filter members, present choices and entries hidden by conditions from another field."
+      "Builds and sorts original filter members, present choices and entries hidden by conditions from another field.",
+      "Shares the source query evaluator with displayed values when conditions are edited in the Standard Filter window."
     ],
     "omittedResponsibilities": [
       "Limited to in-place AutoFilter and represented checklist query values."

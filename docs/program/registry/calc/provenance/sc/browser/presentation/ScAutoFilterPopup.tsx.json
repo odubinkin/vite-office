@@ -13,13 +13,18 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
           "marker": "draws native header buttons and filters several columns with undo and ODS persistence"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "ports Standard Filter regular expressions, case and distinct results through the AutoFilter menu"
         }
       ]
     },
     "status": "local-only",
     "rationale": "Projects the native value checklist in a browser portal with search, selection lock, focus and confirmation.",
     "responsibilities": [
-      "Projects the native value checklist in a browser portal with search, selection lock, focus and confirmation."
+      "Projects the native value checklist in a browser portal with search, selection lock, focus and confirmation.",
+      "Routes the original Filter by Condition submenu entry to the source worksheet filter criterion editor."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

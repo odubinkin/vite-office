@@ -1,0 +1,167 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-79413b8c-a128-4ff8-a202-6f934f24c3d7",
+    "capabilityId": "CAP-79413b8c-a128-4ff8-a202-6f934f24c3d7",
+    "suite": "calc",
+    "subsystem": "standard-filter",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc Standard Filter in-place criteria and options",
+    "assertions": [
+      "Opens a modeless criteria editor from Data or a filter header, preserving field, typed operands, and ordered AND/OR conditions.",
+      "Applies and restores in-place whole-range query conditions, including case, header, regex, and duplicate options.",
+      "Reopens stored standard filter criteria and shares active conditions with the AutoFilter checklist."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "The filter child uses standard browser form fields, a scroll container and the existing asynchronous Sfx browser workflow."
+    },
+    "gaps": [
+      "Out-of-place result copying and its destination picker, native Help, date and color criteria, and ranked and advanced filters are outside this workflow slice."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/dbgui/filtdlg.cxx",
+          "marker": "ScFilterDlg::GetOutputItem"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh2.cxx",
+          "marker": "case FID_FILTER_OK:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/queryevaluator.cxx",
+          "marker": "ScQueryEvaluator::compareByString"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/calc_tests2/standardFilter.py",
+          "marker": "test_standard_filter("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/calc_tests2/standardFilter.py",
+          "marker": "test_standard_filter_regular_expression"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/calc_tests2/standardFilter.py",
+          "marker": "test_standard_filter_condition_Does_not_end_with"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/calc_tests2/standardFilter.py",
+          "marker": "test_standard_filter_condition_contains2"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/autofilter2/tdf149907_update_autofilter_if_condition_standard_filter_was_changed.py",
+          "marker": "test_tdf149907"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/autofilter2/tdf163395_standard_filter_percent_values.py",
+          "marker": "test_tdf163395"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/standardfilterdialog.ui",
+          "marker": "StandardFilterDialog"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/source/ui/dbgui/filtdlg.ts",
+          "marker": "ScFilterDlg"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/queryevaluator.ts",
+          "marker": "ScQueryFilterSearch"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table3.query.ts",
+          "marker": "Query"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/cctrl/checklistmenu.ts",
+          "marker": "GetFilterEntries"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undodat.filter.ts",
+          "marker": "ScUndoQuery"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/dbfunc.autofilter.ts",
+          "marker": "ApplyQueryParam"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-autofilter-workflow.ts",
+          "marker": "CalcAutoFilterWorkflow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-workflows.ts",
+          "marker": "CalcSheetWorkflows"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcSheetDialogs.tsx",
+          "marker": "CalcSheetDialogs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScAutoFilterPopup.tsx",
+          "marker": "ScAutoFilterPopup"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/dbgui/ScFilterDlg.tsx",
+          "marker": "ScFilterDlg"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "ports Standard Filter OR criteria, native initial field, reopen and restore"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "ports Standard Filter regular expressions, case and distinct results through the AutoFilter menu"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "keeps a fifth Standard Filter criterion and compares a formatted percentage"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "updates the AutoFilter worksheet and checklist after replacing a Standard Filter condition"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "ports the Standard Filter contains, prefix and suffix conditions with their complements"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "applies the Standard Filter Empty value and cancels the reopened child with Escape"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "applies an anonymous Standard Filter header and the Does not end with condition independently"
+        }
+      ],
+      "docs": [
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-914"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-state",
+    "atomicOperation": "calc-standard-filter-in-place",
+    "scopeLimitations": [
+      "Native Standard Filter dialog and represented in-place worksheet query descriptors."
+    ]
+  }
+}

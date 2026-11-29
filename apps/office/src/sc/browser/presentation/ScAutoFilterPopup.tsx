@@ -210,7 +210,14 @@ export function ScAutoFilterPopup({
             <button className={itemClass} type="button" disabled>
               Bottom 10
             </button>
-            <button className={itemClass} type="button" disabled>
+            <button
+              className={itemClass}
+              type="button"
+              onClick={
+                /** Opens the original Standard Filter child. @returns Nothing. */ () =>
+                  onAccept({ kind: "standard" })
+              }
+            >
               Standard Filter…
             </button>
           </div>

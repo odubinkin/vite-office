@@ -1,0 +1,38 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/dbgui/filtdlg.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "standard-filter",
+    "capabilityIds": [
+      "CAP-79413b8c-a128-4ff8-a202-6f934f24c3d7"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/dbgui/filtdlg.ts",
+        "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx"
+      ],
+      "justification": "Holds the native ordered condition draft and filter options, resolves formatted field members and builds an independent native query parameter.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScFilterDlg",
+        "GetOutputItem",
+        "UpdateValueList"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/ui/dbgui/filtdlg.cxx",
+      "upstreamSymbols": [
+        "ScFilterDlg::GetOutputItem",
+        "ScFilterDlg::UpdateValueList",
+        "ScFilterDlg::Init"
+      ]
+    }
+  }
+}

@@ -101,6 +101,7 @@ export class ScUndoQuery extends ScSimpleUndo {
     const doc = shell.GetDocument();
     const database = GetDatabase(doc, this.area, this.name);
     if (!database) return;
+    database.SetHeader(this.before.bHasHeader);
     database.SetQueryParam(this.before);
     database.SetAdvancedQuerySource(this.source);
     for (const [first, last, hidden, filtered] of this.previous) {
@@ -117,6 +118,7 @@ export class ScUndoQuery extends ScSimpleUndo {
     const doc = shell.GetDocument();
     const database = GetDatabase(doc, this.area, this.name);
     if (!database || !Query(doc, this.after)) return;
+    database.SetHeader(this.after.bHasHeader);
     database.SetQueryParam(this.after);
     doc.SetSubTotalCellsDirty(this.area);
   }

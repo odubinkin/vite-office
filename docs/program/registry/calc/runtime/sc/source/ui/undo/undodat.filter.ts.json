@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "autofilter",
     "capabilityIds": [
-      "CAP-9771b324-e4ec-4662-a937-6951667be7e4"
+      "CAP-9771b324-e4ec-4662-a937-6951667be7e4",
+      "CAP-79413b8c-a128-4ff8-a202-6f934f24c3d7"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -29,7 +30,8 @@
       "upstreamFile": "sc/source/ui/undo/undodat.cxx",
       "upstreamSymbols": [
         "ScUndoAutoFilter::DoChange",
-        "ScUndoQuery::Undo"
+        "ScUndoQuery::Undo",
+        "ScUndoQuery::Redo"
       ]
     }
   }

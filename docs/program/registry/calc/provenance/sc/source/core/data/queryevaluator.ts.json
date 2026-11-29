@@ -10,18 +10,23 @@
       "ScQueryEvaluator",
       "evaluate",
       "ValidQuery",
-      "GetFilterValue"
+      "GetFilterValue",
+      "ScQueryFilterSearch",
+      "ValidQueryValue"
     ],
     "upstreamSymbols": [
       "ScQueryEvaluator",
       "compareByValue",
       "compareByString",
-      "ScQueryEvaluator::ValidQuery"
+      "ScQueryEvaluator::ValidQuery",
+      "ScQueryEvaluator::compareByString",
+      "ScQueryEvaluator::isMatchWholeCell"
     ],
     "preservedResponsibilities": [
       "Evaluates numeric equality with RTL approximation, compares the original cell input string for exact queries, and applies the configured case-insensitive collator for the ordered string criterion. It preserves numeric and text domains during ordered lookup.",
       "Applies prepared conditional aggregate relational and blank-cell criteria over real worksheet values, preserving the existing direct lookup path.",
-      "Evaluates worksheet comparison criteria in addition to the existing lookup relations and combines native AND and OR groups."
+      "Evaluates worksheet comparison criteria in addition to the existing lookup relations and combines native AND and OR groups.",
+      "Matches native normal and regular expression query operands with edge and whole-cell restrictions, using the workbook text search service."
     ],
     "omittedResponsibilities": [
       "Advanced filter formats, date criteria, multi-entry operators and format-as-shown rounding remain pending."
@@ -47,6 +52,18 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
           "marker": "draws native header buttons and filters several columns with undo and ODS persistence"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/queryevaluator.ts",
+          "marker": "ScQueryFilterSearch"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/queryevaluator.ts",
+          "marker": "ValidQueryValue"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "ports Standard Filter regular expressions, case and distinct results through the AutoFilter menu"
         }
       ],
       "upstream": [
@@ -57,6 +74,14 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/queryevaluator.cxx",
           "marker": "ScQueryEvaluator::ValidQuery"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/queryevaluator.cxx",
+          "marker": "ScQueryEvaluator::compareByString"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/queryevaluator.cxx",
+          "marker": "ScQueryEvaluator::isMatchWholeCell"
         }
       ]
     }

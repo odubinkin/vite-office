@@ -17,13 +17,22 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
           "marker": "hides buttons independently of filter criteria and preserves distinct clear commands"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-autofilter-workflow.ts",
+          "marker": "OpenStandard"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "ports Standard Filter regular expressions, case and distinct results through the AutoFilter menu"
         }
       ]
     },
     "status": "local-only",
     "rationale": "Registers the original filter slots with the browser frame and guards deferred confirmation against document or view changes.",
     "responsibilities": [
-      "Registers the original filter slots with the browser frame and guards deferred confirmation against document or view changes."
+      "Registers the original filter slots with the browser frame and guards deferred confirmation against document or view changes.",
+      "Connects native standard filter slot, database selection, sheet restoration and asynchronous filter child reply to the browser command surface."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
