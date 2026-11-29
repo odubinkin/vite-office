@@ -1,10 +1,11 @@
 ---
 id: "202611290845-92Q80B"
 title: "Connect Calc date AutoFilter hierarchy and persisted day predicates"
-status: "DOING"
+result_summary: "Connected Calc grouped date AutoFilter, date-only query evaluation and ODS persistence"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 9
+revision: 10
 origin:
   system: "manual"
 depends_on: []
@@ -40,11 +41,16 @@ quality_review:
     - "49 affected Calc tests in 8 files and completed static, type, Calc inventory and source provenance checks"
   findings:
     - "Verified localized date search, custom null date, parent checkbox semantics, distinct date-time leaves, date edits, Undo and ODS persistence."
-commit: null
+commit:
+  hash: "8b47fb5143272f5775315b91b2766160bea2f646"
+  message: "🧩 92Q80B code: connect Calc calendar date AutoFilter"
 comments:
   -
     author: "CODER"
     body: "Start: connect native date grouping and represented date-only comparison with Calc filtering and ODS."
+  -
+    author: "CODER"
+    body: "Verified: native Calc date hierarchy and typed date predicates passed the affected worksheet, history, formatter and ODS checks."
 events:
   -
     type: "status"
@@ -59,8 +65,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "49 affected Calc tests in 8 files plus Office types, formatting, scoped lint and JSDoc, dependencies, file size, routing, Calc inventory and scoped provenance passed."
+  -
+    type: "status"
+    at: "2026-11-29T08:58:12.496Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: native Calc date hierarchy and typed date predicates passed the affected worksheet, history, formatter and ODS checks."
 doc_version: 3
-doc_updated_at: "2026-11-29T08:55:54.894Z"
+doc_updated_at: "2026-11-29T08:58:12.496Z"
 doc_updated_by: "CODER"
 description: "Bind native date-only year/month/day group selection, localized month search and day predicates to original Calc query descriptors, numeric date-time leaves, worksheet history and ODS. Verify only affected modules."
 sections:
