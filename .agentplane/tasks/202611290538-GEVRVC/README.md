@@ -4,7 +4,7 @@ title: "Connect Calc Detective precedent and dependent trace levels"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 6
+revision: 8
 origin:
   system: "manual"
 depends_on: []
@@ -18,11 +18,27 @@ plan_approval:
   updated_by: "ORCHESTRATOR"
   note: null
 verification:
-  state: "pending"
-  updated_at: null
-  updated_by: null
-  note: null
+  state: "ok"
+  updated_at: "2026-11-29T05:49:33.116Z"
+  updated_by: "CODER"
+  note: "Passed 61 tests across 10 affected Calc modules with one worker. Checked menu, shortcuts, depth, cycles, range and cross-sheet arrows, undo, clear all, Worker and ODS. Office types, scoped lint and format, JSDoc, provenance, inventory, dependency boundaries and file size passed."
   attempts: 0
+quality_review:
+  state: "pass"
+  updated_at: "2026-11-29T05:49:43.628Z"
+  updated_by: "EVALUATOR"
+  note: "Calc Detective trace levels match the pinned level and drawing contracts in the approved scope."
+  evaluated_sha: "d26d12d1ad6380962a812dbd3ff2fb7d3ea0564b"
+  blueprint_digest: "0828d0c57a0b589d5af67f9ae011faeea3a1255c469eda56d3f16375d2bb2734"
+  evidence_refs:
+    - ".agentplane/tasks/202611290538-GEVRVC/README.md"
+    - ".agentplane/tasks/202611290538-GEVRVC/quality/20261129-054943628-recovery-context/quality-report.json"
+    - ".agentplane/tasks/202611290538-GEVRVC/quality/20261129-054943628-recovery-context/evaluator-prompt.md"
+    - ".agentplane/tasks/202611290538-GEVRVC/quality/20261129-054943628-recovery-context/evaluator-opinion.md"
+    - ".agentplane/tasks/202611290538-GEVRVC/blueprint/resolved-snapshot.json"
+    - "output/calc-next/GEVRVC-final-tests.log"
+  findings:
+    - "Menu and shortcut dispatch, cycles, range and cross-sheet geometry, native deletion anchors, drawing undo, and persistence are covered."
 commit: null
 comments:
   -
@@ -36,8 +52,14 @@ events:
     from: "TODO"
     to: "DOING"
     note: "Start: connect Calc Detective trace levels to the native formula-reference and drawing owners."
+  -
+    type: "verify"
+    at: "2026-11-29T05:49:33.116Z"
+    author: "CODER"
+    state: "ok"
+    note: "Passed 61 tests across 10 affected Calc modules with one worker. Checked menu, shortcuts, depth, cycles, range and cross-sheet arrows, undo, clear all, Worker and ODS. Office types, scoped lint and format, JSDoc, provenance, inventory, dependency boundaries and file size passed."
 doc_version: 3
-doc_updated_at: "2026-11-29T05:49:15.290Z"
+doc_updated_at: "2026-11-29T05:49:33.183Z"
 doc_updated_by: "CODER"
 description: "Connect Trace Precedents, Trace Dependents, removal of their levels and Remove All Traces to native formula-reference traversal. Keep existing sheet drawing ownership, range frames, cross-sheet indicators, drawing undo and ODS and Worker anchors."
 sections:
@@ -55,6 +77,36 @@ sections:
     Verify Office types, scoped lint, format and JSDoc, file size, boundaries, routing, Calc inventory and source provenance.
   Verification: |-
     <!-- BEGIN VERIFICATION RESULTS -->
+    ### 2026-11-29T05:49:33.116Z — VERIFY — ok
+
+    By: CODER
+
+    Note: Passed 61 tests across 10 affected Calc modules with one worker. Checked menu, shortcuts, depth, cycles, range and cross-sheet arrows, undo, clear all, Worker and ODS. Office types, scoped lint and format, JSDoc, provenance, inventory, dependency boundaries and file size passed.
+    Attempts: 0
+
+    VerifyStepsRef: doc_version=3, doc_updated_at=2026-11-29T05:49:15.290Z, excerpt_hash=sha256:2f9bec8cc256710438a4ea8d5b484b923a5edd4401838fcdc19e0bf21d813b70
+
+    Details:
+
+    BlueprintSnapshotRef:
+    - state: current
+    - path: /Users/odubinkin/Projects/vite-office-calc/.agentplane/tasks/202611290538-GEVRVC/blueprint/resolved-snapshot.json
+    - old_digest: 0828d0c57a0b589d5af67f9ae011faeea3a1255c469eda56d3f16375d2bb2734
+    - current_digest: 0828d0c57a0b589d5af67f9ae011faeea3a1255c469eda56d3f16375d2bb2734
+    - route_changed: no
+    - safe_command: agentplane blueprint snapshot 202611290538-GEVRVC
+
+    DecisionContextRef:
+    - operator_action: run_exact_argv
+    - can_execute_now: true
+    - safe_command: agentplane task verify-show 202611290538-GEVRVC
+    - diagnostic_command: none
+    - source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+    - freshness: route=computed_local remote=remote_skipped
+    - repeat_allowed: false
+    - repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+    - risks: none
+
     <!-- END VERIFICATION RESULTS -->
   Rollback Plan: |-
     - Revert task-related commit(s).
@@ -93,6 +145,36 @@ Verify Office types, scoped lint, format and JSDoc, file size, boundaries, routi
 ## Verification
 
 <!-- BEGIN VERIFICATION RESULTS -->
+### 2026-11-29T05:49:33.116Z — VERIFY — ok
+
+By: CODER
+
+Note: Passed 61 tests across 10 affected Calc modules with one worker. Checked menu, shortcuts, depth, cycles, range and cross-sheet arrows, undo, clear all, Worker and ODS. Office types, scoped lint and format, JSDoc, provenance, inventory, dependency boundaries and file size passed.
+Attempts: 0
+
+VerifyStepsRef: doc_version=3, doc_updated_at=2026-11-29T05:49:15.290Z, excerpt_hash=sha256:2f9bec8cc256710438a4ea8d5b484b923a5edd4401838fcdc19e0bf21d813b70
+
+Details:
+
+BlueprintSnapshotRef:
+- state: current
+- path: /Users/odubinkin/Projects/vite-office-calc/.agentplane/tasks/202611290538-GEVRVC/blueprint/resolved-snapshot.json
+- old_digest: 0828d0c57a0b589d5af67f9ae011faeea3a1255c469eda56d3f16375d2bb2734
+- current_digest: 0828d0c57a0b589d5af67f9ae011faeea3a1255c469eda56d3f16375d2bb2734
+- route_changed: no
+- safe_command: agentplane blueprint snapshot 202611290538-GEVRVC
+
+DecisionContextRef:
+- operator_action: run_exact_argv
+- can_execute_now: true
+- safe_command: agentplane task verify-show 202611290538-GEVRVC
+- diagnostic_command: none
+- source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+- freshness: route=computed_local remote=remote_skipped
+- repeat_allowed: false
+- repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+- risks: none
+
 <!-- END VERIFICATION RESULTS -->
 
 ## Rollback Plan
