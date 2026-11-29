@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202611291112-VGX1N7",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-11-29T11:27:36.165Z",
+  "verdict": "pass",
+  "summary": "Native Calc rename commands, warning and history keep Navigator names and comment navigation attached to the active workbook.",
+  "evaluated_sha": "ed080f994ca511b61e30b379403d312ac9f4e1e5",
+  "blueprint_digest": "23e90949b361896db4bad22faae185e25ac5146bbf3a642bddea30871e90818c",
+  "findings": [
+    "The target run passes; the one excluded general automatic-label test fails identically when pre-task sources are served from ae45783bd. The pinned Navigator fixture verified original names and comment activation."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202611291112-VGX1N7/README.md",
+    "69 passing focused tests, pre-task baseline reproduction for the unrelated failure, 17 JSDoc-checked files, and zero Calc inventory semantic violations"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}

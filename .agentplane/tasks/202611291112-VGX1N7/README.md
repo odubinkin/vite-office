@@ -4,7 +4,7 @@ title: "Connect Calc sheet rename and Navigator name refresh"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 6
+revision: 8
 origin:
   system: "manual"
 depends_on:
@@ -19,11 +19,27 @@ plan_approval:
   updated_by: "ORCHESTRATOR"
   note: null
 verification:
-  state: "pending"
-  updated_at: null
-  updated_by: null
-  note: null
+  state: "ok"
+  updated_at: "2026-11-29T11:27:33.850Z"
+  updated_by: "CODER"
+  note: "69 targeted Calc tests passed in 10 files with one worker. The unrelated automatic label admission failure was reproduced on ae45783bd and filtered from the successful rerun. Office typecheck, formatting, ESLint, JSDoc, dependencies, file size, routing, provenance and inventory passed."
   attempts: 0
+quality_review:
+  state: "pass"
+  updated_at: "2026-11-29T11:27:36.165Z"
+  updated_by: "EVALUATOR"
+  note: "Native Calc rename commands, warning and history keep Navigator names and comment navigation attached to the active workbook."
+  evaluated_sha: "ed080f994ca511b61e30b379403d312ac9f4e1e5"
+  blueprint_digest: "23e90949b361896db4bad22faae185e25ac5146bbf3a642bddea30871e90818c"
+  evidence_refs:
+    - ".agentplane/tasks/202611291112-VGX1N7/README.md"
+    - ".agentplane/tasks/202611291112-VGX1N7/quality/20261129-112736165-recovery-context/quality-report.json"
+    - ".agentplane/tasks/202611291112-VGX1N7/quality/20261129-112736165-recovery-context/evaluator-prompt.md"
+    - ".agentplane/tasks/202611291112-VGX1N7/quality/20261129-112736165-recovery-context/evaluator-opinion.md"
+    - ".agentplane/tasks/202611291112-VGX1N7/blueprint/resolved-snapshot.json"
+    - "69 passing focused tests, pre-task baseline reproduction for the unrelated failure, 17 JSDoc-checked files, and zero Calc inventory semantic violations"
+  findings:
+    - "The target run passes; the one excluded general automatic-label test fails identically when pre-task sources are served from ae45783bd. The pinned Navigator fixture verified original names and comment activation."
 commit: null
 comments:
   -
@@ -37,8 +53,14 @@ events:
     from: "TODO"
     to: "DOING"
     note: "Start: connect the native sheet rename dialog, typed commands, history, and Navigator refresh."
+  -
+    type: "verify"
+    at: "2026-11-29T11:27:33.850Z"
+    author: "CODER"
+    state: "ok"
+    note: "69 targeted Calc tests passed in 10 files with one worker. The unrelated automatic label admission failure was reproduced on ae45783bd and filtered from the successful rerun. Office typecheck, formatting, ESLint, JSDoc, dependencies, file size, routing, provenance and inventory passed."
 doc_version: 3
-doc_updated_at: "2026-11-29T11:27:12.929Z"
+doc_updated_at: "2026-11-29T11:27:33.967Z"
 doc_updated_by: "CODER"
 description: "Connect native Rename Sheet interaction and typed slots, sheet tab double-click, undoable document rename, and live Navigator sheet/name/comment entries based on existing core state."
 sections:
@@ -53,6 +75,36 @@ sections:
   Verify Steps: "Run affected Calc Vitest files with one worker for renamed tabs, invalid-name retry, sheet selection and protection, typed index, source-reference preservation, Navigator scope labels and note motion, history and ODS. Run Office types and scoped formatting, lint and JSDoc, dependencies, file size, routing, Calc inventory and source provenance."
   Verification: |-
     <!-- BEGIN VERIFICATION RESULTS -->
+    ### 2026-11-29T11:27:33.850Z — VERIFY — ok
+
+    By: CODER
+
+    Note: 69 targeted Calc tests passed in 10 files with one worker. The unrelated automatic label admission failure was reproduced on ae45783bd and filtered from the successful rerun. Office typecheck, formatting, ESLint, JSDoc, dependencies, file size, routing, provenance and inventory passed.
+    Attempts: 0
+
+    VerifyStepsRef: doc_version=3, doc_updated_at=2026-11-29T11:27:12.929Z, excerpt_hash=sha256:47bea1d292f8a428792cf4b9865b67b0fcecb6563f6eda06eeff9314f9aa9d16
+
+    Details:
+
+    BlueprintSnapshotRef:
+    - state: current
+    - path: /Users/odubinkin/Projects/vite-office-calc/.agentplane/tasks/202611291112-VGX1N7/blueprint/resolved-snapshot.json
+    - old_digest: 23e90949b361896db4bad22faae185e25ac5146bbf3a642bddea30871e90818c
+    - current_digest: 23e90949b361896db4bad22faae185e25ac5146bbf3a642bddea30871e90818c
+    - route_changed: no
+    - safe_command: agentplane blueprint snapshot 202611291112-VGX1N7
+
+    DecisionContextRef:
+    - operator_action: run_exact_argv
+    - can_execute_now: true
+    - safe_command: agentplane task verify-show 202611291112-VGX1N7
+    - diagnostic_command: none
+    - source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+    - freshness: route=computed_local remote=remote_skipped
+    - repeat_allowed: false
+    - repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+    - risks: none
+
     <!-- END VERIFICATION RESULTS -->
   Rollback Plan: |-
     - Revert task-related commit(s).
@@ -99,6 +151,36 @@ Run affected Calc Vitest files with one worker for renamed tabs, invalid-name re
 ## Verification
 
 <!-- BEGIN VERIFICATION RESULTS -->
+### 2026-11-29T11:27:33.850Z — VERIFY — ok
+
+By: CODER
+
+Note: 69 targeted Calc tests passed in 10 files with one worker. The unrelated automatic label admission failure was reproduced on ae45783bd and filtered from the successful rerun. Office typecheck, formatting, ESLint, JSDoc, dependencies, file size, routing, provenance and inventory passed.
+Attempts: 0
+
+VerifyStepsRef: doc_version=3, doc_updated_at=2026-11-29T11:27:12.929Z, excerpt_hash=sha256:47bea1d292f8a428792cf4b9865b67b0fcecb6563f6eda06eeff9314f9aa9d16
+
+Details:
+
+BlueprintSnapshotRef:
+- state: current
+- path: /Users/odubinkin/Projects/vite-office-calc/.agentplane/tasks/202611291112-VGX1N7/blueprint/resolved-snapshot.json
+- old_digest: 23e90949b361896db4bad22faae185e25ac5146bbf3a642bddea30871e90818c
+- current_digest: 23e90949b361896db4bad22faae185e25ac5146bbf3a642bddea30871e90818c
+- route_changed: no
+- safe_command: agentplane blueprint snapshot 202611291112-VGX1N7
+
+DecisionContextRef:
+- operator_action: run_exact_argv
+- can_execute_now: true
+- safe_command: agentplane task verify-show 202611291112-VGX1N7
+- diagnostic_command: none
+- source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+- freshness: route=computed_local remote=remote_skipped
+- repeat_allowed: false
+- repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+- risks: none
+
 <!-- END VERIFICATION RESULTS -->
 
 ## Rollback Plan
