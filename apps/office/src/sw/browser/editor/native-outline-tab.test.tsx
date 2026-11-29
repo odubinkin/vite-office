@@ -4,6 +4,8 @@ import { afterEach, describe, expect, it } from "vitest";
 import { createWriterDocumentSession } from "../composition/writer-module";
 import { WriterWorkbench } from "../presentation/writer-view";
 import { SwPosition } from "../../source/core/crsr/pam";
+import { applyWriterParagraphList } from "../../source/core/doc/list";
+import { createWriterNumFormat } from "../../source/core/doc/number";
 const sessions: ReturnType<typeof createWriterDocumentSession>[] = [];
 afterEach(
   /** Releases real session and DOM ownership. @returns Nothing. */ () => {
@@ -61,9 +63,8 @@ describe("native outline Tab UI", /** Registers mounted actual outline behavior.
   it("gives an actual numbering rule priority over the assigned heading style", /** Checks native list-before-outline key priority on the same node. @returns Nothing. */ () => {
     const f = fixture();
     act(
-      /** Applies the actual list through the native shell. @returns Nothing. */ () => {
-        f.session.view.GetWrtShell().SetParagraphListKind("numbered");
-        f.body.SetAttrListLevel(2);
+      /** Gives the heading an explicitly separate ordinary list. @returns Nothing. */ () => {
+        applyWriterParagraphList(f.body, { kind: "numbered", level: 2 });
         f.doc.GetUndoManager().Clear();
       },
     );
@@ -77,6 +78,14 @@ describe("native outline Tab UI", /** Registers mounted actual outline behavior.
   });
   it("changes assigned heading styles and retains caret with native UndoRedo", /** Checks actual style assignment instead of literal Tab or browser focus escape. @returns Nothing. */ () => {
     const f = fixture();
+    f.doc.GetOutlineNumRule().Set(
+      1,
+      createWriterNumFormat("numbered", "", {
+        numberingType: "none",
+        positionAndSpaceMode: "label-alignment",
+        indentAt: 720,
+      }),
+    );
     select(f.editor);
     expect(fireEvent.keyDown(f.editor, { key: "Tab" })).toBe(false);
     expect(f.editor).toHaveAttribute("data-style", "heading-3");
@@ -102,10 +111,10 @@ describe("native outline Tab UI", /** Registers mounted actual outline behavior.
   });
   it.each([
     [1, true, "Heading"],
-    [10, false, "\tHeading"],
+    [10, false, "Heading"],
   ] as const)(
     "keeps native heading boundary %s shift=%s",
-    /** Checks native top End and bottom InsTab behaviors. @param level - Assigned boundary. @param shift - Direction. @param text - Literal result. @returns Nothing. */ (
+    /** Checks that bound outline numbering consumes keys at either limit. @param level - Assigned boundary. @param shift - Direction. @param text - Literal result. @returns Nothing. */ (
       level,
       shift,
       text,

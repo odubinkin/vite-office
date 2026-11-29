@@ -217,7 +217,12 @@ export function putFrameFillProperties(
   }
   const transparency = style.fillTransparency ?? (solid ? undefined : legacyAlpha);
   if (transparency !== undefined) set.Put(new XFillTransparenceItem(transparency));
-  if (bitmap && style.fillStyle === FillStyle.BITMAP) set.Put(bitmap);
+  if (
+    bitmap &&
+    (style.fillStyle === FillStyle.BITMAP ||
+      (style.fillStyle === undefined && style.bitmapName !== undefined))
+  )
+    set.Put(bitmap);
   if (style.bitmapMode !== undefined) setBitmapMode(set, style.bitmapMode);
   putBitmapGeometry(set, style.bitmapGeometry);
 }

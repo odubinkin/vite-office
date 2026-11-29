@@ -114,21 +114,27 @@ it("combines inherited frame bitmap geometry and shares a single package declara
     for (const document of [original, worker, reopened]) {
       const items = frameItems(document, "Fly");
       expect(getBitmapMode(items)).toBe(BitmapMode.NO_REPEAT);
-      const bitmap = getBitmapFillItem(items);
+      const inherited = items.GetParent();
+      assert(inherited);
+      const bitmap = getBitmapFillItem(inherited);
       expect(bitmap?.GetName()).toBe("Sky Fill");
       expect(bitmap?.GetGraphic()?.GetNativeData()).toEqual(png);
-      expect(getBitmapGeometry(items)).toMatchObject({
+      expect(getBitmapGeometry(inherited)).toMatchObject({
         sizeX: -75,
-        sizeY: 2540,
         point: RectanglePoint.RIGHT_TOP,
         positionX: -12,
+      });
+      expect(getBitmapGeometry(items)).toMatchObject({
+        sizeY: 2540,
         offsetY: 27,
       });
     }
     const output = await DocumentArchive.open(bytes);
-    expect(await output.readTextEntry("styles.xml")).toContain('draw:display-name="Sky Fill"');
+    const stylesXml = await output.readTextEntry("styles.xml");
+    expect(stylesXml).toContain('draw:display-name="Sky Fill"');
+    expect(stylesXml).toContain('draw:fill-image-name="Sky_20_Fill"');
     const xml = await output.readTextEntry("content.xml");
-    expect(xml).toContain('draw:fill-image-name="Sky_20_Fill"');
+    expect(xml).toContain('style:parent-style-name="BitmapParent"');
     expect(xml).toContain('draw:tile-repeat-offset="27% vertical"');
     expect(
       output.getEntryNames().filter(
