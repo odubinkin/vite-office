@@ -80,6 +80,11 @@ export class SwView {
   private sidebarDeck = { styles: false, open: true };
   private stylesFamily: SfxStyleFamily | undefined;
   private readonly stylesFilters = new Map<SfxStyleFamily, ReadonlySet<SfxStyleSearchBits>>();
+  private stylesHierarchical = false;
+  private readonly stylesExpansion = new Map<
+    SfxStyleFamily,
+    Map<string, { root: boolean; open: boolean }>
+  >();
   private stylesFocusRequest = 0;
   private consumedStylesFocus = 0;
   private readonly search: SwViewSearch;
@@ -463,6 +468,42 @@ export class SwView {
   /** Stores the current family selection when the filters popup closes. @param family - Native style family. @param filters - Selected search flags. @returns Nothing. */
   public SetStylesFilters(family: SfxStyleFamily, filters: ReadonlySet<SfxStyleSearchBits>): void {
     this.stylesFilters.set(family, filters);
+    const expansion = this.stylesExpansion.get(family);
+    if (this.stylesHierarchical && expansion) {
+      for (const [name, state] of expansion) if (state.root) expansion.delete(name);
+    }
+    this.Invalidate("view");
+  }
+
+  /** Reads the native Styles tree-mode toggle. @returns Whether to show the hierarchical list. */
+  public IsStylesHierarchical(): boolean {
+    return this.stylesHierarchical;
+  }
+
+  /** Switches the Styles deck between the flat list and the native derivation tree. @param enabled - Toggle value. @returns Nothing. */
+  public SetStylesHierarchical(enabled: boolean): void {
+    if (enabled === this.stylesHierarchical) return;
+    this.stylesHierarchical = enabled;
+    this.Invalidate("view");
+  }
+
+  /** Restores expansion for the current family, with root parents expanded on the first visit. @param family - Style family. @param name - Style row. @param root - Whether this row is a root. @returns Whether the row is open. */
+  public IsStyleTreeRowExpanded(family: SfxStyleFamily, name: string, root: boolean): boolean {
+    const state = this.stylesExpansion.get(family)?.get(name);
+    return state?.root === root ? state.open : root;
+  }
+
+  /** Retains the expanded or collapsed style row across deck and family switches. @param family - Style family. @param name - Style row. @param root - Whether this row is a root. @param open - Whether the row is open. @returns Nothing. */
+  public SetStyleTreeRowExpanded(
+    family: SfxStyleFamily,
+    name: string,
+    root: boolean,
+    open: boolean,
+  ): void {
+    const expansion =
+      this.stylesExpansion.get(family) ?? new Map<string, { root: boolean; open: boolean }>();
+    this.stylesExpansion.set(family, expansion);
+    expansion.set(name, { root, open });
     this.Invalidate("view");
   }
 

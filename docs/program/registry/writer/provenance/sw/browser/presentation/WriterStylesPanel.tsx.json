@@ -12,7 +12,8 @@
       "Named character styles use native current-attribute state and StyleApply, with document-owned names and paragraph-first family order.",
       "The Page Styles family shows the current physical page descriptor and applies the native named page item.",
       "The list and page families open the named Edit Style action on the focused or pointer-selected row, dispatching the original Param and Family without applying the style.",
-      "The sidebar commits All, Hidden, Applied and Custom filter selections per family and dispatches native named Hide and Show requests from the row context menu."
+      "The sidebar commits All, Hidden, Applied and Custom filter selections per family and dispatches native named Hide and Show requests from the row context menu.",
+      "The Styles settings expose the original paragraph categories and Hierarchical checkbox with a separate accessible derivation tree. Tree rows retain original style application and context dispatch."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -51,6 +52,10 @@
         {
           "path": "apps/office/e2e/writer-sidebar-deck.spec.ts",
           "marker": "filters Styles by family and shows hidden styles"
+        },
+        {
+          "path": "apps/office/e2e/writer-sidebar-deck.spec.ts",
+          "marker": "uses category filters and activates inherited styles with the Hierarchical switch"
         }
       ],
       "upstream": [
@@ -81,6 +86,10 @@
         {
           "path": "vendor/libreoffice-reference/sfx2/source/dialog/StyleList.cxx",
           "marker": "FillFlatTreeView"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sfx2/source/dialog/StyleList.cxx",
+          "marker": "FillHierarchicalTreeView"
         }
       ]
     }

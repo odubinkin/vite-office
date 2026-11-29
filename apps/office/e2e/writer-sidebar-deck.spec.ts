@@ -402,3 +402,53 @@ test("filters Styles by family and shows hidden styles using the native row comm
   await list.press("Shift+F10");
   await expect(menu.getByRole("menuitem", { name: "Hide" })).toBeDisabled();
 });
+
+test("uses category filters and activates inherited styles with the Hierarchical switch", /** Exercises flat and tree views of the same style owner with keyboard and pointer. @param fixtures - Chromium fixtures. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/writer");
+  const editor = page.getByLabel("Writer document body", { exact: true });
+  await page.getByRole("textbox", { name: "Writer document text" }).fill("Hierarchy proof");
+  await editor.press("F11");
+  const sidebar = page.getByRole("complementary", { name: "Writer styles sidebar" });
+  const flat = sidebar.getByRole("listbox", { name: "Paragraph Styles" });
+  const heading = flat.getByRole("option", { name: "Heading", exact: true });
+  const menu = page.getByRole("menu", { name: "Style context menu" });
+  await heading.click({ button: "right" });
+  await menu.getByRole("menuitem", { name: "Hide" }).click();
+  await expect(heading).toHaveCount(0);
+
+  await sidebar.getByRole("button", { name: "Style Filters" }).click();
+  await sidebar.getByRole("checkbox", { name: "All Styles" }).uncheck();
+  await sidebar.getByRole("checkbox", { name: "Document Structure" }).check();
+  await sidebar.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(flat.getByRole("option", { name: "Heading 2", exact: true })).toHaveCount(1);
+  await expect(flat.getByRole("option", { name: "Body Text", exact: true })).toHaveCount(0);
+
+  const hierarchy = sidebar.getByRole("checkbox", { name: "Hierarchical", exact: true });
+  await hierarchy.check();
+  const tree = sidebar.getByRole("tree", { name: "Paragraph Styles" });
+  const parent = tree.getByRole("treeitem", { name: "Heading", exact: true });
+  const child = parent.getByRole("treeitem", { name: "Heading 1", exact: true });
+  await expect(parent).toHaveAttribute("aria-expanded", "true");
+  await expect(child).toBeVisible();
+  await parent.getByRole("button", { name: "Collapse Heading", exact: true }).click();
+  await expect(child).toHaveCount(0);
+  await sidebar.getByRole("button", { name: "Character Styles", exact: true }).click();
+  await sidebar.getByRole("button", { name: "Paragraph Styles", exact: true }).click();
+  await expect(parent).toHaveAttribute("aria-expanded", "false");
+  await parent.press("ArrowRight");
+  await expect(child).toBeVisible();
+  await parent.press("ArrowRight");
+  const firstChild = parent.getByRole("treeitem", { name: "Appendix", exact: true });
+  await expect(firstChild).toBeFocused();
+  await firstChild.press("ArrowDown");
+  await expect(child).toBeFocused();
+  await child.press("Enter");
+  await expect(editor.locator('[data-style="heading-1"]')).toHaveText("Hierarchy proof");
+  await expect(editor).toBeFocused();
+  await parent.press("Shift+F10");
+  await menu.getByRole("menuitem", { name: "Show" }).click();
+  await hierarchy.uncheck();
+  await expect(heading).toHaveCount(1);
+});

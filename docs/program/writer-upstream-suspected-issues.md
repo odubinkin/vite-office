@@ -6872,3 +6872,15 @@ A compiled LibreOffice differential remains unverified.
 - [Original default format identity](../../vendor/libreoffice-reference/sw/source/core/doc/docnew.cxx#L124)
 - [Original alias-aware character style lookup](../../vendor/libreoffice-reference/sw/source/uibase/app/docstyle.cxx#L285)
 - [Original literal visibility lookup](../../vendor/libreoffice-reference/sw/source/uibase/app/docstyle.cxx#L716)
+
+### WRITER-810 — Writer/Web remaps several paragraph category filters to HTML Styles
+
+The Writer/Web paragraph iterator masks category flags down to Used, Custom,
+Conditional, and HTML. Selecting Text Styles or Document Structure therefore
+clears the selected category bit and falls back to HTML Styles. The same
+fallback applies to List, Index, and Special Styles. The Writer port retains
+this behavior for the represented style pool. A compiled LibreOffice
+differential remains unverified.
+
+- [Original HTML-mode category remapping](../../vendor/libreoffice-reference/sw/source/uibase/app/docstyle.cxx#L3246)
+- [Original toolbar category choices](../../vendor/libreoffice-reference/sw/inc/app.hrc#L30)

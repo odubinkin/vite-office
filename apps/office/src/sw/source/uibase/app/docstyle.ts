@@ -3,6 +3,7 @@ import { SID_ATTR_NUMBERING_RULE } from "../../../../editeng/inc/editids";
 import { SvxNumBulletItem } from "../../../../editeng/inc/numitem";
 import { SfxItemSet, SfxItemState } from "../../../../svl/source/items/itemset";
 import type { SwFormat } from "../../core/attr/format";
+import { RES_CONDTXTFMTCOLL } from "../../../inc/hintids";
 import type { SwDoc } from "../../core/doc/doc";
 import { SwNumRule } from "../../core/doc/number";
 import { SwGetPoolIdFromName } from "../../../inc/SwGetPoolIdFromName";
@@ -15,7 +16,9 @@ import {
 } from "../../../../svl/inc/style-values";
 import { GetNumRuleFromPool, GetParagraphListStyleNames } from "../../core/doc/poolfmt-num";
 import {
+  COLL_GET_RANGE_BITS,
   getWriterMaterializedParagraphStyleDefinition,
+  getWriterParagraphStyleDefinition,
   IsPoolUserFormat,
   SwPoolFormatId,
   WRITER_AVAILABLE_PARAGRAPH_STYLE_POOL,
@@ -112,23 +115,172 @@ export function getStyleListFlags(doc: SwDoc, family: Family, name: string, incl
   };
 }
 
-/** Checks a candidate against the StyleList flat-tree filter selection. @param doc - Current document. @param family - Native family. @param name - UI name. @param filters - Active flags for this family. @returns Whether the row belongs to the selection. */
+const paragraphCategoryRanges: ReadonlyMap<Search, number> = new Map([
+  [Search.SwText, 1 << 11],
+  [Search.SwList, 2 << 11],
+  [Search.SwExtra, 3 << 11],
+  [Search.SwIndex, 4 << 11],
+  [Search.SwChapter, 5 << 11],
+]);
+
+const mappedHtmlParagraphStyles = new Set<number>([
+  SwPoolFormatId.COLL_SEND_ADDRESS,
+  SwPoolFormatId.COLL_TABLE_HDLN,
+  SwPoolFormatId.COLL_TABLE,
+  SwPoolFormatId.COLL_STANDARD,
+  SwPoolFormatId.COLL_TEXT,
+  SwPoolFormatId.COLL_HEADLINE1 - 1, // COLL_HEADLINE_BASE precedes the ten outline headings.
+  SwPoolFormatId.COLL_HEADLINE1,
+  SwPoolFormatId.COLL_HEADLINE1 + 1,
+  SwPoolFormatId.COLL_HEADLINE1 + 2,
+  SwPoolFormatId.COLL_HEADLINE1 + 3,
+  SwPoolFormatId.COLL_HEADLINE1 + 4,
+  SwPoolFormatId.COLL_HEADLINE1 + 5,
+  SwPoolFormatId.COLL_FOOTNOTE,
+  SwPoolFormatId.COLL_ENDNOTE,
+]);
+
+/** Resolves paragraph pool metadata without constructing a style. @param doc - Document pool. @param name - Exact style label. @returns Physical or virtual pool identity. */
+function getParagraphStylePoolId(doc: SwDoc, name: string): number | undefined {
+  const physical = doc.FindTextFormatCollByName(name);
+  if (physical) return physical.GetPoolFormatId();
+  const id = findParagraphStyle(doc, name);
+  return id === undefined ? undefined : getWriterParagraphStyleDefinition(id)?.poolId;
+}
+
+/** Checks the original paragraph style-sheet category mask. @param doc - Document pool. @param name - Exact style label. @param filter - Original category. @returns Whether the represented owner belongs to the category. */
+function matchesParagraphCategory(doc: SwDoc, name: string, filter: Search): boolean {
+  if (filter === Search.Auto) return doc.FindTextFormatCollByName(name) !== undefined;
+  const poolId = getParagraphStylePoolId(doc, name);
+  if (filter === Search.SwCondColl)
+    return (
+      poolId === SwPoolFormatId.COLL_TEXT ||
+      doc.FindTextFormatCollByName(name)?.Which() === RES_CONDTXTFMTCOLL
+    );
+  if (poolId === undefined) return false;
+  const range = poolId & COLL_GET_RANGE_BITS;
+  if (filter === Search.SwHtml) return range === 6 << 11 || mappedHtmlParagraphStyles.has(poolId);
+  return paragraphCategoryRanges.get(filter) === range;
+}
+
+/** Checks a candidate against StyleList masks; tree candidates retain hidden structural ancestors for pruning after parent links are resolved. @param doc - Current document. @param family - Native family. @param name - UI name. @param filters - Active flags for this family. @param hierarchical - Whether to admit hidden structural entries. @returns Whether the row belongs to the candidate set. */
 export function matchesStyleListFilters(
   doc: SwDoc,
   family: Family,
   name: string,
   filters: ReadonlySet<Search>,
+  hierarchical = false,
 ): boolean {
   const hiddenSelected = filters.has(Search.Hidden);
-  const appliedSelected = filters.has(Search.Used);
-  const { hidden, used, custom } = getStyleListFlags(doc, family, name, appliedSelected);
-  if (hiddenSelected && filters.size === 1) return hidden;
-  if (hidden && !hiddenSelected) return false;
-  return (
-    filters.has(Search.AllVisible) ||
-    (filters.has(Search.UserDefined) && custom) ||
-    (appliedSelected && (used || (family === Family.Char && name === noCharacterStyle)))
+  const paragraph = family === Family.Para;
+  const htmlMode = paragraph && doc.GetDocumentSettingManager().get("HTML_MODE");
+  const { hidden, used, custom } = getStyleListFlags(
+    doc,
+    family,
+    name,
+    filters.has(Search.Used) || ((hiddenSelected || hierarchical) && filters.has(Search.Auto)),
   );
+  if (hiddenSelected && filters.size === 1) {
+    if (!htmlMode) return hidden;
+    // Writer/Web remaps the paragraph mask, while the pool still enumerates HTML builtins as hidden-only.
+    const physical = doc.FindTextFormatCollByName(name);
+    const mapped = getParagraphStylePoolId(doc, name);
+    return (
+      (physical !== undefined && matchesParagraphCategory(doc, name, Search.SwHtml)) ||
+      (mapped !== undefined && mappedHtmlParagraphStyles.has(mapped))
+    );
+  }
+  if (hidden && !hiddenSelected && !hierarchical) return false;
+  for (const mask of filters) {
+    if (mask === Search.AllVisible) {
+      if (!htmlMode || custom || matchesParagraphCategory(doc, name, Search.SwHtml)) return true;
+    } else if (mask === Search.UserDefined) {
+      if (custom) return true;
+    } else if (mask === Search.Used) {
+      if (used || (family === Family.Char && name === noCharacterStyle)) return true;
+      if (
+        htmlMode &&
+        !hidden &&
+        doc.FindTextFormatCollByName(name) &&
+        matchesParagraphCategory(doc, name, Search.SwHtml)
+      )
+        return true;
+    } else if (paragraph && mask !== Search.Hidden) {
+      // Automatic uses physical styles in Writer and switches to the HTML category in Writer/Web.
+      if (mask === Search.Auto && hidden && !used) continue;
+      const category = htmlMode && mask !== Search.SwCondColl ? Search.SwHtml : mask;
+      if (matchesParagraphCategory(doc, name, category)) return true;
+    }
+  }
+  return false;
+}
+
+/** Original GetParent query without materializing lazy pool styles. @param doc - Actual document. @param family - Native family. @param name - Exact style label. @returns Parent label when the style has an exposed parent. */
+export function getStyleListParent(doc: SwDoc, family: Family, name: string): string | undefined {
+  if (family === Family.Para) {
+    const physical = doc.FindTextFormatCollByName(name);
+    if (physical) return physical.DerivedFrom()?.GetName();
+    const id = findParagraphStyle(doc, name);
+    const parentId = id === undefined ? undefined : getWriterParagraphStyleDefinition(id)?.parentId;
+    if (parentId === undefined) return undefined;
+    const parent = doc.FindTextFormatColl(parentId);
+    const definition = getWriterParagraphStyleDefinition(parentId);
+    return (
+      parent?.GetName() ??
+      (definition === undefined
+        ? undefined
+        : SwStyleNameMapper.GetUIName(definition.poolId, definition.name))
+    );
+  }
+  const format =
+    family === Family.Char
+      ? doc.FindCharFormatByName(name)
+      : family === Family.Frame
+        ? doc.FindFrameFormatByName(name)
+        : undefined;
+  const parent = format?.DerivedFrom();
+  return parent && !parent.IsDefault() ? parent.GetName() : undefined;
+}
+
+/** One filtered style-tree row and its directly derived styles. */
+export interface WriterStyleTreeEntry {
+  readonly name: string;
+  readonly hidden: boolean;
+  readonly children: WriterStyleTreeEntry[];
+}
+
+/** Arranges matching styles under their original parents and prunes hidden leaves. @param doc - Actual document. @param family - Native family. @param sorted - Candidate labels in sidebar order. @param showHidden - Whether the Hidden filter was selected. @returns Ordered root rows. */
+export function makeStyleListTree(
+  doc: SwDoc,
+  family: Family,
+  sorted: readonly string[],
+  showHidden: boolean,
+): readonly WriterStyleTreeEntry[] {
+  const entries = new Map<string, WriterStyleTreeEntry>();
+  for (const name of sorted) {
+    entries.set(name, {
+      name,
+      hidden: getStyleListFlags(doc, family, name, false).hidden,
+      children: [],
+    });
+  }
+  const roots: WriterStyleTreeEntry[] = [];
+  for (const entry of entries.values()) {
+    const parent = getStyleListParent(doc, family, entry.name);
+    (parent === undefined ? roots : (entries.get(parent)?.children ?? roots)).push(entry);
+  }
+  if (!showHidden) pruneHiddenStyleLeaves(roots);
+  return roots;
+}
+
+/** Removes hidden entries only after checking whether they still have visible descendants. @param entries - Mutable sibling list. @returns Nothing. */
+function pruneHiddenStyleLeaves(entries: WriterStyleTreeEntry[]): void {
+  for (let index = entries.length - 1; index >= 0; index--) {
+    const entry = entries[index];
+    if (!entry) continue;
+    pruneHiddenStyleLeaves(entry.children);
+    if (entry.hidden && entry.children.length === 0) entries.splice(index, 1);
+  }
 }
 
 /** Copies root-first parent items before child overrides, leaving no temporary-parent references. @param format - Actual native format owner. @returns Independent flattened item set. */

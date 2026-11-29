@@ -34,7 +34,7 @@ import { writeOdtDocument } from "../../filter/xml/wrtxml";
 import { readOdtDocument } from "../../filter/xml/swxml";
 import { SwView } from "../uiview/view";
 import { SwDocShell } from "./docsh";
-import { matchesStyleListFilters } from "./docstyle";
+import { getStyleListParent, makeStyleListTree, matchesStyleListFilters } from "./docstyle";
 import { SfxStyleSearchBits } from "../../../../svl/inc/style-values";
 
 const metadata = createDocument({ id: "style-owner", suiteId: "writer", title: "Styles" });
@@ -768,4 +768,63 @@ it("extends Custom Styles to include its hidden styles when both filters are sel
   expect(matchesStyleListFilters(doc, 2, hidden.GetName(), customAndHidden)).toBe(true);
   expect(matchesStyleListFilters(doc, 2, builtin.GetName(), customAndHidden)).toBe(false);
   expect(matchesStyleListFilters(doc, 2, hidden.GetName(), customOnly)).toBe(false);
+});
+
+it("checks physical and pool paragraph styles against the original category masks", /** Verifies lazy category admission and source-mapped HTML and conditional entries. @returns Nothing. */ () => {
+  const { owner } = fixture();
+  const doc = owner.GetDoc();
+  for (const [name, mask, expected] of [
+    ["Heading 6", SfxStyleSearchBits.SwChapter, true],
+    ["Heading 6", SfxStyleSearchBits.SwHtml, true],
+    ["Heading 7", SfxStyleSearchBits.SwHtml, false],
+    ["Heading 6", SfxStyleSearchBits.SwText, false],
+    ["Body Text", SfxStyleSearchBits.SwText, true],
+    ["Body Text", SfxStyleSearchBits.SwCondColl, true],
+    ["Block Quotation", SfxStyleSearchBits.SwHtml, true],
+    ["Footnote", SfxStyleSearchBits.SwExtra, true],
+    ["Heading 6", SfxStyleSearchBits.Auto, false],
+  ] as const) {
+    expect(matchesStyleListFilters(doc, 2, name, new Set([mask])), name).toBe(expected);
+  }
+  expect(doc.FindTextFormatColl("heading-6")).toBeUndefined();
+  doc.GetTextFormatColl("heading-6");
+  expect(matchesStyleListFilters(doc, 2, "Heading 6", new Set([SfxStyleSearchBits.Auto]))).toBe(
+    true,
+  );
+
+  const customListStyle = doc.MakeTextFormatColl("Imported list style");
+  customListStyle.SetPoolFormatId(SwPoolFormatId.COLL_LISTS_BEGIN);
+  expect(
+    matchesStyleListFilters(doc, 2, "Imported list style", new Set([SfxStyleSearchBits.SwList])),
+  ).toBe(true);
+  doc.GetDocumentSettingManager().set("HTML_MODE", true);
+  expect(
+    matchesStyleListFilters(doc, 2, "Block Quotation", new Set([SfxStyleSearchBits.SwChapter])),
+  ).toBe(true);
+  expect(
+    matchesStyleListFilters(doc, 2, "Heading 7", new Set([SfxStyleSearchBits.SwChapter])),
+  ).toBe(false);
+});
+
+it("uses the live format parent and prunes only hidden leaves from the style hierarchy", /** Checks virtual parent lookup, renamed physical parents, hidden branches and orphan roots. @returns Nothing. */ () => {
+  const { owner } = fixture();
+  const doc = owner.GetDoc();
+  expect(getStyleListParent(doc, 2, "Heading 1")).toBe("Heading");
+  expect(doc.FindTextFormatColl("heading")).toBeUndefined();
+  const heading = doc.GetTextFormatColl("heading");
+  heading.SetFormatName("Renamed Heading");
+  heading.SetHidden(true);
+  expect(getStyleListParent(doc, 2, "Heading 1")).toBe("Renamed Heading");
+  const unused = doc.GetTextFormatColl("heading-2");
+  unused.SetHidden(true);
+  const names = ["Heading 1", "Heading 2", "Renamed Heading"];
+  expect(makeStyleListTree(doc, 2, names, false)).toEqual([
+    {
+      name: "Renamed Heading",
+      hidden: true,
+      children: [{ name: "Heading 1", hidden: false, children: [] }],
+    },
+  ]);
+  expect(makeStyleListTree(doc, 2, names, true)[0]?.children).toHaveLength(2);
+  expect(makeStyleListTree(doc, 2, ["Heading 1"], false)[0]?.name).toBe("Heading 1");
 });
