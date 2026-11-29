@@ -1,6 +1,5 @@
-/** @fileoverview Presents the represented controls of Writer's frame Position and Size and Options pages. */
+/** @fileoverview Presents the represented controls of Writer's frame Position and Size page. */
 import { useId } from "react";
-import { SvxFrameDirection as D } from "../../../editeng/inc/frmdir";
 import { HoriOrientation as H } from "../../../offapi/com/sun/star/text/HoriOrientation";
 import { RelOrientation as R } from "../../../offapi/com/sun/star/text/RelOrientation";
 import { VertOrientation as V } from "../../../offapi/com/sun/star/text/VertOrientation";
@@ -30,13 +29,6 @@ const protections = [
   ["protectPosition", "Position"],
   ["protectSize", "Size"],
 ] as const;
-const directions: Labels = [
-  [D.Horizontal_LR_TB, "Left-to-right (horizontal)"],
-  [D.Horizontal_RL_TB, "Right-to-left (horizontal)"],
-  [D.Vertical_RL_TB, "Right-to-left (vertical)"],
-  [D.Vertical_LR_TB, "Left-to-right (vertical)"],
-  [D.Environment, "Use superordinate object settings"],
-];
 const horizontal: Labels = [
   [H.LEFT, "Left"],
   [H.CENTER, "Center"],
@@ -408,30 +400,8 @@ export function WriterFramePositionPage({
   );
 }
 
-/** Shows the represented text direction setting from the native Options Properties group. @param props - Editable native frame state. @returns Frame Options controls. */
-export function WriterFrameOptionsPage({
-  value,
-  change,
-}: Pick<FramePageProps, "value" | "change">): React.JSX.Element {
-  return (
-    <fieldset className="rounded border p-3 text-sm">
-      <legend className="font-semibold">Properties</legend>
-      <FrameSelect
-        label="Text direction"
-        options={directions}
-        value={value.direction}
-        onChange={
-          /** Selects the pooled native frame direction. @param next - Direction. @returns Nothing. */ (
-            next,
-          ) => change({ direction: next as D })
-        }
-      />
-    </fieldset>
-  );
-}
-
 /** Reads one source combo using its original numeric IDs. @param props - Native selection and choices. @returns Labeled choice. */
-function FrameSelect({
+export function FrameSelect({
   label,
   options,
   value,

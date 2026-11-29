@@ -22,7 +22,8 @@ import { FillWrapItemSet, ResetWrapPage } from "../../source/ui/frmdlg/wrap";
 import { bitmapFillStyle } from "../editor/page-background";
 import { WriterDialogHeader } from "./WriterDialogHeader";
 import { WriterFrameBorderPage } from "./WriterFrameBorderPage";
-import { WriterFramePositionPage, WriterFrameOptionsPage } from "./WriterFramePositionPage";
+import { WriterFramePositionPage } from "./WriterFramePositionPage";
+import { WriterFrameOptionsPage } from "./WriterFrameOptionsPage";
 import { WriterFrameWrapPage } from "./WriterFrameWrapDialog";
 
 const pages = [
@@ -129,8 +130,11 @@ export function WriterFramePropertiesDialog({
       setTransparency(new SvxTransparenceTabPage(input.attributes, true));
     else {
       const original = ResetFramePage(input);
-      if (page === "options") change({ direction: original.direction });
-      else setDraft({ ...original, direction: draft.direction });
+      const { frameName, print, contentAlignment, direction } =
+        page === "options" ? original : draft;
+      const options = { frameName, print, contentAlignment, direction };
+      if (page === "options") change(options);
+      else setDraft({ ...original, ...options });
     }
     resetControls(resetKey + 1);
   }
@@ -180,7 +184,11 @@ export function WriterFramePropertiesDialog({
             } finally {
               wrapItems?.Dispose();
             }
-            onSubmit({ attributes, anchor: draft.anchor });
+            onSubmit({
+              attributes,
+              anchor: draft.anchor,
+              ...(draft.frameName === input.frameName ? {} : { frameName: draft.frameName }),
+            });
           }
         }
       >
@@ -248,7 +256,9 @@ export function WriterFramePropertiesDialog({
               change={change}
             />
           )}
-          {page === "options" && <WriterFrameOptionsPage value={draft} change={change} />}
+          {page === "options" && (
+            <WriterFrameOptionsPage input={input} value={draft} change={change} />
+          )}
           {page === "wrap" && (
             <WriterFrameWrapPage
               input={wrapInput}

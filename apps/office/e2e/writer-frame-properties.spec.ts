@@ -4,6 +4,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { SfxItemSet } from "../src/svl/inc/itemset";
 import { RndStdIds } from "../src/svx/inc/swframetypes";
 import { SwFormatAnchor } from "../src/sw/inc/fmtanchr";
+import { SwFormatFrameSize, SwFrameSize } from "../src/sw/inc/fmtfsize";
 import { aFrameFormatSetRange } from "../src/sw/source/core/bastyp/init";
 import { SwPosition } from "../src/sw/source/core/crsr/pam";
 import { MakeFlySection } from "../src/sw/source/core/doc/doclay";
@@ -429,4 +430,96 @@ test("Writer selects the Page anchor and page-specific geometry in the Frame dia
   const toolbar = page.getByRole("toolbar", { name: "Writer standard toolbar" });
   await toolbar.getByRole("button", { name: "Undo", exact: true }).click();
   await expect(frame).toHaveAttribute("data-writer-fly-anchor-page", "1");
+});
+
+test("Writer Options aligns frame text, controls print visibility and renames the frame", /** Exercises the actual Options tab and browser print media. @param fixtures - Browser fixtures. @param fixtures.page - Chromium editor. @returns Completion. */ async ({
+  page,
+}) => {
+  const doc = new SwDoc();
+  const paragraph = doc.paragraphs[0];
+  if (!paragraph) throw new Error("Missing fixture body.");
+  const point = new SwPosition(paragraph);
+  const items = new SfxItemSet(doc.GetAttrPool(), aFrameFormatSetRange);
+  let bytes: Uint8Array;
+  try {
+    items.Put(new SwFormatFrameSize(SwFrameSize.Fixed, 2700, 2400), true);
+    const frame = MakeFlySection(doc, RndStdIds.FLY_AT_PARA, point, items);
+    const start = frame.GetContent().GetContentIdx()?.GetNode();
+    const text =
+      start &&
+      doc
+        .GetNodes()
+        .at(start.GetIndex() + 1)
+        .GetTextNode();
+    if (!text) throw new Error("Missing fixture frame text.");
+    text.SetText("Align this text");
+    bytes = await writeOdtDocument(doc, { title: "Frame Options" });
+  } finally {
+    items.Dispose();
+    point.Dispose();
+    doc.Dispose();
+  }
+  await page.goto("/writer");
+  await page.getByRole("button", { name: "Open", exact: true }).click();
+  await page.getByRole("tab", { name: "On computer" }).click();
+  await page.getByLabel("Browse").setInputFiles({
+    buffer: Buffer.from(bytes),
+    mimeType: "application/vnd.oasis.opendocument.text",
+    name: "frame-options.odt",
+  });
+  const frame = page.locator("[data-writer-fly-frame]");
+  await expect(frame).toHaveText("Align this text");
+  const name = await frame.getAttribute("data-writer-fly-frame");
+  await page.keyboard.press("F5");
+  const navigator = page.getByRole("dialog", { name: "Navigator", exact: true });
+
+  const dialog = page.getByRole("dialog", { name: "Frame", exact: true });
+  /** Opens the original selected frame's Options page. @returns Completion. */
+  async function openOptions(): Promise<void> {
+    await navigator.getByRole("treeitem", { name: name ?? "", exact: true }).dblclick();
+    await expect(frame).toHaveAttribute("data-writer-object-selected", "");
+    await page.keyboard.press("Shift+F10");
+    await page
+      .getByRole("menu", { name: "Writer context menu" })
+      .getByRole("menuitem", { name: /^Properties/ })
+      .click({ timeout: 10_000 });
+    await dialog.getByRole("tab", { name: "Options", exact: true }).click();
+  }
+
+  /** Resolves the actual top gap between the text and the painted frame. @returns Offset in pixels. */
+  async function contentTop(): Promise<number> {
+    const box = await frame.boundingBox();
+    const content = await frame.getByText("Align this text", { exact: true }).boundingBox();
+    if (!box || !content) throw new Error("Missing frame geometry.");
+    return content.y - box.y;
+  }
+
+  await openOptions();
+  await expect(dialog.getByRole("textbox", { name: "Name", exact: true })).toHaveValue(name ?? "");
+  const top = await contentTop();
+  await dialog
+    .getByRole("combobox", { name: "Vertical alignment", exact: true })
+    .selectOption({ label: "Bottom" });
+  await dialog.getByRole("checkbox", { name: "Print", exact: true }).uncheck();
+  await dialog.getByRole("button", { name: "OK", exact: true }).click();
+  await expect.poll(contentTop).toBeGreaterThan(top + 80);
+  await expect(frame).toBeVisible();
+  await page.emulateMedia({ media: "print" });
+  await expect(frame).toBeHidden();
+  await page.emulateMedia({ media: "screen" });
+
+  const toolbar = page.getByRole("toolbar", { name: "Writer standard toolbar" });
+  await toolbar.getByRole("button", { name: "Undo", exact: true }).click();
+  await expect.poll(contentTop).toBeCloseTo(top, 0);
+  await toolbar.getByRole("button", { name: "Redo", exact: true }).click();
+  await expect.poll(contentTop).toBeGreaterThan(top + 80);
+
+  await openOptions();
+  await dialog.getByRole("textbox", { name: "Name", exact: true }).fill("Canceled name");
+  await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(frame).toHaveAttribute("data-writer-fly-frame", name ?? "");
+  await openOptions();
+  await dialog.getByRole("textbox", { name: "Name", exact: true }).fill("Edited frame");
+  await dialog.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(frame).toHaveAttribute("data-writer-fly-frame", "Edited frame");
 });

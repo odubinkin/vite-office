@@ -274,6 +274,7 @@ const entries: readonly (readonly [string, string, XMLToken])[] = [
   [ODF_NAMESPACES.loext, "rel-height-rel", XMLToken.LOEXT_REL_HEIGHT_REL],
   [ODF_NAMESPACES.style, "flow-with-text", XMLToken.STYLE_FLOW_WITH_TEXT],
   [ODF_NAMESPACES.draw, "flow-with-text", XMLToken.DRAW_FLOW_WITH_TEXT],
+  [ODF_NAMESPACES.draw, "textarea-vertical-align", XMLToken.DRAW_TEXTAREA_VERTICAL_ALIGN],
   [ODF_NAMESPACES.draw, "wrap-influence-on-position", XMLToken.DRAW_WRAP_INFLUENCE_ON_POSITION],
   [ODF_NAMESPACES.draw, "fill", XMLToken.DRAW_FILL],
   [ODF_NAMESPACES.draw, "fill-color", XMLToken.DRAW_FILL_COLOR],

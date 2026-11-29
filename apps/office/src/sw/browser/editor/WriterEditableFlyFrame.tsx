@@ -1,4 +1,5 @@
 /** @fileoverview Browser paint boundary for native content-anchored Writer text fly frames. */
+import { SdrTextVertAdjust as A } from "../../../svx/inc/sdtaitm";
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { HoriOrientation } from "../../../offapi/com/sun/star/text/HoriOrientation";
 import { WrapTextMode } from "../../../offapi/com/sun/star/text/WrapTextMode";
@@ -99,6 +100,9 @@ export function WriterEditableFlyFrame({
   const borders = writerFlyBorderStyle(format);
   const fill = writerFrameBackgroundStyle(format.GetAttrSet());
   const writing = browserFrameWritingMode(format);
+  const alignment = format.GetTextVertAdjust().GetValue();
+  const alignContent =
+    alignment === A.CENTER ? "safe center" : alignment === A.BOTTOM ? "safe end" : undefined;
   const inline = inlineMarker !== undefined;
   const anchor = format.GetAnchor();
   const atPage = anchor.GetAnchorId() === RndStdIds.FLY_AT_PAGE;
@@ -179,6 +183,7 @@ export function WriterEditableFlyFrame({
       ref={paint}
       contentEditable={inline || protectedContent || readOnly ? false : undefined}
       data-writer-fly-frame={format.GetName()}
+      data-writer-fly-no-print={format.GetPrint().GetValue() ? undefined : ""}
       data-writer-fly-follow={tableFrame && tableFrame.firstRow > 0 ? "" : undefined}
       data-writer-inline-text-frame={inline ? "" : undefined}
       data-writer-fly-fixed-height={
@@ -194,6 +199,7 @@ export function WriterEditableFlyFrame({
               boxSizing: "border-box",
               isolation: "isolate",
               ...writing,
+              alignContent,
               whiteSpace: "normal",
               textIndent: 0,
               width: autoWidth
@@ -216,6 +222,7 @@ export function WriterEditableFlyFrame({
               boxSizing: "border-box",
               isolation: "isolate",
               ...writing,
+              alignContent,
               padding: `${pad.top / 15}px ${pad.right / 15}px ${pad.bottom / 15}px ${pad.left / 15}px`,
               position: positioned ? "absolute" : "relative",
               top: tableFrame ? undefined : top / 15,

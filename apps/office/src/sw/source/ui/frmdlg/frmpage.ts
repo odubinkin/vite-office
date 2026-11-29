@@ -1,4 +1,6 @@
 /** @fileoverview Pooled exchange for the represented Writer Frame Position and Size and Options pages. */
+import { SvxPrintItem } from "../../../../editeng/inc/prntitem";
+import { SdrTextVertAdjust, SdrTextVertAdjustItem } from "../../../../svx/inc/sdtaitm";
 import type { SvxFrameDirection } from "../../../../editeng/inc/frmdir";
 import type { SvxFrameDirectionItem } from "../../../../editeng/inc/frmdiritem";
 import type { SvxProtectItem } from "../../../../editeng/source/items/frmitems";
@@ -17,6 +19,8 @@ import {
   RES_FRM_SIZE,
   RES_HORI_ORIENT,
   RES_PROTECT,
+  RES_PRINT,
+  RES_TEXT_VERT_ADJUST,
   RES_VERT_ORIENT,
 } from "../../../inc/hintids";
 import { GetFlySingleTable } from "../../core/layout/flycnt";
@@ -27,6 +31,7 @@ import { CreateWrapPageInputFromSet, type SwWrapPageInput } from "./wrap";
 /** Effective native format and layout context captured by the issuing shell. */
 export interface SwFramePageInput {
   readonly attributes: SfxItemSet;
+  readonly frameName: string;
   readonly wrap: SwWrapPageInput;
   readonly anchor: RndStdIds;
   readonly canAnchorToFrame: boolean;
@@ -40,6 +45,9 @@ export interface SwFramePageInput {
 /** Editable represented controls from the native type and options pages. */
 export interface SwFramePageValues {
   readonly anchor: RndStdIds;
+  readonly frameName: string;
+  readonly print: boolean;
+  readonly contentAlignment: SdrTextVertAdjust;
   readonly width: number;
   readonly height: number;
   readonly widthType: SwFrameSize;
@@ -75,10 +83,11 @@ export function CreateFramePageInput(
     canAnchorToFrame,
     format.GetDoc().GetDocumentSettingManager().get("HTML_MODE"),
     GetFlySingleTable(format) !== undefined,
+    format.GetName(),
   );
 }
 
-/** Builds the shared dialog input from frame items and anchor context. @param set - Effective native attributes. @param anchor - Dialog anchor selection. @param page - Original anchor page. @param canAnchorToFrame - Whether a containing fly exists. @param htmlMode - HTML document mode. @param showFlySplit - Whether the frame contains or will receive only one table. @returns Owned page input. */
+/** Builds the shared dialog input from frame items and anchor context. @param set - Effective native attributes. @param anchor - Dialog anchor selection. @param page - Original anchor page. @param canAnchorToFrame - Whether a containing fly exists. @param htmlMode - HTML document mode. @param showFlySplit - Whether the frame contains or will receive only one table. @param frameName - Current or proposed name. @returns Owned page input. */
 export function CreateFramePageInputFromSet(
   set: SfxItemSet,
   anchor: RndStdIds,
@@ -86,9 +95,11 @@ export function CreateFramePageInputFromSet(
   canAnchorToFrame: boolean,
   htmlMode: boolean,
   showFlySplit = false,
+  frameName = "",
 ): SwFramePageInput {
   return {
     attributes: set.Clone(),
+    frameName,
     wrap: CreateWrapPageInputFromSet(set, anchor, false, htmlMode, page),
     anchor,
     canAnchorToFrame,
@@ -142,7 +153,11 @@ export function ResetFramePage(input: SwFramePageInput): SwFramePageValues {
   const horizontal = set.Get(RES_HORI_ORIENT) as SwFormatHoriOrient;
   const vertical = set.Get(RES_VERT_ORIENT) as SwFormatVertOrient;
   const protection = set.Get(RES_PROTECT) as SvxProtectItem;
+  const alignment = (set.Get(RES_TEXT_VERT_ADJUST) as SdrTextVertAdjustItem).GetValue();
   const values: SwFramePageValues = {
+    frameName: input.frameName,
+    print: (set.Get(RES_PRINT) as SvxPrintItem).GetValue(),
+    contentAlignment: alignment === SdrTextVertAdjust.BLOCK ? SdrTextVertAdjust.CENTER : alignment,
     anchor: input.anchor,
     width: size.GetWidth(),
     height: size.GetHeight(),
@@ -220,6 +235,9 @@ export function FillFramePageItemSet(
   }
   put(horizontal);
   put(vertical);
+  if (!input.wrap.htmlMode) put(new SvxPrintItem(RES_PRINT, values.print));
+  if (values.contentAlignment !== original.contentAlignment)
+    put(new SdrTextVertAdjustItem(values.contentAlignment, RES_TEXT_VERT_ADJUST));
   if (input.showFlySplit) put(new SwFormatFlySplit(values.flySplit));
   const protection = (set.Get(RES_PROTECT) as SvxProtectItem).Clone();
   protection.SetContentProtect(values.protectContent);

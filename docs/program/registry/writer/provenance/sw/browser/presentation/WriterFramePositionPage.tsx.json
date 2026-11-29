@@ -5,24 +5,20 @@
     "classification": "browser-adaptation",
     "status": "local-only",
     "localPath": "apps/office/src/sw/browser/presentation/WriterFramePositionPage.tsx",
-    "rationale": "Presents represented native Size, Anchor, Protect, Position, and text-direction controls in the browser notebook.",
+    "rationale": "Presents native Size, Anchor, Protect and Position controls in the browser notebook.",
     "responsibilities": [
-      "Presents represented native Size, Anchor, Protect, Position, and text-direction controls in the browser notebook.",
+      "Presents native Size, Anchor, Protect and Position controls in the browser notebook.",
       "Presents the source page-anchor radio and the page relation controls."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
-      "rationale": "Presents represented native Size, Anchor, Protect, Position, and text-direction controls in the browser notebook."
+      "rationale": "Presents native Size, Anchor, Protect and Position controls in the browser notebook."
     },
     "evidence": {
       "local": [
         {
           "path": "apps/office/src/sw/browser/presentation/WriterFramePositionPage.tsx",
           "marker": "WriterFramePositionPage"
-        },
-        {
-          "path": "apps/office/src/sw/browser/presentation/WriterFramePositionPage.tsx",
-          "marker": "WriterFrameOptionsPage"
         },
         {
           "path": "apps/office/e2e/writer-frame-properties.spec.ts",

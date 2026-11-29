@@ -1,0 +1,33 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/browser/presentation/WriterFrameOptionsPage.tsx",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "editing-view",
+    "capabilityIds": [
+      "CAP-0112"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sw/browser/presentation/WriterFrameOptionsPage.tsx#WriterFrameOptionsPage",
+        "apps/office/e2e/writer-frame-properties.spec.ts#Writer Options aligns frame text",
+        "vendor/libreoffice-reference/sw/uiconfig/swriter/ui/frmaddpage.ui#id=\"vertalign\""
+      ],
+      "justification": "Presents frame name, vertical content alignment, Print and text direction in LibreOffice Options group order.",
+      "knownViolations": [],
+      "localSymbols": [
+        "WriterFrameOptionsPage"
+      ],
+      "sourceResponsibility": "browser-owned",
+      "upstreamFile": null,
+      "upstreamSymbols": []
+    }
+  }
+}

@@ -1,4 +1,6 @@
 /** @fileoverview Writer native frame properties and fly text cursor at the shared ODF SAX boundary. */
+import { SvxPrintItem } from "../../../../editeng/inc/prntitem";
+import { SdrTextVertAdjust, SdrTextVertAdjustItem } from "../../../../svx/inc/sdtaitm";
 import { Graphic } from "../../../../vcl/source/gdi/graph";
 import { Size } from "../../../../tools/inc/gen";
 import { SvxOpaqueItem } from "../../../../editeng/inc/opaqitem";
@@ -26,6 +28,8 @@ import {
   RES_OPAQUE,
   RES_PROTECT,
   RES_SHADOW,
+  RES_PRINT,
+  RES_TEXT_VERT_ADJUST,
   RES_WRAP_INFLUENCE_ON_OBJPOS,
 } from "../../../inc/hintids";
 import { SvxIndentValue, SvxLRSpaceItem } from "../../../../editeng/inc/lrspitem";
@@ -148,6 +152,14 @@ function importFrame(
         style.verticalRelation ?? vertical.GetRelationOrient(),
       ),
     );
+    if (style.print !== undefined) put(new SvxPrintItem(RES_PRINT, style.print));
+    if (style.contentAlignment !== undefined)
+      put(
+        new SdrTextVertAdjustItem(
+          style.contentAlignment as SdrTextVertAdjust,
+          RES_TEXT_VERT_ADJUST,
+        ),
+      );
     if (style.wrap !== undefined || style.anchorOnly !== undefined) {
       const surround = defaults.GetSurround().Clone();
       if (style.wrap !== undefined) surround.SetSurround(style.wrap as WrapTextMode);
@@ -352,6 +364,10 @@ export function exportTextFrame(
       horizontalRelation: horizontal.GetRelationOrient(),
       toggle: horizontal.IsPosToggle(),
       vertical: vertical.GetVertOrient(),
+      print: items.GetItemIfSet(RES_PRINT, false) ? format.GetPrint().GetValue() : undefined,
+      contentAlignment: items.GetItemIfSet(RES_TEXT_VERT_ADJUST, false)
+        ? format.GetTextVertAdjust().GetValue()
+        : undefined,
       verticalRelation: vertical.GetRelationOrient(),
       wrap: wrap.GetSurround(),
       anchorOnly: wrap.IsAnchorOnly(),

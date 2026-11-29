@@ -606,6 +606,7 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
   return (
     <>
       <style media="print">
+        {"[data-writer-fly-no-print] { display: none !important; }"}
         {pages
           .map(
             /** map handles this value. @param page - Input 1. @param index - Input 2. @returns The result. */ (

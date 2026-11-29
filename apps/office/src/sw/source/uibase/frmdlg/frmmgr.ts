@@ -18,6 +18,7 @@ import { MINFLY } from "../../../inc/swtypes";
 import { getWriterCommandArguments, type WriterSlotHandler } from "../../../sdi/swriter";
 import { WRITER_COMMAND_IDS } from "../../../uiconfig/swriter/menubar/menubar-commands";
 import type { SwPosition } from "../../core/crsr/pam";
+import { SetFlyName } from "../../core/doc/docfly";
 import { isInProtectedTable } from "../../core/crsr/trvltbl";
 import type { SwTableNode } from "../../core/docnode/node";
 import type { SwTextNode } from "../../core/txtnode/ndtxt";
@@ -35,6 +36,7 @@ type FrameShell = Pick<
   | "GetCursor"
   | "GetDoc"
   | "GetDocShell"
+  | "GetSelectedFlyFrame"
   | "GetLayout"
   | "GetPhyPageNum"
   | "GetTableSel"
@@ -194,6 +196,7 @@ export function createInsertFrameSlot(
           canAnchorToFrame,
           htmlMode,
           tableFormat !== undefined,
+          doc.GetUniqueFrameName(),
         );
         const generation = shell.GetDocShell().GetContentGeneration();
         try {
@@ -213,13 +216,16 @@ export function createInsertFrameSlot(
             )
               return false;
             attributes.PutSet(result.attributes);
-            return insertFrame(
+            const inserted = insertFrame(
               shell,
               current,
               attributes,
               result.anchor,
               result.anchor === RndStdIds.FLY_AT_PAGE ? shell.GetPhyPageNum() || 1 : undefined,
             );
+            const frame = inserted ? shell.GetSelectedFlyFrame() : undefined;
+            if (frame && result.frameName !== undefined) SetFlyName(frame, result.frameName);
+            return inserted;
           } finally {
             result.attributes.Dispose();
           }

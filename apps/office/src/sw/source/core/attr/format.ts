@@ -2,6 +2,9 @@
  * @fileoverview Reimplements bounded SwFormat attribute ownership and derivation from pinned `sw/source/core/attr/format.cxx`.
  */
 
+import type { SvxPrintItem } from "../../../../editeng/inc/prntitem";
+import type { SdrTextVertAdjustItem } from "../../../../svx/inc/sdtaitm";
+import { RES_PRINT, RES_TEXT_VERT_ADJUST } from "../../../inc/hintids";
 import type { SwFormatFlySplit } from "../../../inc/formatflysplit";
 import type { SwFormatFollowTextFlow } from "../../../inc/fmtfollowtextflow";
 import type { SwFormatWrapInfluenceOnObjPos } from "../../../inc/fmtwrapinfluenceonobjpos";
@@ -191,6 +194,16 @@ export class SwFormat extends BroadcastingModify {
   GetOpaque(searchInParent = true): SvxOpaqueItem {
     return this.attributeSet.GetOpaque(searchInParent);
   }
+  /** Reads the original frame Print item. @param searchInParent - Whether inherited attributes participate. @returns Actual native print flag. */
+  GetPrint(searchInParent = true): SvxPrintItem {
+    return this.attributeSet.Get(RES_PRINT, searchInParent) as SvxPrintItem;
+  }
+
+  /** Reads the original fly content alignment. @param searchInParent - Whether inherited attributes participate. @returns Actual native alignment. */
+  GetTextVertAdjust(searchInParent = true): SdrTextVertAdjustItem {
+    return this.attributeSet.Get(RES_TEXT_VERT_ADJUST, searchInParent) as SdrTextVertAdjustItem;
+  }
+
   /** Reads the effective original fly split item. @param searchInParent - Whether inherited attributes participate. @returns Actual native split item. */
   GetFlySplit(searchInParent = true): SwFormatFlySplit {
     return this.attributeSet.Get(RES_FLY_SPLIT, searchInParent) as SwFormatFlySplit;

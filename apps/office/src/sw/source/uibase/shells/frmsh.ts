@@ -13,6 +13,7 @@ import type { SwWrtShell } from "../wrtsh/wrtsh1";
 import type { WriterDialogController } from "../dialog/writer-dialog-controller";
 import { GetUnfloatFlySource } from "../../core/undo/undobj1";
 import { SwUndoUnfloatFly } from "../../core/undo/undel";
+import { SetFlyName } from "../../core/doc/docfly";
 import { CreateFramePageInput } from "../../ui/frmdlg/frmpage";
 import { CreateWrapPageInput } from "../../ui/frmdlg/wrap";
 
@@ -215,7 +216,16 @@ export function createFramePropertiesSlot(
               anchor.Dispose();
             }
           }
-          return result.attributes.Count() > 0 && shell.SetFlyFrameAttr(result.attributes);
+          return shell.RunNotificationTransaction(
+            /** Applies the pooled changes before the native fly name. @returns Whether anything changed. */
+            () => {
+              const changed =
+                result.attributes.Count() > 0 && shell.SetFlyFrameAttr(result.attributes);
+              const renamed =
+                result.frameName !== undefined && SetFlyName(format, result.frameName);
+              return changed || renamed;
+            },
+          );
         } finally {
           result.attributes.Dispose();
         }

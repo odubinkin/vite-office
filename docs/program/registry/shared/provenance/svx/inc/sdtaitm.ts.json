@@ -1,0 +1,40 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "status": "mapped",
+    "localPath": "apps/office/src/svx/inc/sdtaitm.ts",
+    "localSymbols": [
+      "SdrTextVertAdjustItem"
+    ],
+    "upstreamPath": "include/svx/sdtaitm.hxx",
+    "upstreamSymbols": [
+      "SdrTextVertAdjustItem"
+    ],
+    "preservedResponsibilities": [
+      "Preserves the native top default, writer-supplied WhichId, cloning and UNO enum marshalling."
+    ],
+    "omittedResponsibilities": [
+      "Native localized presentation remains outside this port."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/svx/inc/sdtaitm.ts",
+          "marker": "SdrTextVertAdjustItem"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/shells/native-frame-properties-dialog.test.ts",
+          "marker": "applies the native Print and content-alignment flags"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/include/svx/sdtaitm.hxx",
+          "marker": "SdrTextVertAdjustItem"
+        }
+      ]
+    }
+  }
+}

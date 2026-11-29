@@ -67,6 +67,17 @@ export function RenameFlyFormat(format: SwFlyFrameFormat, name: string): boolean
   );
 }
 
+/** Applies the original text fly naming rule, with an automatic name for empty or occupied input. @param format - Selected text fly. @param name - Authored name. @returns Whether the name changed. */
+export function SetFlyName(format: SwFlyFrameFormat, name: string): boolean {
+  if (name === format.GetName()) return false;
+  const document = format.GetDoc();
+  const actual =
+    !name || document.GetSpzFrameFormats().FindFormatByName(name)
+      ? document.GetUniqueFrameName()
+      : name;
+  return RenameFlyFormat(format, actual);
+}
+
 /** Applies admitted native fly frame items and captures the original format notification for history. @param format - Selected fly. @param items - Native frame attribute items. @returns Whether the format changed. */
 export function SetFlyFrameAttr(format: SwFlyFrameFormat, items: SfxItemSet): boolean {
   const document = format.GetDoc();

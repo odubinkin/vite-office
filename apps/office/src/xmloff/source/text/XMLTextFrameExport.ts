@@ -68,6 +68,11 @@ export function exportTextFrameStyle(frame: XMLTextFrameExportSource, styleName:
       exportTextConstant("verticalRelation", style.verticalRelation),
     ) +
     attribute("style:wrap", exportTextConstant("wrap", style.wrap)) +
+    attribute("style:print-content", style.print?.toString()) +
+    attribute(
+      "draw:textarea-vertical-align",
+      exportTextConstant("textVerticalAdjust", style.contentAlignment),
+    ) +
     attribute(
       "style:run-through",
       style.opaque === undefined ? undefined : style.opaque ? "foreground" : "background",

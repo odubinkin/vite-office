@@ -116,6 +116,8 @@ export interface SwTextShellTarget extends Pick<
   readonly IsTableMode: () => boolean;
   readonly GetDefaultFontFamily: () => string;
   readonly GetDefaultFontSizePt: () => number;
+  readonly GetSelectedFlyFrame: () =>
+    import("../../core/layout/atrfrm").SwFlyFrameFormat | undefined;
   readonly GetPhyPageNum: () => number;
   readonly GetDoc: () => import("../../core/doc/doc").SwDoc;
   readonly GetLineNumberInfo: () => SwLineNumberInfo;

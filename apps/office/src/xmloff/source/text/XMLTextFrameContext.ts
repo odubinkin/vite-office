@@ -35,6 +35,8 @@ export interface XMLTextFrameStyle
   readonly horizontalRelation?: number | undefined;
   readonly toggle?: boolean | undefined;
   readonly vertical?: number | undefined;
+  readonly print?: boolean | undefined;
+  readonly contentAlignment?: number | undefined;
   readonly verticalRelation?: number | undefined;
   readonly wrap?: number | undefined;
   readonly opaque?: boolean | undefined;
@@ -188,6 +190,11 @@ export class XMLTextFrameStyleContext extends SvXMLImportContext {
           ? undefined
           : ["from-inside", "inside", "outside"].includes(horizontal),
       vertical: importTextConstant("vertical", attrs.get(T.STYLE_VERTICAL_POS)),
+      print: boolean(attrs, T.STYLE_PRINT_CONTENT),
+      contentAlignment: importTextConstant(
+        "textVerticalAdjust",
+        attrs.get(T.DRAW_TEXTAREA_VERTICAL_ALIGN),
+      ),
       verticalRelation: importTextConstant("verticalRelation", attrs.get(T.STYLE_VERTICAL_REL)),
       wrap: importTextConstant("wrap", attrs.get(T.STYLE_WRAP)),
       opaque: opaque(attrs.get(T.STYLE_RUN_THROUGH)),

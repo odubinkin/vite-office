@@ -1,5 +1,6 @@
 /** @fileoverview Verifies native FrameDialog admission and one pooled format/anchor history action. */
 import { assert, expect, it } from "vitest";
+import { SdrTextVertAdjust as A } from "../../../../svx/inc/sdtaitm";
 import { SvxShadowLocation } from "../../../../editeng/inc/svxenum";
 import { SvxShadowItem } from "../../../../editeng/source/items/frmitems.shadow";
 import { SvxFrameDirection } from "../../../../editeng/inc/frmdir";
@@ -188,6 +189,83 @@ it("uses the physical frame page for native Page reanchoring, properties and del
     expect(doc.GetSpzFrameFormats().IsAlive(frame)).toBe(false);
   } finally {
     disposeDevice();
+    items.Dispose();
+    position.Dispose();
+    session.Close();
+  }
+});
+
+it("applies the native Print and content-alignment flags and resolves occupied frame names", /** Checks native defaults, attribute history, ODT, and the post-format name path. @returns Completion. */ async () => {
+  const session = createWriterDocumentSession();
+  const { view } = session;
+  const shell = view.GetWrtShell();
+  const doc = shell.GetDoc();
+  const position = new SwPosition(shell.GetActiveParagraph());
+  const items = new SfxItemSet(doc.GetAttrPool(), aFrameFormatSetRange);
+  const dialogs = view.GetDialogController();
+  try {
+    const insert = view.Execute(WRITER_COMMAND_IDS.insertFrame);
+    assert(insert.status === "executed");
+    const newFrame = dialogs.GetSnapshot();
+    assert(newFrame?.request.kind === "frame-properties");
+    expect(ResetFramePage(newFrame.request.input)).toMatchObject({
+      frameName: "Frame1",
+      print: true,
+      contentAlignment: A.TOP,
+    });
+    dialogs.Cancel(newFrame.id);
+    await expect(insert.value).resolves.toBe(false);
+
+    const frame = MakeFlySection(doc, RndStdIds.FLY_AT_PARA, position, items);
+    const other = MakeFlySection(doc, RndStdIds.FLY_AT_PARA, position, items);
+    expect(shell.GotoFly(frame)).toBe(true);
+    const request = view.Execute(WRITER_COMMAND_IDS.frameDialog);
+    assert(request.status === "executed");
+    const pending = dialogs.GetSnapshot();
+    assert(pending?.request.kind === "frame-properties");
+    const input = pending.request.input;
+    const draft = { ...ResetFramePage(input), print: false, contentAlignment: A.BOTTOM };
+    FillFramePageItemSet(input, draft, items);
+    dialogs.Complete(pending.id, { attributes: items.Clone(), anchor: draft.anchor });
+    await expect(request.value).resolves.toBe(true);
+    expect(frame.GetPrint().GetValue()).toBe(false);
+    expect(frame.GetTextVertAdjust().GetValue()).toBe(A.BOTTOM);
+    expect(shell.Undo()).toBe(true);
+    expect(frame.GetPrint().GetValue()).toBe(true);
+    expect(frame.GetTextVertAdjust().GetValue()).toBe(A.TOP);
+    expect(shell.Redo()).toBe(true);
+
+    const metadata = { title: "Frame options" };
+    const reopened = (await readOdtDocument(await writeOdtDocument(doc, metadata), metadata))
+      .document;
+    try {
+      const saved = reopened.GetSpzFrameFormats().FindFormatByName(frame.GetName());
+      assert(saved instanceof SwFlyFrameFormat);
+      expect(saved.GetPrint().GetValue()).toBe(false);
+      expect(saved.GetTextVertAdjust().GetValue()).toBe(A.BOTTOM);
+    } finally {
+      reopened.Dispose();
+    }
+
+    const name = view.Execute(WRITER_COMMAND_IDS.frameDialog);
+    assert(name.status === "executed");
+    const nameRequest = dialogs.GetSnapshot();
+    assert(nameRequest?.request.kind === "frame-properties");
+    const history = doc.GetUndoManager().GetUndoActionCount();
+    dialogs.Complete(nameRequest.id, {
+      attributes: items.Clone(false),
+      anchor: RndStdIds.FLY_AT_PARA,
+      frameName: other.GetName(),
+    });
+    await expect(name.value).resolves.toBe(true);
+    expect(frame.GetName()).toBe("Frame3");
+    expect(doc.GetSpzFrameFormats().FindFormatByName("Frame3")).toBe(frame);
+    expect(doc.GetUndoManager().GetUndoActionCount()).toBe(history);
+    expect(shell.Undo()).toBe(true);
+    expect(frame.GetName()).toBe("Frame3");
+    expect(frame.GetPrint().GetValue()).toBe(false);
+    expect(frame.GetTextVertAdjust().GetValue()).toBe(A.BOTTOM);
+  } finally {
     items.Dispose();
     position.Dispose();
     session.Close();

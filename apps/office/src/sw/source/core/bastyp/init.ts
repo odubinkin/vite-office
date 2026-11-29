@@ -1,4 +1,6 @@
 /** @fileoverview Native module-global static Writer defaults from pinned bastyp/init.cxx, limited to represented item classes. */
+import { SvxPrintItem } from "../../../../editeng/inc/prntitem";
+import { SdrTextVertAdjust, SdrTextVertAdjustItem } from "../../../../svx/inc/sdtaitm";
 import {
   SvxAutoFrameDirectionItem,
   SvxHyphenZoneItem,
@@ -47,6 +49,8 @@ import { SvxOpaqueItem } from "../../../../editeng/inc/opaqitem";
 import type { WhichRangesContainer } from "../../../../svl/inc/whichranges";
 import {
   RES_OPAQUE,
+  RES_PRINT,
+  RES_TEXT_VERT_ADJUST,
   RES_FRMATR_BEGIN,
   RES_FRMATR_END,
   RES_UNKNOWNATR_BEGIN,
@@ -256,6 +260,8 @@ class ItemInfoPackageSwAttributes extends ItemInfoPackage {
     add(new SvxFrameDirectionItem(SvxFrameDirection.Environment, RES_FRAMEDIR));
     add(new SwFormatFillOrder());
     add(new SvxOpaqueItem(RES_OPAQUE));
+    add(new SvxPrintItem(RES_PRINT));
+    add(new SdrTextVertAdjustItem(SdrTextVertAdjust.TOP, RES_TEXT_VERT_ADJUST));
     add(new SwFormatContent());
     add(new SwFormatHeader());
     add(new SwFormatFooter());

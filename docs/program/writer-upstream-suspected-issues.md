@@ -6757,3 +6757,19 @@ for its supported single-paragraph transfer.
 - [Original drawn anchor and offsets](../../vendor/libreoffice-reference/sw/source/core/frmedt/feshview.cxx#L2032)
 - [Original post-transfer reanchor](../../vendor/libreoffice-reference/sw/source/core/frmedt/fefly1.cxx#L892)
 - [Portable two-paragraph regression](../../apps/office/src/sw/source/uibase/shells/native-insert-frame-dialog.test.ts)
+
+### WRITER-802 — Renaming a frame can leave its earlier formatting Undo without a target
+
+The selected-frame dialog applies the pooled attributes before
+`SwFlyFrameAttrMgr::UpdateFlyFrame_` applies the name. `SwDoc::SetFlyName`
+updates the registry and marks the document modified without adding a name
+Undo action. `SwUndoFormatAttr` resolves a fly by the name captured when its
+format changed. Renaming that fly can therefore leave an existing formatting
+Undo action looking for a name that no longer exists. The portable regression
+exercises this sequence with Print and content alignment and retains the
+original name-based lookup. A compiled native differential remains unverified.
+
+- [Original order of formatting and naming](../../vendor/libreoffice-reference/sw/source/uibase/frmdlg/frmmgr.cxx#L181)
+- [Original fly-name update](../../vendor/libreoffice-reference/sw/source/core/doc/doclay.cxx#L1433)
+- [Original format lookup during Undo](../../vendor/libreoffice-reference/sw/source/core/undo/unattr.cxx#L263)
+- [Portable frame Options regression](../../apps/office/src/sw/source/uibase/shells/native-frame-properties-dialog.test.ts)

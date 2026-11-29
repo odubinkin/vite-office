@@ -128,6 +128,7 @@ export type WriterDialogRequest =
     }>;
 /** Selected frame tab dialog output and requested anchor category. */
 export interface WriterFramePropertiesResult {
+  readonly frameName?: string;
   readonly attributes: SfxItemSet;
   readonly anchor: RndStdIds;
 }

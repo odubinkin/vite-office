@@ -1,4 +1,5 @@
 /** @fileoverview Consumed Writer text-frame orientation, wrap and character emphasis handlers from native txtprhdl.cxx. */
+import { TextVerticalAdjust as A } from "../../../offapi/com/sun/star/drawing/TextVerticalAdjust";
 import { RubyAdjust } from "../../../offapi/com/sun/star/text/RubyAdjust";
 import * as RubyPosition from "../../../offapi/com/sun/star/text/RubyPosition";
 import { OUString } from "../../../sal/inc/rtl/ustring";
@@ -149,8 +150,16 @@ const pXML_ParaVerticalAlign_Enum = [
   ["auto", 0],
 ] as const;
 
+const pXML_VerticalAlign_Enum = [
+  ["top", A.TOP],
+  ["middle", A.CENTER],
+  ["bottom", A.BOTTOM],
+  ["justify", A.BLOCK],
+] as const;
+
 const converter = new SvXMLUnitConverter("twip");
 const handlers = {
+  textVerticalAdjust: new XMLConstantsPropertyHandler(pXML_VerticalAlign_Enum, null),
   paragraphVerticalAlign: new XMLConstantsPropertyHandler(pXML_ParaVerticalAlign_Enum, null),
   horizontal: new XMLConstantsPropertyHandler(pXML_HoriPos_Enum, null),
   horizontalMirrored: new XMLConstantsPropertyHandler(pXML_HoriPosMirrored_Enum, null),

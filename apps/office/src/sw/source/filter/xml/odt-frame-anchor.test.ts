@@ -1,6 +1,8 @@
 /** @fileoverview Verifies original ODF frame-bound ownership through Writer import, transport and export. */
 import { readFileSync } from "node:fs";
 import { assert, expect, it } from "vitest";
+import { SdrTextVertAdjust as A } from "../../../../svx/inc/sdtaitm";
+import { SwFlyFrameFormat } from "../../core/layout/atrfrm";
 import { DocumentArchive } from "../../../../package/source/zippackage/document-archive";
 import { SfxItemSet } from "../../../../svl/inc/itemset";
 import { Size } from "../../../../tools/inc/gen";
@@ -108,6 +110,39 @@ it("transports a graphic attached to a fly created after the graphic", /** Check
     selection.Dispose();
     point.Dispose();
     items.Dispose();
+    source.Dispose();
+    transferred?.Dispose();
+    reopened?.Dispose();
+  }
+});
+
+it("retains the three native text-frame content alignments from testTextFrameVertAdjust", /** Ports the upstream Writer ODT export fixture across the Worker and package boundaries. @returns Completion. */ async () => {
+  const metadata = { title: "Frame content alignment" };
+  const fixture = new Uint8Array(
+    readFileSync(
+      "../../vendor/libreoffice-reference/sw/qa/extras/odfexport/data/textframe-vertadjust.odt",
+    ),
+  );
+  const source = (await readOdtDocument(fixture, metadata)).document;
+  let transferred: SwDoc | undefined;
+  let reopened: SwDoc | undefined;
+  try {
+    transferred = decodeWriterDocument(structuredClone(encodeWriterDocument(source)));
+    reopened = (await readOdtDocument(await writeOdtDocument(transferred, metadata), metadata))
+      .document;
+    for (const doc of [source, transferred, reopened]) {
+      for (const [name, alignment] of [
+        ["Rectangle 1", A.TOP],
+        ["Rectangle 2", A.CENTER],
+        ["Rectangle 3", A.BOTTOM],
+      ] as const) {
+        const frame = doc.GetSpzFrameFormats().FindFormatByName(name);
+        assert(frame instanceof SwFlyFrameFormat);
+        expect(frame.GetTextVertAdjust().GetValue()).toBe(alignment);
+        expect(frame.GetPrint().GetValue()).toBe(true);
+      }
+    }
+  } finally {
     source.Dispose();
     transferred?.Dispose();
     reopened?.Dispose();
