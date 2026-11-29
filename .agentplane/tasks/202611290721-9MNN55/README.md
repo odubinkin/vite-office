@@ -1,10 +1,11 @@
 ---
 id: "202611290721-9MNN55"
 title: "Connect Calc Define and Select Database Range dialogs"
-status: "DOING"
+result_summary: "Connected Define and Select Database Range with native staging, index preservation, formula rebinding and history."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -40,11 +41,16 @@ quality_review:
     - "output/calc-next/9MNN55-repeat.log"
   findings:
     - "Two separately indexed names, ODS persistence, private drafts, range picking, named DbName dispatch and removal formula errors recover correctly through Undo/Redo. Existing outline and range name checks pass. Native AutoFilter history caveat CALC-911 is documented."
-commit: null
+commit:
+  hash: "2787c5443c99df2289f2a59d1dc78bd7f6e1c514"
+  message: "🧩 9MNN55 code: connect Calc database range definition and selection"
 comments:
   -
     author: "CODER"
     body: "Start: connect native named database ranges and their selection and definition dialogs."
+  -
+    author: "CODER"
+    body: "Verified: scoped Calc database, reference, history, and ODS tests passed with the original native dialog contracts."
 events:
   -
     type: "status"
@@ -59,8 +65,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "63 tests in 11 affected Calc files passed with one worker, followed by 8 database and compiler tests on the final files. LibreOffice tdf119954, formula listeners, named DbName selection, draft and Undo/Redo, and ODS round-trip passed. Office types and scoped static, routing, inventory and provenance checks passed. No full test run."
+  -
+    type: "status"
+    at: "2026-11-29T07:40:49.332Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: scoped Calc database, reference, history, and ODS tests passed with the original native dialog contracts."
 doc_version: 3
-doc_updated_at: "2026-11-29T07:38:06.255Z"
+doc_updated_at: "2026-11-29T07:40:49.333Z"
 doc_updated_by: "CODER"
 description: "Expose the existing Calc named database collection and formula binding through the pinned Define Database Range and Select Database Range commands. Add native dialog-local staging, modeless range selection, descriptors, index-preserving commit and database definition Undo/Redo."
 sections:
