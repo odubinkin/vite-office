@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "task_id": "202611290552-2V04KX",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-11-29T06:14:04.204Z",
+  "verdict": "pass",
+  "summary": "Calc Detective error tracing, refresh, and operation persistence satisfy the approved native-oriented scope.",
+  "evaluated_sha": "5827b3da0c3422d3dc257c7d460716e3c0bb3c2b",
+  "blueprint_digest": "feb18a6c1e85fa64bb6b1c13562eaf1e4614d926bfade6e796d3254db5be96e7",
+  "findings": [
+    "The upstream cross-sheet manual refresh flow, error update in the initiating undo action, saved automatic option and empty operation anchors pass the final targeted tests."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202611290552-2V04KX/README.md",
+    "output/calc-next/2V04KX-final-pass.log"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "The separate Detective fill input mode remains unported."
+  ]
+}

@@ -4,7 +4,7 @@ title: "Complete Calc Detective error tracing and arrow refresh"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 6
+revision: 8
 origin:
   system: "manual"
 depends_on: []
@@ -18,11 +18,27 @@ plan_approval:
   updated_by: "ORCHESTRATOR"
   note: null
 verification:
-  state: "pending"
-  updated_at: null
-  updated_by: null
-  note: null
+  state: "ok"
+  updated_at: "2026-11-29T06:13:54.280Z"
+  updated_by: "CODER"
+  note: "Targeted checks passed, 106 tests in 15 files and 28 tests in the final 8-file rerun. Verified menu states, native error chains, ordered replay, nested drawing undo, stored option, Worker and ODS including empty anchors. Types, scoped source checks, provenance and Calc inventory passed."
   attempts: 0
+quality_review:
+  state: "pass"
+  updated_at: "2026-11-29T06:14:04.204Z"
+  updated_by: "EVALUATOR"
+  note: "Calc Detective error tracing, refresh, and operation persistence satisfy the approved native-oriented scope."
+  evaluated_sha: "5827b3da0c3422d3dc257c7d460716e3c0bb3c2b"
+  blueprint_digest: "feb18a6c1e85fa64bb6b1c13562eaf1e4614d926bfade6e796d3254db5be96e7"
+  evidence_refs:
+    - ".agentplane/tasks/202611290552-2V04KX/README.md"
+    - ".agentplane/tasks/202611290552-2V04KX/quality/20261129-061404204-recovery-context/quality-report.json"
+    - ".agentplane/tasks/202611290552-2V04KX/quality/20261129-061404204-recovery-context/evaluator-prompt.md"
+    - ".agentplane/tasks/202611290552-2V04KX/quality/20261129-061404204-recovery-context/evaluator-opinion.md"
+    - ".agentplane/tasks/202611290552-2V04KX/blueprint/resolved-snapshot.json"
+    - "output/calc-next/2V04KX-final-pass.log"
+  findings:
+    - "The upstream cross-sheet manual refresh flow, error update in the initiating undo action, saved automatic option and empty operation anchors pass the final targeted tests."
 commit: null
 comments:
   -
@@ -36,8 +52,14 @@ events:
     from: "TODO"
     to: "DOING"
     note: "Start: continue direct-mode task in current checkout."
+  -
+    type: "verify"
+    at: "2026-11-29T06:13:54.280Z"
+    author: "CODER"
+    state: "ok"
+    note: "Targeted checks passed, 106 tests in 15 files and 28 tests in the final 8-file rerun. Verified menu states, native error chains, ordered replay, nested drawing undo, stored option, Worker and ODS including empty anchors. Types, scoped source checks, provenance and Calc inventory passed."
 doc_version: 3
-doc_updated_at: "2026-11-29T06:13:27.616Z"
+doc_updated_at: "2026-11-29T06:13:54.342Z"
 doc_updated_by: "CODER"
 description: "Connect Show Errors, Refresh Traces and AutoRefresh to the native ordered Detective operation list, drawing undo, document change handling, and Worker and ODS persistence. Keep the application option independent of documents and preserve drawing-only arrows without a replay list."
 sections:
@@ -52,6 +74,36 @@ sections:
   Verify Steps: "Inspect the pinned detfunc, detdata, docfunc, docsh, native slot state, undo and ODS operation serialization. Run affected Calc trace, drawing, formula, undo, sheet structure, grid and ODS tests with one worker, including the upstream auditing refresh case, successful and unsuccessful error traces, replay ordering and circles, auto option and Undo/Redo, transfer and reopening. Verify Office types, scoped lint, format and JSDoc, file size, module boundaries, routing and affected Calc inventory and source provenance. Do not run the full suite."
   Verification: |-
     <!-- BEGIN VERIFICATION RESULTS -->
+    ### 2026-11-29T06:13:54.280Z — VERIFY — ok
+
+    By: CODER
+
+    Note: Targeted checks passed, 106 tests in 15 files and 28 tests in the final 8-file rerun. Verified menu states, native error chains, ordered replay, nested drawing undo, stored option, Worker and ODS including empty anchors. Types, scoped source checks, provenance and Calc inventory passed.
+    Attempts: 0
+
+    VerifyStepsRef: doc_version=3, doc_updated_at=2026-11-29T06:13:27.616Z, excerpt_hash=sha256:fea2e884722004111d9913777bb7e390539818c13540e4063c13eee165d9a699
+
+    Details:
+
+    BlueprintSnapshotRef:
+    - state: current
+    - path: /Users/odubinkin/Projects/vite-office-calc/.agentplane/tasks/202611290552-2V04KX/blueprint/resolved-snapshot.json
+    - old_digest: feb18a6c1e85fa64bb6b1c13562eaf1e4614d926bfade6e796d3254db5be96e7
+    - current_digest: feb18a6c1e85fa64bb6b1c13562eaf1e4614d926bfade6e796d3254db5be96e7
+    - route_changed: no
+    - safe_command: agentplane blueprint snapshot 202611290552-2V04KX
+
+    DecisionContextRef:
+    - operator_action: run_exact_argv
+    - can_execute_now: true
+    - safe_command: agentplane task verify-show 202611290552-2V04KX
+    - diagnostic_command: none
+    - source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+    - freshness: route=computed_local remote=remote_skipped
+    - repeat_allowed: false
+    - repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+    - risks: none
+
     <!-- END VERIFICATION RESULTS -->
   Rollback Plan: |-
     - Revert task-related commit(s).
@@ -99,6 +151,36 @@ Inspect the pinned detfunc, detdata, docfunc, docsh, native slot state, undo and
 ## Verification
 
 <!-- BEGIN VERIFICATION RESULTS -->
+### 2026-11-29T06:13:54.280Z — VERIFY — ok
+
+By: CODER
+
+Note: Targeted checks passed, 106 tests in 15 files and 28 tests in the final 8-file rerun. Verified menu states, native error chains, ordered replay, nested drawing undo, stored option, Worker and ODS including empty anchors. Types, scoped source checks, provenance and Calc inventory passed.
+Attempts: 0
+
+VerifyStepsRef: doc_version=3, doc_updated_at=2026-11-29T06:13:27.616Z, excerpt_hash=sha256:fea2e884722004111d9913777bb7e390539818c13540e4063c13eee165d9a699
+
+Details:
+
+BlueprintSnapshotRef:
+- state: current
+- path: /Users/odubinkin/Projects/vite-office-calc/.agentplane/tasks/202611290552-2V04KX/blueprint/resolved-snapshot.json
+- old_digest: feb18a6c1e85fa64bb6b1c13562eaf1e4614d926bfade6e796d3254db5be96e7
+- current_digest: feb18a6c1e85fa64bb6b1c13562eaf1e4614d926bfade6e796d3254db5be96e7
+- route_changed: no
+- safe_command: agentplane blueprint snapshot 202611290552-2V04KX
+
+DecisionContextRef:
+- operator_action: run_exact_argv
+- can_execute_now: true
+- safe_command: agentplane task verify-show 202611290552-2V04KX
+- diagnostic_command: none
+- source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+- freshness: route=computed_local remote=remote_skipped
+- repeat_allowed: false
+- repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+- risks: none
+
 <!-- END VERIFICATION RESULTS -->
 
 ## Rollback Plan
