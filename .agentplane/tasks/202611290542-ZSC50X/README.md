@@ -1,10 +1,11 @@
 ---
 id: "202611290542-ZSC50X"
 title: "Connect Writer To Frame anchors for nested flies"
-status: "DOING"
+result_summary: "Connected the native To Frame command, nested browser layout and Navigator selection, format and leaf deletion history, ODT and Worker transport."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -40,11 +41,16 @@ quality_review:
     - "apps/office/src/sw/source/core/objectpositioning/anchoredobjectposition.test.ts"
   findings:
     - "The parent fly section is the structural anchor. Native cycle checks, leaf deletion history, nested ODF export, Worker ordering and the original alignment condition have targeted regression coverage."
-commit: null
+commit:
+  hash: "a948fb07e74b519bb821dbb14089e232827fb726"
+  message: "🧩 ZSC50X code: Connect Writer frame-bound anchors and retain them in ODT"
 comments:
   -
     author: "CODER"
     body: "Start: connect the original To Frame command, nested frame layout and document transport."
+  -
+    author: "CODER"
+    body: "Verified: 56 targeted Writer cases, four Chromium Anchor scenarios, ODT and Worker preservation, production build and static checks passed."
 events:
   -
     type: "status"
@@ -59,8 +65,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 56 targeted Writer tests, four Chromium Anchor scenarios, the production build, and static checks. The original nested frame and the later-created-parent graphic both survive ODT and Worker transport."
+  -
+    type: "status"
+    at: "2026-11-29T05:56:29.768Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 56 targeted Writer cases, four Chromium Anchor scenarios, ODT and Worker preservation, production build and static checks passed."
 doc_version: 3
-doc_updated_at: "2026-11-29T05:55:02.812Z"
+doc_updated_at: "2026-11-29T05:56:29.769Z"
 doc_updated_by: "CODER"
 description: "Connect native FLY_AT_FLY menu state and selection geometry to nested text and graphic frame layout, preserve native ownership with Undo/Redo and through ODT and Worker transfer, and verify pinned LibreOffice fixtures and focused UI behavior."
 sections:
