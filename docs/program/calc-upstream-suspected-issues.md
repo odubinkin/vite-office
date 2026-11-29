@@ -8930,3 +8930,13 @@ preserves the single-sheet path for Navigator deletion.
 [Native single-sheet deletion](../../vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx)
 [Native multi-sheet deletion](../../vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx)
 [Native tab undo](../../vendor/libreoffice-reference/sc/source/ui/undo/undotab.cxx)
+
+## CALC-931: Typed sheet rename checks protection on the displayed sheet
+
+The typed Name command tests protection and group selection on the displayed
+sheet before resolving its optional one-based Index. The document function
+checks workbook editability and does not recheck protection on the indexed
+sheet. The Name property also reports its value when interactive Rename Sheet
+is disabled. Calc preserves both dispatch contracts.
+[Native rename dispatch and state](../../vendor/libreoffice-reference/sc/source/ui/view/tabvwshf.cxx)
+[Native document rename](../../vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx)

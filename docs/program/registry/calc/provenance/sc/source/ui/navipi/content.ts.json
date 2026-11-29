@@ -1,0 +1,60 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/navipi/content.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/navipi/content.ts",
+          "marker": "GetTableNames"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/navipi/content.ts",
+          "marker": "GetAreaNames"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/navipi/content.ts",
+          "marker": "GetNoteStrings"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-rename.test.tsx",
+          "marker": "ports the native Navigator rename assertions for sheets, local scopes and comments"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/navipi/content.cxx",
+          "marker": "ScContentTree::GetTableNames"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/navipi/content.cxx",
+          "marker": "ScContentTree::GetAreaNames"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/navipi/content.cxx",
+          "marker": "ScContentTree::GetNoteStrings"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sc/source/ui/navipi/content.cxx",
+    "upstreamSymbols": [
+      "ScContentTree::GetTableNames",
+      "ScContentTree::GetAreaNames",
+      "ScContentTree::GetNoteStrings"
+    ],
+    "localSymbols": [
+      "GetTableNames",
+      "GetAreaNames",
+      "GetNoteStrings"
+    ],
+    "preservedResponsibilities": [
+      "Collects original Navigator sheets, scoped range references and notes."
+    ],
+    "omittedResponsibilities": [
+      "This source partition covers sheet rename within the existing browser document model."
+    ]
+  }
+}

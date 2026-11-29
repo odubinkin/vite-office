@@ -195,6 +195,11 @@ export class ScRangeData {
     );
   }
 
+  /** Resolves only a reference whose native bounds are valid. @param range - Output area. @returns Whether this definition points to a valid range. */
+  IsValidReference(range: ScRange): boolean {
+    return this.IsReference(range) && range.IsValid();
+  }
+
   /** Rebases the name when its relative tab span starts beyond the first sheet and extends past the document. @returns Nothing. */
   ValidateTabRefs(): void {
     const references: ScSingleRefData[] = [];

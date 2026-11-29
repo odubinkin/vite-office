@@ -13,7 +13,8 @@
       "Restores the source sheet or copied result selection for the native copied query action through existing browser history.",
       "Restores the scenario base tab and native block through existing browser history reconciliation.",
       "Reconciles browser per-sheet state and visible tabs during scenario creation history.",
-      "Restores native tab selection and per-sheet view state during history reconciliation."
+      "Restores native tab selection and per-sheet view state during history reconciliation.",
+      "Refreshes Navigator and tab presentation without moving the browser worksheet cursor after rename history."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -52,6 +53,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
           "marker": "deletes a hidden scenario from Navigator and restores its cells and references on Undo"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-rename.test.tsx",
+          "marker": "keeps the native Name Index behavior and recalculates the original formula reference"
         }
       ]
     }

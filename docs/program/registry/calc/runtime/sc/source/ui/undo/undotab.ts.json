@@ -9,7 +9,8 @@
     "subsystem": "sheet-dialog",
     "capabilityIds": [
       "CAP-782e286a-ed71-476e-b888-94d395337ec8",
-      "CAP-5a686352-28b1-44f8-8d32-23765199439b"
+      "CAP-5a686352-28b1-44f8-8d32-23765199439b",
+      "CAP-53f77d19-396d-46d7-95e7-2695088de024"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -20,14 +21,16 @@
         "apps/office/src/sc/source/ui/undo/undotab.ts",
         "apps/office/src/sc/browser/presentation/calc-sheet-tab-dialogs.test.tsx",
         "vendor/libreoffice-reference/sc/source/ui/undo/undotab.cxx",
-        "apps/office/src/sc/browser/presentation/calc-detective-refresh.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-detective-refresh.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-sheet-rename.test.tsx"
       ],
       "justification": "Visibility history replays actual ordered sheet activation and color history replays independent per-sheet values.",
       "knownViolations": [],
       "localSymbols": [
         "ScUndoShowHideTab",
         "ScUndoTabColor",
-        "ScUndoInsertTab"
+        "ScUndoInsertTab",
+        "ScUndoRenameTab"
       ],
       "sourceResponsibility": "divergent",
       "upstreamFile": "sc/source/ui/undo/undotab.cxx",
@@ -35,7 +38,10 @@
         "ScUndoShowHideTab::DoChange",
         "ScUndoTabColor::DoChange",
         "ScUndoTabColor::Undo",
-        "ScUndoInsertTab::Undo"
+        "ScUndoInsertTab::Undo",
+        "ScUndoRenameTab::DoChange",
+        "ScUndoRenameTab::Undo",
+        "ScUndoRenameTab::Redo"
       ]
     }
   }

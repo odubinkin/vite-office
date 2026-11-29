@@ -145,7 +145,6 @@ export function CalcWorkbench({
     pasteText !== undefined ||
     validityAlert !== undefined;
   const root = useRef<HTMLElement>(null),
-    tabs = useRef<HTMLDivElement>(null),
     previousModal = useRef(modal || referenceOpen),
     browserTopFocus = useRef(false),
     restoredViewport = useRef(false);
@@ -868,7 +867,7 @@ export function CalcWorkbench({
             }
             onInputKeyDown={inputKey}
           />
-          <div ref={tabs} hidden={!showSheetTabs} inert={referenceOpen && !filterDialog}>
+          <div hidden={!showSheetTabs} inert={referenceOpen && !filterDialog}>
             <ScTabControl
               viewData={view}
               canInsert={!doc.IsDocProtected() && doc.GetTableCount() <= MAXTAB}
@@ -896,19 +895,12 @@ export function CalcWorkbench({
                 /** Inserts a real undoable sheet. @returns Nothing. */ () =>
                   controller.InsertSheet()
               }
-              onScroll={
-                /** Scrolls only the tab strip,not the active sheet. @param direction - Native scroll intent. @returns Nothing. */ (
-                  direction,
+              onRename={
+                /** Routes the tab double-click through the native menu slot. @param tab - Target tab. @returns Nothing. */ (
+                  tab,
                 ) => {
-                  const list = (tabs.current as HTMLDivElement).querySelector(
-                    '[role="tablist"]',
-                  ) as HTMLDivElement;
-                  list.scrollLeft =
-                    direction === "first"
-                      ? 0
-                      : direction === "last"
-                        ? list.scrollWidth
-                        : list.scrollLeft + (direction === "next" ? 120 : -120);
+                  if (modal || controller.viewData.GetTabNumber() !== tab) return;
+                  source.Execute(".uno:RenameTable");
                 }
               }
               onKeyDown={

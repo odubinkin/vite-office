@@ -22,6 +22,7 @@ import { ScSheetTabDialog } from "./ScSheetTabDialog";
 import { ScHFEditDlg } from "./pagedlg/ScHFEditDlg";
 import { ScPageStyleDlg } from "./pagedlg/ScPageStyleDlg";
 import { ScExtendScenarioDlg, ScNewScenarioDlg } from "./dbgui/ScNewScenarioDlg";
+import { ScRenameSheetDlg } from "./ScRenameSheetDlg";
 import { ScGoToTabDlg } from "./ScGoToTabDlg";
 import { ScProtectSheetDialog } from "./ScProtectSheetDialog";
 import { ScDbNameDlg } from "./dbgui/ScDbNameDlg";
@@ -491,6 +492,24 @@ export function CalcSheetDialogs({
       )}
       {sheetDialog &&
         "kind" in sheetDialog.request &&
+        sheetDialog.request.kind === "rename-sheet" && (
+          <ScRenameSheetDlg
+            key={sheetDialog.id}
+            request={sheetDialog.request}
+            onCancel={
+              /** Discards the current input request. @returns Nothing. */ () =>
+                sheetWorkflows.dialogs.Cancel(sheetDialog.id)
+            }
+            onAccept={
+              /** Returns the draft from the native string input. @param name - Staged name. @returns Nothing. */ (
+                name,
+              ) => sheetWorkflows.dialogs.Complete(sheetDialog.id, name)
+            }
+          />
+        )}
+      {sheetDialog &&
+        "kind" in sheetDialog.request &&
+        sheetDialog.request.kind !== "rename-sheet" &&
         (sheetDialog.request.kind === "new-scenario" ? (
           <ScNewScenarioDlg
             key={sheetDialog.id}

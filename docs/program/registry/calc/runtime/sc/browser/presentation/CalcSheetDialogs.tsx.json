@@ -17,7 +17,8 @@
       "CAP-58495395-9b67-4736-8662-ea348a76560f",
       "CAP-537b0641-5057-4baa-8c41-472645a4ca04",
       "CAP-57eeb3af-7a38-4cd0-bd2d-f90bc94a6b98",
-      "CAP-b4367895-682f-400e-aecf-effb29aec332"
+      "CAP-b4367895-682f-400e-aecf-effb29aec332",
+      "CAP-53f77d19-396d-46d7-95e7-2695088de024"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -33,7 +34,8 @@
         "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-query-copy.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-conditional-format.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-sheet-rename.test.tsx"
       ],
       "justification": "Mounts existing Calc sheet modal presenters for active Sfx dialog requests.",
       "knownViolations": [],

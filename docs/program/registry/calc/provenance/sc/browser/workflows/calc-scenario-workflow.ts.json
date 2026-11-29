@@ -41,6 +41,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
           "marker": "ports single-sheet deletion history for the original B2 text through the typed scenario slot"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-scenario-workflow.ts",
+          "marker": "createCalcScenarioSlots"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-rename.test.tsx",
+          "marker": "ports native Rename Sheet, input warning and retry interactions"
         }
       ]
     },
@@ -50,7 +58,8 @@
       "Binds the original typed scenario name request and exposes the native scenario list state.",
       "Dispatches interactive native scenario creation and extension, and accepts typed Name and Comment arguments.",
       "Binds the native EditScenario slot with the typed ScenarioName argument and modal lifecycle.",
-      "Dispatches the typed original ScenarioName and keeps the confirmation in the Navigator workflow."
+      "Dispatches the typed original ScenarioName and keeps the confirmation in the Navigator workflow.",
+      "Shares the broader sheet modal contract with scenario commands."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

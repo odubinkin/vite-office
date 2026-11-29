@@ -42,7 +42,8 @@
       "Shares the sheet dialog host, modal keyboard routing and worksheet grid with the AutoFilter browser workflow.",
       "Coordinates the active reference selection owner and enables sheet switching for Standard Filter destinations.",
       "Includes the conditional-format question in the existing workbench modal focus ownership.",
-      "Supplies the current workbook dialog and view ownership to the Navigator dock."
+      "Supplies the current workbook dialog and view ownership to the Navigator dock.",
+      "Binds the original tab gesture to the registered Rename Sheet command."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -133,6 +134,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
           "marker": "deletes a hidden scenario from Navigator and restores its cells and references on Undo"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-rename.test.tsx",
+          "marker": "ports native Rename Sheet, input warning and retry interactions"
         }
       ]
     }

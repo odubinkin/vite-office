@@ -1,6 +1,8 @@
 /** @fileoverview Calc Navigator content and scenario views for the active workbook. */
 import { useState } from "react";
-import { text } from "../../../../i18nlangtag/source/isolang/isolang.tables";
+import { flushSync } from "react-dom";
+import { GetAreaNames, GetNoteStrings, GetTableNames } from "../../../source/ui/navipi/content";
+import type { NoteEntry } from "../../../inc/postit";
 import {
   type BrowserCommandSource,
   useBrowserCommandState,
@@ -13,25 +15,44 @@ import { ScScenarioWindow } from "./ScScenarioWindow";
 export function ScNavigatorDlg({
   controller,
   source,
+  visible,
   focusDocument,
   confirmDelete,
 }: {
   readonly controller: CalcViewController;
   readonly source: BrowserCommandSource;
+  readonly visible: boolean;
   readonly focusDocument: () => void;
   readonly confirmDelete: (name: string) => void;
-}): React.JSX.Element {
+}): React.JSX.Element | null {
   const [scenarios, setScenarios] = useState(false);
   const state = useBrowserCommandState(source, ".uno:SelectScenario");
+  if (!visible) return null;
   const view = controller.viewData;
   const doc = view.GetDocument();
-  const sheets: { tab: number; destination: number; name: string }[] = [];
-  let base = 0;
-  for (let tab = 0; tab < doc.GetTableCount(); tab++) {
-    const table = doc.FetchTable(tab);
-    if (!table) continue;
-    if (!table.IsScenario()) base = tab;
-    sheets.push({ tab, destination: base, name: text(table.GetName()) });
+  const sheets = GetTableNames(doc);
+
+  /** Visits the original named scope through the existing name box owner. @param name - Display name and optional sheet scope. @returns Nothing. */
+  function goToName(name: string): void {
+    controller.ChangeAddress(name);
+    if (controller.GoToAddress()) focusDocument();
+  }
+
+  /** Visits the comment cell, toggles visibility, and starts native editing. @param note - Original Navigator comment. @returns Nothing. */
+  function goToNote({ maPos, mpNote }: NoteEntry): void {
+    const selected = flushSync(
+      /** Completes cursor focus and caption visibility before the text editor takes ownership. @returns Whether the target cell was reached. */ () => {
+        controller.SelectTab(maPos.Tab());
+        if (
+          controller.Position().Tab() !== maPos.Tab() ||
+          !controller.Select(maPos.Col(), maPos.Row())
+        )
+          return false;
+        controller.shell.GetDocFunc().ShowNote(maPos, !mpNote.IsCaptionShown());
+        return true;
+      },
+    );
+    if (selected) controller.GetViewShell().noteEditor.Open(controller.shell, maPos);
   }
 
   /** Visits the selected sheet through the existing Calc view. @param tab - Sheet number. @returns Nothing. */
@@ -62,39 +83,64 @@ export function ScNavigatorDlg({
           confirmDelete={confirmDelete}
         />
       ) : (
-        <details open>
-          <summary>Sheets</summary>
-          <ul className="pl-3">
-            {sheets.map(
-              /** Projects a sheet in the contents list. @param sheet - Native sheet. @returns Sheet row. */ (
-                sheet,
-              ) => (
-                <li key={sheet.name}>
-                  <button
-                    type="button"
-                    aria-current={view.CurrentTabForData() === sheet.tab ? "location" : undefined}
-                    className="w-full rounded px-2 py-1 text-left hover:bg-slate-200"
-                    onDoubleClick={
-                      /** Activates the selected sheet. @returns Nothing. */ () =>
+        <>
+          <details open>
+            <summary>Sheets</summary>
+            <ul className="pl-3">
+              {sheets.map(
+                /** Projects a sheet in the contents list. @param sheet - Native sheet. @returns Sheet row. */ (
+                  sheet,
+                ) => (
+                  <NavigatorEntry
+                    key={sheet.tab}
+                    current={view.CurrentTabForData() === sheet.tab}
+                    label={sheet.name}
+                    activate={
+                      /** Opens the original destination tab. @returns Nothing. */ () =>
                         goToSheet(sheet.destination)
                     }
-                    onKeyDown={
-                      /** Opens a contents entry with Return. @param event - Row key. @returns Nothing. */ (
-                        event,
-                      ) => {
-                        if (event.key !== "Enter") return;
-                        event.preventDefault();
-                        goToSheet(sheet.destination);
-                      }
+                  />
+                ),
+              )}
+            </ul>
+          </details>
+          <details open>
+            <summary>Range names</summary>
+            <ul className="pl-3">
+              {GetAreaNames(doc, sheets).map(
+                /** Projects a scoped range name. @param name - Original label. @returns Scope row. */ (
+                  name,
+                ) => (
+                  <NavigatorEntry
+                    key={name}
+                    label={name}
+                    activate={
+                      /** Visits the referenced cells. @returns Nothing. */ () => goToName(name)
                     }
-                  >
-                    {sheet.name}
-                  </button>
-                </li>
-              ),
-            )}
-          </ul>
-        </details>
+                  />
+                ),
+              )}
+            </ul>
+          </details>
+          <details open>
+            <summary>Comments</summary>
+            <ul className="pl-3">
+              {GetNoteStrings(doc).map(
+                /** Projects the original comment preview. @param note - Native note owner. @returns Comment row. */ (
+                  note,
+                ) => (
+                  <NavigatorEntry
+                    key={note.maPos.GetVars().join(":")}
+                    label={note.mpNote.GetText().replaceAll("\n", " ")}
+                    activate={
+                      /** Opens the original comment cell. @returns Nothing. */ () => goToNote(note)
+                    }
+                  />
+                ),
+              )}
+            </ul>
+          </details>
+        </>
       )}
       <select
         aria-label="Navigator document"
@@ -103,5 +149,38 @@ export function ScNavigatorDlg({
         <option>{controller.shell.GetTitle()} (active)</option>
       </select>
     </div>
+  );
+}
+
+/** Activates a native contents row on double-click or Return. @param props - Native label and navigation callback. @returns Navigator list entry. */
+function NavigatorEntry({
+  label,
+  current,
+  activate,
+}: {
+  readonly label: string;
+  readonly current?: boolean;
+  readonly activate: () => void;
+}): React.JSX.Element {
+  return (
+    <li>
+      <button
+        type="button"
+        aria-current={current ? "location" : undefined}
+        className="w-full rounded px-2 py-1 text-left hover:bg-slate-200"
+        onDoubleClick={activate}
+        onKeyDown={
+          /** Activates a contents entry on Return. @param event - Row key. @returns Nothing. */ (
+            event,
+          ) => {
+            if (event.key !== "Enter") return;
+            event.preventDefault();
+            activate();
+          }
+        }
+      >
+        {label}
+      </button>
+    </li>
   );
 }

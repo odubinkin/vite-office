@@ -1,5 +1,5 @@
 /** @fileoverview Browser ScTabControl presenter over actual document sheet names and view-owned active/selected sheets. */
-import type { CSSProperties, KeyboardEvent, MouseEvent } from "react";
+import { useRef, type CSSProperties, type KeyboardEvent, type MouseEvent } from "react";
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Lock, Plus } from "lucide-react";
 import { officeToolbarButtonClassName } from "../../../framework/browser/presentation/office-control-styles";
 import type { ScViewData } from "../../source/ui/inc/viewdata";
@@ -19,10 +19,24 @@ export interface ScTabControlProps {
   readonly onSelect: (tab: number, event: MouseEvent<HTMLButtonElement>) => void;
   readonly onInsert: () => void;
   readonly onKeyDown: (event: KeyboardEvent<HTMLDivElement>) => void;
-  readonly onScroll: (direction: "first" | "previous" | "next" | "last") => void;
+  readonly onRename?: (tab: number) => void;
+  readonly onScroll?: (direction: "first" | "previous" | "next" | "last") => void;
 }
 /** Renders the native tab strip, navigation and insert-sheet control. @param props - Canonical sheet/view owner and action bindings. @returns Sheet tab bar. */
 export function ScTabControl(props: ScTabControlProps): React.JSX.Element {
+  const strip = useRef<HTMLDivElement>(null);
+  /** Scrolls the tab bar independently of the workbook cursor. @param direction - Native left or right scroll control. @returns Nothing. */
+  function scroll(direction: "first" | "previous" | "next" | "last"): void {
+    props.onScroll?.(direction);
+    const list = strip.current;
+    if (!list) return;
+    list.scrollLeft =
+      direction === "first"
+        ? 0
+        : direction === "last"
+          ? list.scrollWidth
+          : list.scrollLeft + (direction === "next" ? 120 : -120);
+  }
   const document = props.viewData.GetDocument(),
     name = new OUString();
   const tabs: {
@@ -105,7 +119,7 @@ export function ScTabControl(props: ScTabControlProps): React.JSX.Element {
             aria-label={label}
             onClick={
               /** Scrolls tab visibility through the tab-strip owner. @returns Nothing. */ () =>
-                props.onScroll(direction)
+                scroll(direction)
             }
             className={officeToolbarButtonClassName}
           >
@@ -123,6 +137,7 @@ export function ScTabControl(props: ScTabControlProps): React.JSX.Element {
         <Plus aria-hidden="true" size={16} />
       </button>
       <div
+        ref={strip}
         role="tablist"
         onKeyDown={props.onKeyDown}
         aria-label="Sheets"
@@ -190,6 +205,20 @@ export function ScTabControl(props: ScTabControlProps): React.JSX.Element {
                 /** Forwards sheet selection with source modifier intent intact. @param event - Platform click. @returns Nothing. */ (
                   event,
                 ) => props.onSelect(tab, event)
+              }
+              onDoubleClick={
+                /** Opens the rename dialog for an ordinary left double-click. @param event - Tab double-click. @returns Nothing. */ (
+                  event,
+                ) => {
+                  if (
+                    !event.altKey &&
+                    !event.ctrlKey &&
+                    !event.metaKey &&
+                    !event.shiftKey &&
+                    event.button === 0
+                  )
+                    props.onRename?.(tab);
+                }
               }
               className={`shrink-0 rounded-md border px-4 ${appearance}`}
             >

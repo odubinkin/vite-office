@@ -166,3 +166,40 @@ export class ScUndoInsertTab extends ScSimpleUndo {
     return "Insert Sheet";
   }
 }
+
+/** Owns the old and new identities of a renamed tab. */
+export class ScUndoRenameTab extends ScSimpleUndo {
+  /** Retains both names without changing the worksheet index. @param tab - Original tab number. @param before - Old name. @param after - New name. @returns History action. */
+  constructor(
+    private readonly tab: number,
+    private readonly before: string,
+    private readonly after: string,
+  ) {
+    super();
+  }
+
+  /** Restores the original name on the same sheet. @param shell - Document shell. @returns Nothing. */
+  protected override UndoAction(shell: ScDocShell): void {
+    this.DoChange(shell, this.before);
+  }
+
+  /** Reapplies the accepted name. @param shell - Document shell. @returns Nothing. */
+  protected override RedoAction(shell: ScDocShell): void {
+    this.DoChange(shell, this.after);
+  }
+
+  /** Renames the original sheet without creating another history entry. @param shell - Document shell. @param value - Native name. @returns Nothing. */
+  private DoChange(shell: ScDocShell, value: string): void {
+    const name = unicode(value);
+    try {
+      shell.GetDocument().RenameTab(this.tab, name);
+    } finally {
+      name.dispose();
+    }
+  }
+
+  /** Returns the original undo action label. @returns Rename caption. */
+  override GetComment(): string {
+    return "Rename Sheet";
+  }
+}

@@ -19,7 +19,8 @@
       "UseScenario",
       "MakeScenario",
       "ExtendScenario",
-      "DeleteTable"
+      "DeleteTable",
+      "RenameTable"
     ],
     "upstreamSymbols": [
       "GetSelectionPattern",
@@ -47,7 +48,8 @@
       "Uses native filtered marks and the original cursor or marked-range operation entry point.",
       "Ends the previous block and switches scenario contents through the original worksheet view.",
       "Exposes worksheet view entry points for creating scenarios and extending their marked ranges.",
-      "Coordinates deletion with shared worksheet selection and the active view."
+      "Coordinates deletion with shared worksheet selection and the active view.",
+      "Forwards the original tab-view operation through the document function."
     ],
     "omittedResponsibilities": [
       "Full native services and device/widget parity remain unported; shared item ownership uses existing JS lifetime rules."
@@ -137,6 +139,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
           "marker": "ports single-sheet deletion history for the original B2 text through the typed scenario slot"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfunc.ts",
+          "marker": "RenameTable"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-rename.test.tsx",
+          "marker": "keeps the native Name Index behavior and recalculates the original formula reference"
         }
       ],
       "upstream": [
@@ -179,6 +189,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx",
           "marker": "ScViewFunc::DeleteTable"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx",
+          "marker": "ScViewFunc::RenameTable"
         }
       ]
     }

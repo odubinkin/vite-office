@@ -2,7 +2,6 @@
 import { text, unicode } from "../../../i18nlangtag/source/isolang/isolang.tables";
 import type { SfxDispatcher } from "../../../sfx2/source/control/dispatch";
 import type { ScDocument } from "../../inc/document";
-import type { SfxDialogController } from "../../../sfx2/source/dialog/basedlgs";
 import { COL_LIGHTGRAY } from "../../../tools/inc/color";
 import type { SfxSlotDefinition } from "../../../sfx2/source/control/msg";
 import { SfxStringItem } from "../../../svl/source/items/stritem";
@@ -10,7 +9,7 @@ import { ScScenarioFlags } from "../../inc/global";
 import { ScenarioSheets } from "../../source/core/data/documen3.scenario";
 import { ReadCellStringArgument } from "../../source/ui/view/cellsh1";
 import { ScNewScenarioDlg, type ScScenarioData } from "../../source/ui/dbgui/scendlg";
-import type { CalcGoToSheetRequest } from "./calc-sheet-workflows";
+import type { CalcSheetWorkflows } from "./calc-sheet-workflows";
 import type { CalcViewController } from "../controller/calc-view-controller";
 
 const SID_SELECT_SCENARIO = 26391;
@@ -77,10 +76,7 @@ export type CalcScenarioDialogResult = ScScenarioData | true;
 
 /** Sheet owner using its existing native dialog channel. */
 interface ScenarioManagerTarget extends Target {
-  readonly dialogs: SfxDialogController<
-    CalcGoToSheetRequest | CalcScenarioDialog,
-    string | CalcScenarioDialogResult
-  >;
+  readonly dialogs: CalcSheetWorkflows["dialogs"];
 }
 
 /** Connects the native Scenario Manager entry point. @param canOpen - Sheet modal admission. @returns Original slot. */

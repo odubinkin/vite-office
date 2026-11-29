@@ -16,7 +16,7 @@ import { PreprocessAllRangeNamesUpdate } from "../../core/data/document10.rangen
 import { CloneRangeNameMap, type ScRangeName, type ScRangeNameMap } from "../../core/tool/rangenam";
 import { ScUndoAllRangeNames } from "../undo/undorangename";
 import { InsertNameListOperation } from "../operation/InsertNameListOperation";
-import { text } from "../../../../i18nlangtag/source/isolang/isolang.tables";
+import { text, unicode } from "../../../../i18nlangtag/source/isolang/isolang.tables";
 import { Color } from "../../../../tools/inc/color";
 import { CreateNames, type ConfirmCreateName } from "./docfunc.names";
 import type { CreateNameFlags } from "../inc/scui_def";
@@ -44,7 +44,7 @@ import { ChangeIndentOperation } from "../operation/ChangeIndentOperation";
 import type { ScTableProtection } from "../../core/data/tabprotection";
 import { DeleteTabWithReferences } from "../../core/data/documen2.scenario";
 import { ScUndoDeleteTab } from "../undo/undotab.delete";
-import { ScUndoTabProtect } from "../undo/undotab";
+import { ScUndoRenameTab, ScUndoTabProtect } from "../undo/undotab";
 import type { ScDocShell } from "./docsh";
 import type { ScMarkData } from "../../../inc/markdata";
 import { HasAttrFlags, InsertDeleteFlags } from "../../../inc/global";
@@ -73,6 +73,27 @@ export class ScDocFunc {
       return false;
     }
     if (undo) history.AddUndoAction(undo);
+    this.shell.SetDocumentModified();
+    return true;
+  }
+
+  /** Applies native tab rename and records the original name for Undo. @param tab - Target sheet. @param value - Proposed sheet name. @param api - Whether to suppress native UI errors. @returns Whether renamed. */
+  RenameTable(tab: number, value: string, api = false): boolean {
+    const doc = this.shell.GetDocument();
+    const table = doc.FetchTable(tab);
+    if (doc.IsDocProtected()) {
+      if (!api) this.shell.ErrorMessage("Protected cells can not be modified.");
+      return false;
+    }
+    if (!table) return false;
+    const previous = text(table.GetName());
+    const name = unicode(value);
+    try {
+      if (!doc.RenameTab(tab, name)) return false;
+    } finally {
+      name.dispose();
+    }
+    this.shell.GetUndoManager().AddUndoAction(new ScUndoRenameTab(tab, previous, value));
     this.shell.SetDocumentModified();
     return true;
   }

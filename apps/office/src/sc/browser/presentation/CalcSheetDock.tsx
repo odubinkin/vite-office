@@ -69,6 +69,7 @@ export function CalcSheetDock({
               </button>
             </div>
             <ScNavigatorDlg
+              visible={!!navigator.checked}
               controller={controller}
               source={commandSource}
               focusDocument={focusDocument}

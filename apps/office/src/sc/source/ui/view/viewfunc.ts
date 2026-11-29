@@ -180,6 +180,11 @@ export class ScViewFunc extends ScTabView {
     return true;
   }
 
+  /** Forwards the native view's rename operation to the document function. @param name - Proposed name. @param tab - Target sheet. @param api - Whether this is an API invocation. @returns Whether renamed. */
+  RenameTable(name: string, tab: number, api = false): boolean {
+    return this.shell.GetDocFunc().RenameTable(tab, name, api);
+  }
+
   /** Adds the current editable selection to the active scenario membership. @returns Whether extended. */
   ExtendScenario(): boolean {
     const pattern = CreateScenarioPattern(this.data.GetDocument());

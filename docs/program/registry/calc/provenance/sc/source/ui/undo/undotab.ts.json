@@ -9,17 +9,22 @@
     "localSymbols": [
       "ScUndoShowHideTab",
       "ScUndoTabColor",
-      "ScUndoInsertTab"
+      "ScUndoInsertTab",
+      "ScUndoRenameTab"
     ],
     "upstreamSymbols": [
       "ScUndoShowHideTab::DoChange",
       "ScUndoTabColor::DoChange",
       "ScUndoTabColor::Undo",
-      "ScUndoInsertTab::Undo"
+      "ScUndoInsertTab::Undo",
+      "ScUndoRenameTab::DoChange",
+      "ScUndoRenameTab::Undo",
+      "ScUndoRenameTab::Redo"
     ],
     "preservedResponsibilities": [
       "Visibility history replays actual ordered sheet activation and color history replays independent per-sheet values.",
-      "Retains the original Calc undo base for represented sheet actions."
+      "Retains the original Calc undo base for represented sheet actions.",
+      "Retains both table names and replays rename history without changing sheet identities."
     ],
     "omittedResponsibilities": [
       "The session supplies the live view instead of global VCL view lookup. Native Repeat and application broadcast services are unported."
@@ -41,6 +46,14 @@
         {
           "path": "apps/office/src/sc/source/ui/undo/undotab.ts",
           "marker": "ScUndoInsertTab"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undotab.ts",
+          "marker": "ScUndoRenameTab"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-rename.test.tsx",
+          "marker": "ports the native Navigator rename assertions for sheets, local scopes and comments"
         }
       ],
       "upstream": [
@@ -55,6 +68,18 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/undo/undotab.cxx",
           "marker": "ScUndoInsertTab::Undo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undotab.cxx",
+          "marker": "ScUndoRenameTab::DoChange"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undotab.cxx",
+          "marker": "ScUndoRenameTab::Undo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undotab.cxx",
+          "marker": "ScUndoRenameTab::Redo"
         }
       ]
     }

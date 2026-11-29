@@ -14,6 +14,7 @@ import { ScUndoAutoFilter, ScUndoQuery } from "../../source/ui/undo/undodat.filt
 import { ScUndoDBData, ScUndoOutline } from "../../source/ui/undo/undodat";
 import {
   ScUndoShowHideTab,
+  ScUndoRenameTab,
   ScUndoTabColor,
   ScUndoPrintRange,
   ScUndoTabProtect,
@@ -63,6 +64,7 @@ export function History(this: CalcViewController, redo: boolean): boolean {
   if (
     cursorAction instanceof ScUndoWidthOrHeight ||
     cursorAction instanceof ScUndoShowHideTab ||
+    cursorAction instanceof ScUndoRenameTab ||
     cursorAction instanceof ScUndoTabColor ||
     cursorAction instanceof ScUndoTabProtect ||
     cursorAction instanceof ScUndoPrintRange ||

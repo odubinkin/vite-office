@@ -1,0 +1,175 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-53f77d19-396d-46d7-95e7-2695088de024",
+    "capabilityId": "CAP-53f77d19-396d-46d7-95e7-2695088de024",
+    "suite": "calc",
+    "subsystem": "sheet-rename",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc renames sheets and keeps Navigator scope labels current",
+    "assertions": [
+      "Opens the native Rename Sheet input from the sheet menu, tab menu and ordinary double-click.",
+      "Checks original selection and protection, directly accepts typed Name and Index, and retains invalid draft on retry.",
+      "Renames through the document owner and keeps Navigator labels and formula references coherent through Undo and Redo."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "HTML controlled input and warning dialogs use the active Calc modal owner. Navigator collections are projected through browser contents controls."
+    },
+    "gaps": [
+      "Inline modifier-click tab editing and additional Navigator content categories remain separate."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwshf.cxx",
+          "marker": "ScTabViewShell::ExecuteAppendOrRenameTable"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabcont.cxx",
+          "marker": "ScTabControl::MouseButtonUp"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx",
+          "marker": "ScDocFunc::RenameTable"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undotab.cxx",
+          "marker": "ScUndoRenameTab::Undo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/navipi/content.cxx",
+          "marker": "ScContentTree::GetAreaNames"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/calc_tests/sheetRename.py",
+          "marker": "def test_sheet_rename"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/calc_tests/sheetRename.py",
+          "marker": "def test_sheet_rename_invalid_sheet_name"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/calc_tests8/navigator.py",
+          "marker": "def test_rename_sheet"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/scalc.sdi",
+          "marker": "SfxVoidItem RenameTable FID_TAB_MENU_RENAME"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/scalc.sdi",
+          "marker": "SfxVoidItem Name FID_TAB_RENAME"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/inputstringdialog.ui",
+          "marker": "id=\"name_entry\""
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/source/core/tool/rangenam.ts",
+          "marker": "ScRangeData"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docfunc.ts",
+          "marker": "ScDocFunc"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undotab.ts",
+          "marker": "ScUndoRenameTab"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfunc.ts",
+          "marker": "ScViewFunc"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/navipi/content.ts",
+          "marker": "GetTableNames"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-history.ts",
+          "marker": "History"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcSheetDialogs.tsx",
+          "marker": "CalcSheetDialogs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcSheetDock.tsx",
+          "marker": "CalcSheetDock"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScTabControl.tsx",
+          "marker": "ScTabControl"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbench.tsx",
+          "marker": "CalcWorkbench"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScRenameSheetDlg.tsx",
+          "marker": "ScRenameSheetDlg"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/navipi/ScNavigatorDlg.tsx",
+          "marker": "ScNavigatorDlg"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-rename-sheet-workflow.ts",
+          "marker": "createCalcRenameSheetSlots"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-scenario-workflow.ts",
+          "marker": "createCalcScenarioSlots"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-workflows.ts",
+          "marker": "CalcSheetWorkflows"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-rename.test.tsx",
+          "marker": "ports native Rename Sheet, input warning and retry interactions"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-rename.test.tsx",
+          "marker": "ports the native Navigator rename assertions for sheets, local scopes and comments"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-rename.test.tsx",
+          "marker": "keeps the native Name Index behavior and recalculates the original formula reference"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-popup.test.tsx",
+          "marker": "opens connected source popup entries and executes group commands without changing document history"
+        }
+      ],
+      "docs": [
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-931"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-state",
+    "atomicOperation": "calc-sheet-rename",
+    "scopeLimitations": [
+      "Covers ordinary tab rename and the Navigator categories represented by Sheets, Range names and Comments."
+    ]
+  }
+}

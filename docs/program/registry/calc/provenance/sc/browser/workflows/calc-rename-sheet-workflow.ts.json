@@ -1,0 +1,29 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/workflows/calc-rename-sheet-workflow.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-rename-sheet-workflow.ts",
+          "marker": "createCalcRenameSheetSlots"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-rename.test.tsx",
+          "marker": "keeps the native Name Index behavior and recalculates the original formula reference"
+        }
+      ]
+    },
+    "status": "local-only",
+    "rationale": "Dispatches native RenameTable and Name slots, including the typed Index and modal retry.",
+    "responsibilities": [
+      "Dispatches native RenameTable and Name slots, including the typed Index and modal retry."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Dispatches native RenameTable and Name slots, including the typed Index and modal retry."
+    }
+  }
+}

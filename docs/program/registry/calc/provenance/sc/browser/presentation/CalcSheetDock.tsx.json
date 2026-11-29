@@ -9,7 +9,8 @@
     "responsibilities": [
       "Mounts the original right-side Properties deck beside the sheet, with initial rail collapse and independent global Sidebar visibility.",
       "Hosts the separate Navigator child next to the browser sheet and sidebar.",
-      "Routes the Navigator deletion confirmation through the shared workbook workflow."
+      "Routes the Navigator deletion confirmation through the shared workbook workflow.",
+      "Hosts the renamed workbook Navigator and preserves its mode while hiding inactive contents."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -32,6 +33,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
           "marker": "deletes a hidden scenario from Navigator and restores its cells and references on Undo"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-rename.test.tsx",
+          "marker": "ports the native Navigator rename assertions for sheets, local scopes and comments"
         }
       ]
     }

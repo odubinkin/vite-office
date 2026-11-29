@@ -5,6 +5,10 @@ import {
   type CalcScenarioDialog,
   type CalcScenarioDialogResult,
 } from "./calc-scenario-workflow";
+import {
+  createCalcRenameSheetSlots,
+  type CalcRenameSheetDialog,
+} from "./calc-rename-sheet-workflow";
 import { CalcCellFormatWorkflow, createCellFormatSlot } from "./calc-cell-format-workflow";
 import { CalcAutoFilterWorkflow, createCalcAutoFilterSlots } from "./calc-autofilter-workflow";
 import { CalcClipboardWorkflow } from "./calc-clipboard-workflow";
@@ -123,7 +127,7 @@ export class CalcSheetWorkflows {
   readonly merge: CalcMergeWorkflow;
   readonly protection: CalcSheetProtectionWorkflow;
   readonly dialogs = new SfxDialogController<
-    CalcGoToSheetRequest | CalcScenarioDialog,
+    CalcGoToSheetRequest | CalcScenarioDialog | CalcRenameSheetDialog,
     string | CalcScenarioDialogResult
   >();
   readonly tabDialogs = new SfxDialogController<CalcSheetTabDialog, number[] | string>();
@@ -291,6 +295,9 @@ export class CalcSheetWorkflows {
             ) => !request.GetArgs().length && target.CreateNames(),
         },
         ...createCalcDatabaseRangeSlots(),
+        ...createCalcRenameSheetSlots(
+          /** Reuses sheet modal admission. @returns Availability. */ () => !this.HasSheetDialog(),
+        ),
         ...createCalcScenarioSlots(
           /** Shares the existing worksheet modal admission. @returns Whether scenarios can accept actions. */ () =>
             !this.HasSheetDialog(),

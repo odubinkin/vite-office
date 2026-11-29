@@ -1,0 +1,32 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/browser/presentation/ScRenameSheetDlg.tsx",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "sheet-rename",
+    "capabilityIds": [
+      "CAP-53f77d19-396d-46d7-95e7-2695088de024"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/browser/presentation/ScRenameSheetDlg.tsx",
+        "apps/office/src/sc/browser/presentation/calc-sheet-rename.test.tsx"
+      ],
+      "justification": "Presents the native string input with its original warning and retry behavior.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScRenameSheetDlg"
+      ],
+      "sourceResponsibility": "browser-owned",
+      "upstreamFile": null,
+      "upstreamSymbols": []
+    }
+  }
+}
