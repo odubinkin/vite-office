@@ -30,6 +30,7 @@ export function HandleWorkspaceShortcut(
       event.ctrlKey ||
       event.metaKey ||
       event.key === "F9" ||
+      shortcut === "F5" ||
       shortcut === "Shift+F5" ||
       shortcut === "ESCAPE"
     ) ||

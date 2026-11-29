@@ -1,0 +1,175 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-1c212fe2-f977-43f3-ac14-864c66aa73d6",
+    "capabilityId": "CAP-1c212fe2-f977-43f3-ac14-864c66aa73d6",
+    "suite": "calc",
+    "subsystem": "scenario-navigation",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc Navigator selects and edits saved scenarios",
+    "assertions": [
+      "Opens Navigator through the native checked command and F5 shortcut.",
+      "Reads native base-sheet scenario triples and the scenario-sheet comment state.",
+      "Applies scenario selection and stages original properties with metadata Undo, Redo and ODS persistence."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "HTML list and comment controls render the original Navigator scenario mode in a browser docking region."
+    },
+    "gaps": [
+      "Scenario deletion and Navigator categories outside Sheets require separate implementation."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/navipi/navipi.cxx",
+          "marker": "ScNavigatorDlg::ShowScenarios"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/navipi/scenwnd.cxx",
+          "marker": "ScScenarioWindow::UpdateEntries"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/navipi/content.cxx",
+          "marker": "ScContentTree::GetTableNames"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh.cxx",
+          "marker": "case SID_SELECT_SCENARIO"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docsh4.cxx",
+          "marker": "case SID_EDIT_SCENARIO"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docsh5.cxx",
+          "marker": "ScDocShell::ModifyScenario"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undotab.cxx",
+          "marker": "ScUndoScenarioFlags::Undo"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/calc_tests8/navigator.py",
+          "marker": "def test_tdf98493"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/calc_tests6/scenarios.py",
+          "marker": "def test_scenarios"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/scalc.sdi",
+          "marker": "SfxVoidItem EditScenario SID_EDIT_SCENARIO"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/navigatorpanel.ui",
+          "marker": "id=\"scenariolist\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/scenariomenu.ui",
+          "marker": "id=\"edit\""
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/source/ui/navipi/scenwnd.ts",
+          "marker": "UpdateEntries"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/dbgui/scendlg.ts",
+          "marker": "ScNewScenarioDlg"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docsh5.scenario.ts",
+          "marker": "ModifyScenario"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docsh.ts",
+          "marker": "ScDocShell"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undotab.scenario.ts",
+          "marker": "ScUndoScenarioFlags"
+        },
+        {
+          "path": "apps/office/src/sc/browser/composition/calc-module.tsx",
+          "marker": "createCalcSession"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcSheetDock.tsx",
+          "marker": "CalcSheetDock"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbench-keys.ts",
+          "marker": "HandleWorkspaceShortcut"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/dbgui/ScNewScenarioDlg.tsx",
+          "marker": "ScNewScenarioDlg"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/navipi/ScNavigatorDlg.tsx",
+          "marker": "ScNavigatorDlg"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/navipi/ScScenarioWindow.tsx",
+          "marker": "ScScenarioWindow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-scenario-workflow.ts",
+          "marker": "createCalcEditScenarioSlot"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-workflows.ts",
+          "marker": "CalcSheetWorkflows"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sidebar.ts",
+          "marker": "createCalcSidebarShell"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "uses the Navigator scenario list and comment to activate a saved scenario"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "edits scenario properties through the Navigator and preserves native name collision behavior"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "opens saved scenario properties with the native unchecked copy sheet option"
+        }
+      ],
+      "docs": [
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-926"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-927"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-state",
+    "atomicOperation": "calc-navigator-scenario-selection-and-properties",
+    "scopeLimitations": [
+      "Covers one active workbook, the Sheets contents, scenario activation, and metadata editing; Navigator floating UI is projected as an independent dock."
+    ]
+  }
+}

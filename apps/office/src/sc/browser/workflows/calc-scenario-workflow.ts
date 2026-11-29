@@ -1,5 +1,5 @@
 /** @fileoverview Sfx binding for the original SID_SELECT_SCENARIO command. */
-import { text } from "../../../i18nlangtag/source/isolang/isolang.tables";
+import { text, unicode } from "../../../i18nlangtag/source/isolang/isolang.tables";
 import type { SfxDialogController } from "../../../sfx2/source/dialog/basedlgs";
 import { COL_LIGHTGRAY } from "../../../tools/inc/color";
 import type { SfxSlotDefinition } from "../../../sfx2/source/control/msg";
@@ -12,6 +12,7 @@ import type { CalcGoToSheetRequest } from "./calc-sheet-workflows";
 import type { CalcViewController } from "../controller/calc-view-controller";
 
 const SID_SELECT_SCENARIO = 26391;
+const SID_EDIT_SCENARIO = 26667;
 
 /** Active sheet target for the original scenario argument. */
 interface Target {
@@ -155,5 +156,52 @@ export function createCalcScenarioManagerSlot(
         }
         return created;
       },
+  };
+}
+
+/** Opens the original properties dialog with its saved scenario attributes. @param canOpen - Sheet modal admission. @returns Native Edit Scenario slot. */
+export function createCalcEditScenarioSlot(
+  canOpen: () => boolean,
+): SfxSlotDefinition<ScenarioManagerTarget> {
+  return {
+    commandUrl: ".uno:EditScenario",
+    slotId: SID_EDIT_SCENARIO,
+    label: "Properties",
+    /** Enables the document shell slot when it can open a modal. @returns Slot state. */
+    getState: () => ({ enabled: canOpen() }),
+    /** Resolves the original ScenarioName argument and commits metadata after confirmation. @param target - Document and dialog owners. @param request - Sfx request. @returns Whether the properties changed. */
+    execute: async ({ controller, dialogs }, request) => {
+      const name = ReadCellStringArgument(request, SID_EDIT_SCENARIO, "ScenarioName");
+      if (name === undefined || !canOpen() || !controller.Commit()) return false;
+      const shell = controller.shell;
+      const doc = shell.GetDocument();
+      const nativeName = unicode(name);
+      const tab: [number] = [0];
+      try {
+        if (!doc.GetTable(nativeName, tab)) return false;
+      } finally {
+        nativeName.dispose();
+      }
+      const table = doc.FetchTable(tab[0]);
+      if (!table?.IsScenario()) return false;
+      const existing = { ...table.GetScenarioData(), name: text(table.GetName()) };
+      let base = tab[0] - 1;
+      while (doc.IsScenario(base)) base--;
+      const response = await dialogs.Request({
+        kind: "new-scenario",
+        model: new ScNewScenarioDlg(doc, base, undefined, existing),
+      });
+      if (
+        response.kind !== "accepted" ||
+        typeof response.result !== "object" ||
+        doc !== shell.GetDocument() ||
+        table !== doc.FetchTable(tab[0])
+      )
+        return false;
+      if (!shell.ModifyScenario(tab[0], response.result)) return false;
+      controller.SyncSheetView();
+      request.Done();
+      return true;
+    },
   };
 }

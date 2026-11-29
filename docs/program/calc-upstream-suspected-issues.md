@@ -8889,3 +8889,20 @@ searches forward before falling back to the previous visible sheet. Calc keeps
 that selection order.
 [Native scenario redo](../../vendor/libreoffice-reference/sc/source/ui/undo/undotab.cxx)
 [Native visible-sheet selection](../../vendor/libreoffice-reference/sc/source/ui/view/tabview3.cxx)
+
+## CALC-926: Scenario properties accept a name already used by another sheet
+
+The Edit Scenario dialog skips the uniqueness check used during creation.
+The document rejects the attempted rename, but the document shell still saves
+the new comment, color and flags. Redo repeats the same sequence. Calc retains
+this behavior.
+[Native dialog validation](../../vendor/libreoffice-reference/sc/source/ui/dbgui/scendlg.cxx)
+[Native scenario modification](../../vendor/libreoffice-reference/sc/source/ui/docshell/docsh5.cxx)
+
+## CALC-927: Scenario properties open with Copy entire sheet unchecked
+
+The edit dialog initializes Copy entire sheet to false and does not restore
+the saved CopyAll flag. Accepting the unchanged dialog can therefore clear the
+flag while the scenario sheet remains visible. Calc preserves the original
+option and visibility behavior.
+[Native scenario dialog initialization](../../vendor/libreoffice-reference/sc/source/ui/dbgui/scendlg.cxx)

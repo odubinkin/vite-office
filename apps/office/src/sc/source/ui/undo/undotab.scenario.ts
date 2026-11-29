@@ -1,4 +1,6 @@
 /** @fileoverview Native Undo of scenario creation and structural view restoration. */
+import { unicode } from "../../../../i18nlangtag/source/isolang/isolang.tables";
+import { Color } from "../../../../tools/inc/color";
 import { ScMarkData } from "../../../inc/markdata";
 import { RemoveScenarioTab } from "../../core/data/documen2.scenario";
 import type { ScScenarioData } from "../dbgui/scendlg";
@@ -42,5 +44,44 @@ export class ScUndoMakeScenario extends ScSimpleUndo {
   /** Native action caption. @returns Label. */
   override GetComment(): string {
     return "Create scenario";
+  }
+}
+
+/** Restores the original before and after properties independently of scenario contents. */
+export class ScUndoScenarioFlags extends ScSimpleUndo {
+  /** Stores the native properties and name for both history directions. @param tab - Scenario tab. @param previous - Original properties. @param next - Requested properties. @returns Undo action. */
+  constructor(
+    private readonly tab: number,
+    private readonly previous: ScScenarioData,
+    private readonly next: ScScenarioData,
+  ) {
+    super();
+  }
+
+  /** Restores the previous scenario properties. @param shell - Document shell. @returns Nothing. */
+  protected override UndoAction(shell: ScDocShell): void {
+    this.Apply(shell, this.previous);
+  }
+
+  /** Reapplies the requested scenario properties. @param shell - Document shell. @returns Nothing. */
+  protected override RedoAction(shell: ScDocShell): void {
+    this.Apply(shell, this.next);
+  }
+
+  /** Applies the native name attempt and separately sets the flags and comment. @param shell - Document shell. @param data - Scenario properties. @returns Nothing. */
+  private Apply(shell: ScDocShell, data: ScScenarioData): void {
+    const doc = shell.GetDocument();
+    const name = unicode(data.name);
+    try {
+      doc.RenameTab(this.tab, name);
+    } finally {
+      name.dispose();
+    }
+    doc.SetScenarioData(this.tab, data.comment, new Color(data.color), data.flags);
+  }
+
+  /** Returns the action caption. @returns Native label. */
+  override GetComment(): string {
+    return "Edit scenario";
   }
 }

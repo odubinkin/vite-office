@@ -1,0 +1,32 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/browser/presentation/navipi/ScNavigatorDlg.tsx",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "scenario-navigation",
+    "capabilityIds": [
+      "CAP-1c212fe2-f977-43f3-ac14-864c66aa73d6"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/browser/presentation/navipi/ScNavigatorDlg.tsx",
+        "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx"
+      ],
+      "justification": "Switches from the sheet content tree to the scenario list and routes scenario sheet navigation to its original base sheet.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScNavigatorDlg"
+      ],
+      "sourceResponsibility": "browser-owned",
+      "upstreamFile": null,
+      "upstreamSymbols": []
+    }
+  }
+}

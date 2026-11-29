@@ -13,6 +13,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
           "marker": "ports the two native Scenario Manager interactions for B1:B4"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undotab.scenario.ts",
+          "marker": "ScUndoScenarioFlags"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "opens saved scenario properties with the native unchecked copy sheet option"
         }
       ],
       "upstream": [
@@ -23,6 +31,14 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/undo/undotab.cxx",
           "marker": "ScUndoMakeScenario::Redo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undotab.cxx",
+          "marker": "ScUndoScenarioFlags::Undo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undotab.cxx",
+          "marker": "ScUndoScenarioFlags::Redo"
         }
       ]
     },
@@ -30,13 +46,17 @@
     "upstreamPath": "sc/source/ui/undo/undotab.cxx",
     "upstreamSymbols": [
       "ScUndoMakeScenario::Undo",
-      "ScUndoMakeScenario::Redo"
+      "ScUndoMakeScenario::Redo",
+      "ScUndoScenarioFlags::Undo",
+      "ScUndoScenarioFlags::Redo"
     ],
     "localSymbols": [
-      "ScUndoMakeScenario"
+      "ScUndoMakeScenario",
+      "ScUndoScenarioFlags"
     ],
     "preservedResponsibilities": [
-      "Removes and recreates a scenario sheet through the native shell sequence during history operations."
+      "Removes and recreates a scenario sheet through the native shell sequence during history operations.",
+      "Restores and replays the original name and flags without copying scenario cell data."
     ],
     "omittedResponsibilities": [
       "This source partition covers scenario creation and extension within the existing browser document model."

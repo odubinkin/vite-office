@@ -21,6 +21,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
           "marker": "creates a scenario through the native Name and Comment arguments"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-scenario-workflow.ts",
+          "marker": "createCalcEditScenarioSlot"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "edits scenario properties through the Navigator and preserves native name collision behavior"
         }
       ]
     },
@@ -28,7 +36,8 @@
     "rationale": "Binds the original typed scenario name request and exposes the native scenario list state.",
     "responsibilities": [
       "Binds the original typed scenario name request and exposes the native scenario list state.",
-      "Dispatches interactive native scenario creation and extension, and accepts typed Name and Comment arguments."
+      "Dispatches interactive native scenario creation and extension, and accepts typed Name and Comment arguments.",
+      "Binds the native EditScenario slot with the typed ScenarioName argument and modal lifecycle."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

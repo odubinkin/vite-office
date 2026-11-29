@@ -16,13 +16,22 @@ export interface ScScenarioData {
 /** Owns the default name and options for the original Create Scenario dialog. */
 export class ScNewScenarioDlg {
   readonly initial: ScScenarioData;
+  readonly title: string;
+  private readonly editing: boolean;
 
-  /** Creates a dialog from the source sheet and current system date. @param document - Workbook. @param tab - Base sheet. @param now - Original system time. @returns Scenario dialog model. */
+  /** Creates a dialog from the source sheet and current system date. @param document - Workbook. @param tab - Base sheet. @param now - Original system time. @param existing - Saved scenario in edit mode. @returns Scenario dialog model. */
   constructor(
     private readonly document: ScDocument,
     tab: number,
     now = new Date(),
+    existing?: ScScenarioData,
   ) {
+    this.editing = existing !== undefined;
+    this.title = this.editing ? "Edit Scenario" : "Create Scenario";
+    if (existing) {
+      this.initial = { ...existing, flags: existing.flags & ~ScScenarioFlags.CopyAll };
+      return;
+    }
     const sheet = document.FetchTable(tab);
     const base = sheet ? text(sheet.GetName()) : "";
     const first = [...ScenarioSheets(document, tab)].length + 1;
@@ -56,7 +65,8 @@ export class ScNewScenarioDlg {
     const candidate = unicode(name);
     try {
       if (!ScDocument.ValidTabName(candidate)) return { error: "Invalid sheet name." };
-      if (!this.document.ValidNewTabName(candidate)) return { error: "This name already exists." };
+      if (!this.editing && !this.document.ValidNewTabName(candidate))
+        return { error: "This name already exists." };
       return { name };
     } finally {
       candidate.dispose();

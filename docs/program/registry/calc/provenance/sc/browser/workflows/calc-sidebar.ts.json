@@ -7,7 +7,8 @@
     "localPath": "apps/office/src/sc/browser/workflows/calc-sidebar.ts",
     "rationale": "React and DOM apply the source Calc/Sfx control structure and preserve the active viewport, command and document owners.",
     "responsibilities": [
-      "Exposes the native Sidebar child-window slot and configured View menu accelerator on the actual Calc frame."
+      "Exposes the native Sidebar child-window slot and configured View menu accelerator on the actual Calc frame.",
+      "Registers the independent Navigator child command and visibility state."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -22,6 +23,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-number-format-sidebar.test.tsx",
           "marker": "@fileoverview"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sidebar.ts",
+          "marker": "NAVIGATOR_COMMAND"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "uses the Navigator scenario list and comment to activate a saved scenario"
         }
       ]
     }

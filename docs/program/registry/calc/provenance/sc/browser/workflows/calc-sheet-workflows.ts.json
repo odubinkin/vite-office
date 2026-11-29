@@ -16,7 +16,8 @@
       "Coordinates native Standard Filter window admission with existing Calc sheet workflow and dialog ownership.",
       "Delivers optional native Sfx arguments to the applicable conditional-format slot workflow.",
       "Registers native scenario selection on the existing sheet shell.",
-      "Registers native scenario management on the existing sheet shell."
+      "Registers native scenario management on the existing sheet shell.",
+      "Registers scenario properties on the existing active sheet frame."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -67,6 +68,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
           "marker": "ports the two native Scenario Manager interactions for B1:B4"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "edits scenario properties through the Navigator and preserves native name collision behavior"
         }
       ]
     }

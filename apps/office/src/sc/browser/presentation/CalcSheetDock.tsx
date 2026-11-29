@@ -7,7 +7,8 @@ import {
 } from "../../../framework/browser/presentation/command-surface";
 import type { CalcViewController } from "../controller/calc-view-controller";
 import { NumberFormatPropertyPanel } from "../sidebar/NumberFormatPropertyPanel";
-import { SIDEBAR_COMMAND } from "../workflows/calc-sidebar";
+import { NAVIGATOR_COMMAND, SIDEBAR_COMMAND } from "../workflows/calc-sidebar";
+import { ScNavigatorDlg } from "./navipi/ScNavigatorDlg";
 
 /** Lays out the existing sheet and right-docked, initially collapsed Properties child.
  * @param props - Mounted Calc sheet and frame owners.
@@ -29,20 +30,49 @@ export function CalcSheetDock({
   readonly focusDocument: () => void;
 }): React.JSX.Element {
   const sidebar = useBrowserCommandState(commandSource, SIDEBAR_COMMAND);
+  const navigator = useBrowserCommandState(commandSource, NAVIGATOR_COMMAND);
   const objectShell = controller.shell;
   return (
     <>
       <div className="grid min-h-0 min-w-0 flex-1 grid-rows-[minmax(0,1fr)_auto] overflow-hidden lg:grid-cols-[minmax(0,1fr)_auto] lg:grid-rows-[minmax(0,1fr)]">
         <div className="flex min-h-0 min-w-0 flex-col">{children}</div>
-        <div className={sidebar.checked ? "contents" : undefined} hidden={!sidebar.checked}>
-          <SidebarDeck
-            ariaLabel="Calc properties sidebar"
-            title="Properties"
-            initiallyOpen={false}
-            focusDocument={focusDocument}
+        <div className="flex min-h-0 min-w-0 justify-end">
+          <div className={sidebar.checked ? "contents" : undefined} hidden={!sidebar.checked}>
+            <SidebarDeck
+              ariaLabel="Calc properties sidebar"
+              title="Properties"
+              initiallyOpen={false}
+              focusDocument={focusDocument}
+            >
+              <NumberFormatPropertyPanel {...{ commandSource, objectShell, focusDocument }} />
+            </SidebarDeck>
+          </div>
+          <aside
+            aria-label="Calc Navigator"
+            hidden={!navigator.checked}
+            className="overflow-auto border-l border-slate-300 bg-slate-50 text-slate-900"
           >
-            <NumberFormatPropertyPanel {...{ commandSource, objectShell, focusDocument }} />
-          </SidebarDeck>
+            <div className="flex items-center justify-between border-b border-slate-300 px-2 py-1">
+              <span>Navigator</span>
+              <button
+                type="button"
+                aria-label="Close Navigator"
+                onClick={
+                  /** Closes Navigator and returns focus to the document. @returns Nothing. */ () => {
+                    commandSource.Execute(NAVIGATOR_COMMAND);
+                    focusDocument();
+                  }
+                }
+              >
+                ×
+              </button>
+            </div>
+            <ScNavigatorDlg
+              controller={controller}
+              source={commandSource}
+              focusDocument={focusDocument}
+            />
+          </aside>
         </div>
       </div>
       <div

@@ -7,7 +7,7 @@ import { ScMarkData } from "../../../inc/markdata";
 import { ScPatternAttr } from "../../../inc/patattr";
 import { CopyScenarioTab } from "../../core/data/documen2.scenario";
 import type { ScScenarioData } from "../dbgui/scendlg";
-import { ScUndoMakeScenario } from "../undo/undotab.scenario";
+import { ScUndoMakeScenario, ScUndoScenarioFlags } from "../undo/undotab.scenario";
 import { CreateScenarioPattern } from "../view/viewfun2.scenario";
 import { ScenarioSheets } from "../../core/data/documen3.scenario";
 import { TestCopyScenarioTo } from "../../core/data/table2.scenario";
@@ -101,4 +101,16 @@ export function MakeScenario(
   } finally {
     temporary.dispose();
   }
+}
+
+/** Records and applies a scenario's metadata and original requested name. @param this - Document shell. @param tab - Scenario index. @param data - Staged properties. @returns Whether the scenario still exists. */
+export function ModifyScenario(this: ScDocShell, tab: number, data: ScScenarioData): boolean {
+  const table = this.GetDocument().FetchTable(tab);
+  if (!table?.IsScenario()) return false;
+  const previous = { ...table.GetScenarioData(), name: text(table.GetName()) };
+  const action = new ScUndoScenarioFlags(tab, previous, data);
+  action.RedoWithContext(this);
+  this.GetUndoManager().AddUndoAction(action);
+  this.SetDocumentModified();
+  return true;
 }

@@ -1,0 +1,40 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/navipi/scenwnd.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/navipi/scenwnd.ts",
+          "marker": "UpdateEntries"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "uses the Navigator scenario list and comment to activate a saved scenario"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/navipi/scenwnd.cxx",
+          "marker": "ScScenarioWindow::UpdateEntries"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sc/source/ui/navipi/scenwnd.cxx",
+    "upstreamSymbols": [
+      "ScScenarioWindow::UpdateEntries"
+    ],
+    "localSymbols": [
+      "UpdateEntries"
+    ],
+    "preservedResponsibilities": [
+      "Decodes the native select-scenario list state into scenario entries or the current scenario comment."
+    ],
+    "omittedResponsibilities": [
+      "This source partition covers Navigator scenario selection and edit within the existing browser document model."
+    ]
+  }
+}

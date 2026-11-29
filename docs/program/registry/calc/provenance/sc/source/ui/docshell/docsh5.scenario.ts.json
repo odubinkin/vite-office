@@ -21,6 +21,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
           "marker": "ports the two native Scenario Manager interactions for B1:B4"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docsh5.scenario.ts",
+          "marker": "ModifyScenario"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "edits scenario properties through the Navigator and preserves native name collision behavior"
         }
       ],
       "upstream": [
@@ -31,6 +39,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docsh5.cxx",
           "marker": "ScDocShell::MakeScenario"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docsh5.cxx",
+          "marker": "ScDocShell::ModifyScenario"
         }
       ]
     },
@@ -38,15 +50,18 @@
     "upstreamPath": "sc/source/ui/docshell/docsh5.cxx",
     "upstreamSymbols": [
       "ScDocShell::UseScenario",
-      "ScDocShell::MakeScenario"
+      "ScDocShell::MakeScenario",
+      "ScDocShell::ModifyScenario"
     ],
     "localSymbols": [
       "UseScenario",
-      "MakeScenario"
+      "MakeScenario",
+      "ModifyScenario"
     ],
     "preservedResponsibilities": [
       "Resolves the case-sensitive scenario name, checks cell protection, and owns history and document modification.",
-      "Owns scenario sheet creation, selection scope, flags, initial active state and undo registration."
+      "Owns scenario sheet creation, selection scope, flags, initial active state and undo registration.",
+      "Modifies scenario metadata and records the attempted rename as a native undo operation."
     ],
     "omittedResponsibilities": [
       "Other native owners are outside this source partition; browser drawing and original scenario creation are handled separately."

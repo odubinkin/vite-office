@@ -1,6 +1,7 @@
 /** @fileoverview Coordinates Calc sheet commands, confirmation dialogs and document-sheet operations. */
 import {
   createCalcScenarioSlot,
+  createCalcEditScenarioSlot,
   createCalcScenarioManagerSlot,
   type CalcScenarioDialog,
   type CalcScenarioDialogResult,
@@ -292,6 +293,10 @@ export class CalcSheetWorkflows {
         },
         ...createCalcDatabaseRangeSlots(),
         createCalcScenarioSlot(),
+        createCalcEditScenarioSlot(
+          /** Reuses the worksheet modal admission. @returns Whether properties can open. */ () =>
+            !this.HasSheetDialog(),
+        ),
         createCalcScenarioManagerSlot(
           /** Reuses the worksheet modal admission. @returns Whether a dialog can open. */ () =>
             !this.HasSheetDialog(),

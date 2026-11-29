@@ -4,7 +4,7 @@ title: "Connect Calc Navigator scenario selection and properties"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 5
+revision: 6
 origin:
   system: "manual"
 depends_on:
@@ -38,7 +38,7 @@ events:
     to: "DOING"
     note: "Start: connect the native Navigator scenario state and property editing to the Calc workbench."
 doc_version: 3
-doc_updated_at: "2026-11-29T10:43:55.537Z"
+doc_updated_at: "2026-11-29T10:51:13.869Z"
 doc_updated_by: "CODER"
 description: "Connect the native Calc Navigator scenario list and comment, scenario activation, and original scenario properties dialog and history using existing document state."
 sections:
@@ -57,7 +57,20 @@ sections:
   Rollback Plan: |-
     - Revert task-related commit(s).
     - Re-run required checks to confirm rollback safety.
-  Findings: ""
+  Findings: |-
+    - Command: From apps/office, `../../node_modules/.bin/vitest run -c ../../output/calc-next/vitest.GE34WV.config.ts --project calc --maxWorkers 1 --testTimeout 120000 --reporter verbose src/sc/browser/presentation/{calc-scenarios,calc-workbench,calc-sheet-protection,calc-sheet-popup}.test.tsx src/sc/source/filter/xml/ods-what-if.test.ts src/sc/source/core/data/document.sheet-names.test.ts`.
+    - Result: pass.
+    - Evidence: 42 tests in 6 affected Calc files, including 8 scenario cases. Navigator opens through F5 and the View menu, lists sheet scenarios, routes scenario-sheet entries to their base, shows a selected scenario comment or the scenario sheet's sole comment, and applies a scenario on Return. Properties cover protection, cancellation, valid rename, name collision, CopyAll initialization, Undo, Redo, and ODS persistence.
+    - Scope: mounted Calc UI, source sheet-name boundary and ODS scenario state. The targeted run uses a single worker as requested.
+
+    - Command: `npm run typecheck --workspace @vite-office/office`; `git diff --check`; `xargs node_modules/.bin/prettier --check < output/calc-next/N5B4S4-paths.txt`; `xargs node_modules/.bin/eslint < output/calc-next/N5B4S4-source-paths.txt`; `node output/calc-next/N5B4S4-jsdoc.mjs`; `node .agentplane/policy/check-routing.mjs`; `npm run check:dependencies`; `npm run check:file-size`; `node_modules/.bin/tsx output/calc-next/N5B4S4-provenance.ts`; `node_modules/.bin/tsx output/calc-next/N5B4S4-semantics.ts`; `npm run inventory:parity:calc`.
+    - Result: pass.
+    - Evidence: 15 authored files passed JSDoc, 14 runtime owners have provenance (5 mapped), and Calc inventory reported zero semantic violations.
+    - Scope: source, policy, dependencies, file size and pinned LibreOffice mappings.
+
+    - CALC-926 and CALC-927 record the original behavior when a requested edit name collides and when the editor initializes a saved CopyAll scenario.
+    - Navigator uses an independent browser dock and the current workbook's Sheets contents. Scenario deletion, other content categories and selection across documents remain separate work.
+    - The pinned Graphify file exceeds the installed CLI's 512 MiB parser limit. The local Calc Graphify query and direct pinned source inspection supplied source context for this change.
 id_source: "generated"
 ---
 ## Summary
@@ -90,3 +103,17 @@ Verify F5 and View Navigator, native scenario list/selection/comment/keyboard, p
 - Re-run required checks to confirm rollback safety.
 
 ## Findings
+
+- Command: From apps/office, `../../node_modules/.bin/vitest run -c ../../output/calc-next/vitest.GE34WV.config.ts --project calc --maxWorkers 1 --testTimeout 120000 --reporter verbose src/sc/browser/presentation/{calc-scenarios,calc-workbench,calc-sheet-protection,calc-sheet-popup}.test.tsx src/sc/source/filter/xml/ods-what-if.test.ts src/sc/source/core/data/document.sheet-names.test.ts`.
+- Result: pass.
+- Evidence: 42 tests in 6 affected Calc files, including 8 scenario cases. Navigator opens through F5 and the View menu, lists sheet scenarios, routes scenario-sheet entries to their base, shows a selected scenario comment or the scenario sheet's sole comment, and applies a scenario on Return. Properties cover protection, cancellation, valid rename, name collision, CopyAll initialization, Undo, Redo, and ODS persistence.
+- Scope: mounted Calc UI, source sheet-name boundary and ODS scenario state. The targeted run uses a single worker as requested.
+
+- Command: `npm run typecheck --workspace @vite-office/office`; `git diff --check`; `xargs node_modules/.bin/prettier --check < output/calc-next/N5B4S4-paths.txt`; `xargs node_modules/.bin/eslint < output/calc-next/N5B4S4-source-paths.txt`; `node output/calc-next/N5B4S4-jsdoc.mjs`; `node .agentplane/policy/check-routing.mjs`; `npm run check:dependencies`; `npm run check:file-size`; `node_modules/.bin/tsx output/calc-next/N5B4S4-provenance.ts`; `node_modules/.bin/tsx output/calc-next/N5B4S4-semantics.ts`; `npm run inventory:parity:calc`.
+- Result: pass.
+- Evidence: 15 authored files passed JSDoc, 14 runtime owners have provenance (5 mapped), and Calc inventory reported zero semantic violations.
+- Scope: source, policy, dependencies, file size and pinned LibreOffice mappings.
+
+- CALC-926 and CALC-927 record the original behavior when a requested edit name collides and when the editor initializes a saved CopyAll scenario.
+- Navigator uses an independent browser dock and the current workbook's Sheets contents. Scenario deletion, other content categories and selection across documents remain separate work.
+- The pinned Graphify file exceeds the installed CLI's 512 MiB parser limit. The local Calc Graphify query and direct pinned source inspection supplied source context for this change.

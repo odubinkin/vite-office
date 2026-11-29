@@ -380,3 +380,151 @@ it("creates a scenario through the native Name and Comment arguments", /** Verif
   expect(table.GetScenarioData()).toMatchObject({ flags: ScScenarioFlags.NONE, comment: "Test" });
   expect(table.IsVisible()).toBe(false);
 });
+
+it("uses the Navigator scenario list and comment to activate a saved scenario", /** Exercises both Navigator list modes and native Return activation. @returns Completion. */ async () => {
+  const { doc, session } = await mount();
+  const grid = screen.getByRole("grid");
+  fireEvent.keyDown(grid, { key: "F5", code: "F5" });
+  const navigator = within(screen.getByRole("complementary", { name: "Calc Navigator" }));
+  expect(navigator.getByText("Sheets")).toBeVisible();
+  fireEvent.doubleClick(navigator.getByRole("button", { name: "B1" }));
+  expect(session.controller.viewData.GetTabNumber()).toBe(0);
+  fireEvent.keyDown(navigator.getByRole("button", { name: "Other" }), { key: "Enter" });
+  expect(session.controller.viewData.GetTabNumber()).toBe(4);
+  fireEvent.keyDown(navigator.getByRole("button", { name: "Base" }), { key: "Enter" });
+  fireEvent.click(navigator.getByRole("button", { name: "Scenarios" }));
+  const list = navigator.getByRole("listbox", { name: "Available scenarios" });
+  expect(within(list).getAllByRole("option")).toHaveLength(3);
+  const comment = navigator.getByRole("textbox", { name: "Scenario comment" });
+  expect(comment).toHaveValue("");
+  fireEvent.change(list, { target: { value: "B1" } });
+  expect(comment).toHaveValue("Second");
+  expect(doc.GetValue(new ScAddress(1, 0, 0))).toBe(11);
+  fireEvent.keyDown(list, { key: "Enter" });
+  expect(doc.GetValue(new ScAddress(1, 0, 0))).toBe(4);
+
+  act(
+    /** Visits the visible scenario sheet to exercise the comment-only state. @returns Nothing. */ () => {
+      session.controller.SelectTab(2);
+    },
+  );
+  expect(navigator.getByRole("textbox", { name: "Scenario comment" })).toHaveValue("Second");
+  expect(within(navigator.getByRole("listbox")).queryAllByRole("option")).toHaveLength(0);
+  fireEvent.click(navigator.getByRole("button", { name: "Close Navigator" }));
+  expect(screen.queryByRole("complementary", { name: "Calc Navigator" })).toBeNull();
+});
+
+it("edits scenario properties through the Navigator and preserves native name collision behavior", /** Checks properties, native protection, history and ODS. @returns Completion. */ async () => {
+  const { doc, session } = await mount();
+  const dispatcher = session.frame.GetDispatcher();
+  expect(dispatcher.QueryDispatch(".uno:EditScenario")?.slot.slotId).toBe(26667);
+  const menu = screen.getByRole("menubar");
+  fireEvent.click(within(menu).getByRole("menuitem", { name: "View" }));
+  fireEvent.click(screen.getByRole("menuitemcheckbox", { name: /Navigator/u }));
+  const navigator = within(screen.getByRole("complementary", { name: "Calc Navigator" }));
+  fireEvent.click(navigator.getByRole("button", { name: "Scenarios" }));
+  const list = navigator.getByRole("listbox");
+  fireEvent.change(list, { target: { value: "A1" } });
+  fireEvent.contextMenu(list);
+  fireEvent.click(screen.getByRole("menuitem", { name: "Properties..." }));
+  const dialog = within(screen.getByRole("dialog", { name: "Edit Scenario" }));
+  expect(dialog.getByRole("checkbox", { name: "Copy back" })).toBeChecked();
+  expect(dialog.getByRole("checkbox", { name: "Copy entire sheet" })).not.toBeChecked();
+  const title = dialog.getByRole("textbox", { name: "Name of Scenario" });
+  fireEvent.change(title, { target: { value: "B1" } });
+  fireEvent.change(dialog.getByRole("textbox", { name: "Comment" }), {
+    target: { value: "Revised" },
+  });
+  fireEvent.click(dialog.getByRole("checkbox", { name: "Prevent changes" }));
+  fireEvent.click(dialog.getByRole("button", { name: "OK" }));
+  await act(
+    /** Waits for the document shell to consume the modal response. @returns Completion. */ async () => {},
+  );
+  const scenario = doc.FetchTable(1);
+  assert(scenario);
+  expect(text(scenario.GetName())).toBe("A1");
+  expect(scenario.GetScenarioData().comment).toBe("Revised");
+  const protection = new ScTableProtection();
+  protection.setProtected(true);
+  act(
+    /** Invalidates the Navigator when its base sheet becomes protected. @returns Nothing. */ () => {
+      doc.SetTabProtection(0, protection);
+      session.controller.SyncSheetView();
+    },
+  );
+  const revisedList = navigator.getByRole("listbox");
+  fireEvent.change(revisedList, { target: { value: "A1" } });
+  fireEvent.contextMenu(revisedList);
+  expect(screen.queryByRole("menu", { name: "Scenario context menu" })).toBeNull();
+  act(
+    /** Reverses scenario metadata without reverting cell values. @returns Nothing. */ () => {
+      expect(session.controller.Undo()).toBe(true);
+    },
+  );
+  expect(scenario.GetScenarioData().comment).toBe("First");
+  act(
+    /** Replays the metadata update despite the colliding requested name. @returns Nothing. */ () => {
+      expect(session.controller.Redo()).toBe(true);
+    },
+  );
+  expect(scenario.GetScenarioData().comment).toBe("Revised");
+  expect(doc.GetValue(new ScAddress(1, 0, 0))).toBe(11);
+  const reopened = await readOdsDocument(await writeOdsDocument(doc));
+  try {
+    const saved = reopened.FetchTable(1);
+    assert(saved);
+    expect(saved.GetScenarioData().comment).toBe("Revised");
+    expect(text(saved.GetName())).toBe("A1");
+  } finally {
+    reopened.Dispose();
+  }
+});
+
+it("opens saved scenario properties with the native unchecked copy sheet option", /** Ports original edit initialization, cancel and renaming behavior. @returns Completion. */ async () => {
+  const { doc, session } = await mount();
+  const dispatcher = session.frame.GetDispatcher();
+  const scenario = doc.FetchTable(1);
+  assert(scenario);
+  const previous = scenario.GetScenarioData();
+  scenario.SetScenarioData(
+    previous.comment,
+    previous.color,
+    previous.flags | ScScenarioFlags.CopyAll,
+  );
+  act(
+    /** Opens the original document-shell command by its typed parameter. @returns Nothing. */ () => {
+      dispatcher.Execute(".uno:EditScenario?ScenarioName:string=A1");
+    },
+  );
+  const editor = within(screen.getByRole("dialog", { name: "Edit Scenario" }));
+  expect(editor.getByRole("checkbox", { name: "Copy entire sheet" })).not.toBeChecked();
+  fireEvent.click(editor.getByRole("button", { name: "Cancel" }));
+  await act(
+    /** Waits for cancellation before starting a new edit. @returns Completion. */ async () => {},
+  );
+  expect(scenario.GetScenarioData().flags & ScScenarioFlags.CopyAll).toBeTruthy();
+
+  act(
+    /** Opens the scenario again. @returns Nothing. */ () => {
+      dispatcher.Execute(".uno:EditScenario", { ScenarioName: "A1" });
+    },
+  );
+  const dialog = within(screen.getByRole("dialog", { name: "Edit Scenario" }));
+  fireEvent.change(dialog.getByRole("textbox", { name: "Name of Scenario" }), {
+    target: { value: "Revised case" },
+  });
+  fireEvent.click(dialog.getByRole("button", { name: "OK" }));
+  await act(
+    /** Waits for native metadata and rename application. @returns Completion. */ async () => {},
+  );
+  expect(text(scenario.GetName())).toBe("Revised case");
+  expect(scenario.IsVisible()).toBe(true);
+  expect(scenario.GetScenarioData().flags & ScScenarioFlags.CopyAll).toBeFalsy();
+  act(
+    /** Restores the original name and metadata together. @returns Nothing. */ () => {
+      expect(session.controller.Undo()).toBe(true);
+    },
+  );
+  expect(text(scenario.GetName())).toBe("A1");
+  expect(scenario.GetScenarioData().flags & ScScenarioFlags.CopyAll).toBeTruthy();
+});

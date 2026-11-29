@@ -1,0 +1,29 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/presentation/navipi/ScScenarioWindow.tsx",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/navipi/ScScenarioWindow.tsx",
+          "marker": "ScScenarioWindow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "edits scenario properties through the Navigator and preserves native name collision behavior"
+        }
+      ]
+    },
+    "status": "local-only",
+    "rationale": "Displays native scenario selection, the read-only comment and the protected context-menu rules.",
+    "responsibilities": [
+      "Displays native scenario selection, the read-only comment and the protected context-menu rules."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Displays native scenario selection, the read-only comment and the protected context-menu rules."
+    }
+  }
+}

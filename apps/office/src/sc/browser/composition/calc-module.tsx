@@ -18,7 +18,11 @@ import { connectCalcAuditingShell } from "../controller/calc-audit-mode";
 import { CalcViewController } from "../controller/calc-view-controller";
 import { createCalcCalculationInterface } from "../../sdi/docsh";
 import { createCalcInterface } from "../../sdi/scalc";
-import { createCalcSidebarShell, SIDEBAR_COMMAND } from "../workflows/calc-sidebar";
+import {
+  createCalcSidebarShell,
+  NAVIGATOR_COMMAND,
+  SIDEBAR_COMMAND,
+} from "../workflows/calc-sidebar";
 import { CalcSheetWorkflows } from "../workflows/calc-sheet-workflows";
 import { CalcFileWorkflows } from "../workflows/calc-file-workflows";
 import { CalcWorkbench } from "../presentation/calc-workbench";
@@ -66,8 +70,9 @@ export function createCalcSession(
     createSfxShell(controller, createCalcCalculationInterface()),
     createCalcSidebarShell(
       /** Refreshes the active Sidebar child and View menu state. @returns Nothing. */
-      () => frame.GetDispatcher().Invalidate(SIDEBAR_COMMAND),
+      () => frame.GetDispatcher().Invalidate("calc-sidebar"),
       generated.commands[SIDEBAR_COMMAND].shortcuts.map(normalizeCommandShortcut),
+      generated.commands[NAVIGATOR_COMMAND].shortcuts.map(normalizeCommandShortcut),
     ),
     fileWorkflows.GetShell(),
     sheetWorkflows.GetShell(),

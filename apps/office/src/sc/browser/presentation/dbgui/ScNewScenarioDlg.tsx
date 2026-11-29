@@ -54,7 +54,7 @@ export function ScNewScenarioDlg({
     <form
       className="office-dialog-panel fixed left-1/2 top-16 z-[60] w-[min(32rem,calc(100vw-2rem))] -translate-x-1/2"
       role="dialog"
-      aria-label="Create Scenario"
+      aria-label={model.title}
       inert={!!error}
       aria-hidden={error ? true : undefined}
       aria-modal="true"
@@ -83,7 +83,7 @@ export function ScNewScenarioDlg({
         }
       }
     >
-      <DialogHeader title="Create Scenario" onClose={onCancel} />
+      <DialogHeader title={model.title} onClose={onCancel} />
       <div className="office-dialog-content grid gap-3 text-sm">
         <label className="grid gap-1">
           Name of Scenario

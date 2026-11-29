@@ -11,7 +11,8 @@
       "SetDrawModified",
       "SetDocumentModified",
       "UseScenario",
-      "MakeScenario"
+      "MakeScenario",
+      "ModifyScenario"
     ],
     "upstreamSymbols": [
       "ScDocShell::ScDocShell",
@@ -45,7 +46,8 @@
       "Task 51SY7G follows the native destruction order and releases cursor-attribute history before the document style pool.",
       "Replays arrows during modified notifications under the native option and dirty checks.",
       "Exposes the scenario operation through the existing document-shell owner.",
-      "Exposes scenario creation on the existing document-shell boundary."
+      "Exposes scenario creation on the existing document-shell boundary.",
+      "Exposes scenario property modification on the original document shell."
     ],
     "omittedResponsibilities": [
       "The browser handles input identity and primary persistence through its existing file workflows."
@@ -131,6 +133,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
           "marker": "creates a scenario through the native Name and Comment arguments"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docsh.ts",
+          "marker": "ModifyScenario"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "edits scenario properties through the Navigator and preserves native name collision behavior"
         }
       ],
       "upstream": [
@@ -185,6 +195,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docsh5.cxx",
           "marker": "ScDocShell::MakeScenario"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docsh5.cxx",
+          "marker": "ScDocShell::ModifyScenario"
         }
       ]
     }
