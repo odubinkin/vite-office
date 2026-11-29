@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "task_id": "202611290443-X6JJ0D",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-11-29T04:55:43.301Z",
+  "verdict": "pass",
+  "summary": "Selected frames and graphics use the original alignment slot state and orientation-item history through both source popup resources.",
+  "evaluated_sha": "bd82870f7b6a01f85355dc0131ad194681e000db",
+  "blueprint_digest": "fa5e0b8b92bd7c1a226b4f7b5a9ea1048718e010276fa01b2c1ae01c9416a8a4",
+  "findings": [
+    "Six native menu commands and the twelve FrameShell aliases resolve the original orientation items. Sfx string state supplies vertical captions, and the shared frame edit owner preserves selection and Undo."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202611290443-X6JJ0D/README.md",
+    "apps/office/src/sw/source/uibase/shells/native-frame-alignment.test.ts",
+    "apps/office/e2e/writer-navigator.spec.ts",
+    "43 focused Writer tests, four Chromium scenarios, generated resources, TypeScript and provenance"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Desktop vertical-writing, embedded Math position protection, and Writer/Web HTML restrictions remain outside the browser slice."
+  ]
+}
