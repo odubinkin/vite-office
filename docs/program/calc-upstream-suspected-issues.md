@@ -8660,3 +8660,13 @@ the endpoints and invert Between or Not Between. This comparison also runs
 if an endpoint is a formula or the formatter leaves the input unchanged.
 Calc retains the original text comparison in the dialog result conversion.
 [Validity result handling](../../vendor/libreoffice-reference/sc/source/ui/view/cellsh2.cxx)
+
+## CALC-901: Validity compares formula-produced text with its surrounding quotes
+
+The pinned interactive validation code converts a scalar formula string
+result into display text with surrounding quotes and doubled embedded
+quotes. It then uses that representation for text length checks, list
+matching, and temporary text values in custom validation. The equivalent
+plain input reaches those checks with its original text. Calc preserves
+this distinction.
+[Input formula validity conversion](../../vendor/libreoffice-reference/sc/source/core/data/validat.cxx)

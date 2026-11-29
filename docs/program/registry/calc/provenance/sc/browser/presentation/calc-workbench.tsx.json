@@ -34,7 +34,8 @@
       "Starts mouse editing only after selection of the actual target succeeds.",
       "Restores the adopted sheet viewport before cursor reveal, preserving distinct first visible cells and active cursor coordinates across sheet switches.",
       "Reveals cursor and pointer endpoints within the movable part of each view axis, preserving the fixed part.",
-      "Routes wheel input by the pane under the pointer and reveals the cursor in the active pane."
+      "Routes wheel input by the pane under the pointer and reveals the cursor in the active pane.",
+      "Routes the grid and formula line through native input completion and defers keyboard navigation until the alert resolves."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -89,6 +90,10 @@
         {
           "path": "apps/office/src/sc/source/ui/view/tabview2-protection.test.ts",
           "marker": "@fileoverview"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-validation-input.test.tsx",
+          "marker": "discards a Stop edit without history and resumes the original Enter movement"
         }
       ]
     }

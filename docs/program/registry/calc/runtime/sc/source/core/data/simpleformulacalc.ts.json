@@ -1,0 +1,34 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/core/data/simpleformulacalc.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "cell-validation",
+    "capabilityIds": [
+      "CAP-555c51a8-161c-44b5-af8d-00fa81f74cb8"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/core/data/simpleformulacalc.ts",
+        "apps/office/src/sc/source/core/data/validation-input.test.ts"
+      ],
+      "justification": "Interprets temporary source formulas in matrix mode without writing the target cell.",
+      "knownViolations": [],
+      "localSymbols": [
+        "CalculateValidationFormula"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/core/data/simpleformulacalc.cxx",
+      "upstreamSymbols": [
+        "ScSimpleFormulaCalculator::Calculate"
+      ]
+    }
+  }
+}

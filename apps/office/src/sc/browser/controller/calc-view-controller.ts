@@ -819,14 +819,8 @@ export class CalcViewController {
     this.Changed();
   }
   /** Commits actual input through the existing cell/history owners. @returns Accepted. */
-  Commit(): boolean {
-    return cellInput.Commit.call(this);
-  }
-  /** Handles the source EnterString slot payload. @param value - Input string. @param dontCommit - Retain the input-handler draft. @returns Accepted. */
-  EnterString(value: string, dontCommit = false): boolean {
-    if (!this.StartInput(ScInputMode.SC_INPUT_TABLE, value)) return false;
-    return dontCommit || this.Commit();
-  }
+  Commit = cellInput.Commit;
+  EnterString = cellInput.EnterString;
   /** Changes transient position text. @param value - Name-box draft. @returns Nothing. */
   ChangeAddress(value: string): void {
     this.addressText = value;
@@ -985,6 +979,7 @@ export class CalcViewController {
   }
   /** Releases shell/frame subscriber resources on workspace closure. @returns Nothing. */
   Close(): void {
+    this.inputHandler.ResetInputState();
     this.shell.SetErrorMessageHandler();
     this.detachShell();
     this.listeners.clear();

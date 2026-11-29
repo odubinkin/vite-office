@@ -39,6 +39,7 @@ import { OfficeWorkspaceHeader } from "../../../framework/browser/presentation/O
 import { calcStandardBarItems } from "../../uiconfig/scalc/toolbar/standardbar";
 import type { CalcFileWorkflows } from "../workflows/calc-file-workflows";
 import { CalcCellContextMenu } from "./CalcCellContextMenu";
+import { ScInputValidationAlert } from "./ScInputValidationAlert";
 import { CalcSheetDialogs } from "./CalcSheetDialogs";
 import {
   getCalcWorkspaceEventHandlers,
@@ -88,6 +89,7 @@ export function CalcWorkbench({
   const pasteText = useCalcDialog(sheetWorkflows.clipboard.dialogs);
   const labelRanges = useCalcDialog(sheetWorkflows.labelRanges.dialogs);
   const validity = useCalcDialog(sheetWorkflows.validation.dialogs);
+  const validityAlert = useCalcDialog(controller.inputHandler.validityAlerts);
   const referenceDialog =
     printDialog ?? condEditor ?? nameDialog ?? nameManager ?? labelRanges ?? validity;
   const printInput = useRef<ScPrintReferenceInput>(null);
@@ -130,7 +132,8 @@ export function CalcWorkbench({
     optionsDialog !== undefined ||
     mergeDialog !== undefined ||
     protectionDialog !== undefined ||
-    pasteText !== undefined;
+    pasteText !== undefined ||
+    validityAlert !== undefined;
   const root = useRef<HTMLElement>(null),
     tabs = useRef<HTMLDivElement>(null),
     previousModal = useRef(modal || referenceOpen),
@@ -423,10 +426,12 @@ export function CalcWorkbench({
       event.preventDefault();
       const dx = event.key === "ArrowLeft" ? -1 : event.key === "ArrowRight" ? 1 : 0;
       const dy = event.key === "ArrowUp" ? -1 : event.key === "ArrowDown" ? 1 : 0;
-      if (controller.Commit()) {
-        controller.Navigate(dx, dy, event.shiftKey);
-        focusGrid();
-      }
+      controller.Commit(
+        /** Continues the original direction after completing input. @returns Nothing. */ () => {
+          controller.Navigate(dx, dy, event.shiftKey);
+          focusGrid();
+        },
+      );
       return;
     }
     if (event.key === "Escape") {
@@ -445,11 +450,14 @@ export function CalcWorkbench({
     }
     if (event.key === "Enter" || event.key === "Tab") {
       event.preventDefault();
-      if (controller.Commit()) {
-        const delta = event.shiftKey ? -1 : 1;
-        controller.Navigate(event.key === "Tab" ? delta : 0, event.key === "Enter" ? delta : 0);
-        focusGrid();
-      }
+      const delta = event.shiftKey ? -1 : 1;
+      const tab = event.key === "Tab";
+      controller.Commit(
+        /** Continues native Enter or Tab movement after the input decision. @returns Nothing. */ () => {
+          controller.Navigate(tab ? delta : 0, tab ? 0 : delta);
+          focusGrid();
+        },
+      );
     }
   }
   /** Routes document keys to native-shaped input/view operations or the shared dispatcher. @param event - Grid key. @returns Nothing. */
@@ -539,7 +547,7 @@ export function CalcWorkbench({
       controller.Cancel();
       focusGrid();
     }
-    if (action === "accept" && controller.Commit()) focusGrid();
+    if (action === "accept") controller.Commit(focusGrid);
     if (action === "sum") {
       const selection = controller.AutoSum();
       if (selection) controller.SetInputSelection(selection[0], selection[1]);
@@ -984,14 +992,7 @@ export function CalcWorkbench({
           ) => setReferenceSelection({ owner, range })
         }
       />
-      {controller.error ? (
-        <p
-          role="alert"
-          className="absolute bottom-12 left-4 z-40 rounded-lg bg-red-50 p-3 text-sm text-red-700"
-        >
-          {controller.error}
-        </p>
-      ) : null}
+      <ScInputValidationAlert controller={controller} alert={validityAlert} />
     </section>
   );
 }

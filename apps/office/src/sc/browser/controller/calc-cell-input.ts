@@ -1,30 +1,106 @@
 /** @fileoverview Browser input activation and commit through the native Calc view function. */
+import type { ScAddress } from "../../inc/address";
 import type { CalcViewController } from "./calc-view-controller";
 import { ScInputMode } from "../../inc/global";
 import { unicode } from "../../../i18nlangtag/source/isolang/isolang.tables";
-/** Commits actual scalar/formula input atomically through existing cell and history owners. @param this - Actual controller. @returns Accepted. */
-export function Commit(this: CalcViewController): boolean {
-  if (this.mode === ScInputMode.SC_INPUT_NONE) return true;
-  this.shell.EnsureOpen();
-  try {
-    if (this.inputHandler.IsModified()) {
-      if (/[\r\n]/u.test(this.inputText))
-        throw new Error("Multiline entry is not supported by the Calc input line.");
-      const pos = this.Position();
-      const input = unicode(this.inputText);
-      try {
-        if (!this.GetViewShell().EnterData(pos.Col(), pos.Row(), pos.Tab(), input)) return false;
-      } finally {
-        input.dispose();
-      }
+import { CheckInputValidation } from "../../source/ui/app/inputhdl.validation";
+
+/** Completes one draft after the native validation decision. @param controller - Active view controller. @param pos - Original input cell. @param value - Edited text. @param accepted - Whether the value reaches Calc. @returns Whether editing finished. */
+function EnterHandler2(
+  controller: CalcViewController,
+  pos: ScAddress,
+  value: string,
+  accepted: boolean,
+): boolean {
+  if (accepted && controller.inputHandler.IsModified()) {
+    if (/[\r\n]/u.test(value))
+      throw new Error("Multiline entry is not supported by the Calc input line.");
+    const input = unicode(value);
+    try {
+      if (!controller.GetViewShell().EnterData(pos.Col(), pos.Row(), pos.Tab(), input))
+        return false;
+    } finally {
+      input.dispose();
     }
-    this.inputHandler.SetMode(ScInputMode.SC_INPUT_NONE);
-    this.inputHandler.ResetInputState();
-    this.viewData.SetRefMode(false, 0);
-    this.inputText = "";
-    this.error = "";
-    this["Changed"]();
+  }
+  controller.Cancel();
+  return true;
+}
+
+/** Validates and commits the shared grid or input-line draft. @param this - Actual controller. @param completed - Cursor action after the draft is applied or dismissed. @returns Whether immediate input was accepted. */
+export function Commit(this: CalcViewController, completed?: () => void): boolean {
+  if (this.mode === ScInputMode.SC_INPUT_NONE) {
+    completed?.();
     return true;
+  }
+  this.shell.EnsureOpen();
+  const alerts = this.inputHandler.validityAlerts;
+  if (alerts.GetSnapshot()) return false;
+  const value = this.inputText;
+  const pos = this.Position();
+  const doc = this.shell.GetDocument();
+  const generation = this.inputHandler.GetEditGeneration();
+
+  const finish =
+    /** Completes only the original input session and then resumes keyboard movement. @param accepted - Validation outcome. @returns Whether entry was committed. */ (
+      accepted: boolean,
+    ): boolean => {
+      try {
+        if (!EnterHandler2(this, pos, value, accepted)) return false;
+        completed?.();
+        return accepted;
+      } catch (error) {
+        this.error = (error as Error).message;
+        this["Changed"]();
+        return false;
+      }
+    };
+
+  try {
+    if (!this.inputHandler.IsModified()) return finish(true);
+    if (/[\r\n]/u.test(value))
+      throw new Error("Multiline entry is not supported by the Calc input line.");
+    const input = unicode(value);
+    try {
+      const outcome = CheckInputValidation(doc, pos, input);
+      if (typeof outcome === "boolean") return finish(outcome);
+      this.EndPointer();
+      void alerts.Request(outcome).then(
+        /** Resumes EnterHandler2 only while the requesting draft is still active. @param response - Dialog outcome. @returns Nothing. */ (
+          response,
+        ) => {
+          if (
+            this.inputHandler.GetEditGeneration() !== generation ||
+            this.mode === ScInputMode.SC_INPUT_NONE ||
+            this.shell.GetDocument() !== doc ||
+            !this.Position().equals(pos) ||
+            this.inputText !== value
+          )
+            return;
+          finish(response.kind === "accepted" && response.result);
+        },
+      );
+      return false;
+    } finally {
+      input.dispose();
+    }
+  } catch (error) {
+    this.error = (error as Error).message;
+    this["Changed"]();
+    return false;
+  }
+}
+
+/** Executes native SID_ENTER_STRING, which writes directly when its DontCommit argument is false. @param this - Active controller. @param value - Slot text. @param dontCommit - Retain the edit draft. @returns Whether the request succeeded. */
+export function EnterString(this: CalcViewController, value: string, dontCommit = false): boolean {
+  if (
+    this.inputHandler.validityAlerts.GetSnapshot() ||
+    !this.StartInput(ScInputMode.SC_INPUT_TABLE, value)
+  )
+    return false;
+  if (dontCommit) return true;
+  try {
+    return EnterHandler2(this, this.Position(), value, true);
   } catch (error) {
     this.error = (error as Error).message;
     this["Changed"]();

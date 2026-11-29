@@ -143,6 +143,13 @@ export class ScInterpreter {
   GetError(): FormulaError {
     return this.nGlobalError;
   }
+  private bMatrixFormula = false;
+
+  /** Forces the matrix result path for the temporary simple formula calculator. @returns Nothing. */
+  AssertFormulaMatrix(): void {
+    this.bMatrixFormula = true;
+  }
+
   /** Borrows the actual final result token after Interpret. @returns Token. */
   GetResultToken(): FormulaConstTokenRef {
     return this.xResult;
@@ -908,7 +915,7 @@ export class ScInterpreter {
       const range = this.PopDoubleRef(),
         address = new ScAddress();
       if (this.nGlobalError === FormulaError.NONE) {
-        if (this.pMyFormulaCell?.GetMatrixFlag() === ScMatrixMode.Formula) {
+        if (this.bMatrixFormula || this.pMyFormulaCell?.GetMatrixFlag() === ScMatrixMode.Formula) {
           if (range.aStart.Tab() === range.aEnd.Tab())
             this.QueryMatrixType(this.MatrixFromRange(range));
           else this.SetError(FormulaError.NoRef);

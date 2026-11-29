@@ -13,7 +13,8 @@
       "ScCompiler::CreateStringFromMatrix"
     ],
     "preservedResponsibilities": [
-      "Keeps the existing typed inline matrix output in a source compiler responsibility partition."
+      "Keeps the existing typed inline matrix output in a source compiler responsibility partition.",
+      "Serializes borrowed matrix values without requiring mutable ownership."
     ],
     "omittedResponsibilities": [
       "Other matrix and function grammar coverage remains unchanged."
@@ -27,6 +28,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-label-ranges.test.tsx",
           "marker": "ports tdf131170"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/validation-input.test.ts",
+          "marker": "accepts a numeric formula result and keeps custom validation candidate storage temporary"
         }
       ],
       "upstream": [

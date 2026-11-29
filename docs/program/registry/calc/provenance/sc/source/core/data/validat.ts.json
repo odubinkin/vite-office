@@ -9,16 +9,19 @@
     "localSymbols": [
       "ScValidationData",
       "EqualEntries",
-      "FillSelectionList"
+      "FillSelectionList",
+      "IsDataValid"
     ],
     "upstreamSymbols": [
       "ScValidationData::ScValidationData",
       "ScValidationData::EqualEntries",
-      "ScValidationData::FillSelectionList"
+      "ScValidationData::FillSelectionList",
+      "ScValidationData::IsDataValid"
     ],
     "preservedResponsibilities": [
       "Owns native validation conditions, modes, list visibility and saved input and error messages.",
-      "Collects typed literals and matrix results in their original cell reference frame."
+      "Collects typed literals and matrix results in their original cell reference frame.",
+      "Checks typed text, numeric and formula candidates with the native validation and number-format owners."
     ],
     "omittedResponsibilities": [
       "The represented list path evaluates literals and formulas. Arbitrary input admission and macro invocation are outside this slice."
@@ -40,6 +43,14 @@
         {
           "path": "apps/office/src/sc/source/core/data/validation-selection.test.ts",
           "marker": "retains native list order, numeric identity, and formula-reference blanks"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/validat.ts",
+          "marker": "IsDataValid"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/validation-input.test.ts",
+          "marker": "accepts a numeric formula result and keeps custom validation candidate storage temporary"
         }
       ],
       "upstream": [
@@ -58,6 +69,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/validat.cxx",
           "marker": "ScValidationData::FillSelectionList"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/validat.cxx",
+          "marker": "ScValidationData::IsDataValid"
         }
       ]
     }

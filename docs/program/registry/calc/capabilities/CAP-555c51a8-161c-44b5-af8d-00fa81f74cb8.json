@@ -1,0 +1,103 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-555c51a8-161c-44b5-af8d-00fa81f74cb8",
+    "capabilityId": "CAP-555c51a8-161c-44b5-af8d-00fa81f74cb8",
+    "suite": "calc",
+    "subsystem": "cell-validation",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc interactive value validation and alert continuation",
+    "assertions": [
+      "Checks modified input against the document-owned rule when error handling is enabled.",
+      "Resolves native Stop, Warning, Information, and Reject silently before writing history.",
+      "Evaluates transient input formulas and custom rules at the original position."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "The browser dialog controller supplies the native acceptance continuation."
+    },
+    "gaps": [
+      "Desktop macro execution and unrepresented formula services remain outside the browser calculator."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/simpleformulacalc.cxx",
+          "marker": "ScSimpleFormulaCalculator::Calculate"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/validat.cxx",
+          "marker": "ScValidationData::IsDataValid"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/inputhdl.cxx",
+          "marker": "ScInputHandler::EnterHandler2"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/validity/tdf150098.py",
+          "marker": "test_inputs_with_formula"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/subsequent_filters_test3.cxx",
+          "marker": "testTextLengthDataValidityXLSX"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/erroralerttabpage.ui",
+          "marker": "Reject silently"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/source/core/data/simpleformulacalc.ts",
+          "marker": "CalculateValidationFormula"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/app/inputhdl.validation.ts",
+          "marker": "CheckInputValidation"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScInputValidationAlert.tsx",
+          "marker": "ScInputValidationAlert"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/source/core/data/validation-input.test.ts",
+          "marker": "accepts a numeric formula result and keeps custom validation candidate storage temporary"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-validation-input.test.tsx",
+          "marker": "discards a Stop edit without history and resumes the original Enter movement"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-validation-input.test.tsx",
+          "marker": "accepts an alert override exactly once with native Undo"
+        }
+      ],
+      "docs": [
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-901"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-state",
+    "atomicOperation": "calc-validation-input",
+    "scopeLimitations": [
+      "Interactive grid and input-line edits use the represented native formula engine."
+    ]
+  }
+}
