@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "task_id": "202611290542-ZSC50X",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-11-29T05:55:03.329Z",
+  "verdict": "pass",
+  "summary": "Writer supports native frame-bound selection, layout, history and durable ODT ownership.",
+  "evaluated_sha": "a948fb07e74b519bb821dbb14089e232827fb726",
+  "blueprint_digest": "a2022527a1727a3d8304514c88db72c755c211733f4aaac38f42b47ed3775330",
+  "findings": [
+    "The parent fly section is the structural anchor. Native cycle checks, leaf deletion history, nested ODF export, Worker ordering and the original alignment condition have targeted regression coverage."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202611290542-ZSC50X/README.md",
+    "apps/office/e2e/writer-fly-anchor.spec.ts",
+    "apps/office/src/sw/source/filter/xml/odt-frame-anchor.test.ts",
+    "apps/office/src/sw/source/core/objectpositioning/anchoredobjectposition.test.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
