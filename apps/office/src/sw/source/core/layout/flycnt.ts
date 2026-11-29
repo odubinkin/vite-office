@@ -2,7 +2,9 @@
 import { RndStdIds } from "../../../../svx/inc/swframetypes";
 import type { SwDoc } from "../doc/doc";
 import type { SwGrfNode } from "../graphic/ndgrf";
-import type { SwStartNode, SwTableNode } from "../docnode/node";
+import { SwTableNode, type SwStartNode } from "../docnode/node";
+import { RelOrientation } from "../../../../offapi/com/sun/star/text/RelOrientation";
+import { VertOrientation } from "../../../../offapi/com/sun/star/text/VertOrientation";
 import type { SwTextFrame } from "../text/txtfrm";
 import type { SwTextNode } from "../txtnode/ndtxt";
 import { SwFlyFrameFormat } from "./atrfrm";
@@ -108,4 +110,38 @@ export function CollectFlyAtFlyFrames(
     children.set(parent, siblings);
   }
   return children;
+}
+
+/** Finds the single table that starts and ends a fly section. @param format - Connected fly. @returns Original table node. */
+export function GetFlySingleTable(format: SwFlyFrameFormat): SwTableNode | undefined {
+  const start = format.GetContent().GetContentIdx()?.GetNode();
+  if (!start?.IsStartNode()) return undefined;
+  const first = start.GetNodes().at(start.GetIndex() + 1);
+  if (first instanceof SwTableNode && first.EndOfSectionIndex() + 1 === start.EndOfSectionIndex())
+    return first;
+  return undefined;
+}
+
+/** Collects represented body-anchored split flies without changing table owners. @param document - Native model. @param anchored - Connected fly formats optionally borrowed from the rendering pass. @returns Original flies and their body positions. */
+export function CollectSplitFlyTables(document: SwDoc, anchored = CollectTextFlyFrames(document)) {
+  const result: { format: SwFlyFrameFormat; table: SwTableNode; anchorIndex: number }[] = [];
+  for (const [anchorIndex, node] of document.paragraphs.entries()) {
+    for (const { format } of anchored.get(node) ?? []) {
+      const anchor = format.GetAnchor();
+      if (
+        !format.GetFlySplit().GetValue() ||
+        (anchor.GetAnchorId() !== RndStdIds.FLY_AT_PARA && anchor.GetAnchorContentOffset() !== 0)
+      )
+        continue;
+      const vertical = format.GetVertOrient();
+      if (
+        vertical.GetVertOrient() === VertOrientation.BOTTOM &&
+        vertical.GetRelationOrient() === RelOrientation.PAGE_PRINT_AREA
+      )
+        continue;
+      const table = GetFlySingleTable(format);
+      if (table) result.push({ format, table, anchorIndex });
+    }
+  }
+  return result;
 }

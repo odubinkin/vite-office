@@ -206,6 +206,8 @@ export function tableFramesEqual(
         index,
       ) =>
         frame.table === right[index]?.table &&
+        frame.fly === right[index]?.fly &&
+        frame.flyOffset === right[index]?.flyOffset &&
         frame.nativeFrame === right[index]?.nativeFrame &&
         frame.printArea.left === right[index]?.printArea.left &&
         frame.printArea.right === right[index]?.printArea.right &&

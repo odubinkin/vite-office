@@ -18,6 +18,7 @@ import type { BoundTextFrame } from "../../source/core/layout/flycnt";
 import type { SwTextNode } from "../../source/core/txtnode/ndtxt";
 import { WriterEditableFlyFrame } from "./WriterEditableFlyFrame";
 import { WriterPageStories } from "./WriterPageStories";
+import { CalcFlyTablePrintWidth } from "../../source/core/layout/fly";
 import { PreparePageStories } from "../../source/core/layout/hffrm";
 import { WriterFloatingGraphic } from "./WriterFloatingGraphic";
 import { WriterEditableTable } from "./WriterEditableTable";
@@ -32,6 +33,7 @@ import { SwLineNumberInfo, type SwLineNumberInfoValue } from "../../inc/lineinfo
 import {
   CollectFlyAtFlyFrames,
   CollectGraphicFlyFrames,
+  CollectSplitFlyTables,
   CollectTextFlyFrames,
   IsTextFlyAnchorFrame,
 } from "../../source/core/layout/flycnt";
@@ -201,7 +203,15 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
   const anchored = CollectTextFlyFrames(document);
   const graphics = CollectGraphicFlyFrames(document);
   const flyChildren = CollectFlyAtFlyFrames(document);
-  const tables = document.GetTables();
+  const modelRevision = document.GetDocumentStateManager().GetModelRevision();
+  const tableWidths = new Map(
+    CollectSplitFlyTables(document, anchored).map(
+      /** Resolves measured fly tables within their actual print borders. @param fly - Bound fly and table. @returns Device width by original table. */
+      ({ format, table }) =>
+        [table.GetTable(), CalcFlyTablePrintWidth(format, props.pageDescriptor)] as const,
+    ),
+  );
+  const tables = [...document.GetTables(), ...tableWidths.keys()];
   const tableMeasurements = tables.map(
     /** map handles this value. @param table - Input 1. @returns The result. */ (table) => ({
       tableName: table.GetName(),
@@ -224,6 +234,16 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
       tableMeasurements,
     );
   const pages = layout.pages;
+  const placedFlies = new Set(
+    pages.flatMap(
+      /** Reads the prepared fly occurrences painted with their table fragments. @param page - Physical page. @returns Placed fly formats. */
+      (page) =>
+        page.tableFrames.map(
+          /** Keeps the original fly format identity. @param frame - Native table occurrence. @returns Its fly format, if anchored. */
+          (frame) => frame.fly,
+        ),
+    ),
+  );
   const pageStories = pages.map(
     /** Prepares the selected variants for paint and search admission. @param page - Actual page. @param index - Physical page index. @returns Connected stories. */ (
       page,
@@ -272,9 +292,10 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
       readOnly?: boolean;
       node?: SwTextNode;
       fragment?: SwTextFrame;
+      tableFrame?: SwTableFrame;
     } = {},
   ): ReactNode {
-    const { marker, readOnly, node, fragment } = options;
+    const { marker, readOnly, node, fragment, tableFrame } = options;
     const start = fly.format.GetContent().GetContentIdx()?.GetNode();
     const children = start?.IsStartNode() ? flyChildren.get(start) : undefined;
     const descriptor = page?.descriptor ?? props.pageDescriptor;
@@ -282,6 +303,7 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
       <WriterEditableFlyFrame
         key={fly.format.GetName()}
         fly={fly}
+        tableFrame={tableFrame}
         page={descriptor}
         pageNumber={page?.number ?? 1}
         availableWidth={width ?? descriptor.width - descriptor.leftMargin - descriptor.rightMargin}
@@ -352,7 +374,7 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
     const text = flies?.map(
       /** Resolves the actual anchor owner in this fragment. @param fly - Original native format and section. @returns Browser frame or absent. */
       (fly) =>
-        fragment && !IsTextFlyAnchorFrame(fly.format, fragment)
+        placedFlies.has(fly.format) || (fragment && !IsTextFlyAnchorFrame(fly.format, fragment))
           ? null
           : renderTextFly(page, fly, width, { node, ...(fragment ? { fragment } : {}) }),
     );
@@ -385,7 +407,14 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
     /** Renders the original table and its cell-owned fly frames. @param frame - Native table fragment. @param page - Owning page. @returns Browser table. */ (
       frame: SwTableFrame,
       page: SwPageFrame,
-    ): React.JSX.Element => {
+    ): ReactNode => {
+      if (frame.fly)
+        return renderTextFly(
+          page,
+          { format: frame.fly, content: [frame.table.GetTableNode()] },
+          undefined,
+          { tableFrame: frame },
+        );
       const tableName = frame.table.GetName();
       return (
         <WriterEditableTable
@@ -432,17 +461,14 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
           next.set(paragraph.id, measureWriterTextLines(paragraph, element));
       }
       const nextTableRows = new Map<string, readonly number[]>();
-      for (const table of tables) {
-        const element = tableMeasurementElements.get(table.GetName());
-        if (element !== undefined)
-          nextTableRows.set(
-            table.GetName(),
-            [...element.rows].map(
-              /** map handles this value. @param row - Input 1. @returns The result. */ (row) =>
-                Math.round(row.getBoundingClientRect().height * 15),
-            ),
-          );
-      }
+      for (const [name, element] of tableMeasurementElements)
+        nextTableRows.set(
+          name,
+          [...element.rows].map(
+            /** Reads the actual browser row height. @param row - Device table row. @returns Native twip height. */
+            (row) => Math.round(row.getBoundingClientRect().height * 15),
+          ),
+        );
       if (
         next.size !== measuredLines.size ||
         [...next].some(
@@ -480,7 +506,7 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
       measuredTableRows,
       measurementElements,
       tableMeasurementElements,
-      tables,
+      modelRevision,
       measurementRoot,
       measurementRevision,
       props.pageDescriptor,
@@ -676,9 +702,10 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
                           (frame) => frame.GetTable() === table,
                         )}
                         availableWidth={
+                          tableWidths.get(table) ??
                           props.pageDescriptor.width -
-                          props.pageDescriptor.leftMargin -
-                          props.pageDescriptor.rightMargin
+                            props.pageDescriptor.leftMargin -
+                            props.pageDescriptor.rightMargin
                         }
                         paragraphs={paragraphByNodeIndex}
                         retainElement={

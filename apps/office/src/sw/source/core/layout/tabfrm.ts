@@ -1,6 +1,8 @@
 /** @fileoverview Formats represented horizontal table print areas from native SwTabFrame::Format. */
 import { SwFrameAreaDefinition } from "../inc/frame";
 import type { SwDoc } from "../doc/doc";
+import type { SwFlyFrameFormat } from "./atrfrm";
+import { CollectSplitFlyTables } from "./flycnt";
 import { SwTableNode } from "../docnode/node";
 import type { SwTable, SwTableBox, SwTableLine } from "../table/swtable";
 import { HoriOrientation } from "../../../../offapi/com/sun/star/text/HoriOrientation";
@@ -598,6 +600,7 @@ export interface SwTableFrameInput extends SwTableFrameMeasurement {
   readonly nativeFrame?: SwTabFrame;
   readonly table: SwTable;
   readonly afterParagraphIndex: number;
+  readonly fly?: SwFlyFrameFormat;
 }
 
 /** Pairs measured rows with tables in the canonical body order. @param document - Writer document. @param measurements - Browser table-row measurements. @param takeFrame - Original root-owned native master resolver. @returns Ordered table inputs. */
@@ -613,30 +616,33 @@ export function createSwTableFrameInputs(
     ),
   );
   const tables: SwTableFrameInput[] = [];
+  /** Pairs one original table with its device-measured rows. @param table - Actual table. @param afterParagraphIndex - Position in body flow. @param fly - Optional outer fly. @returns Nothing. */
+  function addTable(table: SwTable, afterParagraphIndex: number, fly?: SwFlyFrameFormat): void {
+    const measured = byName.get(table.GetName());
+    const nativeFrame = takeFrame(table);
+    tables.push({
+      nativeFrame,
+      table,
+      tableName: table.GetName(),
+      afterParagraphIndex,
+      ...(fly ? { fly } : {}),
+      rowHeights: table.GetTabLines().map(
+        /** Resolves height through the persistent native row client. @param row - Original row. @param index - Device row index. @returns Native row height. */
+        (row, index) => {
+          let frame = nativeFrame.Lower() as SwRowFrame | undefined;
+          while (frame !== undefined && frame.GetTabLine() !== row)
+            frame = frame.GetNext() as SwRowFrame | undefined;
+          return frame?.Format(measured?.rowHeights[index] ?? 240) ?? 0;
+        },
+      ),
+    });
+  }
   let paragraphIndex = -1;
   for (const node of document.nodes.getBodyContent()) {
-    if (node instanceof SwTableNode) {
-      const table = node.GetTable();
-      const measured = byName.get(table.GetName());
-      const nativeFrame = takeFrame(table);
-      tables.push({
-        nativeFrame,
-        table,
-        tableName: table.GetName(),
-        afterParagraphIndex: paragraphIndex,
-        rowHeights: table.GetTabLines().map(
-          /** map handles this value. @param row - Input 1. @param index - Input 2. @returns The result. */ (
-            row,
-            index,
-          ) => {
-            let frame = nativeFrame.Lower() as SwRowFrame | undefined;
-            while (frame !== undefined && frame.GetTabLine() !== row)
-              frame = frame.GetNext() as SwRowFrame | undefined;
-            return frame?.Format(measured?.rowHeights[index] ?? 240) ?? 0;
-          },
-        ),
-      });
-    } else paragraphIndex += 1;
+    if (node instanceof SwTableNode) addTable(node.GetTable(), paragraphIndex);
+    else paragraphIndex += 1;
   }
+  for (const { format, table, anchorIndex } of CollectSplitFlyTables(document))
+    addTable(table.GetTable(), anchorIndex - 1, format);
   return tables;
 }

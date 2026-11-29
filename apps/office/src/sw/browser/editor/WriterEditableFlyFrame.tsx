@@ -15,11 +15,13 @@ import { graphicVerticalAlign, useFlyVerticalPosition } from "./writer-fly-posit
 import { WriterEditableParagraph } from "./WriterEditableParagraph";
 import { browserFrameWritingMode, writerFlyBorderStyle } from "./frame-decoration";
 import { writerFrameBackgroundStyle } from "./page-background";
+import type { SwTableFrame } from "../../source/core/layout/newfrm";
 import { WriterEditableTable, type RenderAnchoredFrames } from "./WriterEditableTable";
 
 /** Paints one native fly and reuses the ordinary paragraph and table editing surfaces for its text section. @param props - Connected native frame, page and device inputs. @returns Editable browser frame. */
 export function WriterEditableFlyFrame({
   fly,
+  tableFrame,
   page,
   pageNumber,
   availableWidth,
@@ -37,6 +39,7 @@ export function WriterEditableFlyFrame({
   measure = false,
 }: Readonly<{
   fly: BoundTextFrame;
+  tableFrame?: SwTableFrame | undefined;
   page: WriterPageDescriptorValue;
   pageNumber: number;
   availableWidth: number;
@@ -129,6 +132,15 @@ export function WriterEditableFlyFrame({
           <WriterEditableTable
             key={node.GetIndex()}
             table={node.GetTable()}
+            nativeFrame={tableFrame?.nativeFrame}
+            {...(tableFrame
+              ? {
+                  printArea: tableFrame.printArea,
+                  firstRow: tableFrame.firstRow,
+                  lastRow: tableFrame.lastRow,
+                  repeatedHeaderRows: tableFrame.repeatedHeaderRows ?? 0,
+                }
+              : {})}
             availableWidth={contentWidth}
             paragraphs={paragraphs}
             activeParagraphId={activeParagraphId}
@@ -165,8 +177,11 @@ export function WriterEditableFlyFrame({
       ref={paint}
       contentEditable={inline || protectedContent || readOnly ? false : undefined}
       data-writer-fly-frame={format.GetName()}
+      data-writer-fly-follow={tableFrame && tableFrame.firstRow > 0 ? "" : undefined}
       data-writer-inline-text-frame={inline ? "" : undefined}
-      data-writer-fly-fixed-height={heightType === SwFrameSize.Fixed ? "" : undefined}
+      data-writer-fly-fixed-height={
+        !tableFrame && heightType === SwFrameSize.Fixed ? "" : undefined
+      }
       data-writer-fly-anchor={format.GetAnchor().GetAnchorNode()?.GetIndex()}
       style={
         inline
@@ -200,18 +215,19 @@ export function WriterEditableFlyFrame({
               ...writing,
               padding: `${pad.top / 15}px ${pad.right / 15}px ${pad.bottom / 15}px ${pad.left / 15}px`,
               position: atFly ? "absolute" : "relative",
-              top: top / 15,
+              top: tableFrame ? undefined : top / 15,
               left: atFly ? left / 15 : undefined,
-              float: atFly ? undefined : side,
+              float: atFly || tableFrame ? undefined : side,
               width: autoWidth ? "max-content" : width / 15,
               minWidth: autoWidth ? width / 15 : undefined,
               maxWidth: autoWidth ? Math.max(width, availableWidth) / 15 : undefined,
-              height: heightType === SwFrameSize.Fixed ? height / 15 : undefined,
-              minHeight: heightType === SwFrameSize.Minimum ? height / 15 : undefined,
+              height: !tableFrame && heightType === SwFrameSize.Fixed ? height / 15 : undefined,
+              minHeight:
+                !tableFrame && heightType === SwFrameSize.Minimum ? height / 15 : undefined,
               marginLeft: atFly ? undefined : (side === "right" ? lr.ResolveLeft() : left) / 15,
               marginRight:
                 (side === "right" ? availableWidth - left - width : lr.ResolveRight()) / 15,
-              marginTop: ul.GetUpper() / 15,
+              marginTop: (ul.GetUpper() + (tableFrame?.flyOffset ?? 0)) / 15,
               marginBottom: ul.GetLower() / 15,
             }
       }

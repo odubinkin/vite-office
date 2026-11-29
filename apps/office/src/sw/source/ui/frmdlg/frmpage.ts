@@ -16,7 +16,7 @@ import {
   RES_PROTECT,
   RES_VERT_ORIENT,
 } from "../../../inc/hintids";
-import { SwTableNode } from "../../core/docnode/node";
+import { GetFlySingleTable } from "../../core/layout/flycnt";
 import type { SwFlyFrameFormat } from "../../core/layout/atrfrm";
 import type { WriterPageDescriptorValue } from "../../core/layout/pagedesc";
 import { CreateWrapPageInputFromSet, type SwWrapPageInput } from "./wrap";
@@ -71,17 +71,7 @@ export function CreateFramePageInput(
     page,
     canAnchorToFrame,
     format.GetDoc().GetDocumentSettingManager().get("HTML_MODE"),
-    ContainsSingleTable(format),
-  );
-}
-
-/** Checks the native boundary for a frame whose only content is one table. @param format - Original frame format. @returns Whether the first child ends immediately before the fly end. */
-function ContainsSingleTable(format: SwFlyFrameFormat): boolean {
-  const start = format.GetContent().GetContentIdx()?.GetNode();
-  if (!start?.IsStartNode()) return false;
-  const first = start.GetNodes().at(start.GetIndex() + 1);
-  return (
-    first instanceof SwTableNode && first.EndOfSectionIndex() + 1 === start.EndOfSectionIndex()
+    GetFlySingleTable(format) !== undefined,
   );
 }
 

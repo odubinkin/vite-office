@@ -1,5 +1,13 @@
 /** @fileoverview Verifies production native whole-table page movement and exact ODT split policy. */
 import { nativeBoxFormat } from "../src/test/table-box-test-helpers";
+import { SvxBoxItem } from "../src/editeng/source/items/frmitems";
+import { SfxItemSet } from "../src/svl/inc/itemset";
+import { RndStdIds } from "../src/svx/inc/swframetypes";
+import { SwFormatFlySplit } from "../src/sw/inc/formatflysplit";
+import { RES_BOX } from "../src/sw/inc/hintids";
+import { aFrameFormatSetRange } from "../src/sw/source/core/bastyp/init";
+import { SwPosition } from "../src/sw/source/core/crsr/pam";
+import { MakeFlySection } from "../src/sw/source/core/doc/doclay";
 import { SwFormatFrameSize, SwFrameSize } from "../src/sw/inc/fmtfsize";
 import { expect, test } from "@playwright/test";
 import { SwDoc } from "../src/sw/source/core/doc/doc";
@@ -109,3 +117,109 @@ for (const width of [1280, 390])
       ).toHaveText("Cell2");
     });
   }
+
+test("Writer continues a floating table on physical pages and joins it when Split is disabled", /** Ports the represented enable/disable and three-page floating table regressions. @param fixtures - Browser fixtures. @param fixtures.page - Actual Chromium page. @returns Completion. */ async ({
+  page,
+}) => {
+  const doc = new SwDoc();
+  const anchor = doc.paragraphs[0];
+  if (!anchor) throw Error("Missing native anchor.");
+  anchor.SetText("After the table");
+  doc.GetPageDesc().SetValue({
+    ...doc.GetPageDesc().GetValue(),
+    height: 1600,
+    topMargin: 100,
+    bottomMargin: 100,
+    width: 8000,
+    leftMargin: 100,
+    rightMargin: 100,
+  });
+  const items = new SfxItemSet(doc.GetAttrPool(), aFrameFormatSetRange);
+  items.Put(new SwFormatFrameSize(SwFrameSize.Minimum, 4800, 0), true);
+  items.Put(new SwFormatFlySplit(true), true);
+  items.Put(new SvxBoxItem(RES_BOX), true);
+  const point = new SwPosition(anchor);
+  const fly = MakeFlySection(doc, RndStdIds.FLY_AT_PARA, point, items);
+  const start = fly.GetContent().GetContentIdx()?.GetNode();
+  if (!start?.IsStartNode()) throw Error("Missing native fly content.");
+  const seed = doc.GetNodes().at(start.GetIndex() + 1);
+  const table = doc.GetNodes().MakeTableNodeBefore(seed, "Floating", {
+    width: 4800,
+    headerRows: 1,
+    repeatHeaderRows: true,
+  });
+  table.AddColumnWidth(4800);
+  for (const [row, height] of [250, 760, 760, 760].entries()) {
+    const cell = doc
+      .GetNodes()
+      .AppendTableRow(
+        table,
+        1,
+        { frameSize: new SwFormatFrameSize(SwFrameSize.Minimum, 0, height) },
+        [nativeBoxFormat({ padding: 0, border: "none" })],
+      )
+      .GetTabBoxes()[0]
+      ?.GetParagraphs()[0];
+    if (!cell) throw Error("Missing original cell.");
+    cell.SetText(row === 0 ? "Header" : "Cell" + row);
+  }
+  doc.GetNodes().RemoveNode(seed.GetIndex(), 1, true);
+  const flyName = fly.GetName();
+  const bytes = await writeOdtDocument(doc, { title: "Floating split" });
+  point.Dispose();
+  items.Dispose();
+  doc.Dispose();
+
+  await page.goto("/writer");
+  await page.getByRole("button", { name: "Open", exact: true }).click();
+  await page.getByRole("tab", { name: "On computer" }).click();
+  await page.getByLabel("Browse").setInputFiles({
+    buffer: Buffer.from(bytes),
+    mimeType: "application/vnd.oasis.opendocument.text",
+    name: "floating-split.odt",
+  });
+  const visible = page.locator("[data-writer-page] [data-writer-fly-frame]");
+  const follows = visible.and(page.locator("[data-writer-fly-follow]"));
+  await expect(visible).toHaveCount(3);
+  await expect(follows).toHaveCount(2);
+  await expect(page.locator("[data-writer-page='1'] [data-writer-fly-frame]")).toContainText(
+    "Cell1",
+  );
+  await expect(page.locator("[data-writer-page='2'] [data-writer-fly-frame]")).toContainText(
+    "Cell2",
+  );
+  await expect(page.locator("[data-writer-page='3'] [data-writer-fly-frame]")).toContainText(
+    "Cell3",
+  );
+  await expect(follows.locator('[data-writer-repeated-headline="true"]')).toHaveCount(2);
+  const second = page.getByRole("textbox", { name: "Row 3 column 1 paragraph 1", exact: true });
+  await second.click();
+  await second.press("End");
+  await page.keyboard.insertText("X");
+  await expect(second).toHaveText("Cell2X");
+
+  await page.keyboard.press("F5");
+  await page
+    .getByRole("dialog", { name: "Navigator", exact: true })
+    .getByRole("treeitem", { name: flyName, exact: true })
+    .dblclick();
+  await expect(visible.first()).toHaveAttribute("data-writer-object-selected", "");
+  await page.keyboard.press("Shift+F10");
+  await page
+    .getByRole("menu", { name: "Writer context menu" })
+    .getByRole("menuitem", { name: /^Properties/ })
+    .click();
+  const dialog = page.getByRole("dialog", { name: "Frame", exact: true });
+  const split = dialog.getByRole("checkbox", { name: "Allow frame to split across pages" });
+  await expect(split).toBeChecked();
+  await split.uncheck();
+  await dialog.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(visible).toHaveCount(1);
+  await expect(visible.first()).toContainText("Cell2X");
+  await page
+    .getByRole("toolbar", { name: "Writer standard toolbar" })
+    .getByRole("button", { name: "Undo", exact: true })
+    .click();
+  await expect(visible).toHaveCount(3);
+  await expect(second).toHaveText("Cell2X");
+});

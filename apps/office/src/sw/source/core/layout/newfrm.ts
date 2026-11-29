@@ -18,7 +18,10 @@ import {
 } from "./tabfrm";
 export type { SwTableFrameMeasurement } from "./tabfrm";
 import { SwFrame, SwFrameType, SwLayoutFrame } from "./wsfrm";
-import { SwFrameFormat } from "./atrfrm";
+import { SwFrameFormat, type SwFlyFrameFormat } from "./atrfrm";
+import { CalcFlyTablePrintWidth } from "./fly";
+import { SvxBoxItemLine } from "../../../../editeng/source/items/frmitems";
+import { VertOrientation } from "../../../../offapi/com/sun/star/text/VertOrientation";
 import {
   createSwTextFrameInputs,
   createSwParaPortion,
@@ -64,6 +67,8 @@ export interface SwTableFrame {
   readonly lastRow: number;
   readonly afterParagraphIndex: number;
   readonly repeatedHeaderRows?: number;
+  readonly fly?: SwFlyFrameFormat;
+  readonly flyOffset?: number;
 }
 
 /** Writer text-frame print bounds relative to the page body's left edge, in twips. */
@@ -274,6 +279,19 @@ export class SwRootFrame extends SwLayoutFrame {
       for (const frame of pages[index]?.textFrames ?? [])
         if (frame.GetTextNodeFirst() === node && offset >= frame.start && offset <= frame.end)
           return index;
+    const table = node.FindTableNode()?.GetTable();
+    const line = node.GetTableBox()?.GetUpper();
+    if (table && line && offset >= 0 && offset <= node.Len()) {
+      const row = table.GetTabLines().indexOf(line);
+      return pages.findIndex(
+        /** Finds the source row, excluding repeated header copies. @param page - Physical page. @returns Whether its table fragment owns the row. */
+        (page) =>
+          page.tableFrames.some(
+            /** Matches the original row interval. @param frame - Laid-out table fragment. @returns Whether the row belongs here. */
+            (frame) => frame.table === table && frame.firstRow <= row && row <= frame.lastRow,
+          ),
+      );
+    }
     return -1;
   }
 
@@ -604,14 +622,30 @@ export function createSwPageFrames(
       ) || (pageTables[pageTables.length - 1] as SwTableFrame[]).length > 0
     );
   }
-  /** Flows tables immediately after one body paragraph, splitting only between rows. @param afterParagraphIndex - Body paragraph position. @returns Nothing. */
-  function placeTables(afterParagraphIndex: number): void {
+  /** Flows tables immediately after one body paragraph, splitting only between rows. @param afterParagraphIndex - Body paragraph position. @param floating - Whether this is the preceding anchored-fly pass. @returns Nothing. */
+  function placeTables(afterParagraphIndex: number, floating = false): void {
     for (const input of tables) {
-      if (input.afterParagraphIndex !== afterParagraphIndex) continue;
+      if (input.afterParagraphIndex !== afterParagraphIndex || Boolean(input.fly) !== floating)
+        continue;
       const spacingItem = input.table.GetFrameFormat().GetULSpace();
       const nativeFrame = input.nativeFrame ?? new SwTabFrame(input.table, sibling);
+      const fly = input.fly;
+      const vertical = fly?.GetVertOrient();
+      const flyOffset =
+        vertical?.GetVertOrient() === VertOrientation.NONE ? Math.max(0, vertical.GetPos()) : 0;
+      const flyTop = fly
+        ? fly.GetULSpace().GetUpper() + fly.GetBox().CalcLineSpace(SvxBoxItemLine.TOP, true)
+        : 0;
+      const flyBottom = fly
+        ? fly.GetULSpace().GetLower() + fly.GetBox().CalcLineSpace(SvxBoxItemLine.BOTTOM, true)
+        : 0;
       try {
-        if (!nativeFrame.IsLayoutSplitAllowed() && input.rowHeights.length > 0 && hasContent()) {
+        if (
+          !fly &&
+          !nativeFrame.IsLayoutSplitAllowed() &&
+          input.rowHeights.length > 0 &&
+          hasContent()
+        ) {
           const bodyHeight =
             activeDescriptor.value.height -
             activeDescriptor.value.topMargin -
@@ -619,7 +653,7 @@ export function createSwPageFrames(
           const wholeHeight = input.rowHeights.reduce(
             /** Adds original measured rows to the native upper frame spacing. @param sum - Current height. @param height - Row height. @returns Whole frame height. */
             (sum, height) => sum + height,
-            spacingItem.GetUpper(),
+            spacingItem.GetUpper() + flyTop + flyOffset + flyBottom,
           );
           // CalcHeightOfFirstContentLine takes the whole master when splitting
           // is disabled. On an empty page MakeAll permits the no-predecessor
@@ -645,7 +679,13 @@ export function createSwPageFrames(
         if (
           repeat > 0 &&
           hasContent() &&
-          used + spacingItem.GetUpper() + headlineHeight + (input.rowHeights[repeat] ?? 0) >
+          used +
+            flyTop +
+            flyOffset +
+            flyBottom +
+            spacingItem.GetUpper() +
+            headlineHeight +
+            (input.rowHeights[repeat] ?? 0) >
             initialBodyHeight
         )
           startFollowPage();
@@ -667,10 +707,10 @@ export function createSwPageFrames(
             pageDescriptors.length - 1
           ] as WriterPageDescriptorValue;
           const bodyHeight = descriptor.height - descriptor.topMargin - descriptor.bottomMargin;
-          const spacing = row === 0 ? spacingItem.GetUpper() : 0;
+          const spacing = row === 0 ? spacingItem.GetUpper() + flyTop + flyOffset : 0;
           if (
             hasContent() &&
-            used + spacing + height > bodyHeight &&
+            used + spacing + height + flyBottom > bodyHeight &&
             (repeat === 0 || row > repeat)
           ) {
             startFollowPage();
@@ -683,7 +723,7 @@ export function createSwPageFrames(
               repeat = 0;
               headlineHeight = 0;
             }
-            if (row > 0) used += headlineHeight;
+            if (row > 0) used += flyTop + headlineHeight;
           }
           const frames = pageTables[pageTables.length - 1] as SwTableFrame[];
           const previous = frames[frames.length - 1];
@@ -694,18 +734,21 @@ export function createSwPageFrames(
               table: input.table,
               ...(input.nativeFrame === undefined ? {} : { nativeFrame }),
               printArea: nativeFrame.Format(
-                activeDescriptor.value.width -
-                  activeDescriptor.value.leftMargin -
-                  activeDescriptor.value.rightMargin,
+                fly
+                  ? CalcFlyTablePrintWidth(fly, activeDescriptor.value)
+                  : activeDescriptor.value.width -
+                      activeDescriptor.value.leftMargin -
+                      activeDescriptor.value.rightMargin,
               ),
+              ...(fly ? { fly, flyOffset: row === 0 ? flyOffset : 0 } : {}),
               firstRow: row,
               lastRow: row,
               afterParagraphIndex,
               ...(row > 0 && repeat > 0 ? { repeatedHeaderRows: repeat } : {}),
             });
-          used += (row === 0 ? spacingItem.GetUpper() : 0) + height;
+          used += spacing + height;
         }
-        used += spacingItem.GetLower();
+        used += spacingItem.GetLower() + flyBottom;
       } finally {
         if (input.nativeFrame === undefined) nativeFrame.DestroyImpl();
       }
@@ -741,6 +784,7 @@ export function createSwPageFrames(
       if (paragraph.breakBefore && hasContent()) {
         startFollowPage();
       }
+      placeTables(paragraphIndex - 1, true);
       if (paragraph.hidden) {
         (pages[pages.length - 1] as SwTextFrame[]).push(
           new SwTextFrame(
