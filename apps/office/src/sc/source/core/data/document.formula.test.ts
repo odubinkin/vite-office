@@ -73,12 +73,10 @@ it("preserves compiler/runtime errors and explicit unsupported boundaries", /** 
     expect(doc.GetValue(pos)).toBe(0);
     expect(doc.GetFormulaCell(pos)?.GetDirty()).toBe(false);
   }
-  const original = doc.GetFormulaCell(pos);
-  expect(
-    /** Rejects the explicitly missing reference scanner. @returns Nothing. */ () =>
-      doc.SetFormula(pos, unicode("=A1+1"), grammar),
-  ).toThrow(/not implemented/);
-  expect(doc.GetFormulaCell(pos)).toBe(original);
+  doc.SetValue(new ScAddress(1, 0, 0), 7);
+  doc.SetFormula(pos, unicode("=[.B1]+1"), grammar);
+  expect(doc.GetErrCode(pos)).toBe(FormulaError.NONE);
+  expect(doc.GetValue(pos)).toBe(8);
   doc.SetFormula(pos, unicode("=1"), FormulaGrammar.Grammar.GRAM_PODF);
   expect(doc.GetErrCode(pos)).toBe(FormulaError.NONE);
   expect(doc.GetValue(pos)).toBe(1);
