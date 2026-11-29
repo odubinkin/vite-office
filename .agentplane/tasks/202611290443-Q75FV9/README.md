@@ -1,10 +1,11 @@
 ---
 id: "202611290443-Q75FV9"
 title: "Connect Calc validation input help and selection lists"
-status: "DOING"
+result_summary: "Connected native validation help and list selection in the Calc grid, including the context command, accelerator and undo."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -42,11 +43,16 @@ quality_review:
   findings:
     - "The upstream validation list, matrix mode, grid help and input owners are mapped to tested implementation and evidence."
     - "The popup handles button, context command, and accelerator entry. Typed order, blank handling, and Undo pass targeted verification."
-commit: null
+commit:
+  hash: "40c2d578f7d4530a887d7362dddf1d3cefc6c141"
+  message: "🧩 Q75FV9 code: expose Calc validation input help and lists"
 comments:
   -
     author: "CODER"
     body: "Start: connect persisted Calc validation rules to the native active-cell help and selection list."
+  -
+    author: "CODER"
+    body: "Verified: 26 affected tests, five final grid checks, source ownership and all declared static checks passed."
 events:
   -
     type: "status"
@@ -61,8 +67,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "26 one-worker tests passed in eight affected modules and five tests passed in the final two-module grid check. Office typecheck, scoped ESLint, Prettier and JSDoc, Calc inventory, provenance, boundaries, file size and routing passed."
+  -
+    type: "status"
+    at: "2026-11-29T04:58:47.863Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 26 affected tests, five final grid checks, source ownership and all declared static checks passed."
 doc_version: 3
-doc_updated_at: "2026-11-29T04:57:44.113Z"
+doc_updated_at: "2026-11-29T04:58:47.863Z"
 doc_updated_by: "CODER"
 description: "Present existing ODS and document validation rules at the active grid cell through the native input-help and list-selection workflow. Resolve list sources through the Calc formula and formatting owners and enter the selected value through Calc cell input."
 sections:
