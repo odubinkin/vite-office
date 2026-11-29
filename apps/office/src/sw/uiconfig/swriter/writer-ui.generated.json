@@ -93,6 +93,7 @@
     "wrapAnchorOnly": ".uno:WrapAnchorOnly",
     "textWrap": ".uno:TextWrap",
     "frameDialog": ".uno:FrameDialog",
+    "insertFrame": ".uno:InsertFrame",
     "anchorMenu": ".uno:AnchorMenu",
     "anchorToParagraph": ".uno:SetAnchorToPara",
     "anchorToCharacter": ".uno:SetAnchorAtChar",
@@ -1829,6 +1830,19 @@
       "shortcuts": [],
       "slotId": 20203
     },
+    ".uno:InsertFrame": {
+      "browserOwned": false,
+      "argumentSchema": ["AnchorType:SfxUInt16Item", "Pos:SfxPointItem", "Size:SvxSizeItem"],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Frame",
+      "label": "Frame",
+      "iconName": "lc_insertframe.svg",
+      "placements": ["sw/uiconfig/swriter/menubar/menubar.xml"],
+      "semantics": "action",
+      "showsDialog": true,
+      "shortcuts": [],
+      "slotId": 20334
+    },
     ".uno:FrameDialog": {
       "browserOwned": false,
       "argumentSchema": [],
@@ -3239,6 +3253,11 @@
     {
       "classification": "supported-upstream",
       "commandUrl": ".uno:TextWrap",
+      "sources": ["sw/uiconfig/swriter/menubar/menubar.xml"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:InsertFrame",
       "sources": ["sw/uiconfig/swriter/menubar/menubar.xml"]
     },
     {
@@ -4800,22 +4819,6 @@
       "context": [".uno:InsertMenu", ".uno:InsertFrameMenu"],
       "entryKind": "command",
       "sourceUrl": ".uno:InsertFrameInteract",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:InsertMenu", ".uno:InsertFrameMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:InsertFrame",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:InsertMenu"],
-      "entryKind": "menu",
-      "sourceUrl": ".uno:InsertFrameMenu",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
     },
@@ -9051,6 +9054,12 @@
           },
           { "kind": "separator" },
           { "commandUrl": ".uno:InsertAnnotation", "kind": "command", "visible": true },
+          {
+            "id": ".uno:InsertFrameMenu",
+            "items": [{ "commandUrl": ".uno:InsertFrame", "kind": "command", "visible": true }],
+            "kind": "menu",
+            "label": "Frame"
+          },
           { "kind": "separator" },
           { "commandUrl": ".uno:HyperlinkDialog", "kind": "command", "visible": true },
           { "commandUrl": ".uno:InsertBookmark", "kind": "command", "visible": true }
@@ -10512,18 +10521,6 @@
         "context": [".uno:InsertMenu", ".uno:InsertFrameMenu"],
         "entryKind": "command",
         "sourceUrl": ".uno:InsertFrameInteract"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:InsertMenu", ".uno:InsertFrameMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:InsertFrame"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:InsertMenu"],
-        "entryKind": "menu",
-        "sourceUrl": ".uno:InsertFrameMenu"
       },
       {
         "classification": "X",

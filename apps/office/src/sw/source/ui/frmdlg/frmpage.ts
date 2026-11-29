@@ -16,7 +16,7 @@ import {
 } from "../../../inc/hintids";
 import type { SwFlyFrameFormat } from "../../core/layout/atrfrm";
 import type { WriterPageDescriptorValue } from "../../core/layout/pagedesc";
-import { CreateWrapPageInput, type SwWrapPageInput } from "./wrap";
+import { CreateWrapPageInputFromSet, type SwWrapPageInput } from "./wrap";
 
 /** Effective native format and layout context captured by the issuing shell. */
 export interface SwFramePageInput {
@@ -60,11 +60,27 @@ export function CreateFramePageInput(
   page: WriterPageDescriptorValue,
   canAnchorToFrame: boolean,
 ): SwFramePageInput {
-  const attributes = format.GetAttrSet().Clone();
+  return CreateFramePageInputFromSet(
+    format.GetAttrSet(),
+    format.GetAnchor().GetAnchorId(),
+    page,
+    canAnchorToFrame,
+    format.GetDoc().GetDocumentSettingManager().get("HTML_MODE"),
+  );
+}
+
+/** Builds the shared dialog input from frame items and anchor context. @param set - Effective native attributes. @param anchor - Dialog anchor selection. @param page - Original anchor page. @param canAnchorToFrame - Whether a containing fly exists. @param htmlMode - HTML document mode. @returns Owned page input. */
+export function CreateFramePageInputFromSet(
+  set: SfxItemSet,
+  anchor: RndStdIds,
+  page: WriterPageDescriptorValue,
+  canAnchorToFrame: boolean,
+  htmlMode: boolean,
+): SwFramePageInput {
   return {
-    attributes,
-    wrap: CreateWrapPageInput(format, false, page),
-    anchor: format.GetAnchor().GetAnchorId(),
+    attributes: set.Clone(),
+    wrap: CreateWrapPageInputFromSet(set, anchor, false, htmlMode, page),
+    anchor,
     canAnchorToFrame,
     maxWidth: page.width,
     maxHeight: page.height,

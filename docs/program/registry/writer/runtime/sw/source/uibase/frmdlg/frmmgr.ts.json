@@ -1,0 +1,36 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/uibase/frmdlg/frmmgr.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "editing-view",
+    "capabilityIds": [
+      "CAP-0112"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/sw/source/uibase/frmdlg/frmmgr.ts#createInsertFrameSlot",
+        "apps/office/src/sw/source/uibase/shells/native-insert-frame-dialog.test.ts#inserts a native frame with the dialog",
+        "apps/office/src/sw/source/uibase/shells/native-insert-frame-dialog.test.ts#moves an inline selection"
+      ],
+      "justification": "Initializes the new text frame from the pooled Frame style and the native 20 mm by 5 mm minimum size. Dispatches InsertFrame with the shared native Frame dialog or its typed anchor, position and size arguments, then hands the accepted item set to the Writer history transaction.",
+      "knownViolations": [],
+      "localSymbols": [
+        "createInsertFrameSlot"
+      ],
+      "sourceResponsibility": "unverified",
+      "upstreamFile": "sw/source/uibase/frmdlg/frmmgr.cxx",
+      "upstreamSymbols": [
+        "SwFlyFrameAttrMgr::SwFlyFrameAttrMgr",
+        "SwFlyFrameAttrMgr::InsertFlyFrame"
+      ]
+    }
+  }
+}

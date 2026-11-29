@@ -51,7 +51,7 @@ export class SwUndoDelLayFormat {
     const format = source instanceof SwTextFlyCnt ? source.GetAttr().GetFrameFormat() : source;
     if (!(format instanceof SwFlyFrameFormat))
       throw new Error("Writer fly history requires a fly format.");
-    const section = hint ? hint.GetGraphicSection() : GetUndoFlySection(format);
+    const section = hint?.GetGraphicSection() ?? GetUndoFlySection(format);
     const anchor = format.GetAnchor();
     const node = anchor.GetAnchorNode();
     if (!section || !node) throw new Error("Writer fly history requires an anchored fly section.");

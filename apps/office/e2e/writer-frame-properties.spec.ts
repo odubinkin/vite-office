@@ -83,3 +83,36 @@ test("Writer edits a selected frame's native size, borders and area with one Und
   await expect(fill).toHaveCSS("background-color", "rgb(255, 0, 0)");
   await expect(border).not.toHaveCSS("border-top-style", "none");
 });
+
+test("Writer inserts and selects a frame from Insert > Frame", /** Exercises the native menu, dialog cancellation, defaults, and layout history. @param fixtures - Browser fixtures. @param fixtures.page - Chromium editor. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/writer");
+  const dialog = page.getByRole("dialog", { name: "Frame", exact: true });
+  const frame = page.locator("[data-writer-fly-frame]");
+
+  /** Opens the original Frame submenu and its dialog command. @returns Completion. */
+  async function openInsertFrame(): Promise<void> {
+    await openBrowserMenu(page, "Insert");
+    const submenu = page.getByRole("menuitem", { name: "Frame", exact: true });
+    await submenu.focus();
+    await submenu.press("ArrowRight");
+    await page.getByRole("menuitem", { name: /^Frame…$/ }).click();
+  }
+
+  await openInsertFrame();
+  await expect(dialog.getByRole("tab", { name: "Position and Size" })).toBeFocused();
+  await expect(dialog.getByRole("radio", { name: "To character", exact: true })).toBeChecked();
+  await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(frame).toHaveCount(0);
+
+  await openInsertFrame();
+  await dialog.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(frame).toBeVisible();
+  await expect(frame).toHaveAttribute("data-writer-object-selected", "");
+  const toolbar = page.getByRole("toolbar", { name: "Writer standard toolbar" });
+  await toolbar.getByRole("button", { name: "Undo", exact: true }).click();
+  await expect(frame).toHaveCount(0);
+  await toolbar.getByRole("button", { name: "Redo", exact: true }).click();
+  await expect(frame).toHaveAttribute("data-writer-object-selected", "");
+});

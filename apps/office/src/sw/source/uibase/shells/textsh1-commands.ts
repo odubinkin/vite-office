@@ -1,4 +1,5 @@
 /** @fileoverview Keeps native textsh1 command registration under the mandatory source-size limit. */
+import { createInsertFrameSlot } from "../frmdlg/frmmgr";
 import { createWriterHistorySlots } from "./basesh";
 import { SfxBoolItem } from "../../../../svl/inc/eitem";
 import { SwNumRuleItem } from "../../core/para/paratr";
@@ -90,10 +91,7 @@ export function createWriterTextCommandRegistry(
   target: SwTextShell,
   dialogController: WriterDialogController,
   annotation: readonly WriterSlotHandler<SwTextShell>[],
-  editShell: Pick<
-    SwTextShellTarget,
-    "GetScalingOfSelectedText" | "SetNumRuleStart" | "SetNodeNumStart" | "DelNumRules"
-  >,
+  editShell: SwTextShellTarget,
 ): SfxInterface<SwTextShell> {
   const active =
     /** Reads the currently targeted paragraph. @returns Active paragraph projection. */ (): ReturnType<
@@ -448,6 +446,7 @@ export function createWriterTextCommandRegistry(
       },
       id: WRITER_COMMAND_IDS.insertBreak,
     },
+    createInsertFrameSlot(editShell, dialogController),
     {
       capabilityId: "CAP-0112",
       /** Inserts the upstream direct page break without opening the break dialog. @returns Whether inserted. */

@@ -1,0 +1,67 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "status": "mapped",
+    "localPath": "apps/office/src/sw/source/uibase/frmdlg/frmmgr.ts",
+    "localSymbols": [
+      "createInsertFrameSlot"
+    ],
+    "upstreamPath": "sw/source/uibase/frmdlg/frmmgr.cxx",
+    "upstreamSymbols": [
+      "SwFlyFrameAttrMgr::SwFlyFrameAttrMgr",
+      "SwFlyFrameAttrMgr::InsertFlyFrame"
+    ],
+    "preservedResponsibilities": [
+      "Initializes the new text frame from the pooled Frame style and the native 20 mm by 5 mm minimum size.",
+      "Dispatches InsertFrame with the shared native Frame dialog or its typed anchor, position and size arguments, then hands the accepted item set to the Writer history transaction."
+    ],
+    "omittedResponsibilities": [
+      "Whole and partial table selection, multi-node and multi-range transfers, page anchors, interactive drag insertion, captioning and graphic/OLE branches.",
+      "Transfer of anchored floating objects or registered mark endpoints within the cut is outside the represented same-node MoveRange contract."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/uibase/frmdlg/frmmgr.ts",
+          "marker": "createInsertFrameSlot"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/shells/native-insert-frame-dialog.test.ts",
+          "marker": "inserts a native frame with the dialog"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/shells/native-insert-frame-dialog.test.ts",
+          "marker": "moves an inline selection"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/frmdlg/frmmgr.cxx",
+          "marker": "SwFlyFrameAttrMgr::SwFlyFrameAttrMgr"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/frmdlg/frmmgr.cxx",
+          "marker": "SwFlyFrameAttrMgr::InsertFlyFrame"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/shells/textsh.cxx",
+          "marker": "SwTextShell::CreateInsertFrameItemSet"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/shells/textsh.cxx",
+          "marker": "case FN_INSERT_FRAME"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/qa/uitest/ui/frmdlg/frmdlg.py",
+          "marker": "test_insert_simple_frame"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/qa/uitest/ui/frmdlg/frmdlg.py",
+          "marker": "test_insert_frame_dialog"
+        }
+      ]
+    }
+  }
+}

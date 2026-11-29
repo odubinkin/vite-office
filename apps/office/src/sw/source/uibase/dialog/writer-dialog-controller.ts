@@ -224,12 +224,13 @@ export class WriterDialogController {
       : undefined;
   }
 
-  /** Requests the native selected frame notebook. @param input - Effective frame items and layout context. @returns Owned output or cancellation. */
+  /** Requests the native frame notebook. @param input - Effective frame items and layout context. @param commandUrl - Originating frame slot. @returns Owned output or cancellation. */
   public async RequestFramePropertiesDialog(
     input: SwFramePageInput,
+    commandUrl: string = WRITER_COMMAND_IDS.frameDialog,
   ): Promise<WriterFramePropertiesResult | undefined> {
     const completion = await this.controller.Request({
-      commandUrl: WRITER_COMMAND_IDS.frameDialog,
+      commandUrl,
       kind: "frame-properties",
       input,
     });

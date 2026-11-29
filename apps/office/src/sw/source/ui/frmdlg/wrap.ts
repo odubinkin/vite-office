@@ -8,9 +8,16 @@ import { WrapTextMode as W } from "../../../../offapi/com/sun/star/text/WrapText
 import { SfxItemSet } from "../../../../svl/inc/itemset";
 import type { SfxPoolItem } from "../../../../svl/inc/poolitem";
 import { RndStdIds as A } from "../../../../svx/inc/swframetypes";
+import type { SwFormatFollowTextFlow } from "../../../inc/fmtfollowtextflow";
+import type { SwFormatFrameSize } from "../../../inc/fmtfsize";
+import type { SwFormatHoriOrient, SwFormatVertOrient } from "../../../inc/fmtornt";
 import type { SwFormatSurround } from "../../../inc/fmtsrnd";
 import type { SwFormatWrapInfluenceOnObjPos } from "../../../inc/fmtwrapinfluenceonobjpos";
 import {
+  RES_FOLLOW_TEXT_FLOW,
+  RES_FRM_SIZE,
+  RES_HORI_ORIENT,
+  RES_VERT_ORIENT,
   RES_LR_SPACE,
   RES_OPAQUE,
   RES_SURROUND,
@@ -68,30 +75,47 @@ export function CreateWrapPageInput(
   graphic: boolean,
   page: WriterPageDescriptorValue,
 ): SwWrapPageInput {
-  const doc = format.GetDoc();
-  const attributes = new SfxItemSet(doc.GetAttrPool(), ranges);
-  for (const which of wrapItems) attributes.Put(format.GetAttrSet().Get(which));
-  const horizontal = format.GetHoriOrient();
-  const vertical = format.GetVertOrient();
+  return CreateWrapPageInputFromSet(
+    format.GetAttrSet(),
+    format.GetAnchor().GetAnchorId(),
+    graphic,
+    format.GetDoc().GetDocumentSettingManager().get("HTML_MODE"),
+    page,
+  );
+}
+
+/** Builds Wrap input from effective native attributes, including a new frame's style. @param set - Effective attributes. @param anchor - Native anchor ID. @param graphic - Picture dialog mode. @param htmlMode - HTML document mode. @param page - Anchor page geometry. @returns Owned Wrap input. */
+export function CreateWrapPageInputFromSet(
+  set: SfxItemSet,
+  anchor: A,
+  graphic: boolean,
+  htmlMode: boolean,
+  page: WriterPageDescriptorValue,
+): SwWrapPageInput {
+  const attributes = new SfxItemSet(set.GetPool(), ranges);
+  for (const which of wrapItems) attributes.Put(set.Get(which));
+  const horizontal = set.Get(RES_HORI_ORIENT) as SwFormatHoriOrient;
+  const vertical = set.Get(RES_VERT_ORIENT) as SwFormatVertOrient;
+  const follow = set.Get(RES_FOLLOW_TEXT_FLOW) as SwFormatFollowTextFlow;
   const pageWidth = page.width - page.leftMargin - page.rightMargin;
   const pageHeight = page.height - page.topMargin - page.bottomMargin;
   const size = CalcFlyRelativeSize(
-    format.GetFrameSize(),
+    set.Get(RES_FRM_SIZE) as SwFormatFrameSize,
     { width: pageWidth, height: pageHeight },
     page,
   );
   const horizontalExtent = horizontal.GetRelationOrient() === R.PAGE_FRAME ? page.width : pageWidth;
   const verticalExtent =
-    vertical.GetRelationOrient() === R.PAGE_PRINT_AREA || format.GetFollowTextFlow().GetValue()
+    vertical.GetRelationOrient() === R.PAGE_PRINT_AREA || follow.GetValue()
       ? pageHeight
       : page.height;
   return {
     attributes,
-    anchor: format.GetAnchor().GetAnchorId(),
+    anchor,
     horizontal: horizontal.GetHoriOrient(),
     relation: horizontal.GetRelationOrient(),
     graphic,
-    htmlMode: doc.GetDocumentSettingManager().get("HTML_MODE"),
+    htmlMode,
     maxHorizontal: Math.min(65535, Math.max(0, horizontalExtent - size.width)),
     maxVertical: Math.min(65535, Math.max(0, verticalExtent - size.height)),
   };

@@ -94,6 +94,7 @@ export interface SwTextShellTarget extends Pick<
   | "GetScalingOfSelectedText"
   | "SetCurNumRule"
   | "DelNumRules"
+  | "GetLayout"
   | "SelectionHasNumber"
   | "SelectionHasBullet"
   | "SearchNumRule"
@@ -116,6 +117,7 @@ export interface SwTextShellTarget extends Pick<
   readonly GetDoc: () => import("../../core/doc/doc").SwDoc;
   readonly GetLineNumberInfo: () => SwLineNumberInfo;
   readonly GetDocShell: () => Readonly<{
+    GetContentGeneration(): number;
     GetUndoManager(): Readonly<{
       BreakUndoGrouping(): void;
       GetRedoActionCount(): number;
