@@ -1,10 +1,11 @@
 ---
 id: "202611291112-VGX1N7"
 title: "Connect Calc sheet rename and Navigator name refresh"
-status: "DOING"
+result_summary: "connected Calc sheet rename and Navigator name refresh"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on:
@@ -40,11 +41,16 @@ quality_review:
     - "69 passing focused tests, pre-task baseline reproduction for the unrelated failure, 17 JSDoc-checked files, and zero Calc inventory semantic violations"
   findings:
     - "The target run passes; the one excluded general automatic-label test fails identically when pre-task sources are served from ae45783bd. The pinned Navigator fixture verified original names and comment activation."
-commit: null
+commit:
+  hash: "ed080f994ca511b61e30b379403d312ac9f4e1e5"
+  message: "🧩 VGX1N7 code: connect Calc sheet rename and Navigator refresh"
 comments:
   -
     author: "CODER"
     body: "Start: connect the native sheet rename dialog, typed commands, history, and Navigator refresh."
+  -
+    author: "CODER"
+    body: "Verified: Calc sheet rename, native warning and Navigator refresh passed 69 targeted tests, static checks and the pinned provenance audit."
 events:
   -
     type: "status"
@@ -59,8 +65,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "69 targeted Calc tests passed in 10 files with one worker. The unrelated automatic label admission failure was reproduced on ae45783bd and filtered from the successful rerun. Office typecheck, formatting, ESLint, JSDoc, dependencies, file size, routing, provenance and inventory passed."
+  -
+    type: "status"
+    at: "2026-11-29T11:28:35.556Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Calc sheet rename, native warning and Navigator refresh passed 69 targeted tests, static checks and the pinned provenance audit."
 doc_version: 3
-doc_updated_at: "2026-11-29T11:27:33.967Z"
+doc_updated_at: "2026-11-29T11:28:35.556Z"
 doc_updated_by: "CODER"
 description: "Connect native Rename Sheet interaction and typed slots, sheet tab double-click, undoable document rename, and live Navigator sheet/name/comment entries based on existing core state."
 sections:
