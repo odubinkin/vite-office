@@ -1,10 +1,11 @@
 ---
 id: "202611290558-QHDFA7"
 title: "Connect Writer Find and Replace to native inline and nested frame text"
-status: "DOING"
+result_summary: "Find and Replace includes connected native inline and nested frame text, with protected ancestry, correct browser highlights and grouped undo."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -42,11 +43,16 @@ quality_review:
     - "apps/office/e2e/writer-search.spec.ts"
   findings:
     - "Find and Find All resolve original anchor ancestry and highlight native frame ranges; replacement preserves owner protection and grouped undo."
-commit: null
+commit:
+  hash: "a7c7f82e73c9d04c5e854ebe9c5dfec2f452f87c"
+  message: "🧩 QHDFA7 code: Search native inline and nested Writer frame text"
 comments:
   -
     author: "CODER"
     body: "Start: admit original frame owners during native search and verify mounted Find and Replace."
+  -
+    author: "CODER"
+    body: "Verified: targeted Writer view/cursor/browser tests, ECMAScript regex tests, pinned Chromium frame selection, wrap and replacement, production build and scoped static gates passed."
 events:
   -
     type: "status"
@@ -61,8 +67,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Targeted Writer search and editing tests, ECMAScript regex cases, three pinned Chromium scenarios, TypeScript build and scoped static checks passed."
+  -
+    type: "status"
+    at: "2026-11-29T06:08:38.047Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: targeted Writer view/cursor/browser tests, ECMAScript regex tests, pinned Chromium frame selection, wrap and replacement, production build and scoped static gates passed."
 doc_version: 3
-doc_updated_at: "2026-11-29T06:07:00.352Z"
+doc_updated_at: "2026-11-29T06:08:38.048Z"
 doc_updated_by: "CODER"
 description: "Resolve represented Writer fly text through original anchor ownership, preserving body and active page-story traversal, and verify Find and Replace, protected ancestors, browser selection and undo through pinned native search and nested-frame fixtures."
 sections:
