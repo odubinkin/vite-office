@@ -1,10 +1,11 @@
 ---
 id: "202611290617-MFY200"
 title: "Connect Calc Detective Fill Mode to the auditing shell and sheet"
-status: "DOING"
+result_summary: "Connected Calc Detective Fill Mode through the native auditing shell, typed grid requests and generated context popup."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "output/calc-next/MFY200-final-acceptance.log"
   findings:
     - "Mounted coverage verifies checked tool changes, native arrow counts, input admission, protection, cancellation, and mode lifetime."
-commit: null
+commit:
+  hash: "24bea460d2ed3357fae651be38d773d73e53975c"
+  message: "🧩 MFY200 code: connect Calc Detective Fill Mode"
 comments:
   -
     author: "CODER"
     body: "Start: continue direct-mode task in current checkout."
+  -
+    author: "CODER"
+    body: "Verified: native auditing shell, four grid tools, popup state, protected cursor, Escape and exit passed 73 targeted tests and the final acceptance rerun."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 73 tests across 11 affected Calc files and all three final fill-mode tests with one worker. Native popup, tools, selection, protected cursor, exit, redraw undo and typed slot coordinates verified. Calc generated resources, types, scoped static checks, inventory and provenance passed."
+  -
+    type: "status"
+    at: "2026-11-29T06:33:53.339Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: native auditing shell, four grid tools, popup state, protected cursor, Escape and exit passed 73 targeted tests and the final acceptance rerun."
 doc_version: 3
-doc_updated_at: "2026-11-29T06:32:34.225Z"
+doc_updated_at: "2026-11-29T06:33:53.340Z"
 doc_updated_by: "CODER"
 description: "Port the native active auditing subshell, four selected trace operations, single unmodified pointer dispatch, Fill cursor, Escape and exit, and generated auditing popup. Reuse existing drawing and undo. Preserve existing clipboard admission and fix the Graphify parsing issue in the Detective Worker record using equivalent TypeScript."
 sections:
