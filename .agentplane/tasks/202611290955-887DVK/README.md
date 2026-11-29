@@ -1,10 +1,11 @@
 ---
 id: "202611290955-887DVK"
 title: "Connect named Writer style editors to the Styles sidebar"
-status: "DOING"
+result_summary: "Connected named page and list template editors to the native Styles context request, preserving invoker focus, original list rule history, and the following page style in the Page Style General exchange."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -42,11 +43,16 @@ quality_review:
   findings:
     - "Pointer and keyboard select the correct style; editing never applies a template to the current body selection."
     - "List Apply and rename reuse the existing rule exchange, and page follow changes route through SwUndoPageDesc."
-commit: null
+commit:
+  hash: "753a5a0f0cb1667315906aa36b025f90b67cb376"
+  message: "🧩 887DVK code: Open named Writer style editors from Styles"
 comments:
   -
     author: "CODER"
     body: "Start: continue direct-mode task in current checkout."
+  -
+    author: "CODER"
+    body: "Verified: 102 targeted Writer tests, 2 resource tests, 11 Chromium scenarios, final-build reruns, and source checks."
 events:
   -
     type: "status"
@@ -61,8 +67,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "102 targeted Writer tests, 2 resource tests, 11 Chromium scenarios with 3 rerun on final build, and source checks passed."
+  -
+    type: "status"
+    at: "2026-11-29T10:06:37.130Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 102 targeted Writer tests, 2 resource tests, 11 Chromium scenarios, final-build reruns, and source checks."
 doc_version: 3
-doc_updated_at: "2026-11-29T10:05:17.805Z"
+doc_updated_at: "2026-11-29T10:06:37.133Z"
 doc_updated_by: "CODER"
 description: "Expose native EditStyle requests from the sidebar for represented list and page templates, reuse their existing dialog and undo paths, and support the named page style follow selector in General."
 sections:
