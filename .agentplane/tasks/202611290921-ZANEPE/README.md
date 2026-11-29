@@ -1,10 +1,11 @@
 ---
 id: "202611290921-ZANEPE"
 title: "Connect Calc Advanced Filter criteria ranges and query history"
-status: "DOING"
+result_summary: "Connected Calc Advanced Filter criteria ranges, filter output and original query history."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 9
+revision: 10
 origin:
   system: "manual"
 depends_on: []
@@ -40,11 +41,16 @@ quality_review:
     - "50 focused Calc tests passed in 9 files and 13 runtime owners passed scoped source provenance"
   findings:
     - "Pinned tdf147830 in-range assertions, both criteria forms, reference selection, empty-string comparison, ODS, and Undo/Redo passed. Findings record the embedded form projection and the trailing row discrepancy."
-commit: null
+commit:
+  hash: "97db7f9d02fd695a7def77aa4e49ed232d0176a9"
+  message: "🧩 ZANEPE code: connect Calc Advanced Filter criteria ranges"
 comments:
   -
     author: "CODER"
     body: "Start: connect Calc Advanced Filter criteria range and output to native query and history."
+  -
+    author: "CODER"
+    body: "Verified: Calc Advanced Filter criteria references, both criteria layouts, fixed copied output and query history passed 50 scoped tests and static checks."
 events:
   -
     type: "status"
@@ -59,8 +65,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "50 affected Calc tests passed in 9 files with one worker. Office types, scoped lint, formatting, JSDoc, module boundaries, file sizes, routing, Calc inventory and provenance passed. Findings document the pinned fixture projection and CALC-919."
+  -
+    type: "status"
+    at: "2026-11-29T09:37:54.653Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Calc Advanced Filter criteria references, both criteria layouts, fixed copied output and query history passed 50 scoped tests and static checks."
 doc_version: 3
-doc_updated_at: "2026-11-29T09:36:46.124Z"
+doc_updated_at: "2026-11-29T09:37:54.654Z"
 doc_updated_by: "CODER"
 description: "Port ScSpecialFilterDlg, native criteria table parsing and original query source ownership for in-place and fixed copied filtered output. Verify affected modules only with one worker."
 sections:
