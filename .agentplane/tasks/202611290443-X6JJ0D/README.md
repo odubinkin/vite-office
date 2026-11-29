@@ -1,10 +1,11 @@
 ---
 id: "202611290443-X6JJ0D"
 title: "Connect native Writer frame and image alignment commands"
-status: "DOING"
+result_summary: "Connected original Writer frame and graphic alignment menus, slot states, retained history and browser paint."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -42,11 +43,16 @@ quality_review:
     - "43 focused Writer tests, four Chromium scenarios, generated resources, TypeScript and provenance"
   findings:
     - "Six native menu commands and the twelve FrameShell aliases resolve the original orientation items. Sfx string state supplies vertical captions, and the shared frame edit owner preserves selection and Undo."
-commit: null
+commit:
+  hash: "bd82870f7b6a01f85355dc0131ad194681e000db"
+  message: "🧩 X6JJ0D code: Connect selected Writer frame and image alignment"
 comments:
   -
     author: "CODER"
     body: "Start: continue direct-mode task in current checkout."
+  -
+    author: "CODER"
+    body: "Verified: all targeted Writer alignment, Wrap, popup, resource and Chromium scenarios passed with the original orientation-item history."
 events:
   -
     type: "status"
@@ -61,8 +67,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "43 affected Writer tests, four production Chromium scenarios, two resource-model tests, both type checks, build, static checks and complete source provenance passed."
+  -
+    type: "status"
+    at: "2026-11-29T04:56:58.781Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: all targeted Writer alignment, Wrap, popup, resource and Chromium scenarios passed with the original orientation-item history."
 doc_version: 3
-doc_updated_at: "2026-11-29T04:55:31.862Z"
+doc_updated_at: "2026-11-29T04:56:58.782Z"
 doc_updated_by: "CODER"
 description: "Wire the selected fly shell alignment slots, pinned menu hierarchy and anchor-specific states to the existing orientation items, history, and supported browser paint."
 sections:
