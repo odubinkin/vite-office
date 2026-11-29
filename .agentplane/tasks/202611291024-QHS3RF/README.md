@@ -4,7 +4,7 @@ title: "Connect Calc scenario creation and range extension"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 7
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -19,11 +19,27 @@ plan_approval:
   updated_by: "ORCHESTRATOR"
   note: null
 verification:
-  state: "pending"
-  updated_at: null
-  updated_by: null
-  note: null
+  state: "ok"
+  updated_at: "2026-11-29T10:39:45.666Z"
+  updated_by: "CODER"
+  note: "46 Calc tests passed in 10 affected files with one worker. The dialog-specific recheck passed all 5 tests after a lint cleanup. Office typecheck, formatting, ESLint, JSDoc, dependency, size, routing, pinned provenance and Calc inventory passed."
   attempts: 0
+quality_review:
+  state: "pass"
+  updated_at: "2026-11-29T10:40:00.068Z"
+  updated_by: "EVALUATOR"
+  note: "Scenario creation and range extension use the native Calc commands, dialog defaults, marked sheet copy, and tab history."
+  evaluated_sha: "237bc1c59bce6b6734a4c446b27174c6acf68bdc"
+  blueprint_digest: "7271f459d023f8316ed1caa42cc3abf95a18e7ef8d5eadfee7b556cccc306862"
+  evidence_refs:
+    - ".agentplane/tasks/202611291024-QHS3RF/README.md"
+    - ".agentplane/tasks/202611291024-QHS3RF/quality/20261129-104000068-recovery-context/quality-report.json"
+    - ".agentplane/tasks/202611291024-QHS3RF/quality/20261129-104000068-recovery-context/evaluator-prompt.md"
+    - ".agentplane/tasks/202611291024-QHS3RF/quality/20261129-104000068-recovery-context/evaluator-opinion.md"
+    - ".agentplane/tasks/202611291024-QHS3RF/blueprint/resolved-snapshot.json"
+    - "46 Vitest cases in 10 affected Calc files; 5 scenario tests after lint cleanup; Office types, module policy, registry, and provenance pass"
+  findings:
+    - "The ported LibreOffice B1:B4 interaction and affected Calc checks passed. ODS preserves scenario marks, and adjacent sheet formula listeners and database references survive creation, undo, and redo."
 commit: null
 comments:
   -
@@ -37,8 +53,14 @@ events:
     from: "TODO"
     to: "DOING"
     note: "Start: continue direct-mode task in current checkout."
+  -
+    type: "verify"
+    at: "2026-11-29T10:39:45.666Z"
+    author: "CODER"
+    state: "ok"
+    note: "46 Calc tests passed in 10 affected files with one worker. The dialog-specific recheck passed all 5 tests after a lint cleanup. Office typecheck, formatting, ESLint, JSDoc, dependency, size, routing, pinned provenance and Calc inventory passed."
 doc_version: 3
-doc_updated_at: "2026-11-29T10:39:33.479Z"
+doc_updated_at: "2026-11-29T10:39:45.780Z"
 doc_updated_by: "CODER"
 description: "Port Scenario Manager, copy and insertion lifecycle, scenario options, creation history and native extension through the existing saved-scenario model."
 sections:
@@ -51,6 +73,36 @@ sections:
   Verify Steps: "Port both Scenario Manager calls from native scenarios.py, verify defaults and validation, named scenarios, copy bounds, copy-back, whole-sheet visibility and extension, source formulas and sheets after insertion, Undo/Redo and ODS. Run affected Vitest files with one worker, Office typecheck, scoped formatting lint JSDoc, dependencies, file size, policy routing, Calc inventory and provenance."
   Verification: |-
     <!-- BEGIN VERIFICATION RESULTS -->
+    ### 2026-11-29T10:39:45.666Z — VERIFY — ok
+
+    By: CODER
+
+    Note: 46 Calc tests passed in 10 affected files with one worker. The dialog-specific recheck passed all 5 tests after a lint cleanup. Office typecheck, formatting, ESLint, JSDoc, dependency, size, routing, pinned provenance and Calc inventory passed.
+    Attempts: 0
+
+    VerifyStepsRef: doc_version=3, doc_updated_at=2026-11-29T10:39:33.479Z, excerpt_hash=sha256:9b7c77018e38bd605dba50facb491279cc7199f1dc4fb7c74525bc186033da6c
+
+    Details:
+
+    BlueprintSnapshotRef:
+    - state: current
+    - path: /Users/odubinkin/Projects/vite-office-calc/.agentplane/tasks/202611291024-QHS3RF/blueprint/resolved-snapshot.json
+    - old_digest: 7271f459d023f8316ed1caa42cc3abf95a18e7ef8d5eadfee7b556cccc306862
+    - current_digest: 7271f459d023f8316ed1caa42cc3abf95a18e7ef8d5eadfee7b556cccc306862
+    - route_changed: no
+    - safe_command: agentplane blueprint snapshot 202611291024-QHS3RF
+
+    DecisionContextRef:
+    - operator_action: run_exact_argv
+    - can_execute_now: true
+    - safe_command: agentplane task verify-show 202611291024-QHS3RF
+    - diagnostic_command: none
+    - source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+    - freshness: route=computed_local remote=remote_skipped
+    - repeat_allowed: false
+    - repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+    - risks: none
+
     <!-- END VERIFICATION RESULTS -->
   Rollback Plan: |-
     - Revert task-related commit(s).
@@ -91,6 +143,36 @@ Port both Scenario Manager calls from native scenarios.py, verify defaults and v
 ## Verification
 
 <!-- BEGIN VERIFICATION RESULTS -->
+### 2026-11-29T10:39:45.666Z — VERIFY — ok
+
+By: CODER
+
+Note: 46 Calc tests passed in 10 affected files with one worker. The dialog-specific recheck passed all 5 tests after a lint cleanup. Office typecheck, formatting, ESLint, JSDoc, dependency, size, routing, pinned provenance and Calc inventory passed.
+Attempts: 0
+
+VerifyStepsRef: doc_version=3, doc_updated_at=2026-11-29T10:39:33.479Z, excerpt_hash=sha256:9b7c77018e38bd605dba50facb491279cc7199f1dc4fb7c74525bc186033da6c
+
+Details:
+
+BlueprintSnapshotRef:
+- state: current
+- path: /Users/odubinkin/Projects/vite-office-calc/.agentplane/tasks/202611291024-QHS3RF/blueprint/resolved-snapshot.json
+- old_digest: 7271f459d023f8316ed1caa42cc3abf95a18e7ef8d5eadfee7b556cccc306862
+- current_digest: 7271f459d023f8316ed1caa42cc3abf95a18e7ef8d5eadfee7b556cccc306862
+- route_changed: no
+- safe_command: agentplane blueprint snapshot 202611291024-QHS3RF
+
+DecisionContextRef:
+- operator_action: run_exact_argv
+- can_execute_now: true
+- safe_command: agentplane task verify-show 202611291024-QHS3RF
+- diagnostic_command: none
+- source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+- freshness: route=computed_local remote=remote_skipped
+- repeat_allowed: false
+- repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+- risks: none
+
 <!-- END VERIFICATION RESULTS -->
 
 ## Rollback Plan

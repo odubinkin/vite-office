@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202611291024-QHS3RF",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-11-29T10:40:00.068Z",
+  "verdict": "pass",
+  "summary": "Scenario creation and range extension use the native Calc commands, dialog defaults, marked sheet copy, and tab history.",
+  "evaluated_sha": "237bc1c59bce6b6734a4c446b27174c6acf68bdc",
+  "blueprint_digest": "7271f459d023f8316ed1caa42cc3abf95a18e7ef8d5eadfee7b556cccc306862",
+  "findings": [
+    "The ported LibreOffice B1:B4 interaction and affected Calc checks passed. ODS preserves scenario marks, and adjacent sheet formula listeners and database references survive creation, undo, and redo."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202611291024-QHS3RF/README.md",
+    "46 Vitest cases in 10 affected Calc files; 5 scenario tests after lint cleanup; Office types, module policy, registry, and provenance pass"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
