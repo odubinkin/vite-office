@@ -21,19 +21,28 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
           "marker": "ports Standard Filter regular expressions, case and distinct results through the AutoFilter menu"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "ports the native Top 10 threshold and preserves ties, Bottom 10 and rank descriptors"
         }
       ],
       "upstream": [
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/table3.cxx",
           "marker": "ScTable::Query"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table3.cxx",
+          "marker": "lcl_PrepareQuery"
         }
       ]
     },
     "status": "mapped",
     "upstreamPath": "sc/source/core/data/table3.cxx",
     "upstreamSymbols": [
-      "ScTable::Query"
+      "ScTable::Query",
+      "lcl_PrepareQuery"
     ],
     "localSymbols": [
       "Query",
@@ -41,7 +50,8 @@
     ],
     "preservedResponsibilities": [
       "Evaluates in-place query conditions against worksheet rows and updates row visibility and filtered state in consecutive spans.",
-      "Runs the represented regular expression, normal and wildcard descriptors over compressed worksheet visibility spans."
+      "Runs the represented regular expression, normal and wildcard descriptors over compressed worksheet visibility spans.",
+      "Prepares ranked thresholds and admits stored typed font and fill criteria for compressed in-place worksheet queries."
     ],
     "omittedResponsibilities": [
       "Limited to in-place AutoFilter and represented checklist query values."

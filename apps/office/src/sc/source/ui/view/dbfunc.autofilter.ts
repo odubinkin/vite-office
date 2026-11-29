@@ -9,7 +9,11 @@ import { ScTableProtectionOption } from "../../../inc/tabprotection";
 import { SearchParam } from "../../../../unotools/source/i18n/textsearch";
 import { ScDBData } from "../../core/tool/dbdata";
 import { CanQuery } from "../../core/data/table3.query";
-import type { ScQueryParam, ScQueryParamEntry } from "../../core/tool/queryparam";
+import type {
+  ScDBQueryColorItem,
+  ScQueryParam,
+  ScQueryParamEntry,
+} from "../../core/tool/queryparam";
 import { ScMarkType } from "../inc/viewdata";
 import type { ScDocShell } from "../docshell/docsh";
 import { ScUndoAutoFilter, ScUndoQuery } from "../undo/undodat.filter";
@@ -199,6 +203,26 @@ export function ApplyFilterQuery(
     query.eSearchType = SearchParam.SearchType.Normal;
     query.bCaseSens = false;
   } else if (!entries.length) query.eSearchType = SearchParam.SearchType.Normal;
+  return ApplyQueryParam(shell, database, query);
+}
+
+/** Sets or removes a native AutoFilter color without resetting unrelated options on selection. @param shell - Live workbook shell. @param database - Filter range. @param field - Changed column. @param color - Selected color operand. @returns Whether applied. */
+export function ApplyColorFilter(
+  shell: ScDocShell,
+  database: ScDBData,
+  field: number,
+  color: ScDBQueryColorItem,
+): boolean {
+  const query = database.GetQueryParam();
+  const index = query.entries.findIndex(
+    /** Finds the first active entry for the source column. @param entry - Query field. @returns Whether matched. */ (
+      entry,
+    ) => entry.nField === field,
+  );
+  const previous = query.entries[index]?.items[0];
+  if (previous?.type === color.type && previous.value.equals(color.value))
+    return ApplyFilterQuery(shell, database, field);
+  query.entries[index < 0 ? query.entries.length : index] = FilterEntry(field, [color]);
   return ApplyQueryParam(shell, database, query);
 }
 

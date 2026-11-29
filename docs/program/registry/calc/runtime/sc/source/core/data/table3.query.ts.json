@@ -9,7 +9,8 @@
     "subsystem": "autofilter",
     "capabilityIds": [
       "CAP-9771b324-e4ec-4662-a937-6951667be7e4",
-      "CAP-79413b8c-a128-4ff8-a202-6f934f24c3d7"
+      "CAP-79413b8c-a128-4ff8-a202-6f934f24c3d7",
+      "CAP-60c91580-a035-474f-817a-9d1970b8f2de"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -29,7 +30,8 @@
       "sourceResponsibility": "divergent",
       "upstreamFile": "sc/source/core/data/table3.cxx",
       "upstreamSymbols": [
-        "ScTable::Query"
+        "ScTable::Query",
+        "lcl_PrepareQuery"
       ]
     }
   }

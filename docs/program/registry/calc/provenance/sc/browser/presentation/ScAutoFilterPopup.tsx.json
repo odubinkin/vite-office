@@ -17,6 +17,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
           "marker": "ports Standard Filter regular expressions, case and distinct results through the AutoFilter menu"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "filters by background color on empty cells and toggles the selected original color"
         }
       ]
     },
@@ -24,7 +28,8 @@
     "rationale": "Projects the native value checklist in a browser portal with search, selection lock, focus and confirmation.",
     "responsibilities": [
       "Projects the native value checklist in a browser portal with search, selection lock, focus and confirmation.",
-      "Routes the original Filter by Condition submenu entry to the source worksheet filter criterion editor."
+      "Routes the original Filter by Condition submenu entry to the source worksheet filter criterion editor.",
+      "Presents native fill and font submenu sections, swatches, active color state and ranked choices with browser controls."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

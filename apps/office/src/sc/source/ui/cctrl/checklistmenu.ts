@@ -9,7 +9,9 @@ import {
   type ScFilterValue,
 } from "../../core/data/queryevaluator";
 import { GetCollator } from "../../core/tool/queryentry";
-import type { ScQueryParam } from "../../core/tool/queryparam";
+import { PrepareQuery } from "../../core/data/table3.topten";
+import { GetCellFilterColors } from "../../core/data/table5.filtercolors";
+import { isQueryColorItem, type ScQueryParam } from "../../core/tool/queryparam";
 
 /** One unique value and its native selection/availability flags. */
 export interface ScCheckListMember {
@@ -26,7 +28,8 @@ export function GetFilterEntries(
   col: number,
 ): ScCheckListMember[] {
   const values = new Map<string, ScCheckListMember>();
-  const criteria = query.entries.filter(
+  const prepared = PrepareQuery(doc, query);
+  const criteria = prepared.entries.filter(
     /** Finds the active field criteria. @param entry - Native criterion. @returns Whether it belongs to the current column. */ (
       entry,
     ) => entry.nField === col,
@@ -36,7 +39,12 @@ export function GetFilterEntries(
       entry,
     ) => entry.eConnect === ScQueryConnect.SC_AND,
   );
-  const search = new ScQueryFilterSearch(doc, query);
+  const search = new ScQueryFilterSearch(doc, prepared);
+  const hasColor = criteria.some(
+    /** Checks for color-dependent selection when displayed values coincide. @param entry - Current field condition. @returns Whether it reads cell colors. */ (
+      entry,
+    ) => entry.items.some(isQueryColorItem),
+  );
   const position = new ScAddress(col, query.nRow1, query.nTab);
   for (
     let row = query.nRow1 + Number(query.bHasHeader);
@@ -50,16 +58,23 @@ export function GetFilterEntries(
         ? "number:" + value.value
         : "text:" + (query.bCaseSens ? value.text : value.text.toLocaleUpperCase());
     const previous = values.get(id);
-    if (previous?.available) continue;
-    const available = !filterEntries || ScQueryEvaluator.ValidQuery(doc, query, row, col, search);
+    if (previous?.available && (!hasColor || previous.selected)) continue;
+    const available =
+      !filterEntries || ScQueryEvaluator.ValidQuery(doc, prepared, row, col, search);
+    const colors = hasColor ? GetCellFilterColors(doc, position) : undefined;
     const selected = criteria.length
       ? criteria.some(
           /** Checks the value against applied field criteria. @param entry - Field criterion. @returns Whether selected. */ (
             entry,
-          ) => ScQueryEvaluator.ValidQueryValue(value, entry, query.bCaseSens, search),
+          ) => ScQueryEvaluator.ValidQueryValue(value, entry, query.bCaseSens, search, colors),
         )
       : available;
-    values.set(id, { id, value, available, selected });
+    values.set(id, {
+      id,
+      value,
+      available: available || !!previous?.available,
+      selected: selected || !!previous?.selected,
+    });
   }
   return [...values.values()].sort(
     /** Puts the visible empty row first and sorts native numbers before strings. @param left - First member. @param right - Second member. @returns List order. */ (

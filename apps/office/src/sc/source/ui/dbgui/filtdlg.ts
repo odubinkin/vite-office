@@ -1,21 +1,40 @@
 /** @fileoverview Native Standard Filter criterion and output-query draft. */
 import { unicode } from "../../../../i18nlangtag/source/isolang/isolang.tables";
 import { SearchParam } from "../../../../unotools/source/i18n/textsearch";
+import { Color } from "../../../../tools/inc/color";
 import { ScAddress } from "../../../inc/address";
 import type { ScDocument } from "../../../inc/document";
 import { ScQueryConnect, ScQueryOp } from "../../../inc/global";
 import { GetFilterValue } from "../../core/data/queryevaluator";
 import { GetCollator } from "../../core/tool/queryentry";
-import type { ScQueryParam, ScQueryParamEntry } from "../../core/tool/queryparam";
+import { GetFilterColors } from "../../core/data/table5.filtercolors";
+import {
+  isQueryColorItem,
+  type ScDBQueryColorItem,
+  type ScQueryParam,
+  type ScQueryParamEntry,
+} from "../../core/tool/queryparam";
 
 export const FILTER_EMPTY = "Empty";
 export const FILTER_NOT_EMPTY = "Not Empty";
+const FONT_COLOR = 16;
+const BACKGROUND_COLOR = 17;
+
+/** Identifies the color condition rows following the native query operators. @param operation - Dialog condition. @returns Query operand family, if any. */
+export function GetFilterColorType(operation: number): ScDBQueryColorItem["type"] | undefined {
+  return operation === FONT_COLOR
+    ? "text-color"
+    : operation === BACKGROUND_COLOR
+      ? "background-color"
+      : undefined;
+}
 
 /** One criterion displayed by the native filter editor. Existing multi-value items survive unchanged. */
 export interface ScFilterRow {
   readonly field?: number;
   readonly connect?: ScQueryConnect;
-  readonly operation: ScQueryOp;
+  readonly operation: number;
+  readonly color?: ScDBQueryColorItem | undefined;
   readonly value: string;
   readonly original?: ScQueryParamEntry;
 }
@@ -33,6 +52,7 @@ export class ScFilterDlg {
   readonly fields: readonly { col: number; header: string }[];
   readonly rows: readonly ScFilterRow[];
   readonly options: ScFilterOptions;
+  private readonly colors = new Map<string, ScDBQueryColorItem[]>();
   private readonly values = new Map<string, string[]>();
 
   /** Captures the original source range and active filter defaults. @param doc - Current worksheet document. @param source - Database query parameter. @param cursor - Selected field. @param areaLabel - Named database range, empty for an anonymous source. @returns Dialog draft. */
@@ -66,10 +86,16 @@ export class ScFilterDlg {
             if (entry.empty !== undefined) value = entry.empty ? FILTER_EMPTY : FILTER_NOT_EMPTY;
             else if (item?.type === "number") value = item.lexical ?? String(item.value);
             else if (item?.type === "string" || item?.type === "date") value = item.value;
+            const color = item && isQueryColorItem(item) ? item : undefined;
             return {
               field: entry.nField,
               connect: entry.eConnect,
-              operation: entry.eOp,
+              operation: color
+                ? color.type === "text-color"
+                  ? FONT_COLOR
+                  : BACKGROUND_COLOR
+                : entry.eOp,
+              color,
               value,
               original: entry,
             };
@@ -112,6 +138,30 @@ export class ScFilterDlg {
     return values;
   }
 
+  /** Lists the original colors in a field for the Standard Filter combo. @param field - Worksheet column. @param header - Whether the first row is a label. @param type - Filter color family. @returns Color choices. */
+  UpdateColorList(
+    field: number,
+    header: boolean,
+    type: ScDBQueryColorItem["type"],
+  ): readonly ScDBQueryColorItem[] {
+    const key = [field, header].join(":");
+    let colors = this.colors.get(key);
+    if (!colors) {
+      const source = this.source;
+      colors = GetFilterColors(
+        this.doc,
+        new ScAddress(field, source.nRow1 + Number(header), source.nTab),
+        source.nRow2,
+      );
+      this.colors.set(key, colors);
+    }
+    return colors.filter(
+      /** Narrows the color list to the selected condition family. @param item - Source color. @returns Whether shown. */ (
+        item,
+      ) => item.type === type,
+    );
+  }
+
   /** Returns the original in-place result after acceptance. @param rows - Ordered active draft rows. @param options - Accepted user options. @returns Independent query parameter. */
   GetOutputItem(rows: readonly ScFilterRow[], options: ScFilterOptions): ScQueryParam {
     const result = this.source.Clone();
@@ -137,7 +187,16 @@ export class ScFilterDlg {
   private GetQueryEntry(row: ScFilterRow, field: number): ScQueryParamEntry {
     const connect = row.connect ?? ScQueryConnect.SC_AND;
     if (row.original) return { ...row.original, nField: field, eConnect: connect };
-    const base = { eConnect: connect, eOp: row.operation, nField: field };
+    const colorType = GetFilterColorType(row.operation);
+    const base = {
+      eConnect: connect,
+      eOp: colorType ? ScQueryOp.SC_EQUAL : row.operation,
+      nField: field,
+    };
+    if (colorType && row.color?.type === colorType) {
+      const value = new Color(row.color.value.toUInt32() & 0xffffff);
+      return { ...base, items: [{ type: colorType, value }] };
+    }
     if (row.value === FILTER_EMPTY || row.value === FILTER_NOT_EMPTY)
       return { ...base, eOp: ScQueryOp.SC_EQUAL, empty: row.value === FILTER_EMPTY, items: [] };
     const formatted = unicode(row.value);

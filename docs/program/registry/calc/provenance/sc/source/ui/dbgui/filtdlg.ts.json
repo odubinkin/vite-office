@@ -21,6 +21,18 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
           "marker": "ports Standard Filter OR criteria, native initial field, reopen and restore"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/dbgui/filtdlg.ts",
+          "marker": "UpdateColorList"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/dbgui/filtdlg.ts",
+          "marker": "GetFilterColorType"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "selects conditional background and stored font colors in the Standard Filter dialog"
         }
       ],
       "upstream": [
@@ -35,6 +47,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/dbgui/filtdlg.cxx",
           "marker": "ScFilterDlg::Init"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/dbgui/filtdlg.cxx",
+          "marker": "ScFilterDlg::UpdateColorList"
         }
       ]
     },
@@ -43,15 +59,19 @@
     "upstreamSymbols": [
       "ScFilterDlg::GetOutputItem",
       "ScFilterDlg::UpdateValueList",
-      "ScFilterDlg::Init"
+      "ScFilterDlg::Init",
+      "ScFilterDlg::UpdateColorList"
     ],
     "localSymbols": [
       "ScFilterDlg",
       "GetOutputItem",
-      "UpdateValueList"
+      "UpdateValueList",
+      "UpdateColorList",
+      "GetFilterColorType"
     ],
     "preservedResponsibilities": [
-      "Holds the native ordered condition draft and filter options, resolves formatted field members and builds an independent native query parameter."
+      "Holds the native ordered condition draft and filter options, resolves formatted field members and builds an independent native query parameter.",
+      "Publishes standard filter colors and rank operators, restores native typed criteria and preserves the dialog RGB conversion."
     ],
     "omittedResponsibilities": [
       "The represented in-place Standard Filter criteria exclude destination copying and specialized color and ranking queries."

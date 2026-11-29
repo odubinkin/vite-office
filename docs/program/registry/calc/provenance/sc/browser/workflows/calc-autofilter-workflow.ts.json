@@ -25,6 +25,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
           "marker": "ports Standard Filter regular expressions, case and distinct results through the AutoFilter menu"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-autofilter-workflow.ts",
+          "marker": "OpenPopup"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "ports the native Top 10 threshold and preserves ties, Bottom 10 and rank descriptors"
         }
       ]
     },
@@ -32,7 +40,8 @@
     "rationale": "Registers the original filter slots with the browser frame and guards deferred confirmation against document or view changes.",
     "responsibilities": [
       "Registers the original filter slots with the browser frame and guards deferred confirmation against document or view changes.",
-      "Connects native standard filter slot, database selection, sheet restoration and asynchronous filter child reply to the browser command surface."
+      "Connects native standard filter slot, database selection, sheet restoration and asynchronous filter child reply to the browser command surface.",
+      "Connects the original color, Top 10 and Bottom 10 menu actions to the live worksheet database and dialog responses."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

@@ -8788,3 +8788,22 @@ text matches, including when a user types the literal text or selects an
 identically spelled cell value. Calc preserves this interpretation.
 [Standard Filter value handler](../../vendor/libreoffice-reference/sc/source/ui/dbgui/filtdlg.cxx)
 [Filter labels](../../vendor/libreoffice-reference/sc/inc/strings.hrc)
+
+## CALC-915: Bottom-percent filter uses an inclusive boundary one row beyond the count
+
+The native TopTenQuery code rounds the percentage count down. Bottom percent
+uses that count directly as a zero-based index and retains values less than or
+equal to the value at that index. It can retain one extra row before accounting
+for ties. Calc preserves this offset.
+[Rank threshold preparation](../../vendor/libreoffice-reference/sc/source/core/data/table3.cxx)
+
+## CALC-916: Standard Filter color selection drops the automatic color sentinel
+
+The Standard Filter color list uses an RGB-only string as its item identifier,
+including for the Automatic font and No Fill options. Its selection handler
+parses that identifier as an opaque RGB color. Picking either option can
+therefore test for opaque white instead of the original automatic color. Calc
+preserves the dialog conversion. The AutoFilter color menu passes the original
+color value directly.
+[Standard Filter color handlers](../../vendor/libreoffice-reference/sc/source/ui/dbgui/filtdlg.cxx)
+[RGB conversion](../../vendor/libreoffice-reference/tools/source/generic/color.cxx)

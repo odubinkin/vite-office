@@ -33,6 +33,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
           "marker": "ports Standard Filter OR criteria, native initial field, reopen and restore"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/dbfunc.autofilter.ts",
+          "marker": "ApplyColorFilter"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "filters by background color on empty cells and toggles the selected original color"
         }
       ],
       "upstream": [
@@ -67,11 +75,13 @@
       "GetAutoFilterState",
       "ApplyFilterQuery",
       "ApplyQueryParam",
-      "AdoptFilterRange"
+      "AdoptFilterRange",
+      "ApplyColorFilter"
     ],
     "preservedResponsibilities": [
       "Owns native AutoFilter database discovery, header flag handling and the different clear, hide and remove commands.",
-      "Reuses the original query history and database range ownership when applying an accepted Standard Filter descriptor."
+      "Reuses the original query history and database range ownership when applying an accepted Standard Filter descriptor.",
+      "Uses the original query owner for selection and cancellation of current-field color conditions and their history."
     ],
     "omittedResponsibilities": [
       "Limited to in-place AutoFilter and represented checklist query values."

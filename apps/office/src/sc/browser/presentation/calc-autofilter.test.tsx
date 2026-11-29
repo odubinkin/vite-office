@@ -1,7 +1,15 @@
 /** @fileoverview Native Calc AutoFilter UI, worksheet state, and history. */
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, expect, it } from "vitest";
-import { ScRange } from "../../inc/address";
+import { SvxBrushItem } from "../../../editeng/inc/brushitem";
+import { SvxColorItem } from "../../../editeng/source/items/textitem.color";
+import { COL_AUTO, Color } from "../../../tools/inc/color";
+import { ScAddress, ScRange } from "../../inc/address";
+import { ScColorScaleEntry, ScColorScaleFormat } from "../../inc/colorscale";
+import { ScConditionalFormat } from "../../inc/conditio";
+import { ScQueryOp } from "../../inc/global";
+import { ScRangeList } from "../../inc/rangelst";
+import { ATTR_BACKGROUND, ATTR_FONT_COLOR } from "../../inc/scitems";
 import { ScTableProtectionOption } from "../../inc/tabprotection";
 import { ScDBData } from "../../source/core/tool/dbdata";
 import { ScTableProtection } from "../../source/core/data/tabprotection";
@@ -463,4 +471,214 @@ it("updates the AutoFilter worksheet and checklist after replacing a Standard Fi
   const popup = open("A1");
   expect(popup.getByRole("checkbox", { name: "1" })).not.toBeChecked();
   expect(popup.getByRole("checkbox", { name: "6" })).toBeChecked();
+});
+
+it("ports the native Top 10 threshold and preserves ties, Bottom 10 and rank descriptors", /** Exercises ranked popup actions without converting saved conditions to thresholds. @returns Completion. */ async () => {
+  const { controller } = mount([
+    ["Rank"],
+    ["1"],
+    ["3"],
+    ["3"],
+    ["4"],
+    ["5"],
+    ["6"],
+    ["7"],
+    ["8"],
+    ["9"],
+    ["10"],
+    ["11"],
+    ["12"],
+    ["text"],
+  ]);
+  const doc = controller.shell.GetDocument();
+  await command(".uno:DataFilterAutoFilter");
+  const popup = open("A1");
+  fireEvent.click(popup.getByRole("button", { name: "Filter by Condition" }));
+  await act(
+    /** Applies the original top-ten query. @returns Click result. */ async () =>
+      fireEvent.click(popup.getByRole("button", { name: "Top 10" })),
+  );
+  expect(doc.RowFiltered(1, 0)).toBe(true);
+  expect(doc.RowFiltered(2, 0)).toBe(false);
+  expect(doc.RowFiltered(3, 0)).toBe(false);
+  expect(doc.RowFiltered(13, 0)).toBe(true);
+  expect(doc.GetAnonymousDBData(0)?.GetQueryParam().entries[0]?.eOp).toBe(ScQueryOp.SC_TOPVAL);
+  const reopened = await readOdsDocument(await writeOdsDocument(doc));
+  try {
+    expect(reopened.GetAnonymousDBData(0)?.GetQueryParam().entries[0]?.eOp).toBe(
+      ScQueryOp.SC_TOPVAL,
+    );
+    expect(reopened.RowFiltered(2, 0)).toBe(false);
+  } finally {
+    reopened.Dispose();
+  }
+  const bottom = open("A1");
+  fireEvent.click(bottom.getByRole("button", { name: "Filter by Condition" }));
+  await act(
+    /** Applies the original bottom-ten query. @returns Click result. */ async () =>
+      fireEvent.click(bottom.getByRole("button", { name: "Bottom 10" })),
+  );
+  expect(doc.RowFiltered(1, 0)).toBe(false);
+  expect(doc.RowFiltered(10, 0)).toBe(false);
+  expect(doc.RowFiltered(11, 0)).toBe(true);
+  act(
+    /** Reinstates the independent original top-ten condition. @returns Nothing. */ () => {
+      expect(controller.Undo()).toBe(true);
+    },
+  );
+  expect(doc.RowFiltered(1, 0)).toBe(true);
+  expect(doc.RowFiltered(12, 0)).toBe(false);
+});
+
+it("preserves the pinned Bottom Percent inclusive boundary in Standard Filter", /** Exercises original ranked percentages and reopened values. @returns Completion. */ async () => {
+  const { controller } = mount([["Percentage"], ["4"], ["3"], ["2"], ["1"]]);
+  const doc = controller.shell.GetDocument();
+  const dialog = await standard();
+  fireEvent.change(dialog.getByRole("combobox", { name: "Condition 1" }), {
+    target: { value: String(ScQueryOp.SC_BOTPERC) },
+  });
+  fireEvent.change(dialog.getByRole("combobox", { name: "Value 1" }), { target: { value: "25" } });
+  await act(
+    /** Selects the native bottom percentile offset. @returns Click result. */ async () =>
+      fireEvent.click(dialog.getByRole("button", { name: "OK" })),
+  );
+  expect(
+    [1, 2, 3, 4].map(
+      /** Reads the filtered row flag. @param row - Worksheet row. @returns Visibility flag. */ (
+        row,
+      ) => doc.RowFiltered(row, 0),
+    ),
+  ).toEqual([true, true, false, false]);
+  const reopened = await standard();
+  expect(reopened.getByRole("combobox", { name: "Condition 1" })).toHaveValue(
+    String(ScQueryOp.SC_BOTPERC),
+  );
+  expect(reopened.getByRole("combobox", { name: "Value 1" })).toHaveValue("25");
+  fireEvent.change(reopened.getByRole("combobox", { name: "Condition 1" }), {
+    target: { value: String(ScQueryOp.SC_TOPPERC) },
+  });
+  await act(
+    /** Applies the original top-percent count from the same descriptor. @returns Click result. */ async () =>
+      fireEvent.click(reopened.getByRole("button", { name: "OK" })),
+  );
+  expect(doc.RowFiltered(1, 0)).toBe(false);
+  expect(doc.RowFiltered(2, 0)).toBe(true);
+});
+
+it("filters by background color on empty cells and toggles the selected original color", /** Ports the native colored blank row and automatic-fill menu behavior. @returns Completion. */ async () => {
+  const { controller } = mount([
+    ["Name", "Number"],
+    ["red", "1"],
+    ["", "2"],
+    ["plain", "3"],
+    ["white", "4"],
+  ]);
+  const doc = controller.shell.GetDocument();
+  for (const row of [1, 2])
+    doc.ApplyAttr(0, row, 0, new SvxBrushItem(new Color(0xd03020), ATTR_BACKGROUND));
+  doc.ApplyAttr(0, 4, 0, new SvxBrushItem(new Color(0xffffff), ATTR_BACKGROUND));
+  await command(".uno:DataFilterAutoFilter");
+  const popup = open("A1");
+  fireEvent.click(popup.getByRole("button", { name: "Filter by Color" }));
+  const background = within(popup.getByRole("group", { name: "Background color" }));
+  await act(
+    /** Chooses a native RGB fill even for the empty cell. @returns Click result. */ async () =>
+      fireEvent.click(background.getByRole("button", { name: "#D03020" })),
+  );
+  expect(doc.RowFiltered(1, 0)).toBe(false);
+  expect(doc.RowFiltered(2, 0)).toBe(false);
+  expect(doc.RowFiltered(3, 0)).toBe(true);
+  const query = doc.GetAnonymousDBData(0)?.GetQueryParam();
+  expect(query?.entries[0]?.items[0]).toEqual({
+    type: "background-color",
+    value: new Color(0xd03020),
+  });
+  const color = open("A1");
+  fireEvent.click(color.getByRole("button", { name: "Filter by Color" }));
+  const red = within(color.getByRole("group", { name: "Background color" })).getByRole("button", {
+    name: "#D03020",
+  });
+  expect(red).toHaveAttribute("aria-pressed", "true");
+  await act(
+    /** Removes the exact active filter color. @returns Click result. */ async () =>
+      fireEvent.click(red),
+  );
+  expect(doc.RowFiltered(3, 0)).toBe(false);
+  const again = open("A1");
+  fireEvent.click(again.getByRole("button", { name: "Filter by Color" }));
+  await act(
+    /** Applies the original automatic/no-fill sentinel. @returns Click result. */ async () =>
+      fireEvent.click(
+        within(again.getByRole("group", { name: "Background color" })).getByRole("button", {
+          name: "No Fill",
+        }),
+      ),
+  );
+  expect(doc.RowFiltered(3, 0)).toBe(false);
+  expect(doc.RowFiltered(4, 0)).toBe(true);
+  const reopened = await readOdsDocument(await writeOdsDocument(doc));
+  try {
+    expect(reopened.GetAnonymousDBData(0)?.GetQueryParam().entries[0]?.items[0]).toEqual({
+      type: "background-color",
+      value: COL_AUTO,
+    });
+  } finally {
+    reopened.Dispose();
+  }
+  const standardColor = await standard();
+  const choice = standardColor.getByRole("combobox", { name: "Color 1" });
+  expect(choice).toHaveDisplayValue("No Fill");
+  fireEvent.change(choice, { target: { value: String(0xd03020) } });
+  fireEvent.change(choice, { target: { value: String(COL_AUTO.toUInt32()) } });
+  await act(
+    /** Applies the source RGB-only round trip for the Standard Filter color list. @returns Click result. */ async () =>
+      fireEvent.click(standardColor.getByRole("button", { name: "OK" })),
+  );
+  expect(doc.RowFiltered(3, 0)).toBe(true);
+  expect(doc.RowFiltered(4, 0)).toBe(false);
+  expect(doc.GetAnonymousDBData(0)?.GetQueryParam().entries[0]?.items[0]).toEqual({
+    type: "background-color",
+    value: new Color(0xffffff),
+  });
+});
+
+it("selects conditional background and stored font colors in the Standard Filter dialog", /** Ports native conditional-format and direct font filter choices. @returns Completion. */ async () => {
+  const { controller } = mount([["Values"], ["1"], ["2"], ["3"]]);
+  const doc = controller.shell.GetDocument();
+  doc.ApplyAttr(0, 1, 0, new SvxColorItem(new Color(0x238643), ATTR_FONT_COLOR));
+  const scale = new ScColorScaleFormat(doc);
+  scale.AddEntry(new ScColorScaleEntry(0, new Color(0xfaa000)));
+  scale.AddEntry(new ScColorScaleEntry(10, new Color(0xfaa000)));
+  const position = new ScAddress(0, 2, 0);
+  const format = new ScConditionalFormat(0, doc);
+  format.SetRange(new ScRangeList(new ScRange(position, position)));
+  format.AddEntry(scale);
+  doc.AddCondFormatData(format.GetRange(), 0, doc.AddCondFormat(format, 0));
+  const menu = await standard();
+  fireEvent.change(menu.getByRole("combobox", { name: "Condition 1" }), {
+    target: { value: "17" },
+  });
+  const choices = menu.getByRole("combobox", { name: "Color 1" });
+  fireEvent.change(choices, { target: { value: String(0xfaa000) } });
+  await act(
+    /** Accepts the conditional background color. @returns Click result. */ async () =>
+      fireEvent.click(menu.getByRole("button", { name: "OK" })),
+  );
+  expect(doc.RowFiltered(1, 0)).toBe(true);
+  expect(doc.RowFiltered(2, 0)).toBe(false);
+  expect(doc.RowFiltered(3, 0)).toBe(true);
+  const font = await standard();
+  expect(font.getByRole("combobox", { name: "Color 1" })).toHaveDisplayValue("#FAA000");
+  fireEvent.change(font.getByRole("combobox", { name: "Condition 1" }), {
+    target: { value: "16" },
+  });
+  fireEvent.change(font.getByRole("combobox", { name: "Color 1" }), {
+    target: { value: String(0x238643) },
+  });
+  await act(
+    /** Accepts the original direct text color. @returns Click result. */ async () =>
+      fireEvent.click(font.getByRole("button", { name: "OK" })),
+  );
+  expect(doc.RowFiltered(1, 0)).toBe(false);
+  expect(doc.RowFiltered(2, 0)).toBe(true);
 });

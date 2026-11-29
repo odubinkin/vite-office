@@ -3,16 +3,22 @@ import { normalizeCommandShortcut } from "../../../framework/browser/accelerator
 import { SfxDialogController } from "../../../sfx2/source/dialog/basedlgs";
 import type { SfxSlotDefinition } from "../../../sfx2/source/control/msg";
 import { ScAddress } from "../../inc/address";
-import { ScInputMode } from "../../inc/global";
+import { ScInputMode, ScQueryOp } from "../../inc/global";
 import { ScFilterDlg } from "../../source/ui/dbgui/filtdlg";
-import type { ScQueryParam } from "../../source/core/tool/queryparam";
+import {
+  isQueryColorItem,
+  type ScDBQueryColorItem,
+  type ScQueryParam,
+} from "../../source/core/tool/queryparam";
 import { ScDBData } from "../../source/core/tool/dbdata";
 import { STR_DB_LOCAL_NONAME } from "../../inc/globalnames";
 import { FormatNameReference } from "../../source/ui/namedlg/namedefdlg";
+import { GetFilterColors } from "../../source/core/data/table5.filtercolors";
 import { CanQuery } from "../../source/core/data/table3.query";
 import { GetFilterEntries, type ScCheckListMember } from "../../source/ui/cctrl/checklistmenu";
 import {
   AdoptFilterRange,
+  ApplyColorFilter,
   ApplyFilterQuery,
   ApplyQueryParam,
   CanUseAutoFilter,
@@ -32,13 +38,16 @@ export interface CalcAutoFilterPopupRequest {
   readonly position: ScAddress;
   readonly entries: readonly ScCheckListMember[];
   readonly hasCriterion: boolean;
+  readonly colors: readonly ScDBQueryColorItem[];
+  readonly currentColor: ScDBQueryColorItem | undefined;
 }
 
 /** Native checklist response and context commands. */
 export type CalcAutoFilterResult =
   | { readonly kind: "values"; readonly selected: ReadonlySet<string> }
   | { readonly kind: "clear" | "standard" }
-  | { readonly kind: "empty" | "nonempty" };
+  | { readonly kind: "empty" | "nonempty" | "top" | "bottom" }
+  | { readonly kind: "color"; readonly color: ScDBQueryColorItem };
 
 /** Owns browser modal and native AutoFilter operations for a view session. */
 export class CalcAutoFilterWorkflow {
@@ -176,12 +185,23 @@ export class CalcAutoFilterWorkflow {
     if (active) this.popups.Cancel(active.id);
     const column = position.Col();
     const entries = GetFilterEntries(doc, query, column);
-    const hasCriterion = query.entries.some(
-      /** Queries current field criteria. @param entry - Database criterion. @returns Match. */ (
+    const criterion = query.entries.find(
+      /** Reads the original first field condition. @param entry - Database criterion. @returns Match. */ (
         entry,
       ) => entry.nField === column,
     );
-    const response = await this.popups.Request({ position, entries, hasCriterion });
+    const hasCriterion = criterion !== undefined;
+    const item = criterion?.items[0];
+    const first = new ScAddress(column, query.nRow1 + Number(query.bHasHeader), query.nTab);
+    const colors = GetFilterColors(doc, first, query.nRow2 - Number(query.bHasTotals));
+    const currentColor = item && isQueryColorItem(item) ? item : undefined;
+    const response = await this.popups.Request({
+      position,
+      entries,
+      hasCriterion,
+      colors,
+      currentColor,
+    });
     if (
       response.kind !== "accepted" ||
       this.closed ||
@@ -192,7 +212,17 @@ export class CalcAutoFilterWorkflow {
       return false;
     const { result } = response;
     if (result.kind === "standard") return this.OpenStandard(position);
+    if (result.kind === "color") {
+      const changed = ApplyColorFilter(controller.shell, database, column, result.color);
+      if (changed) controller.SyncSheetView();
+      return changed;
+    }
     let entry;
+    if (result.kind === "top" || result.kind === "bottom")
+      entry = {
+        ...FilterEntry(column, [{ type: "string", value: "10" }]),
+        eOp: result.kind === "top" ? ScQueryOp.SC_TOPVAL : ScQueryOp.SC_BOTVAL,
+      };
     if (result.kind === "empty" || result.kind === "nonempty")
       entry = FilterEntry(column, [], result.kind === "empty");
     if (result.kind === "values") {

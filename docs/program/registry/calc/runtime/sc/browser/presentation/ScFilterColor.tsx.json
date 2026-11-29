@@ -1,0 +1,33 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/browser/presentation/ScFilterColor.tsx",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "ranked-color-filter",
+    "capabilityIds": [
+      "CAP-60c91580-a035-474f-817a-9d1970b8f2de"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/browser/presentation/ScFilterColor.tsx",
+        "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx"
+      ],
+      "justification": "Projects original typed font and fill values as browser swatches and preserves the Automatic and No Fill labels.",
+      "knownViolations": [],
+      "localSymbols": [
+        "FilterColorLabel",
+        "ScFilterColor"
+      ],
+      "sourceResponsibility": "browser-owned",
+      "upstreamFile": null,
+      "upstreamSymbols": []
+    }
+  }
+}

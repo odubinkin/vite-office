@@ -17,6 +17,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
           "marker": "ports Standard Filter regular expressions, case and distinct results through the AutoFilter menu"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "filters by background color on empty cells and toggles the selected original color"
         }
       ],
       "upstream": [
@@ -36,7 +40,8 @@
     ],
     "preservedResponsibilities": [
       "Builds and sorts original filter members, present choices and entries hidden by conditions from another field.",
-      "Shares the source query evaluator with displayed values when conditions are edited in the Standard Filter window."
+      "Shares the source query evaluator with displayed values when conditions are edited in the Standard Filter window.",
+      "Allows the existing checklist to observe prepared ranked and color predicates while grouping represented values."
     ],
     "omittedResponsibilities": [
       "Limited to in-place AutoFilter and represented checklist query values."

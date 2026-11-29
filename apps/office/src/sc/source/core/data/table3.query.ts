@@ -2,9 +2,9 @@
 import { SearchParam } from "../../../../unotools/source/i18n/textsearch";
 import { ScAddress, ScRange } from "../../../inc/address";
 import type { ScDocument } from "../../../inc/document";
-import { ScQueryOp } from "../../../inc/global";
-import type { ScQueryParam } from "../tool/queryparam";
+import { isQueryColorItem, type ScQueryParam } from "../tool/queryparam";
 
+import { PrepareQuery } from "./table3.topten";
 import { GetFilterValue, ScQueryEvaluator, ScQueryFilterSearch } from "./queryevaluator";
 
 /** Identifies the represented in-place comparison descriptors. @param query - Database query. @returns Whether rows can be evaluated. */
@@ -19,11 +19,10 @@ export function CanQuery(query: ScQueryParam): boolean {
       /** Admits normal comparison and string criteria. @param entry - Criterion. @returns Whether it can be evaluated. */ (
         entry,
       ) =>
-        !(entry.eOp >= ScQueryOp.SC_TOPVAL && entry.eOp <= ScQueryOp.SC_BOTPERC) &&
         entry.items.every(
           /** Admits numeric and text list values. @param item - Query item. @returns Whether supported. */ (
             item,
-          ) => item.type === "number" || item.type === "string",
+          ) => item.type === "number" || item.type === "string" || isQueryColorItem(item),
         ),
     )
   );
@@ -36,7 +35,8 @@ export function Query(doc: ScDocument, query: ScQueryParam): boolean {
   if (!table) return false;
   const first = query.nRow1 + Number(query.bHasHeader);
   const last = query.nRow2;
-  const search = new ScQueryFilterSearch(doc, query);
+  const prepared = PrepareQuery(doc, query);
+  const search = new ScQueryFilterSearch(doc, prepared);
   const seen = query.bDuplicate ? undefined : new Set<string>();
 
   /** Writes the same filtered and hidden flags as DBShowRows. @param start - First row. @param end - Last row. @param visible - Query result. @returns Nothing. */
@@ -57,7 +57,7 @@ export function Query(doc: ScDocument, query: ScQueryParam): boolean {
     for (let row = first; row <= last; row++) {
       let result =
         (query.bHasTotals && row === last) ||
-        ScQueryEvaluator.ValidQuery(doc, query, row, undefined, search);
+        ScQueryEvaluator.ValidQuery(doc, prepared, row, undefined, search);
       if (result && seen) {
         const values: string[] = [];
         for (let col = query.nCol1; col <= query.nCol2; col++)

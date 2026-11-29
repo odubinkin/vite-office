@@ -1,0 +1,33 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/presentation/ScFilterColor.tsx",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScFilterColor.tsx",
+          "marker": "FilterColorLabel"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScFilterColor.tsx",
+          "marker": "ScFilterColor"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "filters by background color on empty cells and toggles the selected original color"
+        }
+      ]
+    },
+    "status": "local-only",
+    "rationale": "Projects original typed font and fill values as browser swatches and preserves the Automatic and No Fill labels.",
+    "responsibilities": [
+      "Projects original typed font and fill values as browser swatches and preserves the Automatic and No Fill labels."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Projects original typed font and fill values as browser swatches and preserves the Automatic and No Fill labels."
+    }
+  }
+}

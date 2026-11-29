@@ -17,13 +17,18 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
           "marker": "keeps a fifth Standard Filter criterion and compares a formatted percentage"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "preserves the pinned Bottom Percent inclusive boundary in Standard Filter"
         }
       ]
     },
     "status": "local-only",
     "rationale": "Projects the original scrolling criterion grid, ordered connectors and options using browser form controls and shared child-window lifetime.",
     "responsibilities": [
-      "Projects the original scrolling criterion grid, ordered connectors and options using browser form controls and shared child-window lifetime."
+      "Projects the original scrolling criterion grid, ordered connectors and options using browser form controls and shared child-window lifetime.",
+      "Enables the original ranked operators and native column color combo in the shared browser Standard Filter dialog."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

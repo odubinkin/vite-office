@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "standard-filter",
     "capabilityIds": [
-      "CAP-79413b8c-a128-4ff8-a202-6f934f24c3d7"
+      "CAP-79413b8c-a128-4ff8-a202-6f934f24c3d7",
+      "CAP-60c91580-a035-474f-817a-9d1970b8f2de"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -24,14 +25,17 @@
       "localSymbols": [
         "ScFilterDlg",
         "GetOutputItem",
-        "UpdateValueList"
+        "UpdateValueList",
+        "UpdateColorList",
+        "GetFilterColorType"
       ],
       "sourceResponsibility": "divergent",
       "upstreamFile": "sc/source/ui/dbgui/filtdlg.cxx",
       "upstreamSymbols": [
         "ScFilterDlg::GetOutputItem",
         "ScFilterDlg::UpdateValueList",
-        "ScFilterDlg::Init"
+        "ScFilterDlg::Init",
+        "ScFilterDlg::UpdateColorList"
       ]
     }
   }

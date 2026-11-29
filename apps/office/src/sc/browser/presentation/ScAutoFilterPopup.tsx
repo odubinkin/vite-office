@@ -1,6 +1,7 @@
 /** @fileoverview Browser presentation of the native Calc AutoFilter checklist. */
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { FilterColorLabel, ScFilterColor } from "./ScFilterColor";
 import type {
   CalcAutoFilterPopupRequest,
   CalcAutoFilterResult,
@@ -25,7 +26,7 @@ export function ScAutoFilterPopup({
   onCancel,
   onAccept,
 }: Props): React.JSX.Element {
-  const { entries, hasCriterion } = request;
+  const { entries, hasCriterion, colors, currentColor } = request;
   const initial = entries.filter(
     /** Finds the selected original values. @param member - Source list member. @returns Whether selected. */ (
       member,
@@ -44,6 +45,7 @@ export function ScAutoFilterPopup({
   const [search, setSearch] = useState("");
   const [locked, setLocked] = useState<ReadonlySet<string>>();
   const [current, setCurrent] = useState("");
+  const [showColors, setShowColors] = useState(false);
   const [conditions, setConditions] = useState(false);
   const panel = useRef<HTMLFormElement>(null);
   const all = useRef<HTMLInputElement>(null);
@@ -169,16 +171,74 @@ export function ScAutoFilterPopup({
         <button className={itemClass} type="button" disabled>
           Sort by Color
         </button>
-        <button className={itemClass} type="button" disabled>
+        <button
+          className={itemClass}
+          type="button"
+          disabled={!colors.length}
+          aria-expanded={showColors}
+          onClick={
+            /** Toggles the native color sections. @returns Nothing. */ () => {
+              setShowColors(!showColors);
+              setConditions(false);
+            }
+          }
+        >
           Filter by Color
         </button>
+        {showColors && (
+          <div className="max-h-40 overflow-auto pl-4">
+            {(["background-color", "text-color"] as const).map(
+              /** Groups native fill and font colors independently. @param type - Criterion family. @returns Source submenu section. */ (
+                type,
+              ) => (
+                <div
+                  key={type}
+                  role="group"
+                  aria-label={type === "background-color" ? "Background color" : "Font color"}
+                >
+                  {colors
+                    .filter(
+                      /** Selects the colors in this source section. @param color - Defined color. @returns Membership. */ (
+                        color,
+                      ) => color.type === type,
+                    )
+                    .map(
+                      /** Displays a color and its checked native state. @param color - Source color. @returns Color action. */ (
+                        color,
+                      ) => (
+                        <button
+                          key={color.value.toUInt32()}
+                          type="button"
+                          className={itemClass}
+                          aria-pressed={
+                            currentColor?.type === type && currentColor.value.equals(color.value)
+                          }
+                          onClick={
+                            /** Applies or removes the selected original criterion. @returns Nothing. */ () =>
+                              onAccept({ kind: "color", color })
+                          }
+                        >
+                          <span className="flex items-center gap-2">
+                            <ScFilterColor color={color} />
+                            {FilterColorLabel(color)}
+                          </span>
+                        </button>
+                      ),
+                    )}
+                </div>
+              ),
+            )}
+          </div>
+        )}
         <button
           className={itemClass}
           type="button"
           aria-expanded={conditions}
           onClick={
-            /** Toggles the native condition list. @returns Nothing. */ () =>
-              setConditions(!conditions)
+            /** Toggles the native condition list. @returns Nothing. */ () => {
+              setConditions(!conditions);
+              setShowColors(false);
+            }
           }
         >
           Filter by Condition
@@ -204,10 +264,24 @@ export function ScAutoFilterPopup({
             >
               Not Empty
             </button>
-            <button className={itemClass} type="button" disabled>
+            <button
+              className={itemClass}
+              type="button"
+              onClick={
+                /** Applies the native inclusive Top 10 threshold. @returns Nothing. */ () =>
+                  onAccept({ kind: "top" })
+              }
+            >
               Top 10
             </button>
-            <button className={itemClass} type="button" disabled>
+            <button
+              className={itemClass}
+              type="button"
+              onClick={
+                /** Applies the native inclusive Bottom 10 threshold. @returns Nothing. */ () =>
+                  onAccept({ kind: "bottom" })
+              }
+            >
               Bottom 10
             </button>
             <button

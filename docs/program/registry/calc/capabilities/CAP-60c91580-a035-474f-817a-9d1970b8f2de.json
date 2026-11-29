@@ -1,0 +1,151 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-60c91580-a035-474f-817a-9d1970b8f2de",
+    "capabilityId": "CAP-60c91580-a035-474f-817a-9d1970b8f2de",
+    "suite": "calc",
+    "subsystem": "ranked-color-filter",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc ranked and color filter criteria",
+    "assertions": [
+      "Applies the original AutoFilter rank and color menu operations and Standard Filter color and numeric rank conditions.",
+      "Reads original cell colors, including conditional formatting and automatic values, and evaluates ranked inclusive thresholds.",
+      "Preserves worksheet rows, original scoped descriptors, and query history or ODS persistence."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Browser submenu sections and select controls project original swatches and typed criterion responses through existing Calc query ownership."
+    },
+    "gaps": [
+      "Sorting by color, date grouping, and Copy results to remain separately owned."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table3.cxx",
+          "marker": "ScTable::TopTenQuery"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table5.cxx",
+          "marker": "ScTable::GetCellBackgroundColor"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/dbgui/filtdlg.cxx",
+          "marker": "ScFilterDlg::UpdateColorList"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/gridwin.cxx",
+          "marker": "AutoFilterColorAction"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/autofilter/autofilter.py",
+          "marker": "test_tdf138438_top_10_autofilter"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/autofilter/colorfilter.py",
+          "marker": "test_tdf142579_conditional_format"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/autofilter2/tdf153972_autofilter_by_color_when_cells_have_no_content.py",
+          "marker": "test_tdf153972"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/standardfilterdialog.ui",
+          "marker": "Largest %"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/source/core/data/table3.topten.ts",
+          "marker": "PrepareQuery"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table5.filtercolors.ts",
+          "marker": "GetCellFilterColors"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/queryevaluator.ts",
+          "marker": "ScQueryEvaluator"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table3.query.ts",
+          "marker": "Query"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/dbgui/filtdlg.ts",
+          "marker": "ScFilterDlg"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/cctrl/checklistmenu.ts",
+          "marker": "GetFilterEntries"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/dbfunc.autofilter.ts",
+          "marker": "ApplyColorFilter"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-autofilter-workflow.ts",
+          "marker": "CalcAutoFilterWorkflow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScAutoFilterPopup.tsx",
+          "marker": "ScAutoFilterPopup"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/dbgui/ScFilterDlg.tsx",
+          "marker": "ScFilterDlg"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScFilterColor.tsx",
+          "marker": "FilterColorLabel"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "ports the native Top 10 threshold and preserves ties, Bottom 10 and rank descriptors"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "preserves the pinned Bottom Percent inclusive boundary in Standard Filter"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "filters by background color on empty cells and toggles the selected original color"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "selects conditional background and stored font colors in the Standard Filter dialog"
+        }
+      ],
+      "docs": [
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-915"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-916"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-state",
+    "atomicOperation": "calc-ranked-color-filter-in-place",
+    "scopeLimitations": [
+      "Represented original color and ranked in-place database filters."
+    ]
+  }
+}

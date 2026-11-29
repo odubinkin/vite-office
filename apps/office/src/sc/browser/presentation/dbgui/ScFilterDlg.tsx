@@ -5,11 +5,13 @@ import { ScQueryConnect, ScQueryOp } from "../../../inc/global";
 import {
   FILTER_EMPTY,
   FILTER_NOT_EMPTY,
+  GetFilterColorType,
   type ScFilterDlg as Model,
   type ScFilterOptions,
   type ScFilterRow,
 } from "../../../source/ui/dbgui/filtdlg";
 import type { CalcAutoFilterWorkflow } from "../../workflows/calc-autofilter-workflow";
+import { FilterColorLabel, ScFilterColor } from "../ScFilterColor";
 import { columnLabel } from "../calc-grid-axis";
 import { useCalcDialog } from "../use-calc-dialog";
 
@@ -142,13 +144,20 @@ function ScFilterDlg({ model, onAccept, onCancel }: Props): React.JSX.Element {
             void unused;
             const row = rows[index] ?? blank;
             const enabled = index === 0 || row.connect !== undefined;
-            const values = row.field === undefined ? [] : model.UpdateValueList(row.field, options);
+            const colorType = GetFilterColorType(row.operation);
+            const values =
+              row.field === undefined || colorType ? [] : model.UpdateValueList(row.field, options);
+            const colors =
+              row.field !== undefined && colorType
+                ? model.UpdateColorList(row.field, options.header, colorType)
+                : [];
             const labels = `${id}-${index}`;
             /** Edits a displayed criterion with a newly typed query item. @param partial - Changed criterion fields. @returns Independent draft row. */
             function rewrite(partial: Partial<ScFilterRow>): ScFilterRow {
               return {
                 operation: row.operation,
                 value: row.value,
+                color: row.color,
                 ...(row.field === undefined ? {} : { field: row.field }),
                 ...(row.connect === undefined ? {} : { connect: row.connect }),
                 ...partial,
@@ -226,7 +235,10 @@ function ScFilterDlg({ model, onAccept, onCancel }: Props): React.JSX.Element {
                     /** Chooses a native query operation. @param event - Condition selection. @returns Nothing. */ (
                       event,
                     ) => {
-                      setRow(index, rewrite({ operation: Number(event.currentTarget.value) }));
+                      setRow(
+                        index,
+                        rewrite({ operation: Number(event.currentTarget.value), color: undefined }),
+                      );
                     }
                   }
                 >
@@ -235,38 +247,66 @@ function ScFilterDlg({ model, onAccept, onCancel }: Props): React.JSX.Element {
                       label,
                       operation,
                     ) => (
-                      <option
-                        key={label}
-                        value={operation}
-                        disabled={
-                          (operation >= ScQueryOp.SC_TOPVAL && operation <= ScQueryOp.SC_BOTPERC) ||
-                          operation > ScQueryOp.SC_DOES_NOT_END_WITH
-                        }
-                      >
+                      <option key={label} value={operation}>
                         {label}
                       </option>
                     ),
                   )}
                 </select>
-                <input
-                  className={input}
-                  aria-label={`Value ${index + 1}`}
-                  list={labels}
-                  value={row.value}
-                  disabled={row.field === undefined}
-                  onChange={
-                    /** Edits the original value or special empty test. @param event - Typed or selected value. @returns Nothing. */ (
-                      event,
-                    ) => {
-                      const value = event.currentTarget.value;
-                      const operation =
-                        value === FILTER_EMPTY || value === FILTER_NOT_EMPTY
-                          ? ScQueryOp.SC_EQUAL
-                          : row.operation;
-                      setRow(index, rewrite({ value, operation }));
+                {colorType ? (
+                  <div className="flex min-w-0 items-center gap-1">
+                    {row.color && <ScFilterColor color={row.color} />}
+                    <select
+                      className={input}
+                      aria-label={`Color ${index + 1}`}
+                      value={row.color?.value.toUInt32() ?? ""}
+                      onChange={
+                        /** Selects one of the source colors. @param event - Changed color choice. @returns Nothing. */ (
+                          event,
+                        ) => {
+                          const value = event.currentTarget.value;
+                          const color = colors.find(
+                            /** Finds the selected colored item. @param item - Color option. @returns Whether selected. */ (
+                              item,
+                            ) => value !== "" && item.value.toUInt32() === Number(value),
+                          );
+                          setRow(index, rewrite({ color }));
+                        }
+                      }
+                    >
+                      <option value="" />
+                      {colors.map(
+                        /** Lists one original fill or font color. @param color - Color option. @returns Choice. */ (
+                          color,
+                        ) => (
+                          <option key={color.value.toUInt32()} value={color.value.toUInt32()}>
+                            {FilterColorLabel(color)}
+                          </option>
+                        ),
+                      )}
+                    </select>
+                  </div>
+                ) : (
+                  <input
+                    className={input}
+                    aria-label={`Value ${index + 1}`}
+                    list={labels}
+                    value={row.value}
+                    disabled={row.field === undefined}
+                    onChange={
+                      /** Edits the original value or special empty test. @param event - Typed or selected value. @returns Nothing. */ (
+                        event,
+                      ) => {
+                        const value = event.currentTarget.value;
+                        const operation =
+                          value === FILTER_EMPTY || value === FILTER_NOT_EMPTY
+                            ? ScQueryOp.SC_EQUAL
+                            : row.operation;
+                        setRow(index, rewrite({ value, operation }));
+                      }
                     }
-                  }
-                />
+                  />
+                )}
                 <datalist id={labels}>
                   <option value={FILTER_EMPTY} />
                   <option value={FILTER_NOT_EMPTY} />

@@ -15,6 +15,8 @@ import type {
   ScQueryParamEntry,
 } from "../tool/queryparam";
 import { OpCode } from "../../../../formula/inc/opcode";
+import { GetCellFilterColors, type ScFilterCellColors } from "./table5.filtercolors";
+import { isQueryColorItem } from "../tool/queryparam";
 import { SearchParam, TextSearch } from "../../../../unotools/source/i18n/textsearch";
 
 /** Value and original output text used by the native filter list. */
@@ -183,12 +185,13 @@ export class ScQueryEvaluator {
     }
   }
 
-  /** Evaluates one native field criterion against the actual cell. @param cell - Candidate cell. @param entry - Native comparison. @param caseSensitive - Whether case participates. @param search - Query pattern evaluator. @returns Query match. */
+  /** Evaluates one native field criterion against the actual cell. @param cell - Candidate cell. @param entry - Native comparison. @param caseSensitive - Whether case participates. @param search - Query pattern evaluator. @param colors - Original cell font and fill. @returns Query match. */
   static ValidQueryValue(
     cell: ScFilterValue,
     entry: ScQueryParamEntry,
     caseSensitive: boolean,
     search?: ScQueryFilterSearch,
+    colors?: ScFilterCellColors,
   ): boolean {
     if (entry.empty !== undefined) return cell.empty === entry.empty;
     const op = entry.eOp;
@@ -196,6 +199,7 @@ export class ScQueryEvaluator {
       /** Compares one alternative from the native value list. @param item - Accepted value. @returns Whether matched. */ (
         item,
       ) => {
+        if (isQueryColorItem(item)) return colors?.[item.type].equals(item.value) ?? false;
         const lexical = item.type === "number" ? item.lexical : undefined;
         const operand: ScDBQueryItem =
           lexical !== undefined &&
@@ -277,11 +281,13 @@ export class ScQueryEvaluator {
         group = undefined;
       }
       if (group === false) continue;
+      const position = new ScAddress(entry.nField, row, query.nTab);
       group = ScQueryEvaluator.ValidQueryValue(
-        GetFilterValue(doc, new ScAddress(entry.nField, row, query.nTab)),
+        GetFilterValue(doc, position),
         entry,
         query.bCaseSens,
         search,
+        entry.items.some(isQueryColorItem) ? GetCellFilterColors(doc, position) : undefined,
       );
     }
     return group ?? true;
