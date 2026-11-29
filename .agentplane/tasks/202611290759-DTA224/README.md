@@ -4,7 +4,7 @@ title: "Connect Writer frame page anchoring in dialogs and native command"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 7
+revision: 8
 origin:
   system: "manual"
 depends_on: []
@@ -23,6 +23,21 @@ verification:
   updated_by: "CODER"
   note: "Passed 23 focused Writer tests, 7 Chromium frame scenarios on the final production bundle, 2 resource tests, lint, formatting, source provenance, module boundaries, JSDoc, file size and policy routing."
   attempts: 0
+quality_review:
+  state: "pass"
+  updated_at: "2026-11-29T08:16:42.867Z"
+  updated_by: "EVALUATOR"
+  note: "Writer uses the physical Page anchor throughout the supported text-frame controls and native command."
+  evaluated_sha: "8fc223214d3c5e5e615f96f44adfbc6091ffad93"
+  blueprint_digest: "42e3b3d8c46490b07351b929e2bbaa0a9d05d070fbf16183b686d9cbfae6281b"
+  evidence_refs:
+    - ".agentplane/tasks/202611290759-DTA224/README.md"
+    - ".agentplane/tasks/202611290759-DTA224/quality/20261129-081642867-recovery-context/quality-report.json"
+    - ".agentplane/tasks/202611290759-DTA224/quality/20261129-081642867-recovery-context/evaluator-prompt.md"
+    - ".agentplane/tasks/202611290759-DTA224/quality/20261129-081642867-recovery-context/evaluator-opinion.md"
+    - ".agentplane/tasks/202611290759-DTA224/blueprint/resolved-snapshot.json"
+  findings:
+    - "The final Chromium run verifies the Page relation controls, actual mounted frame editing and unchanged standard popup. Loaded native tests verify physical page context and deletion history."
 commit: null
 comments:
   -

@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "task_id": "202611290759-DTA224",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-11-29T08:16:42.867Z",
+  "verdict": "pass",
+  "summary": "Writer uses the physical Page anchor throughout the supported text-frame controls and native command.",
+  "evaluated_sha": "8fc223214d3c5e5e615f96f44adfbc6091ffad93",
+  "blueprint_digest": "42e3b3d8c46490b07351b929e2bbaa0a9d05d070fbf16183b686d9cbfae6281b",
+  "findings": [
+    "The final Chromium run verifies the Page relation controls, actual mounted frame editing and unchanged standard popup. Loaded native tests verify physical page context and deletion history."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202611290759-DTA224/README.md"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "The direct command is admitted for represented text frames. Page-anchored graphics, embedded objects and unrelated Position and Size controls are independent."
+  ]
+}
