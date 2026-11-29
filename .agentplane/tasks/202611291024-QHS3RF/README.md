@@ -1,10 +1,11 @@
 ---
 id: "202611291024-QHS3RF"
 title: "Connect Calc scenario creation and range extension"
-status: "DOING"
+result_summary: "connected scenario creation and range extension in Calc"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 9
+revision: 10
 origin:
   system: "manual"
 depends_on: []
@@ -40,11 +41,16 @@ quality_review:
     - "46 Vitest cases in 10 affected Calc files; 5 scenario tests after lint cleanup; Office types, module policy, registry, and provenance pass"
   findings:
     - "The ported LibreOffice B1:B4 interaction and affected Calc checks passed. ODS preserves scenario marks, and adjacent sheet formula listeners and database references survive creation, undo, and redo."
-commit: null
+commit:
+  hash: "237bc1c59bce6b6734a4c446b27174c6acf68bdc"
+  message: "🧩 QHS3RF code: connect Calc scenario creation and extension"
 comments:
   -
     author: "CODER"
     body: "Start: continue direct-mode task in current checkout."
+  -
+    author: "CODER"
+    body: "Verified: ported the native Calc scenario creation interactions and checked range extension, sheet history, and ODS roundtrips in 46 focused tests."
 events:
   -
     type: "status"
@@ -59,8 +65,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "46 Calc tests passed in 10 affected files with one worker. The dialog-specific recheck passed all 5 tests after a lint cleanup. Office typecheck, formatting, ESLint, JSDoc, dependency, size, routing, pinned provenance and Calc inventory passed."
+  -
+    type: "status"
+    at: "2026-11-29T10:41:46.096Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: ported the native Calc scenario creation interactions and checked range extension, sheet history, and ODS roundtrips in 46 focused tests."
 doc_version: 3
-doc_updated_at: "2026-11-29T10:39:45.780Z"
+doc_updated_at: "2026-11-29T10:41:46.097Z"
 doc_updated_by: "CODER"
 description: "Port Scenario Manager, copy and insertion lifecycle, scenario options, creation history and native extension through the existing saved-scenario model."
 sections:
