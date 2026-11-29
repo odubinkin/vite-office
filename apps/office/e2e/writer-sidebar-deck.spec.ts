@@ -87,11 +87,16 @@ test("opens the Styles deck from both original menus and applies paragraph and l
     "true",
   );
   await expect(sidebar.getByRole("button", { name: "List Styles" })).toBeFocused();
-  await lists.getByRole("option", { name: "No List", exact: true }).dblclick();
-  await expect(lists.getByRole("option", { name: "No List", exact: true })).toHaveAttribute(
+  const noList = lists.getByRole("option", { name: "No List", exact: true });
+  await noList.dblclick();
+  await expect(lists.getByRole("option", { name: "Numbering ABC", exact: true })).toHaveAttribute(
     "aria-selected",
-    "true",
+    "false",
   );
+  // Removing a direct list rule exposes Heading 1's inherited outline rule.
+  await expect(noList).toHaveAttribute("aria-selected", "false");
+  await noList.dblclick();
+  await expect(noList).toHaveAttribute("aria-selected", "true");
   await sidebar.getByRole("button", { name: "Paragraph Styles", exact: true }).click();
   await sidebar.getByRole("button", { name: "New Style from Selection", exact: true }).click();
   const styleDialog = page.getByRole("dialog", { name: "New Style from Selection", exact: true });
@@ -595,4 +600,122 @@ test("edits a named character template with Apply and Reset to Parent", /** Exer
   await expect(text.locator("em")).toHaveCount(0);
   await page.getByRole("button", { name: "Undo", exact: true }).click();
   await expect(text.locator("em span")).toHaveCSS("font-size", "34.6667px");
+});
+
+test("edits a named paragraph template and applies the following style on Enter", /** Exercises the paragraph template's General, Font and inheritance actions on document text. @param fixtures - Browser fixture. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/writer");
+  const editor = page.getByLabel("Writer document body", { exact: true });
+  const documentText = page.getByRole("textbox", { name: "Writer document text" });
+  await documentText.fill("Paragraph template");
+  await editor.press("F11");
+  const sidebar = page.getByRole("complementary", { name: "Writer styles sidebar" });
+  const headingStyle = sidebar.getByRole("option", { name: "Heading 1", exact: true });
+  await headingStyle.dblclick();
+  const heading = editor.locator('[data-style="heading-1"]');
+  await expect(heading).toHaveText("Paragraph template");
+  await headingStyle.click({ button: "right" });
+  await page.getByRole("menuitem", { name: "Edit Style..." }).click();
+  const dialog = page.getByRole("dialog", { name: "Paragraph Style: Heading 1", exact: true });
+  await expect(dialog.getByRole("tab", { name: "General", exact: true })).toBeFocused();
+  await dialog.getByRole("combobox", { name: "Next style", exact: true }).selectOption("Heading 2");
+  await dialog.getByRole("tab", { name: "Font", exact: true }).click();
+  const size = dialog.getByRole("spinbutton", { name: "Size", exact: true });
+  await size.fill("26");
+  await dialog.getByRole("button", { name: "Apply", exact: true }).click();
+  await expect(size).toHaveValue("26");
+  await expect(heading).toHaveCSS("font-size", "34.6667px");
+  await dialog.getByRole("button", { name: "Reset to Parent", exact: true }).click();
+  await expect(size).not.toHaveValue("26");
+  await expect(heading).toHaveCSS("font-size", "34.6667px");
+  await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(heading).toHaveCSS("font-size", "34.6667px");
+  await editor.press("End");
+  await editor.press("Enter");
+  await expect(editor.locator('[data-style="heading-2"]')).toHaveCount(1);
+});
+
+test("resets a paragraph style's snap-to-grid inheritance (tdf154543)", /** Ports the native style Alignment reset regression to Writer's real browser dialog. @param fixtures - Browser fixture. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/writer");
+  const editor = page.getByLabel("Writer document body", { exact: true });
+  await editor.press("F11");
+  const sidebar = page.getByRole("complementary", { name: "Writer styles sidebar" });
+  const style = sidebar.getByRole("option", { name: "Default Paragraph Style", exact: true });
+  const dialog = page.getByRole("dialog", {
+    name: "Paragraph Style: Default Paragraph Style",
+    exact: true,
+  });
+  const alignment = dialog.getByRole("tab", { name: "Alignment", exact: true });
+  const snap = dialog.getByRole("checkbox", { name: "Snap to text grid (if active)", exact: true });
+  for (const reset of [false, true]) {
+    await style.click({ button: "right" });
+    await page.getByRole("menuitem", { name: "Edit Style..." }).click();
+    await alignment.click();
+    if (reset) {
+      await expect(snap).not.toBeChecked();
+      await dialog.getByRole("button", { name: "Reset to Parent", exact: true }).click();
+      await expect(snap).toBeChecked();
+    } else {
+      await expect(snap).toBeChecked();
+      await snap.uncheck();
+    }
+    await dialog.getByRole("button", { name: "OK", exact: true }).click();
+    await expect(dialog).toHaveCount(0);
+  }
+});
+
+test("resets a paragraph template's Outline and List page to its parent (tdf115871)", /** Ports the native outline, list and line numbering inheritance regression. @param fixtures - Browser fixture. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/writer");
+  const editor = page.getByLabel("Writer document body", { exact: true });
+  await editor.press("F11");
+  const sidebar = page.getByRole("complementary", { name: "Writer styles sidebar" });
+  await sidebar.getByRole("button", { name: "New Style from Selection", exact: true }).click();
+  const create = page.getByRole("dialog", { name: "New Style from Selection", exact: true });
+  await create.getByRole("textbox", { name: "Style name", exact: true }).fill("Custom Heading 1");
+  await create.getByRole("button", { name: "OK", exact: true }).click();
+  const row = sidebar.getByRole("option", { name: "Custom Heading 1", exact: true });
+  const dialog = page.getByRole("dialog", {
+    name: "Paragraph Style: Custom Heading 1",
+    exact: true,
+  });
+  const level = dialog.getByRole("combobox", { name: "Outline level", exact: true });
+  const list = dialog.getByRole("combobox", { name: "List style", exact: true });
+  const restart = dialog.getByRole("checkbox", { name: "Restart at this paragraph", exact: true });
+  const start = dialog.getByRole("spinbutton", { name: "Start with", exact: true });
+  for (const reset of [false, true]) {
+    await row.click({ button: "right" });
+    await page.getByRole("menuitem", { name: "Edit Style..." }).click();
+    if (!reset)
+      await dialog
+        .getByRole("combobox", { name: "Inherit from", exact: true })
+        .selectOption("Heading 1");
+    await dialog.getByRole("tab", { name: "Outline & List", exact: true }).click();
+    if (reset) {
+      await expect(level).toHaveValue("5");
+      await expect(list).toHaveValue("Numbering 123");
+      await expect(restart).toBeChecked();
+      await expect(start).toHaveValue("2");
+      await dialog.getByRole("button", { name: "Reset to Parent", exact: true }).click();
+      await expect(level).toHaveValue("1");
+      await expect(list).toHaveValue("Outline");
+      await expect(restart).not.toBeChecked();
+      await expect(start).toHaveValue("1");
+    } else {
+      await level.selectOption("5");
+      await list.selectOption("Numbering 123");
+      await dialog
+        .getByRole("checkbox", { name: "Include this paragraph in line numbering", exact: true })
+        .check();
+      await restart.check();
+      await start.fill("2");
+    }
+    await dialog.getByRole("button", { name: "OK", exact: true }).click();
+    await expect(dialog).toHaveCount(0);
+  }
 });

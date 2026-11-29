@@ -167,6 +167,10 @@ export interface WriterCharacterStyleBinding {
 /** Common inputs and completion for the browser Character dialog. */
 export type WriterCharacterDialogProps = Readonly<{
   input: SfxItemSet;
+  embedded?: {
+    readonly page: WriterCharacterStylePage;
+    readonly collect: React.Ref<(form: HTMLFormElement) => SfxItemSet>;
+  };
   mode: "annotation" | "standard";
   unit: FieldUnit;
   initialPage?: string | undefined;

@@ -5,6 +5,7 @@ import { SfxBoolItem } from "../../../../svl/inc/eitem";
 import { SwNumRuleItem } from "../../core/para/paratr";
 import { GetNumRuleFromPool, GetParagraphListStyleNames } from "../../core/doc/poolfmt-num";
 import { editListStyle } from "../app/docst";
+import { putParagraphStyleChanges } from "./txtattr-paragraph";
 import { createWriterParagraphDialogInput } from "./textsh1-tabs";
 import { createWriterEscapementCommands } from "./txtattr";
 
@@ -113,10 +114,11 @@ export function createWriterTextCommandRegistry(
   function openParagraphDialog(commandId: string): Promise<boolean> {
     const active = target.GetActiveParagraph();
     const doc = active.GetDoc();
+    const initial = target.GetParagraphFormat();
     return dialogController
       .RequestParagraphDialog(
         commandId,
-        target.GetParagraphFormat(),
+        initial,
         target.IsPaintLineNumbers(),
         target.GetPageStyleNames(),
         createWriterParagraphDialogInput(target),
@@ -138,6 +140,11 @@ export function createWriterTextCommandRegistry(
           output?.ClearItem(FN_NUMBER_NEWSTART_AT);
           const rule = output?.GetItemIfSet(RES_PARATR_NUMRULE, false);
           const undo = doc.GetUndoManager();
+          const current = target.GetActiveParagraph();
+          const autoStyle = current.GetTextFormatColl();
+          const automatic = autoStyle.IsAutoUpdateOnDirectFormat()
+            ? new SfxItemSet(doc.GetAttrPool(), autoStyle.GetAttrSet().GetRanges())
+            : undefined;
           undo.StartUndo("Paragraph Formatting");
           try {
             let changed = false;
@@ -146,11 +153,21 @@ export function createWriterTextCommandRegistry(
               if (name === "") changed = editShell.DelNumRules();
               else if (!GetNumRuleFromPool(doc, name)) output?.ClearItem(RES_PARATR_NUMRULE);
             }
+            if (automatic) {
+              if (output) automatic.PutSet(output);
+              putParagraphStyleChanges(
+                current.GetSwAttrSet(),
+                initial,
+                result.paragraphFormat,
+                automatic,
+              );
+            }
             const formatted =
               result.paragraphFormatChanged === false
                 ? target.SetParagraphItems(output?.entries() ?? [])
                 : target.ApplyParagraphFormat(result.paragraphFormat, output);
             changed = formatted || changed;
+            if (automatic) changed = target.AutoUpdatePara(automatic) || changed;
             if (!(rule instanceof SwNumRuleItem && rule.GetValue() === "")) {
               if (restart !== undefined) {
                 changed = editShell.SetNumRuleStart(restart) || changed;
@@ -164,6 +181,7 @@ export function createWriterTextCommandRegistry(
           } finally {
             undo.EndUndo();
             output?.Dispose();
+            automatic?.Dispose();
           }
         },
       );

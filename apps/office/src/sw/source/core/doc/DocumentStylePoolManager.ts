@@ -1,5 +1,12 @@
 /** @fileoverview Implements the bounded style-pool manager from pinned LibreOffice `sw/source/core/doc/DocumentStylePoolManager.cxx`. */
 
+import { SwNumRuleItem } from "../para/paratr";
+import { RES_MARGIN_FIRSTLINE, RES_MARGIN_TEXTLEFT } from "../../../inc/hintids";
+import {
+  SvxIndentValue,
+  type SvxFirstLineIndentItem,
+  type SvxTextLeftMarginItem,
+} from "../../../../editeng/inc/lrspitem";
 import { getWriterMaterializedParagraphStyleDefinition } from "../../../inc/poolfmt";
 import type { SwAttrPool } from "../attr/swatrset";
 import { createWriterTextFormatColl, SwTextFormatColl, type WriterParagraphStyle } from "./fmtcol";
@@ -151,6 +158,29 @@ export class DocumentStylePoolManager {
       definition.parentId === undefined ? undefined : this.GetTextFormatColl(definition.parentId);
     const collection = createWriterTextFormatColl(this.attrPool, definition, parent);
     applyWriterParagraphStyleDefaults(collection);
+    if (collection.IsAssignedToListLevelOfOutlineStyle()) {
+      const document = this.attrPool.GetDoc();
+      if (!document.GetDocumentSettingManager().get("HTML_MODE")) {
+        const outline = document.GetOutlineNumRule();
+        const number = outline.Get(collection.GetAssignedOutlineStyleLevel());
+        if (
+          number.GetPositionAndSpaceMode() === "label-width-and-position" &&
+          (number.GetAbsLSpace() || number.GetFirstLineOffset())
+        ) {
+          const first = (
+            collection.GetAttrSet().Get(RES_MARGIN_FIRSTLINE) as SvxFirstLineIndentItem
+          ).Clone();
+          const left = (
+            collection.GetAttrSet().Get(RES_MARGIN_TEXTLEFT) as SvxTextLeftMarginItem
+          ).Clone();
+          first.SetTextFirstLineOffset(SvxIndentValue.twips(number.GetFirstLineOffset()));
+          left.SetTextLeft(SvxIndentValue.twips(number.GetAbsLSpace()));
+          collection.SetFormatAttr(first);
+          collection.SetFormatAttr(left);
+        }
+        collection.SetFormatAttr(new SwNumRuleItem(outline.GetName()));
+      }
+    }
     this.collectionsById.set(id, collection);
     this.collections.push(collection);
     collection.SetNextTextFormatColl(

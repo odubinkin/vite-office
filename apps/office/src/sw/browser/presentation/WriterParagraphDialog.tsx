@@ -4,8 +4,16 @@ import { TransparencyTabPage } from "../../../cui/browser/tabpages/TransparencyT
 import { SvxAreaTabPage } from "../../../cui/source/tabpages/tparea";
 import { SvxTransparenceTabPage } from "../../../cui/source/tabpages/tptrans";
 import { FillStyle } from "../../../offapi/com/sun/star/drawing/FillStyle";
+import {
+  SvxIndentValue,
+  type SvxTextLeftMarginItem,
+  type SvxRightMarginItem,
+} from "../../../editeng/inc/lrspitem";
 import { MetricSpinButton } from "../../../svtools/browser/control/MetricSpinButton";
 import { TabulatorDialogSession } from "../../../cui/browser/tabpages/tabstpge-session";
+import { WriterCharacterDialog } from "./WriterCharacterDialog";
+import type { WriterCharacterStylePage } from "./writer-character-dialog-pages";
+import { putParagraphStyleChanges } from "../../source/uibase/shells/txtattr-paragraph";
 import { TabulatorTabPage } from "../../../cui/browser/tabpages/TabulatorTabPage";
 import { FieldUnit } from "../../../tools/inc/fldunit";
 import { useBrowserLocalization } from "../../../framework/browser/localization/browser-localization-context";
@@ -15,6 +23,8 @@ import { SwParaConnectBorderItem, SwRegisterItem } from "../../source/core/para/
 import { SvxBorderTabPage } from "../../../cui/source/tabpages/border";
 import {
   RES_BOX,
+  RES_MARGIN_TEXTLEFT,
+  RES_MARGIN_RIGHT,
   RES_PARATR_CONNECT_BORDER,
   RES_PARATR_HYPHENZONE,
   RES_PARATR_REGISTER,
@@ -39,6 +49,40 @@ import type {
   WriterParagraphDialogResult,
 } from "../../source/uibase/dialog/writer-dialog-controller";
 
+/** Original paragraph page identity, also used by the named style template. */
+export type WriterParagraphPage =
+  | "organizer"
+  | "font"
+  | "fonteffects"
+  | "spacing"
+  | "alignment"
+  | "flow"
+  | "asiantypo"
+  | "outline"
+  | "tabs"
+  | "borders"
+  | "area"
+  | "transparence"
+  | "position"
+  | "background";
+
+/** Original template actions serviced by the named style exchange. */
+export type WriterParagraphStyleAction = "parent" | "reset" | "inherit" | "apply" | "accept";
+
+/** Binds General and the native format draft to the existing paragraph pages. */
+export interface WriterParagraphStyleBinding {
+  readonly title: string;
+  readonly organizer: React.ReactNode;
+  readonly error?: React.ReactNode;
+  readonly page: WriterParagraphPage;
+  readonly exchange: (
+    action: WriterParagraphStyleAction,
+    page: WriterParagraphPage,
+    output: SfxItemSet,
+    parent?: string,
+  ) => void;
+}
+
 /** Presents a single accepted or cancelled Writer paragraph request. @param props - Current controller request and browser callbacks. @returns Dialog. */
 export function WriterParagraphDialog({
   dialogRequest,
@@ -46,10 +90,12 @@ export function WriterParagraphDialog({
   unit = FieldUnit.CM,
   onDialogCancel,
   onDialogSubmit,
+  style,
 }: Readonly<{
   dialogRequest: Readonly<{ id: number; request: WriterParagraphDialogRequest }>;
   fontSizePt: number;
   unit?: FieldUnit;
+  style?: WriterParagraphStyleBinding;
   onDialogCancel: (id: number) => void;
   onDialogSubmit: (id: number, value: WriterParagraphDialogResult) => void;
 }>): React.JSX.Element {
@@ -76,7 +122,7 @@ export function WriterParagraphDialog({
   function label(key: string, fallback: string): string {
     return localization.GetText(`writer.paragraph.${key}`, fallback);
   }
-  const tabIds = [
+  const directPages: readonly WriterParagraphPage[] = [
     "spacing",
     "alignment",
     "flow",
@@ -86,15 +132,34 @@ export function WriterParagraphDialog({
     "borders",
     "area",
     "transparence",
-  ] as const;
-  const [activeTab, setActiveTab] = useState<(typeof tabIds)[number]>("spacing");
+  ];
+  const stylePages: readonly WriterParagraphPage[] = [
+    "organizer",
+    "font",
+    "fonteffects",
+    "flow",
+    "alignment",
+    "spacing",
+    "position",
+    "background",
+    "area",
+    "transparence",
+    "borders",
+    "tabs",
+    "outline",
+  ];
+  const tabIds = style ? stylePages : directPages;
+  const title = style?.title ?? "Paragraph";
+  const form = useRef<HTMLFormElement>(null);
+  const collectCharacter = useRef<(element: HTMLFormElement) => SfxItemSet>(null);
+  const [activeTab, setActiveTab] = useState<WriterParagraphPage>(style?.page ?? "spacing");
   const tabIdentity = useId(),
     tabRefs = useRef<Partial<Record<(typeof tabIds)[number], HTMLButtonElement | null>>>({});
   useEffect(
-    /** Focuses the actual active native tab on opening this request. @returns Nothing. */ () => {
-      tabRefs.current.spacing?.focus();
+    /** Focuses the opening or restored native tab. @returns Nothing. */ () => {
+      tabRefs.current[style?.page ?? "spacing"]?.focus();
     },
-    [],
+    [style?.page],
   );
   const [showLineNumbersDraft, setShowLineNumbersDraft] = useState(
     dialogRequest.request.paintLineNumbers,
@@ -110,10 +175,29 @@ export function WriterParagraphDialog({
         dialogRequest.request.pageStyleNames,
       ),
   );
-  const [borders, setBorders] = useState<SvxBorderTabPage>();
+  /** Borrows one native border page over the current paragraph input. @returns Border page. */
+  function createBorders(): SvxBorderTabPage {
+    return new SvxBorderTabPage(pageInput, RES_BOX, RES_PARATR_CONNECT_BORDER, undefined, {
+      mergeDefault: new SwParaConnectBorderItem(),
+    });
+  }
+  const [borders, setBorders] = useState<SvxBorderTabPage | undefined>(
+    /** Restores the active Borders page after a template exchange. @returns Initial border page. */
+    () => (style?.page === "borders" ? createBorders() : undefined),
+  );
   const [tabs] = useState(
     /** Retains a lazy native page and accumulated exchange output for this request. @returns Session. */
     () => new TabulatorDialogSession(pageInput, unit),
+  );
+  const named = style !== undefined;
+  useEffect(
+    /** Releases the named template's accumulated page items after every draft exchange. @returns Cleanup for named styles. */
+    () =>
+      named
+        ? /** Deletes items owned by the retired draft. @returns Nothing. */ () =>
+            tabs.output.Dispose()
+        : undefined,
+    [named, tabs],
   );
   const [area] = useState(
     /** Captures the active paragraph's native fill selection. @returns Owned Area page state. */ () =>
@@ -138,14 +222,30 @@ export function WriterParagraphDialog({
   function activate(next: (typeof tabIds)[number]): void {
     if (next === activeTab) return;
     if (activeTab === "tabs") tabs.Deactivate(draft.firstLineIndentPt ?? 0);
-    if (next === "borders" && borders === undefined)
-      setBorders(
-        new SvxBorderTabPage(pageInput, RES_BOX, RES_PARATR_CONNECT_BORDER, undefined, {
-          mergeDefault: new SwParaConnectBorderItem(),
-        }),
-      );
+    if (next === "borders" && borders === undefined) setBorders(createBorders());
     setActiveTab(next);
   }
+  /** Collects the General template and native formatting page exchange. @param action - Requested style action. @param parent - Optional new inheritance source. @returns Nothing. */
+  function exchangeStyle(action: WriterParagraphStyleAction, parent?: string): void {
+    if (!style || !form.current) return;
+    if (activeTab === "tabs") tabs.Deactivate(draft.firstLineIndentPt ?? 0);
+    const output = tabs.output.Clone();
+    const character = collectCharacter.current?.(form.current);
+    try {
+      if (character) output.PutSet(character);
+      putParagraphStyleChanges(
+        pageInput,
+        initialValue,
+        { ...draft, ...flow.FillItemSet() },
+        output,
+      );
+      style.exchange(action, activeTab, output, parent);
+    } finally {
+      character?.Dispose();
+      output.Dispose();
+    }
+  }
+
   /** Accepts original request values through the existing controller port. @returns Nothing. */
   function accept(): void {
     if (activeTab === "tabs") tabs.Deactivate(draft.firstLineIndentPt ?? 0);
@@ -176,12 +276,25 @@ export function WriterParagraphDialog({
       }
     >
       <form
+        ref={form}
+        onChange={
+          /** Updates inheritance before opening another template page. @param event - Native organizer edit. @returns Nothing. */
+          (event) => {
+            if (
+              style &&
+              event.target instanceof HTMLSelectElement &&
+              event.target.name === "style-parent"
+            )
+              exchangeStyle("parent", event.target.value);
+          }
+        }
         onSubmit={
           /** Uses native browser default-button acceptance for input Enter. @param event - Form submission. @returns Nothing. */ (
             event,
           ) => {
             event.preventDefault();
-            accept();
+            if (style) exchangeStyle("accept");
+            else accept();
           }
         }
         onKeyDownCapture={
@@ -215,19 +328,20 @@ export function WriterParagraphDialog({
           }
         }
         inert={listStyle !== undefined}
-        aria-label="Paragraph"
+        aria-label={title}
         aria-modal="true"
         data-writer-modal-panel="true"
         className="w-full max-w-3xl bg-white"
         role="dialog"
       >
         <WriterDialogHeader
-          title="Paragraph"
+          title={title}
           onClose={
             /** Cancels this paragraph request from the heading. @returns Nothing. */ () =>
               onDialogCancel(dialogRequest.id)
           }
         />
+        {style?.error}
         <div className="writer-dialog-content writer-dialog-tabbed">
           <div className="writer-dialog-tabs-layout">
             <div
@@ -235,23 +349,10 @@ export function WriterParagraphDialog({
               className="writer-dialog-tablist flex shrink-0 border-b border-slate-300 sm:w-44 sm:flex-col sm:border-b-0 sm:border-r"
               role="tablist"
             >
-              {(
-                [
-                  ["spacing", "Indents & Spacing"],
-                  ["alignment", "Alignment"],
-                  ["flow", "Text Flow"],
-                  ["asiantypo", label("asian-typography", "Asian Typography")],
-                  ["outline", label("outline-and-list", "Outline & List")],
-                  ["tabs", "Tabs"],
-                  ["borders", label("borders", "Borders")],
-                  ["area", label("area", "Area")],
-                  ["transparence", label("transparency", "Transparency")],
-                ] as const
-              ).map(
-                /** Handles Writer formatting state. @param input1 - Input value. @returns Callback result. */ ([
+              {tabIds.map(
+                /** Handles Writer formatting state. @param input1 - Input value. @returns Callback result. */ (
                   id,
-                  caption,
-                ]) => (
+                ) => (
                   <button
                     id={`${tabIdentity}-${id}`}
                     aria-controls={`${tabIdentity}-panel`}
@@ -274,7 +375,27 @@ export function WriterParagraphDialog({
                     role="tab"
                     type="button"
                   >
-                    {caption}
+                    {
+                      {
+                        organizer: localization.GetText("writer.style.general", "General"),
+                        font: localization.GetText("writer.character.tab.0", "Font"),
+                        fonteffects: localization.GetText("writer.character.tab.1", "Font Effects"),
+                        position: localization.GetText("writer.character.tab.2", "Position"),
+                        background: localization.GetText(
+                          "writer.character.highlighting",
+                          "Highlighting",
+                        ),
+                        spacing: "Indents & Spacing",
+                        alignment: "Alignment",
+                        flow: "Text Flow",
+                        asiantypo: label("asian-typography", "Asian Typography"),
+                        outline: label("outline-and-list", "Outline & List"),
+                        tabs: "Tabs",
+                        borders: label("borders", "Borders"),
+                        area: label("area", "Area"),
+                        transparence: label("transparency", "Transparency"),
+                      }[id]
+                    }
                   </button>
                 ),
               )}
@@ -285,6 +406,39 @@ export function WriterParagraphDialog({
               aria-labelledby={`${tabIdentity}-${activeTab}`}
               role="tabpanel"
             >
+              {style && (
+                <>
+                  {activeTab === "organizer" && style.organizer}
+                  <div
+                    className="sm:col-span-2"
+                    hidden={!["font", "fonteffects", "position", "background"].includes(activeTab)}
+                  >
+                    <WriterCharacterDialog
+                      input={pageInput}
+                      unit={unit}
+                      mode="standard"
+                      embedded={{
+                        page: activeTab as WriterCharacterStylePage,
+                        collect: collectCharacter,
+                      }}
+                      onCancel={
+                        /** The surrounding template owns cancellation. @returns Nothing. */ () =>
+                          undefined
+                      }
+                      onSubmit={
+                        /** It collects page output directly. @param output - Unused output set. @returns Nothing. */ (
+                          output,
+                        ) => output.Dispose()
+                      }
+                    />
+                  </div>
+                </>
+              )}
+              {style && (
+                <div hidden={activeTab !== "spacing"} className="sm:col-span-2">
+                  <ParagraphStyleMargins input={pageInput} output={tabs.output} unit={unit} />
+                </div>
+              )}
               {activeTab === "spacing" ? (
                 <>
                   <ParagraphMetricField
@@ -424,6 +578,7 @@ export function WriterParagraphDialog({
                   label={label}
                   listStyleNames={listStyleNames}
                   outlineLocked={dialogRequest.request.outlineLocked ?? false}
+                  template={style !== undefined}
                   onEditListStyle={openListStyle}
                 />
               </div>
@@ -495,24 +650,49 @@ export function WriterParagraphDialog({
                     />
                     Keep with next paragraph
                   </label>
-                  <label className="sm:col-span-2 flex items-center gap-2">
-                    <input
-                      checked={showLineNumbersDraft}
-                      onChange={
-                        /** Handles Writer formatting state. @param event - Input value. @returns Callback result. */ (
-                          event,
-                        ) => setShowLineNumbersDraft(event.target.checked)
-                      }
-                      type="checkbox"
-                    />
-                    Show line numbers
-                  </label>
+                  {!style && (
+                    <label className="sm:col-span-2 flex items-center gap-2">
+                      <input
+                        checked={showLineNumbersDraft}
+                        onChange={
+                          /** Handles Writer formatting state. @param event - Input value. @returns Callback result. */ (
+                            event,
+                          ) => setShowLineNumbersDraft(event.target.checked)
+                        }
+                        type="checkbox"
+                      />
+                      Show line numbers
+                    </label>
+                  )}
                 </>
               ) : null}
             </div>
           </div>
         </div>
         <div className="writer-dialog-actions">
+          {style && (
+            <>
+              <button
+                type="button"
+                disabled={activeTab === "organizer"}
+                onClick={
+                  /** Stages inherited values for the active page. @returns Nothing. */
+                  () => exchangeStyle("inherit")
+                }
+              >
+                {localization.GetText("writer.style.reset-to-parent", "Reset to Parent")}
+              </button>
+              <button
+                type="button"
+                className="mr-auto"
+                onClick={
+                  /** Reverts active page edits. @returns Nothing. */ () => exchangeStyle("reset")
+                }
+              >
+                {localization.GetText("writer.character.reset", "Reset")}
+              </button>
+            </>
+          )}
           <button
             className="rounded border px-3 py-1"
             onClick={
@@ -523,7 +703,20 @@ export function WriterParagraphDialog({
           >
             Cancel
           </button>
-          <button className="writer-dialog-primary" type="submit">
+          {style && (
+            <button
+              type="button"
+              onClick={
+                /** Applies without changing the form's default OK action. @returns Nothing. */
+                () => {
+                  if (form.current?.reportValidity()) exchangeStyle("apply");
+                }
+              }
+            >
+              {localization.GetText("writer.style.apply", "Apply")}
+            </button>
+          )}
+          <button className="writer-dialog-primary" type="submit" value="ok">
             OK
           </button>
         </div>
@@ -555,6 +748,61 @@ export function WriterParagraphDialog({
           }
         />
       )}
+    </div>
+  );
+}
+
+/** Reuses Writer margin items for the Before text and After text fields of a named style. @param props - Native item sets and current metric. @returns Margin controls. */
+function ParagraphStyleMargins({
+  input,
+  output,
+  unit,
+}: Readonly<{ input: SfxItemSet; output: SfxItemSet; unit: FieldUnit }>): React.JSX.Element {
+  const localization = useBrowserLocalization();
+  const left = input.Get(RES_MARGIN_TEXTLEFT) as SvxTextLeftMarginItem;
+  const right = input.Get(RES_MARGIN_RIGHT) as SvxRightMarginItem;
+  const before = left.ResolveTextLeft() / 20;
+  const after = right.ResolveRight() / 20;
+  const [leftPt, setLeftPt] = useState(before);
+  const [rightPt, setRightPt] = useState(after);
+  return (
+    <div className="grid gap-3 sm:grid-cols-2">
+      <ParagraphMetricField
+        unit={unit}
+        label={localization.GetText("writer.paragraph.before-text", "Before text")}
+        value={leftPt}
+        min={-1638.35}
+        onChange={
+          /** Writes an explicit native left margin change. @param value - Points. @returns Nothing. */
+          (value) => {
+            setLeftPt(value);
+            if (value === before) output.ClearItem(RES_MARGIN_TEXTLEFT);
+            else {
+              const item = left.Clone();
+              item.SetTextLeft(SvxIndentValue.twips(Math.round(value * 20)));
+              output.Put(item, true);
+            }
+          }
+        }
+      />
+      <ParagraphMetricField
+        unit={unit}
+        label={localization.GetText("writer.paragraph.after-text", "After text")}
+        value={rightPt}
+        min={-1638.35}
+        onChange={
+          /** Writes an explicit native right margin change. @param value - Points. @returns Nothing. */
+          (value) => {
+            setRightPt(value);
+            if (value === after) output.ClearItem(RES_MARGIN_RIGHT);
+            else {
+              const item = right.Clone();
+              item.SetRight(SvxIndentValue.twips(Math.round(value * 20)));
+              output.Put(item, true);
+            }
+          }
+        }
+      />
     </div>
   );
 }

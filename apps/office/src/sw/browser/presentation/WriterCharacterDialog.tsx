@@ -1,7 +1,8 @@
 /** @fileoverview Browser presentation of Writer's standard and annotation Character modes. */
-import { useId, useLayoutEffect, useRef, useState } from "react";
+import { useId, useLayoutEffect, useImperativeHandle, useRef, useState } from "react";
 import { SvxBorderTabPage } from "../../../cui/source/tabpages/border";
 import { WriterBorderPage } from "./WriterBorderPage";
+import { WriterCharacterDialogActions } from "./WriterCharacterDialogActions";
 import { WriterDialogHeader } from "./WriterDialogHeader";
 import { useBrowserLocalization } from "../../../framework/browser/localization/browser-localization-context";
 import { SfxItemSet, SfxItemState } from "../../../svl/source/items/itemset";
@@ -76,6 +77,7 @@ export function WriterCharacterDialog({
   onCancel,
   onSubmit,
   style,
+  embedded,
 }: WriterCharacterDialogProps): React.JSX.Element {
   const localization = useBrowserLocalization();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -470,9 +472,7 @@ export function WriterCharacterDialog({
   function submit(event: React.FormEvent<HTMLFormElement>): void {
     event.preventDefault();
     if (style) {
-      const submitter = (event.nativeEvent as SubmitEvent).submitter;
-      const apply = submitter?.getAttribute("value") === "apply";
-      if (exchangeStyle(apply ? "apply" : "accept") && !apply) {
+      if (exchangeStyle("accept")) {
         close();
         style.finish();
       }
@@ -484,6 +484,412 @@ export function WriterCharacterDialog({
   }
 
   const fieldClass = "flex flex-col gap-1";
+  const activePage = embedded
+    ? characterTabs.findIndex(
+        /** Selects the parent template's Character tab. @param entry - Character page. @returns Match. */
+        ([id]) => id === embedded.page,
+      )
+    : tab;
+  useImperativeHandle(
+    embedded?.collect,
+    /** Exposes the original Character page exchange to the owning template form. @returns Output reader. */
+    () => buildOutput,
+  );
+
+  /** Clears the active Character style page to its parent's attributes. @returns Nothing. */
+  function inherit(): void {
+    exchangeStyle("inherit");
+  }
+
+  const pages = (
+    <div className="px-5 py-4">
+      {style && (
+        <section
+          role={embedded ? undefined : "tabpanel"}
+          id={`${formId}-page-organizer`}
+          aria-labelledby={embedded ? undefined : `${formId}-tab-organizer`}
+          hidden={activePage !== -1}
+        >
+          {style.organizer}
+        </section>
+      )}
+      <section
+        role={embedded ? undefined : "tabpanel"}
+        id={`${formId}-page-0`}
+        aria-labelledby={embedded ? undefined : `${formId}-tab-0`}
+        hidden={activePage !== 0}
+        key={`font-${resets[0]}`}
+      >
+        <div className="grid gap-3 sm:grid-cols-3">
+          <label className={fieldClass}>
+            {localization.GetText("writer.character.family", "Font")}
+            <input
+              name="family"
+              defaultValue={family}
+              className="rounded border border-slate-300 px-2 py-1"
+            />
+          </label>
+          <label className={fieldClass}>
+            {localization.GetText("writer.character.style", "Style")}
+            <select
+              name="style"
+              defaultValue={fontStyle}
+              className="rounded border border-slate-300 px-2 py-1"
+            >
+              <option value="" />
+              <option value="0">
+                {localization.GetText("writer.character.regular", "Regular")}
+              </option>
+              <option value="1">{localization.GetText("writer.character.italic", "Italic")}</option>
+              <option value="2">{localization.GetText("writer.character.bold", "Bold")}</option>
+              <option value="3">
+                {localization.GetText("writer.character.boldItalic", "Bold Italic")}
+              </option>
+            </select>
+          </label>
+          <label className={fieldClass}>
+            {localization.GetText("writer.character.size", "Size")}
+            <input
+              type="number"
+              name="size"
+              min="2"
+              max="999.9"
+              step="any"
+              defaultValue={size}
+              className="rounded border border-slate-300 px-2 py-1"
+            />
+          </label>
+        </div>
+      </section>
+      <section
+        role={embedded ? undefined : "tabpanel"}
+        id={`${formId}-page-1`}
+        aria-labelledby={embedded ? undefined : `${formId}-tab-1`}
+        hidden={activePage !== 1}
+        key={`effects-${resets[1]}`}
+      >
+        <div className="grid gap-3">
+          <ColorControl
+            label={localization.GetText("writer.character.fontColor", "Font Color")}
+            property="color"
+            value={color || "auto"}
+            fallback="#000000"
+            disabled={false}
+            onColor={
+              /** Updates the changed foreground color. @param _property - Color family. @param value - Chosen color. @returns Nothing. */ (
+                _property,
+                value,
+              ) => setColor(value)
+            }
+          />
+          {lineControls(
+            "overline",
+            localization.GetText("writer.search.format.overlining", "Overlining"),
+            localization.GetText("writer.search.format.overline-color", "Overline color"),
+          )}
+          <label className={fieldClass}>
+            {localization.GetText("writer.character.strikethrough", "Strikethrough")}
+            <select
+              value={strikethrough}
+              onChange={
+                /** Tracks the chosen strikeout for the word-line checkbox. @param event - Style selection. @returns Nothing. */
+                (event) => setStrikethrough(event.currentTarget.value)
+              }
+              className="rounded border border-slate-300 px-2 py-1"
+            >
+              <option value="" />
+              <option value={FontStrikeout.STRIKEOUT_NONE}>None</option>
+              <option value={FontStrikeout.STRIKEOUT_SINGLE}>Single</option>
+              <option value={FontStrikeout.STRIKEOUT_DOUBLE}>Double</option>
+            </select>
+          </label>
+          {lineControls(
+            "underline",
+            localization.GetText("writer.character.underlining", "Underlining"),
+            localization.GetText("writer.search.format.underline-color", "Underline color"),
+          )}
+          {wordModeState !== SfxItemState.UNKNOWN && (
+            <label className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={wordMode === true}
+                disabled={!hasWordLine || wordModeState === SfxItemState.DISABLED}
+                ref={
+                  /** Paints a mixed selection as indeterminate. @param input - Checkbox element. @returns Nothing. */
+                  (input) => {
+                    if (input) input.indeterminate = wordMode === undefined;
+                  }
+                }
+                onChange={
+                  /** Advances the original false, true and mixed cycle. @returns Nothing. */
+                  () =>
+                    setWordMode(
+                      nextFontEffectCheck(wordMode, wordModeState === SfxItemState.INVALID),
+                    )
+                }
+              />
+              {localization.GetText("writer.search.format.individual-words", "Individual words")}
+            </label>
+          )}
+          <label className={fieldClass}>
+            {localization.GetText("writer.search.format.case", "Effects")}
+            <select
+              name="caseMap"
+              defaultValue={initialCase}
+              className="rounded border border-slate-300 px-2 py-1"
+            >
+              <option value="" disabled />
+              {caseEffects.map(
+                /** Presents one native case effect. @param entry - Value and caption. @returns Option. */
+                ([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ),
+              )}
+            </select>
+          </label>
+          {input.GetItemState(which.relief) !== SfxItemState.UNKNOWN && (
+            <label className={fieldClass}>
+              {localization.GetText("writer.search.format.relief", "Relief")}
+              <select
+                value={relief}
+                disabled={input.GetItemState(which.relief) === SfxItemState.DISABLED}
+                className="rounded border border-slate-300 px-2 py-1"
+                onChange={
+                  /** Tracks relief without changing the stored outline and shadow. @param event - Relief selection. @returns Nothing. */
+                  (event) => setRelief(event.currentTarget.value)
+                }
+              >
+                <option value="" disabled />
+                {reliefs.map(
+                  /** Presents one native relief option. @param entry - Value and caption. @returns Option. */
+                  ([value, label]) => (
+                    <option value={value} key={value}>
+                      {label}
+                    </option>
+                  ),
+                )}
+              </select>
+            </label>
+          )}
+          {fontPaintChecks.map(
+            /** Presents a native mixed-state outline or shadow control. @param effect - Font paint item. @returns Checkbox or nothing. */
+            (effect) => {
+              const state = input.GetItemState(which[effect]);
+              if (state === SfxItemState.UNKNOWN) return null;
+              return (
+                <label key={effect} className="flex items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    checked={paint[effect] === true}
+                    disabled={Number(relief) > 0 || state === SfxItemState.DISABLED}
+                    ref={
+                      /** Displays native mixed state. @param box - Checkbox. @returns Nothing. */
+                      (box) => {
+                        if (box) box.indeterminate = paint[effect] === undefined;
+                      }
+                    }
+                    onChange={
+                      /** Advances the native mixed-state cycle. @returns Nothing. */
+                      () =>
+                        setPaint({
+                          ...paint,
+                          [effect]: nextFontEffectCheck(
+                            paint[effect],
+                            state === SfxItemState.INVALID,
+                          ),
+                        })
+                    }
+                  />
+                  {effect === "outline"
+                    ? localization.GetText("writer.search.format.outline", "Outline")
+                    : localization.GetText("writer.search.format.shadow", "Shadow")}
+                </label>
+              );
+            },
+          )}
+          <WriterSearchEmphasisControls
+            value={emphasis}
+            label={
+              /** Resolves the shared Font Effects captions. @param key - Label key. @param fallback - Default caption. @returns Localized caption. */
+              (key, fallback) => localization.GetText(`writer.search.format.${key}`, fallback)
+            }
+            onChange={
+              /** Records a native emphasis selection. @param value - Combined style and position. @returns Nothing. */
+              (value) => setEmphasis(String(value))
+            }
+          />
+        </div>
+      </section>
+      <section
+        role={embedded ? undefined : "tabpanel"}
+        id={`${formId}-page-2`}
+        aria-labelledby={embedded ? undefined : `${formId}-tab-2`}
+        hidden={activePage !== 2}
+        key={`position-${resets[2]}`}
+      >
+        <fieldset className="grid gap-2">
+          <legend>{localization.GetText("writer.character.position", "Position")}</legend>
+          <div className="flex flex-wrap gap-3">
+            {scriptDirections.map(
+              /** Presents one native position option. @param entry - Direction and label. @returns Radio. */
+              ([value, key, label]) => (
+                <label key={value} className="flex items-center gap-1">
+                  <input
+                    type="radio"
+                    name="position"
+                    checked={direction === value}
+                    onChange={
+                      /** Switches the script direction. @returns Nothing. */
+                      () => setPositionDraft({ ...position, direction: value })
+                    }
+                  />
+                  {localization.GetText(`writer.character.${key}`, label)}
+                </label>
+              ),
+            )}
+          </div>
+          <label className={fieldClass}>
+            {localization.GetText("writer.character.raise-lower", "Raise/lower by")}
+            <input
+              type="number"
+              min={1}
+              max={MAX_ESC_POS}
+              value={scripted ? scriptSize.offset : ""}
+              disabled={!scripted || position.automatic}
+              className="rounded border border-slate-300 px-2 py-1"
+              onChange={
+                /** Stores a manual shift in the active direction. @param event - Numeric edit. @returns Nothing. */
+                (event) =>
+                  setPositionDraft({
+                    ...position,
+                    [script]: { ...scriptSize, offset: event.currentTarget.valueAsNumber || 1 },
+                  })
+              }
+            />
+          </label>
+          <label className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              checked={position.automatic}
+              disabled={!scripted}
+              onChange={
+                /** Switches between the automatic marker and a manual shift. @param event - Toggle. @returns Nothing. */
+                (event) => setPositionDraft({ ...position, automatic: event.currentTarget.checked })
+              }
+            />
+            {localization.GetText("writer.character.automatic", "Automatic")}
+          </label>
+          <label className={fieldClass}>
+            {localization.GetText("writer.character.relative-size", "Relative font size")}
+            <input
+              type="number"
+              min={1}
+              max={100}
+              value={
+                scripted
+                  ? scriptSize.height
+                  : direction === SvxEscapement.Off && positionDraft
+                    ? 100
+                    : (escapementItem?.GetProportionalHeight() ?? "")
+              }
+              disabled={!scripted}
+              className="rounded border border-slate-300 px-2 py-1"
+              onChange={
+                /** Stores the active direction's proportional height. @param event - Numeric edit. @returns Nothing. */
+                (event) =>
+                  setPositionDraft({
+                    ...position,
+                    [script]: { ...scriptSize, height: event.currentTarget.valueAsNumber || 1 },
+                  })
+              }
+            />
+          </label>
+        </fieldset>
+        <WriterCharacterScalingControls
+          rotation={angle}
+          fitToLine={fitToLine}
+          fitScale={fitScale}
+          scale={scaleWidth}
+          showRotation={rotationState !== SfxItemState.UNKNOWN}
+        />
+        <fieldset className="mt-3 grid gap-2">
+          <legend>{localization.GetText("writer.character.spacing", "Spacing")}</legend>
+          <label className={fieldClass}>
+            {localization.GetText("writer.character.character-spacing", "Character spacing")}
+            <input
+              type="number"
+              name="spacing"
+              defaultValue={spacing}
+              min="-1000"
+              max="1000"
+              step="0.1"
+              className="rounded border border-slate-300 px-2 py-1"
+            />
+          </label>
+          <label className="flex items-center gap-2">
+            <input type="checkbox" name="pairKerning" defaultChecked={initialPairKerning} />
+            {localization.GetText("writer.character.pair-kerning", "Pair kerning")}
+          </label>
+        </fieldset>
+        <WriterCharacterPositionOptions
+          noHyphenation={noHyphenation}
+          opticalSizing={opticalSizing}
+        />
+      </section>
+      <section
+        role={embedded ? undefined : "tabpanel"}
+        id={`${formId}-page-3`}
+        aria-labelledby={embedded ? undefined : `${formId}-tab-3`}
+        hidden={activePage !== 3}
+        key={`background-${resets[3]}`}
+      >
+        <ColorControl
+          label={
+            mode === "standard"
+              ? localization.GetText("writer.character.highlighting", "Highlighting")
+              : localization.GetText("writer.character.background", "Character Background")
+          }
+          property="highlight"
+          value={background || "transparent"}
+          fallback="#ffffff"
+          disabled={false}
+          onColor={
+            /** Updates the changed background color. @param _property - Color family. @param value - Chosen color. @returns Nothing. */ (
+              _property,
+              value,
+            ) => setBackground(value)
+          }
+        />
+      </section>
+      {border && (
+        <section
+          role={embedded ? undefined : "tabpanel"}
+          id={`${formId}-page-4`}
+          aria-labelledby={embedded ? undefined : `${formId}-tab-4`}
+          hidden={activePage !== 4}
+          key={`borders-${resets[4]}`}
+        >
+          <WriterBorderPage
+            page={border}
+            unit={unit}
+            resetKey={resets[4]}
+            onChange={
+              /** Retains native edits in the tab's draft only. @returns Nothing. */ () => {
+                setBorderEdited(true);
+                refreshBorder(
+                  /** Invalidates the border projection. @param previous - Current revision. @returns New revision. */
+                  (previous) => previous + 1,
+                );
+              }
+            }
+          />
+        </section>
+      )}
+    </div>
+  );
+  if (embedded) return pages;
   return (
     <dialog
       ref={dialog}
@@ -568,426 +974,20 @@ export function WriterCharacterDialog({
             ),
           )}
         </div>
-        <div className="px-5 py-4">
-          {style && (
-            <section
-              role="tabpanel"
-              id={`${formId}-page-organizer`}
-              aria-labelledby={`${formId}-tab-organizer`}
-              hidden={tab !== -1}
-            >
-              {style.organizer}
-            </section>
-          )}
-          <section
-            role="tabpanel"
-            id={`${formId}-page-0`}
-            aria-labelledby={`${formId}-tab-0`}
-            hidden={tab !== 0}
-            key={`font-${resets[0]}`}
-          >
-            <div className="grid gap-3 sm:grid-cols-3">
-              <label className={fieldClass}>
-                {localization.GetText("writer.character.family", "Font")}
-                <input
-                  name="family"
-                  defaultValue={family}
-                  className="rounded border border-slate-300 px-2 py-1"
-                />
-              </label>
-              <label className={fieldClass}>
-                {localization.GetText("writer.character.style", "Style")}
-                <select
-                  name="style"
-                  defaultValue={fontStyle}
-                  className="rounded border border-slate-300 px-2 py-1"
-                >
-                  <option value="" />
-                  <option value="0">
-                    {localization.GetText("writer.character.regular", "Regular")}
-                  </option>
-                  <option value="1">
-                    {localization.GetText("writer.character.italic", "Italic")}
-                  </option>
-                  <option value="2">{localization.GetText("writer.character.bold", "Bold")}</option>
-                  <option value="3">
-                    {localization.GetText("writer.character.boldItalic", "Bold Italic")}
-                  </option>
-                </select>
-              </label>
-              <label className={fieldClass}>
-                {localization.GetText("writer.character.size", "Size")}
-                <input
-                  type="number"
-                  name="size"
-                  min="2"
-                  max="999.9"
-                  step="any"
-                  defaultValue={size}
-                  className="rounded border border-slate-300 px-2 py-1"
-                />
-              </label>
-            </div>
-          </section>
-          <section
-            role="tabpanel"
-            id={`${formId}-page-1`}
-            aria-labelledby={`${formId}-tab-1`}
-            hidden={tab !== 1}
-            key={`effects-${resets[1]}`}
-          >
-            <div className="grid gap-3">
-              <ColorControl
-                label={localization.GetText("writer.character.fontColor", "Font Color")}
-                property="color"
-                value={color || "auto"}
-                fallback="#000000"
-                disabled={false}
-                onColor={
-                  /** Updates the changed foreground color. @param _property - Color family. @param value - Chosen color. @returns Nothing. */ (
-                    _property,
-                    value,
-                  ) => setColor(value)
-                }
-              />
-              {lineControls(
-                "overline",
-                localization.GetText("writer.search.format.overlining", "Overlining"),
-                localization.GetText("writer.search.format.overline-color", "Overline color"),
-              )}
-              <label className={fieldClass}>
-                {localization.GetText("writer.character.strikethrough", "Strikethrough")}
-                <select
-                  value={strikethrough}
-                  onChange={
-                    /** Tracks the chosen strikeout for the word-line checkbox. @param event - Style selection. @returns Nothing. */
-                    (event) => setStrikethrough(event.currentTarget.value)
-                  }
-                  className="rounded border border-slate-300 px-2 py-1"
-                >
-                  <option value="" />
-                  <option value={FontStrikeout.STRIKEOUT_NONE}>None</option>
-                  <option value={FontStrikeout.STRIKEOUT_SINGLE}>Single</option>
-                  <option value={FontStrikeout.STRIKEOUT_DOUBLE}>Double</option>
-                </select>
-              </label>
-              {lineControls(
-                "underline",
-                localization.GetText("writer.character.underlining", "Underlining"),
-                localization.GetText("writer.search.format.underline-color", "Underline color"),
-              )}
-              {wordModeState !== SfxItemState.UNKNOWN && (
-                <label className="flex items-center gap-2 text-sm">
-                  <input
-                    type="checkbox"
-                    checked={wordMode === true}
-                    disabled={!hasWordLine || wordModeState === SfxItemState.DISABLED}
-                    ref={
-                      /** Paints a mixed selection as indeterminate. @param input - Checkbox element. @returns Nothing. */
-                      (input) => {
-                        if (input) input.indeterminate = wordMode === undefined;
-                      }
-                    }
-                    onChange={
-                      /** Advances the original false, true and mixed cycle. @returns Nothing. */
-                      () =>
-                        setWordMode(
-                          nextFontEffectCheck(wordMode, wordModeState === SfxItemState.INVALID),
-                        )
-                    }
-                  />
-                  {localization.GetText(
-                    "writer.search.format.individual-words",
-                    "Individual words",
-                  )}
-                </label>
-              )}
-              <label className={fieldClass}>
-                {localization.GetText("writer.search.format.case", "Effects")}
-                <select
-                  name="caseMap"
-                  defaultValue={initialCase}
-                  className="rounded border border-slate-300 px-2 py-1"
-                >
-                  <option value="" disabled />
-                  {caseEffects.map(
-                    /** Presents one native case effect. @param entry - Value and caption. @returns Option. */
-                    ([value, label]) => (
-                      <option key={value} value={value}>
-                        {label}
-                      </option>
-                    ),
-                  )}
-                </select>
-              </label>
-              {input.GetItemState(which.relief) !== SfxItemState.UNKNOWN && (
-                <label className={fieldClass}>
-                  {localization.GetText("writer.search.format.relief", "Relief")}
-                  <select
-                    value={relief}
-                    disabled={input.GetItemState(which.relief) === SfxItemState.DISABLED}
-                    className="rounded border border-slate-300 px-2 py-1"
-                    onChange={
-                      /** Tracks relief without changing the stored outline and shadow. @param event - Relief selection. @returns Nothing. */
-                      (event) => setRelief(event.currentTarget.value)
-                    }
-                  >
-                    <option value="" disabled />
-                    {reliefs.map(
-                      /** Presents one native relief option. @param entry - Value and caption. @returns Option. */
-                      ([value, label]) => (
-                        <option value={value} key={value}>
-                          {label}
-                        </option>
-                      ),
-                    )}
-                  </select>
-                </label>
-              )}
-              {fontPaintChecks.map(
-                /** Presents a native mixed-state outline or shadow control. @param effect - Font paint item. @returns Checkbox or nothing. */
-                (effect) => {
-                  const state = input.GetItemState(which[effect]);
-                  if (state === SfxItemState.UNKNOWN) return null;
-                  return (
-                    <label key={effect} className="flex items-center gap-2 text-sm">
-                      <input
-                        type="checkbox"
-                        checked={paint[effect] === true}
-                        disabled={Number(relief) > 0 || state === SfxItemState.DISABLED}
-                        ref={
-                          /** Displays native mixed state. @param box - Checkbox. @returns Nothing. */
-                          (box) => {
-                            if (box) box.indeterminate = paint[effect] === undefined;
-                          }
-                        }
-                        onChange={
-                          /** Advances the native mixed-state cycle. @returns Nothing. */
-                          () =>
-                            setPaint({
-                              ...paint,
-                              [effect]: nextFontEffectCheck(
-                                paint[effect],
-                                state === SfxItemState.INVALID,
-                              ),
-                            })
-                        }
-                      />
-                      {effect === "outline"
-                        ? localization.GetText("writer.search.format.outline", "Outline")
-                        : localization.GetText("writer.search.format.shadow", "Shadow")}
-                    </label>
-                  );
-                },
-              )}
-              <WriterSearchEmphasisControls
-                value={emphasis}
-                label={
-                  /** Resolves the shared Font Effects captions. @param key - Label key. @param fallback - Default caption. @returns Localized caption. */
-                  (key, fallback) => localization.GetText(`writer.search.format.${key}`, fallback)
-                }
-                onChange={
-                  /** Records a native emphasis selection. @param value - Combined style and position. @returns Nothing. */
-                  (value) => setEmphasis(String(value))
-                }
-              />
-            </div>
-          </section>
-          <section
-            role="tabpanel"
-            id={`${formId}-page-2`}
-            aria-labelledby={`${formId}-tab-2`}
-            hidden={tab !== 2}
-            key={`position-${resets[2]}`}
-          >
-            <fieldset className="grid gap-2">
-              <legend>{localization.GetText("writer.character.position", "Position")}</legend>
-              <div className="flex flex-wrap gap-3">
-                {scriptDirections.map(
-                  /** Presents one native position option. @param entry - Direction and label. @returns Radio. */
-                  ([value, key, label]) => (
-                    <label key={value} className="flex items-center gap-1">
-                      <input
-                        type="radio"
-                        name="position"
-                        checked={direction === value}
-                        onChange={
-                          /** Switches the script direction. @returns Nothing. */
-                          () => setPositionDraft({ ...position, direction: value })
-                        }
-                      />
-                      {localization.GetText(`writer.character.${key}`, label)}
-                    </label>
-                  ),
-                )}
-              </div>
-              <label className={fieldClass}>
-                {localization.GetText("writer.character.raise-lower", "Raise/lower by")}
-                <input
-                  type="number"
-                  min={1}
-                  max={MAX_ESC_POS}
-                  value={scripted ? scriptSize.offset : ""}
-                  disabled={!scripted || position.automatic}
-                  className="rounded border border-slate-300 px-2 py-1"
-                  onChange={
-                    /** Stores a manual shift in the active direction. @param event - Numeric edit. @returns Nothing. */
-                    (event) =>
-                      setPositionDraft({
-                        ...position,
-                        [script]: { ...scriptSize, offset: event.currentTarget.valueAsNumber || 1 },
-                      })
-                  }
-                />
-              </label>
-              <label className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  checked={position.automatic}
-                  disabled={!scripted}
-                  onChange={
-                    /** Switches between the automatic marker and a manual shift. @param event - Toggle. @returns Nothing. */
-                    (event) =>
-                      setPositionDraft({ ...position, automatic: event.currentTarget.checked })
-                  }
-                />
-                {localization.GetText("writer.character.automatic", "Automatic")}
-              </label>
-              <label className={fieldClass}>
-                {localization.GetText("writer.character.relative-size", "Relative font size")}
-                <input
-                  type="number"
-                  min={1}
-                  max={100}
-                  value={
-                    scripted
-                      ? scriptSize.height
-                      : direction === SvxEscapement.Off && positionDraft
-                        ? 100
-                        : (escapementItem?.GetProportionalHeight() ?? "")
-                  }
-                  disabled={!scripted}
-                  className="rounded border border-slate-300 px-2 py-1"
-                  onChange={
-                    /** Stores the active direction's proportional height. @param event - Numeric edit. @returns Nothing. */
-                    (event) =>
-                      setPositionDraft({
-                        ...position,
-                        [script]: { ...scriptSize, height: event.currentTarget.valueAsNumber || 1 },
-                      })
-                  }
-                />
-              </label>
-            </fieldset>
-            <WriterCharacterScalingControls
-              rotation={angle}
-              fitToLine={fitToLine}
-              fitScale={fitScale}
-              scale={scaleWidth}
-              showRotation={rotationState !== SfxItemState.UNKNOWN}
-            />
-            <fieldset className="mt-3 grid gap-2">
-              <legend>{localization.GetText("writer.character.spacing", "Spacing")}</legend>
-              <label className={fieldClass}>
-                {localization.GetText("writer.character.character-spacing", "Character spacing")}
-                <input
-                  type="number"
-                  name="spacing"
-                  defaultValue={spacing}
-                  min="-1000"
-                  max="1000"
-                  step="0.1"
-                  className="rounded border border-slate-300 px-2 py-1"
-                />
-              </label>
-              <label className="flex items-center gap-2">
-                <input type="checkbox" name="pairKerning" defaultChecked={initialPairKerning} />
-                {localization.GetText("writer.character.pair-kerning", "Pair kerning")}
-              </label>
-            </fieldset>
-            <WriterCharacterPositionOptions
-              noHyphenation={noHyphenation}
-              opticalSizing={opticalSizing}
-            />
-          </section>
-          <section
-            role="tabpanel"
-            id={`${formId}-page-3`}
-            aria-labelledby={`${formId}-tab-3`}
-            hidden={tab !== 3}
-            key={`background-${resets[3]}`}
-          >
-            <ColorControl
-              label={
-                mode === "standard"
-                  ? localization.GetText("writer.character.highlighting", "Highlighting")
-                  : localization.GetText("writer.character.background", "Character Background")
-              }
-              property="highlight"
-              value={background || "transparent"}
-              fallback="#ffffff"
-              disabled={false}
-              onColor={
-                /** Updates the changed background color. @param _property - Color family. @param value - Chosen color. @returns Nothing. */ (
-                  _property,
-                  value,
-                ) => setBackground(value)
-              }
-            />
-          </section>
-          {border && (
-            <section
-              role="tabpanel"
-              id={`${formId}-page-4`}
-              aria-labelledby={`${formId}-tab-4`}
-              hidden={tab !== 4}
-              key={`borders-${resets[4]}`}
-            >
-              <WriterBorderPage
-                page={border}
-                unit={unit}
-                resetKey={resets[4]}
-                onChange={
-                  /** Retains native edits in the tab's draft only. @returns Nothing. */ () => {
-                    setBorderEdited(true);
-                    refreshBorder(
-                      /** Invalidates the border projection. @param previous - Current revision. @returns New revision. */
-                      (previous) => previous + 1,
-                    );
-                  }
-                }
-              />
-            </section>
-          )}
-        </div>
-        <div className="writer-dialog-actions">
-          {style && (
-            <button
-              type="button"
-              onClick={
-                /** Clears the active template page to inherited values. @returns Nothing. */ () =>
-                  exchangeStyle("inherit")
-              }
-              disabled={tab === -1}
-            >
-              {localization.GetText("writer.style.reset-to-parent", "Reset to Parent")}
-            </button>
-          )}
-          <button type="button" className="mr-auto" onClick={reset}>
-            {localization.GetText("writer.character.reset", "Reset")}
-          </button>
-          <button type="button" onClick={cancel}>
-            {localization.GetText("writer.character.cancel", "Cancel")}
-          </button>
-          {style && (
-            <button type="submit" value="apply">
-              {localization.GetText("writer.style.apply", "Apply")}
-            </button>
-          )}
-          <button type="submit" className="writer-dialog-primary" value="ok">
-            {localization.GetText("writer.character.ok", "OK")}
-          </button>
-        </div>
+        {pages}
+        <WriterCharacterDialogActions
+          named={!!style}
+          canInherit={tab !== -1}
+          onReset={reset}
+          onCancel={cancel}
+          onInherit={inherit}
+          onApply={
+            /** Applies in place while preserving OK as the keyboard default. @returns Nothing. */
+            () => {
+              if (form.current?.reportValidity()) exchangeStyle("apply");
+            }
+          }
+        />
       </form>
     </dialog>
   );

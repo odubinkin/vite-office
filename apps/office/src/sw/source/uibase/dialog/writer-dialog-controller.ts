@@ -100,6 +100,37 @@ export interface WriterCharacterStyleTemplateRequest {
     reset: ReadonlySet<number>,
   ) => boolean;
 }
+/** Values exchanged by the named Paragraph style's General page. */
+export interface WriterParagraphStyleOrganizer {
+  readonly name: string;
+  readonly parent: string;
+  readonly next: string;
+  readonly autoUpdate: boolean;
+}
+
+/** Native Paragraph template owns its General links and effective format input independently of selection. */
+export interface WriterParagraphStyleTemplateRequest {
+  readonly organizer: WriterParagraphStyleOrganizer;
+  readonly nameEditable: boolean;
+  readonly parentEditable: boolean;
+  readonly parentNames: readonly string[];
+  readonly nextNames: readonly string[];
+  readonly pageStyleNames: readonly string[];
+  readonly getListStyleNames: () => readonly string[];
+  readonly editListStyle: (name: string) => WriterListStyleTemplateRequest | undefined;
+  readonly outlineLocked: boolean;
+  readonly initialInput: SfxItemSet;
+  readonly createInput: (
+    parent: string,
+    edits?: SfxItemSet,
+    reset?: ReadonlySet<number>,
+  ) => SfxItemSet;
+  readonly apply: (
+    organizer: WriterParagraphStyleOrganizer,
+    edits: SfxItemSet,
+    reset: ReadonlySet<number>,
+  ) => boolean;
+}
 /** Paragraph dialog request initialized by the text shell. */
 export interface WriterParagraphDialogRequest {
   readonly commandUrl: string;
@@ -153,6 +184,11 @@ export type WriterDialogRequest =
       kind: "character-style";
       commandUrl: string;
       template: WriterCharacterStyleTemplateRequest;
+    }>
+  | Readonly<{
+      kind: "paragraph-style";
+      commandUrl: string;
+      template: WriterParagraphStyleTemplateRequest;
     }>
   | Readonly<{ kind: "delete-comments"; commandUrl: string; author?: string }>
   | Readonly<{
@@ -340,6 +376,14 @@ export class WriterDialogController {
     template: WriterCharacterStyleTemplateRequest,
   ): Promise<void> {
     await this.controller.Request({ kind: "character-style", commandUrl, template });
+  }
+
+  /** Opens a named Paragraph template over its format collection. @param commandUrl - Original EditStyle command. @param template - Native dialog exchange. @returns Dialog lifetime. */
+  public async RequestParagraphStyleDialog(
+    commandUrl: string,
+    template: WriterParagraphStyleTemplateRequest,
+  ): Promise<void> {
+    await this.controller.Request({ kind: "paragraph-style", commandUrl, template });
   }
 
   /** Requests the original Writer Character dialog. @param commandUrl - Original slot. @param input - Borrowed native attributes. @param mode - Writer dialog mode. @param initialPage - Original tab ID, if supplied. @returns Owned output item set on acceptance. */

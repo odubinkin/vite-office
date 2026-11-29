@@ -182,6 +182,7 @@ describe("Writer attribute ownership" /** Groups SwAttrPool, SwAttrSet, and form
     );
     expect(node.GetParagraphAlignment()).toBe("center");
     node.ChgFormatColl(heading);
+    expect(node.GetNumRule()).toBe(writer.GetOutlineNumRule());
     expect(node.GetParagraphAlignment()).toBe("center");
     expect(node.SetAttr(new SvxAdjustItem(SvxAdjust.Right, RES_PARATR_ADJUST))).toBe(true);
     expect(node.SetAttr(new SvxAdjustItem(SvxAdjust.Right, RES_PARATR_ADJUST))).toBe(false);
@@ -194,6 +195,8 @@ describe("Writer attribute ownership" /** Groups SwAttrPool, SwAttrSet, and form
     expect(node.HasSwAttrSet()).toBe(false);
     expect(node.GetParagraphAlignment()).toBe("center");
     expect(node.ResetAttr(RES_PARATR_ADJUST)).toBe(false);
+    // Check empty direct-set ownership on an unnumbered paragraph.
+    node.ChgFormatColl(headingBase);
     expect(node.ResetAllAttr()).toBe(0);
     expect(node.SetAttr(new SfxItemSet(pool, WRITER_TEXT_NODE_WHICH_RANGES))).toBe(false);
     expect(node.HasSwAttrSet()).toBe(true);

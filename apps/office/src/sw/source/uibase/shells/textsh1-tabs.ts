@@ -6,6 +6,7 @@ import {
   XATTR_FILLUSESLIDEBACKGROUND,
 } from "../../../../svx/inc/xdef";
 import { getParagraphFillItems } from "../../core/attr/paragraph-fill";
+import type { SwDoc } from "../../core/doc/doc";
 import type { SwTextNode } from "../../core/txtnode/ndtxt";
 import { MIN_BORDER_DIST } from "../../../inc/swtypes";
 import { FN_NUMBER_NEWSTART, FN_NUMBER_NEWSTART_AT } from "../../../inc/cmdid";
@@ -123,12 +124,7 @@ export function createWriterParagraphDialogInput(shell: SwTextShell): SfxItemSet
     if (item) set.Put(item);
     else set.InvalidateItem(which);
   }
-  const borderInfo = new SvxBoxInfoItem(SID_ATTR_BORDER_INNER);
-  borderInfo.SetDist(true);
-  borderInfo.SetMinDist(true);
-  borderInfo.SetDefDist(MIN_BORDER_DIST);
-  borderInfo.SetValid(SvxBoxInfoItemValidFlags.DISABLE, true);
-  set.Put(borderInfo);
+  putParagraphDialogBorderContext(set);
   if (paragraph.GetNumRule() !== undefined) {
     set.Put(new SfxBoolItem(FN_NUMBER_NEWSTART, paragraph.IsListRestart()));
     const start = paragraph.HasAttrListRestartValue()
@@ -141,14 +137,34 @@ export function createWriterParagraphDialogInput(shell: SwTextShell): SfxItemSet
     lr.SetWhich(L);
     set.Put(lr);
   } else set.InvalidateItem(L);
-  const defaults = pool.GetUserOrPoolDefaultItem(T) as SvxTabStopItem;
-  set.Put(new SfxUInt16Item(D, GetTabDist(defaults) & 0xffff));
-  set.Put(new SfxUInt16Item(P, 0));
   const left =
     shell.GetUniformParagraphItem(
       /** Uses the original selection state before pool-default fallback. @param node - Real selected paragraph. @returns Native left item. */
       (node) => node.GetAttr(RES_MARGIN_TEXTLEFT) as SvxTextLeftMarginItem,
     ) ?? (pool.GetUserOrPoolDefaultItem(RES_MARGIN_TEXTLEFT) as SvxTextLeftMarginItem);
+  putParagraphDialogTabsContext(set, doc, left);
+  return set;
+}
+
+/** Adds the source paragraph border page context. @param set - Paragraph page input. @returns Nothing. */
+export function putParagraphDialogBorderContext(set: SfxItemSet): void {
+  const borderInfo = new SvxBoxInfoItem(SID_ATTR_BORDER_INNER);
+  borderInfo.SetDist(true);
+  borderInfo.SetMinDist(true);
+  borderInfo.SetDefDist(MIN_BORDER_DIST);
+  borderInfo.SetValid(SvxBoxInfoItemValidFlags.DISABLE, true);
+  set.Put(borderInfo, true);
+}
+
+/** Adds tab settings over the effective paragraph indent. @param set - Paragraph page input. @param doc - Current Writer document. @param left - Effective left margin. @returns Nothing. */
+export function putParagraphDialogTabsContext(
+  set: SfxItemSet,
+  doc: SwDoc,
+  left: SvxTextLeftMarginItem,
+): void {
+  const defaults = doc.GetAttrPool().GetUserOrPoolDefaultItem(T) as SvxTabStopItem;
+  set.Put(new SfxUInt16Item(D, GetTabDist(defaults) & 0xffff), true);
+  set.Put(new SfxUInt16Item(P, 0), true);
   set.Put(
     new SfxInt32Item(
       O,
@@ -156,6 +172,6 @@ export function createWriterParagraphDialogInput(shell: SwTextShell): SfxItemSet
         ? left.ResolveTextLeft(new SvxFontUnitMetrics())
         : 0,
     ),
+    true,
   );
-  return set;
 }

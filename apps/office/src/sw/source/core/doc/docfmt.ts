@@ -1,7 +1,12 @@
 /** @fileoverview Ports supported SwDoc paragraph collection reset/range and MoveLeftMargin operations from pinned sw/source/core/doc/docfmt.cxx. */
 
-import { SwUndoRenameCharFormat, SwUndoTextFormatCollDelete } from "../undo/SwUndoFmt";
+import {
+  SwUndoRenameCharFormat,
+  SwUndoRenameFormatColl,
+  SwUndoTextFormatCollDelete,
+} from "../undo/SwUndoFmt";
 import { SwFlyFrameFormat, type SwFrameFormat } from "../layout/atrfrm";
+import { RES_CHRFMT, RES_TXTFMTCOLL } from "../../../inc/hintids";
 import type { SwFormat } from "../attr/format";
 import { SwGetPoolIdFromName } from "../../../inc/SwGetPoolIdFromName";
 import { WRITER_CHARACTER_STYLE_POOL } from "../../../inc/poolfmt";
@@ -322,16 +327,20 @@ export function ResetAttrAtFormat(document: SwDoc, ids: readonly number[], forma
   } else history?.Dispose();
 }
 
-/** Original RenameFormat route for the represented Character format family. @param document - Actual owner. @param format - Target character format. @param name - Accepted new name. @param broadcast - Whether to broadcast the style-sheet change. @returns Nothing. */
+/** Original RenameFormat route for represented style families. @param document - Actual owner. @param format - Target format. @param name - Accepted new name. @param broadcast - Whether to broadcast the style-sheet change. @returns Nothing. */
 export function RenameFormat(
   document: SwDoc,
-  format: SwCharFormat,
+  format: SwFormat,
   name: string,
   broadcast = true,
 ): void {
   const undo = document.GetUndoManager();
-  if (undo.DoesUndo())
-    undo.AddUndoAction(new SwUndoRenameCharFormat(format.GetName(), name, document));
+  if (undo.DoesUndo()) {
+    if (format.Which() === RES_CHRFMT)
+      undo.AddUndoAction(new SwUndoRenameCharFormat(format.GetName(), name, document));
+    else if (format.Which() === RES_TXTFMTCOLL)
+      undo.AddUndoAction(new SwUndoRenameFormatColl(format.GetName(), name, document));
+  }
   format.SetFormatName(name);
   if (broadcast) document.NotifyModelChange({ kind: "format-inheritance-changed", formatId: name });
 }

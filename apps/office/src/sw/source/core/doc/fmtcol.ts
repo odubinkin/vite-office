@@ -140,6 +140,12 @@ export class SwTextFormatColl extends SwFormatColl {
     return super.ResetFormatAttr(which, last);
   }
 
+  /** Releases the direct list registration before destroying the format's attributes. @returns Nothing. */
+  public override DisposeModify(): void {
+    GetNumRuleForParagraphStyle(this)?.RemoveParagraphStyle(this);
+    super.DisposeModify();
+  }
+
   /** Returns the outline rule's zero-based level. @returns Attribute value minus one. */
   public GetAssignedOutlineStyleLevel(): number {
     return this.GetAttrOutlineLevel() - 1;

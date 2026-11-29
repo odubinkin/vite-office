@@ -415,12 +415,13 @@ export class SwUndoParagraphItem extends SwUndo {
   private readonly m_rDoc: SwDoc;
   private readonly m_nNode: number;
   private readonly beforeItem: SfxPoolItem | undefined;
-  private readonly afterItem: SfxPoolItem;
+  private readonly afterItem: SfxPoolItem | undefined;
+  private readonly which: number;
   /** Stores the direct item before and after a paragraph edit. @param paragraph - Target node. @param beforeItem - Previous direct item. @param afterItem - Replacement item. @param before - Prior cursor. @param after - Result cursor. */
   /** Handles Writer formatting state. @param paragraph - Input value. @param beforeItem - Input value. @param afterItem - Input value. @param before - Input value. @param after - Input value. @returns Callback result. */ public constructor(
     paragraph: SwTextNode,
     beforeItem: SfxPoolItem | undefined,
-    afterItem: SfxPoolItem,
+    afterItem: SfxPoolItem | undefined,
     before: SwUndoCursorState,
     after: SwUndoCursorState,
   ) {
@@ -428,12 +429,15 @@ export class SwUndoParagraphItem extends SwUndo {
     this.m_rDoc = paragraph.GetDoc();
     this.m_nNode = paragraph.GetIndex();
     this.beforeItem = beforeItem?.Clone() as SfxPoolItem | undefined;
-    this.afterItem = afterItem.Clone() as SfxPoolItem;
+    const which = afterItem?.Which() ?? beforeItem?.Which();
+    if (which === undefined) throw new Error("Expected a paragraph item to apply or reset.");
+    this.which = which;
+    this.afterItem = afterItem?.Clone() as SfxPoolItem | undefined;
   }
 
   /** Native unique old/new item destruction. @returns Nothing. */
   public override Dispose(): void {
-    this.afterItem.Dispose();
+    this.afterItem?.Dispose();
     this.beforeItem?.Dispose();
     super.Dispose();
   }
@@ -449,16 +453,18 @@ export class SwUndoParagraphItem extends SwUndo {
       context.GetDoc(),
       this.m_rDoc.GetNodes().at(this.m_nNode) as SwTextNode,
     );
-    if (this.beforeItem === undefined) node.ResetAttr(this.afterItem.Which());
+    if (this.beforeItem === undefined) node.ResetAttr(this.which);
     else node.SetAttr(this.beforeItem);
   }
 
   /** Applies the replacement item. @param context - Undo context. @returns Nothing. */
   protected override RedoImpl(context: SwUndoRedoContext): void {
-    GetUndoTextNode(
+    const node = GetUndoTextNode(
       context.GetDoc(),
       this.m_rDoc.GetNodes().at(this.m_nNode) as SwTextNode,
-    ).SetAttr(this.afterItem);
+    );
+    if (this.afterItem === undefined) node.ResetAttr(this.which);
+    else node.SetAttr(this.afterItem);
   }
 }
 

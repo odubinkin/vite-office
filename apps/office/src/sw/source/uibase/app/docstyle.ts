@@ -1,8 +1,21 @@
 /** @fileoverview Writer style item exchange and paragraph previews from sw/source/uibase/app/docstyle.cxx. */
-import { SID_ATTR_NUMBERING_RULE } from "../../../../editeng/inc/editids";
+import {
+  putParagraphDialogBorderContext,
+  putParagraphDialogTabsContext,
+} from "../shells/textsh1-tabs";
+import type { SvxTextLeftMarginItem } from "../../../../editeng/inc/lrspitem";
+import { getParagraphFillItems } from "../../core/attr/paragraph-fill";
+import {
+  SID_ATTR_TABSTOP_DEFAULTS,
+  SID_ATTR_TABSTOP_OFFSET,
+  SID_ATTR_NUMBERING_RULE,
+} from "../../../../editeng/inc/editids";
 import { SvxNumBulletItem } from "../../../../editeng/inc/numitem";
 import { SfxItemSet, SfxItemState } from "../../../../svl/source/items/itemset";
-import type { WriterCharacterStyleTemplateRequest } from "../dialog/writer-dialog-controller";
+import type {
+  WriterParagraphStyleTemplateRequest,
+  WriterCharacterStyleTemplateRequest,
+} from "../dialog/writer-dialog-controller";
 import { RenameFormat, ResetAttrAtFormat } from "../../core/doc/docfmt";
 import { ConvertAttrCharToGen, ConvertAttrGenToChar } from "../utlui/uitool";
 import { SID_ATTR_BORDER_INNER } from "../../../../svx/inc/svxids";
@@ -11,8 +24,14 @@ import {
   SvxBoxInfoItemValidFlags,
 } from "../../../../editeng/source/items/frmitems";
 import type { SwFormat } from "../../core/attr/format";
-import { RES_CONDTXTFMTCOLL, WRITER_CHARACTER_WHICH_RANGES } from "../../../inc/hintids";
+import {
+  RES_CONDTXTFMTCOLL,
+  RES_MARGIN_TEXTLEFT,
+  RES_PARATR_NUMRULE,
+  WRITER_CHARACTER_WHICH_RANGES,
+} from "../../../inc/hintids";
 import type { SwDoc } from "../../core/doc/doc";
+import type { SwNumRuleItem } from "../../core/para/paratr";
 import { SwNumRule } from "../../core/doc/number";
 import { SwGetPoolIdFromName } from "../../../inc/SwGetPoolIdFromName";
 import { SwStyleNameMapper } from "../../core/doc/SwStyleNameMapper";
@@ -481,30 +500,164 @@ export function editCharacterStyle(
         !style.SetDerivedFrom(nextParentFormat)
       )
         return false;
-      const undo = doc.GetUndoManager();
       if (nameEditable && next !== style.GetName()) RenameFormat(doc, style, next);
-      edits.ClearItem(SID_ATTR_BORDER_INNER);
-      ConvertAttrGenToChar(edits, style.GetAttrSet());
-      const changed = [...edits.entries()].some(
-        /** Uses original direct values when checking whether a dialog edit changes the owner. @param item - Edited value. @returns Whether the style needs the item. */
-        (item) => !style.GetAttrSet().GetItemIfSet(item.Which(), false)?.equals(item),
-      );
-      if (changed || reset.size > 0) {
-        undo.StartUndo("Change Style Attributes");
-        try {
-          ResetAttrAtFormat(
-            doc,
-            [...reset].filter(
-              /** Resets inherited items unless they were subsequently edited. @param which - Candidate WhichId. @returns Admission. */
-              (which) => edits.GetItemState(which, false) !== SfxItemState.SET,
-            ),
-            style,
-          );
-          if (changed) doc.ChgFormat(style, edits);
-        } finally {
-          undo.EndUndo();
-        }
+      applyStyleFormatItems(doc, style, edits, reset);
+      doc.GetDocumentStateManager().SetModified();
+      return true;
+    },
+  };
+}
+
+/** Exchanges only accepted WhichIds with the live Writer style, bundling direct resets and puts. @param doc - Document. @param style - Native format. @param edits - Accepted dialog delta. @param reset - Items explicitly cleared. @returns Nothing. */
+function applyStyleFormatItems(
+  doc: SwDoc,
+  style: SwFormat,
+  edits: SfxItemSet,
+  reset: ReadonlySet<number>,
+): void {
+  const native = new SfxItemSet(doc.GetAttrPool(), style.GetAttrSet().GetRanges());
+  native.PutSet(edits);
+  ConvertAttrGenToChar(native, style.GetAttrSet());
+  const changed = [...native.entries()].some(
+    /** Compares with the direct value, including absence. @param item - Edited item. @returns Whether to write. */
+    (item) => !style.GetAttrSet().GetItemIfSet(item.Which(), false)?.equals(item),
+  );
+  const cleared = [...reset].filter(
+    /** Excludes fields edited again after a reset. @param which - Native WhichId. @returns Whether to clear. */
+    (which) => native.GetItemState(which, false) !== SfxItemState.SET,
+  );
+  try {
+    if (!changed && !cleared.length) return;
+    const undo = doc.GetUndoManager();
+    undo.StartUndo("Change Style Attributes");
+    try {
+      ResetAttrAtFormat(doc, cleared, style);
+      if (changed) doc.ChgFormat(style, native);
+    } finally {
+      undo.EndUndo();
+    }
+  } finally {
+    native.Dispose();
+  }
+}
+
+/** Opens the Paragraph template over the native format collection and available relationships. @param doc - Document. @param name - Exact style name. @param context - Shell-owned chooser context. @param canEdit - Active graph write admission. @returns Named Paragraph template. */
+export function editParagraphStyle(
+  doc: SwDoc,
+  name: string,
+  context: Pick<WriterParagraphStyleTemplateRequest, "pageStyleNames" | "editListStyle">,
+  canEdit: () => boolean,
+): WriterParagraphStyleTemplateRequest | undefined {
+  const id = findParagraphStyle(doc, name);
+  if (!id) return undefined;
+  const style = doc.GetTextFormatColl(id);
+  const root = doc.GetDfltTextFormatColl();
+  const poolNames = new Set(
+    WRITER_AVAILABLE_PARAGRAPH_STYLE_POOL.map(
+      /** Keeps every recognized built-in UI name reserved. @param entry - Pool definition. @returns UI name. */
+      (entry) => SwStyleNameMapper.GetUIName(entry.poolId, entry.name),
+    ),
+  );
+  const names = new Set(poolNames);
+  const parentNames = new Set(poolNames);
+  for (const candidate of doc.GetTextFormatColls()) {
+    const candidateName = candidate.GetName();
+    names.add(candidateName);
+    let ancestor: SwFormat | undefined = candidate;
+    while (ancestor && ancestor !== style) ancestor = ancestor.DerivedFrom();
+    if (ancestor) parentNames.delete(candidateName);
+    else parentNames.add(candidateName);
+  }
+  parentNames.delete(name);
+  const compare = new Intl.Collator(doc.GetLocale()).compare;
+  const nameEditable = style !== root && IsPoolUserFormat(style.GetPoolFormatId());
+  const parentEditable = style.DerivedFrom() !== undefined;
+  const organizer = {
+    name,
+    parent: style.DerivedFrom()?.GetName() ?? "",
+    next: style.GetNextTextFormatColl().GetName(),
+    autoUpdate: style.IsAutoUpdateOnDirectFormat(),
+  };
+
+  /** Builds effective editing items without changing a direct style or the document selection. @param parent - Pending parent. @param edits - Changes from visited dialog pages. @param reset - Explicit inherited WhichIds. @returns Owned snapshot. */
+  function createInput(
+    parent: string,
+    edits?: SfxItemSet,
+    reset?: ReadonlySet<number>,
+  ): SfxItemSet {
+    const input = new SfxItemSet(doc.GetAttrPool(), style.GetAttrSet().GetRanges());
+    input.MergeRange(SID_ATTR_TABSTOP_DEFAULTS, SID_ATTR_TABSTOP_OFFSET);
+    input.MergeRange(SID_ATTR_BORDER_INNER, SID_ATTR_BORDER_INNER);
+    const inherited = parent
+      ? getStyleListPreviewItemSet(doc, Family.Para, parent)
+      : parentEditable
+        ? flattenSwFormatForPreview(root)
+        : undefined;
+    if (inherited) {
+      input.PutSet(inherited);
+      inherited.Dispose();
+    }
+    for (const item of style.GetAttrSet().entries()) if (!reset?.has(item.Which())) input.Put(item);
+    ConvertAttrCharToGen(input);
+    if (edits) input.PutSet(edits);
+    const fill = getParagraphFillItems(input);
+    input.Put(fill.style);
+    input.Put(fill.color);
+    input.Put(fill.transparency);
+    putParagraphDialogBorderContext(input);
+    putParagraphDialogTabsContext(
+      input,
+      doc,
+      input.Get(RES_MARGIN_TEXTLEFT) as SvxTextLeftMarginItem,
+    );
+    return input;
+  }
+
+  return {
+    ...context,
+    organizer,
+    nameEditable,
+    parentEditable,
+    parentNames: [...parentNames].sort(compare),
+    nextNames: [...names].sort(compare),
+    getListStyleNames:
+      /** Refreshes names after a nested List template edit. @returns Current list style names. */
+      () => GetParagraphListStyleNames(doc),
+    outlineLocked: style.IsAssignedToListLevelOfOutlineStyle(),
+    initialInput: createInput(organizer.parent),
+    createInput,
+    /** Applies the original style links and format changes, skipping stale requests. @param next - Accepted General values. @param edits - Native page deltas. @param reset - Direct items to remove. @returns Whether accepted. */
+    apply: (next, edits, reset) => {
+      if (!canEdit() || doc.FindTextFormatColl(id) !== style) return false;
+      const currentName = style.GetName();
+      if (
+        next.name !== currentName &&
+        (!nameEditable ||
+          !next.name ||
+          poolNames.has(next.name) ||
+          doc.FindTextFormatCollByName(next.name))
+      )
+        return false;
+      const parentId =
+        next.parent && parentNames.has(next.parent)
+          ? findParagraphStyle(doc, next.parent)
+          : undefined;
+      if (next.parent && !parentId && next.parent !== style.DerivedFrom()?.GetName()) return false;
+      const followId =
+        next.next === currentName || next.next === next.name || !next.next
+          ? id
+          : findParagraphStyle(doc, next.next);
+      if (!followId) return false;
+      const list = edits.GetItemIfSet(RES_PARATR_NUMRULE, false) as SwNumRuleItem | undefined;
+      if (list?.GetValue() && !GetNumRuleFromPool(doc, list.GetValue())) return false;
+      if (parentEditable && next.parent !== style.DerivedFrom()?.GetName()) {
+        const parent = parentId ? doc.GetTextFormatColl(parentId) : root;
+        if (parent !== style.DerivedFrom() && !style.SetDerivedFrom(parent)) return false;
       }
+      if (next.name !== currentName) RenameFormat(doc, style, next.name);
+      style.SetNextTextFormatColl(doc.GetTextFormatColl(followId));
+      style.SetAutoUpdateOnDirectFormat(next.autoUpdate);
+      applyStyleFormatItems(doc, style, edits, reset);
       doc.GetDocumentStateManager().SetModified();
       return true;
     },

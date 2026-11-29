@@ -4,7 +4,7 @@ title: "Edit named Writer paragraph style templates"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 10
 origin:
   system: "manual"
 depends_on: []
@@ -17,10 +17,10 @@ plan_approval:
   updated_by: "ORCHESTRATOR"
   note: null
 verification:
-  state: "pending"
-  updated_at: null
-  updated_by: null
-  note: null
+  state: "ok"
+  updated_at: "2026-11-29T11:36:31.410Z"
+  updated_by: "CODER"
+  note: "144 targeted Writer tests and 19 distinct Chromium scenarios passed across the initial runs and focused corrections. Includes tdf154543 and tdf115871 ports, production build, lint, registry and source checks."
   attempts: 0
 commit: null
 comments:
@@ -35,8 +35,14 @@ events:
     from: "TODO"
     to: "DOING"
     note: "Start: continue direct-mode task in current checkout."
+  -
+    type: "verify"
+    at: "2026-11-29T11:36:31.410Z"
+    author: "CODER"
+    state: "ok"
+    note: "144 targeted Writer tests and 19 distinct Chromium scenarios passed across the initial runs and focused corrections. Includes tdf154543 and tdf115871 ports, production build, lint, registry and source checks."
 doc_version: 3
-doc_updated_at: "2026-11-29T11:15:09.511Z"
+doc_updated_at: "2026-11-29T11:36:31.463Z"
 doc_updated_by: "CODER"
 description: "Connect SID_STYLE_EDIT for Paragraph Styles to the physical format collection and upstream template pages. Carry organizer name, parent, next style, automatic update and draft item exchange through Apply, Reset, Reset to Parent, OK and Cancel. Reuse existing native formatting pages and contracts and verify document clients, follow-style behavior and history."
 sections:
@@ -46,9 +52,63 @@ sections:
   Verify Steps: "Run focused Writer paragraph, named style, character and format-history tests, Office build, and targeted Chromium settings and Styles scenarios. Verify changing effective style attributes on existing text, following style on Enter, reparenting, Apply, Reset to Parent, cancellation, undo and direct-format isolation. Run touched-source and registry checks."
   Verification: |-
     <!-- BEGIN VERIFICATION RESULTS -->
+    ### 2026-11-29T11:36:31.410Z — VERIFY — ok
+
+    By: CODER
+
+    Note: 144 targeted Writer tests and 19 distinct Chromium scenarios passed across the initial runs and focused corrections. Includes tdf154543 and tdf115871 ports, production build, lint, registry and source checks.
+    Attempts: 0
+
+    VerifyStepsRef: doc_version=3, doc_updated_at=2026-11-29T11:36:30.784Z, excerpt_hash=sha256:a3cf39c1999a36b4a0538374ae788af8cbcb7a0f9c4d979b456537bbfdecf374
+
+    Details:
+
+    BlueprintSnapshotRef:
+    - state: current
+    - path: /Users/odubinkin/Projects/vite-office-writer/.agentplane/tasks/202611291114-8RB7KJ/blueprint/resolved-snapshot.json
+    - old_digest: 54ec541d83c424c5df8cb636a4f903f36148bf36d7f734e9fd4a26c039b4ca84
+    - current_digest: 54ec541d83c424c5df8cb636a4f903f36148bf36d7f734e9fd4a26c039b4ca84
+    - route_changed: no
+    - safe_command: agentplane blueprint snapshot 202611291114-8RB7KJ
+
+    DecisionContextRef:
+    - operator_action: run_exact_argv
+    - can_execute_now: true
+    - safe_command: agentplane task verify-show 202611291114-8RB7KJ
+    - diagnostic_command: none
+    - source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+    - freshness: route=computed_local remote=remote_skipped
+    - repeat_allowed: false
+    - repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+    - risks: none
+
     <!-- END VERIFICATION RESULTS -->
   Rollback Plan: "Revert only this task's implementation and keep existing sidebar and direct paragraph commands."
-  Findings: ""
+  Findings: |-
+    - Command: `npm run test:writer -- src/sw/source/uibase/app/docst.test.ts src/sw/source/uibase/app/docstyle-preview.test.ts src/sw/browser/presentation/WriterParagraphDialog.test.tsx src/sw/browser/presentation/WriterParagraphAreaDialog.test.tsx src/sw/browser/presentation/native-character-effects-controls.test.tsx src/sw/source/uibase/shells/native-tab-page-acceptance.test.ts src/sw/source/core/undo/native-format-parent-history.test.ts src/sw/source/core/doc/native-outline-movement.test.ts src/sw/source/core/doc/writer-attributes.test.ts --maxWorkers 2`.
+    - Result: pass.
+    - Evidence: 143 passed in the first nine-file run. Its sole stale attribute fixture was updated for the original Heading outline rule and passed its focused 13-test rerun.
+    - Scope: named paragraph and character item exchange, current-style EditStyle dispatch, original format identity, following style, automatic update through Paragraph, and rename/attribute history.
+
+    - Command: `npm run build --workspace @vite-office/office`.
+    - Result: pass.
+    - Evidence: TypeScript and Vite production build succeeded.
+    - Scope: Office runtime, paragraph template, and reused Character pages.
+
+    - Command: `node_modules/.bin/playwright test -c output/playwright/writer-inline-frame.config.ts writer-sidebar-deck.spec.ts writer-sidebar-panel.spec.ts writer-paragraph-area.spec.ts --project writer --workers 1`.
+    - Result: pass.
+    - Evidence: 18 Chromium cases passed in the three-file run, including the tdf154543 and tdf115871 ports. Its sole outdated list removal expectation was aligned with the original inherited outline fallback and verified in the named case rerun.
+    - Retry: `node_modules/.bin/playwright test -c output/playwright/writer-inline-frame.config.ts writer-sidebar-deck.spec.ts --project writer --workers 1 -g 'opens the Styles deck from both original menus'`.
+    - Scope: live Apply on existing headings, reset and cancel, Next style on Enter, and direct formatting regressions.
+
+    - Command: `npm run check:docs`, changed-source ESLint, `npm run check:file-size`, `npm run check:source-tree`, `npm run check:dependencies`, `npm run check:source-provenance`, and `git diff --check`.
+    - Result: pass.
+    - Evidence: Registry, source tree, dependency, documentation, lint and diff checks.
+    - Scope: changed Writer source and new browser adaptation records.
+
+    Native parent, follow and auto-update history are recorded in WRITER-812 and WRITER-813. This task connects currently represented default paragraph formatting, General name, inheritance, next style, and the direct Paragraph dialog's automatic-update path. Drop Caps, conditional styles and optional Asian template pages, category controls, the remaining auto-update entry points and file-format persistence of that flag require additional work. The full suite was omitted per user direction.
+
+    The pool now attaches the native outline rule to assigned non-HTML heading formats. Preview disposal releases its temporary list-style registration, and removing a direct list from a heading exposes the inherited outline rule as in SwDoc::DelNumRules.
 id_source: "generated"
 ---
 ## Summary
@@ -70,6 +130,36 @@ Run focused Writer paragraph, named style, character and format-history tests, O
 ## Verification
 
 <!-- BEGIN VERIFICATION RESULTS -->
+### 2026-11-29T11:36:31.410Z — VERIFY — ok
+
+By: CODER
+
+Note: 144 targeted Writer tests and 19 distinct Chromium scenarios passed across the initial runs and focused corrections. Includes tdf154543 and tdf115871 ports, production build, lint, registry and source checks.
+Attempts: 0
+
+VerifyStepsRef: doc_version=3, doc_updated_at=2026-11-29T11:36:30.784Z, excerpt_hash=sha256:a3cf39c1999a36b4a0538374ae788af8cbcb7a0f9c4d979b456537bbfdecf374
+
+Details:
+
+BlueprintSnapshotRef:
+- state: current
+- path: /Users/odubinkin/Projects/vite-office-writer/.agentplane/tasks/202611291114-8RB7KJ/blueprint/resolved-snapshot.json
+- old_digest: 54ec541d83c424c5df8cb636a4f903f36148bf36d7f734e9fd4a26c039b4ca84
+- current_digest: 54ec541d83c424c5df8cb636a4f903f36148bf36d7f734e9fd4a26c039b4ca84
+- route_changed: no
+- safe_command: agentplane blueprint snapshot 202611291114-8RB7KJ
+
+DecisionContextRef:
+- operator_action: run_exact_argv
+- can_execute_now: true
+- safe_command: agentplane task verify-show 202611291114-8RB7KJ
+- diagnostic_command: none
+- source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+- freshness: route=computed_local remote=remote_skipped
+- repeat_allowed: false
+- repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+- risks: none
+
 <!-- END VERIFICATION RESULTS -->
 
 ## Rollback Plan
@@ -77,3 +167,28 @@ Run focused Writer paragraph, named style, character and format-history tests, O
 Revert only this task's implementation and keep existing sidebar and direct paragraph commands.
 
 ## Findings
+
+- Command: `npm run test:writer -- src/sw/source/uibase/app/docst.test.ts src/sw/source/uibase/app/docstyle-preview.test.ts src/sw/browser/presentation/WriterParagraphDialog.test.tsx src/sw/browser/presentation/WriterParagraphAreaDialog.test.tsx src/sw/browser/presentation/native-character-effects-controls.test.tsx src/sw/source/uibase/shells/native-tab-page-acceptance.test.ts src/sw/source/core/undo/native-format-parent-history.test.ts src/sw/source/core/doc/native-outline-movement.test.ts src/sw/source/core/doc/writer-attributes.test.ts --maxWorkers 2`.
+- Result: pass.
+- Evidence: 143 passed in the first nine-file run. Its sole stale attribute fixture was updated for the original Heading outline rule and passed its focused 13-test rerun.
+- Scope: named paragraph and character item exchange, current-style EditStyle dispatch, original format identity, following style, automatic update through Paragraph, and rename/attribute history.
+
+- Command: `npm run build --workspace @vite-office/office`.
+- Result: pass.
+- Evidence: TypeScript and Vite production build succeeded.
+- Scope: Office runtime, paragraph template, and reused Character pages.
+
+- Command: `node_modules/.bin/playwright test -c output/playwright/writer-inline-frame.config.ts writer-sidebar-deck.spec.ts writer-sidebar-panel.spec.ts writer-paragraph-area.spec.ts --project writer --workers 1`.
+- Result: pass.
+- Evidence: 18 Chromium cases passed in the three-file run, including the tdf154543 and tdf115871 ports. Its sole outdated list removal expectation was aligned with the original inherited outline fallback and verified in the named case rerun.
+- Retry: `node_modules/.bin/playwright test -c output/playwright/writer-inline-frame.config.ts writer-sidebar-deck.spec.ts --project writer --workers 1 -g 'opens the Styles deck from both original menus'`.
+- Scope: live Apply on existing headings, reset and cancel, Next style on Enter, and direct formatting regressions.
+
+- Command: `npm run check:docs`, changed-source ESLint, `npm run check:file-size`, `npm run check:source-tree`, `npm run check:dependencies`, `npm run check:source-provenance`, and `git diff --check`.
+- Result: pass.
+- Evidence: Registry, source tree, dependency, documentation, lint and diff checks.
+- Scope: changed Writer source and new browser adaptation records.
+
+Native parent, follow and auto-update history are recorded in WRITER-812 and WRITER-813. This task connects currently represented default paragraph formatting, General name, inheritance, next style, and the direct Paragraph dialog's automatic-update path. Drop Caps, conditional styles and optional Asian template pages, category controls, the remaining auto-update entry points and file-format persistence of that flag require additional work. The full suite was omitted per user direction.
+
+The pool now attaches the native outline rule to assigned non-HTML heading formats. Preview disposal releases its temporary list-style registration, and removing a direct list from a heading exposes the inherited outline rule as in SwDoc::DelNumRules.

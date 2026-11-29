@@ -19,6 +19,7 @@ import { WriterListStyleDialog } from "./WriterListStyleDialog";
 import { WriterPageStyleDialog } from "./WriterPageStyleDialog";
 
 import { WRITER_COMMAND_IDS } from "../../uiconfig/swriter/menubar/menubar-commands";
+import { WriterParagraphStyleDialog } from "./WriterParagraphStyleDialog";
 import { WriterCharacterStyleDialog } from "./WriterCharacterStyleDialog";
 import { WriterCharacterDialog } from "./WriterCharacterDialog";
 
@@ -45,6 +46,8 @@ export function WriterDialogPresenter({
   const characterRequest = request?.request.kind === "character" ? request.request : undefined;
   const characterStyleRequest =
     request?.request.kind === "character-style" ? request.request : undefined;
+  const paragraphStyleRequest =
+    request?.request.kind === "paragraph-style" ? request.request : undefined;
   return (
     <>
       {request?.request.kind !== "new-style" ? null : (
@@ -175,6 +178,24 @@ export function WriterDialogPresenter({
                 characterRequest.commandUrl === WRITER_COMMAND_IDS.formatAllNotes
               )
                 focusDocument();
+            }
+          }
+        />
+      )}
+      {!request || !paragraphStyleRequest ? null : (
+        <WriterParagraphStyleDialog
+          key={request.id}
+          id={request.id}
+          template={paragraphStyleRequest.template}
+          unit={unit}
+          onClose={
+            /** Resolves the corresponding named Paragraph style request. @param accepted - Whether accepted. @returns Nothing. */
+            (accepted) => {
+              if (accepted)
+                controller.Complete(request.id, {
+                  name: paragraphStyleRequest.template.organizer.name,
+                });
+              else controller.Cancel(request.id);
             }
           }
         />

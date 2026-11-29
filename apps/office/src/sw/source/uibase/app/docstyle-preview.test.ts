@@ -18,7 +18,13 @@ import {
   SvxWeightItem,
   SvxFontItem,
 } from "../../../../editeng/source/items/textitem";
-import { RES_CHRATR_FONT, RES_CHRATR_FONTSIZE, RES_CHRATR_WEIGHT } from "../../../inc/hintids";
+import type { SwNumRuleItem } from "../../core/para/paratr";
+import {
+  RES_CHRATR_FONT,
+  RES_CHRATR_FONTSIZE,
+  RES_CHRATR_WEIGHT,
+  RES_PARATR_NUMRULE,
+} from "../../../inc/hintids";
 import { FontWeight } from "../../../../tools/inc/fontenum";
 import { Font } from "../../../../vcl/source/font/font";
 import {
@@ -102,11 +108,15 @@ it("temporarily resolves unused builtin ancestry and follow styles without publi
   const undo = doc.GetUndoManager(),
     undoCount = undo.GetUndoActionCount(),
     redoCount = undo.GetRedoActionCount();
+  const outline = doc.GetOutlineNumRule();
+  const outlineClients = outline.GetParagraphStyleListSize();
   const preview = getParagraphStyleItemSetForPreview(doc, "heading-1");
   expect((preview?.Get(RES_CHRATR_FONTSIZE) as SvxFontHeightItem).GetHeight()).toBe(360);
   expect((preview?.Get(RES_CHRATR_WEIGHT) as SvxWeightItem).GetWeight()).toBe(
     FontWeight.WEIGHT_BOLD,
   );
+  expect((preview?.Get(RES_PARATR_NUMRULE) as SwNumRuleItem).GetValue()).toBe(outline.GetName());
+  expect(outline.GetParagraphStyleListSize()).toBe(outlineClients);
   expect(preview?.GetParent()).toBeUndefined();
   expect(doc.FindTextFormatColl("heading-1")).toBeUndefined();
   expect(doc.GetTextFormatColls()).toEqual(before);

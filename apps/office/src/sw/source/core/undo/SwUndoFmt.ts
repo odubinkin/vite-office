@@ -210,16 +210,20 @@ export class SwUndoNumruleRename extends SwUndo {
   }
 }
 
-/** Original name-based undo for a character style rename. */
-export class SwUndoRenameCharFormat extends SwUndo {
-  /** Retains original names and their document. @param previous - Old name. @param next - New name. @param document - Writer owner. @returns Action. */
-  constructor(
+/** Original name-based undo shared by Writer format families. */
+abstract class SwUndoRenameFormat extends SwUndo {
+  /** Retains original names and their document. @param comment - Native history title. @param previous - Old name. @param next - New name. @param document - Writer owner. @returns Action. */
+  protected constructor(
+    comment: string,
     private readonly previous: string,
     private readonly next: string,
-    private readonly document: SwDoc,
+    protected readonly document: SwDoc,
   ) {
-    super("Rename character style: $1 $2 $3");
+    super(comment);
   }
+
+  /** Resolves an active format by name in the action's own family. @param name - Current style name. @returns Matching document format. */
+  protected abstract Find(name: string): SwFormat | undefined;
 
   /** Projects the original rename comment arguments. @returns History rewriter. */
   protected override GetRewriter(): SwRewriter {
@@ -230,15 +234,41 @@ export class SwUndoRenameCharFormat extends SwUndo {
     return rewriter;
   }
 
-  /** Restores the old name on the native character style. @returns Nothing. */
+  /** Restores the old name on the native style. @returns Nothing. */
   protected override UndoImpl(): void {
-    const style = this.document.FindCharFormatByName(this.next);
+    const style = this.Find(this.next);
     if (style) RenameFormat(this.document, style, this.previous, true);
   }
 
-  /** Restores the new name on the native character style. @returns Nothing. */
+  /** Restores the new name on the native style. @returns Nothing. */
   protected override RedoImpl(): void {
-    const style = this.document.FindCharFormatByName(this.previous);
+    const style = this.Find(this.previous);
     if (style) RenameFormat(this.document, style, this.next, true);
+  }
+}
+
+/** Name-based history for the Character family. */
+export class SwUndoRenameCharFormat extends SwUndoRenameFormat {
+  /** Captures a Character style rename. @param previous - Original name. @param next - New name. @param document - Current owner. @returns Action. */
+  constructor(previous: string, next: string, document: SwDoc) {
+    super("Rename character style: $1 $2 $3", previous, next, document);
+  }
+
+  /** Looks up the character format during replay. @param name - Current style name. @returns Character style. */
+  protected override Find(name: string): SwFormat | undefined {
+    return this.document.FindCharFormatByName(name);
+  }
+}
+
+/** Name-based history for the Paragraph family. */
+export class SwUndoRenameFormatColl extends SwUndoRenameFormat {
+  /** Captures a Paragraph style rename. @param previous - Original name. @param next - New name. @param document - Current owner. @returns Action. */
+  constructor(previous: string, next: string, document: SwDoc) {
+    super("Rename paragraph style: $1 $2 $3", previous, next, document);
+  }
+
+  /** Looks up the paragraph collection during replay. @param name - Current style name. @returns Paragraph style. */
+  protected override Find(name: string): SwFormat | undefined {
+    return this.document.FindTextFormatCollByName(name);
   }
 }

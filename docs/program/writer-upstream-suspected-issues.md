@@ -6907,3 +6907,14 @@ page.
 - [Original style-sheet parent exchange](../../vendor/libreoffice-reference/sw/source/uibase/app/docstyle.cxx#L1601)
 - [Original name undo registration](../../vendor/libreoffice-reference/sw/source/core/doc/docfmt.cxx#L1972)
 - [Original attribute reset history](../../vendor/libreoffice-reference/sw/source/core/doc/docfmt.cxx#L519)
+
+### WRITER-813 — Paragraph style Next style and automatic update have no separate undo action
+
+The Paragraph style organizer sets the next collection directly in
+`SwDocStyleSheet::SetFollow`. The automatic-update flag is set directly inside
+the style item application. Undo records direct formatting changes in this
+path, while these two General-page settings remain applied. The Writer
+paragraph template follows that history behavior.
+
+- [Original follow-style exchange](../../vendor/libreoffice-reference/sw/source/uibase/app/docstyle.cxx#L1652)
+- [Original automatic-update flag assignment](../../vendor/libreoffice-reference/sw/source/uibase/app/docstyle.cxx#L1939)

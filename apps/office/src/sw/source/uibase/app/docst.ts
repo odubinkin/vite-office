@@ -3,6 +3,7 @@ import { findCharacterStyle } from "../../core/doc/docfmt";
 import { GetParagraphListStyleNames } from "../../core/doc/poolfmt-num";
 import {
   editCharacterStyle,
+  editParagraphStyle,
   findFrameStyle,
   findParagraphStyle,
   findStyleOwner,
@@ -359,21 +360,47 @@ export function createWriterDocStyleInterface(): SfxInterface<SwDocShell> {
 /** Opens represented named style dialogs using SID_STYLE_EDIT and SID_STYLE_FAMILY. @param owner - Document shell. @param request - Original caller-owned slot request. @returns Dialog lifetime. */
 function execEditStyle(owner: SwDocShell, request: SfxRequest): Promise<void> | undefined {
   const shell = owner.GetWrtShell();
-  const name = readArgument(request, SID_STYLE_EDIT, "Param");
-  if (!shell || shell.GetViewOptions().IsReadonly() || typeof name !== "string" || !name) return;
+  if (!shell || shell.GetViewOptions().IsReadonly()) return;
+  const view = shell.GetView();
+  const requested = readArgument(request, SID_STYLE_EDIT, "Param");
+  const name =
+    request.GetArgs().length === 0 && !view.GetPostItMgr().GetActiveField()
+      ? shell.GetActiveParagraph().GetTextFormatColl().GetName()
+      : requested;
+  if (typeof name !== "string" || !name) return;
+  if (requested === undefined) request.AppendItem(new SfxStringItem(SID_STYLE_EDIT, name));
   const family = readStyleFamily(request);
   const doc = owner.GetDoc();
-  const view = shell.GetView();
-  if (family === namedFamilies.CharacterStyles) {
-    const template = editCharacterStyle(
+  const canEdit =
+    /** Rechecks that the initiating document and shell are still writable. @returns Whether to accept edits. */
+    () =>
+      owner.GetDoc() === doc &&
+      owner.GetWrtShell() === shell &&
+      !shell.GetViewOptions().IsReadonly();
+  if (family === paragraphFamily) {
+    const template = editParagraphStyle(
       doc,
       name,
-      /** Rechecks that the original graph is writable when the modal applies. @returns Whether the target remains editable. */
-      () =>
-        owner.GetDoc() === doc &&
-        owner.GetWrtShell() === shell &&
-        !shell.GetViewOptions().IsReadonly(),
+      {
+        pageStyleNames: shell.GetTextShell().GetPageStyleNames(),
+        editListStyle:
+          /** Opens the chosen List style template. @param list - Current List style. @returns Nested request. */
+          (list) => (canEdit() ? editListStyle(doc, list) : undefined),
+      },
+      canEdit,
     );
+    if (!template) return;
+    request.Done();
+    return view
+      .GetDialogController()
+      .RequestParagraphStyleDialog(WRITER_COMMAND_IDS.editStyle, template)
+      .finally(
+        /** Releases the request-owned item set. @returns Nothing. */
+        () => template.initialInput.Dispose(),
+      );
+  }
+  if (family === namedFamilies.CharacterStyles) {
+    const template = editCharacterStyle(doc, name, canEdit);
     if (!template) return;
     request.Done();
     return view

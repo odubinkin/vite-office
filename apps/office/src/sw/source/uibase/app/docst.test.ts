@@ -12,6 +12,7 @@ import { createWriterDocument } from "../../core/doc/doc";
 import { KEY_MOD1, KEY_SHIFT } from "../../../../vcl/keycodes";
 import { FontItalic } from "../../../../tools/inc/fontenum";
 import { SvxFontHeightItem, type SvxPostureItem } from "../../../../editeng/source/items/textitem";
+import type { SvxULSpaceItem } from "../../../../editeng/inc/ulspitem";
 import { SfxItemSet } from "../../../../svl/source/items/itemset";
 import {
   RES_BREAK,
@@ -19,6 +20,7 @@ import {
   RES_CHRATR_FONTSIZE,
   RES_PAGEDESC,
   RES_TXTATR_CHARFMT,
+  RES_UL_SPACE,
 } from "../../../inc/hintids";
 import { SwLineNumberInfo } from "../../../inc/lineinfo";
 import { SwFormatPageDesc } from "../../core/attr/fmtpdsc";
@@ -872,4 +874,95 @@ it("edits a named Character style without changing the cursor's style, with rena
   expect(named.DerivedFrom()).toBe(parent);
   expect(shell.Redo()).toBe(true);
   expect(doc.FindCharFormatByName("Renamed character")).toBe(named);
+});
+
+it("edits the named paragraph owner with a follow style, cancel and native attribute history", /** Checks the immutable style identity, inherited effective values and selection isolation. @returns Completion. */ async () => {
+  const { owner, view, dispatch, shell } = fixture();
+  const doc = owner.GetDoc();
+  const root = doc.GetDfltTextFormatColl();
+  const parent = doc.MakeTextFormatColl("Template parent", root);
+  parent.SetFormatAttr(new SvxFontHeightItem(360, 100, RES_CHRATR_FONTSIZE));
+  const named = doc.MakeTextFormatColl("Template edit", root);
+  const dialogs = view.GetDialogController();
+  const command = dispatch.Execute(".uno:EditStyle", { Param: named.GetName(), Family: 2 });
+  const pending = dialogs.GetSnapshot();
+  if (pending?.request.kind !== "paragraph-style") throw new Error("Missing paragraph template.");
+  const template = pending.request.template;
+  const draft = template.createInput(parent.GetName());
+  expect((draft.Get(RES_CHRATR_FONTSIZE) as SvxFontHeightItem).GetHeight()).toBe(360);
+  expect(named.DerivedFrom()).toBe(root);
+  const changes = new SfxItemSet(draft.GetPool(), draft.GetRanges());
+  draft.Dispose();
+  changes.Put(new SvxFontHeightItem(520, 100, RES_CHRATR_FONTSIZE), true);
+  const organizer = {
+    ...template.organizer,
+    name: "Template updated",
+    parent: parent.GetName(),
+    next: "Heading 2",
+  };
+  expect(template.apply(organizer, changes, new Set())).toBe(true);
+  expect(doc.FindTextFormatCollByName(organizer.name)).toBe(named);
+  expect(named.DerivedFrom()).toBe(parent);
+  expect(named.GetNextTextFormatColl()).toBe(doc.GetTextFormatColl("heading-2"));
+  expect(shell.GetActiveParagraph().GetTextFormatColl()).toBe(root);
+  changes.ClearItem();
+  expect(template.apply(organizer, changes, new Set([RES_CHRATR_FONTSIZE]))).toBe(true);
+  expect((named.GetAttrSet().Get(RES_CHRATR_FONTSIZE) as SvxFontHeightItem).GetHeight()).toBe(360);
+  changes.Dispose();
+  dialogs.Cancel(pending.id);
+  if (command.status === "executed") await command.value;
+  expect(shell.Undo()).toBe(true);
+  expect((named.GetAttrSet().Get(RES_CHRATR_FONTSIZE) as SvxFontHeightItem).GetHeight()).toBe(520);
+  expect(shell.Undo()).toBe(true);
+  expect(shell.Undo()).toBe(true);
+  expect(doc.FindTextFormatCollByName("Template edit")).toBe(named);
+});
+
+it("automatically updates the named paragraph style on accepted direct paragraph formatting", /** Checks that the source organizer flag updates existing style clients and groups history. @returns Completion. */ async () => {
+  const { owner, view, dispatch, shell } = fixture();
+  const doc = owner.GetDoc();
+  const style = doc.MakeTextFormatColl("Automatic template", doc.GetDfltTextFormatColl());
+  const dialogs = view.GetDialogController();
+  const edit = dispatch.Execute(".uno:EditStyle", { Param: style.GetName(), Family: 2 });
+  const templateRequest = dialogs.GetSnapshot();
+  if (templateRequest?.request.kind !== "paragraph-style") throw new Error("Missing template.");
+  const template = templateRequest.request.template;
+  const delta = new SfxItemSet(template.initialInput.GetPool(), template.initialInput.GetRanges());
+  expect(template.apply({ ...template.organizer, autoUpdate: true }, delta, new Set())).toBe(true);
+  dialogs.Cancel(templateRequest.id);
+  delta.Dispose();
+  if (edit.status === "executed") await edit.value;
+  expect(shell.SetParagraphStyle(style.id)).toBe(true);
+  const editCurrent = dispatch.Execute(".uno:EditStyle");
+  const current = dialogs.GetSnapshot();
+  if (current?.request.kind !== "paragraph-style") throw new Error("Missing current style.");
+  expect(current.request.template.organizer.name).toBe(style.GetName());
+  dialogs.Cancel(current.id);
+  if (editCurrent.status === "executed") await editCurrent.value;
+  const paragraph = shell.GetActiveParagraph();
+  const command = dispatch.Execute(".uno:ParagraphDialog");
+  const request = dialogs.GetSnapshot();
+  if (request?.request.kind !== "paragraph") throw new Error("Missing direct paragraph dialog.");
+  const original = request.request.initialValue;
+  const items = new SfxItemSet(
+    request.request.pageInput.GetPool(),
+    request.request.pageInput.GetRanges(),
+  );
+  expect(
+    dialogs.Complete(request.id, {
+      paragraphFormat: { ...original, upperPt: 24 },
+      paragraphFormatChanged: true,
+      pageItems: items,
+      paintLineNumbers: request.request.paintLineNumbers,
+    }),
+  ).toBe(true);
+  if (command.status === "executed") expect(await command.value).toBe(true);
+  items.Dispose();
+  expect(paragraph.GetpSwAttrSet()?.GetItemIfSet(RES_UL_SPACE, false)).toBeFalsy();
+  expect((style.GetAttrSet().GetItemIfSet(RES_UL_SPACE, false) as SvxULSpaceItem).GetUpper()).toBe(
+    480,
+  );
+  expect(shell.Undo()).toBe(true);
+  expect(style.GetAttrSet().GetItemIfSet(RES_UL_SPACE, false)).toBeFalsy();
+  expect(shell.GetTextShell().GetParagraphFormat().upperPt).toBe(original.upperPt);
 });
