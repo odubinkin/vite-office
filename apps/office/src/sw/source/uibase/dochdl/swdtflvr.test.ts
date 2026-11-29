@@ -3,6 +3,7 @@
 import { describe, expect, it } from "vitest";
 
 import { createDocument } from "../../../../sfx2/source/doc/objsh";
+import { SvxNumType } from "../../../../editeng/inc/svxenum";
 import { createWriterDocument } from "../../core/doc/doc";
 import { SwPosition } from "../../core/crsr/pam";
 import { projectWriterTextRuns } from "../../core/txtnode/ndtxt";
@@ -40,6 +41,29 @@ describe("SwTransferable", /** Groups model-owned transfer tests. @returns Nothi
     if (node === undefined) throw new Error("Missing foreign node.");
     shell.GetCursor().Assign(new SwPosition(node, 0), new SwPosition(node, 2));
     expect(shell.CreateTransferable().CreateSelection()).toBeUndefined();
+  });
+
+  it("copies outline numbering as text in a paragraph", /** Verifies numbered headings stay outside HTML list groups. @returns Nothing. */ () => {
+    const model = createWriterDocument();
+    const paragraph = model.paragraphs[0];
+    if (paragraph === undefined) throw new Error("Missing Writer paragraph.");
+    paragraph.SetText("Heading");
+    paragraph.ChgFormatColl(model.GetTextFormatColl("heading-1"));
+    const rule = model.GetOutlineNumRule();
+    const format = rule.Get(0).clone();
+    format.SetNumberingType(SvxNumType.SVX_NUM_ARABIC);
+    format.SetListFormat("<%1%> ");
+    rule.Set(0, format);
+    const shell = new SwWrtShell(
+      new SwDocShell(
+        model,
+        createDocument({ id: "outline-copy", suiteId: "writer", title: "Heading" }),
+      ),
+    );
+    shell.SelectAll();
+    const html = shell.CreateTransferable().CreateSelection()?.html;
+    expect(html).toMatch(/^<p .*&lt;1&gt; .*Heading.*<\/p>$/u);
+    model.Dispose();
   });
 
   it("keeps selected content when transfer writing fails or the selection changes", /** Verifies upstream copy-before-delete and persistent PaM ownership. @returns Test completion. */ async () => {

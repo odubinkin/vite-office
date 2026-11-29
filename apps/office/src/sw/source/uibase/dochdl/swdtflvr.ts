@@ -174,16 +174,21 @@ export class SwTransferable {
           const end = paragraph === last.GetNode() ? last.GetContentIndex() : paragraph.Len();
           const runs = getSelectedRuns(paragraph, start, end);
           const complete = start === 0 && end === paragraph.Len();
-          const listKind = complete ? paragraph.GetListKind() : "none";
+          const rule = paragraph.GetNumRule();
+          // The native HTML writer excludes the document outline from list groups.
+          const outlineRule = rule === document.GetOutlineNumRule();
+          const listKind = complete && !outlineRule ? paragraph.GetListKind() : "none";
+          const outlineLabel =
+            outlineRule && paragraph.IsOutline() && start === 0 ? paragraph.GetNumString() : "";
           const number = listKind === "numbered" ? paragraph.GetListItemNumber() : undefined;
           const marker =
             listKind === "bullet"
-              ? getWriterNumFormatBullet(paragraph.GetNumRule()?.Get(paragraph.GetAttrListLevel()))
+              ? getWriterNumFormatBullet(rule?.Get(paragraph.GetAttrListLevel()))
               : number === undefined
                 ? undefined
                 : `${number}.`;
           return {
-            html: serializeRuns(runs),
+            html: escapeWriterClipboardHtml(outlineLabel) + serializeRuns(runs),
             listKind,
             listLevel: complete ? paragraph.GetAttrListLevel() : 0,
             marker,
