@@ -22,10 +22,10 @@ export function findWriterFlyAnchorPosition(
   const y = origin.top;
   const story = object.closest(storySelector);
   const containingFly = object.parentElement?.closest("[data-writer-fly-frame]");
-  let best: HTMLParagraphElement | undefined;
+  let best: HTMLElement | undefined;
   let bestDistance = Infinity;
 
-  for (const paragraph of page.querySelectorAll<HTMLParagraphElement>(paragraphSelector)) {
+  for (const paragraph of page.querySelectorAll<HTMLElement>(paragraphSelector)) {
     if (
       object.contains(paragraph) ||
       paragraph.closest(storySelector) !== story ||

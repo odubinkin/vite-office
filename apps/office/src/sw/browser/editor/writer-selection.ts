@@ -3,13 +3,14 @@
  * ownership of LibreOffice `sw/source/uibase/wrtsh/select.cxx` model selection behavior.
  */
 
+import { getWriterParagraphTextNodes } from "./writer-paragraph-text";
 import type { WriterCursorSelection } from "./writer-selection-types";
 
 /** Resolves a rendered editable paragraph from its stable Writer text-node identity. */
 export type WriterParagraphElementResolver = (
   paragraphId: string,
   offset: number,
-) => HTMLParagraphElement | undefined;
+) => HTMLElement | undefined;
 
 /** Replaceable browser selection surface used by the document editor. */
 export interface BrowserWriterSelectionEnvironment {
@@ -208,18 +209,25 @@ export function restoreWriterDomSelection(
  * @returns Caret offset for a collapsed in-paragraph selection, or undefined when the browser selection cannot be safely split.
  */
 export function getWriterCollapsedCaretOffset(
-  paragraphElement: HTMLParagraphElement,
+  paragraphElement: HTMLElement,
   selection: Selection | null,
 ): number | undefined {
   if (selection === null || !selection.isCollapsed || selection.rangeCount !== 1) return undefined;
   const caretRange = selection.getRangeAt(0);
   if (!paragraphElement.contains(caretRange.startContainer)) return undefined;
-  const precedingRange = caretRange.cloneRange();
-  precedingRange.selectNodeContents(paragraphElement);
-  precedingRange.setEnd(caretRange.startContainer, caretRange.startOffset);
-  return (
-    precedingRange.toString().length + Number(paragraphElement.dataset.writerFragmentStart ?? 0)
+  const nested = getWriterSelectionParagraph(caretRange.startContainer);
+  if (nested && nested !== paragraphElement) return undefined;
+  const range = paragraphElement.ownerDocument.createRange();
+  range.selectNodeContents(paragraphElement);
+  const offset = getWriterRangeOffset(
+    paragraphElement,
+    range,
+    caretRange.startContainer,
+    caretRange.startOffset,
   );
+  return offset === undefined
+    ? undefined
+    : offset + Number(paragraphElement.dataset.writerFragmentStart ?? 0);
 }
 
 /**
@@ -231,7 +239,7 @@ export function getWriterCollapsedCaretOffset(
  * @returns Nothing; selection is left unchanged when the browser cannot safely restore a text caret.
  */
 export function restoreWriterCollapsedCaret(
-  paragraph: HTMLParagraphElement,
+  paragraph: HTMLElement,
   offset: number,
   selection: Selection | null,
 ): void {
@@ -253,18 +261,15 @@ export function restoreWriterCollapsedCaret(
  * @returns A text-node position when visible text exists, otherwise the paragraph start.
  */
 export function getWriterTextCaretPoint(
-  paragraph: HTMLParagraphElement,
+  paragraph: HTMLElement,
   requestedOffset: number,
 ): Readonly<{ node: Node; offset: number }> {
-  const walker = paragraph.ownerDocument.createTreeWalker(paragraph, NodeFilter.SHOW_TEXT);
   let remaining = Math.max(0, requestedOffset);
   let lastTextNode: Text | undefined;
-  let textNode = walker.nextNode();
-  while (textNode instanceof Text) {
+  for (const textNode of getWriterParagraphTextNodes(paragraph)) {
     lastTextNode = textNode;
     if (remaining <= textNode.length) return { node: textNode, offset: remaining };
     remaining -= textNode.length;
-    textNode = walker.nextNode();
   }
   if (lastTextNode !== undefined) return { node: lastTextNode, offset: lastTextNode.length };
   return { node: paragraph, offset: 0 };
@@ -324,14 +329,15 @@ export function getWriterDomPosition(
     paragraph =
       marker == null
         ? getWriterSelectionParagraph(node)
-        : marker.nextElementSibling instanceof HTMLParagraphElement &&
+        : marker.nextElementSibling instanceof HTMLElement &&
             marker.nextElementSibling.dataset.writerParagraphId === marker.dataset.writerListMarker
           ? marker.nextElementSibling
           : undefined;
   if (paragraph === undefined) return undefined;
   const paragraphRange = paragraph.ownerDocument.createRange();
   paragraphRange.selectNodeContents(paragraph);
-  const writerOffset = marker == null ? getWriterRangeOffset(paragraphRange, node, offset) : 0;
+  const writerOffset =
+    marker == null ? getWriterRangeOffset(paragraph, paragraphRange, node, offset) : 0;
   /* istanbul ignore next -- A live native Selection endpoint is a valid Range endpoint by construction. */
   return writerOffset === undefined
     ? undefined
@@ -352,14 +358,15 @@ export function getWriterDomPosition(
 }
 
 /** Finds the Writer editable paragraph enclosing one selection container. @param node - Browser text or element node from a selection endpoint. @returns Enclosing Writer paragraph, or undefined outside the editor. */
-function getWriterSelectionParagraph(node: Node): HTMLParagraphElement | undefined {
+function getWriterSelectionParagraph(node: Node): HTMLElement | undefined {
   const element = node instanceof HTMLElement ? node : node.parentElement;
   /* istanbul ignore next -- Native Range endpoint nodes supplied here always expose a parent element. */
-  return element?.closest<HTMLParagraphElement>("[data-writer-paragraph-id]") ?? undefined;
+  return element?.closest<HTMLElement>("[data-writer-paragraph-id]") ?? undefined;
 }
 
-/** Converts one range endpoint to a UTF-16 offset from an editable paragraph start. @param paragraphRange - Complete editable paragraph range. @param node - Endpoint node contained by the paragraph. @param offset - Native endpoint offset. @returns UTF-16 offset, or undefined when the endpoint cannot be represented safely. */
+/** Converts one range endpoint to a UTF-16 offset from an editable paragraph start. @param paragraph - The paragraph that owns the measured text. @param paragraphRange - Complete editable paragraph range. @param node - Endpoint node contained by the paragraph. @param offset - Native endpoint offset. @returns UTF-16 offset, or undefined when the endpoint cannot be represented safely. */
 function getWriterRangeOffset(
+  paragraph: HTMLElement,
   paragraphRange: Range,
   node: Node,
   offset: number,
@@ -367,7 +374,15 @@ function getWriterRangeOffset(
   try {
     const prefix = paragraphRange.cloneRange();
     prefix.setEnd(node, offset);
-    return prefix.toString().length;
+    if (!paragraph.querySelector("[data-writer-inline-fly-content]"))
+      return prefix.toString().length;
+    let length = 0;
+    for (const text of getWriterParagraphTextNodes(paragraph)) {
+      if (text === node) return length + offset;
+      if (prefix.comparePoint(text, 0) > 0) break;
+      length += text.length;
+    }
+    return length;
     /* istanbul ignore next -- Browser Range endpoint validation is defensive; selections returned by a live Range cannot otherwise be invalid here. */
   } catch {
     /* istanbul ignore next -- The fallback is only reachable if a browser violates the live Range endpoint contract. */

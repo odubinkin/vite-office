@@ -239,12 +239,7 @@ export class XMLTextFrameContext extends SvXMLImportContext {
     const frame = this.attrs;
     const anchor =
       frame.get(T.TEXT_ANCHOR_TYPE) ?? (element === T.DRAW_IMAGE ? "as-char" : "paragraph");
-    if (
-      anchor !== "paragraph" &&
-      anchor !== "char" &&
-      !(element === T.DRAW_IMAGE && anchor === "as-char")
-    )
-      return null;
+    if (anchor !== "paragraph" && anchor !== "char" && anchor !== "as-char") return null;
     const value: XMLTextFrameAttributes = {
       name: frame.get(T.DRAW_NAME) ?? "",
       styleName: frame.get(T.DRAW_STYLE_NAME) ?? "",

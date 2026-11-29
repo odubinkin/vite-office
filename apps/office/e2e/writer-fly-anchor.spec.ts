@@ -101,7 +101,7 @@ test("Writer exposes the selected text frame Anchor controller in Format", /** C
   ).toHaveAttribute("aria-checked", "true");
   await expect(
     submenu.getByRole("menuitemradio", { name: "As Character", exact: true }),
-  ).toBeDisabled();
+  ).toBeEnabled();
   await submenu.getByRole("menuitemradio", { name: "To Character", exact: true }).click();
   await expect(frame).toHaveAttribute("data-writer-object-selected", "");
   await openBrowserMenu(page, "Format");
@@ -110,4 +110,51 @@ test("Writer exposes the selected text frame Anchor controller in Format", /** C
   await expect(
     submenu.getByRole("menuitemradio", { name: "To Character", exact: true }),
   ).toHaveAttribute("aria-checked", "true");
+  await submenu.getByRole("menuitemradio", { name: "As Character", exact: true }).click();
+  await expect(frame).toHaveAttribute("data-writer-inline-text-frame", "");
+  await expect(frame).toHaveAttribute("data-writer-object-selected", "");
+  const toolbar = page.getByRole("toolbar", { name: "Writer standard toolbar" });
+  await toolbar.getByRole("button", { name: "Undo", exact: true }).click();
+  await expect(frame).not.toHaveAttribute("data-writer-inline-text-frame");
+  await toolbar.getByRole("button", { name: "Redo", exact: true }).click();
+  await expect(frame).toHaveAttribute("data-writer-inline-text-frame", "");
+});
+
+test("Writer displays and edits the original as-character text frame from ODT", /** Checks visible in-line frame content and editing the original text section. @param fixtures - Browser fixtures. @param fixtures.page - Writer page. @returns Completion. */ async ({
+  page,
+}) => {
+  const fixture = fileURLToPath(
+    new URL(
+      "../../../vendor/libreoffice-reference/sw/qa/extras/ooxmlexport/data/textframes.odt",
+      import.meta.url,
+    ),
+  );
+  await page.goto("/writer");
+  await page.getByRole("button", { name: "Open", exact: true }).click();
+  await page.getByRole("tab", { name: "On computer" }).click();
+  await page.getByLabel("Browse").setInputFiles(fixture);
+  const frame = page.locator('[data-writer-inline-text-frame][data-writer-fly-frame="Frame3"]');
+  const paragraph = frame.getByRole("textbox").first();
+  await expect(paragraph).toContainText("Frame bound", { timeout: 20000 });
+  await expect(frame).toHaveCSS("display", "inline-block");
+  const logicalPosition = await frame.evaluate(
+    /** Reads the native outer marker and its independent editable text section. @param element - Actual inline device. @returns Device structure and reservation. */
+    (element) => ({
+      markerLength: element.querySelector("[data-writer-inline-fly-marker]")?.textContent?.length,
+      parentHeight: element.closest("[data-writer-paragraph-id]")?.getBoundingClientRect().height,
+      height: element.getBoundingClientRect().height,
+    }),
+  );
+  expect(logicalPosition.markerLength).toBe(1);
+  expect(logicalPosition.parentHeight ?? 0).toBeGreaterThanOrEqual(logicalPosition.height);
+  await paragraph.click();
+  await page.keyboard.press("End");
+  await page.keyboard.insertText(" EDIT");
+  await expect(paragraph).toContainText("EDIT");
+  await page
+    .getByRole("toolbar", { name: "Writer standard toolbar" })
+    .getByRole("button", { name: "Undo", exact: true })
+    .click();
+  await expect(paragraph).not.toContainText("EDIT");
+  await expect(frame).toBeVisible();
 });

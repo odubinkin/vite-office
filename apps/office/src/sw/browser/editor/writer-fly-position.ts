@@ -22,7 +22,7 @@ export function useFlyVerticalPosition(
     () => {
       const fly = element.current;
       const container = fly?.closest("[data-writer-page]");
-      if (!fly || !container) return;
+      if (!fly || !container || fly.hasAttribute("data-writer-inline-text-frame")) return;
       let sibling = fly.nextElementSibling;
       while (
         sibling?.hasAttribute("data-writer-graphic-fly") ||

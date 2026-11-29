@@ -126,8 +126,8 @@ import type { SwNumberingTabSettings } from "../../source/core/text/txttab";
 import { getFontFamilyGeneric } from "../../../xmloff/source/style/fonthdl";
 import type { WriterParagraphComputedStyle } from "./writer-view-projection.types";
 import {
-  projectInlineGraphic,
-  type WriterInlineGraphicProjection,
+  projectInlineFly,
+  type WriterInlineFlyProjection,
 } from "./writer-inline-graphic-projection";
 export type { WriterParagraphComputedStyle } from "./writer-view-projection.types";
 export type { WriterInlineGraphicProjection } from "./writer-inline-graphic-projection";
@@ -187,8 +187,7 @@ export interface WriterTextLineProjection {
 }
 
 /** One immutable display portion; no filter or transfer record participates in rendering. */
-export interface WriterTextPortion {
-  readonly inlineGraphic?: WriterInlineGraphicProjection;
+export interface WriterTextPortion extends WriterInlineFlyProjection {
   readonly attributes: Readonly<
     WriterFontPaint & {
       bold: boolean;
@@ -852,8 +851,8 @@ function projectTextPortions(
   let previousBox: SvxBoxItem | undefined;
   for (let start = 0; start < node.Len();) {
     iterator.Seek(start);
-    const inlineGraphic = projectInlineGraphic(node, start);
-    const end = inlineGraphic ? start + 1 : iterator.GetNextAttr(),
+    const inlineFly = projectInlineFly(node, start);
+    const end = inlineFly ? start + 1 : iterator.GetNextAttr(),
       font = handler.ReadItem(RES_CHRATR_FONT) as SvxFontItem;
     const inet = node.GetTextAttrAt(start, RES_TXTATR_INETFMT, GetTextAttrMode.Default)?.GetAttr();
     const link = inet instanceof SwFormatINetFormat ? inet.GetHyperlink() : undefined;
@@ -880,12 +879,12 @@ function projectTextPortions(
         : writerHighlightColorValue(handler.ReadItem(RES_CHRATR_BACKGROUND) as SvxBrushItem);
     const box = handler.ReadItem(RES_CHRATR_BOX);
     const characterBox =
-      inlineGraphic === undefined && box instanceof SvxBoxItem && box.HasBorder() ? box : undefined;
+      inlineFly === undefined && box instanceof SvxBoxItem && box.HasBorder() ? box : undefined;
     portions.push(
       Object.freeze({
         startOffset: start,
         text: node.GetText().slice(start, end),
-        ...(inlineGraphic === undefined ? {} : { inlineGraphic }),
+        ...inlineFly,
         attributes: Object.freeze({
           bold: (handler.ReadItem(RES_CHRATR_WEIGHT) as SvxWeightItem).GetBoolValue(),
           italic: (handler.ReadItem(RES_CHRATR_POSTURE) as SvxPostureItem).GetBoolValue(),
@@ -904,7 +903,7 @@ function projectTextPortions(
           ...((handler.ReadItem(RES_CHRATR_WORDLINEMODE) as SvxWordLineModeItem).GetValue()
             ? { wordLineMode: true }
             : {}),
-          ...(inlineGraphic === undefined &&
+          ...(inlineFly === undefined &&
           (emphasisMark & FontEmphasisMark.Style) !== FontEmphasisMark.NONE
             ? { emphasisMark }
             : {}),

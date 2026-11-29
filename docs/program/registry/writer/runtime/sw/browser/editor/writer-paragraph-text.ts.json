@@ -1,0 +1,32 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/browser/editor/writer-paragraph-text.ts",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "editing-view",
+    "capabilityIds": [
+      "CAP-0112"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sw/browser/editor/writer-paragraph-text.ts#getWriterParagraphTextNodes",
+        "apps/office/src/sw/browser/editor/writer-selection.test.ts#counts an inline text frame as one outer marker"
+      ],
+      "justification": "Enumerates a browser paragraph’s native text units while retaining a single marker for each embedded frame.",
+      "knownViolations": [],
+      "localSymbols": [
+        "getWriterParagraphTextNodes"
+      ],
+      "sourceResponsibility": "browser-owned",
+      "upstreamFile": null,
+      "upstreamSymbols": []
+    }
+  }
+}

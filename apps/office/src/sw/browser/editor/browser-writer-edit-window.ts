@@ -31,7 +31,7 @@ export type BrowserWriterParagraphResolver = (
   paragraphId: string,
   offset: number,
   preferredPage?: string,
-) => HTMLParagraphElement | undefined;
+) => HTMLElement | undefined;
 
 /** Browser surfaces injected for deterministic edit-window tests. */
 export interface BrowserWriterEditWindowEnvironment {
@@ -218,9 +218,9 @@ export class BrowserWriterEditWindow {
       }
       if (event.relatedTarget !== null && event.relatedTarget.closest('[role="menu"]') !== null)
         return;
-      const paragraph = (event.target as HTMLElement).closest<HTMLParagraphElement>(
-        "[data-writer-node-index]",
-      );
+      const target = event.target as HTMLElement;
+      if (target.hasAttribute("data-writer-inline-fly-content")) return;
+      const paragraph = target.closest<HTMLElement>("[data-writer-node-index]");
       if (paragraph !== null) this.editWindow.FocusNode(Number(paragraph.dataset.writerNodeIndex));
     };
 
@@ -277,9 +277,7 @@ export class BrowserWriterEditWindow {
           const elements =
             element.dataset.writerTableCell !== undefined || host === null
               ? [element]
-              : [
-                  ...host.querySelectorAll<HTMLParagraphElement>("[data-writer-paragraph-id]"),
-                ].filter(
+              : [...host.querySelectorAll<HTMLElement>("[data-writer-paragraph-id]")].filter(
                   /** Retains actual body fragments of the same original node in physical order. @param fragment - Mounted device paragraph. @returns Whether the original owner matches. */
                   (fragment) => fragment.dataset.writerParagraphId === point.paragraphId,
                 );

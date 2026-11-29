@@ -13,6 +13,8 @@ import type { SwEditWin } from "../../source/uibase/docvw/edtwin";
 import type { WriterParagraphProjection as WriterParagraph } from "../presentation/writer-view-projection";
 import { BrowserWriterEditWindow } from "./browser-writer-edit-window";
 import { WriterEditableParagraph } from "./WriterEditableParagraph";
+import { WriterInlineFrameRenderer } from "./writer-inline-frame-renderer";
+import type { BoundTextFrame } from "../../source/core/layout/flycnt";
 import { WriterEditableFlyFrame } from "./WriterEditableFlyFrame";
 import { WriterPageStories } from "./WriterPageStories";
 import { PreparePageStories } from "../../source/core/layout/hffrm";
@@ -118,11 +120,11 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
   const [measurementRevision, setMeasurementRevision] = useState(0);
   const [paragraphElements] = useState(
     /** Creates the stable paragraph projection registry. @returns Empty paragraph registry. */ () =>
-      new Map<string, HTMLParagraphElement>(),
+      new Map<string, HTMLElement>(),
   );
   const [measurementElements] = useState(
     /** Creates the offscreen measurement registry. @returns Empty paragraph registry. */ () =>
-      new Map<string, HTMLParagraphElement>(),
+      new Map<string, HTMLElement>(),
   );
   const [tableMeasurementElements] = useState(
     /** callback handles this value. @returns The result. */ () =>
@@ -251,6 +253,48 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
   const lastFrame = new Map<string, string>();
   for (const [pageIndex, page] of pages.entries())
     for (const frame of page.textFrames) lastFrame.set(frame.nodeId, `${pageIndex}:${frame.start}`);
+  /** Paints an original inline fly section on either the physical page or the measuring device. @param page - Current physical page, or the offscreen measurement device. @param fly - Actual native inline fly. @param marker - One native marker. @param width - Actual cell/section print width, if known. @param readOnly - Whether the containing text is editable. @returns Inline text frame for this page. */
+  function renderInlineFly(
+    page: SwPageFrame | undefined,
+    fly: BoundTextFrame,
+    marker: string,
+    width: number | undefined,
+    readOnly: boolean,
+  ): ReactNode {
+    const descriptor = page?.descriptor ?? props.pageDescriptor;
+    return (
+      <WriterEditableFlyFrame
+        key={fly.format.GetName()}
+        fly={fly}
+        page={descriptor}
+        pageNumber={page?.number ?? 1}
+        availableWidth={width ?? descriptor.width - descriptor.leftMargin - descriptor.rightMargin}
+        paragraphLeft={0}
+        paragraphRight={0}
+        rightToLeft={false}
+        paragraphs={paragraphByNodeIndex}
+        activeParagraphId={page ? props.activeParagraphId : ""}
+        selectedBoxes={page ? props.selectedTableBoxes : undefined}
+        inlineMarker={marker}
+        readOnly={readOnly || !page}
+        measure={!page}
+        retainParagraphElement={
+          /** Registers actual page occurrences of editable section paragraphs. @param id - Native paragraph identity. @param element - Mounted paragraph or cleanup. @returns Nothing. */
+          (id, element) => {
+            if (!page) return;
+            const key = `inline:${page.number}:${fly.format.GetName()}:${id}`;
+            if (element === null) paragraphElements.delete(key);
+            else paragraphElements.set(key, element);
+          }
+        }
+        renderAnchoredFrames={
+          /** Paints connected anchored descendants on the same visible page. @param nodeIndex - Native child paragraph. @param childWidth - Its available width. @returns Child fly elements. */
+          (nodeIndex, childWidth) => page && renderAnchoredFrames(page, nodeIndex, childWidth)
+        }
+      />
+    );
+  }
+
   /** Paints the actual native fly anchors in a mounted body, cell or text-box fragment. @param page - Current physical page. @param nodeIndex - Actual anchor paragraph. @param width - Current native print width. @param fragment - Native body master or follow, if one exists. @returns Connected fly elements. */
   function renderAnchoredFrames(
     page: SwPageFrame,
@@ -429,6 +473,7 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
       props.pageDescriptor,
       props.pageDescriptors,
       props.paragraphs,
+      props.textNodes,
       props.paragraphSpacingSettings,
     ],
   );
@@ -571,7 +616,12 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
         {measurementRoot === null
           ? null
           : createPortal(
-              <>
+              <WriterInlineFrameRenderer.Provider
+                value={
+                  /** Measures native inline reservations in the same offscreen paragraph projection. @param fly - Native frame. @param marker - One anchor marker. @param width - Actual cell width. @returns Measured frame. */
+                  (fly, marker, width) => renderInlineFly(undefined, fly, marker, width, true)
+                }
+              >
                 <style>{`.flex{display:flex}.items-start{align-items:flex-start}.shrink-0{flex-shrink:0}.min-w-0{min-width:0}.flex-1{flex:1}.whitespace-pre-wrap{white-space:pre-wrap}p{margin:0}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}`}</style>
                 {props.paragraphs.map(
                   /** Renders a full paragraph in the browser measurement surface. @param paragraph - View paragraph. @param index - Paragraph index. @returns Measurement paragraph. */ (
@@ -629,7 +679,7 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
                     );
                   },
                 )}
-              </>,
+              </WriterInlineFrameRenderer.Provider>,
               measurementRoot,
             )}
       </div>
@@ -699,132 +749,141 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
             page,
             pageIndex,
           ) => (
-            <div className="relative" key={`page-${pageIndex}`}>
-              <section
-                aria-label={`Page ${pageIndex + 1}`}
-                className="box-border flex shrink-0 flex-col overflow-hidden bg-white shadow-xl shadow-slate-400/30"
-                data-writer-page={pageIndex + 1}
-                role="document"
-                style={{
-                  position: "relative",
-                  isolation: "isolate",
-                  display: page.textFrames.some(
-                    /** Chooses native-flow paint when the page contains a text anchor. @param frame - Actual page text frame. @returns Whether native float paint applies. */
-                    (frame) => anchored.has(frame.GetTextNodeFirst()),
-                  )
-                    ? "flow-root"
-                    : undefined,
-                  height: page.descriptor.height / 15,
-                  paddingBottom: page.descriptor.bottomMargin / 15,
-                  paddingLeft: page.descriptor.leftMargin / 15,
-                  paddingRight: page.descriptor.rightMargin / 15,
-                  paddingTop: page.descriptor.topMargin / 15,
-                  width: page.descriptor.width / 15,
-                }}
-              >
-                <WriterPageDecoration
-                  document={document}
-                  page={page}
-                  previous={pages[pageIndex - 1]}
-                  baselineGridColor={props.baselineGridColor}
-                />
-                <WriterPageStories
-                  document={document}
-                  page={page}
-                  stories={pageStories[pageIndex] ?? []}
-                  retainParagraphElement={
-                    /** Registers the actual page occurrence for browser selection. @param id - Native paragraph ID. @param element - Mounted paragraph or removal. @returns Nothing. */ (
-                      id,
-                      element,
-                    ) => {
-                      const key = `story:${pageIndex}:${id}`;
-                      if (element === null) paragraphElements.delete(key);
-                      else paragraphElements.set(key, element);
+            <WriterInlineFrameRenderer.Provider
+              key={`page-${pageIndex}`}
+              value={
+                /** Resolves inline portions for this physical page and its section widths. @param fly - Native section. @param marker - Anchor marker. @param width - Available native width. @param readOnly - Whether the containing surface is read-only. @returns Inline frame paint. */
+                (fly, marker, width, readOnly) =>
+                  renderInlineFly(page, fly, marker, width, readOnly)
+              }
+            >
+              <div className="relative">
+                <section
+                  aria-label={`Page ${pageIndex + 1}`}
+                  className="box-border flex shrink-0 flex-col overflow-hidden bg-white shadow-xl shadow-slate-400/30"
+                  data-writer-page={pageIndex + 1}
+                  role="document"
+                  style={{
+                    position: "relative",
+                    isolation: "isolate",
+                    display: page.textFrames.some(
+                      /** Chooses native-flow paint when the page contains a text anchor. @param frame - Actual page text frame. @returns Whether native float paint applies. */
+                      (frame) => anchored.has(frame.GetTextNodeFirst()),
+                    )
+                      ? "flow-root"
+                      : undefined,
+                    height: page.descriptor.height / 15,
+                    paddingBottom: page.descriptor.bottomMargin / 15,
+                    paddingLeft: page.descriptor.leftMargin / 15,
+                    paddingRight: page.descriptor.rightMargin / 15,
+                    paddingTop: page.descriptor.topMargin / 15,
+                    width: page.descriptor.width / 15,
+                  }}
+                >
+                  <WriterPageDecoration
+                    document={document}
+                    page={page}
+                    previous={pages[pageIndex - 1]}
+                    baselineGridColor={props.baselineGridColor}
+                  />
+                  <WriterPageStories
+                    document={document}
+                    page={page}
+                    stories={pageStories[pageIndex] ?? []}
+                    retainParagraphElement={
+                      /** Registers the actual page occurrence for browser selection. @param id - Native paragraph ID. @param element - Mounted paragraph or removal. @returns Nothing. */ (
+                        id,
+                        element,
+                      ) => {
+                        const key = `story:${pageIndex}:${id}`;
+                        if (element === null) paragraphElements.delete(key);
+                        else paragraphElements.set(key, element);
+                      }
                     }
-                  }
-                  paragraphs={paragraphByNodeIndex}
-                  graphics={graphics}
-                />
-                {page.tableFrames
-                  .filter(
-                    /** filter handles this value. @param frame - Input 1. @returns The result. */ (
+                    paragraphs={paragraphByNodeIndex}
+                    graphics={graphics}
+                  />
+                  {page.tableFrames
+                    .filter(
+                      /** filter handles this value. @param frame - Input 1. @returns The result. */ (
+                        frame,
+                      ) =>
+                        frame.afterParagraphIndex < 0 ||
+                        !page.textFrames.some(
+                          /** some handles this value. @param textFrame - Input 1. @returns The result. */ (
+                            textFrame,
+                          ) => props.paragraphs[frame.afterParagraphIndex]?.id === textFrame.nodeId,
+                        ),
+                    )
+                    .map(
+                      /** Paints one leading native table on this page. @param table - Actual table fragment. @returns Browser table. */
+                      (table) => renderTable(table, page),
+                    )}
+                  {page.textFrames.map(
+                    /** Renders one Writer text-frame fragment on the current page. @param frame - Writer fragment. @param frameIndex - Fragment index. @returns Browser paragraph. */ (
                       frame,
-                    ) =>
-                      frame.afterParagraphIndex < 0 ||
-                      !page.textFrames.some(
-                        /** some handles this value. @param textFrame - Input 1. @returns The result. */ (
-                          textFrame,
-                        ) => props.paragraphs[frame.afterParagraphIndex]?.id === textFrame.nodeId,
-                      ),
-                  )
-                  .map(
-                    /** Paints one leading native table on this page. @param table - Actual table fragment. @returns Browser table. */
-                    (table) => renderTable(table, page),
-                  )}
-                {page.textFrames.map(
-                  /** Renders one Writer text-frame fragment on the current page. @param frame - Writer fragment. @param frameIndex - Fragment index. @returns Browser paragraph. */ (
-                    frame,
-                    frameIndex,
-                  ) => {
-                    if (frame.IsHiddenNow()) return null;
-                    const paragraph = paragraphById.get(frame.nodeId) as WriterParagraph;
-                    const index = props.paragraphs.indexOf(paragraph);
-                    const marks = (numberedFrames[pageIndex] as (typeof numberedFrames)[number])[
-                      frameIndex
-                    ] as (typeof numberedFrames)[number][number];
-                    const lineNumbers = marks.map(
-                      /** Converts a Writer line mark to browser points. @param mark - Core mark. @returns Visual position. */
-                      (mark) => ({ number: mark.number, topPt: mark.topTwips / 20 }),
-                    );
-                    return (
-                      <Fragment key={`${paragraph.id}:${frame.start}`}>
-                        {renderAnchoredFrames(
-                          page,
-                          paragraph.nodeIndex,
-                          page.descriptor.width -
-                            page.descriptor.leftMargin -
-                            page.descriptor.rightMargin,
-                          frame,
-                        )}
-                        <WriterEditableParagraph
-                          index={index}
-                          isActive={paragraph.id === props.activeParagraphId}
-                          listMarker={paragraph.listMarker}
-                          paragraph={paragraph}
-                          fragmentStart={frame.start}
-                          fragmentEnd={frame.end}
-                          topSpacingPt={frame.topSpacing / 20}
-                          isFollow={frame.IsFollow()}
-                          lineNumbers={lineNumbers}
-                          retainElement={
-                            /** Retains the DOM identity used by SwEditWin. @param paragraphId - Projection identity. @param element - Mounted paragraph or null. @returns Nothing. */ (
-                              paragraphId,
-                              element,
-                            ) => {
-                              const key = `${paragraphId}:${frame.start}`;
-                              if (element === null) paragraphElements.delete(key);
-                              else paragraphElements.set(key, element);
+                      frameIndex,
+                    ) => {
+                      if (frame.IsHiddenNow()) return null;
+                      const paragraph = paragraphById.get(frame.nodeId) as WriterParagraph;
+                      const index = props.paragraphs.indexOf(paragraph);
+                      const marks = (numberedFrames[pageIndex] as (typeof numberedFrames)[number])[
+                        frameIndex
+                      ] as (typeof numberedFrames)[number][number];
+                      const lineNumbers = marks.map(
+                        /** Converts a Writer line mark to browser points. @param mark - Core mark. @returns Visual position. */
+                        (mark) => ({ number: mark.number, topPt: mark.topTwips / 20 }),
+                      );
+                      return (
+                        <Fragment key={`${paragraph.id}:${frame.start}`}>
+                          {renderAnchoredFrames(
+                            page,
+                            paragraph.nodeIndex,
+                            page.descriptor.width -
+                              page.descriptor.leftMargin -
+                              page.descriptor.rightMargin,
+                            frame,
+                          )}
+                          <WriterEditableParagraph
+                            index={index}
+                            isActive={paragraph.id === props.activeParagraphId}
+                            listMarker={paragraph.listMarker}
+                            paragraph={paragraph}
+                            fragmentStart={frame.start}
+                            fragmentEnd={frame.end}
+                            topSpacingPt={frame.topSpacing / 20}
+                            isFollow={frame.IsFollow()}
+                            lineNumbers={lineNumbers}
+                            retainElement={
+                              /** Retains the DOM identity used by SwEditWin. @param paragraphId - Projection identity. @param element - Mounted paragraph or null. @returns Nothing. */ (
+                                paragraphId,
+                                element,
+                              ) => {
+                                const key = `${paragraphId}:${frame.start}`;
+                                if (element === null) paragraphElements.delete(key);
+                                else paragraphElements.set(key, element);
+                              }
                             }
-                          }
-                        />
-                        {lastFrame.get(frame.nodeId) === `${pageIndex}:${frame.start}`
-                          ? page.tableFrames
-                              .filter(
-                                /** filter handles this value. @param tableFrame - Input 1. @returns The result. */ (
-                                  tableFrame,
-                                ) => tableFrame.afterParagraphIndex === index,
-                              )
-                              .map(
-                                /** Paints each table on its native page. @param table - Actual table fragment. @returns Browser table. */
-                                (table) => renderTable(table, page),
-                              )
-                          : null}
-                      </Fragment>
-                    );
-                  },
-                )}
-              </section>
-            </div>
+                          />
+                          {lastFrame.get(frame.nodeId) === `${pageIndex}:${frame.start}`
+                            ? page.tableFrames
+                                .filter(
+                                  /** filter handles this value. @param tableFrame - Input 1. @returns The result. */ (
+                                    tableFrame,
+                                  ) => tableFrame.afterParagraphIndex === index,
+                                )
+                                .map(
+                                  /** Paints each table on its native page. @param table - Actual table fragment. @returns Browser table. */
+                                  (table) => renderTable(table, page),
+                                )
+                            : null}
+                        </Fragment>
+                      );
+                    },
+                  )}
+                </section>
+              </div>
+            </WriterInlineFrameRenderer.Provider>
           ),
         )}
       </article>

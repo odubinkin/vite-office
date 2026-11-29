@@ -1,4 +1,5 @@
 /** @fileoverview Projects one canonical Writer paragraph inside the browser editing host. */
+import { WriterInlineFrameRenderer } from "./writer-inline-frame-renderer";
 import { graphicVerticalAlign } from "./writer-fly-position";
 import { WriterInlineGraphic } from "./WriterFloatingGraphic";
 import { WriterCharacterGeometryText } from "./WriterCharacterGeometryText";
@@ -9,7 +10,7 @@ import { browserCaseStyle, getTitleCaseParts } from "../presentation/writer-case
 import { FontItalic, FontWeight } from "../../../tools/inc/fontenum";
 
 import { StrikeoutText } from "../../../vcl/browser/strikeout-text";
-import { Fragment, useLayoutEffect, useRef } from "react";
+import { Fragment, useLayoutEffect, useRef, useContext } from "react";
 import { resolveSwNumberingTabPosition } from "../../source/core/text/txttab";
 import {
   browserFontPaint,
@@ -30,6 +31,7 @@ import type {
 export interface WriterEditableParagraphProps {
   readonly cellPosition?: Readonly<{ rowIndex: number; cellIndex: number; paragraphIndex: number }>;
   readonly isActive: boolean;
+  readonly inlineFrameWidth?: number | undefined;
   readonly readOnly?: boolean;
   readonly protectedContent?: boolean;
   readonly index: number;
@@ -40,7 +42,7 @@ export interface WriterEditableParagraphProps {
   readonly topSpacingPt?: number;
   readonly isFollow?: boolean;
   readonly lineNumbers?: readonly Readonly<{ number: number; topPt: number }>[];
-  readonly retainElement: (paragraphId: string, element: HTMLParagraphElement | null) => void;
+  readonly retainElement: (paragraphId: string, element: HTMLElement | null) => void;
 }
 
 /** Renders a paragraph projection that inherits editability from the one document root. @param props - Immutable paragraph projection state. @returns Rendered paragraph projection. */
@@ -50,6 +52,7 @@ export function WriterEditableParagraph({
   protectedContent = false,
   cellPosition,
   isActive,
+  inlineFrameWidth,
   listMarker,
   paragraph,
   fragmentEnd = paragraph.text.length,
@@ -59,8 +62,20 @@ export function WriterEditableParagraph({
   lineNumbers,
   retainElement,
 }: WriterEditableParagraphProps): React.JSX.Element {
+  const renderInline = useContext(WriterInlineFrameRenderer);
+  const ParagraphTag =
+    renderInline &&
+    paragraph.runs.some(
+      /** Switches to a container whose content model permits nested frame paragraphs and tables. @param run - Native text portion. @returns Whether it carries an inline text frame. */
+      (run) =>
+        run.inlineTextFrame !== undefined &&
+        run.startOffset >= fragmentStart &&
+        run.startOffset < fragmentEnd,
+    )
+      ? "div"
+      : "p";
   const asianTypography = paragraph.computedStyle.asianTypography;
-  const paragraphElement = useRef<HTMLParagraphElement | null>(null);
+  const paragraphElement = useRef<HTMLElement | null>(null);
   const labelElement = useRef<HTMLSpanElement | null>(null);
   const label =
     cellPosition === undefined
@@ -268,7 +283,7 @@ export function WriterEditableParagraph({
             </span>
           </span>
         )}
-        <p
+        <ParagraphTag
           aria-label={readOnly ? undefined : label}
           aria-multiline={readOnly ? undefined : "true"}
           aria-readonly={protectedContent || undefined}
@@ -377,30 +392,43 @@ export function WriterEditableParagraph({
                * @returns Semantic run projection.
                */ (run, index, runs) => (
                 <Fragment key={getWriterPortionProjectionKey(paragraph.id, run)}>
-                  <WriterTextPortionProjection
-                    inheritedBold={paragraph.computedStyle.fontWeight === 700}
-                    inheritedFontFamily={paragraph.computedStyle.fontFamily}
-                    inheritedItalic={paragraph.computedStyle.fontStyle === "italic"}
-                    precedingCharacter={
-                      expandingTitleCase
-                        ? undefined
-                        : paragraph.text[Math.max(fragmentStart, run.startOffset) - 1]
-                    }
-                    joinLeftBorder={index > 0 && run.attributes.joinsPreviousCharacterBox === true}
-                    joinRightBorder={runs[index + 1]?.attributes.joinsPreviousCharacterBox === true}
-                    run={{
-                      ...run,
-                      text: run.text.slice(
-                        Math.max(0, fragmentStart - run.startOffset),
-                        Math.min(run.text.length, fragmentEnd - run.startOffset),
-                      ),
-                    }}
-                  />
+                  {run.inlineTextFrame && renderInline ? (
+                    renderInline(
+                      run.inlineTextFrame,
+                      run.text,
+                      inlineFrameWidth,
+                      readOnly || protectedContent,
+                    )
+                  ) : (
+                    <WriterTextPortionProjection
+                      inheritedBold={paragraph.computedStyle.fontWeight === 700}
+                      inheritedFontFamily={paragraph.computedStyle.fontFamily}
+                      inheritedItalic={paragraph.computedStyle.fontStyle === "italic"}
+                      precedingCharacter={
+                        expandingTitleCase
+                          ? undefined
+                          : paragraph.text[Math.max(fragmentStart, run.startOffset) - 1]
+                      }
+                      joinLeftBorder={
+                        index > 0 && run.attributes.joinsPreviousCharacterBox === true
+                      }
+                      joinRightBorder={
+                        runs[index + 1]?.attributes.joinsPreviousCharacterBox === true
+                      }
+                      run={{
+                        ...run,
+                        text: run.text.slice(
+                          Math.max(0, fragmentStart - run.startOffset),
+                          Math.min(run.text.length, fragmentEnd - run.startOffset),
+                        ),
+                      }}
+                    />
+                  )}
                 </Fragment>
               ),
             )}
           {cellPosition !== undefined && paragraph.text.length === 0 ? <br /> : null}
-        </p>
+        </ParagraphTag>
       </div>
     </div>
   );

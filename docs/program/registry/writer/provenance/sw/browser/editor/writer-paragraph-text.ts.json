@@ -1,0 +1,31 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "status": "local-only",
+    "localPath": "apps/office/src/sw/browser/editor/writer-paragraph-text.ts",
+    "rationale": "Enumerates a browser paragraph’s native text units while retaining a single marker for each embedded frame.",
+    "responsibilities": [
+      "Enumerates a browser paragraph’s native text units while retaining a single marker for each embedded frame.",
+      "Keeps the editable frame section out of the containing paragraph’s DOM selection and line measurements."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Enumerates a browser paragraph’s native text units while retaining a single marker for each embedded frame."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/browser/editor/writer-paragraph-text.ts",
+          "marker": "getWriterParagraphTextNodes"
+        },
+        {
+          "path": "apps/office/src/sw/browser/editor/writer-selection.test.ts",
+          "marker": "counts an inline text frame as one outer marker"
+        }
+      ],
+      "upstream": []
+    }
+  }
+}

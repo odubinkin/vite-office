@@ -98,7 +98,7 @@ export type RenderAnchoredFrames = (nodeIndex: number, availableWidth: number) =
   retainElement?: (element: HTMLTableElement | null) => void;
   paragraphs: ReadonlyMap<number, WriterParagraphProjection>;
   activeParagraphId?: string;
-  retainParagraphElement?: (id: string, element: HTMLParagraphElement | null) => void;
+  retainParagraphElement?: (id: string, element: HTMLElement | null) => void;
   renderAnchoredFrames?: RenderAnchoredFrames | undefined;
 }>): React.JSX.Element {
   const nativeTable = nativeFrame ?? new SwTabFrame(table);
@@ -301,6 +301,7 @@ export type RenderAnchoredFrames = (nodeIndex: number, availableWidth: number) =
                                 cellPosition={{ rowIndex, cellIndex, paragraphIndex: index }}
                                 index={index}
                                 isActive={activeParagraphId === projection.id}
+                                inlineFrameWidth={cellPrintWidth}
                                 key={projection.id}
                                 listMarker={projection.listMarker}
                                 paragraph={projection}

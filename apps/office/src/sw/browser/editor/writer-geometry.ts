@@ -5,7 +5,7 @@ import { getWriterTextCaretPoint } from "./writer-selection";
 export interface BrowserWriterCaretPoint {
   readonly node: Node;
   readonly offset: number;
-  readonly paragraph: HTMLParagraphElement;
+  readonly paragraph: HTMLElement;
 }
 
 /** Minimal geometry surface injected for deterministic tests. */
@@ -25,11 +25,9 @@ export function getBrowserWriterCaretFromPoint(
   const point = range === null || range === undefined ? undefined : getParagraphCaret(range);
   if (cell === null || cell === undefined) return point;
   if (point !== undefined && cell.contains(point.paragraph)) return point;
-  let nearest: HTMLParagraphElement | undefined;
+  let nearest: HTMLElement | undefined;
   let distance = Infinity;
-  for (const paragraph of cell.querySelectorAll<HTMLParagraphElement>(
-    "[data-writer-paragraph-id]",
-  )) {
+  for (const paragraph of cell.querySelectorAll<HTMLElement>("[data-writer-paragraph-id]")) {
     const bounds = paragraph.getBoundingClientRect();
     const current = Math.max(bounds.top - y, y - bounds.bottom, 0);
     if (current < distance) {
@@ -56,7 +54,7 @@ function getParagraphCaret(range: Range): BrowserWriterCaretPoint | undefined {
     range.startContainer instanceof HTMLElement
       ? range.startContainer
       : range.startContainer.parentElement;
-  const paragraph = element?.closest<HTMLParagraphElement>("[data-writer-paragraph-id]");
+  const paragraph = element?.closest<HTMLElement>("[data-writer-paragraph-id]");
   return paragraph === null || paragraph === undefined
     ? undefined
     : { node: range.startContainer, offset: range.startOffset, paragraph };

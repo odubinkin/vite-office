@@ -154,11 +154,7 @@ export class SwFlyCommandShell {
 
   /** Checks whether the browser can retain the new type on its current layout surface. @param type - Native anchor category. @returns Whether admission succeeded. */
   private CanSetAnchor(type: RndStdIds): boolean {
-    return (
-      this.GetAnchorFormat() !== undefined &&
-      type !== RndStdIds.FLY_AT_FLY &&
-      (type !== RndStdIds.FLY_AS_CHAR || this.popup === "graphic")
-    );
+    return this.GetAnchorFormat() !== undefined && type !== RndStdIds.FLY_AT_FLY;
   }
 
   /** Resolves the source Boolean slot state and admission. @param command - Native command. @returns State for the current selection. */

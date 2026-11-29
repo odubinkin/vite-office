@@ -1,5 +1,5 @@
 /** @fileoverview Browser paint boundary for native content-anchored Writer text fly frames. */
-import { useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { HoriOrientation } from "../../../offapi/com/sun/star/text/HoriOrientation";
 import { WrapTextMode } from "../../../offapi/com/sun/star/text/WrapTextMode";
 import { SwFrameSize } from "../../inc/fmtfsize";
@@ -9,7 +9,7 @@ import type { WriterPageDescriptorValue } from "../../source/core/layout/pagedes
 import { CalcRelPosX } from "../../source/core/objectpositioning/anchoredobjectposition";
 import { SwTableNode } from "../../source/core/docnode/node";
 import type { WriterParagraphProjection } from "../presentation/writer-view-projection";
-import { useFlyVerticalPosition } from "./writer-fly-position";
+import { graphicVerticalAlign, useFlyVerticalPosition } from "./writer-fly-position";
 import { WriterEditableParagraph } from "./WriterEditableParagraph";
 import { WriterEditableTable, type RenderAnchoredFrames } from "./WriterEditableTable";
 
@@ -27,6 +27,9 @@ export function WriterEditableFlyFrame({
   selectedBoxes,
   retainParagraphElement,
   renderAnchoredFrames,
+  inlineMarker,
+  readOnly = false,
+  measure = false,
 }: Readonly<{
   fly: BoundTextFrame;
   page: WriterPageDescriptorValue;
@@ -38,8 +41,11 @@ export function WriterEditableFlyFrame({
   paragraphs: ReadonlyMap<number, WriterParagraphProjection>;
   activeParagraphId: string;
   selectedBoxes?: readonly number[] | undefined;
-  retainParagraphElement: (id: string, element: HTMLParagraphElement | null) => void;
+  retainParagraphElement: (id: string, element: HTMLElement | null) => void;
   renderAnchoredFrames: RenderAnchoredFrames;
+  inlineMarker?: string;
+  readOnly?: boolean;
+  measure?: boolean;
 }>): React.JSX.Element {
   const { format, content } = fly;
   const paint = useRef<HTMLDivElement>(null);
@@ -72,58 +78,125 @@ export function WriterEditableFlyFrame({
             ? "right"
             : undefined;
   const heightType = size.GetHeightSizeType();
+  const inline = inlineMarker !== undefined;
+  const verticalOrientation = format.GetVertOrient().GetVertOrient();
+  const protectedContent = format.GetProtect().IsContentProtected();
+  useLayoutEffect(
+    /** Sets the inline baseline from the actual shaped frame height. @returns Geometry observer cleanup. */
+    () => {
+      const element = paint.current;
+      if (!inline || !element) return;
+      /** Resolves native vertical orientation using the current line reservation. @returns Nothing. */
+      function align(): void {
+        if (element)
+          element.style.verticalAlign = graphicVerticalAlign(
+            verticalOrientation,
+            element.getBoundingClientRect().height * 0.75,
+          );
+      }
+      align();
+      const observer = typeof ResizeObserver === "function" ? new ResizeObserver(align) : undefined;
+      observer?.observe(element);
+      return /** Releases the inline frame's device observation. @returns Nothing. */ () =>
+        observer?.disconnect();
+    },
+    [inline, verticalOrientation],
+  );
+  const blocks = content.map(
+    /** Mounts original direct text and tables in native section order. @param node - Actual section child. @param index - Child position. @returns Editable native child. */
+    (node, index) => {
+      if (node instanceof SwTableNode)
+        return (
+          <WriterEditableTable
+            key={node.GetIndex()}
+            table={node.GetTable()}
+            availableWidth={width}
+            paragraphs={paragraphs}
+            activeParagraphId={activeParagraphId}
+            retainParagraphElement={retainParagraphElement}
+            selectedBoxes={selectedBoxes}
+            renderAnchoredFrames={renderAnchoredFrames}
+            readOnly={readOnly}
+            measureNaturalRows={measure}
+          />
+        );
+      const paragraph = paragraphs.get(node.GetIndex());
+      if (!paragraph) throw new Error("Writer text fly paragraph has no connected projection.");
+      if (paragraph.hiddenByParaField) return null;
+      return (
+        <div key={paragraph.id}>
+          {renderAnchoredFrames(node.GetIndex(), width)}
+          <WriterEditableParagraph
+            index={index}
+            isActive={activeParagraphId === paragraph.id}
+            listMarker={paragraph.listMarker}
+            paragraph={paragraph}
+            retainElement={retainParagraphElement}
+            inlineFrameWidth={width}
+            readOnly={readOnly}
+            protectedContent={protectedContent}
+          />
+        </div>
+      );
+    },
+  );
   return (
     <div
       aria-label={format.GetName()}
       ref={paint}
+      contentEditable={inline ? false : undefined}
       data-writer-fly-frame={format.GetName()}
+      data-writer-inline-text-frame={inline ? "" : undefined}
       data-writer-fly-anchor={format.GetAnchor().GetAnchorNode()?.GetIndex()}
-      style={{
-        display: "flow-root",
-        position: "relative",
-        top: top / 15,
-        float: side,
-        width: width / 15,
-        height: heightType === SwFrameSize.Fixed ? height / 15 : undefined,
-        minHeight: heightType === SwFrameSize.Minimum ? height / 15 : undefined,
-        marginLeft: (side === "right" ? lr.ResolveLeft() : left) / 15,
-        marginRight: (side === "right" ? availableWidth - left - width : lr.ResolveRight()) / 15,
-        marginTop: ul.GetUpper() / 15,
-        marginBottom: ul.GetLower() / 15,
-      }}
+      style={
+        inline
+          ? {
+              display: "inline-block",
+              position: "relative",
+              overflow: "hidden",
+              boxSizing: "content-box",
+              whiteSpace: "normal",
+              textIndent: 0,
+              width: width / 15,
+              height: heightType === SwFrameSize.Fixed ? height / 15 : undefined,
+              minHeight: heightType === SwFrameSize.Minimum ? height / 15 : undefined,
+              padding: `${ul.GetUpper() / 15}px ${lr.ResolveRight() / 15}px ${ul.GetLower() / 15}px ${lr.ResolveLeft() / 15}px`,
+            }
+          : {
+              display: "flow-root",
+              position: "relative",
+              top: top / 15,
+              float: side,
+              width: width / 15,
+              height: heightType === SwFrameSize.Fixed ? height / 15 : undefined,
+              minHeight: heightType === SwFrameSize.Minimum ? height / 15 : undefined,
+              marginLeft: (side === "right" ? lr.ResolveLeft() : left) / 15,
+              marginRight:
+                (side === "right" ? availableWidth - left - width : lr.ResolveRight()) / 15,
+              marginTop: ul.GetUpper() / 15,
+              marginBottom: ul.GetLower() / 15,
+            }
+      }
     >
-      {content.map(
-        /** Mounts original direct text and tables in native section order. @param node - Actual section child. @param index - Child position. @returns Editable native child. */
-        (node, index) => {
-          if (node instanceof SwTableNode)
-            return (
-              <WriterEditableTable
-                key={node.GetIndex()}
-                table={node.GetTable()}
-                availableWidth={width}
-                paragraphs={paragraphs}
-                activeParagraphId={activeParagraphId}
-                retainParagraphElement={retainParagraphElement}
-                selectedBoxes={selectedBoxes}
-                renderAnchoredFrames={renderAnchoredFrames}
-              />
-            );
-          const paragraph = paragraphs.get(node.GetIndex());
-          if (!paragraph) throw new Error("Writer text fly paragraph has no connected projection.");
-          if (paragraph.hiddenByParaField) return null;
-          return (
-            <div key={paragraph.id}>
-              {renderAnchoredFrames(node.GetIndex(), width)}
-              <WriterEditableParagraph
-                index={index}
-                isActive={activeParagraphId === paragraph.id}
-                listMarker={paragraph.listMarker}
-                paragraph={paragraph}
-                retainElement={retainParagraphElement}
-              />
-            </div>
-          );
-        },
+      {inline ? (
+        <>
+          <span
+            aria-hidden="true"
+            data-writer-inline-fly-marker=""
+            style={{ position: "absolute", fontSize: 0 }}
+          >
+            {inlineMarker}
+          </span>
+          <div
+            data-writer-inline-fly-content=""
+            contentEditable={!readOnly && !protectedContent}
+            suppressContentEditableWarning
+          >
+            {blocks}
+          </div>
+        </>
+      ) : (
+        blocks
       )}
     </div>
   );
