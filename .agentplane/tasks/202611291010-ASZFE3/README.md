@@ -1,10 +1,11 @@
 ---
 id: "202611291010-ASZFE3"
 title: "Connect Writer style visibility and common sidebar filters"
-status: "DOING"
+result_summary: "Native typed Hide and Show slots, live per-family style filtering and hidden-style ODT and worker round trips. Passed 128 focused Writer tests, 10 Chromium scenarios, two resource tests and production build."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -40,11 +41,16 @@ quality_review:
     - "docs/program/writer-upstream-suspected-issues.md#writer-808--hiding-a-named-style-does-not-mark-an-already-owned-style-as-modified"
   findings:
     - "Original command ownership, source-ordered XML flags and view-local filter admission are covered by the focused tests and final Chromium run."
-commit: null
+commit:
+  hash: "214bd5e10aae1f4624b52d68aae87646be938a3d"
+  message: "🧩 ASZFE3 code: Connect Writer style visibility and sidebar filters"
 comments:
   -
     author: "CODER"
     body: "Start: continue direct-mode task in current checkout."
+  -
+    author: "CODER"
+    body: "Verified: connected native style visibility and common style filters for five Writer families."
 events:
   -
     type: "status"
@@ -59,8 +65,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "128 focused Writer tests, 10 Chromium sidebar scenarios, 2 generated-resource tests, production build and touched source checks passed."
+  -
+    type: "status"
+    at: "2026-11-29T10:29:18.134Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: connected native style visibility and common style filters for five Writer families."
 doc_version: 3
-doc_updated_at: "2026-11-29T10:27:50.785Z"
+doc_updated_at: "2026-11-29T10:29:18.135Z"
 doc_updated_by: "CODER"
 description: "Bind native HideStyle and ShowStyle and per-family All, Hidden, Applied and Custom filters for the five implemented Writer style families. Preserve hidden state across existing style serialization paths and verify native family eligibility, command arguments and sidebar interaction."
 sections:
