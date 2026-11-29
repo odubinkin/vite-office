@@ -6806,3 +6806,31 @@ LibreOffice differential remains unverified.
 - [Native list activation and mouse handler](../../vendor/libreoffice-reference/sfx2/source/dialog/StyleList.cxx#L1784)
 - [Native list key handler](../../vendor/libreoffice-reference/sfx2/source/dialog/StyleList.cxx#L1679)
 - [Modifier-dependent Writer style application](../../vendor/libreoffice-reference/sw/source/uibase/app/docst.cxx#L1377)
+
+### WRITER-805 — Mod1 character-style application skips the point node and its reset can disappear on Redo
+
+The `REMOVE_ALL_ATTR` pre-pass in `InsertPoolItem` traverses from the mark
+node to the point node with an exclusive end. It therefore skips the point
+node in a forward selection and performs no pre-pass for a single-node or
+backward selection. `SwUndoAttr` replays the attribute via `InsertItemSet`,
+whose implementation skips that pre-pass. The Writer port retains this
+scope and replay behavior for the represented character items. The regression
+checks a forward selection with direct underline spanning two paragraphs.
+
+- [Original InsertPoolItem and InsertItemSet](../../vendor/libreoffice-reference/sw/source/core/doc/DocumentContentOperationsManager.cxx#L3721)
+- [Original exclusive node traversal](../../vendor/libreoffice-reference/sw/source/core/docnode/nodes.cxx#L2278)
+- [Original Redo path](../../vendor/libreoffice-reference/sw/source/core/undo/unattr.cxx#L916)
+
+### WRITER-806 — Undo can remove the lower character-style layer after Shift applies another style
+
+Shift applies the character format with `DONTREPLACE`. When two layers
+share a range, `SwHistoryResetText` looks up the new hint by item kind and
+range, without its style identity or sort number. `DeleteAttributes` erases
+the first matching hint and advances the index, skipping the immediately
+following layer. The Writer port retains this behavior. The regression applies
+Strong Emphasis with Shift over Emphasis on the same range and observes
+Strong Emphasis after Undo. A compiled LibreOffice differential remains unverified.
+
+- [Original style application and Shift flag](../../vendor/libreoffice-reference/sw/source/uibase/app/docst.cxx#L1346)
+- [Original history lookup](../../vendor/libreoffice-reference/sw/source/core/undo/rolbck.cxx#L467)
+- [Original attribute deletion loop](../../vendor/libreoffice-reference/sw/source/core/txtnode/thints.cxx#L1823)

@@ -33,6 +33,9 @@ import {
 import { getTextFormatCollNodes } from "../doc/docfmt";
 import { SwpHints } from "../txtnode/ndhints";
 import { setCharacterItems } from "../txtnode/ndhints-font";
+import { InsertCharFormat } from "../doc/DocumentContentOperationsManager.attr";
+import { SetAttrMode } from "../../../inc/swtypes";
+import { SwFormatCharFormat } from "../txtnode/fmtatr2";
 import { SwFormatAutoFormat } from "../txtnode/txatbase";
 import { MakeTextAttr } from "../txtnode/thints";
 import { clipHintOutsideRange } from "../txtnode/ndhints-range";
@@ -344,6 +347,66 @@ export class SwUndoAttr extends SwUndo {
     }
     hints.MergePortions(node);
     document.NotifyModelChange({ kind: "attribute-set-changed", nodeIndex: node.GetIndex() });
+  }
+}
+
+/** Original SwUndoAttr history path for insertion of a named character format item. */
+export class SwUndoCharFormat extends SwUndo {
+  private readonly range: SwUndRng;
+  private readonly history = new SwHistory();
+
+  /** Captures the original insertion range, style name and cursor. @param range - Shell PaM. @param name - Style owner name. @param mode - Original flags. @param state - Current shell cursor. @returns Nothing. */
+  public constructor(
+    range: SwPaM,
+    private readonly name: string,
+    private readonly mode: SetAttrMode,
+    state: SwUndoCursorState,
+  ) {
+    super("Character Formatting", state, state);
+    this.range = new SwUndRng(range);
+  }
+
+  /** Borrows original native mutation history. @returns History recorder. */
+  public GetHistory(): SwHistory {
+    return this.history;
+  }
+
+  /** Reports the retained native entries. @returns Undo payload size. */
+  public override GetPayloadSize(): number {
+    return this.history.Count();
+  }
+
+  /** Releases all retained items. @returns Nothing. */
+  public override Dispose(): void {
+    this.history.Dispose();
+    super.Dispose();
+  }
+
+  /** Rolls back native hint changes. @param context - Active document. @returns Nothing. */
+  protected override UndoImpl(context: SwUndoRedoContext): void {
+    this.history.TmpRollback(context.GetDoc(), 0);
+    this.history.SetTmpEnd(this.history.Count());
+  }
+
+  /** Replays InsertItemSet's named format branch, which skips the InsertPoolItem-only reset. @param context - Active document. @returns Nothing. */
+  protected override RedoImpl(context: SwUndoRedoContext): void {
+    const doc = context.GetDoc();
+    const style = doc.FindCharFormatByName(this.name);
+    if (!style) return;
+    const position = new SwPosition(
+      doc.GetNodes().at(this.range.m_nSttNode),
+      this.range.m_nSttContent,
+    );
+    const range = new SwPaM(position);
+    position.Dispose();
+    const item = new SwFormatCharFormat(style);
+    try {
+      this.range.SetPaM(range);
+      InsertCharFormat(doc, range, item, this.mode & ~SetAttrMode.REMOVE_ALL_ATTR);
+    } finally {
+      range.Dispose();
+      item.Dispose();
+    }
   }
 }
 

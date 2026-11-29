@@ -1,4 +1,5 @@
-/** @fileoverview Ports the supported paragraph StyleApply request boundary from pinned sw/source/uibase/app/docst.cxx. */
+/** @fileoverview Ports the supported StyleApply request boundary from pinned sw/source/uibase/app/docst.cxx. */
+import { findCharacterStyle } from "../../core/doc/docfmt";
 import { GetParagraphListStyleNames } from "../../core/doc/poolfmt-num";
 import { getListStyleItemSet, setListStyleItemSet } from "./docstyle";
 import type { WriterListStyleTemplateRequest } from "../dialog/writer-dialog-controller";
@@ -6,6 +7,7 @@ import { SwGetPoolIdFromName } from "../../../inc/SwGetPoolIdFromName";
 import { SwStyleNameMapper } from "../../core/doc/SwStyleNameMapper";
 
 import {
+  SID_STYLE_FAMILY1,
   SID_STYLE_FAMILY2,
   SID_STYLE_FAMILY3,
   SID_STYLE_FAMILY5,
@@ -33,6 +35,13 @@ const SID_STYLE_APPLY = getWriterSlotId(WRITER_COMMAND_IDS.styleApply);
 const SID_STYLE_FAMILY = 5553;
 const SID_STYLE_FAMILYNAME = 5566;
 const SID_APPLY_STYLE = 6703;
+/** Original state-only CharStyle slot from sfx.sdi. */
+export const characterStyleCommand = ".uno:CharStyle";
+/** Native UI name of the default character format. */
+export const noCharacterStyle = SwStyleNameMapper.FillUIName(
+  "Standard",
+  SwGetPoolIdFromName.ChrFmt,
+);
 /** Original state-only FrameStyle slot from sfx.sdi. */
 export const frameStyleCommand = ".uno:FrameStyle";
 /** Original state-only ParaStyle slot from sfx.sdi. */
@@ -187,6 +196,12 @@ export function execStyleSheet(
     else if (pool !== undefined) name = SwStyleNameMapper.GetUIName(pool.poolId, pool.name);
     else if (findParagraphStyle(doc, style) !== undefined) name = style;
   }
+  if (typeof style === "string" && familyName === "CharacterStyles") {
+    const doc = owner.GetDoc();
+    const format = findCharacterStyle(doc, style === noCharacterStyle ? "Standard" : style);
+    if (format === doc.GetDfltCharFormat()) name = noCharacterStyle;
+    else if (format?.GetName()) name = format.GetName();
+  }
   if (typeof style === "string" && familyName === "FrameStyles") {
     const uiName = SwStyleNameMapper.FillUIName(style, SwGetPoolIdFromName.FrmFmt);
     if (findFrameStyle(owner.GetDoc(), uiName)) name = uiName;
@@ -210,6 +225,21 @@ export function execStyleSheet(
 export function createWriterDocStyleInterface(): SfxInterface<SwDocShell> {
   const resource = getWriterCommandResource(WRITER_COMMAND_IDS.styleApply);
   return new SfxInterface([
+    {
+      commandUrl: characterStyleCommand,
+      slotId: SID_STYLE_FAMILY1,
+      label: "Character Style",
+      /** Returns the active text style, using the default label for mixed or absent style. @param owner - Document shell. @returns Original character family state. */
+      getState: (owner: SwDocShell) => {
+        const shell = owner.GetWrtShell();
+        return {
+          enabled: true,
+          value: shell?.GetSelectedFlyFrame()
+            ? undefined
+            : (shell?.GetCurCharFormat()?.GetName() ?? noCharacterStyle),
+        };
+      },
+    },
     {
       commandUrl: paragraphStyleCommand,
       slotId: SID_STYLE_FAMILY2,

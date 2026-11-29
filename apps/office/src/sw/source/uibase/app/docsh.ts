@@ -10,7 +10,12 @@ import { SfxObjectShell, type SfxObjectShellState } from "../../../../sfx2/sourc
 import { ThrowFilterLoadError } from "../../../../sfx2/source/doc/objstor";
 import { createSfxShell, type SfxShell } from "../../../../sfx2/source/control/shell";
 import type { SfxRequest } from "../../../../sfx2/source/control/request";
-import { KEY_MOD1 } from "../../../../vcl/keycodes";
+import { findCharacterStyle } from "../../core/doc/docfmt";
+import { SetAttrMode } from "../../../inc/swtypes";
+import { SwGetPoolIdFromName } from "../../../inc/SwGetPoolIdFromName";
+import { SwStyleNameMapper } from "../../core/doc/SwStyleNameMapper";
+import { SwFormatCharFormat } from "../../core/txtnode/fmtatr2";
+import { KEY_MOD1, KEY_SHIFT } from "../../../../vcl/keycodes";
 import type { SwView } from "../uiview/view";
 import type { SwWrtShell } from "../wrtsh/wrtsh1";
 import {
@@ -243,10 +248,33 @@ export class SwDocShell extends SfxObjectShell {
     return execStyleSheet(this, request);
   }
 
-  /** Applies an existing or supported paragraph, frame or list style and returns the native family even for no-op application. @param name - Exact display name. @param family - Native style family. @param modifier - Native request key mask, initially zero. @returns Applied family or None when unsupported or missing. */
+  /** Applies an existing or supported character, paragraph, frame or list style and returns the native family even for no-op application. @param name - Exact display name. @param family - Native style family. @param modifier - Native request key mask, initially zero. @returns Applied family or None when unsupported or missing. */
   public ApplyStyles(name: string, family: number, modifier = 0): number {
     const shell = this.GetWrtShell();
     if (shell === undefined) return 0;
+    if (family === 1) {
+      const style = findCharacterStyle(
+        this.document,
+        SwStyleNameMapper.FillProgName(name, SwGetPoolIdFromName.ChrFmt),
+      );
+      if (style === undefined) return 0;
+      if (
+        !shell.GetSelectedFlyFrame() &&
+        !shell.GetViewOptions().IsReadonly() &&
+        !shell.HasReadonlyTableSelection()
+      ) {
+        const item = new SwFormatCharFormat(style);
+        const mode =
+          (modifier & KEY_SHIFT ? SetAttrMode.DONTREPLACE : SetAttrMode.DEFAULT) |
+          (modifier & KEY_MOD1 ? SetAttrMode.REMOVE_ALL_ATTR : SetAttrMode.DEFAULT);
+        try {
+          shell.SetAttrItem(item, mode);
+        } finally {
+          item.Dispose();
+        }
+      }
+      return family;
+    }
     if (family === 4) {
       const match = findFrameStyle(this.document, name);
       if (match === undefined) return 0;

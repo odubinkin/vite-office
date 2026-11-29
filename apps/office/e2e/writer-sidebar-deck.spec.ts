@@ -102,12 +102,15 @@ test("opens and traverses the Styles panel by keyboard and returns to the Writer
   await editor.press("F11");
   const sidebar = page.getByRole("complementary", { name: "Writer styles sidebar" });
   const paragraph = sidebar.getByRole("button", { name: "Paragraph Styles", exact: true });
+  const character = sidebar.getByRole("button", { name: "Character Styles", exact: true });
   const frame = sidebar.getByRole("button", { name: "Frame Styles", exact: true });
   const listFamily = sidebar.getByRole("button", { name: "List Styles", exact: true });
   const rail = sidebar.getByRole("button", { name: "Styles", exact: true });
   const styles = sidebar.getByRole("listbox", { name: "Paragraph Styles" });
   await expect(paragraph).toBeFocused();
   await paragraph.press("ArrowRight");
+  await expect(character).toBeFocused();
+  await character.press("ArrowRight");
   await expect(frame).toBeFocused();
   await expect(paragraph).toHaveAttribute("aria-pressed", "true");
   await frame.press("ArrowRight");
@@ -184,4 +187,41 @@ test("Ctrl applying a Styles row clears partial direct character formatting with
   await styles.press("Enter");
   await expect(text.locator("em")).toHaveCount(0);
   await expect(editor).toBeFocused();
+});
+
+test("applies and clears a named character style through the Styles deck", /** Checks the original family, active selection, rendered formatting and undo. @param fixtures - Browser fixtures. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/writer");
+  const editor = page.getByLabel("Writer document body", { exact: true });
+  const text = page.getByRole("textbox", { name: "Writer document text" });
+  await text.fill("Alpha Bravo");
+  await text.evaluate(
+    /** Places the caret within the first word. @param element - Writer editing host. @returns Nothing. */
+    (element) => {
+      const node = element.ownerDocument.createTreeWalker(element, NodeFilter.SHOW_TEXT).nextNode();
+      if (!node) throw new Error("Missing Writer text run.");
+      element.ownerDocument.getSelection()?.collapse(node, 2);
+      element.ownerDocument.dispatchEvent(new Event("selectionchange"));
+    },
+  );
+  await editor.press("F11");
+  const sidebar = page.getByRole("complementary", { name: "Writer styles sidebar" });
+  await sidebar.getByRole("button", { name: "Character Styles", exact: true }).click();
+  const styles = sidebar.getByRole("listbox", { name: "Character Styles" });
+  await expect(styles).toHaveValue("No Character Style");
+  await styles.getByRole("option", { name: "Emphasis", exact: true }).dblclick();
+  await expect(styles).toHaveValue("Emphasis");
+  await expect(text.locator("em")).toHaveText("Alpha");
+  await expect(editor).toBeFocused();
+  await styles.selectOption({ label: "No Character Style" });
+  await styles.press("Enter");
+  await expect(styles).toHaveValue("No Character Style");
+  await expect(text.locator("em")).toHaveCount(0);
+  await page
+    .getByRole("toolbar", { name: "Writer standard toolbar" })
+    .getByRole("button", { name: "Undo", exact: true })
+    .click();
+  await expect(styles).toHaveValue("Emphasis");
+  await expect(text.locator("em")).toHaveText("Alpha");
 });

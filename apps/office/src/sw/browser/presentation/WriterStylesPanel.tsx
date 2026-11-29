@@ -1,6 +1,6 @@
 /** @fileoverview Presents the implemented Writer families of the native StyleListDeck. */
 import { useContext, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
-import { FilePlus, ListOrdered, Pilcrow, RectangleHorizontal, RefreshCw } from "lucide-react";
+import { FilePlus, ListOrdered, Pilcrow, RectangleHorizontal, RefreshCw, Type } from "lucide-react";
 import { useBrowserLocalization } from "../../../framework/browser/localization/browser-localization-context";
 import {
   useBrowserCommandState,
@@ -13,7 +13,9 @@ import { SwGetPoolIdFromName as Pool } from "../../inc/SwGetPoolIdFromName";
 import { GetParagraphListStyleNames } from "../../source/core/doc/poolfmt-num";
 import { SwStyleNameMapper } from "../../source/core/doc/SwStyleNameMapper";
 import {
+  characterStyleCommand,
   frameStyleCommand,
+  noCharacterStyle,
   listStyleCommand,
   noListStyle,
   paragraphStyleCommand,
@@ -29,6 +31,13 @@ const families = [
     pool: Pool.TxtColl,
     icon: Pilcrow,
     label: "Paragraph Styles",
+  },
+  {
+    id: Family.Char,
+    uno: "CharacterStyles",
+    pool: Pool.ChrFmt,
+    icon: Type,
+    label: "Character Styles",
   },
   {
     id: Family.Frame,
@@ -71,12 +80,14 @@ export function WriterStylesPanel({
   const doc = view.GetDocShell().GetDoc();
   const shell = view.GetWrtShell();
   const frame = shell.GetSelectedFlyFrame();
+  const characterState = useBrowserCommandState(commandSource, characterStyleCommand);
   const paragraphState = useBrowserCommandState(commandSource, paragraphStyleCommand);
   const frameState = useBrowserCommandState(commandSource, frameStyleCommand);
   const listState = useBrowserCommandState(commandSource, listStyleCommand);
   const newStyleState = useBrowserCommandState(commandSource, commands.styleNewByExample);
   const updateStyleState = useBrowserCommandState(commandSource, commands.styleUpdateByExample);
   const states = {
+    [Family.Char]: characterState,
     [Family.Para]: paragraphState,
     [Family.Frame]: frameState,
     [Family.Pseudo]: listState,
@@ -94,8 +105,17 @@ export function WriterStylesPanel({
       ? paragraphNames
       : family.id === Family.Pseudo
         ? [noListStyle, ...GetParagraphListStyleNames(doc)]
-        : SwStyleNameMapper.GetFrameFormatUINameArray(),
+        : family.id === Family.Char
+          ? [
+              noCharacterStyle,
+              ...SwStyleNameMapper.GetChrFormatUINameArray(),
+              ...SwStyleNameMapper.GetHTMLChrFormatUINameArray(),
+            ]
+          : SwStyleNameMapper.GetFrameFormatUINameArray(),
   );
+  if (family.id === Family.Char)
+    for (const style of doc.GetCharFormats())
+      if (style !== doc.GetDfltCharFormat()) names.add(style.GetName());
   if (family.id === Family.Frame)
     for (const style of doc.GetFrameFormats())
       if (style !== doc.GetDfltFrameFormat() && !style.IsAuto()) names.add(style.GetName());

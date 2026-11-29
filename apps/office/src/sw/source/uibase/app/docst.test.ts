@@ -9,8 +9,16 @@ import { SfxUnoAnyItem } from "../../../../sfx2/source/view/frame";
 import type { SfxPoolItem } from "../../../../svl/source/items/poolitem";
 import { createDocument } from "../../../../sfx2/source/doc/objsh";
 import { createWriterDocument } from "../../core/doc/doc";
+import { KEY_MOD1, KEY_SHIFT } from "../../../../vcl/keycodes";
+import { FontItalic } from "../../../../tools/inc/fontenum";
+import type { SvxPostureItem } from "../../../../editeng/source/items/textitem";
+import { SfxItemSet } from "../../../../svl/source/items/itemset";
+import { RES_CHRATR_POSTURE, RES_TXTATR_CHARFMT } from "../../../inc/hintids";
+import { SwFormatCharFormat } from "../../core/txtnode/fmtatr2";
 import { SwPosition } from "../../core/crsr/pam";
 import { createWriterDocumentSession } from "../../../browser/composition/writer-module";
+import { writeOdtDocument } from "../../filter/xml/wrtxml";
+import { readOdtDocument } from "../../filter/xml/swxml";
 import { SwView } from "../uiview/view";
 import { SwDocShell } from "./docsh";
 
@@ -358,4 +366,139 @@ it("dispatches programmatic builtin and colliding custom names to their actual d
   expect(shell.GetCurTextFormatColl()?.GetName()).toBe("Body Text");
   dispatch.Execute(".uno:StyleApply", { Style: "Text body (user)", FamilyName: "ParagraphStyles" });
   expect(shell.GetCurTextFormatColl()).toBe(custom);
+});
+
+/** Applies a programmatic style through the original request. @param dispatch - Live dispatcher. @param style - Programmatic name. @param modifier - Native key mask. @returns Nothing. */
+function applyCharacterStyle(
+  dispatch: ReturnType<typeof fixture>["dispatch"],
+  style: string,
+  modifier = 0,
+): void {
+  const request = new SfxRequest(
+    5552,
+    createRequestArguments(5552, { Style: style, FamilyName: "CharacterStyles" }),
+  );
+  request.SetModifier(modifier);
+  dispatch.ExecuteRequest(request);
+  returned(request, 1);
+}
+
+it("reports selected character style and resets Standard (SwUnoWriter::testDefaultCharStyle)", /** Exercises the upstream effective slant and default-name regression at the Styles command boundary. @returns Nothing. */ () => {
+  const { dispatch, shell } = fixture();
+  shell.Insert("abc");
+  const node = shell.GetActiveParagraph();
+  shell.SetPaM(new SwPosition(node, 2), new SwPosition(node, 1));
+  expect(dispatch.QuerySlot(5541)?.slot.commandUrl).toBe(".uno:CharStyle");
+  expect(dispatch.QueryState(".uno:CharStyle").value).toBe("No Character Style");
+  const font = new SfxItemSet(node.GetDoc().GetAttrPool(), [
+    [RES_CHRATR_POSTURE, RES_CHRATR_POSTURE],
+  ]);
+  applyCharacterStyle(dispatch, "Emphasis");
+  expect(dispatch.QueryState(".uno:CharStyle").value).toBe("Emphasis");
+  shell.GetCurAttr(font);
+  expect((font.Get(RES_CHRATR_POSTURE) as SvxPostureItem).GetValue()).toBe(
+    FontItalic.ITALIC_NORMAL,
+  );
+  applyCharacterStyle(dispatch, "Standard");
+  font.ClearItem();
+  shell.GetCurAttr(font);
+  expect((font.Get(RES_CHRATR_POSTURE) as SvxPostureItem).GetValue()).toBe(FontItalic.ITALIC_NONE);
+  font.Dispose();
+  expect(dispatch.QueryState(".uno:CharStyle").value).toBe("No Character Style");
+  expect(shell.Undo()).toBe(true);
+  expect(dispatch.QueryState(".uno:CharStyle").value).toBe("Emphasis");
+  expect(shell.Redo()).toBe(true);
+  expect(dispatch.QueryState(".uno:CharStyle").value).toBe("No Character Style");
+});
+
+it("applies named styles over the word at the caret, or to future typing at a boundary", /** Checks native caret range expansion, typing and history. @returns Nothing. */ () => {
+  const { dispatch, shell, owner } = fixture();
+  shell.Insert("Alpha Bravo");
+  const node = shell.GetActiveParagraph();
+  const owned = owner.GetDoc().MakeCharFormat("Custom Char", owner.GetDoc().GetDfltCharFormat());
+  shell.SetPaM(new SwPosition(node, 2));
+  applyCharacterStyle(dispatch, "Custom Char");
+  const hint = node.GetTextAttrAt(1, RES_TXTATR_CHARFMT);
+  expect([hint?.GetStart(), hint?.GetEnd()]).toEqual([0, 5]);
+  expect((hint?.GetAttr() as SwFormatCharFormat).GetCharFormat()).toBe(owned);
+  shell.SetPaM(new SwPosition(node, 11));
+  applyCharacterStyle(dispatch, "Emphasis");
+  expect(dispatch.QueryState(".uno:CharStyle").value).toBe("Emphasis");
+  shell.Insert("!");
+  expect(node.GetText()).toBe("Alpha Bravo!");
+  expect(node.GetTextAttrAt(11, RES_TXTATR_CHARFMT)?.GetEnd()).toBe(12);
+  expect(shell.Undo()).toBe(true);
+  expect(shell.Undo()).toBe(true);
+  expect(dispatch.QueryState(".uno:CharStyle").value).toBe("No Character Style");
+  expect(shell.Redo()).toBe(true);
+  expect(dispatch.QueryState(".uno:CharStyle").value).toBe("Emphasis");
+});
+
+it("keeps layered styles with Shift and preserves the native ranged undo lookup", /** Checks direct range boundaries and the pinned same-range history behavior. @returns Nothing. */ () => {
+  const { dispatch, shell } = fixture();
+  shell.Insert("Alpha Bravo");
+  const node = shell.GetActiveParagraph();
+  shell.SetPaM(new SwPosition(node, 5), new SwPosition(node, 0));
+  applyCharacterStyle(dispatch, "Emphasis");
+  applyCharacterStyle(dispatch, "Strong Emphasis", KEY_SHIFT);
+  expect(
+    node
+      .GetpSwpHints()
+      ?.entries()
+      .filter(
+        /** Selects only native character styles. @param hint - Ranged text hint. @returns Whether it is a named style. */ (
+          hint,
+        ) => hint.Which() === RES_TXTATR_CHARFMT,
+      ),
+  ).toHaveLength(2);
+  expect(shell.Undo()).toBe(true);
+  // SwHistoryResetText deletes by Which and range, without identifying the new layer.
+  expect(dispatch.QueryState(".uno:CharStyle").value).toBe("Strong Emphasis");
+  expect(shell.Redo()).toBe(true);
+  expect(dispatch.QueryState(".uno:CharStyle").value).toBe("Strong Emphasis");
+  shell.SetPaM(new SwPosition(node, 9), new SwPosition(node, 1));
+  expect(dispatch.QueryState(".uno:CharStyle").value).toBe("No Character Style");
+});
+
+it("retains the pinned Mod1 exclusive end-node reset and the InsertItemSet redo path", /** Checks the original asymmetric reset on a forward multi-paragraph selection. @returns Nothing. */ () => {
+  const { dispatch, shell, owner } = fixture();
+  shell.Insert("Alpha");
+  shell.SplitNode();
+  shell.Insert("Bravo");
+  const doc = owner.GetDoc();
+  const [first, last] = doc.paragraphs;
+  if (!first || !last) throw new Error("Missing Writer paragraphs.");
+  shell.SetPaM(new SwPosition(last, 4), new SwPosition(first, 1));
+  shell.ToggleCharacterFormat("underline");
+  applyCharacterStyle(dispatch, "Emphasis", KEY_MOD1);
+  expect(first.GetTextRangeFormatState(1, 5, "underline")).toBe("off");
+  expect(last.GetTextRangeFormatState(0, 4, "underline")).toBe("on");
+  expect(dispatch.QueryState(".uno:CharStyle").value).toBe("Emphasis");
+  expect(shell.Undo()).toBe(true);
+  expect(first.GetTextRangeFormatState(1, 5, "underline")).toBe("on");
+  expect(shell.Redo()).toBe(true);
+  expect(first.GetTextRangeFormatState(1, 5, "underline")).toBe("on");
+});
+
+it("round-trips a character style applied through the document shell and clears it by display name", /** Exercises the original UI-test request and actual ODT named-hint persistence. @returns Completion. */ async () => {
+  const { dispatch, shell, owner } = fixture();
+  shell.Insert("Alpha Bravo");
+  const node = shell.GetActiveParagraph();
+  shell.SetPaM(new SwPosition(node, 11), new SwPosition(node, 6));
+  applyCharacterStyle(dispatch, "Strong Emphasis");
+  const bytes = await writeOdtDocument(owner.GetDoc(), metadata);
+  const restored = (await readOdtDocument(bytes, metadata)).document;
+  const reopened = restored.paragraphs[0];
+  if (!reopened) throw new Error("Missing reopened Writer paragraph.");
+  const hint = reopened.GetTextAttrAt(7, RES_TXTATR_CHARFMT);
+  expect([hint?.GetStart(), hint?.GetEnd()]).toEqual([6, 11]);
+  expect((hint?.GetAttr() as SwFormatCharFormat).GetCharFormat()).toBe(
+    restored.FindCharFormatByName("Strong Emphasis"),
+  );
+  expect(
+    dispatch.Execute(
+      ".uno:StyleApply?Style:string=No%20Character%20Style&FamilyName:string=CharacterStyles",
+    ),
+  ).toMatchObject({ status: "executed", value: 1 });
+  expect(node.GetTextAttrAt(7, RES_TXTATR_CHARFMT)).toBeUndefined();
 });

@@ -7,11 +7,11 @@ import { SwTextNode } from "../txtnode/ndtxt";
 import { SfxItemSet } from "../../../../svl/source/items/itemset";
 import { MakeCharacterFormattingUndo, SwUndoParagraphItem } from "../undo/unattr";
 import { createWriterUndoCursorState } from "../undo/undobj";
-import { SwRegHistory } from "../undo/rolbck";
+import { SwRegHistory, type SwHistory } from "../undo/rolbck";
 import { SetAttrMode } from "../../../inc/swtypes";
 import * as H from "../../../inc/hintids";
 import { XATTR_FILL_FIRST, XATTR_FILL_LAST } from "../../../../svx/inc/xdef";
-import { SwFormatAutoFormat } from "../txtnode/fmtatr2";
+import { SwFormatAutoFormat, SwFormatCharFormat, SwFormatINetFormat } from "../txtnode/fmtatr2";
 import { releaseStyleHandle } from "../../../../svl/source/items/stylepool";
 import { SwAutoStyleFamily } from "../../../inc/istyleaccess";
 import {
@@ -22,6 +22,131 @@ import { SvxFrameDirection } from "../../../../editeng/inc/frmdir";
 import { SvxFrameDirectionItem } from "../../../../editeng/inc/frmdiritem";
 import type { SfxBoolItem } from "../../../../svl/inc/eitem";
 import { GetParagraphFrameDirection } from "./doclay";
+import { g_pBreakIt } from "../bastyp/breakit";
+import { unicode } from "../../../../i18nlangtag/source/isolang/isolang.tables";
+import { ANY_WORD } from "../../../../offapi/com/sun/star/i18n/WordType";
+
+/** Applies InsertPoolItem's named-character branch through native hint and history owners. @param doc - Active document. @param range - Shell PaM. @param item - Named character style. @param mode - Original flags. @param history - Optional undo history. @returns Whether formatting changed. */
+export function InsertCharFormat(
+  doc: SwDoc,
+  range: SwPaM,
+  item: SwFormatCharFormat,
+  mode: SetAttrMode,
+  history?: SwHistory,
+): boolean {
+  if (range.IsInFrontOfLabel()) return false;
+  const pool = doc.GetAttrPool();
+  const set = new SfxItemSet(pool, [[H.RES_TXTATR_CHARFMT, H.RES_TXTATR_CHARFMT]]);
+  const first = range.Start(),
+    last = range.End();
+  const mark = range.GetMark(),
+    point = range.GetPoint();
+  const resetEnd = mode & SetAttrMode.REMOVE_ALL_ATTR ? point.GetNodeIndex() : 0;
+  const reset =
+    resetEnd > mark.GetNodeIndex()
+      ? new SfxItemSet(pool, [
+          [H.RES_CHRATR_BEGIN, H.RES_CHRATR_END - 1],
+          [H.RES_TXTATR_CHARFMT, H.RES_TXTATR_CHARFMT],
+        ])
+      : undefined;
+  let changed = false;
+  try {
+    set.Put(item);
+    if (reset) {
+      reset.Put(item);
+      for (let which: number = H.RES_CHRATR_BEGIN; which < H.RES_CHRATR_END; which++)
+        if (
+          which !== H.RES_CHRATR_LANGUAGE &&
+          which !== H.RES_CHRATR_CJK_LANGUAGE &&
+          which !== H.RES_CHRATR_CTL_LANGUAGE
+        )
+          reset.Put(pool.GetPoolDefaultItem(which));
+      // Pinned lcl_RstTextAttr receives mark to point, with an exclusive node end.
+      for (let index = mark.GetNodeIndex(); index < resetEnd; index++) {
+        const node = doc.GetNodes().at(index);
+        if (node instanceof SwTextNode)
+          changed =
+            ResetCharFormatRange(
+              node,
+              index === mark.GetNodeIndex() ? mark.GetContentIndex() : 0,
+              node.Len(),
+              reset,
+              history,
+            ) || changed;
+      }
+    }
+    for (const node of getTextFormatCollNodes(doc, range)) {
+      let start = node === first.GetNode() ? first.GetContentIndex() : 0;
+      let end = node === last.GetNode() ? last.GetContentIndex() : node.Len();
+      if (!range.HasMark()) {
+        const link = node.GetTextAttrAt(start, H.RES_TXTATR_INETFMT);
+        const linkItem = link?.GetAttr();
+        if (link && linkItem instanceof SwFormatINetFormat && linkItem.GetValue() !== "") {
+          start = link.GetStart();
+          end = link.GetEnd();
+        } else {
+          const text = unicode(node.GetText());
+          try {
+            const word = g_pBreakIt
+              .GetWordBreakIter()
+              .getWordBoundary(
+                text,
+                start,
+                g_pBreakIt.GetLocale(node.GetLang(start)),
+                ANY_WORD,
+                true,
+              );
+            if (word.startPos < start && start < word.endPos) {
+              start = word.startPos;
+              end = word.endPos;
+            }
+          } finally {
+            text.dispose();
+          }
+        }
+      }
+      if (start === 0 && end === node.Len() && !(mode & SetAttrMode.DONTREPLACE))
+        changed = ResetCharFormatRange(node, start, end, set, history) || changed;
+      const recorder = new SwRegHistory(node, node, history);
+      try {
+        changed = recorder.InsertItems(set, start, end, mode) || changed;
+      } finally {
+        node.GetpSwpHints()?.DeRegister();
+        recorder.Dispose();
+      }
+    }
+    if (changed || history?.Count())
+      doc.NotifyModelChange({ kind: "document-modified", modified: true });
+    return changed || Boolean(history?.Count());
+  } finally {
+    reset?.Dispose();
+    set.Dispose();
+  }
+}
+
+/** Registers a native selective reset before applying the style. @param node - Target paragraph. @param start - Start offset. @param end - End offset. @param items - Resettable item identities. @param history - Optional undo history. @returns Whether native hints changed. */
+function ResetCharFormatRange(
+  node: SwTextNode,
+  start: number,
+  end: number,
+  items: SfxItemSet,
+  history?: SwHistory,
+): boolean {
+  const hints = node.GetpSwpHints();
+  if (!hints?.Count()) return false;
+  const count = hints.Count();
+  const old = history?.Count();
+  const recorder = new SwRegHistory(node, node, history);
+  if (history) hints.Register(recorder);
+  try {
+    node.RstTextAttr(start, end - start, 0, items);
+    return old !== history?.Count() || count !== (node.GetpSwpHints()?.Count() ?? 0);
+  } finally {
+    node.GetpSwpHints()?.DeRegister();
+    recorder.Dispose();
+  }
+}
+
 /** Admits native paragraph-family items supported by the represented selected edit path. @param which - Native item identity. @returns Whether the paragraph owner can apply it. */
 export function isParagraphEditItem(which: number): boolean {
   return (

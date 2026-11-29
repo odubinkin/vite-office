@@ -2,14 +2,18 @@
 
 import { SwEditShell as SwNumberingEditShell } from "./ednumber";
 import { SfxItemSet, SfxItemState } from "../../../../svl/source/items/itemset";
-import type { SwFormatINetFormat } from "../txtnode/fmtatr2";
+import { SwFormatCharFormat, type SwFormatINetFormat } from "../txtnode/fmtatr2";
 import type { SwDoc } from "../doc/doc";
 import type { SwTextFormatColl } from "../doc/fmtcol";
+import { InsertCharFormat } from "../doc/DocumentContentOperationsManager.attr";
+import { SwUndoCharFormat } from "../undo/unattr";
+import type { SetAttrMode } from "../../../inc/swtypes";
+import type { SwCharFormat } from "../../../inc/charfmt";
 import { getMoveLeftMarginDistance } from "../doc/docfmt";
 import { SwTextNode } from "../txtnode/ndtxt";
 import { GetScalingOfSelectedText } from "../text/itratr";
 import type { SvxLRSpaceItem } from "../../../../editeng/inc/lrspitem";
-import { RES_TXTATR_INETFMT, RES_LR_SPACE } from "../../../inc/hintids";
+import { RES_TXTATR_INETFMT, RES_LR_SPACE, RES_TXTATR_CHARFMT } from "../../../inc/hintids";
 import type { SwPaM } from "../crsr/pam";
 import type { SwUndoCursorState } from "../undo/undobj";
 import { getSwItemWithPaM, type SwItemWithPaM } from "./edattr-items";
@@ -170,6 +174,59 @@ function mergeINetFormatState(target: SfxItemSet, source: SfxItemSet): void {
 
 /** Consumed character-only GetCurAttr path. Native paragraph/merged/redline queries remain in their existing or unported owners. */
 export abstract class SwEditShell extends SwNumberingEditShell {
+  /** Gets the uniform character format from the original current-attribute item query. @returns Borrowed character style or undefined. */
+  public GetCurCharFormat(): SwCharFormat | undefined {
+    const state = new SfxItemSet(this.GetDoc().GetAttrPool(), [
+      [RES_TXTATR_CHARFMT, RES_TXTATR_CHARFMT],
+    ]);
+    try {
+      if (!this.GetCurAttr(state)) return undefined;
+      const item = state.GetItemIfSet(RES_TXTATR_CHARFMT, false);
+      return item instanceof SwFormatCharFormat ? item.GetCharFormat() : undefined;
+    } finally {
+      state.Dispose();
+    }
+  }
+
+  /** Applies a named character item in the original edit-shell selection ring. @param item - Named format item. @param mode - Native insertion flags. @returns Nothing. */
+  public SetAttrItem(item: SwFormatCharFormat, mode: SetAttrMode): void {
+    const doc = this.GetDoc(),
+      undo = doc.GetUndoManager();
+    const name = item.GetCharFormat()?.GetName();
+    if (name === undefined) return;
+    const cursors = [...this.GetCursor().GetRingContainer()];
+    const grouped = cursors.length > 1 && undo.DoesUndo();
+    const state = this.CaptureCursorState();
+    doc.RunModelTransaction(
+      /** Applies the native item in one grouped edit. @returns Nothing. */ () => {
+        if (grouped) undo.StartUndo("Character Formatting");
+        try {
+          for (const cursor of cursors) {
+            if (
+              cursors.length > 1 &&
+              (!cursor.HasMark() ||
+                (!this.IsTableMode() && cursor.Start().compare(cursor.End()) === 0))
+            )
+              continue;
+            const action = undo.DoesUndo()
+              ? new SwUndoCharFormat(cursor, name, mode, state)
+              : undefined;
+            let changed = false;
+            try {
+              changed = InsertCharFormat(doc, cursor, item, mode, action?.GetHistory());
+            } finally {
+              if (changed && action) undo.AddUndoAction(action);
+              else action?.Dispose();
+            }
+          }
+        } finally {
+          if (grouped) undo.EndUndo();
+          state.pendingCharacterItems.Dispose();
+        }
+      },
+    );
+  }
+
   /** Reads the native selection scale from its starting text frame. @returns Fit-to-line percentage if measured by the device. */
   public GetScalingOfSelectedText(): number | undefined {
     const cursor = this.getShellCursor();
@@ -232,37 +289,41 @@ export abstract class SwEditShell extends SwNumberingEditShell {
       return false;
     }
     const local = new SfxItemSet(state.GetPool(), state.GetRanges());
-    let target = state;
-    for (const current of cursor.GetRingContainer()) {
-      if (current.IsInFrontOfLabel()) continue;
-      const start = current.Start(),
-        end = current.End();
-      if (end.GetNodeIndex() - start.GetNodeIndex() >= 10000) {
-        state.ClearItem();
-        return false;
-      }
-      for (let index = start.GetNodeIndex(); index <= end.GetNodeIndex(); index++) {
-        const node = this.GetDoc().GetNodes().at(index);
-        if (node instanceof SwTextNode) {
-          node.GetParaAttr(
-            target,
-            index === start.GetNodeIndex() ? start.GetContentIndex() : 0,
-            index === end.GetNodeIndex() ? end.GetContentIndex() : node.Len(),
-          );
-          if (target !== state) state.MergeValues(local);
-          if (local.Count()) local.ClearItem();
+    try {
+      let target = state;
+      for (const current of cursor.GetRingContainer()) {
+        if (current.IsInFrontOfLabel()) continue;
+        const start = current.Start(),
+          end = current.End();
+        if (end.GetNodeIndex() - start.GetNodeIndex() >= 10000) {
+          state.ClearItem();
+          return false;
         }
-        target = local;
+        for (let index = start.GetNodeIndex(); index <= end.GetNodeIndex(); index++) {
+          const node = this.GetDoc().GetNodes().at(index);
+          if (node instanceof SwTextNode) {
+            node.GetParaAttr(
+              target,
+              index === start.GetNodeIndex() ? start.GetContentIndex() : 0,
+              index === end.GetNodeIndex() ? end.GetContentIndex() : node.Len(),
+            );
+            if (target !== state) state.MergeValues(local);
+            if (local.Count()) local.ClearItem();
+          }
+          target = local;
+        }
       }
+      // The browser's existing caret typing-owner replaces the native typing-attribute overlay.
+      if (
+        cursor === this.GetCursor() &&
+        !cursor.IsMultiSelection() &&
+        (!cursor.HasMark() || cursor.Start().compare(cursor.End()) === 0) &&
+        !cursor.IsInFrontOfLabel()
+      )
+        state.PutSet(this.GetPendingCharacterItems());
+      return true;
+    } finally {
+      local.Dispose();
     }
-    // The browser's existing caret typing-owner replaces the native typing-attribute overlay.
-    if (
-      cursor === this.GetCursor() &&
-      !cursor.IsMultiSelection() &&
-      (!cursor.HasMark() || cursor.Start().compare(cursor.End()) === 0) &&
-      !cursor.IsInFrontOfLabel()
-    )
-      state.PutSet(this.GetPendingCharacterItems());
-    return true;
   }
 }

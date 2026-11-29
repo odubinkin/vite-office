@@ -258,6 +258,7 @@ export function GetTextNodeParaAttr(
   }
   format.Differentiate(result);
   result.PutSet(format);
+  format.Dispose();
   return result.Count() !== 0;
 }
 
