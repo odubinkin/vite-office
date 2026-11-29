@@ -218,10 +218,19 @@ describe("native ordinary paragraph Tab", /** Registers native ownership and his
       const f = fixture();
       place(f, f.body);
       f.shell.SetParagraphStyle(style);
+      const outline = f.doc.GetOutlineNumRule();
+      outline.Set(
+        1,
+        createWriterNumFormat("numbered", "", {
+          numberingType: "none",
+          positionAndSpaceMode: "label-alignment",
+          indentAt: 720,
+        }),
+      );
       f.doc.GetUndoManager().Clear();
-      expect(f.body.GetNumRule()).toBeUndefined();
+      expect(f.body.GetNumRule()).toBe(outline);
       expect(f.edit.HandleTab(shift)).toBe(owned);
-      expect(f.body.GetText()).toBe(style === "heading-10" && !shift ? "\tbody" : "body");
+      expect(f.body.GetText()).toBe("body");
       expect(f.body.GetParagraphStyle()).toBe(
         style === "heading-1" && !shift
           ? "heading-2"
@@ -232,10 +241,11 @@ describe("native ordinary paragraph Tab", /** Registers native ownership and his
       f.shell.Close();
     },
   );
-  it("uses cell traversal before assigned outline handling", /** Checks table priority does not depend on body outline support. @returns Nothing. */ () => {
+  it("uses cell traversal away from the start of an outline paragraph", /** Checks table navigation with an inherited outline rule and a mid-paragraph caret. @returns Nothing. */ () => {
     const f = fixture();
     place(f, f.cell);
     f.shell.SetParagraphStyle("heading-2");
+    place(f, f.cell, 1);
     f.doc.GetUndoManager().Clear();
     expect(f.edit.HandleTab()).toBe(true);
     expect(f.shell.GetCursor().GetPoint().GetNode()).toBe(f.neighbor);

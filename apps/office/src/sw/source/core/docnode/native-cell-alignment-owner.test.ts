@@ -71,10 +71,14 @@ it("rejects body, foreign and disconnected table owners without mutation", /** C
   expect(f.doc.SetBoxAlign(body, 3)).toBe(false);
   const point = new SwCursor(new SwPosition(f.first));
   expect(foreign.SetBoxAlign(point, 3)).toBe(false);
-  const tables = vi.spyOn(f.doc, "GetTables").mockReturnValue([]);
-  expect(f.doc.SetBoxAlign(point, 3)).toBe(false);
-  tables.mockRestore();
   point.Dispose();
+  f.doc.nodes.MakeTextNode("Following");
+  f.doc.nodes.DeleteTable(f.table.GetTableNode());
+  const position = new SwPosition(f.first);
+  const disconnected = new SwCursor(position);
+  position.Dispose();
+  expect(f.doc.SetBoxAlign(disconnected, 3)).toBe(false);
+  disconnected.Dispose();
   body.Dispose();
 });
 it("thin native shell delegates preserve original boxes and cursor through repeated attribute history", /** Checks full item reset, same-value history and actual shell publication. @returns Nothing. */ () => {

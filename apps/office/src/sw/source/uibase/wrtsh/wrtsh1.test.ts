@@ -842,7 +842,9 @@ describe("Writer canonical input shell", /** Registers canonical cursor and inpu
       /** Attempts to apply metadata-only style. @returns Nothing before the expected exception. */ () =>
         shell.SetParagraphStyle("numbering-1"),
     ).toThrow("Unsupported Writer paragraph style");
-    expect(shell.SetParagraphListKind("numbered")).toBe(true);
+    expect(document.paragraphs[0]?.GetNumRule()).toBe(document.GetOutlineNumRule());
+    const list = document.GetDocumentListsManager().CreateAutomaticNumRule("numbered");
+    expect(shell.SetCurNumRule(list, false, "", true)).toBe(true);
     expect(shell.ChangeParagraphListLevel("demote")).toBe(true);
     expect(shell.GetDoc()).toBe(document);
     expect(document.paragraphs[0]?.GetParagraphAlignment()).toBe("left");
