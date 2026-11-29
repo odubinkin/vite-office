@@ -46,6 +46,7 @@ import {
 } from "../../source/uibase/app/docst";
 import {
   getStyleListFlags,
+  getStyleListPreviewItemSet,
   makeStyleListTree,
   type WriterStyleTreeEntry,
   matchesStyleListFilters,
@@ -56,6 +57,12 @@ import type { SwView } from "../../source/uibase/uiview/view";
 import { WRITER_COMMAND_IDS as commands } from "../../uiconfig/swriter/menubar/menubar-commands";
 import { resolveWriterCommandArguments } from "./writer-command-presentation";
 import { getWriterCommandResource } from "../../uiconfig/swriter/writer-command-resources";
+
+import { StylePreviewRow } from "../../../svx/browser/tbxctrls/StylePreviewRow";
+import {
+  setStylesPreviewPreference,
+  useStylesPreviewPreference,
+} from "./use-writer-style-previews";
 
 const families = [
   {
@@ -129,12 +136,14 @@ export function WriterStylesPanel({
 }): React.JSX.Element {
   const panel = useRef<HTMLDivElement>(null);
   const familyButton = useRef<HTMLButtonElement>(null);
-  const list = useRef<HTMLSelectElement>(null);
   const tree = useRef<HTMLUListElement>(null);
+  const listId = useId();
+  const preview = useStylesPreviewPreference();
   const filterButton = useRef<HTMLButtonElement>(null);
   const filterPanel = useRef<HTMLDivElement>(null);
   const filterPopover = useId();
   const listModifier = useRef(0);
+  const typeahead = useRef<{ family: Family; key: string; time: number } | undefined>(undefined);
   const focusManager = useContext(SidebarFocusContext);
   const focusRequest = view.GetStylesFocusRequest();
   const deckOpen = view.GetSidebarDeck().open;
@@ -215,7 +224,15 @@ export function WriterStylesPanel({
   );
   const roots = hierarchical
     ? makeStyleListTree(doc, family.id, sorted, filters.has(Search.Hidden))
-    : [];
+    : sorted.map(
+        /** Projects the same flat style owners without tree edges. @param name - Native label. @returns Flat row. */ (
+          name,
+        ) => ({
+          name,
+          hidden: getStyleListFlags(doc, family.id, name, false).hidden,
+          children: [],
+        }),
+      );
   const visible = new Set<string>();
   if (hierarchical) collectVisibleStyles(roots, true);
   const highlighted =
@@ -281,26 +298,6 @@ export function WriterStylesPanel({
     setPopup({ name, family: family.id, x, y });
   }
 
-  /** Selects the context-target row and opens the style action menu. @param event - Native context event. @returns Nothing. */
-  function handleContextMenu(event: MouseEvent<HTMLSelectElement>): void {
-    event.preventDefault();
-    const name =
-      event.target instanceof HTMLOptionElement ? event.target.value : event.currentTarget.value;
-    openStyleContext(name, event.clientX, event.clientY);
-  }
-
-  /** Activates a style by keyboard. @param event - List key event. @returns Nothing. */
-  function handleListKey(event: KeyboardEvent<HTMLSelectElement>): void {
-    if (event.key === "Enter") {
-      event.preventDefault();
-      apply(event.currentTarget.value);
-    } else if (event.key === "ContextMenu" || (event.shiftKey && event.key === "F10")) {
-      event.preventDefault();
-      const bounds = event.currentTarget.getBoundingClientRect();
-      openStyleContext(event.currentTarget.value, bounds.left, bounds.top);
-    }
-  }
-
   /** Collects visible tree rows in keyboard navigation order. @param entries - Current rows. @param root - Whether these are root styles. @returns Nothing. */
   function collectVisibleStyles(entries: readonly WriterStyleTreeEntry[], root: boolean): void {
     for (const entry of entries) {
@@ -313,17 +310,27 @@ export function WriterStylesPanel({
   /** Focuses the active style row or list control in the current display mode. @param name - Optional tree row to focus. @returns Nothing. */
   function focusStyleList(name = selected): void {
     if (!hierarchical) {
-      list.current?.focus();
+      tree.current?.focus();
+      findMountedStyleRow(name)?.scrollIntoView({ block: "nearest" });
       return;
     }
+    (
+      findMountedStyleRow(name) ??
+      tree.current?.querySelector<HTMLLIElement>("[data-style-name]") ??
+      tree.current
+    )?.focus();
+  }
+
+  /** Finds a style row in the current list. @param name - Exact style name. @returns Mounted row if present. */
+  function findMountedStyleRow(name: string): HTMLLIElement | undefined {
     const rows = tree.current?.querySelectorAll<HTMLLIElement>("[data-style-name]");
-    const target =
+    return (
       rows &&
       Array.from(rows).find(
         /** Finds the named row without interpolating a style name into a selector. @param row - Mounted style row. @returns Whether this is the requested style. */
         (row) => row.dataset.styleName === name,
-      );
-    (target ?? rows?.[0] ?? tree.current)?.focus();
+      )
+    );
   }
 
   /** Captures the native mouse modifier shared by both lists. @param event - Pointer press. @returns Nothing. */
@@ -341,7 +348,9 @@ export function WriterStylesPanel({
 
   /** Applies normal tree navigation and routes context actions through the existing command menu. @param event - Focused tree event. @returns Nothing. */
   function handleTreeKey(event: KeyboardEvent<HTMLUListElement>): void {
-    const row = getTreeRow(event.target);
+    const row = hierarchical
+      ? getTreeRow(event.target)
+      : findMountedStyleRow(selected || sorted[0] || "");
     const name = row?.dataset.styleName;
     if (!row || name === undefined) return;
     if (event.key === "ContextMenu" || (event.shiftKey && event.key === "F10")) {
@@ -350,8 +359,8 @@ export function WriterStylesPanel({
       openStyleContext(name, bounds.left, bounds.top);
       return;
     }
-    const visibleRows = Array.from(visible);
-    const index = visibleRows.indexOf(name);
+    const visibleRows = hierarchical ? Array.from(visible) : sorted;
+    const index = hierarchical || selected ? visibleRows.indexOf(name) : -1;
     const expanded = row.getAttribute("aria-expanded");
     const group = row.parentElement;
     const parent = group?.parentElement?.closest<HTMLLIElement>("[data-style-name]");
@@ -361,11 +370,21 @@ export function WriterStylesPanel({
         apply(name);
         break;
       case "ArrowUp":
-        next = visibleRows[index - 1];
+        next = visibleRows[index < 0 ? 0 : index - 1];
         break;
       case "ArrowDown":
         next = visibleRows[index + 1];
         break;
+      case "PageUp":
+      case "PageDown": {
+        const step = Math.max(
+          1,
+          Math.floor(event.currentTarget.clientHeight / Math.max(1, row.offsetHeight)),
+        );
+        const destination = index + (event.key === "PageUp" ? -step : step);
+        next = visibleRows[Math.max(0, Math.min(visibleRows.length - 1, destination))];
+        break;
+      }
       case "Home":
         next = visibleRows[0];
         break;
@@ -373,15 +392,40 @@ export function WriterStylesPanel({
         next = visibleRows.at(-1);
         break;
       case "ArrowRight":
+        if (!hierarchical) return;
         if (expanded === "false") view.SetStyleTreeRowExpanded(family.id, name, !parent, true);
         else if (expanded === "true") next = visibleRows[index + 1];
         break;
       case "ArrowLeft":
+        if (!hierarchical) return;
         if (expanded === "true") view.SetStyleTreeRowExpanded(family.id, name, !parent, false);
         else next = parent?.dataset.styleName;
         break;
-      default:
-        return;
+      default: {
+        if (
+          event.altKey ||
+          event.ctrlKey ||
+          event.metaKey ||
+          event.nativeEvent.isComposing ||
+          Array.from(event.key).length !== 1
+        )
+          return;
+        const letter = event.key.toLocaleLowerCase(doc.GetLocale());
+        const previous = typeahead.current;
+        const prefix =
+          previous?.family === family.id &&
+          event.timeStamp - previous.time < 700 &&
+          previous.key !== letter
+            ? previous.key + letter
+            : letter;
+        typeahead.current = { family: family.id, key: prefix, time: event.timeStamp };
+        const start = prefix === letter ? index + 1 : Math.max(0, index);
+        next = [...visibleRows.slice(start), ...visibleRows.slice(0, start)].find(
+          /** Searches accessible style names after the current row. @param candidate - Visible style label. @returns Prefix match. */
+          (candidate) => candidate.toLocaleLowerCase(doc.GetLocale()).startsWith(prefix),
+        );
+        if (next === undefined) return;
+      }
     }
     event.preventDefault();
     if (next !== undefined) {
@@ -407,16 +451,17 @@ export function WriterStylesPanel({
         return (
           <li
             key={entry.name}
-            role="treeitem"
+            role={hierarchical ? "treeitem" : "option"}
+            id={`${listId}-${sorted.indexOf(entry.name)}`}
             data-style-name={entry.name}
             aria-label={entry.name}
             aria-selected={selected === entry.name}
             aria-expanded={canExpand ? expanded : undefined}
-            tabIndex={entry.name === (selected || first) ? 0 : -1}
+            tabIndex={hierarchical ? (entry.name === (selected || first) ? 0 : -1) : undefined}
             className="outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500"
           >
             <div
-              className={`flex h-6 cursor-default items-center gap-1 rounded px-1 ${selected === entry.name ? "bg-indigo-100" : "hover:bg-slate-100"} ${entry.hidden ? "text-slate-500" : ""}`}
+              className={`flex cursor-default items-center gap-1 rounded px-1 ${preview ? "h-8" : "h-6"} ${selected === entry.name ? "bg-indigo-100" : "hover:bg-slate-100"} ${entry.hidden ? "text-slate-500" : ""}`}
             >
               {canExpand ? (
                 <button
@@ -436,10 +481,27 @@ export function WriterStylesPanel({
                 >
                   <ExpansionIcon aria-hidden size={14} />
                 </button>
-              ) : (
+              ) : hierarchical ? (
                 <span aria-hidden className="w-3.5" />
+              ) : null}
+              {preview ? (
+                <StylePreviewRow
+                  id={entry.name}
+                  name={entry.name}
+                  selected={selected === entry.name}
+                  source={{
+                    kind: "common",
+                    mapUnit: view.GetDocShell().GetMapUnit(),
+                    paragraph: family.id === Family.Para,
+                    hidden: entry.hidden,
+                    getItemSet:
+                      /** Acquires native style preview attributes without retaining temporary styles. @returns Owned style items or plain fallback. */ () =>
+                        getStyleListPreviewItemSet(doc, family.id, entry.name),
+                  }}
+                />
+              ) : (
+                <span>{entry.name}</span>
               )}
-              <span>{entry.name}</span>
             </div>
             {expanded && (
               <ul role="group" className="ml-4">
@@ -582,6 +644,18 @@ export function WriterStylesPanel({
           />
           {localization.GetText("writer.styles.hierarchical", "Hierarchical")}
         </label>
+        <label className="flex items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={preview}
+            onChange={
+              /** Stores the original shared style preview preference. @param event - Checkbox change. @returns Nothing. */ (
+                event,
+              ) => setStylesPreviewPreference(event.currentTarget.checked)
+            }
+          />
+          {localization.GetText("writer.styles.preview", "Preview")}
+        </label>
       </div>
       <div
         id={filterPopover}
@@ -650,76 +724,48 @@ export function WriterStylesPanel({
           {localization.GetText("vcl.ok", "OK")}
         </button>
       </div>
-      {hierarchical ? (
-        <ul
-          ref={tree}
-          role="tree"
-          tabIndex={visible.size === 0 ? 0 : undefined}
-          aria-label={localization.GetText("writer.styles." + family.uno, family.label)}
-          className="max-h-72 overflow-y-auto rounded border border-slate-300 p-1 text-sm"
-          onKeyDown={handleTreeKey}
-          onMouseDown={captureStyleModifier}
-          onClick={
-            /** Selects a tree row on pointer input. @param event - Tree click. @returns Nothing. */ (
-              event,
-            ) => {
-              const name = getTreeRow(event.target)?.dataset.styleName;
-              if (name === undefined) return;
-              highlightStyle(name);
-              focusStyleList(name);
-            }
+      <ul
+        ref={tree}
+        role={hierarchical ? "tree" : "listbox"}
+        aria-activedescendant={
+          !hierarchical && selected ? `${listId}-${sorted.indexOf(selected)}` : undefined
+        }
+        tabIndex={!hierarchical || visible.size === 0 ? 0 : undefined}
+        aria-label={localization.GetText("writer.styles." + family.uno, family.label)}
+        className="max-h-72 min-h-12 overflow-y-auto rounded border border-slate-300 p-1 text-sm outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+        onKeyDown={handleTreeKey}
+        onMouseDown={captureStyleModifier}
+        onClick={
+          /** Selects a tree row on pointer input. @param event - Tree click. @returns Nothing. */ (
+            event,
+          ) => {
+            const name = getTreeRow(event.target)?.dataset.styleName;
+            if (name === undefined) return;
+            highlightStyle(name);
+            focusStyleList(name);
           }
-          onDoubleClick={
-            /** Applies the tree row using the retained pointer modifier. @param event - Tree double click. @returns Nothing. */ (
-              event,
-            ) => {
-              if (event.target instanceof Element && event.target.closest("button")) return;
-              const name = getTreeRow(event.target)?.dataset.styleName;
-              if (name !== undefined) apply(name);
-            }
+        }
+        onDoubleClick={
+          /** Applies the tree row using the retained pointer modifier. @param event - Tree double click. @returns Nothing. */ (
+            event,
+          ) => {
+            if (event.target instanceof Element && event.target.closest("button")) return;
+            const name = getTreeRow(event.target)?.dataset.styleName;
+            if (name !== undefined) apply(name);
           }
-          onContextMenu={
-            /** Opens the named style context menu from the tree. @param event - Pointer context event. @returns Nothing. */ (
-              event,
-            ) => {
-              event.preventDefault();
-              const name = getTreeRow(event.target)?.dataset.styleName;
-              if (name !== undefined) openStyleContext(name, event.clientX, event.clientY);
-            }
+        }
+        onContextMenu={
+          /** Opens the named style context menu from the tree. @param event - Pointer context event. @returns Nothing. */ (
+            event,
+          ) => {
+            event.preventDefault();
+            const name = getTreeRow(event.target)?.dataset.styleName;
+            if (name !== undefined) openStyleContext(name, event.clientX, event.clientY);
           }
-        >
-          {renderStyleTree(roots, true)}
-        </ul>
-      ) : (
-        <select
-          aria-label={localization.GetText("writer.styles." + family.uno, family.label)}
-          ref={list}
-          className="w-full rounded border border-slate-300 p-1 text-sm"
-          size={Math.max(2, Math.min(12, sorted.length))}
-          value={selected}
-          onChange={
-            /** Selects a row without applying it. @param event - List selection. @returns Nothing. */
-            (event) => highlightStyle(event.currentTarget.value)
-          }
-          onMouseDown={captureStyleModifier}
-          onDoubleClick={
-            /** Activates the original selected row with the retained mouse modifier. @param event - Double click. @returns Nothing. */
-            (event) => apply(event.currentTarget.value)
-          }
-          onContextMenu={handleContextMenu}
-          onKeyDown={handleListKey}
-        >
-          <option hidden value="" />
-          {sorted.map(
-            /** Presents an original style display name. @param name - Native UI label. @returns Style row. */
-            (name) => (
-              <option key={name} value={name}>
-                {name}
-              </option>
-            ),
-          )}
-        </select>
-      )}
+        }
+      >
+        {renderStyleTree(roots, true)}
+      </ul>
       {popup && isActive && deckOpen && popup.family === family.id && (
         <CommandPopupMenu
           ariaLabel={localization.GetText("writer.styles.context-menu", "Style context menu")}

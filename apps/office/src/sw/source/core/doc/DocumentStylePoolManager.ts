@@ -75,6 +75,12 @@ export class DocumentStylePoolManager {
     this.characters.push(format);
     return format;
   }
+  /** Erases a temporary native character format from its owner table before destruction. @param format - Exact character format. @returns Nothing. */
+  public RemoveCharFormat(format: SwCharFormat): void {
+    const index = this.characters.indexOf(format);
+    if (index > 0) this.characters.splice(index, 1);
+  }
+
   /** Source GetFormatFromPool character branch preserves invalid in-family IDs while using the first UI name, and returns null outside the family. @param id - Original pool identity. @returns Existing/new character format or undefined. */
   public GetCharFormatFromPool(id: number): SwCharFormat | undefined {
     id &= 0xffff;

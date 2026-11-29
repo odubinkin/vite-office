@@ -6884,3 +6884,14 @@ differential remains unverified.
 
 - [Original HTML-mode category remapping](../../vendor/libreoffice-reference/sw/source/uibase/app/docstyle.cxx#L3246)
 - [Original toolbar category choices](../../vendor/libreoffice-reference/sw/inc/app.hrc#L30)
+
+### WRITER-811 — Styles keyboard activation can reuse an earlier mouse modifier
+
+The Styles list updates its stored modifier on mouse press. The style
+activation handler passes that value for both mouse and keyboard activation.
+A later Enter can therefore reuse Control from an earlier click and clear
+direct formatting when applying a paragraph style. The Writer port preserves
+this behavior in both list modes.
+
+- [Original style activation and mouse modifier handlers](../../vendor/libreoffice-reference/sfx2/source/dialog/StyleList.cxx#L1795)
+- [Original paragraph style application flags](../../vendor/libreoffice-reference/sw/source/uibase/app/docst.cxx#L1346)

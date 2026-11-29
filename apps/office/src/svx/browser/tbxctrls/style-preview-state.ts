@@ -53,3 +53,12 @@ export interface StylePreviewSource {
   readonly controller: BrowserStylePreviewState;
   readonly colors?: StylePreviewColorItems;
 }
+
+/** CommonStylePreviewRenderer input. The sidebar receives and disposes one independent set per paint. */
+export interface CommonStylePreviewSource {
+  readonly kind: "common";
+  readonly getItemSet: () => SfxItemSet | undefined;
+  readonly mapUnit: MapUnit | undefined;
+  readonly paragraph: boolean;
+  readonly hidden: boolean;
+}

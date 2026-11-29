@@ -180,7 +180,7 @@ test("Writer renames a custom list style and preserves the open Paragraph draft"
   const list = sidebar.getByRole("listbox", { name: "List Styles" });
   await list.getByRole("option", { name: "No List", exact: true }).dblclick();
   await expect(page.locator("[data-writer-list-marker]")).toHaveCount(0);
-  await list.selectOption("Renamed list");
+  await list.getByRole("option", { name: "Renamed list", exact: true }).click();
   await list.press("Shift+F10");
   await page
     .getByRole("menu", { name: "Style context menu" })
@@ -190,6 +190,9 @@ test("Writer renames a custom list style and preserves the open Paragraph draft"
   await standalone.getByRole("textbox", { name: "Name", exact: true }).fill("Sidebar name");
   await standalone.getByRole("button", { name: "OK", exact: true }).click();
   await expect(list).toBeFocused();
-  await expect(list).toHaveValue("Sidebar name");
+  await expect(list.getByRole("option", { name: "Sidebar name", exact: true })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
   await expect(page.locator("[data-writer-list-marker]")).toHaveCount(0);
 });

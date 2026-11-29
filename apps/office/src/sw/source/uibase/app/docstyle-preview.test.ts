@@ -8,6 +8,7 @@ import {
   flattenSwFormatForPreview,
   getListStyleItemSet,
   getParagraphStyleItemSetForPreview,
+  getStyleListPreviewItemSet,
   setListStyleItemSet,
 } from "./docstyle";
 import { SvxNumberFormat, SvxNumBulletItem } from "../../../../editeng/inc/numitem";
@@ -203,4 +204,36 @@ it("edits a physical numbering style through its template item and keeps cancell
   expect(setListStyleItemSet(document, name, empty)).toBe(true);
   expect(original.GetNumFormat(0)).toBeUndefined();
   expect(original.Get(0).GetStart()).toBe(1);
+});
+
+it("flattens the three supported sidebar preview families without keeping virtual styles", /** Verifies native owner counts, output sets, model revision and history across repeated paints. @returns Nothing. */ () => {
+  const session = createWriterDocumentSession();
+  sessions.push(session);
+  const shell = session.docShell;
+  const doc = shell.GetDoc();
+  const before = {
+    paragraphs: [...doc.GetTextFormatColls()],
+    characters: [...doc.GetCharFormats()],
+    frames: [...doc.GetFrameFormats()],
+    revision: doc.GetDocumentStateManager().GetModelRevision(),
+  };
+  for (const [family, style] of [
+    [2, "Heading 4"],
+    [1, "Emphasis"],
+    [4, "Marginalia"],
+  ] as const) {
+    for (let paint = 0; paint < 2; paint++) {
+      const items = getStyleListPreviewItemSet(doc, family, style);
+      expect(items, style).toBeDefined();
+      items?.Dispose();
+    }
+  }
+  expect(getStyleListPreviewItemSet(doc, 8, "Default Page Style")).toBeUndefined();
+  expect(getStyleListPreviewItemSet(doc, 16, "Numbering 123")).toBeUndefined();
+  expect(doc.GetTextFormatColls()).toEqual(before.paragraphs);
+  expect(doc.GetCharFormats()).toEqual(before.characters);
+  expect([...doc.GetFrameFormats()]).toEqual(before.frames);
+  expect(doc.GetDocumentStateManager().GetModelRevision()).toBe(before.revision);
+  expect(doc.GetUndoManager().GetUndoActionCount()).toBe(0);
+  expect(shell.GetDocumentState().isModified).toBe(false);
 });

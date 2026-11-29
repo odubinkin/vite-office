@@ -64,11 +64,17 @@ test("opens the Styles deck from both original menus and applies paragraph and l
   await expect(sidebar.getByRole("button", { name: "Paragraph Styles" })).toBeFocused();
   const paragraphs = sidebar.getByRole("listbox", { name: "Paragraph Styles" });
   await paragraphs.getByRole("option", { name: "Heading 1", exact: true }).dblclick();
-  await expect(paragraphs).toHaveValue("Heading 1");
+  await expect(paragraphs.getByRole("option", { name: "Heading 1", exact: true })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
   await sidebar.getByRole("button", { name: "List Styles", exact: true }).click();
   const lists = sidebar.getByRole("listbox", { name: "List Styles" });
   await lists.getByRole("option", { name: "Numbering ABC", exact: true }).dblclick();
-  await expect(lists).toHaveValue("Numbering ABC");
+  await expect(lists.getByRole("option", { name: "Numbering ABC", exact: true })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
   await sidebar.getByRole("button", { name: "Close Sidebar Deck" }).click();
   await expect(lists).not.toBeVisible();
   await menubar.getByRole("menuitem", { name: "Styles", exact: true }).click();
@@ -76,10 +82,16 @@ test("opens the Styles deck from both original menus and applies paragraph and l
     .getByRole("menu")
     .getByRole("menuitem", { name: "Manage Styles", exact: true })
     .click();
-  await expect(lists).toHaveValue("Numbering ABC");
+  await expect(lists.getByRole("option", { name: "Numbering ABC", exact: true })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
   await expect(sidebar.getByRole("button", { name: "List Styles" })).toBeFocused();
   await lists.getByRole("option", { name: "No List", exact: true }).dblclick();
-  await expect(lists).toHaveValue("No List");
+  await expect(lists.getByRole("option", { name: "No List", exact: true })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
   await sidebar.getByRole("button", { name: "Paragraph Styles", exact: true }).click();
   await sidebar.getByRole("button", { name: "New Style from Selection", exact: true }).click();
   const styleDialog = page.getByRole("dialog", { name: "New Style from Selection", exact: true });
@@ -133,9 +145,12 @@ test("opens and traverses the Styles panel by keyboard and returns to the Writer
   await page.keyboard.press("F11");
   await expect(paragraph).toBeFocused();
   await paragraph.press("Enter");
-  await styles.selectOption({ label: "Heading 1" });
+  await styles.getByRole("option", { name: "Heading 1", exact: true }).click();
   await styles.press("Enter");
-  await expect(styles).toHaveValue("Heading 1");
+  await expect(styles.getByRole("option", { name: "Heading 1", exact: true })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
   await expect(editor).toBeFocused();
   await page.keyboard.insertText("Writer");
   await expect(editor).toContainText("Writer");
@@ -175,18 +190,23 @@ test("Ctrl applying a Styles row clears partial direct character formatting with
   await expect(page.getByRole("combobox", { name: "Paragraph style", exact: true })).toHaveValue(
     "Default Paragraph Style",
   );
-  await expect(styles).toHaveValue("Default Paragraph Style");
+  await expect(
+    styles.getByRole("option", { name: "Default Paragraph Style", exact: true }),
+  ).toHaveAttribute("aria-selected", "true");
   await expect(text.locator("em")).toHaveCount(0);
   await expect(editor).toBeFocused();
   await page
     .getByRole("toolbar", { name: "Writer standard toolbar" })
     .getByRole("button", { name: "Undo", exact: true })
     .click();
-  await expect(styles).toHaveValue("Body Text");
+  await expect(styles.getByRole("option", { name: "Body Text", exact: true })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
   await expect(text.locator("em")).toHaveText("yle m");
 
   await editor.press("F11");
-  await styles.selectOption({ label: "Default Paragraph Style" });
+  await styles.press("Home");
   await styles.press("Enter");
   await expect(text.locator("em")).toHaveCount(0);
   await expect(editor).toBeFocused();
@@ -212,20 +232,30 @@ test("applies and clears a named character style through the Styles deck", /** C
   const sidebar = page.getByRole("complementary", { name: "Writer styles sidebar" });
   await sidebar.getByRole("button", { name: "Character Styles", exact: true }).click();
   const styles = sidebar.getByRole("listbox", { name: "Character Styles" });
-  await expect(styles).toHaveValue("No Character Style");
+  await expect(
+    styles.getByRole("option", { name: "No Character Style", exact: true }),
+  ).toHaveAttribute("aria-selected", "true");
   await styles.getByRole("option", { name: "Emphasis", exact: true }).dblclick();
-  await expect(styles).toHaveValue("Emphasis");
+  await expect(styles.getByRole("option", { name: "Emphasis", exact: true })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
   await expect(text.locator("em")).toHaveText("Alpha");
   await expect(editor).toBeFocused();
-  await styles.selectOption({ label: "No Character Style" });
+  await styles.getByRole("option", { name: "No Character Style", exact: true }).click();
   await styles.press("Enter");
-  await expect(styles).toHaveValue("No Character Style");
+  await expect(
+    styles.getByRole("option", { name: "No Character Style", exact: true }),
+  ).toHaveAttribute("aria-selected", "true");
   await expect(text.locator("em")).toHaveCount(0);
   await page
     .getByRole("toolbar", { name: "Writer standard toolbar" })
     .getByRole("button", { name: "Undo", exact: true })
     .click();
-  await expect(styles).toHaveValue("Emphasis");
+  await expect(styles.getByRole("option", { name: "Emphasis", exact: true })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
   await expect(text.locator("em")).toHaveText("Alpha");
 });
 
@@ -240,7 +270,9 @@ test("applies the Landscape page style and edits its physical page", /** Exercis
   const sidebar = page.getByRole("complementary", { name: "Writer styles sidebar" });
   await sidebar.getByRole("button", { name: "Page Styles", exact: true }).click();
   const styles = sidebar.getByRole("listbox", { name: "Page Styles" });
-  await expect(styles).toHaveValue("Default Page Style");
+  await expect(
+    styles.getByRole("option", { name: "Default Page Style", exact: true }),
+  ).toHaveAttribute("aria-selected", "true");
   await styles.getByRole("option", { name: "Landscape", exact: true }).dblclick();
   const physicalPage = page.locator('[data-writer-page="1"]');
   await expect
@@ -251,7 +283,10 @@ test("applies the Landscape page style and edits its physical page", /** Exercis
       },
     )
     .toBe(true);
-  await expect(styles).toHaveValue("Landscape");
+  await expect(styles.getByRole("option", { name: "Landscape", exact: true })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
   await expect(editor).toBeFocused();
   const format = page.getByRole("menubar").getByRole("menuitem", { name: "Format", exact: true });
   await format.click();
@@ -265,7 +300,9 @@ test("applies the Landscape page style and edits its physical page", /** Exercis
     .getByRole("toolbar", { name: "Writer standard toolbar" })
     .getByRole("button", { name: "Undo", exact: true })
     .click();
-  await expect(styles).toHaveValue("Default Page Style");
+  await expect(
+    styles.getByRole("option", { name: "Default Page Style", exact: true }),
+  ).toHaveAttribute("aria-selected", "true");
   await expect
     .poll(
       /** Reads portrait geometry after native history. @returns Whether portrait. */ async () => {
@@ -303,7 +340,7 @@ test("edits named Page Styles with the row context menu and preserves the docume
   await expect(follow).toHaveValue("First Page");
   await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
   await page.getByRole("button", { name: "Undo", exact: true }).click();
-  await list.selectOption("Landscape");
+  await list.getByRole("option", { name: "Landscape", exact: true }).click();
   await list.press("Shift+F10");
   await popup.getByRole("menuitem", { name: "Edit Style..." }).click();
   await expect(follow).toHaveValue("Landscape");
@@ -389,7 +426,10 @@ test("filters Styles by family and shows hidden styles using the native row comm
   await sidebar.getByRole("button", { name: "Paragraph Styles", exact: true }).click();
   await expect(heading).toHaveCount(1);
   await heading.dblclick();
-  await expect(list).toHaveValue("Heading 1");
+  await expect(list.getByRole("option", { name: "Heading 1", exact: true })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
 
   await filterButton.click();
   await expect(hidden).toBeChecked();
@@ -451,4 +491,51 @@ test("uses category filters and activates inherited styles with the Hierarchical
   await menu.getByRole("menuitem", { name: "Show" }).click();
   await hierarchy.uncheck();
   await expect(heading).toHaveCount(1);
+});
+
+test("previews Writer style names in flat and hierarchical mode and remembers the preference", /** Verifies native preview rendering, keyboard selection and browser preference round trip. @param fixtures - Chromium fixtures. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/writer");
+  const editor = page.getByLabel("Writer document body", { exact: true });
+  await editor.press("F11");
+  const sidebar = page.getByRole("complementary", { name: "Writer styles sidebar" });
+  const preview = sidebar.getByRole("checkbox", { name: "Preview", exact: true });
+  const list = sidebar.getByRole("listbox", { name: "Paragraph Styles" });
+  const heading = list.getByRole("option", { name: "Heading 1", exact: true });
+  await expect(preview).toBeChecked();
+  await heading.scrollIntoViewIfNeeded();
+  await list.press("h");
+  await list.press("e");
+  await expect(list.getByRole("option", { name: "Heading", exact: true })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  await list.press("ArrowDown");
+  await expect(heading).toHaveAttribute("aria-selected", "true");
+  const previewCanvas = heading.locator("[data-office-style-preview]");
+  await expect(previewCanvas).toHaveAttribute("data-preview-ready", "true");
+  await expect(previewCanvas.locator("svg text")).toHaveText("Heading 1");
+  await expect(previewCanvas.locator("svg text")).toHaveCSS("font-size", "24px");
+
+  await preview.uncheck();
+  await expect(heading).toHaveText("Heading 1");
+  await expect(previewCanvas).toHaveCount(0);
+  await page.reload();
+  await editor.press("F11");
+  await expect(preview).not.toBeChecked();
+  await preview.check();
+  await sidebar.getByRole("checkbox", { name: "Hierarchical", exact: true }).check();
+  const tree = sidebar.getByRole("tree", { name: "Paragraph Styles" });
+  const parent = tree.getByRole("treeitem", { name: "Heading", exact: true });
+  await parent.getByRole("button", { name: "Expand Heading", exact: true }).click();
+  const row = parent.getByRole("treeitem", { name: "Heading 1", exact: true });
+  await row.scrollIntoViewIfNeeded();
+  await expect(row.locator("[data-office-style-preview]")).toHaveAttribute(
+    "data-preview-ready",
+    "true",
+  );
+  await row.press("Enter");
+  await expect(editor.locator('[data-style="heading-1"]')).toHaveCount(1);
+  await expect(editor).toBeFocused();
 });

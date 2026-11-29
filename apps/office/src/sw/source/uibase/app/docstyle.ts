@@ -330,6 +330,54 @@ export function getParagraphStyleItemSetForPreview(
   }
 }
 
+/** Borrows the original Writer style-sheet preview family and returns an independent flattened item set. @param doc - Current style pool. @param family - Native style family. @param name - Exact style name. @returns Owned style attributes or no preview for an unsupported family. */
+export function getStyleListPreviewItemSet(
+  doc: SwDoc,
+  family: Family,
+  name: string,
+): SfxItemSet | undefined {
+  if (family === Family.Para) {
+    const id = findParagraphStyle(doc, name);
+    return id === undefined ? undefined : getParagraphStyleItemSetForPreview(doc, id);
+  }
+  if (family === Family.Char) {
+    const physical =
+      name === noCharacterStyle ? doc.GetDfltCharFormat() : doc.FindCharFormatByName(name);
+    if (physical) return flattenSwFormatForPreview(physical);
+    const id = SwStyleNameMapper.GetPoolIdFromUIName(name, SwGetPoolIdFromName.ChrFmt);
+    if (id === SwPoolFormatId.UNKNOWN) return undefined;
+    const access = doc.getIDocumentStylePoolAccess();
+    const saved = new Set(doc.GetCharFormats());
+    const format = access.GetCharFormatFromPool(id);
+    if (!format) return undefined;
+    try {
+      return flattenSwFormatForPreview(format);
+    } finally {
+      if (!saved.has(format)) {
+        access.RemoveCharFormat(format);
+        format.DisposeModify();
+      }
+    }
+  }
+  if (family === Family.Frame) {
+    const match = findFrameStyle(doc, name);
+    if (match === undefined) return undefined;
+    if (typeof match !== "number") return flattenSwFormatForPreview(match);
+    const saved = new Set([...doc.GetFrameFormats(), ...doc.GetSpzFrameFormats()]);
+    const format = doc.getIDocumentStylePoolAccess().GetFrameFormatFromPool(match);
+    if (!format) return undefined;
+    try {
+      return flattenSwFormatForPreview(format);
+    } finally {
+      if (!saved.has(format)) {
+        doc.GetFrameFormats().erase(format);
+        format.DisposeModify();
+      }
+    }
+  }
+  return undefined;
+}
+
 /** Reads the Pseudo style family's native template input. @param document - Current owner. @param name - Named list style selected in the paragraph dialog. @returns Independent native item set for the style editor. */
 export function getListStyleItemSet(document: SwDoc, name: string): SfxItemSet | undefined {
   const rule = GetNumRuleFromPool(document, name);

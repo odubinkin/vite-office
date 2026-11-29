@@ -539,19 +539,31 @@ test("Writer applies a named frame style from the Styles deck", /** Exercises th
   await rail.getByRole("button", { name: "Styles", exact: true }).click();
   const sidebar = page.getByRole("complementary", { name: "Writer styles sidebar" });
   const styles = sidebar.getByRole("listbox", { name: "Frame Styles" });
-  await expect(styles).toHaveValue("Frame");
+  await expect(styles.getByRole("option", { name: "Frame", exact: true })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
   /** Reads the painted frame width for the currently applied style. @returns Width in pixels. */
   async function frameWidth(): Promise<number> {
     return (await frame.boundingBox())?.width ?? 0;
   }
   const before = await frameWidth();
   await styles.getByRole("option", { name: "Marginalia", exact: true }).dblclick();
-  await expect(styles).toHaveValue("Marginalia");
+  await expect(styles.getByRole("option", { name: "Marginalia", exact: true })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
   await expect.poll(frameWidth).toBeGreaterThan(before + 30);
   const toolbar = page.getByRole("toolbar", { name: "Writer standard toolbar" });
   await toolbar.getByRole("button", { name: "Undo", exact: true }).click();
-  await expect(styles).toHaveValue("Frame");
+  await expect(styles.getByRole("option", { name: "Frame", exact: true })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
   await expect.poll(frameWidth).toBeCloseTo(before, 0);
   await toolbar.getByRole("button", { name: "Redo", exact: true }).click();
-  await expect(styles).toHaveValue("Marginalia");
+  await expect(styles.getByRole("option", { name: "Marginalia", exact: true })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
 });
