@@ -1,10 +1,11 @@
 ---
 id: "202611290636-3CZTAN"
 title: "Connect Calc Cut and same-workbook move paste"
-status: "DOING"
+result_summary: "Connected Calc Cut and verified default same-workbook move paste, formula references and history."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "output/calc-next/3CZTAN-final-tests.log"
   findings:
     - "The two pinned regression scenarios, stale and denied clipboard writes, Undo and Redo, notes, format ranges, and cross-sheet references pass. Unsupported clipboard and reference owners are recorded."
-commit: null
+commit:
+  hash: "7c4b9a226599b7763d7ec847d1f0bcd41ed8b666"
+  message: "🧩 3CZTAN code: connect Calc Cut and native move paste"
 comments:
   -
     author: "CODER"
     body: "Start: continue direct-mode task in current checkout."
+  -
+    author: "CODER"
+    body: "Verified: 118 scoped Calc tests plus the repeat and static checks passed for Cut and native move paste."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "118 focused Calc tests in 13 files passed with one worker, plus a 9-test repeat. Office types, scoped lint/format/JSDoc, boundaries, size, routing, Calc registry and source provenance passed. No full suite."
+  -
+    type: "status"
+    at: "2026-11-29T06:56:13.945Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 118 scoped Calc tests plus the repeat and static checks passed for Cut and native move paste."
 doc_version: 3
-doc_updated_at: "2026-11-29T06:55:05.096Z"
+doc_updated_at: "2026-11-29T06:56:13.945Z"
 doc_updated_by: "CODER"
 description: "Port native cut clipboard ownership, deletion history and supported same-workbook move paste with reference updates and undo. Bind Cut command and grid clipboard event. Preserve upstream clipboard defaults and browser-only transport. Cover the represented single selected sheet, ordinary cell types and normal rectangular paste."
 sections:
