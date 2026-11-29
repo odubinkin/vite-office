@@ -1,10 +1,11 @@
 ---
 id: "202611290819-YVFRWH"
 title: "Connect Calc Standard Filter criteria and in-place query options"
-status: "DOING"
+result_summary: "Connected the Calc Standard Filter criteria editor, in-place query options, AutoFilter integration and query history"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 9
+revision: 10
 origin:
   system: "manual"
 depends_on: []
@@ -40,11 +41,16 @@ quality_review:
     - "35 affected Calc tests through the frame and core, Office types, scoped source provenance and inventory with zero semantic violations"
   findings:
     - "Verified menu and header entry, ordered conditions, native typed values, case, regex, uniqueness and visibility/history on live Calc sheets."
-commit: null
+commit:
+  hash: "61ae967c55933656e0a792705bac12e010dfee1f"
+  message: "🧩 YVFRWH code: connect native Calc Standard Filter criteria"
 comments:
   -
     author: "CODER"
     body: "Start: connect the pinned Calc Standard Filter window and original ordered in-place query options with workbook history."
+  -
+    author: "CODER"
+    body: "Verified: native Calc Standard Filter dialog, query options and worksheet history passed the affected tests, type and registry checks."
 events:
   -
     type: "status"
@@ -59,8 +65,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "35 affected Calc scenarios in 8 files and Office types plus formatting, scoped lint and JSDoc, dependencies, file size, routing, Calc inventory and scoped provenance passed. The in-place scope and reserved Empty labels are recorded in Findings."
+  -
+    type: "status"
+    at: "2026-11-29T08:32:32.356Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: native Calc Standard Filter dialog, query options and worksheet history passed the affected tests, type and registry checks."
 doc_version: 3
-doc_updated_at: "2026-11-29T08:31:12.549Z"
+doc_updated_at: "2026-11-29T08:32:32.359Z"
 doc_updated_by: "CODER"
 description: "Port the native Standard Filter child window and workflow from Calc Data and AutoFilter, including ordered conditions, initial and reopened values, scalar and regular-expression matching with the configured search service, and worksheet query history. Scope covers in-place filtering; retain positions of unsupported query modes in the native structure. Verify affected suites only."
 sections:
