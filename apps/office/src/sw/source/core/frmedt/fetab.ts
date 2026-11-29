@@ -24,7 +24,9 @@ import { SwPosition } from "../crsr/pam";
 import type { SwFlyFrameFormat } from "../layout/atrfrm";
 import { GetFlyFrameFormats, SetFlyFrameAttr, type SwNavigatorFlyType } from "../doc/docfly";
 import { SvxProtectItem } from "../../../../editeng/source/items/frmitems";
-import { RES_PROTECT } from "../../../inc/hintids";
+import { RES_ANCHOR, RES_PROTECT, RES_VERT_ORIENT } from "../../../inc/hintids";
+import { RndStdIds } from "../../../../svx/inc/swframetypes";
+import { SwFormatAnchor } from "../../../inc/fmtanchr";
 import { SfxItemSet } from "../../../../svl/source/items/itemset";
 
 /** Resolves the original row-frame line identity for the represented horizontal table graph. @param position - Original native endpoint. @returns Native uint16 row or USHRT_MAX when no cell frame is represented. */
@@ -78,6 +80,9 @@ export interface SwFlyNavigationPoint {
 export interface SwFlyNavigationLayout {
   GetFramePosition(format: SwFlyFrameFormat): SwFlyNavigationPoint | undefined;
   GetCursorPosition(): SwFlyNavigationPoint | undefined;
+  GetAnchorPosition?(
+    format: SwFlyFrameFormat,
+  ): { readonly node: SwTextNode; readonly offset: number } | undefined;
 }
 
 /** Native frame-editing shell inherits the existing editing shell without an operation adapter. */
@@ -112,6 +117,42 @@ export abstract class SwFEShell extends SwEditShell {
           () => SetFlyFrameAttr(format, items),
         ),
     );
+  }
+
+  /** Changes the represented content anchor from the selected fly's actual layout position. @param type - Native target anchor category. @returns Whether the original fly anchor changed. */
+  public SetFlyFrameAnchor(type: RndStdIds): boolean {
+    const format = this.GetSelectedFlyFrame();
+    if (!format || format.GetAnchor().GetAnchorId() === type) return false;
+    const old = format.GetAnchor();
+    const layout = this.flyNavigationLayout;
+    const node = old.GetAnchorNode()?.GetTextNode();
+    const target = layout?.GetAnchorPosition
+      ? layout.GetAnchorPosition(format)
+      : node && { node, offset: old.GetAnchorContentOffset() };
+    if (
+      !target ||
+      !Number.isInteger(target.offset) ||
+      target.offset < 0 ||
+      target.offset > target.node.Len() ||
+      target.node.GetDoc() !== format.GetDoc() ||
+      target.node.GetFlyFormat() === format ||
+      isInProtectedTable(target.node) ||
+      target.node.GetFlyFormat()?.GetProtect().IsContentProtected()
+    )
+      return false;
+
+    const position = new SwPosition(target.node, target.offset);
+    const anchor = new SwFormatAnchor(type);
+    const items = new SfxItemSet(format.GetDoc().GetAttrPool(), [[RES_VERT_ORIENT, RES_ANCHOR]]);
+    try {
+      anchor.SetAnchor(position);
+      items.Put(anchor);
+      return this.SetFlyFrameAttr(items);
+    } finally {
+      position.Dispose();
+      anchor.Dispose();
+      items.Dispose();
+    }
   }
 
   /** Clears the selected object before entering ordinary text selection. @returns Whether selection changed. */

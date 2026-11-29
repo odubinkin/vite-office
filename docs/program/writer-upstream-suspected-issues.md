@@ -6699,3 +6699,14 @@ toggle and item exchange.
 - [Original checkbox reset](../../vendor/libreoffice-reference/sw/source/ui/frmdlg/wrap.cxx#L169)
 - [Original item output](../../vendor/libreoffice-reference/sw/source/ui/frmdlg/wrap.cxx#L296)
 - [Original wrap mode handler](../../vendor/libreoffice-reference/sw/source/ui/frmdlg/wrap.cxx#L585)
+
+### WRITER-799 — Undo can move an at-character anchor one character earlier
+
+If conversion to an as-character anchor inserts its marker before the
+old at-character offset in the same paragraph, format undo constructs a
+registered position using the saved offset before removing the marker.
+Removing the marker moves that registered position one character to the
+left. Writer retains the original restoration order and resulting offset.
+
+- [Original stored numeric anchor offset](../../vendor/libreoffice-reference/sw/source/core/undo/unattr.cxx#L423)
+- [Original registration before marker deletion](../../vendor/libreoffice-reference/sw/source/core/undo/unattr.cxx#L464)

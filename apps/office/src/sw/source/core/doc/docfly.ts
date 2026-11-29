@@ -1,5 +1,8 @@
 /** @fileoverview Enumerates the original connected text and graphic fly formats from docfly.cxx. */
 import type { SfxItemSet } from "../../../../svl/source/items/itemset";
+import { ApplyFlyFrameAnchor } from "./docfly-anchor";
+import { SwFormatAnchor } from "../../../inc/fmtanchr";
+import { RES_ANCHOR } from "../../../inc/hintids";
 import { SwUndoFormatAttrHelper } from "../undo/unattr";
 import type { SwDoc } from "./doc";
 import { SwFlyFrameFormat } from "../layout/atrfrm";
@@ -58,12 +61,26 @@ export function SetFlyFrameAttr(format: SwFlyFrameFormat, items: SfxItemSet): bo
   const undo = document.GetUndoManager();
   const helper = undo.DoesUndo() ? new SwUndoFormatAttrHelper(format) : undefined;
   try {
-    if (!format.SetFormatAttrSet(items)) return false;
+    const anchor = items.GetItemIfSet(RES_ANCHOR, false);
+    if (anchor instanceof SwFormatAnchor && !anchor.equals(format.GetAnchor())) {
+      const delta = items.Clone();
+      const next = anchor.Clone();
+      try {
+        delta.ClearItem(RES_ANCHOR);
+        if (!ApplyFlyFrameAnchor(format, next, delta)) return false;
+      } finally {
+        delta.Dispose();
+        next.Dispose();
+      }
+    } else if (!format.SetFormatAttrSet(items)) return false;
     const action = helper?.ReleaseUndo();
     if (action) undo.AddUndoAction(action);
-    const anchor = format.GetAnchor().GetAnchorNode();
-    if (anchor)
-      document.NotifyModelChange({ kind: "node-content-changed", nodeIndex: anchor.GetIndex() });
+    const anchorNode = format.GetAnchor().GetAnchorNode();
+    if (anchorNode)
+      document.NotifyModelChange({
+        kind: "node-content-changed",
+        nodeIndex: anchorNode.GetIndex(),
+      });
     return true;
   } finally {
     helper?.Dispose();

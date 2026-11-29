@@ -92,6 +92,11 @@
     "wrapContour": ".uno:WrapContour",
     "wrapAnchorOnly": ".uno:WrapAnchorOnly",
     "textWrap": ".uno:TextWrap",
+    "anchorMenu": ".uno:AnchorMenu",
+    "anchorToParagraph": ".uno:SetAnchorToPara",
+    "anchorToCharacter": ".uno:SetAnchorAtChar",
+    "anchorAsCharacter": ".uno:SetAnchorToChar",
+    "anchorToFrame": ".uno:SetAnchorToFrame",
     "objectAlignLeft": ".uno:ObjectAlignLeft",
     "objectAlignCenter": ".uno:AlignCenter",
     "objectAlignRight": ".uno:ObjectAlignRight",
@@ -1823,6 +1828,74 @@
       "shortcuts": [],
       "slotId": 20203
     },
+    ".uno:AnchorMenu": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Anchor Menu",
+      "label": "Anchor Menu",
+      "placements": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/frame.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
+      ],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 11172
+    },
+    ".uno:SetAnchorToPara": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Anchor To Paragraph",
+      "label": "Anchor To Paragraph",
+      "popupLabel": "To Paragraph",
+      "placements": ["sw/uiconfig/swriter/popupmenu/anchor.xml"],
+      "semantics": "radio",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 20351
+    },
+    ".uno:SetAnchorAtChar": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Anchor to Character",
+      "label": "Anchor to Character",
+      "popupLabel": "To Character",
+      "placements": ["sw/uiconfig/swriter/popupmenu/anchor.xml"],
+      "semantics": "radio",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 21412
+    },
+    ".uno:SetAnchorToChar": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Anchor as Character",
+      "label": "Anchor as Character",
+      "popupLabel": "As Character",
+      "placements": ["sw/uiconfig/swriter/popupmenu/anchor.xml"],
+      "semantics": "radio",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 20382
+    },
+    ".uno:SetAnchorToFrame": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Anchor To Frame",
+      "label": "Anchor To Frame",
+      "popupLabel": "To Frame",
+      "placements": ["sw/uiconfig/swriter/popupmenu/anchor.xml"],
+      "semantics": "radio",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 20366
+    },
     ".uno:ObjectAlignLeft": {
       "browserOwned": false,
       "argumentSchema": [],
@@ -3149,6 +3222,35 @@
       "classification": "supported-upstream",
       "commandUrl": ".uno:TextWrap",
       "sources": ["sw/uiconfig/swriter/menubar/menubar.xml"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:AnchorMenu",
+      "sources": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/frame.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:SetAnchorToPara",
+      "sources": ["sw/uiconfig/swriter/popupmenu/anchor.xml"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:SetAnchorAtChar",
+      "sources": ["sw/uiconfig/swriter/popupmenu/anchor.xml"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:SetAnchorToChar",
+      "sources": ["sw/uiconfig/swriter/popupmenu/anchor.xml"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:SetAnchorToFrame",
+      "sources": ["sw/uiconfig/swriter/popupmenu/anchor.xml"]
     },
     {
       "classification": "supported-upstream",
@@ -5608,14 +5710,6 @@
       "context": [".uno:FormatMenu"],
       "entryKind": "command",
       "sourceUrl": ".uno:ObjectTitleDescription",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:FormatMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:AnchorMenu",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
     },
@@ -8589,14 +8683,6 @@
     },
     {
       "classification": "X",
-      "context": [],
-      "entryKind": "command",
-      "sourceUrl": ".uno:AnchorMenu",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/frame.xml"
-    },
-    {
-      "classification": "X",
       "context": [".uno:WrapMenu"],
       "entryKind": "command",
       "sourceUrl": ".uno:ContourDialog",
@@ -8728,14 +8814,6 @@
       "context": [],
       "entryKind": "command",
       "sourceUrl": ".uno:SaveGraphic",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/graphic.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
-      "sourceUrl": ".uno:AnchorMenu",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/popupmenu/graphic.xml"
     },
@@ -9033,6 +9111,17 @@
           { "commandUrl": ".uno:FormatAllNotes", "kind": "command", "visible": true },
           { "kind": "separator" },
           {
+            "id": ".uno:AnchorMenu",
+            "kind": "menu",
+            "label": "Anchor",
+            "items": [
+              { "commandUrl": ".uno:SetAnchorToPara", "kind": "command", "visible": true },
+              { "commandUrl": ".uno:SetAnchorAtChar", "kind": "command", "visible": true },
+              { "commandUrl": ".uno:SetAnchorToChar", "kind": "command", "visible": true },
+              { "commandUrl": ".uno:SetAnchorToFrame", "kind": "command", "visible": true }
+            ]
+          },
+          {
             "id": ".uno:WrapMenu",
             "items": [
               { "commandUrl": ".uno:WrapOff", "kind": "command", "visible": true },
@@ -9278,6 +9367,17 @@
       { "commandUrl": ".uno:Paste", "kind": "command", "visible": true },
       { "kind": "separator" },
       {
+        "id": ".uno:AnchorMenu",
+        "kind": "menu",
+        "label": "Anchor",
+        "items": [
+          { "commandUrl": ".uno:SetAnchorToPara", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:SetAnchorAtChar", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:SetAnchorToChar", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:SetAnchorToFrame", "kind": "command", "visible": true }
+        ]
+      },
+      {
         "id": ".uno:WrapMenu",
         "items": [
           { "commandUrl": ".uno:WrapOff", "kind": "command", "visible": true },
@@ -9319,6 +9419,17 @@
       { "commandUrl": ".uno:Copy", "kind": "command", "visible": true },
       { "commandUrl": ".uno:Paste", "kind": "command", "visible": true },
       { "kind": "separator" },
+      {
+        "id": ".uno:AnchorMenu",
+        "kind": "menu",
+        "label": "Anchor",
+        "items": [
+          { "commandUrl": ".uno:SetAnchorToPara", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:SetAnchorAtChar", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:SetAnchorToChar", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:SetAnchorToFrame", "kind": "command", "visible": true }
+        ]
+      },
       {
         "id": ".uno:WrapMenu",
         "items": [
@@ -11092,12 +11203,6 @@
         "context": [".uno:FormatMenu"],
         "entryKind": "command",
         "sourceUrl": ".uno:ObjectTitleDescription"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:FormatMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:AnchorMenu"
       },
       {
         "classification": "X",
@@ -13276,12 +13381,6 @@
     "sw/uiconfig/swriter/popupmenu/frame.xml": [
       {
         "classification": "X",
-        "context": [],
-        "entryKind": "command",
-        "sourceUrl": ".uno:AnchorMenu"
-      },
-      {
-        "classification": "X",
         "context": [".uno:WrapMenu"],
         "entryKind": "command",
         "sourceUrl": ".uno:ContourDialog"
@@ -13381,12 +13480,6 @@
       },
       {
         "classification": "X",
-        "context": [],
-        "entryKind": "command",
-        "sourceUrl": ".uno:AnchorMenu"
-      },
-      {
-        "classification": "X",
         "context": [".uno:WrapMenu"],
         "entryKind": "command",
         "sourceUrl": ".uno:ContourDialog"
@@ -13481,6 +13574,7 @@
         "entryKind": "command",
         "sourceUrl": ".uno:GraphicDialog"
       }
-    ]
+    ],
+    "sw/uiconfig/swriter/popupmenu/anchor.xml": []
   }
 }

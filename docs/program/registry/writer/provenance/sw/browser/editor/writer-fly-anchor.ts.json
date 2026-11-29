@@ -1,0 +1,31 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "status": "local-only",
+    "localPath": "apps/office/src/sw/browser/editor/writer-fly-anchor.ts",
+    "rationale": "Resolves the selected fly origin and nearest text position on the mounted browser page for native content anchoring.",
+    "responsibilities": [
+      "Resolves the selected fly origin and nearest text position on the mounted browser page for native content anchoring.",
+      "Uses native DOM range positions and the existing UTF-16 model mapping for actual paragraph fragments."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Resolves the selected fly origin and nearest text position on the mounted browser page for native content anchoring."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/browser/editor/writer-fly-anchor.ts",
+          "marker": "findWriterFlyAnchorPosition"
+        },
+        {
+          "path": "apps/office/e2e/writer-fly-anchor.spec.ts",
+          "marker": "reanchors the selected floating picture"
+        }
+      ],
+      "upstream": []
+    }
+  }
+}

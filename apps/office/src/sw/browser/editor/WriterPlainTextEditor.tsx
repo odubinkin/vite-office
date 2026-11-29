@@ -1,5 +1,6 @@
 /** @fileoverview Projects Writer paragraphs through one browser implementation of SwEditWin. */
 
+import { findWriterFlyAnchorPosition } from "./writer-fly-anchor";
 import { writerPageBorderStyle } from "./frame-decoration";
 import { writerPageBackgroundStyle } from "./page-background";
 import { WriterBaselineGrid, WriterPageTextGrid } from "./WriterTextGrid";
@@ -75,6 +76,12 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
           const rect =
             host && findWriterFlyElement(host, format.GetName())?.getBoundingClientRect();
           return rect ? { x: Math.round(rect.left * 15), y: Math.round(rect.top * 15) } : undefined;
+        },
+        /** Projects the native fly top-left into the nearest mounted text position. @param format - Original fly format. @returns Native anchor destination. */
+        GetAnchorPosition: (format) => {
+          const host = rootElement.current;
+          const object = host && findWriterFlyElement(host, format.GetName());
+          return object ? findWriterFlyAnchorPosition(object, format) : undefined;
         },
         /** Measures the document caret from the existing selection surface. @returns Native caret center. */
         GetCursorPosition: () => {

@@ -3,6 +3,7 @@
 export interface WriterCommandPlacement {
   readonly commandId: string;
   readonly kind: "command";
+  readonly label?: string;
   readonly showsDialog?: boolean;
 }
 

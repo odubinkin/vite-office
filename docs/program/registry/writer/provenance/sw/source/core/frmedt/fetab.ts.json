@@ -53,7 +53,8 @@
       "Connects Writer selected-cell protection, unprotect and cursor movement.",
       "Selects represented frame or graphic objects by native physical direction and same-height rescan.",
       "Checks selected native object removal admission before entering fly history.",
-      "The selected-fly SetFlyFrameAttr route applies Writer orientation and Wrap items as one document notification transaction."
+      "The selected-fly SetFlyFrameAttr route applies Writer orientation and Wrap items as one document notification transaction.",
+      "Resolves represented native content anchors from the selected fly device position and applies the registered fly attribute command."
     ],
     "omittedResponsibilities": [
       "Full native item-format,complex-table,frame-cache and UI lifecycle parity remains unverified."
@@ -339,6 +340,10 @@
         {
           "path": "apps/office/src/sw/source/core/frmedt/fetab.ts",
           "marker": "SetFlyFrameAttr"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/frmedt/fetab.ts",
+          "marker": "SetFlyFrameAnchor"
         }
       ],
       "upstream": [
@@ -553,6 +558,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/frmedt/fefly1.cxx",
           "marker": "SwFEShell::SetFlyFrameAttr"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/frmedt/fefly1.cxx",
+          "marker": "sw_ChkAndSetNewAnchor"
         }
       ]
     },

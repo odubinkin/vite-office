@@ -14,6 +14,7 @@ import {
   assertGeneratedResourceFresh,
   buildResourceGraph,
   collectResourceCommands,
+  expandWriterPopupController,
   validateGeneratedClosure,
   type ResourceNode,
 } from "./writer-ui-resource-model";
@@ -162,6 +163,11 @@ const specs: readonly CommandSpec[] = [
   { commandUrl: ".uno:WrapContour", semantics: "check", popupLabelProperty: "ContextLabel" },
   { commandUrl: ".uno:WrapAnchorOnly", semantics: "check" },
   { commandUrl: ".uno:TextWrap", showsDialog: true },
+  { commandUrl: ".uno:AnchorMenu" },
+  { commandUrl: ".uno:SetAnchorToPara", semantics: "radio", popupLabelProperty: "ContextLabel" },
+  { commandUrl: ".uno:SetAnchorAtChar", semantics: "radio", popupLabelProperty: "ContextLabel" },
+  { commandUrl: ".uno:SetAnchorToChar", semantics: "radio", popupLabelProperty: "ContextLabel" },
+  { commandUrl: ".uno:SetAnchorToFrame", semantics: "radio", popupLabelProperty: "ContextLabel" },
   { commandUrl: ".uno:ObjectAlignLeft", semantics: "check" },
   { commandUrl: ".uno:AlignCenter", semantics: "check" },
   { commandUrl: ".uno:ObjectAlignRight", semantics: "check" },
@@ -299,6 +305,11 @@ const commandAliases = {
   wrapContour: ".uno:WrapContour",
   wrapAnchorOnly: ".uno:WrapAnchorOnly",
   textWrap: ".uno:TextWrap",
+  anchorMenu: ".uno:AnchorMenu",
+  anchorToParagraph: ".uno:SetAnchorToPara",
+  anchorToCharacter: ".uno:SetAnchorAtChar",
+  anchorAsCharacter: ".uno:SetAnchorToChar",
+  anchorToFrame: ".uno:SetAnchorToFrame",
   objectAlignLeft: ".uno:ObjectAlignLeft",
   objectAlignCenter: ".uno:AlignCenter",
   objectAlignRight: ".uno:ObjectAlignRight",
@@ -460,6 +471,11 @@ const commandCapabilities: Readonly<Record<string, `CAP-${string}`>> = {
   ".uno:WrapContour": "CAP-0112",
   ".uno:WrapAnchorOnly": "CAP-0112",
   ".uno:TextWrap": "CAP-0112",
+  ".uno:AnchorMenu": "CAP-0112",
+  ".uno:SetAnchorToPara": "CAP-0112",
+  ".uno:SetAnchorAtChar": "CAP-0112",
+  ".uno:SetAnchorToChar": "CAP-0112",
+  ".uno:SetAnchorToFrame": "CAP-0112",
   ".uno:ObjectAlignLeft": "CAP-0112",
   ".uno:AlignCenter": "CAP-0112",
   ".uno:ObjectAlignRight": "CAP-0112",
@@ -596,6 +612,7 @@ const resourcePaths = [
   "sw/uiconfig/swriter/toolbar/tableobjectbar.xml",
   "sw/uiconfig/swriter/popupmenu/frame.xml",
   "sw/uiconfig/swriter/popupmenu/graphic.xml",
+  "sw/uiconfig/swriter/popupmenu/anchor.xml",
 ] as const;
 
 const sdiPaths = ["sw/sdi/swriter.sdi", "sfx2/sdi/sfx.sdi", "svx/sdi/svx.sdi"] as const;
@@ -745,14 +762,35 @@ const resourceGraphs = Object.fromEntries(
 const menuPath = resourcePaths[0];
 const menuGraph = resourceGraphs[menuPath];
 if (menuGraph === undefined) throw new Error("Generated Writer menubar graph is missing.");
-const augmentedMenu = addBrowserMenuExtensions(menuGraph.nodes);
+const anchorPopup = {
+  id: commandAliases.anchorMenu,
+  kind: "menu",
+  label: stripMnemonic(
+    findEnglishLabelProperty(
+      commandAliases.anchorMenu,
+      "ContextLabel",
+      genericCommands,
+      writerCommands,
+    ) ?? findEnglishLabel(commandAliases.anchorMenu, genericCommands, writerCommands),
+  ),
+  items: resourceGraphs[resourcePaths[9]]?.nodes ?? [],
+} as const;
+const augmentedMenu = addBrowserMenuExtensions(
+  expandWriterPopupController(menuGraph.nodes, anchorPopup),
+);
 const surfaces = {
   menubar: augmentedMenu,
   numobjectbar: resourceGraphs[resourcePaths[3]]?.nodes ?? [],
   popupText: resourceGraphs[resourcePaths[4]]?.nodes ?? [],
   popupTable: resourceGraphs[resourcePaths[5]]?.nodes ?? [],
-  popupFrame: resourceGraphs[resourcePaths[7]]?.nodes ?? [],
-  popupGraphic: resourceGraphs[resourcePaths[8]]?.nodes ?? [],
+  popupFrame: expandWriterPopupController(
+    resourceGraphs[resourcePaths[7]]?.nodes ?? [],
+    anchorPopup,
+  ),
+  popupGraphic: expandWriterPopupController(
+    resourceGraphs[resourcePaths[8]]?.nodes ?? [],
+    anchorPopup,
+  ),
   standardbar: resourceGraphs[resourcePaths[1]]?.nodes ?? [],
   textobjectbar: resourceGraphs[resourcePaths[2]]?.nodes ?? [],
   tableobjectbar: resourceGraphs[resourcePaths[6]]?.nodes ?? [],

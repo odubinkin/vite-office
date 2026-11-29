@@ -85,6 +85,7 @@ export class SwFlyCommandShell {
         ...createWriterHistorySlots(shell.GetTextShell()),
         ...createFrameAlignmentSlots(shell),
         createFrameWrapSlot(shell, popup, dialogs),
+        ...this.CreateAnchorSlots(),
         ...wrapCommands.map(
           /** Binds a native Wrap command. @param id - Slot command URL. @returns Native command handler. */
           (id) => ({
@@ -106,6 +107,58 @@ export class SwFlyCommandShell {
   /** Returns the native dispatcher owner for this selection. @returns Command interface. */
   public GetCommandShell(): SfxShell {
     return this.commandShell;
+  }
+
+  /** Connects the original Anchor controller and native content-anchor choices. @returns Slots for the selected fly shell. */
+  private CreateAnchorSlots(): readonly WriterSlotHandler<unknown>[] {
+    const ids = WRITER_COMMAND_IDS;
+    const choices = [
+      [ids.anchorToParagraph, RndStdIds.FLY_AT_PARA],
+      [ids.anchorToCharacter, RndStdIds.FLY_AT_CHAR],
+      [ids.anchorAsCharacter, RndStdIds.FLY_AS_CHAR],
+      [ids.anchorToFrame, RndStdIds.FLY_AT_FLY],
+    ] as const;
+    return [
+      {
+        id: ids.anchorMenu,
+        capabilityId: "CAP-0112",
+        /** Reports the native menu's unprotected object admission. @returns Whether the submenu is enabled. */
+        isEnabled: () => this.GetAnchorFormat() !== undefined,
+      },
+      ...choices.map(
+        /** Routes a native radio command to the original fly format. @param entry - Slot and anchor category. @returns Slot handler. */
+        ([id, type]): WriterSlotHandler<unknown> => ({
+          id,
+          capabilityId: "CAP-0112",
+          /** Applies the requested native anchor category. @returns Whether the document changed. */
+          execute: () => this.CanSetAnchor(type) && this.shell.SetFlyFrameAnchor(type),
+          /** Checks available content placement modes. @returns Whether enabled. */
+          isEnabled: () => this.CanSetAnchor(type),
+          /** Reports the real anchor type even if conversion to that type is unavailable. @returns Checked state. */
+          isChecked: () => this.shell.GetSelectedFlyFrame()?.GetAnchor().GetAnchorId() === type,
+        }),
+      ),
+    ];
+  }
+
+  /** Resolves native selection and ancestor content protection. @returns Writable native format, if any. */
+  private GetAnchorFormat(): SwFlyFrameFormat | undefined {
+    const format = this.shell.GetSelectedFlyFrame();
+    if (!format || this.shell.GetViewOptions().IsReadonly()) return undefined;
+    const node = format.GetAnchor().GetAnchorNode();
+    return node &&
+      (isInProtectedTable(node) || node.GetFlyFormat()?.GetProtect().IsContentProtected())
+      ? undefined
+      : format;
+  }
+
+  /** Checks whether the browser can retain the new type on its current layout surface. @param type - Native anchor category. @returns Whether admission succeeded. */
+  private CanSetAnchor(type: RndStdIds): boolean {
+    return (
+      this.GetAnchorFormat() !== undefined &&
+      type !== RndStdIds.FLY_AT_FLY &&
+      (type !== RndStdIds.FLY_AS_CHAR || this.popup === "graphic")
+    );
   }
 
   /** Resolves the source Boolean slot state and admission. @param command - Native command. @returns State for the current selection. */

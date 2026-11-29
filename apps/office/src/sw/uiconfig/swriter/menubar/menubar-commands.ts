@@ -52,8 +52,11 @@ interface GeneratedMenu {
 
 const generatedMenubar = generated.surfaces.menubar as unknown as readonly GeneratedMenu[];
 
-/** Converts generated resource nodes and expands the bounded StyleApply collection. @param nodes - Generated nodes. @returns Presentation placements. */
-function adaptItems(nodes: readonly GeneratedMenuNode[]): readonly WriterMenuItemPlacement[] {
+/** Converts generated resource nodes and expands the bounded StyleApply collection. @param nodes - Generated nodes. @param contextualLabels - Whether the native menu asks for ContextLabel. @returns Presentation placements. */
+function adaptItems(
+  nodes: readonly GeneratedMenuNode[],
+  contextualLabels = false,
+): readonly WriterMenuItemPlacement[] {
   return nodes.flatMap(
     /** Adapts one generated menu node. @param node - Generated node. @returns Presentation placements. */ (
       node,
@@ -76,14 +79,17 @@ function adaptItems(nodes: readonly GeneratedMenuNode[]): readonly WriterMenuIte
             commandId: commandUrl,
             kind: "command",
             ...(resource.showsDialog ? { showsDialog: true } : {}),
+            ...(contextualLabels && resource.popupLabel ? { label: resource.popupLabel } : {}),
           },
         ];
       }
       return [
         {
-          ...(node.id === WRITER_COMMAND_IDS.objectAlign ? { commandId: node.id } : {}),
+          ...([WRITER_COMMAND_IDS.objectAlign, WRITER_COMMAND_IDS.anchorMenu].includes(node.id)
+            ? { commandId: node.id }
+            : {}),
           id: resourceId(node.id),
-          items: adaptItems(node.items),
+          items: adaptItems(node.items, node.id === WRITER_COMMAND_IDS.anchorMenu),
           kind: "submenu",
           label: node.label,
         },

@@ -1,0 +1,45 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "status": "mapped",
+    "localPath": "apps/office/src/sw/source/core/doc/docfly-anchor.ts",
+    "upstreamPath": "sw/source/core/doc/docfly.cxx",
+    "localSymbols": [
+      "ApplyFlyFrameAnchor"
+    ],
+    "upstreamSymbols": [
+      "SwDoc::SetFlyFrameAnchor"
+    ],
+    "preservedResponsibilities": [
+      "Applies the fly anchor before other attributes, preserves the original native fly across inline marker deletion and recreation, and converts inline orientation when it is not supplied."
+    ],
+    "omittedResponsibilities": [
+      "Native physical frame recreation, full page-relative orientation correction and embedded Math anchoring are outside this slice."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sw/source/core/doc/docfly-anchor.ts",
+      "rationale": "The marker and anchor exchange is split from document-level fly dispatch to share the same mutation with format history.",
+      "stackNecessity": "responsibility-split"
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/core/doc/docfly-anchor.ts",
+          "marker": "ApplyFlyFrameAnchor"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/shells/native-fly-anchor.test.ts",
+          "marker": "changes a graphic to inline and back"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/docfly.cxx",
+          "marker": "SwDoc::SetFlyFrameAnchor"
+        }
+      ]
+    }
+  }
+}
