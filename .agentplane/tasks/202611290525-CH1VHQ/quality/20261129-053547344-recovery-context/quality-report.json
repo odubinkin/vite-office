@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "task_id": "202611290525-CH1VHQ",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-11-29T05:35:47.344Z",
+  "verdict": "pass",
+  "summary": "The represented native Detective marking, clearing, and persistence paths pass focused verification.",
+  "evaluated_sha": "93dc64bc452982724f71198dcaafa5c3c47f261d",
+  "blueprint_digest": "05cf6a03d183efd0a6ad8939ceba95775c0e2e778cf95598ad62fdaacaf561b6",
+  "findings": [
+    "Active-sheet scan, covered-cell limit, grid projection and the tdf138134 recalculation behavior are verified with the actual model.",
+    "Drawing-only cells survive Worker and ODS transfer. Native removal history restores and replays circle snapshots."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202611290525-CH1VHQ/README.md",
+    "apps/office/src/sc/browser/presentation/calc-detective.test.tsx",
+    "apps/office/src/sc/source/core/tool/detfunc.test.ts",
+    "docs/program/calc-upstream-suspected-issues.md"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Precedent and dependent arrows are separate from the represented Detective circle objects."
+  ]
+}
