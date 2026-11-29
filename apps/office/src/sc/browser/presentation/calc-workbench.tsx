@@ -81,7 +81,7 @@ export function CalcWorkbench({
   const protectionDialog = useCalcDialog(sheetWorkflows.protection.dialogs);
   const printDialog = useCalcDialog(sheetWorkflows.printDialogs);
   const condEditor = useCalcDialog(sheetWorkflows.conditionals.editors);
-  const condManager = useCalcDialog(sheetWorkflows.conditionals.managers);
+  const conditionalModal = useCalcDialog(sheetWorkflows.conditionals.dialogs);
   const nameDialog = useCalcDialog(sheetWorkflows.nameDialogs);
   const nameManager = useCalcDialog(sheetWorkflows.nameManagerDialogs);
   const createNames = useCalcDialog(sheetWorkflows.createNamesDialogs);
@@ -134,7 +134,7 @@ export function CalcWorkbench({
     cellFormat !== undefined ||
     pageStyleDialog !== undefined ||
     headerFooterDialog !== undefined ||
-    condManager !== undefined ||
+    conditionalModal !== undefined ||
     namePaste !== undefined ||
     createNames !== undefined ||
     optionsDialog !== undefined ||
@@ -971,7 +971,7 @@ export function CalcWorkbench({
           clearContentsDialog,
           protectionDialog,
           condEditor,
-          condManager,
+          conditionalModal,
           nameDialog,
           nameManager,
           namePaste,

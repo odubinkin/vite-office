@@ -8839,3 +8839,20 @@ projection leaves the empty rows outside the table visible. The adapted test
 preserves the assertions for the populated database rows.
 [Native fixture and test](../../vendor/libreoffice-reference/sc/qa/uitest/calc_tests6/tdf147830_advanced_filter.py)
 [Database area extension](../../vendor/libreoffice-reference/sc/source/core/tool/dbdata.cxx)
+
+## CALC-920: Unrecognized conditional color themes still install an empty format
+
+The parameterized Color Scale and Data Bar commands convert the signed theme
+index to an unsigned index and only add a rule for a matching theme. Both
+branches still call `ReplaceConditionalFormat` with the empty format and can
+replace an existing rule group on the same selection. The Icon Set command
+instead clamps the signed index. Calc retains these differences.
+[Native conditional-format dispatch](../../vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx)
+
+## CALC-921: A dismissed conditional-format overlap question can open the new format editor
+
+The overlap callback tests only for `RET_YES`. Every other response, including a
+window dismissal that delivers a non-Yes result, follows the new overlapping
+format branch. The new rule is still staged in the editor. Calc maps closing
+the question or pressing Escape to that branch.
+[Native overlap response](../../vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx)

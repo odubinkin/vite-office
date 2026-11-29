@@ -13,7 +13,8 @@
       "Shares modal admission and disposal with the existing Calc sheet workflow after registering the native deletion slots.",
       "Registers both database commands and shares sheet commitment, reference dialog admission and view shutdown with existing commands.",
       "Registers native AutoFilter slot commands with the browser Calc sheet workflow and coordinates dialog admission.",
-      "Coordinates native Standard Filter window admission with existing Calc sheet workflow and dialog ownership."
+      "Coordinates native Standard Filter window admission with existing Calc sheet workflow and dialog ownership.",
+      "Delivers optional native Sfx arguments to the applicable conditional-format slot workflow."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -48,6 +49,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
           "marker": "ports Standard Filter OR criteria, native initial field, reopen and restore"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-workflows.ts",
+          "marker": "ExecuteRequest"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-conditional-format.test.tsx",
+          "marker": "applies native signed IconSet arguments for scales, bars and icons"
         }
       ]
     }

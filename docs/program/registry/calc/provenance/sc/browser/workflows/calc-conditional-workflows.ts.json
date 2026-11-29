@@ -8,7 +8,8 @@
     "rationale": "Adapts the source cell-shell conditional-format request and response sequence to the browser frame.",
     "responsibilities": [
       "Adapts the source cell-shell conditional-format request and response sequence to the browser frame.",
-      "Routes the original Data Bar and Icon Set slots to the conditional formatting editor and commits its result to the opening sheet."
+      "Routes the original Data Bar and Icon Set slots to the conditional formatting editor and commits its result to the opening sheet.",
+      "Handles the original typed preset property, exact conditional range matches and modal overlap routing against live rule owners."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -31,6 +32,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-conditional-format.test.tsx",
           "marker": "ports tdf105351 through the Data Bar command and reopens its original limits"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-conditional-workflows.ts",
+          "marker": "ExecuteRequest"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-conditional-format.test.tsx",
+          "marker": "routes overlapping conditional formats to edit, create or manage the live rules"
         }
       ]
     }

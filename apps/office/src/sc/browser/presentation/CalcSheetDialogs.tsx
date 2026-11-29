@@ -14,6 +14,7 @@ import { ScColRowNameRangesDlg } from "./namedlg/ScColRowNameRangesDlg";
 import { ScCalcOptionsDialog } from "./optdlg/ScCalcOptionsDialog";
 import { ScNameDefDlg } from "./namedlg/ScNameDefDlg";
 import { ScCondFormatDlg } from "./condformat/ScCondFormatDlg";
+import { ScCondFormatOverlapDlg } from "./condformat/ScCondFormatOverlapDlg";
 import { ScCondFormatManagerDlg } from "./condformat/ScCondFormatManagerDlg";
 import type { CalcSheetWorkflows } from "../workflows/calc-sheet-workflows";
 import { ScMetricInputDlg } from "./ScMetricInputDlg";
@@ -47,7 +48,9 @@ interface CalcSheetDialogsProps {
   >;
   readonly mergeDialog: ReturnType<CalcSheetWorkflows["merge"]["dialogs"]["GetSnapshot"]>;
   readonly condEditor: ReturnType<CalcSheetWorkflows["conditionals"]["editors"]["GetSnapshot"]>;
-  readonly condManager: ReturnType<CalcSheetWorkflows["conditionals"]["managers"]["GetSnapshot"]>;
+  readonly conditionalModal: ReturnType<
+    CalcSheetWorkflows["conditionals"]["dialogs"]["GetSnapshot"]
+  >;
   readonly nameDialog: ReturnType<CalcSheetWorkflows["nameDialogs"]["GetSnapshot"]>;
   readonly nameManager: ReturnType<CalcSheetWorkflows["nameManagerDialogs"]["GetSnapshot"]>;
   readonly createNames: ReturnType<CalcSheetWorkflows["createNamesDialogs"]["GetSnapshot"]>;
@@ -78,7 +81,7 @@ export function CalcSheetDialogs({
   tabDialog,
   sheetDialog,
   condEditor,
-  condManager,
+  conditionalModal,
   nameDialog,
   nameManager,
   namePaste,
@@ -354,21 +357,35 @@ export function CalcSheetDialogs({
           }
         />
       )}
-      {condManager && (
-        <ScCondFormatManagerDlg
-          key={condManager.id}
-          model={condManager.request}
-          onCancel={
-            /** Cancels the current conditionals dialog. @returns Whether the request was still active. */ () =>
-              sheetWorkflows.conditionals.managers.Cancel(condManager.id)
-          }
-          onResponse={
-            /** Completes the conditional format manager with its accepted result. @param result - Accepted dialog result. @returns Request completion result. */ (
-              result,
-            ) => sheetWorkflows.conditionals.managers.Complete(condManager.id, result)
-          }
-        />
-      )}
+      {conditionalModal &&
+        ("kind" in conditionalModal.request ? (
+          <ScCondFormatOverlapDlg
+            key={conditionalModal.id}
+            onResponse={
+              /** Sends the original edit or overlap response for the active request. @param edit - Whether to edit existing formats. @returns Request completion result. */ (
+                edit,
+              ) =>
+                sheetWorkflows.conditionals.dialogs.Complete(conditionalModal.id, {
+                  kind: "overlap",
+                  edit,
+                })
+            }
+          />
+        ) : (
+          <ScCondFormatManagerDlg
+            key={conditionalModal.id}
+            model={conditionalModal.request}
+            onCancel={
+              /** Cancels the current conditionals dialog. @returns Whether the request was still active. */ () =>
+                sheetWorkflows.conditionals.dialogs.Cancel(conditionalModal.id)
+            }
+            onResponse={
+              /** Completes the conditional format manager with its accepted result. @param result - Accepted dialog result. @returns Request completion result. */ (
+                result,
+              ) => sheetWorkflows.conditionals.dialogs.Complete(conditionalModal.id, result)
+            }
+          />
+        ))}
       {condEditor && (
         <ScCondFormatDlg
           key={condEditor.id}

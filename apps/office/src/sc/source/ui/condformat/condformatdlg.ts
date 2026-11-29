@@ -2,11 +2,9 @@
 import { text, unicode } from "../../../../i18nlangtag/source/isolang/isolang.tables";
 import { SfxStyleFamily } from "../../../../svl/inc/style-values";
 import { ScAddress, ScRange, ScRefFlags } from "../../../inc/address";
-import { ScCondFormatItem } from "../../../inc/attrib";
 import { ScConditionalFormat, ScConditionMode } from "../../../inc/conditio";
 import type { ScDocument } from "../../../inc/document";
 import { ScRangeList } from "../../../inc/rangelst";
-import { ATTR_CONDITIONAL } from "../../../inc/scitems";
 import type { ScViewData } from "../inc/viewdata";
 import {
   NewConditionalRule,
@@ -73,27 +71,6 @@ export function ConditionalSelection(view: ScViewData): ScRangeList {
   const marks = view.GetMarkData().GetMarkedRangesForTab(view.CurrentTabForData());
   if (!marks.empty()) return marks;
   return new ScRangeList(new ScRange(view.GetCurX(), view.GetCurY(), view.CurrentTabForData()));
-}
-
-/** Finds the native rule by the cursor's format keys and the relevant source command's range test. @param view - Active sheet view. @param current - Original context-menu current format mode. @returns Matching source rule. */
-export function FindConditionalFormat(
-  view: ScViewData,
-  current: boolean,
-): ScConditionalFormat | undefined {
-  const doc = view.GetDocument();
-  const tab = view.CurrentTabForData();
-  const cursor = new ScAddress(view.GetCurX(), view.GetCurY(), tab);
-  const keys = (
-    doc.GetPattern(cursor)?.GetItem(ATTR_CONDITIONAL) as ScCondFormatItem | undefined
-  )?.GetCondFormatData();
-  const sheet = doc.FetchTable(tab);
-  if (!keys || !sheet) return undefined;
-  const ranges = ConditionalSelection(view);
-  for (const key of keys) {
-    const format = sheet.GetCondFormList().GetFormat(key);
-    if (format && (current || format.GetRange().equals(ranges))) return format;
-  }
-  return undefined;
 }
 
 /** A validated editor response owns a replacement or an explicit deletion. */

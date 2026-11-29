@@ -13,7 +13,8 @@
       "Mounts the modeless Define child and Select modal at the active Calc sheet frame and reference gesture owner.",
       "Mounts the AutoFilter header prompt in the frame that hosts original Calc sheet dialogs and filters.",
       "Mounts the modeless Standard Filter child in the existing active Calc sheet presentation host.",
-      "Passes the shared browser reference selection surface to the modeless Standard Filter child."
+      "Passes the shared browser reference selection surface to the modeless Standard Filter child.",
+      "Binds the native overlap request and manager to their independent response views."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -52,6 +53,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-query-copy.test.tsx",
           "marker": "picks a result cell on another sheet and runs with Keep filter criteria off"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcSheetDialogs.tsx",
+          "marker": "ScCondFormatOverlapDlg"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-conditional-format.test.tsx",
+          "marker": "routes overlapping conditional formats to edit, create or manage the live rules"
         }
       ]
     }

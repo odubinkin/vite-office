@@ -1,0 +1,127 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-537b0641-5057-4baa-8c41-472645a4ca04",
+    "capabilityId": "CAP-537b0641-5057-4baa-8c41-472645a4ca04",
+    "suite": "calc",
+    "subsystem": "conditional-format-routing",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc conditional-format overlap routing and typed presets",
+    "assertions": [
+      "Edits an exact conditional-format range directly and asks how to handle an overlap at the active cell.",
+      "Routes an edit choice to the existing rule editor or manager and a non-Yes response to a new rule.",
+      "Accepts signed IconSet properties and immediately applies original color scale, data bar or icon set presets."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Browser command requests carry Sfx arguments and the original dialog question uses the existing conditional modal channel."
+    },
+    "gaps": [
+      "The current toolbar uses the pinned conditional menu XML, whose color-format commands open their normal editors. The preset path is exposed by the original parameterized UNO slots."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "STR_EDIT_EXISTING_COND_FORMATS"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "aDatabarThemes"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "aScaleThemes"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "HandleConditionalFormat"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/conditional_format/tdf164722_edit_condition_dlg_should_be_shown_after_undo.py",
+          "marker": "def test_tdf164722"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/scalc.sdi",
+          "marker": "(SfxInt16Item IconSet FN_PARAM_1)"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/popupmenu/conditional.xml",
+          "marker": "ColorScaleFormatDialog"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/source/ui/view/cellsh1.condformat.ts",
+          "marker": "CreateConditionalPreset"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/condformat/condformatdlg.ts",
+          "marker": "ScCondFormatDlg"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-conditional-workflows.ts",
+          "marker": "CalcConditionalWorkflows"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-workflows.ts",
+          "marker": "CalcSheetWorkflows"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcSheetDialogs.tsx",
+          "marker": "CalcSheetDialogs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbench.tsx",
+          "marker": "CalcWorkbench"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/condformat/ScCondFormatOverlapDlg.tsx",
+          "marker": "ScCondFormatOverlapDlg"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-conditional-format.test.tsx",
+          "marker": "routes overlapping conditional formats to edit, create or manage the live rules"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-conditional-format.test.tsx",
+          "marker": "ports tdf164722 by opening a new color scale editor after Undo"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-conditional-format.test.tsx",
+          "marker": "applies native signed IconSet arguments for scales, bars and icons"
+        }
+      ],
+      "docs": [
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-920"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-921"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-state",
+    "atomicOperation": "calc-conditional-overlap-preset",
+    "scopeLimitations": [
+      "Original conditional selection, overlap choice and native typed preset slots."
+    ]
+  }
+}

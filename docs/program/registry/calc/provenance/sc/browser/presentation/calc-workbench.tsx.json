@@ -40,7 +40,8 @@
       "Routes pinned Delete and Backspace accelerators through native dispatch and gives focus and input ownership to the active Calc modal.",
       "Routes sheet reference picking to the database definition dialog and shared focus restoration to the selection modal.",
       "Shares the sheet dialog host, modal keyboard routing and worksheet grid with the AutoFilter browser workflow.",
-      "Coordinates the active reference selection owner and enables sheet switching for Standard Filter destinations."
+      "Coordinates the active reference selection owner and enables sheet switching for Standard Filter destinations.",
+      "Includes the conditional-format question in the existing workbench modal focus ownership."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -119,6 +120,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-query-copy.test.tsx",
           "marker": "picks a result cell on another sheet and runs with Keep filter criteria off"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbench.tsx",
+          "marker": "conditionalModal"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-conditional-format.test.tsx",
+          "marker": "routes overlapping conditional formats to edit, create or manage the live rules"
         }
       ]
     }

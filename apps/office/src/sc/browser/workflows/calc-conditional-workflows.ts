@@ -1,9 +1,13 @@
 /** @fileoverview Browser dispatch of source conditional-format manager and reference dialogs. */
+import type { SfxRequest } from "../../../sfx2/source/control/request";
+import { SfxUnoAnyItem } from "../../../sfx2/source/view/frame";
+import { SfxInt16Item } from "../../../svl/source/items/intitem";
+import { ScAddress } from "../../inc/address";
 import { ScConditionMode } from "../../inc/conditio";
+import { GetConditionalFormats } from "../../source/core/data/documen4";
 import { SfxDialogController } from "../../../sfx2/source/dialog/basedlgs";
 import {
   ConditionalSelection,
-  FindConditionalFormat,
   ScCondFormatDlg,
   type ConditionalFormatResult,
 } from "../../source/ui/condformat/condformatdlg";
@@ -12,6 +16,10 @@ import {
   type ConditionalManagerResult,
 } from "../../source/ui/condformat/condformatmgr";
 import type { ConditionalRuleKind } from "../../source/ui/condformat/condformatdlgentry";
+import {
+  CreateConditionalPreset,
+  HasConditionalPreset,
+} from "../../source/ui/view/cellsh1.condformat";
 import type { CalcViewController } from "../controller/calc-view-controller";
 
 /** Original cell-shell conditional format command slots. */
@@ -30,10 +38,24 @@ export const conditionalFormatCommands = [
 /** Conditional format dialog mode from an original command slot. */
 type ConditionalCommand = (typeof conditionalFormatCommands)[number][3];
 
-/** Owns the two original asynchronous dialog requests and commits against the opening sheet. */
+const FN_PARAM_1 = 21160;
+
+/** Marker for the native overlap question on the conditional-format modal channel. */
+interface ConditionalFormatOverlap {
+  readonly kind: "overlap";
+}
+
+/** Response on the manager or overlap question modal channel. */
+type ConditionalDialogResult =
+  ConditionalManagerResult | { readonly kind: "overlap"; readonly edit: boolean };
+
+/** Owns original asynchronous dialog requests and commits against the opening sheet. */
 export class CalcConditionalWorkflows {
   readonly editors = new SfxDialogController<ScCondFormatDlg, ConditionalFormatResult>();
-  readonly managers = new SfxDialogController<ScCondFormatManagerDlg, ConditionalManagerResult>();
+  readonly dialogs = new SfxDialogController<
+    ScCondFormatManagerDlg | ConditionalFormatOverlap,
+    ConditionalDialogResult
+  >();
   private running = false;
   private closed = false;
 
@@ -55,12 +77,50 @@ export class CalcConditionalWorkflows {
       !this.running &&
       !!doc.FetchTable(tab) &&
       !doc.IsTabProtected(tab) &&
-      (kind !== "current" || !!FindConditionalFormat(view, true))
+      (kind !== "current" ||
+        !GetConditionalFormats(doc, new ScAddress(view.GetCurX(), view.GetCurY(), tab)).next().done)
     );
   }
 
-  /** Selects the source direct editor or manager route. @param kind - Source command. @param rule - Optional typed source quick-format operation. @returns Native acceptance. */
-  async Execute(kind: ConditionalCommand, rule?: ScConditionMode): Promise<boolean> {
+  /** Admits native optional Sfx arguments for the conditional-format slots. @param kind - Source slot mode. @param request - Sfx request. @returns Completion. */
+  ExecuteRequest(kind: ConditionalCommand, request: SfxRequest): Promise<boolean> | false {
+    const items = request.GetArgs();
+    const [argument] = items;
+    if (!argument) return this.Execute(kind);
+    const payload = argument instanceof SfxUnoAnyItem ? argument.GetValue() : undefined;
+    const record = typeof payload === "object" && payload !== null ? payload : undefined;
+    if (kind === "easy") {
+      const mode =
+        record && "FormatRule" in record
+          ? Number(record.FormatRule)
+          : argument instanceof SfxInt16Item
+            ? argument.GetValue()
+            : undefined;
+      if (mode !== undefined && ![0, 1, 2, 6, 23].includes(mode)) return false;
+      return this.Execute(kind, mode);
+    }
+    if (!HasConditionalPreset(kind)) return false;
+    const preset = items.find(
+      /** Finds the native parameter by Which, also admitting the existing primitive slot transport. @param item - Request item. @returns Whether this is the signed theme. */ (
+        item,
+      ): item is SfxInt16Item =>
+        item instanceof SfxInt16Item &&
+        (item.Which() === FN_PARAM_1 || item.Which() === request.GetSlot()),
+    );
+    const value =
+      preset?.GetValue() ?? (record && "IconSet" in record ? record.IconSet : undefined);
+    const index = typeof value === "string" && /^[+-]?\d+$/u.test(value) ? Number(value) : value;
+    if (typeof index !== "number" || !Number.isInteger(index) || index < -32768 || index > 32767)
+      return false;
+    return this.Execute(kind, undefined, index);
+  }
+
+  /** Selects the native quick operation, exact match, overlap question or manager. @param kind - Source command. @param rule - Easy quick-format mode. @param preset - Signed preset index. @returns Native acceptance. */
+  private async Execute(
+    kind: ConditionalCommand,
+    rule?: ScConditionMode,
+    preset?: number,
+  ): Promise<boolean> {
     if (!this.CanExecute(kind) || !this.controller.Commit()) return false;
     this.running = true;
     const view = this.controller.viewData;
@@ -69,24 +129,53 @@ export class CalcConditionalWorkflows {
     const shell = this.controller.shell;
     try {
       if (kind === "manager") return await this.Manage(new ScCondFormatManagerDlg(doc, tab));
+      const ranges = ConditionalSelection(view);
       const easy = kind === "easy";
-      const entry = easy ? undefined : FindConditionalFormat(view, kind === "current");
+      const cursor = new ScAddress(view.GetCurX(), view.GetCurY(), tab);
+      const formats = easy ? [] : [...GetConditionalFormats(doc, cursor)];
+      let entry = formats.find(
+        /** Uses the exact selected range list as the original edit target. @param candidate - Format at the active cell. @returns Whether selected ranges match. */ (
+          candidate,
+        ) => candidate.GetRange().equals(ranges),
+      );
+      if (preset !== undefined && HasConditionalPreset(kind)) {
+        const format = CreateConditionalPreset(doc, ranges, kind, preset);
+        return shell
+          .GetDocFunc()
+          .ReplaceConditionalFormat(entry?.GetKey() ?? 0, format, tab, ranges);
+      }
+      if (!entry && formats.length) {
+        const response = await this.dialogs.Request({ kind: "overlap" });
+        if (
+          this.closed ||
+          shell.GetDocument() !== doc ||
+          response.kind !== "accepted" ||
+          response.result.kind !== "overlap"
+        )
+          return false;
+        if (response.result.edit) {
+          const current = [...GetConditionalFormats(doc, cursor)];
+          if (current.length > 1) return await this.Manage(new ScCondFormatManagerDlg(doc, tab));
+          entry = current[0];
+          if (!entry) return false;
+        }
+      }
       const model = new ScCondFormatDlg(
         doc,
         tab,
-        ConditionalSelection(view),
+        ranges,
         kind === "current" || easy ? "condition" : kind,
         entry,
         easy ? (rule ?? ScConditionMode.Greater) : undefined,
       );
       const result = await this.editors.Request(model);
       if (result.kind !== "accepted") return false;
-      const { format, ranges } = result.result;
+      const { format, ranges: editedRanges } = result.result;
       if (this.closed || shell.GetDocument() !== doc) {
         format?.Dispose();
         return false;
       }
-      return shell.GetDocFunc().ReplaceConditionalFormat(model.key, format, tab, ranges);
+      return shell.GetDocFunc().ReplaceConditionalFormat(model.key, format, tab, editedRanges);
     } finally {
       this.running = false;
     }
@@ -97,9 +186,10 @@ export class CalcConditionalWorkflows {
     const shell = this.controller.shell;
     try {
       while (!this.closed && shell.GetDocument() === model.document) {
-        const response = await this.managers.Request(model);
+        const response = await this.dialogs.Request(model);
         if (response.kind !== "accepted" || shell.GetDocument() !== model.document) return false;
         const action = response.result;
+        if (action.kind === "overlap") return false;
         if (action.kind === "apply") {
           const list = model.TakeResult();
           return list ? shell.GetDocFunc().SetConditionalFormatList(list, model.tab) : false;
@@ -136,7 +226,7 @@ export class CalcConditionalWorkflows {
     this.closed = true;
     const editor = this.editors.GetSnapshot();
     if (editor) this.editors.Cancel(editor.id);
-    const manager = this.managers.GetSnapshot();
-    if (manager) this.managers.Cancel(manager.id);
+    const manager = this.dialogs.GetSnapshot();
+    if (manager) this.dialogs.Cancel(manager.id);
   }
 }

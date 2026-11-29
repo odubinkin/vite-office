@@ -10,10 +10,12 @@ import {
 import { unicode } from "../../../i18nlangtag/source/isolang/isolang.tables";
 import { createDocument } from "../../../sfx2/source/doc/objsh";
 import { COL_BLACK, COL_RED, Color } from "../../../tools/inc/color";
-import { ScAddress } from "../../inc/address";
+import { SfxInt16Item } from "../../../svl/source/items/intitem";
+import { ScAddress, ScRange } from "../../inc/address";
 import {
   ScAxisPosition,
   ScColorScaleEntryType,
+  ScColorScaleFormat,
   ScDataBarFormat,
   ScIconSetFormat,
   ScIconSetType,
@@ -75,11 +77,11 @@ function mount(workbook?: ScDocument): ScDocument {
   return active.controller.shell.GetDocument();
 }
 
-/** Sends a source command through its real dispatcher. @param command - UNO command. @returns Nothing. */
-function open(command: string): void {
+/** Sends a source command through its real dispatcher. @param command - UNO command. @param args - Native request arguments. @returns Nothing. */
+function open(command: string, args?: unknown): void {
   act(
     /** Updates the mounted frame after dispatch. @returns Nothing. */ () => {
-      session?.frame.GetDispatcher().Execute(command);
+      session?.frame.GetDispatcher().Execute(command, args);
     },
   );
 }
@@ -489,4 +491,156 @@ it("ports the native Icon Set command and rebuilds the four gray arrow threshold
   assert(rule instanceof ScIconSetFormat);
   expect(rule.GetIconSetData().eIconSetType).toBe(ScIconSetType.IconSet_4ArrowsGray);
   expect(rule.GetIconSetData().m_Entries).toHaveLength(4);
+});
+
+/** Marks a rectangle while keeping the original active cell. @param range - Selected area. @returns Nothing. */
+function markConditionalRange(range: ScRange): void {
+  act(
+    /** Publishes the marks through the original view. @returns Nothing. */ () =>
+      session?.controller.GetViewShell().MarkRange(range, false),
+  );
+}
+
+it("routes overlapping conditional formats to edit, create or manage the live rules", /** Covers the source question, full-range exact match, and fresh list read. @returns Completion. */ async () => {
+  const doc = mount();
+  const original = new ScRange(0, 0, 0, 0, 2, 0);
+  markConditionalRange(original);
+  open(".uno:ColorScaleFormatDialog");
+  await respond(screen.getByRole("dialog", { name: /^Conditional Formatting for/ }), "OK");
+  open(".uno:ColorScaleFormatDialog");
+  const exact = screen.getByRole("dialog", { name: /^Conditional Formatting for/ });
+  expect(screen.queryByRole("alertdialog")).toBeNull();
+  expect(within(exact).getByLabelText("Range")).toHaveValue("A1:A3");
+  await respond(exact, "Cancel");
+
+  markConditionalRange(new ScRange(0, 0, 0, 0, 1, 0));
+  open(".uno:DataBarFormatDialog");
+  const firstQuestion = screen.getByRole("alertdialog", { name: "Conditional Formatting" });
+  expect(within(firstQuestion).getByRole("button", { name: "Yes" })).toHaveFocus();
+  await respond(firstQuestion, "Yes");
+  const edit = screen.getByRole("dialog", { name: /^Conditional Formatting for/ });
+  expect(within(edit).getByLabelText("Range")).toHaveValue("A1:A3");
+  expect(within(edit).getByLabelText("Color format")).toHaveValue("scale3");
+  await respond(edit, "Cancel");
+
+  open(".uno:DataBarFormatDialog");
+  await respond(screen.getByRole("alertdialog", { name: "Conditional Formatting" }), "No");
+  const overlap = screen.getByRole("dialog", { name: /^Conditional Formatting for/ });
+  expect(within(overlap).getByLabelText("Range")).toHaveValue("A1:A2");
+  expect(within(overlap).getByLabelText("Color format")).toHaveValue("databar");
+  await respond(overlap, "OK");
+
+  markConditionalRange(new ScRange(0, 0, 0, 1, 1, 0));
+  open(".uno:IconSetFormatDialog");
+  const multiple = screen.getByRole("alertdialog", { name: "Conditional Formatting" });
+  await respond(multiple, "Yes");
+  expect(within(manager()).getByRole("button", { name: "A1:A3" })).toBeInTheDocument();
+  expect(within(manager()).getByRole("button", { name: "A1:A2" })).toBeInTheDocument();
+  await respond(manager(), "Cancel");
+
+  open(".uno:IconSetFormatDialog");
+  await act(
+    /** Waits for the native response to reopen the editor. @returns Completion. */ async () => {
+      fireEvent.keyDown(screen.getByRole("alertdialog", { name: "Conditional Formatting" }), {
+        key: "Escape",
+      });
+    },
+  );
+  const afterDismiss = screen.getByRole("dialog", { name: /^Conditional Formatting for/ });
+  expect(within(afterDismiss).getByLabelText("Color format")).toHaveValue("iconset");
+  await respond(afterDismiss, "Cancel");
+  expect(doc.FetchTable(0)?.GetCondFormList().size()).toBe(2);
+});
+
+it("ports tdf164722 by opening a new color scale editor after Undo", /** Replays the native whole-column rule and copied history state. @returns Completion. */ async () => {
+  const doc = mount();
+  for (let row = 0; row < 3; row++) doc.SetValue(new ScAddress(0, row, 0), row + 1);
+  open(".uno:SelectColumn");
+  open(".uno:ColorScaleFormatDialog");
+  await respond(screen.getByRole("dialog", { name: /^Conditional Formatting for/ }), "OK");
+  expect(doc.FetchTable(0)?.GetCondFormList().size()).toBe(1);
+  open(".uno:Undo");
+  expect(doc.FetchTable(0)?.GetCondFormList().size()).toBe(0);
+  open(".uno:ColorScaleFormatDialog");
+  await respond(screen.getByRole("dialog", { name: /^Conditional Formatting for/ }), "OK");
+  expect(doc.FetchTable(0)?.GetCondFormList().size()).toBe(1);
+});
+
+it("applies native signed IconSet arguments for scales, bars and icons", /** Uses URL and raw Sfx requests through the mounted Calc frame. @returns Completion. */ async () => {
+  const doc = mount();
+  markConditionalRange(new ScRange(0, 0, 0, 0, 2, 0));
+  /** Resolves the actual first saved format. @returns Original format. */
+  function format() {
+    const list = doc.FetchTable(0)?.GetCondFormList();
+    assert(list);
+    expect(list.size()).toBe(1);
+    const [entry] = list;
+    assert(entry);
+    return entry;
+  }
+
+  /** Executes and verifies the original quick-format request. @param command - Slot URL. @param args - Optional native request arguments. @returns Completion. */
+  async function applyPreset(command: string, args?: unknown): Promise<void> {
+    await act(
+      /** Waits for the quick-format command to complete. @returns Completion. */ async () => {
+        const dispatcher = session?.frame.GetDispatcher();
+        assert(dispatcher instanceof BrowserSfxDispatcher);
+        const dispatched = dispatcher.Execute(command, args);
+        assert(dispatched.status === "executed", dispatched.status);
+        const changed = await dispatched.value;
+        expect(dispatcher.GetLastCommandError()).toBeUndefined();
+        expect(changed).toBe(true);
+      },
+    );
+  }
+
+  await applyPreset(".uno:ColorScaleFormatDialog?IconSet:short=4");
+  const scale = format().GetEntry(0);
+  assert(scale instanceof ScColorScaleFormat);
+  const [minimum, midpoint, maximum] = scale;
+  expect(minimum?.GetColor().toUInt32()).toBe(0xf8696b);
+  expect(midpoint?.GetColor().toUInt32()).toBe(0xfcfcff);
+  expect(midpoint?.GetValue()).toBe(50);
+  expect(maximum?.GetColor().toUInt32()).toBe(0x5a8ac6);
+
+  await applyPreset(".uno:DataBarFormatDialog", [new SfxInt16Item(21160, 7)]);
+  const bars = format().GetEntry(0);
+  assert(bars instanceof ScDataBarFormat);
+  expect(bars.GetDataBarData().maPositiveColor.toUInt32()).toBe(0x63c384);
+  expect(bars.GetDataBarData().mbGradient).toBe(false);
+  expect(bars.GetDataBarData().mpLowerLimit.GetType()).toBe(ScColorScaleEntryType.AUTO);
+
+  await applyPreset(".uno:IconSetFormatDialog", { IconSet: -2 });
+  const clampedLow = format().GetEntry(0);
+  assert(clampedLow instanceof ScIconSetFormat);
+  expect(clampedLow.GetIconSetData().eIconSetType).toBe(ScIconSetType.IconSet_3Arrows);
+  expect(
+    [...clampedLow].map(
+      /** Reads the native rounded threshold. @param threshold - Original threshold. @returns Numeric percentage. */ (
+        threshold,
+      ) => threshold.GetValue(),
+    ),
+  ).toEqual([0, 33, 67]);
+  await applyPreset(".uno:IconSetFormatDialog", { IconSet: 99 });
+  const clampedHigh = format().GetEntry(0);
+  assert(clampedHigh instanceof ScIconSetFormat);
+  expect(clampedHigh.GetIconSetData().eIconSetType).toBe(ScIconSetType.IconSet_5Boxes);
+  expect(clampedHigh.GetIconSetData().m_Entries).toHaveLength(5);
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(screen.queryByRole("alertdialog")).toBeNull();
+
+  await applyPreset(".uno:ColorScaleFormatDialog?IconSet:short=-1");
+  expect(format().size()).toBe(0);
+  open(".uno:Undo");
+  expect(format().GetEntry(0)).toBeInstanceOf(ScIconSetFormat);
+  const saved = await readOdsDocument(await writeOdsDocument(doc));
+  try {
+    const list = saved.FetchTable(0)?.GetCondFormList();
+    assert(list);
+    const entry = [...list][0]?.GetEntry(0);
+    assert(entry instanceof ScIconSetFormat);
+    expect(entry.GetIconSetData().eIconSetType).toBe(ScIconSetType.IconSet_5Boxes);
+  } finally {
+    saved.Dispose();
+  }
 });

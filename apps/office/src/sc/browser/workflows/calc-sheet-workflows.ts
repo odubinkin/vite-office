@@ -300,24 +300,10 @@ export class CalcSheetWorkflows {
                 enabled: !target.HasSheetDialog() && target.conditionals.CanExecute(kind),
               }),
             execute:
-              /** Prompts for the requested conditional formatting action and uses the supplied rule mode for Easy Conditional Format. @param target - Active Calc slot target. @param request - Original Sfx slot request. @returns Dispatch completion. */ (
+              /** Delivers the native conditional-format slot arguments. @param target - Active Calc slot target. @param request - Original Sfx slot request. @returns Dispatch completion. */ (
                 target: CalcSheetWorkflows,
                 request: SfxRequest,
-              ) => {
-                const [argument] = request.GetArgs();
-                if (kind === "easy") {
-                  const value = argument instanceof SfxUnoAnyItem ? argument.GetValue() : undefined;
-                  const mode =
-                    typeof value === "object" && value !== null && "FormatRule" in value
-                      ? Number(value.FormatRule)
-                      : argument instanceof SfxInt16Item
-                        ? argument.GetValue()
-                        : undefined;
-                  if (mode !== undefined && ![0, 1, 2, 6, 23].includes(mode)) return false;
-                  return target.conditionals.Execute(kind, mode);
-                }
-                return !argument && target.conditionals.Execute(kind);
-              },
+              ) => target.conditionals.ExecuteRequest(kind, request),
           }),
         ),
         ...(

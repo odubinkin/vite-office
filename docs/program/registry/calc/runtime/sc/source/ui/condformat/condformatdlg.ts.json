@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "editable-workspace",
     "capabilityIds": [
-      "CAP-52bb76b0-ff2d-4a8c-86df-79f033c21d86"
+      "CAP-52bb76b0-ff2d-4a8c-86df-79f033c21d86",
+      "CAP-537b0641-5057-4baa-8c41-472645a4ca04"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -23,13 +24,15 @@
       "justification": "Models the source condition editor and typed reference result.",
       "knownViolations": [],
       "localSymbols": [
-        "ScCondFormatDlg"
+        "ScCondFormatDlg",
+        "ConditionalSelection"
       ],
       "sourceResponsibility": "unverified",
       "upstreamFile": "sc/source/ui/condformat/condformatdlg.cxx",
       "upstreamSymbols": [
         "ScCondFormatDlg::GetConditionalFormat",
-        "ScCondFormatDlg::OkPressed"
+        "ScCondFormatDlg::OkPressed",
+        "ScCondFormatDlg::ScCondFormatDlg"
       ]
     }
   }
