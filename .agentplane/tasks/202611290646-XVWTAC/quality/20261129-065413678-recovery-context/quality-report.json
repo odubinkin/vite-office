@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "task_id": "202611290646-XVWTAC",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-11-29T06:54:13.678Z",
+  "verdict": "pass",
+  "summary": "Verified whole table InsertFrame conversion, native size and border defaults, original table identity in Undo/Redo, and the eligible split item in Properties and ODT.",
+  "evaluated_sha": "98809d08eef1d5f2aacd2f444ac6380048b81a80",
+  "blueprint_digest": "82dab8c9f7a33ced12ec04618737c0fdaca9858096efc8e4f9e3c94de9b02194",
+  "findings": [
+    "The pinned floating-table settings regression passes through a real Chromium menu workflow and focused native history tests."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202611290646-XVWTAC/README.md",
+    "22 Writer cases, 3 Chromium cases, successful build and static checks."
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Physical floating-table continuation, partial-table moves and unsupported chain/shape-textbox cases remain outside this task."
+  ]
+}

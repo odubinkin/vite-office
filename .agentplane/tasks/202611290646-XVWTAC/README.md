@@ -4,7 +4,7 @@ title: "Convert selected Writer tables into native floating frames"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 7
+revision: 8
 origin:
   system: "manual"
 depends_on:
@@ -26,6 +26,22 @@ verification:
   updated_by: "CODER"
   note: "22 targeted Writer cases and 3 Chromium cases passed. Production build, lint, formatting, provenance, boundary, file size, documentation, and routing checks passed."
   attempts: 0
+quality_review:
+  state: "pass"
+  updated_at: "2026-11-29T06:54:13.678Z"
+  updated_by: "EVALUATOR"
+  note: "Verified whole table InsertFrame conversion, native size and border defaults, original table identity in Undo/Redo, and the eligible split item in Properties and ODT."
+  evaluated_sha: "98809d08eef1d5f2aacd2f444ac6380048b81a80"
+  blueprint_digest: "82dab8c9f7a33ced12ec04618737c0fdaca9858096efc8e4f9e3c94de9b02194"
+  evidence_refs:
+    - ".agentplane/tasks/202611290646-XVWTAC/README.md"
+    - ".agentplane/tasks/202611290646-XVWTAC/quality/20261129-065413678-recovery-context/quality-report.json"
+    - ".agentplane/tasks/202611290646-XVWTAC/quality/20261129-065413678-recovery-context/evaluator-prompt.md"
+    - ".agentplane/tasks/202611290646-XVWTAC/quality/20261129-065413678-recovery-context/evaluator-opinion.md"
+    - ".agentplane/tasks/202611290646-XVWTAC/blueprint/resolved-snapshot.json"
+    - "22 Writer cases, 3 Chromium cases, successful build and static checks."
+  findings:
+    - "The pinned floating-table settings regression passes through a real Chromium menu workflow and focused native history tests."
 commit: null
 comments:
   -
