@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202611291148-1HCBQE",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-11-29T12:02:36.634Z",
+  "verdict": "pass",
+  "summary": "Native Insert and Add blank sheet paths work through the Calc menus and tab bar with preserved selection and reference history.",
+  "evaluated_sha": "bf215c15b5b33c17e3e989211b498820642d412b",
+  "blueprint_digest": "95849452e4e6fa31470085c9c01a46fb5350cadbcb0d8d130f35f0c8178a268b",
+  "findings": [
+    "Final one-worker suites cover both modal and typed paths and grouped history. The distinct old compiler assertion was reproduced on the prior revision. Calc pinned evidence reports zero semantic violations."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202611291148-1HCBQE/README.md",
+    "17 affected Vitest files, 105 checks passed, baseline reproduction on 9fa5fb488, Office typing, scoped styling, routing, dependencies, file size and Calc provenance"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
