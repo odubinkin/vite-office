@@ -1,10 +1,11 @@
 ---
 id: "202611290610-VDE9TP"
 title: "Connect native Writer text frame properties and appearance"
-status: "DOING"
+result_summary: "Connected native selected text frame Properties, pooled position and appearance edits, one Undo/Redo transaction, and floating/inline paint and ODT retention."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -42,11 +43,16 @@ quality_review:
     - "apps/office/src/sw/source/uibase/shells/native-frame-properties-dialog.test.ts"
   findings:
     - "Frame menu and context request identity, native ODT protection and shadow, border and fill paint after inline conversion, and parent protection are exercised."
-commit: null
+commit:
+  hash: "c1bc6a90821c83a78a4deef80c5eba8f8bd23612"
+  message: "🧩 VDE9TP code: Connect native text frame properties and appearance"
 comments:
   -
     author: "CODER"
     body: "Start: connect selected native Writer frame properties, item exchange and frame paint."
+  -
+    author: "CODER"
+    body: "Verified: 17 focused Writer cases, five selected-frame and Anchor Chromium scenarios, ODT round trip, production build, resources and scoped static checks passed."
 events:
   -
     type: "status"
@@ -61,8 +67,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "17 targeted Writer cases, five Chromium cases, generated Writer resources, production build, and scoped static checks passed."
+  -
+    type: "status"
+    at: "2026-11-29T06:32:16.254Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 17 focused Writer cases, five selected-frame and Anchor Chromium scenarios, ODT round trip, production build, resources and scoped static checks passed."
 doc_version: 3
-doc_updated_at: "2026-11-29T06:29:00.365Z"
+doc_updated_at: "2026-11-29T06:32:16.255Z"
 doc_updated_by: "CODER"
 description: "Expose the represented native frame Position and Size, Options, Wrap, Borders, Area and Transparency controls through selected text-frame Properties, apply pooled item deltas atomically, and project native borders and fill on floating and inline text frames."
 sections:
