@@ -1,10 +1,11 @@
 ---
 id: "202611290708-ZE0SVE"
 title: "Connect Writer frame deletion and Unfloat Frame Content"
-status: "DOING"
+result_summary: "Connected selected floating table deletion and Unfloat Frame Content in Writer."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on:
@@ -42,11 +43,16 @@ quality_review:
     - "841 scoped Writer tests, one Chromium workflow, passed two resource checks and the production build and static gates."
   findings:
     - "Original table, text, caret, linked physical continuations and frame selection are covered. The independent overlay history behavior is recorded as WRITER-037."
-commit: null
+commit:
+  hash: "d723f76e8b527243ab9137fcde5e514916463c1f"
+  message: "🧩 ZE0SVE code: Delete and unfloat native Writer frame content"
 comments:
   -
     author: "CODER"
     body: "Start: continue direct-mode task in current checkout."
+  -
+    author: "CODER"
+    body: "Verified: native selected frame deletion retains complete tables and Unfloat Frame Content moves the original nodes in one action. 841 targeted Writer cases, Chromium and resource checks passed."
 events:
   -
     type: "status"
@@ -61,8 +67,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "841 focused Writer cases in eight suites, the Chromium floating table deletion/unfloat case, and two resource checks passed. Production build and static gates passed."
+  -
+    type: "status"
+    at: "2026-11-29T07:19:24.900Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: native selected frame deletion retains complete tables and Unfloat Frame Content moves the original nodes in one action. 841 targeted Writer cases, Chromium and resource checks passed."
 doc_version: 3
-doc_updated_at: "2026-11-29T07:17:08.932Z"
+doc_updated_at: "2026-11-29T07:19:24.901Z"
 doc_updated_by: "CODER"
 description: "Admit complete table sections in selected frame deletion and restore. Connect the pinned UnfloatFrame context-menu slot to the native node range move and retained frame history. Verify live selection, original table ownership, deletion disposal and undo/redo in Writer and Chromium. Record the source-backed discrepancy in the separate unfloat button action."
 sections:
