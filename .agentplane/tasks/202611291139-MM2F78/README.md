@@ -1,10 +1,11 @@
 ---
 id: "202611291139-MM2F78"
 title: "Edit named Writer frame style templates"
-status: "DOING"
+result_summary: "117 focused Writer tests, 10 Chromium cases, Office build and changed-source checks passed."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 11
+revision: 12
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "117 Writer tests, 10 Chromium cases, production build, source and registry checks"
   findings:
     - "The real Frame dialog verifies live Apply, staged Reset to Parent, Cancel, accepted inheritance and native Undo."
-commit: null
+commit:
+  hash: "1a42d6148c52e9d8f77c20e4f60e7d37def32f4d"
+  message: "🧩 MM2F78 code: Edit named Writer frame style templates"
 comments:
   -
     author: "CODER"
     body: "Start: continue direct-mode task in current checkout."
+  -
+    author: "CODER"
+    body: "Verified: named Frame templates update the native frame format and existing clients, preserve object anchors and honor native inheritance and history."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "117 targeted Writer tests and 10 Chromium cases passed. Production build, format notifications, native style history and changed-source checks passed."
+  -
+    type: "status"
+    at: "2026-11-29T11:52:01.370Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: named Frame templates update the native frame format and existing clients, preserve object anchors and honor native inheritance and history."
 doc_version: 3
-doc_updated_at: "2026-11-29T11:50:37.141Z"
+doc_updated_at: "2026-11-29T11:52:01.371Z"
 doc_updated_by: "CODER"
 description: "Open Frame Styles with the original EditStyle command and wire the native frame template General, Position and Size, Options, Wrap, Area, Transparency and Borders pages to named frame formats, preserving inheritance, native anchor values and history. Cover live clients, independent drafts, reset and active frame formatting."
 sections:
