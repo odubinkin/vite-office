@@ -819,13 +819,22 @@ export class SwNodes {
       else return false;
       children.push(node);
     }
-    for (const node of moved) if (node instanceof SwTextNode) this.m_aOutlineNodes.erase(node);
+    for (const node of moved)
+      if (node instanceof SwTextNode) {
+        node.RemoveFromList();
+        this.m_aOutlineNodes.erase(node);
+      }
     const insertion = target > last ? target - moved.length : target;
     if (target > last) this.nodeArray.copyWithin(first, last, target);
     else this.nodeArray.copyWithin(target + moved.length, target, first);
     for (const [offset, node] of moved.entries()) this.nodeArray[insertion + offset] = node;
     for (const node of children) node.SetStartOfSection(parent);
-    for (const node of moved) if (node instanceof SwTextNode) this.InsertOutlineNode(node);
+    for (const node of moved)
+      if (node instanceof SwTextNode) {
+        node.AddToList();
+        this.InsertOutlineNode(node);
+        node.InvalidateNumRule();
+      }
     this.document.NotifyModelChange({ index: first, kind: "node-removed" });
     this.document.NotifyModelChange({
       index: insertion,

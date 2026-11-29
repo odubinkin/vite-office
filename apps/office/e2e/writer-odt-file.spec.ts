@@ -7,8 +7,8 @@ import { expect, test } from "@playwright/test";
 import { DocumentArchive } from "../src/package/source/zippackage/document-archive";
 import { createDocument } from "../src/sfx2/source/doc/objsh";
 import { createWriterDocument } from "../src/sw/source/core/doc/doc";
-import { SwPosition } from "../src/sw/source/core/crsr/pam";
 import { writeOdtDocument } from "../src/sw/source/filter/xml/wrtxml";
+import { applyWriterParagraphList } from "../src/sw/source/core/doc/list";
 import { SwDocShell } from "../src/sw/source/uibase/app/docsh";
 import { SwWrtShell } from "../src/sw/source/uibase/wrtsh/wrtsh1";
 
@@ -28,12 +28,7 @@ test("Writer opens and saves a bounded ODT file" /** Verifies the browser platfo
   shell.SetParagraphAlignment("center");
   const sourceParagraph = source.paragraphs[0];
   if (sourceParagraph === undefined) throw new Error("ODT fixture has no paragraph.");
-  shell.SetPaM(
-    new SwPosition(sourceParagraph, "BrowserODTContent".length),
-    new SwPosition(sourceParagraph, 0),
-  );
-  shell.SetParagraphListKind("numbered");
-  shell.ChangeParagraphListLevel("demote");
+  applyWriterParagraphList(sourceParagraph, { kind: "numbered", level: 1 });
   const sourceBytes = await writeOdtDocument(source, docShell.GetDocumentState());
 
   await page.goto("/writer");

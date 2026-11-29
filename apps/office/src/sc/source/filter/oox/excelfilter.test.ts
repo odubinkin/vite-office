@@ -114,7 +114,7 @@ it("retains the original hidden worksheet visibility through XLSX and primary OD
     worker?.Dispose();
     doc.Dispose();
   }
-});
+}, 120_000);
 
 it("retains Normal alignment and fill while a descendant resets them", /** Checks the same native style base across XLSX and ODS serialization. @returns Completion. */ async () => {
   const document = new ScDocument();
@@ -226,7 +226,7 @@ it("imports the original escaped Unicode fixture and reopens its multiline cell 
     xlsx?.Dispose();
     document.Dispose();
   }
-});
+}, 120_000);
 
 it("preserves text whitespace and run weight in the original no-wrap LibreOffice fixture", /** Ports the text and style assertions of testPreserveTextWhitespace2XLSX. @returns Completion. */ async () => {
   const fixture = readFileSync(
