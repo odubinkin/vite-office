@@ -1,10 +1,11 @@
 ---
 id: "202611291100-1GFV95"
 title: "Connect named Writer character style editing to the Styles sidebar"
-status: "DOING"
+result_summary: "86 focused Writer tests, 4 Chromium tests, Office build and source checks passed."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "86 Writer tests, 4 Chromium scenarios, Office production build and changed-source checks"
   findings:
     - "Existing document text reflects Apply and forced inheritance. Cancel retains earlier accepted changes. Rename and direct attribute undo coverage use the same style owner."
-commit: null
+commit:
+  hash: "bbba8a97ef635c7962a5bf41b6d6348742d556ff"
+  message: "🧩 1GFV95 code: Open named Writer character style templates"
 comments:
   -
     author: "CODER"
     body: "Start: continue direct-mode task in current checkout."
+  -
+    author: "CODER"
+    body: "Verified: named Character styles edit their native format owner, with live Apply, Reset to Parent, Cancel and format undo."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "86 targeted Writer tests and 4 Chromium scenarios passed. Production build, style draft and history coverage, and touched-source checks passed."
+  -
+    type: "status"
+    at: "2026-11-29T11:13:44.564Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: named Character styles edit their native format owner, with live Apply, Reset to Parent, Cancel and format undo."
 doc_version: 3
-doc_updated_at: "2026-11-29T11:12:26.389Z"
+doc_updated_at: "2026-11-29T11:13:44.564Z"
 doc_updated_by: "CODER"
 description: "Bind the native EditStyle character-family request to the original style owner and existing character tab pages. Expose General name and inheritance, cumulative Apply, ordinary Reset and Reset to Parent with independent drafts, and verify propagation, cancellation and native history behavior."
 sections:
