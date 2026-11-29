@@ -1,10 +1,11 @@
 ---
 id: "202611290657-H32BNG"
 title: "Connect Calc Clear Cells commands and selective deletion dialog"
-status: "DOING"
+result_summary: "Connected direct and selective Calc Clear Cells and verified native state, conditional formats and deletion history."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -40,11 +41,16 @@ quality_review:
     - "output/calc-next/H32BNG-repair.log"
   findings:
     - "Pinned date, type and format separation, default and canceled dialog state, typed and named Flags, drawing and note history, filters, and protection are covered. The original conditional-format capture and cut transfer agree in the selected tests."
-commit: null
+commit:
+  hash: "173881748c1108f5cd6a00472926f530207536d3"
+  message: "🧩 H32BNG code: connect Calc Clear Cells and selective deletion"
 comments:
   -
     author: "CODER"
     body: "Start: connect the native Calc clear-contents slots and selective deletion dialog."
+  -
+    author: "CODER"
+    body: "Verified: focused final Calc checks and adjacent modules passed for cell clearing, native Flags and deletion history."
 events:
   -
     type: "status"
@@ -59,8 +65,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Final focused rerun passed 14 tests in 3 files, including the corrected named Flags dispatch. Thirteen adjacent modules passed in the larger affected Calc selection. Office types, lint, JSDoc, format, dependencies, resources, file size, routing, Calc registry and provenance passed. The full suite was not run."
+  -
+    type: "status"
+    at: "2026-11-29T07:18:37.173Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: focused final Calc checks and adjacent modules passed for cell clearing, native Flags and deletion history."
 doc_version: 3
-doc_updated_at: "2026-11-29T07:16:53.213Z"
+doc_updated_at: "2026-11-29T07:18:37.177Z"
 doc_updated_by: "CODER"
 description: "Wire native SID_DELETE and SID_DELETE_CONTENTS to existing marked-range and cursor deletion owners. Port the pinned Delete Contents dialog structure, default and accepted-session checkbox state, typed Flags parameter and keyboard/menu routing. Verify selective deletion, protection, cancellation and Undo/Redo."
 sections:
