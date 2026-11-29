@@ -438,10 +438,8 @@ it("preserves native clipboard no-op guards and explicit unported admission boun
         doc.CopyFromClip(range, marks, flags, null, clip),
     ).toThrow("Nondefault clipboard");
   clip.SetClipArea(range, true);
-  expect(
-    /** Same-document cut reference movement remains explicit. @returns Nothing. */ () =>
-      doc.CopyFromClip(range, marks, InsertDeleteFlags.CONTENTS, null, clip),
-  ).toThrow("Same-document cut");
+  doc.CopyFromClip(range, marks, InsertDeleteFlags.CONTENTS, null, clip);
+  expect(doc.GetValue(new ScAddress())).toBe(8);
   expect(doc.GetAutoCalc()).toBe(true);
   expect(doc.IsInsertingFromOtherDoc()).toBe(false);
   expect(doc.GetFormatExchangeList()).toBeNull();

@@ -48,7 +48,7 @@ it("opens connected top menus with shared shortcut captions", /** Uses real prod
       );
     }
     if (label === "Edit") {
-      expect(screen.queryByRole("menuitem", { name: /^Cut/ })).toBeNull();
+      expect(screen.getByRole("menuitem", { name: /^Cut/ })).toBeEnabled();
       expect(screen.getByRole("menuitem", { name: /^Copy/ })).toBeEnabled();
       expect(screen.getByRole("menuitem", { name: /^Paste Special/ })).toBeVisible();
     }
@@ -123,11 +123,14 @@ it("retains the complete standardbar resource and projects connected controls wi
   ).toEqual(ids);
   const connectedIds = [
     ".uno:OpenFromCalc",
+    ".uno:Cut",
     ".uno:Copy",
     ".uno:Paste",
     ".uno:ResetAttributes",
     ".uno:Undo",
     ".uno:Redo",
+    ".uno:DataFilterAutoFilter",
+    ".uno:InsertAnnotation",
     ".uno:EditHeaderAndFooter",
     ".uno:DefinePrintArea",
     ".uno:FreezePanes",
@@ -159,7 +162,6 @@ it("retains the complete standardbar resource and projects connected controls wi
       else expect(button).toBeEnabled();
     },
   );
-  expect(toolbar.queryByRole("button", { name: "Cut" })).toBeNull();
   expect(session.controller.shell.GetUndoManager().GetUndoActionCount()).toBe(0);
   fireEvent.click(toolbar.getByRole("button", { name: "Open" }));
   expect(screen.getByRole("dialog")).toBeVisible();

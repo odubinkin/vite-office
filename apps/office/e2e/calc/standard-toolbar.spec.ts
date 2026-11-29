@@ -3,11 +3,14 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 const labels = [
   "Open",
+  "Cut",
   "Copy",
   "Paste",
   "Clear",
   "Undo",
   "Redo",
+  "AutoFilter",
+  "Comment",
   "Headers and Footers",
   "Print Area",
   "Freeze Panes",
@@ -68,7 +71,12 @@ for (const viewport of [
     expect(geometry.width).toBeLessThanOrEqual(viewport.width);
     expect(geometry.body).toBeLessThanOrEqual(viewport.width);
     for (const width of geometry.buttons) expect(width).toBe(28);
-    expect(geometry.content).toBe(geometry.width);
+    if (viewport.width === 390) {
+      expect(geometry.content).toBeGreaterThan(geometry.width);
+      const lastButton = buttons.last();
+      await lastButton.scrollIntoViewIfNeeded();
+      await expect(lastButton).toBeInViewport({ ratio: 1 });
+    } else expect(geometry.content).toBe(geometry.width);
     await toolbar.getByRole("button", { name: "Headers and Footers" }).click();
     const editor = page.getByRole("dialog", { name: /^Headers\/Footers/ });
     const left = editor.getByRole("textbox", { name: "Left area" });
