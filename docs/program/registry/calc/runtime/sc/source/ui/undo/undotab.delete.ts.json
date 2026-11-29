@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "scenario-deletion",
     "capabilityIds": [
-      "CAP-b4367895-682f-400e-aecf-effb29aec332"
+      "CAP-b4367895-682f-400e-aecf-effb29aec332",
+      "CAP-41bcb812-458d-4739-8c8b-ec0839740593"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -17,7 +18,8 @@
       "divergenceClass": "B",
       "evidence": [
         "apps/office/src/sc/source/ui/undo/undotab.delete.ts",
-        "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-sheet-delete.test.tsx"
       ],
       "justification": "Restores the removed sheet contents, table flags and drawing state before formula references.",
       "knownViolations": [],

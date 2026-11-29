@@ -1,4 +1,6 @@
 /** @fileoverview Consumed native ScViewFunc selection formatting,frame operations and explicit sheet geometry;device/rich-edit/alternate-view services remain unported. */
+import { DeleteTabsWithReferences } from "../../core/data/documen2.scenario";
+import { ScUndoDeleteTab, visibleTabBefore } from "../undo/undotab.delete";
 import type { ScScenarioData } from "../dbgui/scendlg";
 import { CreateScenarioPattern } from "./viewfun2.scenario";
 import * as numberFormat from "./viewfunc.numformat";
@@ -177,6 +179,26 @@ export class ScViewFunc extends ScTabView {
     if (!this.shell.GetDocFunc().DeleteTable(tab)) return false;
     this.data.UpdateScenarioTab(tab, false);
     this.SetTabNo(Math.min(tab, this.data.GetDocument().GetTableCount() - 1), true);
+    return true;
+  }
+
+  /** Deletes ordered sheets as one native action. @param tabs - Unique, ascending original positions. @returns Whether sheets were removed. */
+  DeleteTables(tabs: readonly number[]): boolean {
+    const doc = this.data.GetDocument();
+    if (!tabs.length || tabs.length >= doc.GetTableCount()) return false;
+    const selected = visibleTabBefore(doc, tabs[0] as number);
+    const history = this.shell.GetUndoManager();
+    const action =
+      history.GetMaxUndoActionCount() > 0 ? new ScUndoDeleteTab(doc, tabs, true) : undefined;
+    if (!DeleteTabsWithReferences(doc, tabs)) {
+      action?.Dispose();
+      return false;
+    }
+    for (let index = tabs.length - 1; index >= 0; index--)
+      this.data.UpdateScenarioTab(tabs[index] as number, false);
+    this.SetTabNo(Math.min(selected, doc.GetTableCount() - 1), true);
+    if (action) history.AddUndoAction(action);
+    this.shell.SetDocumentModified();
     return true;
   }
 

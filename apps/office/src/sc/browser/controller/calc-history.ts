@@ -38,14 +38,20 @@ import { ScUndoEnterData, ScUndoSetCell } from "../../source/ui/inc/undocell";
 export function History(this: CalcViewController, redo: boolean): boolean {
   const manager = this.shell.GetUndoManager(),
     action = redo ? manager.GetRedoAction() : manager.GetUndoAction();
-  if (!(redo ? this.shell.Redo() : this.shell.Undo())) return false;
-  this.inputHandler.SetMode(ScInputMode.SC_INPUT_NONE);
-  this.inputHandler.ResetInputState();
   let cursorAction = action;
   while (cursorAction instanceof SfxListUndoAction)
     cursorAction = cursorAction.GetUndoAction(redo ? cursorAction.GetActionCount() - 1 : 0);
-  if (cursorAction instanceof ScUndoMakeScenario || cursorAction instanceof ScUndoDeleteTab)
-    cursorAction.RestoreView(this.GetViewShell(), redo);
+  const structuralAction =
+    cursorAction instanceof ScUndoMakeScenario || cursorAction instanceof ScUndoDeleteTab
+      ? cursorAction
+      : undefined;
+  const restoreView = structuralAction
+    ? /** Rebinds the selected sheet before command state observes the new sheet positions. @returns Nothing. */
+      () => structuralAction.RestoreView(this.GetViewShell(), redo)
+    : undefined;
+  if (!(redo ? this.shell.Redo(restoreView) : this.shell.Undo(restoreView))) return false;
+  this.inputHandler.SetMode(ScInputMode.SC_INPUT_NONE);
+  this.inputHandler.ResetInputState();
   if (cursorAction instanceof ScUndoUseScenario) cursorAction.RestoreView(this.GetViewShell());
   if (cursorAction instanceof ScUndoCopyQuery) cursorAction.RestoreView(this.GetViewShell(), redo);
   if (cursorAction instanceof ScUndoOutline) cursorAction.RestoreView(this.GetViewShell(), redo);

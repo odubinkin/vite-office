@@ -9,7 +9,8 @@
     "subsystem": "clipboard",
     "capabilityIds": [
       "CAP-8f4e053f-0c52-47a6-af00-2c041ecc41f1",
-      "CAP-b4367895-682f-400e-aecf-effb29aec332"
+      "CAP-b4367895-682f-400e-aecf-effb29aec332",
+      "CAP-41bcb812-458d-4739-8c8b-ec0839740593"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -19,7 +20,8 @@
       "evidence": [
         "apps/office/src/sc/source/ui/undo/refundo.ts",
         "apps/office/src/sc/browser/presentation/calc-cut.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-sheet-delete.test.tsx"
       ],
       "justification": "Retains original and moved formula references and Detective operation positions for both directions of history.",
       "knownViolations": [],

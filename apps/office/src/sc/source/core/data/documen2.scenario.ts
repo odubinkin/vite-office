@@ -276,11 +276,24 @@ export function CopyScenarioTab(
 
 /** Deletes a sheet while updating surviving reference indices. @param doc - Workbook. @param tab - Original inserted tab. @returns Whether removed. */
 export function DeleteTabWithReferences(doc: ScDocument, tab: number): boolean {
-  if (!doc.FetchTable(tab) || doc.GetTableCount() <= 1) return false;
+  return DeleteTabsWithReferences(doc, [tab]);
+}
+
+/** Deletes ordered sheet positions in reverse while retaining one recalculation scope. @param doc - Workbook. @param tabs - Unique, ascending original tab indices. @returns Whether removed. */
+export function DeleteTabsWithReferences(doc: ScDocument, tabs: readonly number[]): boolean {
+  if (!tabs.length || tabs.length >= doc.GetTableCount()) return false;
+  for (let index = 0; index < tabs.length; index++) {
+    const tab = tabs[index] as number;
+    if (!doc.FetchTable(tab) || (index > 0 && tab <= (tabs[index - 1] as number))) return false;
+  }
   const auto = new AutoCalcSwitch(doc, false);
   try {
-    UpdateScenarioTabReferences(doc, tab, false);
-    return doc.DeleteTab(tab);
+    for (let index = tabs.length - 1; index >= 0; index--) {
+      const tab = tabs[index] as number;
+      UpdateScenarioTabReferences(doc, tab, false);
+      doc.DeleteTab(tab);
+    }
+    return true;
   } finally {
     doc.StartAllListeners();
     auto.Dispose();

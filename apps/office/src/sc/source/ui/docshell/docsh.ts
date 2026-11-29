@@ -251,8 +251,8 @@ export class ScDocShell extends SfxObjectShell {
     if (changed) this.Changed();
     return changed;
   }
-  /** Applies source history and reconciles modified state. @returns Changed. */
-  Undo(): boolean {
+  /** Applies source history and reconciles modified state. @param restoreView - Reconciles structural history before publishing the change. @returns Changed. */
+  Undo(restoreView?: () => void): boolean {
     this.EnsureOpen();
     let changed: boolean;
     this.inUndo = true;
@@ -263,13 +263,14 @@ export class ScDocShell extends SfxObjectShell {
       this.document.SetDetectiveDirty(false);
     }
     if (changed) {
+      restoreView?.();
       this.SetModified(!this.undo.IsAtSavePosition(), true);
       this.Changed();
     }
     return changed;
   }
-  /** Reapplies source history. @returns Changed. */
-  Redo(): boolean {
+  /** Reapplies source history. @param restoreView - Reconciles structural history before publishing the change. @returns Changed. */
+  Redo(restoreView?: () => void): boolean {
     this.EnsureOpen();
     let changed: boolean;
     this.inUndo = true;
@@ -280,6 +281,7 @@ export class ScDocShell extends SfxObjectShell {
       this.document.SetDetectiveDirty(false);
     }
     if (changed) {
+      restoreView?.();
       this.SetModified(!this.undo.IsAtSavePosition(), true);
       this.Changed();
     }

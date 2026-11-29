@@ -25,6 +25,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
           "marker": "deletes a hidden scenario from Navigator and restores its cells and references on Undo"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen2.scenario.ts",
+          "marker": "DeleteTabsWithReferences"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-delete.test.tsx",
+          "marker": "deletes disjoint marked sheets together and recovers cross-sheet references and RTL"
         }
       ],
       "upstream": [
@@ -46,11 +54,13 @@
     "localSymbols": [
       "CopyScenarioTab",
       "DeleteTabWithReferences",
-      "UpdateScenarioTabReferences"
+      "UpdateScenarioTabReferences",
+      "DeleteTabsWithReferences"
     ],
     "preservedResponsibilities": [
       "Copies a marked or full sheet and reconciles tab, name and database references during structural scenario operations.",
-      "Reuses the structural reference remap during Calc sheet deletion and starts surviving listeners."
+      "Reuses the structural reference remap during Calc sheet deletion and starts surviving listeners.",
+      "Removes ordered tab positions in reverse while preserving surviving sheet reference owners."
     ],
     "omittedResponsibilities": [
       "This source partition covers scenario creation and extension within the existing browser document model."

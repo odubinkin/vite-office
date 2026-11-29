@@ -66,7 +66,7 @@ export class ScDocFunc {
     const history = this.shell.GetUndoManager();
     const undo =
       record && history.GetMaxUndoActionCount() > 0
-        ? new ScUndoDeleteTab(doc, sheet, tab)
+        ? new ScUndoDeleteTab(doc, [tab], false)
         : undefined;
     if (!DeleteTabWithReferences(doc, tab)) {
       undo?.Dispose();

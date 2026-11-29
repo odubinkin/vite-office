@@ -21,6 +21,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
           "marker": "deletes a hidden scenario from Navigator and restores its cells and references on Undo"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-delete.test.tsx",
+          "marker": "deletes disjoint marked sheets together and recovers cross-sheet references and RTL"
         }
       ],
       "upstream": [
@@ -51,7 +55,8 @@
     ],
     "preservedResponsibilities": [
       "Retains original and moved formula references and Detective operation positions for both directions of history.",
-      "Captures formula and reference owners before tab deletion and restores them after insertion."
+      "Captures formula and reference owners before tab deletion and restores them after insertion.",
+      "Snapshots surviving formula and named reference owners once for the original sheet set."
     ],
     "omittedResponsibilities": [
       "Limited to the represented Calc Cut and same-workbook move owners and supported clipboard selections."

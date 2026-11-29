@@ -19,7 +19,8 @@
       "Registers native scenario management on the existing sheet shell.",
       "Registers scenario properties on the existing active sheet frame.",
       "Registers scenario removal and the native modal admission in the active sheet frame.",
-      "Registers the original rename slots and hosts their dialog requests in the worksheet dispatcher."
+      "Registers the original rename slots and hosts their dialog requests in the worksheet dispatcher.",
+      "Registers native sheet deletion and hosts the original question alongside the other active sheet commands."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -86,6 +87,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-sheet-rename.test.tsx",
           "marker": "ports native Rename Sheet, input warning and retry interactions"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-delete.test.tsx",
+          "marker": "ports the native empty and populated single-sheet deletion interactions"
         }
       ]
     }

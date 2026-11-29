@@ -22,6 +22,7 @@ import { ScSheetTabDialog } from "./ScSheetTabDialog";
 import { ScHFEditDlg } from "./pagedlg/ScHFEditDlg";
 import { ScPageStyleDlg } from "./pagedlg/ScPageStyleDlg";
 import { ScExtendScenarioDlg, ScNewScenarioDlg } from "./dbgui/ScNewScenarioDlg";
+import { ScSheetQuestionDlg } from "./ScSheetQuestionDlg";
 import { ScRenameSheetDlg } from "./ScRenameSheetDlg";
 import { ScGoToTabDlg } from "./ScGoToTabDlg";
 import { ScProtectSheetDialog } from "./ScProtectSheetDialog";
@@ -492,6 +493,27 @@ export function CalcSheetDialogs({
       )}
       {sheetDialog &&
         "kind" in sheetDialog.request &&
+        sheetDialog.request.kind === "delete-sheets" && (
+          <ScSheetQuestionDlg
+            key={sheetDialog.id}
+            title="Delete Sheet"
+            message={
+              sheetDialog.request.count === 1
+                ? "Are you sure you want to delete the selected sheet?"
+                : `Are you sure you want to delete the ${sheetDialog.request.count.toLocaleString()} selected sheets?`
+            }
+            onCancel={
+              /** Rejects the original delete request. @returns Nothing. */ () =>
+                sheetWorkflows.dialogs.Cancel(sheetDialog.id)
+            }
+            onAccept={
+              /** Confirms the original sheet deletion. @returns Nothing. */ () =>
+                sheetWorkflows.dialogs.Complete(sheetDialog.id, true)
+            }
+          />
+        )}
+      {sheetDialog &&
+        "kind" in sheetDialog.request &&
         sheetDialog.request.kind === "rename-sheet" && (
           <ScRenameSheetDlg
             key={sheetDialog.id}
@@ -510,6 +532,7 @@ export function CalcSheetDialogs({
       {sheetDialog &&
         "kind" in sheetDialog.request &&
         sheetDialog.request.kind !== "rename-sheet" &&
+        sheetDialog.request.kind !== "delete-sheets" &&
         (sheetDialog.request.kind === "new-scenario" ? (
           <ScNewScenarioDlg
             key={sheetDialog.id}

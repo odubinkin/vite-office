@@ -25,6 +25,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
           "marker": "deletes a hidden scenario from Navigator and restores its cells and references on Undo"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-delete.test.tsx",
+          "marker": "ports the native empty and populated single-sheet deletion interactions"
         }
       ]
     },
@@ -33,7 +37,8 @@
     "responsibilities": [
       "Renders native fields, name warning and Mark additional cells confirmation with browser controls.",
       "Presents the native Edit Scenario dialog using the same fields as creation.",
-      "Renders the native Yes or No scenario deletion confirmation with Yes focused."
+      "Renders the native Yes or No scenario deletion confirmation with Yes focused.",
+      "Reuses the worksheet question presentation for scenario confirmation with the same native message and responses."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

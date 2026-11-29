@@ -1,14 +1,14 @@
 /** @fileoverview Coordinates Calc sheet commands, confirmation dialogs and document-sheet operations. */
 import {
+  createCalcSheetTabActionSlots,
+  type CalcDeleteSheetsDialog,
+} from "./calc-delete-sheets-workflow";
+import {
   confirmCalcScenarioDeletion,
-  createCalcScenarioSlots,
   type CalcScenarioDialog,
   type CalcScenarioDialogResult,
 } from "./calc-scenario-workflow";
-import {
-  createCalcRenameSheetSlots,
-  type CalcRenameSheetDialog,
-} from "./calc-rename-sheet-workflow";
+import { type CalcRenameSheetDialog } from "./calc-rename-sheet-workflow";
 import { CalcCellFormatWorkflow, createCellFormatSlot } from "./calc-cell-format-workflow";
 import { CalcAutoFilterWorkflow, createCalcAutoFilterSlots } from "./calc-autofilter-workflow";
 import { CalcClipboardWorkflow } from "./calc-clipboard-workflow";
@@ -127,7 +127,7 @@ export class CalcSheetWorkflows {
   readonly merge: CalcMergeWorkflow;
   readonly protection: CalcSheetProtectionWorkflow;
   readonly dialogs = new SfxDialogController<
-    CalcGoToSheetRequest | CalcScenarioDialog | CalcRenameSheetDialog,
+    CalcGoToSheetRequest | CalcScenarioDialog | CalcRenameSheetDialog | CalcDeleteSheetsDialog,
     string | CalcScenarioDialogResult
   >();
   readonly tabDialogs = new SfxDialogController<CalcSheetTabDialog, number[] | string>();
@@ -295,11 +295,8 @@ export class CalcSheetWorkflows {
             ) => !request.GetArgs().length && target.CreateNames(),
         },
         ...createCalcDatabaseRangeSlots(),
-        ...createCalcRenameSheetSlots(
-          /** Reuses sheet modal admission. @returns Availability. */ () => !this.HasSheetDialog(),
-        ),
-        ...createCalcScenarioSlots(
-          /** Shares the existing worksheet modal admission. @returns Whether scenarios can accept actions. */ () =>
+        ...createCalcSheetTabActionSlots(
+          /** Shares the existing tab command modal admission. @returns Whether sheet actions can open. */ () =>
             !this.HasSheetDialog(),
         ),
         createCalcLabelRangeSlot(),

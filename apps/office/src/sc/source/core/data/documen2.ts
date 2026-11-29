@@ -1,4 +1,4 @@
-/** @fileoverview Consumed native ScDocument observable destructor from documen2.cxx,running on its original instance before GC reclaims physical stores. */
+/** @fileoverview Native document lifetime, clipboard initialization and sheet data bounds from documen2.cxx. */
 import { CellAttributeHelper } from "../../../inc/patattr";
 import { ScChartListenerCollection } from "../../../inc/chartlis";
 import type { SfxObjectShell } from "../../../../sfx2/source/doc/objsh";
@@ -11,6 +11,7 @@ import type { SfxItemPool } from "../../../../svl/source/items/itempool";
 import type { SvNumberFormatter } from "../../../../svl/source/numbers/zforlist";
 import type { ScDocument } from "./document";
 import { ScTable } from "../../../inc/table";
+import { HasDataStart } from "./table1";
 import type { ScMarkData } from "../../../inc/markdata";
 import { OUString, OUStringLiteral } from "../../../../sal/inc/rtl/ustring";
 
@@ -149,4 +150,15 @@ export function getCellAttributeHelper(this: ScDocument): CellAttributeHelper {
     this["mpCellAttributeHelper"] = new CellAttributeHelper(pool);
   }
   return this["mpCellAttributeHelper"];
+}
+
+/** Admits native document data at the start of a sheet, including its represented drawing page. @param doc - Workbook. @param tab - Native sheet index. @returns Whether sheet data or printable objects exist. */
+export function HasSheetDataStart(doc: ScDocument, tab: number): boolean {
+  const sheet = doc.FetchTable(tab);
+  if (!sheet) return false;
+  return (
+    HasDataStart(sheet) ||
+    sheet.drawPage.GetDetectiveArrows().length > 0 ||
+    sheet.drawPage.GetValidationCircles().length > 0
+  );
 }

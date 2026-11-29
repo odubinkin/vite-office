@@ -4,7 +4,7 @@ title: "Connect Calc Delete Sheet command and grouped tab history"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 5
+revision: 6
 origin:
   system: "manual"
 depends_on:
@@ -38,7 +38,7 @@ events:
     to: "DOING"
     note: "Start: bind Remove to native grouped sheet deletion with confirmation and original reference history."
 doc_version: 3
-doc_updated_at: "2026-11-29T11:31:00.717Z"
+doc_updated_at: "2026-11-29T11:44:59.643Z"
 doc_updated_by: "CODER"
 description: "Route native Remove from the Sheet menu and tab context menu. Implement original conditional confirmation, one-based Index, selection and protected sheet rules, and multi-tab undo and reference restoration building on the existing single-tab owner."
 sections:
@@ -57,7 +57,31 @@ sections:
   Rollback Plan: |-
     - Revert task-related commit(s).
     - Re-run required checks to confirm rollback safety.
-  Findings: ""
+  Findings: |-
+    - Command: `cd apps/office && ../../node_modules/.bin/vitest run -c ../../output/calc-next/vitest.GE34WV.config.ts --project calc --maxWorkers 1 --testTimeout 120000 --reporter verbose src/sc/browser/presentation/{calc-sheet-delete,calc-sheet-popup,calc-sheet-tab-dialogs,calc-scenarios,calc-sheet-rename,calc-workbench,calc-cut,calc-sheet-outline}.test.tsx src/sc/browser/controller/calc-view-controller.test.ts src/sc/source/core/data/{clipboard-undo-copy,reference-protocol,document.sheet-names}.test.ts src/sc/source/filter/xml/{ods-what-if,ods-database-ranges}.test.ts`
+      Result: pass.
+      Evidence: 100 tests across 14 affected files passed in one worker.
+      Scope: Native Remove menus and request, empty and formatted sheets, modal branches, protection, grouped history, cross-sheet references, ODS, and adjacent view operations.
+    - Command: `npm run typecheck --workspace @vite-office/office`
+      Result: pass.
+      Evidence: TypeScript completed without errors.
+      Scope: Office TypeScript workspace.
+    - Command: `git diff --check && xargs node_modules/.bin/prettier --check < output/calc-next/WXE3J2-paths.txt && xargs node_modules/.bin/eslint < output/calc-next/WXE3J2-source-paths.txt && node output/calc-next/WXE3J2-jsdoc.mjs`
+      Result: pass.
+      Evidence: Diff check, Prettier, ESLint and scoped JSDoc passed.
+      Scope: Changed source and registry paths.
+    - Command: `node .agentplane/policy/check-routing.mjs && npm run check:dependencies && npm run check:file-size`
+      Result: pass.
+      Evidence: Routing, dependency rules and file sizes passed.
+      Scope: Repository policy and source boundaries.
+    - Command: `node_modules/.bin/tsx output/calc-next/WXE3J2-provenance.ts && node_modules/.bin/tsx output/calc-next/WXE3J2-semantics.ts && npm run inventory:parity:calc`
+      Result: pass.
+      Evidence: Pinned evidence passed for 16 runtime records. Registry inspection reported zero semantic violations.
+      Scope: Calc contracts, capability evidence and provenance.
+
+    The single populated-sheet test exposed a redo notification arriving before the active tab was restored. The browser now reconciles structural tab history before the document shell broadcasts the change. This preserves a valid selection during synchronous command-state queries.
+
+    CALC-932 and CALC-933 record the upstream hidden survivor and protection behavior. The native pivot-table-specific prompt depends on a pivot model outside this slice.
 id_source: "generated"
 ---
 ## Summary
@@ -90,3 +114,28 @@ Run affected Calc Vitest suites with one worker for typed Index, modal confirm a
 - Re-run required checks to confirm rollback safety.
 
 ## Findings
+
+- Command: `cd apps/office && ../../node_modules/.bin/vitest run -c ../../output/calc-next/vitest.GE34WV.config.ts --project calc --maxWorkers 1 --testTimeout 120000 --reporter verbose src/sc/browser/presentation/{calc-sheet-delete,calc-sheet-popup,calc-sheet-tab-dialogs,calc-scenarios,calc-sheet-rename,calc-workbench,calc-cut,calc-sheet-outline}.test.tsx src/sc/browser/controller/calc-view-controller.test.ts src/sc/source/core/data/{clipboard-undo-copy,reference-protocol,document.sheet-names}.test.ts src/sc/source/filter/xml/{ods-what-if,ods-database-ranges}.test.ts`
+  Result: pass.
+  Evidence: 100 tests across 14 affected files passed in one worker.
+  Scope: Native Remove menus and request, empty and formatted sheets, modal branches, protection, grouped history, cross-sheet references, ODS, and adjacent view operations.
+- Command: `npm run typecheck --workspace @vite-office/office`
+  Result: pass.
+  Evidence: TypeScript completed without errors.
+  Scope: Office TypeScript workspace.
+- Command: `git diff --check && xargs node_modules/.bin/prettier --check < output/calc-next/WXE3J2-paths.txt && xargs node_modules/.bin/eslint < output/calc-next/WXE3J2-source-paths.txt && node output/calc-next/WXE3J2-jsdoc.mjs`
+  Result: pass.
+  Evidence: Diff check, Prettier, ESLint and scoped JSDoc passed.
+  Scope: Changed source and registry paths.
+- Command: `node .agentplane/policy/check-routing.mjs && npm run check:dependencies && npm run check:file-size`
+  Result: pass.
+  Evidence: Routing, dependency rules and file sizes passed.
+  Scope: Repository policy and source boundaries.
+- Command: `node_modules/.bin/tsx output/calc-next/WXE3J2-provenance.ts && node_modules/.bin/tsx output/calc-next/WXE3J2-semantics.ts && npm run inventory:parity:calc`
+  Result: pass.
+  Evidence: Pinned evidence passed for 16 runtime records. Registry inspection reported zero semantic violations.
+  Scope: Calc contracts, capability evidence and provenance.
+
+The single populated-sheet test exposed a redo notification arriving before the active tab was restored. The browser now reconciles structural tab history before the document shell broadcasts the change. This preserves a valid selection during synchronous command-state queries.
+
+CALC-932 and CALC-933 record the upstream hidden survivor and protection behavior. The native pivot-table-specific prompt depends on a pivot model outside this slice.

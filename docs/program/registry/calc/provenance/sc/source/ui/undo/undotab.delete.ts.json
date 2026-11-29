@@ -13,6 +13,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
           "marker": "deletes a hidden scenario from Navigator and restores its cells and references on Undo"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-delete.test.tsx",
+          "marker": "ports native deletion, Undo and Redo of one hundred marked empty sheets"
         }
       ],
       "upstream": [
@@ -36,7 +40,8 @@
       "ScUndoDeleteTab"
     ],
     "preservedResponsibilities": [
-      "Restores the removed sheet contents, table flags and drawing state before formula references."
+      "Restores the removed sheet contents, table flags and drawing state before formula references.",
+      "Restores or deletes original tab positions together with worksheet data, protection and RTL."
     ],
     "omittedResponsibilities": [
       "This source partition covers Navigator scenario deletion within the existing browser document model."

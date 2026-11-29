@@ -25,11 +25,11 @@ export class ScRefUndoData {
     if (detective?.Count()) this.oldDetective = new ScDetOpList(detective);
   }
 
-  /** Captures original reference owners and surviving sparse formulas before sheet deletion. @param doc - Live workbook. @param removed - Sheet saved in the separate contents document. @returns Nothing. */
-  CaptureDeleteReferences(doc: ScDocument, removed: number): void {
+  /** Captures original reference owners and surviving sparse formulas before sheet deletion. @param doc - Live workbook. @param removed - Sheets saved in the separate contents document. @returns Nothing. */
+  CaptureDeleteReferences(doc: ScDocument, removed: ReadonlySet<number>): void {
     this.tabState = new ScTabRefUndoData(doc);
     for (let tab = 0; tab < doc.GetTableCount(); tab++) {
-      if (tab === removed) continue;
+      if (removed.has(tab)) continue;
       const area = new ScRange(0, 0, tab, doc.MaxCol(), doc.MaxRow(), tab);
       doc.CopyToDocument(area, InsertDeleteFlags.FORMULA, false, this.original, null, false);
     }

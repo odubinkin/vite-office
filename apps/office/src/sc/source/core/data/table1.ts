@@ -1,4 +1,6 @@
 /** @fileoverview Native SetOptimalHeightsToRows reducer over actual compressed row flags and calculated heights; drawing services remain unported. */
+import { GetFirstVisibleAttr } from "./attarray.visible";
+import type { NoteEntry } from "../../../inc/postit";
 import type { ScPrintSaverTab } from "../tool/prnsave";
 import { RangeDataType } from "../tool/rangenam";
 import { ScOutlineTable } from "./olinetab";
@@ -465,4 +467,14 @@ export function SetOptimalHeight(
 /** Original table1 cleanup visits only actual allocated columns. @param this - Native sheet. @returns Nothing. */
 export function DeleteEmptyBroadcasters(this: ScTable): void {
   for (const column of this["aCol"]) column.DeleteEmptyBroadcasters();
+}
+
+/** Checks the native data-start sources used before asking to delete a sheet. @param table - Actual worksheet. @returns Whether cells, visible attributes or notes exist. */
+export function HasDataStart(table: ScTable): boolean {
+  for (const column of table["aCol"]) {
+    if (!column.IsEmptyData() || GetFirstVisibleAttr(column["pAttrArray"])) return true;
+  }
+  const notes: NoteEntry[] = [];
+  table.GetAllNoteEntries(notes);
+  return notes.length > 0;
 }

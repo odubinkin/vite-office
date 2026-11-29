@@ -44,7 +44,8 @@
       "Routes the native trace commands to the drawing group and undo owners.",
       "Records successful trace operations and replays them across the draw pages without clearing circles.",
       "Owns transactional capture, removal, document modification and native tab history.",
-      "Renames the original document table, marks the workbook as modified and attaches native undo."
+      "Renames the original document table, marks the workbook as modified and attaches native undo.",
+      "Uses the same generalized undo action with the original single-sheet snapshot profile."
     ],
     "omittedResponsibilities": [
       "Full native services and device/widget parity remain unported; shared item ownership uses existing JS lifetime rules."
@@ -122,6 +123,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-sheet-rename.test.tsx",
           "marker": "keeps the native Name Index behavior and recalculates the original formula reference"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-delete.test.tsx",
+          "marker": "deletes disjoint marked sheets together and recovers cross-sheet references and RTL"
         }
       ],
       "upstream": [

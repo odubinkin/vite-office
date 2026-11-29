@@ -12,7 +12,9 @@
       "SetDocumentModified",
       "UseScenario",
       "MakeScenario",
-      "ModifyScenario"
+      "ModifyScenario",
+      "Undo",
+      "Redo"
     ],
     "upstreamSymbols": [
       "ScDocShell::ScDocShell",
@@ -47,7 +49,8 @@
       "Replays arrows during modified notifications under the native option and dirty checks.",
       "Exposes the scenario operation through the existing document-shell owner.",
       "Exposes scenario creation on the existing document-shell boundary.",
-      "Exposes scenario property modification on the original document shell."
+      "Exposes scenario property modification on the original document shell.",
+      "Publishes history changes after the worksheet view restores the active tab."
     ],
     "omittedResponsibilities": [
       "The browser handles input identity and primary persistence through its existing file workflows."
@@ -141,6 +144,18 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
           "marker": "edits scenario properties through the Navigator and preserves native name collision behavior"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-delete.test.tsx",
+          "marker": "ports the native empty and populated single-sheet deletion interactions"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docsh.ts",
+          "marker": "Undo"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docsh.ts",
+          "marker": "Redo"
         }
       ],
       "upstream": [
@@ -199,6 +214,14 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docsh5.cxx",
           "marker": "ScDocShell::ModifyScenario"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undotab.cxx",
+          "marker": "ScUndoDeleteTab::Undo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undotab.cxx",
+          "marker": "ScUndoDeleteTab::Redo"
         }
       ]
     }

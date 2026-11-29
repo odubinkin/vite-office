@@ -1,11 +1,11 @@
-/** @fileoverview Undo of the single-sheet removal used by Calc's document shell. */
+/** @fileoverview Undo of Calc sheet removal and its original sheet and reference snapshots. */
 import { ScRange } from "../../../inc/address";
 import { ScDocument, ScDocumentMode } from "../../../inc/document";
 import { InsertDeleteFlags } from "../../../inc/global";
 import { AutoCalcSwitch } from "../../../inc/scopetools";
 import type { ScTable } from "../../../inc/table";
 import {
-  DeleteTabWithReferences,
+  DeleteTabsWithReferences,
   UpdateScenarioTabReferences,
 } from "../../core/data/documen2.scenario";
 import type { ScDocShell } from "../docshell/docsh";
@@ -16,13 +16,17 @@ import { ScSimpleUndo } from "./undobase";
 // The drawing layer owns page objects independently of the cell payload.
 const sheetCopyFlags = InsertDeleteFlags.ALL & ~InsertDeleteFlags.OBJECTS;
 
-/** Transfers the sheet attributes captured by the native single-tab document function. @param source - Original sheet. @param destination - Restored or staged sheet. @returns Nothing. */
-function copySheetState(source: ScTable, destination: ScTable): void {
+/** Transfers sheet attributes captured by native tab deletion. @param source - Original sheet. @param destination - Restored or staged sheet. @param fullProperties - Vector deletion captures protection and RTL. @returns Nothing. */
+function copySheetState(source: ScTable, destination: ScTable, fullProperties: boolean): void {
   if (source.IsScenario()) {
     const { comment, color, flags } = source.GetScenarioData();
     destination.SetScenario(true);
     destination.SetScenarioData(comment, color, flags);
     destination.SetActiveScenario(source.IsActiveScenario());
+  }
+  if (fullProperties) {
+    destination.SetLayoutRTL(source.IsLayoutRTL());
+    destination.SetProtection(source.GetProtection()?.Clone());
   }
   destination.SetVisible(source.IsVisible());
   destination.SetTabBgColor(source.GetTabBgColor());
@@ -41,7 +45,7 @@ function copySheetState(source: ScTable, destination: ScTable): void {
 }
 
 /** Finds the prior visible tab selected by native deletion history. @param doc - Current workbook. @param tab - Sheet index. @returns View target. */
-function visibleTabBefore(doc: ScDocument, tab: number): number {
+export function visibleTabBefore(doc: ScDocument, tab: number): number {
   while (tab > 0 && !doc.IsVisible(tab)) tab--;
   return tab;
 }
@@ -50,45 +54,61 @@ function visibleTabBefore(doc: ScDocument, tab: number): number {
 export class ScUndoDeleteTab extends ScSimpleUndo {
   private readonly sheet: ScDocument;
   private readonly references: ScRefUndoData;
-  private readonly range: ScRange;
+  private readonly first: number;
   private redoTab: number;
 
-  /** Captures the existing sheet before deletion. @param doc - Live workbook. @param source - Existing sheet. @param tab - Removed position. @returns Undo operation. */
+  /** Captures the requested tabs before deletion. @param doc - Live workbook. @param tabs - Ordered sheet positions. @param fullProperties - Uses the native vector deletion properties. @returns Undo operation. */
   constructor(
     doc: ScDocument,
-    source: ScTable,
-    readonly tab: number,
+    private readonly tabs: readonly number[],
+    private readonly fullProperties: boolean,
   ) {
     super();
-    this.range = new ScRange(0, 0, tab, doc.MaxCol(), doc.MaxRow(), tab);
-    this.redoTab = tab;
+    this.first = tabs[0] as number;
+    this.redoTab = this.first;
     this.sheet = new ScDocument(ScDocumentMode.SCDOCMODE_UNDO);
-    this.sheet.InitUndo(doc, tab, tab, true, true);
+    this.sheet.InitUndo(doc, this.first, this.first, true, true);
     this.references = new ScRefUndoData(doc);
     try {
-      doc.CopyToDocument(this.range, sheetCopyFlags, false, this.sheet);
-      this.sheet.RenameTab(tab, source.GetName());
-      const snapshot = this.sheet.FetchTable(tab);
-      if (snapshot) copySheetState(source, snapshot);
-      this.references.CaptureDeleteReferences(doc, tab);
+      for (const tab of tabs) {
+        this.sheet.AddUndoTab(tab, tab, true, true);
+        const source = doc.FetchTable(tab);
+        const snapshot = this.sheet.FetchTable(tab);
+        if (!source || !snapshot) continue;
+        this.CopyContents(tab, doc, this.sheet);
+        this.sheet.RenameTab(tab, source.GetName());
+        copySheetState(source, snapshot, fullProperties);
+      }
+      this.references.CaptureDeleteReferences(doc, new Set(tabs));
     } catch (error) {
       this.Dispose();
       throw error;
     }
   }
 
-  /** Reinserts the native tab before restoring cell and reference data. @param shell - Document shell. @returns Nothing. */
+  /** Copies one whole sheet between shared-pool documents. @param tab - Original sheet. @param from - Source workbook. @param to - Destination workbook. @returns Nothing. */
+  private CopyContents(tab: number, from: ScDocument, to: ScDocument): void {
+    const range = new ScRange(0, 0, tab, from.MaxCol(), from.MaxRow(), tab);
+    from.CopyToDocument(range, sheetCopyFlags, false, to);
+  }
+
+  /** Reinserts the native tabs before restoring cell and reference data. @param shell - Document shell. @returns Nothing. */
   protected override UndoAction(shell: ScDocShell): void {
     const doc = shell.GetDocument();
-    const source = this.sheet.FetchTable(this.tab);
-    if (!source || !doc.ValidNewTabName(source.GetName())) return;
     const calc = new AutoCalcSwitch(doc, false);
     try {
-      if (this.tab < doc.GetTableCount()) UpdateScenarioTabReferences(doc, this.tab, true);
-      if (!doc.InsertTab(this.tab, source.GetName())) return;
-      const destination = doc.FetchTable(this.tab);
-      if (destination) copySheetState(source, destination);
-      this.sheet.CopyToDocument(this.range, sheetCopyFlags, false, doc);
+      for (const tab of this.tabs) {
+        const source = this.sheet.FetchTable(tab);
+        if (!source || !doc.ValidNewTabName(source.GetName())) return;
+        if (tab < doc.GetTableCount()) UpdateScenarioTabReferences(doc, tab, true);
+        if (!doc.InsertTab(tab, source.GetName())) return;
+      }
+      for (const tab of this.tabs) {
+        const source = this.sheet.FetchTable(tab);
+        const destination = doc.FetchTable(tab);
+        if (source && destination) copySheetState(source, destination, this.fullProperties);
+        this.CopyContents(tab, this.sheet, doc);
+      }
       this.references.Restore(doc, true);
       doc.StartAllListeners();
     } finally {
@@ -96,19 +116,22 @@ export class ScUndoDeleteTab extends ScSimpleUndo {
     }
   }
 
-  /** Deletes the restored sheet again with the native reference update. @param shell - Document shell. @returns Nothing. */
+  /** Deletes the restored sheets again with the native reference updates. @param shell - Document shell. @returns Nothing. */
   protected override RedoAction(shell: ScDocShell): void {
     const doc = shell.GetDocument();
-    this.redoTab = visibleTabBefore(doc, this.tab);
-    DeleteTabWithReferences(doc, this.tab);
+    this.redoTab = visibleTabBefore(doc, this.first);
+    DeleteTabsWithReferences(doc, this.tabs);
   }
 
   /** Reconciles tab marks and selection in the active view. @param view - Live view. @param redo - History direction. @returns Nothing. */
   RestoreView(view: ScViewFunc, redo: boolean): void {
     const data = view.GetViewData();
     const doc = data.GetDocument();
-    data.UpdateScenarioTab(this.tab, !redo);
-    const target = redo ? this.redoTab : visibleTabBefore(doc, this.tab);
+    if (redo) {
+      for (let index = this.tabs.length - 1; index >= 0; index--)
+        data.UpdateScenarioTab(this.tabs[index] as number, false);
+    } else for (const tab of this.tabs) data.UpdateScenarioTab(tab, true);
+    const target = redo ? this.redoTab : visibleTabBefore(doc, this.first);
     view.SetTabNo(Math.min(target, doc.GetTableCount() - 1), true);
   }
 

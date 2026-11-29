@@ -47,6 +47,7 @@ it("opens connected source popup entries and executes group commands without cha
       ) => entry.textContent,
     ),
   ).toEqual([
+    "Delete Sheet…",
     "Rename Sheet…",
     "Select All Sheets",
     "Deselect All Sheets",
@@ -57,6 +58,7 @@ it("opens connected source popup entries and executes group commands without cha
     "Tab Color…",
   ]);
   expect(within(menu).getByRole("menuitemcheckbox", { name: "View Grid Lines" })).toBeChecked();
+  expect(within(menu).getByRole("menuitem", { name: "Delete Sheet…" })).toBeDisabled();
   expect(within(menu).getByRole("menuitem", { name: "Rename Sheet…" })).toBeDisabled();
   expect(menu.querySelectorAll(":scope > [aria-hidden='true']")).toHaveLength(3);
   expect(within(menu).queryByRole("menuitem", { name: "Insert Sheet…" })).toBeNull();

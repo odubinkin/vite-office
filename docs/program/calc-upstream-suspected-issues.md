@@ -8940,3 +8940,24 @@ sheet. The Name property also reports its value when interactive Rename Sheet
 is disabled. Calc preserves both dispatch contracts.
 [Native rename dispatch and state](../../vendor/libreoffice-reference/sc/source/ui/view/tabvwshf.cxx)
 [Native document rename](../../vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx)
+
+## CALC-932: The Delete Sheet command can remove the last visible group while hidden sheets remain
+
+The native menu state compares the selected count with the total number of sheets
+and checks only the current number of visible sheets. All visible sheets can
+therefore be selected and deleted together when an unselected hidden tab
+remains. The view reveals a surviving sheet when it has no visible target.
+Calc preserves this state and view behavior.
+[Native deletion state and selection](../../vendor/libreoffice-reference/sc/source/ui/view/tabvwshf.cxx)
+[Native fallback tab selection](../../vendor/libreoffice-reference/sc/source/ui/view/tabview3.cxx)
+
+## CALC-933: Typed sheet removal can remove a protected tab from an editable active tab
+
+Menu admission tests protection on the displayed sheet. The typed Index path
+then selects the requested target without checking target protection, whereas
+interactive removal omits protected marked sheets. Its question uses the
+original mark count and can include the protected tabs that survive. Calc
+preserves the two native paths and restores sheet protection through vector
+deletion undo.
+[Native tab-view removal](../../vendor/libreoffice-reference/sc/source/ui/view/tabvwshf.cxx)
+[Native vector undo preparation](../../vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx)

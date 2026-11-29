@@ -14,7 +14,8 @@
       "Restores the scenario base tab and native block through existing browser history reconciliation.",
       "Reconciles browser per-sheet state and visible tabs during scenario creation history.",
       "Restores native tab selection and per-sheet view state during history reconciliation.",
-      "Refreshes Navigator and tab presentation without moving the browser worksheet cursor after rename history."
+      "Refreshes Navigator and tab presentation without moving the browser worksheet cursor after rename history.",
+      "Reconciles the browser command state through the native tab history view before broadcasting structural changes."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -57,6 +58,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-sheet-rename.test.tsx",
           "marker": "keeps the native Name Index behavior and recalculates the original formula reference"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-delete.test.tsx",
+          "marker": "ports the native empty and populated single-sheet deletion interactions"
         }
       ]
     }

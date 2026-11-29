@@ -1,5 +1,6 @@
 /** @fileoverview Browser implementation of the original Create Scenario dialog. */
 import { useId, useLayoutEffect, useRef, useState } from "react";
+import { ScSheetQuestionDlg } from "../ScSheetQuestionDlg";
 import { DialogHeader } from "../../../../framework/browser/presentation/DialogHeader";
 import { Color } from "../../../../tools/inc/color";
 import { ScScenarioFlags } from "../../../inc/global";
@@ -234,46 +235,15 @@ export function ScExtendScenarioDlg({
 }): React.JSX.Element {
   const title = deleting ? "Delete Scenario" : "Extend Scenario";
   return (
-    <form
-      className="office-dialog-panel fixed left-1/2 top-1/3 z-[60] w-[min(26rem,calc(100vw-2rem))] -translate-x-1/2"
-      role="alertdialog"
-      aria-label={title}
-      aria-modal="true"
-      data-office-modal-panel="true"
-      onSubmit={
-        /** Applies the checked selection. @param event - Submit event. @returns Nothing. */ (
-          event,
-        ) => {
-          event.preventDefault();
-          onAccept();
-        }
-      }
-      onKeyDown={
-        /** Keeps worksheet shortcuts outside the native question. @param event - Keyboard event. @returns Nothing. */ (
-          event,
-        ) => {
-          event.stopPropagation();
-          if (event.key === "Escape") {
-            event.preventDefault();
-            onCancel();
-          }
-        }
-      }
-    >
-      <DialogHeader title={title} onClose={onCancel} />
-      <p className="office-dialog-content text-sm">
-        {deleting
+    <ScSheetQuestionDlg
+      title={title}
+      message={
+        deleting
           ? "Are you sure you want to delete the selected scenario?"
-          : "Add selected ranges to current scenario?"}
-      </p>
-      <div className="office-dialog-actions">
-        <button type="button" onClick={onCancel} className="office-dialog-secondary">
-          No
-        </button>
-        <button type="submit" autoFocus className="office-dialog-primary">
-          Yes
-        </button>
-      </div>
-    </form>
+          : "Add selected ranges to current scenario?"
+      }
+      onAccept={onAccept}
+      onCancel={onCancel}
+    />
   );
 }

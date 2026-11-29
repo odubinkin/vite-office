@@ -1,0 +1,183 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-41bcb812-458d-4739-8c8b-ec0839740593",
+    "capabilityId": "CAP-41bcb812-458d-4739-8c8b-ec0839740593",
+    "suite": "calc",
+    "subsystem": "delete-sheets",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc deletes single and grouped sheets through the original Remove slot",
+    "assertions": [
+      "Routes the Sheet menu and tab popup and admits the native typed Index.",
+      "Confirms populated sheets and retains original protection, visibility and marked-sheet rules.",
+      "Restores multiple sheets and their contents, reference owners and layout properties in one Undo operation."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Browser modal controls host the original conditional request. The current workbook model implements grouped deletion using the original sparse sheet copy and reference owners."
+    },
+    "gaps": [
+      "The pivot-table-specific question and native VBA and additional drawing services require separate owners."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwshf.cxx",
+          "marker": "case FID_DELETE_TABLE"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx",
+          "marker": "ScViewFunc::DeleteTables"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undotab.cxx",
+          "marker": "ScUndoDeleteTab::Undo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table1.cxx",
+          "marker": "ScTable::GetDataStart"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/attarray.cxx",
+          "marker": "ScAttrArray::GetFirstVisibleAttr"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/calc_tests/calcSheetDelete.py",
+          "marker": "def test_tdf114228_insert_and_delete_sheet"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/calc_tests/calcSheetDelete.py",
+          "marker": "def test_tdf43078_insert_and_delete_sheet_insert_text"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/calc_tests/calcSheetDelete.py",
+          "marker": "def test_tdf105105_delete_lots_of_sheets_at_once"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/scalc.sdi",
+          "marker": "SfxVoidItem Remove FID_DELETE_TABLE"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/globstr.hrc",
+          "marker": "STR_QUERY_DELTAB"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/source/core/data/attarray.visible.ts",
+          "marker": "GetFirstVisibleAttr"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/patattr.ts",
+          "marker": "ScPatternAttr"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table1.ts",
+          "marker": "HasDataStart"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen2.ts",
+          "marker": "HasSheetDataStart"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen2.scenario.ts",
+          "marker": "DeleteTabsWithReferences"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docfunc.ts",
+          "marker": "ScDocFunc"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/refundo.ts",
+          "marker": "ScRefUndoData"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undotab.delete.ts",
+          "marker": "ScUndoDeleteTab"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docsh.ts",
+          "marker": "ScDocShell"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-history.ts",
+          "marker": "History"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfunc.ts",
+          "marker": "ScViewFunc"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcSheetDialogs.tsx",
+          "marker": "CalcSheetDialogs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScSheetQuestionDlg.tsx",
+          "marker": "ScSheetQuestionDlg"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/dbgui/ScNewScenarioDlg.tsx",
+          "marker": "ScExtendScenarioDlg"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-delete-sheets-workflow.ts",
+          "marker": "createCalcDeleteSheetsSlot"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-workflows.ts",
+          "marker": "CalcSheetWorkflows"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-delete.test.tsx",
+          "marker": "ports the native empty and populated single-sheet deletion interactions"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-delete.test.tsx",
+          "marker": "deletes disjoint marked sheets together and recovers cross-sheet references and RTL"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-delete.test.tsx",
+          "marker": "confirms visible formatting, skips protected marked sheets and accepts the typed protected target"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-delete.test.tsx",
+          "marker": "ports native deletion, Undo and Redo of one hundred marked empty sheets"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-delete.test.tsx",
+          "marker": "keeps the native visible-sheet fallback after deleting all marked visible tabs"
+        }
+      ],
+      "docs": [
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-932"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-933"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-state",
+    "atomicOperation": "calc-delete-sheets",
+    "scopeLimitations": [
+      "Covers represented sheet content and formatting, native sheet selection and history within the active workbook."
+    ]
+  }
+}
