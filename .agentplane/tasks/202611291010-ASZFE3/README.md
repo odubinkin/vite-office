@@ -4,7 +4,7 @@ title: "Connect Writer style visibility and common sidebar filters"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 7
+revision: 8
 origin:
   system: "manual"
 depends_on: []
@@ -23,6 +23,23 @@ verification:
   updated_by: "CODER"
   note: "128 focused Writer tests, 10 Chromium sidebar scenarios, 2 generated-resource tests, production build and touched source checks passed."
   attempts: 0
+quality_review:
+  state: "pass"
+  updated_at: "2026-11-29T10:28:06.774Z"
+  updated_by: "EVALUATOR"
+  note: "The native style-visibility path is complete for the common flat filters and represented families."
+  evaluated_sha: "214bd5e10aae1f4624b52d68aae87646be938a3d"
+  blueprint_digest: "01ff597124670474295125ad45b722abd3bcc9377d49edbe848c182e635be0db"
+  evidence_refs:
+    - ".agentplane/tasks/202611291010-ASZFE3/README.md"
+    - ".agentplane/tasks/202611291010-ASZFE3/quality/20261129-102806774-recovery-context/quality-report.json"
+    - ".agentplane/tasks/202611291010-ASZFE3/quality/20261129-102806774-recovery-context/evaluator-prompt.md"
+    - ".agentplane/tasks/202611291010-ASZFE3/quality/20261129-102806774-recovery-context/evaluator-opinion.md"
+    - ".agentplane/tasks/202611291010-ASZFE3/blueprint/resolved-snapshot.json"
+    - "128 Writer tests and 10 Chromium scenarios"
+    - "docs/program/writer-upstream-suspected-issues.md#writer-808--hiding-a-named-style-does-not-mark-an-already-owned-style-as-modified"
+  findings:
+    - "Original command ownership, source-ordered XML flags and view-local filter admission are covered by the focused tests and final Chromium run."
 commit: null
 comments:
   -
