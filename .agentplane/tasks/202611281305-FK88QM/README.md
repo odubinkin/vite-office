@@ -4,7 +4,7 @@ title: "Integrate November 28 Writer and Calc branch updates"
 status: "DOING"
 priority: "high"
 owner: "CODER"
-revision: 16
+revision: 17
 origin:
   system: "manual"
 depends_on: []
@@ -42,7 +42,7 @@ events:
     state: "needs_rework"
     note: "Full npm run verify reached Istanbul and exited 1. The run executed 2353 test files, with 34370 passing tests, 17 failures reproduced and repaired in focused suites, and 12 existing skips. Global coverage remained below the unchanged 100 percent gate: statements 94.76, branches 90.94, functions 96.89, lines 95.88. Inventory passed 131 tests and all four 100 percent thresholds. Full Chromium reported 652/654, and both scenarios passed the two-worker rerun after native file wait fixes."
 doc_version: 3
-doc_updated_at: "2026-11-29T13:00:24.089Z"
+doc_updated_at: "2026-11-29T14:24:47.150Z"
 doc_updated_by: "CODER"
 description: "Publish current feature heads, merge both into main, resolve conflicts with targeted checks, repair failures found by full verification, document suspected upstream issues and merge verified main back into both published feature branches."
 sections:
@@ -144,6 +144,18 @@ sections:
     - Observation: The integrated browser run detected three Writer Navigator chapter moves that invalidated the numbering tree, plus an ODT fixture that was demoting the document outline instead of an ordinary list.
       Impact: Moving an already-numbered chapter could unmount the editor when its reordered node no longer appeared at the old position in the sorted list tree.
       Resolution: b6510bd2b matches the native node move by detaching list records before changing indices and reinserting them afterwards. The ODT fixture explicitly creates the ordinary list it exercises. All four affected Chromium cases passed against a fresh build. The second complete inventory campaign passed all 131 tests and reached 100% for statements, branches, functions and lines. Strict verify passed 194 tooling tests and is collecting Office application coverage.
+
+    - Observation: Full Chromium executed 693 scenarios. Eleven cases failed on the first tested revision, and the remaining 682 passed.
+      Impact: Writer clipboard serialization and Navigator moves exposed local integration regressions. Several Writer and Calc browser expectations also predated the newly connected controls or used a different native list type from the one exercising the behavior.
+      Resolution: Targeted Chromium retries passed all eleven cases across the relevant viewports after fixing the Writer code and updating the fixtures for the current native contracts. The complete run and its retries are retained separately as evidence.
+
+    - Observation: Writer lost a child graphic style's named bitmap override when the fill mode was inherited. The inherited document outline also remained attached after an ordinary list style was removed from a heading.
+      Impact: ODT and worker round trips could select the parent graphic's bitmap. Writer list and heading tests also assumed that removing a direct list style erased the inherited outline.
+      Resolution: 03b4784e3b29 retains the imported bitmap name and tests both inherited fill mode and name collisions at ODT and worker boundaries. c6e4e82af887 and af8d57e61 cover the native heading and style-list behavior, including undo.
+
+    - Observation: The unsharded command would retain more temporary Istanbul data than the available local disk budget.
+      Impact: Unsharded strict verify stopped during Office coverage. Subsequent checks were exercised independently.
+      Resolution: Collect the same Office Istanbul coverage through Vitest's blob sharding and native merge command. Preserve the configured 100% gates. The final clean-revision unit run is separate from reports for earlier revisions.
 id_source: "generated"
 ---
 ## Summary
@@ -261,3 +273,15 @@ Pending execution.
 - Observation: The integrated browser run detected three Writer Navigator chapter moves that invalidated the numbering tree, plus an ODT fixture that was demoting the document outline instead of an ordinary list.
   Impact: Moving an already-numbered chapter could unmount the editor when its reordered node no longer appeared at the old position in the sorted list tree.
   Resolution: b6510bd2b matches the native node move by detaching list records before changing indices and reinserting them afterwards. The ODT fixture explicitly creates the ordinary list it exercises. All four affected Chromium cases passed against a fresh build. The second complete inventory campaign passed all 131 tests and reached 100% for statements, branches, functions and lines. Strict verify passed 194 tooling tests and is collecting Office application coverage.
+
+- Observation: Full Chromium executed 693 scenarios. Eleven cases failed on the first tested revision, and the remaining 682 passed.
+  Impact: Writer clipboard serialization and Navigator moves exposed local integration regressions. Several Writer and Calc browser expectations also predated the newly connected controls or used a different native list type from the one exercising the behavior.
+  Resolution: Targeted Chromium retries passed all eleven cases across the relevant viewports after fixing the Writer code and updating the fixtures for the current native contracts. The complete run and its retries are retained separately as evidence.
+
+- Observation: Writer lost a child graphic style's named bitmap override when the fill mode was inherited. The inherited document outline also remained attached after an ordinary list style was removed from a heading.
+  Impact: ODT and worker round trips could select the parent graphic's bitmap. Writer list and heading tests also assumed that removing a direct list style erased the inherited outline.
+  Resolution: 03b4784e3b29 retains the imported bitmap name and tests both inherited fill mode and name collisions at ODT and worker boundaries. c6e4e82af887 and af8d57e61 cover the native heading and style-list behavior, including undo.
+
+- Observation: The unsharded command would retain more temporary Istanbul data than the available local disk budget.
+  Impact: Unsharded strict verify stopped during Office coverage. Subsequent checks were exercised independently.
+  Resolution: Collect the same Office Istanbul coverage through Vitest's blob sharding and native merge command. Preserve the configured 100% gates. The final clean-revision unit run is separate from reports for earlier revisions.

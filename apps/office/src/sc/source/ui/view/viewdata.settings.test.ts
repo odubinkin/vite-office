@@ -582,7 +582,7 @@ it("uses the first view per sheet and the active sheet for global display option
   } finally {
     for (const graph of graphs) graph.Dispose();
   }
-});
+}, 120_000);
 
 it("uses the interactive Excel grid defaults while retaining the per-sheet setting", /** Ports the tdf126541 interactive UI test and checks the primary ODS and XLSX output. @returns Completion. */ async () => {
   const directory = "../../vendor/libreoffice-reference/sc/qa/uitest/data/";

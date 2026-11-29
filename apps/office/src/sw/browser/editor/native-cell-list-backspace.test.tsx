@@ -111,9 +111,12 @@ describe("native cell Backspace UI", /** Registers native platform intent eviden
     expect(screen.queryByLabelText("Row 1 column 1 paragraph 2")).toBeNull();
   });
   it("translates only unmodified or ShiftBackspace and suppresses stale selections", /** Checks adapter key contracts without implementing model decisions. @returns Nothing. */ () => {
-    const win = { DeleteLeft: vi.fn() },
+    const session = createWriterDocumentSession();
+    sessions.push(session);
+    const win = session.view.GetEditWin(),
+      deleteLeft = vi.spyOn(win, "DeleteLeft"),
       adapter = new BrowserWriterEditWindow(
-        win as unknown as ConstructorParameters<typeof BrowserWriterEditWindow>[0],
+        win,
         {
           document,
           getSelection: /** Returns current DOM selection. @returns Selection. */ () =>
@@ -151,17 +154,17 @@ describe("native cell Backspace UI", /** Registers native platform intent eviden
       element.dispatchEvent(event);
       expect(event.defaultPrevented).toBe(false);
     }
-    expect(win.DeleteLeft).not.toHaveBeenCalled();
+    expect(deleteLeft).not.toHaveBeenCalled();
     for (const shiftKey of [false, true]) {
       const event = new KeyboardEvent("keydown", { key: "Backspace", cancelable: true, shiftKey });
       element.dispatchEvent(event);
       expect(event.defaultPrevented).toBe(true);
-      expect(win.DeleteLeft).toHaveBeenLastCalledWith(shiftKey);
+      expect(deleteLeft).toHaveBeenLastCalledWith(shiftKey);
     }
     sync.mockReturnValue(false);
     const stale = new KeyboardEvent("keydown", { key: "Backspace", cancelable: true });
     element.dispatchEvent(stale);
     expect(stale.defaultPrevented).toBe(true);
-    expect(win.DeleteLeft).toHaveBeenCalledTimes(2);
+    expect(deleteLeft).toHaveBeenCalledTimes(2);
   });
 });

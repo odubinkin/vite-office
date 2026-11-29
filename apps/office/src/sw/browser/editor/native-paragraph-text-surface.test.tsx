@@ -219,7 +219,8 @@ describe("native paragraph text surface", /** Registers actual model, range and 
     act(
       /** Applies actual native formatting. @returns Nothing. */ () => {
         f.shell.SetParagraphStyle("heading-1");
-        f.shell.SetParagraphListKind("numbered");
+        const rule = f.doc.GetDocumentListsManager().CreateAutomaticNumRule("numbered");
+        expect(f.shell.SetCurNumRule(rule, false, "", true)).toBe(true);
       },
     );
     expect(f.firstEditor).toHaveAttribute("data-writer-paragraph-id", id);

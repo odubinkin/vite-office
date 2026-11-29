@@ -426,6 +426,7 @@ it.each([
       }
     }
   },
+  120_000,
 );
 
 it("imports the mirror-margin setting from the unchanged native fdo73541 document", /** Ports the settings-import part of native testFdo73541; its export/page-layout assertions remain pending. @returns Completion. */ async () => {

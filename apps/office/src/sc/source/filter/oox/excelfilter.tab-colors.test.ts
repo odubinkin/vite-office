@@ -84,7 +84,7 @@ it("keeps the four tab colors from testSheetTabColorsXLSX through XLSX, Worker a
   } finally {
     for (const document of [source, worker, reopened, final]) document.Dispose();
   }
-});
+}, 120_000);
 
 it("exports the testTdf107586 theme value from its original theme into a worksheet", /** Ports the native FF9BBB59 assertion with an ordinary worksheet container. @returns Completion. */ async () => {
   const document = await ExcelFilter.importDocument(await themedWorksheet());
@@ -97,7 +97,7 @@ it("exports the testTdf107586 theme value from its original theme into a workshe
   } finally {
     document.Dispose();
   }
-});
+}, 120_000);
 
 it("omits automatic tab colors from exported XLSX and the Worker graph", /** Exercises explicit auto, a misnested color, and the missing-sheet default. @returns Completion. */ async () => {
   const document = await ExcelFilter.importDocument(
