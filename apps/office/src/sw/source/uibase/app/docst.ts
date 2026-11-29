@@ -2,6 +2,7 @@
 import { findCharacterStyle } from "../../core/doc/docfmt";
 import { GetParagraphListStyleNames } from "../../core/doc/poolfmt-num";
 import {
+  editCharacterStyle,
   findFrameStyle,
   findParagraphStyle,
   findStyleOwner,
@@ -363,6 +364,26 @@ function execEditStyle(owner: SwDocShell, request: SfxRequest): Promise<void> | 
   const family = readStyleFamily(request);
   const doc = owner.GetDoc();
   const view = shell.GetView();
+  if (family === namedFamilies.CharacterStyles) {
+    const template = editCharacterStyle(
+      doc,
+      name,
+      /** Rechecks that the original graph is writable when the modal applies. @returns Whether the target remains editable. */
+      () =>
+        owner.GetDoc() === doc &&
+        owner.GetWrtShell() === shell &&
+        !shell.GetViewOptions().IsReadonly(),
+    );
+    if (!template) return;
+    request.Done();
+    return view
+      .GetDialogController()
+      .RequestCharacterStyleDialog(WRITER_COMMAND_IDS.editStyle, template)
+      .finally(
+        /** Releases the request-owned initial template snapshot. @returns Nothing. */
+        () => template.initialInput.Dispose(),
+      );
+  }
   if (family === namedFamilies.NumberingStyles) {
     const template = editListStyle(doc, name);
     if (!template) return;

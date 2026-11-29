@@ -1,0 +1,31 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/browser/presentation/writer-character-dialog-pages.ts",
+          "marker": "writerCharacterStylePageItems"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sw/source/ui/fmtui/tmpdlg.cxx",
+          "marker": "SwTemplateDlgController::SwTemplateDlgController"
+        }
+      ]
+    },
+    "localPath": "apps/office/src/sw/browser/presentation/writer-character-dialog-pages.ts",
+    "rationale": "Shares the represented Writer Character tab scopes and item projections between direct formatting and the named template.",
+    "responsibilities": [
+      "Shares the represented Writer Character tab scopes and item projections between direct formatting and the named template."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "React and DOM controls replace native VCL dialog widgets."
+    },
+    "status": "local-only"
+  }
+}

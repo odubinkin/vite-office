@@ -2,11 +2,9 @@
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import { SvxBorderTabPage } from "../../../cui/source/tabpages/border";
 import { WriterBorderPage } from "./WriterBorderPage";
-import type { FieldUnit } from "../../../tools/inc/fldunit";
 import { WriterDialogHeader } from "./WriterDialogHeader";
 import { useBrowserLocalization } from "../../../framework/browser/localization/browser-localization-context";
 import { SfxItemSet, SfxItemState } from "../../../svl/source/items/itemset";
-import * as EE from "../../../editeng/inc/eeitem";
 import { SvxBrushItem } from "../../../editeng/inc/brushitem";
 import { SvxNoHyphenItem } from "../../../editeng/inc/nhypitem";
 import { SvxOpticalSizingItem } from "../../../editeng/inc/opticalsizingitem";
@@ -25,11 +23,7 @@ import { SvxColorItem } from "../../../editeng/inc/colritem";
 import { SvxFontItem } from "../../../editeng/inc/fontitem";
 import { SvxFontHeightItem } from "../../../editeng/inc/fhgtitem";
 import {
-  DFLT_ESC_AUTO_SUB,
   DFLT_ESC_AUTO_SUPER,
-  DFLT_ESC_PROP,
-  DFLT_ESC_SUB,
-  DFLT_ESC_SUPER,
   MAX_ESC_POS,
   SvxEscapementItem,
 } from "../../../editeng/inc/escapementitem";
@@ -60,107 +54,18 @@ import { FontItalic, FontLineStyle, FontStrikeout, FontWeight } from "../../../t
 import { ColorControl } from "../../../svx/browser/tbxctrls/ColorControl";
 import { writerColorFromPrimitive, writerColorValue } from "../../source/core/attr/swatrset";
 
-const annotationCharTabs = [
-  ["font", "Font"],
-  ["fonteffects", "Font Effects"],
-  ["position", "Position"],
-  ["background", "Background"],
-] as const;
-
-const characterItems = {
-  annotation: {
-    family: EE.EE_CHAR_FONTINFO,
-    size: EE.EE_CHAR_FONTHEIGHT,
-    weight: EE.EE_CHAR_WEIGHT,
-    posture: EE.EE_CHAR_ITALIC,
-    underline: EE.EE_CHAR_UNDERLINE,
-    overline: EE.EE_CHAR_OVERLINE,
-    strike: EE.EE_CHAR_STRIKEOUT,
-    wordMode: EE.EE_CHAR_WLM,
-    emphasis: EE.EE_CHAR_EMPHASISMARK,
-    caseMap: EE.EE_CHAR_CASEMAP,
-    outline: EE.EE_CHAR_OUTLINE,
-    shadow: EE.EE_CHAR_SHADOW,
-    relief: EE.EE_CHAR_RELIEF,
-    position: EE.EE_CHAR_ESCAPEMENT,
-    spacing: EE.EE_CHAR_KERNING,
-    scaleWidth: EE.EE_CHAR_FONTWIDTH,
-    opticalSizing: EE.EE_CHAR_OPTICALSIZING,
-    pairKerning: EE.EE_CHAR_PAIRKERNING,
-    color: EE.EE_CHAR_COLOR,
-    background: EE.EE_CHAR_BKGCOLOR,
-  },
-  standard: {
-    family: SW.RES_CHRATR_FONT,
-    size: SW.RES_CHRATR_FONTSIZE,
-    weight: SW.RES_CHRATR_WEIGHT,
-    posture: SW.RES_CHRATR_POSTURE,
-    underline: SW.RES_CHRATR_UNDERLINE,
-    overline: SW.RES_CHRATR_OVERLINE,
-    strike: SW.RES_CHRATR_CROSSEDOUT,
-    wordMode: SW.RES_CHRATR_WORDLINEMODE,
-    emphasis: SW.RES_CHRATR_EMPHASIS_MARK,
-    caseMap: SW.RES_CHRATR_CASEMAP,
-    outline: SW.RES_CHRATR_CONTOUR,
-    shadow: SW.RES_CHRATR_SHADOWED,
-    relief: SW.RES_CHRATR_RELIEF,
-    position: SW.RES_CHRATR_ESCAPEMENT,
-    spacing: SW.RES_CHRATR_KERNING,
-    scaleWidth: SW.RES_CHRATR_SCALEW,
-    opticalSizing: SW.RES_CHRATR_OPTICAL_SIZING,
-    pairKerning: SW.RES_CHRATR_AUTOKERN,
-    color: SW.RES_CHRATR_COLOR,
-    background: SW.RES_CHRATR_BACKGROUND,
-  },
-} as const;
-
-/** Restores or changes the scale displayed by the native percentage spin control. @param scale - Item value in percent. @returns Percentage within the original spin control limits. */
-function displayCharacterScale(scale: number): number {
-  return Math.min(999, Math.max(1, scale));
-}
-
-const scriptDirections = [
-  [SvxEscapement.Superscript, "superscript", "Superscript"],
-  [SvxEscapement.Off, "normal", "Normal"],
-  [SvxEscapement.Subscript, "subscript", "Subscript"],
-] as const;
-
-/** The manual value and proportional size for one native script direction. */
-interface ScriptSize {
-  readonly offset: number;
-  readonly height: number;
-}
-
-/** Restores the native Position controls from an optional uniform item. @param item - Native escapement. @returns Initial direction, automatic mode and spin values. */
-function initialPosition(item: SvxEscapementItem | undefined) {
-  const offset = item?.GetEsc() ?? 0;
-  const height = item?.GetProportionalHeight() ?? 100;
-  const direction = item?.GetEscapement();
-  const automatic = offset === 0 || offset === DFLT_ESC_AUTO_SUPER || offset === DFLT_ESC_AUTO_SUB;
-  const absoluteOffset =
-    offset === DFLT_ESC_AUTO_SUPER || offset === DFLT_ESC_AUTO_SUB
-      ? Math.max(1, Math.trunc((offset > 0 ? 0.8 : 0.2) * (100 - height)))
-      : Math.abs(offset);
-  const upper: ScriptSize =
-    direction === SvxEscapement.Superscript
-      ? { offset: absoluteOffset, height }
-      : { offset: DFLT_ESC_SUPER, height: DFLT_ESC_PROP };
-  const lower: ScriptSize =
-    direction === SvxEscapement.Subscript
-      ? { offset: absoluteOffset, height }
-      : { offset: -DFLT_ESC_SUB, height: DFLT_ESC_PROP };
-  return { direction, automatic, upper, lower };
-}
-
-const fontPaintChecks = ["outline", "shadow"] as const;
-const characterLines = ["overline", "underline"] as const;
-/** Decoration item identities on the Font Effects tab. */
-type CharacterLine = (typeof characterLines)[number];
-/** Pending changes from one line selector and its color palette. */
-interface CharacterLineChange {
-  readonly style?: FontLineStyle;
-  readonly color?: string;
-}
+import {
+  annotationCharTabs,
+  characterItems,
+  characterLines,
+  displayCharacterScale,
+  fontPaintChecks,
+  initialPosition,
+  scriptDirections,
+  type CharacterLine,
+  type CharacterLineChange,
+  type WriterCharacterDialogProps,
+} from "./writer-character-dialog-pages";
 
 /** Presents the represented characterproperties.ui controls over native input and output sets. @param props - Initial attributes and request completion. @returns Character dialog. */
 export function WriterCharacterDialog({
@@ -170,30 +75,27 @@ export function WriterCharacterDialog({
   initialPage,
   onCancel,
   onSubmit,
-}: Readonly<{
-  input: SfxItemSet;
-  mode: "annotation" | "standard";
-  unit: FieldUnit;
-  initialPage?: string | undefined;
-  onCancel: () => void;
-  onSubmit: (output: SfxItemSet) => void;
-}>): React.JSX.Element {
+  style,
+}: WriterCharacterDialogProps): React.JSX.Element {
   const localization = useBrowserLocalization();
   const dialog = useRef<HTMLDialogElement>(null);
   const tabs = useRef<HTMLDivElement>(null);
+  const form = useRef<HTMLFormElement>(null);
   const formId = useId();
   const characterTabs =
     mode === "standard"
       ? [...annotationCharTabs, ["borders", "Borders"] as const]
       : annotationCharTabs;
   const [tab, setTab] = useState(
-    Math.max(
-      0,
-      characterTabs.findIndex(
-        /** Matches the original notebook page name. @param page - Native page entry. @returns Whether requested. */
-        ([id]) => id === initialPage,
-      ),
-    ),
+    style && (initialPage === "organizer" || initialPage === undefined)
+      ? -1
+      : Math.max(
+          0,
+          characterTabs.findIndex(
+            /** Matches the original notebook page name. @param page - Native page entry. @returns Whether requested. */
+            ([id]) => id === initialPage,
+          ),
+        ),
   );
   const [resets, setResets] = useState([0, 0, 0, 0, 0]);
   const [border] = useState(
@@ -298,7 +200,8 @@ export function WriterCharacterDialog({
     );
   const [color, setColor] = useState(initialColor);
   const [background, setBackground] = useState(initialBackground);
-  const title = localization.GetText("writer.character.title", "Character");
+  const title = style?.title ?? localization.GetText("writer.character.title", "Character");
+  const stylePage = characterTabs[tab]?.[0] ?? "organizer";
 
   useLayoutEffect(
     /** Opens the platform modal and focuses the selected tab. @returns Nothing. */ () => {
@@ -327,6 +230,10 @@ export function WriterCharacterDialog({
 
   /** Resets the active page to its input attributes. @returns Nothing. */
   function reset(): void {
+    if (style && form.current) {
+      exchangeStyle("reset");
+      return;
+    }
     setResets(
       /** Remounts only the active page inputs. @param previous - Page revisions. @returns Updated revisions. */
       (previous) =>
@@ -414,10 +321,9 @@ export function WriterCharacterDialog({
     );
   }
 
-  /** Builds tab-page output items for changed controls. @param event - Character form submission. @returns Nothing. */
-  function submit(event: React.FormEvent<HTMLFormElement>): void {
-    event.preventDefault();
-    const values = new FormData(event.currentTarget);
+  /** Builds tab-page output items for changed controls. @param element - Character form. @returns Owned attribute delta. */
+  function buildOutput(element: HTMLFormElement): SfxItemSet {
+    const values = new FormData(element);
     const output = new SfxItemSet(input.GetPool(), input.GetRanges());
     const nextFamily = String(values.get("family") ?? "").trim();
     if (nextFamily && nextFamily !== family) {
@@ -543,6 +449,36 @@ export function WriterCharacterDialog({
       );
     }
     if (borderEdited) border?.FillItemSet(output);
+    return output;
+  }
+
+  /** Transfers the active style template page data and disposes the temporary exchange. @param action - Original dialog action. @param parent - Newly selected inherited style. @returns Whether the action succeeded. */
+  function exchangeStyle(
+    action: "apply" | "accept" | "reset" | "inherit" | "parent",
+    parent?: string,
+  ): boolean {
+    if (!style || !form.current) return false;
+    const output = buildOutput(form.current);
+    try {
+      return style.exchange(action, stylePage, output, parent);
+    } finally {
+      output.Dispose();
+    }
+  }
+
+  /** Accepts the character dialog or applies the named style in place. @param event - Browser form submission. @returns Nothing. */
+  function submit(event: React.FormEvent<HTMLFormElement>): void {
+    event.preventDefault();
+    if (style) {
+      const submitter = (event.nativeEvent as SubmitEvent).submitter;
+      const apply = submitter?.getAttribute("value") === "apply";
+      if (exchangeStyle(apply ? "apply" : "accept") && !apply) {
+        close();
+        style.finish();
+      }
+      return;
+    }
+    const output = buildOutput(event.currentTarget);
     close();
     onSubmit(output);
   }
@@ -562,7 +498,22 @@ export function WriterCharacterDialog({
       }
     >
       <WriterDialogHeader title={title} onClose={cancel} />
-      <form onSubmit={submit}>
+      <form
+        ref={form}
+        onSubmit={submit}
+        onChange={
+          /** Rebases the template controls when General selects a different parent. @param event - Form edit. @returns Nothing. */ (
+            event,
+          ) => {
+            if (
+              style &&
+              event.target instanceof HTMLSelectElement &&
+              event.target.name === "style-parent"
+            )
+              exchangeStyle("parent", event.target.value);
+          }
+        }
+      >
         <div
           role="tablist"
           aria-label={title}
@@ -573,13 +524,29 @@ export function WriterCharacterDialog({
             (event) => {
               if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
               event.preventDefault();
-              const count = characterTabs.length;
-              const next = (tab + (event.key === "ArrowRight" ? 1 : -1) + count) % count;
-              setTab(next);
+              const offset = style ? 1 : 0;
+              const count = characterTabs.length + offset;
+              const next = (tab + offset + (event.key === "ArrowRight" ? 1 : -1) + count) % count;
+              setTab(next - offset);
               tabs.current?.querySelectorAll("button")[next]?.focus();
             }
           }
         >
+          {style && (
+            <button
+              key="organizer"
+              type="button"
+              role="tab"
+              id={`${formId}-tab-organizer`}
+              aria-controls={`${formId}-page-organizer`}
+              aria-selected={tab === -1}
+              tabIndex={tab === -1 ? 0 : -1}
+              className="rounded px-2 py-1 text-sm aria-selected:bg-slate-100"
+              onClick={/** Opens the native General page. @returns Nothing. */ () => setTab(-1)}
+            >
+              {localization.GetText("writer.style.general", "General")}
+            </button>
+          )}
           {characterTabs.map(
             /** Renders an original annotation tab. @param page - Native page name and label. @param index - Native page order. @returns Tab. */
             ([id, label], index) => (
@@ -594,12 +561,24 @@ export function WriterCharacterDialog({
                 className="rounded px-2 py-1 text-sm aria-selected:bg-slate-100"
                 onClick={/** Switches the selected page. @returns Nothing. */ () => setTab(index)}
               >
-                {localization.GetText(`writer.character.tab.${index}`, label)}
+                {style && id === "background"
+                  ? localization.GetText("writer.character.highlighting", "Highlighting")
+                  : localization.GetText(`writer.character.tab.${index}`, label)}
               </button>
             ),
           )}
         </div>
         <div className="px-5 py-4">
+          {style && (
+            <section
+              role="tabpanel"
+              id={`${formId}-page-organizer`}
+              aria-labelledby={`${formId}-tab-organizer`}
+              hidden={tab !== -1}
+            >
+              {style.organizer}
+            </section>
+          )}
           <section
             role="tabpanel"
             id={`${formId}-page-0`}
@@ -982,13 +961,30 @@ export function WriterCharacterDialog({
           )}
         </div>
         <div className="writer-dialog-actions">
+          {style && (
+            <button
+              type="button"
+              onClick={
+                /** Clears the active template page to inherited values. @returns Nothing. */ () =>
+                  exchangeStyle("inherit")
+              }
+              disabled={tab === -1}
+            >
+              {localization.GetText("writer.style.reset-to-parent", "Reset to Parent")}
+            </button>
+          )}
           <button type="button" className="mr-auto" onClick={reset}>
             {localization.GetText("writer.character.reset", "Reset")}
           </button>
           <button type="button" onClick={cancel}>
             {localization.GetText("writer.character.cancel", "Cancel")}
           </button>
-          <button type="submit" className="writer-dialog-primary">
+          {style && (
+            <button type="submit" value="apply">
+              {localization.GetText("writer.style.apply", "Apply")}
+            </button>
+          )}
+          <button type="submit" className="writer-dialog-primary" value="ok">
             {localization.GetText("writer.character.ok", "OK")}
           </button>
         </div>

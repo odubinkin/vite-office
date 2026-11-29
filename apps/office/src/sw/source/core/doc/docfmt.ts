@@ -1,6 +1,6 @@
 /** @fileoverview Ports supported SwDoc paragraph collection reset/range and MoveLeftMargin operations from pinned sw/source/core/doc/docfmt.cxx. */
 
-import { SwUndoTextFormatCollDelete } from "../undo/SwUndoFmt";
+import { SwUndoRenameCharFormat, SwUndoTextFormatCollDelete } from "../undo/SwUndoFmt";
 import { SwFlyFrameFormat, type SwFrameFormat } from "../layout/atrfrm";
 import type { SwFormat } from "../attr/format";
 import { SwGetPoolIdFromName } from "../../../inc/SwGetPoolIdFromName";
@@ -10,7 +10,7 @@ import type { SwCharFormat } from "../../../inc/charfmt";
 import { SfxItemIter } from "../../../../svl/inc/itemiter";
 import { BroadcastingModify } from "../../../inc/calbck";
 import { SwAttrSet } from "../attr/swatrset";
-import { SwUndoFormatAttr, SwUndoDefaultAttr } from "../undo/unattr";
+import { SwUndoFormatAttr, SwUndoFormatResetAttr, SwUndoDefaultAttr } from "../undo/unattr";
 import { AttrSetChangeHint, SwAttrSetChg, SwFormatChangeHint } from "../../../inc/hints";
 import { SwContentNode } from "../docnode/node";
 import { SvxTabAdjust } from "../../../../editeng/inc/svxenum";
@@ -307,6 +307,33 @@ export function ChgFormat(document: SwDoc, format: SwFormat, set: SfxItemSet): v
     document.GetUndoManager().AddUndoAction(new SwUndoFormatAttr(old, format));
   }
   format.SetFormatAttrSet(set);
+}
+
+/** Original ResetAttrAtFormat records an item reset separately from insertion. @param document - Actual owner. @param ids - Direct WhichIds to restore to inheritance. @param format - Target format. @returns Nothing. */
+export function ResetAttrAtFormat(document: SwDoc, ids: readonly number[], format: SwFormat): void {
+  if (!ids.length) return;
+  const undo = document.GetUndoManager();
+  const history = undo.DoesUndo() ? new SwUndoFormatResetAttr(format, ids) : undefined;
+  let changed = false;
+  for (const which of ids) changed = format.ResetFormatAttr(which) || changed;
+  if (changed) {
+    if (history) undo.AddUndoAction(history);
+    document.GetDocumentStateManager().SetModified();
+  } else history?.Dispose();
+}
+
+/** Original RenameFormat route for the represented Character format family. @param document - Actual owner. @param format - Target character format. @param name - Accepted new name. @param broadcast - Whether to broadcast the style-sheet change. @returns Nothing. */
+export function RenameFormat(
+  document: SwDoc,
+  format: SwCharFormat,
+  name: string,
+  broadcast = true,
+): void {
+  const undo = document.GetUndoManager();
+  if (undo.DoesUndo())
+    undo.AddUndoAction(new SwUndoRenameCharFormat(format.GetName(), name, document));
+  format.SetFormatName(name);
+  if (broadcast) document.NotifyModelChange({ kind: "format-inheritance-changed", formatId: name });
 }
 
 /** Native traversal visits inherited authored items too, first content-node order then style-table order; duplicate shared items are deliberately visited repeatedly. @param document - Owning document. @param callback - Native visitor with early-stop result. @returns Nothing. */

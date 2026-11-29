@@ -4,7 +4,7 @@ title: "Connect named Writer character style editing to the Styles sidebar"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 5
+revision: 7
 origin:
   system: "manual"
 depends_on: []
@@ -18,10 +18,10 @@ plan_approval:
   updated_by: "ORCHESTRATOR"
   note: null
 verification:
-  state: "pending"
-  updated_at: null
-  updated_by: null
-  note: null
+  state: "ok"
+  updated_at: "2026-11-29T11:12:26.340Z"
+  updated_by: "CODER"
+  note: "86 targeted Writer tests and 4 Chromium scenarios passed. Production build, style draft and history coverage, and touched-source checks passed."
   attempts: 0
 commit: null
 comments:
@@ -36,8 +36,14 @@ events:
     from: "TODO"
     to: "DOING"
     note: "Start: continue direct-mode task in current checkout."
+  -
+    type: "verify"
+    at: "2026-11-29T11:12:26.340Z"
+    author: "CODER"
+    state: "ok"
+    note: "86 targeted Writer tests and 4 Chromium scenarios passed. Production build, style draft and history coverage, and touched-source checks passed."
 doc_version: 3
-doc_updated_at: "2026-11-29T11:01:06.774Z"
+doc_updated_at: "2026-11-29T11:12:26.389Z"
 doc_updated_by: "CODER"
 description: "Bind the native EditStyle character-family request to the original style owner and existing character tab pages. Expose General name and inheritance, cumulative Apply, ordinary Reset and Reset to Parent with independent drafts, and verify propagation, cancellation and native history behavior."
 sections:
@@ -52,11 +58,62 @@ sections:
   Verify Steps: "Run focused Writer native character owner, undo and dialog tests. Build the office workspace and verify named character style tab exchange, reparenting, Apply, Reset to Parent, cancellation and use by existing text in Chromium. Verify touched source and registry checks."
   Verification: |-
     <!-- BEGIN VERIFICATION RESULTS -->
+    ### 2026-11-29T11:12:26.340Z — VERIFY — ok
+
+    By: CODER
+
+    Note: 86 targeted Writer tests and 4 Chromium scenarios passed. Production build, style draft and history coverage, and touched-source checks passed.
+    Attempts: 0
+
+    VerifyStepsRef: doc_version=3, doc_updated_at=2026-11-29T11:12:25.773Z, excerpt_hash=sha256:10b96b0ac0d372cb159360cd8c11da61418f30af5e6a049804c9af88efc7d22e
+
+    Details:
+
+    BlueprintSnapshotRef:
+    - state: current
+    - path: /Users/odubinkin/Projects/vite-office-writer/.agentplane/tasks/202611291100-1GFV95/blueprint/resolved-snapshot.json
+    - old_digest: 296c2222af171d4916a36865a7ea5e62dac76fac32d639d6ae9712b02ea606fd
+    - current_digest: 296c2222af171d4916a36865a7ea5e62dac76fac32d639d6ae9712b02ea606fd
+    - route_changed: no
+    - safe_command: agentplane blueprint snapshot 202611291100-1GFV95
+
+    DecisionContextRef:
+    - operator_action: run_exact_argv
+    - can_execute_now: true
+    - safe_command: agentplane task verify-show 202611291100-1GFV95
+    - diagnostic_command: none
+    - source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+    - freshness: route=computed_local remote=remote_skipped
+    - repeat_allowed: false
+    - repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+    - risks: none
+
     <!-- END VERIFICATION RESULTS -->
   Rollback Plan: |-
     - Revert task-related commit(s).
     - Re-run required checks to confirm rollback safety.
-  Findings: ""
+  Findings: |-
+    - Command: `npm run test:writer -- src/sw/source/uibase/app/docst.test.ts src/sw/source/uibase/app/docstyle-preview.test.ts src/sw/browser/presentation/native-character-position-controls.test.tsx src/sw/browser/presentation/native-character-effects-controls.test.tsx src/sw/source/core/undo/native-format-parent-history.test.ts --maxWorkers 2`
+    - Result: pass.
+    - Evidence: 86 tests across 5 files.
+    - Scope: native style dispatch, identity, draft reparenting, rename history, resetting direct items, effective preview and existing Character formatting pages.
+
+    - Command: `npm run build --workspace @vite-office/office`
+    - Result: pass.
+    - Evidence: TypeScript and Vite production build succeeded.
+    - Scope: the real Office entry point and the new dialog route.
+
+    - Command: `node_modules/.bin/playwright test -c output/playwright/writer-inline-frame.config.ts writer-sidebar-deck.spec.ts --project writer --workers 1 -g 'edits a named character template|applies and clears a named character|edits named Page|edits a list template'`
+    - Result: pass.
+    - Evidence: 4 Chromium cases.
+    - Scope: Apply updates existing styled text, draft parent cancellation, Reset to Parent committed on acceptance, undo, and existing Character, Page and List style paths.
+
+    - Command: `npm run check:docs`, `node_modules/.bin/eslint $(git diff --name-only -- '*.ts' '*.tsx') $(git ls-files --others --exclude-standard -- '*.ts' '*.tsx')`, `npm run check:file-size`, `npm run check:source-tree`, `npm run check:dependencies`, `npm run check:source-provenance`, and `git diff --check`.
+    - Result: pass.
+    - Evidence: Opened source paths and both new registry pairs validated.
+    - Scope: changed code and Writer source tree, dependency and provenance contracts.
+
+    Pinned LibreOffice applies a parent change without recording a separate undo action (WRITER-812). The named Character style editor covers the existing formatting pages and the General name/parent controls. The optional Asian Layout page, General metadata controls, and named Paragraph template are outside this slice. The full suite was omitted by user instruction.
 id_source: "generated"
 ---
 ## Summary
@@ -81,6 +138,36 @@ Run focused Writer native character owner, undo and dialog tests. Build the offi
 ## Verification
 
 <!-- BEGIN VERIFICATION RESULTS -->
+### 2026-11-29T11:12:26.340Z — VERIFY — ok
+
+By: CODER
+
+Note: 86 targeted Writer tests and 4 Chromium scenarios passed. Production build, style draft and history coverage, and touched-source checks passed.
+Attempts: 0
+
+VerifyStepsRef: doc_version=3, doc_updated_at=2026-11-29T11:12:25.773Z, excerpt_hash=sha256:10b96b0ac0d372cb159360cd8c11da61418f30af5e6a049804c9af88efc7d22e
+
+Details:
+
+BlueprintSnapshotRef:
+- state: current
+- path: /Users/odubinkin/Projects/vite-office-writer/.agentplane/tasks/202611291100-1GFV95/blueprint/resolved-snapshot.json
+- old_digest: 296c2222af171d4916a36865a7ea5e62dac76fac32d639d6ae9712b02ea606fd
+- current_digest: 296c2222af171d4916a36865a7ea5e62dac76fac32d639d6ae9712b02ea606fd
+- route_changed: no
+- safe_command: agentplane blueprint snapshot 202611291100-1GFV95
+
+DecisionContextRef:
+- operator_action: run_exact_argv
+- can_execute_now: true
+- safe_command: agentplane task verify-show 202611291100-1GFV95
+- diagnostic_command: none
+- source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+- freshness: route=computed_local remote=remote_skipped
+- repeat_allowed: false
+- repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+- risks: none
+
 <!-- END VERIFICATION RESULTS -->
 
 ## Rollback Plan
@@ -89,3 +176,25 @@ Run focused Writer native character owner, undo and dialog tests. Build the offi
 - Re-run required checks to confirm rollback safety.
 
 ## Findings
+
+- Command: `npm run test:writer -- src/sw/source/uibase/app/docst.test.ts src/sw/source/uibase/app/docstyle-preview.test.ts src/sw/browser/presentation/native-character-position-controls.test.tsx src/sw/browser/presentation/native-character-effects-controls.test.tsx src/sw/source/core/undo/native-format-parent-history.test.ts --maxWorkers 2`
+- Result: pass.
+- Evidence: 86 tests across 5 files.
+- Scope: native style dispatch, identity, draft reparenting, rename history, resetting direct items, effective preview and existing Character formatting pages.
+
+- Command: `npm run build --workspace @vite-office/office`
+- Result: pass.
+- Evidence: TypeScript and Vite production build succeeded.
+- Scope: the real Office entry point and the new dialog route.
+
+- Command: `node_modules/.bin/playwright test -c output/playwright/writer-inline-frame.config.ts writer-sidebar-deck.spec.ts --project writer --workers 1 -g 'edits a named character template|applies and clears a named character|edits named Page|edits a list template'`
+- Result: pass.
+- Evidence: 4 Chromium cases.
+- Scope: Apply updates existing styled text, draft parent cancellation, Reset to Parent committed on acceptance, undo, and existing Character, Page and List style paths.
+
+- Command: `npm run check:docs`, `node_modules/.bin/eslint $(git diff --name-only -- '*.ts' '*.tsx') $(git ls-files --others --exclude-standard -- '*.ts' '*.tsx')`, `npm run check:file-size`, `npm run check:source-tree`, `npm run check:dependencies`, `npm run check:source-provenance`, and `git diff --check`.
+- Result: pass.
+- Evidence: Opened source paths and both new registry pairs validated.
+- Scope: changed code and Writer source tree, dependency and provenance contracts.
+
+Pinned LibreOffice applies a parent change without recording a separate undo action (WRITER-812). The named Character style editor covers the existing formatting pages and the General name/parent controls. The optional Asian Layout page, General metadata controls, and named Paragraph template are outside this slice. The full suite was omitted by user instruction.

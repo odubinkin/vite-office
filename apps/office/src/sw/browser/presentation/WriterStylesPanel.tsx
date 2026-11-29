@@ -281,7 +281,8 @@ export function WriterStylesPanel({
     focusDocument();
   }
 
-  const hasEditor = family.id === Family.Page || family.id === Family.Pseudo;
+  const hasEditor =
+    family.id === Family.Char || family.id === Family.Page || family.id === Family.Pseudo;
   const popupStyle = popup && getStyleListFlags(doc, popup.family, popup.name, true);
 
   /** Retains the actual list-rule identity so editing its name keeps the row selected. @param name - Highlighted UI name. @returns Nothing. */

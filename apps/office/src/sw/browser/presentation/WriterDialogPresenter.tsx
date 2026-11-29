@@ -19,6 +19,7 @@ import { WriterListStyleDialog } from "./WriterListStyleDialog";
 import { WriterPageStyleDialog } from "./WriterPageStyleDialog";
 
 import { WRITER_COMMAND_IDS } from "../../uiconfig/swriter/menubar/menubar-commands";
+import { WriterCharacterStyleDialog } from "./WriterCharacterStyleDialog";
 import { WriterCharacterDialog } from "./WriterCharacterDialog";
 
 /** Forwards original request identity and completion payloads;the paragraph presenter stays with its formatting controls. @param props - Actual controller,snapshot and module metric. @returns Active dialog or no dialog. */
@@ -42,6 +43,8 @@ export function WriterDialogPresenter({
   const namedPageRequest =
     request?.request.kind === "page-style" ? request.request.organizer : undefined;
   const characterRequest = request?.request.kind === "character" ? request.request : undefined;
+  const characterStyleRequest =
+    request?.request.kind === "character-style" ? request.request : undefined;
   return (
     <>
       {request?.request.kind !== "new-style" ? null : (
@@ -172,6 +175,21 @@ export function WriterDialogPresenter({
                 characterRequest.commandUrl === WRITER_COMMAND_IDS.formatAllNotes
               )
                 focusDocument();
+            }
+          }
+        />
+      )}
+      {!request || !characterStyleRequest ? null : (
+        <WriterCharacterStyleDialog
+          key={request.id}
+          request={characterStyleRequest.template}
+          unit={unit}
+          onClose={
+            /** Resolves named style editing without redirecting the original sidebar focus. @param accepted - Whether the style was accepted. @returns Nothing. */
+            (accepted) => {
+              if (accepted)
+                controller.Complete(request.id, { name: characterStyleRequest.template.name });
+              else controller.Cancel(request.id);
             }
           }
         />

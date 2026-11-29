@@ -539,3 +539,60 @@ test("previews Writer style names in flat and hierarchical mode and remembers th
   await expect(editor.locator('[data-style="heading-1"]')).toHaveCount(1);
   await expect(editor).toBeFocused();
 });
+
+test("edits a named character template with Apply and Reset to Parent", /** Exercises the original Char style family editor and rendered client updates. @param fixtures - Chromium fixtures. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/writer");
+  const editor = page.getByLabel("Writer document body", { exact: true });
+  const text = page.getByRole("textbox", { name: "Writer document text" });
+  await text.fill("Emphasis proof");
+  await text.evaluate(
+    /** Places the cursor inside the first word. @param element - Writer text surface. @returns Nothing. */ (
+      element,
+    ) => {
+      const node = element.ownerDocument.createTreeWalker(element, NodeFilter.SHOW_TEXT).nextNode();
+      if (!node) throw new Error("Missing Writer text run.");
+      element.ownerDocument.getSelection()?.collapse(node, 2);
+      element.ownerDocument.dispatchEvent(new Event("selectionchange"));
+    },
+  );
+  await editor.press("F11");
+  const sidebar = page.getByRole("complementary", { name: "Writer styles sidebar" });
+  await sidebar.getByRole("button", { name: "Character Styles", exact: true }).click();
+  const emphasis = sidebar.getByRole("option", { name: "Emphasis", exact: true });
+  await emphasis.dblclick();
+  await expect(text.locator("em")).toHaveText("Emphasis");
+  await emphasis.click({ button: "right" });
+  await page.getByRole("menuitem", { name: "Edit Style..." }).click();
+  const styleDialog = page.getByRole("dialog", { name: "Character Style: Emphasis", exact: true });
+  await expect(styleDialog.getByRole("tab", { name: "General", exact: true })).toBeFocused();
+  await expect(styleDialog.getByRole("textbox", { name: "Name", exact: true })).toHaveValue(
+    "Emphasis",
+  );
+  await styleDialog.getByRole("tab", { name: "Font", exact: true }).click();
+  const size = styleDialog.getByRole("spinbutton", { name: "Size", exact: true });
+  await size.fill("26");
+  await styleDialog.getByRole("button", { name: "Apply", exact: true }).click();
+  await expect(size).toHaveValue("26");
+  await expect(text.locator("em span")).toHaveCSS("font-size", "34.6667px");
+  await styleDialog.getByRole("tab", { name: "General", exact: true }).click();
+  const parent = styleDialog.getByRole("combobox", { name: "Inherit from", exact: true });
+  await parent.selectOption({ label: "Strong Emphasis" });
+  await expect(parent).toHaveValue("Strong Emphasis");
+  await styleDialog.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(styleDialog).toHaveCount(0);
+  await expect(text.locator("em span")).toHaveCSS("font-size", "34.6667px");
+  await emphasis.click({ button: "right" });
+  await page.getByRole("menuitem", { name: "Edit Style..." }).click();
+  await expect(parent).toHaveValue("");
+  await styleDialog.getByRole("tab", { name: "Font", exact: true }).click();
+  await styleDialog.getByRole("button", { name: "Reset to Parent", exact: true }).click();
+  await expect(size).not.toHaveValue("26");
+  await expect(text.locator("em span")).toHaveCSS("font-size", "34.6667px");
+  await styleDialog.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(styleDialog).toHaveCount(0);
+  await expect(text.locator("em")).toHaveCount(0);
+  await page.getByRole("button", { name: "Undo", exact: true }).click();
+  await expect(text.locator("em span")).toHaveCSS("font-size", "34.6667px");
+});

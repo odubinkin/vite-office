@@ -2,8 +2,16 @@
 import { SID_ATTR_NUMBERING_RULE } from "../../../../editeng/inc/editids";
 import { SvxNumBulletItem } from "../../../../editeng/inc/numitem";
 import { SfxItemSet, SfxItemState } from "../../../../svl/source/items/itemset";
+import type { WriterCharacterStyleTemplateRequest } from "../dialog/writer-dialog-controller";
+import { RenameFormat, ResetAttrAtFormat } from "../../core/doc/docfmt";
+import { ConvertAttrCharToGen, ConvertAttrGenToChar } from "../utlui/uitool";
+import { SID_ATTR_BORDER_INNER } from "../../../../svx/inc/svxids";
+import {
+  SvxBoxInfoItem,
+  SvxBoxInfoItemValidFlags,
+} from "../../../../editeng/source/items/frmitems";
 import type { SwFormat } from "../../core/attr/format";
-import { RES_CONDTXTFMTCOLL } from "../../../inc/hintids";
+import { RES_CONDTXTFMTCOLL, WRITER_CHARACTER_WHICH_RANGES } from "../../../inc/hintids";
 import type { SwDoc } from "../../core/doc/doc";
 import { SwNumRule } from "../../core/doc/number";
 import { SwGetPoolIdFromName } from "../../../inc/SwGetPoolIdFromName";
@@ -376,6 +384,131 @@ export function getStyleListPreviewItemSet(
     }
   }
   return undefined;
+}
+
+/** Opens the original Character style owner and builds its independent template exchange. @param doc - Document owning the style pool. @param name - Original style name. @param canEdit - Shell and document lifetime admission check. @returns Template or no named style. */
+export function editCharacterStyle(
+  doc: SwDoc,
+  name: string,
+  canEdit: () => boolean,
+): WriterCharacterStyleTemplateRequest | undefined {
+  const resolve =
+    /** Resolves a physical or pooled character style. @param label - UI name. @returns Actual style owner. */ (
+      label: string,
+    ) => {
+      if (!label || label === noCharacterStyle) return doc.GetDfltCharFormat();
+      const physical = doc.FindCharFormatByName(label);
+      if (physical) return physical;
+      const id = SwStyleNameMapper.GetPoolIdFromUIName(label, SwGetPoolIdFromName.ChrFmt);
+      return id === SwPoolFormatId.UNKNOWN ? undefined : doc.GetCharFormatFromPool(id);
+    };
+  const resolvedStyle = name ? resolve(name) : undefined;
+  if (!resolvedStyle) return undefined;
+  const style = resolvedStyle;
+  const defaultFormat = doc.GetDfltCharFormat();
+  const nameEditable = style !== defaultFormat && IsPoolUserFormat(style.GetPoolFormatId());
+  const parentEditable = style.DerivedFrom() !== undefined;
+  const parent = style.DerivedFrom();
+  const poolNames = new Set([
+    ...SwStyleNameMapper.GetChrFormatUINameArray(),
+    ...SwStyleNameMapper.GetHTMLChrFormatUINameArray(),
+  ]);
+  const parentNames = new Set(poolNames);
+  for (const candidate of doc.GetCharFormats()) {
+    if (candidate === defaultFormat) continue;
+    let ancestor: SwFormat | undefined = candidate;
+    while (ancestor && ancestor !== style) ancestor = ancestor.DerivedFrom();
+    if (ancestor) parentNames.delete(candidate.GetName());
+    else parentNames.add(candidate.GetName());
+  }
+  parentNames.delete(noCharacterStyle);
+  parentNames.delete(name);
+
+  /** Checks the same style identity and reserves available built-in labels. @param next - Proposed UI name. @returns Whether the proposed style name is valid. */
+  function isValidName(next: string): boolean {
+    return (
+      next === (style === defaultFormat ? noCharacterStyle : style.GetName()) ||
+      (nameEditable && !!next && !poolNames.has(next) && !doc.FindCharFormatByName(next))
+    );
+  }
+
+  /** Refreshes inherited effective values from a physical or virtual parent, retaining edits as an independent overlay. @param nextParent - Named draft parent. @param edits - Draft set items. @param reset - Items suppressed by Reset to Parent. @returns Owned UI input set. */
+  function createInput(
+    nextParent: string,
+    edits?: SfxItemSet,
+    reset?: ReadonlySet<number>,
+  ): SfxItemSet {
+    const input = new SfxItemSet(doc.GetAttrPool(), [
+      ...WRITER_CHARACTER_WHICH_RANGES,
+      [SID_ATTR_BORDER_INNER, SID_ATTR_BORDER_INNER],
+    ]);
+    const inherited =
+      style === defaultFormat
+        ? undefined
+        : getStyleListPreviewItemSet(doc, Family.Char, nextParent || noCharacterStyle);
+    if (inherited) {
+      input.PutSet(inherited);
+      inherited.Dispose();
+    }
+    for (const item of style.GetAttrSet().entries()) if (!reset?.has(item.Which())) input.Put(item);
+    ConvertAttrCharToGen(input);
+    if (edits) input.PutSet(edits);
+    const border = new SvxBoxInfoItem(SID_ATTR_BORDER_INNER);
+    border.SetDist(true);
+    border.SetMinDist(true);
+    border.SetDefDist(28);
+    border.SetValid(SvxBoxInfoItemValidFlags.DISABLE);
+    input.Put(border, true);
+    return input;
+  }
+  return {
+    name,
+    nameEditable,
+    initialInput: createInput(parent && parent !== defaultFormat ? parent.GetName() : ""),
+    createInput,
+    parent: parent && parent !== defaultFormat ? parent.GetName() : "",
+    parentEditable,
+    parentNames: [...parentNames].sort(new Intl.Collator(doc.GetLocale()).compare),
+    isValidName,
+    /** Applies organizer and item deltas to the same named format, using the original format history. @param next - Accepted name. @param nextParent - Accepted parent label. @param edits - Owned dialog delta. @param reset - Direct WhichIds to clear. @returns Whether inputs were accepted. */
+    apply: (next, nextParent, edits, reset) => {
+      if (!canEdit() || !doc.GetCharFormats().includes(style) || !isValidName(next)) return false;
+      if (parentEditable && nextParent && !parentNames.has(nextParent)) return false;
+      const nextParentFormat = parentEditable ? resolve(nextParent) : undefined;
+      if (
+        nextParentFormat &&
+        nextParentFormat !== style.DerivedFrom() &&
+        !style.SetDerivedFrom(nextParentFormat)
+      )
+        return false;
+      const undo = doc.GetUndoManager();
+      if (nameEditable && next !== style.GetName()) RenameFormat(doc, style, next);
+      edits.ClearItem(SID_ATTR_BORDER_INNER);
+      ConvertAttrGenToChar(edits, style.GetAttrSet());
+      const changed = [...edits.entries()].some(
+        /** Uses original direct values when checking whether a dialog edit changes the owner. @param item - Edited value. @returns Whether the style needs the item. */
+        (item) => !style.GetAttrSet().GetItemIfSet(item.Which(), false)?.equals(item),
+      );
+      if (changed || reset.size > 0) {
+        undo.StartUndo("Change Style Attributes");
+        try {
+          ResetAttrAtFormat(
+            doc,
+            [...reset].filter(
+              /** Resets inherited items unless they were subsequently edited. @param which - Candidate WhichId. @returns Admission. */
+              (which) => edits.GetItemState(which, false) !== SfxItemState.SET,
+            ),
+            style,
+          );
+          if (changed) doc.ChgFormat(style, edits);
+        } finally {
+          undo.EndUndo();
+        }
+      }
+      doc.GetDocumentStateManager().SetModified();
+      return true;
+    },
+  };
 }
 
 /** Reads the Pseudo style family's native template input. @param document - Current owner. @param name - Named list style selected in the paragraph dialog. @returns Independent native item set for the style editor. */

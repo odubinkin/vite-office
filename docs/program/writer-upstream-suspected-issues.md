@@ -6895,3 +6895,15 @@ this behavior in both list modes.
 
 - [Original style activation and mouse modifier handlers](../../vendor/libreoffice-reference/sfx2/source/dialog/StyleList.cxx#L1795)
 - [Original paragraph style application flags](../../vendor/libreoffice-reference/sw/source/uibase/app/docst.cxx#L1346)
+
+### WRITER-812 — Changing a style parent has no separate undo action
+
+The style sheet's SetParent changes the real format derivation and broadcasts
+a style-sheet modification. Unlike a rename or an attribute reset, that path
+does not append an undo action for the previous parent. Writer's named
+character style editor preserves this behavior when it applies the General
+page.
+
+- [Original style-sheet parent exchange](../../vendor/libreoffice-reference/sw/source/uibase/app/docstyle.cxx#L1601)
+- [Original name undo registration](../../vendor/libreoffice-reference/sw/source/core/doc/docfmt.cxx#L1972)
+- [Original attribute reset history](../../vendor/libreoffice-reference/sw/source/core/doc/docfmt.cxx#L519)

@@ -1,4 +1,5 @@
 /** @fileoverview Native generic format-create history and consumed paragraph subtype from SwUndoFmt.cxx. Frame factory/delete/broadcast and full undo identity/localization contracts remain unported. */
+import { RenameFormat } from "../doc/docfmt";
 import { SfxItemSet } from "../../../../svl/source/items/itemset";
 import type { SwDoc } from "../doc/doc";
 import type { SwFormat } from "../attr/format";
@@ -206,5 +207,38 @@ export class SwUndoNumruleRename extends SwUndo {
   protected override RedoImpl(unused: SwUndoRedoContext): void {
     void unused;
     this.document.RenameNumRule(this.previous, this.next);
+  }
+}
+
+/** Original name-based undo for a character style rename. */
+export class SwUndoRenameCharFormat extends SwUndo {
+  /** Retains original names and their document. @param previous - Old name. @param next - New name. @param document - Writer owner. @returns Action. */
+  constructor(
+    private readonly previous: string,
+    private readonly next: string,
+    private readonly document: SwDoc,
+  ) {
+    super("Rename character style: $1 $2 $3");
+  }
+
+  /** Projects the original rename comment arguments. @returns History rewriter. */
+  protected override GetRewriter(): SwRewriter {
+    const rewriter = new SwRewriter();
+    rewriter.AddRule(SwUndoArg.UndoArg1, this.previous);
+    rewriter.AddRule(SwUndoArg.UndoArg2, "→");
+    rewriter.AddRule(SwUndoArg.UndoArg3, this.next);
+    return rewriter;
+  }
+
+  /** Restores the old name on the native character style. @returns Nothing. */
+  protected override UndoImpl(): void {
+    const style = this.document.FindCharFormatByName(this.next);
+    if (style) RenameFormat(this.document, style, this.previous, true);
+  }
+
+  /** Restores the new name on the native character style. @returns Nothing. */
+  protected override RedoImpl(): void {
+    const style = this.document.FindCharFormatByName(this.previous);
+    if (style) RenameFormat(this.document, style, this.next, true);
   }
 }

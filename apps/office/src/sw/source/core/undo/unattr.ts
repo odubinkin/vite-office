@@ -767,6 +767,49 @@ export class SwUndoFormatAttr extends SfxUndoAction<SwUndoRedoContext> {
   }
 }
 
+/** Native ResetAttrAtFormat history retains the direct attributes and exact format owner. */
+export class SwUndoFormatResetAttr extends SwUndo {
+  private readonly original: SfxItemSet;
+
+  /** Captures only direct attributes that the reset will clear. @param format - Actual style owner. @param ids - WhichIds to reset. @returns Undo action. */
+  constructor(
+    private readonly format: SwFormat,
+    ids: readonly number[],
+  ) {
+    super("Reset Style Attributes");
+    const attributes = format.GetAttrSet();
+    this.original = new SfxItemSet(attributes.GetPool(), attributes.GetRanges());
+    for (const which of ids) {
+      const item = attributes.GetItemIfSet(which, false);
+      if (item) this.original.Put(item);
+    }
+  }
+
+  /** Releases the old native item set. @returns Nothing. */
+  public override Dispose(): void {
+    this.original.Dispose();
+  }
+
+  /** Restores the original direct style attributes. @returns Nothing. */
+  protected override UndoImpl(): void {
+    this.format.SetFormatAttrSet(this.original);
+    this.broadcastStyleChange();
+  }
+
+  /** Clears exactly the same old direct attributes. @returns Nothing. */
+  protected override RedoImpl(): void {
+    for (const item of this.original.entries()) this.format.ResetFormatAttr(item.Which());
+    this.broadcastStyleChange();
+  }
+
+  /** Refreshes style lists and their document clients. @returns Nothing. */
+  private broadcastStyleChange(): void {
+    this.format
+      .GetDoc()
+      .NotifyModelChange({ kind: "format-inheritance-changed", formatId: this.format.GetName() });
+  }
+}
+
 /** Original format notification helper owns the captured SwUndoFormatAttr until its old set is transferred. */
 export class SwUndoFormatAttrHelper extends SwClient {
   private m_pUndo: SwUndoFormatAttr | undefined;

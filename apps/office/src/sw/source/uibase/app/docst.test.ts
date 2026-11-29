@@ -11,11 +11,12 @@ import { createDocument } from "../../../../sfx2/source/doc/objsh";
 import { createWriterDocument } from "../../core/doc/doc";
 import { KEY_MOD1, KEY_SHIFT } from "../../../../vcl/keycodes";
 import { FontItalic } from "../../../../tools/inc/fontenum";
-import type { SvxPostureItem } from "../../../../editeng/source/items/textitem";
+import { SvxFontHeightItem, type SvxPostureItem } from "../../../../editeng/source/items/textitem";
 import { SfxItemSet } from "../../../../svl/source/items/itemset";
 import {
   RES_BREAK,
   RES_CHRATR_POSTURE,
+  RES_CHRATR_FONTSIZE,
   RES_PAGEDESC,
   RES_TXTATR_CHARFMT,
 } from "../../../inc/hintids";
@@ -827,4 +828,48 @@ it("uses the live format parent and prunes only hidden leaves from the style hie
   ]);
   expect(makeStyleListTree(doc, 2, names, true)[0]?.children).toHaveLength(2);
   expect(makeStyleListTree(doc, 2, ["Heading 1"], false)[0]?.name).toBe("Heading 1");
+});
+
+it("edits a named Character style without changing the cursor's style, with rename and item undo", /** Checks actual style identity, independent drafts, original rename history and resetting direct font size to the parent. @returns Completion. */ async () => {
+  const { owner, view, dispatch, shell } = fixture();
+  const doc = owner.GetDoc();
+  const parent = doc.MakeCharFormat("Character parent", doc.GetDfltCharFormat());
+  const named = doc.MakeCharFormat("Named character draft", doc.GetDfltCharFormat());
+  const dialogs = view.GetDialogController();
+  const command = dispatch.Execute(".uno:EditStyle", { Param: named.GetName(), Family: 1 });
+  const pending = dialogs.GetSnapshot();
+  expect(pending?.request.kind).toBe("character-style");
+  if (pending?.request.kind !== "character-style")
+    throw new Error("Character style dialog missing");
+  const template = pending.request.template;
+  const initial = template.initialInput;
+  const updates = new SfxItemSet(initial.GetPool(), initial.GetRanges());
+  updates.Put(new SvxFontHeightItem(520, 100, RES_CHRATR_FONTSIZE), true);
+  const draft = template.createInput("Character parent", updates);
+  expect(named.DerivedFrom()).toBe(doc.GetDfltCharFormat());
+  expect((draft.Get(RES_CHRATR_FONTSIZE) as SvxFontHeightItem).GetHeight()).toBe(520);
+  draft.Dispose();
+  expect(template.apply("Renamed character", "Character parent", updates, new Set())).toBe(true);
+  updates.Dispose();
+  expect(doc.FindCharFormatByName("Renamed character")).toBe(named);
+  expect(named.DerivedFrom()).toBe(parent);
+  expect((named.GetAttrSet().Get(RES_CHRATR_FONTSIZE) as SvxFontHeightItem).GetHeight()).toBe(520);
+  const empty = new SfxItemSet(initial.GetPool(), initial.GetRanges());
+  expect(
+    template.apply("Renamed character", "Character parent", empty, new Set([RES_CHRATR_FONTSIZE])),
+  ).toBe(true);
+  empty.Dispose();
+  expect(named.GetAttrSet().GetItemIfSet(RES_CHRATR_FONTSIZE, false)).toBeFalsy();
+  dialogs.Cancel(pending.id);
+  if (command.status === "executed") await command.value;
+  expect(named.GetName()).toBe("Renamed character");
+  expect(shell.Undo()).toBe(true);
+  expect((named.GetAttrSet().Get(RES_CHRATR_FONTSIZE) as SvxFontHeightItem).GetHeight()).toBe(520);
+  expect(shell.Undo()).toBe(true);
+  expect(named.GetAttrSet().GetItemIfSet(RES_CHRATR_FONTSIZE, false)).toBeFalsy();
+  expect(shell.Undo()).toBe(true);
+  expect(doc.FindCharFormatByName("Named character draft")).toBe(named);
+  expect(named.DerivedFrom()).toBe(parent);
+  expect(shell.Redo()).toBe(true);
+  expect(doc.FindCharFormatByName("Renamed character")).toBe(named);
 });

@@ -79,6 +79,27 @@ export interface WriterListStyleTemplateRequest {
   readonly isValidName: (name: string) => boolean;
   readonly apply: (name: string, items?: SfxItemSet) => boolean;
 }
+/** Named Character style template and its native item-set exchange. */
+export interface WriterCharacterStyleTemplateRequest {
+  readonly name: string;
+  readonly nameEditable: boolean;
+  readonly initialInput: SfxItemSet;
+  readonly parent: string;
+  readonly parentEditable: boolean;
+  readonly parentNames: readonly string[];
+  readonly isValidName: (name: string) => boolean;
+  readonly createInput: (
+    parent: string,
+    edits?: SfxItemSet,
+    reset?: ReadonlySet<number>,
+  ) => SfxItemSet;
+  readonly apply: (
+    name: string,
+    parent: string,
+    edits: SfxItemSet,
+    reset: ReadonlySet<number>,
+  ) => boolean;
+}
 /** Paragraph dialog request initialized by the text shell. */
 export interface WriterParagraphDialogRequest {
   readonly commandUrl: string;
@@ -128,6 +149,11 @@ export type WriterDialogRequest =
   | Readonly<{ kind: "list-style"; commandUrl: string; template: WriterListStyleTemplateRequest }>
   | WriterPageDialogRequest
   | WriterParagraphDialogRequest
+  | Readonly<{
+      kind: "character-style";
+      commandUrl: string;
+      template: WriterCharacterStyleTemplateRequest;
+    }>
   | Readonly<{ kind: "delete-comments"; commandUrl: string; author?: string }>
   | Readonly<{
       kind: "character";
@@ -306,6 +332,14 @@ export class WriterDialogController {
     return completion.kind === "accepted"
       ? (completion.result as WriterParagraphDialogResult)
       : undefined;
+  }
+
+  /** Opens a named Char template independently of the editing selection. @param commandUrl - Original EditStyle command. @param template - Native dialog exchange. @returns Dialog lifetime. */
+  public async RequestCharacterStyleDialog(
+    commandUrl: string,
+    template: WriterCharacterStyleTemplateRequest,
+  ): Promise<void> {
+    await this.controller.Request({ kind: "character-style", commandUrl, template });
   }
 
   /** Requests the original Writer Character dialog. @param commandUrl - Original slot. @param input - Borrowed native attributes. @param mode - Writer dialog mode. @param initialPage - Original tab ID, if supplied. @returns Owned output item set on acceptance. */
