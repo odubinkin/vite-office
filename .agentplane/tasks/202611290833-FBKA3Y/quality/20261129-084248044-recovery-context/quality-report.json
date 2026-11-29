@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202611290833-FBKA3Y",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-11-29T08:42:48.044Z",
+  "verdict": "pass",
+  "summary": "Native Calc ranked and color conditions are connected to both filter surfaces and the workbook query.",
+  "evaluated_sha": "c2c59234998c2c98d764db6ccc13a3e26a5a0217",
+  "blueprint_digest": "be7b3fbb411254ff63ebabdf6a204a438bbd18845c247703d9a03ad1321a72cd",
+  "findings": [
+    "Verified inclusive ranks, repeated active-color behavior, styled empty cells, conditional and direct colors, query Undo and ODS persistence."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202611290833-FBKA3Y/README.md",
+    "44 affected Calc scenarios, Office types, dependency and file-size checks, Calc inventory and scoped source provenance"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}

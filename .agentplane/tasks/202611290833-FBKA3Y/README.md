@@ -4,7 +4,7 @@ title: "Connect Calc ranked and color filter criteria"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 7
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -19,11 +19,27 @@ plan_approval:
   updated_by: "ORCHESTRATOR"
   note: null
 verification:
-  state: "pending"
-  updated_at: null
-  updated_by: null
-  note: null
+  state: "ok"
+  updated_at: "2026-11-29T08:42:35.296Z"
+  updated_by: "CODER"
+  note: "44 affected Calc tests in 10 files plus Office types, formatting, scoped lint and JSDoc, dependencies, file size, routing, Calc inventory and scoped provenance passed."
   attempts: 0
+quality_review:
+  state: "pass"
+  updated_at: "2026-11-29T08:42:48.044Z"
+  updated_by: "EVALUATOR"
+  note: "Native Calc ranked and color conditions are connected to both filter surfaces and the workbook query."
+  evaluated_sha: "c2c59234998c2c98d764db6ccc13a3e26a5a0217"
+  blueprint_digest: "be7b3fbb411254ff63ebabdf6a204a438bbd18845c247703d9a03ad1321a72cd"
+  evidence_refs:
+    - ".agentplane/tasks/202611290833-FBKA3Y/README.md"
+    - ".agentplane/tasks/202611290833-FBKA3Y/quality/20261129-084248044-recovery-context/quality-report.json"
+    - ".agentplane/tasks/202611290833-FBKA3Y/quality/20261129-084248044-recovery-context/evaluator-prompt.md"
+    - ".agentplane/tasks/202611290833-FBKA3Y/quality/20261129-084248044-recovery-context/evaluator-opinion.md"
+    - ".agentplane/tasks/202611290833-FBKA3Y/blueprint/resolved-snapshot.json"
+    - "44 affected Calc scenarios, Office types, dependency and file-size checks, Calc inventory and scoped source provenance"
+  findings:
+    - "Verified inclusive ranks, repeated active-color behavior, styled empty cells, conditional and direct colors, query Undo and ODS persistence."
 commit: null
 comments:
   -
@@ -37,8 +53,14 @@ events:
     from: "TODO"
     to: "DOING"
     note: "Start: activate original Calc rank and filter color criteria in the grid popup and Standard Filter."
+  -
+    type: "verify"
+    at: "2026-11-29T08:42:35.296Z"
+    author: "CODER"
+    state: "ok"
+    note: "44 affected Calc tests in 10 files plus Office types, formatting, scoped lint and JSDoc, dependencies, file size, routing, Calc inventory and scoped provenance passed."
 doc_version: 3
-doc_updated_at: "2026-11-29T08:42:32.272Z"
+doc_updated_at: "2026-11-29T08:42:35.354Z"
 doc_updated_by: "CODER"
 description: "Apply original ranked and text/background color predicates through native query history. Enable Top/Bottom 10 and Filter by Color in the AutoFilter popup and ranked and color controls in the Standard Filter dialog. Preserve ODS descriptors and verify affected modules only."
 sections:
@@ -51,6 +73,36 @@ sections:
   Verify Steps: "Confirm pinned table3, table5, queryevaluator and gridwin source. Verify top/bottom rank thresholds and ties, percentages including pinned bottom boundary, direct and conditional colors, automatic/no fill, color toggle, Standard Filter reopen, history and ODS. Run only affected cases with one worker and Office types, scoped ESLint/format/JSDoc, dependencies, file size, routing, Calc inventory and scoped provenance."
   Verification: |-
     <!-- BEGIN VERIFICATION RESULTS -->
+    ### 2026-11-29T08:42:35.296Z — VERIFY — ok
+
+    By: CODER
+
+    Note: 44 affected Calc tests in 10 files plus Office types, formatting, scoped lint and JSDoc, dependencies, file size, routing, Calc inventory and scoped provenance passed.
+    Attempts: 0
+
+    VerifyStepsRef: doc_version=3, doc_updated_at=2026-11-29T08:42:32.272Z, excerpt_hash=sha256:2ea0af9a8a11688650708a0bdd597616ab712a348eee4bd8182ee72d6eec8fec
+
+    Details:
+
+    BlueprintSnapshotRef:
+    - state: current
+    - path: /Users/odubinkin/Projects/vite-office-calc/.agentplane/tasks/202611290833-FBKA3Y/blueprint/resolved-snapshot.json
+    - old_digest: be7b3fbb411254ff63ebabdf6a204a438bbd18845c247703d9a03ad1321a72cd
+    - current_digest: be7b3fbb411254ff63ebabdf6a204a438bbd18845c247703d9a03ad1321a72cd
+    - route_changed: no
+    - safe_command: agentplane blueprint snapshot 202611290833-FBKA3Y
+
+    DecisionContextRef:
+    - operator_action: run_exact_argv
+    - can_execute_now: true
+    - safe_command: agentplane task verify-show 202611290833-FBKA3Y
+    - diagnostic_command: none
+    - source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+    - freshness: route=computed_local remote=remote_skipped
+    - repeat_allowed: false
+    - repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+    - risks: none
+
     <!-- END VERIFICATION RESULTS -->
   Rollback Plan: |-
     - Revert task-related commit(s).
@@ -87,6 +139,36 @@ Confirm pinned table3, table5, queryevaluator and gridwin source. Verify top/bot
 ## Verification
 
 <!-- BEGIN VERIFICATION RESULTS -->
+### 2026-11-29T08:42:35.296Z — VERIFY — ok
+
+By: CODER
+
+Note: 44 affected Calc tests in 10 files plus Office types, formatting, scoped lint and JSDoc, dependencies, file size, routing, Calc inventory and scoped provenance passed.
+Attempts: 0
+
+VerifyStepsRef: doc_version=3, doc_updated_at=2026-11-29T08:42:32.272Z, excerpt_hash=sha256:2ea0af9a8a11688650708a0bdd597616ab712a348eee4bd8182ee72d6eec8fec
+
+Details:
+
+BlueprintSnapshotRef:
+- state: current
+- path: /Users/odubinkin/Projects/vite-office-calc/.agentplane/tasks/202611290833-FBKA3Y/blueprint/resolved-snapshot.json
+- old_digest: be7b3fbb411254ff63ebabdf6a204a438bbd18845c247703d9a03ad1321a72cd
+- current_digest: be7b3fbb411254ff63ebabdf6a204a438bbd18845c247703d9a03ad1321a72cd
+- route_changed: no
+- safe_command: agentplane blueprint snapshot 202611290833-FBKA3Y
+
+DecisionContextRef:
+- operator_action: run_exact_argv
+- can_execute_now: true
+- safe_command: agentplane task verify-show 202611290833-FBKA3Y
+- diagnostic_command: none
+- source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+- freshness: route=computed_local remote=remote_skipped
+- repeat_allowed: false
+- repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+- risks: none
+
 <!-- END VERIFICATION RESULTS -->
 
 ## Rollback Plan
