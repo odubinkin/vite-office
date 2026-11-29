@@ -4,7 +4,7 @@ title: "Connect Calc Standard Filter Copy Results destination and query history"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 7
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -19,11 +19,27 @@ plan_approval:
   updated_by: "ORCHESTRATOR"
   note: null
 verification:
-  state: "pending"
-  updated_at: null
-  updated_by: null
-  note: null
+  state: "ok"
+  updated_at: "2026-11-29T09:17:38.583Z"
+  updated_by: "CODER"
+  note: "86 affected Calc tests in 10 files with one worker plus Office types, formatting, scoped ESLint and JSDoc, dependencies, file size, routing, Calc inventory and scoped provenance passed. CALC-917 and CALC-918 are covered in isolated fixtures."
   attempts: 0
+quality_review:
+  state: "pass"
+  updated_at: "2026-11-29T09:17:53.867Z"
+  updated_by: "EVALUATOR"
+  note: "The Standard Filter modeless child can copy represented fixed-range query results through original workbook cell and descriptor owners."
+  evaluated_sha: "79378eeb4a26630b7248d5ccde0e590817f3cdf5"
+  blueprint_digest: "c073371389c2acf2cbb2e4028f112a7e18fba4291addb3f6859c8f0faae41e2c"
+  evidence_refs:
+    - ".agentplane/tasks/202611290900-0PYXF5/README.md"
+    - ".agentplane/tasks/202611290900-0PYXF5/quality/20261129-091753867-recovery-context/quality-report.json"
+    - ".agentplane/tasks/202611290900-0PYXF5/quality/20261129-091753867-recovery-context/evaluator-prompt.md"
+    - ".agentplane/tasks/202611290900-0PYXF5/quality/20261129-091753867-recovery-context/evaluator-opinion.md"
+    - ".agentplane/tasks/202611290900-0PYXF5/blueprint/resolved-snapshot.json"
+    - "86 affected Calc cases in 10 files and successful Office type, static, registry and source provenance checks"
+  findings:
+    - "Verified same-sheet and cross-sheet output, formulas, formatting, named and picked ranges, persistence, Undo and Redo, and isolated tests for the two pinned anomalies."
 commit: null
 comments:
   -
@@ -37,8 +53,14 @@ events:
     from: "TODO"
     to: "DOING"
     note: "Start: connect original Standard Filter output address, query operation and copied destination history."
+  -
+    type: "verify"
+    at: "2026-11-29T09:17:38.583Z"
+    author: "CODER"
+    state: "ok"
+    note: "86 affected Calc tests in 10 files with one worker plus Office types, formatting, scoped ESLint and JSDoc, dependencies, file size, routing, Calc inventory and scoped provenance passed. CALC-917 and CALC-918 are covered in isolated fixtures."
 doc_version: 3
-doc_updated_at: "2026-11-29T09:17:30.426Z"
+doc_updated_at: "2026-11-29T09:17:38.691Z"
 doc_updated_by: "CODER"
 description: "Bind native Standard Filter destination address and picker, original source cursor restoration and copied row QueryOperation using represented Calc cell/range owners. Cover same-sheet and cross-sheet results, destination attributes and named range state, persistence and Undo. Verify affected modules only."
 sections:
@@ -51,6 +73,36 @@ sections:
   Verify Steps: "Compare pinned QueryOperation, table2/table3, filtdlg/foptmgr, undo and native Standard Filter copy result tests. Test same-sheet and next-sheet results, names and reference picking, header, relative formula and formatting transport, named destination and existing output clearing, persistent query and Undo/Redo. Run affected modules only with one worker plus Office types, scoped lint/format/JSDoc, dependencies, size, routing, Calc parity inventory and provenance."
   Verification: |-
     <!-- BEGIN VERIFICATION RESULTS -->
+    ### 2026-11-29T09:17:38.583Z — VERIFY — ok
+
+    By: CODER
+
+    Note: 86 affected Calc tests in 10 files with one worker plus Office types, formatting, scoped ESLint and JSDoc, dependencies, file size, routing, Calc inventory and scoped provenance passed. CALC-917 and CALC-918 are covered in isolated fixtures.
+    Attempts: 0
+
+    VerifyStepsRef: doc_version=3, doc_updated_at=2026-11-29T09:17:30.426Z, excerpt_hash=sha256:42fce07b3a51ab5aad8c48a0b0be58d08f3963df9e0ac2b25ef3d023d65145b7
+
+    Details:
+
+    BlueprintSnapshotRef:
+    - state: current
+    - path: /Users/odubinkin/Projects/vite-office-calc/.agentplane/tasks/202611290900-0PYXF5/blueprint/resolved-snapshot.json
+    - old_digest: c073371389c2acf2cbb2e4028f112a7e18fba4291addb3f6859c8f0faae41e2c
+    - current_digest: c073371389c2acf2cbb2e4028f112a7e18fba4291addb3f6859c8f0faae41e2c
+    - route_changed: no
+    - safe_command: agentplane blueprint snapshot 202611290900-0PYXF5
+
+    DecisionContextRef:
+    - operator_action: run_exact_argv
+    - can_execute_now: true
+    - safe_command: agentplane task verify-show 202611290900-0PYXF5
+    - diagnostic_command: none
+    - source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+    - freshness: route=computed_local remote=remote_skipped
+    - repeat_allowed: false
+    - repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+    - risks: none
+
     <!-- END VERIFICATION RESULTS -->
   Rollback Plan: |-
     - Revert task-related commit(s).
@@ -87,6 +139,36 @@ Compare pinned QueryOperation, table2/table3, filtdlg/foptmgr, undo and native S
 ## Verification
 
 <!-- BEGIN VERIFICATION RESULTS -->
+### 2026-11-29T09:17:38.583Z — VERIFY — ok
+
+By: CODER
+
+Note: 86 affected Calc tests in 10 files with one worker plus Office types, formatting, scoped ESLint and JSDoc, dependencies, file size, routing, Calc inventory and scoped provenance passed. CALC-917 and CALC-918 are covered in isolated fixtures.
+Attempts: 0
+
+VerifyStepsRef: doc_version=3, doc_updated_at=2026-11-29T09:17:30.426Z, excerpt_hash=sha256:42fce07b3a51ab5aad8c48a0b0be58d08f3963df9e0ac2b25ef3d023d65145b7
+
+Details:
+
+BlueprintSnapshotRef:
+- state: current
+- path: /Users/odubinkin/Projects/vite-office-calc/.agentplane/tasks/202611290900-0PYXF5/blueprint/resolved-snapshot.json
+- old_digest: c073371389c2acf2cbb2e4028f112a7e18fba4291addb3f6859c8f0faae41e2c
+- current_digest: c073371389c2acf2cbb2e4028f112a7e18fba4291addb3f6859c8f0faae41e2c
+- route_changed: no
+- safe_command: agentplane blueprint snapshot 202611290900-0PYXF5
+
+DecisionContextRef:
+- operator_action: run_exact_argv
+- can_execute_now: true
+- safe_command: agentplane task verify-show 202611290900-0PYXF5
+- diagnostic_command: none
+- source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+- freshness: route=computed_local remote=remote_skipped
+- repeat_allowed: false
+- repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+- risks: none
+
 <!-- END VERIFICATION RESULTS -->
 
 ## Rollback Plan
