@@ -107,7 +107,6 @@ const getNoDialog =
    * Handles the Writer browser operation.
    * @returns Operation result.
    */ (): WriterFileDialogKind | undefined => undefined;
-
 /** Projects one Writer view through browser presenters. @param props - Active view selection. @returns Writer workspace. */
 export function WriterWorkbench({
   isActive,
@@ -686,6 +685,7 @@ export function WriterWorkbench({
         stylesSidebar={
           <WriterStylesPanel
             view={view}
+            isActive={isActive}
             paragraphNames={snapshot.paragraphStyleNames}
             commandSource={commandSource}
             focusDocument={focusDocument}

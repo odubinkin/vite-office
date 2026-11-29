@@ -2,6 +2,7 @@
 import { SvxProtectItem } from "../../../../editeng/source/items/frmitems";
 import { RES_PROTECT } from "../../../inc/hintids";
 import { assert, expect, it } from "vitest";
+import { KEY_MOD1 } from "../../../../vcl/keycodes";
 import { SfxStyleFamily } from "../../../../svl/inc/style-values";
 import { createWriterDocumentSession } from "../../../browser/composition/writer-module";
 import {
@@ -139,6 +140,53 @@ it("keeps protected table text unchanged when applying a style", /** Exercises t
     }
   } finally {
     protect.Dispose();
+    session.Close();
+  }
+});
+
+it("consumes requests to focus Styles once and independently for each view", /** Checks request ownership across repeated command dispatch and another Writer frame. @returns Nothing. */ () => {
+  const first = createWriterDocumentSession();
+  const second = createWriterDocumentSession();
+  try {
+    const firstView = first.view;
+    const secondView = second.view;
+    expect(firstView.TakeStylesFocusRequest(firstView.GetStylesFocusRequest())).toBe(false);
+    firstView.Execute(ids.manageStyles);
+    const request = firstView.GetStylesFocusRequest();
+    expect(secondView.TakeStylesFocusRequest(request)).toBe(false);
+    expect(firstView.TakeStylesFocusRequest(request)).toBe(true);
+    expect(firstView.TakeStylesFocusRequest(request)).toBe(false);
+    firstView.Execute(ids.styleApply);
+    expect(firstView.TakeStylesFocusRequest(request)).toBe(false);
+    expect(firstView.TakeStylesFocusRequest(firstView.GetStylesFocusRequest())).toBe(true);
+    expect(secondView.GetStylesFocusRequest()).toBe(0);
+  } finally {
+    second.Close();
+    first.Close();
+  }
+});
+
+it("applies the real StyleApply KeyModifier full-character reset with one Undo", /** Distinguishes ordinary exact resets from the modifier's partial-character reset. @returns Nothing. */ () => {
+  const session = createWriterDocumentSession();
+  const { view } = session;
+  const shell = view.GetWrtShell();
+  const node = shell.GetActiveParagraph();
+  try {
+    node.SetText("Writer direct style");
+    node.ToggleTextRangeFormat(2, 7, "italic");
+    expect(view.Execute(getWriterParagraphStyleCommandId("heading-1")).status).toBe("executed");
+    expect(node.GetTextRangeFormatState(2, 7, "italic")).toBe("on");
+    expect(
+      view.Execute(ids.styleApply, {
+        Style: "Standard",
+        FamilyName: "ParagraphStyles",
+        KeyModifier: KEY_MOD1,
+      }),
+    ).toMatchObject({ value: SfxStyleFamily.Para });
+    expect(node.GetTextRangeFormatState(2, 7, "italic")).toBe("off");
+    expect(shell.Undo()).toBe(true);
+    expect(node.GetTextRangeFormatState(2, 7, "italic")).toBe("on");
+  } finally {
     session.Close();
   }
 });

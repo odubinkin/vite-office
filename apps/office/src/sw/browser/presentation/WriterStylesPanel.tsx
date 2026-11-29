@@ -1,11 +1,13 @@
 /** @fileoverview Presents the implemented Writer families of the native StyleListDeck. */
-import { useRef, useState, type KeyboardEvent } from "react";
+import { useContext, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { FilePlus, ListOrdered, Pilcrow, RectangleHorizontal, RefreshCw } from "lucide-react";
 import { useBrowserLocalization } from "../../../framework/browser/localization/browser-localization-context";
 import {
   useBrowserCommandState,
   type BrowserCommandSurfaceProps,
 } from "../../../framework/browser/presentation/command-surface";
+import { SidebarFocusContext } from "../../../sfx2/browser/presentation/SidebarFocusManager";
+import { KEY_SHIFT, KEY_MOD1, KEY_MOD2 } from "../../../vcl/keycodes";
 import { SfxStyleFamily as Family } from "../../../svl/inc/style-values";
 import { SwGetPoolIdFromName as Pool } from "../../inc/SwGetPoolIdFromName";
 import { GetParagraphListStyleNames } from "../../source/core/doc/poolfmt-num";
@@ -47,15 +49,23 @@ const families = [
 /** Binds the style lists to native family state and original StyleApply arguments. @param props - View and command bindings. @returns Writer's Styles deck content. */
 export function WriterStylesPanel({
   view,
+  isActive,
   paragraphNames,
   commandSource,
   focusDocument,
 }: Pick<BrowserCommandSurfaceProps, "commandSource"> & {
   readonly view: SwView;
+  readonly isActive: boolean;
   readonly paragraphNames: readonly string[];
   readonly focusDocument: () => void;
 }): React.JSX.Element {
+  const panel = useRef<HTMLDivElement>(null);
+  const familyButton = useRef<HTMLButtonElement>(null);
   const list = useRef<HTMLSelectElement>(null);
+  const listModifier = useRef(0);
+  const focusManager = useContext(SidebarFocusContext);
+  const focusRequest = view.GetStylesFocusRequest();
+  const deckOpen = view.GetSidebarDeck().open;
   const [selection, setSelection] = useState<{ family: Family; current: string; name: string }>();
   const localization = useBrowserLocalization();
   const doc = view.GetDocShell().GetDoc();
@@ -97,6 +107,27 @@ export function WriterStylesPanel({
   const selected = names.has(highlighted) ? highlighted : "";
   const writable = !shell.GetViewOptions().IsReadonly() && !shell.HasReadonlyTableSelection();
 
+  useLayoutEffect(
+    /** Registers the native titleless panel entry before processing a ShowPanel request. @returns Panel cleanup. */ () => {
+      const element = panel.current;
+      if (!element || !focusManager) return;
+      return focusManager.RegisterPanel({
+        element,
+        /** Enters the selected style family in the titleless panel. @returns Nothing. */
+        focusContent: () => familyButton.current?.focus(),
+      });
+    },
+    [focusManager],
+  );
+
+  useLayoutEffect(
+    /** Focuses the reopened panel only for this active Writer view. @returns Nothing. */ () => {
+      if (isActive && deckOpen && focusManager && view.TakeStylesFocusRequest(focusRequest))
+        focusManager.GrabFocusPanel();
+    },
+    [view, focusRequest, focusManager, isActive, deckOpen],
+  );
+
   /** Runs the original named family request for the selected row. @param name - Selected UI label. @returns Nothing. */
   function apply(name: string): void {
     if (
@@ -110,24 +141,49 @@ export function WriterStylesPanel({
     commandSource.Execute(commands.styleApply, {
       Style: SwStyleNameMapper.FillProgName(name, family.pool),
       FamilyName: family.uno,
+      ...(listModifier.current ? { KeyModifier: listModifier.current } : {}),
     });
+    focusDocument();
   }
 
-  /** Activates a style by keyboard and returns Escape to the document. @param event - List key event. @returns Nothing. */
+  /** Activates a style by keyboard. @param event - List key event. @returns Nothing. */
   function handleListKey(event: KeyboardEvent<HTMLSelectElement>): void {
     if (event.key === "Enter") {
       event.preventDefault();
       apply(event.currentTarget.value);
-    } else if (event.key === "Escape") {
-      event.preventDefault();
-      focusDocument();
     }
   }
 
+  /** Leaves titleless panel content for its deck activation rail. @param event - Descendant key event. @returns Nothing. */
+  function handlePanelKey(event: KeyboardEvent<HTMLDivElement>): void {
+    if (event.defaultPrevented || event.key !== "Escape") return;
+    event.preventDefault();
+    if (focusManager) focusManager.FocusButton();
+    else focusDocument();
+  }
+
+  /** Travels among enabled style toolbar buttons without dispatching a style. @param event - Native toolbar navigation key. @returns Nothing. */
+  function handleToolbarKey(event: KeyboardEvent<HTMLDivElement>): void {
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    const buttons = [
+      ...event.currentTarget.querySelectorAll<HTMLButtonElement>("button:not(:disabled)"),
+    ];
+    const index = buttons.indexOf(event.target as HTMLButtonElement);
+    if (index < 0) return;
+    event.preventDefault();
+    const direction = event.key === "ArrowLeft" ? -1 : 1;
+    buttons[(index + direction + buttons.length) % buttons.length]?.focus();
+  }
+
   return (
-    <div className="grid gap-2 py-2">
+    <div className="grid gap-2 py-2" ref={panel} onKeyDown={handlePanelKey}>
       <div className="flex justify-between border-b border-slate-200 pb-1">
-        <div className="flex" role="toolbar" aria-label="Style families">
+        <div
+          className="flex"
+          role="toolbar"
+          aria-label="Style families"
+          onKeyDown={handleToolbarKey}
+        >
           {families.map(
             /** Renders an original available family in source order. @param entry - Family definition. @returns Family button. */
             (entry) => {
@@ -139,6 +195,8 @@ export function WriterStylesPanel({
                   type="button"
                   aria-label={label}
                   aria-pressed={active}
+                  ref={active ? familyButton : undefined}
+                  tabIndex={active ? 0 : -1}
                   disabled={!states[entry.id].enabled}
                   onClick={
                     /** Selects a family or enters its current list. @returns Nothing. */ () => {
@@ -159,7 +217,12 @@ export function WriterStylesPanel({
           )}
         </div>
         {family.id === Family.Para && (
-          <div className="flex" role="toolbar" aria-label="Style actions">
+          <div
+            className="flex"
+            role="toolbar"
+            aria-label="Style actions"
+            onKeyDown={handleToolbarKey}
+          >
             {(
               [
                 [commands.styleNewByExample, newStyleState, FilePlus],
@@ -201,8 +264,17 @@ export function WriterStylesPanel({
           /** Selects a row without applying it. @param event - List selection. @returns Nothing. */
           (event) => setSelection({ family: family.id, current, name: event.currentTarget.value })
         }
+        onMouseDown={
+          /** Captures the original list mouse modifier for row activation. @param event - Mouse press. @returns Nothing. */
+          (event) => {
+            listModifier.current =
+              (event.shiftKey ? KEY_SHIFT : 0) |
+              (event.ctrlKey || event.metaKey ? KEY_MOD1 : 0) |
+              (event.altKey ? KEY_MOD2 : 0);
+          }
+        }
         onDoubleClick={
-          /** Activates the selected original style row. @param event - Double click. @returns Nothing. */
+          /** Activates the original selected row with the retained mouse modifier. @param event - Double click. @returns Nothing. */
           (event) => apply(event.currentTarget.value)
         }
         onKeyDown={handleListKey}

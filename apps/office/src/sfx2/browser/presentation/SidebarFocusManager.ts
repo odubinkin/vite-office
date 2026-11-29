@@ -1,10 +1,11 @@
 /** @fileoverview Owns the implemented Sidebar panel focus order and registration lifetime. */
 import { createContext } from "react";
 
-/** Supplies a mounted titled panel and its native expanded-title focus operation. */
+/** Supplies a mounted panel and its native focus entry point. */
 export interface SidebarFocusPanel {
   readonly element: HTMLElement;
-  readonly focusTitle: () => void;
+  readonly focusTitle?: () => void;
+  readonly focusContent?: () => void;
 }
 
 /** Adapts Sfx2 panel registration and indexed traversal to owned DOM controls. */
@@ -95,7 +96,18 @@ export class SidebarFocusManager {
       return;
     }
     this.openDeck();
-    panel.focusTitle();
+    this.FocusMountedPanel(panel);
+  }
+
+  /** Enters the first panel in an already open deck after a ShowPanel request. @returns Nothing. */
+  GrabFocusPanel(): void {
+    const panel = this.GetPanels()[0];
+    if (panel) this.FocusMountedPanel(panel);
+  }
+
+  /** Routes titleless panels directly to native content and scrolls their mounted owner into view. @param panel - Current mounted panel. @returns Nothing. */
+  private FocusMountedPanel(panel: SidebarFocusPanel): void {
+    (panel.focusTitle ?? panel.focusContent)?.();
     this.showPanel?.(panel.element);
   }
 

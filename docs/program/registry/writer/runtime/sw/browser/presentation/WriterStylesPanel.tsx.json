@@ -21,9 +21,11 @@
         "vendor/libreoffice-reference/officecfg/registry/data/org/openoffice/Office/UI/Sidebar.xcu#StyleListDeck",
         "vendor/libreoffice-reference/sfx2/uiconfig/ui/templatepanel.ui#id=\"flatview\"",
         "vendor/libreoffice-reference/sw/source/uibase/app/docst.cxx#case SID_STYLE_FAMILY3",
-        "apps/office/e2e/writer-sidebar-deck.spec.ts#opens the Styles deck from both original menus and applies paragraph and list styles"
+        "apps/office/e2e/writer-sidebar-deck.spec.ts#opens the Styles deck from both original menus and applies paragraph and list styles",
+        "apps/office/e2e/writer-sidebar-deck.spec.ts#opens and traverses the Styles panel by keyboard",
+        "vendor/libreoffice-reference/sfx2/source/dialog/StyleList.cxx#TreeListApplyHdl"
       ],
-      "justification": "Projects the native Styles sidebar for Writer paragraph, frame and list families. Uses original family state and StyleApply dispatch, and exposes the existing paragraph by-example commands.",
+      "justification": "Projects the native Styles sidebar for Writer paragraph, frame and list families. Uses original family state and StyleApply dispatch, and exposes the existing paragraph by-example commands. The titleless Styles panel uses native deck focus, restores document focus after row activation, and retains the last list mouse modifier.",
       "knownViolations": [],
       "localSymbols": [
         "WriterStylesPanel"

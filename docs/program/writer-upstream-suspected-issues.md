@@ -6787,3 +6787,22 @@ Styles sidebar uses the default option for its initial application as well.
 - [Original style application and orientation reset](../../vendor/libreoffice-reference/sw/source/core/doc/docfly.cxx#L643)
 - [Original redo calls](../../vendor/libreoffice-reference/sw/source/core/undo/undobj1.cxx#L624)
 - [Original false default](../../vendor/libreoffice-reference/sw/inc/doc.hxx#L659)
+
+### WRITER-804 — Styles list keyboard activation can reuse an earlier mouse modifier
+
+`StyleList::MousePressHdl` stores the last mouse modifier on the Styles
+list. The keyboard and mouse row activation paths share
+`StyleList::TreeListApplyHdl`, which forwards that stored modifier. The
+list's key handler handles Delete exclusively.
+Consequently, Enter can repeat the Ctrl form of a style application after a
+Ctrl mouse press even if Ctrl is no longer held. Writer's paragraph-style
+application uses that modifier to clear direct character and list formatting.
+
+The browser Styles panel retains the same mouse modifier during the panel's
+lifetime and sends it through the native request property. Chromium verifies
+a later Enter activation after the Ctrl application was undone. A compiled
+LibreOffice differential remains unverified.
+
+- [Native list activation and mouse handler](../../vendor/libreoffice-reference/sfx2/source/dialog/StyleList.cxx#L1784)
+- [Native list key handler](../../vendor/libreoffice-reference/sfx2/source/dialog/StyleList.cxx#L1679)
+- [Modifier-dependent Writer style application](../../vendor/libreoffice-reference/sw/source/uibase/app/docst.cxx#L1377)

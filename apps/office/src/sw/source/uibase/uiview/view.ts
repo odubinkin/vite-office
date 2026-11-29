@@ -74,6 +74,8 @@ export class SwView {
   private navigatorVisible = false;
   private sidebarDeck = { styles: false, open: true };
   private stylesFamily: SfxStyleFamily | undefined;
+  private stylesFocusRequest = 0;
+  private consumedStylesFocus = 0;
   private readonly search: SwViewSearch;
   private readonly postItMgr: SwPostItMgr;
   private readonly editWindow: SwEditWin;
@@ -450,8 +452,22 @@ export class SwView {
   /** Opens the native Styles deck even when the sidebar is hidden or collapsed. @returns Nothing. */
   public ShowStylesSidebar(): void {
     if (this.viewOptions.IsReadonly()) return;
-    this.SetSidebarDeck({ styles: true, open: true });
+    this.sidebarDeck = { styles: true, open: true };
+    this.stylesFocusRequest++;
     if (!this.IsSidebarVisible()) this.ToggleSidebar();
+    else this.Invalidate("view");
+  }
+
+  /** Returns the latest request for the native style panel to acquire focus. @returns View-local request number. */
+  public GetStylesFocusRequest(): number {
+    return this.stylesFocusRequest;
+  }
+
+  /** Acquires the outstanding request once after the Styles panel has mounted. @param request - Observed view request. @returns Whether this request should focus the panel. */
+  public TakeStylesFocusRequest(request: number): boolean {
+    if (request !== this.stylesFocusRequest || request <= this.consumedStylesFocus) return false;
+    this.consumedStylesFocus = request;
+    return true;
   }
 
   /** Reports native DesignerDialog admission for the current view. @returns Whether Styles may open by command. */

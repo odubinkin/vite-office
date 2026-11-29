@@ -61,6 +61,7 @@ test("opens the Styles deck from both original menus and applies paragraph and l
   await menubar.getByRole("menuitem", { name: "View", exact: true }).click();
   await page.getByRole("menu").getByRole("menuitem", { name: "Styles", exact: true }).click();
   const sidebar = page.getByRole("complementary", { name: "Writer styles sidebar" });
+  await expect(sidebar.getByRole("button", { name: "Paragraph Styles" })).toBeFocused();
   const paragraphs = sidebar.getByRole("listbox", { name: "Paragraph Styles" });
   await paragraphs.getByRole("option", { name: "Heading 1", exact: true }).dblclick();
   await expect(paragraphs).toHaveValue("Heading 1");
@@ -76,6 +77,7 @@ test("opens the Styles deck from both original menus and applies paragraph and l
     .getByRole("menuitem", { name: "Manage Styles", exact: true })
     .click();
   await expect(lists).toHaveValue("Numbering ABC");
+  await expect(sidebar.getByRole("button", { name: "List Styles" })).toBeFocused();
   await lists.getByRole("option", { name: "No List", exact: true }).dblclick();
   await expect(lists).toHaveValue("No List");
   await sidebar.getByRole("button", { name: "Paragraph Styles", exact: true }).click();
@@ -84,4 +86,102 @@ test("opens the Styles deck from both original menus and applies paragraph and l
   await expect(styleDialog).toBeVisible();
   await styleDialog.getByRole("button", { name: "Cancel", exact: true }).click();
   await expect(styleDialog).not.toBeVisible();
+});
+
+test("opens and traverses the Styles panel by keyboard and returns to the Writer document", /** Checks the F11, Enter, Escape and sidebar rail focus route. @param fixtures - Browser fixtures. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/writer");
+  const editor = page.getByLabel("Writer document body", { exact: true });
+  await page.getByRole("textbox", { name: "Writer document text" }).fill("Focus proof");
+  await page.getByRole("menuitem", { name: "View", exact: true }).click();
+  await page.getByRole("menuitemcheckbox", { name: "Sidebar", exact: true }).click();
+  await expect(page.getByRole("complementary", { name: "Writer properties sidebar" })).toHaveCount(
+    0,
+  );
+  await editor.press("F11");
+  const sidebar = page.getByRole("complementary", { name: "Writer styles sidebar" });
+  const paragraph = sidebar.getByRole("button", { name: "Paragraph Styles", exact: true });
+  const frame = sidebar.getByRole("button", { name: "Frame Styles", exact: true });
+  const listFamily = sidebar.getByRole("button", { name: "List Styles", exact: true });
+  const rail = sidebar.getByRole("button", { name: "Styles", exact: true });
+  const styles = sidebar.getByRole("listbox", { name: "Paragraph Styles" });
+  await expect(paragraph).toBeFocused();
+  await paragraph.press("ArrowRight");
+  await expect(frame).toBeFocused();
+  await expect(paragraph).toHaveAttribute("aria-pressed", "true");
+  await frame.press("ArrowRight");
+  await expect(listFamily).toBeFocused();
+  await listFamily.press("ArrowRight");
+  await expect(paragraph).toBeFocused();
+  await paragraph.press("Enter");
+  await expect(styles).toBeFocused();
+  await styles.press("Escape");
+  await expect(rail).toBeFocused();
+  await rail.press("Tab");
+  await expect(paragraph).toBeFocused();
+  await paragraph.press("Enter");
+  await styles.press("Escape");
+  await rail.press("Escape");
+  await expect(editor).toBeFocused();
+  await page.keyboard.press("F11");
+  await expect(paragraph).toBeFocused();
+  await paragraph.press("Enter");
+  await styles.selectOption({ label: "Heading 1" });
+  await styles.press("Enter");
+  await expect(styles).toHaveValue("Heading 1");
+  await expect(editor).toBeFocused();
+  await page.keyboard.insertText("Writer");
+  await expect(editor).toContainText("Writer");
+});
+
+test("Ctrl applying a Styles row clears partial direct character formatting with one Undo", /** Checks the actual pointer modifier and native history. @param fixtures - Browser fixtures. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/writer");
+  const editor = page.getByLabel("Writer document body", { exact: true });
+  const text = page.getByRole("textbox", { name: "Writer document text" });
+  await text.fill("Style modifier proof");
+  await text.evaluate(
+    /** Selects a partial native range to distinguish whole-node reset from ordinary style application. @param element - Writer editing host. @returns Nothing. */
+    (element) => {
+      const node = element.ownerDocument.createTreeWalker(element, NodeFilter.SHOW_TEXT).nextNode();
+      if (!node) throw new Error("Missing Writer text run.");
+      element.ownerDocument.getSelection()?.setBaseAndExtent(node, 2, node, 7);
+      element.ownerDocument.dispatchEvent(new Event("selectionchange"));
+    },
+  );
+  await page
+    .getByRole("toolbar", { name: "Writer formatting toolbar" })
+    .getByRole("button", { name: "Italic", exact: true })
+    .click();
+  await expect(text.locator("em")).toHaveText("yle m");
+  await editor.press("F11");
+  const styles = page
+    .getByRole("complementary", { name: "Writer styles sidebar" })
+    .getByRole("listbox", { name: "Paragraph Styles" });
+  await styles.getByRole("option", { name: "Body Text", exact: true }).dblclick();
+  await expect(text.locator("em")).toHaveText("yle m");
+  await expect(editor).toBeFocused();
+  await styles
+    .getByRole("option", { name: "Default Paragraph Style", exact: true })
+    .dblclick({ modifiers: ["ControlOrMeta"] });
+  await expect(page.getByRole("combobox", { name: "Paragraph style", exact: true })).toHaveValue(
+    "Default Paragraph Style",
+  );
+  await expect(styles).toHaveValue("Default Paragraph Style");
+  await expect(text.locator("em")).toHaveCount(0);
+  await expect(editor).toBeFocused();
+  await page
+    .getByRole("toolbar", { name: "Writer standard toolbar" })
+    .getByRole("button", { name: "Undo", exact: true })
+    .click();
+  await expect(styles).toHaveValue("Body Text");
+  await expect(text.locator("em")).toHaveText("yle m");
+
+  await editor.press("F11");
+  await styles.selectOption({ label: "Default Paragraph Style" });
+  await styles.press("Enter");
+  await expect(text.locator("em")).toHaveCount(0);
+  await expect(editor).toBeFocused();
 });

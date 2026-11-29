@@ -145,10 +145,6 @@ export function SidebarDeck({
     if (event.key === "Tab") {
       event.preventDefault();
       if (event.shiftKey) focusManager.FocusDeckTitle();
-      else if (activeStyles)
-        viewportRef.current
-          ?.querySelector<HTMLElement>("[aria-pressed='true']:not(:disabled)")
-          ?.focus();
       else focusManager.FocusPanel(0, true);
     } else if (event.key === "ArrowUp" || event.key === "ArrowDown") {
       event.preventDefault();

@@ -7,7 +7,8 @@
     "localPath": "apps/office/src/sw/browser/presentation/WriterStylesPanel.tsx",
     "rationale": "Projects the native Styles sidebar for Writer paragraph, frame and list families. Uses original family state and StyleApply dispatch, and exposes the existing paragraph by-example commands.",
     "responsibilities": [
-      "Projects the native Styles sidebar for Writer paragraph, frame and list families. Uses original family state and StyleApply dispatch, and exposes the existing paragraph by-example commands."
+      "Projects the native Styles sidebar for Writer paragraph, frame and list families. Uses original family state and StyleApply dispatch, and exposes the existing paragraph by-example commands.",
+      "The titleless Styles panel uses native deck focus, restores document focus after row activation, and retains the last list mouse modifier."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -26,6 +27,10 @@
         {
           "path": "apps/office/e2e/writer-sidebar-deck.spec.ts",
           "marker": "opens the Styles deck from both original menus and applies paragraph and list styles"
+        },
+        {
+          "path": "apps/office/e2e/writer-sidebar-deck.spec.ts",
+          "marker": "opens and traverses the Styles panel by keyboard"
         }
       ],
       "upstream": [
@@ -40,6 +45,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/uibase/app/docst.cxx",
           "marker": "case SID_STYLE_FAMILY3"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sfx2/source/dialog/StyleList.cxx",
+          "marker": "TreeListApplyHdl"
         }
       ]
     }
