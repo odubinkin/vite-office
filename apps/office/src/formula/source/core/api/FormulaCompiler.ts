@@ -1,5 +1,5 @@
 /** @fileoverview Shared FormulaCompiler arithmetic/aggregate argument RPN and ODFF output subsets. Other functions,array/matrix compilation and unconsumed reference operators remain unsupported. */
-import { OpCode } from "../../../inc/opcode";
+import { isOpCodeJumpCommand, OpCode } from "../../../inc/opcode";
 import {
   FormulaToken,
   FormulaByteToken,
@@ -828,15 +828,6 @@ export class FormulaCompiler {
 
   /** Original jump command switch. @param eOp - Original opcode. @returns Whether this is a jump command. */
   static IsOpCodeJumpCommand(eOp: OpCode): boolean {
-    switch (eOp & 0xffff) {
-      case OpCode.ocIf:
-      case OpCode.ocIfError:
-      case OpCode.ocIfNA:
-      case OpCode.ocChoose:
-      case OpCode.ocLet:
-        return true;
-      default:
-        return false;
-    }
+    return isOpCodeJumpCommand(eOp);
   }
 }

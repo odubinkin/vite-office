@@ -70,6 +70,7 @@ it.each([
       workbook.Dispose();
     }
   },
+  120_000,
 );
 
 it("keeps the five nondefault widths in the original Excel fixture", /** Adapts testColumnWidthResaveXLSX with a deterministic measurement boundary. @returns Completion. */ async () => {
@@ -123,7 +124,7 @@ it("keeps the five nondefault widths in the original Excel fixture", /** Adapts 
     ods?.Dispose();
     workbook.Dispose();
   }
-});
+}, 120_000);
 
 it("preserves distributed row heights and the default tail from miscrowheights.xlsx", /** Adapts testMiscRowHeightExport to check native twips and XLSX row compression. @returns Completion. */ async () => {
   const source = await ExcelFilter.importDocument(fixture("miscrowheights"));

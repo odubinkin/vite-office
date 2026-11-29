@@ -106,7 +106,7 @@ describe("parity mapping CLI" /**
       parityReady: false,
       recordCount: 54,
       runtime: {
-        commandCount: 79,
+        commandCount: 80,
         placeholderSuiteCount: runtimeDeclaration.placeholderSuites.length,
         schemaVersion: 3,
         semanticViolationCount: 0,

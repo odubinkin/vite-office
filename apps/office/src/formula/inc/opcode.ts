@@ -2,6 +2,18 @@
 import { OpCode } from "./opcode.enum";
 export { OpCode } from "./opcode.enum";
 
+/** Shares native jump command classification without loading the compiler. @param eOp - Original opcode. @returns Whether this is a jump command. */
+export function isOpCodeJumpCommand(eOp: OpCode): boolean {
+  const opcode = eOp & 0xffff;
+  return (
+    opcode === OpCode.ocIf ||
+    opcode === OpCode.ocIfError ||
+    opcode === OpCode.ocIfNA ||
+    opcode === OpCode.ocChoose ||
+    opcode === OpCode.ocLet
+  );
+}
+
 /** Original debugging name helper. The original native debug build asserts on unknown codes; this browser binding preserves the release return, not native process termination. @param eCode - Native UInt16 operation code. @returns Original diagnostic name or ???. */
 export function OpCodeEnumToString(eCode: OpCode): string {
   switch (eCode & 0xffff) {

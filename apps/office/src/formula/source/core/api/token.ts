@@ -1,6 +1,5 @@
 /** @fileoverview FormulaToken semantic base with JavaScript-managed object lifetime; original concrete cast targets are erased type imports to retain a single acyclic owner. */
-import { FormulaCompiler } from "./FormulaCompiler";
-import { OpCode } from "../../../inc/opcode";
+import { isOpCodeJumpCommand, OpCode } from "../../../inc/opcode";
 import { ParamClass } from "../../../inc/paramclass";
 import { StackVar } from "../../../inc/token.enum";
 import type {
@@ -60,7 +59,7 @@ export class FormulaToken {
       return false;
     if (
       (OpCode.ocStartNoParameters <= eOp && eOp < OpCode.ocStopNoParameters) ||
-      FormulaCompiler.IsOpCodeJumpCommand(eOp) ||
+      isOpCodeJumpCommand(eOp) ||
       (OpCode.ocStartOneParameter <= eOp && eOp < OpCode.ocStopOneParameter) ||
       (OpCode.ocStartTwoParameters <= eOp && eOp < OpCode.ocStopTwoParameters) ||
       eOp === OpCode.ocMacro ||
@@ -110,7 +109,7 @@ export class FormulaToken {
       eOp !== OpCode.ocExternal &&
       eOp !== OpCode.ocMacro &&
       eOp !== OpCode.ocUDExternal &&
-      !FormulaCompiler.IsOpCodeJumpCommand(eOp) &&
+      !isOpCodeJumpCommand(eOp) &&
       eOp !== OpCode.ocPercentSign
     )
       return 0;
@@ -127,7 +126,7 @@ export class FormulaToken {
     )
       return 1;
     else if (OpCode.ocStartNoParameters <= eOp && eOp < OpCode.ocStopNoParameters) return 0;
-    else if (FormulaCompiler.IsOpCodeJumpCommand(eOp)) return 1;
+    else if (isOpCodeJumpCommand(eOp)) return 1;
     if (this.GetType() === StackVar.svByte) {
       const n = (this as unknown as FormulaByteToken).GetByte();
       if (n !== 0) return n;

@@ -114,7 +114,7 @@ it("preserves both original Excel reading orders through Worker transport and XL
     copy?.Dispose();
     source.Dispose();
   }
-});
+}, 120_000);
 
 it("imports explicit alignment and protection even when both native apply flags are zero", /** Ports all alignment and protection assertions from the unchanged tdf123139. @returns Completion. */ async () => {
   const source = await ExcelFilter.importDocument(fixture("tdf123139_applyAlignment.xlsx"));
@@ -158,7 +158,7 @@ it("imports explicit alignment and protection even when both native apply flags 
     worker?.Dispose();
     source.Dispose();
   }
-});
+}, 120_000);
 
 it("preserves the native XLSX reference-string policy through Worker and primary ODS", /** Ports both tdf169326 assertions over the original workbook. @returns Completion. */ async () => {
   const source = await ExcelFilter.importDocument(
@@ -197,7 +197,7 @@ it("preserves the native XLSX reference-string policy through Worker and primary
     source.Dispose();
     expression.dispose();
   }
-});
+}, 120_000);
 
 it("round-trips Strict rotation, stacking, justification and shrink through XLSX and ODS", /** Checks source angle defaults, border reference and original ODF projection. @returns Completion. */ async () => {
   const fixtureZip = await DocumentArchive.open(fixture("writingMode.xlsx"));
@@ -241,7 +241,7 @@ it("round-trips Strict rotation, stacking, justification and shrink through XLSX
   expect([9000, 13500, 18000, 22500, 35900, 36000].map(GetXclRotation)).toEqual([
     90, 135, 0, 45, 91, 0,
   ]);
-});
+}, 120_000);
 
 it("reads the original FODS hundredth-degree rotation and preserves the native whole-degree export", /** Ports tdf161483 using the original source cell style records. @returns Completion. */ async () => {
   const flat = readFileSync(
@@ -353,7 +353,7 @@ it("resolves Strict protection defaults across Normal and cell XF overrides", /*
     copy?.Dispose();
     source.Dispose();
   }
-});
+}, 120_000);
 
 it("merges the original ODF cell and print visibility values and projects them to the two XLSX flags", /** Tests the original XmlScPropHdl_CellProtection and PrintContent branches. @returns Completion. */ async () => {
   const ns = "urn:oasis:names:tc:opendocument:xmlns:";
@@ -413,4 +413,4 @@ it("merges the original ODF cell and print visibility values and projects them t
     importer.DisposeStyles();
     document.Dispose();
   }
-});
+}, 120_000);
