@@ -58,7 +58,7 @@
       "Traces native erroneous reference cells and falls back to direct precedents at leaves."
     ],
     "omittedResponsibilities": [
-      "The separate Detective fill input mode remains unported."
+      "The auditing pointer input and active view shell are owned by their separate native UI modules."
     ],
     "filenameDivergence": {
       "localPath": "apps/office/src/sc/source/core/tool/detfunc.trace.ts",

@@ -17,13 +17,18 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-detective-refresh.test.tsx",
           "marker": "preserves operation order through Worker and ODS, including an empty recorded cell"
+        },
+        {
+          "path": "apps/office/src/sc/browser/filter/xml/calc-detective-codec.ts",
+          "marker": "CalcDetectiveOperation"
         }
       ]
     },
     "status": "local-only",
     "rationale": "The browser Worker receives only structured clone data. This adapter captures and restores the native ordered Detective list and its cached error state before the ODF filter runs.",
     "responsibilities": [
-      "Transfers the command list in order across the ODS worker boundary."
+      "Transfers the command list in order across the ODS worker boundary.",
+      "Names the same native Worker operation tuple so TypeScript and the source graph can parse the transport declaration."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

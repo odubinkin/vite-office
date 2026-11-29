@@ -67,6 +67,17 @@ export class CalcViewController {
     else this.viewShell.ToggleFormula(request);
     this.Changed();
   }
+  /** Switches the active view to or from Detective Fill Mode. @param active - Requested subshell. @returns Nothing. */
+  SetAuditShell(active: boolean): void {
+    if (active === this.viewShell.IsAuditShell()) return;
+    if (active && !this.Commit()) return;
+    this.viewShell.SetAuditShell(active);
+    this.Changed();
+  }
+  /** Clears the selection during the native absolute audit move even when protection retains the cursor. @param col - Column to select. @param row - Row to select. @returns Nothing. */
+  MoveAuditCursor(col: number, row: number): void {
+    if (!this.Select(col, row)) this.DeselectCells();
+  }
   /** Executes and publishes the application-level Detective preference. @param request - Native request. @returns Nothing. */
   ExecuteDetectiveAuto(request: SfxRequest): void {
     this.scModule.ExecuteDetectiveAuto(request);

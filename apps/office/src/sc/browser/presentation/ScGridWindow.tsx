@@ -79,6 +79,7 @@ export interface ScGridWindowProps {
   readonly noteEditor?: ScNoteEditor;
   readonly referenceMode?: boolean;
   readonly referenceRange?: ScRange | null;
+  readonly auditCell?: ((position: ScAddress) => void) | undefined;
   readonly onPointerEnd?: () => void;
   readonly onActivatePane?: (part: ScSplitPos) => void;
   readonly onReveal?: (position: ScAddress, kind: "cell" | "column" | "row") => void;
@@ -327,7 +328,14 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
   }
   /** Uses the shared Writer/VCL window tracking owner for actual cell selection and formula pointing. @param position - Initial cell. @param pane - Hit pane. @param event - Initial pointer. @returns Nothing. */
   function point(position: ScAddress, pane: ScSplitPos, event: PointerEvent<HTMLDivElement>): void {
-    if (event.button !== 0 || event.altKey) return;
+    if (event.button !== 0) return;
+    if (props.auditCell) {
+      grid.current?.focus();
+      if (!(event.altKey || event.ctrlKey || event.metaKey || event.shiftKey))
+        props.auditCell(position);
+      return;
+    }
+    if (event.altKey) return;
     if (!props.referenceMode) {
       props.onActivatePane?.(pane);
       grid.current?.focus();
@@ -353,23 +361,16 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
         props.onHeader(kind, index, event),
     );
   }
-  /** Clips a column at the divider. @param band - Horizontal pane. @param index - Column. @returns CSS clipping rectangle. */
-  function columnClip(band: CalcPaintBand, index: number): string | undefined {
-    const [left, right] = cellInsets(
+  /** Clips one header at its pane divider. @param axis - Header axis. @param band - Pane band. @param index - Header position. @returns CSS clipping rectangle. */
+  function headerClip(axis: CalcGridAxis, band: CalcPaintBand, index: number): string | undefined {
+    const column = axis === xAxis;
+    const size = column ? table.GetColWidth(index) : table.GetRowHeight(index);
+    const [start, end] = cellInsets(
       band,
-      xAxis.Position(band, index),
-      NativeViewData.ToPixel(table.GetColWidth(index), 1 / 15),
+      axis.Position(band, index),
+      NativeViewData.ToPixel(size, 1 / 15),
     );
-    return paneClip(0, right, 0, left);
-  }
-  /** Clips a row at the divider. @param band - Vertical pane. @param index - Row. @returns CSS clipping rectangle. */
-  function rowClip(band: CalcPaintBand, index: number): string | undefined {
-    const [top, bottom] = cellInsets(
-      band,
-      yAxis.Position(band, index),
-      NativeViewData.ToPixel(table.GetRowHeight(index), 1 / 15),
-    );
-    return paneClip(top, 0, bottom, 0);
+    return column ? paneClip(0, end, 0, start) : paneClip(start, 0, end, 0);
   }
   const formats = table.GetCondFormList();
   formats.startRendering();
@@ -383,6 +384,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
         aria-rowcount={document.MaxRow() + 1 + Number(headers)}
         aria-colcount={document.MaxCol() + 1 + Number(headers)}
         aria-activedescendant={activeId}
+        style={props.auditCell ? { cursor: "crosshair" } : undefined}
         tabIndex={0}
         onScroll={props.onScroll}
         onKeyDown={
@@ -450,7 +452,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                           headerWidth +
                           (fixedColumn ? 0 : viewport.scrollLeft) +
                           xAxis.Position(band, col),
-                        clipPath: columnClip(band, col),
+                        clipPath: headerClip(xAxis, band, col),
                         width: NativeViewData.ToPixel(table.GetColWidth(col), 1 / 15),
                         height: viewport.rowHeight,
                       }}
@@ -514,7 +516,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                     aria-label={`Row ${r + 1}`}
                     style={{
                       left: rowGutter,
-                      clipPath: rowClip(band, r),
+                      clipPath: headerClip(yAxis, band, r),
                       width: rowHeader,
                       height: NativeViewData.ToPixel(table.GetRowHeight(r), 1 / 15),
                     }}
@@ -763,7 +765,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                         }
                         onDoubleClick={
                           /** Starts cell editing;the independent editor owns its own word selection. @returns Nothing. */ () => {
-                            props.onEdit(position);
+                            if (!props.auditCell) props.onEdit(position);
                           }
                         }
                         className={`${fixedColumn ? "sticky z-[2] col-start-1 row-start-1 self-start" : "absolute"} min-w-0 overflow-hidden whitespace-nowrap border-b border-r border-slate-200 ${active ? "outline outline-2 -outline-offset-2 outline-indigo-700" : ""} ${active && !fixedColumn ? "z-[1]" : ""} ${selected ? "bg-indigo-50" : "bg-white"}`}

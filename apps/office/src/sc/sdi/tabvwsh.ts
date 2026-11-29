@@ -124,6 +124,7 @@ export interface CalcViewCommandTarget {
   SyncSheetView(): void;
   Commit(): boolean;
   ReportDetectiveOverflow(): void;
+  SetAuditShell(active: boolean): void;
   ExecuteDetectiveAuto(request: SfxRequest): void;
   GetCellStyleState(): SfxSlotState;
   GetNumFormatState(slot: number): SfxSlotState;
@@ -324,6 +325,15 @@ export function createCalcViewSlots(): SfxSlotDefinition<CalcViewCommandTarget>[
       }),
       /** Changes the application preference without an edit. @param target - Active view. @param request - Native slot. @returns Nothing. */
       execute: (target, request) => target.ExecuteDetectiveAuto(request),
+    },
+    {
+      commandUrl: ".uno:AuditingFillMode",
+      slotId: 26475,
+      label: "Fill Mode",
+      /** Queries the current native subshell. @param target - Active view. @returns Checked state. */
+      getState: (target) => ({ enabled: true, checked: target.GetViewShell().IsAuditShell() }),
+      /** Switches the native auditing subshell. @param target - Active view. @returns Nothing. */
+      execute: (target) => target.SetAuditShell(!target.GetViewShell().IsAuditShell()),
     },
     ...createCalcNumberFormatSlots(),
     {

@@ -7,7 +7,8 @@
     "status": "local-only",
     "rationale": "Projects native workspace accelerators through shared browser Sfx dispatch after editor, grid and modal key admission.",
     "responsibilities": [
-      "Projects native workspace accelerators through shared browser Sfx dispatch after editor, grid and modal key admission."
+      "Projects native workspace accelerators through shared browser Sfx dispatch after editor, grid and modal key admission.",
+      "Routes Escape from the grid to the active auditing cancellation slot through the original frame dispatcher."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -22,6 +23,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-recalculation.test.tsx",
           "marker": "previews the selected formula fragment"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-detective-fill.test.tsx",
+          "marker": "dispatches unmodified cell presses through the default precedent tool without starting a drag or edit"
         }
       ]
     }

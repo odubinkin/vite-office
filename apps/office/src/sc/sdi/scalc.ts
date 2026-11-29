@@ -22,7 +22,7 @@ import {
 import { SvxContourItem } from "../../editeng/inc/contouritem";
 import { SvxCrossedOutItem } from "../../editeng/inc/crossedoutitem";
 import { SvxCellHorJustify as H, SvxCellVerJustify as V } from "../../editeng/inc/svxenum";
-import type { CalcAlignmentAxis } from "../source/ui/view/formatsh";
+import type { CalcAlignmentAxis, CalcCharacterFormat } from "../source/ui/view/formatsh";
 import { SvxOverlineItem } from "../../editeng/source/items/textitem";
 import { FontLineStyle } from "../../tools/inc/fontenum";
 import { SvxFontItem } from "../../editeng/inc/fontitem";
@@ -32,7 +32,6 @@ import { CONVERT_TWIPS } from "../../svl/inc/poolitem";
 import { Any } from "../../cppu/inc/com/sun/star/uno/Any";
 import { SvxColorItem } from "../../editeng/inc/colritem";
 import { type CalcColorKind, calcColorSlots } from "../source/ui/view/formatsh";
-import type { CalcCharacterFormat } from "../source/ui/view/formatsh";
 import type { SfxSlotDefinition } from "../../sfx2/source/control/msg";
 import { SfxInterface } from "../../sfx2/source/control/objface";
 import { SfxUnoAnyItem } from "../../sfx2/source/view/frame";
@@ -158,7 +157,6 @@ export const calcSheetCommands = {
   color: { id: ".uno:SetTabBgColor", slotId: 26366, label: "Sheet Tab Color" },
 } as const;
 export const FID_TAB_SET_TAB_BG_COLOR = 26367;
-
 /** Native split and freeze window slots from sc.hrc. */
 export const calcPaneCommands = [
   { id: ".uno:FreezePanesRow", label: "Freeze First Row", slotId: 26184, kind: "row" },
@@ -986,7 +984,7 @@ export function createCalcInterface(
       ) => target.Commit(),
     },
   ];
-  return new SfxInterface(
+  const cellInterface = new SfxInterface(
     definitions.map(
       /** Binds configuration metadata independently of core command execution. @param definition - Original slot. @returns Configured slot. */
       (definition) => ({
@@ -995,4 +993,6 @@ export function createCalcInterface(
       }),
     ),
   );
+  cellInterface.RegisterPopupMenu("cell");
+  return cellInterface;
 }

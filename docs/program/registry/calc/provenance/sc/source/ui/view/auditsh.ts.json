@@ -1,0 +1,50 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/view/auditsh.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/view/auditsh.ts",
+          "marker": "ScAuditingShell"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/auditsh.ts",
+          "marker": "ScAuditTool"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-detective-fill.test.tsx",
+          "marker": "uses typed slot coordinates and the original cursor when protection refuses a move"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/auditsh.cxx",
+          "marker": "ScAuditingShell::Execute"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/auditsh.cxx",
+          "marker": "ScAuditingShell::GetState"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sc/source/ui/view/auditsh.cxx",
+    "upstreamSymbols": [
+      "ScAuditingShell::Execute",
+      "ScAuditingShell::GetState"
+    ],
+    "localSymbols": [
+      "ScAuditingShell",
+      "ScAuditTool"
+    ],
+    "preservedResponsibilities": [
+      "Retains the native view tool and applies the selected dependency operation at the actual cursor."
+    ],
+    "omittedResponsibilities": [
+      "Only the represented Detective responsibilities are ported."
+    ]
+  }
+}

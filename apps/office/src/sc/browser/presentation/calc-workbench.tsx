@@ -38,6 +38,7 @@ import { CommandToolbarItems } from "../../../framework/browser/presentation/Com
 import { OfficeWorkspaceHeader } from "../../../framework/browser/presentation/OfficeWorkspaceHeader";
 import { calcStandardBarItems } from "../../uiconfig/scalc/toolbar/standardbar";
 import type { CalcFileWorkflows } from "../workflows/calc-file-workflows";
+import { getCalcAuditCell } from "../controller/calc-audit-mode";
 import { CalcCellContextMenu } from "./CalcCellContextMenu";
 import { ScInputValidationAlert } from "./ScInputValidationAlert";
 import { CalcSheetDialogs } from "./CalcSheetDialogs";
@@ -617,7 +618,6 @@ export function CalcWorkbench({
               />
             }
           />
-
           <ScInputWindow
             addressText={controller.addressText}
             inputText={controller.Input()}
@@ -748,6 +748,7 @@ export function CalcWorkbench({
                       ) => controller.HideHeaderEntries(width, first, last),
                   },
                 })}
+            auditCell={getCalcAuditCell(controller, frame)}
             idPrefix="calc"
             viewData={view}
             viewport={controller.viewport}
@@ -957,8 +958,7 @@ export function CalcWorkbench({
         />
       )}
       <CalcCellContextMenu
-        root={root}
-        {...{ controller, source }}
+        {...{ root, controller, source, frame }}
         inactive={modal || referenceOpen}
       />
       <CalcSheetDialogs

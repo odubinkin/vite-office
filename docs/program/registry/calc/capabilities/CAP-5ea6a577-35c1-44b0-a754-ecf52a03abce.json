@@ -18,9 +18,7 @@
       "kind": "browser-adaptation",
       "rationale": "The sheet drawing owner retains original local anchor data and the browser projects each pane."
     },
-    "gaps": [
-      "The Detective fill input mode remains outside this scope."
-    ],
+    "gaps": [],
     "upstream": {
       "implementation": [
         {
@@ -93,7 +91,8 @@
     "aspect": "command-state",
     "atomicOperation": "calc-detective-trace",
     "scopeLimitations": [
-      "Covers represented Calc workbook formulas and native internal precedent and dependent arrow objects."
+      "Covers represented Calc workbook formulas and native internal precedent and dependent arrow objects.",
+      "Detective Fill Mode has its own capability CAP-5e384dbc-6630-444b-bdcc-222b82227148."
     ]
   }
 }

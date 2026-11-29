@@ -14,6 +14,7 @@ import type { OfficeModuleFactory } from "../../../framework/browser/app/modulem
 import { SfxViewFrame } from "../../../sfx2/source/view/viewfrm";
 import { createSfxShell } from "../../../sfx2/source/control/shell";
 import { BrowserSfxDispatcher } from "../../../framework/browser/dispatch/browser-dispatcher";
+import { connectCalcAuditingShell } from "../controller/calc-audit-mode";
 import { CalcViewController } from "../controller/calc-view-controller";
 import { createCalcCalculationInterface } from "../../sdi/docsh";
 import { createCalcInterface } from "../../sdi/scalc";
@@ -74,6 +75,7 @@ export function createCalcSession(
     sheetWorkflows.options.GetShell(),
     sheetWorkflows.clipboard.GetShell(),
   ]);
+  const detachAudit = connectCalcAuditingShell(controller, frame);
   const detach = controller.Subscribe(
     /** Invalidates shared command bindings when source/input state changes. @returns Nothing. */ () =>
       frame.GetDispatcher().Invalidate("calc-view"),
@@ -88,6 +90,7 @@ export function createCalcSession(
     /** Closes this session's shared frame and semantic model resources. @returns Nothing. */ Close(): void {
       sheetWorkflows.Close();
       autosave?.Close();
+      detachAudit();
       detach();
       frame.CloseView();
       controller.Close();

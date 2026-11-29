@@ -8,6 +8,10 @@
       "sha256": "06ec4d72473721b77e637ad66687169dc52a8dd52f25be15e81fd05c3893decf"
     },
     {
+      "path": "sc/uiconfig/scalc/popupmenu/audit.xml",
+      "sha256": "644283bbaecdd426c9dc42c44ed817099b9d167f8e3f9a835667bc71984d0956"
+    },
+    {
       "path": "sc/uiconfig/scalc/popupmenu/sheettab.xml",
       "sha256": "a7ab4f18a4123a266b434f740028b4654b1d4ec26ff7a8ee48f567e9d21e0eb5"
     },
@@ -1070,6 +1074,36 @@
     },
     ".uno:FillLeft": {
       "label": "Fill Left",
+      "showsDialog": false,
+      "shortcuts": [],
+      "semantics": "action"
+    },
+    ".uno:FillModeEnd": {
+      "label": "Exit Fill Mode",
+      "showsDialog": false,
+      "shortcuts": [],
+      "semantics": "action"
+    },
+    ".uno:FillModeRemovePredescessor": {
+      "label": "Remove Precedent",
+      "showsDialog": false,
+      "shortcuts": [],
+      "semantics": "action"
+    },
+    ".uno:FillModeRemoveSuccessor": {
+      "label": "Remove Dependent",
+      "showsDialog": false,
+      "shortcuts": [],
+      "semantics": "action"
+    },
+    ".uno:FillModeTracePredescessor": {
+      "label": "Trace Precedent",
+      "showsDialog": false,
+      "shortcuts": [],
+      "semantics": "action"
+    },
+    ".uno:FillModeTraceSuccessor": {
+      "label": "Trace Dependent",
       "showsDialog": false,
       "shortcuts": [],
       "semantics": "action"
@@ -3074,6 +3108,19 @@
         "visible": true
       },
       { "commandUrl": ".uno:FormatCellDialog", "kind": "command", "visible": true }
+    ],
+    "audit": [
+      { "commandUrl": ".uno:Cut", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:Copy", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:Paste", "kind": "command", "visible": true },
+      { "kind": "separator" },
+      { "commandUrl": ".uno:FillModeTracePredescessor", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:FillModeRemovePredescessor", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:FillModeTraceSuccessor", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:FillModeRemoveSuccessor", "kind": "command", "visible": true },
+      { "kind": "separator" },
+      { "commandUrl": ".uno:ClearArrows", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:FillModeEnd", "kind": "command", "visible": true }
     ],
     "sheettab": [
       { "commandUrl": ".uno:Insert", "kind": "command", "visible": true },

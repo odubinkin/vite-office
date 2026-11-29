@@ -8725,3 +8725,12 @@ error on another sheet and then recurses using only that error cell's
 column and row. The recursive search stays on the current Detective
 sheet. Calc preserves the original coordinates and sheet scope.
 [Trace Error recursion](../../vendor/libreoffice-reference/sc/source/core/tool/detfunc.cxx)
+
+## CALC-908: Detective Fill Mode can trace the old cursor on a protected sheet
+
+The pinned auditing shell first attempts to move the cursor, then runs
+the selected trace command at the current cursor. The cursor move can
+be refused by protected-cell selection options. The trace then applies
+to the original cursor. Calc preserves that ordering.
+[Auditing command](../../vendor/libreoffice-reference/sc/source/ui/view/auditsh.cxx)
+[Cursor protection](../../vendor/libreoffice-reference/sc/source/ui/view/select.cxx)

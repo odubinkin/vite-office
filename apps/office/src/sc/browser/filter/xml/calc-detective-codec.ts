@@ -3,14 +3,12 @@ import { ScAddress } from "../../../inc/address";
 import type { ScDocument } from "../../../inc/document";
 import { ScDetOpData, ScDetOpList, ScDetOpType } from "../../../source/core/tool/detdata";
 
+/** One ordered command and its workbook cell anchor. */
+type CalcDetectiveOperation = readonly [type: ScDetOpType, col: number, row: number, tab: number];
+
 /** Structured clone of the native ordered operation list and its cached flag. */
 export interface CalcDetectiveRecord {
-  readonly operations: readonly (readonly [
-    type: ScDetOpType,
-    col: number,
-    row: number,
-    tab: number,
-  ])[];
+  readonly operations: readonly CalcDetectiveOperation[];
   readonly hasAddError: boolean;
 }
 

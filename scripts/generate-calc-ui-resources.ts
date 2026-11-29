@@ -20,6 +20,7 @@ const root = "vendor/libreoffice-reference/",
   output = "apps/office/src/sc/uiconfig/scalc/calc-ui.generated.json";
 const surfaces = {
   cell: "sc/uiconfig/scalc/popupmenu/cell.xml",
+  audit: "sc/uiconfig/scalc/popupmenu/audit.xml",
   sheettab: "sc/uiconfig/scalc/popupmenu/sheettab.xml",
   menubar: "sc/uiconfig/scalc/menubar/menubar.xml",
   standardbar: "sc/uiconfig/scalc/toolbar/standardbar.xml",

@@ -19,9 +19,7 @@
       "kind": "browser-adaptation",
       "rationale": "Sheet drawing snapshots stand in for corresponding Sdr drawing actions in the browser."
     },
-    "gaps": [
-      "The Detective fill input mode is a separate command."
-    ],
+    "gaps": [],
     "upstream": {
       "implementation": [
         {
@@ -218,7 +216,8 @@
     "aspect": "command-state",
     "atomicOperation": "calc-detective-refresh",
     "scopeLimitations": [
-      "Covers original error paths, stored operations, redraw, and the app option for represented formula inputs."
+      "Covers original error paths, stored operations, redraw, and the app option for represented formula inputs.",
+      "Detective Fill Mode has its own capability CAP-5e384dbc-6630-444b-bdcc-222b82227148."
     ]
   }
 }

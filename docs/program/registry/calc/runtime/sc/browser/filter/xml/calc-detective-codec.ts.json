@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "detective",
     "capabilityIds": [
-      "CAP-5a686352-28b1-44f8-8d32-23765199439b"
+      "CAP-5a686352-28b1-44f8-8d32-23765199439b",
+      "CAP-5e384dbc-6630-444b-bdcc-222b82227148"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -23,7 +24,8 @@
       "knownViolations": [],
       "localSymbols": [
         "EncodeDetectiveOperations",
-        "DecodeDetectiveOperations"
+        "DecodeDetectiveOperations",
+        "CalcDetectiveOperation"
       ],
       "sourceResponsibility": "browser-owned",
       "upstreamFile": null,
