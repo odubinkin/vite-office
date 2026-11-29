@@ -8,14 +8,18 @@
     "upstreamPath": "sc/source/ui/undo/undotab.cxx",
     "localSymbols": [
       "ScUndoShowHideTab",
-      "ScUndoTabColor"
+      "ScUndoTabColor",
+      "ScUndoInsertTab"
     ],
     "upstreamSymbols": [
       "ScUndoShowHideTab::DoChange",
-      "ScUndoTabColor::DoChange"
+      "ScUndoTabColor::DoChange",
+      "ScUndoTabColor::Undo",
+      "ScUndoInsertTab::Undo"
     ],
     "preservedResponsibilities": [
-      "Visibility history replays actual ordered sheet activation and color history replays independent per-sheet values."
+      "Visibility history replays actual ordered sheet activation and color history replays independent per-sheet values.",
+      "Retains the original Calc undo base for represented sheet actions."
     ],
     "omittedResponsibilities": [
       "The session supplies the live view instead of global VCL view lookup. Native Repeat and application broadcast services are unported."
@@ -25,12 +29,32 @@
         {
           "path": "apps/office/src/sc/source/ui/undo/undotab.ts",
           "marker": "ScUndoShowHideTab"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undotab.ts",
+          "marker": "ScUndoTabColor"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-detective-refresh.test.tsx",
+          "marker": "updates the error chain after value edits in the same history action"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undotab.ts",
+          "marker": "ScUndoInsertTab"
         }
       ],
       "upstream": [
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/undo/undotab.cxx",
           "marker": "ScUndoShowHideTab::DoChange"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undotab.cxx",
+          "marker": "ScUndoTabColor::Undo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undotab.cxx",
+          "marker": "ScUndoInsertTab::Undo"
         }
       ]
     }

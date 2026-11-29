@@ -1,4 +1,5 @@
 /** @fileoverview Serializes the Calc document model for browser worker transfer and restores its sheets, cells and workbook settings. */
+import { DecodeDetectiveOperations, type CalcDetectiveRecord } from "./calc-detective-codec";
 import type { ScDetectiveArrow } from "../../../source/core/data/drwlayer";
 import {
   isOdfFontBytes,
@@ -336,6 +337,7 @@ export interface CalcDocumentRecord {
   readonly documentMetaXml?: string;
   readonly docProtection?: ProtectionRecord;
   readonly changeTrack?: CalcChangeTrackRecord;
+  readonly detective?: CalcDetectiveRecord;
   readonly version: 1;
   readonly storageGrammar?: typeof FormulaGrammar.Grammar.GRAM_PODF;
   readonly styles: string;
@@ -947,6 +949,7 @@ function* decodeSteps(record: CalcDocumentRecord): Generator<void, ScDocument> {
       document.SetDocProtection(protection);
     }
     if (record.changeTrack !== undefined) decodeCalcChangeTrack(importer, record.changeTrack);
+    if (record.detective !== undefined) DecodeDetectiveOperations(document, record.detective);
     document.SetAutoCalc(record.autoCalculate ?? true);
     complete = true;
     return document;

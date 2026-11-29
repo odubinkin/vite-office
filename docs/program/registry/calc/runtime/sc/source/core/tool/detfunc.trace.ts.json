@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "detective",
     "capabilityIds": [
-      "CAP-5ea6a577-35c1-44b0-a754-ecf52a03abce"
+      "CAP-5ea6a577-35c1-44b0-a754-ecf52a03abce",
+      "CAP-5a686352-28b1-44f8-8d32-23765199439b"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -22,12 +23,15 @@
       "justification": "Traverses original compiled references and expands or removes displayed dependency levels.",
       "knownViolations": [],
       "localSymbols": [
-        "ScDetectiveTrace"
+        "ScDetectiveTrace",
+        "ShowError"
       ],
       "sourceResponsibility": "divergent",
       "upstreamFile": "sc/source/core/tool/detfunc.cxx",
       "upstreamSymbols": [
-        "ScDetectiveFunc::ShowPred"
+        "ScDetectiveFunc::ShowPred",
+        "ScDetectiveFunc::HasError",
+        "ScDetectiveFunc::ShowError"
       ]
     }
   }

@@ -58,3 +58,26 @@ it("preserves an outgoing marker when Remove Dependents has no local formula tar
     doc.Dispose();
   }
 });
+
+it("uses the last formula in a range for error lookup and colouring", /** Preserves the range error result used by native HasError and ShowError. @returns Nothing. */ () => {
+  const doc = new ScDocument();
+  const name = unicode("Sheet1");
+  const target = new ScAddress(2, 0);
+  try {
+    doc.InsertTab(0, name);
+    setFormula(doc, 0, 0, "=1/0");
+    setFormula(doc, 1, 0, "=1+1");
+    setFormula(doc, 2, 0, "=SUM(A1:B1)");
+    const trace = new ScDetectiveTrace(doc, target, "precedents");
+    const arrow = { source: [0, 0, 1, 0], destination: [2, 0], error: false };
+    expect(trace.Show()).toEqual([arrow]);
+    expect(trace.ShowError()).toEqual([arrow]);
+    setFormula(doc, 1, 0, "=2/0");
+    expect(new ScDetectiveTrace(doc, target, "precedents").ShowError()).toEqual([
+      { source: [1, 0, 1, 0], destination: [2, 0], error: true },
+    ]);
+  } finally {
+    name.dispose();
+    doc.Dispose();
+  }
+});

@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "sheet-dialog",
     "capabilityIds": [
-      "CAP-782e286a-ed71-476e-b888-94d395337ec8"
+      "CAP-782e286a-ed71-476e-b888-94d395337ec8",
+      "CAP-5a686352-28b1-44f8-8d32-23765199439b"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -18,19 +19,23 @@
       "evidence": [
         "apps/office/src/sc/source/ui/undo/undotab.ts",
         "apps/office/src/sc/browser/presentation/calc-sheet-tab-dialogs.test.tsx",
-        "vendor/libreoffice-reference/sc/source/ui/undo/undotab.cxx"
+        "vendor/libreoffice-reference/sc/source/ui/undo/undotab.cxx",
+        "apps/office/src/sc/browser/presentation/calc-detective-refresh.test.tsx"
       ],
       "justification": "Visibility history replays actual ordered sheet activation and color history replays independent per-sheet values.",
       "knownViolations": [],
       "localSymbols": [
         "ScUndoShowHideTab",
-        "ScUndoTabColor"
+        "ScUndoTabColor",
+        "ScUndoInsertTab"
       ],
       "sourceResponsibility": "divergent",
       "upstreamFile": "sc/source/ui/undo/undotab.cxx",
       "upstreamSymbols": [
         "ScUndoShowHideTab::DoChange",
-        "ScUndoTabColor::DoChange"
+        "ScUndoTabColor::DoChange",
+        "ScUndoTabColor::Undo",
+        "ScUndoInsertTab::Undo"
       ]
     }
   }

@@ -1,5 +1,5 @@
 /** @fileoverview Calc ODS row-major merge of native cells, notes and external areas. */
-import { MAXCOL, MAXROW } from "../../../inc/address";
+import { MAXCOL, MAXCOLCOUNT, MAXROW } from "../../../inc/address";
 import type { ScValidationCircle } from "../../core/data/drwlayer";
 import type { ScRefCellValue } from "../../../inc/cellvalue";
 import { ScHorizontalCellIterator } from "../../../inc/dociter";
@@ -47,9 +47,9 @@ function cellOrder(col: number, row: number): number {
 /** Represented cell, annotation and area-link streams of the native nonempty XML iterator. */
 export class ScMyNotEmptyCellsIterator {
   private readonly iterator: ScHorizontalCellIterator;
-  private readonly circles: ScValidationCircle[];
-  private nextCircle = 0;
-  invalid = false;
+  private readonly detectiveAnchors: ScValidationCircle[];
+  private nextDetective = 0;
+  detective = false;
   private readonly notes: NoteEntry[] = [];
   private readonly col: [number] = [0];
   private readonly row: [number] = [0];
@@ -61,19 +61,25 @@ export class ScMyNotEmptyCellsIterator {
   note: ScPostIt | null = null;
   areaLink: ScAreaLink | null = null;
 
-  /** Opens the sparse streams for one sheet. @param document - Native model. @param tab - Sheet. @param areaLinks - Area links ordered by native destination. @returns The initialized ScMyNotEmptyCellsIterator instance. */
+  /** Opens the sparse streams for one sheet. @param document - Native model. @param tab - Sheet. @param areaLinks - Area links ordered by native destination. @param operations - Sparse ordered operation anchors on the sheet. @returns The initialized ScMyNotEmptyCellsIterator instance. */
   constructor(
     document: ScDocument,
     tab: number,
     private readonly areaLinks: readonly ScAreaLink[] = [],
+    operations: Iterable<number> = [],
   ) {
     const page = document.FetchTable(tab)?.drawPage;
-    this.circles = [...(page?.GetValidationCircles() ?? [])];
+    this.detectiveAnchors = [...(page?.GetValidationCircles() ?? [])];
     for (const arrow of page?.GetDetectiveArrows() ?? []) {
       const anchor = arrow.destination ?? arrow.source;
-      if (anchor) this.circles.push({ column: anchor[0], row: anchor[1] });
+      if (anchor) this.detectiveAnchors.push({ column: anchor[0], row: anchor[1] });
     }
-    this.circles.sort(
+    for (const anchor of operations)
+      this.detectiveAnchors.push({
+        column: anchor % MAXCOLCOUNT,
+        row: Math.floor(anchor / MAXCOLCOUNT),
+      });
+    this.detectiveAnchors.sort(
       /** Orders all Detective object anchors with the original cell streams. @param a - First anchor. @param b - Second anchor. @returns Row-major ordering. */
       (a, b) => cellOrder(a.column, a.row) - cellOrder(b.column, b.row),
     );
@@ -95,9 +101,9 @@ export class ScMyNotEmptyCellsIterator {
     const cellPosition = this.nextCell ? cellOrder(this.col[0], this.row[0]) : Infinity;
     const notePosition = entry ? cellOrder(entry.maPos.Col(), entry.maPos.Row()) : Infinity;
     const areaPosition = anchor ? cellOrder(anchor.Col(), anchor.Row()) : Infinity;
-    const marker = this.circles[this.nextCircle];
-    const circlePosition = marker ? cellOrder(marker.column, marker.row) : Infinity;
-    const first = Math.min(cellPosition, notePosition, areaPosition, circlePosition);
+    const marker = this.detectiveAnchors[this.nextDetective];
+    const detectivePosition = marker ? cellOrder(marker.column, marker.row) : Infinity;
+    const first = Math.min(cellPosition, notePosition, areaPosition, detectivePosition);
     if (first === Infinity) return false;
     this.advanceCell = first === cellPosition;
     this.cell = this.advanceCell ? this.nextCell : null;
@@ -105,14 +111,14 @@ export class ScMyNotEmptyCellsIterator {
     this.areaLink = first === areaPosition && link ? link : null;
     row[0] = Math.floor(first / (MAXCOL + 1));
     col[0] = first % (MAXCOL + 1);
-    this.invalid = first === circlePosition;
-    if (this.invalid) {
+    this.detective = first === detectivePosition;
+    if (this.detective) {
       for (
         let entry = marker;
         entry && cellOrder(entry.column, entry.row) === first;
-        entry = this.circles[this.nextCircle]
+        entry = this.detectiveAnchors[this.nextDetective]
       )
-        this.nextCircle++;
+        this.nextDetective++;
     }
     if (this.note) this.nextNote++;
     if (this.areaLink && anchor) {

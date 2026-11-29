@@ -1,0 +1,50 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/tool/detdata.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/tool/detdata.ts",
+          "marker": "ScDetOpData"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/detdata.ts",
+          "marker": "ScDetOpList"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/detdata.test.ts",
+          "marker": "retains the append-only error flag on removal but clears it in a native copy"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/detdata.cxx",
+          "marker": "ScDetOpList::Append"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/detdata.cxx",
+          "marker": "ScDetOpList::UpdateReference"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sc/source/core/tool/detdata.cxx",
+    "upstreamSymbols": [
+      "ScDetOpList::Append",
+      "ScDetOpList::UpdateReference"
+    ],
+    "localSymbols": [
+      "ScDetOpData",
+      "ScDetOpList"
+    ],
+    "preservedResponsibilities": [
+      "Keeps the native operation list, its error flag and structural reference changes."
+    ],
+    "omittedResponsibilities": [
+      "Only the represented Detective responsibilities are ported."
+    ]
+  }
+}

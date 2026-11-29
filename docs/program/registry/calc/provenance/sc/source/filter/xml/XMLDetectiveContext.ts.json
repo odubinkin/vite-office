@@ -21,6 +21,18 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-detective-traces.test.tsx",
           "marker": "round-trips cross-sheet arrows and range frames across Worker and ODS"
+        },
+        {
+          "path": "apps/office/src/sc/source/filter/xml/XMLDetectiveContext.ts",
+          "marker": "ScMyImpDetectiveOpArray"
+        },
+        {
+          "path": "apps/office/src/sc/source/filter/xml/XMLDetectiveContext.ts",
+          "marker": "ScMyDetectiveOpContainer"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-detective-refresh.test.tsx",
+          "marker": "preserves operation order through Worker and ODS, including an empty recorded cell"
         }
       ],
       "upstream": [
@@ -35,21 +47,34 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/filter/xml/xmlexprt.cxx",
           "marker": "ScXMLExport::WriteDetective"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/filter/xml/XMLDetectiveContext.cxx",
+          "marker": "ScXMLDetectiveOperationContext::endFastElement"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/filter/xml/XMLDetectiveContext.cxx",
+          "marker": "ScMyImpDetectiveOpArray::Sort"
         }
       ]
     },
     "status": "mapped",
     "upstreamPath": "sc/source/filter/xml/XMLDetectiveContext.cxx",
     "upstreamSymbols": [
-      "ScXMLDetectiveContext::createFastChildContext"
+      "ScXMLDetectiveContext::createFastChildContext",
+      "ScXMLDetectiveOperationContext::endFastElement",
+      "ScMyImpDetectiveOpArray::Sort"
     ],
     "localSymbols": [
       "ScXMLDetectiveContext",
-      "WriteDetective"
+      "WriteDetective",
+      "ScMyImpDetectiveOpArray",
+      "ScMyDetectiveOpContainer"
     ],
     "preservedResponsibilities": [
       "Reads and writes the native table:detective validation-circle object.",
-      "Imports and writes the native highlighted range directions and error properties."
+      "Imports and writes the native highlighted range directions and error properties.",
+      "Preserves the operation names and indices through ODF cell contexts."
     ],
     "omittedResponsibilities": [
       "Full Sdr drawing and precedent or dependent trace services."

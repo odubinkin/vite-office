@@ -1,0 +1,55 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/inc/appoptio.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/inc/appoptio.ts",
+          "marker": "ScAppOptions"
+        },
+        {
+          "path": "apps/office/src/sc/inc/appoptio.ts",
+          "marker": "GetDetectiveAuto"
+        },
+        {
+          "path": "apps/office/src/sc/inc/appoptio.ts",
+          "marker": "SetDetectiveAuto"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-detective-refresh.test.tsx",
+          "marker": "replays the cross-sheet arrow after a manual refresh with auto refresh off"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/appoptio.hxx",
+          "marker": "GetDetectiveAuto"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/appoptio.hxx",
+          "marker": "SetDetectiveAuto"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sc/inc/appoptio.hxx",
+    "upstreamSymbols": [
+      "GetDetectiveAuto",
+      "SetDetectiveAuto"
+    ],
+    "localSymbols": [
+      "ScAppOptions",
+      "GetDetectiveAuto",
+      "SetDetectiveAuto"
+    ],
+    "preservedResponsibilities": [
+      "Owns the default-on Calc application preference independently of workbook state."
+    ],
+    "omittedResponsibilities": [
+      "Only the represented Detective responsibilities are ported."
+    ]
+  }
+}

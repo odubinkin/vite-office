@@ -9,64 +9,47 @@ import { GoToAddress, PositionText } from "./calc-name-box";
 import * as cellInput from "./calc-cell-input";
 import { ScUndoSelectionStyle } from "../../source/ui/undo/undoblk";
 import { History } from "./calc-history";
+import type { ScAppOptions } from "../../inc/appoptio";
 import { ScModule } from "../../inc/scmod";
 import { ScRefType } from "../../source/ui/inc/viewdata";
 import type { CalcViewOption } from "../../sdi/tabvwsh";
 import { SID_NUMBER_TIME } from "../../sdi/formatsh.numformat";
 import { ViewOption } from "../../inc/viewopti";
-import type { SvxShadowedItem, SvxCharReliefItem } from "../../../editeng/source/items/textitem";
+import type {
+  SvxShadowedItem,
+  SvxCharReliefItem,
+  SvxOverlineItem,
+} from "../../../editeng/source/items/textitem";
 import type { SfxRequest } from "../../../sfx2/source/control/request";
 import { ScCellShell } from "../../source/ui/view/cellsh3";
 import { ScColBar, ScRowBar } from "../../source/ui/inc/colrowba";
 import { ScTabViewShell } from "../../source/ui/inc/tabvwsh";
 import type { SvxContourItem } from "../../../editeng/inc/contouritem";
 import { SvxCrossedOutItem } from "../../../editeng/inc/crossedoutitem";
-import type { SvxOverlineItem } from "../../../editeng/source/items/textitem";
-import type { CalcAlignmentAxis } from "../../source/ui/view/formatsh";
 import type { SvxCellHorJustify, SvxCellVerJustify } from "../../../editeng/inc/svxenum";
 import { FontLineStyle } from "../../../tools/inc/fontenum";
 import { SvxFontItem } from "../../../editeng/inc/fontitem";
 import { SvxColorItem } from "../../../editeng/inc/colritem";
-import type { CalcColorKind } from "../../source/ui/view/formatsh";
 import { getCalcSelectionScriptType } from "./calc-selection-script";
 import { SvxFontHeightItem } from "../../../editeng/inc/fhgtitem";
-import type { CalcCharacterFormat } from "../../source/ui/view/formatsh";
-import { ScFormatShell } from "../../source/ui/view/formatsh";
+import {
+  ScFormatShell,
+  type CalcAlignmentAxis,
+  type CalcCharacterFormat,
+  type CalcColorKind,
+} from "../../source/ui/view/formatsh";
 import { OpCode } from "../../../formula/inc/opcode";
-import { text } from "../../../i18nlangtag/source/isolang/isolang.tables";
+import { text, unicode } from "../../../i18nlangtag/source/isolang/isolang.tables";
 import { ScInputMode, CellType } from "../../inc/global";
 import { ScInputHandler } from "../../source/ui/inc/inputhdl";
 import { ScDocShell } from "../../source/ui/docshell/docsh";
 import { ScViewData } from "../../source/ui/inc/viewdata";
 import { ScRangeList } from "../../inc/rangelst";
 import { ScAddress, ScRange } from "../../inc/address";
-import { SfxUndoAction } from "../../../svl/source/undo/undo";
+import { ScUndoInsertTab } from "../../source/ui/undo/undotab";
 import { cellInputText } from "../editor/cell-input";
-import { unicode } from "../../../i18nlangtag/source/isolang/isolang.tables";
 import { CalcViewport } from "./calc-viewport";
 import type { CalcGridViewport } from "../presentation/ScGridWindow";
-/** Undoable sheet append within the current scalar document slice. */
-class InsertSheetAction extends SfxUndoAction<ScDocShell> {
-  /** Retains the inserted sheet identity. @param tab - Tab index. @param name - Valid sheet name. @returns Action. */
-  constructor(
-    private readonly tab: number,
-    private readonly name: string,
-  ) {
-    super();
-  }
-  /** Removes the empty sheet after subsequent edits have been undone. @param shell - Shell. @returns Nothing. */
-  override UndoWithContext(shell: ScDocShell): void {
-    shell.GetDocument().DeleteTab(this.tab);
-  }
-  /** Recreates the same sheet before subsequent edits are redone. @param shell - Shell. @returns Nothing. */
-  override RedoWithContext(shell: ScDocShell): void {
-    shell.GetDocument().InsertTab(this.tab, unicode(this.name));
-  }
-  /** Returns the source operation label. @returns Label. */
-  override GetComment(): string {
-    return "Insert Sheet";
-  }
-}
 /** Transient platform state and input routing;the live workbook is always the shell's real ScDocument. */
 export class CalcViewController {
   /** Queries genuine per-view/per-sheet options for source Sfx state. @param option - Original command group. @returns Native state. */
@@ -82,6 +65,11 @@ export class CalcViewController {
     else if (option === "grid") this.viewShell.ToggleSheetGrid(request);
     else if (option === "syntax") this.viewShell.ToggleSyntax(request);
     else this.viewShell.ToggleFormula(request);
+    this.Changed();
+  }
+  /** Executes and publishes the application-level Detective preference. @param request - Native request. @returns Nothing. */
+  ExecuteDetectiveAuto(request: SfxRequest): void {
+    this.scModule.ExecuteDetectiveAuto(request);
     this.Changed();
   }
   /** Reads the native format shell state. @param slot - Numeric shortcut. @returns Slot state. */
@@ -321,10 +309,7 @@ export class CalcViewController {
     pointerInput.EndPointer.call(this);
   }
   inputSelection: readonly [number, number] = [0, 0];
-  readonly scModule = new ScModule(
-    /** Borrows this host's active native input handler. @returns Handler. */ () =>
-      this.inputHandler,
-  );
+  readonly scModule: ScModule;
   /** Stores an actual DOM edit selection without invalidating the controlled input. @param start - UTF16 start. @param end - UTF16 end. @returns Nothing. */
   SetInputSelection(start: number, end: number): void {
     if (start === this.inputSelection[0] && end === this.inputSelection[1]) return;
@@ -359,8 +344,16 @@ export class CalcViewController {
   }
   private readonly listeners = new Set<() => void>();
   private anchor: ScAddress;
-  /** Binds canonical model/view owners. @param shell - Active shell. @returns Controller. */
-  constructor(readonly shell: ScDocShell = new ScDocShell()) {
+  /** Binds canonical model/view owners. @param shell - Active shell. @param appOptions - Host application preferences. @returns Controller. */
+  constructor(
+    readonly shell: ScDocShell = new ScDocShell(),
+    appOptions?: ScAppOptions,
+  ) {
+    this.scModule = new ScModule(
+      /** Borrows input. @returns Handler. */ () => this.inputHandler,
+      appOptions,
+    );
+    shell.SetAppOptions(this.scModule.GetAppOptions());
     this.viewShell = new ScTabViewShell(shell, this.scModule);
     this.BindViewErrorMessage();
     this.viewData = this.viewShell.GetViewData();
@@ -886,7 +879,7 @@ export class CalcViewController {
     const tab = doc.GetTableCount(),
       name = `Sheet${index}`;
     if (!doc.InsertTab(tab, unicode(name))) return;
-    this.shell.GetUndoManager().AddUndoAction(new InsertSheetAction(tab, name));
+    this.shell.GetUndoManager().AddUndoAction(new ScUndoInsertTab(tab, name));
     this.shell.SetDocumentModified();
     this.SelectTab(tab);
   }

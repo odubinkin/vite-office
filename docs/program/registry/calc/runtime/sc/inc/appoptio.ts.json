@@ -1,0 +1,37 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/inc/appoptio.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "detective",
+    "capabilityIds": [
+      "CAP-5a686352-28b1-44f8-8d32-23765199439b"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/inc/appoptio.ts",
+        "apps/office/src/sc/browser/presentation/calc-detective-refresh.test.tsx"
+      ],
+      "justification": "Owns the default-on Calc application preference independently of workbook state.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScAppOptions",
+        "GetDetectiveAuto",
+        "SetDetectiveAuto"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/inc/appoptio.hxx",
+      "upstreamSymbols": [
+        "GetDetectiveAuto",
+        "SetDetectiveAuto"
+      ]
+    }
+  }
+}

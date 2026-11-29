@@ -13,7 +13,9 @@
       "ShowNote",
       "ReplaceNote",
       "DetectiveMarkInvalid",
-      "DetectiveTrace"
+      "DetectiveTrace",
+      "DetectiveAddError",
+      "DetectiveRefresh"
     ],
     "upstreamSymbols": [
       "ScDocFunc::DeleteContents",
@@ -23,7 +25,9 @@
       "ScDocFunc::ShowNote",
       "ScDocFunc::ReplaceNote",
       "ScDocFunc::DetectiveMarkInvalid",
-      "ScDocFunc::DetectiveAddPred"
+      "ScDocFunc::DetectiveAddPred",
+      "ScDocFunc::DetectiveAddError",
+      "ScDocFunc::DetectiveRefresh"
     ],
     "preservedResponsibilities": [
       "TaskGWT2KJ enables native SID_CELL_FORMAT_RESET26067 through existing shared Writer Clear menu/shortcut,ScCellShell,ScViewFunc,ScDocFunc and original concrete DeleteCell/DeleteContent operation owners. Actual ScAttrArray::DeleteHardAttr clears direct item ids except merge/merge flags,retains unbound style names and source parent itemsets,reuses default patterns and re-searches coalesced runs. Source table deletion visits only allocated columns;default-column tails remain unchanged. Actual ScUndoDeleteContents owns attribute snapshots,marks,flags and native Delete history;scalar text/numbers/formulas and listeners remain with original cell owners. Independently authored ODS and repeated package reopen exercise cleared properties. Only the represented plain-cell/default-sheet-view HARDATTR|EDITATTR path is supported;rich edit,style resolution,protection,matrix/merged-range expansion,conditional formatting,drawing,alternate views and full native service/parity are unverified. Existing browser primary saving/open/no-recovery policies remain.",
@@ -33,7 +37,8 @@
       "Updates the caption layer and records the original visibility undo entry.",
       "Routes typed replacement through the document operation.",
       "Records the active sheet drawing change and native undo.",
-      "Routes the native trace commands to the drawing group and undo owners."
+      "Routes the native trace commands to the drawing group and undo owners.",
+      "Records successful trace operations and replays them across the draw pages without clearing circles."
     ],
     "omittedResponsibilities": [
       "Full native services and device/widget parity remain unported; shared item ownership uses existing JS lifetime rules."
@@ -83,6 +88,18 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-detective-traces.test.tsx",
           "marker": "adds and removes one drawn precedent or dependent level at a time with undo"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docfunc.ts",
+          "marker": "DetectiveAddError"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docfunc.ts",
+          "marker": "DetectiveRefresh"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-detective-refresh.test.tsx",
+          "marker": "replays the cross-sheet arrow after a manual refresh with auto refresh off"
         }
       ],
       "upstream": [
@@ -109,6 +126,14 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx",
           "marker": "ScDocFunc::DetectiveAddPred"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx",
+          "marker": "ScDocFunc::DetectiveAddError"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx",
+          "marker": "ScDocFunc::DetectiveRefresh"
         }
       ]
     }

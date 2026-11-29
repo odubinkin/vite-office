@@ -1,4 +1,7 @@
 /** @fileoverview Original normal-input ScModule reference dispatch;active-view lookup is an explicit browser host borrow. Reference dialogs and edit-command services remain unported. */
+import { SfxBoolItem } from "../../../../svl/source/items/cenumitm";
+import type { SfxRequest } from "../../../../sfx2/source/control/request";
+import { ScAppOptions } from "../../../inc/appoptio";
 import { ScViewOptions, type ScTpViewItem } from "../../../inc/viewopti";
 import type { ScViewData } from "../inc/viewdata";
 import type { Grammar } from "../../../../formula/inc/grammar";
@@ -13,8 +16,11 @@ import type { ScInputHandler } from "../inc/inputhdl";
 export class ScModule {
   private readonly viewOptions = new ScViewOptions();
   private m_pRefInputHandler: ScInputHandler | null = null;
-  /** Borrows the actual active-view lookup. @param activeInput - Active native input handler. @returns Module. */
-  constructor(private readonly activeInput: () => ScInputHandler | null) {}
+  /** Borrows the actual active-view lookup. @param activeInput - Active native input handler. @param appOptions - Platform-backed application defaults. @returns Module. */
+  constructor(
+    private readonly activeInput: () => ScInputHandler | null,
+    private readonly appOptions = new ScAppOptions(),
+  ) {}
   /** Original reference receiver takes precedence over the active view when requested. @param useRef - Consult reference handler. @returns Receiver. */
   GetInputHdl(useRef = true): ScInputHandler | null {
     return useRef && this.m_pRefInputHandler ? this.m_pRefInputHandler : this.activeInput();
@@ -71,6 +77,23 @@ export class ScModule {
     if (recalculate) doc.CalcAll();
     shell.SetDocumentModified();
     return true;
+  }
+  /** Executes the application-wide automatic Detective option request. @param request - Native optional boolean item. @returns Nothing. */
+  ExecuteDetectiveAuto(request: SfxRequest): void {
+    const slot = request.GetSlot();
+    const item = request.GetArgs().find(
+      /** Looks up the explicit slot argument. @param argument - Native item. @returns Whether its slot matches. */
+      (argument) => argument.Which() === slot,
+    );
+    const value =
+      item instanceof SfxBoolItem ? item.GetValue() : !this.appOptions.GetDetectiveAuto();
+    this.appOptions.SetDetectiveAuto(value);
+    request.AppendItem(new SfxBoolItem(slot, value));
+    request.Done();
+  }
+  /** Borrows the Calc application's option owner. @returns Application options. */
+  GetAppOptions(): ScAppOptions {
+    return this.appOptions;
   }
   /** Borrows Calc application defaults independently of the document view. @returns Module view defaults. */
   GetViewOptions(): Readonly<ScViewOptions> {

@@ -13,7 +13,8 @@
       "CAP-86484811-79a4-4d70-a41d-4aa66ba85573",
       "CAP-83295757-d1f5-4a82-b53c-408e68681fab",
       "CAP-57bdccc6-f201-4d90-bbc8-38f8f6c459d7",
-      "CAP-5ea6a577-35c1-44b0-a754-ecf52a03abce"
+      "CAP-5ea6a577-35c1-44b0-a754-ecf52a03abce",
+      "CAP-5a686352-28b1-44f8-8d32-23765199439b"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -29,7 +30,8 @@
         "apps/office/src/sc/source/ui/view/comment-edit.test.ts",
         "apps/office/src/sc/browser/presentation/calc-validation.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-detective.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-detective-traces.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-detective-traces.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-detective-refresh.test.tsx"
       ],
       "justification": "TaskSRFT0T implements original ScViewOptions19boolean fields/defaults/copy and genuine document/view value boundaries;object modes,color,drawing-grid aggregate,configuration/window services and full equality remain explicitly unported. Native View Headers26242 and Show Formulas26250 accept slot bools or invert;headers initially change only the view,formula copies the entire represented view options into the document. Grid25018 ignores arguments,creates selected tab-data slots,changes only current-sheet bShowGrid and marks the document modified without adding history or committing input. Genuine shared Writer View menus/Sfx bindings render native checked states;header offsets and scroll geometry disappear,implicit grid lines hide while real cell frames remain,formula output reads source before cached errors. Shared quote-key canonicalization consumes original QUOTELEFT accelerator. Browser redraw/invalidation projects native paint/resize callbacks;no fake window/modificator/configuration service or alternate model. Native view-settings XML persistence and complete parity remain unported;Writer IO/no-recovery deviations remain.",
       "knownViolations": [],
@@ -49,7 +51,10 @@
         "SID_INSERT_POSTIT",
         "SfxVoidItem DataSelect SID_DATA_SELECT",
         "SfxVoidItem ShowInvalid SID_DETECTIVE_INVALID",
-        "SfxVoidItem ShowPrecedents SID_DETECTIVE_ADD_PRED"
+        "SfxVoidItem ShowPrecedents SID_DETECTIVE_ADD_PRED",
+        "ShowErrors SID_DETECTIVE_ADD_ERR",
+        "RefreshArrows SID_DETECTIVE_REFRESH",
+        "AutoRefreshArrows SID_DETECTIVE_AUTO"
       ]
     }
   }

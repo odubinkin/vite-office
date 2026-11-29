@@ -1,0 +1,33 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/filter/xml/calc-detective-codec.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/filter/xml/calc-detective-codec.ts",
+          "marker": "EncodeDetectiveOperations"
+        },
+        {
+          "path": "apps/office/src/sc/browser/filter/xml/calc-detective-codec.ts",
+          "marker": "DecodeDetectiveOperations"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-detective-refresh.test.tsx",
+          "marker": "preserves operation order through Worker and ODS, including an empty recorded cell"
+        }
+      ]
+    },
+    "status": "local-only",
+    "rationale": "The browser Worker receives only structured clone data. This adapter captures and restores the native ordered Detective list and its cached error state before the ODF filter runs.",
+    "responsibilities": [
+      "Transfers the command list in order across the ODS worker boundary."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "The browser Worker receives only structured clone data. This adapter captures and restores the native ordered Detective list and its cached error state before the ODF filter runs."
+    }
+  }
+}

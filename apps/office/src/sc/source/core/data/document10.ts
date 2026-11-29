@@ -761,6 +761,7 @@ export function InsertTab(
   const isInsertion = position < this["maTabs"].length;
   if (isInsertion) {
     UpdateLabelRangesOnTab(this, shifted, 1);
+    this.GetDetOpList()?.UpdateReference(this, UpdateRefMode.URM_INSDEL, shifted, 0, 0, 1);
     this.GetValidationList()?.UpdateInsertTab(new RefUpdateInsertTabContext(this, position, 1));
   }
   this["maTabs"].splice(position, 0, new ScTable(this, position, name));
@@ -801,6 +802,8 @@ export function DeleteTab(this: ScDocument, tab: number): boolean {
   let cell;
   while ((cell = iterator.GetNext(col, row))) cell.getFormula()?.Dispose();
   UpdateLabelRangesOnTab(this, shifted, -1);
+  this.GetDetOpList()?.DeleteOnTab(tab);
+  this.GetDetOpList()?.UpdateReference(this, UpdateRefMode.URM_INSDEL, shifted, 0, 0, -1);
   this.GetValidationList()?.UpdateDeleteTab(new RefUpdateDeleteTabContext(this, tab, 1));
   (this["maTabs"][tab] as ScTable).DisposeAttributes();
   this["maTabs"].splice(tab, 1);

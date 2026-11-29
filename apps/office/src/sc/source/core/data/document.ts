@@ -303,14 +303,13 @@ export class ScDocument {
   DelayFormulaGrouping = document10.DelayFormulaGrouping;
   AddDelayedFormulaGroupingCell = document10.AddDelayedFormulaGroupingCell;
   private bDetectiveDirty = false;
-  /** Original native detective-listening change flag. @returns Dirty. */
-  IsDetectiveDirty(): boolean {
-    return this.bDetectiveDirty;
-  }
-  /** Original flag assignment. @param dirty - Dirty flag. @returns Nothing. */
-  SetDetectiveDirty(dirty: boolean): void {
-    this.bDetectiveDirty = dirty;
-  }
+  private pDetOpList: documen4.ScDetOpList | undefined;
+  IsDetectiveDirty = documen4.IsDetectiveDirty;
+  SetDetectiveDirty = documen4.SetDetectiveDirty;
+  GetDetOpList = documen4.GetDetOpList;
+  SetDetOpList = documen4.SetDetOpList;
+  AddDetectiveOperation = documen4.AddDetectiveOperation;
+  ClearDetectiveOperations = documen4.ClearDetectiveOperations;
   InitColumnBlockPosition = documen7.InitColumnBlockPosition;
   DeleteBroadcasters = documen7.DeleteBroadcasters;
   static readonly HardRecalcState = HardRecalcState;

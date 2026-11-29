@@ -92,6 +92,11 @@ export class SfxListUndoAction<
     this.actions.push(action);
   }
 
+  /** Delegates merging to the most recent child as the native list action does. @param nextAction - Following action. @returns Whether the last child merged it. */
+  public override Merge(nextAction: SfxUndoAction<Context, Comment>): boolean {
+    return this.actions.at(-1)?.Merge(nextAction) ?? false;
+  }
+
   /** Returns the number of child operations. @returns Child count. */
   public GetActionCount(): number {
     return this.actions.length;

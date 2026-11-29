@@ -18,7 +18,8 @@
       "ScXMLExport::ExportColumns",
       "ScXMLExport::exportAnnotationMeta",
       "ScXMLExport::WritePersons",
-      "ScXMLExport::WriteDetective"
+      "ScXMLExport::WriteDetective",
+      "ScXMLExport::GetDetectiveOpList"
     ],
     "preservedResponsibilities": [
       "Task204 exports the same actual document through ScHorizontalCellIterator,ScFormulaCell.GetFormula(ODFF),common RTL decimal output and shared ODF inline text encoding. Empty row/cell spans compress without materializing a grid;numeric/string/formula source and supported lazy result getters are reused.",
@@ -47,7 +48,8 @@
       "Writes threaded comment metadata after the classic author and date, with the workbook persons following the external caches.",
       "Exports database range ownership and filters after named expressions.",
       "Sets the native modern storage grammar for ODF 1.3 export and serializes names and cells through it.",
-      "Serializes validation circles as native marked-invalid ranges."
+      "Serializes validation circles as native marked-invalid ranges.",
+      "Exports native indexed operations and their drawing objects."
     ],
     "omittedResponsibilities": [
       "Field identity and unimplemented character properties are outside this XML text boundary."
@@ -149,6 +151,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-detective.test.tsx",
           "marker": "retains an empty-cell drawing through the Worker, ODS and Detective undo history"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-detective-refresh.test.tsx",
+          "marker": "preserves operation order through Worker and ODS, including an empty recorded cell"
         }
       ],
       "upstream": [
@@ -207,6 +213,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/filter/xml/xmlexprt.cxx",
           "marker": "ScXMLExport::WriteDetective"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/filter/xml/xmlexprt.cxx",
+          "marker": "ScXMLExport::GetDetectiveOpList"
         }
       ]
     }

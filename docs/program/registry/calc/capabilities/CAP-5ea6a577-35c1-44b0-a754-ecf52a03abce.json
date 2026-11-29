@@ -19,7 +19,7 @@
       "rationale": "The sheet drawing owner retains original local anchor data and the browser projects each pane."
     },
     "gaps": [
-      "Trace Error, refresh operation replay and Detective fill mode remain outside this scope."
+      "The Detective fill input mode remains outside this scope."
     ],
     "upstream": {
       "implementation": [

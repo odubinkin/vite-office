@@ -7,6 +7,7 @@ import { ScCalcConfig } from "../../core/tool/calcconfig";
 import { ScDocumentConfiguration } from "../../ui/unoobj/confuno";
 /** @fileoverview Calc scalar,cell-font and row/column geometry import over shared fast XML contexts;advanced styles,device layout and objects remain unported. */
 import { SetLabelRanges, type ScMyLabelRange } from "./xmllabri";
+import { ScMyImpDetectiveOpArray } from "./XMLDetectiveContext";
 import { FinalizeValidations, type ScMyImportValidation } from "./xmlcvali";
 import { ScXMLChangeTrackingImportHelper } from "./XMLChangeTrackingImportHelper";
 import { ScChangeTrack } from "../../core/tool/chgtrack";
@@ -108,6 +109,7 @@ export interface ScXMLFormula {
 
 /** Actual import root/state for scalar content;no intermediate sheet/cell data model is retained. */
 export class ScXMLImport extends SvXMLImport implements SvXMLImportRootFactory {
+  readonly detectiveOperations = new ScMyImpDetectiveOpArray();
   private changeTrackingImportHelper: ScXMLChangeTrackingImportHelper | undefined;
 
   /** Borrows the native deferred change loading helper. @returns Change tracking import owner. */

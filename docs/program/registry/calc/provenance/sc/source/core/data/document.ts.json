@@ -54,7 +54,9 @@
       "GetCondResult",
       "GetCondColor",
       "AddPerson",
-      "GetPersonById"
+      "GetPersonById",
+      "GetDetOpList",
+      "AddDetectiveOperation"
     ],
     "upstreamSymbols": [
       "ScDocument::SetValue",
@@ -128,7 +130,8 @@
       "The document exposes native conditional scale backgrounds via its existing conditional-format owner.",
       "Owns ordered threaded-comment persons and keeps the first record for each exact identifier.",
       "Owns global database ranges and routes a sheet anonymous range to the native ScTable owner.",
-      "Uses the native ODF storage grammar alongside the independent UI grammar."
+      "Uses the native ODF storage grammar alongside the independent UI grammar.",
+      "Keeps the native replay list on each workbook."
     ],
     "omittedResponsibilities": [
       "The browser document text-object slice only admits the consumed operations."
@@ -358,6 +361,18 @@
         {
           "path": "apps/office/src/sc/source/filter/xml/ods-formula-grammar.test.ts",
           "marker": "tdf37341"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.ts",
+          "marker": "GetDetOpList"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.ts",
+          "marker": "AddDetectiveOperation"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-detective-refresh.test.tsx",
+          "marker": "preserves operation order through Worker and ODS, including an empty recorded cell"
         }
       ],
       "upstream": [
@@ -632,6 +647,14 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/documen2.cxx",
           "marker": "ScDocument::SetStorageGrammar"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen4.cxx",
+          "marker": "ScDocument::AddDetectiveOperation"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen4.cxx",
+          "marker": "ScDocument::SetDetOpList"
         }
       ]
     }

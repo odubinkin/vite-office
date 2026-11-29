@@ -8697,3 +8697,31 @@ passes the referenced range's starting cell to `DeleteArrowsAt`. This
 removes every dependent arrow starting at that cell, including one to a
 different formula. Calc uses the same drawing anchor for removal.
 [Dependent-level deletion](../../vendor/libreoffice-reference/sc/source/core/tool/detfunc.cxx)
+
+## CALC-905: Detective uses the last formula result when searching a range for errors
+
+The pinned `ScDetectiveFunc::HasError` updates its error code for every
+formula in the range in sheet, column and row order. It returns the final
+formula's error code. A successful formula after an earlier error makes
+the range behave as error-free for arrow colouring and Trace Error
+recursion. Calc preserves the last-formula rule.
+[Error lookup and drawing](../../vendor/libreoffice-reference/sc/source/core/tool/detfunc.cxx)
+
+## CALC-906: Copying the Detective operation list clears its error flag
+
+The pinned `ScDetOpList` copy constructor copies all command entries but
+sets the cached error-command flag to false. Removing entries also leaves
+the append-only flag untouched. Undo of Remove All Traces restores a
+copied list, so a later non-formula edit may skip automatic error refresh
+until another error operation is appended. Calc preserves the flag
+transitions.
+[Detective operation list](../../vendor/libreoffice-reference/sc/source/core/tool/detdata.cxx)
+[Detective undo](../../vendor/libreoffice-reference/sc/source/ui/undo/undocell.cxx)
+
+## CALC-907: Trace Error continues at local coordinates after an incoming sheet link
+
+The pinned `InsertErrorLevel` draws an incoming marker for a referenced
+error on another sheet and then recurses using only that error cell's
+column and row. The recursive search stays on the current Detective
+sheet. Calc preserves the original coordinates and sheet scope.
+[Trace Error recursion](../../vendor/libreoffice-reference/sc/source/core/tool/detfunc.cxx)

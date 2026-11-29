@@ -40,6 +40,21 @@ function* formulas(doc: ScDocument, range: ScRange): IterableIterator<ScFormulaC
   }
 }
 
+/** Locates an error using the last formula result in native sheet, column and row order. @param doc - Workbook. @param range - Referenced area. @returns Last formula anchor if it has an error. */
+function findError(doc: ScDocument, range: ScRange): ScAddress | undefined {
+  const ordered = Array.from(formulas(doc, range)).sort(
+    /** Orders sparse formula cells like ScCellIterator. @param first - Left candidate. @param second - Right candidate. @returns Relative native order. */
+    (first, second) =>
+      first.aPos.Tab() - second.aPos.Tab() ||
+      first.aPos.Col() - second.aPos.Col() ||
+      first.aPos.Row() - second.aPos.Row(),
+  );
+  let error: ScAddress | undefined;
+  for (const formula of ordered)
+    error = formula.GetErrCode() === FormulaError.NONE ? undefined : formula.aPos;
+  return error;
+}
+
 /** Visits valid original RPN reference operands for a formula. @param doc - Workbook. @param formula - Original cell. @returns Reference links. */
 function* references(doc: ScDocument, formula: ScFormulaCell): IterableIterator<TraceLink> {
   const it = new ScDetectiveRefIter(doc, formula);
@@ -155,19 +170,50 @@ export class ScDetectiveTrace {
             continue;
           }
           if (added.has(key)) continue;
-          let error = false;
-          for (const source of formulas(this.doc, link.reference))
-            if (source.GetErrCode() !== FormulaError.NONE) {
-              error = true;
-              break;
-            }
-          added.set(key, { ...arrow, error });
+          added.set(key, { ...arrow, error: Boolean(findError(this.doc, link.reference)) });
         }
       }
       if (added.size) return [...this.page, ...added.values()];
       cells = next;
     }
     return undefined;
+  }
+
+  /** Draws the error chain with immediate precedents at each leaf, using the active draw page. @returns Replacement drawing objects if error tracing adds an arrow. */
+  ShowError(): readonly ScDetectiveArrow[] | undefined {
+    if (!findError(this.doc, new ScRange(this.origin))) return undefined;
+    const added = new Map<string, ScDetectiveArrow>();
+    const path = new Set<number>();
+    const draw =
+      /** Adds a reference edge using native identity and error colour. @param link - Reference being drawn. @returns Nothing. */
+      (link: TraceLink): void => {
+        const arrow = project(link, this.tab);
+        const key = arrowKey(arrow);
+        if (!this.present.has(key) && !added.has(key))
+          added.set(key, { ...arrow, error: Boolean(findError(this.doc, link.reference)) });
+      };
+
+    const visit =
+      /** Traces the error visible from one local formula cell. @param point - Cell on the active sheet. @param depth - Error path depth. @returns Nothing. */
+      (point: ScDetectivePoint, depth: number): void => {
+        const key = anchorKey(point);
+        if (path.has(key)) return;
+        path.add(key);
+        const links = [...this.Links(point)];
+        let hasError = false;
+        for (const link of links) {
+          const source = findError(this.doc, link.reference);
+          if (!source) continue;
+          hasError = true;
+          draw({ formula: link.formula, reference: new ScRange(source) });
+          if (depth < maximumLevel) visit([source.Col(), source.Row()], depth + 1);
+        }
+        if (!hasError) for (const link of links) draw(link);
+        path.delete(key);
+      };
+
+    visit([this.origin.Col(), this.origin.Row()], 0);
+    return added.size ? [...this.page, ...added.values()] : undefined;
   }
 
   /** Removes arrows at the deepest displayed dependency level while preserving the earlier levels. @returns Replacement objects when the command removes a level. */

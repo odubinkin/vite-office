@@ -13,6 +13,14 @@
         {
           "path": "apps/office/src/sc/source/core/tool/detfunc.trace.test.ts",
           "marker": "terminates repeated trace expansion through circular references"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/detfunc.trace.ts",
+          "marker": "ShowError"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/detfunc.trace.test.ts",
+          "marker": "uses the last formula in a range for error lookup and colouring"
         }
       ],
       "upstream": [
@@ -23,22 +31,34 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx",
           "marker": "ScDocFunc::DetectiveAddPred"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/detfunc.cxx",
+          "marker": "ScDetectiveFunc::HasError"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/detfunc.cxx",
+          "marker": "ScDetectiveFunc::ShowError"
         }
       ]
     },
     "status": "mapped",
     "upstreamPath": "sc/source/core/tool/detfunc.cxx",
     "upstreamSymbols": [
-      "ScDetectiveFunc::ShowPred"
+      "ScDetectiveFunc::ShowPred",
+      "ScDetectiveFunc::HasError",
+      "ScDetectiveFunc::ShowError"
     ],
     "localSymbols": [
-      "ScDetectiveTrace"
+      "ScDetectiveTrace",
+      "ShowError"
     ],
     "preservedResponsibilities": [
-      "Traverses original compiled references and expands or removes displayed dependency levels."
+      "Traverses original compiled references and expands or removes displayed dependency levels.",
+      "Traces native erroneous reference cells and falls back to direct precedents at leaves."
     ],
     "omittedResponsibilities": [
-      "Trace Error, fill mode and trace-command replay."
+      "The separate Detective fill input mode remains unported."
     ],
     "filenameDivergence": {
       "localPath": "apps/office/src/sc/source/core/tool/detfunc.trace.ts",

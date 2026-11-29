@@ -20,9 +20,12 @@ import { text } from "../../../../i18nlangtag/source/isolang/isolang.tables";
 import { Color } from "../../../../tools/inc/color";
 import { CreateNames, type ConfirmCreateName } from "./docfunc.names";
 import type { CreateNameFlags } from "../inc/scui_def";
+import { ScDetOpData, ScDetOpList, ScDetOpType } from "../../core/tool/detdata";
+import { ScUndoDraw, type ScDetectiveDrawingChange } from "../undo/undodraw";
 import { MarkInvalid } from "../../core/tool/detfunc";
 import { ScDetectiveTrace, type ScTraceDirection } from "../../core/tool/detfunc.trace";
-import type { ScDetectiveSnapshot } from "../../core/data/drwlayer";
+import type { ScTable } from "../../core/data/table";
+import type { ScDetectiveArrow, ScDetectiveSnapshot } from "../../core/data/drwlayer";
 import {
   ScUndoDetective,
   ScUndoPageBreak,
@@ -65,33 +68,108 @@ export class ScDocFunc {
     return result.overflow;
   }
 
-  /** Removes the sheet's represented Detective objects. @param tab - Sheet. @returns Nothing. */
+  /** Removes the sheet's Detective objects and clears the workbook list when a drawing was removed. @param tab - Sheet. @returns Nothing. */
   DetectiveDelAll(tab: number): void {
-    this.ReplaceDetectiveObjects(tab, { circles: [], arrows: [] }, "Remove all Traces");
+    this.ReplaceDetectiveObjects(
+      tab,
+      { circles: [], arrows: [] },
+      "Remove all Traces",
+      false,
+      undefined,
+      true,
+    );
   }
 
-  /** Shows the next dependency level or removes the deepest one. @param pos - Cursor cell. @param direction - Native trace direction. @param deleting - Whether to remove a level. @returns Nothing. */
-  DetectiveTrace(pos: ScAddress, direction: ScTraceDirection, deleting: boolean): void {
-    const trace = new ScDetectiveTrace(this.shell.GetDocument(), pos, direction, deleting);
-    const arrows = deleting ? trace.Delete() : trace.Show();
-    if (!arrows) return;
+  /** Shows the next dependency level or removes the deepest one. @param pos - Cursor cell. @param direction - Native trace direction. @param deleting - Whether to remove a level. @returns Whether drawings changed. */
+  DetectiveTrace(pos: ScAddress, direction: ScTraceDirection, deleting: boolean): boolean {
     const precedents = direction === "precedents";
-    const label = deleting
+    const [type, label] = deleting
       ? precedents
-        ? "Remove Precedent"
-        : "Remove Dependent"
+        ? [ScDetOpType.SCDETOP_DELPRED, "Remove Precedent"]
+        : [ScDetOpType.SCDETOP_DELSUCC, "Remove Dependent"]
       : precedents
-        ? "Trace Precedents"
-        : "Trace Dependents";
-    this.ReplaceDetectiveObjects(pos.Tab(), { arrows }, label);
+        ? [ScDetOpType.SCDETOP_ADDPRED, "Trace Precedents"]
+        : [ScDetOpType.SCDETOP_ADDSUCC, "Trace Dependents"];
+    return this.ApplyDetectiveOperation(new ScDetOpData(pos, type), label);
   }
 
-  /** Records the internal drawing group against the sheet owner. @param tab - Sheet. @param after - Replacements. @param comment - Native undo label. @param counted - Whether an overlapped cell counted toward the marking result. @returns Nothing. */
+  /** Traces the source of the selected cell's formula error. @param pos - Requested cell. @returns Whether the command inserted a drawing. */
+  DetectiveAddError(pos: ScAddress): boolean {
+    return this.ApplyDetectiveOperation(
+      new ScDetOpData(pos, ScDetOpType.SCDETOP_ADDERROR),
+      "Trace Error",
+    );
+  }
+
+  /** Records a command only when it changes the drawing page. @param operation - Requested command. @param comment - Undo label. @returns Whether the command drew or removed arrows. */
+  private ApplyDetectiveOperation(operation: ScDetOpData, comment: string): boolean {
+    const arrows = this.RunDetectiveOperation(operation);
+    if (!arrows) return false;
+    this.ReplaceDetectiveObjects(operation.GetPos().Tab(), { arrows }, comment, false, operation);
+    return true;
+  }
+
+  /** Dispatches one recorded command without altering the replay list. @param operation - Original command. @returns Replacement arrows when the command changes the drawing. */
+  private RunDetectiveOperation(operation: ScDetOpData): readonly ScDetectiveArrow[] | undefined {
+    const doc = this.shell.GetDocument();
+    const pos = operation.GetPos();
+    const type = operation.GetOperation();
+    if (type === ScDetOpType.SCDETOP_ADDERROR)
+      return new ScDetectiveTrace(doc, pos, "precedents").ShowError();
+    const dependents = type === ScDetOpType.SCDETOP_ADDSUCC || type === ScDetOpType.SCDETOP_DELSUCC;
+    const deleting = type === ScDetOpType.SCDETOP_DELPRED || type === ScDetOpType.SCDETOP_DELSUCC;
+    const trace = new ScDetectiveTrace(
+      doc,
+      pos,
+      dependents ? "dependents" : "precedents",
+      deleting,
+    );
+    return deleting ? trace.Delete() : trace.Show();
+  }
+
+  /** Rebuilds arrows on every sheet by replaying the workbook list. @param automatic - Whether this is part of a document edit. @returns Whether a replay list was present. */
+  DetectiveRefresh(automatic = false): boolean {
+    const doc = this.shell.GetDocument();
+    const list = doc.GetDetOpList();
+    if (!list?.Count()) return false;
+
+    const previous = new Map<ScTable, readonly ScDetectiveArrow[]>();
+    for (let tab = 0; tab < doc.GetTableCount(); tab++) {
+      const table = doc.FetchTable(tab);
+      if (!table) continue;
+      previous.set(table, table.drawPage.GetDetectiveArrows());
+      table.drawPage.SetDetectiveArrows([]);
+    }
+    try {
+      for (const operation of list.GetDataVector()) {
+        const arrows = this.RunDetectiveOperation(operation);
+        if (arrows) doc.FetchTable(operation.GetPos().Tab())?.drawPage.SetDetectiveArrows(arrows);
+      }
+    } catch (error) {
+      for (const [table, before] of previous) table.drawPage.SetDetectiveArrows(before);
+      throw error;
+    }
+    const changes: ScDetectiveDrawingChange[] = [];
+    for (const [table, before] of previous) {
+      const after = table.drawPage.GetDetectiveArrows();
+      if (!before.length && !after.length) continue;
+      table.SetStreamValid(false);
+      changes.push({ table, before, after });
+    }
+    if (changes.length)
+      this.shell.GetUndoManager().AddDetectiveUndo(new ScUndoDraw(changes), automatic);
+    if (!automatic) this.shell.SetDrawModified();
+    return true;
+  }
+
+  /** Records the drawing changes and any native command against the sheet. @param tab - Sheet. @param after - Replacements. @param comment - Undo label. @param counted - Whether an overlapped cell counted toward marking. @param operation - Successful trace operation. @param clear - Whether to clear the operation list. @returns Nothing. */
   private ReplaceDetectiveObjects(
     tab: number,
     after: ScDetectiveSnapshot,
     comment: string,
     counted = false,
+    operation?: ScDetOpData,
+    clear = false,
   ): void {
     const table = this.shell.GetDocument().FetchTable(tab);
     if (!table) return;
@@ -108,8 +186,15 @@ export class ScDocFunc {
       !after.arrows?.length
     )
       return;
+    const doc = this.shell.GetDocument();
+    const list = doc.GetDetOpList();
+    const cleared = clear && list ? new ScDetOpList(list) : undefined;
+    if (clear) doc.ClearDetectiveOperations();
+    if (operation) doc.AddDetectiveOperation(operation);
     page.RestoreDetective(after);
-    this.shell.GetUndoManager().AddUndoAction(new ScUndoDetective(table, before, after, comment));
+    this.shell
+      .GetUndoManager()
+      .AddUndoAction(new ScUndoDetective(table, before, after, comment, operation, cleared));
     table.SetStreamValid(false);
     this.shell.SetDocumentModified();
   }

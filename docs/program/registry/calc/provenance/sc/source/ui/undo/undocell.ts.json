@@ -24,7 +24,9 @@
       "ScUndoEnterData::Redo",
       "ScUndoShowHideNote::Undo",
       "ScUndoReplaceNote::Undo",
-      "ScUndoDetective::GetComment"
+      "ScUndoDetective::GetComment",
+      "ScUndoDetective::Undo",
+      "ScUndoDetective::Redo"
     ],
     "preservedResponsibilities": [
       "TaskBG0GG5 ports actual ScUndoSetCell maPos/maOldValue/maNewValue move ownership,represented SetValue,GetComment and getAffectedRange at native source/header boundaries. ScCellValue.release transfers real formulas without cloning and copies literal strings before clearing ownership. Shared SfxListUndoAction exposes native inherited SfxUndoArray.GetUndoAction forward-storage access. The browser current plain-input decoder prepares actual native cell/formula owners at each selected sheet position before writes;source selected-mark iteration uses existing EnterListAction/LeaveListAction so one user input creates one compound action. Undo reverses children,Redo forwards them;browser focus follows the last executed native affected range. Native selected sheets render Writer indigo/slate selection tokens while active state remains distinct. Full ScSimpleUndo,ScDocFunc/ScViewFunc,ScUndoEnterData raw-string redo,formatter/format attributes,change tracking,sheet views,spill/VCL services remain unported;no facade or injected fake provider is introduced.",
@@ -36,7 +38,8 @@
       "Replays the original address-based note visibility action.",
       "Restores owned before and after notes through comment history.",
       "Restores the previous or replacement sheet drawing objects.",
-      "Restores represented arrow objects independently of the validation circle layer."
+      "Restores represented arrow objects independently of the validation circle layer.",
+      "Restores the Detective command list and groups automatic drawing changes with cell edits."
     ],
     "omittedResponsibilities": [
       "Full ScSimpleUndo,change tracking,rich text,sheet-view sorting,spill resolution,VCL painting/cursor services and whole undo-module parity remain unported. Current plain text restoration uses real literal SetTextCell without applying number formats."
@@ -82,6 +85,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-detective-traces.test.tsx",
           "marker": "adds and removes one drawn precedent or dependent level at a time with undo"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undocell.ts",
+          "marker": "ScUndoEnterData"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-detective-refresh.test.tsx",
+          "marker": "updates the error chain after value edits in the same history action"
         }
       ],
       "upstream": [
@@ -108,6 +119,14 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/undo/undocell.cxx",
           "marker": "ScUndoDetective::GetComment"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undocell.cxx",
+          "marker": "ScUndoDetective::Undo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undocell.cxx",
+          "marker": "ScUndoDetective::Redo"
         }
       ]
     }

@@ -8,16 +8,21 @@
     "upstreamPath": "sc/source/ui/app/scmod.cxx",
     "localSymbols": [
       "ScModule",
-      "GetViewOptions"
+      "GetViewOptions",
+      "ExecuteDetectiveAuto",
+      "GetAppOptions"
     ],
     "upstreamSymbols": [
       "ScModule",
-      "ScModule::ModifyOptions"
+      "ScModule::ModifyOptions",
+      "case SID_DETECTIVE_AUTO",
+      "ScModule::GetAppOptions"
     ],
     "preservedResponsibilities": [
       "Task77 adds normal unmerged local-reference mouse input using actual ScInputHandler selected UTF16 text,ScModule ordered dispatch,ScViewData reference start/end and ScTabView block/function-set owners. Browser formula pointing precedes Commit and preserves the edit origin;ordinary cell dragging retains the active anchor while headers move their native cursor endpoint. Shift extends;Ctrl adds/subtracts native ScMarkData/ScMultiSel selections. This is bounded source-backed foundation work,not full Calc parity. Merged cells,fill/transfer/move,protected/alternate/split views,reference dialogs,external/3D/matrix calculation,EditEngine and complete VCL painting remain unported.",
       "Applies the represented Calculate and Formula items to the document, with the source ordering and recalculation triggers.",
-      "Keeps the module’s view defaults and the active document options as separate owners."
+      "Keeps the module’s view defaults and the active document options as separate owners.",
+      "Owns the typed option slot and its application-level default."
     ],
     "omittedResponsibilities": [
       "Complete owner implementations and the unsupported services listed in the bounded foundation note remain unported."
@@ -35,6 +40,18 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-options.test.tsx",
           "marker": "independently controls Calc comment markers"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/app/scmod.ts",
+          "marker": "ExecuteDetectiveAuto"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/app/scmod.ts",
+          "marker": "GetAppOptions"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-detective-refresh.test.tsx",
+          "marker": "replays the cross-sheet arrow after a manual refresh with auto refresh off"
         }
       ],
       "upstream": [
@@ -45,6 +62,14 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/app/scmod.cxx",
           "marker": "ScModule::ModifyOptions"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/scmod.cxx",
+          "marker": "case SID_DETECTIVE_AUTO"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/scmod.cxx",
+          "marker": "ScModule::GetAppOptions"
         }
       ]
     }

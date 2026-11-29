@@ -1,4 +1,4 @@
-/** @fileoverview Native conditional style lookup through the cell's ordered conditional format indices. */
+/** @fileoverview Native conditional style lookup and document Detective operation ownership. */
 import { unicode } from "../../../../i18nlangtag/source/isolang/isolang.tables";
 import { SfxStyleFamily } from "../../../../svl/inc/style-values";
 import type { SfxItemSet } from "../../../../svl/source/items/itemset";
@@ -13,6 +13,8 @@ import type { ScCondFormatItem } from "../../../inc/attrib";
 import type { ScConditionalFormat } from "../../../inc/conditio";
 import type { ScDocument } from "../../../inc/document";
 import type { ScStyleSheetPool } from "../../../inc/stlpool";
+import { ScDetOpList, type ScDetOpData } from "../tool/detdata";
+export type { ScDetOpList };
 import { ATTR_CONDITIONAL } from "../../../inc/scitems";
 
 /** Hands an owned conditional format to its sheet. @param this - Native document. @param format - New format. @param tab - Destination sheet. @returns Assigned index or zero. */
@@ -110,4 +112,34 @@ export function UpdateLabelRangesOnTab(
     if (delta < 0) list.DeleteOnTab(affected.aStart.Tab());
     list.UpdateReference(UpdateRefMode.URM_INSDEL, document, affected, 0, 0, delta);
   }
+}
+
+/** Reads the native formula-listening change flag. @param this - Workbook. @returns Whether references need refresh. */
+export function IsDetectiveDirty(this: ScDocument): boolean {
+  return this["bDetectiveDirty"];
+}
+
+/** Updates the native formula-listening flag. @param this - Workbook. @param dirty - New flag. @returns Nothing. */
+export function SetDetectiveDirty(this: ScDocument, dirty: boolean): void {
+  this["bDetectiveDirty"] = dirty;
+}
+
+/** Borrows the currently recorded Detective operations. @param this - Workbook. @returns Active list when allocated. */
+export function GetDetOpList(this: ScDocument): ScDetOpList | undefined {
+  return this["pDetOpList"];
+}
+
+/** Takes ownership of the supplied replay list. @param this - Workbook. @param list - Owned replacement. @returns Nothing. */
+export function SetDetOpList(this: ScDocument, list: ScDetOpList): void {
+  this["pDetOpList"] = list;
+}
+
+/** Appends a successful native command, allocating the list on first use. @param this - Workbook. @param entry - Command. @returns Nothing. */
+export function AddDetectiveOperation(this: ScDocument, entry: ScDetOpData): void {
+  (this["pDetOpList"] ??= new ScDetOpList()).Append(entry);
+}
+
+/** Drops the workbook replay list. @param this - Workbook. @returns Nothing. */
+export function ClearDetectiveOperations(this: ScDocument): void {
+  this["pDetOpList"] = undefined;
 }

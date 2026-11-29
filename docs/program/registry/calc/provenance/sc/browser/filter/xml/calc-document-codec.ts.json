@@ -96,6 +96,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-detective-traces.test.tsx",
           "marker": "round-trips cross-sheet arrows and range frames across Worker and ODS"
+        },
+        {
+          "path": "apps/office/src/sc/browser/filter/xml/calc-document-codec.ts",
+          "marker": "decodeSteps"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-detective-refresh.test.tsx",
+          "marker": "preserves operation order through Worker and ODS, including an empty recorded cell"
         }
       ]
     },
@@ -125,7 +133,8 @@
       "Restores database names before formula tokens compile and applies autofilter flags after cell patterns.",
       "The Worker keeps the original storage grammar while serializing the existing formula-token projection as OpenFormula.",
       "Restores validated Detective anchors on the correct transferred sheet drawing page.",
-      "Restores validated native arrow pairs on their owning sheets."
+      "Restores validated native arrow pairs on their owning sheets.",
+      "Restores the workbook command list from validated Worker data."
     ],
     "stackDivergence": {
       "kind": "local-infrastructure",

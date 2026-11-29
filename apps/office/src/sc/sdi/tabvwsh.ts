@@ -11,6 +11,7 @@ import {
   ToggleNotes,
   type ScNoteVisibility,
 } from "../source/ui/view/cellsh1";
+import type { ScModule } from "../inc/scmod";
 import type { ScDocShell } from "../source/ui/docshell/docsh";
 import type { ScTabViewShell } from "../source/ui/inc/tabvwsh";
 import { TestHintWindow } from "../source/ui/view/tabview3";
@@ -117,11 +118,13 @@ export const FN_PRINT_ENTIRE_SHEET = 21163;
 /** Active view contract;the core owns all persistent values. */
 export interface CalcViewCommandTarget {
   readonly shell: ScDocShell;
+  readonly scModule: ScModule;
   readonly viewData: ScViewData;
   GetViewShell(): ScTabViewShell;
   SyncSheetView(): void;
   Commit(): boolean;
   ReportDetectiveOverflow(): void;
+  ExecuteDetectiveAuto(request: SfxRequest): void;
   GetCellStyleState(): SfxSlotState;
   GetNumFormatState(slot: number): SfxSlotState;
   ExecuteNumFormat(request: SfxRequest): boolean;
@@ -279,6 +282,49 @@ export function createCalcViewSlots(): SfxSlotDefinition<CalcViewCommandTarget>[
         },
       }),
     ),
+    {
+      commandUrl: ".uno:ShowErrors",
+      slotId: 26473,
+      label: "Trace Error",
+      /** Traces the formula error at the cursor. @param target - Active view. @param request - Native slot. @returns Nothing. */
+      execute: (target, request) => {
+        if (!target.Commit()) return;
+        const data = target.viewData;
+        target.shell
+          .GetDocFunc()
+          .DetectiveAddError(
+            new ScAddress(data.GetCurX(), data.GetCurY(), data.CurrentTabForData()),
+          );
+        request.Done();
+      },
+    },
+    {
+      commandUrl: ".uno:RefreshArrows",
+      slotId: 26483,
+      label: "Refresh Traces",
+      /** Enables refresh when the document has recorded commands. @param target - Active view. @returns Native command state. */
+      getState: (target) => ({
+        enabled: Boolean(target.shell.GetDocument().GetDetOpList()?.Count()),
+      }),
+      /** Replays the document's Detective commands. @param target - Active view. @param request - Native slot. @returns Nothing. */
+      execute: (target, request) => {
+        if (!target.Commit()) return;
+        target.shell.GetDocFunc().DetectiveRefresh();
+        request.Done();
+      },
+    },
+    {
+      commandUrl: ".uno:AutoRefreshArrows",
+      slotId: 26484,
+      label: "AutoRefresh Traces",
+      /** Reads the application option's native checked state. @param target - Active view. @returns Native command state. */
+      getState: (target) => ({
+        enabled: true,
+        checked: target.scModule.GetAppOptions().GetDetectiveAuto(),
+      }),
+      /** Changes the application preference without an edit. @param target - Active view. @param request - Native slot. @returns Nothing. */
+      execute: (target, request) => target.ExecuteDetectiveAuto(request),
+    },
     ...createCalcNumberFormatSlots(),
     {
       commandUrl: ".uno:StyleApply",

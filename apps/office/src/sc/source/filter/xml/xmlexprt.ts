@@ -1,5 +1,5 @@
 /** @fileoverview Scalar ScXMLExport content path over actual row-major document cells and native ODFF serialization. */
-import { WriteDetective } from "./XMLDetectiveContext";
+import { ScMyDetectiveOpContainer, WriteDetective } from "./XMLDetectiveContext";
 import type { ScAreaLink } from "../../ui/docshell/arealink";
 import { convertDaysToDuration } from "../../../../sax/source/tools/converter.duration";
 import { GetSheetLinkByName } from "../../ui/unoobj/linkuno";
@@ -98,6 +98,7 @@ export interface ScXMLExportOptions {
 }
 /** Native spreadsheet content export, including row and column automatic styles. */
 export class ScXMLExport {
+  private detectiveOperations: ScMyDetectiveOpContainer;
   private fontPool = new XMLFontAutoStylePool();
   private readonly pageFontPool = new XMLFontAutoStylePool();
   private readonly pageStyles: ReturnType<typeof exportPageStyles>;
@@ -118,6 +119,7 @@ export class ScXMLExport {
     private readonly document: ScDocument,
     private readonly options: ScXMLExportOptions = {},
   ) {
+    this.detectiveOperations = new ScMyDetectiveOpContainer(document);
     document.SetStorageGrammar(FormulaGrammar.Grammar.GRAM_ODFF);
     this.reservedStyleNames = getCellStyleXMLNames(document);
     this.textStyles = new CellTextStylePool(document, this.fontPool);
@@ -278,6 +280,7 @@ export class ScXMLExport {
     tableProtection: ReadonlyMap<Readonly<ScTableProtection>, string> = new Map(),
     docProtection = "",
   ): string {
+    this.detectiveOperations = new ScMyDetectiveOpContainer(this.document);
     this.fontPool = new XMLFontAutoStylePool();
     if (this.document.IsEmbedFonts())
       for (const font of this.document.GetEmbeddedFonts()) this.fontPool.AddEmbedded(font);
@@ -389,7 +392,8 @@ export class ScXMLExport {
         columnBreaks.last,
       );
       const sheetLinks = areaLinks.GetSheetLinks(tab);
-      const bounds = new ScMyNotEmptyCellsIterator(this.document, tab, sheetLinks),
+      const anchors = this.detectiveOperations.GetSheetAnchors(tab);
+      const bounds = new ScMyNotEmptyCellsIterator(this.document, tab, sheetLinks, anchors),
         bc: [number] = [0],
         br: [number] = [0];
       while (bounds.GetNext(bc, br)) {
@@ -459,7 +463,7 @@ export class ScXMLExport {
         body += columnGroups.CloseGroups(stop);
         column = stop + 1;
       }
-      const iterator = new ScMyNotEmptyCellsIterator(this.document, tab, sheetLinks),
+      const iterator = new ScMyNotEmptyCellsIterator(this.document, tab, sheetLinks, anchors),
         col: [number] = [0],
         row: [number] = [0];
       let cell = iterator.GetNext(col, row);
@@ -513,7 +517,7 @@ export class ScXMLExport {
               const note = iterator.note;
               const address = new ScAddress(column, currentRow, tab);
               const combine =
-                area && !note && !iterator.invalid && (range.covered || !range.merge.IsMerged());
+                area && !note && !iterator.detective && (range.covered || !range.merge.IsMerged());
               const first =
                 combine && iterator.cell ? new ScRefCellValue(iterator.cell) : iterator.cell;
               let count = 1;
@@ -524,7 +528,7 @@ export class ScXMLExport {
                   col[0] === column + count &&
                   col[0] <= range.last &&
                   !iterator.note &&
-                  !iterator.invalid &&
+                  !iterator.detective &&
                   this.IsAreaLinkCellEqual(
                     area,
                     iterator.areaLink,
@@ -906,7 +910,7 @@ export class ScXMLExport {
 
   /** Serializes a represented internal drawing anchored at an ODF cell. @param pos - Actual position. @returns ODF Detective content. */
   private exportDetective(pos: ScAddress): string {
-    return WriteDetective(this.document, pos);
+    return WriteDetective(this.document, pos, this.detectiveOperations);
   }
 
   /** Emits note metadata and caption text ahead of the cell's own text. @param note - Native note. @returns Annotation XML. */

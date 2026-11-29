@@ -40,7 +40,8 @@
       "ApplyPatternIfNumberformatIncompatible",
       "HasClipFilteredRows",
       "ApplyPatternAreaTab",
-      "EndListeningIntersectedGroup"
+      "EndListeningIntersectedGroup",
+      "InsertTab"
     ],
     "upstreamSymbols": [
       "ScDocument::RegroupFormulaCells",
@@ -74,7 +75,8 @@
       "Restored original document/table/column SetString parse-and-release chain and single-cell shared-group listener teardown using the actual formatter, policies, cell values, stores and listeners. Single-line SetTextCell uses the supplied ScSetStringParam or original setTextInput defaults. Cell-value string commit/release uses SetString instead of promoting newline-bearing string variants through SetTextCell. Edit release transfers the exact object without Clone/destruction; nullable edit arguments and rejected-destination destruction follow source unique_ptr semantics. Column release forwards listening modes and content-only DeleteContent preserves text attributes. Existing unrepresented formula-group compute/stream-cache services are not replaced with fake callbacks; full native module/allocator/thread/cache QA and original multiline EditEngine generation remain unverified/incomplete. No UI save/autosave/recovery policy changes.",
       "J0Z0KF sheet-name checkpoint: actual ScTable lazy uppercase owner and SetName invalidation, document global-cache lookup and counted-name validation, positional owned name copies and load-only rename now feed ScDocumentImport getSheetIndex/setSheetName. Editing RenameTab retains transliteration and stream invalidation. Original SetString body is only split for file size; no workbook facade or synthetic service is introduced. Full workbook/filter/UI and whole-module parity remain unverified.",
       "Uses source simple-mark and multi-mark editability across the selected tabs, including matrix-only propagation.",
-      "Preserves original leading overlap and trailing merge expansion across real sheet patterns, and resolves covered coordinates to the merge anchor."
+      "Preserves original leading overlap and trailing merge expansion across real sheet patterns, and resolves covered coordinates to the merge anchor.",
+      "Updates the original operation addresses for sheet insertion and deletion."
     ],
     "omittedResponsibilities": [
       "PasteFromClip/EnterBlock and task74 UI acceptance remain pending. Public default-content CopyFromClip,document UndoToDocument and content-only paste history are implemented in the admitted slice;general sparse-sheet copy,foreign formatter merge,rich text,notes,sparklines,drawings,3D/matrix,nondefault paste,complete formatter/layout services remain unported."
@@ -160,6 +162,18 @@
         {
           "path": "apps/office/src/sc/source/ui/view/tabview2-protection.test.ts",
           "marker": "@fileoverview"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document10.ts",
+          "marker": "InsertTab"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document10.ts",
+          "marker": "DeleteTab"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/detdata.test.ts",
+          "marker": "keeps recorded operation anchors with their sheets when inserting and deleting a tab"
         }
       ],
       "upstream": [
