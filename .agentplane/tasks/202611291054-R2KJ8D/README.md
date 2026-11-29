@@ -1,10 +1,11 @@
 ---
 id: "202611291054-R2KJ8D"
 title: "Connect Calc Navigator scenario deletion and sheet history"
-status: "DOING"
+result_summary: "connected Calc Navigator scenario deletion and sheet history"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on:
@@ -40,11 +41,16 @@ quality_review:
     - "83 tests in 12 Calc files, 36 final regression tests and zero inventory semantic violations"
   findings:
     - "The typed slot, protected key path, text and scenario state, three-dimensional tokens, live formula references and ODS roundtrip passed scoped checks."
-commit: null
+commit:
+  hash: "907c9fa4f0a471b9d755447a5ac8cf740799cf6c"
+  message: "🧩 R2KJ8D code: connect Calc Navigator scenario deletion and sheet history"
 comments:
   -
     author: "CODER"
     body: "Start: connect Navigator scenario deletion to the native sheet removal and undo path."
+  -
+    author: "CODER"
+    body: "Verified: native Calc Navigator scenario deletion, reference restoration and sheet history passed 83 targeted tests and all final regression checks."
 events:
   -
     type: "status"
@@ -59,8 +65,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "83 targeted Calc tests passed across 12 files. All 36 copy and outline regression checks passed on the final source. Office types, formatting, ESLint, JSDoc, dependency, size, routing, provenance and Calc inventory passed."
+  -
+    type: "status"
+    at: "2026-11-29T11:10:23.465Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: native Calc Navigator scenario deletion, reference restoration and sheet history passed 83 targeted tests and all final regression checks."
 doc_version: 3
-doc_updated_at: "2026-11-29T11:09:24.470Z"
+doc_updated_at: "2026-11-29T11:10:23.466Z"
 doc_updated_by: "CODER"
 description: "Implement the native scenario confirmation, typed delete command, original sheet deletion view path, and undoable cell and reference restoration used by the Navigator."
 sections:
