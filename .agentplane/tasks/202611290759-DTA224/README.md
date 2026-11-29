@@ -1,10 +1,11 @@
 ---
 id: "202611290759-DTA224"
 title: "Connect Writer frame page anchoring in dialogs and native command"
-status: "DOING"
+result_summary: "Connected the physical Page anchor in Writer Frame dialogs, direct slot, relation geometry, Navigator and deletion history."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - ".agentplane/tasks/202611290759-DTA224/blueprint/resolved-snapshot.json"
   findings:
     - "The final Chromium run verifies the Page relation controls, actual mounted frame editing and unchanged standard popup. Loaded native tests verify physical page context and deletion history."
-commit: null
+commit:
+  hash: "8fc223214d3c5e5e615f96f44adfbc6091ffad93"
+  message: "🧩 DTA224 code: Connect frame Page anchor controls"
 comments:
   -
     author: "CODER"
     body: "Start: connect the native physical page anchor in the Frame dialogs, direct dispatch and frame history."
+  -
+    author: "CODER"
+    body: "Verified: 23 focused Writer tests, 7 Chromium scenarios and the final production build passed with scoped static checks."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 23 focused Writer tests, 7 Chromium frame scenarios on the final production bundle, 2 resource tests, lint, formatting, source provenance, module boundaries, JSDoc, file size and policy routing."
+  -
+    type: "status"
+    at: "2026-11-29T08:18:14.131Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 23 focused Writer tests, 7 Chromium scenarios and the final production build passed with scoped static checks."
 doc_version: 3
-doc_updated_at: "2026-11-29T08:16:28.551Z"
+doc_updated_at: "2026-11-29T08:18:14.132Z"
 doc_updated_by: "CODER"
 description: "Complete the ordinary Writer native Frame page anchor choice, relation maps and page reference geometry. Use actual physical page context in Insert Frame and selected Properties, and expose the original direct SetAnchorToPage slot without adding a Writer popup menu item. Extend page-frame deletion admission and verify history and browser behavior."
 sections:
