@@ -4,7 +4,7 @@ title: "Connect Calc Delete Sheet command and grouped tab history"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 6
+revision: 8
 origin:
   system: "manual"
 depends_on:
@@ -19,11 +19,27 @@ plan_approval:
   updated_by: "ORCHESTRATOR"
   note: null
 verification:
-  state: "pending"
-  updated_at: null
-  updated_by: null
-  note: null
+  state: "ok"
+  updated_at: "2026-11-29T11:45:11.710Z"
+  updated_by: "CODER"
+  note: "14 affected Vitest files and 100 tests passed with one worker. Office types, diff, formatting, scoped lint and JSDoc, routing, dependencies, file size, pinned Calc provenance and inventory passed with zero semantic violations."
   attempts: 0
+quality_review:
+  state: "pass"
+  updated_at: "2026-11-29T11:45:23.406Z"
+  updated_by: "EVALUATOR"
+  note: "Native Remove, its confirmation and grouped history work through Calc menus and typed commands."
+  evaluated_sha: "bae29ae392cebec0ad90feac055ca79629a9fea3"
+  blueprint_digest: "58a7980565d79423aef5208e170bd55eb946d12d8021284c4d213c31d928090c"
+  evidence_refs:
+    - ".agentplane/tasks/202611291130-WXE3J2/README.md"
+    - ".agentplane/tasks/202611291130-WXE3J2/quality/20261129-114523406-recovery-context/quality-report.json"
+    - ".agentplane/tasks/202611291130-WXE3J2/quality/20261129-114523406-recovery-context/evaluator-prompt.md"
+    - ".agentplane/tasks/202611291130-WXE3J2/quality/20261129-114523406-recovery-context/evaluator-opinion.md"
+    - ".agentplane/tasks/202611291130-WXE3J2/blueprint/resolved-snapshot.json"
+    - "14 affected Vitest files, 100 tests; Office types; scoped style; Calc pinned provenance and inventory; routing, dependencies and file size"
+  findings:
+    - "Sheet deletion restores sparse data, protection, layout, cross-sheet references and the active tab in one action. The unrepresented pivot warning is outside approved scope."
 commit: null
 comments:
   -
@@ -37,8 +53,14 @@ events:
     from: "TODO"
     to: "DOING"
     note: "Start: bind Remove to native grouped sheet deletion with confirmation and original reference history."
+  -
+    type: "verify"
+    at: "2026-11-29T11:45:11.710Z"
+    author: "CODER"
+    state: "ok"
+    note: "14 affected Vitest files and 100 tests passed with one worker. Office types, diff, formatting, scoped lint and JSDoc, routing, dependencies, file size, pinned Calc provenance and inventory passed with zero semantic violations."
 doc_version: 3
-doc_updated_at: "2026-11-29T11:44:59.643Z"
+doc_updated_at: "2026-11-29T11:45:11.912Z"
 doc_updated_by: "CODER"
 description: "Route native Remove from the Sheet menu and tab context menu. Implement original conditional confirmation, one-based Index, selection and protected sheet rules, and multi-tab undo and reference restoration building on the existing single-tab owner."
 sections:
@@ -53,6 +75,36 @@ sections:
   Verify Steps: "Run affected Calc Vitest suites with one worker for typed Index, modal confirm and cancellation, empty and visibly formatted sheets, group deletion and history, visible sheet admission, protected state, formula references and ODS. Run Office types, scoped Prettier, ESLint and JSDoc, routing, dependencies, file size, Calc inventory and pinned provenance."
   Verification: |-
     <!-- BEGIN VERIFICATION RESULTS -->
+    ### 2026-11-29T11:45:11.710Z — VERIFY — ok
+
+    By: CODER
+
+    Note: 14 affected Vitest files and 100 tests passed with one worker. Office types, diff, formatting, scoped lint and JSDoc, routing, dependencies, file size, pinned Calc provenance and inventory passed with zero semantic violations.
+    Attempts: 0
+
+    VerifyStepsRef: doc_version=3, doc_updated_at=2026-11-29T11:44:59.643Z, excerpt_hash=sha256:824d5a5b321f72325743f08722a4f648268e8814747fb51e795f3d3992f074bb
+
+    Details:
+
+    BlueprintSnapshotRef:
+    - state: current
+    - path: /Users/odubinkin/Projects/vite-office-calc/.agentplane/tasks/202611291130-WXE3J2/blueprint/resolved-snapshot.json
+    - old_digest: 58a7980565d79423aef5208e170bd55eb946d12d8021284c4d213c31d928090c
+    - current_digest: 58a7980565d79423aef5208e170bd55eb946d12d8021284c4d213c31d928090c
+    - route_changed: no
+    - safe_command: agentplane blueprint snapshot 202611291130-WXE3J2
+
+    DecisionContextRef:
+    - operator_action: run_exact_argv
+    - can_execute_now: true
+    - safe_command: agentplane task verify-show 202611291130-WXE3J2
+    - diagnostic_command: none
+    - source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+    - freshness: route=computed_local remote=remote_skipped
+    - repeat_allowed: false
+    - repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+    - risks: none
+
     <!-- END VERIFICATION RESULTS -->
   Rollback Plan: |-
     - Revert task-related commit(s).
@@ -106,6 +158,36 @@ Run affected Calc Vitest suites with one worker for typed Index, modal confirm a
 ## Verification
 
 <!-- BEGIN VERIFICATION RESULTS -->
+### 2026-11-29T11:45:11.710Z — VERIFY — ok
+
+By: CODER
+
+Note: 14 affected Vitest files and 100 tests passed with one worker. Office types, diff, formatting, scoped lint and JSDoc, routing, dependencies, file size, pinned Calc provenance and inventory passed with zero semantic violations.
+Attempts: 0
+
+VerifyStepsRef: doc_version=3, doc_updated_at=2026-11-29T11:44:59.643Z, excerpt_hash=sha256:824d5a5b321f72325743f08722a4f648268e8814747fb51e795f3d3992f074bb
+
+Details:
+
+BlueprintSnapshotRef:
+- state: current
+- path: /Users/odubinkin/Projects/vite-office-calc/.agentplane/tasks/202611291130-WXE3J2/blueprint/resolved-snapshot.json
+- old_digest: 58a7980565d79423aef5208e170bd55eb946d12d8021284c4d213c31d928090c
+- current_digest: 58a7980565d79423aef5208e170bd55eb946d12d8021284c4d213c31d928090c
+- route_changed: no
+- safe_command: agentplane blueprint snapshot 202611291130-WXE3J2
+
+DecisionContextRef:
+- operator_action: run_exact_argv
+- can_execute_now: true
+- safe_command: agentplane task verify-show 202611291130-WXE3J2
+- diagnostic_command: none
+- source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+- freshness: route=computed_local remote=remote_skipped
+- repeat_allowed: false
+- repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+- risks: none
+
 <!-- END VERIFICATION RESULTS -->
 
 ## Rollback Plan

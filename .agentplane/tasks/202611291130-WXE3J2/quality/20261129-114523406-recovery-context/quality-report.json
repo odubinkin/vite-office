@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202611291130-WXE3J2",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-11-29T11:45:23.406Z",
+  "verdict": "pass",
+  "summary": "Native Remove, its confirmation and grouped history work through Calc menus and typed commands.",
+  "evaluated_sha": "bae29ae392cebec0ad90feac055ca79629a9fea3",
+  "blueprint_digest": "58a7980565d79423aef5208e170bd55eb946d12d8021284c4d213c31d928090c",
+  "findings": [
+    "Sheet deletion restores sparse data, protection, layout, cross-sheet references and the active tab in one action. The unrepresented pivot warning is outside approved scope."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202611291130-WXE3J2/README.md",
+    "14 affected Vitest files, 100 tests; Office types; scoped style; Calc pinned provenance and inventory; routing, dependencies and file size"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
