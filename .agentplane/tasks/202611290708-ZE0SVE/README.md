@@ -4,7 +4,7 @@ title: "Connect Writer frame deletion and Unfloat Frame Content"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 7
+revision: 8
 origin:
   system: "manual"
 depends_on:
@@ -26,6 +26,22 @@ verification:
   updated_by: "CODER"
   note: "841 focused Writer cases in eight suites, the Chromium floating table deletion/unfloat case, and two resource checks passed. Production build and static gates passed."
   attempts: 0
+quality_review:
+  state: "pass"
+  updated_at: "2026-11-29T07:17:26.245Z"
+  updated_by: "EVALUATOR"
+  note: "Complete table ownership is retained in selected frame deletion and native popup UnfloatFrame moves the supported body section in one history entry."
+  evaluated_sha: "d723f76e8b527243ab9137fcde5e514916463c1f"
+  blueprint_digest: "e3c37e208dc1cbcdcfdda1f7ba113ac1f8014be3cf0186ecaebfeede140a8817"
+  evidence_refs:
+    - ".agentplane/tasks/202611290708-ZE0SVE/README.md"
+    - ".agentplane/tasks/202611290708-ZE0SVE/quality/20261129-071726245-recovery-context/quality-report.json"
+    - ".agentplane/tasks/202611290708-ZE0SVE/quality/20261129-071726245-recovery-context/evaluator-prompt.md"
+    - ".agentplane/tasks/202611290708-ZE0SVE/quality/20261129-071726245-recovery-context/evaluator-opinion.md"
+    - ".agentplane/tasks/202611290708-ZE0SVE/blueprint/resolved-snapshot.json"
+    - "841 scoped Writer tests, one Chromium workflow, passed two resource checks and the production build and static gates."
+  findings:
+    - "Original table, text, caret, linked physical continuations and frame selection are covered. The independent overlay history behavior is recorded as WRITER-037."
 commit: null
 comments:
   -
