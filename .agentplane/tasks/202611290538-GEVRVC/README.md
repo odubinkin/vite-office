@@ -1,10 +1,11 @@
 ---
 id: "202611290538-GEVRVC"
 title: "Connect Calc Detective precedent and dependent trace levels"
-status: "DOING"
+result_summary: "Connected Calc Detective precedent and dependent arrow levels to the menu, shortcuts, grid and ODS drawing objects."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "output/calc-next/GEVRVC-final-tests.log"
   findings:
     - "Menu and shortcut dispatch, cycles, range and cross-sheet geometry, native deletion anchors, drawing undo, and persistence are covered."
-commit: null
+commit:
+  hash: "d26d12d1ad6380962a812dbd3ff2fb7d3ea0564b"
+  message: "🧩 GEVRVC code: connect Calc Detective dependency traces"
 comments:
   -
     author: "CODER"
     body: "Start: connect Calc Detective trace levels to the native formula-reference and drawing owners."
+  -
+    author: "CODER"
+    body: "Verified: The native Detective level commands, drawing undo, cross-sheet markers, ODS and Worker transfer passed all 61 targeted tests and scoped checks."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 61 tests across 10 affected Calc modules with one worker. Checked menu, shortcuts, depth, cycles, range and cross-sheet arrows, undo, clear all, Worker and ODS. Office types, scoped lint and format, JSDoc, provenance, inventory, dependency boundaries and file size passed."
+  -
+    type: "status"
+    at: "2026-11-29T05:51:06.553Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: The native Detective level commands, drawing undo, cross-sheet markers, ODS and Worker transfer passed all 61 targeted tests and scoped checks."
 doc_version: 3
-doc_updated_at: "2026-11-29T05:49:33.183Z"
+doc_updated_at: "2026-11-29T05:51:06.554Z"
 doc_updated_by: "CODER"
 description: "Connect Trace Precedents, Trace Dependents, removal of their levels and Remove All Traces to native formula-reference traversal. Keep existing sheet drawing ownership, range frames, cross-sheet indicators, drawing undo and ODS and Worker anchors."
 sections:
