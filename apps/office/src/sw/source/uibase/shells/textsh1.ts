@@ -95,6 +95,7 @@ export interface SwTextShellTarget extends Pick<
   | "SetCurNumRule"
   | "DelNumRules"
   | "GetLayout"
+  | "GetTableSel"
   | "SelectionHasNumber"
   | "SelectionHasBullet"
   | "SearchNumRule"

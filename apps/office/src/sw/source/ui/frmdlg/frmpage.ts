@@ -5,15 +5,18 @@ import type { SvxProtectItem } from "../../../../editeng/source/items/frmitems";
 import type { SfxItemSet } from "../../../../svl/inc/itemset";
 import type { SfxPoolItem } from "../../../../svl/source/items/poolitem";
 import type { RndStdIds } from "../../../../svx/inc/swframetypes";
+import { SwFormatFlySplit } from "../../../inc/formatflysplit";
 import type { SwFormatFrameSize, SwFrameSize } from "../../../inc/fmtfsize";
 import type { SwFormatHoriOrient, SwFormatVertOrient } from "../../../inc/fmtornt";
 import {
+  RES_FLY_SPLIT,
   RES_FRAMEDIR,
   RES_FRM_SIZE,
   RES_HORI_ORIENT,
   RES_PROTECT,
   RES_VERT_ORIENT,
 } from "../../../inc/hintids";
+import { SwTableNode } from "../../core/docnode/node";
 import type { SwFlyFrameFormat } from "../../core/layout/atrfrm";
 import type { WriterPageDescriptorValue } from "../../core/layout/pagedesc";
 import { CreateWrapPageInputFromSet, type SwWrapPageInput } from "./wrap";
@@ -24,6 +27,7 @@ export interface SwFramePageInput {
   readonly wrap: SwWrapPageInput;
   readonly anchor: RndStdIds;
   readonly canAnchorToFrame: boolean;
+  readonly showFlySplit: boolean;
   readonly maxWidth: number;
   readonly maxHeight: number;
   readonly printWidth: number;
@@ -48,6 +52,7 @@ export interface SwFramePageValues {
   readonly horizontalPosition: number;
   readonly verticalPosition: number;
   readonly mirror: boolean;
+  readonly flySplit: boolean;
   readonly protectContent: boolean;
   readonly protectPosition: boolean;
   readonly protectSize: boolean;
@@ -66,22 +71,35 @@ export function CreateFramePageInput(
     page,
     canAnchorToFrame,
     format.GetDoc().GetDocumentSettingManager().get("HTML_MODE"),
+    ContainsSingleTable(format),
   );
 }
 
-/** Builds the shared dialog input from frame items and anchor context. @param set - Effective native attributes. @param anchor - Dialog anchor selection. @param page - Original anchor page. @param canAnchorToFrame - Whether a containing fly exists. @param htmlMode - HTML document mode. @returns Owned page input. */
+/** Checks the native boundary for a frame whose only content is one table. @param format - Original frame format. @returns Whether the first child ends immediately before the fly end. */
+function ContainsSingleTable(format: SwFlyFrameFormat): boolean {
+  const start = format.GetContent().GetContentIdx()?.GetNode();
+  if (!start?.IsStartNode()) return false;
+  const first = start.GetNodes().at(start.GetIndex() + 1);
+  return (
+    first instanceof SwTableNode && first.EndOfSectionIndex() + 1 === start.EndOfSectionIndex()
+  );
+}
+
+/** Builds the shared dialog input from frame items and anchor context. @param set - Effective native attributes. @param anchor - Dialog anchor selection. @param page - Original anchor page. @param canAnchorToFrame - Whether a containing fly exists. @param htmlMode - HTML document mode. @param showFlySplit - Whether the frame contains or will receive only one table. @returns Owned page input. */
 export function CreateFramePageInputFromSet(
   set: SfxItemSet,
   anchor: RndStdIds,
   page: WriterPageDescriptorValue,
   canAnchorToFrame: boolean,
   htmlMode: boolean,
+  showFlySplit = false,
 ): SwFramePageInput {
   return {
     attributes: set.Clone(),
     wrap: CreateWrapPageInputFromSet(set, anchor, false, htmlMode, page),
     anchor,
     canAnchorToFrame,
+    showFlySplit,
     maxWidth: page.width,
     maxHeight: page.height,
     printWidth: page.width - page.leftMargin - page.rightMargin,
@@ -113,6 +131,7 @@ export function ResetFramePage(input: SwFramePageInput): SwFramePageValues {
     horizontalPosition: horizontal.GetPos(),
     verticalPosition: vertical.GetPos(),
     mirror: horizontal.IsPosToggle(),
+    flySplit: (set.Get(RES_FLY_SPLIT) as SwFormatFlySplit).GetValue(),
     protectContent: protection.IsContentProtected(),
     protectPosition: protection.IsPosProtected(),
     protectSize: protection.IsSizeProtected(),
@@ -156,6 +175,7 @@ export function FillFramePageItemSet(
   vertical.SetPos(values.verticalPosition);
   put(horizontal);
   put(vertical);
+  if (input.showFlySplit) put(new SwFormatFlySplit(values.flySplit));
   const protection = (set.Get(RES_PROTECT) as SvxProtectItem).Clone();
   protection.SetContentProtect(values.protectContent);
   protection.SetPosProtect(values.protectPosition);

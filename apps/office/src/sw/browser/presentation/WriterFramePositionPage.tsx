@@ -346,6 +346,20 @@ export function WriterFramePositionPage({
             Mirror on even pages
           </label>
         )}
+        {input.showFlySplit && (
+          <label className="flex items-center gap-1">
+            <input
+              type="checkbox"
+              checked={value.flySplit}
+              disabled={value.anchor !== A.FLY_AT_PARA}
+              onChange={
+                /** Sets the native frame split item. @param event - Toggle. @returns Nothing. */
+                (event) => change({ flySplit: event.currentTarget.checked })
+              }
+            />
+            Allow frame to split across pages
+          </label>
+        )}
       </fieldset>
     </div>
   );

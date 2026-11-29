@@ -1,4 +1,5 @@
 /** @fileoverview Supplies the new text fly attributes and InsertFrame text-shell command. */
+import { SvxBoxItem } from "../../../../editeng/source/items/frmitems";
 import { Length, toTwips } from "../../../../o3tl/inc/unit_conversion";
 import { HoriOrientation } from "../../../../offapi/com/sun/star/text/HoriOrientation";
 import { RelOrientation } from "../../../../offapi/com/sun/star/text/RelOrientation";
@@ -8,12 +9,14 @@ import { RndStdIds } from "../../../../svx/inc/swframetypes";
 import { SwFormatAnchor } from "../../../inc/fmtanchr";
 import { SwFormatFrameSize, SwFrameSize } from "../../../inc/fmtfsize";
 import { SwFormatHoriOrient, SwFormatVertOrient } from "../../../inc/fmtornt";
+import { RES_BOX } from "../../../inc/hintids";
 import { SwPoolFormatId } from "../../../inc/poolfmt";
 import { MINFLY } from "../../../inc/swtypes";
 import { getWriterCommandArguments, type WriterSlotHandler } from "../../../sdi/swriter";
 import { WRITER_COMMAND_IDS } from "../../../uiconfig/swriter/menubar/menubar-commands";
 import type { SwPosition } from "../../core/crsr/pam";
 import { isInProtectedTable } from "../../core/crsr/trvltbl";
+import type { SwTableNode } from "../../core/docnode/node";
 import type { SwTextNode } from "../../core/txtnode/ndtxt";
 import { SwUndoInsLayFormat } from "../../core/undo/unins";
 import { CreateFramePageInputFromSet } from "../../ui/frmdlg/frmpage";
@@ -29,12 +32,14 @@ type FrameShell = Pick<
   | "GetDoc"
   | "GetDocShell"
   | "GetLayout"
+  | "GetTableSel"
   | "GetViewOptions"
   | "IsTableMode"
 >;
 
-/** Same-node range admitted by native Writer text transfer. */
+/** Text range or complete table admitted by native Writer content transfer. */
 interface FrameSelection {
+  readonly table?: SwTableNode;
   readonly node: SwTextNode;
   readonly start: number;
   readonly end: number;
@@ -47,14 +52,30 @@ interface FrameArguments {
   readonly Size?: { readonly Width: number; readonly Height: number };
 }
 
-/** Limits placement to writable text and transfers only ranges supported by native MoveRange. @param shell - Active text shell. @returns The original text and ordered offsets. */
+/** Resolves writable text or a complete table admitted by the native move owners. @param shell - Active text shell. @returns The original content and text offsets. */
 function getFrameSelection(shell: FrameShell): FrameSelection | undefined {
-  if (shell.GetViewOptions().IsReadonly() || shell.IsTableMode()) return undefined;
+  if (shell.GetViewOptions().IsReadonly()) return undefined;
   const cursor = shell.GetCursor();
   const node = cursor.Start().GetNode().GetTextNode();
-  if (!node || cursor.GetNext() !== cursor || cursor.End().GetNode() !== node) return undefined;
+  if (!node) return undefined;
   if (isInProtectedTable(node) || node.GetFlyFormat()?.GetProtect().IsContentProtected())
     return undefined;
+  if (shell.IsTableMode()) {
+    const table = node.FindTableNode();
+    if (!table) return undefined;
+    const selected = shell.GetTableSel();
+    if (
+      selected.length === 0 ||
+      selected.length !== table.GetTable().GetTabSortBoxes().size() ||
+      selected.some(
+        /** Checks every selected cell before changing its table's story. @param box - Native cell. @returns Whether protected. */
+        (box) => box.getRowSpan() > 0 && isInProtectedTable(box.GetStartNode()),
+      )
+    )
+      return undefined;
+    return { node, start: 0, end: 0, table };
+  }
+  if (cursor.IsMultiSelection() || cursor.End().GetNode() !== node) return undefined;
   const start = cursor.Start().GetContentIndex();
   const end = cursor.End().GetContentIndex();
   if (start !== end) {
@@ -109,11 +130,15 @@ export function createInsertFrameSlot(
       if (!parent) return false;
       const style = parent.GetAttrSet();
       const attributes = new SfxItemSet(doc.GetAttrPool(), style.GetRanges(), style);
-      const size = new SwFormatFrameSize(
-        SwFrameSize.Minimum,
-        Number(toTwips(20n, Length.mm)),
-        Number(toTwips(5n, Length.mm)),
-      );
+      const tableFormat = selection.table?.GetTable().GetFrameFormat();
+      const size =
+        tableFormat?.GetFrameSize().Clone() ??
+        new SwFormatFrameSize(
+          SwFrameSize.Minimum,
+          Number(toTwips(20n, Length.mm)),
+          Number(toTwips(5n, Length.mm)),
+        );
+      if (tableFormat) attributes.Put(new SvxBoxItem(RES_BOX), true);
       const canAnchorToFrame = node.FindFlyStartNode() !== undefined;
       try {
         const args = getWriterCommandArguments<FrameArguments>(request);
@@ -158,10 +183,11 @@ export function createInsertFrameSlot(
           );
         const input = CreateFramePageInputFromSet(
           attributes,
-          RndStdIds.FLY_AT_CHAR,
+          tableFormat ? RndStdIds.FLY_AT_PARA : RndStdIds.FLY_AT_CHAR,
           page,
           canAnchorToFrame,
           htmlMode,
+          tableFormat !== undefined,
         );
         const generation = shell.GetDocShell().GetContentGeneration();
         try {
@@ -176,6 +202,7 @@ export function createInsertFrameSlot(
               current?.node !== node ||
               current.start !== start ||
               current.end !== selection.end ||
+              current.table !== selection.table ||
               shell.GetDocShell().GetContentGeneration() !== generation
             )
               return false;
@@ -223,6 +250,7 @@ function insertFrame(
     selection.end - selection.start,
     type,
     shell.CaptureCursorState(),
+    selection.table,
   );
   return shell.ApplyAction(
     action,

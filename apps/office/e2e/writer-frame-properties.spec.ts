@@ -1,6 +1,8 @@
 /** @fileoverview Verifies selected text frame Properties and native appearance across dialog tabs. */
 import { fileURLToPath } from "node:url";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+import { SwDoc } from "../src/sw/source/core/doc/doc";
+import { writeOdtDocument } from "../src/sw/source/filter/xml/wrtxml";
 import { openBrowserMenu } from "../test-support/menu-pointer-e2e";
 
 test("Writer edits a selected frame's native size, borders and area with one Undo", /** Uses the native context command and a pinned ODT text frame. @param fixtures - Browser fixtures. @param fixtures.page - Chromium editor. @returns Completion. */ async ({
@@ -91,22 +93,13 @@ test("Writer inserts and selects a frame from Insert > Frame", /** Exercises the
   const dialog = page.getByRole("dialog", { name: "Frame", exact: true });
   const frame = page.locator("[data-writer-fly-frame]");
 
-  /** Opens the original Frame submenu and its dialog command. @returns Completion. */
-  async function openInsertFrame(): Promise<void> {
-    await openBrowserMenu(page, "Insert");
-    const submenu = page.getByRole("menuitem", { name: "Frame", exact: true });
-    await submenu.focus();
-    await submenu.press("ArrowRight");
-    await page.getByRole("menuitem", { name: /^Frame…$/ }).click();
-  }
-
-  await openInsertFrame();
+  await openInsertFrame(page);
   await expect(dialog.getByRole("tab", { name: "Position and Size" })).toBeFocused();
   await expect(dialog.getByRole("radio", { name: "To character", exact: true })).toBeChecked();
   await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
   await expect(frame).toHaveCount(0);
 
-  await openInsertFrame();
+  await openInsertFrame(page);
   await dialog.getByRole("button", { name: "OK", exact: true }).click();
   await expect(frame).toBeVisible();
   await expect(frame).toHaveAttribute("data-writer-object-selected", "");
@@ -115,4 +108,70 @@ test("Writer inserts and selects a frame from Insert > Frame", /** Exercises the
   await expect(frame).toHaveCount(0);
   await toolbar.getByRole("button", { name: "Redo", exact: true }).click();
   await expect(frame).toHaveAttribute("data-writer-object-selected", "");
+});
+
+/** Opens the original Frame submenu and its dialog command. @param page - Actual Writer browser. @returns Completion. */
+async function openInsertFrame(page: Page): Promise<void> {
+  await openBrowserMenu(page, "Insert");
+  const submenu = page.getByRole("menuitem", { name: "Frame", exact: true });
+  await submenu.focus();
+  await submenu.press("ArrowRight");
+  await page.getByRole("menuitem", { name: /^Frame…$/ }).click();
+}
+
+test("Writer converts a whole selected table to a native floating frame", /** Exercises selection, native Frame dialog constraints, and one Undo/Redo. @param fixtures - Browser fixtures. @param fixtures.page - Actual Chromium page. @returns Completion. */ async ({
+  page,
+}) => {
+  const doc = new SwDoc();
+  const table = doc.GetNodes().MakeTableNode("Floating source", { width: 3600, align: "left" });
+  table.AddColumnWidth(3600);
+  const cell = doc.GetNodes().AppendTableRow(table, 1, {}).GetTabBoxes()[0]?.GetParagraphs()[0];
+  if (!cell) throw new Error("Missing original cell.");
+  cell.SetText("Original table content");
+  const bytes = await writeOdtDocument(doc, { title: "Floating source" });
+  doc.Dispose();
+
+  await page.goto("/writer");
+  await page.getByRole("button", { name: "Open", exact: true }).click();
+  await page.getByRole("tab", { name: "On computer" }).click();
+  await page.getByLabel("Browse").setInputFiles({
+    buffer: Buffer.from(bytes),
+    mimeType: "application/vnd.oasis.opendocument.text",
+    name: "floating-source.odt",
+  });
+  const original = page.getByRole("table", { name: "Floating source" });
+  await original.getByText("Original table content", { exact: true }).click();
+  await openBrowserMenu(page, "Table");
+  const select = page.getByRole("menuitem", { name: "Select", exact: true });
+  await select.focus();
+  await select.press("ArrowRight");
+  await page.getByRole("menuitem", { name: "Select Table", exact: true }).click();
+  await expect(original.locator('[data-writer-editor-selected="true"]')).toHaveCount(1);
+  await openInsertFrame(page);
+  const dialog = page.getByRole("dialog", { name: "Frame", exact: true });
+  const split = dialog.getByRole("checkbox", { name: "Allow frame to split across pages" });
+  await expect(dialog.getByRole("radio", { name: "To paragraph", exact: true })).toBeChecked();
+  await expect(split).toBeEnabled();
+  await expect(split).not.toBeChecked();
+  await dialog.getByRole("radio", { name: "To character", exact: true }).check();
+  await expect(split).toBeDisabled();
+  await dialog.getByRole("radio", { name: "To paragraph", exact: true }).check();
+  await split.check();
+  await dialog.getByRole("button", { name: "OK", exact: true }).click();
+  const frame = page.locator("[data-writer-fly-frame]");
+  await expect(frame.getByRole("table", { name: "Floating source" })).toContainText(
+    "Original table content",
+  );
+  await expect(frame.locator(":scope > [data-writer-fly-decoration]")).toHaveCSS(
+    "border-left-style",
+    "none",
+  );
+  const toolbar = page.getByRole("toolbar", { name: "Writer standard toolbar" });
+  await toolbar.getByRole("button", { name: "Undo", exact: true }).click();
+  await expect(frame).toHaveCount(0);
+  await expect(original).toContainText("Original table content");
+  await toolbar.getByRole("button", { name: "Redo", exact: true }).click();
+  await expect(frame.getByRole("table", { name: "Floating source" })).toContainText(
+    "Original table content",
+  );
 });

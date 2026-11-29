@@ -5,8 +5,11 @@ import { RndStdIds } from "../../../../svx/inc/swframetypes";
 import { createWriterDocumentSession } from "../../../browser/composition/writer-module";
 import { SwFrameSize } from "../../../inc/fmtfsize";
 import { WRITER_COMMAND_IDS } from "../../../uiconfig/swriter/menubar/menubar-commands";
+import { readOdtDocument } from "../../filter/xml/swxml";
+import { writeOdtDocument } from "../../filter/xml/wrtxml";
+import { SwTableNode } from "../../core/docnode/node";
 import { SwPosition } from "../../core/crsr/pam";
-import { ResetFramePage } from "../../ui/frmdlg/frmpage";
+import { FillFramePageItemSet, ResetFramePage } from "../../ui/frmdlg/frmpage";
 
 const command = WRITER_COMMAND_IDS.insertFrame;
 
@@ -22,6 +25,7 @@ it("inserts a native frame with the dialog's 2 cm width and To Character default
     const first = dialogs.GetSnapshot();
     assert(first?.request.kind === "frame-properties");
     expect(first.request.commandUrl).toBe(command);
+    expect(first.request.input.showFlySplit).toBe(false);
     expect(dialogs.Cancel(first.id)).toBe(true);
     await expect(canceled.value).resolves.toBe(false);
     expect(doc.GetUndoManager().GetUndoActionCount()).toBe(0);
@@ -107,3 +111,105 @@ it("moves an inline selection and restores its original direction and format thr
     session.Close();
   }
 });
+
+it.each([false, true])(
+  "moves the whole selected table with source frame defaults and stable ownership (terminal=%s)",
+  /** Ports test_insert_floating_table and checks native node history. @param terminal - Whether the table is the final body block. @returns Completion. */ async (
+    terminal,
+  ) => {
+    const session = createWriterDocumentSession();
+    const { view } = session;
+    const shell = view.GetWrtShell();
+    const doc = shell.GetDoc();
+    const nodes = doc.GetNodes();
+    const table = nodes.MakeTableNode("Original", { width: 3600, align: "left" });
+    table.AddColumnWidth(3600);
+    const box = nodes.AppendTableRow(table, 1, {}).GetTabBoxes()[0];
+    const cell = box?.GetParagraphs()[0];
+    assert(box && cell);
+    cell.SetText("Original cell");
+    if (!terminal) nodes.MakeTextNode("After");
+    const originalBody = nodes.getBodyContent();
+    const tableNode = table.GetTableNode();
+    const dialogs = view.GetDialogController();
+    try {
+      shell.FocusNode(cell);
+      shell.SelTable();
+      expect(shell.IsTableMode()).toBe(true);
+      expect(shell.GetTableSel()).toEqual([box]);
+      const dispatch = view.Execute(command);
+      assert(dispatch.status === "executed");
+      const request = dialogs.GetSnapshot();
+      assert(request?.request.kind === "frame-properties");
+      const input = request.request.input;
+      expect(input.showFlySplit).toBe(true);
+      expect(input.anchor).toBe(RndStdIds.FLY_AT_PARA);
+      expect(ResetFramePage(input)).toMatchObject({ width: 3600, flySplit: false });
+      const delta = input.attributes.Clone(false);
+      FillFramePageItemSet(input, { ...ResetFramePage(input), flySplit: true }, delta);
+      dialogs.Complete(request.id, { attributes: delta, anchor: input.anchor });
+      await expect(dispatch.value).resolves.toBe(true);
+
+      const frame = shell.GetSelectedFlyFrame();
+      assert(frame);
+      const start = frame.GetContent().GetContentIdx()?.GetNode();
+      assert(start?.IsStartNode());
+      expect(nodes.GetSectionContent(start)).toEqual([tableNode]);
+      expect(frame.GetFrameSize().GetWidth()).toBe(3600);
+      expect(frame.GetBox().GetLeft()).toBeUndefined();
+      expect(frame.GetFlySplit().GetValue()).toBe(true);
+      expect(frame.GetAnchor().GetAnchorNode()?.FindTableNode()).toBeNull();
+      expect(shell.IsTableMode()).toBe(false);
+      expect(tableNode.GetTable()).toBe(table);
+      expect(box.GetParagraphs()[0]).toBe(cell);
+      const movedBody = nodes.getBodyContent();
+
+      const properties = view.Execute(WRITER_COMMAND_IDS.frameDialog);
+      assert(properties.status === "executed");
+      const pending = dialogs.GetSnapshot();
+      assert(pending?.request.kind === "frame-properties");
+      expect(pending.request.input.showFlySplit).toBe(true);
+      const existing = pending.request.input;
+      expect(ResetFramePage(existing).flySplit).toBe(true);
+      const edit = existing.attributes.Clone(false);
+      FillFramePageItemSet(existing, { ...ResetFramePage(existing), flySplit: false }, edit);
+      dialogs.Complete(pending.id, { attributes: edit, anchor: existing.anchor });
+      await expect(properties.value).resolves.toBe(true);
+      expect(frame.GetFlySplit().GetValue()).toBe(false);
+      expect(shell.Undo()).toBe(true);
+      expect(frame.GetFlySplit().GetValue()).toBe(true);
+
+      expect(doc.GetUndoManager().GetUndoActionCount()).toBe(1);
+      expect(shell.Undo()).toBe(true);
+      expect(nodes.getBodyContent()).toEqual(originalBody);
+      expect(shell.GetTableSel()).toEqual([box]);
+      expect(shell.Redo()).toBe(true);
+      expect(nodes.GetSectionContent(start)).toEqual([tableNode]);
+      expect(nodes.getBodyContent()).toEqual(movedBody);
+      expect(shell.GetSelectedFlyFrame()).toBe(frame);
+      expect(cell.GetText()).toBe("Original cell");
+
+      const metadata = { title: "Floating table" };
+      const reopened = (await readOdtDocument(await writeOdtDocument(doc, metadata), metadata))
+        .document;
+      try {
+        const saved = reopened.GetSpzFrameFormats().FindFormatByName(frame.GetName());
+        assert(saved);
+        expect(saved.GetFlySplit().GetValue()).toBe(true);
+        const section = saved.GetContent().GetContentIdx()?.GetNode();
+        assert(section?.IsStartNode());
+        const restored = reopened.GetNodes().GetSectionContent(section);
+        expect(restored).toHaveLength(1);
+        const savedTable = restored[0];
+        assert(savedTable instanceof SwTableNode);
+        expect(
+          savedTable.GetTable().GetTabLines()[0]?.GetTabBoxes()[0]?.GetParagraphs()[0]?.GetText(),
+        ).toBe("Original cell");
+      } finally {
+        reopened.Dispose();
+      }
+    } finally {
+      session.Close();
+    }
+  },
+);

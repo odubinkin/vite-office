@@ -18,7 +18,8 @@
       "evidence": [
         "apps/office/src/sw/source/ui/frmdlg/frmpage.ts#ResetFramePage",
         "apps/office/src/sw/source/ui/frmdlg/frmpage.ts#FillFramePageItemSet",
-        "apps/office/src/sw/source/uibase/shells/native-frame-properties-dialog.test.ts#applies geometry, protection, direction, appearance and anchor"
+        "apps/office/src/sw/source/uibase/shells/native-frame-properties-dialog.test.ts#applies geometry, protection, direction, appearance and anchor",
+        "apps/office/src/sw/source/uibase/shells/native-insert-frame-dialog.test.ts#moves the whole selected table"
       ],
       "justification": "Exchanges represented size, orientation, protection and text direction through effective native frame attributes.",
       "knownViolations": [],

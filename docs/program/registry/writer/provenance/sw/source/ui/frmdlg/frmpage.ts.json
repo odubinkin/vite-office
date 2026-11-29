@@ -16,10 +16,12 @@
       "SwFrameAddPage::FillItemSet"
     ],
     "preservedResponsibilities": [
-      "Exchanges represented size, orientation, protection and text direction through effective native frame attributes."
+      "Exchanges represented size, orientation, protection and text direction through effective native frame attributes.",
+      "Exchanges the Fly Split item when the insertion will receive a whole table or the selected fly owns exactly one table."
     ],
     "omittedResponsibilities": [
-      "Full desktop frame validation, frame chaining, and unrepresented property pages."
+      "Full desktop frame validation, frame chaining, and unrepresented property pages.",
+      "Chain and shape-textbox suppression depend on layout and drawing owners outside the represented text-frame model. Physical floating-table page splitting is not provided by this item exchange."
     ],
     "evidence": {
       "local": [
@@ -34,6 +36,10 @@
         {
           "path": "apps/office/src/sw/source/uibase/shells/native-frame-properties-dialog.test.ts",
           "marker": "applies geometry, protection, direction, appearance and anchor"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/shells/native-insert-frame-dialog.test.ts",
+          "marker": "moves the whole selected table"
         }
       ],
       "upstream": [
@@ -48,6 +54,14 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/ui/frmdlg/frmpage.cxx",
           "marker": "SwFrameAddPage::FillItemSet"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/ui/frmdlg/frmpage.cxx",
+          "marker": "ContainsSingleTable"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/ui/frmdlg/frmpage.cxx",
+          "marker": "m_xFlySplitCB"
         }
       ]
     }

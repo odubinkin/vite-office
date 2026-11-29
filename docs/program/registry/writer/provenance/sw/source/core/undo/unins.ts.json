@@ -32,6 +32,10 @@
         {
           "path": "apps/office/src/sw/source/uibase/shells/native-insert-frame-dialog.test.ts",
           "marker": "moves an inline selection"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/shells/native-insert-frame-dialog.test.ts",
+          "marker": "moves the whole selected table"
         }
       ],
       "upstream": [
@@ -58,6 +62,14 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/undo/undobj1.cxx",
           "marker": "SwUndoInsLayFormat::UndoImpl"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/doclay.cxx",
+          "marker": "SwDoc::MakeFlyAndMove"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/frmedt/fefly1.cxx",
+          "marker": "SwFEShell::NewFlyFrame"
         }
       ]
     },
@@ -82,7 +94,8 @@
       "Leaf4586BY implements normal same-node unins SwUndoReplace using original old/requested inserted strings, original selection coordinates, SetEnd actual insertion extent and whole original SwHistory.CopyAttr. Undo and redo use the same native string document API and normalize/restore actual cursors. Preserve the original consumed temporary history-end behavior on repeated undo; see WRITER-010. No fragment-backed pseudo replacement or fake undo-node retention remains. Regex/multi-node/footnote/fly/mark/redline/metadata histories and native descriptive rewriter/localization are pending.",
       "LeafV6W22V restores the source SwUndoReplace wrapper and SaveContent-derived Impl split. Constructor collects actual bookmark history before whole hints and retains m_nSetPos. Undo temporarily restores hint suffix then moves it away, destructively rolls back bookmark prefix and moves hints back. Redo recollects current bookmark identities/coordinates and prepends them without resetting history counters. Preserve WRITER-010 when there is no content-index prefix, and source recording-dependent bookmark deletion WRITER-016. Source strings/actual SetEnd/numeric nodes are retained; full regex/multi-node/typed/metadata/redline histories remain unverified.",
       "Native lifetime checkpoint: logical history/action destructors release unique item, item-set and automatic-style owners on rollback, discard and replacement; temporary fragment snapshots and reduced reset-style handles are balanced in represented editing paths. Real font collection observes undo-held styles until the final owner is discarded. Browser fragment and disconnected-node ID carriers remain explicit bindings, not native SwNodes undo sections or full C++ ABI. Complete UNO/import/cache/temporary-owner closure and native item-instance interning remain unverified; no whole-filter parity promotion.",
-      "Allocates or restores the same Writer text fly and moves represented native text ranges within one insertion history action. Supplies the layout undo entry from undobj1.cxx alongside existing Writer insertion history."
+      "Allocates or restores the same Writer text fly and moves represented native text ranges within one insertion history action. Supplies the layout undo entry from undobj1.cxx alongside existing Writer insertion history.",
+      "Relocates the original complete table section using MoveNodeRange, clears the seeded fly paragraph and restores the original table structure and selection on undo."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/core/undo/unins.cxx",

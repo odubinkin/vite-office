@@ -15,10 +15,11 @@
     ],
     "preservedResponsibilities": [
       "Initializes the new text frame from the pooled Frame style and the native 20 mm by 5 mm minimum size.",
-      "Dispatches InsertFrame with the shared native Frame dialog or its typed anchor, position and size arguments, then hands the accepted item set to the Writer history transaction."
+      "Dispatches InsertFrame with the shared native Frame dialog or its typed anchor, position and size arguments, then hands the accepted item set to the Writer history transaction.",
+      "Uses the complete native table selection to inherit frame size and clear outer borders before the table moves."
     ],
     "omittedResponsibilities": [
-      "Whole and partial table selection, multi-node and multi-range transfers, page anchors, interactive drag insertion, captioning and graphic/OLE branches.",
+      "Partial table selection, multi-node and multi-range transfers, page anchors, interactive drag insertion, captioning and graphic/OLE branches.",
       "Transfer of anchored floating objects or registered mark endpoints within the cut is outside the represented same-node MoveRange contract."
     ],
     "evidence": {
@@ -34,6 +35,10 @@
         {
           "path": "apps/office/src/sw/source/uibase/shells/native-insert-frame-dialog.test.ts",
           "marker": "moves an inline selection"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/shells/native-insert-frame-dialog.test.ts",
+          "marker": "moves the whole selected table"
         }
       ],
       "upstream": [
@@ -60,6 +65,18 @@
         {
           "path": "vendor/libreoffice-reference/sw/qa/uitest/ui/frmdlg/frmdlg.py",
           "marker": "test_insert_frame_dialog"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/frmdlg/frmmgr.cxx",
+          "marker": "SwFlyFrameAttrMgr::SingleTableSelected"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/frmdlg/frmmgr.cxx",
+          "marker": "SwFlyFrameAttrMgr::SetFrameSizeFromTable"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/qa/uitest/ui/frmdlg/frmdlg.py",
+          "marker": "test_insert_floating_table"
         }
       ]
     }
