@@ -70,6 +70,8 @@ it("shows a separate source-ordered contextual toolbar and updates checked cell 
     "Top",
     "Center",
     "Bottom",
+    "Protect Cells",
+    "Unprotect Cells",
     "Table Properties",
   ]);
   const alignment = ["Top", "Center", "Bottom"].map(

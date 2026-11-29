@@ -81,16 +81,7 @@ function layoutEditWindow(paragraphs: readonly WriterParagraphProjection[]): SwE
         node.SetAttr(new SwFormatLineNumber(false));
     },
   );
-  const view = layoutView(document);
-  return {
-    GetView: /** Returns the original native view owner. @returns Fixture view. */ () => view,
-    FocusNode: vi.fn(),
-    MouseButtonUp: vi.fn(),
-    SetTableMouseFrames: vi.fn(),
-    SetSelection: vi.fn(),
-    GetDoc: /** Resolves the detached editor document. @returns Canonical document. */ () =>
-      document,
-  } as unknown as SwEditWin;
+  return layoutView(document).GetEditWin();
 }
 
 /** Adapts test paragraph fixtures to core gap inputs. @param previous - Previous paragraph. @param current - Current paragraph. @param settings - Spacing options. @returns Gap in points. */
@@ -384,15 +375,7 @@ describe("Writer physical page browser UI", /** Registers page-layout UI cases. 
       { ...paragraph("before", "Before"), nodeIndex: first.GetIndex() },
       { ...paragraph("after", "After"), nodeIndex: after.GetIndex() },
     ];
-    const view = layoutView(document);
-    const editWindow = {
-      GetView: /** Returns the original native view owner. @returns Fixture view. */ () => view,
-      FocusNode: vi.fn(),
-      MouseButtonUp: vi.fn(),
-      SetTableMouseFrames: vi.fn(),
-      SetSelection: vi.fn(),
-      GetDoc: /** GetDoc handles this value. @returns The result. */ () => document,
-    } as unknown as SwEditWin;
+    const editWindow = layoutView(document).GetEditWin();
     const shortPage = { ...page, bottomMargin: 100, height: 1100, topMargin: 100 };
     const position = new SwPosition(first, 0);
     const cursor = new SwPaM(position);
@@ -826,7 +809,7 @@ describe("Writer physical page browser UI", /** Registers page-layout UI cases. 
 
   it("paginates by physical text area and renders optional workspace regions", /** Exercises page grouping and workspace branches. @returns Nothing. */ () => {
     expect(createSwPageFrames([], page)).toEqual([
-      { descriptor: page, number: 1, textFrames: [], tableFrames: [] },
+      { descriptor: page, number: 1, physicalNumber: 1, textFrames: [], tableFrames: [] },
     ]);
 
     const onDocumentTitleChange = vi.fn();
