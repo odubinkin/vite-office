@@ -1,10 +1,11 @@
 ---
 id: "202611290911-PQBNPD"
 title: "Restore Writer Styles sidebar focus and native style activation"
-status: "DOING"
+result_summary: "Restored original Styles focus entry, keyboard and document traversal, and native retained modifier activation."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -40,11 +41,16 @@ quality_review:
   findings:
     - "Opening by menu and F11, Escape through the rail, and editor focus after activation are verified in Chromium."
     - "Native and browser cases preserve the upstream retained modifier behavior and undo observable direct formatting."
-commit: null
+commit:
+  hash: "3314887f40280970d9388f4d9cd16b2fd1b6df8d"
+  message: "🧩 PQBNPD code: Restore Writer Styles activation and focus"
 comments:
   -
     author: "CODER"
     body: "Start: restore the original Styles sidebar focus loop and mouse activation requests from the existing Writer slots."
+  -
+    author: "CODER"
+    body: "Verified: 24 Writer tests, 53 shared tests and six Chromium cases pass alongside production build and static checks."
 events:
   -
     type: "status"
@@ -59,8 +65,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "24 focused Writer, 53 shared focus and request, and 6 Chromium tests passed. Verified menu/F11 and rail focus, Ctrl activation, Undo and retained Enter modifier. Build and static checks passed."
+  -
+    type: "status"
+    at: "2026-11-29T09:20:38.571Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 24 Writer tests, 53 shared tests and six Chromium cases pass alongside production build and static checks."
 doc_version: 3
-doc_updated_at: "2026-11-29T09:19:04.602Z"
+doc_updated_at: "2026-11-29T09:20:38.574Z"
 doc_updated_by: "CODER"
 description: "Connect DesignerDialog focus requests to the titleless sidebar panel, implement native panel/rail/document traversal and style activation focus, and carry mouse modifiers through the existing Sfx StyleApply request."
 sections:
