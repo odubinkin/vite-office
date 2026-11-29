@@ -1,7 +1,7 @@
 /** @fileoverview Consumed page and story properties from the ODF page master style map. */
 import { SvXMLIgnoreContext, SvXMLImportContext, type FastAttributeList } from "../core/xmlimp";
 import { XMLToken } from "../core/xmltoken";
-import { SvXMLUnitConverter } from "../core/xmluconv";
+import { importOdfLength, SvXMLUnitConverter } from "../core/xmluconv";
 import { Converter } from "../../../sax/source/tools/converter";
 import * as NumberingType from "../../../offapi/com/sun/star/style/NumberingType";
 import { PageStyleLayout } from "../../../offapi/com/sun/star/style/PageStyleLayout";
@@ -160,15 +160,23 @@ export interface OdfPageBackground
   readonly image?: OdfBackgroundImage;
 }
 
+/** Footnote separator geometry supplied in the ODF page layout. */
+export interface OdfFootnoteSeparator {
+  lineWidth?: number;
+  topDistance?: number;
+  bottomDistance?: number;
+}
+
 /** Imports the modern and legacy page fills while preserving which fields were supplied. */
 export class XMLPagePropertySetContext extends SvXMLImportContext {
   private readonly background: OdfPageBackground;
   private image: OdfPageBackground["image"];
 
-  /** Reads the non-element fill properties before visiting background children. @param attributes - Page or story properties. @param collect - Completed background receiver. @returns Context. */
+  /** Reads the non-element properties and routes page children. @param attributes - Page or story properties. @param collect - Completed background receiver. @param collectFootnoteSeparator - Optional page separator receiver. @returns Context. */
   constructor(
     attributes: FastAttributeList,
     private readonly collect: (fill: OdfPageBackground) => void,
+    private readonly collectFootnoteSeparator?: (separator: OdfFootnoteSeparator) => void,
   ) {
     super();
     this.background = {
@@ -183,6 +191,18 @@ export class XMLPagePropertySetContext extends SvXMLImportContext {
     token: XMLToken,
     attributes: FastAttributeList,
   ): SvXMLImportContext {
+    if (token === XMLToken.STYLE_FOOTNOTE_SEP && this.collectFootnoteSeparator) {
+      const separator: OdfFootnoteSeparator = {};
+      for (const [attribute, member] of [
+        [XMLToken.STYLE_WIDTH, "lineWidth"],
+        [XMLToken.STYLE_DISTANCE_BEFORE_SEP, "topDistance"],
+        [XMLToken.STYLE_DISTANCE_AFTER_SEP, "bottomDistance"],
+      ] as const) {
+        const value = attributes.get(attribute);
+        if (value !== null) separator[member] = importOdfLength(value, true, "footnote separator");
+      }
+      this.collectFootnoteSeparator(separator);
+    }
     if (token === XMLToken.STYLE_BACKGROUND_IMAGE)
       return new XMLBackgroundImageContext(
         attributes,

@@ -6834,3 +6834,15 @@ Strong Emphasis after Undo. A compiled LibreOffice differential remains unverifi
 - [Original style application and Shift flag](../../vendor/libreoffice-reference/sw/source/uibase/app/docst.cxx#L1346)
 - [Original history lookup](../../vendor/libreoffice-reference/sw/source/core/undo/rolbck.cxx#L467)
 - [Original attribute deletion loop](../../vendor/libreoffice-reference/sw/source/core/txtnode/thints.cxx#L1823)
+
+### WRITER-807 — ODT table offsets treat explicit page zero as automatic numbering
+
+Writer's table item exporter emits `auto` for both an absent offset and an
+explicit zero. The table item importer also ignores a lexical zero. Upstream
+documents this as compatibility with older OpenOffice versions, which wrote
+zero when they meant `auto`. An explicit zero on a table therefore cannot
+survive an ODT round trip. The Writer port preserves both conversions and
+retains positive table offsets.
+
+- [Original table offset export](../../vendor/libreoffice-reference/sw/source/filter/xml/xmlexpit.cxx#L1017)
+- [Original compatibility rule on import](../../vendor/libreoffice-reference/sw/source/filter/xml/xmlimpit.cxx#L839)

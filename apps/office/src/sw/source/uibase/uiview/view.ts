@@ -48,8 +48,6 @@ import {
   applySwParagraphULSpaceItem,
 } from "./viewtab";
 import type { SvxULSpaceItem } from "../../../../editeng/inc/ulspitem";
-import { RES_PAGEDESC } from "../../../inc/hintids";
-import type { SwFormatPageDesc } from "../../core/attr/fmtpdsc";
 import { getPageRegisterStyles, PageDescToItemSet } from "../utlui/uitool";
 import { SwContentTree } from "../utlui/content";
 import type { NavigatorConfiguration } from "../utlui/navicfg";
@@ -537,12 +535,7 @@ export class SwView {
   /** Opens the active Page Style and applies the accepted tab output in one action. @returns Whether the document changed. */
   public async OpenPageDialog(): Promise<boolean> {
     const document = this.docShell.GetDoc();
-    const node = this.wrtShell.GetActiveParagraph();
-    const point = this.wrtShell.GetCursor().GetPoint();
-    const assigned = node.GetAttr(RES_PAGEDESC) as SwFormatPageDesc;
-    const name =
-      this.layout.FindPageDescriptorAt(node, point.GetContentIndex()) ?? assigned.GetPageDescName();
-    const descriptor = document.FindPageDesc(name) ?? document.GetPageDesc();
+    const descriptor = this.wrtShell.GetCurPageDesc();
     const pageInput = PageDescToItemSet(descriptor);
     const result = await this.dialogController
       .RequestPageDialog(

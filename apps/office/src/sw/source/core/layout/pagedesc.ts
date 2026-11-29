@@ -62,6 +62,20 @@ export enum UseOnPage {
   NoFirstShare = 0xfeff,
 }
 
+/** Retains the represented native footnote-separator width and distances in twips. */
+export interface SwPageFootnoteInfo {
+  readonly lineWidth: number;
+  readonly topDistance: number;
+  readonly bottomDistance: number;
+}
+
+/** Original separator geometry defaults used by page styles and transport. */
+export const defaultPageFootnoteInfo: SwPageFootnoteInfo = Object.freeze({
+  lineWidth: 10,
+  topDistance: 57,
+  bottomDistance: 57,
+});
+
 /** Native page descriptor owns four independent frame formats in the document pool. */
 export class SwPageDesc extends BroadcastingModify {
   /** Queries all four original page-format owners in native order, stopping on the first false result. @param info - Borrowed nearest-node query. @returns Whether traversal may continue. */
@@ -89,6 +103,17 @@ export class SwPageDesc extends BroadcastingModify {
   );
   private readonly m_NumType = new SvxNumberType();
   private m_IsLandscape = false;
+  private m_FootnoteInfo = defaultPageFootnoteInfo;
+
+  /** Reads the page-owned native footnote separator geometry. @returns Separator geometry. */
+  public GetFootnoteInfo(): SwPageFootnoteInfo {
+    return this.m_FootnoteInfo;
+  }
+
+  /** Replaces the native footnote separator geometry. @param value - Separator geometry. @returns Nothing. */
+  public SetFootnoteInfo(value: SwPageFootnoteInfo): void {
+    this.m_FootnoteInfo = Object.freeze({ ...value });
+  }
   private readonly stashedStoryFormats = new Map<number, SwFormatHeader | SwFormatFooter>();
   private m_eUse: UseOnPage =
     UseOnPage.All | UseOnPage.HeaderShare | UseOnPage.FooterShare | UseOnPage.FirstShare;
@@ -130,6 +155,7 @@ export class SwPageDesc extends BroadcastingModify {
     this.m_pFollow = typeof source === "string" ? this : source.m_pFollow;
     if (typeof source !== "string") {
       this.m_IsLandscape = source.m_IsLandscape;
+      this.SetFootnoteInfo(source.GetFootnoteInfo());
       this.SetNumType(source.GetNumType().GetNumberingType());
       this.m_eUse = source.m_eUse;
       this.CopyStashedStoryFormats(source);
@@ -376,14 +402,19 @@ export function applyPageRegisterReference(page: SwPageDesc, reference: SwTextFo
   }
 }
 
-/** Resolves the area available to the body between the page's border box and story frames. @param page - Actual page descriptor. @returns Absolute physical body geometry. */
-export function getPageBodyGeometry(page: SwPageDesc): WriterPageDescriptorValue {
+/** Resolves the area available to the body between borders and stories. @param page - Actual page descriptor. @param master - Original selected page format. @returns Absolute physical body geometry. */
+export function getPageBodyGeometry(
+  page: SwPageDesc,
+  master = page.GetMaster(),
+): WriterPageDescriptorValue {
   const value = page.GetValue();
-  const master = page.GetMaster();
+  const size = master.GetFrameSize();
   const margins = getPageFrameMargins(master);
   const border = getPageFrameBorderSpace(master);
   return {
     ...value,
+    width: size.GetWidth(),
+    height: size.GetHeight(),
     topMargin:
       margins.top +
       border.top +
@@ -397,14 +428,14 @@ export function getPageBodyGeometry(page: SwPageDesc): WriterPageDescriptorValue
   };
 }
 
-/** Formats the native body print area using the grid and document compatibility policy. @param page - Actual page descriptor. @param document - Original document settings and paper mode owner. @returns Absolute body print geometry. */
+/** Formats the native body print area using the grid and document compatibility policy. @param page - Actual page descriptor. @param document - Original document settings and paper mode owner. @param master - Original selected page format. @returns Absolute body print geometry. */
 export function formatPageBodyGeometry(
   page: SwPageDesc,
   document: SwDoc,
+  master = page.GetMaster(),
 ): WriterPageDescriptorValue {
-  const body = getPageBodyGeometry(page);
+  const body = getPageBodyGeometry(page, master);
   if (document.GetDocumentSettingManager().get("MS_WORD_COMP_GRID_METRICS")) return body;
-  const master = page.GetMaster();
   const grid = master.GetTextGrid();
   const insets = FormatBodyTextGrid(
     body.width - body.leftMargin - body.rightMargin,

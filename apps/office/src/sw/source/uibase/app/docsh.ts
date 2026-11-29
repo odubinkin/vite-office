@@ -10,6 +10,7 @@ import { SfxObjectShell, type SfxObjectShellState } from "../../../../sfx2/sourc
 import { ThrowFilterLoadError } from "../../../../sfx2/source/doc/objstor";
 import { createSfxShell, type SfxShell } from "../../../../sfx2/source/control/shell";
 import type { SfxRequest } from "../../../../sfx2/source/control/request";
+import { FindPageDescByName } from "../../core/doc/poolfmt-page";
 import { findCharacterStyle } from "../../core/doc/docfmt";
 import { SetAttrMode } from "../../../inc/swtypes";
 import { SwGetPoolIdFromName } from "../../../inc/SwGetPoolIdFromName";
@@ -248,7 +249,7 @@ export class SwDocShell extends SfxObjectShell {
     return execStyleSheet(this, request);
   }
 
-  /** Applies an existing or supported character, paragraph, frame or list style and returns the native family even for no-op application. @param name - Exact display name. @param family - Native style family. @param modifier - Native request key mask, initially zero. @returns Applied family or None when unsupported or missing. */
+  /** Applies an existing or supported character, paragraph, frame, page or list style and returns the native family even for no-op application. @param name - Exact display name. @param family - Native style family. @param modifier - Native request key mask, initially zero. @returns Applied family or None when unsupported or missing. */
   public ApplyStyles(name: string, family: number, modifier = 0): number {
     const shell = this.GetWrtShell();
     if (shell === undefined) return 0;
@@ -285,6 +286,12 @@ export class SwDocShell extends SfxObjectShell {
             : match;
         if (style) shell.SetFrameFormat(style);
       }
+      return family;
+    }
+    if (family === 8) {
+      if (FindPageDescByName(this.document, name) === undefined) return 0;
+      if (!shell.GetViewOptions().IsReadonly() && !shell.HasReadonlyTableSelection())
+        shell.SetPageStyle(name);
       return family;
     }
     if (family === 16) {

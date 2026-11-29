@@ -6,6 +6,7 @@ import { importTextFont, textFontProperties } from "../text/txtimppr";
 import {
   XMLPageHeaderFooterStyleContext,
   XMLPagePropertySetContext,
+  type OdfFootnoteSeparator,
   importPageBool,
   importPageGrid,
   importPageMargins,
@@ -94,6 +95,7 @@ export interface OdfPageLayout {
   readonly explicitMargins: ReadonlySet<string>;
   readonly usage?: PageStyleLayout;
   readonly numberingType?: number;
+  readonly footnoteSeparator?: OdfFootnoteSeparator;
   readonly direction?: number;
   readonly rtlGutter?: boolean;
   readonly registerParagraphStyle?: string;
@@ -332,6 +334,10 @@ class XMLPageLayoutContext extends SvXMLImportContext {
       /** Retains a complete page fill alongside the composed layout. @param background - Fill. @returns Nothing. */
       (background) => {
         if (this.layout) this.layout = { ...this.layout, background };
+      },
+      /** Retains the authored page-owned separator dimensions. @param footnoteSeparator - Authored geometry. @returns Nothing. */
+      (footnoteSeparator) => {
+        if (this.layout) this.layout = { ...this.layout, footnoteSeparator };
       },
     );
   }

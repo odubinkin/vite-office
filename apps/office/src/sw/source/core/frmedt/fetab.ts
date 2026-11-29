@@ -2,6 +2,8 @@
 import { SwEditShell } from "../edit/edtab";
 import { SwTable, type SwTableBox, type SwTableFormat } from "../table/swtable";
 import { SwTableNode, SwTableBoxStartNode, type SwStartNode } from "../docnode/node";
+import { SetPageStyle } from "./fedesc";
+import type { SwPageDesc } from "../layout/pagedesc";
 import { CheckSplitCells } from "./tblsel";
 import type { SwTextNode } from "../txtnode/ndtxt";
 import { GetFlyDeletionSource } from "../undo/undobj1";
@@ -190,6 +192,29 @@ export abstract class SwFEShell extends SwEditShell {
     }
     const text = cursor.GetNode().GetTextNode();
     return text ? layout.FindPageIndexAt(text, cursor.GetContentIndex()) + 1 : 0;
+  }
+
+  /** Returns the descriptor owned by the current physical page. @returns Original document descriptor. */
+  public GetCurPageDesc(): SwPageDesc {
+    const doc = this.GetDoc(),
+      page = this.GetLayout().GetFormattedPages()[this.GetPhyPageNum() - 1];
+    return (page && doc.FindPageDesc(page.descriptor.name)) || doc.GetPageDesc();
+  }
+
+  /** Applies the original page style to the body assignment owning the current page. @param name - Original page style name. @returns Whether the flow assignment changed. */
+  public SetPageStyle(name: string): boolean {
+    return SetPageStyle(
+      this,
+      name,
+      /** Applies the item to the original table frame through native table history. @param table - Owner. @param item - Page item. @returns Whether changed. */
+      (table, item) =>
+        this.ChangeTable(
+          table,
+          /** Mutates the original table format. @returns Nothing. */ () => {
+            table.GetFrameFormat().SetFormatAttr(item);
+          },
+        ),
+    );
   }
 
   /** Changes the represented content anchor from the selected fly's actual layout position. @param type - Native target anchor category. @returns Whether the original fly anchor changed. */

@@ -9,7 +9,7 @@ import { RES_TXTATR_CHARFMT } from "../../../inc/hintids";
 import type { XMLRedlineStyleSource } from "../../../../xmloff/source/text/txtparae";
 import { SvxHyphenZoneItem } from "../../../../editeng/source/items/paraitem";
 import { IsSquaredPageMode } from "../../core/doc/docdesc";
-import { UseOnPage } from "../../core/layout/pagedesc";
+import { defaultPageFootnoteInfo, UseOnPage } from "../../core/layout/pagedesc";
 import { PageStyleLayout } from "../../../../offapi/com/sun/star/style/PageStyleLayout";
 import { SvXMLUnitConverter } from "../../../../xmloff/source/core/xmluconv";
 import { exportPageUsage } from "../../../../xmloff/source/style/PageMasterStyleMap";
@@ -286,8 +286,17 @@ export function exportStylesXml(
       ` style:num-format="${escapeXml(numberingFormat)}"` +
       (letterSync ? ` style:num-letter-sync="${letterSync}"` : "");
     const properties = `<style:page-layout-properties fo:page-width="${exportOdfLength(page.width)}" fo:page-height="${exportOdfLength(page.height)}" style:print-orientation="${page.landscape ? "landscape" : "portrait"}" fo:margin-top="${top}" fo:margin-bottom="${exportPageMargin(page.bottomMargin)}" fo:margin-left="${left}" fo:margin-right="${right}"${exportPageLayoutBox(master, exportOdfLength)}${exportPageWritingAndGrid(master)}${registerProperty}${background.attributes}${numbering}`;
-    const content = background.children
-      ? `${properties}>${background.children}</style:page-layout-properties>`
+    const separator = descriptor.GetFootnoteInfo();
+    const separatorChanged =
+      separator.lineWidth !== defaultPageFootnoteInfo.lineWidth ||
+      separator.topDistance !== defaultPageFootnoteInfo.topDistance ||
+      separator.bottomDistance !== defaultPageFootnoteInfo.bottomDistance;
+    const footnote = separatorChanged
+      ? `<style:footnote-sep style:width="${exportOdfLength(separator.lineWidth)}" style:distance-before-sep="${exportOdfLength(separator.topDistance)}" style:distance-after-sep="${exportOdfLength(separator.bottomDistance)}"/>`
+      : "";
+    const layoutChildren = (background.children ?? "") + footnote;
+    const content = layoutChildren
+      ? `${properties}>${layoutChildren}</style:page-layout-properties>`
       : `${properties}/>`;
     pageLayouts.push(
       `<style:page-layout style:name="${layoutName}"${exportPageUsage(layout)}>${content}${exportPageStoryStyles(master, exportOdfLength, pageBackgrounds)}</style:page-layout>`,

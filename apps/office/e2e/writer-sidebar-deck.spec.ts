@@ -104,6 +104,7 @@ test("opens and traverses the Styles panel by keyboard and returns to the Writer
   const paragraph = sidebar.getByRole("button", { name: "Paragraph Styles", exact: true });
   const character = sidebar.getByRole("button", { name: "Character Styles", exact: true });
   const frame = sidebar.getByRole("button", { name: "Frame Styles", exact: true });
+  const pageFamily = sidebar.getByRole("button", { name: "Page Styles", exact: true });
   const listFamily = sidebar.getByRole("button", { name: "List Styles", exact: true });
   const rail = sidebar.getByRole("button", { name: "Styles", exact: true });
   const styles = sidebar.getByRole("listbox", { name: "Paragraph Styles" });
@@ -114,6 +115,8 @@ test("opens and traverses the Styles panel by keyboard and returns to the Writer
   await expect(frame).toBeFocused();
   await expect(paragraph).toHaveAttribute("aria-pressed", "true");
   await frame.press("ArrowRight");
+  await expect(pageFamily).toBeFocused();
+  await pageFamily.press("ArrowRight");
   await expect(listFamily).toBeFocused();
   await listFamily.press("ArrowRight");
   await expect(paragraph).toBeFocused();
@@ -224,4 +227,51 @@ test("applies and clears a named character style through the Styles deck", /** C
     .click();
   await expect(styles).toHaveValue("Emphasis");
   await expect(text.locator("em")).toHaveText("Alpha");
+});
+
+test("applies the Landscape page style and edits its physical page", /** Exercises native page selection, geometry, dialog target and Undo in Chromium. @param fixtures - Browser fixtures. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/writer");
+  const editor = page.getByLabel("Writer document body", { exact: true });
+  const text = page.getByRole("textbox", { name: "Writer document text" });
+  await text.fill("Page styles");
+  await editor.press("F11");
+  const sidebar = page.getByRole("complementary", { name: "Writer styles sidebar" });
+  await sidebar.getByRole("button", { name: "Page Styles", exact: true }).click();
+  const styles = sidebar.getByRole("listbox", { name: "Page Styles" });
+  await expect(styles).toHaveValue("Default Page Style");
+  await styles.getByRole("option", { name: "Landscape", exact: true }).dblclick();
+  const physicalPage = page.locator('[data-writer-page="1"]');
+  await expect
+    .poll(
+      /** Reads the canvas orientation. @returns Whether landscape. */ async () => {
+        const box = await physicalPage.boundingBox();
+        return box !== null && box.width > box.height;
+      },
+    )
+    .toBe(true);
+  await expect(styles).toHaveValue("Landscape");
+  await expect(editor).toBeFocused();
+  const format = page.getByRole("menubar").getByRole("menuitem", { name: "Format", exact: true });
+  await format.click();
+  await page.getByRole("menuitem", { name: "Page Style…", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Page Style", exact: true });
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("tab", { name: "Page", exact: true }).click();
+  await expect(dialog.getByRole("radio", { name: "Landscape", exact: true })).toBeChecked();
+  await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
+  await page
+    .getByRole("toolbar", { name: "Writer standard toolbar" })
+    .getByRole("button", { name: "Undo", exact: true })
+    .click();
+  await expect(styles).toHaveValue("Default Page Style");
+  await expect
+    .poll(
+      /** Reads portrait geometry after native history. @returns Whether portrait. */ async () => {
+        const box = await physicalPage.boundingBox();
+        return box !== null && box.height > box.width;
+      },
+    )
+    .toBe(true);
 });

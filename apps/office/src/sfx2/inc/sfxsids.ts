@@ -13,5 +13,7 @@ export const SID_STYLE_FAMILY3 = 5543;
 
 /** Original paragraph style family binding. */
 export const SID_STYLE_FAMILY2 = 5542;
+/** Original page style family binding. */
+export const SID_STYLE_FAMILY4 = 5544;
 /** Original list style family binding. */
 export const SID_STYLE_FAMILY5 = 5545;

@@ -1,32 +1,54 @@
 /** @fileoverview Native GetPageDescFromPool branches consumed by HTML page-break insertion, from DocumentStylePoolManager.cxx. */
 import type { SwDoc } from "./doc";
+import { SwGetPoolIdFromName } from "../../../inc/SwGetPoolIdFromName";
 import { SwPoolFormatId as P } from "../../../inc/poolfmt";
 import { UseOnPage, type SwPageDesc } from "../layout/pagedesc";
 import { SfxItemSet } from "../../../../svl/source/items/itemset";
 import { SvxLRSpaceItem, SvxIndentValue } from "../../../../editeng/inc/lrspitem";
 import { SvxULSpaceItem } from "../../../../editeng/inc/ulspitem";
-import { RES_LR_SPACE, RES_UL_SPACE } from "../../../inc/hintids";
+import { SvxFrameDirection } from "../../../../editeng/inc/frmdir";
+import { SvxFrameDirectionItem } from "../../../../editeng/inc/frmdiritem";
+import {
+  getConfiguredSystemUILanguage,
+  isRightToLeft,
+} from "../../../../i18nlangtag/source/isolang/mslangid";
+import { RES_FRAMEDIR, RES_LR_SPACE, RES_UL_SPACE } from "../../../inc/hintids";
+import { SvxPaperInfo } from "../../../../editeng/inc/paperinf";
+import { Paper } from "../../../../i18nutil/inc/paper";
+import { SwStyleNameMapper } from "./SwStyleNameMapper";
 
-/** Current represented page-pool names; Standard retains the established browser document's canonical name. */
-const names = new Map<number, string>([
-  [P.PAGE_STANDARD, "Standard"],
-  [P.PAGE_FIRST, "First Page"],
-  [P.PAGE_LEFT, "Left Page"],
-  [P.PAGE_RIGHT, "Right Page"],
-  [P.PAGE_HTML, "HTML"],
-]);
+/** Writer's existing document model owns the default descriptor under the name Standard. */
+const standardName = "Standard";
 
-/** Original pool-ID lookup and pre-recursion registration, followed by consumed native defaults. Valid unrepresented page-pool branches are explicit rather than silently using another style. @param doc - Actual document. @param id - Source pool ID. @param regardLanguage - Original creation selector; frame-direction item is outside the represented core. @returns Borrowed document page. */
+/** Original pool-ID lookup, pre-recursion registration and named page defaults. @param doc - Actual document. @param id - Source pool ID. @param regardLanguage - Whether creation uses the application language for frame direction. @returns Borrowed document page. */
 export function GetPageDescFromPool(doc: SwDoc, id: number, regardLanguage = true): SwPageDesc {
   for (let index = 0; index < doc.GetPageDescCnt(); ++index)
     if (doc.GetPageDesc(index).GetPoolFormatId() === id) return doc.GetPageDesc(index);
-  // Native invalid-ID fallback differs from valid but unrepresented pool branches.
-  if (id < 5120 || id >= 5130) id = P.PAGE_STANDARD;
-  const name = names.get(id);
-  if (name === undefined) throw new Error("GetPageDescFromPool: unrepresented native page pool ID");
-  void regardLanguage;
+  if (id < P.PAGE_STANDARD || id >= P.PAGE_END)
+    return GetPageDescFromPool(doc, P.PAGE_STANDARD, regardLanguage);
+  const name =
+    id === P.PAGE_STANDARD ? standardName : SwStyleNameMapper.GetUIName(id, standardName);
+  const owned = doc.FindPageDesc(name);
+  if (owned) return owned;
   const page = doc.MakePageDesc(name);
   page.SetPoolFormatId(id as P);
+  const direction = new SvxFrameDirectionItem(
+    regardLanguage && isRightToLeft(getConfiguredSystemUILanguage())
+      ? SvxFrameDirection.Horizontal_RL_TB
+      : SvxFrameDirection.Horizontal_LR_TB,
+    RES_FRAMEDIR,
+  );
+  try {
+    for (const frame of [
+      page.GetMaster(),
+      page.GetLeft(),
+      page.GetFirstMaster(),
+      page.GetFirstLeft(),
+    ])
+      frame.SetFormatAttr(direction);
+  } finally {
+    direction.Dispose();
+  }
   const items = new SfxItemSet(doc.GetAttrPool(), page.GetMaster().GetAttrSet().GetRanges()),
     lr = new SvxLRSpaceItem(RES_LR_SPACE),
     ul = new SvxULSpaceItem(RES_UL_SPACE);
@@ -40,7 +62,12 @@ export function GetPageDescFromPool(doc: SwDoc, id: number, regardLanguage = tru
       const standard = GetPageDescFromPool(doc, P.PAGE_STANDARD),
         size = standard.GetMaster().GetFrameSize().Clone();
       try {
-        if (standard.GetLandscape()) {
+        if (id === P.PAGE_ENVELOPE) {
+          const envelope = SvxPaperInfo.GetPaperSize(Paper.PAPER_ENV_C65);
+          size.SetWidth(envelope.Height());
+          size.SetHeight(envelope.Width());
+          page.SetLandscape(true);
+        } else if (standard.GetLandscape() !== (id === P.PAGE_LANDSCAPE)) {
           const height = size.GetHeight();
           size.SetHeight(size.GetWidth());
           size.SetWidth(height);
@@ -59,10 +86,19 @@ export function GetPageDescFromPool(doc: SwDoc, id: number, regardLanguage = tru
       page.SetUseOn(id === P.PAGE_LEFT ? UseOnPage.Left : UseOnPage.Right);
       page.SetFollow(GetPageDescFromPool(doc, id === P.PAGE_LEFT ? P.PAGE_RIGHT : P.PAGE_LEFT));
     } else {
-      lr.SetRight(SvxIndentValue.twips(567));
-      ul.SetUpper(567);
-      ul.SetLower(567);
       page.SetUseOn(UseOnPage.All);
+      if (id === P.PAGE_HTML) {
+        lr.SetRight(SvxIndentValue.twips(567));
+        ul.SetUpper(567);
+        ul.SetLower(567);
+      } else if (id === P.PAGE_ENVELOPE) {
+        lr.SetLeft(SvxIndentValue.twips(0));
+        lr.SetRight(lr.GetLeft());
+        ul.SetUpper(0);
+        ul.SetLower(0);
+      } else if (id === P.PAGE_LANDSCAPE) page.SetLandscape(true);
+      else if (id === P.PAGE_FOOTNOTE || id === P.PAGE_ENDNOTE)
+        page.SetFootnoteInfo({ lineWidth: 0, topDistance: 0, bottomDistance: 0 });
     }
     items.Put(lr);
     items.Put(ul);
@@ -78,4 +114,16 @@ export function GetPageDescFromPool(doc: SwDoc, id: number, regardLanguage = tru
     ul.Dispose();
   }
   return page;
+}
+
+/** Name exposed by the original style family for the default descriptor. */
+export const defaultPageStyleName = SwStyleNameMapper.GetUIName(P.PAGE_STANDARD, "Standard");
+
+/** Resolves a UI name without materializing a builtin while only checking command eligibility. @param doc - Active document. @param name - UI name. @returns Owned descriptor or pool identity. */
+export function FindPageDescByName(doc: SwDoc, name: string): SwPageDesc | P | undefined {
+  const owned = doc.FindPageDesc(name);
+  if (owned) return owned;
+  if (name === defaultPageStyleName) return doc.GetPageDesc();
+  const id = SwStyleNameMapper.GetPoolIdFromUIName(name, SwGetPoolIdFromName.PageDesc);
+  return id === P.UNKNOWN ? undefined : id;
 }

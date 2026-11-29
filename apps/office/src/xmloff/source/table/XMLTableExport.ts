@@ -43,6 +43,8 @@ export interface XMLTableExportSource {
       headerRows?: number | undefined;
       repeatHeaderRows?: boolean | undefined;
       layoutSplit?: boolean | undefined;
+      masterPageName?: string | undefined;
+      pageNumber?: number | undefined;
     }
   >;
   readonly columnName: (index: number) => string;
@@ -179,11 +181,18 @@ export function exportTableBlocks(
           table.format.borderModel === undefined
             ? ""
             : ` table:border-model="${escapeXml(table.format.borderModel)}"`,
+          table.format.masterPageName === undefined && table.format.pageNumber === undefined
+            ? ""
+            : ` style:page-number="${table.format.pageNumber || "auto"}"`,
           table.format.layoutSplit === undefined
             ? ""
             : ` style:may-break-between-rows="${table.format.layoutSplit ? "true" : "false"}"`,
         ].join("") + exportTableVisualProperties(table.format);
-      automaticStyles += `<style:style style:name="${prefix}" style:family="table"><style:table-properties${tableProperties}/></style:style>`;
+      const master =
+        table.format.masterPageName === undefined
+          ? ""
+          : ` style:master-page-name="${escapeXml(encodeStyleName(table.format.masterPageName))}"`;
+      automaticStyles += `<style:style style:name="${prefix}" style:family="table"${master}><style:table-properties${tableProperties}/></style:style>`;
       body += `<table:table table:name="${escapeXml(table.name)}" table:style-name="${prefix}">`;
       const columnStyles = new Map<number, string>();
       for (let column = 0; column < table.columnWidths.length;) {

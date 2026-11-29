@@ -17,6 +17,10 @@ import { SfxBoolItem } from "../../../../svl/source/items/cenumitm";
 import { SwFormatLayoutSplit } from "../../../inc/fmtlsplt";
 import { SvXMLNumFormatContext } from "../../../../xmloff/source/style/xmlnumfi";
 import { XMLToken } from "../../../../xmloff/source/core/xmltoken";
+import { FindPageDescByName } from "../../core/doc/poolfmt-page";
+import { SwGetPoolIdFromName } from "../../../inc/SwGetPoolIdFromName";
+import { SwStyleNameMapper } from "../../core/doc/SwStyleNameMapper";
+import { SwFormatPageDesc } from "../../core/attr/fmtpdsc";
 import { SwTableBoxNumFormat } from "../../core/attr/cellatr";
 import {
   applyTableCellValue,
@@ -136,6 +140,18 @@ export class SwXMLTableImport extends SvXMLImport {
     this.tableStyles.set(key, style);
   }
 
+  /** Resolves a native table master page name, admitting unused builtins. @param name - Source style reference. @returns Native descriptor name if resolvable. */
+  protected resolveTablePageStyle(name: string): string | undefined {
+    if (!name) return "";
+    const match = FindPageDescByName(
+      this.document,
+      SwStyleNameMapper.FillUIName(name, SwGetPoolIdFromName.PageDesc),
+    );
+    return typeof match === "number"
+      ? this.document.getIDocumentStylePoolAccess().GetPageDescFromPool(match, false).GetName()
+      : match?.GetName();
+  }
+
   /** Opens one canonical table at the current body position. @param name - Table name. @param styleName - ODF table style. @param defaultCellStyleName - Table fallback for cells. @returns Nothing. */
   public beginTable(name: string, styleName: string, defaultCellStyleName = ""): void {
     const parent = this.tableContexts.at(-1);
@@ -157,6 +173,18 @@ export class SwXMLTableImport extends SvXMLImport {
     this.textImport?.RedlineAdjustStartNodeCursor();
     const frameFormat = table.GetFrameFormat();
     importFrameVisualProperties(frameFormat, style);
+    const pageName =
+      style.masterPageName === undefined
+        ? undefined
+        : this.resolveTablePageStyle(style.masterPageName);
+    if (pageName !== undefined || style.pageNumber !== undefined) {
+      const page = new SwFormatPageDesc(pageName, style.pageNumber);
+      try {
+        frameFormat.SetFormatAttr(page);
+      } finally {
+        page.Dispose();
+      }
+    }
     const hasMargins = style.marginLeft !== undefined || style.marginRight !== undefined;
     const hasWidth = style.width !== undefined || style.relativeWidth !== undefined;
     if (hasMargins) {

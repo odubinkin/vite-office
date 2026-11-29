@@ -13,10 +13,23 @@ import { KEY_MOD1, KEY_SHIFT } from "../../../../vcl/keycodes";
 import { FontItalic } from "../../../../tools/inc/fontenum";
 import type { SvxPostureItem } from "../../../../editeng/source/items/textitem";
 import { SfxItemSet } from "../../../../svl/source/items/itemset";
-import { RES_CHRATR_POSTURE, RES_TXTATR_CHARFMT } from "../../../inc/hintids";
+import {
+  RES_BREAK,
+  RES_CHRATR_POSTURE,
+  RES_PAGEDESC,
+  RES_TXTATR_CHARFMT,
+} from "../../../inc/hintids";
+import { SwLineNumberInfo } from "../../../inc/lineinfo";
+import { SwFormatPageDesc } from "../../core/attr/fmtpdsc";
+import { SwPoolFormatId } from "../../../inc/poolfmt";
+import { formatPageBodyGeometry, UseOnPage } from "../../core/layout/pagedesc";
 import { SwFormatCharFormat } from "../../core/txtnode/fmtatr2";
 import { SwPosition } from "../../core/crsr/pam";
 import { createWriterDocumentSession } from "../../../browser/composition/writer-module";
+import {
+  createOdtWriterTransfer,
+  restoreOdtWriterTransfer,
+} from "../../../browser/filter/xml/odt-transfer";
 import { writeOdtDocument } from "../../filter/xml/wrtxml";
 import { readOdtDocument } from "../../filter/xml/swxml";
 import { SwView } from "../uiview/view";
@@ -501,4 +514,146 @@ it("round-trips a character style applied through the document shell and clears 
     ),
   ).toMatchObject({ status: "executed", value: 1 });
   expect(node.GetTextAttrAt(7, RES_TXTATR_CHARFMT)).toBeUndefined();
+});
+
+/** Formats the original shell with a device measurement for every body paragraph. @param shell - Active Writer shell. @returns Physical pages. */
+function formatPageStyles(shell: ReturnType<typeof fixture>["shell"]) {
+  const doc = shell.GetDoc();
+  return shell.GetLayout().Format(
+    doc.paragraphs.map(
+      /** Supplies the device line for one original body paragraph. @param paragraph - Native paragraph. @returns Formatted fragment. */
+      (paragraph) => ({
+        id: String(paragraph.GetIndex()),
+        lines: [{ start: 0, end: paragraph.Len(), height: 250 }],
+      }),
+    ),
+    {
+      initialName: doc.GetPageDesc().GetName(),
+      descriptors: Array.from(
+        { length: doc.GetPageDescCnt() },
+        /** Keeps page identities and default follow relations. @param _ - Array slot. @param index - Descriptor index. @returns Layout input. */
+        (_, index) => {
+          const page = doc.GetPageDesc(index);
+          return {
+            value: page.GetValue(),
+            followName: page.GetFollow().GetName(),
+            useOn: page.GetUseOn(),
+            left: formatPageBodyGeometry(page, doc, page.GetLeft()),
+          };
+        },
+      ),
+    },
+    undefined,
+    new SwLineNumberInfo().QueryValue(),
+  ).pages;
+}
+
+it("applies a style to the earlier flow owner while reporting the current physical page", /** Tests the original backward page search, follow style and preserved number restart through history. @returns Nothing. */ () => {
+  const { dispatch, shell } = fixture();
+  const doc = shell.GetDoc();
+  shell.Insert("Alpha");
+  shell.SplitNode();
+  shell.Insert("Bravo");
+  shell.SplitNode();
+  shell.Insert("Charlie");
+  const [, assigned, current] = doc.paragraphs;
+  if (!assigned || !current) throw new Error("Missing Writer paragraphs.");
+  const firstStyle = doc
+    .getIDocumentStylePoolAccess()
+    .GetPageDescFromPool(SwPoolFormatId.PAGE_FIRST);
+  assigned.SetAttr(new SwFormatPageDesc(firstStyle.GetName(), 8));
+  current.SetAttr(new SfxInt16Item(RES_BREAK, 4));
+  shell.SetPaM(new SwPosition(current, 3));
+  expect(formatPageStyles(shell)).toHaveLength(3);
+  expect(dispatch.QuerySlot(5544)?.slot.commandUrl).toBe(".uno:PageStyle");
+  expect(dispatch.QueryState(".uno:PageStyle").value).toBe("Default Page Style");
+  expect(
+    dispatch.Execute(".uno:StyleApply", { Style: "Landscape", FamilyName: "PageStyles" }),
+  ).toMatchObject({ value: 8 });
+  expect(assigned.GetAttr(RES_PAGEDESC)).toEqual(new SwFormatPageDesc("Landscape", 8));
+  expect((current.GetAttr(RES_PAGEDESC) as SwFormatPageDesc).GetPageDescName()).toBe("");
+  expect(formatPageStyles(shell)[2]?.descriptor.landscape).toBe(true);
+  expect(dispatch.QueryState(".uno:PageStyle").value).toBe("Landscape");
+  expect(shell.Undo()).toBe(true);
+  expect(formatPageStyles(shell)[2]?.descriptor.name).toBe("Standard");
+  expect(assigned.GetAttr(RES_PAGEDESC)).toEqual(new SwFormatPageDesc("First Page", 8));
+  expect(shell.Redo()).toBe(true);
+  expect(formatPageStyles(shell)[1]?.number).toBe(8);
+  shell.SetPaM(new SwPosition(current, 3), new SwPosition(current, 0));
+  dispatch.Execute(".uno:StyleApply", { Style: "First Page", FamilyName: "PageStyles" });
+  expect(assigned.GetAttr(RES_PAGEDESC)).toEqual(new SwFormatPageDesc("Landscape", 8));
+  doc.GetDocumentSettingManager().set("HTML_MODE", true);
+  expect(dispatch.QueryState(".uno:PageStyle").enabled).toBe(false);
+});
+
+it("assigns the page style to a table and keeps its master page in ODT", /** Checks table flow, native history, ODF master names and positive page-number offsets. @returns Completion. */ async () => {
+  const { dispatch, shell } = fixture();
+  const doc = shell.GetDoc();
+  const body = shell.GetActiveParagraph();
+  const table = doc.GetNodes().MakeTableNodeBefore(body, "PageFlow", {});
+  doc.GetNodes().AppendTableRow(table, 1);
+  const cell = table.GetTabLines()[0]?.GetTabBoxes()[0]?.GetParagraphs()[0];
+  if (!cell) throw new Error("Missing native table cell.");
+  const style = doc.MakePageDesc("Page with spaces");
+  const frame = table.GetFrameFormat();
+  frame.SetFormatAttr(new SwFormatPageDesc(style.GetName(), 9));
+  shell.SetPaM(new SwPosition(cell, 0));
+  expect(formatPageStyles(shell)[0]?.tableFrames[0]?.table).toBe(table);
+  expect(dispatch.QueryState(".uno:PageStyle").value).toBe(style.GetName());
+  expect(
+    dispatch.Execute(".uno:StyleApply", { Style: "Landscape", FamilyName: "PageStyles" }),
+  ).toMatchObject({ value: 8 });
+  expect(frame.GetAttrSet().Get(RES_PAGEDESC)).toEqual(new SwFormatPageDesc("Landscape", 9));
+  expect(shell.Undo()).toBe(true);
+  expect(frame.GetAttrSet().Get(RES_PAGEDESC)).toEqual(new SwFormatPageDesc(style.GetName(), 9));
+  const restored = (await readOdtDocument(await writeOdtDocument(doc, metadata), metadata))
+    .document;
+  expect(restored.GetTables()[0]?.GetFrameFormat().GetAttrSet().Get(RES_PAGEDESC)).toEqual(
+    new SwFormatPageDesc(style.GetName(), 9),
+  );
+  expect(shell.Redo()).toBe(true);
+  expect(frame.GetAttrSet().Get(RES_PAGEDESC)).toEqual(new SwFormatPageDesc("Landscape", 9));
+  frame.SetFormatAttr(new SwFormatPageDesc("Landscape", 0));
+  const reopenedZero = (await readOdtDocument(await writeOdtDocument(doc, metadata), metadata))
+    .document;
+  expect(reopenedZero.GetTables()[0]?.GetFrameFormat().GetAttrSet().Get(RES_PAGEDESC)).toEqual(
+    new SwFormatPageDesc("Landscape"),
+  );
+});
+
+it("materializes the complete native page pool and reserves the opposite-side empty page", /** Checks pooled geometry, note separators and single-sided layout. @returns Completion. */ async () => {
+  const { dispatch, shell } = fixture();
+  const doc = shell.GetDoc(),
+    pool = doc.getIDocumentStylePoolAccess();
+  for (let id: number = SwPoolFormatId.PAGE_STANDARD; id < SwPoolFormatId.PAGE_END; id++)
+    expect(pool.GetPageDescFromPool(id).GetPoolFormatId()).toBe(id);
+  const envelope = pool.GetPageDescFromPool(SwPoolFormatId.PAGE_ENVELOPE);
+  expect(envelope.GetValue()).toMatchObject({
+    landscape: true,
+    topMargin: 0,
+    bottomMargin: 0,
+    leftMargin: 0,
+    rightMargin: 0,
+  });
+  expect(envelope.GetValue().width).toBeGreaterThan(envelope.GetValue().height);
+  expect(pool.GetPageDescFromPool(SwPoolFormatId.PAGE_FOOTNOTE).GetFootnoteInfo()).toEqual({
+    lineWidth: 0,
+    topDistance: 0,
+    bottomDistance: 0,
+  });
+  const imported = (await readOdtDocument(await writeOdtDocument(doc, metadata), metadata))
+    .document;
+  const transported = restoreOdtWriterTransfer(createOdtWriterTransfer(imported));
+  expect(transported.FindPageDesc("Footnote")?.GetFootnoteInfo()).toEqual({
+    lineWidth: 0,
+    topDistance: 0,
+    bottomDistance: 0,
+  });
+  dispatch.Execute(".uno:StyleApply", { Style: "Left Page", FamilyName: "PageStyles" });
+  const [empty, left] = formatPageStyles(shell);
+  expect(empty?.empty).toBe(true);
+  expect(left?.descriptor.name).toBe("Left Page");
+  const leftStyle = pool.GetPageDescFromPool(SwPoolFormatId.PAGE_LEFT);
+  expect(left?.descriptor).toEqual(formatPageBodyGeometry(leftStyle, doc, leftStyle.GetLeft()));
+  expect(shell.GetCurPageDesc().GetUseOn()).toBe(UseOnPage.Left);
 });

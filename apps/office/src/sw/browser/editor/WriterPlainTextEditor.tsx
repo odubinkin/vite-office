@@ -263,7 +263,7 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
     /** Prepares the selected variants for paint and search admission. @param page - Actual page. @param index - Physical page index. @returns Connected stories. */ (
       page,
       index,
-    ) => PreparePageStories(document, page, pages[index - 1]),
+    ) => (page.empty ? [] : PreparePageStories(document, page, pages[index - 1])),
   );
   const search = props.editWindow.GetView().GetSearch();
   useLayoutEffect(
@@ -837,12 +837,14 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
                     width: page.descriptor.width / 15,
                   }}
                 >
-                  <WriterPageDecoration
-                    document={document}
-                    page={page}
-                    previous={pages[pageIndex - 1]}
-                    baselineGridColor={props.baselineGridColor}
-                  />
+                  {!page.empty && (
+                    <WriterPageDecoration
+                      document={document}
+                      page={page}
+                      previous={pages[pageIndex - 1]}
+                      baselineGridColor={props.baselineGridColor}
+                    />
+                  )}
                   <WriterPageStories
                     document={document}
                     page={page}

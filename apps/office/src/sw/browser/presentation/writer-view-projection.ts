@@ -1,4 +1,5 @@
 /** @fileoverview Projects the live Writer graph to immutable browser presentation values. */
+import type { SwPageDescriptorLayout } from "../../source/core/layout/newfrm";
 import { projectWriterParagraphBorders } from "./writer-paragraph-border-projection";
 import { GetParagraphFrameDirection } from "../../source/core/doc/doclay";
 import { projectWriterFontPaint, type WriterFontPaint } from "../../source/core/txtnode/txatbase";
@@ -238,10 +239,7 @@ export interface WriterPresentationProjection {
   readonly paragraphStyleNames: readonly string[];
   readonly paragraphStyleOptions: readonly WriterParagraphStyleOption[];
   readonly pageDescriptor: WriterPageDescriptorValue;
-  readonly pageDescriptors: readonly Readonly<{
-    followName: string;
-    value: WriterPageDescriptorValue;
-  }>[];
+  readonly pageDescriptors: SwPageDescriptorLayout["descriptors"];
   readonly paragraphSpacingSettings: Readonly<{
     paraSpaceMax: boolean;
     paraSpaceMaxAtPages: boolean;
@@ -623,6 +621,22 @@ export class WriterViewProjection {
             const descriptor = document.GetPageDesc(index);
             return Object.freeze({
               followName: descriptor.GetFollow().GetName(),
+              useOn: descriptor.GetUseOn(),
+              left: formatPageBodyGeometry(descriptor, document, descriptor.GetLeft()),
+              ...(descriptor.IsFirstShared()
+                ? {}
+                : {
+                    firstRight: formatPageBodyGeometry(
+                      descriptor,
+                      document,
+                      descriptor.GetFirstMaster(),
+                    ),
+                    firstLeft: formatPageBodyGeometry(
+                      descriptor,
+                      document,
+                      descriptor.GetFirstLeft(),
+                    ),
+                  }),
               value: formatPageBodyGeometry(descriptor, document),
             });
           },

@@ -2,7 +2,7 @@
 import type { SwDoc } from "./doc";
 import type { SwPageDesc } from "../layout/pagedesc";
 
-/** Original document-to-document page copy, retaining destination name and source self-follow's deliberate no-write behavior. Header/footer sections, footnote/numbering metadata and stashed formats have no owners in this core slice. @param doc - Destination document. @param source - Borrowed source descriptor. @param target - Existing destination descriptor. @param copyPoolIds - Original optional pool-identity copy. @returns Nothing. */
+/** Original document-to-document page copy, retaining destination name and source self-follow's deliberate no-write behavior. Header/footer sections, numbering metadata and stashed formats have no owners in this core slice. @param doc - Destination document. @param source - Borrowed source descriptor. @param target - Existing destination descriptor. @param copyPoolIds - Original optional pool-identity copy. @returns Nothing. */
 export function CopyPageDesc(
   doc: SwDoc,
   source: SwPageDesc,
@@ -10,6 +10,7 @@ export function CopyPageDesc(
   copyPoolIds = true,
 ): void {
   target.SetLandscape(source.GetLandscape());
+  target.SetFootnoteInfo(source.GetFootnoteInfo());
   if (target.ReadUseOn() !== source.ReadUseOn()) target.WriteUseOn(source.ReadUseOn());
   if (copyPoolIds) target.SetPoolFormatId(source.GetPoolFormatId());
   if (source.GetFollow() !== source) {

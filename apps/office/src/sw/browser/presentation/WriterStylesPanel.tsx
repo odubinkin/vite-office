@@ -1,6 +1,14 @@
 /** @fileoverview Presents the implemented Writer families of the native StyleListDeck. */
 import { useContext, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
-import { FilePlus, ListOrdered, Pilcrow, RectangleHorizontal, RefreshCw, Type } from "lucide-react";
+import {
+  FilePlus,
+  ListOrdered,
+  Pilcrow,
+  RectangleHorizontal,
+  RefreshCw,
+  Type,
+  File,
+} from "lucide-react";
 import { useBrowserLocalization } from "../../../framework/browser/localization/browser-localization-context";
 import {
   useBrowserCommandState,
@@ -18,6 +26,7 @@ import {
   noCharacterStyle,
   listStyleCommand,
   noListStyle,
+  pageStyleCommand,
   paragraphStyleCommand,
 } from "../../source/uibase/app/docst";
 import type { SwView } from "../../source/uibase/uiview/view";
@@ -45,6 +54,13 @@ const families = [
     pool: Pool.FrmFmt,
     icon: RectangleHorizontal,
     label: "Frame Styles",
+  },
+  {
+    id: Family.Page,
+    uno: "PageStyles",
+    pool: Pool.PageDesc,
+    icon: File,
+    label: "Page Styles",
   },
   {
     id: Family.Pseudo,
@@ -83,6 +99,7 @@ export function WriterStylesPanel({
   const characterState = useBrowserCommandState(commandSource, characterStyleCommand);
   const paragraphState = useBrowserCommandState(commandSource, paragraphStyleCommand);
   const frameState = useBrowserCommandState(commandSource, frameStyleCommand);
+  const pageState = useBrowserCommandState(commandSource, pageStyleCommand);
   const listState = useBrowserCommandState(commandSource, listStyleCommand);
   const newStyleState = useBrowserCommandState(commandSource, commands.styleNewByExample);
   const updateStyleState = useBrowserCommandState(commandSource, commands.styleUpdateByExample);
@@ -90,6 +107,7 @@ export function WriterStylesPanel({
     [Family.Char]: characterState,
     [Family.Para]: paragraphState,
     [Family.Frame]: frameState,
+    [Family.Page]: pageState,
     [Family.Pseudo]: listState,
   };
   const requested = view.GetStylesFamily();
@@ -111,11 +129,18 @@ export function WriterStylesPanel({
               ...SwStyleNameMapper.GetChrFormatUINameArray(),
               ...SwStyleNameMapper.GetHTMLChrFormatUINameArray(),
             ]
-          : SwStyleNameMapper.GetFrameFormatUINameArray(),
+          : family.id === Family.Page
+            ? SwStyleNameMapper.GetPageDescUINameArray()
+            : SwStyleNameMapper.GetFrameFormatUINameArray(),
   );
   if (family.id === Family.Char)
     for (const style of doc.GetCharFormats())
       if (style !== doc.GetDfltCharFormat()) names.add(style.GetName());
+  if (family.id === Family.Page)
+    for (let index = 0; index < doc.GetPageDescCnt(); index++) {
+      const name = doc.GetPageDesc(index).GetName();
+      if (name !== "Standard") names.add(name);
+    }
   if (family.id === Family.Frame)
     for (const style of doc.GetFrameFormats())
       if (style !== doc.GetDfltFrameFormat() && !style.IsAuto()) names.add(style.GetName());

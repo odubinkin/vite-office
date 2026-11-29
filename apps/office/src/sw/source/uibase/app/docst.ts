@@ -4,12 +4,14 @@ import { GetParagraphListStyleNames } from "../../core/doc/poolfmt-num";
 import { getListStyleItemSet, setListStyleItemSet } from "./docstyle";
 import type { WriterListStyleTemplateRequest } from "../dialog/writer-dialog-controller";
 import { SwGetPoolIdFromName } from "../../../inc/SwGetPoolIdFromName";
+import { defaultPageStyleName, FindPageDescByName } from "../../core/doc/poolfmt-page";
 import { SwStyleNameMapper } from "../../core/doc/SwStyleNameMapper";
 
 import {
   SID_STYLE_FAMILY1,
   SID_STYLE_FAMILY2,
   SID_STYLE_FAMILY3,
+  SID_STYLE_FAMILY4,
   SID_STYLE_FAMILY5,
 } from "../../../../sfx2/inc/sfxsids";
 import { SfxInterface } from "../../../../sfx2/source/control/objface";
@@ -46,6 +48,8 @@ export const noCharacterStyle = SwStyleNameMapper.FillUIName(
 export const frameStyleCommand = ".uno:FrameStyle";
 /** Original state-only ParaStyle slot from sfx.sdi. */
 export const paragraphStyleCommand = ".uno:ParaStyle";
+/** Original state-only PageStyle slot from sfx.sdi. */
+export const pageStyleCommand = ".uno:PageStyle";
 /** Original state-only ListStyle slot from sfx.sdi. */
 export const listStyleCommand = ".uno:ListStyle";
 /** UI name of the source list-family style that removes numbering. */
@@ -206,6 +210,10 @@ export function execStyleSheet(
     const uiName = SwStyleNameMapper.FillUIName(style, SwGetPoolIdFromName.FrmFmt);
     if (findFrameStyle(owner.GetDoc(), uiName)) name = uiName;
   }
+  if (typeof style === "string" && familyName === "PageStyles") {
+    const uiName = SwStyleNameMapper.FillUIName(style, SwGetPoolIdFromName.PageDesc);
+    if (FindPageDescByName(owner.GetDoc(), uiName) !== undefined) name = uiName;
+  }
   if (typeof style === "string" && familyName === "NumberingStyles") {
     const uiName = SwStyleNameMapper.FillUIName(style, SwGetPoolIdFromName.NumRule);
     if (hasListStyle(owner.GetDoc(), uiName)) name = uiName;
@@ -249,6 +257,20 @@ export function createWriterDocStyleInterface(): SfxInterface<SwDocShell> {
         enabled: true,
         value: owner.GetWrtShell()?.GetActiveParagraph().GetTextFormatColl().GetName(),
       }),
+    },
+    {
+      commandUrl: pageStyleCommand,
+      slotId: SID_STYLE_FAMILY4,
+      label: "Page Style",
+      /** Reads physical page style using the native HTML PrintLayout default. @param owner - Document shell. @returns Original page style state. */
+      getState: (owner: SwDocShell) => {
+        const enabled = !owner.GetDoc().GetDocumentSettingManager().get("HTML_MODE");
+        const page = enabled ? owner.GetWrtShell()?.GetCurPageDesc() : undefined;
+        return {
+          enabled,
+          value: page?.GetName() === "Standard" ? defaultPageStyleName : page?.GetName(),
+        };
+      },
     },
     {
       commandUrl: listStyleCommand,

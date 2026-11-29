@@ -1,0 +1,45 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sw/source/core/frmedt/fedesc.ts",
+    "status": "mapped",
+    "upstreamPath": "sw/source/core/frmedt/fedesc.cxx",
+    "localSymbols": [
+      "FindCurrentPageDescAssignment",
+      "SetPageStyle"
+    ],
+    "upstreamSymbols": [
+      "SwFEShell::ChgCurPageDesc"
+    ],
+    "preservedResponsibilities": [
+      "Walks physical pages back to the first body flow carrying a page descriptor, preserves the original page-number offset, and updates the paragraph or table format with native history."
+    ],
+    "omittedResponsibilities": [
+      "Selected-object, merged-redline and non-text flow layout branches beyond the represented Writer body owners remain unverified."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/core/frmedt/fedesc.ts",
+          "marker": "FindCurrentPageDescAssignment"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/app/docst.test.ts",
+          "marker": "applies a style to the earlier flow owner"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/frmedt/fedesc.cxx",
+          "marker": "SwFEShell::ChgCurPageDesc"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/wrtsh/wrtsh1.cxx",
+          "marker": "SwWrtShell::SetPageStyle"
+        }
+      ]
+    }
+  }
+}

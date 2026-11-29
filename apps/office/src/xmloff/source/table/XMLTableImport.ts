@@ -28,6 +28,8 @@ export type OdfTableStyle =
       readonly marginBottom?: number | undefined;
       readonly borderModel?: "collapsing" | "separating" | undefined;
       readonly layoutSplit?: boolean | undefined;
+      readonly masterPageName?: string | undefined;
+      readonly pageNumber?: number | undefined;
     })
   | {
       readonly family: "table-column";
@@ -94,6 +96,7 @@ export class XMLTableStyleContext extends SvXMLImportContext {
   private readonly name: string;
   private readonly family: OdfTableStyle["family"];
   private readonly dataStyle: string | undefined;
+  private readonly masterPageName: string | undefined;
   private style: OdfTableStyle | undefined;
   private textStyle: SvXMLImportContext | undefined;
 
@@ -111,6 +114,7 @@ export class XMLTableStyleContext extends SvXMLImportContext {
         XMLToken.STYLE_FAMILY,
         XMLToken.STYLE_PARENT_STYLE_NAME,
         XMLToken.STYLE_DATA_STYLE_NAME,
+        XMLToken.STYLE_MASTER_PAGE_NAME,
       ],
       "table style",
     );
@@ -125,6 +129,7 @@ export class XMLTableStyleContext extends SvXMLImportContext {
       throw new Error(`Unsupported ODF table style family: ${family}`);
     this.family = family;
     this.dataStyle = attributes.get(XMLToken.STYLE_DATA_STYLE_NAME) ?? undefined;
+    this.masterPageName = attributes.get(XMLToken.STYLE_MASTER_PAGE_NAME) ?? undefined;
   }
 
   /** Leaves separate cell text properties to the text-style owner. @param element - Source property group. @returns Whether attributes may be skipped. */
@@ -178,6 +183,7 @@ export class XMLTableStyleContext extends SvXMLImportContext {
           XMLToken.TABLE_ALIGN,
           XMLToken.TABLE_BORDER_MODEL,
           XMLToken.STYLE_MAY_BREAK_BETWEEN_ROWS,
+          XMLToken.STYLE_PAGE_NUMBER,
           XMLToken.FO_BACKGROUND_COLOR,
           XMLToken.STYLE_WRITING_MODE,
         ],
@@ -198,8 +204,16 @@ export class XMLTableStyleContext extends SvXMLImportContext {
       const split = attributes.get(XMLToken.STYLE_MAY_BREAK_BETWEEN_ROWS);
       const relative = attributes.get(XMLToken.STYLE_REL_WIDTH);
       const percent: [number] = [0];
+      const number: [number] = [0];
+      const offset = attributes.get(XMLToken.STYLE_PAGE_NUMBER);
+      const pageNumber =
+        offset !== null && Converter.convertNumber(number, offset, 0, 65535) && number[0] > 0
+          ? number[0]
+          : undefined;
       this.style = {
         family: "table",
+        masterPageName: this.masterPageName,
+        pageNumber,
         ...importTableVisualProperties(attributes),
         width: length(XMLToken.STYLE_WIDTH, "table width"),
         relativeWidth:

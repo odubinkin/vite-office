@@ -25,7 +25,7 @@
         "apps/office/e2e/writer-sidebar-deck.spec.ts#opens and traverses the Styles panel by keyboard",
         "vendor/libreoffice-reference/sfx2/source/dialog/StyleList.cxx#TreeListApplyHdl"
       ],
-      "justification": "Projects the native Styles sidebar for Writer paragraph, character, frame and list families. Uses original family state and StyleApply dispatch, and exposes the existing paragraph by-example commands. The titleless Styles panel uses native deck focus, restores document focus after row activation, and retains the last list mouse modifier. Named character styles use native current-attribute state and StyleApply, with document-owned names and paragraph-first family order.",
+      "justification": "Projects the native Styles sidebar for Writer paragraph, character, frame, page and list families. Uses original family state and StyleApply dispatch, and exposes the existing paragraph by-example commands. The titleless Styles panel uses native deck focus, restores document focus after row activation, and retains the last list mouse modifier. Named character styles use native current-attribute state and StyleApply, with document-owned names and paragraph-first family order. The Page Styles family shows the current physical page descriptor and applies the native named page item.",
       "knownViolations": [],
       "localSymbols": [
         "WriterStylesPanel"

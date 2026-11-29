@@ -347,6 +347,7 @@ function projectBlock(block: SwSectionBlock, anchored: XMLBoundWriterFrames): XM
   const ul = items.GetItemIfSet(RES_UL_SPACE, false) as SvxULSpaceItem | undefined;
   const split = items.GetItemIfSet(RES_LAYOUT_SPLIT, false) as SwFormatLayoutSplit | undefined;
   const borders = items.GetItemIfSet(RES_COLLAPSING_BORDERS, false) as SfxBoolItem | undefined;
+  const page = items.GetItemIfSet(RES_PAGEDESC, false) as SwFormatPageDesc | undefined;
   return {
     kind: "table" as const,
     ...redlines,
@@ -360,6 +361,8 @@ function projectBlock(block: SwSectionBlock, anchored: XMLBoundWriterFrames): XM
         marginTop: ul?.GetUpper(),
         marginBottom: ul?.GetLower(),
         layoutSplit: split?.GetValue(),
+        masterPageName: page?.GetPageDescName(),
+        pageNumber: page?.GetNumOffset(),
         borderModel:
           borders === undefined ? undefined : borders.GetValue() ? "collapsing" : "separating",
         headerRows: table.GetRowsToRepeat(),

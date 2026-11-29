@@ -797,6 +797,11 @@ export class SwXMLImport
     }
   }
 
+  /** Resolves authored table master-page aliases before the builtin style lookup. @param name - Source style reference. @returns Native descriptor name if found. */
+  protected override resolveTablePageStyle(name: string): string | undefined {
+    return this.resolvePageStyleReference(name) ?? super.resolveTablePageStyle(name);
+  }
+
   /** Resolves an ODF master name to an existing page style. @param name - Original name. @returns Native name, empty clear marker or no style. */
   private resolvePageStyleReference(name: string): string | undefined {
     if (!name) return "";

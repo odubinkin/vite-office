@@ -35,9 +35,11 @@ it("uses each physical page's first, left or master format and its native story 
     const firstLeft = PreparePageStories(doc, page(2), undefined);
     const even = PreparePageStories(doc, page(2), page(1));
     const odd = PreparePageStories(doc, page(3), page(2));
+    const restarted = PreparePageStories(doc, { ...page(11), physicalNumber: 2 }, page(1));
     expect(first).toHaveLength(1);
     expect(firstLeft).toHaveLength(1);
     expect(even).toHaveLength(1);
+    expect(restarted[0]?.start).toBe(even[0]?.start);
     expect(odd).toHaveLength(1);
     expect(first[0]?.start).not.toBe(even[0]?.start);
     expect(firstLeft[0]?.start).not.toBe(first[0]?.start);
