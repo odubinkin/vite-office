@@ -1,10 +1,11 @@
 ---
 id: "202611290458-VRPANE"
 title: "Connect Writer Wrap tab for selected frames and images"
-status: "DOING"
+result_summary: "Connected the original TextWrap menu slot, Wrap page controls, formatting item exchange and document history."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -41,11 +42,16 @@ quality_review:
     - "apps/office/e2e/writer-navigator.spec.ts"
   findings:
     - "The output item set reproduces source checkbox state, retains untouched spacing items and refuses a stale selected format."
-commit: null
+commit:
+  hash: "6f0a0888696a94efc37806e1c591658435b3a700"
+  message: "🧩 VRPANE code: Connect the Writer Wrap page for frames and images"
 comments:
   -
     author: "CODER"
     body: "Start: continue direct-mode task in current checkout."
+  -
+    author: "CODER"
+    body: "Verified: targeted Writer tests and real Frame and Image Wrap page Chromium flows passed, including native history and retained item output."
 events:
   -
     type: "status"
@@ -60,8 +66,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "42 focused Writer tests, one pinned overlap regression, four Chromium scenarios, two resource tests, both type checks, the build, lint and provenance passed."
+  -
+    type: "status"
+    at: "2026-11-29T05:10:17.238Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: targeted Writer tests and real Frame and Image Wrap page Chromium flows passed, including native history and retained item output."
 doc_version: 3
-doc_updated_at: "2026-11-29T05:09:15.858Z"
+doc_updated_at: "2026-11-29T05:10:17.239Z"
 doc_updated_by: "CODER"
 description: "Expose the native Format > Wrap > TextWrap route and its Settings, Spacing and Options for selected fly frames and graphics. Apply native surround, opacity, spacing and overlap items together through the existing undo owner."
 sections:
