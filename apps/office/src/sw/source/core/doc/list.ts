@@ -253,6 +253,7 @@ export function createWriterListItemSet(node: SwTextNode, value: unknown): SfxIt
     const previousRule = previous?.GetNumRule();
     ruleName =
       previousRule?.IsAutoRule() === true &&
+      !previousRule.IsOutlineRule() &&
       previous !== undefined &&
       getWriterNumFormatKind(previousRule.Get(previous.GetAttrListLevel())) === normalized.kind
         ? previousRule.GetName()

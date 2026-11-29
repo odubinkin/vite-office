@@ -71,12 +71,15 @@ it("round trips headings, list items and ordinary escaped text", /** Checks nati
   const second = source.nodes.MakeTextNode("Two");
   applyWriterParagraphList(first, { kind: "numbered", level: 0 });
   applyWriterParagraphList(second, { kind: "numbered", level: 0 });
+  expect(first.GetNumRule()?.IsOutlineRule()).toBe(false);
+  expect(second.GetListId()).toBe(first.GetListId());
   let imported;
   try {
     const markdown = new TextDecoder().decode(new SwMDWriter().WriteDocument(source));
     expect(markdown).toContain("## Heading");
     expect(markdown).toContain("One \\*literal\\*");
     imported = new MarkdownReader().Read(new TextEncoder().encode(markdown));
+    expect(imported.paragraphs[0]?.GetNumRule()).toBe(imported.GetOutlineNumRule());
     expect(
       imported.paragraphs.map(
         /** Checks round trips headings, list items and ordinary escaped text. @param node - Node. @returns Test completion or assertion result. */ (
@@ -84,7 +87,7 @@ it("round trips headings, list items and ordinary escaped text", /** Checks nati
         ) => [node.GetParagraphStyle(), node.GetText(), node.GetListKind()],
       ),
     ).toEqual([
-      ["heading-2", "Heading", "none"],
+      ["heading-2", "Heading", "numbered"],
       ["text-body", "One *literal*", "numbered"],
       ["text-body", "Two", "numbered"],
       ["text-body", "", "none"],
