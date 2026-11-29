@@ -1,10 +1,11 @@
 ---
 id: "202611290935-4D31VZ"
 title: "Connect Writer page styles to the Styles sidebar"
-status: "DOING"
+result_summary: "Connected the native Page Styles family and current-page dialog target, preserved physical flow assignment with undo and ODT persistence, and completed named page pool geometry and defaults."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -42,11 +43,16 @@ quality_review:
   findings:
     - "Verified named paragraph and table page items, backward assignment lookup, preserved offsets, original side geometry, and one-step undo/redo."
     - "ODT and Worker transfers retain positive table offsets and separator defaults, with legacy zero-as-auto documented."
-commit: null
+commit:
+  hash: "427f6b1d45d8991595aa3245fab036d28bb3508e"
+  message: "🧩 4D31VZ code: Connect Writer page styles"
 comments:
   -
     author: "CODER"
     body: "Start: continue direct-mode task in current checkout."
+  -
+    author: "CODER"
+    body: "Verified: 153 targeted Writer tests, 9 shared xmloff tests, 7 Chromium scenarios, production build, and source checks."
 events:
   -
     type: "status"
@@ -61,8 +67,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "153 targeted Writer cases, 9 shared xmloff cases, 7 Chromium scenarios, production build, and source checks passed."
+  -
+    type: "status"
+    at: "2026-11-29T09:53:14.399Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 153 targeted Writer tests, 9 shared xmloff tests, 7 Chromium scenarios, production build, and source checks."
 doc_version: 3
-doc_updated_at: "2026-11-29T09:51:56.226Z"
+doc_updated_at: "2026-11-29T09:53:14.400Z"
 doc_updated_by: "CODER"
 description: "Expose the original PageStyle status and StyleApply dispatch, physical page and flow-owner assignment with one undo action, builtin page pools, and layout and ODT persistence for the represented page styling model."
 sections:
