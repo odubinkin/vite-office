@@ -1,10 +1,11 @@
 ---
 id: "202611290721-6EQS1H"
 title: "Connect interactive text frame insertion in Writer"
-status: "DOING"
+result_summary: "Connected interactive frame drawing, menu modifier insertion and native selected-table conversion with one history action."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on:
@@ -41,11 +42,16 @@ quality_review:
     - ".agentplane/tasks/202611290721-6EQS1H/blueprint/resolved-snapshot.json"
   findings:
     - "Final Chromium run covered drag preview, Escape, reverse draw, selection, modifier activation and Undo/Redo. Native tests cover the direct whole-table path and geometry."
-commit: null
+commit:
+  hash: "271598c4c9f75ee8ad121c7e06d682d2595b8e71"
+  message: "🧩 6EQS1H code: Connect Writer interactive frame creation"
 comments:
   -
     author: "CODER"
     body: "Start: continue direct-mode task in current checkout."
+  -
+    author: "CODER"
+    body: "Verified: 49 focused Writer tests, 4 Chromium scenarios, resource tests, production build, and static checks passed."
 events:
   -
     type: "status"
@@ -60,8 +66,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "49 focused Writer tests, 4 Chromium scenarios, 2 resource tests, production build, ESLint, formatting, provenance, source tree, boundaries, size, JSDoc and routing passed. Detailed commands, upstream references and residual parity gaps are in Findings."
+  -
+    type: "status"
+    at: "2026-11-29T07:34:04.112Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 49 focused Writer tests, 4 Chromium scenarios, resource tests, production build, and static checks passed."
 doc_version: 3
-doc_updated_at: "2026-11-29T07:31:45.583Z"
+doc_updated_at: "2026-11-29T07:34:04.113Z"
 doc_updated_by: "CODER"
 description: "Expose the pinned InsertFrameInteract menu placement and edit-window drawing mode. Connect native paragraph anchored rectangle placement, cancellation, modifier default and complete table selection through one Writer frame history action. Verify actual Chromium pointer gestures and targeted native tests."
 sections:
