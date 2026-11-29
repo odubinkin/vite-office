@@ -1,10 +1,11 @@
 ---
 id: "202611290635-YCQFW4"
 title: "Connect Writer text frame insertion to the native Frame dialog"
-status: "DOING"
+result_summary: "Connected Writer Insert Frame with native defaults, content transfer, and Undo/Redo."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -41,11 +42,16 @@ quality_review:
     - "32 targeted Writer tests, 6 Chromium tests, 2 resource tests; production build and static checks"
   findings:
     - "Both pinned simple-frame default regressions are covered. Chromium confirms the generated Insert menu route, cancel, selection and one Undo/Redo."
-commit: null
+commit:
+  hash: "fc16096b4551a38bdcd450ae8ae297a0e95913cc"
+  message: "🧩 YCQFW4 code: Connect native Writer text frame insertion"
 comments:
   -
     author: "CODER"
     body: "Start: continue direct-mode task in current checkout."
+  -
+    author: "CODER"
+    body: "Verified: Writer Insert Frame uses the native notebook, pooled size and anchor defaults, native same-paragraph selection transfer and one reversible fly insertion. 32 focused Writer, 6 Chromium and 2 resource cases passed."
 events:
   -
     type: "status"
@@ -60,8 +66,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "32 focused Writer cases, 6 Chromium cases and 2 generated resource tests passed. Production build, scoped lint, formatting, provenance, boundaries, file size, documentation and policy routing passed."
+  -
+    type: "status"
+    at: "2026-11-29T06:44:58.802Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Writer Insert Frame uses the native notebook, pooled size and anchor defaults, native same-paragraph selection transfer and one reversible fly insertion. 32 focused Writer, 6 Chromium and 2 resource cases passed."
 doc_version: 3
-doc_updated_at: "2026-11-29T06:43:28.195Z"
+doc_updated_at: "2026-11-29T06:44:58.803Z"
 doc_updated_by: "CODER"
 description: "Wire InsertFrame through the shared Frame dialog, pooled frame defaults, supported native text selection transfer, and reversible layout ownership. Port the pinned dialog default regressions and verify the menu route."
 sections:
