@@ -4,7 +4,7 @@ title: "Edit named Writer paragraph style templates"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 10
+revision: 11
 origin:
   system: "manual"
 depends_on: []
@@ -22,6 +22,22 @@ verification:
   updated_by: "CODER"
   note: "144 targeted Writer tests and 19 distinct Chromium scenarios passed across the initial runs and focused corrections. Includes tdf154543 and tdf115871 ports, production build, lint, registry and source checks."
   attempts: 0
+quality_review:
+  state: "pass"
+  updated_at: "2026-11-29T11:36:49.577Z"
+  updated_by: "EVALUATOR"
+  note: "Writer's named Paragraph template edits the native collection and supports live Apply, inherited reset and follow-style transfer."
+  evaluated_sha: "19c9994cd88898ad3fe52151ab767444af54ef8c"
+  blueprint_digest: "54ec541d83c424c5df8cb636a4f903f36148bf36d7f734e9fd4a26c039b4ca84"
+  evidence_refs:
+    - ".agentplane/tasks/202611291114-8RB7KJ/README.md"
+    - ".agentplane/tasks/202611291114-8RB7KJ/quality/20261129-113649577-recovery-context/quality-report.json"
+    - ".agentplane/tasks/202611291114-8RB7KJ/quality/20261129-113649577-recovery-context/evaluator-prompt.md"
+    - ".agentplane/tasks/202611291114-8RB7KJ/quality/20261129-113649577-recovery-context/evaluator-opinion.md"
+    - ".agentplane/tasks/202611291114-8RB7KJ/blueprint/resolved-snapshot.json"
+    - "144 Writer tests, 19 Chromium cases, Office build, changed-file lint and source registry checks"
+  findings:
+    - "The pinned tdf115871 and tdf154543 regressions pass with the real default Heading outline rule and original draft exchange. Existing direct Paragraph and named Character UI paths pass."
 commit: null
 comments:
   -
