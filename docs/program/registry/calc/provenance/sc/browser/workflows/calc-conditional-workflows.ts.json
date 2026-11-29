@@ -7,7 +7,8 @@
     "localPath": "apps/office/src/sc/browser/workflows/calc-conditional-workflows.ts",
     "rationale": "Adapts the source cell-shell conditional-format request and response sequence to the browser frame.",
     "responsibilities": [
-      "Adapts the source cell-shell conditional-format request and response sequence to the browser frame."
+      "Adapts the source cell-shell conditional-format request and response sequence to the browser frame.",
+      "Routes the original Data Bar and Icon Set slots to the conditional formatting editor and commits its result to the opening sheet."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -22,6 +23,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-conditional-format.test.tsx",
           "marker": "ports tdf163897"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-conditional-workflows.ts",
+          "marker": "conditionalFormatCommands"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-conditional-format.test.tsx",
+          "marker": "ports tdf105351 through the Data Bar command and reopens its original limits"
         }
       ]
     }

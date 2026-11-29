@@ -11,7 +11,13 @@ import { unicode } from "../../../i18nlangtag/source/isolang/isolang.tables";
 import { createDocument } from "../../../sfx2/source/doc/objsh";
 import { COL_BLACK, COL_RED, Color } from "../../../tools/inc/color";
 import { ScAddress } from "../../inc/address";
-import { ScColorScaleEntryType, ScDataBarFormat, ScIconSetFormat } from "../../inc/colorscale";
+import {
+  ScAxisPosition,
+  ScColorScaleEntryType,
+  ScDataBarFormat,
+  ScIconSetFormat,
+  ScIconSetType,
+} from "../../inc/colorscale";
 import { ATTR_BACKGROUND } from "../../inc/scitems";
 import { ScCondFormatEntry, ScConditionMode, ScFormatEntryType } from "../../inc/conditio";
 import { SvxBrushItem } from "../../../editeng/inc/brushitem";
@@ -341,4 +347,146 @@ it("ports tdf119178 by compiling a new formula at the final range selected in th
   expect(within(edited).getByRole("textbox", { name: "Range" })).toHaveValue("B4");
   await respond(edited, "Cancel");
   await respond(screen.getByRole("dialog", { name: "Manage Conditional Formatting" }), "Cancel");
+});
+
+it("ports tdf105351 through the Data Bar command and reopens its original limits", /** Exercises direct rule creation and editing on the same cell. @returns Completion. */ async () => {
+  const doc = mount();
+  const point = new ScAddress(0, 0, 0);
+  doc.SetValue(point, 5);
+  open(".uno:DataBarFormatDialog");
+  const editor = screen.getByRole("dialog", { name: /^Conditional Formatting for/ });
+  for (const [name, value] of [
+    ["Minimum", "0"],
+    ["Maximum", "10"],
+  ] as const) {
+    const input = within(editor);
+    expect(input.getByLabelText(name + " type")).toHaveDisplayValue("Automatic");
+    fireEvent.change(input.getByLabelText(name + " type"), {
+      target: { value: String(ScColorScaleEntryType.VALUE) },
+    });
+    fireEvent.change(input.getByLabelText(name + " value"), { target: { value } });
+  }
+  await respond(editor, "OK");
+
+  open(".uno:DataBarFormatDialog");
+  const reopened = screen.getByRole("dialog", { name: /^Conditional Formatting for/ });
+  expect(within(reopened).getByLabelText("Minimum type")).toHaveDisplayValue("Value");
+  expect(within(reopened).getByLabelText("Minimum value")).toHaveValue("0");
+  expect(within(reopened).getByLabelText("Maximum type")).toHaveDisplayValue("Value");
+  const maximum = within(reopened).getByLabelText("Maximum value");
+  expect(maximum).toHaveValue("10");
+  fireEvent.change(maximum, { target: { value: "110" } });
+  expect(maximum).toHaveValue("110");
+  await respond(reopened, "OK");
+  expect(doc.FetchTable(0)?.GetCondFormList().size()).toBe(1);
+});
+
+it("validates and persists native Data Bar options through Undo, Redo and ODS", /** Stages the original appearance and threshold settings through the subsidiary dialog. @returns Completion. */ async () => {
+  const doc = mount();
+  const point = new ScAddress(0, 0, 0);
+  doc.SetValue(point, 5);
+  open(".uno:DataBarFormatDialog");
+  const editor = screen.getByRole("dialog", { name: /^Conditional Formatting for/ });
+  await respond(editor, "More Options...");
+  const settings = within(screen.getByRole("dialog", { name: "Data Bar" }));
+  const minLength = settings.getByLabelText("Minimum bar length (%)");
+  expect(minLength).toBeDisabled();
+  fireEvent.change(settings.getByLabelText("Position of vertical axis"), {
+    target: { value: String(ScAxisPosition.MIDDLE) },
+  });
+  expect(minLength).toBeEnabled();
+  fireEvent.change(minLength, { target: { value: "100" } });
+  await respond(screen.getByRole("dialog", { name: "Data Bar" }), "OK");
+  const warning = screen.getByRole("alertdialog", { name: "Data Bar" });
+  expect(warning).toHaveTextContent("The minimum value must be less than the maximum value.");
+  await respond(warning, "OK");
+  fireEvent.change(settings.getByLabelText("Maximum type"), {
+    target: { value: String(ScColorScaleEntryType.VALUE) },
+  });
+  fireEvent.change(settings.getByLabelText("Maximum value"), { target: { value: "10" } });
+  fireEvent.change(minLength, { target: { value: "20" } });
+  fireEvent.change(settings.getByLabelText("Maximum bar length (%)"), { target: { value: "80" } });
+  fireEvent.change(settings.getByLabelText("Positive"), { target: { value: "#123456" } });
+  fireEvent.change(settings.getByLabelText("Negative"), { target: { value: "#654321" } });
+  fireEvent.change(settings.getByLabelText("Color of vertical axis"), {
+    target: { value: "#008000" },
+  });
+  fireEvent.change(settings.getByLabelText("Fill"), { target: { value: "color" } });
+  fireEvent.click(settings.getByLabelText("Display bar only"));
+  await respond(screen.getByRole("dialog", { name: "Data Bar" }), "OK");
+  expect(within(editor).getByLabelText("Maximum type")).toHaveDisplayValue("Value");
+  expect(within(editor).getByLabelText("Maximum value")).toHaveValue("10");
+
+  await respond(editor, "More Options...");
+  fireEvent.change(screen.getByLabelText("Position of vertical axis"), {
+    target: { value: String(ScAxisPosition.NONE) },
+  });
+  await respond(screen.getByRole("dialog", { name: "Data Bar" }), "Cancel");
+  expect(doc.FetchTable(0)?.GetCondFormList().size()).toBe(0);
+  await respond(editor, "OK");
+
+  act(
+    /** Undoes accepting the original conditional format. @returns Nothing. */ () =>
+      expect(session?.controller.Undo()).toBe(true),
+  );
+  expect(doc.FetchTable(0)?.GetCondFormList().size()).toBe(0);
+  act(
+    /** Restores the options through the original format undo. @returns Nothing. */ () =>
+      expect(session?.controller.Redo()).toBe(true),
+  );
+  const reopened = await readOdsDocument(await writeOdsDocument(doc));
+  try {
+    for (const workbook of [doc, reopened]) {
+      const list = workbook.FetchTable(0)?.GetCondFormList();
+      assert(list);
+      const rule = [...list][0]?.GetEntry(0);
+      assert(rule instanceof ScDataBarFormat);
+      const data = rule.GetDataBarData();
+      expect(data).toMatchObject({
+        meAxisPosition: ScAxisPosition.MIDDLE,
+        mnMinLength: 20,
+        mnMaxLength: 80,
+        mbOnlyBar: true,
+        mbGradient: false,
+      });
+      expect(data.mpUpperLimit.GetValue()).toBe(10);
+      expect(data.maPositiveColor.toUInt32()).toBe(0x123456);
+      expect(data.mxNegativeColor?.toUInt32()).toBe(0x654321);
+      expect(data.maAxisColor.toUInt32()).toBe(0x008000);
+      expect(rule.GetDataBarInfo(point)?.mbShowValue).toBe(false);
+    }
+  } finally {
+    reopened.Dispose();
+  }
+});
+
+it("ports the native Icon Set command and rebuilds the four gray arrow threshold rows", /** Uses the original full-column selection and initial icon-set fields. @returns Completion. */ async () => {
+  const doc = mount();
+  for (let row = 0; row < 3; row++) doc.SetValue(new ScAddress(0, row, 0), row + 1);
+  open(".uno:SelectColumn");
+  open(".uno:IconSetFormatDialog");
+  const editor = screen.getByRole("dialog", { name: /^Conditional Formatting for/ });
+  const fields = within(editor);
+  expect(fields.getByRole("button", { name: "Condition 1" })).toBeInTheDocument();
+  expect(fields.getByLabelText("Rule type")).toHaveDisplayValue("All Cells");
+  expect(fields.getByLabelText("Color format")).toHaveDisplayValue("Icon Set");
+  const iconSet = fields.getByLabelText("Icon set type");
+  expect(iconSet).toHaveDisplayValue("3 Arrows");
+  fireEvent.change(iconSet, { target: { value: String(ScIconSetType.IconSet_4ArrowsGray) } });
+  expect(iconSet).toHaveDisplayValue("4 Gray Arrows");
+  for (let icon = 1; icon <= 4; icon++) {
+    expect(fields.getByLabelText(`Icon ${icon} type`)).toHaveDisplayValue("Percent");
+    expect(fields.getByLabelText(`Icon ${icon} value`)).toHaveValue("");
+  }
+  expect(editor.querySelectorAll("[data-calc-conditional-icon]")).toHaveLength(4);
+  await respond(editor, "OK");
+  const list = doc.FetchTable(0)?.GetCondFormList();
+  assert(list);
+  expect(list.size()).toBe(1);
+  const group = [...list][0];
+  expect(group?.GetRange().Combine().aEnd.Row()).toBe(doc.MaxRow());
+  const rule = group?.GetEntry(0);
+  assert(rule instanceof ScIconSetFormat);
+  expect(rule.GetIconSetData().eIconSetType).toBe(ScIconSetType.IconSet_4ArrowsGray);
+  expect(rule.GetIconSetData().m_Entries).toHaveLength(4);
 });

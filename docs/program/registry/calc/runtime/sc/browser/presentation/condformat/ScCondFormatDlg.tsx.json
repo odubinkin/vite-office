@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "editable-workspace",
     "capabilityIds": [
-      "CAP-52bb76b0-ff2d-4a8c-86df-79f033c21d86"
+      "CAP-52bb76b0-ff2d-4a8c-86df-79f033c21d86",
+      "CAP-4239e6fd-cdaf-48cb-af32-6c1ad31f19c5"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -22,7 +23,8 @@
       "justification": "Presents the browser controls for native rule editing and selection of reference ranges.",
       "knownViolations": [],
       "localSymbols": [
-        "ScCondFormatDlg"
+        "ScCondFormatDlg",
+        "closeDataBarOptions"
       ],
       "sourceResponsibility": "browser-owned",
       "upstreamFile": null,

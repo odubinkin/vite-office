@@ -20,6 +20,8 @@ export const conditionalFormatCommands = [
   [".uno:ConditionalFormatDialog", 26159, "Condition", "condition"],
   [".uno:CurrentConditionalFormatDialog", 26158, "Edit Conditional Formatting", "current"],
   [".uno:ColorScaleFormatDialog", 26166, "Color Scale", "scale3"],
+  [".uno:DataBarFormatDialog", 26167, "Data Bar", "databar"],
+  [".uno:IconSetFormatDialog", 26168, "Icon Set", "iconset"],
   [".uno:CondDateFormatDialog", 26169, "Date", "date"],
   [".uno:ConditionalFormatManagerDialog", 26162, "Manage Conditional Formatting", "manager"],
   [".uno:CurrentConditionalFormatManagerDialog", 26164, "Manage Conditional Formatting", "manager"],

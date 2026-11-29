@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "editable-workspace",
     "capabilityIds": [
-      "CAP-52bb76b0-ff2d-4a8c-86df-79f033c21d86"
+      "CAP-52bb76b0-ff2d-4a8c-86df-79f033c21d86",
+      "CAP-4239e6fd-cdaf-48cb-af32-6c1ad31f19c5"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -23,14 +24,17 @@
       "justification": "Converts existing native condition, date, scale and data-bar rules to editable values and back. Data-bar limit editing preserves the existing bar settings. Opens imported icon-set rules and recreates the native editable type, thresholds and comparisons.",
       "knownViolations": [],
       "localSymbols": [
-        "CreateConditionalRule"
+        "CreateConditionalRule",
+        "ReadConditionalRule"
       ],
       "sourceResponsibility": "unverified",
       "upstreamFile": "sc/source/ui/condformat/condformatdlgentry.cxx",
       "upstreamSymbols": [
         "ScConditionFrmtEntry",
         "ScColorScale3FrmtEntry::createColorscaleEntry",
-        "ScDataBarFrmtEntry::createDatabarEntry"
+        "ScDataBarFrmtEntry::createDatabarEntry",
+        "ScIconSetFrmtEntry::GetEntry",
+        "OptionBtnHdl"
       ]
     }
   }

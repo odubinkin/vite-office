@@ -1,0 +1,127 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-4239e6fd-cdaf-48cb-af32-6c1ad31f19c5",
+    "capabilityId": "CAP-4239e6fd-cdaf-48cb-af32-6c1ad31f19c5",
+    "suite": "calc",
+    "subsystem": "conditional-color-rules",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc conditional Data Bar and Icon Set dialogs",
+    "assertions": [
+      "Invokes the original Data Bar and Icon Set slots and selects their matching editor page.",
+      "Rebuilds the original icon threshold rows and previews on icon set changes.",
+      "Stages data bar options, validates lengths and limits, and retains accepted appearance in history and ODS."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Browser color inputs and dialogs present the original threshold and appearance values, with previews from the existing bitmaps."
+    },
+    "gaps": [
+      "Parameterized native quick-apply preset galleries and overlapping conditional-format discovery remain separate from these direct dialogs."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "case SID_OPENDLG_DATABAR"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "case SID_OPENDLG_ICONSET"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/condformat/colorformat.cxx",
+          "marker": "ScDataBarSettingsDlg::GetData"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/condformat/condformatdlgentry.cxx",
+          "marker": "ScIconSetFrmtEntry::GetEntry"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/conditional_format/tdf105351_change_data_bar_conditional.py",
+          "marker": "test_tdf105351_cond_format_data_bar"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/conditional_format/iconSet.py",
+          "marker": "test_IconSet"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/databaroptions.ui",
+          "marker": "DataBarOptions"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/conditionaliconset.ui",
+          "marker": "ConditionalIconSet"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-conditional-workflows.ts",
+          "marker": "CalcConditionalWorkflows"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/condformat/colorformat.ts",
+          "marker": "ScDataBarSettingsDlg"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/condformat/condformatdlgentry.ts",
+          "marker": "ReadConditionalRule"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/condformat/ScCondFormatDlg.tsx",
+          "marker": "ScCondFormatDlg"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/condformat/ScCondFormatThresholds.tsx",
+          "marker": "ScCondFormatThresholds"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/condformat/ScDataBarSettingsDlg.tsx",
+          "marker": "ScDataBarSettingsDlg"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-conditional-format.test.tsx",
+          "marker": "ports tdf105351 through the Data Bar command and reopens its original limits"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-conditional-format.test.tsx",
+          "marker": "validates and persists native Data Bar options through Undo, Redo and ODS"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-conditional-format.test.tsx",
+          "marker": "ports the native Icon Set command and rebuilds the four gray arrow threshold rows"
+        }
+      ],
+      "docs": [
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-839"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-844"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-state",
+    "atomicOperation": "calc-conditional-data-bar-icon-set",
+    "scopeLimitations": [
+      "Direct conditional commands and data bar options through existing native rule ownership."
+    ]
+  }
+}

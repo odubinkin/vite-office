@@ -1,0 +1,33 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/browser/presentation/condformat/ScDataBarSettingsDlg.tsx",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "conditional-color-rules",
+    "capabilityIds": [
+      "CAP-4239e6fd-cdaf-48cb-af32-6c1ad31f19c5"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/browser/presentation/condformat/ScDataBarSettingsDlg.tsx",
+        "apps/office/src/sc/browser/presentation/calc-conditional-format.test.tsx"
+      ],
+      "justification": "Presents the original options groups and independent warning and accepts or discards the draft through browser controls.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScDataBarSettingsDlg",
+        "dismissWarning"
+      ],
+      "sourceResponsibility": "browser-owned",
+      "upstreamFile": null,
+      "upstreamSymbols": []
+    }
+  }
+}

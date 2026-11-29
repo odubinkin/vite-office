@@ -6,18 +6,22 @@
     "status": "mapped",
     "localPath": "apps/office/src/sc/source/ui/condformat/condformatdlgentry.ts",
     "localSymbols": [
-      "CreateConditionalRule"
+      "CreateConditionalRule",
+      "ReadConditionalRule"
     ],
     "upstreamPath": "sc/source/ui/condformat/condformatdlgentry.cxx",
     "upstreamSymbols": [
       "ScConditionFrmtEntry",
       "ScColorScale3FrmtEntry::createColorscaleEntry",
-      "ScDataBarFrmtEntry::createDatabarEntry"
+      "ScDataBarFrmtEntry::createDatabarEntry",
+      "ScIconSetFrmtEntry::GetEntry",
+      "OptionBtnHdl"
     ],
     "preservedResponsibilities": [
       "Converts existing native condition, date, scale and data-bar rules to editable values and back.",
       "Edits both data-bar limits while preserving the native settings of the imported rule.",
-      "Opens imported icon-set rules and recreates the native editable type, thresholds and comparisons."
+      "Opens imported icon-set rules and recreates the native editable type, thresholds and comparisons.",
+      "Transfers staged data bar settings into native rules and builds original icon threshold entries."
     ],
     "omittedResponsibilities": [
       "Native Weld widgets are supplied by the browser adapter."
@@ -39,6 +43,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-conditional-format.test.tsx",
           "marker": "edits an imported ODS icon threshold"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/condformat/condformatdlgentry.ts",
+          "marker": "ReadConditionalRule"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-conditional-format.test.tsx",
+          "marker": "validates and persists native Data Bar options through Undo, Redo and ODS"
         }
       ],
       "upstream": [
@@ -53,6 +65,14 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/condformat/condformatdlgentry.cxx",
           "marker": "ScDataBarFrmtEntry::createDatabarEntry"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/condformat/condformatdlgentry.cxx",
+          "marker": "ScIconSetFrmtEntry::GetEntry"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/condformat/condformatdlgentry.cxx",
+          "marker": "OptionBtnHdl"
         }
       ]
     }
