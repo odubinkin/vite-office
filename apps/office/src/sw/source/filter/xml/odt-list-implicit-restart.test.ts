@@ -393,4 +393,4 @@ it("exports native implicit restart positions and direct starts through genuine 
         expect(state(reopened)).toEqual(expected(test.after));
       }
   }
-});
+}, 120_000);

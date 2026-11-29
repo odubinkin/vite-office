@@ -459,6 +459,8 @@ describe("Writer paragraph breaks" /** Groups native Enter interaction and guard
     restoredSecondParagraph.focus();
     placeWriterCaret(restoredSecondParagraph, 0);
     beforeInputWriterParagraph(restoredSecondParagraph, "deleteContentBackward");
+    expect(restoredSecondParagraph).toHaveTextContent("after");
+    beforeInputWriterParagraph(restoredSecondParagraph, "deleteContentBackward");
     expect(screen.queryByRole("textbox", { name: "Writer paragraph 2" })).not.toBeInTheDocument();
     expect(firstParagraph).toHaveTextContent("Before after");
     expect(firstParagraph).toHaveFocus();
