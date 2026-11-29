@@ -4,7 +4,7 @@ title: "Connect Writer text frame insertion to the native Frame dialog"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 7
+revision: 8
 origin:
   system: "manual"
 depends_on: []
@@ -25,6 +25,22 @@ verification:
   updated_by: "CODER"
   note: "32 focused Writer cases, 6 Chromium cases and 2 generated resource tests passed. Production build, scoped lint, formatting, provenance, boundaries, file size, documentation and policy routing passed."
   attempts: 0
+quality_review:
+  state: "pass"
+  updated_at: "2026-11-29T06:43:49.523Z"
+  updated_by: "EVALUATOR"
+  note: "Verified the represented InsertFrame command through native defaults, item-set exchange, same-paragraph content transfer and original frame history."
+  evaluated_sha: "fc16096b4551a38bdcd450ae8ae297a0e95913cc"
+  blueprint_digest: "f08441221b1802ae3ac02d699864eea2880a7d8023e5af9a48515ed8e9832bd6"
+  evidence_refs:
+    - ".agentplane/tasks/202611290635-YCQFW4/README.md"
+    - ".agentplane/tasks/202611290635-YCQFW4/quality/20261129-064349523-recovery-context/quality-report.json"
+    - ".agentplane/tasks/202611290635-YCQFW4/quality/20261129-064349523-recovery-context/evaluator-prompt.md"
+    - ".agentplane/tasks/202611290635-YCQFW4/quality/20261129-064349523-recovery-context/evaluator-opinion.md"
+    - ".agentplane/tasks/202611290635-YCQFW4/blueprint/resolved-snapshot.json"
+    - "32 targeted Writer tests, 6 Chromium tests, 2 resource tests; production build and static checks"
+  findings:
+    - "Both pinned simple-frame default regressions are covered. Chromium confirms the generated Insert menu route, cancel, selection and one Undo/Redo."
 commit: null
 comments:
   -
