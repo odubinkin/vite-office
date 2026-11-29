@@ -4,7 +4,7 @@ title: "Connect the Writer Styles hierarchy and paragraph category filters"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 7
+revision: 8
 origin:
   system: "manual"
 depends_on: []
@@ -23,6 +23,23 @@ verification:
   updated_by: "CODER"
   note: "120 focused Writer tests, 11 Chromium sidebar scenarios, production build and touched source checks passed."
   attempts: 0
+quality_review:
+  state: "pass"
+  updated_at: "2026-11-29T10:41:28.642Z"
+  updated_by: "EVALUATOR"
+  note: "Writer Styles uses native category masks and derivation for the represented style pool."
+  evaluated_sha: "1976d6b9af3c6884f9be8311c0c443247a699468"
+  blueprint_digest: "d4878efbfea5e92f2babac833c0d9674e526e1deada62189e865c92caa760b56"
+  evidence_refs:
+    - ".agentplane/tasks/202611291030-6A6DVJ/README.md"
+    - ".agentplane/tasks/202611291030-6A6DVJ/quality/20261129-104128642-recovery-context/quality-report.json"
+    - ".agentplane/tasks/202611291030-6A6DVJ/quality/20261129-104128642-recovery-context/evaluator-prompt.md"
+    - ".agentplane/tasks/202611291030-6A6DVJ/quality/20261129-104128642-recovery-context/evaluator-opinion.md"
+    - ".agentplane/tasks/202611291030-6A6DVJ/blueprint/resolved-snapshot.json"
+    - "120 focused Writer tests and 11 Chromium sidebar scenarios"
+    - "docs/program/writer-upstream-suspected-issues.md#writer-810--writerweb-remaps-several-paragraph-category-filters-to-html-styles"
+  findings:
+    - "Flat-list behavior, hierarchy, hidden ancestors, original style activation and per-family expansion are covered by core and Chromium checks."
 commit: null
 comments:
   -
