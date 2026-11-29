@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202611290921-ZANEPE",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-11-29T09:36:47.234Z",
+  "verdict": "pass",
+  "summary": "Advanced Filter criteria parsing, UI references, metadata and query execution match the approved scope.",
+  "evaluated_sha": "97db7f9d02fd695a7def77aa4e49ed232d0176a9",
+  "blueprint_digest": "cc4fe13e38914f83db3acc4beccf36de14fdca237c80fb7ef3d3d7b329208329",
+  "findings": [
+    "Pinned tdf147830 in-range assertions, both criteria forms, reference selection, empty-string comparison, ODS, and Undo/Redo passed. Findings record the embedded form projection and the trailing row discrepancy."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202611290921-ZANEPE/README.md",
+    "50 focused Calc tests passed in 9 files and 13 runtime owners passed scoped source provenance"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
