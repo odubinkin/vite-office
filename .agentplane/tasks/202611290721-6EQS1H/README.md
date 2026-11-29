@@ -4,7 +4,7 @@ title: "Connect interactive text frame insertion in Writer"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 7
+revision: 8
 origin:
   system: "manual"
 depends_on:
@@ -26,6 +26,21 @@ verification:
   updated_by: "CODER"
   note: "49 focused Writer tests, 4 Chromium scenarios, 2 resource tests, production build, ESLint, formatting, provenance, source tree, boundaries, size, JSDoc and routing passed. Detailed commands, upstream references and residual parity gaps are in Findings."
   attempts: 0
+quality_review:
+  state: "pass"
+  updated_at: "2026-11-29T07:32:00.307Z"
+  updated_by: "EVALUATOR"
+  note: "Writer interactive frame creation meets the approved native command, geometry and history contract."
+  evaluated_sha: "271598c4c9f75ee8ad121c7e06d682d2595b8e71"
+  blueprint_digest: "7551e19d8a4af097dcc6b408f9a07f007f7c7bd812640825b2b819154be77822"
+  evidence_refs:
+    - ".agentplane/tasks/202611290721-6EQS1H/README.md"
+    - ".agentplane/tasks/202611290721-6EQS1H/quality/20261129-073200307-recovery-context/quality-report.json"
+    - ".agentplane/tasks/202611290721-6EQS1H/quality/20261129-073200307-recovery-context/evaluator-prompt.md"
+    - ".agentplane/tasks/202611290721-6EQS1H/quality/20261129-073200307-recovery-context/evaluator-opinion.md"
+    - ".agentplane/tasks/202611290721-6EQS1H/blueprint/resolved-snapshot.json"
+  findings:
+    - "Final Chromium run covered drag preview, Escape, reverse draw, selection, modifier activation and Undo/Redo. Native tests cover the direct whole-table path and geometry."
 commit: null
 comments:
   -
