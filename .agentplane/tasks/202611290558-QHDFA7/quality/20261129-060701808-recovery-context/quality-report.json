@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "task_id": "202611290558-QHDFA7",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-11-29T06:07:01.808Z",
+  "verdict": "pass",
+  "summary": "Native inline and nested Writer frame text is searched and replaced through the existing view commands.",
+  "evaluated_sha": "a7c7f82e73c9d04c5e854ebe9c5dfec2f452f87c",
+  "blueprint_digest": "20e9d681f08758e84ac8d1cf6ed32307345ed05e16f8f2fd52b3aa0fc1c471ce",
+  "findings": [
+    "Find and Find All resolve original anchor ancestry and highlight native frame ranges; replacement preserves owner protection and grouped undo."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202611290558-QHDFA7/README.md",
+    "apps/office/src/sw/source/uibase/uiview/view-fly-search.test.ts",
+    "apps/office/e2e/writer-search.spec.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
