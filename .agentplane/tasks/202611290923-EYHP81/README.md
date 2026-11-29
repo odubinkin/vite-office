@@ -1,10 +1,11 @@
 ---
 id: "202611290923-EYHP81"
 title: "Connect Writer character styles to the Styles sidebar"
-status: "DOING"
+result_summary: "Connected the native Character Styles family to the Writer sidebar, with current-format state, caret and selection application, original modifiers, history, and ODT persistence."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -42,11 +43,16 @@ quality_review:
   findings:
     - "Verified original current style lookup, range and caret selection, named ODT persistence, and browser default-style undo."
     - "The original modifier reset and same-range history behaviors are retained and recorded as WRITER-805 and WRITER-806."
-commit: null
+commit:
+  hash: "05c0c7fbeaeba3505d23aa2b377bb797b45e1cce"
+  message: "🧩 EYHP81 code: Connect Writer character styles"
 comments:
   -
     author: "CODER"
     body: "Start: connect the native Character Styles family with caret, selection and undo."
+  -
+    author: "CODER"
+    body: "Verified: production build, 994 targeted Writer tests, 6 Chromium sidebar scenarios, and source checks."
 events:
   -
     type: "status"
@@ -61,8 +67,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "994 targeted Writer tests, 6 Chromium sidebar scenarios, production build, and source/lint/format checks passed."
+  -
+    type: "status"
+    at: "2026-11-29T09:33:26.967Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: production build, 994 targeted Writer tests, 6 Chromium sidebar scenarios, and source checks."
 doc_version: 3
-doc_updated_at: "2026-11-29T09:32:12.263Z"
+doc_updated_at: "2026-11-29T09:33:26.967Z"
 doc_updated_by: "CODER"
 description: "Expose the native character-style family, current style, selection and caret application, modifiers and undo through the original Writer style request."
 sections:
