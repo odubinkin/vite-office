@@ -4,7 +4,7 @@ title: "Connect Calc Navigator scenario deletion and sheet history"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 6
+revision: 8
 origin:
   system: "manual"
 depends_on:
@@ -19,11 +19,27 @@ plan_approval:
   updated_by: "ORCHESTRATOR"
   note: null
 verification:
-  state: "pending"
-  updated_at: null
-  updated_by: null
-  note: null
+  state: "ok"
+  updated_at: "2026-11-29T11:09:24.414Z"
+  updated_by: "CODER"
+  note: "83 targeted Calc tests passed across 12 files. All 36 copy and outline regression checks passed on the final source. Office types, formatting, ESLint, JSDoc, dependency, size, routing, provenance and Calc inventory passed."
   attempts: 0
+quality_review:
+  state: "pass"
+  updated_at: "2026-11-29T11:09:25.580Z"
+  updated_by: "EVALUATOR"
+  note: "Native Navigator deletion confirms and uses Calc's single-tab removal with document and reference history."
+  evaluated_sha: "907c9fa4f0a471b9d755447a5ac8cf740799cf6c"
+  blueprint_digest: "973b94d07ad3e930975de7ef15a51c17e36376f53933c7a7ac8729da7f1ecfec"
+  evidence_refs:
+    - ".agentplane/tasks/202611291054-R2KJ8D/README.md"
+    - ".agentplane/tasks/202611291054-R2KJ8D/quality/20261129-110925580-recovery-context/quality-report.json"
+    - ".agentplane/tasks/202611291054-R2KJ8D/quality/20261129-110925580-recovery-context/evaluator-prompt.md"
+    - ".agentplane/tasks/202611291054-R2KJ8D/quality/20261129-110925580-recovery-context/evaluator-opinion.md"
+    - ".agentplane/tasks/202611291054-R2KJ8D/blueprint/resolved-snapshot.json"
+    - "83 tests in 12 Calc files, 36 final regression tests and zero inventory semantic violations"
+  findings:
+    - "The typed slot, protected key path, text and scenario state, three-dimensional tokens, live formula references and ODS roundtrip passed scoped checks."
 commit: null
 comments:
   -
@@ -37,8 +53,14 @@ events:
     from: "TODO"
     to: "DOING"
     note: "Start: connect Navigator scenario deletion to the native sheet removal and undo path."
+  -
+    type: "verify"
+    at: "2026-11-29T11:09:24.414Z"
+    author: "CODER"
+    state: "ok"
+    note: "83 targeted Calc tests passed across 12 files. All 36 copy and outline regression checks passed on the final source. Office types, formatting, ESLint, JSDoc, dependency, size, routing, provenance and Calc inventory passed."
 doc_version: 3
-doc_updated_at: "2026-11-29T11:09:07.442Z"
+doc_updated_at: "2026-11-29T11:09:24.470Z"
 doc_updated_by: "CODER"
 description: "Implement the native scenario confirmation, typed delete command, original sheet deletion view path, and undoable cell and reference restoration used by the Navigator."
 sections:
@@ -53,6 +75,36 @@ sections:
   Verify Steps: "Verify Navigator confirmation and cancellation, protection and Delete keyboard route, native typed dispatch, scenario and affected cell and reference state after deletion, undo/redo and ODS. Run affected Calc Vitest files with one worker, Office typecheck, scoped formatting lint JSDoc, dependencies, file size, routing, Calc inventory and pinned provenance."
   Verification: |-
     <!-- BEGIN VERIFICATION RESULTS -->
+    ### 2026-11-29T11:09:24.414Z — VERIFY — ok
+
+    By: CODER
+
+    Note: 83 targeted Calc tests passed across 12 files. All 36 copy and outline regression checks passed on the final source. Office types, formatting, ESLint, JSDoc, dependency, size, routing, provenance and Calc inventory passed.
+    Attempts: 0
+
+    VerifyStepsRef: doc_version=3, doc_updated_at=2026-11-29T11:09:07.442Z, excerpt_hash=sha256:a8ca9c171ad048b6f90668ab80de6ef7dbb7e3a508994c7ef4381db837bd0be3
+
+    Details:
+
+    BlueprintSnapshotRef:
+    - state: current
+    - path: /Users/odubinkin/Projects/vite-office-calc/.agentplane/tasks/202611291054-R2KJ8D/blueprint/resolved-snapshot.json
+    - old_digest: 973b94d07ad3e930975de7ef15a51c17e36376f53933c7a7ac8729da7f1ecfec
+    - current_digest: 973b94d07ad3e930975de7ef15a51c17e36376f53933c7a7ac8729da7f1ecfec
+    - route_changed: no
+    - safe_command: agentplane blueprint snapshot 202611291054-R2KJ8D
+
+    DecisionContextRef:
+    - operator_action: run_exact_argv
+    - can_execute_now: true
+    - safe_command: agentplane task verify-show 202611291054-R2KJ8D
+    - diagnostic_command: none
+    - source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+    - freshness: route=computed_local remote=remote_skipped
+    - repeat_allowed: false
+    - repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+    - risks: none
+
     <!-- END VERIFICATION RESULTS -->
   Rollback Plan: |-
     - Revert task-related commit(s).
@@ -100,6 +152,36 @@ Verify Navigator confirmation and cancellation, protection and Delete keyboard r
 ## Verification
 
 <!-- BEGIN VERIFICATION RESULTS -->
+### 2026-11-29T11:09:24.414Z — VERIFY — ok
+
+By: CODER
+
+Note: 83 targeted Calc tests passed across 12 files. All 36 copy and outline regression checks passed on the final source. Office types, formatting, ESLint, JSDoc, dependency, size, routing, provenance and Calc inventory passed.
+Attempts: 0
+
+VerifyStepsRef: doc_version=3, doc_updated_at=2026-11-29T11:09:07.442Z, excerpt_hash=sha256:a8ca9c171ad048b6f90668ab80de6ef7dbb7e3a508994c7ef4381db837bd0be3
+
+Details:
+
+BlueprintSnapshotRef:
+- state: current
+- path: /Users/odubinkin/Projects/vite-office-calc/.agentplane/tasks/202611291054-R2KJ8D/blueprint/resolved-snapshot.json
+- old_digest: 973b94d07ad3e930975de7ef15a51c17e36376f53933c7a7ac8729da7f1ecfec
+- current_digest: 973b94d07ad3e930975de7ef15a51c17e36376f53933c7a7ac8729da7f1ecfec
+- route_changed: no
+- safe_command: agentplane blueprint snapshot 202611291054-R2KJ8D
+
+DecisionContextRef:
+- operator_action: run_exact_argv
+- can_execute_now: true
+- safe_command: agentplane task verify-show 202611291054-R2KJ8D
+- diagnostic_command: none
+- source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+- freshness: route=computed_local remote=remote_skipped
+- repeat_allowed: false
+- repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+- risks: none
+
 <!-- END VERIFICATION RESULTS -->
 
 ## Rollback Plan
