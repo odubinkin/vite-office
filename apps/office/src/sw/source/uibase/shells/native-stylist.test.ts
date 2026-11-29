@@ -58,6 +58,8 @@ it("applies a named list style with its default list identity and removes it thr
   try {
     expect(view.Execute(getWriterParagraphStyleCommandId("heading-1")).status).toBe("executed");
     expect(view.QueryState(paragraphStyleCommand).value).toBe("Heading 1");
+    const outline = doc.GetOutlineNumRule();
+    expect(first.GetNumRule()).toBe(outline);
     shell.SetPaM(point, mark);
     const named = { FamilyName: "NumberingStyles", Style: "List 1" };
     expect(view.Execute(ids.styleApply, named)).toMatchObject({ value: SfxStyleFamily.Pseudo });
@@ -69,7 +71,9 @@ it("applies a named list style with its default list identity and removes it thr
     expect(second.GetListId()).toBe(first.GetListId());
     expect(view.QueryState(listStyleCommand).value).toBe(rule.GetName());
     expect(shell.Undo()).toBe(true);
-    expect(view.QueryState(listStyleCommand).value).toBe("");
+    expect(first.GetNumRule()).toBe(outline);
+    expect(second.GetNumRule()).toBeUndefined();
+    expect(view.QueryState(listStyleCommand).value).toBe(outline.GetName());
     expect(shell.Redo()).toBe(true);
     expect(first.GetNumRule()).toBe(rule);
 
@@ -99,7 +103,7 @@ it("applies a named list style with its default list identity and removes it thr
     expect(first.GetNumRule()).toBe(rule);
     shell.GetViewOptions().SetReadonly(false);
     expect(view.Execute(ids.styleApply, noList)).toMatchObject({ value: SfxStyleFamily.Pseudo });
-    expect(first.GetNumRule()).toBeUndefined();
+    expect(first.GetNumRule()).toBe(outline);
     expect(second.GetNumRule()).toBeUndefined();
     expect(shell.Undo()).toBe(true);
     expect(first.GetNumRule()).toBe(rule);
