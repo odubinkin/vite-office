@@ -96,6 +96,19 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
           const object = host && findWriterFlyElement(host, format.GetName());
           return object ? findWriterFlyFrameAnchor(object, format) : undefined;
         },
+        /** Reads the physical page from the original mounted object or caret. @param format - Selected fly, if any. @returns Physical page number. */
+        GetPageNumber: (format) => {
+          const host = rootElement.current;
+          if (!host) return undefined;
+          const point = host.ownerDocument.getSelection()?.focusNode;
+          const element = format
+            ? findWriterFlyElement(host, format.GetName())
+            : point instanceof Element
+              ? point
+              : point?.parentElement;
+          const page = element?.closest<HTMLElement>("[data-writer-page]");
+          return page && host.contains(page) ? Number(page.dataset.writerPage) : undefined;
+        },
         /** Measures the document caret from the existing selection surface. @returns Native caret center. */
         GetCursorPosition: () => {
           const host = rootElement.current;

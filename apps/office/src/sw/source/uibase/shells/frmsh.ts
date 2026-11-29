@@ -160,20 +160,10 @@ export function createFrameAlignmentSlots(
 
 /** Resolves the selected frame's original physical page context. @param shell - Editing shell. @param format - Selected original format. @returns Anchor page descriptor. */
 function getFramePage(shell: SwWrtShell, format: SwFlyFrameFormat) {
-  const document = format.GetDoc();
-  const visited = new Set<SwFrameFormat>();
-  for (let owner: SwFrameFormat | undefined = format; owner && !visited.has(owner);) {
-    visited.add(owner);
-    const anchor = owner.GetAnchor();
-    const target = anchor.GetAnchorNode();
-    const text = target?.GetTextNode();
-    const name =
-      text && shell.GetLayout().FindPageDescriptorAt(text, anchor.GetAnchorContentOffset());
-    const descriptor = name ? document.FindPageDesc(name) : undefined;
-    if (descriptor) return descriptor.GetValue();
-    owner = target?.GetFlyFormat();
-  }
-  return document.GetPageDesc().GetValue();
+  return (
+    shell.GetLayout().GetFormattedPages()[shell.GetPhyPageNum() - 1]?.descriptor ??
+    format.GetDoc().GetPageDesc().GetValue()
+  );
 }
 
 /** Resolves the writable selected object, including its native parent protection. @param shell - Editing shell. @returns Eligible original fly. */

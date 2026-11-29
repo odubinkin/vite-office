@@ -28,14 +28,25 @@ export function CalcRelPosX(
   let orientation = item.GetHoriOrient();
   if (toggle && orientation === H.LEFT) orientation = H.RIGHT;
   else if (toggle && orientation === H.RIGHT) orientation = H.LEFT;
-  const relation = item.GetRelationOrient();
+  const originalRelation = item.GetRelationOrient();
+  const anchor = format.GetAnchor();
+  const atPage = anchor.GetAnchorId() === RndStdIds.FLY_AT_PAGE && anchor.GetPageNum() > 0;
+  const relation =
+    atPage && toggle && originalRelation === R.PAGE_LEFT
+      ? R.PAGE_RIGHT
+      : atPage && toggle && originalRelation === R.PAGE_RIGHT
+        ? R.PAGE_LEFT
+        : originalRelation;
   const { page, paragraphLeft, paragraphRight, availableWidth } = environment;
   let offset = 0;
   let alignmentWidth = availableWidth;
-  const anchor = format.GetAnchor();
-  if (anchor.GetAnchorId() === RndStdIds.FLY_AT_PAGE && anchor.GetPageNum() > 0) {
+  if (atPage) {
     alignmentWidth = page.width;
-    if (relation === R.PRINT_AREA || relation === R.PAGE_PRINT_AREA) {
+    if (relation === R.PAGE_LEFT) alignmentWidth = page.leftMargin;
+    else if (relation === R.PAGE_RIGHT) {
+      alignmentWidth = page.rightMargin;
+      offset = page.width - page.rightMargin;
+    } else if (relation === R.PRINT_AREA || relation === R.PAGE_PRINT_AREA) {
       offset = page.leftMargin;
       alignmentWidth -= page.leftMargin + page.rightMargin;
     }

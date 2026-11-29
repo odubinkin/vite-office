@@ -21,7 +21,7 @@ import { SwDoc } from "../doc/doc";
 import type { SwFormatFrameSize } from "../../../inc/fmtfsize";
 import type { SwFormatRowSplit } from "../../../inc/fmtrowsplt";
 import { SwPosition } from "../crsr/pam";
-import type { SwFlyFrameFormat } from "../layout/atrfrm";
+import type { SwFlyFrameFormat, SwFrameFormat } from "../layout/atrfrm";
 import { IsFlyAnchorCycle } from "../doc/docfly-anchor";
 import { GetFlyFrameFormats, SetFlyFrameAttr, type SwNavigatorFlyType } from "../doc/docfly";
 import { SvxProtectItem } from "../../../../editeng/source/items/frmitems";
@@ -81,6 +81,7 @@ export interface SwFlyNavigationPoint {
 export interface SwFlyNavigationLayout {
   GetFramePosition(format: SwFlyFrameFormat): SwFlyNavigationPoint | undefined;
   GetCursorPosition(): SwFlyNavigationPoint | undefined;
+  GetPageNumber?(format: SwFlyFrameFormat | undefined): number | undefined;
   GetFrameAnchor?(format: SwFlyFrameFormat): SwStartNode | undefined;
   GetAnchorPosition?(
     format: SwFlyFrameFormat,
@@ -142,6 +143,29 @@ export abstract class SwFEShell extends SwEditShell {
       : undefined;
   }
 
+  /** Resolves the physical page of the selection independently of the page's displayed number. @returns One-based physical page or zero before layout. */
+  public GetPhyPageNum(): number {
+    const selected = this.GetSelectedFlyFrame();
+    const layout = this.GetLayout();
+    const mountedPage = this.flyNavigationLayout?.GetPageNumber?.(selected);
+    if (mountedPage) return mountedPage;
+    const cursor = this.GetCursor().GetPoint();
+    const visited = new Set<SwFrameFormat>();
+    for (let owner: SwFrameFormat | undefined = selected; owner && !visited.has(owner);) {
+      visited.add(owner);
+      const anchor = owner.GetAnchor();
+      if (anchor.GetAnchorId() === RndStdIds.FLY_AT_PAGE && anchor.GetPageNum())
+        return anchor.GetPageNum();
+      const node = anchor.GetAnchorNode();
+      const text = node?.GetTextNode();
+      const index = text ? layout.FindPageIndexAt(text, anchor.GetAnchorContentOffset()) : -1;
+      if (index >= 0) return index + 1;
+      owner = node?.GetFlyFormat();
+    }
+    const text = cursor.GetNode().GetTextNode();
+    return text ? layout.FindPageIndexAt(text, cursor.GetContentIndex()) + 1 : 0;
+  }
+
   /** Changes the represented content anchor from the selected fly's actual layout position. @param type - Native target anchor category. @returns Whether the original fly anchor changed. */
   public SetFlyFrameAnchor(type: RndStdIds): boolean {
     const format = this.GetSelectedFlyFrame();
@@ -160,8 +184,11 @@ export abstract class SwFEShell extends SwEditShell {
   /** Builds the native replacement anchor so dialog geometry and anchor changes form one edit. @param type - Requested original anchor type. @returns Owned native item for an admitted change. */
   public CreateFlyFrameAnchor(type: RndStdIds): SwFormatAnchor | undefined {
     const format = this.GetSelectedFlyFrame();
-    if (!format || format.GetAnchor().GetAnchorId() === type || type === RndStdIds.FLY_AT_PAGE)
-      return undefined;
+    if (!format || format.GetAnchor().GetAnchorId() === type) return undefined;
+    if (type === RndStdIds.FLY_AT_PAGE) {
+      const page = this.GetPhyPageNum();
+      return page ? new SwFormatAnchor(type, page) : undefined;
+    }
     const section = type === RndStdIds.FLY_AT_FLY ? this.IsFlyInFly() : undefined;
     const position =
       type === RndStdIds.FLY_AT_FLY
@@ -220,9 +247,9 @@ export abstract class SwFEShell extends SwEditShell {
     return (
       !this.GetViewOptions().IsReadonly() &&
       !format.GetProtect().IsContentProtected() &&
-      !!anchor &&
-      !isInProtectedTable(anchor) &&
-      !anchor.GetFlyFormat()?.GetProtect().IsContentProtected() &&
+      (!anchor ||
+        (!isInProtectedTable(anchor) &&
+          !anchor.GetFlyFormat()?.GetProtect().IsContentProtected())) &&
       GetFlyDeletionSource(format) !== undefined
     );
   }

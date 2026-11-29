@@ -4,7 +4,10 @@ import type { SvxFrameDirectionItem } from "../../../../editeng/inc/frmdiritem";
 import type { SvxProtectItem } from "../../../../editeng/source/items/frmitems";
 import type { SfxItemSet } from "../../../../svl/inc/itemset";
 import type { SfxPoolItem } from "../../../../svl/source/items/poolitem";
-import type { RndStdIds } from "../../../../svx/inc/swframetypes";
+import { RndStdIds } from "../../../../svx/inc/swframetypes";
+import { RelOrientation as R } from "../../../../offapi/com/sun/star/text/RelOrientation";
+import { HoriOrientation as H } from "../../../../offapi/com/sun/star/text/HoriOrientation";
+import { VertOrientation as V } from "../../../../offapi/com/sun/star/text/VertOrientation";
 import { SwFormatFlySplit } from "../../../inc/formatflysplit";
 import type { SwFormatFrameSize, SwFrameSize } from "../../../inc/fmtfsize";
 import type { SwFormatHoriOrient, SwFormatVertOrient } from "../../../inc/fmtornt";
@@ -97,6 +100,41 @@ export function CreateFramePageInputFromSet(
   };
 }
 
+/** Returns the source page relation entries in their declared order. @param horizontal - Whether the horizontal axis is edited. @param htmlMode - Whether the document uses the HTML map. @returns Original relation IDs. */
+export function GetPageFrameRelations(horizontal: boolean, htmlMode: boolean): readonly number[] {
+  if (htmlMode) return [R.PAGE_FRAME];
+  return horizontal
+    ? [R.PAGE_LEFT, R.PAGE_RIGHT, R.PAGE_FRAME, R.PAGE_PRINT_AREA]
+    : [R.PAGE_FRAME, R.PAGE_PRINT_AREA];
+}
+
+/** Remaps the dialog controls to the upstream page-anchor reference boxes. @param input - Original frame context. @param values - Existing control state. @param anchor - Requested native anchor category. @returns Updated control values. */
+export function ChangeFramePageAnchor(
+  input: SwFramePageInput,
+  values: SwFramePageValues,
+  anchor: RndStdIds,
+): SwFramePageValues {
+  if (anchor !== RndStdIds.FLY_AT_PAGE) return { ...values, anchor };
+  const htmlMode = input.wrap.htmlMode;
+  /** Resolves compatibility names and falls back to the entire page. @param relation - Existing relation. @param horizontal - Whether page margins are allowed. @returns Native page reference. */
+  function relationForPage(relation: number, horizontal: boolean): number {
+    const mapped = relation === R.PRINT_AREA ? R.PAGE_PRINT_AREA : relation;
+    return GetPageFrameRelations(horizontal, htmlMode).includes(mapped) ? mapped : R.PAGE_FRAME;
+  }
+  return {
+    ...values,
+    anchor,
+    horizontal: htmlMode ? H.NONE : values.horizontal,
+    vertical:
+      htmlMode ||
+      (values.vertical !== V.TOP && values.vertical !== V.BOTTOM && values.vertical !== V.CENTER)
+        ? V.NONE
+        : values.vertical,
+    horizontalRelation: relationForPage(values.horizontalRelation, true),
+    verticalRelation: relationForPage(values.verticalRelation, false),
+  };
+}
+
 /** Loads the represented controls from effective native pooled attributes. @param input - Borrowed original values. @returns Frame controls. */
 export function ResetFramePage(input: SwFramePageInput): SwFramePageValues {
   const set = input.attributes;
@@ -104,7 +142,7 @@ export function ResetFramePage(input: SwFramePageInput): SwFramePageValues {
   const horizontal = set.Get(RES_HORI_ORIENT) as SwFormatHoriOrient;
   const vertical = set.Get(RES_VERT_ORIENT) as SwFormatVertOrient;
   const protection = set.Get(RES_PROTECT) as SvxProtectItem;
-  return {
+  const values: SwFramePageValues = {
     anchor: input.anchor,
     width: size.GetWidth(),
     height: size.GetHeight(),
@@ -127,6 +165,7 @@ export function ResetFramePage(input: SwFramePageInput): SwFramePageValues {
     protectSize: protection.IsSizeProtected(),
     direction: (set.Get(RES_FRAMEDIR) as SvxFrameDirectionItem).GetValue(),
   };
+  return ChangeFramePageAnchor(input, values, input.anchor);
 }
 
 /** Emits changed pooled attributes, retaining members represented by other pages or format callers. @param input - Original page values. @param values - Edited type and options fields. @param output - Shared tab dialog output. @returns Nothing. */
@@ -156,13 +195,29 @@ export function FillFramePageItemSet(
   put(size);
   const horizontal = (set.Get(RES_HORI_ORIENT) as SwFormatHoriOrient).Clone();
   const vertical = (set.Get(RES_VERT_ORIENT) as SwFormatVertOrient).Clone();
-  horizontal.SetHoriOrient(values.horizontal);
-  horizontal.SetRelationOrient(values.horizontalRelation);
-  horizontal.SetPos(values.horizontalPosition);
-  horizontal.SetPosToggle(values.mirror);
-  vertical.SetVertOrient(values.vertical);
-  vertical.SetRelationOrient(values.verticalRelation);
-  vertical.SetPos(values.verticalPosition);
+  const original = ResetFramePage(input);
+  if (
+    values.anchor !== original.anchor ||
+    values.horizontal !== original.horizontal ||
+    values.horizontalRelation !== original.horizontalRelation ||
+    values.horizontalPosition !== original.horizontalPosition ||
+    values.mirror !== original.mirror
+  ) {
+    horizontal.SetHoriOrient(values.horizontal);
+    horizontal.SetRelationOrient(values.horizontalRelation);
+    horizontal.SetPos(values.horizontalPosition);
+    horizontal.SetPosToggle(values.mirror);
+  }
+  if (
+    values.anchor !== original.anchor ||
+    values.vertical !== original.vertical ||
+    values.verticalRelation !== original.verticalRelation ||
+    values.verticalPosition !== original.verticalPosition
+  ) {
+    vertical.SetVertOrient(values.vertical);
+    vertical.SetRelationOrient(values.verticalRelation);
+    vertical.SetPos(values.verticalPosition);
+  }
   put(horizontal);
   put(vertical);
   if (input.showFlySplit) put(new SwFormatFlySplit(values.flySplit));

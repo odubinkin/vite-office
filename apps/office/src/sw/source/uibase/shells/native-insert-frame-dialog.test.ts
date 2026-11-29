@@ -18,7 +18,11 @@ import { readOdtDocument } from "../../filter/xml/swxml";
 import { writeOdtDocument } from "../../filter/xml/wrtxml";
 import { SwTableNode } from "../../core/docnode/node";
 import { SwPosition } from "../../core/crsr/pam";
-import { FillFramePageItemSet, ResetFramePage } from "../../ui/frmdlg/frmpage";
+import {
+  ChangeFramePageAnchor,
+  FillFramePageItemSet,
+  ResetFramePage,
+} from "../../ui/frmdlg/frmpage";
 
 const command = WRITER_COMMAND_IDS.insertFrame;
 
@@ -471,6 +475,46 @@ it("retains a physical page anchor through interactive insertion, layout history
       transferred.Dispose();
     }
   } finally {
+    session.Close();
+  }
+});
+
+it("inserts a new native Frame dialog page anchor on the physical cursor page", /** Distinguishes the cursor's physical page from the document's first page. @returns Completion. */ async () => {
+  const session = createWriterDocumentSession();
+  const { view } = session;
+  const shell = view.GetWrtShell();
+  const dialogs = view.GetDialogController();
+  const disposeDevice = shell.SetFlyNavigationLayout({
+    /** There is no selected frame before insertion. @returns No frame geometry. */ GetFramePosition:
+      () => undefined,
+    /** The native insertion uses the mounted cursor's actual physical page. @returns Physical page number. */ GetPageNumber:
+      () => 2,
+    /** Reports a document cursor. @returns Device origin. */ GetCursorPosition: () => ({
+      x: 100,
+      y: 1200,
+    }),
+  });
+  try {
+    const dispatch = view.Execute(command);
+    assert(dispatch.status === "executed");
+    const pending = dialogs.GetSnapshot();
+    assert(pending?.request.kind === "frame-properties");
+    const input = pending.request.input;
+    const draft = ChangeFramePageAnchor(input, ResetFramePage(input), RndStdIds.FLY_AT_PAGE);
+    const output = input.attributes.Clone(false);
+    FillFramePageItemSet(input, draft, output);
+    expect(dialogs.Complete(pending.id, { attributes: output, anchor: draft.anchor })).toBe(true);
+    await expect(dispatch.value).resolves.toBe(true);
+    const frame = shell.GetSelectedFlyFrame();
+    assert(frame);
+    expect(frame.GetAnchor().GetAnchorId()).toBe(RndStdIds.FLY_AT_PAGE);
+    expect(frame.GetAnchor().GetPageNum()).toBe(2);
+    expect(shell.Undo()).toBe(true);
+    expect(shell.Redo()).toBe(true);
+    expect(shell.GetSelectedFlyFrame()).toBe(frame);
+    expect(frame.GetAnchor().GetPageNum()).toBe(2);
+  } finally {
+    disposeDevice();
     session.Close();
   }
 });

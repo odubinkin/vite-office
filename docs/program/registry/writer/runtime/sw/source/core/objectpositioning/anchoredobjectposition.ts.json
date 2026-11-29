@@ -24,7 +24,8 @@
         "vendor/libreoffice-reference/sw/source/core/objectpositioning/tocntntanchoredobjectposition.cxx#SwToContentAnchoredObjectPosition::CalcPosition",
         "apps/office/e2e/writer-docx-styles.spec.ts",
         "apps/office/src/sw/source/core/objectpositioning/anchoredobjectposition.test.ts",
-        "apps/office/src/sw/source/core/objectpositioning/anchoredobjectposition.test.ts#retains frame-bound center and bottom alignment"
+        "apps/office/src/sw/source/core/objectpositioning/anchoredobjectposition.test.ts#retains frame-bound center and bottom alignment",
+        "apps/office/src/sw/source/core/objectpositioning/anchoredobjectposition.test.ts#uses native physical page margin widths"
       ],
       "justification": "Uses original horizontal position arithmetic for the represented native text fly and page/paragraph references. Resolves vertical offsets for the represented paragraph and page references from the pooled fly format and physical page extents. Character and line-fragment geometry, draw-aside collision and full native alignment environment remain outside the current browser projection.",
       "knownViolations": [],

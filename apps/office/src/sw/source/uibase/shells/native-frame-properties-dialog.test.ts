@@ -138,3 +138,58 @@ it("applies geometry, protection, direction, appearance and anchor as one native
     session.Close();
   }
 });
+
+it("uses the physical frame page for native Page reanchoring, properties and deletion", /** Ports the page-anchor undo invariant to the native Writer text frame path. @returns Completion. */ async () => {
+  const session = createWriterDocumentSession();
+  const { view } = session;
+  const shell = view.GetWrtShell();
+  const doc = shell.GetDoc();
+  const position = new SwPosition(shell.GetActiveParagraph());
+  const items = new SfxItemSet(doc.GetAttrPool(), aFrameFormatSetRange);
+  const disposeDevice = shell.SetFlyNavigationLayout({
+    /** Exposes the actual frame position for native selection. @returns Device origin. */ GetFramePosition:
+      () => ({ x: 400, y: 3000 }),
+    /** Reports the one-based physical page. @returns Page number. */ GetPageNumber: () => 2,
+    /** The original frame represents the current layout selection. @returns No separate caret. */ GetCursorPosition:
+      () => undefined,
+  });
+  try {
+    const frame = MakeFlySection(doc, RndStdIds.FLY_AT_PARA, position, items);
+    expect(shell.GotoFly(frame)).toBe(true);
+    const direct = WRITER_COMMAND_IDS.anchorToPage;
+    expect(view.QueryState(direct)).toMatchObject({ enabled: true, checked: false });
+    expect(view.Execute(direct)).toMatchObject({ value: true });
+    expect(frame.GetAnchor().GetPageNum()).toBe(2);
+    expect(frame.GetAnchor().GetAnchorNode()).toBeNull();
+    expect(view.QueryState(direct)).toMatchObject({ enabled: true, checked: true });
+    expect(shell.Undo()).toBe(true);
+    expect(frame.GetAnchor().GetAnchorId()).toBe(RndStdIds.FLY_AT_PARA);
+    expect(shell.Redo()).toBe(true);
+    expect(frame.GetAnchor().GetPageNum()).toBe(2);
+
+    const dialogs = view.GetDialogController();
+    const dispatch = view.Execute(WRITER_COMMAND_IDS.frameDialog);
+    assert(dispatch.status === "executed");
+    const pending = dialogs.GetSnapshot();
+    assert(pending?.request.kind === "frame-properties");
+    const original = ResetFramePage(pending.request.input);
+    expect(original.anchor).toBe(RndStdIds.FLY_AT_PAGE);
+    FillFramePageItemSet(pending.request.input, original, items);
+    expect(items.Count()).toBe(0);
+    dialogs.Complete(pending.id, { attributes: items.Clone(), anchor: original.anchor });
+    await expect(dispatch.value).resolves.toBe(false);
+
+    expect(shell.DelRight()).toBe(true);
+    expect(doc.GetSpzFrameFormats().IsAlive(frame)).toBe(false);
+    expect(shell.Undo()).toBe(true);
+    expect(shell.GetSelectedFlyFrame()).toBe(frame);
+    expect(frame.GetAnchor().GetPageNum()).toBe(2);
+    expect(shell.Redo()).toBe(true);
+    expect(doc.GetSpzFrameFormats().IsAlive(frame)).toBe(false);
+  } finally {
+    disposeDevice();
+    items.Dispose();
+    position.Dispose();
+    session.Close();
+  }
+});

@@ -97,6 +97,7 @@
     "insertFrame": ".uno:InsertFrame",
     "insertFrameInteract": ".uno:InsertFrameInteract",
     "anchorMenu": ".uno:AnchorMenu",
+    "anchorToPage": ".uno:SetAnchorToPage",
     "anchorToParagraph": ".uno:SetAnchorToPara",
     "anchorToCharacter": ".uno:SetAnchorAtChar",
     "anchorAsCharacter": ".uno:SetAnchorToChar",
@@ -1903,6 +1904,18 @@
       "shortcuts": [],
       "slotId": 11172
     },
+    ".uno:SetAnchorToPage": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Anchor To Page",
+      "label": "Anchor To Page",
+      "placements": ["sw/sdi/swriter.sdi"],
+      "semantics": "radio",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 20350
+    },
     ".uno:SetAnchorToPara": {
       "browserOwned": false,
       "argumentSchema": [],
@@ -3313,6 +3326,11 @@
         "sw/uiconfig/swriter/popupmenu/frame.xml",
         "sw/uiconfig/swriter/popupmenu/graphic.xml"
       ]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:SetAnchorToPage",
+      "sources": ["sw/sdi/swriter.sdi"]
     },
     {
       "classification": "supported-upstream",

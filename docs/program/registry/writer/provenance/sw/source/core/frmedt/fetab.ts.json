@@ -10,7 +10,8 @@
       "SwFEShell",
       "GetMouseTabCols",
       "SetMouseTabCols",
-      "GetTabCols_"
+      "GetTabCols_",
+      "GetPhyPageNum"
     ],
     "upstreamSymbols": [
       "void SwFEShell::SetTableAttr",
@@ -54,7 +55,8 @@
       "Selects represented frame or graphic objects by native physical direction and same-height rescan.",
       "Checks selected native object removal admission before entering fly history.",
       "The selected-fly SetFlyFrameAttr route applies Writer orientation and Wrap items as one document notification transaction.",
-      "Resolves represented native content anchors from the selected fly device position and applies the registered fly attribute command."
+      "Resolves represented native content anchors from the selected fly device position and applies the registered fly attribute command.",
+      "Resolves the actual physical page of the selected fly or model cursor for a page anchor."
     ],
     "omittedResponsibilities": [
       "Full native item-format,complex-table,frame-cache and UI lifecycle parity remains unverified."
@@ -344,6 +346,10 @@
         {
           "path": "apps/office/src/sw/source/core/frmedt/fetab.ts",
           "marker": "SetFlyFrameAnchor"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/shells/native-frame-properties-dialog.test.ts",
+          "marker": "uses the physical frame page for native Page reanchoring"
         }
       ],
       "upstream": [
@@ -562,6 +568,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/frmedt/fefly1.cxx",
           "marker": "sw_ChkAndSetNewAnchor"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/frmedt/fews.cxx",
+          "marker": "SwFEShell::GetPhyPageNum"
         }
       ]
     },

@@ -16,7 +16,8 @@
     "preservedResponsibilities": [
       "Uses original horizontal position arithmetic for the represented native text fly and page/paragraph references.",
       "Resolves vertical offsets for the represented paragraph and page references from the pooled fly format and physical page extents.",
-      "Retains the original fixed-anchor or through-wrap admission for frame-bound vertical alignment."
+      "Retains the original fixed-anchor or through-wrap admission for frame-bound vertical alignment.",
+      "Positions page-bound frames in the original page margins and mirrors the side on even pages."
     ],
     "omittedResponsibilities": [
       "Character and line-fragment geometry, draw-aside collision and full native alignment environment remain outside the current browser projection."
@@ -42,6 +43,10 @@
         {
           "path": "apps/office/src/sw/source/core/objectpositioning/anchoredobjectposition.test.ts",
           "marker": "retains frame-bound center and bottom alignment"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/objectpositioning/anchoredobjectposition.test.ts",
+          "marker": "uses native physical page margin widths"
         }
       ],
       "upstream": [
@@ -56,6 +61,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/objectpositioning/tolayoutanchoredobjectposition.cxx",
           "marker": "SwToLayoutAnchoredObjectPosition::CalcPosition"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/objectpositioning/anchoredobjectposition.cxx",
+          "marker": "text::RelOrientation::PAGE_LEFT"
         }
       ]
     }

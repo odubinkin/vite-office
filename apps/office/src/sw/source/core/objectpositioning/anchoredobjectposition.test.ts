@@ -1,14 +1,15 @@
 /** @fileoverview Checks the native Writer content fly's vertical placement. */
 import { expect, it } from "vitest";
+import { HoriOrientation as H } from "../../../../offapi/com/sun/star/text/HoriOrientation";
 import { RelOrientation as R } from "../../../../offapi/com/sun/star/text/RelOrientation";
 import { VertOrientation as V } from "../../../../offapi/com/sun/star/text/VertOrientation";
 import { WrapTextMode } from "../../../../offapi/com/sun/star/text/WrapTextMode";
 import { RndStdIds } from "../../../../svx/inc/swframetypes";
 import { SwFormatAnchor } from "../../../inc/fmtanchr";
-import { SwFormatVertOrient } from "../../../inc/fmtornt";
+import { SwFormatHoriOrient, SwFormatVertOrient } from "../../../inc/fmtornt";
 import { SwFormatSurround } from "../../../inc/fmtsrnd";
 import { SwDoc } from "../doc/doc";
-import { CalcRelPosY } from "./anchoredobjectposition";
+import { CalcRelPosX, CalcRelPosY } from "./anchoredobjectposition";
 
 it("uses the actual fly item and physical page or paragraph extents for vertical alignment", /** Covers Word's negative paragraph offset, page areas, and original no-wrap bottom alignment. @returns Nothing. */ () => {
   const doc = new SwDoc();
@@ -76,6 +77,41 @@ it("retains frame-bound center and bottom alignment with either through wrap or 
     none.Dispose();
     bottom.Dispose();
     center.Dispose();
+    anchor.Dispose();
+    doc.Dispose();
+  }
+});
+
+it("uses native physical page margin widths and mirrors the reference on even pages", /** Verifies the original PAGE_LEFT and PAGE_RIGHT alignment geometry for a page fly. @returns Nothing. */ () => {
+  const doc = new SwDoc();
+  const frame = doc.MakeFlyFrameFormat("Page frame", doc.GetDfltFrameFormat());
+  const anchor = new SwFormatAnchor(RndStdIds.FLY_AT_PAGE, 2);
+  const position = new SwFormatHoriOrient(200, H.NONE, R.PAGE_LEFT, true);
+  try {
+    frame.SetFormatAttr(anchor);
+    frame.SetFormatAttr(position);
+    const page = {
+      ...doc.GetPageDesc().GetValue(),
+      width: 10000,
+      leftMargin: 1800,
+      rightMargin: 1200,
+    };
+    const env = {
+      page,
+      pageNumber: 1,
+      availableWidth: 7000,
+      paragraphLeft: 0,
+      paragraphRight: 0,
+      rightToLeft: false,
+    };
+    expect(CalcRelPosX(frame, 400, env).left).toBe(200);
+    expect(CalcRelPosX(frame, 400, { ...env, pageNumber: 2 }).left).toBe(9400);
+    position.SetRelationOrient(R.PAGE_RIGHT);
+    position.SetPosToggle(false);
+    frame.SetFormatAttr(position);
+    expect(CalcRelPosX(frame, 400, env).left).toBe(9000);
+  } finally {
+    position.Dispose();
     anchor.Dispose();
     doc.Dispose();
   }

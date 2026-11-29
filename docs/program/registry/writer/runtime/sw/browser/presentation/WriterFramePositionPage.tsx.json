@@ -18,7 +18,8 @@
       "evidence": [
         "apps/office/src/sw/browser/presentation/WriterFramePositionPage.tsx#WriterFramePositionPage",
         "apps/office/src/sw/browser/presentation/WriterFramePositionPage.tsx#WriterFrameOptionsPage",
-        "apps/office/e2e/writer-frame-properties.spec.ts#edits a selected frame"
+        "apps/office/e2e/writer-frame-properties.spec.ts#edits a selected frame",
+        "apps/office/e2e/writer-frame-properties.spec.ts#Writer selects the Page anchor and page-specific geometry"
       ],
       "justification": "Presents represented native Size, Anchor, Protect, Position, and text-direction controls in the browser notebook.",
       "knownViolations": [],

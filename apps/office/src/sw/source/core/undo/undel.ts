@@ -350,8 +350,21 @@ export class SwUndoDeleteFly extends SwUndo {
     const source = GetFlyDeletionSource(this.format);
     const anchor = this.format.GetAnchor();
     const target = anchor.GetAnchorNode();
-    if (!source || !target)
-      throw new Error("Writer fly deletion requires a connected layout format.");
+    if (!source) throw new Error("Writer fly deletion requires a connected layout format.");
+    if (!target) {
+      const before = this.GetBeforeCursorState(context.GetDoc());
+      const inside = before.point.node.GetFlyFormat() === this.format;
+      const node = inside ? context.GetDoc().paragraphs[0] : before.point.node;
+      const point = node && new SwPosition(node, inside ? 0 : before.point.offset);
+      try {
+        this.removed = new SwUndoDelLayFormat(source);
+        if (point) this.SetAfterCursorPosition(point);
+      } finally {
+        before.pendingCharacterItems.Dispose();
+        point?.Dispose();
+      }
+      return;
+    }
     const offset = anchor.GetAnchorContentOffset();
     const point = new SwPosition(target, offset);
     try {

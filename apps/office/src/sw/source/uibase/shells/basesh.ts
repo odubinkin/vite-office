@@ -121,6 +121,7 @@ export class SwFlyCommandShell {
   private CreateAnchorSlots(): readonly WriterSlotHandler<unknown>[] {
     const ids = WRITER_COMMAND_IDS;
     const choices = [
+      [ids.anchorToPage, RndStdIds.FLY_AT_PAGE],
       [ids.anchorToParagraph, RndStdIds.FLY_AT_PARA],
       [ids.anchorToCharacter, RndStdIds.FLY_AT_CHAR],
       [ids.anchorAsCharacter, RndStdIds.FLY_AS_CHAR],
@@ -169,6 +170,7 @@ export class SwFlyCommandShell {
   private CanSetAnchor(type: RndStdIds): boolean {
     return (
       this.GetAnchorFormat() !== undefined &&
+      (type !== RndStdIds.FLY_AT_PAGE || this.popup === "frame") &&
       (type !== RndStdIds.FLY_AT_FLY || this.shell.IsFlyInFly() !== undefined)
     );
   }

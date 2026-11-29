@@ -449,6 +449,11 @@ export abstract class SwUndo extends SfxUndoAction<SwUndoRedoContext> {
     }
   }
 
+  /** Reconstructs the original cursor while the pre-command nodes are connected. @param document - Current native document. @returns Independent endpoint state. */
+  protected GetBeforeCursorState(document: SwDoc): SwUndoCursorState {
+    return restoreCursorRange(document, this.before as SwUndoCursorRange);
+  }
+
   /** Reconstructs the post-command cursor for compatible grouping against current nodes. @param document - Current native document. @returns Independent endpoint state. */
   protected GetAfterCursorState(document: SwDoc): SwUndoCursorState {
     return restoreCursorRange(document, this.after as SwUndoCursorRange);

@@ -9,11 +9,17 @@ import { RndStdIds as A } from "../../../svx/inc/swframetypes";
 import type { FieldUnit } from "../../../tools/inc/fldunit";
 import { SwFormatFrameSize, SwFrameSize } from "../../inc/fmtfsize";
 import { MINLAY } from "../../inc/swtypes";
-import { type SwFramePageInput, type SwFramePageValues } from "../../source/ui/frmdlg/frmpage";
+import {
+  ChangeFramePageAnchor,
+  GetPageFrameRelations,
+  type SwFramePageInput,
+  type SwFramePageValues,
+} from "../../source/ui/frmdlg/frmpage";
 
 /** Display choices indexed by native enum values. */
 type Labels = readonly (readonly [number, string])[];
 const anchors = [
+  [A.FLY_AT_PAGE, "To page"],
   [A.FLY_AT_PARA, "To paragraph"],
   [A.FLY_AT_CHAR, "To character"],
   [A.FLY_AS_CHAR, "As character"],
@@ -41,6 +47,12 @@ const vertical: Labels = [
   [V.TOP, "Top"],
   [V.CENTER, "Center"],
   [V.BOTTOM, "Bottom"],
+  [V.NONE, "From Top"],
+];
+const pageVertical: Labels = [
+  [V.TOP, "Top"],
+  [V.BOTTOM, "Bottom"],
+  [V.CENTER, "Center"],
   [V.NONE, "From Top"],
 ];
 const inlineVertical: Labels = [
@@ -79,6 +91,27 @@ export function WriterFramePositionPage({
   const id = useId();
   const inline = value.anchor === A.FLY_AS_CHAR;
   const bound = value.anchor === A.FLY_AT_FLY;
+  const page = value.anchor === A.FLY_AT_PAGE;
+  const htmlPage = page && input.wrap.htmlMode;
+  const pageHorizontal: Labels = [
+    [H.LEFT, value.mirror ? "Inside" : "Left"],
+    [H.RIGHT, value.mirror ? "Outside" : "Right"],
+    [H.CENTER, "Center"],
+    [H.NONE, value.mirror ? "From inside" : "From Left"],
+  ];
+  const pageLabels: Readonly<Record<number, string>> = {
+    [R.PAGE_FRAME]: "Entire page",
+    [R.PAGE_PRINT_AREA]: "Page text area",
+    [R.PAGE_LEFT]: value.mirror ? "Inner page border" : "Left of page text area",
+    [R.PAGE_RIGHT]: value.mirror ? "Outer page border" : "Right of page text area",
+  };
+  /** Presents only the source relations for this page axis. @param horizontalAxis - Whether the axis is horizontal. @returns Original relation labels. */
+  function pageReferences(horizontalAxis: boolean): Labels {
+    return GetPageFrameRelations(horizontalAxis, htmlPage).map(
+      /** Pairs a source ID with its corresponding native label. @param id - Native relation. @returns Labeled option. */
+      (id) => [id, pageLabels[id] as string],
+    );
+  }
   const availableRefs: Labels = bound
     ? [[R.FRAME, "Entire frame"], [R.PRINT_AREA, "Frame text area"], ...references.slice(2)]
     : references;
@@ -222,7 +255,7 @@ export function WriterFramePositionPage({
                 disabled={anchor === A.FLY_AT_FLY && !input.canAnchorToFrame}
                 onChange={
                   /** Edits the anchor category without changing the model. @returns Nothing. */
-                  () => change({ anchor })
+                  () => change(ChangeFramePageAnchor(input, value, anchor))
                 }
               />
               {label}
@@ -255,7 +288,7 @@ export function WriterFramePositionPage({
           <div className="grid grid-cols-3 gap-2">
             <FrameSelect
               label="Horizontal"
-              options={horizontal}
+              options={htmlPage ? [[H.NONE, "From Left"]] : page ? pageHorizontal : horizontal}
               value={value.horizontal}
               onChange={
                 /** Selects native horizontal alignment. @param next - Alignment. @returns Nothing. */ (
@@ -265,7 +298,7 @@ export function WriterFramePositionPage({
             />
             <FrameSelect
               label="Horizontal relative to"
-              options={availableRefs}
+              options={page ? pageReferences(true) : availableRefs}
               value={value.horizontalRelation}
               onChange={
                 /** Selects the horizontal reference. @param next - Relation. @returns Nothing. */ (
@@ -292,7 +325,15 @@ export function WriterFramePositionPage({
         <div className="grid grid-cols-3 gap-2">
           <FrameSelect
             label="Vertical"
-            options={inline ? inlineVertical : vertical}
+            options={
+              htmlPage
+                ? [[V.NONE, "From Top"]]
+                : page
+                  ? pageVertical
+                  : inline
+                    ? inlineVertical
+                    : vertical
+            }
             value={value.vertical}
             onChange={
               /** Selects native vertical alignment. @param next - Alignment. @returns Nothing. */ (
@@ -309,7 +350,9 @@ export function WriterFramePositionPage({
                     [R.CHAR, "Character"],
                     [R.TEXT_LINE, "Row"],
                   ]
-                : availableRefs
+                : page
+                  ? pageReferences(false)
+                  : availableRefs
             }
             value={value.verticalRelation}
             onChange={
@@ -333,7 +376,7 @@ export function WriterFramePositionPage({
             }
           />
         </div>
-        {!inline && (
+        {!inline && !htmlPage && (
           <label className="flex items-center gap-1">
             <input
               type="checkbox"

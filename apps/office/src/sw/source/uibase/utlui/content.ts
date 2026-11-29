@@ -833,15 +833,16 @@ export class SwContentTree {
             ? -1
             : b
               ? 1
-              : first.anchor.GetIndex() - second.anchor.GetIndex();
+              : (first.anchor ?? first.section).GetIndex() -
+                (second.anchor ?? second.section).GetIndex();
       },
     );
-    for (const { format, type, anchor } of flies) {
+    for (const { format, type, anchor, section } of flies) {
       entries.push({
         type,
         id: this.GetIdentity(format),
         title: format.GetName(),
-        node: anchor,
+        node: anchor ?? section,
         offset: format.GetAnchor().GetAnchorContentOffset(),
         fly: format,
       });

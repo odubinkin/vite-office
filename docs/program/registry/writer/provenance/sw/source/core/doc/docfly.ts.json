@@ -16,7 +16,8 @@
       "Enumerates connected Writer text frames and graphics from the original fly formats and their content sections.",
       "Applies the existing registered frame-name transition with Navigator uniqueness and modification state.",
       "Applies the native fly wrap items with original format attribute undo capture.",
-      "Applies admitted selected-fly orientation and wrap item sets using SwUndoFormatAttrHelper."
+      "Applies admitted selected-fly orientation and wrap item sets using SwUndoFormatAttrHelper.",
+      "Includes an explicitly page-anchored text fly with its actual section and no text anchor."
     ],
     "omittedResponsibilities": [
       "OLE objects, shape-owned text boxes and anchors outside the represented Writer layout are outside this navigation slice."
@@ -46,6 +47,10 @@
         {
           "path": "apps/office/src/sw/source/uibase/shells/native-frame-wrap.test.ts",
           "marker": "dispatches native wrap for the selected image"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/shells/native-frame-properties-dialog.test.ts",
+          "marker": "uses the physical frame page for native Page reanchoring"
         }
       ],
       "upstream": [
@@ -60,6 +65,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/doc/docfly.cxx",
           "marker": "SwDoc::SetFlyFrameAttr"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/qa/extras/uiwriter/uiwriter8.cxx",
+          "marker": "AtPageTextBoxCrash"
         }
       ]
     }

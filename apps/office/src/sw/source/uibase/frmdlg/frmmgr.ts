@@ -36,6 +36,7 @@ type FrameShell = Pick<
   | "GetDoc"
   | "GetDocShell"
   | "GetLayout"
+  | "GetPhyPageNum"
   | "GetTableSel"
   | "GetViewOptions"
   | "IsTableMode"
@@ -123,10 +124,10 @@ export function createInsertFrameSlot(
       if (!selection) return false;
       const { node, start } = selection;
       const doc = shell.GetDoc();
-      const pageName = shell.GetLayout().FindPageDescriptorAt(node, start);
-      const page = (
-        (pageName ? doc.FindPageDesc(pageName) : undefined) ?? doc.GetPageDesc()
-      ).GetValue();
+      const physicalPage = shell.GetPhyPageNum();
+      const page =
+        shell.GetLayout().GetFormattedPages()[physicalPage - 1]?.descriptor ??
+        doc.GetPageDesc().GetValue();
       const htmlMode = doc.GetDocumentSettingManager().get("HTML_MODE");
       const parent = doc
         .getIDocumentStylePoolAccess()
@@ -177,6 +178,7 @@ export function createInsertFrameSlot(
             selection,
             attributes,
             args.AnchorType ?? RndStdIds.FLY_AT_PARA,
+            args.AnchorType === RndStdIds.FLY_AT_PAGE ? physicalPage || 1 : undefined,
           );
         }
         attributes.Put(size);
@@ -211,7 +213,13 @@ export function createInsertFrameSlot(
             )
               return false;
             attributes.PutSet(result.attributes);
-            return insertFrame(shell, current, attributes, result.anchor);
+            return insertFrame(
+              shell,
+              current,
+              attributes,
+              result.anchor,
+              result.anchor === RndStdIds.FLY_AT_PAGE ? shell.GetPhyPageNum() || 1 : undefined,
+            );
           } finally {
             result.attributes.Dispose();
           }

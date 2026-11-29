@@ -382,3 +382,51 @@ test("Writer keeps the pinned page-bound frame in place after body relayout", /*
   await expect(body.last()).toContainText("foo");
   await expect.poll(pageRelativeBounds).toEqual(before);
 });
+
+test("Writer selects the Page anchor and page-specific geometry in the Frame dialog", /** Exercises the real insert dialog, selected properties and pinned popup placement. @param fixtures - Browser fixtures. @param fixtures.page - Chromium editor. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/writer");
+  await openInsertFrame(page);
+  const dialog = page.getByRole("dialog", { name: "Frame", exact: true });
+  await dialog.getByRole("radio", { name: "To page", exact: true }).check();
+  const horizontal = dialog.getByRole("combobox", { name: "Horizontal relative to", exact: true });
+  const vertical = dialog.getByRole("combobox", { name: "Vertical relative to", exact: true });
+  await expect(horizontal.locator("option")).toHaveText([
+    "Left of page text area",
+    "Right of page text area",
+    "Entire page",
+    "Page text area",
+  ]);
+  await expect(vertical.locator("option")).toHaveText(["Entire page", "Page text area"]);
+  await horizontal.selectOption({ label: "Page text area" });
+  await dialog.getByRole("button", { name: "OK", exact: true }).click();
+  const frame = page.locator("[data-writer-fly-frame]");
+  await expect(frame).toHaveAttribute("data-writer-fly-anchor-page", "1");
+  const name = await frame.getAttribute("data-writer-fly-frame");
+
+  await page.keyboard.press("F5");
+  const navigator = page.getByRole("dialog", { name: "Navigator", exact: true });
+  await navigator.getByRole("treeitem", { name: name ?? "", exact: true }).dblclick();
+  await expect(frame).toHaveAttribute("data-writer-object-selected", "");
+  await page.keyboard.press("Shift+F10");
+  const context = page.getByRole("menu", { name: "Writer context menu" });
+  const anchor = context.getByRole("menuitem", { name: "Anchor", exact: true });
+  await anchor.focus();
+  await anchor.press("ArrowRight");
+  await expect(
+    page.getByRole("menuitemradio", { name: "To Paragraph", exact: true }),
+  ).toBeVisible();
+  await expect(page.getByRole("menuitemradio", { name: "To Page", exact: true })).toHaveCount(0);
+  await page.keyboard.press("ArrowLeft");
+  await context.getByRole("menuitem", { name: /^Properties/ }).click();
+  await expect(dialog.getByRole("radio", { name: "To page", exact: true })).toBeChecked();
+  await expect(horizontal.locator("option:checked")).toHaveText("Page text area");
+  await dialog.getByRole("radio", { name: "To paragraph", exact: true }).check();
+  await dialog.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(frame).not.toHaveAttribute("data-writer-fly-anchor-page", "1");
+  await expect(frame).toHaveAttribute("data-writer-fly-anchor", /\d+/);
+  const toolbar = page.getByRole("toolbar", { name: "Writer standard toolbar" });
+  await toolbar.getByRole("button", { name: "Undo", exact: true }).click();
+  await expect(frame).toHaveAttribute("data-writer-fly-anchor-page", "1");
+});

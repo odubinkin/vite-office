@@ -6,7 +6,7 @@ import { RES_ANCHOR } from "../../../inc/hintids";
 import { SwUndoFormatAttrHelper } from "../undo/unattr";
 import type { SwDoc } from "./doc";
 import { SwFlyFrameFormat } from "../layout/atrfrm";
-import type { SwNode } from "../docnode/node";
+import type { SwNode, SwStartNode } from "../docnode/node";
 import { RndStdIds } from "../../../../svx/inc/swframetypes";
 
 /** Represents the native FlyCntType branches with implemented document and layout owners. */
@@ -16,7 +16,8 @@ export type SwNavigatorFlyType = "frame" | "graphic";
 export interface SwNavigatorFly {
   readonly format: SwFlyFrameFormat;
   readonly type: SwNavigatorFlyType;
-  readonly anchor: SwNode;
+  readonly anchor: SwNode | null;
+  readonly section: SwStartNode;
 }
 
 /** Enumerates connected represented fly formats, classifying graphic content from its section. @param document - Native document. @returns Original fly owners. */
@@ -29,16 +30,18 @@ export function GetFlyFrameFormats(document: SwDoc): SwNavigatorFly[] {
     const anchor = item.GetAnchorNode();
     const start = format.GetContent().GetContentIdx()?.GetNode();
     if (
-      !anchor ||
-      (!anchor.IsTextNode() &&
-        (item.GetAnchorId() !== RndStdIds.FLY_AT_FLY || anchor.FindFlyStartNode() !== anchor)) ||
+      (anchor
+        ? !anchor.IsTextNode() &&
+          (item.GetAnchorId() !== RndStdIds.FLY_AT_FLY || anchor.FindFlyStartNode() !== anchor)
+        : item.GetAnchorId() !== RndStdIds.FLY_AT_PAGE || !item.GetPageNum()) ||
       !start?.IsStartNode() ||
       nodes.indexOfOrUndefined(start) === undefined
     )
       continue;
     const first = nodes.at(start.GetIndex() + 1);
-    if (first === start.EndOfSectionNode()) continue;
-    result.push({ format, type: first.GetGrfNode() ? "graphic" : "frame", anchor });
+    const graphic = first.GetGrfNode();
+    if (first === start.EndOfSectionNode() || (!anchor && graphic)) continue;
+    result.push({ format, type: graphic ? "graphic" : "frame", anchor, section: start });
   }
   return result;
 }
