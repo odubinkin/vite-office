@@ -17,6 +17,7 @@ for (const viewport of [
     const options = sidebar.getByRole("button", { name: "More Options", exact: true });
     const close = sidebar.getByRole("button", { name: "Close Sidebar Deck", exact: true });
     const rail = sidebar.getByRole("button", { name: "Properties", exact: true });
+    const styles = sidebar.getByRole("button", { name: "Styles", exact: true });
     await title.focus();
     await title.press("Space");
     await title.press("Tab");
@@ -48,6 +49,9 @@ for (const viewport of [
     }
     for (const key of ["ArrowUp", "ArrowDown"]) {
       await rail.press(key);
+      await expect(styles).toBeFocused();
+      await expect(styles).toHaveAttribute("aria-pressed", "false");
+      await styles.press(key);
       await expect(rail).toBeFocused();
       await expect(rail).toHaveAttribute("aria-pressed", "true");
     }
