@@ -1,10 +1,11 @@
 ---
 id: "202611290511-ZPDA01"
 title: "Enforce Calc validity rules in native input completion"
-status: "DOING"
+result_summary: "Connected native interactive Calc validity rules and asynchronous input error responses."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -42,11 +43,16 @@ quality_review:
   findings:
     - "Typed values, formula results, custom candidate restoration, Stop, Warning, Information and silent rejection are verified with the real input and history owners."
     - "The direct-write slot and unaffected matrix, ODS, and grid input paths pass targeted regression coverage."
-commit: null
+commit:
+  hash: "114a948a6cbb72c9e92900bcf0ff98111ba00963"
+  message: "🧩 ZPDA01 code: validate interactive Calc input"
 comments:
   -
     author: "CODER"
     body: "Start: enforce Calc validation in interactive input and preserve the native acceptance continuation."
+  -
+    author: "CODER"
+    body: "Verified: 39 focused tests across twelve modules and all declared static and provenance checks passed."
 events:
   -
     type: "status"
@@ -61,8 +67,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "39 one-worker tests passed in twelve affected modules. Office types, scoped ESLint, Prettier and JSDoc, Calc inventory and provenance, file size, module boundaries and routing passed."
+  -
+    type: "status"
+    at: "2026-11-29T05:22:56.112Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 39 focused tests across twelve modules and all declared static and provenance checks passed."
 doc_version: 3
-doc_updated_at: "2026-11-29T05:21:19.696Z"
+doc_updated_at: "2026-11-29T05:22:56.113Z"
 doc_updated_by: "CODER"
 description: "Evaluate native validation modes for user-entered scalar and formula values at the original input cursor. Connect Stop, Warning, Information, and Reject silently to the native input completion and preserve accepted input/history semantics. Retain stored macro configuration with the existing absent browser macro execution boundary."
 sections:
