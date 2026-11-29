@@ -4,7 +4,7 @@ title: "Connect Writer frame styles to the Styles sidebar"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 7
+revision: 8
 origin:
   system: "manual"
 depends_on: []
@@ -23,6 +23,23 @@ verification:
   updated_by: "CODER"
   note: "37 targeted Writer tests, 17 shared deck tests and all 9 Chromium frame-properties cases pass. Worker/ODT preserve named frame owners. Production build and static checks pass."
   attempts: 0
+quality_review:
+  state: "pass"
+  updated_at: "2026-11-29T08:55:47.806Z"
+  updated_by: "EVALUATOR"
+  note: "The original Writer frame-style family is exposed through the Styles deck and native selected-fly application."
+  evaluated_sha: "f7345e2ccfa29a9e16e2625564c041515468b105"
+  blueprint_digest: "e2d4a7258c59d6aff53e6f8c0887bdc037d045a6ff4ce3daddd5e03c0da17693"
+  evidence_refs:
+    - ".agentplane/tasks/202611290834-4NQQ1Y/README.md"
+    - ".agentplane/tasks/202611290834-4NQQ1Y/quality/20261129-085547806-recovery-context/quality-report.json"
+    - ".agentplane/tasks/202611290834-4NQQ1Y/quality/20261129-085547806-recovery-context/evaluator-prompt.md"
+    - ".agentplane/tasks/202611290834-4NQQ1Y/quality/20261129-085547806-recovery-context/evaluator-opinion.md"
+    - ".agentplane/tasks/202611290834-4NQQ1Y/blueprint/resolved-snapshot.json"
+    - "37 targeted Writer tests; 17 shared sidebar tests; 9 Chromium frame-properties cases; production build and static checks"
+  findings:
+    - "The browser exercises the selected style, visible frame layout, Undo and Redo through ordinary activation."
+    - "Native tests verify default and custom styles, inclusive resets, original anchor markers and named style owners across Worker and ODT."
 commit: null
 comments:
   -
