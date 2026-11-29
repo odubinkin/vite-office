@@ -175,3 +175,67 @@ test("Writer converts a whole selected table to a native floating frame", /** Ex
     "Original table content",
   );
 });
+
+test("Writer draws a text frame by dragging in the original interactive Insert menu mode", /** Exercises native preview, cancellation, reverse drag and history from Chromium. @param fixtures - Browser fixtures. @param fixtures.page - Actual Chromium page. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/writer");
+  const host = page.locator("[data-writer-editing-host]");
+  const anchor = page.locator("[data-writer-page='1'] [data-writer-paragraph-id]").first();
+  await expect(anchor).toBeVisible();
+  const bounds = await anchor.boundingBox();
+  if (!bounds) throw Error("Missing original anchor bounds.");
+  const frame = host.locator("[data-writer-fly-frame]");
+  const preview = page.locator("[data-writer-frame-preview]");
+
+  /** Opens the generated native Insert Frame submenu. @param modifier - Optional primary activation modifier. @returns Completion. */
+  async function activate(modifier?: "Meta"): Promise<void> {
+    await openBrowserMenu(page, "Insert");
+    const submenu = page.getByRole("menuitem", { name: "Frame", exact: true });
+    await submenu.focus();
+    await submenu.press("ArrowRight");
+    await page
+      .getByRole("menuitem", { name: /^(Insert )?Frame Interactively$/ })
+      .click(modifier ? { modifiers: [modifier] } : {});
+    if (!modifier) await expect(host).toHaveAttribute("data-writer-insert-frame", "");
+  }
+
+  const x = bounds.x + 32;
+  const y = bounds.y + 22;
+  await activate();
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 80, y + 60, { steps: 4 });
+  await expect(preview).toHaveCSS("width", "80px");
+  await expect(frame).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(preview).toHaveCount(0);
+  await page.mouse.up();
+  await expect(host).not.toHaveAttribute("data-writer-insert-frame", "");
+  await expect(frame).toHaveCount(0);
+
+  await activate();
+  await page.mouse.move(x + 80, y + 60);
+  await page.mouse.down();
+  await page.mouse.move(x, y, { steps: 4 });
+  await expect(preview).toHaveCSS("height", "60px");
+  await page.mouse.up();
+  await expect(preview).toHaveCount(0);
+  await expect(host).not.toHaveAttribute("data-writer-insert-frame", "");
+  await expect(frame).toHaveAttribute("data-writer-object-selected", "");
+  await expect(frame).toHaveCSS("width", "80px");
+  await expect(frame).toHaveCSS("min-height", "60px");
+  const toolbar = page.getByRole("toolbar", { name: "Writer standard toolbar" });
+  await toolbar.getByRole("button", { name: "Undo", exact: true }).click();
+  await expect(frame).toHaveCount(0);
+  await toolbar.getByRole("button", { name: "Redo", exact: true }).click();
+  await expect(frame).toHaveAttribute("data-writer-object-selected", "");
+
+  await toolbar.getByRole("button", { name: "Undo", exact: true }).click();
+  await activate("Meta");
+  await expect(host).not.toHaveAttribute("data-writer-insert-frame", "");
+  await expect(frame).toHaveAttribute("data-writer-object-selected", "");
+  const defaultBounds = await frame.boundingBox();
+  expect(defaultBounds?.width).toBeCloseTo(302.4, 1);
+  expect(defaultBounds?.height).toBeCloseTo(151.2, 1);
+});

@@ -1,6 +1,8 @@
 /** @fileoverview Ports the pinned Writer Frame dialog insertion defaults and exercises native insertion history. */
 import { assert, expect, it } from "vitest";
 import { convertTwipToMm100 } from "../../../../tools/inc/UnitConversion";
+import { KEY_MOD1 } from "../../../../vcl/keycodes";
+import { WrapTextMode } from "../../../../offapi/com/sun/star/text/WrapTextMode";
 import { RndStdIds } from "../../../../svx/inc/swframetypes";
 import { createWriterDocumentSession } from "../../../browser/composition/writer-module";
 import { SwFrameSize } from "../../../inc/fmtfsize";
@@ -213,3 +215,84 @@ it.each([false, true])(
     }
   },
 );
+
+it("uses the native modifier rectangle and retains the drawn frame through Writer history", /** Checks the platform-neutral device contract for the source interactive slot. @returns Nothing. */ () => {
+  const session = createWriterDocumentSession();
+  const { view } = session;
+  const edit = view.GetEditWin();
+  const shell = view.GetWrtShell();
+  const anchor = shell.GetActiveParagraph();
+  const modes: boolean[] = [];
+  const detach = edit.BindFrameCreationDevice({
+    /** Records the mode while the browser paints creation affordances. @param active - Original edit-window mode. @returns Nothing. */
+    SetActive(active) {
+      modes.push(active);
+    },
+    /** Supplies the captured native center geometry. @param width - Requested width in twips. @param height - Requested height in twips. @returns Device position relative to its anchor. */
+    CenterFrame(width, height) {
+      expect([width, height]).toEqual([4536, 2268]);
+      return { nodeIndex: anchor.GetIndex(), x: 240, y: 320, width, height };
+    },
+  });
+  try {
+    const interactive = WRITER_COMMAND_IDS.insertFrameInteract;
+    expect(view.QueryState(interactive).enabled).toBe(true);
+    const activation = view.Execute(interactive);
+    assert(activation.status === "executed");
+    expect(activation.value).toBe(true);
+    expect(edit.IsInsFrame()).toBe(true);
+    expect(shell.GetDoc().GetUndoManager().GetUndoActionCount()).toBe(0);
+    expect(edit.EndFrameCreation()).toBe(false);
+    expect(modes).toEqual([false, true, false]);
+
+    const direct = view.Execute(interactive, { Modifier: KEY_MOD1 });
+    assert(direct.status === "executed");
+    expect(direct.value).toBe(true);
+    const frame = shell.GetSelectedFlyFrame();
+    assert(frame);
+    expect(frame.GetAnchor().GetAnchorNode()).toBe(anchor);
+    expect(frame.GetAnchor().GetAnchorId()).toBe(RndStdIds.FLY_AT_PARA);
+    expect(frame.GetFrameSize().GetWidth()).toBe(4536);
+    expect(frame.GetFrameSize().GetHeight()).toBe(2268);
+    expect(frame.GetHoriOrient().GetPos()).toBe(240);
+    expect(frame.GetVertOrient().GetPos()).toBe(320);
+    expect(frame.GetSurround().GetSurround()).toBe(WrapTextMode.PARALLEL);
+    expect(shell.Undo()).toBe(true);
+    expect(shell.Redo()).toBe(true);
+    expect(shell.GetSelectedFlyFrame()).toBe(frame);
+  } finally {
+    detach();
+    session.Close();
+  }
+});
+
+it("moves the original selected table directly when interactive insertion has a whole table", /** Checks the InsFrameMode table branch without arming a pointer drag. @returns Nothing. */ () => {
+  const session = createWriterDocumentSession();
+  const { view } = session;
+  const shell = view.GetWrtShell();
+  const doc = shell.GetDoc();
+  const table = doc.GetNodes().MakeTableNode("Original", { width: 3600 });
+  table.AddColumnWidth(3600);
+  const cell = doc.GetNodes().AppendTableRow(table, 1).GetTabBoxes()[0]?.GetParagraphs()[0];
+  assert(cell);
+  const page = doc.GetPageDesc().GetValue();
+  try {
+    shell.FocusNode(cell);
+    shell.SelTable();
+    const dispatch = view.Execute(WRITER_COMMAND_IDS.insertFrameInteract);
+    assert(dispatch.status === "executed");
+    expect(dispatch.value).toBe(true);
+    expect(view.GetEditWin().IsInsFrame()).toBe(false);
+    const frame = shell.GetSelectedFlyFrame();
+    assert(frame);
+    expect(frame.GetFrameSize().GetWidth()).toBe(page.width - page.leftMargin - page.rightMargin);
+    expect(frame.GetBox().GetLeft()).toBeUndefined();
+    const start = frame.GetContent().GetContentIdx()?.GetNode();
+    assert(start?.IsStartNode());
+    expect(doc.GetNodes().GetSectionContent(start)).toEqual([table.GetTableNode()]);
+    expect(shell.Undo()).toBe(true);
+    expect(doc.GetTables()).toEqual([table]);
+  } finally {
+    session.Close();
+  }
+});

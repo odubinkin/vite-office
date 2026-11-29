@@ -63,7 +63,11 @@ import {
   WRITER_COMMAND_IDS,
   writerMenuPlacements,
 } from "../../uiconfig/swriter/menubar/menubar-commands";
-import { presentWriterStatus, selectWriterCommandResource } from "./writer-command-presentation";
+import {
+  presentWriterStatus,
+  resolveWriterCommandArguments,
+  selectWriterCommandResource,
+} from "./writer-command-presentation";
 export { presentWriterCommandError, presentWriterStatus } from "./writer-command-presentation";
 import { WriterPlainTextEditor } from "../editor/WriterPlainTextEditor";
 import type { SwView } from "../../source/uibase/uiview/view";
@@ -477,15 +481,6 @@ export function WriterWorkbench({
     }
   }
 
-  const resolveCommandArguments = useCallback(
-    /** Resolves command arguments without reading the rendered DOM. @param commandId - Stable command identity. @returns No browser-derived arguments. */
-    function resolveWriterCommandArguments(commandId: string): undefined {
-      void commandId;
-      return undefined;
-    },
-    [],
-  );
-
   const commandSource = useMemo<BrowserCommandSource>(
     /** Exposes the active frame without changing dispatch semantics. @returns Bindings-backed command source. */
     () => createBrowserCommandSource(view.GetViewFrame()),
@@ -511,7 +506,7 @@ export function WriterWorkbench({
     dispatcher: view.GetViewFrame().GetDispatcher(),
     executeCommand: commandSource.Execute,
     isActive,
-    resolveArguments: resolveCommandArguments,
+    resolveArguments: resolveWriterCommandArguments,
   });
   const isInputEnabled =
     isActive &&
@@ -523,7 +518,7 @@ export function WriterWorkbench({
   const [onContextPopup, contextMenu] = useWriterContextMenu(
     isInputEnabled,
     commandSource,
-    resolveCommandArguments,
+    resolveWriterCommandArguments,
   );
   useEffect(
     /** Routes the active frame's direct document focus key. @returns Listener cleanup. */
@@ -610,7 +605,7 @@ export function WriterWorkbench({
           (view.GetWrtShell().GetSelectionType() & SelectionType.NumberList) !== 0 ? (
             <WriterNumObjectBar
               commandSource={commandSource}
-              resolveArguments={resolveCommandArguments}
+              resolveArguments={resolveWriterCommandArguments}
             />
           ) : undefined
         }
@@ -618,7 +613,7 @@ export function WriterWorkbench({
           currentTable === undefined ? undefined : (
             <WriterTableObjectBar
               commandSource={commandSource}
-              resolveArguments={resolveCommandArguments}
+              resolveArguments={resolveWriterCommandArguments}
             />
           )
         }
@@ -670,7 +665,7 @@ export function WriterWorkbench({
             commandSource={commandSource}
             paragraphStyleOptions={snapshot.paragraphStyleOptions}
             paragraphStyleNames={snapshot.paragraphStyleNames}
-            resolveArguments={resolveCommandArguments}
+            resolveArguments={resolveWriterCommandArguments}
           />
         }
         isPropertiesSidebarVisible={snapshot.isPropertiesSidebarVisible}
@@ -687,7 +682,7 @@ export function WriterWorkbench({
             idPrefix="writer"
             isInputEnabled={isInputEnabled}
             menus={writerMenuPlacements}
-            resolveArguments={resolveCommandArguments}
+            resolveArguments={resolveWriterCommandArguments}
           />
         }
         onDocumentTitleChange={handleDocumentTitleChange}
@@ -707,13 +702,13 @@ export function WriterWorkbench({
             }
             commandSource={commandSource}
             focusDocument={focusDocument}
-            resolveArguments={resolveCommandArguments}
+            resolveArguments={resolveWriterCommandArguments}
           />
         }
         navigator={
           <WriterNavigator
             commandSource={commandSource}
-            resolveArguments={resolveCommandArguments}
+            resolveArguments={resolveWriterCommandArguments}
             view={view}
             visible={snapshot.isNavigatorVisible && isActive}
             editingHost={editingHostRef}
@@ -777,7 +772,7 @@ export function WriterWorkbench({
               onTableMoreOptions={
                 /** Opens full table settings. @returns Nothing. */ () => setTableDialog("insert")
               }
-              resolveArguments={resolveCommandArguments}
+              resolveArguments={resolveWriterCommandArguments}
             />
           </>
         }

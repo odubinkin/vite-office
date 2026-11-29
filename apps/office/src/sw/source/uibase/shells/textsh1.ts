@@ -111,6 +111,7 @@ export interface SwTextShellTarget extends Pick<
   readonly CaptureCursorState: () => SwUndoCursorState;
   readonly GetActiveParagraph: () => SwTextNode;
   readonly GetCursor: () => import("../../core/crsr/pam").SwPaM;
+  readonly GetView: () => import("../uiview/view").SwView;
   readonly GetViewOptions: () => import("../../../inc/viewopt").SwViewOption;
   readonly IsTableMode: () => boolean;
   readonly GetDefaultFontFamily: () => string;

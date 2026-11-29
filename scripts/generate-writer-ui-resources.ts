@@ -48,7 +48,6 @@ const specs: readonly CommandSpec[] = [
   { commandUrl: ".uno:TableAlignment", browserLabel: "Table Alignment" },
   { commandUrl: ".uno:TableLeftSpace", browserLabel: "Table Left Spacing" },
   { commandUrl: ".uno:TableRightSpace", browserLabel: "Table Right Spacing" },
-
   { commandUrl: ".uno:CenterPara", semantics: "radio" },
   { commandUrl: ".uno:JustifyPara", semantics: "radio" },
   { commandUrl: ".uno:StartPara", semantics: "radio" },
@@ -163,6 +162,7 @@ const specs: readonly CommandSpec[] = [
   { commandUrl: ".uno:WrapContour", semantics: "check", popupLabelProperty: "ContextLabel" },
   { commandUrl: ".uno:WrapAnchorOnly", semantics: "check" },
   { commandUrl: ".uno:TextWrap", showsDialog: true },
+  { commandUrl: ".uno:InsertFrameInteract", popupLabelProperty: "ContextLabel" },
   { commandUrl: ".uno:InsertFrame", showsDialog: true },
   { commandUrl: ".uno:UnfloatFrame" },
   { commandUrl: ".uno:FrameDialog", showsDialog: true, popupLabelProperty: "ContextLabel" },
@@ -311,6 +311,7 @@ const commandAliases = {
   frameDialog: ".uno:FrameDialog",
   unfloatFrame: ".uno:UnfloatFrame",
   insertFrame: ".uno:InsertFrame",
+  insertFrameInteract: ".uno:InsertFrameInteract",
   anchorMenu: ".uno:AnchorMenu",
   anchorToParagraph: ".uno:SetAnchorToPara",
   anchorToCharacter: ".uno:SetAnchorAtChar",
@@ -480,6 +481,7 @@ const commandCapabilities: Readonly<Record<string, `CAP-${string}`>> = {
   ".uno:FrameDialog": "CAP-0112",
   ".uno:UnfloatFrame": "CAP-0112",
   ".uno:InsertFrame": "CAP-0112",
+  ".uno:InsertFrameInteract": "CAP-0112",
   ".uno:AnchorMenu": "CAP-0112",
   ".uno:SetAnchorToPara": "CAP-0112",
   ".uno:SetAnchorAtChar": "CAP-0112",
@@ -523,12 +525,10 @@ const commandCapabilities: Readonly<Record<string, `CAP-${string}`>> = {
   ".uno:SetMinimalRowHeight": "CAP-0137",
   ".uno:SetOptimalRowHeight": "CAP-0137",
   ".uno:DistributeRows": "CAP-0137",
-
   ".uno:Undo": "CAP-0102",
   ".uno:StyleApply?Style:string=Standard&FamilyName:string=ParagraphStyles": "CAP-0112",
   ".uno:StyleApply?Style:string=Heading%201&FamilyName:string=ParagraphStyles": "CAP-0112",
 };
-
 const inventoryAliasNames = [
   "alignCenter",
   "alignJustify",

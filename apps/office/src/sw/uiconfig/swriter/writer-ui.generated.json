@@ -95,6 +95,7 @@
     "frameDialog": ".uno:FrameDialog",
     "unfloatFrame": ".uno:UnfloatFrame",
     "insertFrame": ".uno:InsertFrame",
+    "insertFrameInteract": ".uno:InsertFrameInteract",
     "anchorMenu": ".uno:AnchorMenu",
     "anchorToParagraph": ".uno:SetAnchorToPara",
     "anchorToCharacter": ".uno:SetAnchorAtChar",
@@ -1831,6 +1832,19 @@
       "shortcuts": [],
       "slotId": 20203
     },
+    ".uno:InsertFrameInteract": {
+      "browserOwned": false,
+      "argumentSchema": ["Columns:SfxUInt16Item", "Modifier:SfxUInt16Item"],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Insert Frame Interactively",
+      "label": "Insert Frame Interactively",
+      "popupLabel": "Frame Interactively",
+      "placements": ["sw/uiconfig/swriter/menubar/menubar.xml"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 20333
+    },
     ".uno:InsertFrame": {
       "browserOwned": false,
       "argumentSchema": ["AnchorType:SfxUInt16Item", "Pos:SfxPointItem", "Size:SvxSizeItem"],
@@ -3266,6 +3280,11 @@
     {
       "classification": "supported-upstream",
       "commandUrl": ".uno:TextWrap",
+      "sources": ["sw/uiconfig/swriter/menubar/menubar.xml"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:InsertFrameInteract",
       "sources": ["sw/uiconfig/swriter/menubar/menubar.xml"]
     },
     {
@@ -4829,14 +4848,6 @@
       "context": [".uno:InsertMenu"],
       "entryKind": "command",
       "sourceUrl": ".uno:DrawText",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:InsertMenu", ".uno:InsertFrameMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:InsertFrameInteract",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
     },
@@ -9066,7 +9077,10 @@
           { "commandUrl": ".uno:InsertAnnotation", "kind": "command", "visible": true },
           {
             "id": ".uno:InsertFrameMenu",
-            "items": [{ "commandUrl": ".uno:InsertFrame", "kind": "command", "visible": true }],
+            "items": [
+              { "commandUrl": ".uno:InsertFrameInteract", "kind": "command", "visible": true },
+              { "commandUrl": ".uno:InsertFrame", "kind": "command", "visible": true }
+            ],
             "kind": "menu",
             "label": "Frame"
           },
@@ -10526,12 +10540,6 @@
         "context": [".uno:InsertMenu"],
         "entryKind": "command",
         "sourceUrl": ".uno:DrawText"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:InsertMenu", ".uno:InsertFrameMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:InsertFrameInteract"
       },
       {
         "classification": "X",

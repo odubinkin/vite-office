@@ -838,9 +838,12 @@ export function BindingsMenuCommand({
       className="flex w-full items-center rounded-md py-2 pr-2 pl-1 text-left text-sm text-slate-700 data-[popup-highlighted]:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-45"
       disabled={!presentation.enabled}
       onClick={
-        /** Unmounts the popup and restores focus before dispatching this command. @returns Nothing. */ () => {
+        /** Forwards activation modifiers, then restores document focus before dispatch. @param event - Menu activation. @returns Nothing. */ (
+          event,
+        ) => {
+          const arguments_ = resolveArguments(item.commandId, event);
           flushSync(closeMenu);
-          commandSource.Execute(item.commandId, resolveArguments(item.commandId));
+          commandSource.Execute(item.commandId, arguments_);
         }
       }
       role={role}

@@ -1,0 +1,31 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "status": "local-only",
+    "localPath": "apps/office/src/sw/browser/editor/browser-writer-frame-creation.ts",
+    "rationale": "Projects the original Writer frame creation rectangle and paragraph anchor through native browser mouse coordinates and paint.",
+    "responsibilities": [
+      "Captures and paints the transient creation rectangle without mutating Writer before the release.",
+      "Resolves existing mounted paragraph anchors and window geometry to the native edit-window placement contract."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Projects the original Writer frame creation rectangle and paragraph anchor through native browser mouse coordinates and paint."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/browser/editor/browser-writer-frame-creation.ts",
+          "marker": "BrowserWriterFrameCreation"
+        },
+        {
+          "path": "apps/office/e2e/writer-frame-properties.spec.ts",
+          "marker": "Writer draws a text frame by dragging"
+        }
+      ],
+      "upstream": []
+    }
+  }
+}

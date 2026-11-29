@@ -6,7 +6,8 @@
     "status": "mapped",
     "localPath": "apps/office/src/sw/source/uibase/frmdlg/frmmgr.ts",
     "localSymbols": [
-      "createInsertFrameSlot"
+      "createInsertFrameSlot",
+      "createInsertFrameInteractSlot"
     ],
     "upstreamPath": "sw/source/uibase/frmdlg/frmmgr.cxx",
     "upstreamSymbols": [
@@ -16,7 +17,8 @@
     "preservedResponsibilities": [
       "Initializes the new text frame from the pooled Frame style and the native 20 mm by 5 mm minimum size.",
       "Dispatches InsertFrame with the shared native Frame dialog or its typed anchor, position and size arguments, then hands the accepted item set to the Writer history transaction.",
-      "Uses the complete native table selection to inherit frame size and clear outer borders before the table moves."
+      "Uses the complete native table selection to inherit frame size and clear outer borders before the table moves.",
+      "Dispatches native interactive creation, the modifier-sized rectangle, and the complete table branch using original frame attributes and Writer undo."
     ],
     "omittedResponsibilities": [
       "Partial table selection, multi-node and multi-range transfers, page anchors, interactive drag insertion, captioning and graphic/OLE branches.",
@@ -39,6 +41,10 @@
         {
           "path": "apps/office/src/sw/source/uibase/shells/native-insert-frame-dialog.test.ts",
           "marker": "moves the whole selected table"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/shells/native-insert-frame-dialog.test.ts",
+          "marker": "uses the native modifier rectangle"
         }
       ],
       "upstream": [
@@ -77,6 +83,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/qa/uitest/ui/frmdlg/frmdlg.py",
           "marker": "test_insert_floating_table"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/uiview/view2.cxx",
+          "marker": "SwView::InsFrameMode"
         }
       ]
     }

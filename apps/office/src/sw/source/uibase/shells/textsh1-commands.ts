@@ -1,5 +1,5 @@
 /** @fileoverview Keeps native textsh1 command registration under the mandatory source-size limit. */
-import { createInsertFrameSlot } from "../frmdlg/frmmgr";
+import { createInsertFrameSlot, createInsertFrameInteractSlot } from "../frmdlg/frmmgr";
 import { createWriterHistorySlots } from "./basesh";
 import { SfxBoolItem } from "../../../../svl/inc/eitem";
 import { SwNumRuleItem } from "../../core/para/paratr";
@@ -447,6 +447,7 @@ export function createWriterTextCommandRegistry(
       id: WRITER_COMMAND_IDS.insertBreak,
     },
     createInsertFrameSlot(editShell, dialogController),
+    createInsertFrameInteractSlot(editShell),
     {
       capabilityId: "CAP-0112",
       /** Inserts the upstream direct page break without opening the break dialog. @returns Whether inserted. */

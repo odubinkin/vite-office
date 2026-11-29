@@ -28,7 +28,10 @@ export interface BrowserCommandSource {
 /** Common properties consumed by generic Writer command presenters. */
 export interface BrowserCommandSurfaceProps {
   readonly commandSource: BrowserCommandSource;
-  readonly resolveArguments: (commandUrl: string) => unknown;
+  readonly resolveArguments: (
+    commandUrl: string,
+    modifiers?: Readonly<Pick<MouseEvent, "ctrlKey" | "metaKey">>,
+  ) => unknown;
 }
 
 /** Adapts one active Sfx frame without adding presentation-owned command semantics. @param frame - Active frame. @returns Stable command source. */

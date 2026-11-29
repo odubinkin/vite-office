@@ -1,4 +1,6 @@
 /** @fileoverview Supplies the new text fly attributes and InsertFrame text-shell command. */
+import { KEY_MOD1 } from "../../../../vcl/keycodes";
+import { WrapTextMode } from "../../../../offapi/com/sun/star/text/WrapTextMode";
 import { SvxBoxItem } from "../../../../editeng/source/items/frmitems";
 import { Length, toTwips } from "../../../../o3tl/inc/unit_conversion";
 import { HoriOrientation } from "../../../../offapi/com/sun/star/text/HoriOrientation";
@@ -9,6 +11,7 @@ import { RndStdIds } from "../../../../svx/inc/swframetypes";
 import { SwFormatAnchor } from "../../../inc/fmtanchr";
 import { SwFormatFrameSize, SwFrameSize } from "../../../inc/fmtfsize";
 import { SwFormatHoriOrient, SwFormatVertOrient } from "../../../inc/fmtornt";
+import { SwFormatSurround } from "../../../inc/fmtsrnd";
 import { RES_BOX } from "../../../inc/hintids";
 import { SwPoolFormatId } from "../../../inc/poolfmt";
 import { MINFLY } from "../../../inc/swtypes";
@@ -21,6 +24,7 @@ import type { SwTextNode } from "../../core/txtnode/ndtxt";
 import { SwUndoInsLayFormat } from "../../core/undo/unins";
 import { CreateFramePageInputFromSet } from "../../ui/frmdlg/frmpage";
 import type { WriterDialogController } from "../dialog/writer-dialog-controller";
+import type { SwDrawnFramePlacement } from "../docvw/edtwin";
 import type { SwTextShellTarget } from "../shells/textsh1";
 
 /** Editing-shell surface used by the original new-frame command. */
@@ -244,18 +248,102 @@ function insertFrame(
       return false;
   }
   attributes.Put(new SwFormatAnchor(type), true);
-  const action = new SwUndoInsLayFormat(
-    selection.node,
-    selection.start,
-    selection.end - selection.start,
-    type,
-    shell.CaptureCursorState(),
-    selection.table,
-  );
-  return shell.ApplyAction(
-    action,
-    false,
-    /** Executes new-frame allocation within the ordinary Writer mutation transaction. @param context - Native history context. @returns Nothing. */
-    (context) => action.Insert(context, attributes),
-  );
+  const before = shell.CaptureCursorState();
+  try {
+    const action = new SwUndoInsLayFormat(
+      selection.node,
+      selection.start,
+      selection.end - selection.start,
+      type,
+      before,
+      selection.table,
+    );
+    return shell.ApplyAction(
+      action,
+      false,
+      /** Executes new-frame allocation within the ordinary Writer mutation transaction. @param context - Native history context. @returns Nothing. */
+      (context) => action.Insert(context, attributes),
+    );
+  } finally {
+    before.pendingCharacterItems.Dispose();
+  }
+}
+
+/** Creates the native draw result directly in the selected paragraph's anchor space. @param shell - Active editing shell. @param placement - Native twip rectangle relative to its anchor. @returns Whether a text frame was created. */
+export function InsertDrawnFrame(shell: FrameShell, placement: SwDrawnFramePlacement): boolean {
+  if (shell.GetViewOptions().IsReadonly()) return false;
+  const doc = shell.GetDoc();
+  const node = doc.GetNodes().entries()[placement.nodeIndex]?.GetTextNode();
+  if (!node || isInProtectedTable(node) || node.GetFlyFormat()?.GetProtect().IsContentProtected())
+    return false;
+  const parent = doc.getIDocumentStylePoolAccess().GetFrameFormatFromPool(SwPoolFormatId.FRM_FRAME);
+  if (!parent) return false;
+  const style = parent.GetAttrSet();
+  const attributes = new SfxItemSet(doc.GetAttrPool(), style.GetRanges(), style);
+  try {
+    attributes.Put(
+      new SwFormatFrameSize(
+        SwFrameSize.Minimum,
+        Math.max(MINFLY, placement.width),
+        Math.max(MINFLY, placement.height),
+      ),
+      true,
+    );
+    attributes.Put(
+      new SwFormatHoriOrient(placement.x, HoriOrientation.NONE, RelOrientation.FRAME),
+      true,
+    );
+    attributes.Put(
+      new SwFormatVertOrient(placement.y, VertOrientation.NONE, RelOrientation.FRAME),
+      true,
+    );
+    attributes.Put(new SwFormatSurround(WrapTextMode.PARALLEL), true);
+    return insertFrame(shell, { node, start: 0, end: 0 }, attributes, RndStdIds.FLY_AT_PARA);
+  } finally {
+    attributes.Dispose();
+  }
+}
+
+/** Binds the source InsertFrameInteract slot to the edit-window creation mode. @param shell - Active text shell. @returns Writer command slot. */
+export function createInsertFrameInteractSlot(
+  shell: FrameShell & Pick<SwTextShellTarget, "GetView">,
+): WriterSlotHandler<unknown> {
+  return {
+    id: WRITER_COMMAND_IDS.insertFrameInteract,
+    capabilityId: "CAP-0112",
+    /** Reads source command availability. @returns Whether the document is writable. */
+    isEnabled: () => !shell.GetViewOptions().IsReadonly(),
+    /** Starts native drag mode or executes the immediate frame branches. @param _context - Bound command owner. @param request - Native Columns and Modifier items. @returns Whether the command ran. */
+    execute: (_context, request) => {
+      if (shell.GetViewOptions().IsReadonly()) return false;
+      const args = getWriterCommandArguments<{ Columns?: number; Modifier?: number }>(request);
+      if ((args?.Columns ?? 1) > 1) return false;
+      const window = shell.GetView().GetEditWin();
+      if (args?.Modifier === KEY_MOD1) return window.InsFrame(true);
+      const selection = getFrameSelection(shell);
+      if (!selection?.table) return window.InsFrame();
+      const doc = shell.GetDoc();
+      const pageStyle = shell.GetLayout().FindPageDescriptorAt(selection.node, 0);
+      const page = (
+        (pageStyle ? doc.FindPageDesc(pageStyle) : undefined) ?? doc.GetPageDesc()
+      ).GetValue();
+      const parent = doc
+        .getIDocumentStylePoolAccess()
+        .GetFrameFormatFromPool(SwPoolFormatId.FRM_FRAME);
+      if (!parent) return false;
+      const style = parent.GetAttrSet();
+      const items = new SfxItemSet(doc.GetAttrPool(), style.GetRanges(), style);
+      const size = selection.table.GetTable().GetFrameFormat().GetFrameSize().Clone();
+      size.SetWidth(Math.max(MINFLY, page.width - page.leftMargin - page.rightMargin));
+      size.SetHeight(Math.max(MINFLY, size.GetHeight()));
+      try {
+        items.Put(size);
+        items.Put(new SvxBoxItem(RES_BOX), true);
+        return insertFrame(shell, selection, items, RndStdIds.FLY_AT_PARA);
+      } finally {
+        size.Dispose();
+        items.Dispose();
+      }
+    },
+  };
 }

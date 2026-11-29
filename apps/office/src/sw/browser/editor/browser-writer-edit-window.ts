@@ -1,5 +1,6 @@
 /** @fileoverview Implements the single browser/DOM adapter for Writer's platform-neutral SwEditWin. */
 
+import { BrowserWriterFrameCreation } from "./browser-writer-frame-creation";
 import type React from "react";
 
 import type { SwEditWin, SwEditWindowSelection } from "../../source/uibase/docvw/edtwin";
@@ -50,6 +51,7 @@ export class BrowserWriterEditWindow {
   private readonly pointerSelection: BrowserWriterPointerSelectionController;
   private suppressNextCommittedInput = false;
   private root: HTMLElement | undefined;
+  private frameCreation: BrowserWriterFrameCreation | undefined;
   private tableCapture = false;
   private tableFrames = new Map<HTMLTableElement, SwTabFrame>();
   private tableBorderGuide: HTMLDivElement | undefined;
@@ -91,6 +93,9 @@ export class BrowserWriterEditWindow {
   /** Installs native event subscriptions not represented faithfully by React synthetic events. @param root - Editing host. @returns Cleanup callback. */
   public Subscribe(root: HTMLElement): () => void {
     this.root = root;
+    const frameCreation = new BrowserWriterFrameCreation(root, this.editWindow);
+    this.frameCreation = frameCreation;
+    const detachFrameCreation = this.editWindow.BindFrameCreationDevice(frameCreation);
     const handleBeforeInput =
       /** Routes one cancelable pre-mutation input event. @param event - Native input event. @returns Nothing. */ (
         event: Event,
@@ -99,6 +104,10 @@ export class BrowserWriterEditWindow {
     const move =
       /** Delivers captured table drags outside the editing host. @param event - Device event. @returns Nothing. */
       (event: MouseEvent): void => {
+        if (frameCreation.MouseMove(event)) {
+          event.preventDefault();
+          return;
+        }
         if (!this.tableCapture) return;
         this.MeasureTableFrames();
         this.editWindow.MouseMove({ x: event.clientX, y: event.clientY });
@@ -108,15 +117,30 @@ export class BrowserWriterEditWindow {
     const up =
       /** Accepts the final native mouse position and releases browser capture. @param event - Device release. @returns Nothing. */
       (event: MouseEvent): void => {
+        if (frameCreation.MouseUp(event)) {
+          event.preventDefault();
+          return;
+        }
         if (this.tableCapture) event.preventDefault();
         this.EndTableCapture(false, { x: event.clientX, y: event.clientY });
       };
     const cancel =
       /** Discards a preview when platform focus is lost. @returns Nothing. */
-      (): void => this.EndTableCapture(true);
+      (): void => {
+        this.editWindow.StopInsFrame();
+        this.EndTableCapture(true);
+      };
     const key =
       /** Gives native border tracking priority over document editing and shortcuts. @param event - Platform key. @returns Nothing. */
       (event: KeyboardEvent): void => {
+        if (this.editWindow.IsInsFrame()) {
+          this.editWindow.StopInsFrame();
+          if (event.key === "Escape") {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+          }
+          return;
+        }
         if (this.editWindow.GetTableBorderDragPosition() === undefined) return;
         event.preventDefault();
         event.stopImmediatePropagation();
@@ -126,7 +150,7 @@ export class BrowserWriterEditWindow {
     const click =
       /** Suppresses the release-generated click that would refocus text after a border gesture. @param event - Native click. @returns Nothing. */
       (event: MouseEvent): void => {
-        if (!this.suppressBorderClick) return;
+        if (!frameCreation.ConsumeClick() && !this.suppressBorderClick) return;
         this.suppressBorderClick = false;
         event.preventDefault();
         event.stopImmediatePropagation();
@@ -141,7 +165,7 @@ export class BrowserWriterEditWindow {
         selection,
       ) => {
         if (!root.contains(this.environment.document.activeElement)) return;
-        if (!this.tableCapture) this.ApplySelection(selection);
+        if (!this.tableCapture && !this.editWindow.IsInsFrame()) this.ApplySelection(selection);
       },
     );
     return /** Removes native edit-window subscriptions. @returns Nothing. */ () => {
@@ -153,6 +177,8 @@ export class BrowserWriterEditWindow {
       root.removeEventListener("click", click, true);
       cancel();
       this.suppressBorderClick = false;
+      detachFrameCreation();
+      this.frameCreation = undefined;
       this.root = undefined;
       this.editWindow.SetTableMouseFrames([]);
       for (const frame of this.tableFrames.values()) frame.DestroyImpl();
@@ -493,6 +519,11 @@ export class BrowserWriterEditWindow {
     /** Starts pointer selection stabilization. @param event - React mouse event. @returns Nothing. */ (
       event: React.MouseEvent<HTMLElement>,
     ): void => {
+      if (this.frameCreation?.MouseDown(event.nativeEvent)) {
+        this.FocusHost(event.currentTarget);
+        event.preventDefault();
+        return;
+      }
       const marker =
         event.target instanceof Element
           ? event.target.closest<HTMLElement>("[data-writer-list-marker]")
@@ -550,7 +581,7 @@ export class BrowserWriterEditWindow {
     /** Extends pointer selection stabilization. @param event - React mouse event. @returns Nothing. */ (
       event: React.MouseEvent<HTMLElement>,
     ): void => {
-      if (this.tableCapture) return;
+      if (this.tableCapture || this.editWindow.IsInsFrame()) return;
       this.MeasureTableFrames();
       this.editWindow.changeMousePointer({ x: event.clientX, y: event.clientY });
       event.currentTarget.style.cursor = browserPointerStyle(this.editWindow.GetPointer());

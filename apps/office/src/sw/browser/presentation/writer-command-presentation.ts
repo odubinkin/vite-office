@@ -1,5 +1,6 @@
 /** @fileoverview Projects pinned Writer command resources through browser localization. */
 
+import { KEY_MOD1 } from "../../../vcl/keycodes";
 import type { CommandFailure } from "../../../sfx2/source/control/dispatch";
 import type { SwView } from "../../source/uibase/uiview/view";
 import type { WriterViewSnapshot } from "./writer-view-projection";
@@ -156,4 +157,17 @@ export function presentWriterCommandError(
   }
   /* istanbul ignore next -- an attached SwView dispatcher contains only the exhaustively mapped Writer commands above. */
   return failure.error;
+}
+
+/** Resolves native modifier items carried by an interactive frame command. @param commandId - Original slot identity. @param modifiers - Browser activation keys, if any. @returns Optional native request payload. */
+export function resolveWriterCommandArguments(
+  commandId: string,
+  modifiers?: Readonly<Pick<MouseEvent, "ctrlKey" | "metaKey">>,
+): Readonly<{ Modifier: number }> | undefined {
+  if (
+    commandId === WRITER_COMMAND_IDS.insertFrameInteract &&
+    (modifiers?.ctrlKey || modifiers?.metaKey)
+  )
+    return { Modifier: KEY_MOD1 };
+  return undefined;
 }
