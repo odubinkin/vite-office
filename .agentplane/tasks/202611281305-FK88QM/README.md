@@ -1,10 +1,10 @@
 ---
 id: "202611281305-FK88QM"
 title: "Integrate November 28 Writer and Calc branch updates"
-status: "BLOCKED"
+status: "DONE"
 priority: "high"
 owner: "CODER"
-revision: 20
+revision: 21
 origin:
   system: "manual"
 depends_on: []
@@ -22,7 +22,9 @@ verification:
   updated_by: "CODER"
   note: "Full eight-part Office Istanbul campaign: 2391 files, 34607 tests, all 27 earlier failure cases passed in focused instrumented rechecks. Merged coverage is 94.19 statements, 89.88 branches, 96.16 functions and 95.41 lines against the existing 100 percent requirement. 1133 incomplete source files are unchanged from pre-merge main. Inventory passed 131 tests and 100 percent across all metrics. Full Chromium recorded 682 of 693, with all 11 failures and one additional clipboard case passing on the rebuilt app."
   attempts: 2
-commit: null
+commit:
+  hash: "d6ee51fccbc1a220344a0c38f50bcd0d2b9b263e"
+  message: "🧩 FK88QM task: Record global coverage blocker after Writer and Calc verification"
 comments:
   -
     author: "CODER"
@@ -30,6 +32,9 @@ comments:
   -
     author: "CODER"
     body: "Blocked: Office coverage remains below the required 100 percent across all four metrics. The complete merged report identifies 1133 incompletely covered source files outside the integration diff. Main publication and reverse branch merges require green verification and remain pending."
+  -
+    author: "CODER"
+    body: "Closed at the user's request. Local integration and focused test fixes are preserved. Full Office coverage remains below 100%; final main publication and reverse merges were not performed."
 events:
   -
     type: "status"
@@ -57,8 +62,15 @@ events:
     from: "DOING"
     to: "BLOCKED"
     note: "Blocked: Office coverage remains below the required 100 percent across all four metrics. The complete merged report identifies 1133 incompletely covered source files outside the integration diff. Main publication and reverse branch merges require green verification and remain pending."
+  -
+    type: "status"
+    at: "2026-11-29T15:41:28.060Z"
+    author: "CODER"
+    from: "BLOCKED"
+    to: "DONE"
+    note: "Closed at the user's request. Local integration and focused test fixes are preserved. Full Office coverage remains below 100%; final main publication and reverse merges were not performed."
 doc_version: 3
-doc_updated_at: "2026-11-29T15:35:21.983Z"
+doc_updated_at: "2026-11-29T15:41:28.060Z"
 doc_updated_by: "CODER"
 description: "Publish current feature heads, merge both into main, resolve conflicts with targeted checks, repair failures found by full verification, document suspected upstream issues and merge verified main back into both published feature branches."
 sections:
