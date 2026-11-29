@@ -1,10 +1,11 @@
 ---
 id: "202611290657-9DY1D8"
 title: "Paginate Writer floating tables with the native split item"
-status: "DOING"
+result_summary: "Connected native floating table splitting to Writer page layout and browser editing."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on:
@@ -42,11 +43,16 @@ quality_review:
     - "43 targeted Writer cases, 8 Chromium cases, production build and static gates."
   findings:
     - "The core preserves original table and fly identity and can find the physical page of each original data row. Browser verifies ordinary table regressions and the floating enable/disable path."
-commit: null
+commit:
+  hash: "d49f256b2c446904a9cd42d989d8beda5b86588b"
+  message: "🧩 9DY1D8 code: Paginate native Writer floating tables"
 comments:
   -
     author: "CODER"
     body: "Start: continue direct-mode task in current checkout."
+  -
+    author: "CODER"
+    body: "Verified: native floating table row continuations use the original Fly Split item, editable rows and repeated headlines. 43 Writer and 8 Chromium cases passed."
 events:
   -
     type: "status"
@@ -61,8 +67,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "43 focused Writer and 8 Chromium cases passed. Production build, scoped lint and formatting, provenance, boundaries, file size, JSDoc and policy routing passed."
+  -
+    type: "status"
+    at: "2026-11-29T07:06:37.486Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: native floating table row continuations use the original Fly Split item, editable rows and repeated headlines. 43 Writer and 8 Chromium cases passed."
 doc_version: 3
-doc_updated_at: "2026-11-29T07:05:18.284Z"
+doc_updated_at: "2026-11-29T07:06:37.487Z"
 doc_updated_by: "CODER"
 description: "Connect body-anchored single-table frame split to native table rows and Writer page layout. Paint editable master and continuation occurrences, preserve source table ownership and repeated headers, and verify enable/disable in Writer and Chromium."
 sections:
