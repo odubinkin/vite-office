@@ -1,10 +1,11 @@
 ---
 id: "202611290525-CH1VHQ"
 title: "Connect Calc Detective invalid-data circles and removal"
-status: "DOING"
+result_summary: "Connected Calc Detective invalid-cell circles, their worksheet history, and persistence through ODS and Worker transfer."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -42,11 +43,16 @@ quality_review:
   findings:
     - "Active-sheet scan, covered-cell limit, grid projection and the tdf138134 recalculation behavior are verified with the actual model."
     - "Drawing-only cells survive Worker and ODS transfer. Native removal history restores and replays circle snapshots."
-commit: null
+commit:
+  hash: "93dc64bc452982724f71198dcaafa5c3c47f261d"
+  message: "🧩 CH1VHQ code: connect Calc Detective validity circles"
 comments:
   -
     author: "CODER"
     body: "Start: connect Calc Detective invalid data circles and their worksheet ownership."
+  -
+    author: "CODER"
+    body: "Verified: 25 focused tests in ten affected modules and all declared static and provenance checks passed."
 events:
   -
     type: "status"
@@ -61,8 +67,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "25 one-worker tests passed in ten affected modules. Office types, scoped ESLint, formatting and JSDoc, Calc inventory and provenance, file size, module boundaries and routing passed."
+  -
+    type: "status"
+    at: "2026-11-29T05:37:08.554Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 25 focused tests in ten affected modules and all declared static and provenance checks passed."
 doc_version: 3
-doc_updated_at: "2026-11-29T05:35:45.964Z"
+doc_updated_at: "2026-11-29T05:37:08.555Z"
 doc_updated_by: "CODER"
 description: "Connect native ShowInvalid and ClearArrows for represented validation circles. Retain worksheet ownership and original validation scan, merged-cell and overflow behavior, native undo, formula and scalar refresh, ODS highlighted ranges and browser Worker transfer."
 sections:
