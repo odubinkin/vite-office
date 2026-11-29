@@ -4,7 +4,7 @@ title: "Connect Calc Validity rule dialog and marked-cell application"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 5
+revision: 6
 origin:
   system: "manual"
 depends_on: []
@@ -37,7 +37,7 @@ events:
     to: "DOING"
     note: "Start: expose native Calc validation rule authoring through the existing selected-cell attributes."
 doc_version: 3
-doc_updated_at: "2026-11-29T05:00:14.238Z"
+doc_updated_at: "2026-11-29T05:08:41.662Z"
 doc_updated_by: "CODER"
 description: "Expose native Validity and Current Validation commands, original Criteria, Input Help and Error Alert pages, range picking, document-owned rule definitions, and native undoable application on the marked cells. Keep entry alert execution in its distinct input-handler scope."
 sections:
@@ -59,7 +59,11 @@ sections:
   Rollback Plan: |-
     - Revert task-related commit(s).
     - Re-run required checks to confirm rollback safety.
-  Findings: ""
+  Findings: |-
+    - **Command:** Office Vitest using the pinned-vendor Calc config and `--maxWorkers=1`. **Result:** pass. **Evidence:** 15 tests in six affected modules. **Scope:** Validity menu and context requests, Criteria transforms, original worksheet source picker, input help and error settings, Apply/Cancel, marked cells, Undo/Redo, ODS reopen, existing validation list, shared reference picker and protection.
+    - **Command:** `npm run typecheck --workspace @vite-office/office -- --singleThreaded`, scoped ESLint, Prettier and JSDoc, Calc inventory and source provenance, `npm run check:dependencies`, `npm run check:file-size`, and AgentPlane routing. **Result:** pass. **Scope:** changed code, registry ownership and repository boundaries.
+    - **Source finding:** CALC-900 records native time wraparound comparison on normalized operand text.
+    - **Boundary:** Runtime error prompts and macro execution are separate input-handler mechanics. Macro references can be retained as text. The grid picker works on the active sheet through the shared browser reference-dialog owner, and cross-sheet formulas can be entered in Source.
 id_source: "generated"
 ---
 ## Summary
@@ -94,3 +98,8 @@ Run Office typecheck, scoped lint, format and JSDoc, Calc inventory and provenan
 - Re-run required checks to confirm rollback safety.
 
 ## Findings
+
+- **Command:** Office Vitest using the pinned-vendor Calc config and `--maxWorkers=1`. **Result:** pass. **Evidence:** 15 tests in six affected modules. **Scope:** Validity menu and context requests, Criteria transforms, original worksheet source picker, input help and error settings, Apply/Cancel, marked cells, Undo/Redo, ODS reopen, existing validation list, shared reference picker and protection.
+- **Command:** `npm run typecheck --workspace @vite-office/office -- --singleThreaded`, scoped ESLint, Prettier and JSDoc, Calc inventory and source provenance, `npm run check:dependencies`, `npm run check:file-size`, and AgentPlane routing. **Result:** pass. **Scope:** changed code, registry ownership and repository boundaries.
+- **Source finding:** CALC-900 records native time wraparound comparison on normalized operand text.
+- **Boundary:** Runtime error prompts and macro execution are separate input-handler mechanics. Macro references can be retained as text. The grid picker works on the active sheet through the shared browser reference-dialog owner, and cross-sheet formulas can be entered in Source.

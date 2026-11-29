@@ -1,0 +1,34 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/dbgui/validate.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "cell-validation",
+    "capabilityIds": [
+      "CAP-e250e4c4-51c8-49b3-8a70-17c6014842d1"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/dbgui/validate.ts",
+        "apps/office/src/sc/source/ui/dbgui/validate.test.ts"
+      ],
+      "justification": "Loads and applies the native Criteria and message values with the original formula position.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScValidationDlg"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/ui/dbgui/validate.cxx",
+      "upstreamSymbols": [
+        "ScTPValidationValue::FillItemSet"
+      ]
+    }
+  }
+}

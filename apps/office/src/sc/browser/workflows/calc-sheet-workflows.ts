@@ -48,6 +48,7 @@ import {
 } from "../../sdi/scalc";
 import { calcMergeCommands } from "../../sdi/cellsh";
 import { CalcPageStyleWorkflow, calcPageStyleSlots } from "./calc-page-style-workflow";
+import { CalcValidationWorkflow, createValidationSlots } from "./calc-validation-workflow";
 import { CalcConditionalWorkflows, conditionalFormatCommands } from "./calc-conditional-workflows";
 import {
   FormatNameReference,
@@ -101,6 +102,7 @@ export class CalcSheetWorkflows {
   readonly options: CalcOptionsWorkflow;
   readonly clipboard: CalcClipboardWorkflow;
   readonly labelRanges: CalcLabelRangeWorkflow;
+  readonly validation: CalcValidationWorkflow;
   readonly merge: CalcMergeWorkflow;
   readonly protection: CalcSheetProtectionWorkflow;
   readonly dialogs = new SfxDialogController<CalcGoToSheetRequest, string>();
@@ -159,10 +161,16 @@ export class CalcSheetWorkflows {
     );
     this.conditionals = new CalcConditionalWorkflows(controller);
     this.labelRanges = new CalcLabelRangeWorkflow(this.controller);
+    this.validation = new CalcValidationWorkflow(
+      controller,
+      /** Shares validity dialog admission with the other sheet dialogs. @returns Availability. */ () =>
+        !this.HasSheetDialog(),
+    );
     this.shell = createSfxShell(
       this,
       new SfxInterface<CalcSheetWorkflows>([
         createCellFormatSlot(),
+        ...createValidationSlots(),
         ...calcMergeCommands.map(
           /** Registers one original merge or split cell command. @param entry - Merge command metadata and operation. @returns Browser slot definition. */ ({
             id,
@@ -721,6 +729,7 @@ export class CalcSheetWorkflows {
       this.namePasteDialogs.GetSnapshot() ||
       this.nameDialogs.GetSnapshot() ||
       this.labelRanges.dialogs.GetSnapshot() ||
+      this.validation.dialogs.GetSnapshot() ||
       this.clipboard.dialogs.GetSnapshot() ||
       this.merge.dialogs.GetSnapshot() ||
       this.protection.IsOpen() ||
@@ -948,6 +957,7 @@ export class CalcSheetWorkflows {
     this.protection.Close();
     this.conditionals.Close();
     this.labelRanges.Close();
+    this.validation.Close();
     this.managing = undefined;
     this.creatingNames?.abort();
     const createNames = this.createNamesDialogs.GetSnapshot();

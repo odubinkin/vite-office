@@ -14,12 +14,14 @@
       "EnterBlock",
       "EnterAutoSum",
       "InsertPageBreak",
-      "DeletePageBreak"
+      "DeletePageBreak",
+      "ApplySelectionPattern"
     ],
     "upstreamSymbols": [
       "GetSelectionPattern",
       "ShrinkToDataArea",
-      "ScViewFunc::DeleteContents"
+      "ScViewFunc::DeleteContents",
+      "ScViewFunc::ApplyAttr"
     ],
     "preservedResponsibilities": [
       "Task89YNKC connects native grow/shrink slots11042/11043, complete typed font-height requests and shared SvxScriptSetItem to real script-specific selection patterns, attribute history, ODS and browser glyph spans. Native mixed/default/invalid states, unsigned growth/signed shrink limits, metadata reset, identical-format history, disjoint marks and whole-sheet data-area query clipping are retained. Default formatobjectbar Grow/Shrink placements remain hidden as upstream. Existing Writer font/menu/toolbar controls and primary-save/open/no-recovery deviations remain. Native rich edit, filtered/alternate sheet views, device text metrics, full pool-cache/border services and complete application parity are not claimed.",
@@ -35,7 +37,8 @@
       "ApplyPatternLines now captures original native Undo-mode snapshots with InitUndo/AddUndoTab and genuine shared resources. Existing geometry snapshots are unchanged by this consumed attribute-path migration;complete geometry history and unrelated view services are not promoted to parity.",
       "Native default-content PasteFromClip/EnterBlock/EnterAutoSum now use one genuine clipboard formula,original context/store cloning,actual marks,CONTENT/ATTRIB/NOCAPTIONS normalization,real Undo documents,merge refresh,row-height and shared Sfx list/paste history. No repeated EnterData fill,formula reparse,alternate workbook or fake provider is used. Current active normal-sheet enabled-Undo profile preserves source defaults;cut,multi-range paste,positive matrix/merged-source unmerge,filtered paste,nondefault arithmetic/link/transpose/insert,rich input,drawings/UNO/OLE and dialog families remain explicit unavailable boundaries. Source single-cell multi-mark fallback is implemented. Native first-used-sheet HasClipFilteredRows uses actual compressed segments,including all-filtered one-cell ranges that dimension differences cannot detect. Numeric compatibility retains actual General formatter and canonical cached run application;native pure IsCompatible includes same-type equality,so the redundant side-effect-free caller equality test is erased without changing results. Pattern formatter/context overloads admit original default-language branch;nondefault language conversion stays unported. Native ErrorMessage uses pinned resolved English resources and the active browser host for real EndPointer/error presentation,including document replacement;no VCL/gettext service is simulated. Existing SetAllFormulasDirty/getCellAttributeHelper bodies partition unchanged for strict source-size gates. Native rectangular references,styles,Undo/Redo,ODS reopen,full-axis empty content and actual Chromium/Worker execution are tested. Task76 final verification and task74 visible availability/UI acceptance remain pending;no complete parity claim.",
       "Checks the existing native input operation and sends the resolved protection message to the view host.",
-      "Uses the original cursor default and explicit optional position for native page break changes."
+      "Uses the original cursor default and explicit optional position for native page break changes.",
+      "Applies the validity attribute through the existing marked or cursor operation."
     ],
     "omittedResponsibilities": [
       "Full native services and device/widget parity remain unported; shared item ownership uses existing JS lifetime rules."
@@ -77,6 +80,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-page-breaks.test.tsx",
           "marker": "inserts and removes the manual breaks"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfunc.ts",
+          "marker": "ApplySelectionPattern"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-validity-dialog.test.tsx",
+          "marker": "creates literal validation for the marked cells and retains its messages through Undo and ODS"
         }
       ],
       "upstream": [
@@ -91,6 +102,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx",
           "marker": "ScViewFunc::InsertPageBreak"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfunc.cxx",
+          "marker": "ScViewFunc::ApplyAttr"
         }
       ]
     }

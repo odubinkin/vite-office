@@ -87,7 +87,9 @@ export function CalcWorkbench({
   const optionsDialog = useCalcDialog(sheetWorkflows.options.dialogs);
   const pasteText = useCalcDialog(sheetWorkflows.clipboard.dialogs);
   const labelRanges = useCalcDialog(sheetWorkflows.labelRanges.dialogs);
-  const referenceDialog = printDialog ?? condEditor ?? nameDialog ?? nameManager ?? labelRanges;
+  const validity = useCalcDialog(sheetWorkflows.validation.dialogs);
+  const referenceDialog =
+    printDialog ?? condEditor ?? nameDialog ?? nameManager ?? labelRanges ?? validity;
   const printInput = useRef<ScPrintReferenceInput>(null);
   const [referenceSelection, setReferenceSelection] = useState<{
     owner: object;
@@ -969,6 +971,7 @@ export function CalcWorkbench({
           namePaste,
           createNames,
           labelRanges,
+          validity,
           optionsDialog,
           pasteText,
           printDialog,

@@ -8651,3 +8651,12 @@ disallows them. A literal list therefore cannot offer an empty item even
 when an equivalent reference list can. Calc preserves both paths.
 [Validation list collection](../../vendor/libreoffice-reference/sc/source/core/data/validat.cxx)
 [Grid list filter](../../vendor/libreoffice-reference/sc/source/ui/view/gridwin.cxx)
+
+## CALC-900: Validity time wraparound compares normalized operand text
+
+The pinned Validity dialog converts recognized time values to decimal strings
+and compares those strings with `compareTo` when deciding whether to swap
+the endpoints and invert Between or Not Between. This comparison also runs
+if an endpoint is a formula or the formatter leaves the input unchanged.
+Calc retains the original text comparison in the dialog result conversion.
+[Validity result handling](../../vendor/libreoffice-reference/sc/source/ui/view/cellsh2.cxx)

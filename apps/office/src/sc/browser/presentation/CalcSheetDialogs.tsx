@@ -1,4 +1,5 @@
 /** @fileoverview Browser hosts for sheet-workflow modal requests. */
+import { ScValidationDlg } from "./dbgui/ScValidationDlg";
 import { ScAttrDlg } from "./attrdlg/ScAttrDlg";
 import { ScImportAsciiDlg } from "./ScImportAsciiDlg";
 import { ScPasteConfirmationDlg } from "./ScPasteConfirmationDlg";
@@ -43,6 +44,7 @@ interface CalcSheetDialogsProps {
   readonly nameManager: ReturnType<CalcSheetWorkflows["nameManagerDialogs"]["GetSnapshot"]>;
   readonly createNames: ReturnType<CalcSheetWorkflows["createNamesDialogs"]["GetSnapshot"]>;
   readonly namePaste: ReturnType<CalcSheetWorkflows["namePasteDialogs"]["GetSnapshot"]>;
+  readonly validity: ReturnType<CalcSheetWorkflows["validation"]["dialogs"]["GetSnapshot"]>;
   readonly labelRanges: ReturnType<CalcSheetWorkflows["labelRanges"]["dialogs"]["GetSnapshot"]>;
   readonly printDialog: ReturnType<CalcSheetWorkflows["printDialogs"]["GetSnapshot"]>;
   readonly pasteText: ReturnType<CalcSheetWorkflows["clipboard"]["dialogs"]["GetSnapshot"]>;
@@ -70,6 +72,7 @@ export function CalcSheetDialogs({
   namePaste,
   createNames,
   labelRanges,
+  validity,
   optionsDialog,
   pasteText,
   printDialog,
@@ -78,6 +81,27 @@ export function CalcSheetDialogs({
 }: CalcSheetDialogsProps): React.JSX.Element {
   return (
     <>
+      {validity && (
+        <ScValidationDlg
+          key={validity.id}
+          model={validity.request}
+          referenceInput={referenceInput}
+          onReference={
+            /** Updates the grid reference for the active validation request. @param range - Picked range. @returns Nothing. */ (
+              range,
+            ) => onReference(validity, range)
+          }
+          onCancel={
+            /** Cancels the validity dialog. @returns Whether the request was open. */ () =>
+              sheetWorkflows.validation.dialogs.Cancel(validity.id)
+          }
+          onSubmit={
+            /** Applies accepted validation items. @param result - Draft values. @returns Whether the request was open. */ (
+              result,
+            ) => sheetWorkflows.validation.dialogs.Complete(validity.id, result)
+          }
+        />
+      )}
       {protectionDialog && (
         <ScProtectSheetDialog
           key={protectionDialog.id}

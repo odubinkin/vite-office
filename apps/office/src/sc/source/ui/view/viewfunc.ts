@@ -1,7 +1,14 @@
 /** @fileoverview Consumed native ScViewFunc selection formatting,frame operations and explicit sheet geometry;device/rich-edit/alternate-view services remain unported. */
 import * as numberFormat from "./viewfunc.numformat";
 import { PasteFromClip } from "./viewfun3";
-import { EnterBlock, EnterAutoSum, HideTable, ShowTable, SetPrintRanges } from "./viewfun2";
+import {
+  EnterBlock,
+  EnterAutoSum,
+  HideTable,
+  ShowTable,
+  SetPrintRanges,
+  SetValidation,
+} from "./viewfun2";
 import type { ScModule } from "../../../inc/scmod";
 import type { ScTableProtection } from "../../core/data/tabprotection";
 import type { ScDocumentPool } from "../../core/data/docpool";
@@ -424,6 +431,7 @@ export class ScViewFunc extends ScTabView {
     inner.SetMinDist(false);
     return [outer, inner];
   }
+  SetValidation = SetValidation;
   SetNumberFormat = numberFormat.SetNumberFormat;
   SetNumFmtByStr = numberFormat.SetNumFmtByStr;
   ChangeNumFmtDecimals = numberFormat.ChangeNumFmtDecimals;
