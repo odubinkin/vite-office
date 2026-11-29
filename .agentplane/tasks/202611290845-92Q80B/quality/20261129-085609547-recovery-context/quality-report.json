@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202611290845-92Q80B",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-11-29T08:56:09.547Z",
+  "verdict": "pass",
+  "summary": "Calc renders the native date filter hierarchy and uses the persisted typed date condition in worksheet queries.",
+  "evaluated_sha": "8b47fb5143272f5775315b91b2766160bea2f646",
+  "blueprint_digest": "606158e4450882947c2a1082330aaed57dfa3d4444b17252dbbccc5a050d21e6",
+  "findings": [
+    "Verified localized date search, custom null date, parent checkbox semantics, distinct date-time leaves, date edits, Undo and ODS persistence."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202611290845-92Q80B/README.md",
+    "49 affected Calc tests in 8 files and completed static, type, Calc inventory and source provenance checks"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
