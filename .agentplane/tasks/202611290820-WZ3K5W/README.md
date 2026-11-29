@@ -1,10 +1,11 @@
 ---
 id: "202611290820-WZ3K5W"
 title: "Connect Writer frame Options naming, print visibility and content alignment"
-status: "DOING"
+result_summary: "Connected the native frame name, Print and vertical content alignment to Writer Options, including Worker and ODT transport."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -40,11 +41,16 @@ quality_review:
   findings:
     - "Authored names and collision fallback use the registered frame; attributes survive history, Worker and ODT."
     - "The Chromium suite verifies logical content alignment, explicit print visibility and canceled or committed dialog edits."
-commit: null
+commit:
+  hash: "99e12f8b16568466bfbe9577330ff0afedefdea5"
+  message: "🧩 WZ3K5W code: Connect Writer frame Options"
 comments:
   -
     author: "CODER"
     body: "Start: connect upstream text-frame options for naming, print and content alignment from model to UI and ODT."
+  -
+    author: "CODER"
+    body: "Verified: 35 focused Writer tests, 8 Chromium frame properties cases, production build and static checks pass."
 events:
   -
     type: "status"
@@ -59,8 +65,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "35 focused Writer tests and all 8 frame-properties Chromium cases pass. The pinned ODT fixture round-trips all three alignments. Production build and touched static, policy and provenance checks pass."
+  -
+    type: "status"
+    at: "2026-11-29T08:33:15.908Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 35 focused Writer tests, 8 Chromium frame properties cases, production build and static checks pass."
 doc_version: 3
-doc_updated_at: "2026-11-29T08:31:52.659Z"
+doc_updated_at: "2026-11-29T08:33:15.909Z"
 doc_updated_by: "CODER"
 description: "Add the pinned text-frame Options controls for frame name, Print and content vertical alignment. Use native fly naming and pooled attributes; connect browser layout and print, ODT, and worker transport. Verify source rename behavior and native text-frame alignment fixture."
 sections:
