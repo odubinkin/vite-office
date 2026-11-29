@@ -11,6 +11,8 @@ import { isInProtectedTable } from "../../core/crsr/trvltbl";
 import type { SwFlyFrameFormat, SwFrameFormat } from "../../core/layout/atrfrm";
 import type { SwWrtShell } from "../wrtsh/wrtsh1";
 import type { WriterDialogController } from "../dialog/writer-dialog-controller";
+import { GetUnfloatFlySource } from "../../core/undo/undobj1";
+import { SwUndoUnfloatFly } from "../../core/undo/undel";
 import { CreateFramePageInput } from "../../ui/frmdlg/frmpage";
 import { CreateWrapPageInput } from "../../ui/frmdlg/wrap";
 
@@ -230,6 +232,37 @@ export function createFramePropertiesSlot(
       } finally {
         input.attributes.Dispose();
         input.wrap.attributes.Dispose();
+      }
+    },
+  };
+}
+
+/** Binds the native selected-frame UnfloatFrame slot. @param shell - Active Writer editing shell. @returns FrameShell command. */
+export function createUnfloatFrameSlot(shell: SwWrtShell): WriterSlotHandler<unknown> {
+  /** Resolves writable native frame content and its anchor boundary. @returns A complete move source or absence. */
+  function getSource() {
+    const format = getWritableFrame(shell);
+    if (!format || format.GetProtect().IsContentProtected()) return undefined;
+    const source = GetUnfloatFlySource(format);
+    if (!source || isInProtectedTable(source.destination)) return undefined;
+    return { format, ...source };
+  }
+  return {
+    id: ids.unfloatFrame,
+    capabilityId: "CAP-0112",
+    /** Publishes whether the selected native section can be moved. @returns Slot availability. */
+    isEnabled: () => getSource() !== undefined,
+    /** Moves the original contents and removes their frame as one action. @returns Whether unfloated. */
+    execute: () => {
+      const source = getSource();
+      if (!source) return false;
+      const before = shell.CaptureCursorState();
+      try {
+        return shell.ApplyAction(
+          new SwUndoUnfloatFly(source.format, source.first, source.destination, before),
+        );
+      } finally {
+        before.pendingCharacterItems.Dispose();
       }
     },
   };

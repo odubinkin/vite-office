@@ -93,6 +93,7 @@
     "wrapAnchorOnly": ".uno:WrapAnchorOnly",
     "textWrap": ".uno:TextWrap",
     "frameDialog": ".uno:FrameDialog",
+    "unfloatFrame": ".uno:UnfloatFrame",
     "insertFrame": ".uno:InsertFrame",
     "anchorMenu": ".uno:AnchorMenu",
     "anchorToParagraph": ".uno:SetAnchorToPara",
@@ -1843,6 +1844,18 @@
       "shortcuts": [],
       "slotId": 20334
     },
+    ".uno:UnfloatFrame": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Unfloat Frame Content",
+      "label": "Unfloat Frame Content",
+      "placements": ["sw/uiconfig/swriter/popupmenu/frame.xml"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 20337
+    },
     ".uno:FrameDialog": {
       "browserOwned": false,
       "argumentSchema": [],
@@ -3259,6 +3272,11 @@
       "classification": "supported-upstream",
       "commandUrl": ".uno:InsertFrame",
       "sources": ["sw/uiconfig/swriter/menubar/menubar.xml"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:UnfloatFrame",
+      "sources": ["sw/uiconfig/swriter/popupmenu/frame.xml"]
     },
     {
       "classification": "supported-upstream",
@@ -8754,14 +8772,6 @@
       "classification": "X",
       "context": [],
       "entryKind": "command",
-      "sourceUrl": ".uno:UnfloatFrame",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/frame.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
       "sourceUrl": ".uno:Crop",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/popupmenu/graphic.xml"
@@ -9432,6 +9442,7 @@
         "label": "Align Objects"
       },
       { "kind": "separator" },
+      { "commandUrl": ".uno:UnfloatFrame", "kind": "command", "visible": true },
       { "commandUrl": ".uno:FrameDialog", "kind": "command", "visible": true }
     ],
     "popupGraphic": [
@@ -13416,12 +13427,6 @@
         "context": [],
         "entryKind": "command",
         "sourceUrl": ".uno:InsertCaptionDialog"
-      },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
-        "sourceUrl": ".uno:UnfloatFrame"
       }
     ],
     "sw/uiconfig/swriter/popupmenu/graphic.xml": [

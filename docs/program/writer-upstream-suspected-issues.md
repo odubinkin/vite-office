@@ -6719,3 +6719,24 @@ properties are absent. A frame with through wrap alone or a fixed-size parent
 alone therefore retains its authored alignment. Writer preserves that branch.
 
 - [Original frame-bound alignment condition](../../vendor/libreoffice-reference/sw/source/core/objectpositioning/tolayoutanchoredobjectposition.cxx#L67)
+
+## WRITER-037: The floating-table overlay clears the entire Undo history after unfloating
+
+Status: source-confirmed difference between the selected-frame menu command and
+the floating-table overlay button. The native crash described by the overlay
+comment was not reproduced independently.
+
+- The frame context menu dispatches `FN_UNFLOAT_FRAME` to
+  `SwFEShell::UnfloatFlyFrame`, which groups the node move and frame removal in
+  `SwUndoId::UNFLOAT_FRAME_CONTENT`. The upstream
+  `SwCoreFrmedtTest::testSplitFlyUnfloat` expects a single undo action and restores
+  the original fly and table on undo.
+- The distinct `UnfloatTableButton::ClickHdl` in
+  `sw/source/uibase/docvw/UnfloatTableButton.cxx` transfers applicable page
+  descriptor attributes and invokes the same shell action. Afterward it calls
+  `DelAllUndoObj()` whenever undo is enabled. The source comment cites crashes
+  when undoing some table node moves. Its scope includes edits that predate the
+  unfloat action.
+- This implementation preserves the context menu's grouped history. The
+  overlay button and its different history handling remain an independent
+  upstream path.

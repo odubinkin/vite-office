@@ -199,10 +199,10 @@ test("Writer continues a floating table on physical pages and joins it when Spli
   await expect(second).toHaveText("Cell2X");
 
   await page.keyboard.press("F5");
-  await page
+  const flyRow = page
     .getByRole("dialog", { name: "Navigator", exact: true })
-    .getByRole("treeitem", { name: flyName, exact: true })
-    .dblclick();
+    .getByRole("treeitem", { name: flyName, exact: true });
+  await flyRow.dblclick();
   await expect(visible.first()).toHaveAttribute("data-writer-object-selected", "");
   await page.keyboard.press("Shift+F10");
   await page
@@ -216,10 +216,34 @@ test("Writer continues a floating table on physical pages and joins it when Spli
   await dialog.getByRole("button", { name: "OK", exact: true }).click();
   await expect(visible).toHaveCount(1);
   await expect(visible.first()).toContainText("Cell2X");
-  await page
-    .getByRole("toolbar", { name: "Writer standard toolbar" })
-    .getByRole("button", { name: "Undo", exact: true })
-    .click();
+  const toolbar = page.getByRole("toolbar", { name: "Writer standard toolbar" });
+  const undo = toolbar.getByRole("button", { name: "Undo", exact: true });
+  const redo = toolbar.getByRole("button", { name: "Redo", exact: true });
+  await undo.click();
   await expect(visible).toHaveCount(3);
+  await expect(second).toHaveText("Cell2X");
+
+  await flyRow.dblclick();
+  await page.keyboard.press("Delete");
+  await expect(visible).toHaveCount(0);
+  await expect(page.getByRole("table", { name: "Floating", exact: true })).toHaveCount(0);
+  await undo.click();
+  await expect(visible).toHaveCount(3);
+  await expect(second).toHaveText("Cell2X");
+  await expect(visible.first()).toHaveAttribute("data-writer-object-selected", "");
+
+  await flyRow.dblclick();
+  await page.keyboard.press("Shift+F10");
+  await page
+    .getByRole("menu", { name: "Writer context menu" })
+    .getByRole("menuitem", { name: "Unfloat Frame Content", exact: true })
+    .click();
+  await expect(visible).toHaveCount(0);
+  await expect(second).toHaveText("Cell2X");
+  await undo.click();
+  await expect(visible).toHaveCount(3);
+  await expect(visible.first()).toHaveAttribute("data-writer-object-selected", "");
+  await redo.click();
+  await expect(visible).toHaveCount(0);
   await expect(second).toHaveText("Cell2X");
 });

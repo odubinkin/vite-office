@@ -24,6 +24,10 @@
         {
           "path": "apps/office/src/sw/source/uibase/uiview/view-navigation.test.ts",
           "marker": "renames and deletes native frames and images without replacing"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/shells/native-frame-content-history.test.ts",
+          "marker": "deletes a floating table"
         }
       ],
       "upstream": [
@@ -42,12 +46,21 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/undo/undobj1.cxx",
           "marker": "SwUndoDelLayFormat::RedoImpl"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/frmedt/fefly1.cxx",
+          "marker": "SwFEShell::UnfloatFlyFrame"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/qa/core/frmedt/frmedt.cxx",
+          "marker": "testSplitFlyUnfloat"
         }
       ]
     },
     "localPath": "apps/office/src/sw/source/core/undo/undobj1.ts",
     "localSymbols": [
-      "SwUndoDelLayFormat"
+      "SwUndoDelLayFormat",
+      "GetUnfloatFlySource"
     ],
     "omittedResponsibilities": [
       "Other floating-anchor deletion profiles, drawing anchors, nested fly content and section mark history, native layout frame selection, redlines, and complete SwNodes undo-array parity are unverified."
@@ -55,7 +68,8 @@
     "preservedResponsibilities": [
       "Retains the actual inline graphic format and moves its graphic section into Writer undo ownership, unlinks the dummy, then restores the original section and reinserts an as-character hint.",
       "For text selection deletion, retains the live floating text frame or graphic and its section when its anchor is on a completely selected middle paragraph. Undo restores the section, format, and original character or paragraph anchor.",
-      "Resolves the exact native inline marker or connected floating format for layout undo."
+      "Resolves the exact native inline marker or connected floating format for layout undo.",
+      "Validates complete table sections before retaining a fly for deletion and resolves the original structural move boundaries for the represented unfloat branch."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/core/undo/undobj1.cxx",

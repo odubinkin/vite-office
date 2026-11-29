@@ -7,7 +7,12 @@ import { createWriterInterface, type WriterSlotHandler } from "../../../sdi/swri
 import { WRITER_COMMAND_IDS } from "../../../uiconfig/swriter/menubar/menubar-commands";
 import type { SwWrtShell } from "../wrtsh/wrtsh1";
 import { isInProtectedTable } from "../../core/crsr/trvltbl";
-import { createFrameAlignmentSlots, createFramePropertiesSlot, createFrameWrapSlot } from "./frmsh";
+import {
+  createFrameAlignmentSlots,
+  createFramePropertiesSlot,
+  createFrameWrapSlot,
+  createUnfloatFrameSlot,
+} from "./frmsh";
 import type { WriterDialogController } from "../dialog/writer-dialog-controller";
 import type { SwFlyFrameFormat } from "../../core/layout/atrfrm";
 import { WrapTextMode } from "../../../../offapi/com/sun/star/text/WrapTextMode";
@@ -85,7 +90,9 @@ export class SwFlyCommandShell {
         ...createWriterHistorySlots(shell.GetTextShell()),
         ...createFrameAlignmentSlots(shell),
         createFrameWrapSlot(shell, popup, dialogs),
-        ...(popup === "frame" ? [createFramePropertiesSlot(shell, dialogs)] : []),
+        ...(popup === "frame"
+          ? [createUnfloatFrameSlot(shell), createFramePropertiesSlot(shell, dialogs)]
+          : []),
         ...this.CreateAnchorSlots(),
         ...wrapCommands.map(
           /** Binds a native Wrap command. @param id - Slot command URL. @returns Native command handler. */

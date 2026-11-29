@@ -8,7 +8,8 @@
     "localSymbols": [
       "createFrameAlignmentSlots",
       "createFrameWrapSlot",
-      "createFramePropertiesSlot"
+      "createFramePropertiesSlot",
+      "createUnfloatFrameSlot"
     ],
     "upstreamPath": "sw/source/uibase/shells/frmsh.cxx",
     "upstreamSymbols": [
@@ -18,7 +19,8 @@
     "preservedResponsibilities": [
       "Admits and applies native selected fly alignment slots with orientation-item state, anchor-dependent labels, and frame attribute undo.",
       "Opens the original Frame or Image Wrap page and applies accepted native items to the retained fly.",
-      "Applies an accepted Frame Properties item set and optional native anchor as one selected-format undo action."
+      "Applies an accepted Frame Properties item set and optional native anchor as one selected-format undo action.",
+      "Dispatches Unfloat Frame Content through the native selected-frame popup and grouped Writer history."
     ],
     "omittedResponsibilities": [
       "Other FrameShell commands, Writer/Web HTML mode, embedded Math position restrictions, and native physical vertical-writing layout."
@@ -44,6 +46,10 @@
         {
           "path": "apps/office/src/sw/source/uibase/shells/native-frame-properties-dialog.test.ts",
           "marker": "applies geometry, protection, direction, appearance and anchor"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/shells/native-frame-content-history.test.ts",
+          "marker": "unfloats the original content"
         }
       ],
       "upstream": [
@@ -62,6 +68,14 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/uibase/shells/grfsh.cxx",
           "marker": "FN_DRAW_WRAP_DLG"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/frmedt/fefly1.cxx",
+          "marker": "SwFEShell::UnfloatFlyFrame"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/qa/core/frmedt/frmedt.cxx",
+          "marker": "testSplitFlyUnfloat"
         }
       ]
     }
