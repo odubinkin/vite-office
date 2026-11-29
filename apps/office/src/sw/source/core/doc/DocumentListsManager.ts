@@ -21,14 +21,18 @@ export class DocumentListsManager {
   /** Creates the list manager. @param stateManager - Document mutation publisher. @returns Nothing. */
   public constructor(private readonly stateManager: DocumentStateManager) {}
 
-  /** Retains the actual transferred rule in native table order and updates the name index; the browser return value borrows that owner. @param rule - Transferred native owner. @returns Stored identity. */
-  public AddNumRule(rule: SwNumRule): SwNumRule {
+  /** Retains the actual transferred rule in native table order and updates the name index; the browser return value borrows that owner. @param rule - Transferred native owner. @param poolMaterialization - Whether the original pool is filling a builtin. @returns Stored identity. */
+  public AddNumRule(rule: SwNumRule, poolMaterialization = false): SwNumRule {
     if (this.numRules.length >= 65534) throw new Error("SwDoc::AddNumRule: table full.");
     this.numRules.push(rule);
     this.numRuleMap.set(rule.GetName(), rule);
     rule.SetNumRuleMap(this.numRuleMap);
     this.CreateListForListStyle(rule.GetName());
-    this.stateManager.NotifyModelChange({ kind: "numbering-changed", ruleName: rule.GetName() });
+    this.stateManager.NotifyModelChange({
+      kind: "numbering-changed",
+      ruleName: rule.GetName(),
+      ...(poolMaterialization ? { poolMaterialization: true } : {}),
+    });
     return rule;
   }
 

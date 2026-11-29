@@ -3,7 +3,7 @@
  * coordination without owning browser workflows or presentation projections.
  */
 
-import { SfxStyleFamily } from "../../../../svl/inc/style-values";
+import { SfxStyleFamily, SfxStyleSearchBits } from "../../../../svl/inc/style-values";
 import { FieldUnit } from "../../../../tools/inc/fldunit";
 import { SwModule } from "../app/swmodule";
 import {
@@ -79,6 +79,7 @@ export class SwView {
   private navigatorVisible = false;
   private sidebarDeck = { styles: false, open: true };
   private stylesFamily: SfxStyleFamily | undefined;
+  private readonly stylesFilters = new Map<SfxStyleFamily, ReadonlySet<SfxStyleSearchBits>>();
   private stylesFocusRequest = 0;
   private consumedStylesFocus = 0;
   private readonly search: SwViewSearch;
@@ -451,6 +452,17 @@ export class SwView {
   public SetStylesFamily(family: SfxStyleFamily): void {
     if (family === this.stylesFamily) return;
     this.stylesFamily = family;
+    this.Invalidate("view");
+  }
+
+  /** Retains each StyleList filter selection across deck activation. @param family - Native style family. @returns Selected search flags, or absence before the first filter change. */
+  public GetStylesFilters(family: SfxStyleFamily): ReadonlySet<SfxStyleSearchBits> | undefined {
+    return this.stylesFilters.get(family);
+  }
+
+  /** Stores the current family selection when the filters popup closes. @param family - Native style family. @param filters - Selected search flags. @returns Nothing. */
+  public SetStylesFilters(family: SfxStyleFamily, filters: ReadonlySet<SfxStyleSearchBits>): void {
+    this.stylesFilters.set(family, filters);
     this.Invalidate("view");
   }
 

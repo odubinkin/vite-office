@@ -339,3 +339,66 @@ test("edits a list template from Styles and restores focus to the list", /** Che
   await page.getByRole("button", { name: "Undo", exact: true }).click();
   await expect(marker).toHaveText("1.");
 });
+
+test("filters Styles by family and shows hidden styles using the native row commands", /** Exercises the original visibility commands and multi-choice filter popup in Chromium. @param fixtures - Browser fixtures. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/writer");
+  const editor = page.getByLabel("Writer document body", { exact: true });
+  await page.getByRole("textbox", { name: "Writer document text" }).fill("Styles");
+  await editor.press("F11");
+  const sidebar = page.getByRole("complementary", { name: "Writer styles sidebar" });
+  const list = sidebar.getByRole("listbox", { name: "Paragraph Styles" });
+  const heading = list.getByRole("option", { name: "Heading 1", exact: true });
+  const defaultStyle = list.getByRole("option", { name: "Default Paragraph Style", exact: true });
+  const menu = page.getByRole("menu", { name: "Style context menu" });
+  const filterButton = sidebar.getByRole("button", { name: "Style Filters" });
+  const all = sidebar.getByRole("checkbox", { name: "All Styles" });
+  const hidden = sidebar.getByRole("checkbox", { name: "Hidden Styles" });
+  const applied = sidebar.getByRole("checkbox", { name: "Applied Styles" });
+  const commit = sidebar.getByRole("button", { name: "OK", exact: true });
+
+  await defaultStyle.click({ button: "right" });
+  await expect(menu.getByRole("menuitem", { name: "Hide" })).toBeDisabled();
+  await page.keyboard.press("Escape");
+  await heading.click({ button: "right" });
+  await menu.getByRole("menuitem", { name: "Hide" }).click();
+  await expect(heading).toHaveCount(0);
+
+  await filterButton.press("Enter");
+  await expect(all).toBeChecked();
+  await expect(hidden).not.toBeChecked();
+  await hidden.check();
+  await all.uncheck();
+  await expect(heading).toHaveCount(0);
+  await commit.click();
+  await expect(heading).toHaveCount(1);
+  await expect(defaultStyle).toHaveCount(0);
+
+  await sidebar.getByRole("button", { name: "Properties", exact: true }).click();
+  await page.getByRole("button", { name: "Styles", exact: true }).click();
+  await expect(heading).toHaveCount(1);
+
+  await sidebar.getByRole("button", { name: "Character Styles", exact: true }).click();
+  await filterButton.click();
+  await expect(all).toBeChecked();
+  await expect(hidden).not.toBeChecked();
+  await filterButton.press("Escape");
+  await expect(all).toBeHidden();
+  await expect(filterButton).toBeFocused();
+  await sidebar.getByRole("button", { name: "Paragraph Styles", exact: true }).click();
+  await expect(heading).toHaveCount(1);
+  await heading.dblclick();
+  await expect(list).toHaveValue("Heading 1");
+
+  await filterButton.click();
+  await expect(hidden).toBeChecked();
+  await applied.check();
+  await commit.click();
+  await expect(heading).toHaveCount(1);
+  await list.press("Shift+F10");
+  await menu.getByRole("menuitem", { name: "Show" }).click();
+  await expect(heading).toHaveCount(1);
+  await list.press("Shift+F10");
+  await expect(menu.getByRole("menuitem", { name: "Hide" })).toBeDisabled();
+});

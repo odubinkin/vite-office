@@ -77,7 +77,7 @@ import { SwStartNodeType } from "../../../inc/ndtyp";
 import { RndStdIds } from "../../../../svx/inc/swframetypes";
 import { SwFlyFrameFormat } from "../../core/layout/atrfrm";
 import { isContentProtected, isInProtectedTable } from "../../core/crsr/trvltbl";
-import { findParagraphStyle } from "../app/docst";
+import { findParagraphStyle } from "../app/docstyle";
 import type { SwWrtShell } from "../wrtsh/wrtsh1";
 import type { SwPostItMgr } from "../docvw/PostItMgr";
 import { SwASCWriter } from "../../filter/ascii/wrtasc";

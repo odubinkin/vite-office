@@ -11,7 +11,8 @@
       "The titleless Styles panel uses native deck focus, restores document focus after row activation, and retains the last list mouse modifier.",
       "Named character styles use native current-attribute state and StyleApply, with document-owned names and paragraph-first family order.",
       "The Page Styles family shows the current physical page descriptor and applies the native named page item.",
-      "The list and page families open the named Edit Style action on the focused or pointer-selected row, dispatching the original Param and Family without applying the style."
+      "The list and page families open the named Edit Style action on the focused or pointer-selected row, dispatching the original Param and Family without applying the style.",
+      "The sidebar commits All, Hidden, Applied and Custom filter selections per family and dispatches native named Hide and Show requests from the row context menu."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -46,6 +47,10 @@
         {
           "path": "apps/office/e2e/writer-sidebar-deck.spec.ts",
           "marker": "edits named Page Styles with the row context menu"
+        },
+        {
+          "path": "apps/office/e2e/writer-sidebar-deck.spec.ts",
+          "marker": "filters Styles by family and shows hidden styles"
         }
       ],
       "upstream": [
@@ -72,6 +77,10 @@
         {
           "path": "vendor/libreoffice-reference/sfx2/uiconfig/ui/stylecontextmenu.ui",
           "marker": "id=\"edit\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sfx2/source/dialog/StyleList.cxx",
+          "marker": "FillFlatTreeView"
         }
       ]
     }

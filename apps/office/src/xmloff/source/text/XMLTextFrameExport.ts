@@ -1,4 +1,5 @@
 /** @fileoverview Native Writer text-frame element and graphic style export from txtparae.cxx. */
+import { exportStyleHidden } from "../style/styleexp";
 import { exportBitmapFillProperties, exportFillProperties } from "../draw/fill-properties";
 import { Converter } from "../../../sax/source/tools/converter";
 import { FillStyle } from "../../../offapi/com/sun/star/drawing/FillStyle";
@@ -40,11 +41,12 @@ function percent(value: number | undefined): string | undefined {
   return value === undefined || value === 0 ? undefined : value === 255 ? "scale" : `${value}%`;
 }
 
-/** Emits the consumed native graphic style properties. @param frame - Original properties. @param styleName - Encoded style name. @param displayName - Optional named style display label. @returns ODF graphic style. */
+/** Emits the consumed native graphic style properties. @param frame - Original properties. @param styleName - Encoded style name. @param displayName - Optional named style display label. @param hidden - Named style visibility. @returns ODF graphic style. */
 export function exportTextFrameStyle(
   frame: XMLTextFrameExportSource,
   styleName: string,
   displayName?: string,
+  hidden = false,
 ): string {
   const { style } = frame;
   const protection = style.protection;
@@ -155,7 +157,7 @@ export function exportTextFrameStyle(
     "style:display-name",
     displayName !== styleName ? displayName : undefined,
   );
-  return `<style:style style:name="${escapeXml(styleName)}" style:family="graphic"${parent}${display}>${properties}</style:style>`;
+  return `<style:style style:name="${escapeXml(styleName)}" style:family="graphic"${parent}${display}${exportStyleHidden(hidden)}>${properties}</style:style>`;
 }
 
 /** Emits the original text frame and text box with already-exported native text and tables. @param frame - Actual frame properties. @param styleName - Automatic style name. @param content - Ordered text-box XML. @returns ODF frame element. */

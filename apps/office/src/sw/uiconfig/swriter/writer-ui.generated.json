@@ -78,6 +78,8 @@
     "selectAll": ".uno:SelectAll",
     "styleApply": ".uno:StyleApply",
     "editStyle": ".uno:EditStyle",
+    "hideStyle": ".uno:HideStyle",
+    "showStyle": ".uno:ShowStyle",
     "manageStyles": ".uno:DesignerDialog",
     "styleNewByExample": ".uno:StyleNewByExample",
     "styleUpdateByExample": ".uno:StyleUpdateByExample",
@@ -1623,6 +1625,28 @@
       "showsDialog": false,
       "shortcuts": ["Ctrl+M", "Meta+M"],
       "slotId": 20469
+    },
+    ".uno:HideStyle": {
+      "browserOwned": false,
+      "argumentSchema": ["Param:SfxStringItem", "Family:SfxUInt16Item"],
+      "controlLabel": "Hide",
+      "label": "Hide",
+      "placements": ["sfx2/sdi/sfx.sdi"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 6603
+    },
+    ".uno:ShowStyle": {
+      "browserOwned": false,
+      "argumentSchema": ["Param:SfxStringItem", "Family:SfxUInt16Item"],
+      "controlLabel": "Show",
+      "label": "Show",
+      "placements": ["sfx2/sdi/sfx.sdi"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 6604
     },
     ".uno:EditStyle": {
       "browserOwned": false,
@@ -3219,6 +3243,16 @@
         "sw/uiconfig/swriter/popupmenu/text.xml",
         "sw/uiconfig/swriter/popupmenu/table.xml"
       ]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:HideStyle",
+      "sources": ["sfx2/sdi/sfx.sdi"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:ShowStyle",
+      "sources": ["sfx2/sdi/sfx.sdi"]
     },
     {
       "classification": "supported-upstream",

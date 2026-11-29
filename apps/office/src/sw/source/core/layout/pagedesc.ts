@@ -103,6 +103,7 @@ export class SwPageDesc extends BroadcastingModify {
   );
   private readonly m_NumType = new SvxNumberType();
   private m_IsLandscape = false;
+  private m_IsHidden = false;
   private m_FootnoteInfo = defaultPageFootnoteInfo;
 
   /** Reads the page-owned native footnote separator geometry. @returns Separator geometry. */
@@ -155,6 +156,7 @@ export class SwPageDesc extends BroadcastingModify {
     this.m_pFollow = typeof source === "string" ? this : source.m_pFollow;
     if (typeof source !== "string") {
       this.m_IsLandscape = source.m_IsLandscape;
+      this.m_IsHidden = source.IsHidden();
       this.SetFootnoteInfo(source.GetFootnoteInfo());
       this.SetNumType(source.GetNumType().GetNumberingType());
       this.m_eUse = source.m_eUse;
@@ -162,6 +164,32 @@ export class SwPageDesc extends BroadcastingModify {
       this.SetRegisterFormatColl(source.GetRegisterFormatColl());
     }
   }
+  /** Returns the native style visibility flag. @returns Whether hidden. */
+  public IsHidden(): boolean {
+    return this.m_IsHidden;
+  }
+
+  /** Changes visibility without replacing any of the physical page formats. @param hidden - Native flag. @returns Nothing. */
+  public SetHidden(hidden: boolean): void {
+    this.m_IsHidden = hidden;
+  }
+
+  /** Checks the physical pages attached to this descriptor. @returns Whether the live layout uses the style. */
+  public IsUsed(): boolean {
+    return (
+      this.m_Master
+        .GetDoc()
+        .getIDocumentLayoutAccess()
+        .GetCurrentLayout()
+        ?.GetFormattedPages()
+        .some(
+          /** Tests the physical page side against the style name. @param page - Formatted page. @returns Whether it uses this descriptor. */ (
+            page,
+          ) => page.descriptor.name === this.GetName(),
+        ) ?? false
+    );
+  }
+
   /** Borrows the original page numbering type. @returns Native numbering owner. */
   public GetNumType(): Readonly<SvxNumberType> {
     return this.m_NumType;

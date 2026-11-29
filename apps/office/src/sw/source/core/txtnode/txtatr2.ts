@@ -223,6 +223,11 @@ export class SwTextRuby extends SwTextAttrNesting<SwFormatRuby> {
     this.client.EndListeningAll();
   }
 
+  /** Returns the character style currently registered by the live ruby range. @returns Registered style owner. */
+  GetRegisteredIn(): SwModify | undefined {
+    return this.client.GetRegisteredIn();
+  }
+
   /** Resolves the original ruby character style independently of the base text. @returns Native style if the field has a reading. */
   GetCharFormat(): SwCharFormat | undefined {
     this.EndListeningAll();

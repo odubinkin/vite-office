@@ -871,7 +871,10 @@ export class SwUnoPropertyMapProvider {
         ]);
         break;
       case MapId.PROPERTY_MAP_CHAR_STYLE:
-        entries = SwUnoCharStylePropertyMap;
+        entries = new Map([
+          ...SwUnoCharStylePropertyMap,
+          ["Hidden", row(Command.FN_UNO_HIDDEN, "bool")],
+        ]);
         break;
       case MapId.PROPERTY_MAP_PARA_STYLE:
         entries = new Map([
@@ -892,6 +895,7 @@ export class SwUnoPropertyMapProvider {
                 ] as const,
             ),
           ["FollowStyle", row(Command.FN_UNO_FOLLOW_STYLE, "OUString")],
+          ["Hidden", row(Command.FN_UNO_HIDDEN, "bool")],
         ]);
         break;
       case MapId.PROPERTY_MAP_PAGE_STYLE:
@@ -907,6 +911,7 @@ export class SwUnoPropertyMapProvider {
           ...entries,
           ...pageStoryPropertyEntries,
           ["FollowStyle", row(Command.FN_UNO_FOLLOW_STYLE, "OUString")],
+          ["Hidden", row(Command.FN_UNO_HIDDEN, "bool")],
           ["Width", row(SID_ATTR_PAGE_SIZE, "sal_Int32", MID_SIZE_WIDTH | CONVERT_TWIPS)],
           ["Height", row(SID_ATTR_PAGE_SIZE, "sal_Int32", MID_SIZE_HEIGHT | CONVERT_TWIPS)],
           ["IsLandscape", row(SID_ATTR_PAGE, "bool", MID_PAGE_ORIENTATION)],
@@ -918,6 +923,7 @@ export class SwUnoPropertyMapProvider {
         break;
       case MapId.PROPERTY_MAP_NUM_STYLE:
         entries = new Map([
+          ["Hidden", row(Command.FN_UNO_HIDDEN, "bool")],
           [
             "NumberingRules",
             row(Command.FN_UNO_NUM_RULES, ["Reference", indexReplaceType], CONVERT_TWIPS),

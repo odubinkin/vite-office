@@ -23,9 +23,11 @@
         "vendor/libreoffice-reference/sw/source/uibase/app/docst.cxx#case SID_STYLE_FAMILY3",
         "apps/office/e2e/writer-sidebar-deck.spec.ts#opens the Styles deck from both original menus and applies paragraph and list styles",
         "apps/office/e2e/writer-sidebar-deck.spec.ts#opens and traverses the Styles panel by keyboard",
-        "vendor/libreoffice-reference/sfx2/source/dialog/StyleList.cxx#TreeListApplyHdl"
+        "vendor/libreoffice-reference/sfx2/source/dialog/StyleList.cxx#TreeListApplyHdl",
+        "apps/office/e2e/writer-sidebar-deck.spec.ts#filters Styles by family and shows hidden styles",
+        "vendor/libreoffice-reference/sfx2/source/dialog/StyleList.cxx#FillFlatTreeView"
       ],
-      "justification": "Projects the native Styles sidebar for Writer paragraph, character, frame, page and list families. Uses original family state and StyleApply dispatch, and exposes the existing paragraph by-example commands. The titleless Styles panel uses native deck focus, restores document focus after row activation, and retains the last list mouse modifier. Named character styles use native current-attribute state and StyleApply, with document-owned names and paragraph-first family order. The Page Styles family shows the current physical page descriptor and applies the native named page item. The list and page families open the named Edit Style action on the focused or pointer-selected row, dispatching the original Param and Family without applying the style.",
+      "justification": "Projects the native Styles sidebar for Writer paragraph, character, frame, page and list families. Uses original family state and StyleApply dispatch, and exposes the existing paragraph by-example commands. The titleless Styles panel uses native deck focus, restores document focus after row activation, and retains the last list mouse modifier. Named character styles use native current-attribute state and StyleApply, with document-owned names and paragraph-first family order. The Page Styles family shows the current physical page descriptor and applies the native named page item. The list and page families open the named Edit Style action on the focused or pointer-selected row, dispatching the original Param and Family without applying the style. The sidebar commits All, Hidden, Applied and Custom filter selections per family and dispatches native named Hide and Show requests from the row context menu.",
       "knownViolations": [],
       "localSymbols": [
         "WriterStylesPanel"

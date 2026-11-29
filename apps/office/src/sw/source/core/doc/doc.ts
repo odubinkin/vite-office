@@ -637,8 +637,8 @@ export class SwDoc {
   public GetTextFormatColls(): readonly SwTextFormatColl[] {
     return this.stylePoolManager.GetTextFormatColls();
   }
-  /** Native used-style overloads preserve dependent-node and numbering-client ownership checks. @param format - Paragraph collection or numbering rule. @returns Whether its native owners report use. */
-  public IsUsed(format: SwTextFormatColl | SwNumRule): boolean {
+  /** Native used-style overloads preserve live format and numbering-client ownership checks. @param format - Queried style owner. @returns Whether its native owners report use. */
+  public IsUsed(format: SwTextFormatColl | SwCharFormat | SwFrameFormat | SwNumRule): boolean {
     return IsUsed(this, format);
   }
   /** Finds a supported paragraph collection. @param id - Programmatic identity. @returns Existing collection. */
@@ -709,9 +709,9 @@ export class SwDoc {
   public UpdateNumRule(): void {
     UpdateNumRule(this);
   }
-  /** Transfers a native numbering rule into document ownership without implicit cloning. @param rule - Transferred owner. @returns Borrowed stored identity. */
-  public AddNumRule(rule: SwNumRule): SwNumRule {
-    return this.listsManager.AddNumRule(rule);
+  /** Transfers a native numbering rule into document ownership without implicit cloning. @param rule - Transferred owner. @param poolMaterialization - Whether the native pool is creating a builtin. @returns Borrowed stored identity. */
+  public AddNumRule(rule: SwNumRule, poolMaterialization = false): SwNumRule {
+    return this.listsManager.AddNumRule(rule, poolMaterialization);
   }
   /** Finds a numbering rule. @param name - Rule name. @returns Matching rule. */
   public FindNumRulePtr(name: string): SwNumRule | undefined {

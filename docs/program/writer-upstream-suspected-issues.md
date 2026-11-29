@@ -6846,3 +6846,29 @@ retains positive table offsets.
 
 - [Original table offset export](../../vendor/libreoffice-reference/sw/source/filter/xml/xmlexpit.cxx#L1017)
 - [Original compatibility rule on import](../../vendor/libreoffice-reference/sw/source/filter/xml/xmlimpit.cxx#L839)
+
+### WRITER-808 — Hiding a named style does not mark an already-owned style as modified
+
+The Writer style-sheet hide/show path updates the physical style and broadcasts
+a style-sheet modification. It creates no undo action and makes no document
+modified-state call for an already-owned style. A document opened clean can
+therefore change an exported visibility flag without a corresponding modified
+indicator. The Writer port retains this behavior. A compiled LibreOffice
+differential remains unverified.
+
+- [Original document-shell hide/show entry point](../../vendor/libreoffice-reference/sw/source/uibase/app/docst.cxx#L1246)
+- [Original style-sheet mutation and notification](../../vendor/libreoffice-reference/sw/source/uibase/app/docstyle.cxx#L705)
+- [Original export of hidden style flags](../../vendor/libreoffice-reference/xmloff/source/style/styleexp.cxx#L201)
+
+### WRITER-809 — No Character Style uses different names for application and visibility
+
+The default character format is owned as `Character style`. The style-sheet
+lookup recognizes its localized sidebar label when applying it, while the
+visibility getter and setter look up the literal style name without that alias.
+A visibility request for the sidebar label can therefore complete without
+changing the default character format. The Writer port retains this lookup.
+A compiled LibreOffice differential remains unverified.
+
+- [Original default format identity](../../vendor/libreoffice-reference/sw/source/core/doc/docnew.cxx#L124)
+- [Original alias-aware character style lookup](../../vendor/libreoffice-reference/sw/source/uibase/app/docstyle.cxx#L285)
+- [Original literal visibility lookup](../../vendor/libreoffice-reference/sw/source/uibase/app/docstyle.cxx#L716)

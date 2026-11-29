@@ -34,6 +34,8 @@ import { writeOdtDocument } from "../../filter/xml/wrtxml";
 import { readOdtDocument } from "../../filter/xml/swxml";
 import { SwView } from "../uiview/view";
 import { SwDocShell } from "./docsh";
+import { matchesStyleListFilters } from "./docstyle";
+import { SfxStyleSearchBits } from "../../../../svl/inc/style-values";
 
 const metadata = createDocument({ id: "style-owner", suiteId: "writer", title: "Styles" });
 const fixtures: SwView[] = [];
@@ -711,4 +713,59 @@ it("opens the list style by original named request and releases its input on can
   if (result.status === "executed") await result.value;
   expect(snapshot.request.template.input.Count()).toBe(0);
   expect(shell.GetActiveParagraph().GetNumRule()).toBeUndefined();
+});
+
+it.each([
+  ["Heading 1", 2],
+  ["Emphasis", 1],
+  ["Frame", 4],
+  ["Landscape", 8],
+  ["Numbering 123", 16],
+] as const)(
+  "routes the typed Hide and Show requests for %s to the same named style",
+  /** Checks native slot ownership, pool materialization and visibility filter membership. @param name - Exact UI name. @param family - Original Writer family. @returns Nothing. */ (
+    name,
+    family,
+  ) => {
+    const { owner, dispatch } = fixture();
+    const doc = owner.GetDoc();
+    const hidden = new Set([SfxStyleSearchBits.Hidden]);
+    const all = new Set([SfxStyleSearchBits.AllVisible]);
+    expect(matchesStyleListFilters(doc, family, name, all)).toBe(true);
+    expect(matchesStyleListFilters(doc, family, name, hidden)).toBe(false);
+    for (const [slot, commandId, nextHidden] of [
+      [6603, ".uno:HideStyle", true],
+      [6604, ".uno:ShowStyle", false],
+    ] as const) {
+      const request = new SfxRequest(slot, [
+        new SfxStringItem(slot, name),
+        new SfxUInt16Item(5553, family),
+      ]);
+      expect(dispatch.QuerySlot(slot)?.slot).toBe(owner.GetCommandShell().ResolveSlot(slot)?.slot);
+      expect(dispatch.ExecuteRequest(request)).toMatchObject({ commandId, status: "executed" });
+      expect(request.IsDone()).toBe(true);
+      expect(request.GetReturnValue()).toBeUndefined();
+      expect(matchesStyleListFilters(doc, family, name, hidden)).toBe(nextHidden);
+      expect(matchesStyleListFilters(doc, family, name, all)).toBe(!nextHidden);
+    }
+    expect(owner.GetDocumentState().isModified).toBe(false);
+    expect(doc.GetUndoManager().GetUndoActionCount()).toBe(0);
+  },
+);
+
+it("extends Custom Styles to include its hidden styles when both filters are selected", /** Checks that Hidden extends the selected mask without adding unrelated hidden builtin styles. @returns Nothing. */ () => {
+  const { owner } = fixture();
+  const doc = owner.GetDoc();
+  const visible = doc.MakeTextFormatColl("Visible custom", doc.GetDfltTextFormatColl());
+  const hidden = doc.MakeTextFormatColl("Hidden custom", doc.GetDfltTextFormatColl());
+  const builtin = doc.GetTextFormatColl("heading-1");
+  hidden.SetHidden(true);
+  builtin.SetHidden(true);
+  const customOnly = new Set([SfxStyleSearchBits.UserDefined]);
+  const customAndHidden = new Set([SfxStyleSearchBits.UserDefined, SfxStyleSearchBits.Hidden]);
+
+  expect(matchesStyleListFilters(doc, 2, visible.GetName(), customAndHidden)).toBe(true);
+  expect(matchesStyleListFilters(doc, 2, hidden.GetName(), customAndHidden)).toBe(true);
+  expect(matchesStyleListFilters(doc, 2, builtin.GetName(), customAndHidden)).toBe(false);
+  expect(matchesStyleListFilters(doc, 2, hidden.GetName(), customOnly)).toBe(false);
 });

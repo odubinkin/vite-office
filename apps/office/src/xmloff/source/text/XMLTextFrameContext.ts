@@ -23,6 +23,7 @@ import {
   type OdfBackgroundImage,
 } from "../style/XMLBackgroundImageContext";
 import { XMLTextPropertySetContext } from "./XMLTextPropertySetContext";
+import { importStyleHidden } from "../style/xmlstyle";
 import { importWritingDirection } from "../style/prhdlfac";
 import { importTextConstant } from "./txtprhdl";
 
@@ -121,6 +122,7 @@ export class XMLTextFrameStyleContext extends SvXMLImportContext {
   private readonly name: string;
   private readonly parent: string | undefined;
   private readonly displayName: string | undefined;
+  private readonly hidden: boolean;
 
   /** Captures source style identity and its parent. @param attrs - Style header. @param publish - Imports into the Writer style catalogue. @param automatic - Style container kind. @returns Context. */
   constructor(
@@ -130,6 +132,7 @@ export class XMLTextFrameStyleContext extends SvXMLImportContext {
       style: XMLTextFrameStyle,
       parent?: string,
       displayName?: string,
+      hidden?: boolean,
     ) => void,
     automatic = true,
   ) {
@@ -137,6 +140,7 @@ export class XMLTextFrameStyleContext extends SvXMLImportContext {
     this.name = attrs.require(T.STYLE_NAME, "graphic style");
     this.parent = attrs.get(T.STYLE_PARENT_STYLE_NAME) ?? undefined;
     this.displayName = automatic ? undefined : (attrs.get(T.STYLE_DISPLAY_NAME) ?? this.name);
+    this.hidden = !automatic && importStyleHidden(attrs);
   }
 
   /** Reads scalar graphic properties and delegates element-valued properties. @param element - Original token. @param attrs - Property attributes. @returns Property context. */
@@ -274,7 +278,7 @@ export class XMLTextFrameStyleContext extends SvXMLImportContext {
 
   /** Publishes the represented frame style. @returns Nothing. */
   public override endFastElement(): void {
-    this.publish(this.name, this.style, this.parent, this.displayName);
+    this.publish(this.name, this.style, this.parent, this.displayName, this.hidden);
   }
 }
 

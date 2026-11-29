@@ -1,4 +1,5 @@
 /** @fileoverview Common paragraph style creation/finish from prstylei.cxx and txtstyli.cxx through the original style family/property APIs. */
+import { applyStyleHidden } from "./xmlstyle";
 import type { XMLPropertySet, XMLTextModel, XMLStyle } from "../../inc/txtimp";
 import type { OdfStyleDefinition } from "../text/txtparai";
 import { applyTextImportProperties, xmlTextString } from "../text/txtprmap";
@@ -121,6 +122,7 @@ export function applyNamedParagraphStyles(
           display.dispose();
         }
       }
+      if (definition.hidden !== undefined) applyStyleHidden(style, definition.hidden);
       const { pageStyleName, ...paragraphProperties } = definition.paragraphProperties ?? {};
       if (pageStyleName !== undefined) deferPageStyle?.(style, pageStyleName);
       applyTextImportProperties(

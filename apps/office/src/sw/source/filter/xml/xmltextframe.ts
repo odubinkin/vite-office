@@ -519,6 +519,7 @@ export function exportNamedFrameStyles(
         exportTextFrame(format, [], bitmapStyles, true),
         encodeStyleName(programmatic),
         name,
+        format.IsHidden(),
       ),
     );
   }

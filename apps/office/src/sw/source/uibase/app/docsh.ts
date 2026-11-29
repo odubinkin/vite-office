@@ -19,16 +19,8 @@ import { SwFormatCharFormat } from "../../core/txtnode/fmtatr2";
 import { KEY_MOD1, KEY_SHIFT } from "../../../../vcl/keycodes";
 import type { SwView } from "../uiview/view";
 import type { SwWrtShell } from "../wrtsh/wrtsh1";
-import {
-  createWriterDocStyleInterface,
-  execStyleSheet,
-  findParagraphStyle,
-  findFrameStyle,
-  hasListStyle,
-  noListStyle,
-  updateStyle,
-  makeByExample,
-} from "./docst";
+import { createWriterDocStyleInterface, execStyleSheet, updateStyle, makeByExample } from "./docst";
+import { findParagraphStyle, findFrameStyle, hasListStyle, noListStyle } from "./docstyle";
 import {
   acquireSfxMedium,
   type SfxMedium,
@@ -783,6 +775,7 @@ function isContentMutationHint(hint: SwModelHint): boolean {
     hint.kind === "node-inserted" ||
     hint.kind === "node-removed" ||
     (hint.kind === "numbering-changed" &&
+      !hint.poolMaterialization &&
       (hint.ruleName !== undefined || hint.nodeIndex === undefined)) ||
     hint.kind === "line-number-info-changed"
   );

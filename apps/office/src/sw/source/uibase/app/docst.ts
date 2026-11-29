@@ -1,7 +1,15 @@
 /** @fileoverview Ports the supported StyleApply request boundary from pinned sw/source/uibase/app/docst.cxx. */
 import { findCharacterStyle } from "../../core/doc/docfmt";
 import { GetParagraphListStyleNames } from "../../core/doc/poolfmt-num";
-import { getListStyleItemSet, setListStyleItemSet } from "./docstyle";
+import {
+  findFrameStyle,
+  findParagraphStyle,
+  findStyleOwner,
+  getListStyleItemSet,
+  hasListStyle,
+  noCharacterStyle,
+  setListStyleItemSet,
+} from "./docstyle";
 import type { WriterListStyleTemplateRequest } from "../dialog/writer-dialog-controller";
 import { SwGetPoolIdFromName } from "../../../inc/SwGetPoolIdFromName";
 import { FindPageDescByName, GetPageStyleDisplayName } from "../../core/doc/poolfmt-page";
@@ -31,6 +39,8 @@ import type { SwDocShell } from "./docsh";
 
 import { SwUndoTextFormatCollCreate } from "../../core/undo/SwUndoFmt";
 
+const SID_STYLE_HIDE = getWriterSlotId(WRITER_COMMAND_IDS.hideStyle);
+const SID_STYLE_SHOW = getWriterSlotId(WRITER_COMMAND_IDS.showStyle);
 const SID_STYLE_EDIT = getWriterSlotId(WRITER_COMMAND_IDS.editStyle);
 const SID_STYLE_NEW = getWriterSlotId(WRITER_COMMAND_IDS.styleNewByExample);
 const SID_STYLE_UPDATE = getWriterSlotId(WRITER_COMMAND_IDS.styleUpdateByExample);
@@ -40,11 +50,6 @@ const SID_STYLE_FAMILYNAME = 5566;
 const SID_APPLY_STYLE = 6703;
 /** Original state-only CharStyle slot from sfx.sdi. */
 export const characterStyleCommand = ".uno:CharStyle";
-/** Native UI name of the default character format. */
-export const noCharacterStyle = SwStyleNameMapper.FillUIName(
-  "Standard",
-  SwGetPoolIdFromName.ChrFmt,
-);
 /** Original state-only FrameStyle slot from sfx.sdi. */
 export const frameStyleCommand = ".uno:FrameStyle";
 /** Original state-only ParaStyle slot from sfx.sdi. */
@@ -53,8 +58,6 @@ export const paragraphStyleCommand = ".uno:ParaStyle";
 export const pageStyleCommand = ".uno:PageStyle";
 /** Original state-only ListStyle slot from sfx.sdi. */
 export const listStyleCommand = ".uno:ListStyle";
-/** UI name of the source list-family style that removes numbering. */
-export const noListStyle = SwStyleNameMapper.GetNumRuleUINameArray()[0] ?? "No List";
 const paragraphFamily = 2;
 const namedFamilies: Readonly<Record<string, number>> = {
   CharacterStyles: 1,
@@ -120,29 +123,23 @@ export function editListStyle(
   };
 }
 
-/** Resolves actual paragraph display names before unused supported built-in pool names. @param doc - Current model. @param name - Exact requested display name. @returns Owned or available style identity. */
-export function findParagraphStyle(doc: SwDoc, name: string): string | undefined {
-  const owned = doc.FindTextFormatCollByName(name);
-  if (owned !== undefined) return owned.id;
-  const pool = WRITER_AVAILABLE_PARAGRAPH_STYLE_POOL.find(
-    /** Matches the bounded native pool name or the existing default display alias. @param entry - Pool entry. @returns Match. */
-    (entry) => SwStyleNameMapper.GetUIName(entry.poolId, entry.name) === name,
+/** Runs the native Hide/Show request for the named style. @param owner - Document shell. @param request - Caller-owned request. @returns Nothing. */
+function execStyleVisibility(owner: SwDocShell, request: SfxRequest): undefined {
+  const shell = owner.GetWrtShell();
+  if (!shell || shell.GetViewOptions().IsReadonly()) return;
+  const name = readArgument(request, request.GetSlot(), "Param");
+  if (typeof name !== "string" || !name) return;
+  const hidden = request.GetSlot() === SID_STYLE_HIDE;
+  const doc = owner.GetDoc();
+  doc.GetDocumentStateManager().RunModelTransaction(
+    /** Publishes one change after any pool materialization. @returns Nothing. */ () => {
+      const style = findStyleOwner(doc, readStyleFamily(request), name, true);
+      if (!style) return;
+      style.SetHidden(hidden);
+      doc.NotifyModelChange({ kind: "document-state-changed" });
+    },
   );
-  if (pool === undefined || doc.FindTextFormatColl(pool.id) !== undefined) return undefined;
-  return pool.id;
-}
-
-/** Finds an ordinary named frame style or its available built-in pool identity. @param doc - Current document model. @param name - Exact UI display name. @returns Existing frame style or an unmaterialized native style identity. */
-export function findFrameStyle(doc: SwDoc, name: string) {
-  const owned = doc.FindFrameFormatByName(name);
-  if (owned && owned !== doc.GetDfltFrameFormat() && !owned.IsAuto()) return owned;
-  const id = SwStyleNameMapper.GetPoolIdFromUIName(name, SwGetPoolIdFromName.FrmFmt);
-  return id === SwPoolFormatId.UNKNOWN ? undefined : id;
-}
-
-/** Tests whether the document or the pool has a named list style without materializing it. @param doc - Current document. @param name - UI display name. @returns Whether the style exists. */
-export function hasListStyle(doc: SwDoc, name: string): boolean {
-  return name === noListStyle || GetParagraphListStyleNames(doc).includes(name);
+  request.Done();
 }
 
 /** Reads a typed request item or the ordinary UNO presentation payload. @param request - Caller-owned request. @param which - Native argument identity. @param key - UNO argument name. @returns Argument value. */
@@ -180,6 +177,8 @@ export function execStyleSheet(
   request: SfxRequest,
 ): number | undefined | Promise<void> {
   if (request.GetSlot() === SID_STYLE_EDIT) return execEditStyle(owner, request);
+  if (request.GetSlot() === SID_STYLE_HIDE || request.GetSlot() === SID_STYLE_SHOW)
+    return execStyleVisibility(owner, request);
   if (request.GetSlot() === SID_STYLE_NEW || request.GetSlot() === SID_STYLE_UPDATE)
     return execByExample(owner, request);
   if (request.GetSlot() !== SID_STYLE_APPLY) return undefined;
@@ -311,6 +310,21 @@ export function createWriterDocStyleInterface(): SfxInterface<SwDocShell> {
         return { enabled: shell !== undefined && !shell.GetViewOptions().IsReadonly() };
       },
     },
+    ...[WRITER_COMMAND_IDS.hideStyle, WRITER_COMMAND_IDS.showStyle].map(
+      /** Registers each native visibility slot on the document shell. @param commandUrl - Original UNO command. @returns Slot definition. */ (
+        commandUrl,
+      ) => ({
+        commandUrl,
+        slotId: getWriterSlotId(commandUrl),
+        label: getWriterCommandResource(commandUrl).label,
+        execute: execStyleVisibility,
+        /** Enables style visibility changes for a writable shell. @param owner - Document shell. @returns Command state. */
+        getState: (owner: SwDocShell) => {
+          const shell = owner.GetWrtShell();
+          return { enabled: shell !== undefined && !shell.GetViewOptions().IsReadonly() };
+        },
+      }),
+    ),
     ...[WRITER_COMMAND_IDS.styleNewByExample, WRITER_COMMAND_IDS.styleUpdateByExample].map(
       /** Registers native by-example commands at the document shell. @param commandUrl - Original command. @returns Slot definition. */
       (commandUrl) => ({

@@ -360,6 +360,7 @@ function insertGraphic(
 
 /** Named frame style record independent of live fly selection or anchor positions. */
 export interface WriterFrameStyleRecord {
+  readonly hidden?: boolean;
   readonly name: string;
   readonly parent?: string;
   readonly poolId: number;
@@ -383,6 +384,7 @@ export function encodeFrameStyles(document: SwDoc): WriterFrameStyleRecord[] {
       name: format.GetName(),
       ...(parent && parent !== root ? { parent: parent.GetName() } : {}),
       poolId: format.GetPoolFormatId(),
+      ...(format.IsHidden() ? { hidden: true } : {}),
       ...(anchor instanceof SwFormatAnchor ? { anchorType: anchor.GetAnchorId() } : {}),
       items,
     });
@@ -411,6 +413,7 @@ export function decodeFrameStyles(
       record.poolId < 0 ||
       record.poolId > 65535 ||
       (record.parent !== undefined && typeof record.parent !== "string") ||
+      (record.hidden !== undefined && typeof record.hidden !== "boolean") ||
       (record.anchorType !== undefined &&
         !isTextFlyAnchor(record.anchorType) &&
         record.anchorType !== RndStdIds.FLY_AT_FLY &&
@@ -426,6 +429,7 @@ export function decodeFrameStyles(
       throw new Error("Stored Writer frame style identity is invalid.");
     format.SetFormatName(record.name);
     format.SetPoolFormatId(record.poolId);
+    format.SetHidden(record.hidden ?? false);
     formats.set(record.name, format);
   }
   for (const record of records as readonly WriterFrameStyleRecord[]) {

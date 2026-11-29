@@ -18,3 +18,8 @@ export function exportParagraphStyleNumberingAttributes(
 export function exportStyleNameAttributes(programmaticName: string, encodedName: string): string {
   return ` style:name="${escapeXml(encodedName)}"${encodedName === programmaticName ? "" : ` style:display-name="${escapeXml(programmaticName)}"`}`;
 }
+
+/** Emits the two original visibility attributes for the extended ODF profile. @param hidden - Style-owned flag. @returns Leading-space attributes. */
+export function exportStyleHidden(hidden: boolean): string {
+  return hidden ? ' loext:hidden="true" style:hidden="true"' : "";
+}

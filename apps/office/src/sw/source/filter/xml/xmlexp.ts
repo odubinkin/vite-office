@@ -35,6 +35,7 @@ import type { SwNumRuleItem } from "../../core/para/paratr";
 import {
   exportParagraphStyleNumberingAttributes,
   exportStyleNameAttributes,
+  exportStyleHidden,
 } from "../../../../xmloff/source/style/styleexp";
 import { encodeStyleName } from "../../../../xmloff/source/core/xmluconv";
 import {
@@ -221,7 +222,7 @@ export function exportStylesXml(
             );
       const nextName = getParagraphOdfStyleName(document, collection.GetNextTextFormatColl().id);
       const next = nextName === name ? "" : ` style:next-style-name="${escapeXml(nextName)}"`;
-      return `<style:style${exportParagraphStyleNameAttributes(collection)} style:family="paragraph"${next}${parent}${masterPage}${numberingAttributes}>${paragraphProperties}${textProperties}</style:style>`;
+      return `<style:style${exportParagraphStyleNameAttributes(collection)} style:family="paragraph"${exportStyleHidden(collection.IsHidden())}${next}${parent}${masterPage}${numberingAttributes}>${paragraphProperties}${textProperties}</style:style>`;
     },
   );
   const characterStyles = document
@@ -249,7 +250,7 @@ export function exportStylesXml(
                 undefined,
                 true,
               );
-        return `<style:style${exportCharacterStyleNameAttributes(format)} style:family="text"${basedOn}>${text}</style:style>`;
+        return `<style:style${exportCharacterStyleNameAttributes(format)} style:family="text"${exportStyleHidden(format.IsHidden())}${basedOn}>${text}</style:style>`;
       },
     );
   const pageLayouts: string[] = [];
@@ -315,7 +316,7 @@ export function exportStylesXml(
       .join("");
     const name = descriptor.GetName();
     const nameAttributes = exportStyleNameAttributes(name, encodeStyleName(name));
-    const open = `<style:master-page${nameAttributes} style:page-layout-name="${layoutName}"${follow}`;
+    const open = `<style:master-page${nameAttributes} style:page-layout-name="${layoutName}"${follow}${exportStyleHidden(descriptor.IsHidden())}`;
     masterPages.push(children ? `${open}>${children}</style:master-page>` : `${open}/>`);
   }
   const exporter = new SvxXMLNumRuleExport(
@@ -354,7 +355,9 @@ export function exportStylesXml(
     .map(
       /** Emits the referenced named numbering definition, including rules absent from the current body. @param rule - Owned rule. @returns Definition XML. */
       (rule) =>
-        `<text:list-style style:name="${escapeXml(rule.GetName())}">${projectNumberingRule(rule)
+        `<text:list-style style:name="${escapeXml(rule.GetName())}"${exportStyleHidden(rule.IsHidden())}>${projectNumberingRule(
+          rule,
+        )
           .levels.map(
             /** Emits one supported native level. @param properties - Level properties. @param level - Level index. @returns XML. */
             (properties, level) => exporter.exportLevelStyle(level, properties),

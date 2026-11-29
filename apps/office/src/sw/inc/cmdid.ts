@@ -43,6 +43,8 @@ export const FN_UNO_NUM_LEVEL = 22214;
 export const FN_UNO_NUM_RULES = 22215;
 /** Original follow-style dispatch, FN_EXTRA2 +59. */
 export const FN_UNO_FOLLOW_STYLE = 22259;
+/** Original native style-hidden property dispatch identity. */
+export const FN_UNO_HIDDEN = 22324;
 /** Original numbered-paragraph flag dispatch, FN_EXTRA2 +69. */
 export const FN_UNO_IS_NUMBER = 22269;
 /** Original list identity dispatch, FN_EXTRA2 +107. */

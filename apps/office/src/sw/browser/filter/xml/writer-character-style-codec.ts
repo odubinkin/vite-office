@@ -8,6 +8,7 @@ import { encodeSfxItemSet, decodeSfxItemSet } from "./item-codec";
 export interface WriterCharacterStyleRecord {
   readonly name: string;
   readonly poolId: number;
+  readonly hidden?: boolean;
   readonly automatic: boolean;
   readonly parent?: number;
   readonly items: readonly SfxPoolItemSnapshot[];
@@ -24,6 +25,7 @@ export function encodeCharacterStyles(doc: SwDoc): readonly WriterCharacterStyle
       return {
         name: format.GetName(),
         poolId: format.GetPoolFormatId(),
+        ...(format.IsHidden() ? { hidden: true } : {}),
         automatic: format.IsAuto(),
         ...(index === undefined ? {} : { parent: index }),
         items: encodeSfxItemSet(format.GetAttrSet()),
@@ -48,6 +50,7 @@ export function restoreCharacterStyles(
       record.poolId < 0 ||
       record.poolId > 65535 ||
       typeof record.automatic !== "boolean" ||
+      (record.hidden !== undefined && typeof record.hidden !== "boolean") ||
       !Array.isArray(record.items) ||
       (record.parent !== undefined &&
         (!Number.isInteger(record.parent) || record.parent < 0 || record.parent >= records.length))
@@ -71,6 +74,7 @@ export function restoreCharacterStyles(
     format.SetFormatName(record.name);
     format.SetPoolFormatId(record.poolId);
     format.SetAuto(record.automatic);
+    format.SetHidden(record.hidden ?? false);
     format.ResetAllFormatAttr();
     decodeSfxItemSet(format.GetAttrSet(), record.items);
   }

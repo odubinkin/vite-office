@@ -1,6 +1,7 @@
 /** @fileoverview Presents the implemented Writer families of the native StyleListDeck. */
 import {
   useContext,
+  useId,
   useLayoutEffect,
   useRef,
   useState,
@@ -15,6 +16,7 @@ import {
   RefreshCw,
   Type,
   File,
+  ListFilter,
 } from "lucide-react";
 import { useBrowserLocalization } from "../../../framework/browser/localization/browser-localization-context";
 import {
@@ -23,22 +25,29 @@ import {
 } from "../../../framework/browser/presentation/command-surface";
 import { CommandPopupMenu } from "../../../framework/browser/presentation/CommandPopupMenu";
 import type { SwNumRule } from "../../source/core/doc/number";
-import { GetPageStyleNames } from "../../source/core/doc/poolfmt-page";
+import { defaultPageStyleName, GetPageStyleNames } from "../../source/core/doc/poolfmt-page";
 import { SidebarFocusContext } from "../../../sfx2/browser/presentation/SidebarFocusManager";
 import { KEY_SHIFT, KEY_MOD1, KEY_MOD2 } from "../../../vcl/keycodes";
-import { SfxStyleFamily as Family } from "../../../svl/inc/style-values";
+import {
+  SfxStyleFamily as Family,
+  SfxStyleSearchBits as Search,
+} from "../../../svl/inc/style-values";
 import { SwGetPoolIdFromName as Pool } from "../../inc/SwGetPoolIdFromName";
 import { GetParagraphListStyleNames } from "../../source/core/doc/poolfmt-num";
 import { SwStyleNameMapper } from "../../source/core/doc/SwStyleNameMapper";
 import {
   characterStyleCommand,
   frameStyleCommand,
-  noCharacterStyle,
   listStyleCommand,
-  noListStyle,
   pageStyleCommand,
   paragraphStyleCommand,
 } from "../../source/uibase/app/docst";
+import {
+  getStyleListFlags,
+  matchesStyleListFilters,
+  noCharacterStyle,
+  noListStyle,
+} from "../../source/uibase/app/docstyle";
 import type { SwView } from "../../source/uibase/uiview/view";
 import { WRITER_COMMAND_IDS as commands } from "../../uiconfig/swriter/menubar/menubar-commands";
 import { resolveWriterCommandArguments } from "./writer-command-presentation";
@@ -82,6 +91,14 @@ const families = [
   },
 ] as const;
 
+const styleFilters = [
+  [Search.AllVisible, "All Styles"],
+  [Search.Hidden, "Hidden Styles"],
+  [Search.Used, "Applied Styles"],
+  [Search.UserDefined, "Custom Styles"],
+] as const;
+const initialFilters = new Set([Search.AllVisible]);
+
 /** Binds the style lists to native family state and original StyleApply arguments. @param props - View and command bindings. @returns Writer's Styles deck content. */
 export function WriterStylesPanel({
   view,
@@ -98,6 +115,9 @@ export function WriterStylesPanel({
   const panel = useRef<HTMLDivElement>(null);
   const familyButton = useRef<HTMLButtonElement>(null);
   const list = useRef<HTMLSelectElement>(null);
+  const filterButton = useRef<HTMLButtonElement>(null);
+  const filterPanel = useRef<HTMLDivElement>(null);
+  const filterPopover = useId();
   const listModifier = useRef(0);
   const focusManager = useContext(SidebarFocusContext);
   const focusRequest = view.GetStylesFocusRequest();
@@ -157,7 +177,25 @@ export function WriterStylesPanel({
   if (family.id === Family.Frame)
     for (const style of doc.GetFrameFormats())
       if (style !== doc.GetDfltFrameFormat() && !style.IsAuto()) names.add(style.GetName());
-  const sorted = [...names].sort(new Intl.Collator(doc.GetLocale()).compare);
+  const filters = view.GetStylesFilters(family.id) ?? initialFilters;
+  for (const name of names)
+    if (!matchesStyleListFilters(doc, family.id, name, filters)) names.delete(name);
+  const defaultName =
+    family.id === Family.Para
+      ? doc.GetDfltTextFormatColl().GetName()
+      : family.id === Family.Char
+        ? noCharacterStyle
+        : family.id === Family.Page
+          ? defaultPageStyleName
+          : family.id === Family.Pseudo
+            ? noListStyle
+            : undefined;
+  const collator = new Intl.Collator(doc.GetLocale(), { numeric: true });
+  const sorted = [...names].sort(
+    /** Keeps the default style first and orders other rows naturally. @param first - First style name. @param second - Second style name. @returns Sort order. */
+    (first, second) =>
+      first === defaultName ? -1 : second === defaultName ? 1 : collator.compare(first, second),
+  );
   const highlighted =
     selection?.family === family.id && selection.current === current
       ? (selection.rule?.GetName() ?? selection.name)
@@ -205,6 +243,7 @@ export function WriterStylesPanel({
   }
 
   const hasEditor = family.id === Family.Page || family.id === Family.Pseudo;
+  const popupStyle = popup && getStyleListFlags(doc, popup.family, popup.name, true);
 
   /** Retains the actual list-rule identity so editing its name keeps the row selected. @param name - Highlighted UI name. @returns Nothing. */
   function highlightStyle(name: string): void {
@@ -214,7 +253,7 @@ export function WriterStylesPanel({
 
   /** Posts the original style-list context action for the highlighted style. @param name - Selected UI name. @param x - Device x. @param y - Device y. @returns Nothing. */
   function openStyleContext(name: string, x: number, y: number): void {
-    if (!hasEditor || !names.has(name)) return;
+    if (!names.has(name)) return;
     highlightStyle(name);
     list.current?.focus();
     setPopup({ name, family: family.id, x, y });
@@ -222,7 +261,6 @@ export function WriterStylesPanel({
 
   /** Selects the context-target row and opens the style action menu. @param event - Native context event. @returns Nothing. */
   function handleContextMenu(event: MouseEvent<HTMLSelectElement>): void {
-    if (!hasEditor) return;
     event.preventDefault();
     const name =
       event.target instanceof HTMLOptionElement ? event.target.value : event.currentTarget.value;
@@ -234,10 +272,7 @@ export function WriterStylesPanel({
     if (event.key === "Enter") {
       event.preventDefault();
       apply(event.currentTarget.value);
-    } else if (
-      hasEditor &&
-      (event.key === "ContextMenu" || (event.shiftKey && event.key === "F10"))
-    ) {
+    } else if (event.key === "ContextMenu" || (event.shiftKey && event.key === "F10")) {
       event.preventDefault();
       const bounds = event.currentTarget.getBoundingClientRect();
       openStyleContext(event.currentTarget.value, bounds.left, bounds.top);
@@ -248,6 +283,13 @@ export function WriterStylesPanel({
   function handlePanelKey(event: KeyboardEvent<HTMLDivElement>): void {
     if (event.defaultPrevented || event.key !== "Escape") return;
     event.preventDefault();
+    const popover = filterPanel.current;
+    if (popover?.matches(":popover-open")) {
+      event.stopPropagation();
+      popover.hidePopover();
+      filterButton.current?.focus();
+      return;
+    }
     if (focusManager) focusManager.FocusButton();
     else focusDocument();
   }
@@ -306,14 +348,14 @@ export function WriterStylesPanel({
             },
           )}
         </div>
-        {family.id === Family.Para && (
-          <div
-            className="flex"
-            role="toolbar"
-            aria-label="Style actions"
-            onKeyDown={handleToolbarKey}
-          >
-            {(
+        <div
+          className="flex"
+          role="toolbar"
+          aria-label="Style actions"
+          onKeyDown={handleToolbarKey}
+        >
+          {family.id === Family.Para &&
+            (
               [
                 [commands.styleNewByExample, newStyleState, FilePlus],
                 [commands.styleUpdateByExample, updateStyleState, RefreshCw],
@@ -341,14 +383,90 @@ export function WriterStylesPanel({
                 );
               },
             )}
-          </div>
-        )}
+          <button
+            type="button"
+            ref={filterButton}
+            popoverTarget={filterPopover}
+            aria-label={localization.GetText("writer.styles.filters", "Style Filters")}
+            title={localization.GetText("writer.styles.filters", "Style Filters")}
+            className="grid size-7 place-items-center rounded hover:bg-slate-100"
+          >
+            <ListFilter aria-hidden size={16} />
+          </button>
+        </div>
+      </div>
+      <div
+        id={filterPopover}
+        ref={filterPanel}
+        popover="auto"
+        key={family.id}
+        className="fixed inset-auto m-0 rounded border border-slate-300 bg-white px-3 py-2 text-sm shadow-md"
+        onBeforeToggle={
+          /** Positions the open popup and commits the family selection as it closes. @param event - Native popover transition. @returns Nothing. */ (
+            event,
+          ) => {
+            if (event.newState === "open") {
+              const bounds = filterButton.current?.getBoundingClientRect();
+              if (bounds) {
+                event.currentTarget.style.top = `${bounds.bottom + 4}px`;
+                event.currentTarget.style.right = `${window.innerWidth - bounds.right}px`;
+              }
+              return;
+            }
+            const checked = Array.from(
+              event.currentTarget.querySelectorAll<HTMLInputElement>("input:checked"),
+            );
+            view.SetStylesFilters(
+              family.id,
+              new Set(
+                checked.map(
+                  /** Reads the source search flag. @param input - Checked checkbox. @returns Native mask. */ (
+                    input,
+                  ) => Number(input.value) as Search,
+                ),
+              ),
+            );
+          }
+        }
+        onToggle={
+          /** Enters the filters by keyboard after the browser opens the popup. @param event - Native popover transition. @returns Nothing. */ (
+            event,
+          ) => {
+            if (event.newState === "open")
+              event.currentTarget.querySelector<HTMLInputElement>("input")?.focus();
+          }
+        }
+      >
+        <fieldset className="grid gap-1">
+          <legend className="sr-only">
+            {localization.GetText("writer.styles.filters", "Style Filters")}
+          </legend>
+          {styleFilters.map(
+            /** Renders an original search option in source order. @param entry - Search flag and label. @returns Checkbox row. */ ([
+              flag,
+              label,
+            ]) => (
+              <label key={flag} className="flex items-center gap-2 whitespace-nowrap">
+                <input type="checkbox" value={flag} defaultChecked={filters.has(flag)} />
+                {localization.GetText("writer.styles.filter." + flag, label)}
+              </label>
+            ),
+          )}
+        </fieldset>
+        <button
+          type="button"
+          popoverTarget={filterPopover}
+          popoverTargetAction="hide"
+          className="mt-2 rounded border border-slate-300 px-3 py-1 hover:bg-slate-100"
+        >
+          {localization.GetText("vcl.ok", "OK")}
+        </button>
       </div>
       <select
         aria-label={localization.GetText("writer.styles." + family.uno, family.label)}
         ref={list}
         className="w-full rounded border border-slate-300 p-1 text-sm"
-        size={Math.min(12, sorted.length)}
+        size={Math.max(2, Math.min(12, sorted.length))}
         value={selected}
         onChange={
           /** Selects a row without applying it. @param event - List selection. @returns Nothing. */
@@ -391,20 +509,57 @@ export function WriterStylesPanel({
             /** Closes the sidebar context menu. @returns Nothing. */ () => setPopup(undefined)
           }
           items={[
-            {
-              kind: "local",
-              id: commands.editStyle,
-              label: localization.GetText("sfx.stylecontextmenu.edit", "Edit Style..."),
-              semantics: "action",
-              disabled: !editStyleState.enabled || popup.name === noListStyle,
-              activate:
-                /** Dispatches the original family and UI-style arguments. @returns Nothing. */ () => {
-                  commandSource.Execute(commands.editStyle, {
-                    Param: popup.name,
-                    Family: popup.family,
-                  });
-                },
-            },
+            ...(hasEditor
+              ? [
+                  {
+                    kind: "local" as const,
+                    id: commands.editStyle,
+                    label: localization.GetText("sfx.stylecontextmenu.edit", "Edit Style..."),
+                    semantics: "action" as const,
+                    disabled: !editStyleState.enabled || popup.name === noListStyle,
+                    activate:
+                      /** Opens the named style editor. @returns Command dispatch result. */ () =>
+                        commandSource.Execute(commands.editStyle, {
+                          Param: popup.name,
+                          Family: popup.family,
+                        }),
+                  },
+                ]
+              : []),
+            ...(
+              [
+                [
+                  commands.hideStyle,
+                  "sfx.stylecontextmenu.hide",
+                  "Hide",
+                  !popupStyle?.hidden && !popupStyle?.used,
+                ],
+                [
+                  commands.showStyle,
+                  "sfx.stylecontextmenu.show",
+                  "Show",
+                  popupStyle?.hidden === true,
+                ],
+              ] as const
+            ).map(
+              /** Creates one of the native visibility actions with its own admission state. @param entry - Command resource and eligibility. @returns Context menu action. */ ([
+                id,
+                key,
+                label,
+                enabled,
+              ]) => ({
+                kind: "local" as const,
+                id,
+                label: localization.GetText(key, label),
+                semantics: "action" as const,
+                disabled: !writable || popup.name === noListStyle || !enabled,
+                activate:
+                  /** Dispatches the selected style name and family. @returns Nothing. */ () => {
+                    commandSource.Execute(id, { Param: popup.name, Family: popup.family });
+                    list.current?.focus();
+                  },
+              }),
+            ),
           ]}
         />
       )}

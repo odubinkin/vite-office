@@ -1,4 +1,5 @@
 /** @fileoverview Implements streaming ODF style and numbering contexts from xmloff. */
+import type { XMLStyle } from "../../inc/txtimp";
 import { RTL_TEXTENCODING_UTF8 } from "../../../sal/inc/rtl/textenc";
 import { FontPitch } from "../../../tools/inc/fontenum";
 import { getFontFamilyFromGeneric, getFontFamilyGeneric } from "./fonthdl";
@@ -40,6 +41,7 @@ import {
   type OdfParagraphHyphenation,
   importTextCharacterProperties,
   textCharacterPropertyTokens,
+  xmlTextString,
 } from "../text/txtprmap";
 import {
   XMLLineNumberingImportContext,
@@ -68,6 +70,7 @@ export interface XMLStyleImportTarget extends XMLListStyleImportTarget {
     style: XMLTextFrameStyle,
     parent?: string,
     displayName?: string,
+    hidden?: boolean,
   ): void;
   registerSectionStyle?(name: string, style: XMLSectionStyle): void;
   registerRubyStyle?(name: string, style: XMLRubyStyle): void;
@@ -394,6 +397,27 @@ function importPageLength(attributes: FastAttributeList, token: XMLToken, label:
   return importOdfLength(attributes.require(token, label), false, label);
 }
 
+/** Reads both original hidden attributes with the last supplied value taking precedence. @param attributes - Source-ordered attributes. @returns Native visibility flag. */
+export function importStyleHidden(attributes: FastAttributeList): boolean {
+  let hidden = false;
+  for (const [token, value] of attributes)
+    if (token === XMLToken.STYLE_HIDDEN || token === XMLToken.LOEXT_HIDDEN)
+      hidden = /^(?:1|true)/i.test(value);
+  return hidden;
+}
+
+/** Applies the style-owned UNO Hidden property during XML style creation. @param style - Named property set. @param hidden - Parsed value. @returns Nothing. */
+export function applyStyleHidden(style: Pick<XMLStyle, "setPropertyValue">, hidden: boolean): void {
+  const name = xmlTextString("Hidden");
+  const value = new Any([hidden], "bool");
+  try {
+    style.setPropertyValue(name, value);
+  } finally {
+    name.dispose();
+    value.dispose();
+  }
+}
+
 /** Accumulates one bounded style definition. */
 class XMLStyleContext extends SvXMLImportContext {
   private alignment: OdfParagraphAlignment | undefined;
@@ -436,6 +460,8 @@ class XMLStyleContext extends SvXMLImportContext {
         XMLToken.STYLE_LIST_STYLE_NAME,
         XMLToken.STYLE_DEFAULT_OUTLINE_LEVEL,
         XMLToken.STYLE_MASTER_PAGE_NAME,
+        XMLToken.STYLE_HIDDEN,
+        XMLToken.LOEXT_HIDDEN,
       ],
       "style",
     );
@@ -452,6 +478,7 @@ class XMLStyleContext extends SvXMLImportContext {
     this.definition = {
       ...(displayName === undefined ? {} : { displayName }),
       family: this.supported ? (family as "paragraph" | "text") : "text",
+      ...(importStyleHidden(attributes) ? { hidden: true } : {}),
       ...(nextStyleName === undefined ? {} : { nextStyleName }),
       ...(parentStyleName === undefined ? {} : { parentStyleName }),
       ...(listStyleName === undefined ? {} : { listStyleName }),

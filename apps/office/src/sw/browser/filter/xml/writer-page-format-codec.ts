@@ -13,6 +13,7 @@ import { encodeSfxPoolItem, decodeSfxItemSet, decodeSfxPoolItem } from "./item-c
 
 /** Page geometry/follow identity stays in its existing record; this record carries canonical item deltas and usage flags. */
 export interface WriterPageFormatRecord {
+  readonly hidden?: boolean;
   readonly useOn: number;
   readonly numberingType?: SvxNumType;
   readonly footnoteSeparator?: SwPageFootnoteInfo;
@@ -31,6 +32,7 @@ export function encodePageFormats(page: SwPageDesc): WriterPageFormatRecord {
     separator.topDistance !== defaultPageFootnoteInfo.topDistance ||
     separator.bottomDistance !== defaultPageFootnoteInfo.bottomDistance;
   return {
+    ...(page.IsHidden() ? { hidden: true } : {}),
     ...(separatorChanged ? { footnoteSeparator: separator } : {}),
     ...(register ? { registerStyleId: register.id } : {}),
     ...(numberingType === SvxNumType.SVX_NUM_ARABIC ? {} : { numberingType }),
@@ -126,6 +128,11 @@ export function restorePageFormats(page: SwPageDesc, candidate: unknown): void {
     }
     frame.ResetAllFormatAttr();
     decodeSfxItemSet(frame.GetAttrSet(), row as SfxPoolItemSnapshot[]);
+  }
+  if ("hidden" in candidate) {
+    if (typeof candidate.hidden !== "boolean")
+      throw new Error("Writer page style visibility is invalid.");
+    page.SetHidden(candidate.hidden);
   }
   page.WriteUseOn(candidate.useOn);
   if ("numberingType" in candidate) {

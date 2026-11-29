@@ -1,4 +1,5 @@
 /** @fileoverview Materializes common ODF character styles through the original XStyle family. */
+import { applyStyleHidden } from "../style/xmlstyle";
 import type { XMLStyle, XMLTextModel } from "../../inc/txtimp";
 import { Exception } from "../../../cppu/inc/com/sun/star/uno/Exception";
 import type { OdfStyleDefinition } from "./txtparai";
@@ -49,6 +50,7 @@ export function applyNamedCharacterStyles(
         }
       }
       applyTextImportProperties(style, definition.properties);
+      if (definition.hidden !== undefined) applyStyleHidden(style, definition.hidden);
     }
   } finally {
     service.dispose();

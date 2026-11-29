@@ -70,7 +70,12 @@ import {
   type XMLFontStylesImportTarget,
   type OdfFontFaceMetadata,
 } from "../../../../xmloff/source/style/XMLFontStylesContext";
-import { XMLStylesContext, type OdfPageLayout } from "../../../../xmloff/source/style/xmlstyle";
+import {
+  applyStyleHidden,
+  importStyleHidden,
+  XMLStylesContext,
+  type OdfPageLayout,
+} from "../../../../xmloff/source/style/xmlstyle";
 import type {
   XMLSectionImport,
   XMLSectionImportProperties,
@@ -293,18 +298,24 @@ export class SwXMLImport
 
   private readonly textFrameStyles = new Map<
     string,
-    { style: XMLTextFrameStyle; parent: string | undefined; displayName: string | undefined }
+    {
+      style: XMLTextFrameStyle;
+      parent: string | undefined;
+      displayName: string | undefined;
+      hidden: boolean;
+    }
   >();
   private readonly namedFrameFormats = new Map<string, SwFrameFormat>();
 
-  /** Registers the native graphic style values referenced by a text frame. @param name - ODF style name. @param style - Native frame values. @param parent - Optional inherited style. @param displayName - Display name of a named style. @returns Nothing. */
+  /** Registers the native graphic style values referenced by a text frame. @param name - ODF style name. @param style - Native frame values. @param parent - Optional inherited style. @param displayName - Display name of a named style. @param hidden - Original style flag. @returns Nothing. */
   public registerTextFrameStyle(
     name: string,
     style: XMLTextFrameStyle,
     parent?: string,
     displayName?: string,
+    hidden = false,
   ): void {
-    this.textFrameStyles.set(name, { style, parent, displayName });
+    this.textFrameStyles.set(name, { style, parent, displayName, hidden });
   }
 
   /** Resolves the ordinary frame style chain before its automatic fly clients are imported. @param name - ODF style name. @param visited - Current ancestry guard. @returns Imported ordinary format. */
@@ -327,6 +338,7 @@ export class SwXMLImport
       entry.style,
       this.resolveFrameBitmap(entry.style),
     );
+    format.SetHidden(entry.hidden);
     this.namedFrameFormats.set(name, format);
     return format;
   }
@@ -823,6 +835,7 @@ export class SwXMLImport
       pageLayoutName: attributes.get(XMLToken.STYLE_PAGE_LAYOUT_NAME) ?? "",
     });
     const page = this.document.FindPageDesc(name) ?? this.document.MakePageDesc(name);
+    page.SetHidden(importStyleHidden(attributes));
     return new XMLTextMasterPageContext(
       page,
       this.GetTextImport(),
@@ -880,6 +893,7 @@ export class SwXMLImport
         const value = new Any([rules], ["Reference", indexReplaceType]);
         try {
           style.setPropertyValue(xmlTextString("NumberingRules"), value);
+          if (rule.hidden !== undefined) applyStyleHidden(style, rule.hidden);
         } finally {
           value.dispose();
         }

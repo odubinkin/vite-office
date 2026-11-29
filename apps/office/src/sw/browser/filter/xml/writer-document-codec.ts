@@ -158,6 +158,7 @@ interface WriterNumberRuleRecord {
 
 /** Primitive graph record for one paragraph-style collection. */
 interface WriterStyleRecord {
+  readonly hidden?: boolean;
   /** Actual collection assignment, distinct from its direct outline-level item; absent only in legacy graph v16 records. */
   readonly outlineAssignment?: boolean;
   readonly followId: WriterParagraphStyle;
@@ -410,6 +411,7 @@ export function* encodeWriterDocumentSteps(document: SwDoc): Generator<void, Wri
           items: encodeSfxItemSet(collection.GetAttrSet()),
           outlineAssignment: collection.IsAssignedToListLevelOfOutlineStyle(),
           name: collection.GetName(),
+          ...(collection.IsHidden() ? { hidden: true } : {}),
           ...(parent instanceof SwTextFormatColl ? { parentId: parent.id } : {}),
           poolId: collection.poolId,
         };
@@ -819,6 +821,9 @@ export function* decodeWriterDocumentSteps(
       if (!Number.isInteger(style.poolId) || style.poolId < 0 || style.poolId > 65535)
         throw new Error("Stored Writer paragraph style pool identity is invalid.");
       collection.SetPoolFormatId(style.poolId);
+      if (style.hidden !== undefined && typeof style.hidden !== "boolean")
+        throw new Error("Stored Writer paragraph style visibility is invalid.");
+      collection.SetHidden(style.hidden ?? false);
       collection.ResetAllFormatAttr();
       const attributes = collection.GetAttrSet().Clone(false);
       try {
