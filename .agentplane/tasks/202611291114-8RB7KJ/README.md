@@ -1,10 +1,11 @@
 ---
 id: "202611291114-8RB7KJ"
 title: "Edit named Writer paragraph style templates"
-status: "DOING"
+result_summary: "144 focused Writer tests and 19 Chromium cases passed. Office build and source checks passed."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 11
+revision: 12
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "144 Writer tests, 19 Chromium cases, Office build, changed-file lint and source registry checks"
   findings:
     - "The pinned tdf115871 and tdf154543 regressions pass with the real default Heading outline rule and original draft exchange. Existing direct Paragraph and named Character UI paths pass."
-commit: null
+commit:
+  hash: "19c9994cd88898ad3fe52151ab767444af54ef8c"
+  message: "🧩 8RB7KJ code: Edit named Writer paragraph style templates"
 comments:
   -
     author: "CODER"
     body: "Start: continue direct-mode task in current checkout."
+  -
+    author: "CODER"
+    body: "Verified: the named Paragraph template applies to existing text, exchanges General metadata, resets inherited values, and preserves native outline behavior."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "144 targeted Writer tests and 19 distinct Chromium scenarios passed across the initial runs and focused corrections. Includes tdf154543 and tdf115871 ports, production build, lint, registry and source checks."
+  -
+    type: "status"
+    at: "2026-11-29T11:37:53.558Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: the named Paragraph template applies to existing text, exchanges General metadata, resets inherited values, and preserves native outline behavior."
 doc_version: 3
-doc_updated_at: "2026-11-29T11:36:31.463Z"
+doc_updated_at: "2026-11-29T11:37:53.558Z"
 doc_updated_by: "CODER"
 description: "Connect SID_STYLE_EDIT for Paragraph Styles to the physical format collection and upstream template pages. Carry organizer name, parent, next style, automatic update and draft item exchange through Apply, Reset, Reset to Parent, OK and Cancel. Reuse existing native formatting pages and contracts and verify document clients, follow-style behavior and history."
 sections:
