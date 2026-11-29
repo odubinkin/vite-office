@@ -10,11 +10,13 @@ import { RndStdIds } from "../../../../svx/inc/swframetypes";
 import { RelOrientation as R } from "../../../../offapi/com/sun/star/text/RelOrientation";
 import { HoriOrientation as H } from "../../../../offapi/com/sun/star/text/HoriOrientation";
 import { VertOrientation as V } from "../../../../offapi/com/sun/star/text/VertOrientation";
+import { SwFormatFollowTextFlow } from "../../../inc/fmtfollowtextflow";
 import { SwFormatFlySplit } from "../../../inc/formatflysplit";
 import type { SwFormatFrameSize, SwFrameSize } from "../../../inc/fmtfsize";
 import type { SwFormatHoriOrient, SwFormatVertOrient } from "../../../inc/fmtornt";
 import {
   RES_FLY_SPLIT,
+  RES_FOLLOW_TEXT_FLOW,
   RES_FRAMEDIR,
   RES_FRM_SIZE,
   RES_HORI_ORIENT,
@@ -64,6 +66,7 @@ export interface SwFramePageValues {
   readonly verticalPosition: number;
   readonly mirror: boolean;
   readonly flySplit: boolean;
+  readonly followTextFlow: boolean;
   readonly protectContent: boolean;
   readonly protectPosition: boolean;
   readonly protectSize: boolean;
@@ -175,6 +178,7 @@ export function ResetFramePage(input: SwFramePageInput): SwFramePageValues {
     verticalPosition: vertical.GetPos(),
     mirror: horizontal.IsPosToggle(),
     flySplit: (set.Get(RES_FLY_SPLIT) as SwFormatFlySplit).GetValue(),
+    followTextFlow: (set.Get(RES_FOLLOW_TEXT_FLOW) as SwFormatFollowTextFlow).GetValue(),
     protectContent: protection.IsContentProtected(),
     protectPosition: protection.IsPosProtected(),
     protectSize: protection.IsSizeProtected(),
@@ -239,6 +243,8 @@ export function FillFramePageItemSet(
   if (values.contentAlignment !== original.contentAlignment)
     put(new SdrTextVertAdjustItem(values.contentAlignment, RES_TEXT_VERT_ADJUST));
   if (input.showFlySplit) put(new SwFormatFlySplit(values.flySplit));
+  if (!input.wrap.htmlMode && values.followTextFlow !== original.followTextFlow)
+    put(new SwFormatFollowTextFlow(values.followTextFlow));
   const protection = (set.Get(RES_PROTECT) as SvxProtectItem).Clone();
   protection.SetContentProtect(values.protectContent);
   protection.SetPosProtect(values.protectPosition);

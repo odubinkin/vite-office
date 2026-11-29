@@ -284,6 +284,7 @@ export function WriterStylesPanel({
   const hasEditor =
     family.id === Family.Para ||
     family.id === Family.Char ||
+    family.id === Family.Frame ||
     family.id === Family.Page ||
     family.id === Family.Pseudo;
   const popupStyle = popup && getStyleListFlags(doc, popup.family, popup.name, true);

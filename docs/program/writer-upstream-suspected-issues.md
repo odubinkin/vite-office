@@ -6918,3 +6918,20 @@ paragraph template follows that history behavior.
 
 - [Original follow-style exchange](../../vendor/libreoffice-reference/sw/source/uibase/app/docstyle.cxx#L1652)
 - [Original automatic-update flag assignment](../../vendor/libreoffice-reference/sw/source/uibase/app/docstyle.cxx#L1939)
+
+### WRITER-814 — Changing a frame style's automatic-update flag has no separate undo action
+
+The Frame style branch stores the automatic-update flag directly on the
+ordinary frame format. The formatting item transaction records direct
+attribute changes. Undo restores those attributes while the flag retains its
+accepted value. The named Frame template preserves this history behavior.
+
+- [Original Frame style automatic-update assignment](../../vendor/libreoffice-reference/sw/source/uibase/app/docstyle.cxx#L2062)
+
+Automatic updates themselves also write the template directly. The selected
+fly drops overridden items before the template is changed. These two steps
+append no undo actions. The dialog's final fly-only size, wrap mode and
+anchor path still uses ordinary fly attribute history.
+
+- [Original direct update](../../vendor/libreoffice-reference/sw/source/uibase/wrtsh/wrtsh1.cxx#L2086)
+- [Original fly-only item application after automatic update](../../vendor/libreoffice-reference/sw/source/uibase/shells/frmsh.cxx#L559)

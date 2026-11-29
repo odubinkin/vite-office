@@ -22,29 +22,33 @@ const alignments = [
 export function WriterFrameOptionsPage({
   input,
   value,
+  formatUsed = false,
   change,
 }: Readonly<{
   input: SwFramePageInput;
   value: SwFramePageValues;
+  formatUsed?: boolean;
   change: (values: Partial<SwFramePageValues>) => void;
 }>): React.JSX.Element {
   return (
     <div className="grid gap-4 text-sm">
-      <fieldset className="grid gap-2 rounded border p-3">
-        <legend className="font-semibold">Accessibility</legend>
-        <label className="grid gap-1">
-          Name
-          <input
-            className="rounded border px-2 py-1"
-            type="text"
-            value={value.frameName}
-            onChange={
-              /** Stores the authored name until dialog acceptance. @param event - Native input. @returns Nothing. */
-              (event) => change({ frameName: event.currentTarget.value })
-            }
-          />
-        </label>
-      </fieldset>
+      {!formatUsed && (
+        <fieldset className="grid gap-2 rounded border p-3">
+          <legend className="font-semibold">Accessibility</legend>
+          <label className="grid gap-1">
+            Name
+            <input
+              className="rounded border px-2 py-1"
+              type="text"
+              value={value.frameName}
+              onChange={
+                /** Stores the authored name until dialog acceptance. @param event - Native input. @returns Nothing. */
+                (event) => change({ frameName: event.currentTarget.value })
+              }
+            />
+          </label>
+        </fieldset>
+      )}
       <fieldset className="rounded border p-3">
         <legend className="font-semibold">Content Alignment</legend>
         <FrameSelect

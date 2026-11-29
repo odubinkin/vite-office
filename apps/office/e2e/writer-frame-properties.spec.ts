@@ -567,3 +567,50 @@ test("Writer applies a named frame style from the Styles deck", /** Exercises th
     "true",
   );
 });
+
+test("Writer edits a named frame style and resets formatting on its existing frame", /** Exercises the original Frame style tab exchange and live fly inheritance in Chromium. @param fixtures - Chromium fixtures. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/writer");
+  await openInsertFrame(page);
+  await page
+    .getByRole("dialog", { name: "Frame", exact: true })
+    .getByRole("button", { name: "OK", exact: true })
+    .click();
+  const frame = page.locator("[data-writer-fly-frame]");
+  const fill = frame.locator("[data-writer-fly-background]");
+  await expect(frame).toBeVisible();
+  await page.keyboard.press("F11");
+  const sidebar = page.getByRole("complementary", { name: "Writer styles sidebar" });
+  await sidebar.getByRole("button", { name: "Frame Styles", exact: true }).click();
+  const row = sidebar.getByRole("option", { name: "Frame", exact: true });
+  await row.click({ button: "right" });
+  await page.getByRole("menuitem", { name: "Edit Style..." }).click();
+  const style = page.getByRole("dialog", { name: "Frame Style: Frame", exact: true });
+  await expect(style.getByRole("tab", { name: "General", exact: true })).toBeFocused();
+  await expect(style.getByRole("textbox", { name: "Name", exact: true })).toHaveValue("Frame");
+  await style.getByRole("tab", { name: "Position and Size", exact: true }).click();
+  await style.getByRole("checkbox", { name: "Follow text flow", exact: true }).check();
+  await style.getByRole("tab", { name: "Area", exact: true }).click();
+  await style.getByRole("button", { name: "Color", exact: true }).click();
+  await style
+    .getByRole("group", { name: "Palette colors" })
+    .getByRole("button", { name: "Red", exact: true })
+    .click();
+  await style.getByRole("button", { name: "Apply", exact: true }).click();
+  await expect(fill).toHaveCSS("background-color", "rgb(255, 0, 0)");
+  await style.getByRole("button", { name: "Reset to Parent", exact: true }).click();
+  await expect(fill).toHaveCSS("background-color", "rgb(255, 0, 0)");
+  await style.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(style).toHaveCount(0);
+  await expect(fill).toHaveCSS("background-color", "rgb(255, 0, 0)");
+  await row.click({ button: "right" });
+  await page.getByRole("menuitem", { name: "Edit Style..." }).click();
+  await style.getByRole("tab", { name: "Area", exact: true }).click();
+  await style.getByRole("button", { name: "Reset to Parent", exact: true }).click();
+  await style.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(style).toHaveCount(0);
+  await expect(fill).toHaveCount(0);
+  await page.getByRole("button", { name: "Undo", exact: true }).click();
+  await expect(fill).toHaveCSS("background-color", "rgb(255, 0, 0)");
+});

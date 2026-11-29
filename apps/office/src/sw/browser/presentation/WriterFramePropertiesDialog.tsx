@@ -35,7 +35,31 @@ const pages = [
   ["transparence", "Transparency"],
 ] as const;
 /** Source page identity for the represented frame notebook. */
-type Page = (typeof pages)[number][0];
+export type WriterFrameTemplatePage = "organizer" | (typeof pages)[number][0];
+/** Native named template actions supported by the frame pages. */
+export type WriterFrameTemplateAction = "reset" | "inherit" | "parent" | "accept" | "apply";
+/** Presents named format General and exchanges the selected tab's draft. */
+export interface WriterFrameStyleBinding {
+  readonly title: string;
+  readonly organizer: React.ReactNode;
+  readonly error?: React.ReactNode;
+  readonly page: WriterFrameTemplatePage;
+  readonly exchange: (
+    action: WriterFrameTemplateAction,
+    page: WriterFrameTemplatePage,
+    result: WriterFramePropertiesResult,
+    parent?: string,
+  ) => void;
+}
+const stylePages = [
+  ["organizer", "General"],
+  pages[0],
+  pages[1],
+  pages[2],
+  pages[4],
+  pages[5],
+  pages[3],
+] as const;
 
 /** Presents native Frame Properties using the existing Writer tab page components. @param props - Original frame request and native completion. @returns Selected text Frame dialog. */
 export function WriterFramePropertiesDialog({
@@ -43,17 +67,20 @@ export function WriterFramePropertiesDialog({
   unit,
   onCancel,
   onSubmit,
+  style,
 }: Readonly<{
   input: SwFramePageInput;
   unit: FieldUnit;
+  style?: WriterFrameStyleBinding;
   onCancel: () => void;
   onSubmit: (result: WriterFramePropertiesResult) => void;
 }>): React.JSX.Element {
   const localization = useBrowserLocalization();
-  const title = localization.GetText("writer.frame-dialog.title", "Frame");
+  const title = style?.title ?? localization.GetText("writer.frame-dialog.title", "Frame");
   const id = useId();
   const tabs = useRef<HTMLDivElement>(null);
-  const [page, setPage] = useState<Page>("type");
+  const form = useRef<HTMLFormElement>(null);
+  const [page, setPage] = useState<WriterFrameTemplatePage>(style?.page ?? "type");
   const [resetKey, resetControls] = useState(0);
   const [draft, setDraft] = useState(
     /** Loads the exact native initial frame state. @returns Position and Options values. */ () =>
@@ -120,6 +147,10 @@ export function WriterFramePropertiesDialog({
   }
   /** Resets only the active page, preserving the other tabs' pending changes. @returns Nothing. */
   function reset(): void {
+    if (style) {
+      exchangeStyle("reset");
+      return;
+    }
     if (page === "wrap") setWrap(originalWrap);
     else if (page === "borders") {
       borderOutput.ClearItem(RES_BOX);
@@ -145,6 +176,40 @@ export function WriterFramePropertiesDialog({
     relation: draft.horizontalRelation,
   };
   const bitmap = area.GetFillStyle() === FillStyle.BITMAP ? area.bitmap : undefined;
+  /** Collects cumulative native deltas for the frame or its named template. @returns Owned formatting output. */
+  function collect(): WriterFramePropertiesResult {
+    const attributes = new SfxItemSet(input.attributes.GetPool(), aFrameFormatSetRange);
+    const wrapItems = wrap === originalWrap ? undefined : FillWrapItemSet(wrapInput, wrap);
+    try {
+      FillFramePageItemSet(input, draft, attributes);
+      if (wrapItems) attributes.PutSet(wrapItems);
+      attributes.PutSet(borderOutput);
+      area.FillItemSet(attributes);
+      transparency.FillItemSet(attributes);
+    } catch (error) {
+      attributes.Dispose();
+      throw error;
+    } finally {
+      wrapItems?.Dispose();
+    }
+    return {
+      attributes,
+      anchor: draft.anchor,
+      ...(draft.frameName === input.frameName ? {} : { frameName: draft.frameName }),
+    };
+  }
+
+  /** Gives a named style action its page output and releases the temporary item set. @param action - Current template action. @param parent - Newly selected inheritance source. @returns Nothing. */
+  function exchangeStyle(action: WriterFrameTemplateAction, parent?: string): void {
+    if (!style) return;
+    const result = collect();
+    try {
+      style.exchange(action, page, result, parent);
+    } finally {
+      result.attributes.Dispose();
+    }
+  }
+
   return (
     <div
       role="dialog"
@@ -164,35 +229,31 @@ export function WriterFramePropertiesDialog({
       }
     >
       <form
+        ref={form}
+        onChange={
+          /** Refreshes effective attributes when a named style changes parent. @param event - General page edit. @returns Nothing. */
+          (event) => {
+            if (
+              style &&
+              event.target instanceof HTMLSelectElement &&
+              event.target.name === "style-parent"
+            )
+              exchangeStyle("parent", event.target.value);
+          }
+        }
         data-writer-modal-panel="true"
         className="w-full max-w-3xl bg-white"
         onSubmit={
           /** Transfers cumulative native deltas to the retained shell. @param event - Native form submission. @returns Nothing. */
           (event) => {
             event.preventDefault();
-            const attributes = new SfxItemSet(input.attributes.GetPool(), aFrameFormatSetRange);
-            const wrapItems = wrap === originalWrap ? undefined : FillWrapItemSet(wrapInput, wrap);
-            try {
-              FillFramePageItemSet(input, draft, attributes);
-              if (wrapItems) attributes.PutSet(wrapItems);
-              attributes.PutSet(borderOutput);
-              area.FillItemSet(attributes);
-              transparency.FillItemSet(attributes);
-            } catch (error) {
-              attributes.Dispose();
-              throw error;
-            } finally {
-              wrapItems?.Dispose();
-            }
-            onSubmit({
-              attributes,
-              anchor: draft.anchor,
-              ...(draft.frameName === input.frameName ? {} : { frameName: draft.frameName }),
-            });
+            if (style) exchangeStyle("accept");
+            else onSubmit(collect());
           }
         }
       >
         <WriterDialogHeader title={title} onClose={onCancel} />
+        {style?.error}
         <div
           ref={tabs}
           role="tablist"
@@ -223,7 +284,7 @@ export function WriterFramePropertiesDialog({
             }
           }
         >
-          {pages.map(
+          {(style ? stylePages : pages).map(
             /** Renders the represented source tab in native order. @param entry - Page identity and label. @returns Notebook tab. */
             ([key, fallback]) => (
               <button
@@ -236,7 +297,9 @@ export function WriterFramePropertiesDialog({
                 tabIndex={page === key ? 0 : -1}
                 onClick={/** Activates the source page. @returns Nothing. */ () => setPage(key)}
               >
-                {label(key, fallback)}
+                {key === "organizer"
+                  ? localization.GetText("writer.style.general", "General")
+                  : label(key, fallback)}
               </button>
             ),
           )}
@@ -247,17 +310,24 @@ export function WriterFramePropertiesDialog({
           aria-labelledby={`${id}-tab-${page}`}
           className="writer-dialog-content"
         >
+          {style && page === "organizer" && style.organizer}
           {page === "type" && (
             <WriterFramePositionPage
               input={input}
               value={draft}
               unit={unit}
               resetKey={resetKey}
+              formatUsed={!!style}
               change={change}
             />
           )}
           {page === "options" && (
-            <WriterFrameOptionsPage input={input} value={draft} change={change} />
+            <WriterFrameOptionsPage
+              input={input}
+              value={draft}
+              formatUsed={!!style}
+              change={change}
+            />
           )}
           {page === "wrap" && (
             <WriterFrameWrapPage
@@ -293,6 +363,18 @@ export function WriterFramePropertiesDialog({
           )}
         </section>
         <div className="writer-dialog-actions">
+          {style && (
+            <button
+              type="button"
+              disabled={page === "organizer"}
+              onClick={
+                /** Stages removal of the active page's direct items. @returns Nothing. */
+                () => exchangeStyle("inherit")
+              }
+            >
+              {localization.GetText("writer.style.reset-to-parent", "Reset to Parent")}
+            </button>
+          )}
           <button
             type="button"
             className="mr-auto rounded border px-3 py-1 text-sm"
@@ -303,6 +385,19 @@ export function WriterFramePropertiesDialog({
           <button type="button" className="rounded border px-3 py-1 text-sm" onClick={onCancel}>
             {localization.GetText("office.cancel", "Cancel")}
           </button>
+          {style && (
+            <button
+              type="button"
+              onClick={
+                /** Applies the frame style and retains the current tab. @returns Nothing. */
+                () => {
+                  if (form.current?.reportValidity()) exchangeStyle("apply");
+                }
+              }
+            >
+              {localization.GetText("writer.style.apply", "Apply")}
+            </button>
+          )}
           <button type="submit" className="rounded bg-indigo-600 px-3 py-1 text-sm text-white">
             {localization.GetText("office.ok", "OK")}
           </button>

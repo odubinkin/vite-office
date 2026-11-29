@@ -3,10 +3,11 @@
 import {
   SwUndoRenameCharFormat,
   SwUndoRenameFormatColl,
+  SwUndoRenameFrameFormat,
   SwUndoTextFormatCollDelete,
 } from "../undo/SwUndoFmt";
 import { SwFlyFrameFormat, type SwFrameFormat } from "../layout/atrfrm";
-import { RES_CHRFMT, RES_TXTFMTCOLL } from "../../../inc/hintids";
+import { RES_CHRFMT, RES_FRMFMT, RES_TXTFMTCOLL } from "../../../inc/hintids";
 import type { SwFormat } from "../attr/format";
 import { SwGetPoolIdFromName } from "../../../inc/SwGetPoolIdFromName";
 import { WRITER_CHARACTER_STYLE_POOL } from "../../../inc/poolfmt";
@@ -340,6 +341,8 @@ export function RenameFormat(
       undo.AddUndoAction(new SwUndoRenameCharFormat(format.GetName(), name, document));
     else if (format.Which() === RES_TXTFMTCOLL)
       undo.AddUndoAction(new SwUndoRenameFormatColl(format.GetName(), name, document));
+    else if (format.Which() === RES_FRMFMT)
+      undo.AddUndoAction(new SwUndoRenameFrameFormat(format.GetName(), name, document));
   }
   format.SetFormatName(name);
   if (broadcast) document.NotifyModelChange({ kind: "format-inheritance-changed", formatId: name });

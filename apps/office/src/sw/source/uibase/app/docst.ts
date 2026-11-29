@@ -3,6 +3,7 @@ import { findCharacterStyle } from "../../core/doc/docfmt";
 import { GetParagraphListStyleNames } from "../../core/doc/poolfmt-num";
 import {
   editCharacterStyle,
+  editFrameStyle,
   editParagraphStyle,
   findFrameStyle,
   findParagraphStyle,
@@ -409,6 +410,25 @@ function execEditStyle(owner: SwDocShell, request: SfxRequest): Promise<void> | 
       .finally(
         /** Releases the request-owned initial template snapshot. @returns Nothing. */
         () => template.initialInput.Dispose(),
+      );
+  }
+  if (family === namedFamilies.FrameStyles) {
+    const pageNumber = shell.GetPhyPageNum();
+    const page =
+      shell.GetLayout().GetFormattedPages()[pageNumber - 1]?.descriptor ??
+      doc.GetPageDesc().GetValue();
+    const template = editFrameStyle(doc, name, page, pageNumber, canEdit);
+    if (!template) return;
+    request.Done();
+    return view
+      .GetDialogController()
+      .RequestFrameStyleDialog(WRITER_COMMAND_IDS.editStyle, template)
+      .finally(
+        /** Releases both frame inputs owned by the pending style request. @returns Nothing. */
+        () => {
+          template.initialInput.attributes.Dispose();
+          template.initialInput.wrap.attributes.Dispose();
+        },
       );
   }
   if (family === namedFamilies.NumberingStyles) {

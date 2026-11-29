@@ -69,6 +69,7 @@ type FramePageProps = Readonly<{
   value: SwFramePageValues;
   unit: FieldUnit;
   resetKey: number;
+  formatUsed?: boolean;
   change: (change: Partial<SwFramePageValues>) => void;
 }>;
 
@@ -78,6 +79,7 @@ export function WriterFramePositionPage({
   value,
   unit,
   resetKey,
+  formatUsed = false,
   change,
 }: FramePageProps): React.JSX.Element {
   const id = useId();
@@ -236,24 +238,29 @@ export function WriterFramePositionPage({
       </fieldset>
       <fieldset className="flex flex-wrap gap-3 rounded border p-3">
         <legend className="font-semibold">Anchor</legend>
-        {anchors.map(
-          /** Shows a represented source anchor category. @param entry - Native category and label. @returns Anchor radio. */
-          ([anchor, label]) => (
-            <label key={anchor} className="flex items-center gap-1">
-              <input
-                type="radio"
-                name={`${id}-anchor`}
-                checked={value.anchor === anchor}
-                disabled={anchor === A.FLY_AT_FLY && !input.canAnchorToFrame}
-                onChange={
-                  /** Edits the anchor category without changing the model. @returns Nothing. */
-                  () => change(ChangeFramePageAnchor(input, value, anchor))
-                }
-              />
-              {label}
-            </label>
-          ),
-        )}
+        {anchors
+          .filter(
+            /** Omits the object-only nested frame anchor from templates. @param entry - Native anchor. @returns Whether shown. */
+            ([anchor]) => !formatUsed || anchor !== A.FLY_AT_FLY,
+          )
+          .map(
+            /** Shows a represented source anchor category. @param entry - Native category and label. @returns Anchor radio. */
+            ([anchor, label]) => (
+              <label key={anchor} className="flex items-center gap-1">
+                <input
+                  type="radio"
+                  name={`${id}-anchor`}
+                  checked={value.anchor === anchor}
+                  disabled={anchor === A.FLY_AT_FLY && !input.canAnchorToFrame}
+                  onChange={
+                    /** Edits the anchor category without changing the model. @returns Nothing. */
+                    () => change(ChangeFramePageAnchor(input, value, anchor))
+                  }
+                />
+                {label}
+              </label>
+            ),
+          )}
       </fieldset>
       <fieldset className="flex flex-wrap gap-3 rounded border p-3">
         <legend className="font-semibold">Protect</legend>
@@ -276,6 +283,20 @@ export function WriterFramePositionPage({
       </fieldset>
       <fieldset className="grid gap-2 rounded border p-3">
         <legend className="font-semibold">Position</legend>
+        {!input.wrap.htmlMode && (
+          <label className="flex items-center gap-1">
+            <input
+              type="checkbox"
+              checked={value.followTextFlow}
+              disabled={value.anchor !== A.FLY_AT_PARA && value.anchor !== A.FLY_AT_CHAR}
+              onChange={
+                /** Exchanges the native flow-following flag. @param event - Checked state. @returns Nothing. */
+                (event) => change({ followTextFlow: event.currentTarget.checked })
+              }
+            />
+            Follow text flow
+          </label>
+        )}
         {!inline && (
           <div className="grid grid-cols-3 gap-2">
             <FrameSelect

@@ -3,6 +3,8 @@ import { HoriOrientation as H } from "../../../../offapi/com/sun/star/text/HoriO
 import { VertOrientation as V } from "../../../../offapi/com/sun/star/text/VertOrientation";
 import { SfxItemSet } from "../../../../svl/source/items/itemset";
 import { RndStdIds } from "../../../../svx/inc/swframetypes";
+import { SwFormatAnchor } from "../../../inc/fmtanchr";
+import { RES_ANCHOR, RES_CHAIN, RES_CNTNT, RES_FRM_SIZE, RES_SURROUND } from "../../../inc/hintids";
 import { SwFrameSize } from "../../../inc/fmtfsize";
 import type { WriterSlotHandler } from "../../../sdi/swriter";
 import { WRITER_COMMAND_IDS as ids } from "../../../uiconfig/swriter/menubar/menubar-commands";
@@ -183,6 +185,51 @@ function getWritableFrame(shell: SwWrtShell): SwFlyFrameFormat | undefined {
   return format;
 }
 
+/** Applies the frame dialog exchange using the original automatic frame-style update when enabled. @param shell - Current writer shell. @param format - Selected fly retained by the dialog. @param items - Accepted native item set. @returns Whether formatting changed. */
+function applyFrameDialogAttributes(
+  shell: SwWrtShell,
+  format: SwFlyFrameFormat,
+  items: SfxItemSet,
+): boolean {
+  if (!items.Count()) return false;
+  const doc = format.GetDoc();
+  const style = format.DerivedFrom();
+  if (!style || style === doc.GetDfltFrameFormat() || !style.IsAutoUpdateOnDirectFormat())
+    return shell.SetFlyFrameAttr(items);
+  const styleItems = new SfxItemSet(items.GetPool(), style.GetAttrSet().GetRanges());
+  const objectItems = new SfxItemSet(items.GetPool(), items.GetRanges());
+  styleItems.PutSet(items);
+  styleItems.ClearItem(RES_CNTNT);
+  styleItems.ClearItem(RES_CHAIN);
+  for (const which of [RES_FRM_SIZE, RES_SURROUND, RES_ANCHOR]) {
+    const item = items.GetItemIfSet(which, false);
+    if (item) objectItems.Put(item);
+  }
+  const anchor = styleItems.GetItemIfSet(RES_ANCHOR, false);
+  if (anchor instanceof SwFormatAnchor) {
+    if (anchor.GetAnchorId() === RndStdIds.FLY_AT_FLY) styleItems.ClearItem(RES_ANCHOR);
+    else styleItems.Put(new SwFormatAnchor(anchor.GetAnchorId(), anchor.GetPageNum()), true);
+  }
+  try {
+    return doc.RunModelTransaction(
+      /** Publishes the source auto-update and any retained fly-specific attributes. @returns Whether changed. */
+      () => {
+        let changed = false;
+        for (const item of styleItems.entries()) {
+          if (item.Which() !== RES_ANCHOR)
+            changed = format.ResetFormatAttr(item.Which()) || changed;
+        }
+        changed = style.SetFormatAttrSet(styleItems) || changed;
+        if (changed) doc.GetDocumentStateManager().SetModified();
+        return shell.SetFlyFrameAttr(objectItems) || changed;
+      },
+    );
+  } finally {
+    styleItems.Dispose();
+    objectItems.Dispose();
+  }
+}
+
 /** Binds the native selected text frame Properties command. @param shell - Editing shell. @param dialogs - View-owned request lifecycle. @returns Original frame slot. */
 export function createFramePropertiesSlot(
   shell: SwWrtShell,
@@ -219,8 +266,7 @@ export function createFramePropertiesSlot(
           return shell.RunNotificationTransaction(
             /** Applies the pooled changes before the native fly name. @returns Whether anything changed. */
             () => {
-              const changed =
-                result.attributes.Count() > 0 && shell.SetFlyFrameAttr(result.attributes);
+              const changed = applyFrameDialogAttributes(shell, format, result.attributes);
               const renamed =
                 result.frameName !== undefined && SetFlyName(format, result.frameName);
               return changed || renamed;
@@ -286,7 +332,9 @@ export function createFrameWrapSlot(
       try {
         output = await dialogs.RequestFrameWrapDialog(input);
         return (
-          !!output?.Count() && getWritableFrame(shell) === format && shell.SetFlyFrameAttr(output)
+          !!output &&
+          getWritableFrame(shell) === format &&
+          applyFrameDialogAttributes(shell, format, output)
         );
       } finally {
         output?.Dispose();

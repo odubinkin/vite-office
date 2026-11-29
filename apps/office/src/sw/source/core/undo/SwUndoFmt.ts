@@ -272,3 +272,16 @@ export class SwUndoRenameFormatColl extends SwUndoRenameFormat {
     return this.document.FindTextFormatCollByName(name);
   }
 }
+
+/** Name-based history for the Frame style family. */
+export class SwUndoRenameFrameFormat extends SwUndoRenameFormat {
+  /** Captures a Frame style rename. @param previous - Original name. @param next - New name. @param document - Owning document. @returns Action. */
+  constructor(previous: string, next: string, document: SwDoc) {
+    super("Rename frame style: $1 $2 $3", previous, next, document);
+  }
+
+  /** Resolves the named style from the ordinary frame table during replay. @param name - Current style name. @returns Frame format. */
+  protected override Find(name: string): SwFormat | undefined {
+    return this.document.FindFrameFormatByName(name);
+  }
+}

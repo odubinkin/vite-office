@@ -14,6 +14,7 @@ import { SvxNumBulletItem } from "../../../../editeng/inc/numitem";
 import { SfxItemSet, SfxItemState } from "../../../../svl/source/items/itemset";
 import type {
   WriterParagraphStyleTemplateRequest,
+  WriterFrameStyleTemplateRequest,
   WriterCharacterStyleTemplateRequest,
 } from "../dialog/writer-dialog-controller";
 import { RenameFormat, ResetAttrAtFormat } from "../../core/doc/docfmt";
@@ -23,6 +24,12 @@ import {
   SvxBoxInfoItem,
   SvxBoxInfoItemValidFlags,
 } from "../../../../editeng/source/items/frmitems";
+import { SwFrameFormat } from "../../core/layout/atrfrm";
+import type { WriterPageDescriptorValue } from "../../core/layout/pagedesc";
+import { SwFormatAnchor } from "../../../inc/fmtanchr";
+import { RndStdIds } from "../../../../svx/inc/swframetypes";
+import { RES_ANCHOR } from "../../../inc/hintids";
+import { CreateFramePageInputFromSet, type SwFramePageInput } from "../../ui/frmdlg/frmpage";
 import type { SwFormat } from "../../core/attr/format";
 import {
   RES_CONDTXTFMTCOLL,
@@ -539,6 +546,116 @@ function applyStyleFormatItems(
   } finally {
     native.Dispose();
   }
+}
+
+/** Opens a native Frame template over the ordinary named style. @param doc - Current document. @param name - Exact UI name. @param page - Current shell page geometry. @param pageNumber - Current physical page number for an at-page style. @param canEdit - Write admission after opening. @returns Template request if the style exists. */
+export function editFrameStyle(
+  doc: SwDoc,
+  name: string,
+  page: WriterPageDescriptorValue,
+  pageNumber: number,
+  canEdit: () => boolean,
+): WriterFrameStyleTemplateRequest | undefined {
+  const resolved = findStyleOwner(doc, Family.Frame, name, true);
+  if (
+    !(resolved instanceof SwFrameFormat) ||
+    resolved.IsAuto() ||
+    ![...doc.GetFrameFormats()].includes(resolved)
+  )
+    return undefined;
+  const style = resolved;
+  const root = doc.GetDfltFrameFormat();
+  const poolNames = new Set(SwStyleNameMapper.GetFrameFormatUINameArray());
+  const parentNames = new Set(poolNames);
+  for (const candidate of doc.GetFrameFormats()) {
+    if (candidate === root || candidate.IsAuto()) continue;
+    let ancestor: SwFormat | undefined = candidate;
+    while (ancestor && ancestor !== style) ancestor = ancestor.DerivedFrom();
+    if (ancestor) parentNames.delete(candidate.GetName());
+    else parentNames.add(candidate.GetName());
+  }
+  parentNames.delete(name);
+  const organizer = {
+    name,
+    parent: style.DerivedFrom() === root ? "" : (style.DerivedFrom()?.GetName() ?? ""),
+    autoUpdate: style.IsAutoUpdateOnDirectFormat(),
+  };
+  const nameEditable = IsPoolUserFormat(style.GetPoolFormatId());
+
+  /** Builds the editable frame attributes and geometry without changing any existing client. @param parent - Draft inheritance. @param edits - Accepted deltas from dialog pages. @param resets - Direct items discarded in this draft. @returns Owned frame page input. */
+  function createInput(
+    parent: string,
+    edits?: SfxItemSet,
+    resets?: ReadonlySet<number>,
+  ): SwFramePageInput {
+    const input = new SfxItemSet(doc.GetAttrPool(), style.GetAttrSet().GetRanges());
+    input.MergeRange(SID_ATTR_BORDER_INNER, SID_ATTR_BORDER_INNER);
+    const inherited = parent
+      ? getStyleListPreviewItemSet(doc, Family.Frame, parent)
+      : flattenSwFormatForPreview(root);
+    if (inherited) {
+      input.PutSet(inherited);
+      inherited.Dispose();
+    }
+    for (const item of style.GetAttrSet().entries())
+      if (!resets?.has(item.Which())) input.Put(item);
+    if (edits) input.PutSet(edits);
+    putParagraphDialogBorderContext(input);
+    try {
+      return CreateFramePageInputFromSet(
+        input,
+        (input.Get(RES_ANCHOR) as SwFormatAnchor).GetAnchorId(),
+        page,
+        false,
+        doc.GetDocumentSettingManager().get("HTML_MODE"),
+      );
+    } finally {
+      input.Dispose();
+    }
+  }
+
+  return {
+    organizer,
+    nameEditable,
+    parentNames: [...parentNames].sort(new Intl.Collator(doc.GetLocale()).compare),
+    initialInput: createInput(organizer.parent),
+    createInput,
+    /** Exchanges accepted General values, anchor type and the native tab delta. @param next - Accepted General values. @param edits - Native formatting items. @param resets - Explicit inherited items. @returns Whether the style remains writable. */
+    apply: (next, edits, resets) => {
+      if (!canEdit() || ![...doc.GetFrameFormats()].includes(style)) return false;
+      if (
+        next.name !== style.GetName() &&
+        (!nameEditable ||
+          !next.name ||
+          poolNames.has(next.name) ||
+          doc.FindFrameFormatByName(next.name))
+      )
+        return false;
+      if (next.parent && !parentNames.has(next.parent)) return false;
+      const parent = next.parent ? findStyleOwner(doc, Family.Frame, next.parent, true) : root;
+      if (!(parent instanceof SwFrameFormat) || (parent !== root && parent.IsAuto())) return false;
+      const anchor = edits.GetItemIfSet(RES_ANCHOR, false) as SwFormatAnchor | undefined;
+      if (anchor?.GetAnchorId() === RndStdIds.FLY_AT_FLY) return false;
+      const native = edits.Clone();
+      if (anchor?.GetAnchorId() === RndStdIds.FLY_AT_PAGE)
+        native.Put(new SwFormatAnchor(RndStdIds.FLY_AT_PAGE, pageNumber), true);
+      try {
+        return doc.RunModelTransaction(
+          /** Publishes one native template update to its document and live frames. @returns Whether accepted. */
+          () => {
+            if (parent !== style.DerivedFrom() && !style.SetDerivedFrom(parent)) return false;
+            if (next.name !== style.GetName()) RenameFormat(doc, style, next.name);
+            style.SetAutoUpdateOnDirectFormat(next.autoUpdate);
+            applyStyleFormatItems(doc, style, native, resets);
+            doc.GetDocumentStateManager().SetModified();
+            return true;
+          },
+        );
+      } finally {
+        native.Dispose();
+      }
+    },
+  };
 }
 
 /** Opens the Paragraph template over the native format collection and available relationships. @param doc - Document. @param name - Exact style name. @param context - Shell-owned chooser context. @param canEdit - Active graph write admission. @returns Named Paragraph template. */

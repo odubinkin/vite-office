@@ -8,8 +8,9 @@ import { RndStdIds } from "../../../../svx/inc/swframetypes";
 import { createWriterDocumentSession } from "../../../browser/composition/writer-module";
 import { SfxItemSet } from "../../../../svl/source/items/itemset";
 import { aFrameFormatSetRange } from "../../core/bastyp/init";
+import { SwFormatAnchor } from "../../../inc/fmtanchr";
 import { SwFormatFrameSize, SwFrameSize } from "../../../inc/fmtfsize";
-import { RES_PRINT, RES_PROTECT } from "../../../inc/hintids";
+import { RES_ANCHOR, RES_PRINT, RES_PROTECT } from "../../../inc/hintids";
 import { SwPoolFormatId } from "../../../inc/poolfmt";
 import { WRITER_COMMAND_IDS } from "../../../uiconfig/swriter/menubar/menubar-commands";
 import { SwPosition } from "../../core/crsr/pam";
@@ -202,6 +203,104 @@ it("restores a style-driven inline anchor and its text marker through history", 
   } finally {
     items.Dispose();
     point.Dispose();
+    session.Close();
+  }
+});
+
+it("updates existing frame style clients and preserves their real anchor and direct format", /** Checks original EditStyle family routing, rename history, parent refresh and reset. @returns Completion. */ async () => {
+  const session = createWriterDocumentSession();
+  const { view } = session;
+  const shell = view.GetWrtShell();
+  const doc = shell.GetDoc();
+  const root = doc.GetDfltFrameFormat();
+  const pool = doc.getIDocumentStylePoolAccess();
+  const parent = pool.MakeFrameFormat("Inherited Frame", root);
+  const style = pool.MakeFrameFormat("Proof Frame", root);
+  parent.SetFormatAttr(new SvxPrintItem(RES_PRINT, false));
+  const point = new SwPosition(shell.GetActiveParagraph());
+  const items = new SfxItemSet(doc.GetAttrPool(), aFrameFormatSetRange);
+  try {
+    const client = MakeFlySection(doc, RndStdIds.FLY_AT_PARA, point, items);
+    const overridden = MakeFlySection(doc, RndStdIds.FLY_AT_PARA, point, items);
+    client.SetDerivedFrom(style);
+    overridden.SetDerivedFrom(style);
+    overridden.SetFormatAttr(new SvxPrintItem(RES_PRINT, true));
+    const dialogs = view.GetDialogController();
+    const command = view.Execute(WRITER_COMMAND_IDS.editStyle, { Param: "Proof Frame", Family: 4 });
+    const request = dialogs.GetSnapshot();
+    assert(request?.request.kind === "frame-style");
+    const template = request.request.template;
+    expect(template.apply(template.organizer, items, new Set())).toBe(true);
+    const draft = template.createInput(parent.GetName());
+    expect((draft.attributes.Get(RES_PRINT) as SvxPrintItem).GetValue()).toBe(false);
+    expect(style.DerivedFrom()).toBe(root);
+    expect(client.GetPrint().GetValue()).toBe(true);
+    draft.attributes.Dispose();
+    draft.wrap.attributes.Dispose();
+    items.Put(new SwFormatAnchor(RndStdIds.FLY_AS_CHAR), true);
+    items.Put(new SvxPrintItem(RES_PRINT, true), true);
+    const changed = { ...template.organizer, name: "Changed Frame", parent: parent.GetName() };
+    expect(template.apply(changed, items, new Set())).toBe(true);
+    expect(doc.FindFrameFormatByName(changed.name)).toBe(style);
+    expect(style.GetAnchor().GetAnchorId()).toBe(RndStdIds.FLY_AS_CHAR);
+    expect(style.GetAnchor().GetContentAnchor()).toBeNull();
+    expect(client.GetAnchor().GetAnchorNode()).toBe(point.GetNode());
+    expect(client.GetAnchor().GetAnchorId()).toBe(RndStdIds.FLY_AT_PARA);
+    items.ClearItem();
+    expect(template.apply(changed, items, new Set([RES_PRINT, RES_ANCHOR]))).toBe(true);
+    expect(client.GetPrint().GetValue()).toBe(false);
+    expect(overridden.GetPrint().GetValue()).toBe(true);
+    expect(style.GetAttrSet().GetItemIfSet(RES_ANCHOR, false)).toBeUndefined();
+    dialogs.Cancel(request.id);
+    if (command.status === "executed") await command.value;
+    expect(shell.Undo()).toBe(true);
+    expect(client.GetPrint().GetValue()).toBe(true);
+    expect(shell.Undo()).toBe(true);
+    expect(shell.Undo()).toBe(true);
+    expect(doc.FindFrameFormatByName("Proof Frame")).toBe(style);
+  } finally {
+    point.Dispose();
+    items.Dispose();
+    session.Close();
+  }
+});
+
+it("automatically updates the selected frame style from the object properties dialog", /** Checks the original auto-update path without a separate style undo record. @returns Completion. */ async () => {
+  const session = createWriterDocumentSession();
+  const { view } = session;
+  const shell = view.GetWrtShell();
+  const doc = shell.GetDoc();
+  const point = new SwPosition(shell.GetActiveParagraph());
+  const items = new SfxItemSet(doc.GetAttrPool(), aFrameFormatSetRange);
+  try {
+    const client = MakeFlySection(doc, RndStdIds.FLY_AT_PARA, point, items);
+    const other = MakeFlySection(doc, RndStdIds.FLY_AT_PARA, point, items);
+    const style = doc
+      .getIDocumentStylePoolAccess()
+      .MakeFrameFormat("Automatic Frame", doc.GetDfltFrameFormat());
+    client.SetDerivedFrom(style);
+    other.SetDerivedFrom(style);
+    style.SetAutoUpdateOnDirectFormat();
+    client.SetFormatAttr(new SvxPrintItem(RES_PRINT, true));
+    assert(shell.GotoFly(client));
+    const command = view.Execute(WRITER_COMMAND_IDS.frameDialog);
+    const dialogs = view.GetDialogController();
+    const pending = dialogs.GetSnapshot();
+    assert(pending?.request.kind === "frame-properties");
+    const output = new SfxItemSet(items.GetPool(), items.GetRanges());
+    output.Put(new SvxPrintItem(RES_PRINT, false), true);
+    const count = doc.GetUndoManager().GetUndoActionCount();
+    expect(
+      dialogs.Complete(pending.id, { attributes: output, anchor: pending.request.input.anchor }),
+    ).toBe(true);
+    expect(command.status).toBe("executed");
+    if (command.status === "executed") expect(await command.value).toBe(true);
+    expect(client.GetAttrSet().GetItemIfSet(RES_PRINT, false)).toBeUndefined();
+    expect(other.GetPrint().GetValue()).toBe(false);
+    expect(doc.GetUndoManager().GetUndoActionCount()).toBe(count);
+  } finally {
+    point.Dispose();
+    items.Dispose();
     session.Close();
   }
 });

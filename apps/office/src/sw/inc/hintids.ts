@@ -494,3 +494,6 @@ export const RES_COL = 119 as const;
 
 /** Original edit-in-read-only item identity from hintids.hxx. */
 export const RES_EDIT_IN_READONLY = 122 as const;
+
+/** Original frame-chain item identity from hintids.hxx. */
+export const RES_CHAIN = 124 as const;

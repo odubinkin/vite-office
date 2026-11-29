@@ -13,6 +13,7 @@ import type { FieldUnit } from "../../../tools/inc/fldunit";
 import { WriterHyperlinkDialog } from "./WriterHyperlinkDialog";
 import { WriterBookmarkDialog } from "./WriterBookmarkDialog";
 import { WriterInsertBreakDialog } from "./WriterInsertBreakDialog";
+import { WriterFrameStyleDialog } from "./WriterFrameStyleDialog";
 import { WriterFramePropertiesDialog } from "./WriterFramePropertiesDialog";
 import { WriterFrameWrapDialog } from "./WriterFrameWrapDialog";
 import { WriterListStyleDialog } from "./WriterListStyleDialog";
@@ -48,6 +49,7 @@ export function WriterDialogPresenter({
     request?.request.kind === "character-style" ? request.request : undefined;
   const paragraphStyleRequest =
     request?.request.kind === "paragraph-style" ? request.request : undefined;
+  const frameStyleRequest = request?.request.kind === "frame-style" ? request.request : undefined;
   return (
     <>
       {request?.request.kind !== "new-style" ? null : (
@@ -224,6 +226,23 @@ export function WriterDialogPresenter({
             (confirmed, dontShowAgain) => {
               controller.Complete(request.id, { confirmed, dontShowAgain });
               focusDocument();
+            }
+          }
+        />
+      )}
+      {!request || !frameStyleRequest ? null : (
+        <WriterFrameStyleDialog
+          key={request.id}
+          template={frameStyleRequest.template}
+          unit={unit}
+          onClose={
+            /** Closes the native Frame style request. @param accepted - Whether accepted. @returns Nothing. */
+            (accepted) => {
+              if (accepted)
+                controller.Complete(request.id, {
+                  name: frameStyleRequest.template.organizer.name,
+                });
+              else controller.Cancel(request.id);
             }
           }
         />

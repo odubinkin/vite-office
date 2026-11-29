@@ -131,6 +131,30 @@ export interface WriterParagraphStyleTemplateRequest {
     reset: ReadonlySet<number>,
   ) => boolean;
 }
+/** Editable General values for a named Frame template. */
+export interface WriterFrameStyleOrganizer {
+  readonly name: string;
+  readonly parent: string;
+  readonly autoUpdate: boolean;
+}
+
+/** Native Frame template exchange over a named format and its effective page input. */
+export interface WriterFrameStyleTemplateRequest {
+  readonly organizer: WriterFrameStyleOrganizer;
+  readonly nameEditable: boolean;
+  readonly parentNames: readonly string[];
+  readonly initialInput: SwFramePageInput;
+  readonly createInput: (
+    parent: string,
+    edits?: SfxItemSet,
+    reset?: ReadonlySet<number>,
+  ) => SwFramePageInput;
+  readonly apply: (
+    organizer: WriterFrameStyleOrganizer,
+    edits: SfxItemSet,
+    reset: ReadonlySet<number>,
+  ) => boolean;
+}
 /** Paragraph dialog request initialized by the text shell. */
 export interface WriterParagraphDialogRequest {
   readonly commandUrl: string;
@@ -177,6 +201,7 @@ export type WriterDialogRequest =
   | WriterBreakDialogRequest
   | Readonly<{ kind: "frame-wrap"; commandUrl: string; input: SwWrapPageInput }>
   | Readonly<{ kind: "frame-properties"; commandUrl: string; input: SwFramePageInput }>
+  | Readonly<{ kind: "frame-style"; commandUrl: string; template: WriterFrameStyleTemplateRequest }>
   | Readonly<{ kind: "list-style"; commandUrl: string; template: WriterListStyleTemplateRequest }>
   | WriterPageDialogRequest
   | WriterParagraphDialogRequest
@@ -310,6 +335,14 @@ export class WriterDialogController {
     return completion.kind === "accepted"
       ? (completion.result as WriterFramePropertiesResult)
       : undefined;
+  }
+
+  /** Opens the original Frame style template over an ordinary named format. @param commandUrl - EditStyle command. @param template - Native style exchange. @returns Dialog lifetime. */
+  public async RequestFrameStyleDialog(
+    commandUrl: string,
+    template: WriterFrameStyleTemplateRequest,
+  ): Promise<void> {
+    await this.controller.Request({ kind: "frame-style", commandUrl, template });
   }
 
   /** Opens a named list template through the shared dialog request lifecycle. @param commandUrl - Original style slot. @param template - Owned native template input. @returns Completion. */
