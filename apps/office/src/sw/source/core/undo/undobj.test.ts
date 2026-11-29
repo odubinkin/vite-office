@@ -335,9 +335,12 @@ describe("Writer action-based undo" /** Groups Stage 3 Writer action acceptance 
     expect(docShell.GetUndoManager().GetUndoAction()).toBeInstanceOf(SwUndoParagraphFormat);
     shell.SetParagraphStyle("heading-1");
     expect(docShell.GetUndoManager().GetUndoAction()).toBeInstanceOf(SfxListUndoAction);
-    shell.SetParagraphListKind("numbered");
+    const outline = document.GetOutlineNumRule();
+    expect(paragraph.GetNumRule()).toBe(outline);
+    const list = document.GetDocumentListsManager().CreateAutomaticNumRule("numbered");
+    expect(shell.SetCurNumRule(list, false, "", true)).toBe(true);
     expect(docShell.GetUndoManager().GetUndoAction()).toBeInstanceOf(SfxListUndoAction);
-    shell.ChangeParagraphListLevel("demote");
+    expect(shell.ChangeParagraphListLevel("demote")).toBe(true);
     expect(docShell.GetUndoManager().GetUndoAction()).toBeInstanceOf(SwUndoNumUpDown);
     expect(paragraph.GetParagraphAlignment()).toBe("left");
     expect(paragraph.GetParagraphStyle()).toBe("heading-1");
@@ -345,7 +348,7 @@ describe("Writer action-based undo" /** Groups Stage 3 Writer action acceptance 
     shell.Undo();
     expect(projectWriterParagraphList(paragraph).level).toBe(0);
     shell.Undo();
-    expect(projectWriterParagraphList(paragraph).kind).toBe("none");
+    expect(paragraph.GetNumRule()).toBe(outline);
     shell.Undo();
     expect(paragraph.GetParagraphStyle()).toBe("default");
     expect(paragraph.GetParagraphAlignment()).toBe("center");
