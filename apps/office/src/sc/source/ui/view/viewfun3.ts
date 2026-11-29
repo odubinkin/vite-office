@@ -1,4 +1,4 @@
-/** @fileoverview Native PasteFromClip copy orchestration for active normal sheets with unfiltered single clipboard ranges and enabled Undo. Nondefault paste,cut,matrix/drawing/database/window and multi-range service families remain explicit boundaries. */
+/** @fileoverview Native PasteFromClip copy orchestration for active normal sheets with unfiltered single clipboard ranges and enabled Undo. Nondefault paste,matrix/drawing/database/window and multi-range service families remain explicit boundaries. */
 import type { ScViewFunc } from "./viewfunc";
 import { ScDocument, ScDocumentMode } from "../../../inc/document";
 import { ScMarkData } from "../../../inc/markdata";
@@ -11,6 +11,7 @@ import { ScViewUtil } from "./viewutil";
 import { ScEditableTester } from "../inc/editable";
 import { IsClipboardPasteMask } from "../../../inc/clipcontext";
 import { TransposeClip } from "../../core/data/document.transpose";
+import { ScRefUndoData } from "../undo/refundo";
 import { ScUndoPaste, ScUndoPasteOptions } from "../undo/undoblk";
 import { AdjustBlockHeight } from "./viewfun2";
 /** Original default-content PasteFromClip through real marks,clipboard,snapshots and history. Enabled Undo and the active normal view are current construction invariants;no fake native service supplies those defaults. Physical paint/OLE/UNO publication is projected by the shell's browser notification. @param this - Actual view. @param flags - Native paste flags. @param clip - Actual clipboard or null. @param operation - Native defaultNONE. @param skipEmpty - Native defaultfalse. @param transpose - Native defaultfalse. @param asLink - Native defaultfalse. @param move - Native defaultINS_NONE. @param undoExtra - Native defaultNONE. @param allowDialogs - Native defaultfalse. @returns Whether pasted. */
@@ -41,8 +42,24 @@ export function PasteFromClip(
   const parameter = clip.GetClipParam();
   if (parameter.isMultiRange() || data.GetMarkData().IsMultiMarked())
     throw Error("Native multi-range paste services are not implemented");
-  if (!clip.IsClipboard() || parameter.mbCutMode)
-    throw Error("Native paste requires a copy-mode clipboard in this slice");
+  if (!clip.IsClipboard()) throw Error("Native paste requires a clipboard document");
+  if (parameter.mbCutMode) {
+    if (
+      transpose ||
+      skipEmpty ||
+      [...data.GetMarkData()].length !== 1 ||
+      flags !== (F.CONTENTS | F.ATTRIB)
+    )
+      return false;
+    const destination = new ScRange();
+    data.GetSimpleArea(destination);
+    const source = parameter.getWholeRange();
+    if (
+      destination.aEnd.Col() - destination.aStart.Col() > source.aEnd.Col() - source.aStart.Col() ||
+      destination.aEnd.Row() - destination.aStart.Row() > source.aEnd.Row() - source.aStart.Row()
+    )
+      return false;
+  }
   if (clip.HasClipFilteredRows())
     throw Error("Native filtered-source unmerge services are not implemented");
   if (!transpose) return PastePrepared.call(this, flags, clip, skipEmpty, false, undoExtra);
@@ -168,8 +185,10 @@ function PastePrepared(
   const colInfo = startRow === 0 && endRow === doc.MaxRow(),
     rowInfo = startCol === 0 && endCol === doc.MaxCol();
   const undo = new ScDocument(ScDocumentMode.SCDOCMODE_UNDO);
+  const cut = clip.GetClipParam().mbCutMode;
+  const referenceUndo = cut ? new ScRefUndoData(doc) : null;
   let actionOwnsUndo = false;
-  manager.EnterListAction("Copy");
+  manager.EnterListAction(cut ? "Move" : "Copy");
   try {
     undo.InitUndoSelected(doc, filteredMark, colInfo, rowInfo);
     doc.CopyToDocument(
@@ -186,7 +205,18 @@ function PastePrepared(
     this.DoneBlockMode();
     this.InitOwnBlockMode(user);
     marks.SetMarkArea(user);
-    doc.CopyFromClip(user, filteredMark, flags, null, clip, true, false, false, skipEmpty);
+    doc.CopyFromClip(
+      user,
+      filteredMark,
+      flags,
+      referenceUndo?.original ?? null,
+      clip,
+      true,
+      false,
+      cut,
+      skipEmpty,
+    );
+    referenceUndo?.CaptureMovedReferences(doc);
     const refreshedCol: [number] = [endCol],
       refreshedRow: [number] = [endRow];
     doc.ExtendMergeSel(startCol, startRow, refreshedCol, refreshedRow, filteredMark, true);
@@ -203,14 +233,17 @@ function PastePrepared(
       undo,
       null,
       (flags | undoFlags) as F,
-      null,
+      referenceUndo,
       false,
       options,
     );
     manager.AddUndoAction(action);
     actionOwnsUndo = true;
   } finally {
-    if (!actionOwnsUndo) undo.Dispose();
+    if (!actionOwnsUndo) {
+      undo.Dispose();
+      referenceUndo?.Dispose();
+    }
     manager.LeaveListAction();
   }
   shell.SetDocumentModified();

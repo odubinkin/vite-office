@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "editable-workspace",
     "capabilityIds": [
-      "CAP-52bb76b0-ff2d-4a8c-86df-79f033c21d86"
+      "CAP-52bb76b0-ff2d-4a8c-86df-79f033c21d86",
+      "CAP-5912e34e-3c31-4e59-97ac-8be9d7cf0d56"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -18,17 +19,20 @@
       "evidence": [
         "apps/office/src/sc/source/ui/undo/undodat.ts",
         "apps/office/src/sc/browser/presentation/calc-sheet-outline.test.tsx",
-        "vendor/libreoffice-reference/sc/source/ui/undo/undodat.cxx"
+        "vendor/libreoffice-reference/sc/source/ui/undo/undodat.cxx",
+        "apps/office/src/sc/browser/presentation/calc-database-range.test.tsx"
       ],
       "justification": "Saves the native outline and the affected row and column visibility for undo and redo.",
       "knownViolations": [],
       "localSymbols": [
-        "ScUndoOutline"
+        "ScUndoOutline",
+        "ScUndoDBData"
       ],
       "sourceResponsibility": "divergent",
       "upstreamFile": "sc/source/ui/undo/undodat.cxx",
       "upstreamSymbols": [
-        "ScUndoOutlineBlock::Undo"
+        "ScUndoOutlineBlock::Undo",
+        "ScUndoDBData::DoChange"
       ]
     }
   }

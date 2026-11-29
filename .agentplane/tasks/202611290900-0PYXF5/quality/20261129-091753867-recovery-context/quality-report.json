@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202611290900-0PYXF5",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-11-29T09:17:53.867Z",
+  "verdict": "pass",
+  "summary": "The Standard Filter modeless child can copy represented fixed-range query results through original workbook cell and descriptor owners.",
+  "evaluated_sha": "79378eeb4a26630b7248d5ccde0e590817f3cdf5",
+  "blueprint_digest": "c073371389c2acf2cbb2e4028f112a7e18fba4291addb3f6859c8f0faae41e2c",
+  "findings": [
+    "Verified same-sheet and cross-sheet output, formulas, formatting, named and picked ranges, persistence, Undo and Redo, and isolated tests for the two pinned anomalies."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202611290900-0PYXF5/README.md",
+    "86 affected Calc cases in 10 files and successful Office type, static, registry and source provenance checks"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}

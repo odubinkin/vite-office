@@ -1,0 +1,65 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/undo/refundo.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/undo/refundo.ts",
+          "marker": "ScRefUndoData"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-cut.test.tsx",
+          "marker": "cuts and moves a formula with a cross-sheet Detective arrow"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/refundo.ts",
+          "marker": "CaptureDeleteReferences"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "deletes a hidden scenario from Navigator and restores its cells and references on Undo"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-delete.test.tsx",
+          "marker": "deletes disjoint marked sheets together and recovers cross-sheet references and RTL"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/refundo.cxx",
+          "marker": "ScRefUndoData::ScRefUndoData"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/refundo.cxx",
+          "marker": "ScRefUndoData::DeleteUnchanged"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/refundo.cxx",
+          "marker": "ScRefUndoData::DoUndo"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sc/source/ui/undo/refundo.cxx",
+    "upstreamSymbols": [
+      "ScRefUndoData::ScRefUndoData",
+      "ScRefUndoData::DeleteUnchanged",
+      "ScRefUndoData::DoUndo"
+    ],
+    "localSymbols": [
+      "ScRefUndoData",
+      "CaptureDeleteReferences"
+    ],
+    "preservedResponsibilities": [
+      "Retains original and moved formula references and Detective operation positions for both directions of history.",
+      "Captures formula and reference owners before tab deletion and restores them after insertion.",
+      "Snapshots surviving formula and named reference owners once for the original sheet set."
+    ],
+    "omittedResponsibilities": [
+      "Limited to the represented Calc Cut and same-workbook move owners and supported clipboard selections."
+    ]
+  }
+}

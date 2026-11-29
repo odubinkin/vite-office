@@ -1,0 +1,120 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-0d2cd7a8-7d90-4bde-9811-ba3f72d639d3",
+    "capabilityId": "CAP-0d2cd7a8-7d90-4bde-9811-ba3f72d639d3",
+    "suite": "calc",
+    "subsystem": "cell-metadata",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc comment caption presentation and visibility command",
+    "assertions": [
+      "Note markers follow the active document view option and the pane containing the note anchor.",
+      "Temporary comment captions use the Calc module authorship default and shown captions use the stored visibility.",
+      "Show Comments uses selected sheets and applies one native list action to mixed comment visibility.",
+      "Native cursor, marked-range and selected-sheet comment visibility commands read the document note store and share native undo history."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "The existing browser grid paints bounded DOM captions and a CSS corner indicator over the native note store."
+    },
+    "gaps": [
+      "DOM captions project plain note text. Native draw-layer rich caption objects and application preferences on disk are outside this browser slice."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "case SID_TOGGLE_NOTES:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/postit.cxx",
+          "marker": "ScNoteUtil::CreateTempCaption"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/output.cxx",
+          "marker": "ScOutputData::DrawNoteMarks"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "case FID_NOTE_VISIBLE:"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/test/source/sheet/xsheetannotationanchor.cxx",
+          "marker": "Unable to setIsVisible() to true"
+        },
+        {
+          "path": "vendor/libreoffice-reference/test/source/sheet/spreadsheetviewsettings.cxx",
+          "marker": "Unable to set PropertyValue ShowNotes"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/tpviewpage.ui",
+          "marker": "Comment authorship"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/source/ui/view/cellsh1.ts",
+          "marker": "ToggleNotes"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScCellCornerMarks.tsx",
+          "marker": "data-calc-note-mark"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScNoteOverlay.tsx",
+          "marker": "useScNoteOverlay"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/cellsh1.ts",
+          "marker": "ExecuteNoteVisibility"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-options.test.tsx",
+          "marker": "independently controls Calc comment markers"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-options.test.tsx",
+          "marker": "shows mixed comment captions"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/comment-visibility.test.ts",
+          "marker": "preserves the first-range-sheet protection lookup"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-options.test.tsx",
+          "marker": "shows and hides selected comments from the original cell popup"
+        }
+      ],
+      "docs": [
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-893"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-895"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-state",
+    "atomicOperation": "calc-comment-caption-visibility",
+    "scopeLimitations": [
+      "Covers classic note captions, represented View controls and native cursor, selection and whole-sheet visibility commands."
+    ]
+  }
+}

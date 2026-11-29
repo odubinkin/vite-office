@@ -1,0 +1,219 @@
+/** @fileoverview Active-cell validation input help and selection popup in the browser grid. */
+import { useLayoutEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
+import type { ScViewData } from "../../source/ui/inc/viewdata";
+import { TestHintWindow } from "../../source/ui/view/tabview3";
+import { ExecDataSelect } from "../../source/ui/view/gridwin";
+
+/** Provides an empty popup for standalone grid views. @returns No snapshot. */
+function emptyPopup(): undefined {
+  return undefined;
+}
+
+/** Provides an idle subscription for standalone grids. @returns Cleanup. */
+function noPopupSubscription(): () => void {
+  return /** Releases no subscription. @returns Nothing. */ () => {};
+}
+
+/** Visible validation-cell bounds within the browser grid. */
+interface CellBounds {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+}
+
+/** Places a validation message using the native right, bottom, left and top priorities. @param cell - Active cell. @param frame - Measured grid. @param hint - Measured hint. @returns Position in the grid overlay. */
+function hintPosition(cell: CellBounds, frame: HTMLElement, hint: HTMLElement) {
+  const gap = 20;
+  const { x, y, width, height } = cell;
+  const right = x + width + gap;
+  const bottom = y + height + gap;
+  const left = x - gap - hint.offsetWidth;
+  const top = y - gap - hint.offsetHeight;
+  const maxX = frame.clientWidth - hint.offsetWidth;
+  const maxY = frame.clientHeight - hint.offsetHeight;
+  const sides = [
+    { fits: right <= maxX, x: right, y: Math.max(0, Math.min(y, maxY)), fitsAcross: maxY >= 0 },
+    { fits: bottom <= maxY, x: Math.max(0, Math.min(x, maxX)), y: bottom, fitsAcross: maxX >= 0 },
+    { fits: left >= 0, x: left, y: Math.max(0, Math.min(y, maxY)), fitsAcross: maxY >= 0 },
+    { fits: top >= 0, x: Math.max(0, Math.min(x, maxX)), y: top, fitsAcross: maxX >= 0 },
+  ];
+  return (
+    sides.find(
+      /** Fits inside the visible grid. @param side - Candidate. @returns Whether it fits. */ (
+        side,
+      ) => side.fits && side.fitsAcross,
+    ) ??
+    sides.find(
+      /** Fits along the candidate's movement axis. @param side - Candidate. @returns Whether it fits along that axis. */ (
+        side,
+      ) => side.fits,
+    ) ?? { x: x + width, y }
+  );
+}
+
+/** Paints help and opens the native data selection list for the visible active cell. @param props - Active view and cell bounds. @returns Validation controls. */
+export function ScValidationOverlay({
+  data,
+  cell,
+  cellId,
+  rtl,
+}: {
+  readonly data: ScViewData;
+  readonly cell: CellBounds;
+  readonly cellId: string;
+  readonly rtl: boolean;
+}): React.JSX.Element | null {
+  const validation = TestHintWindow(data);
+  const owner = data.GetViewShell()?.dataSelect;
+  const snapshot = useSyncExternalStore(
+    owner?.Subscribe ?? noPopupSubscription,
+    owner?.GetSnapshot ?? emptyPopup,
+  );
+  const popup = validation && snapshot?.pos.equals(validation.pos) ? snapshot : undefined;
+  const [selected, setSelected] = useState<{ popup: typeof popup; index: number }>();
+  const cursor =
+    selected && selected.popup === popup ? selected.index : Math.max(0, popup?.selected ?? -1);
+  const list = useRef<HTMLUListElement>(null);
+  const hint = useRef<HTMLDivElement>(null);
+  const id = `${cellId}-data-select`;
+  useLayoutEffect(
+    /** Repositions the measured hint and focuses a newly opened list. @returns Nothing. */ () => {
+      const element = hint.current;
+      if (element?.parentElement) {
+        const position = hintPosition(cell, element.parentElement, element);
+        element.style.left = `${position.x}px`;
+        element.style.top = `${position.y}px`;
+      }
+      if (popup) list.current?.focus({ preventScroll: true });
+    },
+    [cell, popup],
+  );
+  useLayoutEffect(
+    /** Keeps the keyboard cursor visible in a scrollable list. @returns Nothing. */ () => {
+      list.current?.children[cursor]?.scrollIntoView?.({ block: "nearest" });
+    },
+    [popup, cursor],
+  );
+  if (!validation) return null;
+  const { pos, rule } = validation;
+
+  /** Opens the native filter list popup at this cell. @returns Nothing. */
+  function open(): void {
+    owner?.Open(data, pos);
+  }
+
+  /** Commits a choice or dismisses the popup and returns focus to the grid. @param index - Optional selected option. @returns Nothing. */
+  function close(index?: number): void {
+    const target = popup?.choices[index ?? -1];
+    if (target) ExecDataSelect(data, pos, target.input);
+    list.current?.ownerDocument
+      .getElementById(cellId)
+      ?.closest<HTMLElement>('[role="grid"]')
+      ?.focus({ preventScroll: true });
+    owner?.Close();
+  }
+
+  /** Gives the popup native list traversal and selection. @param event - Platform keyboard event. @returns Nothing. */
+  function handleKey(event: KeyboardEvent<HTMLUListElement>): void {
+    if (!popup) return;
+    switch (event.key) {
+      case "Tab":
+        break;
+      case "Escape":
+        if (event.altKey || event.ctrlKey || event.shiftKey || event.metaKey) return;
+        close();
+        break;
+      case "Enter":
+        close(cursor);
+        break;
+      case "ArrowDown":
+        setSelected({ popup, index: Math.min(cursor + 1, popup.choices.length - 1) });
+        break;
+      case "ArrowUp":
+        setSelected({ popup, index: Math.max(cursor - 1, 0) });
+        break;
+      case "Home":
+        setSelected({ popup, index: 0 });
+        break;
+      case "End":
+        setSelected({ popup, index: popup.choices.length - 1 });
+        break;
+      default:
+        return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+  }
+
+  const edge = rtl ? Math.max(0, cell.x - 20) : cell.x + cell.width;
+  return (
+    <>
+      {validation.hint && (
+        <div
+          ref={hint}
+          role="note"
+          aria-label="Validation input help"
+          className="pointer-events-none absolute z-20 max-w-[min(18rem,90%)] whitespace-pre-wrap break-words rounded border border-amber-300 bg-[#ffffc0] px-2 py-1 shadow"
+        >
+          {validation.hint.title && <div className="font-semibold">{validation.hint.title}</div>}
+          {validation.hint.message}
+        </div>
+      )}
+      {rule.HasSelectionList() && (
+        <button
+          type="button"
+          aria-label="Selection list"
+          aria-haspopup="listbox"
+          aria-expanded={!!popup}
+          aria-controls={popup ? id : undefined}
+          className="absolute z-20 h-5 w-5 rounded-sm border border-slate-400 bg-white text-xs"
+          style={{ left: `min(${edge}px, 100% - 1.25rem)`, top: cell.y }}
+          onClick={open}
+        >
+          <span aria-hidden="true">▾</span>
+        </button>
+      )}
+      {popup && (
+        <ul
+          ref={list}
+          id={id}
+          role="listbox"
+          aria-label="Selection list values"
+          aria-activedescendant={`${id}-${cursor}`}
+          tabIndex={0}
+          dir={rtl ? "rtl" : "ltr"}
+          className="absolute z-30 max-h-48 min-w-32 overflow-auto rounded border border-slate-300 bg-white py-1 shadow-lg outline-none"
+          style={{ top: cell.y + cell.height, left: `min(${cell.x}px, 100% - 8rem)` }}
+          onKeyDown={handleKey}
+          onBlur={
+            /** Closes the list when navigation returns outside. @returns Nothing. */ () =>
+              owner?.Close()
+          }
+        >
+          {popup.choices.map(
+            /** Renders choices in native list order, including duplicate entries. @param entry - Choice. @param index - Native position. @returns List row. */
+            (entry, index) => (
+              <li
+                id={`${id}-${index}`}
+                key={index}
+                role="option"
+                aria-label={entry.input || "Empty"}
+                aria-selected={index === (selected?.popup === popup ? cursor : popup.selected)}
+                className={`min-h-5 cursor-default whitespace-pre px-2 ${index === cursor ? "bg-indigo-100" : "hover:bg-slate-100"}`}
+                onMouseDown={
+                  /** Keeps focus in the list until the pointer commits. @param event - Pointer press. @returns Nothing. */ (
+                    event,
+                  ) => event.preventDefault()
+                }
+                onClick={/** Applies the clicked choice. @returns Nothing. */ () => close(index)}
+              >
+                {entry.input}
+              </li>
+            ),
+          )}
+        </ul>
+      )}
+    </>
+  );
+}

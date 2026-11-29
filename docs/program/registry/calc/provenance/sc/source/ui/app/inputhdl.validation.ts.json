@@ -1,0 +1,49 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/app/inputhdl.validation.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/app/inputhdl.validation.ts",
+          "marker": "CheckInputValidation"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-validation-input.test.tsx",
+          "marker": "discards a Stop edit without history and resumes the original Enter movement"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/inputhdl.cxx",
+          "marker": "pData->IsDataValid( aString"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/inputhdl.cxx",
+          "marker": "ScInputHandler::EnterHandler2"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sc/source/ui/app/inputhdl.cxx",
+    "upstreamSymbols": [
+      "pData->IsDataValid( aString"
+    ],
+    "localSymbols": [
+      "CheckInputValidation"
+    ],
+    "preservedResponsibilities": [
+      "Resolves modified interactive input into acceptance, silent rejection, or the stored alert."
+    ],
+    "omittedResponsibilities": [
+      "Desktop window and script execution services."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/ui/app/inputhdl.validation.ts",
+      "rationale": "A companion module keeps the native input-handler validation branch next to its edit owner.",
+      "stackNecessity": "responsibility-split"
+    }
+  }
+}

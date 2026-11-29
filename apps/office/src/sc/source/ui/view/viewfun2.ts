@@ -8,8 +8,8 @@ import { ScDocument, ScDocumentMode } from "../../../inc/document";
 import { ScPatternAttr } from "../../../inc/patattr";
 import { scMergeResourcesEnglish, scPasteResourcesEnglish } from "../../../inc/globstr";
 import { HasAttrFlags, InsertDeleteFlags, ScPasteFunc, InsCellCmd } from "../../../inc/global";
-import { ATTR_VALUE_FORMAT } from "../../../inc/scitems";
-import type { SfxUInt32Item } from "../../../../svl/inc/intitem";
+import { ATTR_VALIDDATA, ATTR_VALUE_FORMAT } from "../../../inc/scitems";
+import { SfxUInt32Item } from "../../../../svl/inc/intitem";
 import type { ScMarkData } from "../../../inc/markdata";
 import type { ScTable } from "../../../inc/table";
 import { ScDirection, CellType } from "../../../inc/global";
@@ -25,6 +25,7 @@ import { OUString, type OUStringConstReference } from "../../../../sal/inc/rtl/u
 import { unicode, text } from "../../../../i18nlangtag/source/isolang/isolang.tables";
 import { ScMarkType, type ScViewData } from "../inc/viewdata";
 import { RowHeightContext } from "../../../inc/rowheightcontext";
+import type { ScValidationData } from "../../core/data/validat";
 import { ScCellMergeOption } from "./cellmergeoption";
 import { ScEditableTester } from "../docshell/editable";
 import { MultiDataCellState } from "../../../inc/types";
@@ -855,4 +856,19 @@ export function SetPrintRanges(
       ),
     );
   shell.SetDocumentModified();
+}
+
+/** Applies validation to the native marked cells while the document retains its allocated rule. @param this - Calc view. @param rule - Temporary source rule. @returns Whether the attributes were applied. */
+export function SetValidation(this: ScViewFunc, rule: ScValidationData): boolean {
+  if (!this.CheckSelectionFormatEditable(true)) return false;
+  const doc = this.GetViewData().GetDocument();
+  const item = new SfxUInt32Item(ATTR_VALIDDATA, doc.AddValidationEntry(rule));
+  const pattern = new ScPatternAttr(doc.getCellAttributeHelper());
+  try {
+    pattern.ItemSetPut(item);
+    return this.ApplySelectionPattern(pattern);
+  } finally {
+    pattern.Dispose();
+    item.Dispose();
+  }
 }

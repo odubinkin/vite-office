@@ -1,4 +1,5 @@
 /** @fileoverview Original document.cxx sheet name validation, global lookup cache and load-only naming. Actual document/table/string owners are retained. */
+import { unicode } from "../../../../i18nlangtag/source/isolang/isolang.tables";
 import type { ScDocument } from "../../../inc/document";
 import { ValidTab } from "../../../inc/address";
 import { ScGlobal } from "../../../inc/global";
@@ -87,4 +88,39 @@ export function SetTabNameOnLoad(
   if (!ValidTabName(name)) return;
   // Native callers must pass a materialized sheet; this is not the editing RenameTab path.
   (this["maTabs"][tab] as NonNullable<ScDocument["maTabs"][number]>).SetName(name);
+}
+
+/** Generates native sheet names starting at the current sheet count plus one. @param doc - Active document. @param count - Names to generate. @returns Available names. */
+export function CreateValidTabNames(doc: ScDocument, count: number): string[] {
+  const names: string[] = [];
+  for (let index = doc.GetTableCount() + 1; names.length < count; index++) {
+    const candidate = `Sheet${index}`;
+    const value = unicode(candidate);
+    try {
+      if (doc.ValidNewTabName(value)) names.push(candidate);
+    } finally {
+      value.dispose();
+    }
+  }
+  return names;
+}
+
+/** Normalizes the typed Insert argument using native invalid-name and collision rules. @param doc - Active document. @param name - Proposed name. @returns Available name. */
+export function CreateValidTabName(doc: ScDocument, name = ""): string {
+  const value = unicode(name);
+  try {
+    if (!ValidTabName(value)) return CreateValidTabNames(doc, 1)[0] as string;
+    if (doc.ValidNewTabName(value)) return name;
+    for (let suffix = 2; ; suffix++) {
+      const candidate = `${name}_${suffix}`;
+      const alternate = unicode(candidate);
+      try {
+        if (doc.ValidNewTabName(alternate)) return candidate;
+      } finally {
+        alternate.dispose();
+      }
+    }
+  } finally {
+    value.dispose();
+  }
 }

@@ -1,0 +1,50 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/data/queryevaluator.date.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/data/queryevaluator.date.ts",
+          "marker": "GetFilterDate"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/queryevaluator.date.ts",
+          "marker": "PrepareDateQuery"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "uses the workbook null date and a whole month checkbox without matching an equal numeric serial"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/queryevaluator.cxx",
+          "marker": "ScQueryEvaluator::compareByValue"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sc/source/core/data/queryevaluator.cxx",
+    "upstreamSymbols": [
+      "ScQueryEvaluator::compareByValue"
+    ],
+    "localSymbols": [
+      "GetFilterDate",
+      "PrepareDateQuery"
+    ],
+    "preservedResponsibilities": [
+      "Prepares typed date operands using the workbook formatter and projects only date-only format values to a whole calendar day."
+    ],
+    "omittedResponsibilities": [
+      "The represented native date threshold and checklist formatting are scoped to in-place sheet queries and existing worksheet number formats."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/core/data/queryevaluator.date.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Splits the original large native translation unit by responsibility so the TypeScript implementation preserves ownership and stays within independent review and source size limits."
+    }
+  }
+}

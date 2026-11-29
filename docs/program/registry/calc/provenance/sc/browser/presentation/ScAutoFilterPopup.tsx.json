@@ -1,0 +1,44 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/presentation/ScAutoFilterPopup.tsx",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScAutoFilterPopup.tsx",
+          "marker": "ScAutoFilterPopup"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "draws native header buttons and filters several columns with undo and ODS persistence"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "ports Standard Filter regular expressions, case and distinct results through the AutoFilter menu"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "filters by background color on empty cells and toggles the selected original color"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "groups date-only leaves by year and month and searches the native localized labels"
+        }
+      ]
+    },
+    "status": "local-only",
+    "rationale": "Projects the native value checklist in a browser portal with search, selection lock, focus and confirmation.",
+    "responsibilities": [
+      "Projects the native value checklist in a browser portal with search, selection lock, focus and confirmation.",
+      "Routes the original Filter by Condition submenu entry to the source worksheet filter criterion editor.",
+      "Presents native fill and font submenu sections, swatches, active color state and ranked choices with browser controls.",
+      "Connects grouped date children to native search and available member selection shared with existing flat checklist modes."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Projects the native value checklist in a browser portal with search, selection lock, focus and confirmation."
+    }
+  }
+}

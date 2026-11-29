@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "task_id": "202611290538-GEVRVC",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-11-29T05:49:43.628Z",
+  "verdict": "pass",
+  "summary": "Calc Detective trace levels match the pinned level and drawing contracts in the approved scope.",
+  "evaluated_sha": "d26d12d1ad6380962a812dbd3ff2fb7d3ea0564b",
+  "blueprint_digest": "0828d0c57a0b589d5af67f9ae011faeea3a1255c469eda56d3f16375d2bb2734",
+  "findings": [
+    "Menu and shortcut dispatch, cycles, range and cross-sheet geometry, native deletion anchors, drawing undo, and persistence are covered."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202611290538-GEVRVC/README.md",
+    "output/calc-next/GEVRVC-final-tests.log"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Clipboard Cut remains unwired, so the relevant upstream regression was adapted to a document-level formula deletion; Trace Error and trace replay are follow-up work."
+  ]
+}

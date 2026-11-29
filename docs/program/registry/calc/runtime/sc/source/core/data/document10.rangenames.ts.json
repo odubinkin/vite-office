@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "editable-workspace",
     "capabilityIds": [
-      "CAP-52bb76b0-ff2d-4a8c-86df-79f033c21d86"
+      "CAP-52bb76b0-ff2d-4a8c-86df-79f033c21d86",
+      "CAP-5912e34e-3c31-4e59-97ac-8be9d7cf0d56"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -18,12 +19,14 @@
       "evidence": [
         "apps/office/src/sc/source/core/data/document10.rangenames.ts",
         "apps/office/src/sc/browser/presentation/calc-named-ranges.test.tsx",
-        "vendor/libreoffice-reference/sc/source/core/data/document10.cxx"
+        "vendor/libreoffice-reference/sc/source/core/data/document10.cxx",
+        "apps/office/src/sc/browser/presentation/calc-database-range.test.tsx"
       ],
       "justification": "Captures name-bearing hybrid formulas and rebuilds listeners after replacing the scope maps.",
       "knownViolations": [],
       "localSymbols": [
-        "PreprocessAllRangeNamesUpdate"
+        "PreprocessAllRangeNamesUpdate",
+        "ReplaceHybridFormulas"
       ],
       "sourceResponsibility": "unverified",
       "upstreamFile": "sc/source/core/data/document10.cxx",

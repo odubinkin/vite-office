@@ -4,6 +4,8 @@ import type { ScDocument } from "../../../inc/document";
 import type { ScTabViewShell } from "../inc/tabvwsh";
 import { ESelection } from "../../../../editeng/inc/ESelection";
 import { CalculateFormulaPreview } from "./inputhdl.preview";
+import { SfxDialogController } from "../../../../sfx2/source/dialog/basedlgs";
+import type { ScValidityAlert } from "./inputhdl.validation";
 import { ScInputMode } from "../../../inc/global";
 /** Borrowed browser edit binding for the active single-line view;this is not a replacement EditEngine or EditView. */
 export interface ScInputReferenceInput {
@@ -14,6 +16,8 @@ export interface ScInputReferenceInput {
 }
 /** Native mode owner used by the active scalar input binding. */
 export class ScInputHandler {
+  readonly validityAlerts = new SfxDialogController<ScValidityAlert, boolean>();
+  private editGeneration = 0;
   private pReferenceInput: ScInputReferenceInput | null = null;
   private pActiveViewSh: ScTabViewShell | null = null;
   private aCursorPos = new ScAddress();
@@ -150,8 +154,15 @@ export class ScInputHandler {
     this.bFormulaMode = this.StartsLikeFormula(text);
     this.bSelIsRef = false;
   }
+  /** Reads the lifetime of the current draft for asynchronous native continuations. @returns Draft generation. */
+  GetEditGeneration(): number {
+    return this.editGeneration;
+  }
   /** Explicit browser lifecycle projection of native accepted/cancelled/replaced input state resets. @returns Nothing. */
   ResetInputState(): void {
+    this.editGeneration++;
+    const alert = this.validityAlerts.GetSnapshot();
+    if (alert) this.validityAlerts.Cancel(alert.id);
     this.aManualTip = "";
     this.ResetModified();
     this.bSelIsRef = false;

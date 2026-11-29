@@ -1,0 +1,123 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-28c658e1-040a-4446-9fa7-95f542324040",
+    "capabilityId": "CAP-28c658e1-040a-4446-9fa7-95f542324040",
+    "suite": "calc",
+    "subsystem": "date-filter",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc date AutoFilter hierarchy and persisted day predicates",
+    "assertions": [
+      "Displays date-only worksheet values in a year, month and day hierarchy with localized month search and checkbox state.",
+      "Evaluates original day conditions using the active workbook null date without collapsing date-time leaves into their day.",
+      "Retains the ISO condition lexical text and typed query through Standard Filter, Undo, and ODS reopening."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Browser disclosure and native checkboxes project the original date hierarchy, with existing native number formatter and calendar date types supplying stored dates."
+    },
+    "gaps": [
+      "Date styles and calendar conventions outside the represented native formatter services depend on their separate locale and format owners."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/column3.cxx",
+          "marker": "NF_DATE_DIN_YYYYMMDD"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/queryevaluator.cxx",
+          "marker": "ScQueryEvaluator::compareByValue"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/cctrl/checklistmenu.cxx",
+          "marker": "ScCheckListMenuControl::addDateMember"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/subsequent_export_test2.cxx",
+          "marker": "testDateAutofilterODS"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/subsequent_export_test2.cxx",
+          "marker": "testDateAutofilterXLSX"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/filterdropdown.ui",
+          "marker": "FilterDropDown"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/source/core/data/queryevaluator.date.ts",
+          "marker": "GetFilterDate"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/queryevaluator.ts",
+          "marker": "ScQueryEvaluator"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table3.query.ts",
+          "marker": "Query"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table3.topten.ts",
+          "marker": "PrepareQuery"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/dbgui/filtdlg.ts",
+          "marker": "ScFilterDlg"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/cctrl/checklistmenu.ts",
+          "marker": "GetFilterEntries"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-autofilter-workflow.ts",
+          "marker": "CalcAutoFilterWorkflow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScAutoFilterPopup.tsx",
+          "marker": "ScAutoFilterPopup"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScAutoFilterDates.tsx",
+          "marker": "ScAutoFilterDates"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "groups date-only leaves by year and month and searches the native localized labels"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "uses the workbook null date and a whole month checkbox without matching an equal numeric serial"
+        }
+      ],
+      "docs": [
+        {
+          "path": ".agentplane/tasks/202611290845-92Q80B/README.md",
+          "marker": "## Verify Steps"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-state",
+    "atomicOperation": "calc-date-autofilter",
+    "scopeLimitations": [
+      "Original in-place date filter hierarchy and persisted date-only comparisons."
+    ]
+  }
+}

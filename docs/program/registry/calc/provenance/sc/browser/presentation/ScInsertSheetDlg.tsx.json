@@ -1,0 +1,29 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/presentation/ScInsertSheetDlg.tsx",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScInsertSheetDlg.tsx",
+          "marker": "ScInsertSheetDlg"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
+          "marker": "validates the insert draft and places an after insertion beyond attached scenario sheets"
+        }
+      ]
+    },
+    "status": "local-only",
+    "rationale": "Uses browser form controls for the original position and sheet sections, their count-dependent name and warning.",
+    "responsibilities": [
+      "Uses browser form controls for the original position and sheet sections, their count-dependent name and warning."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Uses browser form controls for the original position and sheet sections, their count-dependent name and warning."
+    }
+  }
+}

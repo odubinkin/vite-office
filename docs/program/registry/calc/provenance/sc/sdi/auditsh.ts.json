@@ -1,0 +1,45 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/sdi/auditsh.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/sdi/auditsh.ts",
+          "marker": "createCalcAuditingShell"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-detective-fill.test.tsx",
+          "marker": "chooses the active tool through the native popup and retains it for the view lifetime"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/auditsh.sdi",
+          "marker": "SID_FILL_SELECT"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/auditsh.sdi",
+          "marker": "SID_CANCEL"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sc/sdi/auditsh.sdi",
+    "upstreamSymbols": [
+      "SID_FILL_SELECT",
+      "SID_CANCEL"
+    ],
+    "localSymbols": [
+      "createCalcAuditingShell"
+    ],
+    "preservedResponsibilities": [
+      "Binds the native active auditing slots and registers the audit popup resource."
+    ],
+    "omittedResponsibilities": [
+      "Only the represented Detective responsibilities are ported."
+    ]
+  }
+}

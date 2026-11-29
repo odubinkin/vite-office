@@ -1,0 +1,50 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/miscdlgs/delcodlg.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/miscdlgs/delcodlg.ts",
+          "marker": "ScDeleteContentsDlg"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/miscdlgs/delcodlg.ts",
+          "marker": "deleteContentsChecks"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-clear-contents.test.tsx",
+          "marker": "opens from Backspace, uses the pinned default checks and discards canceled choices"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/miscdlgs/delcodlg.cxx",
+          "marker": "ScDeleteContentsDlg::GetDelContentsCmdBits"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/miscdlgs/delcodlg.cxx",
+          "marker": "ScDeleteContentsDlg::DisableObjects"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sc/source/ui/miscdlgs/delcodlg.cxx",
+    "upstreamSymbols": [
+      "ScDeleteContentsDlg::GetDelContentsCmdBits",
+      "ScDeleteContentsDlg::DisableObjects"
+    ],
+    "localSymbols": [
+      "ScDeleteContentsDlg",
+      "deleteContentsChecks"
+    ],
+    "preservedResponsibilities": [
+      "Preserves the accepted checkbox state, native defaults, the independent All flag and protected-sheet object handling."
+    ],
+    "omittedResponsibilities": [
+      "Limited to the Clear Cells requests and cell and drawing types represented by the current Calc model."
+    ]
+  }
+}

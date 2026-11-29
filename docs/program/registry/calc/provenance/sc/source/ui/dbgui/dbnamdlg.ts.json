@@ -1,0 +1,55 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/dbgui/dbnamdlg.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/dbgui/dbnamdlg.ts",
+          "marker": "ScDbNameDlg"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-database-range.test.tsx",
+          "marker": "picks a range in the modeless dialog and rejects invalid input without committing"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "uses a named database range and honors the sheet protection AutoFilter permission"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/dbgui/dbnamdlg.cxx",
+          "marker": "ScDbNameDlg::Init"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/dbgui/dbnamdlg.cxx",
+          "marker": "ScDbNameDlg, AddBtnHdl"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/dbgui/dbnamdlg.cxx",
+          "marker": "ScDbNameDlg, RemoveBtnHdl"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sc/source/ui/dbgui/dbnamdlg.cxx",
+    "upstreamSymbols": [
+      "ScDbNameDlg::Init",
+      "ScDbNameDlg, AddBtnHdl",
+      "ScDbNameDlg, RemoveBtnHdl"
+    ],
+    "localSymbols": [
+      "ScDbNameDlg"
+    ],
+    "preservedResponsibilities": [
+      "Holds an independent dialog collection, explicit Add, Modify and Remove actions, and pinned reference and option state.",
+      "Uses the existing native reserved anonymous database name while validating the named database draft."
+    ],
+    "omittedResponsibilities": [
+      "Limited to represented named database definitions and their associated workbook descriptors."
+    ]
+  }
+}

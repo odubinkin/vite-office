@@ -66,6 +66,7 @@ export function lcl_GetAttribHeight(
   return height;
 }
 
+import type { NoteEntry } from "../../../inc/postit";
 import type { ScColumn } from "../../../inc/column";
 import { ATTR_VALUE_FORMAT } from "../../../inc/scitems";
 import { SfxUInt32Item } from "../../../../svl/source/items/intitem";
@@ -157,4 +158,17 @@ export function EndListening(
       this["mbEmptyBroadcastersPending"] = true;
     else this["maBroadcasters"].set_empty(row, row);
   }
+}
+
+/** Copies owned note clones from the independent sparse column store. @param this - Source column. @param first - First row. @param last - Last row. @param target - Destination column. @param offset - Destination row offset. @returns Nothing. */
+export function CopyCellNotesToDocument(
+  this: ScColumn,
+  first: number,
+  last: number,
+  target: ScColumn,
+  offset = 0,
+): void {
+  const notes: NoteEntry[] = [];
+  this.GetNotesInRange(first, last, notes);
+  for (const { maPos, mpNote } of notes) target.SetCellNote(maPos.Row() + offset, mpNote.Clone());
 }

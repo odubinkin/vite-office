@@ -1,4 +1,5 @@
 /** @fileoverview Consumed ScTabViewShell actual view ownership and default frame line from tabvwsh3.cxx/tabvwsh4.cxx/tabvwsh8.cxx/tabvwshf.cxx;native window/UNO services remain unported. */
+import { ScAuditingShell } from "./auditsh";
 import { SheetSplitMode } from "../../core/data/document.sheet-visibility";
 import {
   FreezeSplitters,
@@ -20,6 +21,8 @@ import type { SfxRequest } from "../../../../sfx2/source/control/request";
 import { SfxBoolItem } from "../../../../svl/source/items/cenumitm";
 import { ExecProtectTable, ToggleSyntax } from "./tabvwsh3";
 import { ExecStyle, GetStyleState } from "./tabvwsha";
+import { ScDataSelectPopup } from "./gridwin";
+import { ScNoteEditor } from "./viewfun6";
 import { ScViewFunc } from "./viewfunc";
 import { ScViewData } from "./viewdata";
 import type { ScDocShell } from "../docshell/docsh";
@@ -27,6 +30,31 @@ import { SvxBorderLine, SvxBorderLineStyle } from "../../../../editeng/source/it
 import { COL_BLACK } from "../../../../tools/inc/color";
 /** Native view-shell state persists across commands and is replaced with its actual document view. */
 export class ScTabViewShell extends ScViewFunc {
+  private auditingShell?: ScAuditingShell;
+  private auditingActive = false;
+
+  /** Switches the native Auditing and Cell subshells, reusing the original tool on re-entry. @param active - Whether Detective Fill Mode is active. @returns Nothing. */
+  SetAuditShell(active: boolean): void {
+    if (active)
+      this.auditingShell ??= new ScAuditingShell(
+        this.GetViewData(),
+        this.viewShellDoc.GetDocFunc(),
+      );
+    this.auditingActive = active;
+  }
+
+  /** Borrows the active auditing subshell when installed. @returns Active Auditing owner. */
+  GetAuditShell(): ScAuditingShell | undefined {
+    return this.auditingActive ? this.auditingShell : undefined;
+  }
+
+  /** Reads whether the native Auditing subshell owns pointer input. @returns Whether auditing is active. */
+  IsAuditShell(): boolean {
+    return this.auditingActive;
+  }
+
+  readonly noteEditor = new ScNoteEditor();
+  readonly dataSelect = new ScDataSelectPopup();
   ExecStyle = ExecStyle.bind(null, this);
   ExecProtectTable = ExecProtectTable.bind(null, this);
   ToggleSyntax = ToggleSyntax.bind(null, this);

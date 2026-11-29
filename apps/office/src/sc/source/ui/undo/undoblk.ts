@@ -1,5 +1,6 @@
 /** @fileoverview Original ScUndoIndent actual marked attribute snapshot and source redo;represented block history adjusts supported row heights. */
-import { SfxUndoAction } from "../../../../svl/source/undo/undo";
+import type { ScRefUndoData } from "./refundo";
+import { ScSimpleUndo } from "./undobase";
 import type { ScTabViewShell } from "../inc/tabvwsh";
 import type { ScDocShell } from "../docshell/docsh";
 import { ScDocument, ScDocumentMode } from "../../../inc/document";
@@ -15,7 +16,7 @@ import { SfxStyleFamily } from "../../../../svl/inc/style-values";
 import { unicode } from "../../../../i18nlangtag/source/isolang/isolang.tables";
 
 /** Original cell-style history restores marked attributes and reapplies the named style on Redo. */
-export class ScUndoSelectionStyle extends SfxUndoAction<ScDocShell> {
+export class ScUndoSelectionStyle extends ScSimpleUndo {
   private readonly marks: ScMarkData;
   private readonly range: ScRange;
 
@@ -34,7 +35,7 @@ export class ScUndoSelectionStyle extends SfxUndoAction<ScDocShell> {
   }
 
   /** Restores the original style identities and direct attributes. @returns Nothing. */
-  override UndoWithContext(): void {
+  protected override UndoAction(): void {
     const doc = this.shell.GetDocument(),
       range = new ScRange(this.range);
     if (doc.HasAttrib(range, HasAttrFlags.Merged)) doc.ExtendMergeRange(range, true);
@@ -45,7 +46,7 @@ export class ScUndoSelectionStyle extends SfxUndoAction<ScDocShell> {
   }
 
   /** Resolves the source style name again and repeats its application. @returns Nothing. */
-  override RedoWithContext(): void {
+  protected override RedoAction(): void {
     const doc = this.shell.GetDocument(),
       name = unicode(this.styleName);
     try {
@@ -93,7 +94,7 @@ export class ScUndoSelectionStyle extends SfxUndoAction<ScDocShell> {
 }
 
 /** Original split history owns one attribute snapshot and the extended source ranges. */
-export class ScUndoRemoveMerge extends SfxUndoAction<ScDocShell> {
+export class ScUndoRemoveMerge extends ScSimpleUndo {
   /** Takes the pre-split snapshot for the source option. @param shell - Live document owner. @param option - Split range and tabs. @param undo - Owned attribute snapshot. @returns Undo action. */
   constructor(
     private readonly shell: ScDocShell,
@@ -104,7 +105,7 @@ export class ScUndoRemoveMerge extends SfxUndoAction<ScDocShell> {
   }
 
   /** Restores original attributes and marks the sheet streams for saving. @returns Nothing. */
-  override UndoWithContext(): void {
+  protected override UndoAction(): void {
     const doc = this.shell.GetDocument();
     const {
       mnStartCol: col,
@@ -124,7 +125,7 @@ export class ScUndoRemoveMerge extends SfxUndoAction<ScDocShell> {
   }
 
   /** Reapplies the native split without creating more history. @returns Nothing. */
-  override RedoWithContext(): void {
+  protected override RedoAction(): void {
     this.shell.GetDocFunc().UnmergeCells(this.option, false);
   }
 
@@ -146,7 +147,7 @@ export class ScUndoRemoveMerge extends SfxUndoAction<ScDocShell> {
   }
 }
 /** Original indent history owns real pre-change attributes and original marks. */
-export class ScUndoIndent extends SfxUndoAction<ScDocShell> {
+export class ScUndoIndent extends ScSimpleUndo {
   private readonly marks: ScMarkData;
   private readonly range: ScRange;
   /** Takes actual snapshot ownership. @param shell - Live shell. @param marks - Original marks. @param undo - Snapshot. @param increment - Direction. @returns Action. */
@@ -161,7 +162,7 @@ export class ScUndoIndent extends SfxUndoAction<ScDocShell> {
     this.range = new ScRange(marks.GetMultiMarkArea());
   }
   /** Restores original marked attributes. @returns Nothing. */
-  override UndoWithContext(): void {
+  protected override UndoAction(): void {
     const doc = this.shell.GetDocument(),
       range = new ScRange(this.range);
     range.aStart.SetTab(0);
@@ -170,7 +171,7 @@ export class ScUndoIndent extends SfxUndoAction<ScDocShell> {
     AdjustBlockHeight(doc, this.marks, this.range.aStart.Row(), this.range.aEnd.Row());
   }
   /** Repeats original native delta against current column widths. @returns Nothing. */
-  override RedoWithContext(): void {
+  protected override RedoAction(): void {
     const doc = this.shell.GetDocument();
     doc.ChangeSelectionIndent(this.increment, this.marks);
     AdjustBlockHeight(doc, this.marks, this.range.aStart.Row(), this.range.aEnd.Row());
@@ -211,13 +212,13 @@ export class ScUndoPasteOptions {
     }
   }
 }
-/** Native default-content ScUndoPaste with optional full attribute undo owns actual Undo/Redo documents and base range/mark value fields. ScMultiBlockUndo drawing/view,change tracking,cut RefUndoData and Repeat services remain unrepresented;no replacement snapshots or fake shell are installed. */
-export class ScUndoPaste extends SfxUndoAction<ScDocShell> {
+/** Native default-content ScUndoPaste with optional full attribute undo owns actual Undo/Redo documents and base range/mark value fields. ScMultiBlockUndo drawing/view, change tracking and Repeat services remain unrepresented;no replacement snapshots or fake shell are installed. */
+export class ScUndoPaste extends ScSimpleUndo {
   private readonly maBlockRanges: ScRangeList;
   private readonly aMarkData: ScMarkData;
   /** Native private repeat-option value projects to protected TypeScript state while Repeat dispatch is unrepresented;no public accessor or fake lifecycle hook is added. */
   protected readonly aPasteOptions: ScUndoPasteOptions;
-  /** Original ownership/default fields;only copy-mode null RefUndoData and native default-content/attribute undo flags are admitted. @param shell - Actual owning shell. @param ranges - Actual base range list copied by value. @param marks - Original native marks. @param undo - Owned native Undo document. @param redo - Optional owned Redo document. @param flags - Original content flags. @param _refData - Native null copy-mode reference data. @param redoFilled - Original filled flag. @param options - Original optional repeat options. @returns Action. */
+  /** Original ownership/default fields;native content and attribute undo flags retain their original validation. @param shell - Actual owning shell. @param ranges - Actual base range list copied by value. @param marks - Original native marks. @param undo - Owned native Undo document. @param redo - Optional owned Redo document. @param flags - Original content flags. @param refData - Native move reference history or null for copy. @param redoFilled - Original filled flag. @param options - Original optional repeat options. @returns Action. */
   constructor(
     private readonly shell: ScDocShell,
     ranges: ScRangeList,
@@ -225,12 +226,11 @@ export class ScUndoPaste extends SfxUndoAction<ScDocShell> {
     private readonly undo: ScDocument,
     private redo: ScDocument | null,
     private readonly flags: InsertDeleteFlags,
-    _refData: null,
+    private readonly refData: ScRefUndoData | null,
     private redoFilled: boolean,
     options: ScUndoPasteOptions | null = null,
   ) {
     super();
-    void _refData;
     if (
       flags !== InsertDeleteFlags.CONTENTS &&
       flags !== (InsertDeleteFlags.CONTENTS | InsertDeleteFlags.NOCAPTIONS) &&
@@ -241,6 +241,7 @@ export class ScUndoPaste extends SfxUndoAction<ScDocShell> {
       // Original unique_ptr parameters/members are destroyed when construction cannot complete.
       undo.Dispose();
       redo?.Dispose();
+      refData?.Dispose();
       throw Error("Nondefault paste undo flags are not implemented");
     }
     this.maBlockRanges = new ScRangeList(ranges);
@@ -306,6 +307,7 @@ export class ScUndoPaste extends SfxUndoAction<ScDocShell> {
           range.aEnd.SetTab(tab);
           this.undo.UndoToDocument(range, flags, false, doc);
         }
+    this.refData?.Restore(doc, backward);
   }
   /** Original native Undo data restoration. @returns Nothing. */
   Undo(): void {
@@ -316,11 +318,11 @@ export class ScUndoPaste extends SfxUndoAction<ScDocShell> {
     this.DoChange(false);
   }
   /** Existing shared Sfx contextual dispatch invokes native Undo. @returns Nothing. */
-  override UndoWithContext(): void {
+  protected override UndoAction(): void {
     this.Undo();
   }
   /** Existing shared Sfx contextual dispatch invokes native Redo. @returns Nothing. */
-  override RedoWithContext(): void {
+  protected override RedoAction(): void {
     this.Redo();
   }
   /** Browser cursor bridge borrows an independent original marked value. @returns Actual copied marks. */
@@ -340,6 +342,7 @@ export class ScUndoPaste extends SfxUndoAction<ScDocShell> {
     this.undo.Dispose();
     this.redo?.Dispose();
     this.redo = null;
+    this.refData?.Dispose();
   }
 }
 
@@ -354,7 +357,7 @@ export function CreateConditionalFormatUndoData(doc: ScDocument, tab: number): S
 }
 
 /** Original conditional-format-list history restores both range associations and rule entries. */
-export class ScUndoConditionalFormatList extends SfxUndoAction<ScDocShell> {
+export class ScUndoConditionalFormatList extends ScSimpleUndo {
   /** Owns both history states. @param undo - Before. @param redo - After. @param tab - Origin sheet. @returns Action. */
   constructor(
     private readonly undo: ScDocument,
@@ -377,12 +380,12 @@ export class ScUndoConditionalFormatList extends SfxUndoAction<ScDocShell> {
   }
 
   /** Restores the original format list. @param shell - Live shell. @returns Nothing. */
-  override UndoWithContext(shell: ScDocShell): void {
+  protected override UndoAction(shell: ScDocShell): void {
     this.DoChange(shell, this.undo, this.redo);
   }
 
   /** Reinstates the accepted format list. @param shell - Live shell. @returns Nothing. */
-  override RedoWithContext(shell: ScDocShell): void {
+  protected override RedoAction(shell: ScDocShell): void {
     this.DoChange(shell, this.redo, this.undo);
   }
 
@@ -424,7 +427,7 @@ export class ScUndoConditionalFormat extends ScUndoConditionalFormatList {
 export const nameListSnapshotFlags = InsertDeleteFlags.ALL & ~InsertDeleteFlags.OBJECTS;
 
 /** Source two-column block history used by Paste List. */
-export class ScUndoListNames extends SfxUndoAction<ScDocShell> {
+export class ScUndoListNames extends ScSimpleUndo {
   private readonly range: ScRange;
 
   /** Owns both versions of the affected block. @param range - List destination. @param undo - Before insertion. @param redo - After insertion. @returns Action. */
@@ -457,12 +460,12 @@ export class ScUndoListNames extends SfxUndoAction<ScDocShell> {
   }
 
   /** Restores the original block. @param shell - Workbook. @returns Nothing. */
-  override UndoWithContext(shell: ScDocShell): void {
+  protected override UndoAction(shell: ScDocShell): void {
     this.DoChange(shell, this.undo);
   }
 
   /** Restores the inserted list. @param shell - Workbook. @returns Nothing. */
-  override RedoWithContext(shell: ScDocShell): void {
+  protected override RedoAction(shell: ScDocShell): void {
     this.DoChange(shell, this.redo);
   }
 

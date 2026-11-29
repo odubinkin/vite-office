@@ -7,7 +7,8 @@
     "status": "local-only",
     "rationale": "Routes the original modeless label range slot through the browser dialog service and commits the native cloned lists.",
     "responsibilities": [
-      "Routes the original modeless label range slot through the browser dialog service and commits the native cloned lists."
+      "Routes the original modeless label range slot through the browser dialog service and commits the native cloned lists.",
+      "Owns the existing label range slot and its modeless toggle together with the current lifecycle and shared sheet modal admission."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -22,6 +23,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-label-ranges.test.tsx",
           "marker": "ports tdf131170"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-label-range-workflow.ts",
+          "marker": "createCalcLabelRangeSlot"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-database-range.test.tsx",
+          "marker": "picks a range in the modeless dialog and rejects invalid input without committing"
         }
       ]
     }

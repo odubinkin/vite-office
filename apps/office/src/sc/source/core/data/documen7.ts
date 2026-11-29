@@ -659,7 +659,7 @@ export function DeleteSelection(
     scope.Dispose();
   }
 }
-/** Original block copying and consecutive-sheet reference phase for the admitted CONTENTS context;source clipboard must contain an actual sheet. Same-pool cut/move services remain unported. @param this - Destination. @param context - Native context. @param col1 - First column. @param row1 - First row. @param col2 - Last column. @param row2 - Last row. @param marks - Selected sheets. @param dx - Column displacement. @param dy - Row displacement. @returns Nothing. */
+/** Original block copying and consecutive-sheet reference phase for the admitted CONTENTS context;source clipboard must contain an actual sheet. @param this - Destination. @param context - Native context. @param col1 - First column. @param row1 - First row. @param col2 - Last column. @param row2 - Last row. @param marks - Selected sheets. @param dx - Column displacement. @param dy - Row displacement. @returns Nothing. */
 export function CopyBlockFromClip(
   this: ScDocument,
   context: CopyFromClipContext,
@@ -674,8 +674,7 @@ export function CopyBlockFromClip(
   const clip = context.getClipDoc(),
     count = clip.GetTableCount(),
     cut = clip.GetClipParam().mbCutMode;
-  if (cut && clip.GetPool() === this.GetPool())
-    throw new Error("Same-document cut reference updates are not implemented");
+
   let clipTab = 0;
   for (
     let tab = context.getTabStart();
@@ -720,8 +719,8 @@ export function CopyBlockFromClip(
     references.mnRowDelta = dy;
     references.mnTabDelta = tab - clipTab;
     references.setBlockPositionReference(context.getBlockPositionSet());
-    if (!cut) {
-      references.meMode = UpdateRefMode.URM_COPY;
+    if (!cut || clip.GetPool() === this.GetPool()) {
+      references.meMode = cut ? UpdateRefMode.URM_MOVE : UpdateRefMode.URM_COPY;
       this.UpdateReference(references, context.getUndoDoc(), false);
     }
     clipTab = (clipTab + follow + 1) % count;

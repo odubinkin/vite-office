@@ -8,7 +8,9 @@
     "suite": "calc",
     "subsystem": "editable-workspace",
     "capabilityIds": [
-      "CAP-52bb76b0-ff2d-4a8c-86df-79f033c21d86"
+      "CAP-52bb76b0-ff2d-4a8c-86df-79f033c21d86",
+      "CAP-4239e6fd-cdaf-48cb-af32-6c1ad31f19c5",
+      "CAP-537b0641-5057-4baa-8c41-472645a4ca04"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -22,7 +24,9 @@
       "justification": "Adapts the source cell-shell conditional-format request and response sequence to the browser frame.",
       "knownViolations": [],
       "localSymbols": [
-        "CalcConditionalWorkflows"
+        "CalcConditionalWorkflows",
+        "conditionalFormatCommands",
+        "ExecuteRequest"
       ],
       "sourceResponsibility": "browser-owned",
       "upstreamFile": null,

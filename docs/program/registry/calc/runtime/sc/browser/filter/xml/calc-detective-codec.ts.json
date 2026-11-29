@@ -1,0 +1,35 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/browser/filter/xml/calc-detective-codec.ts",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "detective",
+    "capabilityIds": [
+      "CAP-5a686352-28b1-44f8-8d32-23765199439b",
+      "CAP-5e384dbc-6630-444b-bdcc-222b82227148"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/browser/filter/xml/calc-detective-codec.ts",
+        "apps/office/src/sc/browser/presentation/calc-detective-refresh.test.tsx"
+      ],
+      "justification": "Transfers the command list in order across the ODS worker boundary.",
+      "knownViolations": [],
+      "localSymbols": [
+        "EncodeDetectiveOperations",
+        "DecodeDetectiveOperations",
+        "CalcDetectiveOperation"
+      ],
+      "sourceResponsibility": "browser-owned",
+      "upstreamFile": null,
+      "upstreamSymbols": []
+    }
+  }
+}

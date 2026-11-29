@@ -1,4 +1,6 @@
 /** @fileoverview ScTable scalar/local-reference,cell-attribute and standard row-height operations over lazy contiguous columns. Device layout and full sheet services remain unported. */
+import { ScRangeList } from "../../../inc/rangelst";
+import { ScDrawPage } from "./drwlayer";
 import { ScLinkMode, ScScenarioFlags } from "../../../inc/global";
 import type { NoteEntry, ScPostIt } from "../../../inc/postit";
 import type { ScDBData } from "../../../inc/dbdata";
@@ -68,6 +70,7 @@ import * as table7 from "./table7";
 type ColumnDataApply = (column: ScColumnData, first: number, last: number) => void;
 /** Sheet owner for the supported scalar document operations. */
 export class ScTable {
+  readonly drawPage = new ScDrawPage();
   private bScenario = false;
   private bActiveScenario = false;
   private aScenarioColor = new Color(COL_LIGHTGRAY.toUInt32());
@@ -182,7 +185,7 @@ export class ScTable {
     return this.mpDBDataNoName;
   }
   /** Replaces the anonymous database range. @param data - New owner. @returns Nothing. */
-  SetAnonymousDBData(data: ScDBData): void {
+  SetAnonymousDBData(data: ScDBData | null): void {
     if (this.mpDBDataNoName !== data) this.mpDBDataNoName?.Dispose();
     this.mpDBDataNoName = data;
   }
@@ -190,7 +193,7 @@ export class ScTable {
   IsProtected = table5.IsProtected;
   GetProtection = table5.GetProtection;
   SetProtection = table5.SetProtection;
-  private pOutlineTable: ScOutlineTable | undefined;
+  declare private pOutlineTable: ScOutlineTable | undefined;
   GetOutlineTable = table1.GetOutlineTable;
   finalizeOutlineImport = table7.finalizeOutlineImport;
   HasMultipleDataCells = table7.HasMultipleDataCells;
@@ -462,9 +465,13 @@ export class ScTable {
     if (
       this.rDocument.ValidColRow(firstCol, firstRow) &&
       this.rDocument.ValidColRow(lastCol, lastRow)
-    )
+    ) {
       for (let col = firstCol; col <= lastCol; col++)
         (this.aCol[col] as ScColumn).DeleteArea(firstRow, lastRow, flags);
+      if (flags & InsertDeleteFlags.ATTRIB)
+        this.mpCondFormatList?.DeleteArea(firstCol, firstRow, lastCol, lastRow);
+    }
+    this.SetStreamValid(false);
   }
   /** Original table2 single-item assignment validates coordinates before allocation. @param col - Column. @param row - Row. @param attr - Actual item. @returns Nothing. */
   ApplyAttr(col: number, row: number, attr: SfxPoolItem): void {
@@ -488,6 +495,14 @@ export class ScTable {
   /** Original DeleteSelection traverses allocated columns only and forwards the native broadcast policy. @param flags - Native deletion flags. @param marks - Actual native marks. @param broadcast - Original defaulttrue. @returns Nothing. */
   DeleteSelection(flags: InsertDeleteFlags, marks: ScMarkData, broadcast = true): void {
     for (const column of this.aCol) column.DeleteSelection(flags, marks, broadcast);
+    if (flags & InsertDeleteFlags.ATTRIB) {
+      const ranges = new ScRangeList();
+      marks.FillRangeListWithMarks(ranges, false);
+      for (const { aStart, aEnd } of ranges)
+        if (aStart.Tab() === this.nTab)
+          this.mpCondFormatList?.DeleteArea(aStart.Col(), aStart.Row(), aEnd.Col(), aEnd.Row());
+    }
+    this.SetStreamValid(false);
   }
   /** Original multi-column spans clamp to allocated columns and retain sparse storage. @param state - Selection accumulator. @param marks - Actual marks. @param deep - Include inherited items. @returns Nothing. */
   MergeSelectionPattern(state: ScMergePatternState, marks: ScMarkData, deep: boolean): void {
@@ -958,6 +973,12 @@ export class ScTable {
   /** Appends each allocated column's notes to the native note list. @param notes - Output note list. @returns Nothing. */
   GetAllNoteEntries(notes: NoteEntry[]): void {
     for (const column of this.aCol) column.GetAllNoteEntries(notes);
+  }
+  /** Visits the allocated columns intersecting the note rectangle. @param range - Native range. @param notes - Output entries. @returns Nothing. */
+  GetNotesInRange(range: ScRange, notes: NoteEntry[]): void {
+    const last = Math.min(range.aEnd.Col(), this.aCol.length - 1);
+    for (let col = range.aStart.Col(); col <= last; col++)
+      this.aCol[col]?.GetNotesInRange(range.aStart.Row(), range.aEnd.Row(), notes);
   }
   /** Reads native scalar type with empty default. @param col - Column. @param row - Row. @returns Type. */
   GetCellType(col: number, row: number): CellType {

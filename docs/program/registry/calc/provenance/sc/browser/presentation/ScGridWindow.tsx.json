@@ -37,7 +37,14 @@
       "Brackets visible-cell style resolution with the sheet conditional-format rendering lifecycle so calendar rules use one date per pass.",
       "Projects fillinfo conditional results and paints imported ODS data bars beneath cell contents. The display-only setting clips the presented value while retaining the accessible label and input value.",
       "Paints the native conditional icon alongside the data bar and suppresses the cell paint text when either result requests it.",
-      "Paints the view-owned syntax colors, protected-cell backgrounds and anchored formula markers with native browser hover hints."
+      "Paints the view-owned syntax colors, protected-cell backgrounds and anchored formula markers with native browser hover hints.",
+      "Paints comment markers, temporary hints and shown captions for notes owned by the Calc document.",
+      "Projects active-cell validation against the visible pane geometry.",
+      "Projects visible validation circles through merged and ordinary cell geometry.",
+      "Draws native arrows separately under each visible pane clip.",
+      "Projects the original fill pointer and executes unmodified cell presses without starting ordinary drag or inline editing.",
+      "Places AutoFilter header controls inside existing grid cells and their browser hit-testing and focus model.",
+      "Owns scenario painting and suppresses picker input while the worksheet is editing a cell or selecting a reference."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -104,6 +111,38 @@
         {
           "path": "apps/office/e2e/calc/view-display.spec.ts",
           "marker": "paints one hint marker at the merged cell edge"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-options.test.tsx",
+          "marker": "independently controls Calc comment markers"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScGridWindow.tsx",
+          "marker": "ScValidationOverlay"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-validation.test.tsx",
+          "marker": "shows active-cell validation help and enters a sorted validation-list choice through Calc history"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-detective.test.tsx",
+          "marker": "marks invalid cells on the active sheet and clears a corrected formula circle"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-detective-traces.test.tsx",
+          "marker": "adds and removes one drawn precedent or dependent level at a time with undo"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-detective-fill.test.tsx",
+          "marker": "dispatches unmodified cell presses through the default precedent tool without starting a drag or edit"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "draws native header buttons and filters several columns with undo and ODS persistence"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "switches saved scenarios in the frame and restores two-way content on Undo and Redo"
         }
       ],
       "upstream": [

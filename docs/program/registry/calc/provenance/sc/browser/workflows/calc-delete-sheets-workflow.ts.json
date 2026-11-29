@@ -1,0 +1,38 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/workflows/calc-delete-sheets-workflow.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-delete-sheets-workflow.ts",
+          "marker": "createCalcDeleteSheetsSlot"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-delete-sheets-workflow.ts",
+          "marker": "createCalcSheetTabActionSlots"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-delete.test.tsx",
+          "marker": "confirms visible formatting, skips protected marked sheets and accepts the typed protected target"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
+          "marker": "inserts three default sheets before the current tab as in native Go to Sheet setup"
+        }
+      ]
+    },
+    "status": "local-only",
+    "rationale": "Routes native Remove, the typed Index and the conditional confirmation through the active worksheet command bindings.",
+    "responsibilities": [
+      "Routes native Remove, the typed Index and the conditional confirmation through the active worksheet command bindings.",
+      "Registers additional native tab commands under the existing worksheet menu and dialog admission."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Routes native Remove, the typed Index and the conditional confirmation through the active worksheet command bindings."
+    }
+  }
+}

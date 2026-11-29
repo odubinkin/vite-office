@@ -1,0 +1,83 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/filter/xml/XMLDetectiveContext.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/filter/xml/XMLDetectiveContext.ts",
+          "marker": "ScXMLDetectiveContext"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-detective.test.tsx",
+          "marker": "retains an empty-cell drawing through the Worker, ODS and Detective undo history"
+        },
+        {
+          "path": "apps/office/src/sc/source/filter/xml/XMLDetectiveContext.ts",
+          "marker": "WriteDetective"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-detective-traces.test.tsx",
+          "marker": "round-trips cross-sheet arrows and range frames across Worker and ODS"
+        },
+        {
+          "path": "apps/office/src/sc/source/filter/xml/XMLDetectiveContext.ts",
+          "marker": "ScMyImpDetectiveOpArray"
+        },
+        {
+          "path": "apps/office/src/sc/source/filter/xml/XMLDetectiveContext.ts",
+          "marker": "ScMyDetectiveOpContainer"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-detective-refresh.test.tsx",
+          "marker": "preserves operation order through Worker and ODS, including an empty recorded cell"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/filter/xml/XMLDetectiveContext.cxx",
+          "marker": "ScXMLDetectiveContext::createFastChildContext"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx",
+          "marker": "ScDocFunc::DetectiveMarkInvalid"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/filter/xml/xmlexprt.cxx",
+          "marker": "ScXMLExport::WriteDetective"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/filter/xml/XMLDetectiveContext.cxx",
+          "marker": "ScXMLDetectiveOperationContext::endFastElement"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/filter/xml/XMLDetectiveContext.cxx",
+          "marker": "ScMyImpDetectiveOpArray::Sort"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sc/source/filter/xml/XMLDetectiveContext.cxx",
+    "upstreamSymbols": [
+      "ScXMLDetectiveContext::createFastChildContext",
+      "ScXMLDetectiveOperationContext::endFastElement",
+      "ScMyImpDetectiveOpArray::Sort"
+    ],
+    "localSymbols": [
+      "ScXMLDetectiveContext",
+      "WriteDetective",
+      "ScMyImpDetectiveOpArray",
+      "ScMyDetectiveOpContainer"
+    ],
+    "preservedResponsibilities": [
+      "Reads and writes the native table:detective validation-circle object.",
+      "Imports and writes the native highlighted range directions and error properties.",
+      "Preserves the operation names and indices through ODF cell contexts."
+    ],
+    "omittedResponsibilities": [
+      "Full Sdr drawing and precedent or dependent trace services."
+    ]
+  }
+}

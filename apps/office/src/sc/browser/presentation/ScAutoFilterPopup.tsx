@@ -1,0 +1,461 @@
+/** @fileoverview Browser presentation of the native Calc AutoFilter checklist. */
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { FilterMemberMatches, type ScCheckListMember } from "../../source/ui/cctrl/checklistmenu";
+import { ScAutoFilterDates } from "./ScAutoFilterDates";
+import { FilterColorLabel, ScFilterColor } from "./ScFilterColor";
+import type {
+  CalcAutoFilterPopupRequest,
+  CalcAutoFilterResult,
+} from "../workflows/calc-autofilter-workflow";
+
+/** Props for a single native filtered field. */
+interface Props {
+  readonly label: string;
+  readonly anchor: HTMLButtonElement;
+  readonly request: CalcAutoFilterPopupRequest;
+  readonly onCancel: () => void;
+  readonly onAccept: (result: CalcAutoFilterResult) => void;
+}
+
+const itemClass = "block w-full px-2 py-1 text-left hover:bg-slate-100 disabled:opacity-40";
+
+/** Projects search, checklist and native filter actions for the clicked worksheet column. @param props - Anchored field and result callbacks. @returns AutoFilter popover. */
+export function ScAutoFilterPopup({
+  label,
+  anchor,
+  request,
+  onCancel,
+  onAccept,
+}: Props): React.JSX.Element {
+  const { entries, hasCriterion, colors, currentColor } = request;
+  const initial = entries.filter(
+    /** Finds the selected original values. @param member - Source list member. @returns Whether selected. */ (
+      member,
+    ) => member.selected,
+  );
+  const [chosen, setChosen] = useState<ReadonlySet<string>>(
+    /** Uses original checked state. @returns Checked values. */ () =>
+      new Set(
+        initial.map(
+          /** Reads the native member key. @param member - Checked member. @returns Member key. */ (
+            member,
+          ) => member.id,
+        ),
+      ),
+  );
+  const [search, setSearch] = useState("");
+  const [locked, setLocked] = useState<ReadonlySet<string>>();
+  const [current, setCurrent] = useState<ReadonlySet<string>>();
+  const [showColors, setShowColors] = useState(false);
+  const [conditions, setConditions] = useState(false);
+  const panel = useRef<HTMLFormElement>(null);
+  const all = useRef<HTMLInputElement>(null);
+  const visible = entries.filter(
+    /** Filters the current checklist without changing the native display string. @param member - Original member. @returns Whether shown. */ (
+      member,
+    ) => {
+      return locked?.has(member.id) || FilterMemberMatches(member, search.toLocaleLowerCase());
+    },
+  );
+  const available = visible.filter(
+    /** Excludes unavailable values due to another field. @param member - Visible value. @returns Whether selectable. */ (
+      member,
+    ) => member.available,
+  );
+  const checked = available.filter(
+    /** Counts selected values in the visible group. @param member - Candidate. @returns Whether selected. */ (
+      member,
+    ) => chosen.has(member.id),
+  ).length;
+  const every = checked > 0 && checked === available.length;
+  const focused = available.filter(
+    /** Resolves any available members in the current row or date branch. @param member - Candidate. @returns Whether focused. */ (
+      member,
+    ) => current?.has(member.id),
+  );
+  const currentMembers = focused.length ? focused : available.slice(0, 1);
+
+  useEffect(
+    /** Sets the platform indeterminate state on the native All checkbox. @returns Nothing. */ () => {
+      if (all.current) all.current.indeterminate = checked > 0 && !every;
+    },
+    [checked, every],
+  );
+
+  useEffect(
+    /** Closes the popover when input moves to another surface. @returns Listener cleanup. */ () => {
+      /** Dismisses an outside click. @param event - Document pointer event. @returns Nothing. */
+      function outside(event: PointerEvent): void {
+        if (
+          event.target instanceof Node &&
+          !panel.current?.contains(event.target) &&
+          !anchor.contains(event.target)
+        )
+          onCancel();
+      }
+      const document = anchor.ownerDocument;
+      document.addEventListener("pointerdown", outside, true);
+      return /** Removes the outside click listener. @returns Nothing. */ () =>
+        document.removeEventListener("pointerdown", outside, true);
+    },
+    [anchor, onCancel],
+  );
+
+  /** Implements the native search action, which selects matched values by default. @param value - Search field input. @returns Nothing. */
+  function updateSearch(value: string): void {
+    setSearch(value);
+    const selected = new Set(locked);
+    const term = value.toLocaleLowerCase();
+    for (const member of entries) {
+      if (member.available && (value ? FilterMemberMatches(member, term) : member.selected))
+        selected.add(member.id);
+    }
+    setChosen(selected);
+  }
+
+  /** Checks or unchecks an original value or all members under a date branch. @param members - Selectable leaves. @returns Nothing. */
+  function change(members: readonly ScCheckListMember[]): void {
+    const next = new Set(chosen);
+    const allChosen = members.every(
+      /** Checks the native group status. @param member - Selectable member. @returns Checked state. */ (
+        member,
+      ) => chosen.has(member.id),
+    );
+    for (const member of members) {
+      if (allChosen) next.delete(member.id);
+      else next.add(member.id);
+    }
+    setChosen(next);
+  }
+
+  /** Retains the selected value or native date branch for Only and Hide actions. @param members - Focused values. @returns Nothing. */
+  function focusMembers(members: readonly ScCheckListMember[]): void {
+    setCurrent(
+      new Set(
+        members.map(
+          /** Reads the original focused identity. @param member - Leaf. @returns Its stable key. */ (
+            member,
+          ) => member.id,
+        ),
+      ),
+    );
+  }
+
+  /** Renders one checked scalar or date leaf. @param member - Native checklist member. @returns Checkbox. */
+  function renderLeaf(member: ScCheckListMember): React.JSX.Element {
+    const { empty, date, text } = member.value;
+    return (
+      <label key={member.id} className="flex cursor-default gap-2 has-[:disabled]:opacity-40">
+        <input
+          type="checkbox"
+          checked={chosen.has(member.id)}
+          disabled={!member.available}
+          onFocus={
+            /** Retains the focused option. @returns Nothing. */ () => focusMembers([member])
+          }
+          onChange={
+            /** Updates the original list member. @returns Nothing. */ () => change([member])
+          }
+        />
+        {empty ? "(empty)" : date ? String(date.day).padStart(2, "0") : text}
+      </label>
+    );
+  }
+
+  const rect = anchor.getBoundingClientRect();
+  const view = anchor.ownerDocument.defaultView;
+  const left = Math.max(8, Math.min(rect.left, (view?.innerWidth ?? 1024) - 328));
+  const below = rect.bottom + 368 <= (view?.innerHeight ?? 720);
+  return createPortal(
+    <form
+      ref={panel}
+      role="dialog"
+      aria-label={`AutoFilter ${label}`}
+      className="fixed z-[70] w-80 max-w-[calc(100vw-1rem)] space-y-2 rounded-lg border border-slate-300 bg-white px-2 py-2 text-sm shadow-xl"
+      style={
+        below ? { left, top: rect.bottom } : { left, bottom: (view?.innerHeight ?? 720) - rect.top }
+      }
+      onSubmit={
+        /** Applies checked members. @param event - Form event. @returns Nothing. */ (event) => {
+          event.preventDefault();
+          if (chosen.size > 0) onAccept({ kind: "values", selected: chosen });
+        }
+      }
+      onPointerDown={
+        /** Stops grid drag and selection while clicking inside the popup. @param event - Browser pointer. @returns Nothing. */ (
+          event,
+        ) => event.stopPropagation()
+      }
+      onKeyDown={
+        /** Gives the checklist keyboard focus and implements its Escape response. @param event - Keyboard event. @returns Nothing. */ (
+          event,
+        ) => {
+          event.stopPropagation();
+          if (event.key === "Escape") {
+            event.preventDefault();
+            onCancel();
+            anchor.focus();
+          }
+        }
+      }
+    >
+      <div className="border-b border-slate-200 pb-1">
+        <button className={itemClass} type="button" disabled>
+          Sort Ascending
+        </button>
+        <button className={itemClass} type="button" disabled>
+          Sort Descending
+        </button>
+        <button className={itemClass} type="button" disabled>
+          Sort by Color
+        </button>
+        <button
+          className={itemClass}
+          type="button"
+          disabled={!colors.length}
+          aria-expanded={showColors}
+          onClick={
+            /** Toggles the native color sections. @returns Nothing. */ () => {
+              setShowColors(!showColors);
+              setConditions(false);
+            }
+          }
+        >
+          Filter by Color
+        </button>
+        {showColors && (
+          <div className="max-h-40 overflow-auto pl-4">
+            {(["background-color", "text-color"] as const).map(
+              /** Groups native fill and font colors independently. @param type - Criterion family. @returns Source submenu section. */ (
+                type,
+              ) => (
+                <div
+                  key={type}
+                  role="group"
+                  aria-label={type === "background-color" ? "Background color" : "Font color"}
+                >
+                  {colors
+                    .filter(
+                      /** Selects the colors in this source section. @param color - Defined color. @returns Membership. */ (
+                        color,
+                      ) => color.type === type,
+                    )
+                    .map(
+                      /** Displays a color and its checked native state. @param color - Source color. @returns Color action. */ (
+                        color,
+                      ) => (
+                        <button
+                          key={color.value.toUInt32()}
+                          type="button"
+                          className={itemClass}
+                          aria-pressed={
+                            currentColor?.type === type && currentColor.value.equals(color.value)
+                          }
+                          onClick={
+                            /** Applies or removes the selected original criterion. @returns Nothing. */ () =>
+                              onAccept({ kind: "color", color })
+                          }
+                        >
+                          <span className="flex items-center gap-2">
+                            <ScFilterColor color={color} />
+                            {FilterColorLabel(color)}
+                          </span>
+                        </button>
+                      ),
+                    )}
+                </div>
+              ),
+            )}
+          </div>
+        )}
+        <button
+          className={itemClass}
+          type="button"
+          aria-expanded={conditions}
+          onClick={
+            /** Toggles the native condition list. @returns Nothing. */ () => {
+              setConditions(!conditions);
+              setShowColors(false);
+            }
+          }
+        >
+          Filter by Condition
+        </button>
+        {conditions && (
+          <div className="pl-4">
+            <button
+              className={itemClass}
+              type="button"
+              onClick={
+                /** Queries empty cells. @returns Nothing. */ () => onAccept({ kind: "empty" })
+              }
+            >
+              Empty
+            </button>
+            <button
+              className={itemClass}
+              type="button"
+              onClick={
+                /** Queries nonempty cells. @returns Nothing. */ () =>
+                  onAccept({ kind: "nonempty" })
+              }
+            >
+              Not Empty
+            </button>
+            <button
+              className={itemClass}
+              type="button"
+              onClick={
+                /** Applies the native inclusive Top 10 threshold. @returns Nothing. */ () =>
+                  onAccept({ kind: "top" })
+              }
+            >
+              Top 10
+            </button>
+            <button
+              className={itemClass}
+              type="button"
+              onClick={
+                /** Applies the native inclusive Bottom 10 threshold. @returns Nothing. */ () =>
+                  onAccept({ kind: "bottom" })
+              }
+            >
+              Bottom 10
+            </button>
+            <button
+              className={itemClass}
+              type="button"
+              onClick={
+                /** Opens the original Standard Filter child. @returns Nothing. */ () =>
+                  onAccept({ kind: "standard" })
+              }
+            >
+              Standard Filter…
+            </button>
+          </div>
+        )}
+        {hasCriterion && (
+          <button
+            className={itemClass}
+            type="button"
+            onClick={
+              /** Clears the current field. @returns Nothing. */ () => onAccept({ kind: "clear" })
+            }
+          >
+            Clear Filter
+          </button>
+        )}
+      </div>
+      <input
+        aria-label="Search"
+        autoFocus
+        type="search"
+        placeholder="Search items"
+        className="w-full rounded border border-slate-300 px-2 py-1"
+        value={search}
+        onChange={
+          /** Searches checklist values. @param event - Browser input. @returns Nothing. */ (
+            event,
+          ) => updateSearch(event.currentTarget.value)
+        }
+      />
+      <div className="flex items-center justify-between gap-2 px-1">
+        <label className="flex gap-1">
+          <input
+            ref={all}
+            type="checkbox"
+            checked={every}
+            onChange={
+              /** Toggles all currently available search matches. @returns Nothing. */ () => {
+                const next = new Set(chosen);
+                for (const member of available) {
+                  if (every) next.delete(member.id);
+                  else next.add(member.id);
+                }
+                setChosen(next);
+              }
+            }
+          />
+          All
+        </label>
+        <label className="flex gap-1">
+          <input
+            type="checkbox"
+            checked={locked !== undefined}
+            onChange={
+              /** Locks the currently checked values across searches. @returns Nothing. */ () =>
+                setLocked(locked ? undefined : new Set(chosen))
+            }
+          />
+          Lock
+        </label>
+        <button
+          type="button"
+          className="office-dialog-secondary"
+          disabled={!currentMembers.length}
+          aria-label="Show only the current item"
+          onClick={
+            /** Selects the current option and no others. @returns Nothing. */ () =>
+              setChosen(
+                new Set(
+                  currentMembers.map(
+                    /** Selects one source leaf. @param member - Focused leaf. @returns Member key. */ (
+                      member,
+                    ) => member.id,
+                  ),
+                ),
+              )
+          }
+        >
+          Only
+        </button>
+        <button
+          type="button"
+          className="office-dialog-secondary"
+          disabled={!currentMembers.length}
+          aria-label="Hide only the current item"
+          onClick={
+            /** Selects all available options except the current one. @returns Nothing. */ () => {
+              const next = new Set<string>();
+              for (const member of available)
+                if (!currentMembers.includes(member)) next.add(member.id);
+              setChosen(next);
+            }
+          }
+        >
+          Hide
+        </button>
+      </div>
+      <fieldset
+        aria-label="Filter values"
+        className="max-h-40 min-h-16 overflow-auto rounded border border-slate-200 px-2 py-1"
+      >
+        <ScAutoFilterDates
+          members={visible}
+          chosen={chosen}
+          searching={search.length > 0}
+          onToggle={change}
+          onFocus={focusMembers}
+          renderLeaf={renderLeaf}
+        />
+        {visible
+          .filter(
+            /** Leaves non-date values in the original flat checklist. @param member - Visible member. @returns Whether flat. */ (
+              member,
+            ) => member.value.date === undefined,
+          )
+          .map(renderLeaf)}
+      </fieldset>
+      <div className="flex justify-end gap-2">
+        <button type="button" className="office-dialog-secondary" onClick={onCancel}>
+          Cancel
+        </button>
+        <button type="submit" className="office-dialog-primary" disabled={chosen.size === 0}>
+          OK
+        </button>
+      </div>
+    </form>,
+    anchor.ownerDocument.body,
+  );
+}

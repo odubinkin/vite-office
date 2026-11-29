@@ -1,0 +1,149 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-5e384dbc-6630-444b-bdcc-222b82227148",
+    "capabilityId": "CAP-5e384dbc-6630-444b-bdcc-222b82227148",
+    "suite": "calc",
+    "subsystem": "detective",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc Detective Fill Mode and auditing context commands",
+    "assertions": [
+      "Publishes the active auditing shell while the original Fill Mode command is checked.",
+      "Uses the active checked tool on unmodified left cell clicks and preserves ordinary draw undo.",
+      "Uses the original audit popup order and exits through the native cancellation or end slot."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Browser grid pointer and popup presenters use the existing Sfx frame and projected native auditing state."
+    },
+    "gaps": [],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/auditsh.cxx",
+          "marker": "ScAuditingShell::Execute"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwsh4.cxx",
+          "marker": "ScTabViewShell::SetAuditShell"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/gridwin.cxx",
+          "marker": "SID_FILL_SELECT"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/test/source/sheet/xsheetauditing.cxx",
+          "marker": "XSheetAuditing::testShowHideDependents"
+        },
+        {
+          "path": "vendor/libreoffice-reference/test/source/sheet/xsheetauditing.cxx",
+          "marker": "XSheetAuditing::testShowHidePrecedents"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/popupmenu/audit.xml",
+          "marker": ".uno:FillModeTracePredescessor"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/source/ui/view/auditsh.ts",
+          "marker": "ScAuditingShell"
+        },
+        {
+          "path": "apps/office/src/sc/sdi/auditsh.ts",
+          "marker": "createCalcAuditingShell"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-audit-mode.ts",
+          "marker": "connectCalcAuditingShell"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/tabvwsh4.ts",
+          "marker": "SetAuditShell"
+        },
+        {
+          "path": "apps/office/src/sc/sdi/tabvwsh.ts",
+          "marker": "createCalcViewSlots"
+        },
+        {
+          "path": "apps/office/src/sc/sdi/scalc.ts",
+          "marker": "createCalcInterface"
+        },
+        {
+          "path": "apps/office/src/sc/browser/composition/calc-module.tsx",
+          "marker": "createCalcSession"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-view-controller.ts",
+          "marker": "SetAuditShell"
+        },
+        {
+          "path": "apps/office/src/sc/browser/filter/xml/calc-detective-codec.ts",
+          "marker": "CalcDetectiveOperation"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcCellContextMenu.tsx",
+          "marker": "CalcCellContextMenu"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScGridWindow.tsx",
+          "marker": "ScGridWindow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbench.tsx",
+          "marker": "CalcWorkbench"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbench-keys.ts",
+          "marker": "HandleWorkspaceShortcut"
+        },
+        {
+          "path": "apps/office/src/sc/uiconfig/scalc/menubar/menubar.ts",
+          "marker": "calcAuditingPopupItems"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-detective-fill.test.tsx",
+          "marker": "dispatches unmodified cell presses through the default precedent tool without starting a drag or edit"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-detective-fill.test.tsx",
+          "marker": "chooses the active tool through the native popup and retains it for the view lifetime"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-detective-fill.test.tsx",
+          "marker": "uses typed slot coordinates and the original cursor when protection refuses a move"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-detective-refresh.test.tsx",
+          "marker": "preserves operation order through Worker and ODS, including an empty recorded cell"
+        }
+      ],
+      "docs": [
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-908"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-state",
+    "atomicOperation": "calc-detective-fill-mode",
+    "scopeLimitations": [
+      "Represents worksheet Detective pointer operations and the browser Calc frame."
+    ]
+  }
+}

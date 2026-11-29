@@ -8,7 +8,10 @@
     "suite": "calc",
     "subsystem": "number-formatting",
     "capabilityIds": [
-      "CAP-baadca35-ed24-475a-b583-42f53f6c037e"
+      "CAP-baadca35-ed24-475a-b583-42f53f6c037e",
+      "CAP-1c212fe2-f977-43f3-ac14-864c66aa73d6",
+      "CAP-b4367895-682f-400e-aecf-effb29aec332",
+      "CAP-53f77d19-396d-46d7-95e7-2695088de024"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -17,7 +20,9 @@
       "divergenceClass": "B",
       "evidence": [
         "apps/office/src/sc/browser/presentation/CalcSheetDock.tsx",
-        "apps/office/src/sc/browser/presentation/calc-number-format-sidebar.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-number-format-sidebar.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-sheet-rename.test.tsx"
       ],
       "justification": "Mounts the original right-side Properties deck beside the sheet, with initial rail collapse and independent global Sidebar visibility.",
       "knownViolations": [],

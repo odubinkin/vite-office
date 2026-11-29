@@ -86,6 +86,7 @@ export class ScXMLBodyContext extends ScXMLImportContext {
   override endFastElement(): void {
     if (!this.hadCalculationSettings)
       new ScXMLCalculationSettingsContext(this.owner).endFastElement();
+    this.owner.detectiveOperations.Apply(this.owner.GetDocument());
     if (this.protection) this.owner.GetDocument().SetDocProtection(this.protection);
   }
 }

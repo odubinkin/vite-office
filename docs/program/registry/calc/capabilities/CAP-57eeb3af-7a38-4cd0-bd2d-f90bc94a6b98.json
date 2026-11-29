@@ -1,0 +1,175 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-57eeb3af-7a38-4cd0-bd2d-f90bc94a6b98",
+    "capabilityId": "CAP-57eeb3af-7a38-4cd0-bd2d-f90bc94a6b98",
+    "suite": "calc",
+    "subsystem": "scenario-creation",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc creates scenarios from a selection and extends scenario ranges",
+    "assertions": [
+      "Creates multiple named scenarios from the same selected range using native dialog defaults.",
+      "Supports copying an entire visible scenario sheet and extending its protected scenario range.",
+      "Accepts the native Name and Comment command arguments and preserves neighboring sheet references during Undo and Redo."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Browser controls and the existing modal host render the native scenario fields, color input and confirmations."
+    },
+    "gaps": [
+      "Navigator scenario editing is a separate command. Arbitrary drawing object transfer is outside the current sheet copy scope."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen2.cxx",
+          "marker": "ScDocument::CopyTab"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/TableContentCopier.cxx",
+          "marker": "sc::TableContentCopier::performCopy"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docsh5.cxx",
+          "marker": "ScDocShell::MakeScenario"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx",
+          "marker": "ScViewFunc::ExtendScenario"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undotab.cxx",
+          "marker": "ScUndoMakeScenario::Undo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/dbgui/scendlg.cxx",
+          "marker": "ScNewScenarioDlg::GetScenarioData"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/calc_tests6/scenarios.py",
+          "marker": "def test_scenarios"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/scalc.sdi",
+          "marker": "SfxVoidItem ScenarioManager SID_SCENARIOS"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/scenariodialog.ui",
+          "marker": "id=\"ScenarioDialog\""
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/source/core/data/documen2.scenario.ts",
+          "marker": "CopyScenarioTab"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/token.tab.ts",
+          "marker": "UpdateTabReferences"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/dbdata.ts",
+          "marker": "ScDBData"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/rangenam.ts",
+          "marker": "ScRangeData"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/dbgui/scendlg.ts",
+          "marker": "ScNewScenarioDlg"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docsh5.scenario.ts",
+          "marker": "MakeScenario"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docsh.ts",
+          "marker": "ScDocShell"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undotab.scenario.ts",
+          "marker": "ScUndoMakeScenario"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewdata.ts",
+          "marker": "ScViewData"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfunc.ts",
+          "marker": "ScViewFunc"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun2.scenario.ts",
+          "marker": "CreateScenarioPattern"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-history.ts",
+          "marker": "History"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcSheetDialogs.tsx",
+          "marker": "CalcSheetDialogs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/dbgui/ScNewScenarioDlg.tsx",
+          "marker": "ScNewScenarioDlg"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-scenario-workflow.ts",
+          "marker": "createCalcScenarioManagerSlot"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-workflows.ts",
+          "marker": "CalcSheetWorkflows"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "ports the two native Scenario Manager interactions for B1:B4"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "copies a visible entire scenario sheet and extends its protected marks"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "creates a scenario through the native Name and Comment arguments"
+        }
+      ],
+      "docs": [
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-923"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-924"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-925"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-state",
+    "atomicOperation": "calc-scenario-creation",
+    "scopeLimitations": [
+      "Covers selection-based, whole-sheet and typed creation and range extension. The author field follows the existing browser profile availability."
+    ]
+  }
+}

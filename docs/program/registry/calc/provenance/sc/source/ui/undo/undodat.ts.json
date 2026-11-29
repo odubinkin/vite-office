@@ -7,13 +7,16 @@
     "localPath": "apps/office/src/sc/source/ui/undo/undodat.ts",
     "upstreamPath": "sc/source/ui/undo/undodat.cxx",
     "localSymbols": [
-      "ScUndoOutline"
+      "ScUndoOutline",
+      "ScUndoDBData"
     ],
     "upstreamSymbols": [
-      "ScUndoOutlineBlock::Undo"
+      "ScUndoOutlineBlock::Undo",
+      "ScUndoDBData::DoChange"
     ],
     "preservedResponsibilities": [
-      "Saves the native outline and the affected row and column visibility for undo and redo."
+      "Saves the native outline and the affected row and column visibility for undo and redo.",
+      "Restores opposite named database collections and formula references by database name across Undo and Redo."
     ],
     "omittedResponsibilities": [
       "Captures compressed hidden runs and cloned outline trees through the current shared undo stack."
@@ -27,12 +30,24 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-sheet-outline.test.tsx",
           "marker": "groups rows through the native radio dialog"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undodat.ts",
+          "marker": "ScUndoDBData"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-database-range.test.tsx",
+          "marker": "edits and removes the database draft transactionally and rebinds formula listeners"
         }
       ],
       "upstream": [
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/undo/undodat.cxx",
           "marker": "ScUndoOutlineBlock::Undo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undodat.cxx",
+          "marker": "ScUndoDBData::DoChange"
         }
       ]
     }

@@ -1,0 +1,44 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/view/gridwin.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/view/gridwin.ts",
+          "marker": "LaunchDataSelectMenu"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-validation.test.tsx",
+          "marker": "shows active-cell validation help and enters a sorted validation-list choice through Calc history"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/gridwin.cxx",
+          "marker": "ScGridWindow::LaunchDataSelectMenu"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabview3.cxx",
+          "marker": "ScTabView::TestHintWindow"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sc/source/ui/view/gridwin.cxx",
+    "upstreamSymbols": [
+      "ScGridWindow::LaunchDataSelectMenu"
+    ],
+    "localSymbols": [
+      "LaunchDataSelectMenu"
+    ],
+    "preservedResponsibilities": [
+      "Owns the native list fill, active value matching, and selected label entry."
+    ],
+    "omittedResponsibilities": [
+      "Weld and LibreOfficeKit window services."
+    ]
+  }
+}

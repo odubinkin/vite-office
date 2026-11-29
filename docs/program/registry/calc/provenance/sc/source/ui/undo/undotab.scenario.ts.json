@@ -1,0 +1,75 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/undo/undotab.scenario.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undotab.scenario.ts",
+          "marker": "ScUndoMakeScenario"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "ports the two native Scenario Manager interactions for B1:B4"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undotab.scenario.ts",
+          "marker": "ScUndoScenarioFlags"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "opens saved scenario properties with the native unchecked copy sheet option"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "deletes a hidden scenario from Navigator and restores its cells and references on Undo"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undotab.cxx",
+          "marker": "ScUndoMakeScenario::Undo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undotab.cxx",
+          "marker": "ScUndoMakeScenario::Redo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undotab.cxx",
+          "marker": "ScUndoScenarioFlags::Undo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undotab.cxx",
+          "marker": "ScUndoScenarioFlags::Redo"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sc/source/ui/undo/undotab.cxx",
+    "upstreamSymbols": [
+      "ScUndoMakeScenario::Undo",
+      "ScUndoMakeScenario::Redo",
+      "ScUndoScenarioFlags::Undo",
+      "ScUndoScenarioFlags::Redo"
+    ],
+    "localSymbols": [
+      "ScUndoMakeScenario",
+      "ScUndoScenarioFlags"
+    ],
+    "preservedResponsibilities": [
+      "Removes and recreates a scenario sheet through the native shell sequence during history operations.",
+      "Restores and replays the original name and flags without copying scenario cell data.",
+      "Uses the same structural delete path during creation undo."
+    ],
+    "omittedResponsibilities": [
+      "This source partition covers scenario creation and extension within the existing browser document model."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/ui/undo/undotab.scenario.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Splits the original large native translation unit by responsibility so the TypeScript implementation preserves ownership and stays within independent review and source size limits."
+    }
+  }
+}

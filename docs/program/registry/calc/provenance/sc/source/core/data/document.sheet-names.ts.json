@@ -11,17 +11,22 @@
       "ValidNewTabName",
       "GetTable",
       "GetAllTableNames",
-      "SetTabNameOnLoad"
+      "SetTabNameOnLoad",
+      "CreateValidTabName",
+      "CreateValidTabNames"
     ],
     "upstreamSymbols": [
       "ScDocument::ValidTabName",
       "ScDocument::ValidNewTabName",
       "ScDocument::GetTable",
       "ScDocument::GetAllTableNames",
-      "ScDocument::SetTabNameOnLoad"
+      "ScDocument::SetTabNameOnLoad",
+      "ScDocument::CreateValidTabName",
+      "ScDocument::CreateValidTabNames"
     ],
     "preservedResponsibilities": [
-      "Original ScDocument responsibilities operate on the actual document, table and string owners. Sheet naming preserves global uppercase caches, counted UTF16 validation, output defaults and load-only rename policy."
+      "Original ScDocument responsibilities operate on the actual document, table and string owners. Sheet naming preserves global uppercase caches, counted UTF16 validation, output defaults and load-only rename policy.",
+      "Uses native counted sheet names and numeric suffixes on colliding typed requests."
     ],
     "omittedResponsibilities": [
       "Complete workbook/filter/UI orchestration and compiled native differential parity remain unverified."
@@ -47,6 +52,18 @@
         {
           "path": "apps/office/src/sc/source/core/data/document.sheet-names.ts",
           "marker": "SetTabNameOnLoad"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.sheet-names.ts",
+          "marker": "CreateValidTabName"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.sheet-names.ts",
+          "marker": "CreateValidTabNames"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
+          "marker": "routes native typed names and insertion indices with count-based name generation"
         }
       ],
       "upstream": [
@@ -69,6 +86,14 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
           "marker": "ScDocument::SetTabNameOnLoad"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::CreateValidTabName"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::CreateValidTabNames"
         }
       ]
     },

@@ -1,0 +1,29 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/presentation/dbgui/ScSelEntryDlg.tsx",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/dbgui/ScSelEntryDlg.tsx",
+          "marker": "ScSelEntryDlg"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-database-range.test.tsx",
+          "marker": "selects the original range in another sheet from the modal or named DbName request"
+        }
+      ]
+    },
+    "status": "local-only",
+    "rationale": "Presents the original Select Database Range list with first-entry selection and mouse activation using the native browser select control.",
+    "responsibilities": [
+      "Presents the original Select Database Range list with first-entry selection and mouse activation using the native browser select control."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Presents the original Select Database Range list with first-entry selection and mouse activation using the native browser select control."
+    }
+  }
+}

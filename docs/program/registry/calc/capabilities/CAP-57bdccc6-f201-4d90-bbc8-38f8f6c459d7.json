@@ -1,0 +1,103 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-57bdccc6-f201-4d90-bbc8-38f8f6c459d7",
+    "capabilityId": "CAP-57bdccc6-f201-4d90-bbc8-38f8f6c459d7",
+    "suite": "calc",
+    "subsystem": "cell-validation",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc Detective invalid-data marking and circle removal",
+    "assertions": [
+      "Scans the current sheet using the native validation attribute and stored cell values.",
+      "Draws internal validation circles at visible cell anchors and records mark and removal history.",
+      "Retains circle objects through ODS highlighted ranges and Worker transfer."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "The represented drawing page stores cell anchors and projects ellipses in browser grid panes."
+    },
+    "gaps": [
+      "Remove All Traces clears the represented circle objects. Precedent and dependent drawing connectors remain outside this scope."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/detfunc.cxx",
+          "marker": "ScDetectiveFunc::MarkInvalid"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx",
+          "marker": "ScDocFunc::DetectiveMarkInvalid"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/filter/xml/xmlexprt.cxx",
+          "marker": "ScXMLExport::WriteDetective"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/validity/tdf138134.py",
+          "marker": "test_delete_circle_at_formula"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/menubar/menubar.xml",
+          "marker": ".uno:ShowInvalid"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/source/core/tool/detfunc.ts",
+          "marker": "MarkInvalid"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/drwlayer.ts",
+          "marker": "ScDrawPage"
+        },
+        {
+          "path": "apps/office/src/sc/source/filter/xml/XMLDetectiveContext.ts",
+          "marker": "ScXMLDetectiveContext"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScDetectiveCircle.tsx",
+          "marker": "ScDetectiveCircle"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/source/core/tool/detfunc.test.ts",
+          "marker": "counts covered and empty invalid cells toward the native Detective limit without allocating columns"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-detective.test.tsx",
+          "marker": "marks invalid cells on the active sheet and clears a corrected formula circle"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-detective.test.tsx",
+          "marker": "retains an empty-cell drawing through the Worker, ODS and Detective undo history"
+        }
+      ],
+      "docs": [
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-902"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-state",
+    "atomicOperation": "calc-detective-invalid",
+    "scopeLimitations": [
+      "Represents cell-anchored validation circles in the original sheet draw layer."
+    ]
+  }
+}

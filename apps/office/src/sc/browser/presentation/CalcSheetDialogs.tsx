@@ -1,4 +1,5 @@
 /** @fileoverview Browser hosts for sheet-workflow modal requests. */
+import { ScValidationDlg } from "./dbgui/ScValidationDlg";
 import { ScAttrDlg } from "./attrdlg/ScAttrDlg";
 import { ScImportAsciiDlg } from "./ScImportAsciiDlg";
 import { ScPasteConfirmationDlg } from "./ScPasteConfirmationDlg";
@@ -13,14 +14,24 @@ import { ScColRowNameRangesDlg } from "./namedlg/ScColRowNameRangesDlg";
 import { ScCalcOptionsDialog } from "./optdlg/ScCalcOptionsDialog";
 import { ScNameDefDlg } from "./namedlg/ScNameDefDlg";
 import { ScCondFormatDlg } from "./condformat/ScCondFormatDlg";
+import { ScCondFormatOverlapDlg } from "./condformat/ScCondFormatOverlapDlg";
 import { ScCondFormatManagerDlg } from "./condformat/ScCondFormatManagerDlg";
 import type { CalcSheetWorkflows } from "../workflows/calc-sheet-workflows";
 import { ScMetricInputDlg } from "./ScMetricInputDlg";
 import { ScSheetTabDialog } from "./ScSheetTabDialog";
 import { ScHFEditDlg } from "./pagedlg/ScHFEditDlg";
 import { ScPageStyleDlg } from "./pagedlg/ScPageStyleDlg";
+import { ScExtendScenarioDlg, ScNewScenarioDlg } from "./dbgui/ScNewScenarioDlg";
+import { ScSheetQuestionDlg } from "./ScSheetQuestionDlg";
+import { ScInsertSheetDlg } from "./ScInsertSheetDlg";
+import { ScRenameSheetDlg } from "./ScRenameSheetDlg";
 import { ScGoToTabDlg } from "./ScGoToTabDlg";
 import { ScProtectSheetDialog } from "./ScProtectSheetDialog";
+import { ScDbNameDlg } from "./dbgui/ScDbNameDlg";
+import { ScSelEntryDlg } from "./dbgui/ScSelEntryDlg";
+import { ScStandardFilterDialogHost } from "./dbgui/ScFilterDlg";
+import { ScAutoFilterHeaderDlg } from "./ScAutoFilterHeaderDlg";
+import { ScDeleteContentsDlg } from "./ScDeleteContentsDlg";
 import { ScMergeCellsDialog } from "./ScMergeCellsDialog";
 
 /** Requests from the existing native sheet workflow controllers. */
@@ -36,13 +47,22 @@ interface CalcSheetDialogsProps {
     CalcSheetWorkflows["pageStyles"]["pageStyleDialogs"]["GetSnapshot"]
   >;
   readonly protectionDialog: ReturnType<CalcSheetWorkflows["protection"]["dialogs"]["GetSnapshot"]>;
+  readonly clearContentsDialog: ReturnType<
+    CalcSheetWorkflows["clearContents"]["dialogs"]["GetSnapshot"]
+  >;
   readonly mergeDialog: ReturnType<CalcSheetWorkflows["merge"]["dialogs"]["GetSnapshot"]>;
   readonly condEditor: ReturnType<CalcSheetWorkflows["conditionals"]["editors"]["GetSnapshot"]>;
-  readonly condManager: ReturnType<CalcSheetWorkflows["conditionals"]["managers"]["GetSnapshot"]>;
+  readonly conditionalModal: ReturnType<
+    CalcSheetWorkflows["conditionals"]["dialogs"]["GetSnapshot"]
+  >;
   readonly nameDialog: ReturnType<CalcSheetWorkflows["nameDialogs"]["GetSnapshot"]>;
   readonly nameManager: ReturnType<CalcSheetWorkflows["nameManagerDialogs"]["GetSnapshot"]>;
   readonly createNames: ReturnType<CalcSheetWorkflows["createNamesDialogs"]["GetSnapshot"]>;
   readonly namePaste: ReturnType<CalcSheetWorkflows["namePasteDialogs"]["GetSnapshot"]>;
+  readonly validity: ReturnType<CalcSheetWorkflows["validation"]["dialogs"]["GetSnapshot"]>;
+  readonly databaseDialog: ReturnType<
+    CalcSheetWorkflows["databaseRanges"]["dialogs"]["GetSnapshot"]
+  >;
   readonly labelRanges: ReturnType<CalcSheetWorkflows["labelRanges"]["dialogs"]["GetSnapshot"]>;
   readonly printDialog: ReturnType<CalcSheetWorkflows["printDialogs"]["GetSnapshot"]>;
   readonly pasteText: ReturnType<CalcSheetWorkflows["clipboard"]["dialogs"]["GetSnapshot"]>;
@@ -60,16 +80,19 @@ export function CalcSheetDialogs({
   cellFormat,
   headerFooterDialog,
   mergeDialog,
+  clearContentsDialog,
   protectionDialog,
   tabDialog,
   sheetDialog,
   condEditor,
-  condManager,
+  conditionalModal,
   nameDialog,
   nameManager,
   namePaste,
   createNames,
   labelRanges,
+  databaseDialog,
+  validity,
   optionsDialog,
   pasteText,
   printDialog,
@@ -78,6 +101,33 @@ export function CalcSheetDialogs({
 }: CalcSheetDialogsProps): React.JSX.Element {
   return (
     <>
+      <ScAutoFilterHeaderDlg workflow={sheetWorkflows.autoFilter} />
+      <ScStandardFilterDialogHost
+        workflow={sheetWorkflows.autoFilter}
+        referenceInput={referenceInput}
+        onReference={onReference}
+      />
+      {validity && (
+        <ScValidationDlg
+          key={validity.id}
+          model={validity.request}
+          referenceInput={referenceInput}
+          onReference={
+            /** Updates the grid reference for the active validation request. @param range - Picked range. @returns Nothing. */ (
+              range,
+            ) => onReference(validity, range)
+          }
+          onCancel={
+            /** Cancels the validity dialog. @returns Whether the request was open. */ () =>
+              sheetWorkflows.validation.dialogs.Cancel(validity.id)
+          }
+          onSubmit={
+            /** Applies accepted validation items. @param result - Draft values. @returns Whether the request was open. */ (
+              result,
+            ) => sheetWorkflows.validation.dialogs.Complete(validity.id, result)
+          }
+        />
+      )}
       {protectionDialog && (
         <ScProtectSheetDialog
           key={protectionDialog.id}
@@ -90,6 +140,21 @@ export function CalcSheetDialogs({
             /** Completes the current protection dialog. @param result - Accepted dialog values. @returns Whether the request was still active. */ (
               result,
             ) => sheetWorkflows.protection.dialogs.Complete(protectionDialog.id, result)
+          }
+        />
+      )}
+      {clearContentsDialog && (
+        <ScDeleteContentsDlg
+          key={clearContentsDialog.id}
+          model={clearContentsDialog.request}
+          onCancel={
+            /** Cancels the Clear Cells modal. @returns Dialog cancellation. */ () =>
+              sheetWorkflows.clearContents.dialogs.Cancel(clearContentsDialog.id)
+          }
+          onSubmit={
+            /** Completes Clear Cells with the checked categories. @param selection - Dialog values. @returns Dialog completion. */ (
+              selection,
+            ) => sheetWorkflows.clearContents.dialogs.Complete(clearContentsDialog.id, selection)
           }
         />
       )}
@@ -166,6 +231,41 @@ export function CalcSheetDialogs({
           onAccept={
             /** Completes Calc Options with its accepted result. @returns Request completion result. */ () =>
               sheetWorkflows.options.dialogs.Complete(optionsDialog.id, true)
+          }
+        />
+      )}
+      {databaseDialog?.request.kind === "define" && (
+        <ScDbNameDlg
+          key={databaseDialog.id}
+          model={databaseDialog.request.model}
+          referenceInput={referenceInput}
+          onReference={
+            /** Sets the database range overlay for the active child. @param range - Picked region. @returns Nothing. */ (
+              range,
+            ) => onReference(databaseDialog, range)
+          }
+          onCancel={
+            /** Cancels the editable range draft. @returns Dialog cancellation. */ () =>
+              sheetWorkflows.databaseRanges.dialogs.Cancel(databaseDialog.id)
+          }
+          onAccept={
+            /** Commits the current database draft. @returns Dialog completion. */ () =>
+              sheetWorkflows.databaseRanges.dialogs.Complete(databaseDialog.id, true)
+          }
+        />
+      )}
+      {databaseDialog?.request.kind === "select" && (
+        <ScSelEntryDlg
+          key={databaseDialog.id}
+          names={databaseDialog.request.names}
+          onCancel={
+            /** Cancels database range selection. @returns Dialog cancellation. */ () =>
+              sheetWorkflows.databaseRanges.dialogs.Cancel(databaseDialog.id)
+          }
+          onAccept={
+            /** Selects the chosen database name in the worksheet. @param name - Native name. @returns Dialog completion. */ (
+              name,
+            ) => sheetWorkflows.databaseRanges.dialogs.Complete(databaseDialog.id, name)
           }
         />
       )}
@@ -261,21 +361,35 @@ export function CalcSheetDialogs({
           }
         />
       )}
-      {condManager && (
-        <ScCondFormatManagerDlg
-          key={condManager.id}
-          model={condManager.request}
-          onCancel={
-            /** Cancels the current conditionals dialog. @returns Whether the request was still active. */ () =>
-              sheetWorkflows.conditionals.managers.Cancel(condManager.id)
-          }
-          onResponse={
-            /** Completes the conditional format manager with its accepted result. @param result - Accepted dialog result. @returns Request completion result. */ (
-              result,
-            ) => sheetWorkflows.conditionals.managers.Complete(condManager.id, result)
-          }
-        />
-      )}
+      {conditionalModal &&
+        ("kind" in conditionalModal.request ? (
+          <ScCondFormatOverlapDlg
+            key={conditionalModal.id}
+            onResponse={
+              /** Sends the original edit or overlap response for the active request. @param edit - Whether to edit existing formats. @returns Request completion result. */ (
+                edit,
+              ) =>
+                sheetWorkflows.conditionals.dialogs.Complete(conditionalModal.id, {
+                  kind: "overlap",
+                  edit,
+                })
+            }
+          />
+        ) : (
+          <ScCondFormatManagerDlg
+            key={conditionalModal.id}
+            model={conditionalModal.request}
+            onCancel={
+              /** Cancels the current conditionals dialog. @returns Whether the request was still active. */ () =>
+                sheetWorkflows.conditionals.dialogs.Cancel(conditionalModal.id)
+            }
+            onResponse={
+              /** Completes the conditional format manager with its accepted result. @param result - Accepted dialog result. @returns Request completion result. */ (
+                result,
+              ) => sheetWorkflows.conditionals.dialogs.Complete(conditionalModal.id, result)
+            }
+          />
+        ))}
       {condEditor && (
         <ScCondFormatDlg
           key={condEditor.id}
@@ -378,7 +492,97 @@ export function CalcSheetDialogs({
           }
         />
       )}
-      {sheetDialog === undefined ? null : (
+      {sheetDialog &&
+        "kind" in sheetDialog.request &&
+        sheetDialog.request.kind === "delete-sheets" && (
+          <ScSheetQuestionDlg
+            key={sheetDialog.id}
+            title="Delete Sheet"
+            message={
+              sheetDialog.request.count === 1
+                ? "Are you sure you want to delete the selected sheet?"
+                : `Are you sure you want to delete the ${sheetDialog.request.count.toLocaleString()} selected sheets?`
+            }
+            onCancel={
+              /** Rejects the original delete request. @returns Nothing. */ () =>
+                sheetWorkflows.dialogs.Cancel(sheetDialog.id)
+            }
+            onAccept={
+              /** Confirms the original sheet deletion. @returns Nothing. */ () =>
+                sheetWorkflows.dialogs.Complete(sheetDialog.id, true)
+            }
+          />
+        )}
+      {sheetDialog &&
+        "kind" in sheetDialog.request &&
+        (sheetDialog.request.kind === "rename-sheet" ||
+          sheetDialog.request.kind === "append-sheet") && (
+          <ScRenameSheetDlg
+            key={sheetDialog.id}
+            request={sheetDialog.request}
+            onCancel={
+              /** Discards the current input request. @returns Nothing. */ () =>
+                sheetWorkflows.dialogs.Cancel(sheetDialog.id)
+            }
+            onAccept={
+              /** Returns the draft from the native string input. @param name - Staged name. @returns Nothing. */ (
+                name,
+              ) => sheetWorkflows.dialogs.Complete(sheetDialog.id, name)
+            }
+          />
+        )}
+      {sheetDialog &&
+        "kind" in sheetDialog.request &&
+        sheetDialog.request.kind === "insert-sheet" && (
+          <ScInsertSheetDlg
+            key={sheetDialog.id}
+            request={sheetDialog.request}
+            onCancel={
+              /** Cancels the insertion request. @returns Nothing. */ () =>
+                sheetWorkflows.dialogs.Cancel(sheetDialog.id)
+            }
+            onAccept={
+              /** Returns the original insertion settings. @param result - Position, count and name. @returns Nothing. */ (
+                result,
+              ) => sheetWorkflows.dialogs.Complete(sheetDialog.id, result)
+            }
+          />
+        )}
+      {sheetDialog &&
+        "kind" in sheetDialog.request &&
+        sheetDialog.request.kind !== "insert-sheet" &&
+        sheetDialog.request.kind !== "append-sheet" &&
+        sheetDialog.request.kind !== "rename-sheet" &&
+        sheetDialog.request.kind !== "delete-sheets" &&
+        (sheetDialog.request.kind === "new-scenario" ? (
+          <ScNewScenarioDlg
+            key={sheetDialog.id}
+            model={sheetDialog.request.model}
+            onCancel={
+              /** Dismisses the active create scenario request. @returns Nothing. */ () =>
+                sheetWorkflows.dialogs.Cancel(sheetDialog.id)
+            }
+            onAccept={
+              /** Completes the active create scenario command. @param data - Original scenario parameters. @returns Nothing. */ (
+                data,
+              ) => sheetWorkflows.dialogs.Complete(sheetDialog.id, data)
+            }
+          />
+        ) : (
+          <ScExtendScenarioDlg
+            key={sheetDialog.id}
+            deleting={sheetDialog.request.kind === "delete-scenario"}
+            onCancel={
+              /** Dismisses the original scenario question. @returns Nothing. */ () =>
+                sheetWorkflows.dialogs.Cancel(sheetDialog.id)
+            }
+            onAccept={
+              /** Accepts extending the original scenario range. @returns Nothing. */ () =>
+                sheetWorkflows.dialogs.Complete(sheetDialog.id, true)
+            }
+          />
+        ))}
+      {sheetDialog && !("kind" in sheetDialog.request) && (
         <ScGoToTabDlg
           key={sheetDialog.id}
           {...sheetDialog.request}

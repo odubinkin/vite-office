@@ -1,0 +1,33 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/browser/presentation/ScScenarioFrames.tsx",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "saved-scenarios",
+    "capabilityIds": [
+      "CAP-03d4eb10-902f-44e2-9852-de3c313843d1"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/browser/presentation/ScScenarioFrames.tsx",
+        "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx"
+      ],
+      "justification": "Draws correctly clipped scenario frames and exposes the saved alternatives and current scenario in the worksheet.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScScenarioFrames",
+        "MarkScenarioFrames"
+      ],
+      "sourceResponsibility": "browser-owned",
+      "upstreamFile": null,
+      "upstreamSymbols": []
+    }
+  }
+}

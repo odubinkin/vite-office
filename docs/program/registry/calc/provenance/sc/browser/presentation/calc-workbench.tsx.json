@@ -34,7 +34,16 @@
       "Starts mouse editing only after selection of the actual target succeeds.",
       "Restores the adopted sheet viewport before cursor reveal, preserving distinct first visible cells and active cursor coordinates across sheet switches.",
       "Reveals cursor and pointer endpoints within the movable part of each view axis, preserving the fixed part.",
-      "Routes wheel input by the pane under the pointer and reveals the cursor in the active pane."
+      "Routes wheel input by the pane under the pointer and reveals the cursor in the active pane.",
+      "Routes the grid and formula line through native input completion and defers keyboard navigation until the alert resolves.",
+      "Binds the audited pointer route and active frame to the shared sheet grid and context popup.",
+      "Routes pinned Delete and Backspace accelerators through native dispatch and gives focus and input ownership to the active Calc modal.",
+      "Routes sheet reference picking to the database definition dialog and shared focus restoration to the selection modal.",
+      "Shares the sheet dialog host, modal keyboard routing and worksheet grid with the AutoFilter browser workflow.",
+      "Coordinates the active reference selection owner and enables sheet switching for Standard Filter destinations.",
+      "Includes the conditional-format question in the existing workbench modal focus ownership.",
+      "Supplies the current workbook dialog and view ownership to the Navigator dock.",
+      "Binds the original tab gesture to the registered Rename Sheet command."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -89,6 +98,46 @@
         {
           "path": "apps/office/src/sc/source/ui/view/tabview2-protection.test.ts",
           "marker": "@fileoverview"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-validation-input.test.tsx",
+          "marker": "discards a Stop edit without history and resumes the original Enter movement"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-detective-fill.test.tsx",
+          "marker": "dispatches unmodified cell presses through the default precedent tool without starting a drag or edit"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-clear-contents.test.tsx",
+          "marker": "routes context menu formatting, typed Flags and the direct Delete key"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-database-range.test.tsx",
+          "marker": "picks a range in the modeless dialog and rejects invalid input without committing"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "keeps the native non-Yes header outcome on an all-text range"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-query-copy.test.tsx",
+          "marker": "picks a result cell on another sheet and runs with Keep filter criteria off"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbench.tsx",
+          "marker": "conditionalModal"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-conditional-format.test.tsx",
+          "marker": "routes overlapping conditional formats to edit, create or manage the live rules"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "deletes a hidden scenario from Navigator and restores its cells and references on Undo"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-rename.test.tsx",
+          "marker": "ports native Rename Sheet, input warning and retry interactions"
         }
       ]
     }

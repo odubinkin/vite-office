@@ -1,0 +1,34 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/core/data/attarray.visible.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "delete-sheets",
+    "capabilityIds": [
+      "CAP-41bcb812-458d-4739-8c8b-ec0839740593"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/core/data/attarray.visible.ts",
+        "apps/office/src/sc/browser/presentation/calc-sheet-delete.test.tsx"
+      ],
+      "justification": "Scans native attribute runs with the leading visible-run skip semantics.",
+      "knownViolations": [],
+      "localSymbols": [
+        "GetFirstVisibleAttr"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/core/data/attarray.cxx",
+      "upstreamSymbols": [
+        "ScAttrArray::GetFirstVisibleAttr"
+      ]
+    }
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/undo/undodat.filter.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "autofilter",
+    "capabilityIds": [
+      "CAP-9771b324-e4ec-4662-a937-6951667be7e4",
+      "CAP-79413b8c-a128-4ff8-a202-6f934f24c3d7",
+      "CAP-58495395-9b67-4736-8662-ea348a76560f",
+      "CAP-5f947f6d-685e-4839-80ac-f4a51fb01d40"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/undo/undodat.filter.ts",
+        "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-query-copy.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-advanced-filter.test.tsx"
+      ],
+      "justification": "Restores worksheet filter header flags, row visibility and query parameters with native AutoFilter and query history actions.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScUndoAutoFilter",
+        "ScUndoQuery",
+        "GetDatabase"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/ui/undo/undodat.cxx",
+      "upstreamSymbols": [
+        "ScUndoAutoFilter::DoChange",
+        "ScUndoQuery::Undo",
+        "ScUndoQuery::Redo"
+      ]
+    }
+  }
+}

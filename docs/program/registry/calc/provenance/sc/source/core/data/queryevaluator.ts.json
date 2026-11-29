@@ -8,16 +8,31 @@
     "upstreamPath": "sc/source/core/data/queryevaluator.cxx",
     "localSymbols": [
       "ScQueryEvaluator",
-      "evaluate"
+      "evaluate",
+      "ValidQuery",
+      "GetFilterValue",
+      "ScQueryFilterSearch",
+      "ValidQueryValue",
+      "GetDate"
     ],
     "upstreamSymbols": [
       "ScQueryEvaluator",
       "compareByValue",
-      "compareByString"
+      "compareByString",
+      "ScQueryEvaluator::ValidQuery",
+      "ScQueryEvaluator::compareByString",
+      "ScQueryEvaluator::isMatchWholeCell",
+      "ScQueryEvaluator::compareByTextColor",
+      "ScQueryEvaluator::compareByBackgroundColor",
+      "ScQueryEvaluator::compareByValue"
     ],
     "preservedResponsibilities": [
       "Evaluates numeric equality with RTL approximation, compares the original cell input string for exact queries, and applies the configured case-insensitive collator for the ordered string criterion. It preserves numeric and text domains during ordered lookup.",
-      "Applies prepared conditional aggregate relational and blank-cell criteria over real worksheet values, preserving the existing direct lookup path."
+      "Applies prepared conditional aggregate relational and blank-cell criteria over real worksheet values, preserving the existing direct lookup path.",
+      "Evaluates worksheet comparison criteria in addition to the existing lookup relations and combines native AND and OR groups.",
+      "Matches native normal and regular expression query operands with edge and whole-cell restrictions, using the workbook text search service.",
+      "Compares the original worksheet font and fill operands before scalar query matching, sharing the criteria with native checklist state.",
+      "Keeps the comparison value and actual numeric format class so a date-only filter strips fractional time only for date-only candidate cells."
     ],
     "omittedResponsibilities": [
       "Advanced filter formats, date criteria, multi-entry operators and format-as-shown rounding remain pending."
@@ -31,12 +46,72 @@
         {
           "path": "apps/office/src/sc/source/core/data/queryiter.lookup.test.ts",
           "marker": "LibreOffice testFuncVLOOKUP"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/queryevaluator.ts",
+          "marker": "ValidQuery"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/queryevaluator.ts",
+          "marker": "GetFilterValue"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "draws native header buttons and filters several columns with undo and ODS persistence"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/queryevaluator.ts",
+          "marker": "ScQueryFilterSearch"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/queryevaluator.ts",
+          "marker": "ValidQueryValue"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "ports Standard Filter regular expressions, case and distinct results through the AutoFilter menu"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "selects conditional background and stored font colors in the Standard Filter dialog"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/queryevaluator.ts",
+          "marker": "GetDate"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "groups date-only leaves by year and month and searches the native localized labels"
         }
       ],
       "upstream": [
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/queryevaluator.cxx",
           "marker": "compareByValue"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/queryevaluator.cxx",
+          "marker": "ScQueryEvaluator::ValidQuery"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/queryevaluator.cxx",
+          "marker": "ScQueryEvaluator::compareByString"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/queryevaluator.cxx",
+          "marker": "ScQueryEvaluator::isMatchWholeCell"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/queryevaluator.cxx",
+          "marker": "ScQueryEvaluator::compareByTextColor"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/queryevaluator.cxx",
+          "marker": "ScQueryEvaluator::compareByBackgroundColor"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/queryevaluator.cxx",
+          "marker": "ScQueryEvaluator::compareByValue"
         }
       ]
     }

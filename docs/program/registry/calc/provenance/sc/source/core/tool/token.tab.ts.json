@@ -1,0 +1,59 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/tool/token.tab.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/tool/token.tab.ts",
+          "marker": "UpdateTabReferences"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "ports the two native Scenario Manager interactions for B1:B4"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "deletes a hidden scenario from Navigator and restores its cells and references on Undo"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/reference-protocol.test.ts",
+          "marker": "shrinks native 3D endpoints and invalidates sheet-local names on tab deletion"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/token.cxx",
+          "marker": "ScTokenArray::AdjustReferenceOnShift"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/token.cxx",
+          "marker": "ScTokenArray::AdjustReferenceOnDeletedTab"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sc/source/core/tool/token.cxx",
+    "upstreamSymbols": [
+      "ScTokenArray::AdjustReferenceOnShift",
+      "ScTokenArray::AdjustReferenceOnDeletedTab"
+    ],
+    "localSymbols": [
+      "UpdateTabReferences"
+    ],
+    "preservedResponsibilities": [
+      "Shifts lexical and compiled tab reference tokens while retaining relative and deleted reference flags.",
+      "Adjusts native single references, 3D range endpoints and reference tokens for lost sheet names."
+    ],
+    "omittedResponsibilities": [
+      "This source partition covers scenario creation and extension within the existing browser document model."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/core/tool/token.tab.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Splits the original large native translation unit by responsibility so the TypeScript implementation preserves ownership and stays within independent review and source size limits."
+    }
+  }
+}

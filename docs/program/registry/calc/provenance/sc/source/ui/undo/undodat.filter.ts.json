@@ -1,0 +1,80 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/undo/undodat.filter.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undodat.filter.ts",
+          "marker": "ScUndoAutoFilter"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undodat.filter.ts",
+          "marker": "ScUndoQuery"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "hides buttons independently of filter criteria and preserves distinct clear commands"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "applies an anonymous Standard Filter header and the Does not end with condition independently"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undodat.filter.ts",
+          "marker": "GetDatabase"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-query-copy.test.tsx",
+          "marker": "retains another sheet-local AutoFilter while copying a separate source on the same sheet"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-advanced-filter.test.tsx",
+          "marker": "parses StarOffice criteria from another sheet and persists their source through ODS and redo"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undodat.cxx",
+          "marker": "ScUndoAutoFilter::DoChange"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undodat.cxx",
+          "marker": "ScUndoQuery::Undo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undodat.cxx",
+          "marker": "ScUndoQuery::Redo"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sc/source/ui/undo/undodat.cxx",
+    "upstreamSymbols": [
+      "ScUndoAutoFilter::DoChange",
+      "ScUndoQuery::Undo",
+      "ScUndoQuery::Redo"
+    ],
+    "localSymbols": [
+      "ScUndoAutoFilter",
+      "ScUndoQuery",
+      "GetDatabase"
+    ],
+    "preservedResponsibilities": [
+      "Restores worksheet filter header flags, row visibility and query parameters with native AutoFilter and query history actions.",
+      "Restores the previous header option alongside row visibility and filter parameters when applying a Standard Filter query.",
+      "Resolves the original in-place database descriptor following temporary query range and collection replacement.",
+      "Restores the previous Advanced Filter reference through Undo and replays the selected criteria reference through Redo."
+    ],
+    "omittedResponsibilities": [
+      "Limited to in-place AutoFilter and represented checklist query values."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/ui/undo/undodat.filter.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Splits the original large native translation unit by responsibility so the TypeScript implementation preserves ownership and stays within independent review and source size limits."
+    }
+  }
+}

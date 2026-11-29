@@ -1,0 +1,55 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/data/table5.filtercolors.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/data/table5.filtercolors.ts",
+          "marker": "GetCellFilterColors"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table5.filtercolors.ts",
+          "marker": "GetFilterColors"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "selects conditional background and stored font colors in the Standard Filter dialog"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table5.cxx",
+          "marker": "ScTable::GetCellBackgroundColor"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table5.cxx",
+          "marker": "ScTable::GetCellTextColor"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sc/source/core/data/table5.cxx",
+    "upstreamSymbols": [
+      "ScTable::GetCellBackgroundColor",
+      "ScTable::GetCellTextColor"
+    ],
+    "localSymbols": [
+      "GetCellFilterColors",
+      "GetFilterColors"
+    ],
+    "preservedResponsibilities": [
+      "Resolves workbook font and background for filter predicates with original automatic, conditional style, color scale and number formatter precedence."
+    ],
+    "omittedResponsibilities": [
+      "The represented in-place query, worksheet color and ranking responsibilities exclude native widget and destination ownership."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/core/data/table5.filtercolors.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Splits the original large native translation unit by responsibility so the TypeScript implementation preserves ownership and stays within independent review and source size limits."
+    }
+  }
+}

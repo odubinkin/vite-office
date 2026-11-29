@@ -6,9 +6,16 @@ import { SfxListUndoAction } from "../../../svl/source/undo/undo";
 import { PositionText } from "./calc-name-box";
 import { ScUndoModifyStyle } from "../../source/ui/undo/undostyl";
 import { UndoFormulaToValue } from "../../source/ui/undo/undoconvert";
-import { ScUndoOutline } from "../../source/ui/undo/undodat";
+import { ScUndoDeleteTab } from "../../source/ui/undo/undotab.delete";
+import { ScUndoMakeScenario } from "../../source/ui/undo/undotab.scenario";
+import { ScUndoUseScenario } from "../../source/ui/undo/undoblk.scenario";
+import { ScUndoCopyQuery } from "../../source/ui/undo/undodat.copyquery";
+import { ScUndoAutoFilter, ScUndoQuery } from "../../source/ui/undo/undodat.filter";
+import { ScUndoDBData, ScUndoOutline } from "../../source/ui/undo/undodat";
 import {
   ScUndoShowHideTab,
+  ScUndoInsertTables,
+  ScUndoRenameTab,
   ScUndoTabColor,
   ScUndoPrintRange,
   ScUndoTabProtect,
@@ -32,12 +39,24 @@ import { ScUndoEnterData, ScUndoSetCell } from "../../source/ui/inc/undocell";
 export function History(this: CalcViewController, redo: boolean): boolean {
   const manager = this.shell.GetUndoManager(),
     action = redo ? manager.GetRedoAction() : manager.GetUndoAction();
-  if (!(redo ? this.shell.Redo() : this.shell.Undo())) return false;
-  this.inputHandler.SetMode(ScInputMode.SC_INPUT_NONE);
-  this.inputHandler.ResetInputState();
   let cursorAction = action;
   while (cursorAction instanceof SfxListUndoAction)
     cursorAction = cursorAction.GetUndoAction(redo ? cursorAction.GetActionCount() - 1 : 0);
+  const structuralAction =
+    cursorAction instanceof ScUndoMakeScenario ||
+    cursorAction instanceof ScUndoDeleteTab ||
+    cursorAction instanceof ScUndoInsertTables
+      ? cursorAction
+      : undefined;
+  const restoreView = structuralAction
+    ? /** Rebinds the selected sheet before command state observes the new sheet positions. @returns Nothing. */
+      () => structuralAction.RestoreView(this.GetViewShell(), redo)
+    : undefined;
+  if (!(redo ? this.shell.Redo(restoreView) : this.shell.Undo(restoreView))) return false;
+  this.inputHandler.SetMode(ScInputMode.SC_INPUT_NONE);
+  this.inputHandler.ResetInputState();
+  if (cursorAction instanceof ScUndoUseScenario) cursorAction.RestoreView(this.GetViewShell());
+  if (cursorAction instanceof ScUndoCopyQuery) cursorAction.RestoreView(this.GetViewShell(), redo);
   if (cursorAction instanceof ScUndoOutline) cursorAction.RestoreView(this.GetViewShell(), redo);
   if (cursorAction instanceof UndoFormulaToValue) cursorAction.RestoreView(this.GetViewShell());
   if (cursorAction instanceof ScUndoMerge || cursorAction instanceof ScUndoRemoveMerge) {
@@ -54,6 +73,7 @@ export function History(this: CalcViewController, redo: boolean): boolean {
   if (
     cursorAction instanceof ScUndoWidthOrHeight ||
     cursorAction instanceof ScUndoShowHideTab ||
+    cursorAction instanceof ScUndoRenameTab ||
     cursorAction instanceof ScUndoTabColor ||
     cursorAction instanceof ScUndoTabProtect ||
     cursorAction instanceof ScUndoPrintRange ||
@@ -61,6 +81,14 @@ export function History(this: CalcViewController, redo: boolean): boolean {
     cursorAction instanceof ScUndoRangeNames ||
     cursorAction instanceof ScUndoAddRangeData ||
     cursorAction instanceof ScUndoAllRangeNames ||
+    cursorAction instanceof ScUndoDBData ||
+    cursorAction instanceof ScUndoAutoFilter ||
+    cursorAction instanceof ScUndoQuery ||
+    cursorAction instanceof ScUndoCopyQuery ||
+    cursorAction instanceof ScUndoUseScenario ||
+    cursorAction instanceof ScUndoMakeScenario ||
+    cursorAction instanceof ScUndoDeleteTab ||
+    cursorAction instanceof ScUndoInsertTables ||
     cursorAction instanceof ScUndoOutline ||
     cursorAction instanceof UndoFormulaToValue
   ) {

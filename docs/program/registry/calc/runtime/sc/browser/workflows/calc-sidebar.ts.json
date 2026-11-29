@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "number-formatting",
     "capabilityIds": [
-      "CAP-baadca35-ed24-475a-b583-42f53f6c037e"
+      "CAP-baadca35-ed24-475a-b583-42f53f6c037e",
+      "CAP-1c212fe2-f977-43f3-ac14-864c66aa73d6"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -17,12 +18,14 @@
       "divergenceClass": "B",
       "evidence": [
         "apps/office/src/sc/browser/workflows/calc-sidebar.ts",
-        "apps/office/src/sc/browser/presentation/calc-number-format-sidebar.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-number-format-sidebar.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx"
       ],
       "justification": "Exposes the native Sidebar child-window slot and configured View menu accelerator on the actual Calc frame.",
       "knownViolations": [],
       "localSymbols": [
-        "createCalcSidebarShell"
+        "createCalcSidebarShell",
+        "NAVIGATOR_COMMAND"
       ],
       "sourceResponsibility": "browser-owned",
       "upstreamFile": null,

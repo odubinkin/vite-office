@@ -10,15 +10,18 @@
       "ScValidationDataList",
       "GetData",
       "UpdateInsertTab",
-      "UpdateDeleteTab"
+      "UpdateDeleteTab",
+      "Assign"
     ],
     "upstreamSymbols": [
       "ScValidationDataList::GetData",
       "ScValidationDataList::UpdateInsertTab",
-      "ScValidationDataList::UpdateDeleteTab"
+      "ScValidationDataList::UpdateDeleteTab",
+      "ScValidationDataList::ScValidationDataList"
     ],
     "preservedResponsibilities": [
-      "Owns validation entries by the native pattern key and forwards the represented sheet insertions and deletions to their condition formulas."
+      "Owns validation entries by the native pattern key and forwards the represented sheet insertions and deletions to their condition formulas.",
+      "Restores the original validation identities changed by tab deletion."
     ],
     "omittedResponsibilities": [
       "Sheet moves and structural reference-update variants beyond the represented document operations remain outside this slice."
@@ -32,6 +35,14 @@
         {
           "path": "apps/office/src/sc/source/filter/xml/ods-data-validation.test.ts",
           "marker": "dataValidity.ods"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/validat.list.ts",
+          "marker": "Assign"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "deletes a hidden scenario from Navigator and restores its cells and references on Undo"
         }
       ],
       "upstream": [
@@ -50,6 +61,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/qa/unit/subsequent_filters_test.cxx",
           "marker": "testDataValidityODS"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/validat.cxx",
+          "marker": "ScValidationDataList::ScValidationDataList"
         }
       ]
     },

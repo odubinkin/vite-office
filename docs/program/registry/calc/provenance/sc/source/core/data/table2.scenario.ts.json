@@ -1,0 +1,65 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/data/table2.scenario.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/data/table2.scenario.ts",
+          "marker": "CopyScenarioContents"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table2.scenario.ts",
+          "marker": "TestCopyScenarioTo"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table2.scenario.ts",
+          "marker": "CopyScenarioRanges"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "switches saved scenarios in the frame and restores two-way content on Undo and Redo"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table2.cxx",
+          "marker": "ScTable::CopyScenarioTo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table2.cxx",
+          "marker": "ScTable::CopyScenarioFrom"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table2.cxx",
+          "marker": "ScTable::TestCopyScenarioTo"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sc/source/core/data/table2.cxx",
+    "upstreamSymbols": [
+      "ScTable::CopyScenarioTo",
+      "ScTable::CopyScenarioFrom",
+      "ScTable::TestCopyScenarioTo"
+    ],
+    "localSymbols": [
+      "CopyScenarioContents",
+      "TestCopyScenarioTo",
+      "CopyScenarioRanges"
+    ],
+    "preservedResponsibilities": [
+      "Copies canonical marked contents with scenario protection, formula reference updates and source column bounds."
+    ],
+    "omittedResponsibilities": [
+      "Other native owners are outside this source partition; browser drawing and original scenario creation are handled separately."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/core/data/table2.scenario.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Splits the original large native translation unit by responsibility so the TypeScript implementation preserves ownership and stays within independent review and source size limits."
+    }
+  }
+}

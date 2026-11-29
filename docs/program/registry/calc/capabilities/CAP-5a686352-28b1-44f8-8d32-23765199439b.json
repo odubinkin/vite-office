@@ -1,0 +1,223 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-5a686352-28b1-44f8-8d32-23765199439b",
+    "capabilityId": "CAP-5a686352-28b1-44f8-8d32-23765199439b",
+    "suite": "calc",
+    "subsystem": "detective",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc Detective error tracing and arrow refresh",
+    "assertions": [
+      "Traces erroneous formula references using the native error chain and leaf anchors.",
+      "Replays ordered commands across all sheets and keeps validation circles.",
+      "Records manual drawing undo and attaches automatic refresh to the initiating edit.",
+      "Persists ordered commands and drawing objects through ODS and Worker transfer."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Sheet drawing snapshots stand in for corresponding Sdr drawing actions in the browser."
+    },
+    "gaps": [],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/detfunc.cxx",
+          "marker": "ScDetectiveFunc::ShowError"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx",
+          "marker": "ScDocFunc::DetectiveRefresh"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docsh.cxx",
+          "marker": "ScDocShell::SetDocumentModified"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/filter/xml/xmlexprt.cxx",
+          "marker": "ScXMLExport::GetDetectiveOpList"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/test/source/sheet/xdocumentauditing.cxx",
+          "marker": "XDocumentAuditing::testRefreshArrows"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/menubar/menubar.xml",
+          "marker": ".uno:AutoRefreshArrows"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/source/core/tool/detdata.ts",
+          "marker": "ScDetOpData"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/detfunc.trace.ts",
+          "marker": "ShowError"
+        },
+        {
+          "path": "apps/office/src/sc/inc/appoptio.ts",
+          "marker": "ScAppOptions"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/appoptio.ts",
+          "marker": "ScAppCfg"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undobase.ts",
+          "marker": "ScSimpleUndo"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undodraw.ts",
+          "marker": "ScUndoDraw"
+        },
+        {
+          "path": "apps/office/src/sc/browser/filter/xml/calc-detective-codec.ts",
+          "marker": "EncodeDetectiveOperations"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.ts",
+          "marker": "GetDetOpList"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen4.ts",
+          "marker": "GetDetOpList"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document10.ts",
+          "marker": "InsertTab"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docfunc.ts",
+          "marker": "DetectiveAddError"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docsh.ts",
+          "marker": "SetDrawModified"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/app/scmod.ts",
+          "marker": "ExecuteDetectiveAuto"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undocell.ts",
+          "marker": "ScUndoDetective"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undoblk.ts",
+          "marker": "ScUndoPaste"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undoblk3.ts",
+          "marker": "ScUndoMerge"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undotab.ts",
+          "marker": "ScUndoTabColor"
+        },
+        {
+          "path": "apps/office/src/sc/source/filter/xml/XMLDetectiveContext.ts",
+          "marker": "ScMyImpDetectiveOpArray"
+        },
+        {
+          "path": "apps/office/src/sc/source/filter/xml/XMLExportIterator.ts",
+          "marker": "ScMyNotEmptyCellsIterator"
+        },
+        {
+          "path": "apps/office/src/sc/source/filter/xml/xmlbodyi.ts",
+          "marker": "endFastElement"
+        },
+        {
+          "path": "apps/office/src/sc/source/filter/xml/xmlexprt.ts",
+          "marker": "exportDetective"
+        },
+        {
+          "path": "apps/office/src/sc/source/filter/xml/xmlimprt.ts",
+          "marker": "detectiveOperations"
+        },
+        {
+          "path": "apps/office/src/sc/browser/filter/xml/calc-document-codec.ts",
+          "marker": "decodeSteps"
+        },
+        {
+          "path": "apps/office/src/sc/browser/filter/xml/calc-document-encode.ts",
+          "marker": "encodeSteps"
+        },
+        {
+          "path": "apps/office/src/sc/browser/storage/calc-app-options.ts",
+          "marker": "createCalcAppConfig"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-view-controller.ts",
+          "marker": "ExecuteDetectiveAuto"
+        },
+        {
+          "path": "apps/office/src/sc/browser/composition/calc-module.tsx",
+          "marker": "createCalcSession"
+        },
+        {
+          "path": "apps/office/src/sc/sdi/tabvwsh.ts",
+          "marker": "createCalcViewSlots"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-detective-refresh.test.tsx",
+          "marker": "replays the cross-sheet arrow after a manual refresh with auto refresh off"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-detective-refresh.test.tsx",
+          "marker": "updates the error chain after value edits in the same history action"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-detective-refresh.test.tsx",
+          "marker": "preserves operation order through Worker and ODS, including an empty recorded cell"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/detdata.test.ts",
+          "marker": "retains the append-only error flag on removal but clears it in a native copy"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/detdata.test.ts",
+          "marker": "keeps recorded operation anchors with their sheets when inserting and deleting a tab"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/detfunc.trace.test.ts",
+          "marker": "uses the last formula in a range for error lookup and colouring"
+        }
+      ],
+      "docs": [
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-905"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-906"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-907"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-state",
+    "atomicOperation": "calc-detective-refresh",
+    "scopeLimitations": [
+      "Covers original error paths, stored operations, redraw, and the app option for represented formula inputs.",
+      "Detective Fill Mode has its own capability CAP-5e384dbc-6630-444b-bdcc-222b82227148."
+    ]
+  }
+}

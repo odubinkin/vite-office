@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "task_id": "202611281841-0M0WYW",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-11-28T18:50:22.876Z",
+  "verdict": "pass",
+  "summary": "The approved Calc caption editing scope is covered by the pinned source trace and focused checks.",
+  "evaluated_sha": "076da4d1c9ae683c1ec2b6827ae31dc9112c841d",
+  "blueprint_digest": "3c77145ad13846530336e13df4fe82dcbed904484c9227d6eb8a2018a5fe3a0e",
+  "findings": [
+    "Cursor admission, typed argument targeting, caption completion, empty text, Undo/Redo, preserved rich spans and ODS round trip are exercised.",
+    "The changed Office and Calc registry files pass the recorded static checks. CALC-898 documents native typed replacement behavior."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202611281841-0M0WYW/README.md",
+    "25 focused Vitest cases in six modules",
+    "apps/office/src/sc/source/ui/view/comment-edit.test.ts",
+    "apps/office/src/sc/browser/presentation/calc-options.test.tsx",
+    "docs/program/calc-upstream-suspected-issues.md"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Sdr caption objects and LibreOfficeKit notifications are outside the represented caption scope."
+  ]
+}

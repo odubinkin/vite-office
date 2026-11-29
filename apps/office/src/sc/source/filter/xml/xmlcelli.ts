@@ -17,6 +17,7 @@ import { repeatCount } from "./xmlrowi";
 import { SvBaseLinkObjectType } from "../../../../sfx2/source/appl/lnkbase2";
 import { ScAreaLink } from "../../ui/docshell/arealink";
 import { ScMyImpCellRangeSource, ScXMLCellRangeSourceContext } from "./XMLCellRangeSourceContext";
+import { ScXMLDetectiveContext } from "./XMLDetectiveContext";
 import { ScXMLAnnotationContext } from "./xmlannoi";
 import { ScXMLCellTextParaContext } from "./celltextparacontext";
 import { createCellEditText } from "./xmlcelli.edit";
@@ -25,6 +26,7 @@ import type { CellTextParagraph } from "./xmlexprt.celltext";
 export class ScXMLTableRowCellContext extends ScXMLImportContext {
   private readonly style: string | null;
   private readonly validation: string | null;
+  private detective: ScXMLDetectiveContext | undefined;
   private annotation: ScXMLAnnotationContext | null = null;
   private pCellRangeSource: ScMyImpCellRangeSource | undefined;
   private readonly paragraphs: CellTextParagraph[] = [];
@@ -144,6 +146,8 @@ export class ScXMLTableRowCellContext extends ScXMLImportContext {
         attributes,
         (this.pCellRangeSource ??= new ScMyImpCellRangeSource()),
       );
+    if (element === XMLToken.TABLE_DETECTIVE)
+      return (this.detective ??= new ScXMLDetectiveContext(this.GetScImport()));
     if (element === XMLToken.OFFICE_ANNOTATION) {
       return (this.annotation = new ScXMLAnnotationContext(
         this.GetScImport(),
@@ -211,7 +215,14 @@ export class ScXMLTableRowCellContext extends ScXMLImportContext {
         ),
       );
     const hasValue = this.type !== T.UNDEFINED && (this.type !== T.TEXT || value !== undefined);
-    if (this.source === null && !hasValue && !this.annotation && !this.pCellRangeSource) return;
+    if (
+      this.source === null &&
+      !hasValue &&
+      !this.annotation &&
+      !this.pCellRangeSource &&
+      !this.detective
+    )
+      return;
     const columns = Math.min(this.repeat, owner.GetDocument().MaxCol() - pos.Col() + 1),
       rows = Math.min(this.row.repeat, owner.GetDocument().MaxRow() - pos.Row() + 1);
     if (columns < this.repeat || rows < this.row.repeat) owner.unsupported("cell range overflow");
@@ -267,6 +278,7 @@ export class ScXMLTableRowCellContext extends ScXMLImportContext {
             : null;
     if (this.source !== null) {
       this.SetCellRangeSource(pos);
+      this.detective?.SetDetectiveObj(pos);
       if (this.annotation) {
         owner.consumeCells(1);
         this.annotation.SetAnnotation(pos);
@@ -308,6 +320,7 @@ export class ScXMLTableRowCellContext extends ScXMLImportContext {
             this.annotation.SetAnnotation(address);
           }
           this.SetCellRangeSource(address);
+          this.detective?.SetDetectiveObj(address);
           if (!hasValue) continue;
           if (this.covered && owner.GetDocument().GetCellType(address) !== CellType.CELLTYPE_NONE)
             continue;

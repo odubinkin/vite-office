@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "task_id": "202611290721-9MNN55",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-11-29T07:38:14.963Z",
+  "verdict": "pass",
+  "summary": "The original Define and Select database range slots and dialogs are connected to the named collection, compiler and history.",
+  "evaluated_sha": "2787c5443c99df2289f2a59d1dc78bd7f6e1c514",
+  "blueprint_digest": "3a1eda4ddccc4da3e961109c848ce1f7503cd9b7dfe34b302caa64a51f1b992c",
+  "findings": [
+    "Two separately indexed names, ODS persistence, private drafts, range picking, named DbName dispatch and removal formula errors recover correctly through Undo/Redo. Existing outline and range name checks pass. Native AutoFilter history caveat CALC-911 is documented."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202611290721-9MNN55/README.md",
+    "output/calc-next/9MNN55-final-tests.log",
+    "output/calc-next/9MNN55-repeat.log"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}

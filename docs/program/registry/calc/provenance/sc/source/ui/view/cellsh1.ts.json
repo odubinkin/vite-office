@@ -1,0 +1,101 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "status": "mapped",
+    "localPath": "apps/office/src/sc/source/ui/view/cellsh1.ts",
+    "localSymbols": [
+      "ToggleNotes",
+      "GetToggleNotesState",
+      "ExecuteNoteVisibility",
+      "ExecuteDeleteNotes",
+      "ExecuteEditNote",
+      "ReadCellStringArgument"
+    ],
+    "upstreamPath": "sc/source/ui/view/cellsh1.cxx",
+    "upstreamSymbols": [
+      "ScCellShell::ExecuteEdit",
+      "case FID_NOTE_VISIBLE:",
+      "case SID_DELETE_NOTE:",
+      "case SID_INSERT_POSTIT:",
+      "case SID_DELETE:"
+    ],
+    "preservedResponsibilities": [
+      "Reads the selected sheets’ sparse note store and groups the original Show Comments operation in the native undo manager.",
+      "Dispatches native cursor, range and selected-sheet note visibility with original completion and undo grouping.",
+      "Dispatches note-only deletion for the cursor, marks and selected sheets.",
+      "Dispatches typed replacement or opens the interactive editor on the cursor note.",
+      "Shares native string-item and named UNO payload handling between the represented cell shell commands."
+    ],
+    "omittedResponsibilities": [
+      "Other native edit cases and drawing-layer collaboration are outside this leaf."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/view/cellsh1.ts",
+          "marker": "ToggleNotes"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-options.test.tsx",
+          "marker": "shows mixed comment captions"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/cellsh1.ts",
+          "marker": "ExecuteNoteVisibility"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/comment-visibility.test.ts",
+          "marker": "preserves the first-range-sheet protection lookup"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/cellsh1.ts",
+          "marker": "ExecuteDeleteNotes"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/comment-delete.test.ts",
+          "marker": "retains full note ownership across native cursor deletion"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/cellsh1.ts",
+          "marker": "ExecuteEditNote"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/comment-edit.test.ts",
+          "marker": "replaces a caption through native text, author, date and ID items"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/cellsh1.ts",
+          "marker": "ReadCellStringArgument"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-clear-contents.test.tsx",
+          "marker": "routes context menu formatting, typed Flags and the direct Delete key"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "case SID_TOGGLE_NOTES:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "case FID_NOTE_VISIBLE:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "case SID_DELETE_NOTE:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "case SID_INSERT_POSTIT:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "case SID_DELETE:"
+        }
+      ]
+    }
+  }
+}

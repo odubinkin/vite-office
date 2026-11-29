@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "task_id": "202611290500-QBE5WW",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-11-29T05:08:57.187Z",
+  "verdict": "pass",
+  "summary": "The pinned Validity authoring and selection-attributes scope is implemented and verified.",
+  "evaluated_sha": "a8e0fe583d3dbaad1a7857791d78f116315d3d22",
+  "blueprint_digest": "f08ff42af406d26126effc76347cf96ab0fa3c5f44962799c4873c7b79c3d999",
+  "findings": [
+    "The Data menu and context slot open original pages. Native literal and time conversion, selected rule binding, Undo/Redo, ODS and reference entry have passing focused evidence.",
+    "CALC-900 tracks the original time wraparound ordering and retains it."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202611290500-QBE5WW/README.md",
+    "apps/office/src/sc/browser/presentation/calc-validity-dialog.test.tsx",
+    "apps/office/src/sc/source/ui/dbgui/validate.test.ts",
+    "docs/program/calc-upstream-suspected-issues.md"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "The visual reference picker uses the active sheet, and existing macro references are editable as text. Runtime alerts are a separate input handler scope."
+  ]
+}

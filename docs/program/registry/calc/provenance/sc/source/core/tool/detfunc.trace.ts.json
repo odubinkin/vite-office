@@ -1,0 +1,69 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/tool/detfunc.trace.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/tool/detfunc.trace.ts",
+          "marker": "ScDetectiveTrace"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/detfunc.trace.test.ts",
+          "marker": "terminates repeated trace expansion through circular references"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/detfunc.trace.ts",
+          "marker": "ShowError"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/detfunc.trace.test.ts",
+          "marker": "uses the last formula in a range for error lookup and colouring"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/detfunc.cxx",
+          "marker": "ScDetectiveFunc::ShowPred"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx",
+          "marker": "ScDocFunc::DetectiveAddPred"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/detfunc.cxx",
+          "marker": "ScDetectiveFunc::HasError"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/detfunc.cxx",
+          "marker": "ScDetectiveFunc::ShowError"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sc/source/core/tool/detfunc.cxx",
+    "upstreamSymbols": [
+      "ScDetectiveFunc::ShowPred",
+      "ScDetectiveFunc::HasError",
+      "ScDetectiveFunc::ShowError"
+    ],
+    "localSymbols": [
+      "ScDetectiveTrace",
+      "ShowError"
+    ],
+    "preservedResponsibilities": [
+      "Traverses original compiled references and expands or removes displayed dependency levels.",
+      "Traces native erroneous reference cells and falls back to direct precedents at leaves."
+    ],
+    "omittedResponsibilities": [
+      "The auditing pointer input and active view shell are owned by their separate native UI modules."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/core/tool/detfunc.trace.ts",
+      "rationale": "The original Detective module separates its represented trace traversal from invalid-data marking.",
+      "stackNecessity": "responsibility-split"
+    }
+  }
+}

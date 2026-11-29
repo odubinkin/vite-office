@@ -4,6 +4,7 @@ import {
   FormulaDoubleToken,
   FormulaErrorToken,
   FormulaStringToken,
+  FormulaStringOpToken,
   FormulaByteToken,
   FormulaJumpToken,
   StackVar,
@@ -34,7 +35,7 @@ import { FormulaError, GetDoubleErrorValue } from "../../../../formula/inc/error
 import { OpCode } from "../../../../formula/inc/opcode";
 import { approxAdd, approxCeil, approxFloor, approxSub } from "../../../../sal/inc/rtl/math";
 import { div, power } from "../../../inc/math";
-import type { ScFormulaCell } from "../../../inc/formulacell";
+import { ScMatrixMode, type ScFormulaCell } from "../../../inc/formulacell";
 import type { ScDocument } from "../../../inc/document";
 import { ScAddress, ScRange } from "../../../inc/address";
 import type { ScTokenArray } from "../../../inc/tokenarray";
@@ -143,6 +144,13 @@ export class ScInterpreter {
   GetError(): FormulaError {
     return this.nGlobalError;
   }
+  private bMatrixFormula = false;
+
+  /** Forces the matrix result path for the temporary simple formula calculator. @returns Nothing. */
+  AssertFormulaMatrix(): void {
+    this.bMatrixFormula = true;
+  }
+
   /** Borrows the actual final result token after Interpret. @returns Token. */
   GetResultToken(): FormulaConstTokenRef {
     return this.xResult;
@@ -825,7 +833,12 @@ export class ScInterpreter {
       else if (op === OpCode.ocColRowNameAuto && token instanceof ScDoubleRefToken)
         ScColRowNameAuto.call(this, token);
       else if (op === OpCode.ocMissing) this.PushWithoutError(token);
-      else if (op === OpCode.ocPi) this.PushDouble(Math.PI);
+      else if (op === OpCode.ocBad) {
+        for (let count = (token as FormulaStringOpToken).GetByte(); count > 0; count--)
+          this.PopError();
+        this.SetError(FormulaError.NoName);
+        this.PushWithoutError(new FormulaErrorToken(FormulaError.NoName));
+      } else if (op === OpCode.ocPi) this.PushDouble(Math.PI);
       else if (op === OpCode.ocRandom || op === OpCode.ocRandomNV) this.PushDouble(Math.random());
       else if (op === OpCode.ocNotAvail) {
         this.SetError(FormulaError.NotAvailable);
@@ -908,7 +921,7 @@ export class ScInterpreter {
       const range = this.PopDoubleRef(),
         address = new ScAddress();
       if (this.nGlobalError === FormulaError.NONE) {
-        if (this.pMyFormulaCell?.GetMatColsRows()) {
+        if (this.bMatrixFormula || this.pMyFormulaCell?.GetMatrixFlag() === ScMatrixMode.Formula) {
           if (range.aStart.Tab() === range.aEnd.Tab())
             this.QueryMatrixType(this.MatrixFromRange(range));
           else this.SetError(FormulaError.NoRef);

@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "editable-workspace",
     "capabilityIds": [
-      "CAP-52bb76b0-ff2d-4a8c-86df-79f033c21d86"
+      "CAP-52bb76b0-ff2d-4a8c-86df-79f033c21d86",
+      "CAP-555c51a8-161c-44b5-af8d-00fa81f74cb8"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -18,7 +19,8 @@
       "evidence": [
         "apps/office/src/sc/source/core/tool/compiler.matrix.ts",
         "apps/office/src/sc/browser/presentation/calc-label-ranges.test.tsx",
-        "vendor/libreoffice-reference/sc/source/core/tool/compiler.cxx"
+        "vendor/libreoffice-reference/sc/source/core/tool/compiler.cxx",
+        "apps/office/src/sc/source/core/data/validation-input.test.ts"
       ],
       "justification": "Keeps the existing typed inline matrix output in a source compiler responsibility partition.",
       "knownViolations": [],

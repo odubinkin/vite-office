@@ -1,0 +1,55 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/dbgui/scendlg.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/dbgui/scendlg.ts",
+          "marker": "ScNewScenarioDlg"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "ports the two native Scenario Manager interactions for B1:B4"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "opens saved scenario properties with the native unchecked copy sheet option"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/dbgui/scendlg.cxx",
+          "marker": "ScNewScenarioDlg::ScNewScenarioDlg"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/dbgui/scendlg.cxx",
+          "marker": "ScNewScenarioDlg::GetScenarioData"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/dbgui/scendlg.cxx",
+          "marker": "ScNewScenarioDlg::SetScenarioData"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sc/source/ui/dbgui/scendlg.cxx",
+    "upstreamSymbols": [
+      "ScNewScenarioDlg::ScNewScenarioDlg",
+      "ScNewScenarioDlg::GetScenarioData",
+      "ScNewScenarioDlg::SetScenarioData"
+    ],
+    "localSymbols": [
+      "ScNewScenarioDlg"
+    ],
+    "preservedResponsibilities": [
+      "Supplies native scenario names, comment, color, option defaults and name validation.",
+      "Initializes edit mode from saved name, comment, frame, color, copy-back and protection state."
+    ],
+    "omittedResponsibilities": [
+      "This source partition covers scenario creation and extension within the existing browser document model."
+    ]
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/controller/calc-audit-mode.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-audit-mode.ts",
+          "marker": "connectCalcAuditingShell"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-audit-mode.ts",
+          "marker": "getCalcAuditCell"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-detective-fill.test.tsx",
+          "marker": "dispatches unmodified cell presses through the default precedent tool without starting a drag or edit"
+        }
+      ]
+    },
+    "status": "local-only",
+    "rationale": "Connects the native auditing owner to the browser frame stack and issues typed cell coordinate requests without starting pointer tracking.",
+    "responsibilities": [
+      "Connects the native auditing owner to the browser frame stack and issues typed cell coordinate requests without starting pointer tracking."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Connects the native auditing owner to the browser frame stack and issues typed cell coordinate requests without starting pointer tracking."
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/presentation/ScRenameSheetDlg.tsx",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScRenameSheetDlg.tsx",
+          "marker": "ScRenameSheetDlg"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-rename.test.tsx",
+          "marker": "ports native Rename Sheet, input warning and retry interactions"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScRenameSheetDlg.tsx",
+          "marker": "ScInvalidSheetNameWarning"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
+          "marker": "opens the native Append Sheet name, retries a duplicate and adds a default sheet with the plus button"
+        }
+      ]
+    },
+    "status": "local-only",
+    "rationale": "Uses a React form and browser focus to present the native string input, warning, and retry within the active worksheet modal.",
+    "responsibilities": [
+      "Uses a React form and browser focus to present the native string input, warning, and retry within the active worksheet modal.",
+      "Presents the native string input with its original warning and retry behavior.",
+      "Reuses the original string input for append and presents the common native invalid sheet name warning."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Uses a React form and browser focus to present the native string input, warning, and retry within the active worksheet modal."
+    }
+  }
+}

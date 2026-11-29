@@ -8,6 +8,7 @@ import type { ScExtDocOptions } from "./scextopt";
 import { ScMergeAttr } from "../../../inc/attrib";
 import { ATTR_MERGE } from "../../../inc/scitems";
 import { SfxItemState } from "../../../../svl/inc/itemset";
+import { ScRangeList } from "../../../inc/rangelst";
 import { ScAddress, ScRange, ValidTab } from "../../../inc/address";
 import {
   getSheetCursor,
@@ -114,6 +115,17 @@ export class ScViewData {
       } else range.assign(new ScRange(col, row, tab));
     }
     return type;
+  }
+  /** Returns the native current range or the independent fragments of the multi-mark. @returns Selection ranges. */
+  GetMultiArea(): ScRangeList {
+    const marks = new ScMarkData(this.maMarkData);
+    if (marks.IsMultiMarked()) {
+      marks.MarkToSimple();
+      if (marks.IsMultiMarked()) return marks.GetMarkedRanges();
+    }
+    const simple = new ScRange();
+    this.GetSimpleArea(simple);
+    return new ScRangeList(simple);
   }
   /** Original bounded fill heuristic uses integer division and23Mi-cell limit. @param range - Valid native range. @returns Fill is too large. */
   static SelectionFillDOOM(range: ScRange): boolean {
@@ -391,6 +403,19 @@ export class ScViewData {
     this.mnTabNumber = nNewTab;
     this.CreateTabData(nNewTab);
     this.pThisTab = this.maTabData[nNewTab] as ScViewDataTable;
+  }
+  /** Keeps per-tab cursor and selection slots aligned with a scenario tab insertion or deletion. @param index - Changed tab. @param inserted - Whether the sheet was inserted. @returns Nothing. */
+  UpdateScenarioTab(index: number, inserted: boolean): void {
+    const tab = this.mnTabNumber;
+    if (inserted) {
+      this.maTabData.splice(index, 0, undefined);
+      this.maMarkData.InsertTab(index);
+      if (tab >= index) this.SetTabNo(tab + 1);
+    } else {
+      this.maTabData.splice(index, 1);
+      this.maMarkData.DeleteTab(index);
+      if (tab >= index) this.SetTabNo(tab - 1);
+    }
   }
   /** Allocates only the requested cursor slot, preserving unvisited holes and prior cursor values. @param nNewTab - Valid tab index, caller precondition. @returns Nothing. */
   private CreateTabData(nNewTab: number): void {

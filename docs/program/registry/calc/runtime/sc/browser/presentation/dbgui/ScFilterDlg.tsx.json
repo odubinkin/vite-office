@@ -1,0 +1,38 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/browser/presentation/dbgui/ScFilterDlg.tsx",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "standard-filter",
+    "capabilityIds": [
+      "CAP-79413b8c-a128-4ff8-a202-6f934f24c3d7",
+      "CAP-60c91580-a035-474f-817a-9d1970b8f2de",
+      "CAP-58495395-9b67-4736-8662-ea348a76560f",
+      "CAP-5f947f6d-685e-4839-80ac-f4a51fb01d40"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/browser/presentation/dbgui/ScFilterDlg.tsx",
+        "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-query-copy.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-advanced-filter.test.tsx"
+      ],
+      "justification": "Projects the original scrolling criterion grid, ordered connectors and options using browser form controls and shared child-window lifetime.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScFilterDlg",
+        "ScStandardFilterDialogHost"
+      ],
+      "sourceResponsibility": "browser-owned",
+      "upstreamFile": null,
+      "upstreamSymbols": []
+    }
+  }
+}

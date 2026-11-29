@@ -336,3 +336,31 @@ export class ScValueIterator {
     return this.GetThis(output);
   }
 }
+
+/** Traverses native pattern runs in column-major order without allocating columns. */
+export class ScDocAttrIterator {
+  private column = 0;
+  private row = 0;
+
+  /** Binds one original sheet and its last legal coordinates. @param table - Worksheet. @param maxColumn - Sheet column limit. @param maxRow - Sheet row limit. @returns Attribute iterator. */
+  constructor(
+    private readonly table: ScTable,
+    private readonly maxColumn: number,
+    private readonly maxRow: number,
+  ) {}
+
+  /** Returns the next complete pattern run on the active column. @returns Column, row span and effective pattern. */
+  GetNext() {
+    if (this.column > this.maxColumn) return undefined;
+    const first: [number] = [0];
+    const last: [number] = [0];
+    const column = this.column;
+    const row = this.row;
+    const pattern = this.table.GetColumnData(column).GetPatternRange(first, last, row);
+    if (!pattern || last[0] >= this.maxRow) {
+      this.column++;
+      this.row = 0;
+    } else this.row = last[0] + 1;
+    return { column, first: row, last: Math.min(last[0], this.maxRow), pattern };
+  }
+}

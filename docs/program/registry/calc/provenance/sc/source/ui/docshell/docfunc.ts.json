@@ -9,19 +9,46 @@
     "localSymbols": [
       "ScDocFunc",
       "InsertPageBreak",
-      "RemovePageBreak"
+      "RemovePageBreak",
+      "ShowNote",
+      "ReplaceNote",
+      "DetectiveMarkInvalid",
+      "DetectiveTrace",
+      "DetectiveAddError",
+      "DetectiveRefresh",
+      "DeleteTable",
+      "RenameTable",
+      "InsertTable"
     ],
     "upstreamSymbols": [
       "ScDocFunc::DeleteContents",
       "ScDocFunc::DeleteCell",
       "ScDocFunc::InsertPageBreak",
-      "ScDocFunc::RemovePageBreak"
+      "ScDocFunc::RemovePageBreak",
+      "ScDocFunc::ShowNote",
+      "ScDocFunc::ReplaceNote",
+      "ScDocFunc::DetectiveMarkInvalid",
+      "ScDocFunc::DetectiveAddPred",
+      "ScDocFunc::DetectiveAddError",
+      "ScDocFunc::DetectiveRefresh",
+      "ScDocFunc::DeleteTable",
+      "ScDocFunc::RenameTable",
+      "ScDocFunc::InsertTable"
     ],
     "preservedResponsibilities": [
       "TaskGWT2KJ enables native SID_CELL_FORMAT_RESET26067 through existing shared Writer Clear menu/shortcut,ScCellShell,ScViewFunc,ScDocFunc and original concrete DeleteCell/DeleteContent operation owners. Actual ScAttrArray::DeleteHardAttr clears direct item ids except merge/merge flags,retains unbound style names and source parent itemsets,reuses default patterns and re-searches coalesced runs. Source table deletion visits only allocated columns;default-column tails remain unchanged. Actual ScUndoDeleteContents owns attribute snapshots,marks,flags and native Delete history;scalar text/numbers/formulas and listeners remain with original cell owners. Independently authored ODS and repeated package reopen exercise cleared properties. Only the represented plain-cell/default-sheet-view HARDATTR|EDITATTR path is supported;rich edit,style resolution,protection,matrix/merged-range expansion,conditional formatting,drawing,alternate views and full native service/parity are unverified. Existing browser primary saving/open/no-recovery policies remain.",
       "TaskQMVA57 connects native 200-twip indentation,width caps,alignment coercion,filtered working marks and ScUndoIndent to the existing shared Writer toolbar. Actual row-height/manual flags and independent hidden/filtered segments drive native height/hide/show requests,geometry documents,keyboard skipping,compressed grid projection and ODS. The common ScMetricInputDlg accepts original dialog/current/default/unit/digits/range inputs for both axes. Shared XMLMeasurePropHdl preserves original signed scalar saturation,Any assignment and typed extraction;Calc indentation uses original signed16 HMM and UInt16 twip boundaries. Default-view unprotected/unmerged scalar cells only;optimal/device sizing,global undo enablement,UNO service/argument transform graphs,protection,drawing,outline,alternate views and complete native parity remain unverified. Existing primary save/open/no-recovery policies remain. Only related module tests run between all-app checkpoint40 and planned checkpoint50.",
       "Block74 work in progress connects actual RPN outer-function adjacency,directional AutoSum search with the original20-cell cutoff,sum-of-sums,relative range token output,and nonempty selected-block totals through native SetFormulaOperation. Original StartFormula preserves content-dependent UTF16 selection instead of replacing every cell with a bare equals;browser caret projection runs after controlled render and retains shared Writer styling. NeedHeight queries traverse actual attribute runs and default-column tails. The normal enabled-recording/default-view profile retains real value owners and source manual-calculation behavior. Clipboard EnterBlock/PasteFromClip,grouped formula copies,named database/autofilter collections,SUBTOTAL,nondefault undo/alternate-view/device services remain unported. Browser availability disables contexts requiring those missing services;there is no flat-copy/alternate-evaluator substitute. Broad contract/default/behavior parity remains unverified and the task is not complete.",
-      "Applies the cursor-addressed manual break with native result, XML stream invalidation, modification, and undo flags."
+      "Applies the cursor-addressed manual break with native result, XML stream invalidation, modification, and undo flags.",
+      "Updates the caption layer and records the original visibility undo entry.",
+      "Routes typed replacement through the document operation.",
+      "Records the active sheet drawing change and native undo.",
+      "Routes the native trace commands to the drawing group and undo owners.",
+      "Records successful trace operations and replays them across the draw pages without clearing circles.",
+      "Owns transactional capture, removal, document modification and native tab history.",
+      "Renames the original document table, marks the workbook as modified and attaches native undo.",
+      "Uses the same generalized undo action with the original single-sheet snapshot profile.",
+      "Routes the native document insertion and original single-sheet history."
     ],
     "omittedResponsibilities": [
       "Full native services and device/widget parity remain unported; shared item ownership uses existing JS lifetime rules."
@@ -43,6 +70,74 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-page-breaks.test.tsx",
           "marker": "inserts and removes the manual breaks"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-options.test.tsx",
+          "marker": "independently controls Calc comment markers"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docfunc.ts",
+          "marker": "ReplaceNote"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/comment-edit.test.ts",
+          "marker": "replaces a caption through native text, author, date and ID items"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docfunc.ts",
+          "marker": "DetectiveMarkInvalid"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-detective.test.tsx",
+          "marker": "marks invalid cells on the active sheet and clears a corrected formula circle"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docfunc.ts",
+          "marker": "DetectiveTrace"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-detective-traces.test.tsx",
+          "marker": "adds and removes one drawn precedent or dependent level at a time with undo"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docfunc.ts",
+          "marker": "DetectiveAddError"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docfunc.ts",
+          "marker": "DetectiveRefresh"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-detective-refresh.test.tsx",
+          "marker": "replays the cross-sheet arrow after a manual refresh with auto refresh off"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docfunc.ts",
+          "marker": "DeleteTable"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "ports single-sheet deletion history for the original B2 text through the typed scenario slot"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docfunc.ts",
+          "marker": "RenameTable"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-rename.test.tsx",
+          "marker": "keeps the native Name Index behavior and recalculates the original formula reference"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-delete.test.tsx",
+          "marker": "deletes disjoint marked sheets together and recovers cross-sheet references and RTL"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docfunc.ts",
+          "marker": "InsertTable"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
+          "marker": "routes native typed names and insertion indices with count-based name generation"
         }
       ],
       "upstream": [
@@ -53,6 +148,42 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx",
           "marker": "ScDocFunc::InsertPageBreak"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx",
+          "marker": "ScDocFunc::ShowNote"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx",
+          "marker": "ScDocFunc::ReplaceNote"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx",
+          "marker": "ScDocFunc::DetectiveMarkInvalid"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx",
+          "marker": "ScDocFunc::DetectiveAddPred"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx",
+          "marker": "ScDocFunc::DetectiveAddError"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx",
+          "marker": "ScDocFunc::DetectiveRefresh"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx",
+          "marker": "ScDocFunc::DeleteTable"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx",
+          "marker": "ScDocFunc::RenameTable"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx",
+          "marker": "ScDocFunc::InsertTable"
         }
       ]
     }

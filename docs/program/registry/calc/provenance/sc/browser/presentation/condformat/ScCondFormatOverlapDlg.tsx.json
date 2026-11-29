@@ -1,0 +1,33 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/presentation/condformat/ScCondFormatOverlapDlg.tsx",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/condformat/ScCondFormatOverlapDlg.tsx",
+          "marker": "ScCondFormatOverlapDlg"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/condformat/ScCondFormatOverlapDlg.tsx",
+          "marker": "createOverlap"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-conditional-format.test.tsx",
+          "marker": "routes overlapping conditional formats to edit, create or manage the live rules"
+        }
+      ]
+    },
+    "status": "local-only",
+    "rationale": "Presents the native Yes or No question with default Yes and the native non-Yes dismissal result.",
+    "responsibilities": [
+      "Presents the native Yes or No question with default Yes and the native non-Yes dismissal result."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Presents the native Yes or No question with default Yes and the native non-Yes dismissal result."
+    }
+  }
+}

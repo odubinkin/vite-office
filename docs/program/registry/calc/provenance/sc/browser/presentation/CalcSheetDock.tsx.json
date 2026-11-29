@@ -7,7 +7,10 @@
     "localPath": "apps/office/src/sc/browser/presentation/CalcSheetDock.tsx",
     "rationale": "React and DOM apply the source Calc/Sfx control structure and preserve the active viewport, command and document owners.",
     "responsibilities": [
-      "Mounts the original right-side Properties deck beside the sheet, with initial rail collapse and independent global Sidebar visibility."
+      "Mounts the original right-side Properties deck beside the sheet, with initial rail collapse and independent global Sidebar visibility.",
+      "Hosts the separate Navigator child next to the browser sheet and sidebar.",
+      "Routes the Navigator deletion confirmation through the shared workbook workflow.",
+      "Hosts the renamed workbook Navigator and preserves its mode while hiding inactive contents."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -22,6 +25,18 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-number-format-sidebar.test.tsx",
           "marker": "@fileoverview"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "uses the Navigator scenario list and comment to activate a saved scenario"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "deletes a hidden scenario from Navigator and restores its cells and references on Undo"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-rename.test.tsx",
+          "marker": "ports the native Navigator rename assertions for sheets, local scopes and comments"
         }
       ]
     }

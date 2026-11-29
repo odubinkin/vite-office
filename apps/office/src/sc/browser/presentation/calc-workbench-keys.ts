@@ -26,7 +26,14 @@ export function HandleWorkspaceShortcut(
   }
   // The grid owns platform-specific row and column Space selection.
   if (
-    !(event.ctrlKey || event.metaKey || event.key === "F9") ||
+    !(
+      event.ctrlKey ||
+      event.metaKey ||
+      event.key === "F9" ||
+      shortcut === "F5" ||
+      shortcut === "Shift+F5" ||
+      shortcut === "ESCAPE"
+    ) ||
     event.code === "Space" ||
     event.key === " "
   )
@@ -57,9 +64,11 @@ export function HandleCellClipboard(
   )
     return;
   const handled =
-    event.type === "copy"
-      ? workflow.CopyEvent(event.clipboardData)
-      : workflow.PasteEvent(event.clipboardData);
+    event.type === "cut"
+      ? workflow.CutEvent(event.clipboardData)
+      : event.type === "copy"
+        ? workflow.CopyEvent(event.clipboardData)
+        : workflow.PasteEvent(event.clipboardData);
   if (handled) event.preventDefault();
 }
 
@@ -78,6 +87,7 @@ export function getCalcWorkspaceEventHandlers(
     onKeyDown:
       /** Dispatches a workspace accelerator after the active field handles its own keys. @param event - Workspace keyboard event. @returns Nothing. */
       (event: KeyboardEvent) => HandleWorkspaceShortcut(event, frame, source, modal),
+    onCut: onClipboard,
     onCopy: onClipboard,
     onPaste: onClipboard,
   };

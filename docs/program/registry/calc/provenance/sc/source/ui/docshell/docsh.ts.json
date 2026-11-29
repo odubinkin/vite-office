@@ -7,14 +7,23 @@
     "status": "mapped",
     "upstreamPath": "sc/source/ui/docshell/docsh.cxx",
     "localSymbols": [
-      "ScDocShell"
+      "ScDocShell",
+      "SetDrawModified",
+      "SetDocumentModified",
+      "UseScenario",
+      "MakeScenario",
+      "ModifyScenario",
+      "Undo",
+      "Redo"
     ],
     "upstreamSymbols": [
       "ScDocShell::ScDocShell",
       "ScDocShell::ConvertFrom",
       "ScDocShell::AsciiSave",
       "ScDocShell::ConvertTo",
-      "ScDocShell::~ScDocShell"
+      "ScDocShell::~ScDocShell",
+      "ScDocShell::SetDocumentModified",
+      "ScDocShell::SetDrawModified"
     ],
     "preservedResponsibilities": [
       "Task0V5WR6 connects the production Calc route to actual ScDocument,ScViewData and ScDocShell owners through shared SfxObjectShell,SfxUndoManager,SfxInterface,SfxViewFrame,dispatcher and command bindings. Controlled React presenters reuse Writer toolbar styles,Tailwind,Lucide and global fonts. The supported slice includes plain scalar/native local-A1 input,recalculation,cancel,selection,name-box navigation,sheet append/switch,typed token-valued undo/redo and bounded browser viewport projection. Compiled formula adoption retains code errors in history;sheet deletion ends formula subscriptions and renumbers source cells. One real model owns cells;browser state contains transient input/geometry only. This is a bounded editable workspace,not full Calc/native parity.",
@@ -36,7 +45,12 @@
       "Delivers native deletion and indentation failures through the active document host.",
       "Passes the captured native view settings to the current workbook XLSX filter.",
       "The existing asynchronous Open boundary rejects cancellation before opening the selected filter and before adopting its candidate, including XLSX. The displaced candidate is disposed on failure.",
-      "Task 51SY7G follows the native destruction order and releases cursor-attribute history before the document style pool."
+      "Task 51SY7G follows the native destruction order and releases cursor-attribute history before the document style pool.",
+      "Replays arrows during modified notifications under the native option and dirty checks.",
+      "Exposes the scenario operation through the existing document-shell owner.",
+      "Exposes scenario creation on the existing document-shell boundary.",
+      "Exposes scenario property modification on the original document shell.",
+      "Publishes history changes after the worksheet view restores the active tab."
     ],
     "omittedResponsibilities": [
       "The browser handles input identity and primary persistence through its existing file workflows."
@@ -94,6 +108,54 @@
         {
           "path": "apps/office/src/sc/source/ui/docshell/docsh.ts",
           "marker": "this.undo.Clear();"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docsh.ts",
+          "marker": "SetDrawModified"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-detective-refresh.test.tsx",
+          "marker": "updates the error chain after value edits in the same history action"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docsh.ts",
+          "marker": "SetDocumentModified"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docsh.ts",
+          "marker": "UseScenario"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "dispatches the native scenario name and rejects protected base cells"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docsh.ts",
+          "marker": "MakeScenario"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "creates a scenario through the native Name and Comment arguments"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docsh.ts",
+          "marker": "ModifyScenario"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "edits scenario properties through the Navigator and preserves native name collision behavior"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-delete.test.tsx",
+          "marker": "ports the native empty and populated single-sheet deletion interactions"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docsh.ts",
+          "marker": "Undo"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docsh.ts",
+          "marker": "Redo"
         }
       ],
       "upstream": [
@@ -132,6 +194,34 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docsh.cxx",
           "marker": "ScDocShell::~ScDocShell"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docsh.cxx",
+          "marker": "ScDocShell::SetDocumentModified"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docsh.cxx",
+          "marker": "ScDocShell::SetDrawModified"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docsh5.cxx",
+          "marker": "ScDocShell::UseScenario"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docsh5.cxx",
+          "marker": "ScDocShell::MakeScenario"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docsh5.cxx",
+          "marker": "ScDocShell::ModifyScenario"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undotab.cxx",
+          "marker": "ScUndoDeleteTab::Undo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undotab.cxx",
+          "marker": "ScUndoDeleteTab::Redo"
         }
       ]
     }

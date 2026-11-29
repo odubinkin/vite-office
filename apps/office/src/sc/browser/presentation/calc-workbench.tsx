@@ -13,9 +13,8 @@ import {
   useMemo,
   useRef,
   useSyncExternalStore,
-  type KeyboardEvent,
-  type SyntheticEvent,
 } from "react";
+import type { KeyboardEvent, SyntheticEvent } from "react";
 import { officeCommandIcons } from "../../../framework/browser/presentation/office-command-icons";
 import { CalcViewController } from "../controller/calc-view-controller";
 import { ViewOption } from "../../inc/viewopti";
@@ -38,7 +37,9 @@ import { CommandToolbarItems } from "../../../framework/browser/presentation/Com
 import { OfficeWorkspaceHeader } from "../../../framework/browser/presentation/OfficeWorkspaceHeader";
 import { calcStandardBarItems } from "../../uiconfig/scalc/toolbar/standardbar";
 import type { CalcFileWorkflows } from "../workflows/calc-file-workflows";
+import { getCalcAuditCell } from "../controller/calc-audit-mode";
 import { CalcCellContextMenu } from "./CalcCellContextMenu";
+import { ScInputValidationAlert } from "./ScInputValidationAlert";
 import { CalcSheetDialogs } from "./CalcSheetDialogs";
 import {
   getCalcWorkspaceEventHandlers,
@@ -46,13 +47,13 @@ import {
   useCalcCommandSource,
 } from "./calc-workbench-keys";
 import { useCalcDialog } from "./use-calc-dialog";
-import type { ScPrintReferenceInput } from "./ScPrintAreasDlg";
+import type { ScPrintReferenceInput, ScReferenceSelection } from "./ScPrintAreasDlg";
 import type { CalcSheetWorkflows } from "../workflows/calc-sheet-workflows";
 import { CalcFileDialog } from "./CalcFileDialog";
 import { CommandMenuBar } from "../../../framework/browser/presentation/CommandMenuBar";
 import { selectAvailableMenuItems } from "../../../framework/browser/presentation/available-menu-items";
 import { calcMenus, getCalcCommandResource } from "../../uiconfig/scalc/menubar/menubar";
-import { ScAddress, MAXTAB, type ScRange } from "../../inc/address";
+import { ScAddress, MAXTAB } from "../../inc/address";
 /** Production document/view and its shared Sfx frame. */
 export interface CalcWorkbenchProps {
   readonly sheetWorkflows: CalcSheetWorkflows;
@@ -75,24 +76,34 @@ export function CalcWorkbench({
   const headerFooterDialog = useCalcDialog(sheetWorkflows.pageStyles.headerFooterDialogs);
   const cellFormat = useCalcDialog(sheetWorkflows.cellFormat.dialogs);
   const pageStyleDialog = useCalcDialog(sheetWorkflows.pageStyles.pageStyleDialogs);
+  const clearContentsDialog = useCalcDialog(sheetWorkflows.clearContents.dialogs);
   const mergeDialog = useCalcDialog(sheetWorkflows.merge.dialogs);
   const protectionDialog = useCalcDialog(sheetWorkflows.protection.dialogs);
   const printDialog = useCalcDialog(sheetWorkflows.printDialogs);
   const condEditor = useCalcDialog(sheetWorkflows.conditionals.editors);
-  const condManager = useCalcDialog(sheetWorkflows.conditionals.managers);
+  const conditionalModal = useCalcDialog(sheetWorkflows.conditionals.dialogs);
   const nameDialog = useCalcDialog(sheetWorkflows.nameDialogs);
   const nameManager = useCalcDialog(sheetWorkflows.nameManagerDialogs);
   const createNames = useCalcDialog(sheetWorkflows.createNamesDialogs);
   const namePaste = useCalcDialog(sheetWorkflows.namePasteDialogs);
   const optionsDialog = useCalcDialog(sheetWorkflows.options.dialogs);
   const pasteText = useCalcDialog(sheetWorkflows.clipboard.dialogs);
+  const databaseDialog = useCalcDialog(sheetWorkflows.databaseRanges.dialogs);
   const labelRanges = useCalcDialog(sheetWorkflows.labelRanges.dialogs);
-  const referenceDialog = printDialog ?? condEditor ?? nameDialog ?? nameManager ?? labelRanges;
+  const validity = useCalcDialog(sheetWorkflows.validation.dialogs);
+  const validityAlert = useCalcDialog(controller.inputHandler.validityAlerts);
+  const filterDialog = useCalcDialog(sheetWorkflows.autoFilter.standard);
+  const referenceDialog =
+    filterDialog ??
+    printDialog ??
+    condEditor ??
+    nameDialog ??
+    nameManager ??
+    labelRanges ??
+    validity ??
+    (databaseDialog?.request.kind === "define" ? databaseDialog : undefined);
   const printInput = useRef<ScPrintReferenceInput>(null);
-  const [referenceSelection, setReferenceSelection] = useState<{
-    owner: object;
-    range: ScRange | undefined;
-  }>();
+  const [referenceSelection, setReferenceSelection] = useState<ScReferenceSelection>();
   const referenceOpen = referenceDialog !== undefined;
   useBrowserSaveShortcut({
     isActive: true,
@@ -115,6 +126,7 @@ export function CalcWorkbench({
     [],
   );
   const modal =
+    useCalcDialog(sheetWorkflows.autoFilter.dialogs) !== undefined ||
     dialog !== undefined ||
     sheetDialog !== undefined ||
     widthDialog !== undefined ||
@@ -122,15 +134,17 @@ export function CalcWorkbench({
     cellFormat !== undefined ||
     pageStyleDialog !== undefined ||
     headerFooterDialog !== undefined ||
-    condManager !== undefined ||
+    conditionalModal !== undefined ||
     namePaste !== undefined ||
     createNames !== undefined ||
     optionsDialog !== undefined ||
     mergeDialog !== undefined ||
+    clearContentsDialog !== undefined ||
+    databaseDialog?.request.kind === "select" ||
     protectionDialog !== undefined ||
-    pasteText !== undefined;
+    pasteText !== undefined ||
+    validityAlert !== undefined;
   const root = useRef<HTMLElement>(null),
-    tabs = useRef<HTMLDivElement>(null),
     previousModal = useRef(modal || referenceOpen),
     browserTopFocus = useRef(false),
     restoredViewport = useRef(false);
@@ -421,10 +435,12 @@ export function CalcWorkbench({
       event.preventDefault();
       const dx = event.key === "ArrowLeft" ? -1 : event.key === "ArrowRight" ? 1 : 0;
       const dy = event.key === "ArrowUp" ? -1 : event.key === "ArrowDown" ? 1 : 0;
-      if (controller.Commit()) {
-        controller.Navigate(dx, dy, event.shiftKey);
-        focusGrid();
-      }
+      controller.Commit(
+        /** Continues the original direction after completing input. @returns Nothing. */ () => {
+          controller.Navigate(dx, dy, event.shiftKey);
+          focusGrid();
+        },
+      );
       return;
     }
     if (event.key === "Escape") {
@@ -443,11 +459,14 @@ export function CalcWorkbench({
     }
     if (event.key === "Enter" || event.key === "Tab") {
       event.preventDefault();
-      if (controller.Commit()) {
-        const delta = event.shiftKey ? -1 : 1;
-        controller.Navigate(event.key === "Tab" ? delta : 0, event.key === "Enter" ? delta : 0);
-        focusGrid();
-      }
+      const delta = event.shiftKey ? -1 : 1;
+      const tab = event.key === "Tab";
+      controller.Commit(
+        /** Continues native Enter or Tab movement after the input decision. @returns Nothing. */ () => {
+          controller.Navigate(tab ? delta : 0, tab ? 0 : delta);
+          focusGrid();
+        },
+      );
     }
   }
   /** Routes document keys to native-shaped input/view operations or the shared dispatcher. @param event - Grid key. @returns Nothing. */
@@ -465,25 +484,12 @@ export function CalcWorkbench({
       return;
     }
     if (
-      event.key === "Backspace" &&
-      event.shiftKey &&
-      !event.ctrlKey &&
-      !event.metaKey &&
-      !event.altKey
+      ["Backspace", "Delete", "Home"].includes(event.key) ||
+      (event.altKey && event.key === "ArrowDown")
     ) {
-      // Backspace is a non-modifier key,so the shared adapter result is defined.
-      const command = frame
-        .GetDispatcher()
-        .FindCommandByShortcut(getBrowserShortcut(event) as string);
-      if (command) {
-        event.preventDefault();
-        frame.GetDispatcher().Execute(command.command.id);
-      }
-      return;
-    }
-    if (event.key === "Home") {
       const d = frame.GetDispatcher();
-      const command = d.FindCommandByShortcut(getBrowserShortcut(event) as string);
+      const shortcut = getBrowserShortcut(event);
+      const command = shortcut === undefined ? undefined : d.FindCommandByShortcut(shortcut);
       if (command) {
         event.preventDefault();
         d.Execute(command.command.id);
@@ -537,7 +543,7 @@ export function CalcWorkbench({
       controller.Cancel();
       focusGrid();
     }
-    if (action === "accept" && controller.Commit()) focusGrid();
+    if (action === "accept") controller.Commit(focusGrid);
     if (action === "sum") {
       const selection = controller.AutoSum();
       if (selection) controller.SetInputSelection(selection[0], selection[1]);
@@ -607,7 +613,6 @@ export function CalcWorkbench({
               />
             }
           />
-
           <ScInputWindow
             addressText={controller.addressText}
             inputText={controller.Input()}
@@ -677,8 +682,11 @@ export function CalcWorkbench({
             onAction={inputAction}
           />
         </div>
-        <CalcSheetDock commandSource={source} controller={controller} focusDocument={focusGrid}>
+        <CalcSheetDock {...{ commandSource: source, sheetWorkflows, focusDocument: focusGrid }}>
           <ScGridWindow
+            autoFilter={sheetWorkflows.autoFilter}
+            noteEditor={controller.GetViewShell().noteEditor}
+            showNoteAuthor={controller.scModule.GetViewOptions().GetOption(ViewOption.NOTEAUTHOR)}
             onOutline={
               /** Routes native outline window controls. @param control - Selected group or level. @returns Nothing. */
               (control) => {
@@ -736,6 +744,7 @@ export function CalcWorkbench({
                       ) => controller.HideHeaderEntries(width, first, last),
                   },
                 })}
+            auditCell={getCalcAuditCell(controller, frame)}
             idPrefix="calc"
             viewData={view}
             viewport={controller.viewport}
@@ -858,7 +867,7 @@ export function CalcWorkbench({
             }
             onInputKeyDown={inputKey}
           />
-          <div ref={tabs} hidden={!showSheetTabs} inert={referenceOpen}>
+          <div hidden={!showSheetTabs} inert={referenceOpen && !filterDialog}>
             <ScTabControl
               viewData={view}
               canInsert={!doc.IsDocProtected() && doc.GetTableCount() <= MAXTAB}
@@ -886,19 +895,12 @@ export function CalcWorkbench({
                 /** Inserts a real undoable sheet. @returns Nothing. */ () =>
                   controller.InsertSheet()
               }
-              onScroll={
-                /** Scrolls only the tab strip,not the active sheet. @param direction - Native scroll intent. @returns Nothing. */ (
-                  direction,
+              onRename={
+                /** Routes the tab double-click through the native menu slot. @param tab - Target tab. @returns Nothing. */ (
+                  tab,
                 ) => {
-                  const list = (tabs.current as HTMLDivElement).querySelector(
-                    '[role="tablist"]',
-                  ) as HTMLDivElement;
-                  list.scrollLeft =
-                    direction === "first"
-                      ? 0
-                      : direction === "last"
-                        ? list.scrollWidth
-                        : list.scrollLeft + (direction === "next" ? 120 : -120);
+                  if (modal || controller.viewData.GetTabNumber() !== tab) return;
+                  source.Execute(".uno:RenameTable");
                 }
               }
               onKeyDown={
@@ -945,8 +947,7 @@ export function CalcWorkbench({
         />
       )}
       <CalcCellContextMenu
-        root={root}
-        {...{ controller, source }}
+        {...{ root, controller, source, frame }}
         inactive={modal || referenceOpen}
       />
       <CalcSheetDialogs
@@ -959,14 +960,17 @@ export function CalcWorkbench({
           cellFormat,
           headerFooterDialog,
           mergeDialog,
+          clearContentsDialog,
           protectionDialog,
           condEditor,
-          condManager,
+          conditionalModal,
           nameDialog,
           nameManager,
           namePaste,
           createNames,
           labelRanges,
+          databaseDialog,
+          validity,
           optionsDialog,
           pasteText,
           printDialog,
@@ -979,14 +983,7 @@ export function CalcWorkbench({
           ) => setReferenceSelection({ owner, range })
         }
       />
-      {controller.error ? (
-        <p
-          role="alert"
-          className="absolute bottom-12 left-4 z-40 rounded-lg bg-red-50 p-3 text-sm text-red-700"
-        >
-          {controller.error}
-        </p>
-      ) : null}
+      <ScInputValidationAlert controller={controller} alert={validityAlert} />
     </section>
   );
 }

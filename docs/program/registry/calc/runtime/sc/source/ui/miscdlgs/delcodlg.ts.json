@@ -1,0 +1,36 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/miscdlgs/delcodlg.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "cell-edit",
+    "capabilityIds": [
+      "CAP-8d625630-bc6b-43c1-81b2-e4c58e969c94"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/miscdlgs/delcodlg.ts",
+        "apps/office/src/sc/browser/presentation/calc-clear-contents.test.tsx"
+      ],
+      "justification": "Preserves the accepted checkbox state, native defaults, the independent All flag and protected-sheet object handling.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScDeleteContentsDlg",
+        "deleteContentsChecks"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/ui/miscdlgs/delcodlg.cxx",
+      "upstreamSymbols": [
+        "ScDeleteContentsDlg::GetDelContentsCmdBits",
+        "ScDeleteContentsDlg::DisableObjects"
+      ]
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/dbgui/dbnamdlg.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "database-ranges",
+    "capabilityIds": [
+      "CAP-5912e34e-3c31-4e59-97ac-8be9d7cf0d56",
+      "CAP-9771b324-e4ec-4662-a937-6951667be7e4"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/dbgui/dbnamdlg.ts",
+        "apps/office/src/sc/browser/presentation/calc-database-range.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx"
+      ],
+      "justification": "Holds an independent dialog collection, explicit Add, Modify and Remove actions, and pinned reference and option state.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScDbNameDlg"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/ui/dbgui/dbnamdlg.cxx",
+      "upstreamSymbols": [
+        "ScDbNameDlg::Init",
+        "ScDbNameDlg, AddBtnHdl",
+        "ScDbNameDlg, RemoveBtnHdl"
+      ]
+    }
+  }
+}

@@ -1,13 +1,19 @@
-/** @fileoverview ScUndoShowHideTab and ScUndoTabColor from undotab.cxx. */
-import { SfxUndoAction } from "../../../../svl/source/undo/undo";
+/** @fileoverview Calc native sheet editing and drawing history from undotab.cxx. */
+import {
+  DeleteTabsWithReferences,
+  InsertTabsWithReferences,
+} from "../../core/data/documen2.scenario";
+import { unicode } from "../../../../i18nlangtag/source/isolang/isolang.tables";
+import { ScSimpleUndo } from "./undobase";
 import type { Color } from "../../../../tools/inc/color";
 import { ScTableProtection } from "../../core/data/tabprotection";
 import type { ScPrintRangeSaver } from "../../core/tool/prnsave";
+import type { ScViewFunc } from "../view/viewfunc";
 import type { ScDocShell } from "../docshell/docsh";
 import type { ScTabView } from "../view/tabview3";
 
 /** Original visibility action replays the sheet sequence on the owning view. */
-export class ScUndoShowHideTab extends SfxUndoAction<ScDocShell> {
+export class ScUndoShowHideTab extends ScSimpleUndo {
   /** Owns the tabs affected by one command. @param tabs - Affected tabs in operation order. @param show - Original direction. @param view - Actual view. @returns Action. */
   constructor(
     private readonly tabs: readonly number[],
@@ -27,12 +33,12 @@ export class ScUndoShowHideTab extends SfxUndoAction<ScDocShell> {
   }
 
   /** Reverses visibility. @returns Nothing. */
-  override UndoWithContext(): void {
+  protected override UndoAction(): void {
     this.DoChange(!this.show);
   }
 
   /** Reapplies visibility. @returns Nothing. */
-  override RedoWithContext(): void {
+  protected override RedoAction(): void {
     this.DoChange(this.show);
   }
 
@@ -50,19 +56,19 @@ export interface ScUndoTabColorInfo {
 }
 
 /** Original tab color history stores each sheet's color independently. */
-export class ScUndoTabColor extends SfxUndoAction<ScDocShell> {
+export class ScUndoTabColor extends ScSimpleUndo {
   /** Receives the document function's owned change list. @param colors - Ordered changes. @returns Action. */
   constructor(private readonly colors: readonly ScUndoTabColorInfo[]) {
     super();
   }
 
   /** Reverts the captured colors. @param shell - Document shell. @returns Nothing. */
-  override UndoWithContext(shell: ScDocShell): void {
+  protected override UndoAction(shell: ScDocShell): void {
     for (const { tab, oldColor } of this.colors) shell.GetDocument().SetTabBgColor(tab, oldColor);
   }
 
   /** Reapplies the captured colors. @param shell - Document shell. @returns Nothing. */
-  override RedoWithContext(shell: ScDocShell): void {
+  protected override RedoAction(shell: ScDocShell): void {
     for (const { tab, newColor } of this.colors) shell.GetDocument().SetTabBgColor(tab, newColor);
   }
 
@@ -73,7 +79,7 @@ export class ScUndoTabColor extends SfxUndoAction<ScDocShell> {
 }
 
 /** Replays the native print-range snapshot and reactivates its originating sheet. */
-export class ScUndoPrintRange extends SfxUndoAction<ScDocShell> {
+export class ScUndoPrintRange extends ScSimpleUndo {
   /** Saves both aggregate states without copying cells. @param view - Active view. @param tab - Originating sheet. @param oldRanges - Before. @param newRanges - After. @returns History action. */
   constructor(
     private readonly view: ScTabView,
@@ -85,13 +91,13 @@ export class ScUndoPrintRange extends SfxUndoAction<ScDocShell> {
   }
 
   /** Reinstates the earlier workbook settings. @param shell - Actual document shell. @returns Nothing. */
-  override UndoWithContext(shell: ScDocShell): void {
+  protected override UndoAction(shell: ScDocShell): void {
     shell.GetDocument().RestorePrintRanges(this.oldRanges);
     this.view.SetTabNo(this.tab);
   }
 
   /** Reinstates the changed workbook settings. @param shell - Actual document shell. @returns Nothing. */
-  override RedoWithContext(shell: ScDocShell): void {
+  protected override RedoAction(shell: ScDocShell): void {
     shell.GetDocument().RestorePrintRanges(this.newRanges);
     this.view.SetTabNo(this.tab);
   }
@@ -103,7 +109,7 @@ export class ScUndoPrintRange extends SfxUndoAction<ScDocShell> {
 }
 
 /** Native sheet protection action owns the original options and verifier. */
-export class ScUndoTabProtect extends SfxUndoAction<ScDocShell> {
+export class ScUndoTabProtect extends ScSimpleUndo {
   private readonly settings: ScTableProtection;
 
   /** Copies the protection record for history. @param tab - Sheet index. @param protection - Applied or removed settings. @returns Action. */
@@ -123,17 +129,105 @@ export class ScUndoTabProtect extends SfxUndoAction<ScDocShell> {
   }
 
   /** Reverses the lock state. @param shell - Document owner. @returns Nothing. */
-  override UndoWithContext(shell: ScDocShell): void {
+  protected override UndoAction(shell: ScDocShell): void {
     this.DoProtect(shell, !this.settings.isProtected());
   }
 
   /** Replays the lock state. @param shell - Document owner. @returns Nothing. */
-  override RedoWithContext(shell: ScDocShell): void {
+  protected override RedoAction(shell: ScDocShell): void {
     this.DoProtect(shell, this.settings.isProtected());
   }
 
   /** Returns the original protection action caption. @returns Caption. */
   override GetComment(): string {
     return this.settings.isProtected() ? "Protect sheet" : "Unprotect sheet";
+  }
+}
+
+/** Recreates the original ordered names in an inserted range of empty sheets. */
+export class ScUndoInsertTables extends ScSimpleUndo {
+  /** Retains the inserted group. @param tab - First sheet index. @param names - Inserted names in order. @returns History action. */
+  constructor(
+    private readonly tab: number,
+    private readonly names: readonly string[],
+  ) {
+    super();
+  }
+
+  /** Removes the original range after subsequent sheet edits have been undone. @param shell - Document shell. @returns Nothing. */
+  protected override UndoAction(shell: ScDocShell): void {
+    DeleteTabsWithReferences(
+      shell.GetDocument(),
+      this.names.map(
+        /** Locates each inserted sheet. @param _name - Sheet name. @param index - Group offset. @returns Actual position. */ (
+          _name,
+          index,
+        ) => this.tab + index,
+      ),
+    );
+  }
+
+  /** Recreates the same sheet names and reference positions. @param shell - Document shell. @returns Nothing. */
+  protected override RedoAction(shell: ScDocShell): void {
+    InsertTabsWithReferences(shell.GetDocument(), this.tab, this.names);
+  }
+
+  /** Reconciles the tab data and selects the native history target. @param view - Actual worksheet view. @param redo - Direction. @returns Nothing. */
+  RestoreView(view: ScViewFunc, redo: boolean): void {
+    const data = view.GetViewData();
+    for (let offset = 0; offset < this.names.length; offset++) {
+      data.UpdateScenarioTab(redo ? this.tab + offset : this.tab, redo);
+    }
+    view.SetTabNo(Math.min(this.tab, data.GetDocument().GetTableCount() - 1), true);
+  }
+
+  /** Returns the native group operation label. @returns Caption. */
+  override GetComment(): string {
+    return "Insert Sheet";
+  }
+}
+
+/** Original one-sheet insertion and append history. */
+export class ScUndoInsertTab extends ScUndoInsertTables {
+  /** Retains the inserted sheet identity. @param tab - Sheet index. @param name - Valid name. @returns History action. */
+  constructor(tab: number, name: string) {
+    super(tab, [name]);
+  }
+}
+
+/** Owns the old and new identities of a renamed tab. */
+export class ScUndoRenameTab extends ScSimpleUndo {
+  /** Retains both names without changing the worksheet index. @param tab - Original tab number. @param before - Old name. @param after - New name. @returns History action. */
+  constructor(
+    private readonly tab: number,
+    private readonly before: string,
+    private readonly after: string,
+  ) {
+    super();
+  }
+
+  /** Restores the original name on the same sheet. @param shell - Document shell. @returns Nothing. */
+  protected override UndoAction(shell: ScDocShell): void {
+    this.DoChange(shell, this.before);
+  }
+
+  /** Reapplies the accepted name. @param shell - Document shell. @returns Nothing. */
+  protected override RedoAction(shell: ScDocShell): void {
+    this.DoChange(shell, this.after);
+  }
+
+  /** Renames the original sheet without creating another history entry. @param shell - Document shell. @param value - Native name. @returns Nothing. */
+  private DoChange(shell: ScDocShell, value: string): void {
+    const name = unicode(value);
+    try {
+      shell.GetDocument().RenameTab(this.tab, name);
+    } finally {
+      name.dispose();
+    }
+  }
+
+  /** Returns the original undo action label. @returns Rename caption. */
+  override GetComment(): string {
+    return "Rename Sheet";
   }
 }

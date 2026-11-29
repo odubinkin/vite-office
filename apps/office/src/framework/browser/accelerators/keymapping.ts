@@ -29,6 +29,7 @@ const modifierAliases = new Map<string, string>([
 const modifierOrder = ["Ctrl", "Alt", "Meta", "Shift"] as const;
 // Original VCL keycode names correspond to these actual browser logical keys.
 const keyAliases = new Map([
+  ["ArrowDown", "DOWN"],
   [" ", "SPACE"],
   ["+", "ADD"],
   ["*", "MULTIPLY"],

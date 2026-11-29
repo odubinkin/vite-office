@@ -8,7 +8,11 @@
     "suite": "calc",
     "subsystem": "range-formula-execution",
     "capabilityIds": [
-      "CAP-df5573ca-0907-47d8-a385-6cd7af847f1d"
+      "CAP-df5573ca-0907-47d8-a385-6cd7af847f1d",
+      "CAP-9771b324-e4ec-4662-a937-6951667be7e4",
+      "CAP-79413b8c-a128-4ff8-a202-6f934f24c3d7",
+      "CAP-60c91580-a035-474f-817a-9d1970b8f2de",
+      "CAP-28c658e1-040a-4446-9fa7-95f542324040"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -18,20 +22,32 @@
       "evidence": [
         "apps/office/src/sc/source/core/data/queryevaluator.ts",
         "apps/office/src/sc/source/core/data/queryiter.lookup.test.ts",
-        "vendor/libreoffice-reference/sc/source/core/data/queryevaluator.cxx#compareByValue"
+        "vendor/libreoffice-reference/sc/source/core/data/queryevaluator.cxx#compareByValue",
+        "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx"
       ],
       "justification": "Evaluates numeric equality with RTL approximation, compares the original cell input string for exact queries, and applies the configured case-insensitive collator for the ordered string criterion. It preserves numeric and text domains during ordered lookup. Advanced filter formats, date criteria, multi-entry operators and format-as-shown rounding remain pending. Applies prepared conditional aggregate relational and blank-cell criteria over real worksheet values, preserving the existing direct lookup path.",
       "knownViolations": [],
       "localSymbols": [
         "ScQueryEvaluator",
-        "evaluate"
+        "evaluate",
+        "ValidQuery",
+        "GetFilterValue",
+        "ScQueryFilterSearch",
+        "ValidQueryValue",
+        "GetDate"
       ],
       "sourceResponsibility": "divergent",
       "upstreamFile": "sc/source/core/data/queryevaluator.cxx",
       "upstreamSymbols": [
         "ScQueryEvaluator",
         "compareByValue",
-        "compareByString"
+        "compareByString",
+        "ScQueryEvaluator::ValidQuery",
+        "ScQueryEvaluator::compareByString",
+        "ScQueryEvaluator::isMatchWholeCell",
+        "ScQueryEvaluator::compareByTextColor",
+        "ScQueryEvaluator::compareByBackgroundColor",
+        "ScQueryEvaluator::compareByValue"
       ]
     }
   }

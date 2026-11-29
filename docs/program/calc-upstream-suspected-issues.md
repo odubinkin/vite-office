@@ -8580,3 +8580,412 @@ Calc retains the shared formatter entry and the original export rule.
 - [Original format key reuse](../../vendor/libreoffice-reference/xmloff/source/style/xmlnumfi.cxx#L1666)
 - [Original title assignment](../../vendor/libreoffice-reference/xmloff/source/style/xmlnumfi.cxx#L1715)
 - [Original title export](../../vendor/libreoffice-reference/xmloff/source/style/xmlnumfe.cxx#L1181)
+
+## CALC-893: Transient comment captions use the application authorship setting
+
+`ScViewData::ReadUserDataSequence` reads `ShowNoteAuthor` into the document
+view. `ScNoteUtil::CreateTempCaption` reads the application configuration for
+`NoteAuthor` when deciding whether to insert the author and date. A document
+can therefore restore its unchecked View control while the temporary caption
+still shows the author under the current application defaults. Applying
+Options updates both owners through `ScModule::ModifyOptions`. Calc keeps
+these two owners separate for the browser module and the document.
+[View settings import](../../vendor/libreoffice-reference/sc/source/ui/view/viewdata.cxx)
+[Temporary caption](../../vendor/libreoffice-reference/sc/source/core/data/postit.cxx)
+
+## CALC-894: A left-clipped merged comment marker still looks up the visible cell
+
+The pinned `ScOutputData::DrawNoteMarks` calls `ExtendOverlapped` in its
+first-visible-column overlap branch. It computes the merged start into local
+coordinates and still calls `GetNote` with the visible column index. A note
+stored on the off-screen anchor is therefore absent from that marker pass.
+Calc admits the marker when the canonical anchor is in the painted pane.
+[Marker paint loop](../../vendor/libreoffice-reference/sc/source/ui/view/output.cxx)
+
+## CALC-895: Marked comment visibility checks the range's first sheet during execution
+
+When a mark spans sheets, the state query for Show Comment and Hide Comment
+checks editability on each note's own sheet. The execution case finds the
+containing range and uses its start sheet for the same check. One editable
+note can enable the command, after which the first sheet's editability can
+also admit a later protected note. Calc preserves both native lookups.
+[Cell-shell state](../../vendor/libreoffice-reference/sc/source/ui/view/cellsh.cxx)
+[Cell-shell execution](../../vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx)
+
+## CALC-896: Direct and marked comment commands complete the native request differently
+
+Show Comment and Hide Comment can change a cursor caption without calling
+`Done` in the cell shell. Their marked path calls `Done` when it visits an
+editable note, including when the note already has the requested visibility.
+The whole-sheet explicit commands also leave the request open. Calc keeps
+these outcomes in the cell-shell methods and leaves outer dispatch completion
+with Sfx.
+[Cell-shell execution](../../vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx)
+
+## CALC-897: An unmatched comment ID leaves the current selection as the deletion target
+
+The pinned Delete Comment case calls `SetTabNoAndCursor` when the request
+has a nonempty comment ID. If the lookup fails, the helper leaves the sheet
+and cursor in place. The subsequent note-only deletion then uses the
+current selection. Calc preserves the original lookup and dispatch order.
+[Cell-shell request](../../vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx)
+
+## CALC-898: Typed comment edits recreate the caption and discard its visibility
+
+The pinned cell shell sends a request with a Text argument through
+`ReplaceNoteTextOperation`. The operation releases the current note and
+creates a hidden caption while carrying forward the note ID. The new note
+uses the supplied author and date or their creation defaults. Its previous
+formatting and discussion metadata are also discarded. Editing through
+`FuText` updates the existing caption. Calc preserves the different outcomes
+for typed replacement and interactive caption editing.
+[Typed replacement](../../vendor/libreoffice-reference/sc/source/ui/operation/ReplaceNoteTextOperation.cxx)
+[Caption completion](../../vendor/libreoffice-reference/sc/source/ui/drawfunc/futext3.cxx)
+
+## CALC-899: Literal validation lists skip blanks before the Allow Empty Cells check
+
+The pinned `ScStringTokenIterator` skips empty string tokens in explicit
+lists. For formula and range lists, `GetSelectionFromFormula` keeps the
+first empty value. The grid then removes empty entries if the rule
+disallows them. A literal list therefore cannot offer an empty item even
+when an equivalent reference list can. Calc preserves both paths.
+[Validation list collection](../../vendor/libreoffice-reference/sc/source/core/data/validat.cxx)
+[Grid list filter](../../vendor/libreoffice-reference/sc/source/ui/view/gridwin.cxx)
+
+## CALC-900: Validity time wraparound compares normalized operand text
+
+The pinned Validity dialog converts recognized time values to decimal strings
+and compares those strings with `compareTo` when deciding whether to swap
+the endpoints and invert Between or Not Between. This comparison also runs
+if an endpoint is a formula or the formatter leaves the input unchanged.
+Calc retains the original text comparison in the dialog result conversion.
+[Validity result handling](../../vendor/libreoffice-reference/sc/source/ui/view/cellsh2.cxx)
+
+## CALC-901: Validity compares formula-produced text with its surrounding quotes
+
+The pinned interactive validation code converts a scalar formula string
+result into display text with surrounding quotes and doubled embedded
+quotes. It then uses that representation for text length checks, list
+matching, and temporary text values in custom validation. The equivalent
+plain input reaches those checks with its original text. Calc preserves
+this distinction.
+[Input formula validity conversion](../../vendor/libreoffice-reference/sc/source/core/data/validat.cxx)
+
+## CALC-902: Detective counts covered cells toward the invalid-data limit
+
+The pinned `ScDetectiveFunc::MarkInvalid` suppresses circles for overlapped
+merged cells but still increments the count for those positions. It reports
+overflow as soon as the count reaches 1,000, including when the sheet has
+exactly 1,000 invalid positions or fewer than 1,000 visible circles. Calc
+preserves the count and the original overflow condition.
+[Detective scan](../../vendor/libreoffice-reference/sc/source/core/tool/detfunc.cxx)
+
+## CALC-903: Remove Dependents searches the current sheet for formula targets
+
+The pinned Detective inserts outgoing markers for dependent formulas on
+other sheets. Its depth search for Remove Dependents scans formulas on
+the current sheet only. A marker whose dependents are all on other
+sheets therefore survives Remove Dependents. Remove All Traces deletes
+that marker with the other drawing objects on its page. Calc preserves
+this distinction.
+[Dependent insertion and removal](../../vendor/libreoffice-reference/sc/source/core/tool/detfunc.cxx)
+
+## CALC-904: Removing a dependent range arrow can remove sibling arrows
+
+At the deepest displayed dependent level, the pinned `FindSuccLevel`
+passes the referenced range's starting cell to `DeleteArrowsAt`. This
+removes every dependent arrow starting at that cell, including one to a
+different formula. Calc uses the same drawing anchor for removal.
+[Dependent-level deletion](../../vendor/libreoffice-reference/sc/source/core/tool/detfunc.cxx)
+
+## CALC-905: Detective uses the last formula result when searching a range for errors
+
+The pinned `ScDetectiveFunc::HasError` updates its error code for every
+formula in the range in sheet, column and row order. It returns the final
+formula's error code. A successful formula after an earlier error makes
+the range behave as error-free for arrow colouring and Trace Error
+recursion. Calc preserves the last-formula rule.
+[Error lookup and drawing](../../vendor/libreoffice-reference/sc/source/core/tool/detfunc.cxx)
+
+## CALC-906: Copying the Detective operation list clears its error flag
+
+The pinned `ScDetOpList` copy constructor copies all command entries but
+sets the cached error-command flag to false. Removing entries also leaves
+the append-only flag untouched. Undo of Remove All Traces restores a
+copied list, so a later non-formula edit may skip automatic error refresh
+until another error operation is appended. Calc preserves the flag
+transitions.
+[Detective operation list](../../vendor/libreoffice-reference/sc/source/core/tool/detdata.cxx)
+[Detective undo](../../vendor/libreoffice-reference/sc/source/ui/undo/undocell.cxx)
+
+## CALC-907: Trace Error continues at local coordinates after an incoming sheet link
+
+The pinned `InsertErrorLevel` draws an incoming marker for a referenced
+error on another sheet and then recurses using only that error cell's
+column and row. The recursive search stays on the current Detective
+sheet. Calc preserves the original coordinates and sheet scope.
+[Trace Error recursion](../../vendor/libreoffice-reference/sc/source/core/tool/detfunc.cxx)
+
+## CALC-908: Detective Fill Mode can trace the old cursor on a protected sheet
+
+The pinned auditing shell first attempts to move the cursor, then runs
+the selected trace command at the current cursor. The cursor move can
+be refused by protected-cell selection options. The trace then applies
+to the original cursor. Calc preserves that ordering.
+[Auditing command](../../vendor/libreoffice-reference/sc/source/ui/view/auditsh.cxx)
+[Cursor protection](../../vendor/libreoffice-reference/sc/source/ui/view/select.cxx)
+
+## CALC-909: Cut and Paste preserves a partially intersecting reference range
+
+The pinned `ScTokenArray::AdjustReferenceOnMove` relocates a double
+reference only when the original move source contains the whole
+referenced range. Partial intersection leaves the original range
+coordinates intact, including cells that Cut has now emptied. Calc
+preserves the containment rule.
+[Formula reference move](../../vendor/libreoffice-reference/sc/source/core/tool/token.cxx)
+
+## CALC-910: Clear Cells can remove Detective drawings through the Objects checkbox
+
+The pinned drawing layer excludes note captions from Objects deletion and
+explicitly questions whether it should also exclude Detective drawings.
+The delete action currently removes those drawings when they lie in the
+selected cells. Calc preserves this behavior for the represented Detective
+arrows and validation circles and restores them with deletion Undo.
+[Drawing object deletion](../../vendor/libreoffice-reference/sc/source/core/data/drwlayer.cxx)
+
+## CALC-911: Undoing a deleted database range can leave its AutoFilter buttons absent
+
+The pinned Define Database Range dialog clears the removed range's header
+flags before replacing the database collection. Its bulk undo restores the
+database record, including its AutoFilter setting. The history entry uses
+empty individual range names, so it skips the branch that can reinstall the
+header buttons. Calc preserves this behavior.
+[Database dialog commit](../../vendor/libreoffice-reference/sc/source/ui/docshell/dbdocfun.cxx)
+[Database undo](../../vendor/libreoffice-reference/sc/source/ui/undo/undodat.cxx)
+
+## CALC-912: AutoFilter can infer a retained header using the wrong axis
+
+When replacing an anonymous database range, the pinned document shell's
+header-preservation branch compares the new range's columns with the old
+range's rows. This can retain or lose a header flag for unrelated rectangle
+coordinates. Calc preserves the native comparisons.
+[Database range discovery](../../vendor/libreoffice-reference/sc/source/ui/docshell/docsh5.cxx)
+
+## CALC-913: Declining the header still creates AutoFilter buttons
+
+The pinned AutoFilter header question invokes ApplyAutoFilter after both
+answers. A non-Yes response leaves the range without a header, even though
+the buttons are installed in the first row. The checked command state
+requires a header. Calc preserves these outcomes.
+[AutoFilter toggle](../../vendor/libreoffice-reference/sc/source/ui/view/dbfunc.cxx)
+[AutoFilter command state](../../vendor/libreoffice-reference/sc/source/core/data/documen3.cxx)
+
+## CALC-914: Standard Filter treats the localized Empty labels as reserved values
+
+The Standard Filter value editor compares the entered text with the localized
+Empty and Not Empty labels. It builds the corresponding null test whenever the
+text matches, including when a user types the literal text or selects an
+identically spelled cell value. Calc preserves this interpretation.
+[Standard Filter value handler](../../vendor/libreoffice-reference/sc/source/ui/dbgui/filtdlg.cxx)
+[Filter labels](../../vendor/libreoffice-reference/sc/inc/strings.hrc)
+
+## CALC-915: Bottom-percent filter uses an inclusive boundary one row beyond the count
+
+The native TopTenQuery code rounds the percentage count down. Bottom percent
+uses that count directly as a zero-based index and retains values less than or
+equal to the value at that index. It can retain one extra row before accounting
+for ties. Calc preserves this offset.
+[Rank threshold preparation](../../vendor/libreoffice-reference/sc/source/core/data/table3.cxx)
+
+## CALC-916: Standard Filter color selection drops the automatic color sentinel
+
+The Standard Filter color list uses an RGB-only string as its item identifier,
+including for the Automatic font and No Fill options. Its selection handler
+parses that identifier as an opaque RGB color. Picking either option can
+therefore test for opaque white instead of the original automatic color. Calc
+preserves the dialog conversion. The AutoFilter color menu passes the original
+color value directly.
+[Standard Filter color handlers](../../vendor/libreoffice-reference/sc/source/ui/dbgui/filtdlg.cxx)
+[RGB conversion](../../vendor/libreoffice-reference/tools/source/generic/color.cxx)
+
+## CALC-917: Standard Filter validates a range destination and then parses it as one cell
+
+The Standard Filter dialog validates the text before the first colon when a
+copy destination includes a range. When constructing its query item, it parses
+the complete text as an address and falls back to in-place filtering when that
+parse fails. The reference picker supplies a single cell, so it avoids this
+mismatch. Calc preserves the address handling.
+[Destination validation](../../vendor/libreoffice-reference/sc/source/ui/dbgui/foptmgr.cxx)
+[Standard Filter query output](../../vendor/libreoffice-reference/sc/source/ui/dbgui/filtdlg.cxx)
+
+## CALC-918: Copying filter results to the source origin bypasses the destination cell snapshot
+
+When the copy destination is the first source cell, QueryOperation treats the
+undo capture as an in-place query. The query descriptor still requests source
+row copying, and ScUndoQuery uses that descriptor when deciding whether to
+clear and restore destination cells. This can leave the undo action without
+the original cell contents for a same-origin copy. Calc retains the snapshot
+rule for this case.
+[Query operation capture](../../vendor/libreoffice-reference/sc/source/ui/operation/QueryOperation.cxx)
+[Query undo](../../vendor/libreoffice-reference/sc/source/ui/undo/undodat.cxx)
+
+## CALC-919: The tdf147830 test expects a filtered row beyond the fixture database range
+
+The Advanced Filter fixture stores its table as `Tabelle1.A1:Tabelle1.S28`.
+Its repeated empty rows begin immediately below that range. The pinned UI test
+nevertheless expects zero-based row 29 to be hidden. The current source's
+anonymous range extension follows contiguous data, and the Calc fixture
+projection leaves the empty rows outside the table visible. The adapted test
+preserves the assertions for the populated database rows.
+[Native fixture and test](../../vendor/libreoffice-reference/sc/qa/uitest/calc_tests6/tdf147830_advanced_filter.py)
+[Database area extension](../../vendor/libreoffice-reference/sc/source/core/tool/dbdata.cxx)
+
+## CALC-920: Unrecognized conditional color themes still install an empty format
+
+The parameterized Color Scale and Data Bar commands convert the signed theme
+index to an unsigned index and only add a rule for a matching theme. Both
+branches still call `ReplaceConditionalFormat` with the empty format and can
+replace an existing rule group on the same selection. The Icon Set command
+instead clamps the signed index. Calc retains these differences.
+[Native conditional-format dispatch](../../vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx)
+
+## CALC-921: A dismissed conditional-format overlap question can open the new format editor
+
+The overlap callback tests only for `RET_YES`. Every other response, including a
+window dismissal that delivers a non-Yes result, follows the new overlapping
+format branch. The new rule is still staged in the editor. Calc maps closing
+the question or pressing Escape to that branch.
+[Native overlap response](../../vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx)
+
+## CALC-922: Scenario write-back allocates one column past the source extent
+
+`ScTable::CopyScenarioFrom` asks for the column whose index equals the source
+column count and then copies columns strictly below that count. The extra
+allocation can request a column beyond the sheet limit when the source has
+allocated every column. Calc preserves the extra allocation within the valid
+sheet and the original content copy bound.
+[Native scenario table copy](../../vendor/libreoffice-reference/sc/source/core/data/table2.cxx)
+
+## CALC-923: Protected base sheets leave the scenario protection checkbox editable
+
+`ScNewScenarioDlg` says in a comment that the control is disabled for a
+protected base sheet, but the constructor only clears its checked state.
+Calc preserves the unchecked, editable control.
+[Native scenario dialog](../../vendor/libreoffice-reference/sc/source/ui/dbgui/scendlg.cxx)
+
+## CALC-924: Undoing scenario creation leaves the previously active scenario inactive
+
+`ScUndoMakeScenario::Undo` deletes the new sheet without restoring the active
+flags or two-way contents changed by `CopyScenario` at creation. Undo can
+therefore leave an existing scenario frame without an active label. Calc
+preserves the original scenario creation history.
+[Native scenario creation undo](../../vendor/libreoffice-reference/sc/source/ui/undo/undotab.cxx)
+
+## CALC-925: Redo of a hidden scenario can select a different visible sheet
+
+`ScUndoMakeScenario::Redo` requests the destination sheet even when ordinary
+creation hid it and left the source sheet selected. `ScTabView::SetTabNo` then
+searches forward before falling back to the previous visible sheet. Calc keeps
+that selection order.
+[Native scenario redo](../../vendor/libreoffice-reference/sc/source/ui/undo/undotab.cxx)
+[Native visible-sheet selection](../../vendor/libreoffice-reference/sc/source/ui/view/tabview3.cxx)
+
+## CALC-926: Scenario properties accept a name already used by another sheet
+
+The Edit Scenario dialog skips the uniqueness check used during creation.
+The document rejects the attempted rename, but the document shell still saves
+the new comment, color and flags. Redo repeats the same sequence. Calc retains
+this behavior.
+[Native dialog validation](../../vendor/libreoffice-reference/sc/source/ui/dbgui/scendlg.cxx)
+[Native scenario modification](../../vendor/libreoffice-reference/sc/source/ui/docshell/docsh5.cxx)
+
+## CALC-927: Scenario properties open with Copy entire sheet unchecked
+
+The edit dialog initializes Copy entire sheet to false and does not restore
+the saved CopyAll flag. Accepting the unchanged dialog can therefore clear the
+flag while the scenario sheet remains visible. Calc preserves the original
+option and visibility behavior.
+[Native scenario dialog initialization](../../vendor/libreoffice-reference/sc/source/ui/dbgui/scendlg.cxx)
+
+## CALC-928: The Navigator Delete key allows deletion of a protected scenario
+
+The context menu suppresses Delete and Properties when both the base sheet and
+the scenario are protected. The Delete key calls the same confirmation without
+checking protection. Calc preserves this keyboard behavior.
+[Native scenario window](../../vendor/libreoffice-reference/sc/source/ui/navipi/scenwnd.cxx)
+
+## CALC-929: DeleteScenario resolves a sheet name without checking scenario membership
+
+The document shell dispatch resolves the typed ScenarioName to any existing
+sheet and calls the single-sheet deletion path. The Navigator supplies only
+scenario names. Calc preserves the typed command behavior.
+[Native scenario dispatch](../../vendor/libreoffice-reference/sc/source/ui/docshell/docsh4.cxx)
+
+## CALC-930: Single-sheet deletion does not capture sheet protection and RTL for Undo
+
+The single-sheet document function stages visibility, link data, tab color and
+scenario properties. It does not stage sheet protection or RTL, although the
+multi-sheet path does and the shared undo action reads those properties. Calc
+preserves the single-sheet path for Navigator deletion.
+[Native single-sheet deletion](../../vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx)
+[Native multi-sheet deletion](../../vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx)
+[Native tab undo](../../vendor/libreoffice-reference/sc/source/ui/undo/undotab.cxx)
+
+## CALC-931: Typed sheet rename checks protection on the displayed sheet
+
+The typed Name command tests protection and group selection on the displayed
+sheet before resolving its optional one-based Index. The document function
+checks workbook editability and does not recheck protection on the indexed
+sheet. The Name property also reports its value when interactive Rename Sheet
+is disabled. Calc preserves both dispatch contracts.
+[Native rename dispatch and state](../../vendor/libreoffice-reference/sc/source/ui/view/tabvwshf.cxx)
+[Native document rename](../../vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx)
+
+## CALC-932: The Delete Sheet command can remove the last visible group while hidden sheets remain
+
+The native menu state compares the selected count with the total number of sheets
+and checks only the current number of visible sheets. All visible sheets can
+therefore be selected and deleted together when an unselected hidden tab
+remains. The view reveals a surviving sheet when it has no visible target.
+Calc preserves this state and view behavior.
+[Native deletion state and selection](../../vendor/libreoffice-reference/sc/source/ui/view/tabvwshf.cxx)
+[Native fallback tab selection](../../vendor/libreoffice-reference/sc/source/ui/view/tabview3.cxx)
+
+## CALC-933: Typed sheet removal can remove a protected tab from an editable active tab
+
+Menu admission tests protection on the displayed sheet. The typed Index path
+then selects the requested target without checking target protection, whereas
+interactive removal omits protected marked sheets. Its question uses the
+original mark count and can include the protected tabs that survive. Calc
+preserves the two native paths and restores sheet protection through vector
+deletion undo.
+[Native tab-view removal](../../vendor/libreoffice-reference/sc/source/ui/view/tabvwshf.cxx)
+[Native vector undo preparation](../../vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx)
+
+## CALC-934: The new-sheet count control admits a final group the document rejects
+
+The Insert Sheet dialog sets its upper bound to MAXTAB minus the current
+count plus one. The single-sheet method admits that final position, while
+the grouped method validates the resulting count as a tab index and requires
+one more slot. Calc retains that distinction.
+[Native count control](../../vendor/libreoffice-reference/sc/source/ui/miscdlgs/instbdlg.cxx)
+[Native single and grouped sheet insertion](../../vendor/libreoffice-reference/sc/source/core/data/document.cxx)
+
+## CALC-935: After selection can insert before the last selected sheet
+
+The After branch starts with active tab plus one and searches past the last
+selected tab for an insertion position. When the highest marked tab is the
+last sheet and a lower tab remains active, the scan has no elements. The
+insertion uses active tab plus one, which can precede a marked sheet. Calc
+preserves that position.
+[Native blank-sheet insertion placement](../../vendor/libreoffice-reference/sc/source/ui/view/tabvwshf.cxx)
+
+## CALC-936: The dialog records single sheet insertion before checking name uniqueness
+
+The Insert Sheet dialog checks the name syntax. For a syntactically valid
+single name, the tab-view handler records the name and one-based index and
+completes the request before the document attempts insertion. A duplicate
+therefore closes the dialog and reports a document error after completing
+the request. Calc preserves this order.
+[Native dialog and tab-view insertion](../../vendor/libreoffice-reference/sc/source/ui/view/tabvwshf.cxx)
+[Native document insertion error](../../vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx)

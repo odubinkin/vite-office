@@ -8,7 +8,10 @@
     "suite": "calc",
     "subsystem": "document-lifecycle",
     "capabilityIds": [
-      "CAP-f15476e9-2d48-48f8-9cc5-6c90aa523b01"
+      "CAP-f15476e9-2d48-48f8-9cc5-6c90aa523b01",
+      "CAP-57bdccc6-f201-4d90-bbc8-38f8f6c459d7",
+      "CAP-5ea6a577-35c1-44b0-a754-ecf52a03abce",
+      "CAP-5a686352-28b1-44f8-8d32-23765199439b"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -17,7 +20,10 @@
       "divergenceClass": "B",
       "evidence": [
         "apps/office/src/sc/browser/filter/xml/calc-document-encode.ts#encodeSteps",
-        "apps/office/src/sc/source/filter/xml/ods.test.ts"
+        "apps/office/src/sc/source/filter/xml/ods.test.ts",
+        "apps/office/src/sc/browser/presentation/calc-detective.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-detective-traces.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-detective-refresh.test.tsx"
       ],
       "justification": "Encodes native Calc workbook state for ODF worker transfer without changing the existing snapshot format.",
       "knownViolations": [],

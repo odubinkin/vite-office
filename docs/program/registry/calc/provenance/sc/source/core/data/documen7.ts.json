@@ -23,7 +23,8 @@
       "DeleteSelection",
       "ApplySelectionPattern",
       "CopyToDocument",
-      "StartAllListeners"
+      "StartAllListeners",
+      "CopyBlockFromClip"
     ],
     "upstreamSymbols": [
       "ScDocument::Broadcast",
@@ -49,7 +50,8 @@
       "Coordinate CopyToDocument validates native tab inputs before real range-overload forwarding,with unchanged geometry true. Content DeleteSelection now tears down intersected groups,purges real broadcasters,traverses selected populated sheets with broadcast defaulttrue,restarts needed listeners and performs source post-split dirty phases. Attribute-only selection deletion retains its original early return. No per-cell browser fill or separate snapshot model is introduced.",
       "AQF9AG adds the no-range ScDocument::StartAllListeners overload: create one StartListeningContext and call StartListeners(context,true) on every existing sheet. The range overload remains in document10 with its original separate guards.",
       "Restored original document/table/column SetString parse-and-release chain and single-cell shared-group listener teardown using the actual formatter, policies, cell values, stores and listeners. Single-line SetTextCell uses the supplied ScSetStringParam or original setTextInput defaults. Cell-value string commit/release uses SetString instead of promoting newline-bearing string variants through SetTextCell. Edit release transfers the exact object without Clone/destruction; nullable edit arguments and rejected-destination destruction follow source unique_ptr semantics. Column release forwards listening modes and content-only DeleteContent preserves text attributes. Existing unrepresented formula-group compute/stream-cache services are not replaced with fake callbacks; full native module/allocator/thread/cache QA and original multiline EditEngine generation remain unverified/incomplete. No UI save/autosave/recovery policy changes.",
-      "Multiline SetTextCell uses the document-owned editor, applies source text defaults and transfers the actual rich text object to ScTable."
+      "Multiline SetTextCell uses the document-owned editor, applies source text defaults and transfers the actual rich text object to ScTable.",
+      "Derives move semantics from clipboard cut mode and the original document pool identity."
     ],
     "omittedResponsibilities": [
       "Other document member groups remain outside the current change."
@@ -147,6 +149,14 @@
         {
           "path": "apps/office/src/sc/source/ui/docshell/impex.admission.test.ts",
           "marker": "it("
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen7.ts",
+          "marker": "CopyBlockFromClip"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-cut.test.tsx",
+          "marker": "cuts and moves a formula with a cross-sheet Detective arrow"
         }
       ],
       "upstream": [
@@ -233,6 +243,10 @@
         {
           "path": "sc/source/core/data/document.cxx",
           "marker": "ScDocument::SetTextCell"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::CopyBlockFromClip"
         }
       ]
     }

@@ -22,6 +22,8 @@ import {
   ScIconSetType,
 } from "../../../inc/colorscale";
 
+import { FormatDataBarNumber, ParseDataBarNumber, type DataBarAppearance } from "./colorformat";
+
 const grammar = FormulaGrammar.Grammar.GRAM_NATIVE;
 const Mode = ScConditionMode;
 const Stop = ScColorScaleEntryType;
@@ -113,7 +115,7 @@ export interface ConditionalRuleDraft {
   readonly style: string;
   readonly date: ScCondFormatDateType;
   readonly stops: readonly ConditionalScaleDraft[];
-  readonly dataBar?: Readonly<ScDataBarFormatData>;
+  readonly dataBar?: DataBarAppearance;
   readonly iconSetType?: ScIconSetType;
   readonly source?: ScAddress;
   readonly type?: ScFormatEntryType;
@@ -196,7 +198,18 @@ export function ReadConditionalRule(
     return {
       ...NewConditionalRule("databar", ""),
       dataBar,
-      stops: [readStop(dataBar.mpLowerLimit), readStop(dataBar.mpUpperLimit)],
+      stops: [dataBar.mpLowerLimit, dataBar.mpUpperLimit].map(
+        /** Uses the workbook format for the native data bar input line. @param threshold - Stored threshold. @returns Editable threshold. */ (
+          threshold,
+        ) => {
+          const stop = readStop(threshold);
+          if (stop.type === Stop.FORMULA) return stop;
+          return {
+            ...stop,
+            value: stop.type <= Stop.MAX ? "" : FormatDataBarNumber(document, threshold.GetValue()),
+          };
+        },
+      ),
     };
   }
   if (entry instanceof ScIconSetFormat)
@@ -275,13 +288,24 @@ export function CreateConditionalRule(
   if (draft.kind === "databar") {
     const [lower, upper] = draft.stops;
     if (!lower || !upper) throw new Error("A data bar needs two thresholds.");
-    const data = draft.dataBar?.Clone(doc) ?? new ScDataBarFormatData();
-    if (!draft.dataBar) data.maPositiveColor = new Color(0x2a6099);
+    const data = new ScDataBarFormatData();
+    const appearance = draft.dataBar;
+    if (appearance) {
+      data.maPositiveColor.assign(appearance.maPositiveColor);
+      data.mxNegativeColor = appearance.mxNegativeColor && new Color(appearance.mxNegativeColor);
+      data.maAxisColor.assign(appearance.maAxisColor);
+      data.mbGradient = appearance.mbGradient;
+      data.mbNeg = appearance.mbNeg;
+      data.meAxisPosition = appearance.meAxisPosition;
+      data.mnMinLength = appearance.mnMinLength;
+      data.mnMaxLength = appearance.mnMaxLength;
+      data.mbOnlyBar = appearance.mbOnlyBar;
+    } else data.maPositiveColor = new Color(0x2a6099);
     try {
       data.mpLowerLimit.Dispose();
-      data.mpLowerLimit = createStop(lower, doc, origin);
+      data.mpLowerLimit = createStop(lower, doc, origin, ParseDataBarNumber(doc, lower.value));
       data.mpUpperLimit.Dispose();
-      data.mpUpperLimit = createStop(upper, doc, origin);
+      data.mpUpperLimit = createStop(upper, doc, origin, ParseDataBarNumber(doc, upper.value));
       const entry = new ScDataBarFormat(doc);
       entry.SetDataBarData(data);
       return entry;

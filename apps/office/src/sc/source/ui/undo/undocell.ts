@@ -9,7 +9,11 @@ import {
   SetAllRangeNames,
 } from "../../core/data/document10.rangenames";
 import type { ScRangeName } from "../../core/tool/rangenam";
-import { SfxUndoAction } from "../../../../svl/source/undo/undo";
+import { ScSimpleUndo } from "./undobase";
+import type { ScTable } from "../../../inc/table";
+import { ScDetOpList, type ScDetOpData } from "../../core/tool/detdata";
+import type { ScDetectiveSnapshot } from "../../core/data/drwlayer";
+import type { ScPostIt } from "../../../inc/postit";
 import type { ScDocShell } from "../docshell/docsh";
 import { ScAddress, ScRange } from "../../../inc/address";
 import type { ScFormulaCell } from "../../../inc/formulacell";
@@ -18,7 +22,7 @@ import { CellType } from "../../../inc/global";
 import { ATTR_VALUE_FORMAT } from "../../../inc/scitems";
 import { OUString, type OUStringConstReference } from "../../../../sal/inc/rtl/ustring";
 /** Original typed cell action over actual native values and the owning document shell. */
-export class ScUndoSetCell extends SfxUndoAction<ScDocShell> {
+export class ScUndoSetCell extends ScSimpleUndo {
   private readonly maPos: ScAddress;
   private readonly maOldValue: ScCellValue;
   private readonly maNewValue: ScCellValue;
@@ -43,11 +47,11 @@ export class ScUndoSetCell extends SfxUndoAction<ScDocShell> {
     this.SetValue(this.maNewValue);
   }
   /** Bridges existing shared contextual dispatch to native Undo. @returns Nothing. */
-  override UndoWithContext(): void {
+  protected override UndoAction(): void {
     this.Undo();
   }
   /** Bridges existing shared contextual dispatch to native Redo. @returns Nothing. */
-  override RedoWithContext(): void {
+  protected override RedoAction(): void {
     this.Redo();
   }
   /** Native cell-content restoration;literal text uses the current plain kernel setter without format changes. @param rVal - Stored value. @returns Nothing. */
@@ -84,7 +88,7 @@ export class ScUndoSetCell extends SfxUndoAction<ScDocShell> {
 }
 
 /** Original normal-string history owns the prior cell, direct format and redo input. */
-export class ScUndoEnterData extends SfxUndoAction<ScDocShell> {
+export class ScUndoEnterData extends ScSimpleUndo {
   private readonly position: ScAddress;
   private readonly source: OUString;
   private readonly oldValue: ScCellValue;
@@ -111,7 +115,7 @@ export class ScUndoEnterData extends SfxUndoAction<ScDocShell> {
   }
 
   /** Restores a copied native value and puts back the original direct format state. @returns Nothing. */
-  override UndoWithContext(): void {
+  protected override UndoAction(): void {
     const doc = this.shell.GetDocument();
     const value = new ScCellValue(this.oldValue);
     try {
@@ -137,7 +141,7 @@ export class ScUndoEnterData extends SfxUndoAction<ScDocShell> {
   }
 
   /** Redoes normal entry through the source document recognizer. @returns Nothing. */
-  override RedoWithContext(): void {
+  protected override RedoAction(): void {
     this.shell.GetDocument().SetString(this.position, this.source);
     this.adjustRowHeight();
   }
@@ -165,7 +169,7 @@ export class ScUndoEnterData extends SfxUndoAction<ScDocShell> {
 }
 
 /** Original cursor action retains complete canonical old/new patterns and the repeat delta. */
-export class ScUndoCursorAttr extends SfxUndoAction<ScDocShell> {
+export class ScUndoCursorAttr extends ScSimpleUndo {
   private readonly aOldPattern: CellAttributeHolder;
   private readonly aNewPattern: CellAttributeHolder;
   private readonly aApplyPattern: CellAttributeHolder;
@@ -200,11 +204,11 @@ export class ScUndoCursorAttr extends SfxUndoAction<ScDocShell> {
     }
   }
   /** Restores actual old attributes. @returns Nothing. */
-  override UndoWithContext(): void {
+  protected override UndoAction(): void {
     this.DoChange(this.aOldPattern);
   }
   /** Restores actual new attributes rather than remerging a delta. @returns Nothing. */
-  override RedoWithContext(): void {
+  protected override RedoAction(): void {
     this.DoChange(this.aNewPattern);
   }
   /** Original cursor attribute English resource. @returns Label. */
@@ -224,7 +228,7 @@ export class ScUndoCursorAttr extends SfxUndoAction<ScDocShell> {
 }
 
 /** Native single-break history action; the browser restores the source cursor through the affected range. */
-export class ScUndoPageBreak extends SfxUndoAction<ScDocShell> {
+export class ScUndoPageBreak extends ScSimpleUndo {
   private readonly position: ScAddress;
 
   /** Retains the native cursor and axis for both replay directions. @param position - Break cursor. @param columns - Column axis. @param insert - Whether the original action inserted. @returns Action. */
@@ -237,11 +241,11 @@ export class ScUndoPageBreak extends SfxUndoAction<ScDocShell> {
     this.position = new ScAddress(position);
   }
   /** Restores the original manual flag. @param shell - Actual document shell. @returns Nothing. */
-  override UndoWithContext(shell: ScDocShell): void {
+  protected override UndoAction(shell: ScDocShell): void {
     this.DoChange(shell, !this.insert);
   }
   /** Reapplies the original manual flag. @param shell - Actual document shell. @returns Nothing. */
-  override RedoWithContext(shell: ScDocShell): void {
+  protected override RedoAction(shell: ScDocShell): void {
     this.DoChange(shell, this.insert);
   }
   /** Replays the document action without allocating a second undo record. @param shell - Actual document shell. @param insert - Replay direction. @returns Nothing. */
@@ -262,7 +266,7 @@ export class ScUndoPageBreak extends SfxUndoAction<ScDocShell> {
 }
 
 /** Native history for one range-name scope. */
-export class ScUndoRangeNames extends SfxUndoAction<ScDocShell> {
+export class ScUndoRangeNames extends ScSimpleUndo {
   /** Owns both scope snapshots. @param oldNames - Original definitions. @param newNames - New definitions. @param scope - Sheet index or -1. @returns Action. */
   constructor(
     private readonly oldNames: ScRangeName,
@@ -285,12 +289,12 @@ export class ScUndoRangeNames extends SfxUndoAction<ScDocShell> {
   }
 
   /** Restores the old names. @param shell - Workbook. @returns Nothing. */
-  override UndoWithContext(shell: ScDocShell): void {
+  protected override UndoAction(shell: ScDocShell): void {
     this.DoChange(shell, this.oldNames);
   }
 
   /** Reinstates the new names. @param shell - Workbook. @returns Nothing. */
-  override RedoWithContext(shell: ScDocShell): void {
+  protected override RedoAction(shell: ScDocShell): void {
     this.DoChange(shell, this.newNames);
   }
 
@@ -303,5 +307,129 @@ export class ScUndoRangeNames extends SfxUndoAction<ScDocShell> {
   /** Returns the native edit-names label. @returns Caption. */
   override GetComment(): string {
     return "Edit range names";
+  }
+}
+
+/** Original history action for visibility of an existing comment caption. */
+export class ScUndoShowHideNote extends ScSimpleUndo {
+  private readonly maPos: ScAddress;
+
+  /** Captures the address and command direction. @param position - Native note address. @param shown - New visibility. @returns History action. */
+  constructor(
+    position: ScAddress,
+    private readonly shown: boolean,
+  ) {
+    super();
+    this.maPos = new ScAddress(position);
+  }
+
+  /** Restores the previous visibility. @param shell - Document owner. @returns Nothing. */
+  protected override UndoAction(shell: ScDocShell): void {
+    this.Change(shell, !this.shown);
+  }
+
+  /** Reapplies the requested visibility. @param shell - Document owner. @returns Nothing. */
+  protected override RedoAction(shell: ScDocShell): void {
+    this.Change(shell, this.shown);
+  }
+
+  /** Replays the visibility and invalidates the serialized sheet. @param shell - Document owner. @param shown - Desired visibility. @returns Nothing. */
+  private Change(shell: ScDocShell, shown: boolean): void {
+    const doc = shell.GetDocument();
+    doc.GetNote(this.maPos)?.ShowCaption(this.maPos, shown);
+    doc.FetchTable(this.maPos.Tab())?.SetStreamValid(false);
+  }
+
+  /** Returns the original undo caption. @returns Caption. */
+  override GetComment(): string {
+    return this.shown ? "Show Comment" : "Hide Comment";
+  }
+}
+
+/** Original reversible insertion, removal and replacement of a cell note. */
+export class ScUndoReplaceNote extends ScSimpleUndo {
+  private readonly position: ScAddress;
+
+  /** Takes independent snapshots of both note states. @param position - Note position. @param before - Original note. @param after - Replacement note. @returns History action. */
+  constructor(
+    position: ScAddress,
+    private readonly before: ScPostIt | null,
+    private readonly after: ScPostIt | null,
+  ) {
+    super();
+    this.position = new ScAddress(position);
+  }
+
+  /** Restores the original note. @param shell - Owner. @returns Nothing. */
+  protected override UndoAction(shell: ScDocShell): void {
+    this.Apply(shell, this.before);
+  }
+
+  /** Restores the replacement note. @param shell - Owner. @returns Nothing. */
+  protected override RedoAction(shell: ScDocShell): void {
+    this.Apply(shell, this.after);
+  }
+
+  /** Installs a clone in the live document and invalidates the addressed sheet. @param shell - Owner. @param note - Snapshot. @returns Nothing. */
+  private Apply(shell: ScDocShell, note: ScPostIt | null): void {
+    const doc = shell.GetDocument();
+    doc.SetNote(this.position, note?.Clone() ?? null);
+    doc.FetchTable(this.position.Tab())?.SetStreamValid(false);
+  }
+
+  /** Returns the native history caption. @returns Caption. */
+  override GetComment(): string {
+    return this.after ? (this.before ? "Edit Comment" : "Insert Comment") : "Delete Comment";
+  }
+
+  /** Releases the two independently owned snapshots. @returns Nothing. */
+  override Dispose(): void {
+    this.before?.Dispose();
+    this.after?.Dispose();
+  }
+}
+
+/** Records the native drawing action for represented Detective objects. */
+export class ScUndoDetective extends ScSimpleUndo {
+  /** Stores the drawing snapshots and original history text. @param table - Sheet. @param before - Previous objects. @param after - Replacement objects. @param comment - Undo caption. @param operation - Recorded trace command. @param cleared - Previous list when clearing all traces. @returns Undo action. */
+  constructor(
+    private readonly table: ScTable,
+    private readonly before: ScDetectiveSnapshot,
+    private readonly after: ScDetectiveSnapshot,
+    private readonly comment: string,
+    private readonly operation?: ScDetOpData,
+    private readonly cleared?: ScDetOpList,
+  ) {
+    super();
+  }
+
+  /** Restores the old sheet drawings and undoable Detective commands. @param shell - Active document shell. @returns Nothing. */
+  protected override UndoAction(shell: ScDocShell): void {
+    this.table.drawPage.RestoreDetective(this.before);
+    this.table.SetStreamValid(false);
+    const doc = shell.GetDocument();
+    const list = doc.GetDetOpList();
+    if (this.cleared) doc.SetDetOpList(new ScDetOpList(this.cleared));
+    const last = list?.GetDataVector().at(-1);
+    if (
+      this.operation &&
+      last?.GetOperation() === this.operation.GetOperation() &&
+      last.GetPos().equals(this.operation.GetPos())
+    )
+      list?.RemoveLast();
+  }
+
+  /** Replays the original drawing action and command history. @param shell - Active document shell. @returns Nothing. */
+  protected override RedoAction(shell: ScDocShell): void {
+    this.table.drawPage.RestoreDetective(this.after);
+    this.table.SetStreamValid(false);
+    const doc = shell.GetDocument();
+    if (this.operation) doc.AddDetectiveOperation(this.operation);
+    if (this.cleared) doc.ClearDetectiveOperations();
+  }
+
+  /** Supplies the original action caption. @returns Undo comment. */
+  override GetComment(): string {
+    return this.comment;
   }
 }

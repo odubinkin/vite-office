@@ -15,8 +15,8 @@ import { ScMarkType } from "../inc/viewdata";
 export const calcCellClipboardFlags = (InsertDeleteFlags.CONTENTS |
   InsertDeleteFlags.ATTRIB) as InsertDeleteFlags;
 
-/** Captures the source cells without moving the cursor or changing the live sheet. @param view - Active view. @returns Owned clipboard document, or no supported selection. */
-export function CopyToClipSingleRange(view: ScViewData): ScDocument | undefined {
+/** Captures the source cells without moving the cursor or changing the live sheet. @param view - Active view. @param cut - Original cut mode. @returns Owned clipboard document, or no supported selection. */
+export function CopyToClipSingleRange(view: ScViewData, cut = false): ScDocument | undefined {
   const range = new ScRange();
   if (view.GetSimpleArea(range) !== ScMarkType.SC_MARK_SIMPLE) return undefined;
   const doc = view.GetDocument();
@@ -47,7 +47,7 @@ export function CopyToClipSingleRange(view: ScViewData): ScDocument | undefined 
     }
     doc.CopyToDocument(range, calcCellClipboardFlags, false, clip);
     if (doc.IsTabProtected(tab)) clip.FetchTable(tab)?.RemoveProtected(range);
-    clip.SetClipArea(range);
+    clip.SetClipArea(range, cut);
     return clip;
   } catch (error) {
     clip.Dispose();

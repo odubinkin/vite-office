@@ -1,4 +1,21 @@
 /** @fileoverview Original view-option slots from scalc.sdi/tabvwsh.sdi,sc.hrc and solar.hrc;browser dispatch retains native request/state owners. */
+import { ScAddress } from "../inc/address";
+import {
+  ExecuteNoteVisibility,
+  ExecuteEditNote,
+  GetEditNoteState,
+  ExecuteDeleteNotes,
+  GetDeleteNotesState,
+  GetNoteVisibilityState,
+  GetToggleNotesState,
+  ToggleNotes,
+  type ScNoteVisibility,
+} from "../source/ui/view/cellsh1";
+import type { ScModule } from "../inc/scmod";
+import type { ScDocShell } from "../source/ui/docshell/docsh";
+import type { ScTabViewShell } from "../source/ui/inc/tabvwsh";
+import { TestHintWindow } from "../source/ui/view/tabview3";
+import type { ScViewData } from "../source/ui/inc/viewdata";
 import { createCalcNumberFormatSlots } from "./formatsh.numformat";
 import type { SfxSlotState } from "../../sfx2/source/control/bindings";
 import type { SfxRequest } from "../../sfx2/source/control/request";
@@ -17,6 +34,44 @@ export const calcViewCommands = [
   },
   { id: ".uno:ToggleSheetGrid", slotId: 25018, label: "View Grid Lines", option: "grid" },
 ] as const;
+/** Original SID_TOGGLE_NOTES at SID_SVX_START + 1098. */
+export const calcToggleNotesCommand = {
+  id: ".uno:ShowAnnotations",
+  slotId: 11098,
+  label: "Show Comments",
+} as const;
+/** Original note slots at SID_NEW_SLOTS (26571) plus the offsets in sc.hrc. */
+export const calcNoteVisibilityCommands = [
+  { id: ".uno:NoteVisible", slotId: 26630, label: "Show Comment", kind: "cursor" },
+  { id: ".uno:ShowNote", slotId: 26671, label: "Show Comment", kind: "show" },
+  { id: ".uno:HideNote", slotId: 26672, label: "Hide Comment", kind: "hide" },
+  { id: ".uno:ShowAllNotes", slotId: 26673, label: "Show All Comments", kind: "showAll" },
+  { id: ".uno:HideAllNotes", slotId: 26674, label: "Hide All Comments", kind: "hideAll" },
+] as const satisfies readonly {
+  id: string;
+  slotId: number;
+  label: string;
+  kind: ScNoteVisibility;
+}[];
+
+/** Original SID_DELETE_NOTE and FID_DELETE_ALL_NOTES IDs. */
+export const calcNoteDeleteCommands = [
+  { id: ".uno:DeleteNote", slotId: 26491, label: "Delete Comment", all: false },
+  { id: ".uno:DeleteAllNotes", slotId: 26675, label: "Delete All Comments", all: true },
+] as const;
+
+/** Original SID_INSERT_POSTIT and SID_EDIT_POSTIT at SID_SVX_START plus offsets. */
+export const calcNoteEditCommands = [
+  { id: ".uno:InsertAnnotation", slotId: 11101, label: "Comment", edit: false, shortcuts: [] },
+  {
+    id: ".uno:EditAnnotation",
+    slotId: 11158,
+    label: "Edit Comment",
+    edit: true,
+    shortcuts: ["Ctrl+Alt+C", "Meta+Alt+C"],
+  },
+] as const;
+
 export const SID_STYLE_APPLY = 5552;
 /** Cell format and selection slots at SID_NEW_SLOTS + 105 and +106. */
 export const SID_SCATTR_CELLPROTECTION = 26676;
@@ -62,6 +117,15 @@ export const FN_PRINT_ENTIRE_SHEET = 21163;
 
 /** Active view contract;the core owns all persistent values. */
 export interface CalcViewCommandTarget {
+  readonly shell: ScDocShell;
+  readonly scModule: ScModule;
+  readonly viewData: ScViewData;
+  GetViewShell(): ScTabViewShell;
+  SyncSheetView(): void;
+  Commit(): boolean;
+  ReportDetectiveOverflow(): void;
+  SetAuditShell(active: boolean): void;
+  ExecuteDetectiveAuto(request: SfxRequest): void;
   GetCellStyleState(): SfxSlotState;
   GetNumFormatState(slot: number): SfxSlotState;
   ExecuteNumFormat(request: SfxRequest): boolean;
@@ -95,6 +159,182 @@ export function createCalcViewSlots(): SfxSlotDefinition<CalcViewCommandTarget>[
   );
   return [
     ...viewOptions,
+    {
+      commandUrl: calcToggleNotesCommand.id,
+      slotId: calcToggleNotesCommand.slotId,
+      label: calcToggleNotesCommand.label,
+      /** Queries the selected sheets' actual note captions. @param target - Active view. @returns Sfx state. */
+      getState: (target) => GetToggleNotesState(target.viewData),
+      /** Toggles the actual captions in one native operation. @param target - Active view. @param request - Native request. @returns Nothing. */
+      execute: (target, request) => {
+        ToggleNotes(target.viewData, target.shell, request);
+        target.SyncSheetView();
+      },
+    },
+    ...calcNoteVisibilityCommands.map<SfxSlotDefinition<CalcViewCommandTarget>>(
+      /** Maps the source note command to the live cell-shell owner. @param command - Native slot metadata. @returns Bound Sfx slot. */
+      (command) => ({
+        commandUrl: command.id,
+        slotId: command.slotId,
+        label: command.label,
+        /** Reads the source state. @param target - Active view. @returns Slot state. */
+        getState: (target) => GetNoteVisibilityState(target.viewData, command.kind),
+        /** Dispatches the original request and updates the browser view. @param target - Active view. @param request - Sfx request. @returns Nothing. */
+        execute: (target, request) => {
+          ExecuteNoteVisibility(target.viewData, target.shell, request, command.kind);
+          target.SyncSheetView();
+        },
+      }),
+    ),
+    ...calcNoteDeleteCommands.map<SfxSlotDefinition<CalcViewCommandTarget>>(
+      /** Registers one native deletion slot. @param command - Slot descriptor. @returns Bound command. */
+      (command) => ({
+        commandUrl: command.id,
+        slotId: command.slotId,
+        label: command.label,
+        /** Reads the source eligibility. @param target - Active Calc view. @returns Native state. */
+        getState: (target) => GetDeleteNotesState(target.viewData, command.all),
+        /** Executes native note deletion and publishes the updated grid. @param target - Active Calc view. @param request - Original request. @returns Nothing. */
+        execute: (target, request) => {
+          ExecuteDeleteNotes(target.GetViewShell(), target.shell, request, command.all);
+          target.SyncSheetView();
+        },
+      }),
+    ),
+    ...calcNoteEditCommands.map<SfxSlotDefinition<CalcViewCommandTarget>>(
+      /** Maps one existing Calc comment resource to the native request. @param command - Slot descriptor. @returns Bound command. */
+      (command) => ({
+        commandUrl: command.id,
+        slotId: command.slotId,
+        label: command.label,
+        shortcuts: command.shortcuts,
+        /** Queries cursor editability and whether it already has a note. @param target - Active view. @returns Native state. */
+        getState: (target) => GetEditNoteState(target.viewData, command.edit),
+        /** Completes current grid input and dispatches the caption command. @param target - Active view. @param request - Source request. @returns Nothing. */
+        execute: (target, request) => {
+          if (!target.Commit()) {
+            request.Ignore();
+            return;
+          }
+          ExecuteEditNote(target.GetViewShell(), target.shell, request);
+          target.SyncSheetView();
+        },
+      }),
+    ),
+    {
+      commandUrl: ".uno:DataSelect",
+      slotId: 26610,
+      label: "Selection List",
+      shortcuts: ["Alt+DOWN"],
+      /** Reads whether the active cell provides a native validation list. @param target - Calc view. @returns Sfx command state. */
+      getState: (target) => ({
+        enabled: TestHintWindow(target.viewData)?.rule.HasSelectionList() ?? false,
+      }),
+      /** Opens the native list on the current validated cell. @param target - Calc view. @returns Nothing. */
+      execute: (target) => {
+        const validation = TestHintWindow(target.viewData);
+        if (validation) target.GetViewShell().dataSelect.Open(target.viewData, validation.pos);
+      },
+    },
+    {
+      commandUrl: ".uno:ShowInvalid",
+      slotId: 26482,
+      label: "Mark Invalid Data",
+      /** Scans the actual active sheet for invalid cells. @param target - Active view. @param request - Native slot. @returns Nothing. */
+      execute: (target, request) => {
+        if (!target.Commit()) return;
+        if (target.shell.GetDocFunc().DetectiveMarkInvalid(target.viewData.CurrentTabForData()))
+          target.ReportDetectiveOverflow();
+        request.Done();
+      },
+    },
+    {
+      commandUrl: ".uno:ClearArrows",
+      slotId: 26474,
+      label: "Remove All Traces",
+      /** Clears the current sheet's Detective objects. @param target - Active view. @param request - Native slot. @returns Nothing. */
+      execute: (target, request) => {
+        if (!target.Commit()) return;
+        target.shell.GetDocFunc().DetectiveDelAll(target.viewData.CurrentTabForData());
+        request.Done();
+      },
+    },
+    ...(
+      [
+        [".uno:ShowPrecedents", 26469, "Trace Precedents", "precedents", false, ["Shift+F9"]],
+        [".uno:ClearArrowPrecedents", 26470, "Remove Precedents", "precedents", true, []],
+        [".uno:ShowDependents", 26471, "Trace Dependents", "dependents", false, ["Shift+F5"]],
+        [".uno:ClearArrowDependents", 26472, "Remove Dependents", "dependents", true, []],
+      ] as const
+    ).map<SfxSlotDefinition<CalcViewCommandTarget>>(
+      /** Binds the original four trace commands. @param slot - Native slot data. @returns View command. */
+      ([commandUrl, slotId, label, direction, deleting, shortcuts]) => ({
+        commandUrl,
+        slotId,
+        label,
+        shortcuts,
+        /** Applies the corresponding trace level at the original cursor. @param target - View. @param request - Native slot. @returns Nothing. */
+        execute: (target, request) => {
+          if (!target.Commit()) return;
+          const data = target.viewData;
+          const position = new ScAddress(data.GetCurX(), data.GetCurY(), data.CurrentTabForData());
+          target.shell.GetDocFunc().DetectiveTrace(position, direction, deleting);
+          request.Done();
+        },
+      }),
+    ),
+    {
+      commandUrl: ".uno:ShowErrors",
+      slotId: 26473,
+      label: "Trace Error",
+      /** Traces the formula error at the cursor. @param target - Active view. @param request - Native slot. @returns Nothing. */
+      execute: (target, request) => {
+        if (!target.Commit()) return;
+        const data = target.viewData;
+        target.shell
+          .GetDocFunc()
+          .DetectiveAddError(
+            new ScAddress(data.GetCurX(), data.GetCurY(), data.CurrentTabForData()),
+          );
+        request.Done();
+      },
+    },
+    {
+      commandUrl: ".uno:RefreshArrows",
+      slotId: 26483,
+      label: "Refresh Traces",
+      /** Enables refresh when the document has recorded commands. @param target - Active view. @returns Native command state. */
+      getState: (target) => ({
+        enabled: Boolean(target.shell.GetDocument().GetDetOpList()?.Count()),
+      }),
+      /** Replays the document's Detective commands. @param target - Active view. @param request - Native slot. @returns Nothing. */
+      execute: (target, request) => {
+        if (!target.Commit()) return;
+        target.shell.GetDocFunc().DetectiveRefresh();
+        request.Done();
+      },
+    },
+    {
+      commandUrl: ".uno:AutoRefreshArrows",
+      slotId: 26484,
+      label: "AutoRefresh Traces",
+      /** Reads the application option's native checked state. @param target - Active view. @returns Native command state. */
+      getState: (target) => ({
+        enabled: true,
+        checked: target.scModule.GetAppOptions().GetDetectiveAuto(),
+      }),
+      /** Changes the application preference without an edit. @param target - Active view. @param request - Native slot. @returns Nothing. */
+      execute: (target, request) => target.ExecuteDetectiveAuto(request),
+    },
+    {
+      commandUrl: ".uno:AuditingFillMode",
+      slotId: 26475,
+      label: "Fill Mode",
+      /** Queries the current native subshell. @param target - Active view. @returns Checked state. */
+      getState: (target) => ({ enabled: true, checked: target.GetViewShell().IsAuditShell() }),
+      /** Switches the native auditing subshell. @param target - Active view. @returns Nothing. */
+      execute: (target) => target.SetAuditShell(!target.GetViewShell().IsAuditShell()),
+    },
     ...createCalcNumberFormatSlots(),
     {
       commandUrl: ".uno:StyleApply",

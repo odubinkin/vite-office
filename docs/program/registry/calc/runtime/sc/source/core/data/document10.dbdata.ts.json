@@ -1,0 +1,36 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/core/data/document10.dbdata.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "database-ranges",
+    "capabilityIds": [
+      "CAP-5912e34e-3c31-4e59-97ac-8be9d7cf0d56"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/core/data/document10.dbdata.ts",
+        "apps/office/src/sc/browser/presentation/calc-database-range.test.tsx"
+      ],
+      "justification": "Checks the original database and bad-name token set, then rebinds their formulas and listeners around the collection replacement.",
+      "knownViolations": [],
+      "localSymbols": [
+        "PreprocessDBDataUpdate",
+        "SetDBCollection"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/core/data/document10.cxx",
+      "upstreamSymbols": [
+        "ScDocument::PreprocessDBDataUpdate",
+        "ScDocument::CompileHybridFormula"
+      ]
+    }
+  }
+}

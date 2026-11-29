@@ -1,0 +1,45 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/data/attarray.visible.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/data/attarray.visible.ts",
+          "marker": "GetFirstVisibleAttr"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-delete.test.tsx",
+          "marker": "confirms visible formatting, skips protected marked sheets and accepts the typed protected target"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/attarray.cxx",
+          "marker": "ScAttrArray::GetFirstVisibleAttr"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sc/source/core/data/attarray.cxx",
+    "upstreamSymbols": [
+      "ScAttrArray::GetFirstVisibleAttr"
+    ],
+    "localSymbols": [
+      "GetFirstVisibleAttr"
+    ],
+    "preservedResponsibilities": [
+      "Scans native attribute runs with the leading visible-run skip semantics."
+    ],
+    "omittedResponsibilities": [
+      "This source partition covers grouped sheet deletion within the existing browser document model."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/core/data/attarray.visible.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Splits the original large native translation unit by responsibility so the TypeScript implementation preserves ownership and stays within independent review and source size limits."
+    }
+  }
+}

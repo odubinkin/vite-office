@@ -1,0 +1,60 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/view/cellsh1.condformat.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/view/cellsh1.condformat.ts",
+          "marker": "CreateConditionalPreset"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/cellsh1.condformat.ts",
+          "marker": "HasConditionalPreset"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-conditional-format.test.tsx",
+          "marker": "applies native signed IconSet arguments for scales, bars and icons"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "ScCellShell::ExecuteEdit"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "aScaleThemes"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "aDatabarThemes"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sc/source/ui/view/cellsh1.cxx",
+    "upstreamSymbols": [
+      "ScCellShell::ExecuteEdit",
+      "aScaleThemes",
+      "aDatabarThemes"
+    ],
+    "localSymbols": [
+      "CreateConditionalPreset",
+      "HasConditionalPreset"
+    ],
+    "preservedResponsibilities": [
+      "Constructs native conditional format presets with original signed selection behavior, theme colors and thresholds."
+    ],
+    "omittedResponsibilities": [
+      "The original cell shell aggregates many additional editing commands; this file owns only conditional-format preset construction."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/ui/view/cellsh1.condformat.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Splits the original large native translation unit by responsibility so the TypeScript implementation preserves ownership and stays within independent review and source size limits."
+    }
+  }
+}

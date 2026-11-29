@@ -1,0 +1,75 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/docshell/docsh5.scenario.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docsh5.scenario.ts",
+          "marker": "UseScenario"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "dispatches the native scenario name and rejects protected base cells"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docsh5.scenario.ts",
+          "marker": "MakeScenario"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "ports the two native Scenario Manager interactions for B1:B4"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docsh5.scenario.ts",
+          "marker": "ModifyScenario"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "edits scenario properties through the Navigator and preserves native name collision behavior"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docsh5.cxx",
+          "marker": "ScDocShell::UseScenario"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docsh5.cxx",
+          "marker": "ScDocShell::MakeScenario"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docsh5.cxx",
+          "marker": "ScDocShell::ModifyScenario"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sc/source/ui/docshell/docsh5.cxx",
+    "upstreamSymbols": [
+      "ScDocShell::UseScenario",
+      "ScDocShell::MakeScenario",
+      "ScDocShell::ModifyScenario"
+    ],
+    "localSymbols": [
+      "UseScenario",
+      "MakeScenario",
+      "ModifyScenario"
+    ],
+    "preservedResponsibilities": [
+      "Resolves the case-sensitive scenario name, checks cell protection, and owns history and document modification.",
+      "Owns scenario sheet creation, selection scope, flags, initial active state and undo registration.",
+      "Modifies scenario metadata and records the attempted rename as a native undo operation."
+    ],
+    "omittedResponsibilities": [
+      "Other native owners are outside this source partition; browser drawing and original scenario creation are handled separately."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/ui/docshell/docsh5.scenario.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Splits the original large native translation unit by responsibility so the TypeScript implementation preserves ownership and stays within independent review and source size limits."
+    }
+  }
+}

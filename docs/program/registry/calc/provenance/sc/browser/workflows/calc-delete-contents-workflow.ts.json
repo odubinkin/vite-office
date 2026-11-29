@@ -1,0 +1,33 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/workflows/calc-delete-contents-workflow.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-delete-contents-workflow.ts",
+          "marker": "CalcDeleteContentsWorkflow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-delete-contents-workflow.ts",
+          "marker": "createCalcDeleteContentsSlots"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-clear-contents.test.tsx",
+          "marker": "routes context menu formatting, typed Flags and the direct Delete key"
+        }
+      ]
+    },
+    "status": "local-only",
+    "rationale": "Registers the original cell deletion slots and opens the Calc modal while accepting a response only for the still owning view and selection.",
+    "responsibilities": [
+      "Registers the original cell deletion slots and opens the Calc modal while accepting a response only for the still owning view and selection."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Registers the original cell deletion slots and opens the Calc modal while accepting a response only for the still owning view and selection."
+    }
+  }
+}

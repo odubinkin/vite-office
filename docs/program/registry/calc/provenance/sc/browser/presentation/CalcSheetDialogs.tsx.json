@@ -7,7 +7,19 @@
     "localPath": "apps/office/src/sc/browser/presentation/CalcSheetDialogs.tsx",
     "rationale": "Hosts the existing Calc sheet dialog presenters within the browser workspace and forwards their native Sfx responses.",
     "responsibilities": [
-      "Mounts existing Calc sheet modal presenters for active Sfx dialog requests."
+      "Mounts existing Calc sheet modal presenters for active Sfx dialog requests.",
+      "Connects validity to the active dialog and worksheet reference owner.",
+      "Routes the active clear request to the shared Calc sheet modal host and completes the corresponding native dialog controller.",
+      "Mounts the modeless Define child and Select modal at the active Calc sheet frame and reference gesture owner.",
+      "Mounts the AutoFilter header prompt in the frame that hosts original Calc sheet dialogs and filters.",
+      "Mounts the modeless Standard Filter child in the existing active Calc sheet presentation host.",
+      "Passes the shared browser reference selection surface to the modeless Standard Filter child.",
+      "Binds the native overlap request and manager to their independent response views.",
+      "Hosts the scenario dialogs in the existing sheet modal boundary.",
+      "Hosts the native deletion question through the existing sheet modal channel.",
+      "Hosts native rename input and warning in the current sheet modal region.",
+      "Presents the native sheet deletion confirmation in the existing worksheet modal owner.",
+      "Presents native new-sheet settings and the append string request under the existing worksheet modal owner."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -22,6 +34,58 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-print-areas.test.tsx",
           "marker": "ports the upstream Define"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-validity-dialog.test.tsx",
+          "marker": "creates literal validation for the marked cells and retains its messages through Undo and ODS"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-clear-contents.test.tsx",
+          "marker": "clears all from the Sheet menu and restores notes and drawing objects with the cells"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-database-range.test.tsx",
+          "marker": "picks a range in the modeless dialog and rejects invalid input without committing"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "keeps the native non-Yes header outcome on an all-text range"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "ports Standard Filter OR criteria, native initial field, reopen and restore"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-query-copy.test.tsx",
+          "marker": "picks a result cell on another sheet and runs with Keep filter criteria off"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcSheetDialogs.tsx",
+          "marker": "ScCondFormatOverlapDlg"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-conditional-format.test.tsx",
+          "marker": "routes overlapping conditional formats to edit, create or manage the live rules"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "copies a visible entire scenario sheet and extends its protected marks"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "deletes a hidden scenario from Navigator and restores its cells and references on Undo"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-rename.test.tsx",
+          "marker": "ports native Rename Sheet, input warning and retry interactions"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-delete.test.tsx",
+          "marker": "ports the native empty and populated single-sheet deletion interactions"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
+          "marker": "inserts three default sheets before the current tab as in native Go to Sheet setup"
         }
       ]
     }

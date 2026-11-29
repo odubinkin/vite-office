@@ -1,0 +1,48 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/presentation/dbgui/ScFilterDlg.tsx",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/dbgui/ScFilterDlg.tsx",
+          "marker": "ScFilterDlg"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/dbgui/ScFilterDlg.tsx",
+          "marker": "ScStandardFilterDialogHost"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "keeps a fifth Standard Filter criterion and compares a formatted percentage"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "preserves the pinned Bottom Percent inclusive boundary in Standard Filter"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-query-copy.test.tsx",
+          "marker": "keeps an invalid destination editable and preserves the native range-text fallback"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-advanced-filter.test.tsx",
+          "marker": "picks the Advanced Filter criteria sheet, validates fields, and copies matches to a fixed result range"
+        }
+      ]
+    },
+    "status": "local-only",
+    "rationale": "Projects the original scrolling criterion grid, ordered connectors and options using browser form controls and shared child-window lifetime.",
+    "responsibilities": [
+      "Projects the original scrolling criterion grid, ordered connectors and options using browser form controls and shared child-window lifetime.",
+      "Enables the original ranked operators and native column color combo in the shared browser Standard Filter dialog.",
+      "Projects native destination validation, display options and address selection into the existing Standard Filter child.",
+      "Shares the modeless browser dialog host between Standard and Advanced Filter."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Projects the original scrolling criterion grid, ordered connectors and options using browser form controls and shared child-window lifetime."
+    }
+  }
+}

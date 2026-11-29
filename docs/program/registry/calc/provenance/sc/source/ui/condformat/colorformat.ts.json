@@ -1,0 +1,60 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/condformat/colorformat.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/condformat/colorformat.ts",
+          "marker": "ScDataBarSettingsDlg"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/condformat/colorformat.ts",
+          "marker": "GetData"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/condformat/colorformat.ts",
+          "marker": "ParseDataBarNumber"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-conditional-format.test.tsx",
+          "marker": "validates and persists native Data Bar options through Undo, Redo and ODS"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/condformat/colorformat.cxx",
+          "marker": "ScDataBarSettingsDlg::GetData"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/condformat/colorformat.cxx",
+          "marker": "ScDataBarSettingsDlg, OkBtnHdl"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/condformat/colorformat.cxx",
+          "marker": "ScDataBarSettingsDlg::Init"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sc/source/ui/condformat/colorformat.cxx",
+    "upstreamSymbols": [
+      "ScDataBarSettingsDlg::GetData",
+      "ScDataBarSettingsDlg, OkBtnHdl",
+      "ScDataBarSettingsDlg::Init"
+    ],
+    "localSymbols": [
+      "ScDataBarSettingsDlg",
+      "GetData",
+      "ParseDataBarNumber"
+    ],
+    "preservedResponsibilities": [
+      "Owns native data bar defaults, formatter-based length and threshold values, warning conditions and accepted appearance fields."
+    ],
+    "omittedResponsibilities": [
+      "Native widget creation, palette and windowing are supplied by the browser UI."
+    ]
+  }
+}

@@ -1,4 +1,8 @@
 /** @fileoverview Native Calc cell-pattern itemsets,borrowed style inheritance and canonical holder lifecycle;Calc style-pool resolution,device/font/number caches and hash prefilters remain unported. */
+import type { SvxBoxItem } from "../../../../editeng/source/items/frmitems";
+import type { SvxLineItem } from "../../../../editeng/inc/lineitem";
+import type { SvxShadowItem } from "../../../../editeng/inc/shaditem";
+import { SvxShadowLocation } from "../../../../editeng/inc/svxenum";
 import {
   SvxWeightItem,
   SvxPostureItem,
@@ -509,6 +513,44 @@ export class ScPatternAttr {
   getCellAttributeHelper(): CellAttributeHelper {
     return this.pCellAttributeHelper;
   }
+  /** Reports the native filled, bordered or shadowed cell pattern state. @returns Whether an empty cell could visibly print. */
+  IsVisible(): boolean {
+    const set = this.GetItemSet();
+    const background = set.GetItemIfSet(ATTR.ATTR_BACKGROUND) as SvxBrushItem | undefined;
+    const border = set.GetItemIfSet(ATTR.ATTR_BORDER) as SvxBoxItem | undefined;
+    const down = set.GetItemIfSet(ATTR.ATTR_BORDER_TLBR) as SvxLineItem | undefined;
+    const up = set.GetItemIfSet(ATTR.ATTR_BORDER_BLTR) as SvxLineItem | undefined;
+    const shadow = set.GetItemIfSet(ATTR.ATTR_SHADOW) as SvxShadowItem | undefined;
+    return !!(
+      (background && !background.GetColor().equals(COL_TRANSPARENT)) ||
+      border?.GetTop() ||
+      border?.GetBottom() ||
+      border?.GetLeft() ||
+      border?.GetRight() ||
+      down?.GetLine() ||
+      up?.GetLine() ||
+      (shadow && shadow.GetLocation() !== SvxShadowLocation.NONE)
+    );
+  }
+
+  /** Compares the five original items that contribute to a visible run. @param other - Neighboring pattern. @returns Whether the represented attributes agree. */
+  IsVisibleEqual(other: ScPatternAttr): boolean {
+    const left = this.GetItemSet();
+    const right = other.GetItemSet();
+    for (const which of [
+      ATTR.ATTR_BACKGROUND,
+      ATTR.ATTR_BORDER,
+      ATTR.ATTR_BORDER_TLBR,
+      ATTR.ATTR_BORDER_BLTR,
+      ATTR.ATTR_SHADOW,
+    ]) {
+      const item = left.Get(which);
+      const comparison = right.Get(which);
+      if (item !== comparison && !item.equals(comparison)) return false;
+    }
+    return true;
+  }
+
   /** Original itemset borrow. @returns Actual set. */
   GetItemSet(): SfxItemSet {
     return this.maLocalSfxItemSet;

@@ -33,7 +33,8 @@ import {
 import { SfxHint, SfxHintId } from "../../../../svl/inc/hint";
 import type { XmlPackage } from "../../../../svl/source/misc/storage";
 import { SfxListener } from "../../../../svl/source/notify/lstner";
-import { SfxUndoManager } from "../../../../svl/source/undo/undo";
+import { ScAppOptions } from "../../../inc/appoptio";
+import { ScUndoManager } from "../undo/undobase";
 import { SvStream } from "../../../../tools/source/stream/stream";
 import { ScAddress } from "../../../inc/address";
 import {
@@ -57,6 +58,7 @@ import {
 import { ODS_MIMETYPE, writeOdsDocument, type OdsImportOptions } from "../../filter/xml/xmlwrap";
 import { ScAsciiOptions } from "../dbgui/asciiopt";
 import { ScImportOptions } from "../dbgui/imoptdlg";
+import { MakeScenario, ModifyScenario, UseScenario } from "./docsh5.scenario";
 import { ScDocFunc } from "./docfunc";
 import { ScImportExport } from "./impex";
 import { ExcelFilter } from "../../filter/oox/excelfilter";
@@ -134,6 +136,9 @@ function getTextSepPos(
 }
 /** Real document shell with canonical model,medium and shared native action history. */
 export class ScDocShell extends SfxObjectShell {
+  UseScenario = UseScenario;
+  MakeScenario = MakeScenario;
+  ModifyScenario = ModifyScenario;
   private readonly docFunc = new ScDocFunc(this);
   private pendingDocumentModification: boolean | undefined;
   private errorMessageHandler: ((message: string) => void) | undefined;
@@ -155,7 +160,9 @@ export class ScDocShell extends SfxObjectShell {
   static readonly XLSX_FILTER_NAME = "Calc MS Excel 2007 XML";
   static readonly XLSX_MEDIA_TYPE =
     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
-  private readonly undo = new SfxUndoManager<ScDocShell>();
+  private readonly undo = new ScUndoManager();
+  private appOptions = new ScAppOptions();
+  private inUndo = false;
   private openRequest = 0;
   private readonly regexMatcherFactory: ScDocument["regexMatcherFactory"];
   /** Creates an untitled shell or adopts a model. @param document - Actual model. @param odsFilter - Asynchronous ODS filter. @param xlsxReferenceDevice - XLSX reference device. @returns Shell. */
@@ -185,8 +192,17 @@ export class ScDocShell extends SfxObjectShell {
     return this.document;
   }
   /** Borrows shared action history. @returns History. */
-  GetUndoManager(): SfxUndoManager<ScDocShell> {
+  GetUndoManager(): ScUndoManager {
     return this.undo;
+  }
+  /** Binds the shell to the current Calc application's options. @param options - Shared host options. @returns Nothing. */
+  SetAppOptions(options: ScAppOptions): void {
+    this.appOptions = options;
+  }
+  /** Marks drawing-only changes without triggering formula refresh. @returns Nothing. */
+  SetDrawModified(): void {
+    this.SetModified(true, true);
+    this.Changed();
   }
   /** Adapts actual Sfx notification registrations to a browser subscriber. @param listener - Invalidation. @returns Cleanup. */
   Subscribe(listener: () => void): () => void {
@@ -205,6 +221,15 @@ export class ScDocShell extends SfxObjectShell {
       return;
     }
     this.SetModified(true, true);
+    const list = this.document.GetDetOpList();
+    if (
+      list?.Count() &&
+      (this.document.IsDetectiveDirty() || list.HasAddError()) &&
+      !this.inUndo &&
+      this.appOptions.GetDetectiveAuto()
+    )
+      this.docFunc.DetectiveRefresh(true);
+    this.document.SetDetectiveDirty(false);
     this.Changed();
   }
   /** Publishes one shell change for a synchronous group of document edits. @param edit - Grouped edit. @returns The edit result. */
@@ -226,21 +251,37 @@ export class ScDocShell extends SfxObjectShell {
     if (changed) this.Changed();
     return changed;
   }
-  /** Applies source history and reconciles modified state. @returns Changed. */
-  Undo(): boolean {
+  /** Applies source history and reconciles modified state. @param restoreView - Reconciles structural history before publishing the change. @returns Changed. */
+  Undo(restoreView?: () => void): boolean {
     this.EnsureOpen();
-    const changed = this.undo.Undo(this);
+    let changed: boolean;
+    this.inUndo = true;
+    try {
+      changed = this.undo.Undo(this);
+    } finally {
+      this.inUndo = false;
+      this.document.SetDetectiveDirty(false);
+    }
     if (changed) {
+      restoreView?.();
       this.SetModified(!this.undo.IsAtSavePosition(), true);
       this.Changed();
     }
     return changed;
   }
-  /** Reapplies source history. @returns Changed. */
-  Redo(): boolean {
+  /** Reapplies source history. @param restoreView - Reconciles structural history before publishing the change. @returns Changed. */
+  Redo(restoreView?: () => void): boolean {
     this.EnsureOpen();
-    const changed = this.undo.Redo(this);
+    let changed: boolean;
+    this.inUndo = true;
+    try {
+      changed = this.undo.Redo(this);
+    } finally {
+      this.inUndo = false;
+      this.document.SetDetectiveDirty(false);
+    }
     if (changed) {
+      restoreView?.();
       this.SetModified(!this.undo.IsAtSavePosition(), true);
       this.Changed();
     }

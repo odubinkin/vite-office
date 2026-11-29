@@ -51,7 +51,11 @@
       "Uses native cell admission for address selection and native relative cursor and protected block movement.",
       "Routes Shift keyboard movement to native ExpandBlock and retains the active cell.",
       "Delegates physical scroll track measurement and restoration to CalcViewport and retains ScViewData as the owner of visible sheet positions.",
-      "Routes wheel axes to the appropriate normal pane pair and keeps trailing DOM scroll tracks in sync."
+      "Routes wheel axes to the appropriate normal pane pair and keeps trailing DOM scroll tracks in sync.",
+      "Dispatches the native application option and invalidates command bindings.",
+      "Adopts the active mode and projects the native absolute move and protection ordering using the existing cursor and mark owners.",
+      "Consumes grid viewport geometry directly from its browser pane owner so scenario view rendering stays in the grid.",
+      "Routes the tab bar plus button to native default-name insertion at the last position."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -138,6 +142,38 @@
         {
           "path": "apps/office/src/sc/source/ui/view/tabview2-protection.test.ts",
           "marker": "@fileoverview"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-view-controller.ts",
+          "marker": "ExecuteDetectiveAuto"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-detective-refresh.test.tsx",
+          "marker": "replays the cross-sheet arrow after a manual refresh with auto refresh off"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-view-controller.ts",
+          "marker": "SetAuditShell"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-view-controller.ts",
+          "marker": "MoveAuditCursor"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-detective-fill.test.tsx",
+          "marker": "uses typed slot coordinates and the original cursor when protection refuses a move"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "switches saved scenarios in the frame and restores two-way content on Undo and Redo"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-view-controller.ts",
+          "marker": "InsertSheet"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
+          "marker": "opens the native Append Sheet name, retries a duplicate and adds a default sheet with the plus button"
         }
       ],
       "upstream": [

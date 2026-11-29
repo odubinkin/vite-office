@@ -1,0 +1,32 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/browser/presentation/dbgui/ScSelEntryDlg.tsx",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "database-ranges",
+    "capabilityIds": [
+      "CAP-5912e34e-3c31-4e59-97ac-8be9d7cf0d56"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/browser/presentation/dbgui/ScSelEntryDlg.tsx",
+        "apps/office/src/sc/browser/presentation/calc-database-range.test.tsx"
+      ],
+      "justification": "Presents the original Select Database Range list with first-entry selection and mouse activation using the native browser select control.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScSelEntryDlg"
+      ],
+      "sourceResponsibility": "browser-owned",
+      "upstreamFile": null,
+      "upstreamSymbols": []
+    }
+  }
+}

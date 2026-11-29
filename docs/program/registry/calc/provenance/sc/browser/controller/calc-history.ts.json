@@ -7,7 +7,16 @@
     "status": "local-only",
     "rationale": "Projects native Undo and Redo into the active browser sheet, cursor and mark state after the document action runs.",
     "responsibilities": [
-      "Projects native Undo and Redo into the active browser sheet, cursor and mark state after the document action runs."
+      "Projects native Undo and Redo into the active browser sheet, cursor and mark state after the document action runs.",
+      "Refreshes the Calc view after native database undo without restoring a synthetic cell position for the document-level action.",
+      "Refreshes the browser worksheet view for native AutoFilter and query history without moving the cursor.",
+      "Restores the source sheet or copied result selection for the native copied query action through existing browser history.",
+      "Restores the scenario base tab and native block through existing browser history reconciliation.",
+      "Reconciles browser per-sheet state and visible tabs during scenario creation history.",
+      "Restores native tab selection and per-sheet view state during history reconciliation.",
+      "Refreshes Navigator and tab presentation without moving the browser worksheet cursor after rename history.",
+      "Reconciles the browser command state through the native tab history view before broadcasting structural changes.",
+      "Restores the valid active worksheet position before the browser observes the history notification."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -22,6 +31,42 @@
         {
           "path": "apps/office/src/sc/source/ui/view/cell-merge-history.test.ts",
           "marker": "@fileoverview"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-database-range.test.tsx",
+          "marker": "edits and removes the database draft transactionally and rebinds formula listeners"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "hides buttons independently of filter criteria and preserves distinct clear commands"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-query-copy.test.tsx",
+          "marker": "ports the next-sheet named destination, keeps its formatting and persists the source query"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "switches saved scenarios in the frame and restores two-way content on Undo and Redo"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "ports the two native Scenario Manager interactions for B1:B4"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "deletes a hidden scenario from Navigator and restores its cells and references on Undo"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-rename.test.tsx",
+          "marker": "keeps the native Name Index behavior and recalculates the original formula reference"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-delete.test.tsx",
+          "marker": "ports the native empty and populated single-sheet deletion interactions"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
+          "marker": "inserts a marked group in one action and preserves inter-sheet references in both history directions"
         }
       ]
     }

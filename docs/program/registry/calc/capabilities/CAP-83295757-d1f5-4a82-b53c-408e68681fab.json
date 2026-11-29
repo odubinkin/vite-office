@@ -1,0 +1,99 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-83295757-d1f5-4a82-b53c-408e68681fab",
+    "capabilityId": "CAP-83295757-d1f5-4a82-b53c-408e68681fab",
+    "suite": "calc",
+    "subsystem": "cell-validation",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc active-cell validation help and selection lists",
+    "assertions": [
+      "Reads help and list visibility through the native validation rule stored in the effective cell pattern.",
+      "Collects literal and formula reference list entries with native typing, order, and blank handling.",
+      "Routes selection through native grid input and undo history."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "The browser projects the visible grid pane to an accessible popup and input hint."
+    },
+    "gaps": [
+      "Selection List dispatch covers the validation branch. The separate column autocomplete, filter and DataPilot branches are outside this scope."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/validat.cxx",
+          "marker": "ScValidationData::FillSelectionList"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/gridwin.cxx",
+          "marker": "ScGridWindow::LaunchDataSelectMenu"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabview3.cxx",
+          "marker": "ScTabView::TestHintWindow"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/calc_tests/CellDropDownItems.py",
+          "marker": "test_dropdownitems"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/calc_tests/tdf153622_validity_has_empty_item.py",
+          "marker": "test_tdf153622"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/popupmenu/cell.xml",
+          "marker": ".uno:DataSelect"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/source/ui/view/gridwin.ts",
+          "marker": "LaunchDataSelectMenu"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScValidationOverlay.tsx",
+          "marker": "ScValidationOverlay"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/source/core/data/validation-selection.test.ts",
+          "marker": "retains native list order, numeric identity, and formula-reference blanks"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-validation.test.tsx",
+          "marker": "shows active-cell validation help and enters a sorted validation-list choice through Calc history"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-validation.test.tsx",
+          "marker": "retains referenced empty values only when the validation allows blanks"
+        }
+      ],
+      "docs": [
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-899"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-state",
+    "atomicOperation": "calc-validation-selection",
+    "scopeLimitations": [
+      "Uses the represented Calc formula interpreter and native input and number format owners."
+    ]
+  }
+}

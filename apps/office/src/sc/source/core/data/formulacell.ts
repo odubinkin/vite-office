@@ -1,4 +1,5 @@
 /** @fileoverview Scalar/local-reference formula cells with native shared-code ownership, reference subscriptions and logical tracking. Iterative cycles and localized formatting remain unsupported. */
+import { DeleteValidCircleAt } from "../tool/detfunc";
 import {
   SvtListener,
   type SvtDyingHint,
@@ -91,6 +92,12 @@ export class ScFormulaCell extends SvtListener<SfxHint> {
   /** Original explicit recompilation flag setter. @param value - Compile state. @returns Nothing. */
   SetCompile(value: boolean): void {
     this.bCompile = value;
+  }
+  /** Compiles pending formulas and optionally names in a copied column. @param forceIfNameInUse - Native force-name option. @returns Nothing. */
+  UpdateCompile(forceIfNameInUse = false): void {
+    if (forceIfNameInUse && !this.bCompile) this.bCompile = this.pCode.HasNameOrColRowName();
+    if (this.bCompile) this.pCode.SetCodeError(FormulaError.NONE);
+    this.CompileTokenArray();
   }
   /** Original changed flag query. @returns Changed state. */
   IsChanged(): boolean {
@@ -241,6 +248,52 @@ export class ScFormulaCell extends SvtListener<SfxHint> {
     }
     return false;
   }
+  /** Updates a moved formula or one that refers to moved cells, retaining the original listening and reference undo boundaries. @param context - Native move context. @param undo - Outside-destination reference snapshot. @param undoPosition - Optional original snapshot address. @returns Whether referenced cells changed. */
+  private UpdateReferenceOnMove(
+    context: RefUpdateContext,
+    undo: ScDocument | null,
+    undoPosition: ScAddress | null,
+  ): boolean {
+    const doc = this.rDocument;
+    const moved = context.maRange.Contains(this.aPos);
+    const oldPosition = new ScAddress(this.aPos);
+    if (moved)
+      oldPosition.Set(
+        oldPosition.Col() - context.mnColDelta,
+        oldPosition.Row() - context.mnRowDelta,
+        oldPosition.Tab() - context.mnTabDelta,
+      );
+    const hasReferences = this.pCode.HasReferences();
+    const recalcOnMove = this.pCode.IsRecalcModeOnRefMove();
+    if (!hasReferences && !recalcOnMove) return false;
+
+    const previous = this.pCode;
+    const adjusted = previous.Clone();
+    const result = adjusted.AdjustReferenceOnMove(context, oldPosition, this.aPos);
+    const dirty = result.mbReferenceModified || result.mbValueChanged || (recalcOnMove && moved);
+    if (!dirty && !moved) return false;
+    if (undo && !moved) {
+      const at = undoPosition ?? this.aPos;
+      if (undo.GetCellType(at) !== CellType.CELLTYPE_FORMULA) {
+        const cell = new ScFormulaCell(
+          undo,
+          at,
+          previous.Clone(),
+          this.eTempGrammar,
+          this.cMatrixFlag,
+        );
+        cell.SetResultToken(null);
+        undo.SetFormulaCell(at, cell);
+      }
+    }
+    if (!moved && hasReferences) this.EndListeningTo(doc);
+    this.pCode = adjusted;
+    if (moved) this.SetNeedsListening(true);
+    else if (hasReferences) this.StartListeningTo(doc);
+    this.SetDirty();
+    return dirty;
+  }
+
   /** Original clipboard/shared-top guards and mode dispatch;shift/move engines remain explicit unported boundaries. @param context - Native context. @param undo - Optional actual undo document. @param undoPosition - Optional actual undo coordinate. @returns Native update flag. */
   UpdateReference(
     context: RefUpdateContext,
@@ -255,8 +308,10 @@ export class ScFormulaCell extends SvtListener<SfxHint> {
     }
     if (context.meMode === UpdateRefMode.URM_COPY)
       return this.UpdateReferenceOnCopy(context, undo, undoPosition);
-    if (context.meMode === UpdateRefMode.URM_INSDEL || context.meMode === UpdateRefMode.URM_MOVE)
-      throw new Error("Native shift/move reference updates are not implemented");
+    if (context.meMode === UpdateRefMode.URM_MOVE)
+      return this.UpdateReferenceOnMove(context, undo, undoPosition);
+    if (context.meMode === UpdateRefMode.URM_INSDEL)
+      throw new Error("Native shift reference updates are not implemented");
     return false;
   }
   /** Original empty formula owner; no source compilation or dirty flag. @param rDocument - Actual document. @param position - Cell position. @returns Cell. */
@@ -316,7 +371,11 @@ export class ScFormulaCell extends SvtListener<SfxHint> {
       if (!doc.IsClipOrUndo() || doc.IsUndo())
         this.pCode.AdjustAbsoluteRefs(source.rDocument, source.aPos, this.aPos, false);
       // Clipboard and undo copies retain reference flags until the native insertion/update phase.
-      if (!doc.IsClipOrUndo()) this.pCode.AdjustReferenceOnCopy(this.aPos);
+      const cut =
+        source.rDocument.IsClipboard() &&
+        source.rDocument.GetPool() === doc.GetPool() &&
+        source.rDocument.GetClipParam().mbCutMode;
+      if (!doc.IsClipOrUndo() && !cut) this.pCode.AdjustReferenceOnCopy(this.aPos);
       if (this.bCompile) {
         const compileLater =
           source.rDocument.IsClipboard() &&
@@ -641,6 +700,8 @@ export class ScFormulaCell extends SvtListener<SfxHint> {
         }
       }
       this.bDirty = false;
+      if (this.rDocument.GetFormulaCell(this.aPos) === this)
+        DeleteValidCircleAt(this.rDocument, this.aPos);
       this.pCode.ClearRecalcModeMustAfterImport();
       if (!this.pCode.IsRecalcModeAlways()) this.rDocument.RemoveFromFormulaTree(this);
       return true;

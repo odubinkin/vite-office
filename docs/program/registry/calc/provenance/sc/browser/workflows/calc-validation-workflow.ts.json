@@ -1,0 +1,49 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/browser/workflows/calc-validation-workflow.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-validation-workflow.ts",
+          "marker": "CalcValidationWorkflow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-validity-dialog.test.tsx",
+          "marker": "creates literal validation for the marked cells and retains its messages through Undo and ODS"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh2.cxx",
+          "marker": "case FID_VALIDATION:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx",
+          "marker": "ScViewFunc::SetValidation"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sc/source/ui/view/cellsh2.cxx",
+    "upstreamSymbols": [
+      "case FID_VALIDATION:"
+    ],
+    "localSymbols": [
+      "CalcValidationWorkflow"
+    ],
+    "preservedResponsibilities": [
+      "Bridges the two source cell shell requests to a pending dialog and the active view application."
+    ],
+    "omittedResponsibilities": [
+      "Weld dialog services and native macro browsing."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/browser/workflows/calc-validation-workflow.ts",
+      "rationale": "The cell-shell dialog request uses the browser Sfx dialog controller in the existing Calc workflow layer.",
+      "stackNecessity": "responsibility-split"
+    }
+  }
+}

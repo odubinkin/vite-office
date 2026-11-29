@@ -1,0 +1,33 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/workflows/calc-database-range-workflow.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-database-range-workflow.ts",
+          "marker": "CalcDatabaseRangeWorkflow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-database-range-workflow.ts",
+          "marker": "createCalcDatabaseRangeSlots"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-database-range.test.tsx",
+          "marker": "selects the original range in another sheet from the modal or named DbName request"
+        }
+      ]
+    },
+    "status": "local-only",
+    "rationale": "Registers native DefineDBName and SelectDB slot identities, typed DbName dispatch and guarded browser child-window completion.",
+    "responsibilities": [
+      "Registers native DefineDBName and SelectDB slot identities, typed DbName dispatch and guarded browser child-window completion."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Registers native DefineDBName and SelectDB slot identities, typed DbName dispatch and guarded browser child-window completion."
+    }
+  }
+}

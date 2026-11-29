@@ -16,6 +16,7 @@ import {
   ATTR_MERGE,
   ATTR_MERGE_FLAG,
   ATTR_VER_JUSTIFY,
+  ATTR_VALIDDATA,
 } from "../../../inc/scitems";
 import { ScCellValue } from "../../../inc/cellvalue";
 import { ScCellFormat } from "../tool/cellform";
@@ -24,6 +25,54 @@ import { SvxHorJustifyItem, SvxVerJustifyItem } from "../../../../editeng/inc/ju
 import { SvxCellHorJustify, SvxCellVerJustify } from "../../../../editeng/inc/svxenum";
 import type { ScMarkData } from "../../../inc/markdata";
 import type { ScPatternStyleReference } from "../../../inc/patattr";
+import { GetCollator } from "../tool/queryentry";
+import type { SfxUInt32Item } from "../../../../svl/inc/intitem";
+import type { ScValidationData, ScValidationListEntry } from "./validat";
+import { TableValidationVisibility } from "./validat.list";
+
+/** Reads the document-owned rule through the effective cell pattern. @param doc - Workbook. @param pos - Cursor. @returns Borrowed rule. */
+export function GetCellValidation(doc: ScDocument, pos: ScAddress): ScValidationData | undefined {
+  const item = doc.GetPattern(pos)?.GetItem(ATTR_VALIDDATA) as SfxUInt32Item | undefined;
+  return doc.GetValidationEntry(item?.GetValue() ?? 0);
+}
+
+/** Collects the validation branch of native GetDataEntries at the cursor. @param this - Workbook. @param pos - Validated cell. @returns Entries in native typed order. */
+export function GetValidationDataEntries(
+  this: ScDocument,
+  pos: ScAddress,
+): ScValidationListEntry[] {
+  const entries: ScValidationListEntry[] = [];
+  const rule = GetCellValidation(this, pos);
+  if (!rule?.FillSelectionList(entries, pos)) return entries;
+  if (rule.GetListType() === TableValidationVisibility.SortedAscending) {
+    const numbers = new Set<number>();
+    const strings = new Set<string>();
+    const distinct: ScValidationListEntry[] = [];
+    for (const entry of entries) {
+      if (entry.value === undefined) {
+        if (strings.has(entry.input)) continue;
+        strings.add(entry.input);
+      } else {
+        if (numbers.has(entry.value)) continue;
+        numbers.add(entry.value);
+      }
+      distinct.push(entry);
+    }
+    const collator = GetCollator(false);
+    return distinct.sort(
+      /** Orders numbers before case-sensitive text. @param left - First value. @param right - Second value. @returns Comparator result. */
+      (left, right) =>
+        left.value === undefined
+          ? right.value === undefined
+            ? collator.compare(left.input, right.input)
+            : 1
+          : right.value === undefined
+            ? -1
+            : left.value - right.value,
+    );
+  }
+  return entries;
+}
 
 /** Sets the document's scenario marker on an existing sheet. @param this - Workbook. @param tab - Sheet index. @param scenario - Original marker. @returns Nothing. */
 export function SetScenario(this: ScDocument, tab: number, scenario: boolean): void {
@@ -288,10 +337,24 @@ export function UpdateReference(
   updateNoteCaptionPos = true,
 ): void {
   if (!this.GetSheetLimits().ValidRange(context.maRange)) return;
-  if (context.meMode !== UpdateRefMode.URM_COPY)
-    throw new Error("Non-copy document reference updates are not implemented");
-  const last = Math.min(context.maRange.aEnd.Tab(), this.GetTableCount() - 1);
-  for (let tab = context.maRange.aStart.Tab(); tab <= last; ++tab)
+  const move = context.meMode === UpdateRefMode.URM_MOVE;
+  if (!move && context.meMode !== UpdateRefMode.URM_COPY)
+    throw new Error("Unsupported document reference update mode");
+  const first = move ? 0 : context.maRange.aStart.Tab();
+  const last = Math.min(
+    move ? this.GetTableCount() - 1 : context.maRange.aEnd.Tab(),
+    this.GetTableCount() - 1,
+  );
+  if (move)
+    this.GetDetOpList()?.UpdateReference(
+      this,
+      context.meMode,
+      context.maRange,
+      context.mnColDelta,
+      context.mnRowDelta,
+      context.mnTabDelta,
+    );
+  for (let tab = first; tab <= last; ++tab)
     this.FetchTable(tab)?.UpdateReference(context, undo, includeDraw, updateNoteCaptionPos);
 }
 

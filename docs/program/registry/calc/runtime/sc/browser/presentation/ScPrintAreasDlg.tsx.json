@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "editable-workspace",
     "capabilityIds": [
-      "CAP-52bb76b0-ff2d-4a8c-86df-79f033c21d86"
+      "CAP-52bb76b0-ff2d-4a8c-86df-79f033c21d86",
+      "CAP-58495395-9b67-4736-8662-ea348a76560f"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -17,12 +18,14 @@
       "divergenceClass": "B",
       "evidence": [
         "apps/office/src/sc/browser/presentation/ScPrintAreasDlg.tsx",
-        "apps/office/src/sc/browser/presentation/calc-print-areas.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-print-areas.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-query-copy.test.tsx"
       ],
       "justification": "Presents the three source print-range field groups, presets and modeless reference selection.",
       "knownViolations": [],
       "localSymbols": [
-        "ScPrintAreasDlg"
+        "ScPrintAreasDlg",
+        "ScReferenceSelection"
       ],
       "sourceResponsibility": "browser-owned",
       "upstreamFile": null,

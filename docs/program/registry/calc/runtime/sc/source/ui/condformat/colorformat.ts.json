@@ -1,0 +1,38 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/condformat/colorformat.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "conditional-color-rules",
+    "capabilityIds": [
+      "CAP-4239e6fd-cdaf-48cb-af32-6c1ad31f19c5"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/condformat/colorformat.ts",
+        "apps/office/src/sc/browser/presentation/calc-conditional-format.test.tsx"
+      ],
+      "justification": "Owns native data bar defaults, formatter-based length and threshold values, warning conditions and accepted appearance fields.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScDataBarSettingsDlg",
+        "GetData",
+        "ParseDataBarNumber"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/ui/condformat/colorformat.cxx",
+      "upstreamSymbols": [
+        "ScDataBarSettingsDlg::GetData",
+        "ScDataBarSettingsDlg, OkBtnHdl",
+        "ScDataBarSettingsDlg::Init"
+      ]
+    }
+  }
+}

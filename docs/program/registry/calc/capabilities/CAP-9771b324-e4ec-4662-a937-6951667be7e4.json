@@ -1,0 +1,172 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-9771b324-e4ec-4662-a937-6951667be7e4",
+    "capabilityId": "CAP-9771b324-e4ec-4662-a937-6951667be7e4",
+    "suite": "calc",
+    "subsystem": "autofilter",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc AutoFilter header, checklist and history",
+    "assertions": [
+      "Displays native database header flags and exposes toggle, hide, remove and current-column clear actions.",
+      "Filters represented worksheet values in place using a searchable checklist with existing database descriptors.",
+      "Restores query and row visibility through native history actions and persists represented settings in ODS."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "The original filter button and checklist use browser controls, portals, and existing sheet frame routes."
+    },
+    "gaps": [
+      "Additional sort, condition, color and date tree operations require their own native owners.",
+      "Native query modes outside the represented checklist and comparison operations are outside this implementation."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/dbfunc.cxx",
+          "marker": "ScDBFunc::ToggleAutoFilter"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/gridwin.cxx",
+          "marker": "ScGridWindow::LaunchAutoFilterMenu"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table3.cxx",
+          "marker": "ScTable::Query"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/autofilter/autofilter.py",
+          "marker": "test_filter_multiple_rows"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/autofilter/autofilterBugs.py",
+          "marker": "close_button=\"no\""
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/filterdropdown.ui",
+          "marker": "STR_BTN_TOGGLE_ALL"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/source/core/tool/dbdata.ts",
+          "marker": "ScDBData"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/dbgui/dbnamdlg.ts",
+          "marker": "ScDbNameDlg"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/queryevaluator.ts",
+          "marker": "ScQueryEvaluator"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table3.query.ts",
+          "marker": "Query"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/dbfunc.autofilter.ts",
+          "marker": "ToggleAutoFilter"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undodat.filter.ts",
+          "marker": "ScUndoAutoFilter"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/cctrl/checklistmenu.ts",
+          "marker": "GetFilterEntries"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-autofilter-workflow.ts",
+          "marker": "CalcAutoFilterWorkflow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-workflows.ts",
+          "marker": "CalcSheetWorkflows"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-merge-workflow.ts",
+          "marker": "CalcMergeWorkflow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScAutoFilterButton.tsx",
+          "marker": "ScAutoFilterButton"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScAutoFilterHeaderDlg.tsx",
+          "marker": "ScAutoFilterHeaderDlg"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScAutoFilterPopup.tsx",
+          "marker": "ScAutoFilterPopup"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScCellCornerMarks.tsx",
+          "marker": "ScCellCornerMarks"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScGridWindow.tsx",
+          "marker": "ScGridWindow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcSheetDialogs.tsx",
+          "marker": "CalcSheetDialogs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbench.tsx",
+          "marker": "CalcWorkbench"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-history.ts",
+          "marker": "History"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "draws native header buttons and filters several columns with undo and ODS persistence"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "hides buttons independently of filter criteria and preserves distinct clear commands"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "keeps the native non-Yes header outcome on an all-text range"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "uses a named database range and honors the sheet protection AutoFilter permission"
+        }
+      ],
+      "docs": [
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-912"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-913"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-state",
+    "atomicOperation": "calc-autofilter-checklist",
+    "scopeLimitations": [
+      "Original in-place sheet AutoFilter commands with represented native database and query descriptors."
+    ]
+  }
+}

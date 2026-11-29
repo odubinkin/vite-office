@@ -50,7 +50,7 @@ class ScNoteData {
 
   /** Initializes source note data. @param mbShown - Caption visibility. @param caption - Owned caption contents. @returns The initialized ScNoteData instance. */
   constructor(
-    readonly mbShown: boolean,
+    public mbShown: boolean,
     caption: string | EditTextObject,
   ) {
     this.mxInitData = new ScCaptionInitData(caption);
@@ -123,6 +123,12 @@ export class ScPostIt {
     return this.maNoteData.mbShown;
   }
 
+  /** Updates the visibility of the caption owned by the note. @param position - Cell address. @param shown - Desired visibility. @returns Nothing. */
+  ShowCaption(position: ScAddress, shown: boolean): void {
+    void position;
+    this.maNoteData.mbShown = shown;
+  }
+
   /** Borrows the lazy rich text object. @returns Edit text, if present. */
   GetEditTextObject(): EditTextObject | null {
     return this.maNoteData.mxInitData.mxEditTextObject;
@@ -149,6 +155,14 @@ export class ScPostIt {
     init.maSimpleText = value;
   }
 
+  /** Transfers the edited caption object into the existing note. @param object - Owned edit text. @returns Nothing. */
+  SetEditTextObject(object: EditTextObject): void {
+    const init = this.maNoteData.mxInitData;
+    init.mxEditTextObject?.dispose();
+    init.mxEditTextObject = object;
+    init.maSimpleText = "";
+  }
+
   /** Indicates whether this note has been resolved. @returns Resolved state. */
   IsResolved(): boolean {
     return this.mpThreadedCommentData?.mbDone ?? false;
@@ -167,6 +181,28 @@ export class ScPostIt {
   /** Replaces the note's owned thread metadata. @param data - Thread metadata or null. @returns Nothing. */
   SetThreadedCommentData(data: ScThreadedCommentData | null): void {
     this.mpThreadedCommentData = data;
+  }
+
+  /** Copies an owned note record for document snapshots and caption restoration. @returns Independently owned note with the original ID. */
+  Clone(): ScPostIt {
+    const init = this.maNoteData.mxInitData;
+    const clone = new ScPostIt(
+      this.IsCaptionShown(),
+      init.mxEditTextObject?.Clone() ?? init.maSimpleText,
+      this.mnPostItId,
+    );
+    clone.SetAuthor(this.GetAuthor());
+    clone.SetDate(this.GetDate());
+    const thread = this.GetThreadedCommentData();
+    if (thread) {
+      const copy = new ScThreadedCommentData();
+      Object.assign(copy.maRoot, thread.maRoot);
+      for (const reply of thread.maReplies)
+        copy.maReplies.push(Object.assign(new ScThreadedCommentEntry(), reply));
+      copy.mbDone = thread.mbDone;
+      clone.SetThreadedCommentData(copy);
+    }
+    return clone;
   }
 
   /** Releases the native edit payload when the note leaves storage. @returns Nothing. */

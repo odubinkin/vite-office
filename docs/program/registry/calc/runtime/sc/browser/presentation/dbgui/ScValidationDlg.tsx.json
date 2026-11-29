@@ -1,0 +1,32 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/browser/presentation/dbgui/ScValidationDlg.tsx",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "cell-validation",
+    "capabilityIds": [
+      "CAP-e250e4c4-51c8-49b3-8a70-17c6014842d1"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/browser/presentation/dbgui/ScValidationDlg.tsx",
+        "apps/office/src/sc/browser/presentation/calc-validity-dialog.test.tsx"
+      ],
+      "justification": "Projects the three native Validity pages and original range picker through accessible HTML controls.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScValidationDlg"
+      ],
+      "sourceResponsibility": "browser-owned",
+      "upstreamFile": null,
+      "upstreamSymbols": []
+    }
+  }
+}

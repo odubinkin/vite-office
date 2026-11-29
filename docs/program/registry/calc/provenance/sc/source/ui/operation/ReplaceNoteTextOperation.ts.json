@@ -1,0 +1,44 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/operation/ReplaceNoteTextOperation.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/operation/ReplaceNoteTextOperation.ts",
+          "marker": "ReplaceNoteTextOperation"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/comment-edit.test.ts",
+          "marker": "replaces a caption through native text, author, date and ID items"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/operation/ReplaceNoteTextOperation.cxx",
+          "marker": "ReplaceNoteTextOperation::runImplementation"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/drawfunc/futext3.cxx",
+          "marker": "FuText::StopEditMode"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sc/source/ui/operation/ReplaceNoteTextOperation.cxx",
+    "upstreamSymbols": [
+      "ReplaceNoteTextOperation::runImplementation"
+    ],
+    "localSymbols": [
+      "ReplaceNoteTextOperation"
+    ],
+    "preservedResponsibilities": [
+      "Checks cursor protection and applies a typed replacement with the native author, date, and note ID arguments."
+    ],
+    "omittedResponsibilities": [
+      "Sdr caption objects and LibreOfficeKit notifications."
+    ]
+  }
+}

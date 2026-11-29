@@ -7,7 +7,8 @@
     "localPath": "apps/office/src/sc/browser/presentation/condformat/ScCondFormatDlg.tsx",
     "rationale": "Presents the browser controls for native rule editing and selection of reference ranges.",
     "responsibilities": [
-      "Presents the browser controls for native rule editing and selection of reference ranges."
+      "Presents the browser controls for native rule editing and selection of reference ranges.",
+      "Displays the native All Cells pages, direct rule captions and scoped subsidiary settings response."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -22,6 +23,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-conditional-format.test.tsx",
           "marker": "ports tdf163897"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/condformat/ScCondFormatDlg.tsx",
+          "marker": "closeDataBarOptions"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-conditional-format.test.tsx",
+          "marker": "ports the native Icon Set command and rebuilds the four gray arrow threshold rows"
         }
       ]
     }

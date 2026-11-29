@@ -175,8 +175,8 @@ it("records optional operation outputs and preserves no-view/no-record semantics
     expect(b.getChangedRangeList().size()).toBe(1);
     expect(c.shell.GetUndoManager().GetUndoActionCount()).toBe(0);
     const action = new ScUndoCursorAttr(c.shell, pos, p, p, p);
-    action.UndoWithContext();
-    action.RedoWithContext();
+    action.UndoWithContext(c.shell);
+    action.RedoWithContext(c.shell);
     expect(action.getAffectedRange()).toEqual(new ScRange(pos));
     action.Dispose();
     const undo = new ScDocument(),

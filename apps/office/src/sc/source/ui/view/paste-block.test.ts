@@ -168,11 +168,9 @@ it("keeps nondefault paste families explicit and reports actual sheet overflow t
   expect(
     /** A normal document is a real owner but violates clipboard admission. @returns Paste result. */ () =>
       view.PasteFromClip(F.CONTENTS, doc),
-  ).toThrow("copy-mode clipboard");
+  ).toThrow("requires a clipboard document");
   clip.SetClipArea(new ScRange(), true);
-  expect(
-    /** Actual cut clipboard. @returns Paste result. */ () => view.PasteFromClip(F.CONTENTS, clip),
-  ).toThrow("copy-mode clipboard");
+  expect(view.PasteFromClip(F.CONTENTS, clip)).toBe(false);
   clip.SetClipArea(new ScRange());
   clip.GetClipParam().maRanges.push_back(new ScRange(2, 2, 0, 2, 2, 0));
   expect(

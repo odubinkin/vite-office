@@ -8,16 +8,24 @@
     "localSymbols": [
       "ScRangeData",
       "ScRangeName",
-      "InsertRangeNames"
+      "InsertRangeNames",
+      "UpdateTabReferences",
+      "CloneForTab",
+      "IsValidReference"
     ],
     "upstreamPath": "sc/source/core/tool/rangenam.cxx",
     "upstreamSymbols": [
       "ScRangeName::insert",
       "ScRangeData::CompileRangeData",
-      "ScRangeData::IsNameValid"
+      "ScRangeData::IsNameValid",
+      "ScRangeData::UpdateInsertTab",
+      "ScRangeName::CopyUsedNames",
+      "ScRangeData::IsValidReference"
     ],
     "preservedResponsibilities": [
-      "Native name storage owns indexed token arrays, validates identifier and reference syntax, and supports admission by scope and stable index."
+      "Native name storage owns indexed token arrays, validates identifier and reference syntax, and supports admission by scope and stable index.",
+      "Reindexes named expressions during scenario sheet insertion or deletion and localizes copied formula names.",
+      "Distinguishes valid native cell references from other name definitions when populating Navigator."
     ],
     "omittedResponsibilities": [
       "Structural modification of existing names and advanced formula types remain open."
@@ -35,6 +43,26 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-named-ranges.test.tsx",
           "marker": "ports tdf86214"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/rangenam.ts",
+          "marker": "UpdateTabReferences"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/rangenam.ts",
+          "marker": "CloneForTab"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "ports the two native Scenario Manager interactions for B1:B4"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/rangenam.ts",
+          "marker": "IsValidReference"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-rename.test.tsx",
+          "marker": "ports the native Navigator rename assertions for sheets, local scopes and comments"
         }
       ],
       "upstream": [
@@ -45,6 +73,18 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/tool/rangenam.cxx",
           "marker": "ScRangeData::IsNameValid"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/rangenam.cxx",
+          "marker": "ScRangeData::UpdateInsertTab"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/rangenam.cxx",
+          "marker": "ScRangeName::CopyUsedNames"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/rangenam.cxx",
+          "marker": "ScRangeData::IsValidReference"
         }
       ]
     }

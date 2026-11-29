@@ -2,8 +2,7 @@
 import { useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from "react";
 import { DialogHeader } from "../../../../framework/browser/presentation/DialogHeader";
 import { ScRange, type ScAddress } from "../../../inc/address";
-import { ScColorScaleEntryType, ScIconSetFormat, ScIconSetType } from "../../../inc/colorscale";
-import { ScConditionMode } from "../../../inc/conditio";
+import { ScIconSetType } from "../../../inc/colorscale";
 import {
   FormatConditionalRange,
   ParseConditionalRanges,
@@ -12,15 +11,15 @@ import {
 } from "../../../source/ui/condformat/condformatdlg";
 import {
   conditionChoices,
-  dataBarChoices,
   dateChoices,
-  iconSetChoices,
   NewIconSetStops,
-  scaleChoices,
   ConditionOperands,
   type ConditionalRuleDraft,
   type ConditionalRuleKind,
 } from "../../../source/ui/condformat/condformatdlgentry";
+import { ScDataBarSettingsDlg as DataBarSettings } from "../../../source/ui/condformat/colorformat";
+import { ScDataBarSettingsDlg } from "./ScDataBarSettingsDlg";
+import { ScCondFormatThresholds } from "./ScCondFormatThresholds";
 import type { ScPrintReferenceInput } from "../ScPrintAreasDlg";
 
 const control = "min-w-0 rounded-md border border-slate-300 bg-white px-2 py-1";
@@ -37,11 +36,30 @@ const scaleKinds = [
   ["databar", "Data Bar"],
   ["iconset", "Icon Set"],
 ] as const;
-const iconSetTypes = Object.values(ScIconSetType).filter(
-  /** Selects each native icon set in enum order. @param value - Enum member. @returns Whether numeric. */ (
-    value,
-  ) => typeof value === "number",
-);
+const iconSetLabels = [
+  "3 Arrows",
+  "3 Gray Arrows",
+  "3 Flags",
+  "3 Traffic Lights 1",
+  "3 Traffic Lights 2",
+  "3 Signs",
+  "3 Symbols 1",
+  "3 Symbols 2",
+  "3 Smileys",
+  "3 Stars",
+  "3 Triangles",
+  "3 Colored Smileys",
+  "4 Arrows",
+  "4 Gray Arrows",
+  "4 Circles Red to Black",
+  "4 Ratings",
+  "4 Traffic Lights",
+  "5 Arrows",
+  "5 Gray Arrows",
+  "5 Ratings",
+  "5 Quarters",
+  "5 Boxes",
+] as const;
 
 /** Recognizes the native All Cells rule pages. @param kind - Current page. @returns Whether it shows threshold controls. */
 function isColorFormat(kind: ConditionalRuleKind): boolean {
@@ -69,6 +87,9 @@ export function ScCondFormatDlg({
   const [selected, setSelected] = useState(0);
   const [range, setRange] = useState(model.rangeText);
   const [collapsed, setCollapsed] = useState(false);
+  const [dataBarOptions, setDataBarOptions] = useState<DataBarSettings>();
+  const optionsButton = useRef<HTMLButtonElement>(null);
+  const returnToOptions = useRef(false);
   const field = useRef<HTMLInputElement>(null);
   const [activeField, setActiveField] = useState<"range" | "first" | "second">("range");
   const gesture = useRef<{
@@ -174,12 +195,30 @@ export function ScCondFormatDlg({
     }),
   );
 
+  /** Closes the subsidiary dialog and restores focus to its source control. @returns Nothing. */
+  function closeDataBarOptions(): void {
+    returnToOptions.current = true;
+    setDataBarOptions(undefined);
+  }
+
+  useLayoutEffect(
+    /** Returns keyboard focus to the parent after the subsidiary dialog closes. @returns Nothing. */ () => {
+      if (!dataBarOptions && returnToOptions.current) {
+        returnToOptions.current = false;
+        optionsButton.current?.focus();
+      }
+    },
+    [dataBarOptions],
+  );
+
   const validRange = !rules.length || !!ParseConditionalRanges(range, model.document, model.tab);
 
-  return (
+  const editor = (
     <form
       role="dialog"
       aria-label={title}
+      inert={!!dataBarOptions}
+      aria-hidden={dataBarOptions ? true : undefined}
       data-office-modal-panel="true"
       className="office-dialog-form fixed right-4 top-4 z-[60] w-[min(38rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
       onSubmit={
@@ -237,16 +276,16 @@ export function ScCondFormatDlg({
                           /** Updates the selected. @returns Nothing. */ () => setSelected(index)
                         }
                       >
-                        {index + 1}.{" "}
-                        {
-                          [...ruleKinds, ...scaleKinds]
-                            .filter(
-                              /** Checks whether `kind` equals `rule.kind`. @param entry - Candidate entry. @returns Whether the condition holds. */ ([
-                                kind,
-                              ]) => kind === rule.kind,
-                            )
-                            .at(-1)?.[1]
-                        }
+                        Condition {index + 1}
+                        {index !== selected &&
+                          " — " +
+                            ([...ruleKinds, ...scaleKinds]
+                              .filter(
+                                /** Checks whether `kind` equals `rule.kind`. @param entry - Candidate entry. @returns Whether the condition holds. */ ([
+                                  kind,
+                                ]) => kind === rule.kind,
+                              )
+                              .at(-1)?.[1] ?? "")}
                       </button>
                     )}
                     {index === selected && (
@@ -273,35 +312,6 @@ export function ScCondFormatDlg({
                               ]) => (
                                 <option key={kind} value={kind}>
                                   {caption}
-                                </option>
-                              ),
-                            )}
-                          </select>
-                        )}
-                        {rule.kind === "iconset" && (
-                          <select
-                            aria-label="Icon set type"
-                            className={control}
-                            value={rule.iconSetType ?? ScIconSetType.IconSet_3Arrows}
-                            onChange={
-                              /** Applies a change from the "Icon set type" control. @param event - Browser event. @returns Nothing. */ (
-                                event,
-                              ) => {
-                                const iconSetType = Number(event.target.value) as ScIconSetType;
-                                change(index, {
-                                  ...rule,
-                                  iconSetType,
-                                  stops: NewIconSetStops(iconSetType),
-                                });
-                              }
-                            }
-                          >
-                            {iconSetTypes.map(
-                              /** Renders the `type` option for the source entry. @param type - Source entry. @returns Rendered element. */ (
-                                type,
-                              ) => (
-                                <option key={type} value={type}>
-                                  {ScIconSetFormat.getIconSetName(type)}
                                 </option>
                               ),
                             )}
@@ -352,6 +362,36 @@ export function ScCondFormatDlg({
                               ]) => (
                                 <option key={mode} value={mode}>
                                   {caption}
+                                </option>
+                              ),
+                            )}
+                          </select>
+                        )}
+                        {rule.kind === "iconset" && (
+                          <select
+                            aria-label="Icon set type"
+                            className={control}
+                            value={rule.iconSetType ?? ScIconSetType.IconSet_3Arrows}
+                            onChange={
+                              /** Applies a change from the "Icon set type" control. @param event - Browser event. @returns Nothing. */ (
+                                event,
+                              ) => {
+                                const iconSetType = Number(event.target.value) as ScIconSetType;
+                                change(index, {
+                                  ...rule,
+                                  iconSetType,
+                                  stops: NewIconSetStops(iconSetType),
+                                });
+                              }
+                            }
+                          >
+                            {iconSetLabels.map(
+                              /** Renders the native name associated with an icon-set index. @param label - Icon set display name. @param type - Icon set index. @returns Option. */ (
+                                label,
+                                type,
+                              ) => (
+                                <option key={type} value={type}>
+                                  {label}
                                 </option>
                               ),
                             )}
@@ -410,126 +450,19 @@ export function ScCondFormatDlg({
                               ),
                             )}
                         {isColorFormat(rule.kind) ? (
-                          <div className="grid gap-2">
-                            {rule.stops.map(
-                              /** Renders controls for one data bar, color scale, or icon threshold. @param stop - Current threshold settings. @param number - Threshold index. @returns Threshold editor. */ (
-                                stop,
-                                number,
-                              ) => {
-                                const bar = rule.kind === "databar";
-                                const icons = rule.kind === "iconset";
-                                const choices = icons
-                                  ? iconSetChoices
-                                  : bar
-                                    ? dataBarChoices.filter(
-                                        /** Keeps the selected stop type and removes the incompatible endpoint type. @param entry - Threshold type option. @returns Whether the threshold option is available. */ ([
-                                          type,
-                                        ]) =>
-                                          type === stop.type ||
-                                          type !==
-                                            (number === 0
-                                              ? ScColorScaleEntryType.MAX
-                                              : ScColorScaleEntryType.MIN),
-                                      )
-                                    : scaleChoices;
-                                const label = icons
-                                  ? `Icon ${number + 1}`
-                                  : number === 0
-                                    ? "Minimum"
-                                    : number === rule.stops.length - 1
-                                      ? "Maximum"
-                                      : "Middle";
-                                const update =
-                                  /** Replaces the selected data bar or color scale stop in the staged rule. @param replacement - Updated stop values. @returns Nothing. */ (
-                                    replacement: typeof stop,
-                                  ) =>
-                                    change(index, {
-                                      ...rule,
-                                      stops: rule.stops.map(
-                                        /** Replaces the stop at the selected position only. @param value - Existing stop. @param i - Stop index. @returns Updated or original stop. */ (
-                                          value,
-                                          i,
-                                        ) => (i === number ? replacement : value),
-                                      ),
-                                    });
-                                return (
-                                  <div key={label} className="grid grid-cols-[1fr_1fr_auto] gap-1">
-                                    <select
-                                      aria-label={label + " type"}
-                                      value={stop.type}
-                                      className={control}
-                                      onChange={
-                                        /** Updates `type`. @param event - Control change event. @returns Nothing. */ (
-                                          event,
-                                        ) => update({ ...stop, type: Number(event.target.value) })
-                                      }
-                                    >
-                                      {choices.map(
-                                        /** Renders the `type` option for the source entry. @param entry - Source entry. @returns Rendered element. */ ([
-                                          type,
-                                          caption,
-                                        ]) => (
-                                          <option key={type} value={type}>
-                                            {caption}
-                                          </option>
-                                        ),
-                                      )}
-                                    </select>
-                                    <input
-                                      aria-label={label + " value"}
-                                      className={control}
-                                      value={stop.value}
-                                      disabled={
-                                        stop.type === ScColorScaleEntryType.AUTO ||
-                                        stop.type === ScColorScaleEntryType.MIN ||
-                                        stop.type === ScColorScaleEntryType.MAX
-                                      }
-                                      onChange={
-                                        /** Updates `value`. @param event - Control change event. @returns Nothing. */ (
-                                          event,
-                                        ) => update({ ...stop, value: event.target.value })
-                                      }
-                                    />
-                                    {icons && (
-                                      <select
-                                        aria-label={label + " comparison"}
-                                        value={stop.mode ?? ScConditionMode.EqGreater}
-                                        className={control}
-                                        onChange={
-                                          /** Updates `mode`. @param event - Control change event. @returns Nothing. */ (
-                                            event,
-                                          ) => update({ ...stop, mode: Number(event.target.value) })
-                                        }
-                                      >
-                                        {conditionChoices.slice(0, 6).map(
-                                          /** Renders the `mode` option for the source entry. @param entry - Source entry. @returns Rendered element. */ ([
-                                            mode,
-                                            caption,
-                                          ]) => (
-                                            <option key={mode} value={mode}>
-                                              {caption}
-                                            </option>
-                                          ),
-                                        )}
-                                      </select>
-                                    )}
-                                    {!bar && !icons && (
-                                      <input
-                                        type="color"
-                                        aria-label={label + " color"}
-                                        value={stop.color}
-                                        onChange={
-                                          /** Updates `color`. @param event - Control change event. @returns Nothing. */ (
-                                            event,
-                                          ) => update({ ...stop, color: event.target.value })
-                                        }
-                                      />
-                                    )}
-                                  </div>
-                                );
-                              },
-                            )}
-                          </div>
+                          <ScCondFormatThresholds
+                            rule={rule}
+                            optionsButton={optionsButton}
+                            onChange={
+                              /** Replaces the staged threshold rule. @param draft - Edited rule. @returns Nothing. */ (
+                                draft,
+                              ) => change(index, draft)
+                            }
+                            onOptions={
+                              /** Opens the native settings for the active data bar. @returns Nothing. */ () =>
+                                setDataBarOptions(new DataBarSettings(model.document, rule))
+                            }
+                          />
                         ) : (
                           <label className="grid gap-1">
                             Apply Style
@@ -667,5 +600,25 @@ export function ScCondFormatDlg({
         </div>
       )}
     </form>
+  );
+
+  return (
+    <>
+      {editor}
+      {dataBarOptions && current && (
+        <ScDataBarSettingsDlg
+          model={dataBarOptions}
+          onCancel={closeDataBarOptions}
+          onAccept={
+            /** Applies the native settings to the active rule draft. @param data - Accepted settings. @returns Nothing. */ (
+              data,
+            ) => {
+              change(selected, { ...current, ...data });
+              closeDataBarOptions();
+            }
+          }
+        />
+      )}
+    </>
   );
 }

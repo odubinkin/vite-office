@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202611291054-R2KJ8D",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-11-29T11:09:25.580Z",
+  "verdict": "pass",
+  "summary": "Native Navigator deletion confirms and uses Calc's single-tab removal with document and reference history.",
+  "evaluated_sha": "907c9fa4f0a471b9d755447a5ac8cf740799cf6c",
+  "blueprint_digest": "973b94d07ad3e930975de7ef15a51c17e36376f53933c7a7ac8729da7f1ecfec",
+  "findings": [
+    "The typed slot, protected key path, text and scenario state, three-dimensional tokens, live formula references and ODS roundtrip passed scoped checks."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202611291054-R2KJ8D/README.md",
+    "83 tests in 12 Calc files, 36 final regression tests and zero inventory semantic violations"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}

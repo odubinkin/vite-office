@@ -4,7 +4,7 @@ import type { ScDocShell } from "../docshell/docsh";
 import { ScMarkData } from "../../../inc/markdata";
 import { ScRange } from "../../../inc/address";
 import { InsertDeleteFlags } from "../../../inc/global";
-import { createDeleteContentsUndoDoc } from "../docshell/docfuncutil";
+import { createDeleteContentsUndoDoc, DeleteContentsObjects } from "../docshell/docfuncutil";
 import { ScUndoDeleteContents } from "../undo/undoblk3";
 import { AdjustBlockHeight } from "../view/viewfun2";
 import { ScEditableTester } from "../docshell/editable";
@@ -37,12 +37,13 @@ export class DeleteContentOperation extends Operation {
       undo = this.mbRecord
         ? createDeleteContentsUndoDoc(doc, multi, range, wasMulti, this.flags)
         : undefined;
-    doc.DeleteSelection(this.flags, multi);
+    const drawings = DeleteContentsObjects(doc, multi, range, this.flags, wasMulti);
+    doc.DeleteSelection(this.flags & ~InsertDeleteFlags.OBJECTS, multi);
     if (undo)
       this.shell
         .GetUndoManager()
         .AddUndoAction(
-          new ScUndoDeleteContents(this.shell, multi, range, undo, wasMulti, this.flags),
+          new ScUndoDeleteContents(this.shell, multi, range, undo, wasMulti, this.flags, drawings),
         );
     AdjustBlockHeight(doc, multi, range.aStart.Row(), range.aEnd.Row());
     this.shell.SetDocumentModified();

@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "ods-content-filter",
     "capabilityIds": [
-      "CAP-5ed786f7-f652-4f48-ac2a-86fafe2b8fa1"
+      "CAP-5ed786f7-f652-4f48-ac2a-86fafe2b8fa1",
+      "CAP-5a686352-28b1-44f8-8d32-23765199439b"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -18,17 +19,20 @@
       "evidence": [
         "apps/office/src/sc/source/filter/xml/xmlbodyi.ts",
         "apps/office/src/sc/source/filter/xml/ods.test.ts",
-        "vendor/libreoffice-reference/sc/source/filter/xml/xmlbodyi.cxx#ScXMLBodyContext"
+        "vendor/libreoffice-reference/sc/source/filter/xml/xmlbodyi.cxx#ScXMLBodyContext",
+        "apps/office/src/sc/browser/presentation/calc-detective-refresh.test.tsx"
       ],
       "justification": "Task204 imports modern ODF scalar content directly through native Calc document/body/table/row/cell/paragraph context boundaries and ScDocumentImport. Float missing/nonfinite defaults,repeat counts,covered/empty spans,valid sheet names,namespace-resolved same-sheet ODFF source and significant single-line text are represented. Actual SAX namespace resolution is borrowed;cached formula values are recomputed through the supported source-string formula owner rather than a second cached document. Supported content only:full style/number-format/layout/font metadata,objects,rich/multiline text,merged/matrix/group/external/legacy formulas,repeated formula services,full cache/version/recalc policies and complete document/shell/import constructors remain unported. Unsupported metadata emits concrete diagnostics;unsupported cell semantics reject. This is not lossless full-ODF or UI parity. Browser ceilings and explicit grammar/byte transport are documented adaptations. No native C++/binary QA execution or physical memory management is claimed.",
       "knownViolations": [],
       "localSymbols": [
-        "ScXMLBodyContext"
+        "ScXMLBodyContext",
+        "endFastElement"
       ],
       "sourceResponsibility": "divergent",
       "upstreamFile": "sc/source/filter/xml/xmlbodyi.cxx",
       "upstreamSymbols": [
-        "ScXMLBodyContext"
+        "ScXMLBodyContext",
+        "pDetOpArray->Sort()"
       ]
     }
   }

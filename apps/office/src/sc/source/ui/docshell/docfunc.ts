@@ -16,13 +16,25 @@ import { PreprocessAllRangeNamesUpdate } from "../../core/data/document10.rangen
 import { CloneRangeNameMap, type ScRangeName, type ScRangeNameMap } from "../../core/tool/rangenam";
 import { ScUndoAllRangeNames } from "../undo/undorangename";
 import { InsertNameListOperation } from "../operation/InsertNameListOperation";
-import { text } from "../../../../i18nlangtag/source/isolang/isolang.tables";
+import { text, unicode } from "../../../../i18nlangtag/source/isolang/isolang.tables";
 import { Color } from "../../../../tools/inc/color";
 import { CreateNames, type ConfirmCreateName } from "./docfunc.names";
 import type { CreateNameFlags } from "../inc/scui_def";
-import { ScUndoPageBreak, ScUndoRangeNames } from "../undo/undocell";
+import { ScDetOpData, ScDetOpList, ScDetOpType } from "../../core/tool/detdata";
+import { ScUndoDraw, type ScDetectiveDrawingChange } from "../undo/undodraw";
+import { MarkInvalid } from "../../core/tool/detfunc";
+import { ScDetectiveTrace, type ScTraceDirection } from "../../core/tool/detfunc.trace";
+import type { ScTable } from "../../core/data/table";
+import type { ScDetectiveArrow, ScDetectiveSnapshot } from "../../core/data/drwlayer";
+import {
+  ScUndoDetective,
+  ScUndoPageBreak,
+  ScUndoRangeNames,
+  ScUndoShowHideNote,
+} from "../undo/undocell";
 import { ScUndoTabColor, type ScUndoTabColorInfo } from "../undo/undotab";
 import type { OUStringConstReference } from "../../../../sal/inc/rtl/ustring";
+import { ReplaceNoteTextOperation } from "../operation/ReplaceNoteTextOperation";
 import { SetNormalStringOperation } from "../operation/SetNormalStringOperation";
 import { SetFormulaOperation } from "../operation/SetFormulaOperation";
 import type { ScFormulaCell } from "../../../inc/formulacell";
@@ -30,7 +42,12 @@ import { RowHeightContext } from "../../../inc/rowheightcontext";
 import { ScRange, type ScAddress } from "../../../inc/address";
 import { ChangeIndentOperation } from "../operation/ChangeIndentOperation";
 import type { ScTableProtection } from "../../core/data/tabprotection";
-import { ScUndoTabProtect } from "../undo/undotab";
+import {
+  DeleteTabWithReferences,
+  InsertTabsWithReferences,
+} from "../../core/data/documen2.scenario";
+import { ScUndoDeleteTab } from "../undo/undotab.delete";
+import { ScUndoInsertTab, ScUndoRenameTab, ScUndoTabProtect } from "../undo/undotab";
 import type { ScDocShell } from "./docsh";
 import type { ScMarkData } from "../../../inc/markdata";
 import { HasAttrFlags, InsertDeleteFlags } from "../../../inc/global";
@@ -44,8 +61,227 @@ import { ATTR_MERGE } from "../../../inc/scitems";
 import { ScPatternAttr } from "../../../inc/patattr";
 /** Native document-function owner delegates to concrete original operation classes. */
 export class ScDocFunc {
+  /** Deletes one existing sheet and records the native tab undo operation. @param tab - Sheet to remove. @param record - Whether to retain history. @returns Whether deleted. */
+  DeleteTable(tab: number, record = true): boolean {
+    const doc = this.shell.GetDocument();
+    const sheet = doc.FetchTable(tab);
+    if (!sheet || doc.GetTableCount() <= 1) return false;
+    const history = this.shell.GetUndoManager();
+    const undo =
+      record && history.GetMaxUndoActionCount() > 0
+        ? new ScUndoDeleteTab(doc, [tab], false)
+        : undefined;
+    if (!DeleteTabWithReferences(doc, tab)) {
+      undo?.Dispose();
+      return false;
+    }
+    if (undo) history.AddUndoAction(undo);
+    this.shell.SetDocumentModified();
+    return true;
+  }
+
+  /** Applies native tab rename and records the original name for Undo. @param tab - Target sheet. @param value - Proposed sheet name. @param api - Whether to suppress native UI errors. @returns Whether renamed. */
+  RenameTable(tab: number, value: string, api = false): boolean {
+    const doc = this.shell.GetDocument();
+    const table = doc.FetchTable(tab);
+    if (doc.IsDocProtected()) {
+      if (!api) this.shell.ErrorMessage("Protected cells can not be modified.");
+      return false;
+    }
+    if (!table) return false;
+    const previous = text(table.GetName());
+    const name = unicode(value);
+    try {
+      if (!doc.RenameTab(tab, name)) return false;
+    } finally {
+      name.dispose();
+    }
+    this.shell.GetUndoManager().AddUndoAction(new ScUndoRenameTab(tab, previous, value));
+    this.shell.SetDocumentModified();
+    return true;
+  }
+
+  /** Marks the current sheet using its native validation rules. @param tab - Sheet. @returns Whether the native cap was reached. */
+  DetectiveMarkInvalid(tab: number): boolean {
+    const result = MarkInvalid(this.shell.GetDocument(), tab);
+    this.ReplaceDetectiveObjects(
+      tab,
+      { circles: result.circles },
+      "Mark invalid data",
+      result.count > 0,
+    );
+    return result.overflow;
+  }
+
+  /** Removes the sheet's Detective objects and clears the workbook list when a drawing was removed. @param tab - Sheet. @returns Nothing. */
+  DetectiveDelAll(tab: number): void {
+    this.ReplaceDetectiveObjects(
+      tab,
+      { circles: [], arrows: [] },
+      "Remove all Traces",
+      false,
+      undefined,
+      true,
+    );
+  }
+
+  /** Shows the next dependency level or removes the deepest one. @param pos - Cursor cell. @param direction - Native trace direction. @param deleting - Whether to remove a level. @returns Whether drawings changed. */
+  DetectiveTrace(pos: ScAddress, direction: ScTraceDirection, deleting: boolean): boolean {
+    const precedents = direction === "precedents";
+    const [type, label] = deleting
+      ? precedents
+        ? [ScDetOpType.SCDETOP_DELPRED, "Remove Precedent"]
+        : [ScDetOpType.SCDETOP_DELSUCC, "Remove Dependent"]
+      : precedents
+        ? [ScDetOpType.SCDETOP_ADDPRED, "Trace Precedents"]
+        : [ScDetOpType.SCDETOP_ADDSUCC, "Trace Dependents"];
+    return this.ApplyDetectiveOperation(new ScDetOpData(pos, type), label);
+  }
+
+  /** Traces the source of the selected cell's formula error. @param pos - Requested cell. @returns Whether the command inserted a drawing. */
+  DetectiveAddError(pos: ScAddress): boolean {
+    return this.ApplyDetectiveOperation(
+      new ScDetOpData(pos, ScDetOpType.SCDETOP_ADDERROR),
+      "Trace Error",
+    );
+  }
+
+  /** Records a command only when it changes the drawing page. @param operation - Requested command. @param comment - Undo label. @returns Whether the command drew or removed arrows. */
+  private ApplyDetectiveOperation(operation: ScDetOpData, comment: string): boolean {
+    const arrows = this.RunDetectiveOperation(operation);
+    if (!arrows) return false;
+    this.ReplaceDetectiveObjects(operation.GetPos().Tab(), { arrows }, comment, false, operation);
+    return true;
+  }
+
+  /** Dispatches one recorded command without altering the replay list. @param operation - Original command. @returns Replacement arrows when the command changes the drawing. */
+  private RunDetectiveOperation(operation: ScDetOpData): readonly ScDetectiveArrow[] | undefined {
+    const doc = this.shell.GetDocument();
+    const pos = operation.GetPos();
+    const type = operation.GetOperation();
+    if (type === ScDetOpType.SCDETOP_ADDERROR)
+      return new ScDetectiveTrace(doc, pos, "precedents").ShowError();
+    const dependents = type === ScDetOpType.SCDETOP_ADDSUCC || type === ScDetOpType.SCDETOP_DELSUCC;
+    const deleting = type === ScDetOpType.SCDETOP_DELPRED || type === ScDetOpType.SCDETOP_DELSUCC;
+    const trace = new ScDetectiveTrace(
+      doc,
+      pos,
+      dependents ? "dependents" : "precedents",
+      deleting,
+    );
+    return deleting ? trace.Delete() : trace.Show();
+  }
+
+  /** Rebuilds arrows on every sheet by replaying the workbook list. @param automatic - Whether this is part of a document edit. @returns Whether a replay list was present. */
+  DetectiveRefresh(automatic = false): boolean {
+    const doc = this.shell.GetDocument();
+    const list = doc.GetDetOpList();
+    if (!list?.Count()) return false;
+
+    const previous = new Map<ScTable, readonly ScDetectiveArrow[]>();
+    for (let tab = 0; tab < doc.GetTableCount(); tab++) {
+      const table = doc.FetchTable(tab);
+      if (!table) continue;
+      previous.set(table, table.drawPage.GetDetectiveArrows());
+      table.drawPage.SetDetectiveArrows([]);
+    }
+    try {
+      for (const operation of list.GetDataVector()) {
+        const arrows = this.RunDetectiveOperation(operation);
+        if (arrows) doc.FetchTable(operation.GetPos().Tab())?.drawPage.SetDetectiveArrows(arrows);
+      }
+    } catch (error) {
+      for (const [table, before] of previous) table.drawPage.SetDetectiveArrows(before);
+      throw error;
+    }
+    const changes: ScDetectiveDrawingChange[] = [];
+    for (const [table, before] of previous) {
+      const after = table.drawPage.GetDetectiveArrows();
+      if (!before.length && !after.length) continue;
+      table.SetStreamValid(false);
+      changes.push({ table, before, after });
+    }
+    if (changes.length)
+      this.shell.GetUndoManager().AddDetectiveUndo(new ScUndoDraw(changes), automatic);
+    if (!automatic) this.shell.SetDrawModified();
+    return true;
+  }
+
+  /** Records the drawing changes and any native command against the sheet. @param tab - Sheet. @param after - Replacements. @param comment - Undo label. @param counted - Whether an overlapped cell counted toward marking. @param operation - Successful trace operation. @param clear - Whether to clear the operation list. @returns Nothing. */
+  private ReplaceDetectiveObjects(
+    tab: number,
+    after: ScDetectiveSnapshot,
+    comment: string,
+    counted = false,
+    operation?: ScDetOpData,
+    clear = false,
+  ): void {
+    const table = this.shell.GetDocument().FetchTable(tab);
+    if (!table) return;
+    const page = table.drawPage;
+    const before = {
+      ...(after.circles ? { circles: page.GetValidationCircles() } : {}),
+      ...(after.arrows ? { arrows: page.GetDetectiveArrows() } : {}),
+    };
+    if (
+      !counted &&
+      !before.circles?.length &&
+      !after.circles?.length &&
+      !before.arrows?.length &&
+      !after.arrows?.length
+    )
+      return;
+    const doc = this.shell.GetDocument();
+    const list = doc.GetDetOpList();
+    const cleared = clear && list ? new ScDetOpList(list) : undefined;
+    if (clear) doc.ClearDetectiveOperations();
+    if (operation) doc.AddDetectiveOperation(operation);
+    page.RestoreDetective(after);
+    this.shell
+      .GetUndoManager()
+      .AddUndoAction(new ScUndoDetective(table, before, after, comment, operation, cleared));
+    table.SetStreamValid(false);
+    this.shell.SetDocumentModified();
+  }
+
   /** Borrows the actual shell. @param shell - Document owner. @returns Function owner. */
   constructor(private readonly shell: ScDocShell) {}
+
+  /** Inserts one native named sheet and records the original sheet operation. @param tab - Target position. @param name - Exact valid name. @param record - Whether to record history. @param api - Whether to suppress interactive errors. @returns Whether inserted. */
+  InsertTable(tab: number, name: string, record = true, api = false): boolean {
+    if (!InsertTabsWithReferences(this.shell.GetDocument(), tab, [name])) {
+      if (!api) this.shell.ErrorMessage("The table could not be inserted.");
+      return false;
+    }
+    const history = this.shell.GetUndoManager();
+    if (record && history.GetMaxUndoActionCount() > 0)
+      history.AddUndoAction(new ScUndoInsertTab(tab, name));
+    this.shell.SetDocumentModified();
+    return true;
+  }
+
+  /** Moves the existing caption between the hidden and shown layers. @param position - Note address. @param shown - Desired visibility. @returns Whether visibility changed. */
+  ShowNote(position: ScAddress, shown: boolean): boolean {
+    const doc = this.shell.GetDocument();
+    const note = doc.GetNote(position);
+    if (!note || note.IsCaptionShown() === shown) return false;
+    note.ShowCaption(position, shown);
+    this.shell.GetUndoManager().AddUndoAction(new ScUndoShowHideNote(position, shown));
+    doc.FetchTable(position.Tab())?.SetStreamValid(false);
+    this.shell.SetDocumentModified();
+    return true;
+  }
+
+  /** Executes native typed note replacement. @param position - Note cell. @param value - Replacement text. @param author - Optional author. @param date - Optional date. @param api - API request. @returns Whether applied. */
+  ReplaceNote(
+    position: ScAddress,
+    value: string,
+    author?: string,
+    date?: string,
+    api = false,
+  ): boolean {
+    return new ReplaceNoteTextOperation(this.shell, position, value, author, date, api).run();
+  }
 
   /** Installs native protection and records the actual sheet mutation. @param tab - Original sheet. @param protection - Requested settings. @returns Whether the sheet was present. */
   ProtectSheet(tab: number, protection: ScTableProtection): boolean {

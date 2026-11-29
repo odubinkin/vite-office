@@ -1,0 +1,34 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/view/gridwin.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "cell-validation",
+    "capabilityIds": [
+      "CAP-83295757-d1f5-4a82-b53c-408e68681fab"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/view/gridwin.ts",
+        "apps/office/src/sc/browser/presentation/calc-validation.test.tsx"
+      ],
+      "justification": "Owns the native list fill, active value matching, and selected label entry.",
+      "knownViolations": [],
+      "localSymbols": [
+        "LaunchDataSelectMenu"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/ui/view/gridwin.cxx",
+      "upstreamSymbols": [
+        "ScGridWindow::LaunchDataSelectMenu"
+      ]
+    }
+  }
+}

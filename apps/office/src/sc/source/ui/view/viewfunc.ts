@@ -1,7 +1,24 @@
 /** @fileoverview Consumed native ScViewFunc selection formatting,frame operations and explicit sheet geometry;device/rich-edit/alternate-view services remain unported. */
+import { CreateValidTabNames } from "../../core/data/document.sheet-names";
+import { ScUndoInsertTables } from "../undo/undotab";
+import {
+  DeleteTabsWithReferences,
+  InsertTabsWithReferences,
+} from "../../core/data/documen2.scenario";
+import { ScUndoDeleteTab, visibleTabBefore } from "../undo/undotab.delete";
+import type { ScScenarioData } from "../dbgui/scendlg";
+import { CreateScenarioPattern } from "./viewfun2.scenario";
 import * as numberFormat from "./viewfunc.numformat";
+import { CutToClip } from "./viewfun3.cut";
 import { PasteFromClip } from "./viewfun3";
-import { EnterBlock, EnterAutoSum, HideTable, ShowTable, SetPrintRanges } from "./viewfun2";
+import {
+  EnterBlock,
+  EnterAutoSum,
+  HideTable,
+  ShowTable,
+  SetPrintRanges,
+  SetValidation,
+} from "./viewfun2";
 import type { ScModule } from "../../../inc/scmod";
 import type { ScTableProtection } from "../../core/data/tabprotection";
 import type { ScDocumentPool } from "../../core/data/docpool";
@@ -33,7 +50,7 @@ import {
 import { ScViewUtil } from "./viewutil";
 import { ScTabView } from "./tabview3";
 import type { ScDocShell } from "../docshell/docsh";
-import { InsertDeleteFlags, ScSizeMode } from "../../../inc/global";
+import { HasAttrFlags, InsertDeleteFlags, ScScenarioFlags, ScSizeMode } from "../../../inc/global";
 import { ScPatternAttr, type ScPatternStyleReference } from "../../../inc/patattr";
 import { ScUndoSelectionStyle } from "../undo/undoblk";
 import { createDeleteContentsUndoDoc } from "../docshell/docfuncutil";
@@ -144,6 +161,98 @@ export class ScViewFunc extends ScTabView {
   ) {
     super(data, true, module);
   }
+  /** Applies a saved scenario from the original worksheet cursor and block state. @param name - Selected scenario name. @returns Whether applied. */
+  UseScenario(name: string): boolean {
+    const tab = this.data.CurrentTabForData();
+    this.DoneBlockMode();
+    this.InitOwnBlockMode(new ScRange(this.data.GetCurX(), this.data.GetCurY(), tab));
+    return this.shell.UseScenario(tab, name);
+  }
+
+  /** Creates a scenario from the view selection and displays a whole-sheet copy when selected. @param data - Accepted scenario attributes. @returns Whether created. */
+  MakeScenario(data: ScScenarioData): boolean {
+    const marks = this.data.GetMarkData();
+    const target = this.shell.MakeScenario(this.data.CurrentTabForData(), data, marks);
+    if (target === undefined) return false;
+    this.data.UpdateScenarioTab(target, true);
+    if (data.flags & ScScenarioFlags.CopyAll) this.SetTabNo(target, true);
+    return true;
+  }
+
+  /** Removes the named tab through the document function and reconciles the view. @param tab - Existing sheet. @returns Whether deleted. */
+  DeleteTable(tab: number): boolean {
+    if (!this.shell.GetDocFunc().DeleteTable(tab)) return false;
+    this.data.UpdateScenarioTab(tab, false);
+    this.SetTabNo(Math.min(tab, this.data.GetDocument().GetTableCount() - 1), true);
+    return true;
+  }
+
+  /** Inserts one named sheet through the document function and selects it. @param name - Sheet name. @param tab - Insertion index. @param reportError - Whether the native Insert path reports a failure. @returns Whether inserted. */
+  InsertTable(name: string, tab: number, reportError = true): boolean {
+    return this.shell.RunDocumentEditGroup(
+      /** Publishes the edit after the tab selection is updated. @returns Whether inserted. */ () => {
+        if (!this.shell.GetDocFunc().InsertTable(tab, name, true, !reportError)) return false;
+        this.data.UpdateScenarioTab(tab, true);
+        this.SetTabNo(tab, true);
+        return true;
+      },
+    );
+  }
+
+  /** Inserts ordered blank worksheets and records one group action. @param tab - First sheet index. @param count - Number of new sheets. @returns Whether inserted. */
+  InsertTables(tab: number, count: number): boolean {
+    const doc = this.data.GetDocument();
+    const names = CreateValidTabNames(doc, count);
+    if (!InsertTabsWithReferences(doc, tab, names)) return false;
+    for (let offset = 0; offset < count; offset++) this.data.UpdateScenarioTab(tab + offset, true);
+    this.SetTabNo(tab, true);
+    const history = this.shell.GetUndoManager();
+    if (history.GetMaxUndoActionCount() > 0)
+      history.AddUndoAction(new ScUndoInsertTables(tab, names));
+    this.shell.SetDocumentModified();
+    return true;
+  }
+
+  /** Appends a sheet through the original active view operation. @param name - Exact sheet name. @returns Whether appended. */
+  AppendTable(name: string): boolean {
+    return this.InsertTable(name, this.data.GetDocument().GetTableCount(), false);
+  }
+
+  /** Deletes ordered sheets as one native action. @param tabs - Unique, ascending original positions. @returns Whether sheets were removed. */
+  DeleteTables(tabs: readonly number[]): boolean {
+    const doc = this.data.GetDocument();
+    if (!tabs.length || tabs.length >= doc.GetTableCount()) return false;
+    const selected = visibleTabBefore(doc, tabs[0] as number);
+    const history = this.shell.GetUndoManager();
+    const action =
+      history.GetMaxUndoActionCount() > 0 ? new ScUndoDeleteTab(doc, tabs, true) : undefined;
+    if (!DeleteTabsWithReferences(doc, tabs)) {
+      action?.Dispose();
+      return false;
+    }
+    for (let index = tabs.length - 1; index >= 0; index--)
+      this.data.UpdateScenarioTab(tabs[index] as number, false);
+    this.SetTabNo(Math.min(selected, doc.GetTableCount() - 1), true);
+    if (action) history.AddUndoAction(action);
+    this.shell.SetDocumentModified();
+    return true;
+  }
+
+  /** Forwards the native view's rename operation to the document function. @param name - Proposed name. @param tab - Target sheet. @param api - Whether this is an API invocation. @returns Whether renamed. */
+  RenameTable(name: string, tab: number, api = false): boolean {
+    return this.shell.GetDocFunc().RenameTable(tab, name, api);
+  }
+
+  /** Adds the current editable selection to the active scenario membership. @returns Whether extended. */
+  ExtendScenario(): boolean {
+    const pattern = CreateScenarioPattern(this.data.GetDocument());
+    try {
+      return this.ApplySelectionPattern(pattern);
+    } finally {
+      pattern.Dispose();
+    }
+  }
+
   /** Runs the source view merge against the document shell. @param api - API call mode. @param contents - Move contents. @param center - Center content. @param confirm - Native dialog presenter. @returns Whether applied. */
   MergeCells(
     api: boolean,
@@ -340,6 +449,10 @@ export class ScViewFunc extends ScTabView {
   EnterAutoSum(...args: Parameters<typeof EnterAutoSum>): void {
     EnterAutoSum.apply(this, args);
   }
+  /** Commits a prepared clipboard cut through the native view. @param clip - Prepared cut document. @returns Whether the original source was cut. */
+  CutToClip(clip: ScDocument): boolean {
+    return CutToClip.call(this, clip);
+  }
   /** Original internal clipboard paste entry. @param args - Native flags,clipboard and original policy defaults. @returns Pasted. */
   PasteFromClip(...args: Parameters<typeof PasteFromClip>): boolean {
     return PasteFromClip.apply(this, args);
@@ -424,6 +537,7 @@ export class ScViewFunc extends ScTabView {
     inner.SetMinDist(false);
     return [outer, inner];
   }
+  SetValidation = SetValidation;
   SetNumberFormat = numberFormat.SetNumberFormat;
   SetNumFmtByStr = numberFormat.SetNumFmtByStr;
   ChangeNumFmtDecimals = numberFormat.ChangeNumFmtDecimals;
@@ -759,18 +873,23 @@ export class ScViewFunc extends ScTabView {
     }
     this.shell.SetDocumentModified();
   }
-  /** Original plain-cell DeleteContents chooses DeleteCell for an unmarked cursor and DeleteContents for marked selections. @param flags - HARDATTR|EDITATTR for native Clear. @returns Operation result. */
+  /** Original DeleteContents clears only unfiltered marks and chooses the cursor or marked-range operation. @param flags - Native deletion categories. @returns Operation result. */
   DeleteContents(flags: InsertDeleteFlags): boolean {
+    const doc = this.data.GetDocument();
     const marks = new ScMarkData(this.data.GetMarkData()),
       docFunc = this.shell.GetDocFunc();
-    if (!marks.IsMarked() && !marks.IsMultiMarked())
-      return docFunc.DeleteCell(
-        new ScAddress(this.data.GetCurX(), this.data.GetCurY(), this.data.GetTabNumber()),
-        marks,
-        flags,
-        true,
-        false,
+    ScViewUtil.UnmarkFiltered(marks, doc);
+    if (!marks.IsMarked() && !marks.IsMultiMarked()) {
+      const position = new ScAddress(
+        this.data.GetCurX(),
+        this.data.GetCurY(),
+        this.data.GetTabNumber(),
       );
+      const range = new ScRange(position);
+      if (!doc.HasAttrib(range, HasAttrFlags.Merged))
+        return docFunc.DeleteCell(position, marks, flags, true, false);
+      marks.SetMarkArea(range);
+    }
     return docFunc.DeleteContents(marks, flags, true, false);
   }
 }

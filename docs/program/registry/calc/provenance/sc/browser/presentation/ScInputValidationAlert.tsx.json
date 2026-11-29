@@ -1,0 +1,29 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/presentation/ScInputValidationAlert.tsx",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScInputValidationAlert.tsx",
+          "marker": "ScInputValidationAlert"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-validation-input.test.tsx",
+          "marker": "discards a Stop edit without history and resumes the original Enter movement"
+        }
+      ]
+    },
+    "status": "local-only",
+    "rationale": "Projects the native input validation response and original action-specific buttons.",
+    "responsibilities": [
+      "Projects the native input validation response and original action-specific buttons."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Projects the native input validation response and original action-specific buttons."
+    }
+  }
+}

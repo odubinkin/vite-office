@@ -1,4 +1,5 @@
 /** @fileoverview Native document modes, consumed pooled resources and scalar/local-reference storage, attributes and formula tracking. Full construction, formatter and shell services remain unported. */
+import { CopyScenario } from "./documen3.scenario";
 import { ScDetectiveRefIter } from "./formulaiter";
 import type { RegexMatcherFactory } from "../../../../unotools/source/i18n/textsearch";
 import {
@@ -25,7 +26,6 @@ import { SetString as setDocumentString } from "./document.cell-input";
 import * as documentNames from "./document.sheet-names";
 import * as documentVisibility from "./document.sheet-visibility";
 import type { EditTextObject } from "../../../../editeng/inc/editobj";
-
 import { FormulaError } from "../../../../formula/inc/errorcodes";
 import { FormulaGrammar, type Grammar } from "../../../../formula/inc/grammar";
 import { MsLangId } from "../../../../i18nlangtag/inc/mslangid";
@@ -152,6 +152,7 @@ export class ScDocument {
   IsScenario = documen3.IsScenario;
   SetScenarioData = documen3.SetScenarioData;
   SetActiveScenario = documen3.SetActiveScenario;
+  CopyScenario = CopyScenario;
   IsDefaultTabBgColor = documen3.IsDefaultTabBgColor;
   GetTabProtection = documen3.GetTabProtection;
   SetTabProtection = documen3.SetTabProtection;
@@ -239,7 +240,7 @@ export class ScDocument {
     return this.FetchTable(tab)?.GetAnonymousDBData() ?? null;
   }
   /** Transfers the anonymous range to its native sheet owner. @param tab - Sheet index. @param data - Database range. @returns Nothing. */
-  SetAnonymousDBData(tab: number, data: ScDBData): void {
+  SetAnonymousDBData(tab: number, data: ScDBData | null): void {
     this.FetchTable(tab)?.SetAnonymousDBData(data);
   }
   /** Original exact block lookup with local scope precedence. */
@@ -302,15 +303,14 @@ export class ScDocument {
   RegroupFormulaCells = document10.RegroupFormulaCells;
   DelayFormulaGrouping = document10.DelayFormulaGrouping;
   AddDelayedFormulaGroupingCell = document10.AddDelayedFormulaGroupingCell;
-  private bDetectiveDirty = false;
-  /** Original native detective-listening change flag. @returns Dirty. */
-  IsDetectiveDirty(): boolean {
-    return this.bDetectiveDirty;
-  }
-  /** Original flag assignment. @param dirty - Dirty flag. @returns Nothing. */
-  SetDetectiveDirty(dirty: boolean): void {
-    this.bDetectiveDirty = dirty;
-  }
+  protected bDetectiveDirty = false;
+  protected pDetOpList: documen4.ScDetOpList | undefined;
+  IsDetectiveDirty = documen4.IsDetectiveDirty;
+  SetDetectiveDirty = documen4.SetDetectiveDirty;
+  GetDetOpList = documen4.GetDetOpList;
+  SetDetOpList = documen4.SetDetOpList;
+  AddDetectiveOperation = documen4.AddDetectiveOperation;
+  ClearDetectiveOperations = documen4.ClearDetectiveOperations;
   InitColumnBlockPosition = documen7.InitColumnBlockPosition;
   DeleteBroadcasters = documen7.DeleteBroadcasters;
   static readonly HardRecalcState = HardRecalcState;
@@ -362,6 +362,7 @@ export class ScDocument {
     return this.pValidationList;
   }
 
+  GetValidationDataEntries = documen3.GetValidationDataEntries;
   /** Finds the rule selected by a native cell pattern. @param index - Validation identity. @returns Borrowed rule, if present. */
   GetValidationEntry(index: number): ScValidationData | undefined {
     return this.pValidationList?.GetData(index);
@@ -918,8 +919,8 @@ export class ScDocument {
   GetPersonList(): readonly ScPersonData[] {
     return this.maPersonList;
   }
-
   GetAllNoteEntries = documentNotes.GetAllNoteEntries;
+  GetNotesInRange = documentNotes.GetNotesInRange;
   /** Checks native column/row bounds. @param col - Column. @param row - Row. @returns Validity. */
   ValidColRow(col: number, row: number): boolean {
     return ValidCol(col, MAXCOL) && this.ValidRow(row);
@@ -944,6 +945,7 @@ export class ScDocument {
   GetAllTableNames = documentNames.GetAllTableNames;
   SetTabNameOnLoad = documentNames.SetTabNameOnLoad;
   InsertTab = document10.InsertTab;
+  InsertTabs = document10.InsertTabs;
   RenameTab = document10.RenameTab;
   DeleteTab = document10.DeleteTab;
   /** Writes a number through the actual sheet/column chain. @param position - Cell address. @param value - Number. @returns Nothing. */

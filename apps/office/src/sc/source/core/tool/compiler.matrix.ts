@@ -7,11 +7,11 @@ import {
 } from "../../../../formula/inc/core_resource";
 import type { OUStringConstReference } from "../../../../sal/inc/rtl/ustring";
 import { doubleToString } from "../../../../sal/rtl/strtmpl.math";
-import type { ScMatrix } from "./scmatrix";
+import type { ScConstMatrixRef } from "../../../inc/types";
 
 /** Emits an inline matrix using the source grammar and the original typed values. @param matrix - Original matrix. @param ooxml - Excel grammar. @param quote - String output. @param printError - Error output. @returns Formula source. */
 export function CreateStringFromMatrix(
-  matrix: ScMatrix,
+  matrix: NonNullable<ScConstMatrixRef>,
   ooxml: boolean,
   quote: (value: OUStringConstReference) => string,
   printError: (error: FormulaError) => string,

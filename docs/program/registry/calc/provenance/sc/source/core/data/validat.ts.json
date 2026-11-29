@@ -8,17 +8,25 @@
     "upstreamPath": "sc/source/core/data/validat.cxx",
     "localSymbols": [
       "ScValidationData",
-      "EqualEntries"
+      "EqualEntries",
+      "FillSelectionList",
+      "IsDataValid",
+      "IsStoredDataValid"
     ],
     "upstreamSymbols": [
       "ScValidationData::ScValidationData",
-      "ScValidationData::EqualEntries"
+      "ScValidationData::EqualEntries",
+      "ScValidationData::FillSelectionList",
+      "ScValidationData::IsDataValid"
     ],
     "preservedResponsibilities": [
-      "Owns native validation conditions, modes, list visibility and saved input and error messages."
+      "Owns native validation conditions, modes, list visibility and saved input and error messages.",
+      "Collects typed literals and matrix results in their original cell reference frame.",
+      "Checks typed text, numeric and formula candidates with the native validation and number-format owners.",
+      "Checks stored cells independently of interactive alerts."
     ],
     "omittedResponsibilities": [
-      "Interactive input admission, selection list population and macro invocation are outside this slice."
+      "The represented list path evaluates literals and formulas. Arbitrary input admission and macro invocation are outside this slice."
     ],
     "evidence": {
       "local": [
@@ -29,6 +37,30 @@
         {
           "path": "apps/office/src/sc/source/filter/xml/ods-data-validation.test.ts",
           "marker": "dataValidity.ods"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/validat.ts",
+          "marker": "FillSelectionList"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/validation-selection.test.ts",
+          "marker": "retains native list order, numeric identity, and formula-reference blanks"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/validat.ts",
+          "marker": "IsDataValid"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/validation-input.test.ts",
+          "marker": "accepts a numeric formula result and keeps custom validation candidate storage temporary"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/validat.ts",
+          "marker": "IsStoredDataValid"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/detfunc.test.ts",
+          "marker": "counts covered and empty invalid cells toward the native Detective limit without allocating columns"
         }
       ],
       "upstream": [
@@ -43,6 +75,14 @@
         {
           "path": "vendor/libreoffice-reference/sc/qa/unit/subsequent_filters_test.cxx",
           "marker": "testDataValidityODS"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/validat.cxx",
+          "marker": "ScValidationData::FillSelectionList"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/validat.cxx",
+          "marker": "ScValidationData::IsDataValid"
         }
       ]
     }

@@ -1,0 +1,29 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/presentation/ScSheetQuestionDlg.tsx",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScSheetQuestionDlg.tsx",
+          "marker": "ScSheetQuestionDlg"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-delete.test.tsx",
+          "marker": "ports the native empty and populated single-sheet deletion interactions"
+        }
+      ]
+    },
+    "status": "local-only",
+    "rationale": "Renders the original Yes or No question with its default response and the existing browser modal focus behavior.",
+    "responsibilities": [
+      "Renders the original Yes or No question with its default response and the existing browser modal focus behavior."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Renders the original Yes or No question with its default response and the existing browser modal focus behavior."
+    }
+  }
+}

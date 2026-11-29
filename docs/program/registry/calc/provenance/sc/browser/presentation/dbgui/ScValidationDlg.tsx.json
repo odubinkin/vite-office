@@ -1,0 +1,29 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/presentation/dbgui/ScValidationDlg.tsx",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/dbgui/ScValidationDlg.tsx",
+          "marker": "ScValidationDlg"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-validity-dialog.test.tsx",
+          "marker": "creates literal validation for the marked cells and retains its messages through Undo and ODS"
+        }
+      ]
+    },
+    "status": "local-only",
+    "rationale": "Projects the three native Validity pages and original range picker through accessible HTML controls.",
+    "responsibilities": [
+      "Projects the three native Validity pages and original range picker through accessible HTML controls."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Projects the three native Validity pages and original range picker through accessible HTML controls."
+    }
+  }
+}

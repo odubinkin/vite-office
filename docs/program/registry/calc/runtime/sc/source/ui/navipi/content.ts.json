@@ -1,0 +1,38 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/navipi/content.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "sheet-rename",
+    "capabilityIds": [
+      "CAP-53f77d19-396d-46d7-95e7-2695088de024"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/navipi/content.ts",
+        "apps/office/src/sc/browser/presentation/calc-sheet-rename.test.tsx"
+      ],
+      "justification": "Collects original Navigator sheets, scoped range references and notes.",
+      "knownViolations": [],
+      "localSymbols": [
+        "GetTableNames",
+        "GetAreaNames",
+        "GetNoteStrings"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/ui/navipi/content.cxx",
+      "upstreamSymbols": [
+        "ScContentTree::GetTableNames",
+        "ScContentTree::GetAreaNames",
+        "ScContentTree::GetNoteStrings"
+      ]
+    }
+  }
+}

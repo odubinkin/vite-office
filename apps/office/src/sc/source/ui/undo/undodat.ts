@@ -1,10 +1,14 @@
-/** @fileoverview Calc outline undo snapshots from undodat.cxx. */
+/** @fileoverview Calc outline and database undo snapshots from undodat.cxx. */
 import { SfxUndoAction } from "../../../../svl/source/undo/undo";
 import type { ScRange } from "../../../inc/address";
 import type { ScTable } from "../../../inc/table";
 import { ScOutlineTable } from "../../core/data/olinetab";
 import type { ScDocShell } from "../docshell/docsh";
 import type { ScTabViewShell } from "../view/tabvwsh4";
+import { SetDBCollection } from "../../core/data/document10.dbdata";
+import type { ScRangeNameFormula } from "../../core/data/document10.rangenames";
+import type { ScDBCollection } from "../../core/tool/dbdata";
+import { ScSimpleUndo } from "./undobase";
 
 /** The visibility segment captured for an outline operation. */
 type HiddenRun = readonly [first: number, last: number, hidden: boolean];
@@ -88,5 +92,38 @@ export class ScUndoOutline extends SfxUndoAction<ScDocShell> {
   /** Returns the action label for the undo UI. @returns Label. */
   override GetComment(): string {
     return this.comment;
+  }
+}
+
+/** Stores the original and accepted database definitions in one source action. */
+export class ScUndoDBData extends ScSimpleUndo {
+  /** Owns both collections, formula spellings. @param before - Previous collection. @param after - Accepted collection. @param formulas - Hybrid formula text. @returns Undo action. */
+  constructor(
+    private readonly before: ScDBCollection,
+    private readonly after: ScDBCollection,
+    private readonly formulas: readonly ScRangeNameFormula[],
+  ) {
+    super();
+  }
+
+  /** Restores the old database definitions and their formula references. @param shell - Live shell. @returns Nothing. */
+  protected override UndoAction(shell: ScDocShell): void {
+    SetDBCollection(shell.GetDocument(), this.before, this.formulas, true);
+  }
+
+  /** Reinstalls the accepted database definitions. @param shell - Live shell. @returns Nothing. */
+  protected override RedoAction(shell: ScDocShell): void {
+    SetDBCollection(shell.GetDocument(), this.after, this.formulas, true);
+  }
+
+  /** Supplies the original database range undo caption. @returns Action label. */
+  override GetComment(): string {
+    return "Change Database Range";
+  }
+
+  /** Releases both owned snapshots. @returns Nothing. */
+  override Dispose(): void {
+    this.before.clear();
+    this.after.clear();
   }
 }

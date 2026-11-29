@@ -1,0 +1,34 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/navipi/scenwnd.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "scenario-navigation",
+    "capabilityIds": [
+      "CAP-1c212fe2-f977-43f3-ac14-864c66aa73d6"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/navipi/scenwnd.ts",
+        "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx"
+      ],
+      "justification": "Decodes the native select-scenario list state into scenario entries or the current scenario comment.",
+      "knownViolations": [],
+      "localSymbols": [
+        "UpdateEntries"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/ui/navipi/scenwnd.cxx",
+      "upstreamSymbols": [
+        "ScScenarioWindow::UpdateEntries"
+      ]
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/data/simpleformulacalc.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/data/simpleformulacalc.ts",
+          "marker": "CalculateValidationFormula"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/validation-input.test.ts",
+          "marker": "accepts a numeric formula result and keeps custom validation candidate storage temporary"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/simpleformulacalc.cxx",
+          "marker": "ScSimpleFormulaCalculator::Calculate"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/inputhdl.cxx",
+          "marker": "ScInputHandler::EnterHandler2"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sc/source/core/data/simpleformulacalc.cxx",
+    "upstreamSymbols": [
+      "ScSimpleFormulaCalculator::Calculate"
+    ],
+    "localSymbols": [
+      "CalculateValidationFormula"
+    ],
+    "preservedResponsibilities": [
+      "Interprets temporary source formulas in matrix mode without writing the target cell."
+    ],
+    "omittedResponsibilities": [
+      "Desktop window and script execution services."
+    ]
+  }
+}

@@ -8,15 +8,21 @@ import generated from "../../uiconfig/scalc/calc-ui.generated.json" with { type:
 import { normalizeCommandShortcut } from "../../../framework/browser/accelerators/keymapping";
 import { useEffect, useState } from "react";
 import type { BrowserDocumentStore } from "../../../framework/browser/storage/document-store";
+import { createCalcAppConfig } from "../storage/calc-app-options";
 import { createCalcDocumentStore, createCalcAutosave } from "../workflows/calc-ods-io";
 import type { OfficeModuleFactory } from "../../../framework/browser/app/modulemanager";
 import { SfxViewFrame } from "../../../sfx2/source/view/viewfrm";
 import { createSfxShell } from "../../../sfx2/source/control/shell";
 import { BrowserSfxDispatcher } from "../../../framework/browser/dispatch/browser-dispatcher";
+import { connectCalcAuditingShell } from "../controller/calc-audit-mode";
 import { CalcViewController } from "../controller/calc-view-controller";
 import { createCalcCalculationInterface } from "../../sdi/docsh";
 import { createCalcInterface } from "../../sdi/scalc";
-import { createCalcSidebarShell, SIDEBAR_COMMAND } from "../workflows/calc-sidebar";
+import {
+  createCalcSidebarShell,
+  NAVIGATOR_COMMAND,
+  SIDEBAR_COMMAND,
+} from "../workflows/calc-sidebar";
 import { CalcSheetWorkflows } from "../workflows/calc-sheet-workflows";
 import { CalcFileWorkflows } from "../workflows/calc-file-workflows";
 import { CalcWorkbench } from "../presentation/calc-workbench";
@@ -44,6 +50,7 @@ export function createCalcSession(
         globalThis.Worker === undefined ? undefined : new OdsWorkerClient(),
         device,
       ),
+      createCalcAppConfig(),
     ),
     frame = new SfxViewFrame<CalcViewController>(new BrowserSfxDispatcher());
   const autosave = store === undefined ? undefined : createCalcAutosave(controller.shell, store),
@@ -63,8 +70,9 @@ export function createCalcSession(
     createSfxShell(controller, createCalcCalculationInterface()),
     createCalcSidebarShell(
       /** Refreshes the active Sidebar child and View menu state. @returns Nothing. */
-      () => frame.GetDispatcher().Invalidate(SIDEBAR_COMMAND),
+      () => frame.GetDispatcher().Invalidate("calc-sidebar"),
       generated.commands[SIDEBAR_COMMAND].shortcuts.map(normalizeCommandShortcut),
+      generated.commands[NAVIGATOR_COMMAND].shortcuts.map(normalizeCommandShortcut),
     ),
     fileWorkflows.GetShell(),
     sheetWorkflows.GetShell(),
@@ -72,6 +80,7 @@ export function createCalcSession(
     sheetWorkflows.options.GetShell(),
     sheetWorkflows.clipboard.GetShell(),
   ]);
+  const detachAudit = connectCalcAuditingShell(controller, frame);
   const detach = controller.Subscribe(
     /** Invalidates shared command bindings when source/input state changes. @returns Nothing. */ () =>
       frame.GetDispatcher().Invalidate("calc-view"),
@@ -86,6 +95,7 @@ export function createCalcSession(
     /** Closes this session's shared frame and semantic model resources. @returns Nothing. */ Close(): void {
       sheetWorkflows.Close();
       autosave?.Close();
+      detachAudit();
       detach();
       frame.CloseView();
       controller.Close();

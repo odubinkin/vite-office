@@ -136,8 +136,9 @@ export class ScColumn extends ScColumnData {
   /** Original reference-update dispatch skips empty and clipboard/undo columns. @param context - Native operation. @param undo - Optional native undo document. @returns Updated flag. */
   UpdateReference(context: RefUpdateContext, undo: ScDocument | null = null): boolean {
     if (this.IsEmptyData() || this.GetDoc().IsClipOrUndo()) return false;
+    if (context.meMode === UpdateRefMode.URM_MOVE) return this.UpdateReferenceOnMove(context, undo);
     if (context.meMode !== UpdateRefMode.URM_COPY)
-      throw new Error("Non-copy column reference updates are not implemented");
+      throw new Error("Unsupported column reference update mode");
     return this.UpdateReferenceOnCopy(context, undo);
   }
   /** Original copy traversal updates real formulas then rejoins both previously split boundaries. @param context - Native copy operation. @param undo - Undo owner. @returns Native accumulated update flag. */
@@ -159,6 +160,41 @@ export class ScColumn extends ScColumnData {
       SharedFormulaUtil.joinFormulaCellAbove(position);
     }
     return handler.isUpdated();
+  }
+  /** Updates moved references throughout an allocated column and reestablishes affected formula group listeners. @param context - Native move operation. @param undo - Reference undo sheet owner. @returns Whether formulas were updated. */
+  private UpdateReferenceOnMove(context: RefUpdateContext, undo: ScDocument | null): boolean {
+    const doc = this.GetDoc();
+    const cells = this.maCells;
+    let updated = false;
+    let regroup = false;
+    ProcessBlock(
+      cells.begin(),
+      cells,
+      {
+        /** Applies move to the original formula block elements. @param node - Stored block. @param offset - First formula index. @param size - Count. @returns Nothing. */
+        call: (node, offset, size) => {
+          if (node.type !== element_type_formula) return;
+          for (let index = offset; index < offset + size; index++) {
+            const cell = formula_block.at(node.data as base_element_block, index) as ScFormulaCell;
+            if (cell.IsShared()) {
+              regroup = true;
+              cell.EndListeningTo(doc);
+              SharedFormulaUtil.unshareFormulaCell(cells.position(cell.aPos.Row()), cell);
+              cell.SetNeedsListening(true);
+            }
+            updated = cell.UpdateReference(context, undo) || updated;
+          }
+        },
+      },
+      0,
+      doc.MaxRow(),
+    );
+    if (regroup) {
+      this.RegroupFormulaCells();
+      this.StartListeners(new StartListeningContext(doc), true);
+    }
+    if (updated) doc.FetchTable(this.nTab)?.SetStreamValid(false);
+    return updated;
   }
   /** Original deferred clipboard dirty phase separates formula dirtiness from scalar broadcast spans. @param first - First row. @param last - Last row. @param spans - Deferred changed spans. @returns Nothing. */
   SetDirtyFromClip(first: number, last: number, spans: ColumnSpanSet): void {
@@ -502,15 +538,22 @@ export class ScColumn extends ScColumnData {
   }
   /** Collects actual note blocks, including rows with no scalar cell. @param notes - Native note entries. @returns Nothing. */
   GetAllNoteEntries(notes: NoteEntry[]): void {
-    if (!this.mnBlkCountCellNotes) return;
+    this.GetNotesInRange(0, this.rDocument.MaxRow(), notes);
+  }
+  /** Visits note blocks intersecting the original inclusive row band. @param first - First native row. @param last - Last native row. @param notes - Native note entries. @returns Nothing. */
+  GetNotesInRange(first: number, last: number, notes: NoteEntry[]): void {
+    if (!this.mnBlkCountCellNotes || !this.rDocument.ValidRow(first)) return;
     for (
-      const block = this.maCellNotes.cbegin(), end = this.maCellNotes.cend();
+      const block = this.maCellNotes.cposition(first).first, end = this.maCellNotes.cend();
       !block.equals(end);
       block.increment()
     ) {
       const { data, position, size, type } = block.get();
+      if (position > last) break;
       if (type !== element_type_cellnote) continue;
-      for (let offset = 0; offset < size; offset++) {
+      const start = Math.max(0, first - position);
+      const stop = Math.min(size, last - position + 1);
+      for (let offset = start; offset < stop; offset++) {
         const note = cellnote_block.at(data as base_element_block, offset);
         if (note)
           notes.push(new NoteEntry(new ScAddress(this.nCol, position + offset, this.nTab), note));

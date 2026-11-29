@@ -1,0 +1,38 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/core/tool/detfunc.trace.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "detective",
+    "capabilityIds": [
+      "CAP-5ea6a577-35c1-44b0-a754-ecf52a03abce",
+      "CAP-5a686352-28b1-44f8-8d32-23765199439b"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/core/tool/detfunc.trace.ts",
+        "apps/office/src/sc/source/core/tool/detfunc.trace.test.ts"
+      ],
+      "justification": "Traverses original compiled references and expands or removes displayed dependency levels.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScDetectiveTrace",
+        "ShowError"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/core/tool/detfunc.cxx",
+      "upstreamSymbols": [
+        "ScDetectiveFunc::ShowPred",
+        "ScDetectiveFunc::HasError",
+        "ScDetectiveFunc::ShowError"
+      ]
+    }
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-5ea6a577-35c1-44b0-a754-ecf52a03abce",
+    "capabilityId": "CAP-5ea6a577-35c1-44b0-a754-ecf52a03abce",
+    "suite": "calc",
+    "subsystem": "detective",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc Detective precedent and dependent trace levels",
+    "assertions": [
+      "Extends the displayed trace one level at a time from the active worksheet cell.",
+      "Draws range frames and cross-sheet indicators and records the represented drawing changes in undo history.",
+      "Retains the native highlighted-range arrow objects through ODS and Worker transfer."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "The sheet drawing owner retains original local anchor data and the browser projects each pane."
+    },
+    "gaps": [],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/detfunc.cxx",
+          "marker": "ScDetectiveFunc::ShowPred"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/detfunc.cxx",
+          "marker": "ScDetectiveFunc::FindSuccLevel"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx",
+          "marker": "ScDocFunc::DetectiveAddPred"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/uicalc/uicalc.cxx",
+          "marker": "testTdf150219"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/menubar/menubar.xml",
+          "marker": ".uno:ShowPrecedents"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/source/core/tool/detfunc.trace.ts",
+          "marker": "ScDetectiveTrace"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScDetectiveArrows.tsx",
+          "marker": "ScDetectiveArrows"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/source/core/tool/detfunc.trace.test.ts",
+          "marker": "terminates repeated trace expansion through circular references"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-detective-traces.test.tsx",
+          "marker": "adds and removes one drawn precedent or dependent level at a time with undo"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-detective-traces.test.tsx",
+          "marker": "round-trips cross-sheet arrows and range frames across Worker and ODS"
+        }
+      ],
+      "docs": [
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-903"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-904"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-state",
+    "atomicOperation": "calc-detective-trace",
+    "scopeLimitations": [
+      "Covers represented Calc workbook formulas and native internal precedent and dependent arrow objects.",
+      "Detective Fill Mode has its own capability CAP-5e384dbc-6630-444b-bdcc-222b82227148."
+    ]
+  }
+}

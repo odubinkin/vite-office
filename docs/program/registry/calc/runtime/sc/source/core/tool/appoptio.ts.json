@@ -1,0 +1,35 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/core/tool/appoptio.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "detective",
+    "capabilityIds": [
+      "CAP-5a686352-28b1-44f8-8d32-23765199439b"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/core/tool/appoptio.ts",
+        "apps/office/src/sc/browser/presentation/calc-detective-refresh.test.tsx"
+      ],
+      "justification": "Loads and commits the existing Calc input preference through the configured platform storage.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScAppCfg"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/core/tool/appoptio.cxx",
+      "upstreamSymbols": [
+        "ScAppCfg::ReadInputCfg",
+        "ScAppCfg::SetOptions"
+      ]
+    }
+  }
+}

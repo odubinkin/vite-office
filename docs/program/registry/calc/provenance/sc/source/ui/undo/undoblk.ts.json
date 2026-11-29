@@ -25,7 +25,9 @@
       "Native indent history destroys its owned Undo document through the common destructor rather than explicitly destroying the source-shared string pool.",
       "Native content-only ScUndoPaste owns actual Undo/Redo documents and original range/mark/option values. Native base range fields project into the real shared SfxUndoAction;no fake ScMultiBlockUndo lifecycle exists. DoChange captures Redo lazily into actual SCDOCMODE_UNDO with native full-axis geometry flags,backs up selected sheets,normalizes CONTENTS/NOCAPTIONS,deletes without early broadcasts,issues original range broadcasts and preserves first-sheet/remaining-sheet Redo versus Undo restoration order. Compiled token ownership and native geometry defaults are retained. Actual unique owners are destroyed on disposal and local constructor-admission failure. Options preserve NONE0,INS_NONE4 and false booleans by-value;the native private option value has an explicit TypeScript field projection while Repeat is unported. Cut RefUndoData,change tracking,notes/drawing,ScSimpleUndo view/paint/area-link services and Repeat remain unrepresented without dummy hooks. Shell Sfx history,two selected sheets,stale tabs,groups,text/empty/value/formula restoration,lazy/prefilled Redo,whole-axis geometry and fresh ODS reopen are tested. EnterBlock/PasteFromClip UI acceptance remains pending.",
       "Original attarray.cxx deletion methods operate on the same actual ScAttrArray owner. RemoveAreaMerge clears full native merge rectangles via canonical document/table/column ApplyAttr;SetPatternAreaSafe retains overlap/autofilter flags and default cell styles. Physical source partition satisfies the1000-line file bound. ScUndoPaste retains native CONTENTS/ATTRIB/NOCAPTIONS normalization and actual content/pattern snapshots. PasteFromClip/EnterBlock and final74 remain pending;no complete parity claim.",
-      "ScUndoListNames owns before and after sheets, restores the two-column cell and attribute block, and recalculates touched row heights. Drawing objects are outside the current block snapshot."
+      "ScUndoListNames owns before and after sheets, restores the two-column cell and attribute block, and recalculates touched row heights. Drawing objects are outside the current block snapshot.",
+      "Uses the native Calc undo base for attaching automatic draw undo.",
+      "Restores changed references outside the paste range when the paste belongs to a Cut."
     ],
     "omittedResponsibilities": [
       "Full native services and device/widget parity remain unported; shared item ownership uses existing JS lifetime rules."
@@ -55,6 +57,18 @@
         {
           "path": "apps/office/src/sc/source/core/data/clipboard-deletion.test.ts",
           "marker": "restores actual boundary group"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undoblk.ts",
+          "marker": "ScUndoPaste"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-detective-refresh.test.tsx",
+          "marker": "updates the error chain after value edits in the same history action"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-cut.test.tsx",
+          "marker": "moves a range and updates references from formulas inside and outside the source"
         }
       ],
       "upstream": [
@@ -73,6 +87,14 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/undo/undobase.cxx",
           "marker": "ScMultiBlockUndo::ScMultiBlockUndo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undoblk.cxx",
+          "marker": "ScUndoPaste::Undo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undoblk.cxx",
+          "marker": "ScUndoPaste::DoChange"
         }
       ]
     }

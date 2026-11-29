@@ -1,0 +1,172 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-5912e34e-3c31-4e59-97ac-8be9d7cf0d56",
+    "capabilityId": "CAP-5912e34e-3c31-4e59-97ac-8be9d7cf0d56",
+    "suite": "calc",
+    "subsystem": "database-ranges",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc Define and Select Database Range commands",
+    "assertions": [
+      "Defines, modifies and removes an independently staged collection with original descriptor options and source index ownership.",
+      "Selects the database range by native typed name or Select Database Range list and marks its sheet coordinates.",
+      "Rebinds database formulas and restores definitions through the native history action."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "The original reference child and selection dialog are projected using the existing browser frame, sheet reference picking and native HTML controls."
+    },
+    "gaps": [
+      "Styled table definition editing, live external import providers and database filter execution remain outside this represented collection.",
+      "The browser does not yet implement the native Help service for these dialogs. Structural sheet edits of named database ranges are not covered here."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/dbgui/dbnamdlg.cxx",
+          "marker": "ScDbNameDlg::Init"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh2.cxx",
+          "marker": "case SID_SELECT_DB:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/dbdocfun.cxx",
+          "marker": "ScDBDocFunc::ModifyAllDBData"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/range_name/tdf119954.py",
+          "marker": "test_tdf119954_second_db_range"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/autofilter/autofilterBugs.py",
+          "marker": ".uno:SelectDB"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/definedatabaserangedialog.ui",
+          "marker": "DefineDatabaseRangeDialog"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/selectrange.ui",
+          "marker": "SelectRangeDialog"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/source/ui/dbgui/dbnamdlg.ts",
+          "marker": "ScDbNameDlg"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/dbfunc.ts",
+          "marker": "GotoDBArea"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/dbdocfun.ts",
+          "marker": "ScDBDocFunc"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undodat.ts",
+          "marker": "ScUndoDBData"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/compiler.ts",
+          "marker": "ScCompiler"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr4.ts",
+          "marker": "ScInterpreter"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/dbdata.ts",
+          "marker": "ScDBData"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document10.dbdata.ts",
+          "marker": "PreprocessDBDataUpdate"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document10.rangenames.ts",
+          "marker": "ReplaceHybridFormulas"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-database-range-workflow.ts",
+          "marker": "CalcDatabaseRangeWorkflow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-workflows.ts",
+          "marker": "CalcSheetWorkflows"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-label-range-workflow.ts",
+          "marker": "CalcLabelRangeWorkflow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/dbgui/ScDbNameDlg.tsx",
+          "marker": "ScDbNameDlg"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/dbgui/ScSelEntryDlg.tsx",
+          "marker": "ScSelEntryDlg"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcSheetDialogs.tsx",
+          "marker": "CalcSheetDialogs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbench.tsx",
+          "marker": "CalcWorkbench"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-history.ts",
+          "marker": "History"
+        },
+        {
+          "path": "apps/office/src/formula/source/core/api/FormulaCompiler.ts",
+          "marker": "FormulaCompiler"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-database-range.test.tsx",
+          "marker": "defines two independent database names and resumes the native tdf119954 formulas"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-database-range.test.tsx",
+          "marker": "edits and removes the database draft transactionally and rebinds formula listeners"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-database-range.test.tsx",
+          "marker": "selects the original range in another sheet from the modal or named DbName request"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-database-range.test.tsx",
+          "marker": "picks a range in the modeless dialog and rejects invalid input without committing"
+        }
+      ],
+      "docs": [
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-911"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-state",
+    "atomicOperation": "calc-define-select-database-range",
+    "scopeLimitations": [
+      "Represented named database ranges, dialog metadata, formula tokens and original output persistence."
+    ]
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/cctrl/checklistmenu.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/cctrl/checklistmenu.ts",
+          "marker": "GetFilterEntries"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "draws native header buttons and filters several columns with undo and ODS persistence"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "ports Standard Filter regular expressions, case and distinct results through the AutoFilter menu"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "filters by background color on empty cells and toggles the selected original color"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/cctrl/checklistmenu.ts",
+          "marker": "GroupFilterDates"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/cctrl/checklistmenu.ts",
+          "marker": "FilterMemberMatches"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/cctrl/checklistmenu.ts",
+          "marker": "GetFilterMonthName"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "groups date-only leaves by year and month and searches the native localized labels"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/cctrl/checklistmenu.cxx",
+          "marker": "ScCheckListMenuControl::UpdateVisibleMembers"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/cctrl/checklistmenu.cxx",
+          "marker": "ScCheckListMenuControl::addDateMember"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sc/source/ui/cctrl/checklistmenu.cxx",
+    "upstreamSymbols": [
+      "ScCheckListMenuControl::UpdateVisibleMembers",
+      "ScCheckListMenuControl::addDateMember"
+    ],
+    "localSymbols": [
+      "GetFilterEntries",
+      "GroupFilterDates",
+      "FilterMemberMatches",
+      "GetFilterMonthName"
+    ],
+    "preservedResponsibilities": [
+      "Builds and sorts original filter members, present choices and entries hidden by conditions from another field.",
+      "Shares the source query evaluator with displayed values when conditions are edited in the Standard Filter window.",
+      "Allows the existing checklist to observe prepared ranked and color predicates while grouping represented values.",
+      "Groups one original date leaf per day by year and localized month, retaining checklist selection and availability across date searches."
+    ],
+    "omittedResponsibilities": [
+      "Limited to in-place AutoFilter and represented checklist query values."
+    ]
+  }
+}

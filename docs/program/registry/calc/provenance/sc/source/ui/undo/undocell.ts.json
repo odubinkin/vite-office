@@ -11,14 +11,22 @@
       "ScUndoCursorAttr",
       "ScUndoPageBreak",
       "ScUndoRangeNames",
-      "ScUndoEnterData"
+      "ScUndoEnterData",
+      "ScUndoShowHideNote",
+      "ScUndoReplaceNote",
+      "ScUndoDetective"
     ],
     "upstreamSymbols": [
       "ScUndoSetCell",
       "ScUndoPageBreak::DoChange",
       "ScUndoRangeNames::DoChange",
       "ScUndoEnterData::Undo",
-      "ScUndoEnterData::Redo"
+      "ScUndoEnterData::Redo",
+      "ScUndoShowHideNote::Undo",
+      "ScUndoReplaceNote::Undo",
+      "ScUndoDetective::GetComment",
+      "ScUndoDetective::Undo",
+      "ScUndoDetective::Redo"
     ],
     "preservedResponsibilities": [
       "TaskBG0GG5 ports actual ScUndoSetCell maPos/maOldValue/maNewValue move ownership,represented SetValue,GetComment and getAffectedRange at native source/header boundaries. ScCellValue.release transfers real formulas without cloning and copies literal strings before clearing ownership. Shared SfxListUndoAction exposes native inherited SfxUndoArray.GetUndoAction forward-storage access. The browser current plain-input decoder prepares actual native cell/formula owners at each selected sheet position before writes;source selected-mark iteration uses existing EnterListAction/LeaveListAction so one user input creates one compound action. Undo reverses children,Redo forwards them;browser focus follows the last executed native affected range. Native selected sheets render Writer indigo/slate selection tokens while active state remains distinct. Full ScSimpleUndo,ScDocFunc/ScViewFunc,ScUndoEnterData raw-string redo,formatter/format attributes,change tracking,sheet views,spill/VCL services remain unported;no facade or injected fake provider is introduced.",
@@ -26,7 +34,12 @@
       "Task3ANMSS UI checkpoint connects all12native Calc border presets,last-used repetition,Shift-only validity reset,line style/color and diagonal slots to shared Writer buttons,palette and popup lifecycle. Native ScViewFunc ApplyAttributes routes frames separately from scalar attributes;original marked/cursor operation classes and ScUndoCursorAttr retain actual snapshots,complete patterns and normal enabled-undo ordering. Existing input history remains. Native cursor/marked operations report admitted success even for repeated equal attributes. Real canonical selection caches replace range-list mutation,retaining minimal default-column allocation. Popup contents are created only while actually open,using the shared Writer/SVX lifecycle,viewport placement and connected-owner Escape focus. Native completion preserves ordinary Done versus API requests and the explicit line-style Done branch. Empty argument requests remain ignored. CALC230 retains present empty diagonal line pointers after None. Source mixed-style no-history and black15twip/Hairline preset behavior are preserved as CALC228/229. The native unmerged SVX frame Array resolves actual neighbor styles and clipping;browser grid CSS and diagonals reuse the actual Writer line projection. Existing primary saving/open/no-recovery behavior remains. ODS border conversion and production browser/mobile/Worker acceptance are covered by task48 final evidence;complete native parity remains unverified. Native rich edit,merged/rotation/device primitives,global undo enablement,protection,alternate views,UNO argument/service graphs and complete native parity are unverified. Actual view references replace native global active-view lookup;physical cell interning is erased under GC.",
       "Replays a single manual page break and keeps its original cursor and axis.",
       "ScUndoRangeNames restores one scope and recompiles the original formula spellings while keeping the browser active selection.",
-      "The normal-string ScUndoEnterData slice retains the direct format's presence and key, restores typed content, and replays the original input through ScDocument.SetString."
+      "The normal-string ScUndoEnterData slice retains the direct format's presence and key, restores typed content, and replays the original input through ScDocument.SetString.",
+      "Replays the original address-based note visibility action.",
+      "Restores owned before and after notes through comment history.",
+      "Restores the previous or replacement sheet drawing objects.",
+      "Restores represented arrow objects independently of the validation circle layer.",
+      "Restores the Detective command list and groups automatic drawing changes with cell edits."
     ],
     "omittedResponsibilities": [
       "Full ScSimpleUndo,change tracking,rich text,sheet-view sorting,spill resolution,VCL painting/cursor services and whole undo-module parity remain unported. Current plain text restoration uses real literal SetTextCell without applying number formats."
@@ -48,6 +61,38 @@
         {
           "path": "apps/office/src/sc/browser/controller/calc-view-controller.test.ts",
           "marker": "groups native numeric input"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-options.test.tsx",
+          "marker": "independently controls Calc comment markers"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undocell.ts",
+          "marker": "ScUndoReplaceNote"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/comment-edit.test.ts",
+          "marker": "replaces a caption through native text, author, date and ID items"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undocell.ts",
+          "marker": "ScUndoDetective"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-detective.test.tsx",
+          "marker": "retains an empty-cell drawing through the Worker, ODS and Detective undo history"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-detective-traces.test.tsx",
+          "marker": "adds and removes one drawn precedent or dependent level at a time with undo"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undocell.ts",
+          "marker": "ScUndoEnterData"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-detective-refresh.test.tsx",
+          "marker": "updates the error chain after value edits in the same history action"
         }
       ],
       "upstream": [
@@ -62,6 +107,26 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/undo/undocell.cxx",
           "marker": "ScUndoEnterData::Redo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undocell.cxx",
+          "marker": "ScUndoShowHideNote::Undo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undocell.cxx",
+          "marker": "ScUndoReplaceNote::Undo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undocell.cxx",
+          "marker": "ScUndoDetective::GetComment"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undocell.cxx",
+          "marker": "ScUndoDetective::Undo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undocell.cxx",
+          "marker": "ScUndoDetective::Redo"
         }
       ]
     }

@@ -4,6 +4,7 @@ import type { SfxUInt32Item } from "../../../../svl/source/items/intitem";
 import { ScRange, type ScAddress } from "../../../inc/address";
 import { ScCellValue } from "../../../inc/cellvalue";
 import { CellType, HasAttrFlags } from "../../../inc/global";
+import { DeleteValidCircleAt } from "../../core/tool/detfunc";
 import { ATTR_VALUE_FORMAT } from "../../../inc/scitems";
 import type { ScDocFunc } from "../docshell/docfunc";
 import type { ScDocShell } from "../docshell/docsh";
@@ -71,6 +72,7 @@ export class SetNormalStringOperation extends Operation {
     const range = new ScRange(pos);
     if (oldEdit || doc.HasAttrib(range, HasAttrFlags.NeedHeight))
       this.docFunc.AdjustRowHeight(range, true, this.mbApi);
+    DeleteValidCircleAt(doc, pos);
     this.shell.SetDocumentModified();
     return true;
   }

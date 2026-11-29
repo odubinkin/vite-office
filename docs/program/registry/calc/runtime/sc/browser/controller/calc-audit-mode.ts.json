@@ -1,0 +1,33 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/browser/controller/calc-audit-mode.ts",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "detective",
+    "capabilityIds": [
+      "CAP-5e384dbc-6630-444b-bdcc-222b82227148"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/browser/controller/calc-audit-mode.ts",
+        "apps/office/src/sc/browser/presentation/calc-detective-fill.test.tsx"
+      ],
+      "justification": "Connects the native auditing owner to the browser frame stack and issues typed cell coordinate requests without starting pointer tracking.",
+      "knownViolations": [],
+      "localSymbols": [
+        "connectCalcAuditingShell",
+        "getCalcAuditCell"
+      ],
+      "sourceResponsibility": "browser-owned",
+      "upstreamFile": null,
+      "upstreamSymbols": []
+    }
+  }
+}

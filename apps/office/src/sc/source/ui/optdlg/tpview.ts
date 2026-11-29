@@ -5,8 +5,10 @@ import { ScTpViewItem, ScViewOptions, ViewOption } from "../../../inc/viewopti";
 export const viewDisplayOptions = [
   [ViewOption.FORMULAS, "Formulas"],
   [ViewOption.NULLVALS, "Zero values"],
+  [ViewOption.NOTES, "Comment indicator"],
   [ViewOption.FORMULAS_MARKS, "Formula indicator and hint"],
   [ViewOption.SYNTAX, "Value highlighting"],
+  [ViewOption.NOTEAUTHOR, "Comment authorship"],
 ] as const;
 
 /** Owns the editable page values and the initial item used by Reset. */

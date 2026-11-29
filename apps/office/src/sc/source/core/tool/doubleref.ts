@@ -4,6 +4,7 @@ import { ScAddress, type ScRange } from "../../../inc/address";
 import { ScRefCellValue } from "../../../inc/cellvalue";
 import type { ScDocument } from "../../../inc/document";
 import { ScQueryConnect } from "../../../inc/global";
+import { ReadCriteriaTable } from "../data/table3.criteria";
 import { ScQueryEvaluator } from "../data/queryevaluator";
 import { ScCellFormat } from "./cellform";
 import { GetCollator } from "./queryentry";
@@ -56,50 +57,19 @@ export class ScDBInternalRange {
 
   /** Builds the native query with StarOffice criteria taking precedence over an Excel header grid. @param criteria - Query range. @returns Prepared ordered criteria or null. */
   createQueryParam(criteria: ScDBInternalRange): DatabaseCriterion[] | null {
-    return this.createStarQuery(criteria) ?? this.createExcelQuery(criteria);
-  }
-
-  /** Reads the four-column field/operator/value form. @param criteria - Query range. @returns Ordered criteria or null. */
-  private createStarQuery(criteria: ScDBInternalRange): DatabaseCriterion[] | null {
-    if (criteria.range.aEnd.Col() - criteria.range.aStart.Col() < 3) return null;
-    const entries: DatabaseCriterion[] = [];
-    const rows = this.range.aEnd.Row() - this.range.aStart.Row() + 1;
-    for (let row = 0; row < rows; ++row) {
-      const connector = row ? criteria.getString(0, row).toUpperCase() : "AND";
-      const field = this.findFieldColumn(criteria.getString(1, row));
-      if (field < 0 || (connector !== "AND" && connector !== "OR")) return null;
-      const operator = /^(?:<>|<=|>=|[<>=])/u.exec(criteria.getString(2, row))?.[0] ?? "=";
-      entries.push(
-        this.makeCriterion(
-          field,
-          connector === "OR" ? ScQueryConnect.SC_OR : ScQueryConnect.SC_AND,
-          operator + criteria.getString(3, row),
-        ),
-      );
-    }
-    return entries;
-  }
-
-  /** Reads Excel criteria as AND across a row and OR between rows. @param criteria - Grid. @returns Ordered query or null. */
-  private createExcelQuery(criteria: ScDBInternalRange): DatabaseCriterion[] | null {
-    const { aStart, aEnd } = criteria.range;
-    const fields: number[] = [];
-    for (let col = 0; col <= aEnd.Col() - aStart.Col(); ++col) {
-      const field = this.findFieldColumn(criteria.getString(col, 0));
-      if (field < 0) return null;
-      fields.push(field);
-    }
-    const query: DatabaseCriterion[] = [];
-    for (let row = 1; row <= aEnd.Row() - aStart.Row(); ++row) {
-      let connect = ScQueryConnect.SC_OR;
-      for (const [col, field] of fields.entries()) {
-        const value = criteria.getString(col, row).toUpperCase();
-        if (!value) continue;
-        query.push(this.makeCriterion(field, connect, value));
-        connect = ScQueryConnect.SC_AND;
-      }
-    }
-    return query;
+    const table = ReadCriteriaTable(this.document, this.range, criteria.range);
+    return (
+      table?.entries.map(
+        /** Preserves the existing database function criterion evaluator. @param entry - Original field and condition. @returns Prepared criterion. */ (
+          entry,
+        ) =>
+          this.makeCriterion(
+            entry.field,
+            entry.connect,
+            entry.operator + (table.excel ? entry.value.toUpperCase() : entry.value),
+          ),
+      ) ?? null
+    );
   }
 
   /** Prepares an original criterion using the native formatter and query evaluator. @param field - Column. @param connect - Connection. @param value - Authored criterion. @returns Prepared criterion. */

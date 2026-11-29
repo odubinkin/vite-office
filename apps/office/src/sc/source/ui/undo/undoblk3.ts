@@ -3,7 +3,7 @@ import type { ScDocumentPool } from "../../core/data/docpool";
 import { SfxPoolItemHolder } from "../../../../svl/source/items/itemset";
 import type { SvxBoxItem, SvxBoxInfoItem } from "../../../../editeng/source/items/frmitems";
 import { AdjustBlockHeight } from "../view/viewfun2";
-import { SfxUndoAction } from "../../../../svl/source/undo/undo";
+import { ScSimpleUndo } from "./undobase";
 import type { ScDocShell } from "../docshell/docsh";
 import { ScDocument } from "../../../inc/document";
 import { ScMarkData } from "../../../inc/markdata";
@@ -14,9 +14,10 @@ import { SfxHintId } from "../../../../svl/inc/hint";
 import { scMergeResourcesEnglish } from "../../../inc/globstr";
 import type { ScCellMergeOption } from "../view/cellmergeoption";
 import { ApplyMergeAlignment } from "../../core/data/documen3";
+import type { ScDeleteObjectsUndo } from "../../core/data/drwlayer";
 
 /** Original merge history restores the saved block and replays the recorded merge. */
-export class ScUndoMerge extends SfxUndoAction<ScDocShell> {
+export class ScUndoMerge extends ScSimpleUndo {
   /** Owns the original pre-merge document and the operation's selected sheets. @param shell - Live shell. @param option - Original merge target. @param mergeContents - Native redo contents flag. @param undo - Owned undo document. @returns History action. */
   constructor(
     private readonly shell: ScDocShell,
@@ -57,12 +58,12 @@ export class ScUndoMerge extends SfxUndoAction<ScDocShell> {
   }
 
   /** Restores the original cells. @returns Nothing. */
-  override UndoWithContext(): void {
+  protected override UndoAction(): void {
     this.DoChange(true);
   }
 
   /** Replays the recorded merge. @returns Nothing. */
-  override RedoWithContext(): void {
+  protected override RedoAction(): void {
     this.DoChange(false);
   }
 
@@ -93,7 +94,7 @@ export class ScUndoMerge extends SfxUndoAction<ScDocShell> {
 }
 
 /** Native attribute history retains selected sheets, real undo document and canonical apply pattern. */
-export class ScUndoSelectionAttr extends SfxUndoAction<ScDocShell> {
+export class ScUndoSelectionAttr extends ScSimpleUndo {
   private readonly aMarkData: ScMarkData;
   private readonly aRange: ScRange;
   private readonly aApplyPattern: CellAttributeHolder;
@@ -122,7 +123,7 @@ export class ScUndoSelectionAttr extends SfxUndoAction<ScDocShell> {
     this.maLineInner = new SfxPoolItemHolder(pool, inner ?? null);
   }
   /** Restores the source rectangle on exactly its original sheets. @returns Nothing. */
-  override UndoWithContext(): void {
+  protected override UndoAction(): void {
     const range = new ScRange(this.aRangeCover);
     range.aStart.SetTab(0);
     range.aEnd.SetTab(this.shell.GetDocument().GetTableCount() - 1);
@@ -141,7 +142,7 @@ export class ScUndoSelectionAttr extends SfxUndoAction<ScDocShell> {
     );
   }
   /** Reapplies the source delta while retaining unrelated values and attributes. @returns Nothing. */
-  override RedoWithContext(): void {
+  protected override RedoAction(): void {
     const start = this.aRange.aStart,
       end = this.aRange.aEnd;
     const doc = this.shell.GetDocument();
@@ -179,10 +180,10 @@ export class ScUndoSelectionAttr extends SfxUndoAction<ScDocShell> {
 }
 
 /** Original ScUndoDeleteContents attribute-only history;genuine snapshot and original delete flags own replay. */
-export class ScUndoDeleteContents extends SfxUndoAction<ScDocShell> {
+export class ScUndoDeleteContents extends ScSimpleUndo {
   private readonly marks: ScMarkData;
   private readonly range: ScRange;
-  /** Takes ownership of the source snapshot and selected marks. @param shell - Live shell. @param marks - Source selection. @param range - Native affected range. @param undo - Real attribute snapshot. @param multi - Source copy mode. @param flags - Original delete flags. @returns History action. */
+  /** Takes ownership of the source snapshot and selected marks. @param shell - Live shell. @param marks - Source selection. @param range - Native affected range. @param undo - Real attribute snapshot. @param multi - Source copy mode. @param flags - Original delete flags. @param drawings - The recorded drawing removal. @returns History action. */
   constructor(
     private readonly shell: ScDocShell,
     marks: ScMarkData,
@@ -190,6 +191,7 @@ export class ScUndoDeleteContents extends SfxUndoAction<ScDocShell> {
     private readonly undo: ScDocument,
     private readonly multi: boolean,
     private readonly flags: InsertDeleteFlags,
+    private readonly drawings: readonly ScDeleteObjectsUndo[] = [],
   ) {
     super();
     this.marks = new ScMarkData(marks);
@@ -197,7 +199,7 @@ export class ScUndoDeleteContents extends SfxUndoAction<ScDocShell> {
     if (!this.marks.IsMarked() && !this.marks.IsMultiMarked()) this.marks.SetMarkArea(this.range);
   }
   /** Restores the original content and attribute snapshot on selected sheets. @returns Nothing. */
-  override UndoWithContext(): void {
+  protected override UndoAction(): void {
     const range = new ScRange(this.range);
     range.aStart.SetTab(0);
     range.aEnd.SetTab(this.shell.GetDocument().GetTableCount() - 1);
@@ -206,6 +208,7 @@ export class ScUndoDeleteContents extends SfxUndoAction<ScDocShell> {
     if (this.flags & InsertDeleteFlags.ATTRIB) flags |= InsertDeleteFlags.ATTRIB;
     if (this.flags & InsertDeleteFlags.EDITATTR) flags |= InsertDeleteFlags.STRING;
     this.undo.CopyToDocument(range, flags, this.multi, this.shell.GetDocument(), this.marks);
+    for (const drawing of this.drawings) drawing.page.RestoreDetective(drawing.before);
     AdjustBlockHeight(
       this.shell.GetDocument(),
       this.marks,
@@ -214,9 +217,15 @@ export class ScUndoDeleteContents extends SfxUndoAction<ScDocShell> {
     );
   }
   /** Original redo converts marks to multi,performs deletion and returns them to simple when possible. @returns Nothing. */
-  override RedoWithContext(): void {
+  protected override RedoAction(): void {
     this.marks.MarkToMulti();
-    this.shell.GetDocument().DeleteSelection(this.flags | InsertDeleteFlags.NOCAPTIONS, this.marks);
+    for (const drawing of this.drawings) drawing.page.RestoreDetective(drawing.after);
+    this.shell
+      .GetDocument()
+      .DeleteSelection(
+        (this.flags & ~InsertDeleteFlags.OBJECTS) | InsertDeleteFlags.NOCAPTIONS,
+        this.marks,
+      );
     this.marks.MarkToSimple();
     AdjustBlockHeight(
       this.shell.GetDocument(),

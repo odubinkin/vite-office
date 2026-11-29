@@ -1,0 +1,38 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/presentation/dbgui/ScFilterDestination.tsx",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/dbgui/ScFilterDestination.tsx",
+          "marker": "ScFilterDestination"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-query-copy.test.tsx",
+          "marker": "picks a result cell on another sheet and runs with Keep filter criteria off"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/dbgui/ScFilterDestination.tsx",
+          "marker": "ScFilterOptionChecks"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-advanced-filter.test.tsx",
+          "marker": "picks the Advanced Filter criteria sheet, validates fields, and copies matches to a fixed result range"
+        }
+      ]
+    },
+    "status": "local-only",
+    "rationale": "Uses browser form controls to present the original named reference list, address field, picker and persistence checkbox.",
+    "responsibilities": [
+      "Uses browser form controls to present the original named reference list, address field, picker and persistence checkbox.",
+      "Presents shared native filter options and destination picking through browser controls."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Uses browser form controls to present the original named reference list, address field, picker and persistence checkbox."
+    }
+  }
+}

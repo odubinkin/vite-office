@@ -9,12 +9,14 @@
     "localSymbols": [
       "ScXMLImport",
       "ScXMLDocContext_Impl",
-      "ScXMLBodyContext_Impl"
+      "ScXMLBodyContext_Impl",
+      "detectiveOperations"
     ],
     "upstreamSymbols": [
       "ScXMLImport",
       "ScXMLDocContext_Impl",
-      "ScXMLBodyContext_Impl"
+      "ScXMLBodyContext_Impl",
+      "ScXMLImport::GetDetectiveOpArray"
     ],
     "preservedResponsibilities": [
       "Task204 imports modern ODF scalar content directly through native Calc document/body/table/row/cell/paragraph context boundaries and ScDocumentImport. Float missing/nonfinite defaults,repeat counts,covered/empty spans,valid sheet names,namespace-resolved same-sheet ODFF source and significant single-line text are represented. Actual SAX namespace resolution is borrowed;cached formula values are recomputed through the supported source-string formula owner rather than a second cached document.",
@@ -31,7 +33,8 @@
       "Resolves master-page names and applies the original table-family style assignment to the destination sheet.",
       "Applies legacy automatic-style conditional maps with pre-compile entry equality and sheet ownership, joining their ranges before native formula compilation.",
       "Finalizes database range ownership before building formula cells from imported data.",
-      "Carries the source grammar from the actual formula namespace or document storage through cell and matrix compilation."
+      "Carries the source grammar from the actual formula namespace or document storage through cell and matrix compilation.",
+      "Retains the temporary operation import owner until the spreadsheet context has completed."
     ],
     "omittedResponsibilities": [
       "Supported content only:full style/number-format/layout/font metadata,objects,rich/multiline text,merged/matrix/group/external/legacy formulas,repeated formula services,full cache/version/recalc policies and complete document/shell/import constructors remain unported. Unsupported metadata emits concrete diagnostics;unsupported cell semantics reject. This is not lossless full-ODF or UI parity. Browser ceilings and explicit grammar/byte transport are documented adaptations. No native C++/binary QA execution or physical memory management is claimed."
@@ -77,6 +80,14 @@
         {
           "path": "apps/office/src/sc/source/filter/xml/ods-formula-grammar.test.ts",
           "marker": "tdf37341"
+        },
+        {
+          "path": "apps/office/src/sc/source/filter/xml/xmlimprt.ts",
+          "marker": "detectiveOperations"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-detective-refresh.test.tsx",
+          "marker": "preserves operation order through Worker and ODS, including an empty recorded cell"
         }
       ],
       "upstream": [
@@ -107,6 +118,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/qa/unit/GoalSeekTest.cxx",
           "marker": "testTdf37341_GoalSeek_long_formula_chain"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/filter/xml/xmlimprt.cxx",
+          "marker": "ScXMLImport::GetDetectiveOpArray"
         }
       ]
     }

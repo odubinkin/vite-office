@@ -1,0 +1,70 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/workflows/calc-autofilter-workflow.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-autofilter-workflow.ts",
+          "marker": "CalcAutoFilterWorkflow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-autofilter-workflow.ts",
+          "marker": "createCalcAutoFilterSlots"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "hides buttons independently of filter criteria and preserves distinct clear commands"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-autofilter-workflow.ts",
+          "marker": "OpenStandard"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "ports Standard Filter regular expressions, case and distinct results through the AutoFilter menu"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-autofilter-workflow.ts",
+          "marker": "OpenPopup"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "ports the native Top 10 threshold and preserves ties, Bottom 10 and rank descriptors"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "groups date-only leaves by year and month and searches the native localized labels"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-query-copy.test.tsx",
+          "marker": "picks a result cell on another sheet and runs with Keep filter criteria off"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-autofilter-workflow.ts",
+          "marker": "OpenAdvanced"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-advanced-filter.test.tsx",
+          "marker": "ports tdf147830 named Advanced Filter criteria from the pinned workbook"
+        }
+      ]
+    },
+    "status": "local-only",
+    "rationale": "Registers the original filter slots with the browser frame and guards deferred confirmation against document or view changes.",
+    "responsibilities": [
+      "Registers the original filter slots with the browser frame and guards deferred confirmation against document or view changes.",
+      "Connects native standard filter slot, database selection, sheet restoration and asynchronous filter child reply to the browser command surface.",
+      "Connects the original color, Top 10 and Bottom 10 menu actions to the live worksheet database and dialog responses.",
+      "Accepts original typed date leaves from the browser checklist and routes native date predicates through worksheet query and history.",
+      "Routes native modeless reply, source sheet restoration, destination planning and result selection through the Calc browser frame.",
+      "Routes the native Advanced Filter slot and modeless reply through the shared filter execution and sheet restoration."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Registers the original filter slots with the browser frame and guards deferred confirmation against document or view changes."
+    }
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/data/table3.query.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/data/table3.query.ts",
+          "marker": "Query"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "draws native header buttons and filters several columns with undo and ODS persistence"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table3.query.ts",
+          "marker": "CanQuery"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "ports Standard Filter regular expressions, case and distinct results through the AutoFilter menu"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "ports the native Top 10 threshold and preserves ties, Bottom 10 and rank descriptors"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "groups date-only leaves by year and month and searches the native localized labels"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table3.query.ts",
+          "marker": "CreateQueryPredicate"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-query-copy.test.tsx",
+          "marker": "ports Standard Filter Copy Results to the same sheet with relative formulas, patterns and Undo"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table3.cxx",
+          "marker": "ScTable::Query"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table3.cxx",
+          "marker": "lcl_PrepareQuery"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sc/source/core/data/table3.cxx",
+    "upstreamSymbols": [
+      "ScTable::Query",
+      "lcl_PrepareQuery"
+    ],
+    "localSymbols": [
+      "Query",
+      "CanQuery",
+      "CreateQueryPredicate"
+    ],
+    "preservedResponsibilities": [
+      "Evaluates in-place query conditions against worksheet rows and updates row visibility and filtered state in consecutive spans.",
+      "Runs the represented regular expression, normal and wildcard descriptors over compressed worksheet visibility spans.",
+      "Prepares ranked thresholds and admits stored typed font and fill criteria for compressed in-place worksheet queries.",
+      "Admits original typed day operands in existing in-place worksheet query execution without changing persisted descriptors.",
+      "Shares native query evaluation and duplicate state across in-place row visibility and copied query results."
+    ],
+    "omittedResponsibilities": [
+      "Limited to in-place AutoFilter and represented checklist query values."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/core/data/table3.query.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Splits the original large native translation unit by responsibility so the TypeScript implementation preserves ownership and stays within independent review and source size limits."
+    }
+  }
+}

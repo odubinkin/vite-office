@@ -47,6 +47,7 @@ describe("browser shortcuts" /** Groups browser keyboard shortcut adaptation cas
 it.each([
   ["[", "BRACKETLEFT"],
   ["]", "BRACKETRIGHT"],
+  ["ArrowDown", "DOWN"],
 ])(
   "keeps browser %s aligned with original VCL %s",
   /** Original source key names and real browser characters must resolve the same native font-size slot. @param key - DOM logical key. @param native - Source keycode name. @returns Nothing. */ (

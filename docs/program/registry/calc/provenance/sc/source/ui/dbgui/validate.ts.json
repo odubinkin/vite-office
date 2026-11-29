@@ -1,0 +1,44 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/dbgui/validate.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/dbgui/validate.ts",
+          "marker": "ScValidationDlg"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/dbgui/validate.test.ts",
+          "marker": "rewrites a late-to-early time interval as the opposite comparison with ordered operands"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/dbgui/validate.cxx",
+          "marker": "ScTPValidationValue::FillItemSet"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx",
+          "marker": "ScViewFunc::SetValidation"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sc/source/ui/dbgui/validate.cxx",
+    "upstreamSymbols": [
+      "ScTPValidationValue::FillItemSet"
+    ],
+    "localSymbols": [
+      "ScValidationDlg"
+    ],
+    "preservedResponsibilities": [
+      "Loads and applies the native Criteria and message values with the original formula position."
+    ],
+    "omittedResponsibilities": [
+      "Weld dialog services and native macro browsing."
+    ]
+  }
+}

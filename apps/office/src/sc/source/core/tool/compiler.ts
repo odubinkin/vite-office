@@ -36,10 +36,10 @@ import {
   ScExternalDoubleRefToken,
   ScExternalSingleRefToken,
   ScMatrixToken,
+  ScMatrixCellResultToken,
   extendRangeReference,
 } from "../../../inc/token";
 import type { FormulaToken } from "../../../../formula/inc/token";
-import type { ScMatrix } from "./scmatrix";
 import { CreateStringFromMatrix } from "./compiler.matrix";
 import { GetLabelString, GetRefColRowNames, ParseColRowName } from "./compiler.colrowname";
 import { ANALYSIS_EDATE, EDATE } from "./odffmap";
@@ -390,9 +390,11 @@ export class ScCompiler extends FormulaCompiler {
           ref,
         ) => this.MakeOneRefStrImpl(ref, false, 0, true),
       );
-    if (token instanceof ScMatrixToken)
+    if (token instanceof ScMatrixToken || token instanceof ScMatrixCellResultToken) {
+      const matrix = token.GetMatrix();
+      if (!matrix) return "";
       return CreateStringFromMatrix(
-        token.GetMatrix() as ScMatrix,
+        matrix,
         this.meGrammar === FormulaGrammar.Grammar.GRAM_OOXML,
         /** Appends an encoded value to the active formula output buffer. @param value - Formula text fragment. @returns Nothing. */ (
           value,
@@ -401,6 +403,7 @@ export class ScCompiler extends FormulaCompiler {
           error,
         ) => super.CreateStringFromToken(new FormulaErrorToken(error)),
       );
+    }
     if (token instanceof ScSingleRefToken && token.GetOpCode() === OpCode.ocColRowName)
       return this.CreateStringFromLabel(token);
     if (token instanceof FormulaIndexToken && token.GetOpCode() === OpCode.ocDBArea)
@@ -874,19 +877,19 @@ export class ScCompiler extends FormulaCompiler {
       const labelName = quoted ? (quoted[1] ?? "").replaceAll("''", "'") : identifier?.[0];
       if (labelName) {
         const label = ParseColRowName(this.rDoc, this.aPos, labelName);
-        if (label || quoted) {
+        if (label || quoted || !qualifier) {
           if (label && !array.AddToken(label)) {
             this.SetError(FormulaError.CodeOverflow);
             break;
           }
           if (!label) {
-            const invalid = unicode(quoted?.[0] ?? labelName);
+            const invalid = unicode(quoted?.[0] ?? labelName.toLowerCase());
             try {
               array.AddBad(invalid);
             } finally {
               invalid.dispose();
             }
-            this.SetError(FormulaError.NoName);
+            if (quoted) this.SetError(FormulaError.NoName);
           }
           index += (quoted?.[0] ?? labelName).length;
           last = OpCode.ocPush;

@@ -1,0 +1,51 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "path": "apps/office/src/sc/source/ui/view/cellsh1.ts",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "cell-metadata",
+    "capabilityIds": [
+      "CAP-0d2cd7a8-7d90-4bde-9811-ba3f72d639d3",
+      "CAP-64820c30-3696-47d3-a134-24fda6138a00",
+      "CAP-86484811-79a4-4d70-a41d-4aa66ba85573",
+      "CAP-8d625630-bc6b-43c1-81b2-e4c58e969c94"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/view/cellsh1.ts",
+        "apps/office/src/sc/browser/presentation/calc-options.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+        "apps/office/src/sc/source/ui/view/comment-visibility.test.ts",
+        "apps/office/src/sc/source/ui/view/comment-delete.test.ts",
+        "apps/office/src/sc/source/ui/view/comment-edit.test.ts",
+        "apps/office/src/sc/browser/presentation/calc-clear-contents.test.tsx"
+      ],
+      "justification": "Reads the selected sheets’ sparse note store and groups the original Show Comments operation in the native undo manager.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ToggleNotes",
+        "GetToggleNotesState",
+        "ExecuteNoteVisibility",
+        "ExecuteDeleteNotes",
+        "ExecuteEditNote",
+        "ReadCellStringArgument"
+      ],
+      "sourceResponsibility": "unverified",
+      "upstreamFile": "sc/source/ui/view/cellsh1.cxx",
+      "upstreamSymbols": [
+        "ScCellShell::ExecuteEdit",
+        "case FID_NOTE_VISIBLE:",
+        "case SID_DELETE_NOTE:",
+        "case SID_INSERT_POSTIT:",
+        "case SID_DELETE:"
+      ]
+    }
+  }
+}

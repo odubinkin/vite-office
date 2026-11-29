@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202611290939-CCYWSD",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-11-29T09:49:23.092Z",
+  "verdict": "pass",
+  "summary": "Native conditional Data Bar and Icon Set direct dialogs and subsidiary settings pass the approved scope.",
+  "evaluated_sha": "355ca89e8c644526a24b576355e3db6630cfe0cf",
+  "blueprint_digest": "7fde1147fe5d54b219bb103dc25b486461b3d58a0acaaf14556da5aeeccc9623",
+  "findings": [
+    "Pinned tdf105351 and Icon Set UI workflows passed. Original settings validation, cancellation, Undo/Redo, ODS and existing calculation behavior passed; preset galleries and overlap prompts are recorded as separate gaps."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202611290939-CCYWSD/README.md",
+    "63 focused Calc tests passed in 10 files and six runtime owners passed scoped provenance"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}

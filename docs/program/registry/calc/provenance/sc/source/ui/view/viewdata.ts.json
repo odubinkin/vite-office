@@ -12,14 +12,18 @@
       "GetPaneLayout",
       "GetPosX",
       "GetPosY",
-      "SetActivePart"
+      "SetActivePart",
+      "GetMultiArea",
+      "UpdateScenarioTab"
     ],
     "upstreamSymbols": [
       "ScViewData",
       "ScViewDataTable",
       "GetPosX",
       "GetPosY",
-      "SetActivePart"
+      "SetActivePart",
+      "ScViewData::GetMultiArea",
+      "ScViewData::InsertTab"
     ],
     "preservedResponsibilities": [
       "Task4XSBZ5 implements the native document-bound ScViewData cursor subset, with actual borrowed ScDocument and ScMarkData. Per-sheet ScViewDataTable fields start at zero, old-cursor validity starts false, active pane starts SC_SPLIT_BOTTOMLEFT. SetTabNo keeps native ValidTab guard and lazily creates only the requested slot, independently of selected-sheet marks. Cursor accessors, old-cursor fallback/reset and absent-tab sentinel follow source. Coordinate setters retain caller validity preconditions rather than inventing clamping. JS GC replaces physical per-table ownership only; no cell data, document projection, allocator or window service is created. Header declarations are reexported from the TypeScript implementation as existing Calc boundaries do. Geometry,hidden/alternate sheet-view,zoom/window/configuration services are outside this cursor subset.",
@@ -33,7 +37,9 @@
       "Publishes movable pane origins while preserving fixed origins and coordinates of frozen boundaries.",
       "Mirrors the four native pane origins and SetActivePart into the detached worksheet state for ODS and XLSX persistence.",
       "Captures live selected tabs and native mark lists in per-tab extended options before XLSX export.",
-      "Moves imported table membership into ScMarkData and snapshots live selected tables even before a secondary browser tab has been visited."
+      "Moves imported table membership into ScMarkData and snapshots live selected tables even before a secondary browser tab has been visited.",
+      "Returns native marked range fragments or the simple selection without mutating view marks.",
+      "Maintains per-sheet view ownership and selection indices when scenario tabs are inserted or removed."
     ],
     "omittedResponsibilities": [
       "Represented document-bound cursor,mark,reference start/end/type and Ctrl-mouse state use original fields/defaults. Complete ScViewData construction,device geometry,zoom,windows,hidden/alternate sheet views and view persistence remain unported.",
@@ -60,6 +66,22 @@
         {
           "path": "apps/office/src/sc/source/ui/view/viewdata.settings.test.ts",
           "marker": "reads the active pane"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewdata.ts",
+          "marker": "GetMultiArea"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/comment-visibility.test.ts",
+          "marker": "preserves the first-range-sheet protection lookup"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewdata.ts",
+          "marker": "UpdateScenarioTab"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "ports the two native Scenario Manager interactions for B1:B4"
         }
       ],
       "upstream": [
@@ -114,6 +136,14 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/view/viewdata.cxx",
           "marker": "ScViewData::WriteExtOptions"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewdata.cxx",
+          "marker": "ScViewData::GetMultiArea"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewdata.cxx",
+          "marker": "ScViewData::InsertTab"
         }
       ]
     }

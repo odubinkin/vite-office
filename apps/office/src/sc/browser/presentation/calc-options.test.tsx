@@ -6,7 +6,9 @@ import { FormulaGrammar } from "../../../formula/inc/grammar";
 import { unicode } from "../../../i18nlangtag/source/isolang/isolang.tables";
 import { ScInterpreter } from "../../source/core/tool/interpr4";
 import { ViewOption } from "../../inc/viewopti";
-import { ScAddress } from "../../inc/address";
+import { ScAddress, ScRange } from "../../inc/address";
+import { ScCellMergeOption } from "../../source/ui/view/cellmergeoption";
+import { ScPostIt } from "../../inc/postit";
 import { readOdsDocument, writeOdsDocument } from "../../source/filter/xml/xmlwrap";
 import { createCalcSession } from "../composition/calc-module";
 import { CalcWorkbench } from "./calc-workbench";
@@ -257,6 +259,213 @@ it("applies the View display item and restores persisted formula markers and col
     expect(reopened.GetViewOptions().GetOption(ViewOption.FORMULAS_MARKS)).toBe(true);
     expect(reopened.GetViewOptions().GetOption(ViewOption.SYNTAX)).toBe(true);
     expect(reopened.GetViewOptions().GetOption(ViewOption.NULLVALS)).toBe(false);
+  } finally {
+    reopened.Dispose();
+  }
+});
+
+it("independently controls Calc comment markers, temporary author labels and shown captions", /** Checks imported note state through the grid and Options dialog. @returns Completion. */ async () => {
+  const controller = mount();
+  const doc = controller.shell.GetDocument();
+  const hidden = new ScPostIt(false, "Focusable comment");
+  hidden.SetAuthor("Comment author");
+  hidden.SetDate("");
+  act(
+    /** Seeds stored captions with both visibility states. @returns Nothing. */ () => {
+      const merged = new ScCellMergeOption(new ScRange(0, 0, 0, 0, 1, 0));
+      controller.shell.GetDocFunc().MergeCells(merged, false, false, true);
+      doc.SetNote(new ScAddress(0, 0, 0), hidden);
+      doc.SetNote(new ScAddress(1, 0, 0), new ScPostIt(true, "Shown caption"));
+      controller.SyncSheetView();
+    },
+  );
+  const grid = screen.getByRole("grid");
+  const a1 = screen.getByRole("gridcell", { name: /^A1$/u });
+  expect(a1).toHaveAttribute("aria-rowspan", "2");
+  expect(a1.querySelectorAll("[data-calc-note-mark]")).toHaveLength(1);
+  expect(screen.getByRole("note")).toHaveTextContent("Shown caption");
+  expect(screen.queryByRole("tooltip")).toBeNull();
+  fireEvent.pointerEnter(a1);
+  expect(await screen.findByRole("tooltip", {}, { timeout: 2500 })).toHaveTextContent(
+    "Focusable comment",
+  );
+  fireEvent.pointerLeave(a1);
+  expect(screen.queryByRole("tooltip")).toBeNull();
+  fireEvent.keyDown(grid, { key: "F1", ctrlKey: true });
+  expect(screen.getByRole("tooltip")).toHaveTextContent("Comment author");
+  expect(screen.getByRole("tooltip")).toHaveTextContent("Focusable comment");
+  fireEvent.keyDown(grid, { key: "Escape" });
+  expect(screen.queryByRole("tooltip")).toBeNull();
+
+  const dialog = options();
+  fireEvent.click(dialog.getByRole("treeitem", { name: "View" }));
+  fireEvent.click(dialog.getByRole("checkbox", { name: "Comment indicator" }));
+  fireEvent.click(dialog.getByRole("checkbox", { name: "Comment authorship" }));
+  await act(
+    /** Applies the Calc View changes. @returns Completion. */ async () =>
+      fireEvent.click(dialog.getByRole("button", { name: "OK" })),
+  );
+  expect(a1.querySelector("[data-calc-note-mark]")).toBeNull();
+  expect(screen.getByRole("note")).toHaveTextContent("Shown caption");
+  fireEvent.keyDown(grid, { key: "F1", ctrlKey: true });
+  expect(screen.getByRole("tooltip")).toHaveTextContent(/^Focusable comment$/u);
+});
+
+it("shows mixed comment captions through the native View command and groups their undo", /** Drives the actual Sfx menu, history and ODS round trip. @returns Completion. */ async () => {
+  const controller = mount();
+  const shell = controller.shell;
+  const doc = shell.GetDocument();
+  const a1 = new ScAddress(0, 0, 0);
+  const b1 = new ScAddress(1, 0, 0);
+  const hidden = new ScPostIt(false, "First caption");
+  const shown = new ScPostIt(true, "Second caption");
+  act(
+    /** Seeds a mixture of existing captions. @returns Nothing. */ () => {
+      doc.SetNote(a1, hidden);
+      doc.SetNote(b1, shown);
+      controller.SyncSheetView();
+    },
+  );
+  fireEvent.click(screen.getByRole("menuitem", { name: "View" }));
+  const show = screen.getByRole("menuitemcheckbox", { name: "Show Comments" });
+  expect(show).not.toBeChecked();
+  fireEvent.click(show);
+  expect(screen.getAllByRole("note")).toHaveLength(2);
+  fireEvent.click(screen.getByRole("menuitem", { name: "View" }));
+  const hide = screen.getByRole("menuitemcheckbox", { name: "Show Comments" });
+  expect(hide).toBeChecked();
+  fireEvent.click(hide);
+  expect(screen.queryByRole("note")).toBeNull();
+
+  fireEvent.click(screen.getByRole("button", { name: /^Undo$/u }));
+  expect(screen.getAllByRole("note")).toHaveLength(2);
+  fireEvent.click(screen.getByRole("button", { name: /^Undo$/u }));
+  expect(screen.getByRole("note")).toHaveTextContent("Second caption");
+
+  const reopened = await readOdsDocument(await shell.SerializeOds());
+  try {
+    expect(reopened.GetNote(a1)?.IsCaptionShown()).toBe(false);
+    expect(reopened.GetNote(b1)?.IsCaptionShown()).toBe(true);
+  } finally {
+    reopened.Dispose();
+  }
+});
+
+it("shows and hides selected comments from the original cell popup", /** Exercises the existing Calc popup, native group Undo and ODS visibility. @returns Completion. */ async () => {
+  const controller = mount();
+  const shell = controller.shell;
+  const doc = shell.GetDocument();
+  const a1 = new ScAddress(0, 0, 0);
+  const b1 = new ScAddress(1, 0, 0);
+  const hidden = new ScPostIt(false, "Left comment");
+  const shown = new ScPostIt(true, "Right comment");
+  act(
+    /** Creates a mixed comment selection. @returns Nothing. */ () => {
+      doc.SetNote(a1, hidden);
+      doc.SetNote(b1, shown);
+      controller.viewData.GetMarkData().SetMarkArea(new ScRange(a1, b1));
+      controller.SyncSheetView();
+    },
+  );
+  /** Opens the actual cell context menu over the first marked cell. @returns Popup queries. */
+  function popup() {
+    fireEvent.contextMenu(screen.getByRole("gridcell", { name: "A1" }));
+    return within(screen.getByRole("menu", { name: "Calc cell context menu" }));
+  }
+  fireEvent.click(popup().getByRole("menuitem", { name: "Show Comment" }));
+  expect(screen.getAllByRole("note")).toHaveLength(2);
+  const menu = popup();
+  expect(menu.getByRole("menuitem", { name: "Show Comment" })).toBeDisabled();
+  fireEvent.click(menu.getByRole("menuitem", { name: "Hide Comment" }));
+  expect(screen.queryByRole("note")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: /^Undo$/u }));
+  expect(screen.getAllByRole("note")).toHaveLength(2);
+  fireEvent.click(screen.getByRole("button", { name: /^Undo$/u }));
+  expect(screen.getByRole("note")).toHaveTextContent("Right comment");
+
+  const reopened = await readOdsDocument(await shell.SerializeOds());
+  try {
+    expect(reopened.GetNote(a1)?.IsCaptionShown()).toBe(false);
+    expect(reopened.GetNote(b1)?.IsCaptionShown()).toBe(true);
+  } finally {
+    reopened.Dispose();
+  }
+});
+
+it("deletes comments through the Calc cell popup and Sheet submenu with reversible ODS state", /** Verifies both native menu placements, selection and history. @returns Completion. */ async () => {
+  const controller = mount();
+  const shell = controller.shell;
+  const doc = shell.GetDocument();
+  const first = new ScAddress(0, 0, 0);
+  const second = new ScAddress(1, 0, 0);
+  act(
+    /** Seeds shown and hidden notes alongside a normal scalar. @returns Nothing. */ () => {
+      doc.SetValue(first, 42);
+      doc.SetNote(first, new ScPostIt(true, "First marker"));
+      doc.SetNote(second, new ScPostIt(false, "Second marker"));
+      controller.SyncSheetView();
+    },
+  );
+  const cell = screen.getByRole("gridcell", { name: /^A1 42$/u });
+  fireEvent.contextMenu(cell);
+  const popup = within(screen.getByRole("menu", { name: "Calc cell context menu" }));
+  fireEvent.click(popup.getByRole("menuitem", { name: "Delete Comment" }));
+  expect(screen.queryByRole("note")).toBeNull();
+  expect(doc.HasNote(first)).toBe(false);
+  expect(doc.HasNote(second)).toBe(true);
+  expect(doc.GetValue(first)).toBe(42);
+  fireEvent.click(screen.getByRole("button", { name: /^Undo$/u }));
+  expect(screen.getByRole("note")).toHaveTextContent("First marker");
+
+  fireEvent.click(screen.getByRole("menuitem", { name: /^Sheet$/u }));
+  fireEvent.click(screen.getByRole("menuitem", { name: "Cell Comments" }));
+  fireEvent.click(screen.getByRole("menuitem", { name: "Delete All Comments" }));
+  expect(doc.HasNote(first)).toBe(false);
+  expect(doc.HasNote(second)).toBe(false);
+  fireEvent.click(screen.getByRole("button", { name: /^Undo$/u }));
+
+  const reopened = await readOdsDocument(await shell.SerializeOds());
+  try {
+    expect(reopened.GetNote(first)?.IsCaptionShown()).toBe(true);
+    expect(reopened.GetNote(second)?.GetText()).toBe("Second marker");
+    expect(reopened.GetValue(first)).toBe(42);
+  } finally {
+    reopened.Dispose();
+  }
+});
+
+it("inserts and edits Calc comments in the actual grid caption", /** Uses native menu slots, focus transitions, Undo and ODS reopen. @returns Completion. */ async () => {
+  const controller = mount();
+  const shell = controller.shell;
+  const address = new ScAddress(0, 0, 0);
+  const doc = shell.GetDocument();
+  /** Opens the original popup for the marked cell. @returns Popup queries. */
+  function context() {
+    fireEvent.contextMenu(screen.getByRole("gridcell", { name: "A1" }));
+    return within(screen.getByRole("menu", { name: "Calc cell context menu" }));
+  }
+  fireEvent.click(context().getByRole("menuitem", { name: "Insert Comment" }));
+  const editor = screen.getByRole("textbox", { name: "Comment text" });
+  expect(editor).toHaveFocus();
+  fireEvent.change(editor, { target: { value: "First line\nSecond line" } });
+  fireEvent.keyDown(editor, { key: "Escape" });
+  expect(screen.queryByRole("textbox", { name: "Comment text" })).toBeNull();
+  expect(screen.getByRole("grid")).toHaveFocus();
+  expect(doc.GetNote(address)?.GetText()).toBe("First line\nSecond line");
+
+  fireEvent.click(context().getByRole("menuitem", { name: "Edit Comment" }));
+  const existing = screen.getByRole("textbox", { name: "Comment text" });
+  expect(existing).toHaveValue("First line\nSecond line");
+  fireEvent.change(existing, { target: { value: "" } });
+  fireEvent.blur(existing);
+  expect(doc.HasNote(address)).toBe(false);
+  fireEvent.click(screen.getByRole("button", { name: /^Undo$/u }));
+  expect(doc.GetNote(address)?.GetText()).toBe("First line\nSecond line");
+
+  const reopened = await readOdsDocument(await shell.SerializeOds());
+  try {
+    expect(reopened.GetNote(address)?.GetText()).toBe("First line\nSecond line");
+    expect(reopened.GetNote(address)?.IsCaptionShown()).toBe(false);
   } finally {
     reopened.Dispose();
   }

@@ -6,7 +6,8 @@
     "status": "mapped",
     "localPath": "apps/office/src/sc/source/core/data/document10.rangenames.ts",
     "localSymbols": [
-      "PreprocessAllRangeNamesUpdate"
+      "PreprocessAllRangeNamesUpdate",
+      "ReplaceHybridFormulas"
     ],
     "upstreamPath": "sc/source/core/data/document10.cxx",
     "upstreamSymbols": [
@@ -14,7 +15,8 @@
       "ScDocument::CompileHybridFormula"
     ],
     "preservedResponsibilities": [
-      "Captures name-bearing hybrid formulas and rebuilds listeners after replacing the scope maps."
+      "Captures name-bearing hybrid formulas and rebuilds listeners after replacing the scope maps.",
+      "Reuses existing native hybrid formula and shared group compilation across range name and database collection changes."
     ],
     "omittedResponsibilities": [
       "Native drawing and window repaints use the existing browser rendering model."
@@ -28,6 +30,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-named-ranges.test.tsx",
           "marker": "ports tdf87474"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document10.rangenames.ts",
+          "marker": "ReplaceHybridFormulas"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-database-range.test.tsx",
+          "marker": "edits and removes the database draft transactionally and rebinds formula listeners"
         }
       ],
       "upstream": [

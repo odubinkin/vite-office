@@ -7,6 +7,7 @@ export enum OperationType {
   DeleteCell = 5,
   SetNormalString = 7,
   SetFormula = 11,
+  ReplaceNoteText = 13,
   ChangeIndent = 26,
   MergeCells = 33,
   ConvertFormulaToValue = 35,

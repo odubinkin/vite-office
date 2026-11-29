@@ -15,7 +15,10 @@
       "ScMyAreaLinksContainer::SetCellData"
     ],
     "preservedResponsibilities": [
-      "Merges native cell values, note entries and external area-link anchors by address, keeping the first registered link when destinations coincide."
+      "Merges native cell values, note entries and external area-link anchors by address, keeping the first registered link when destinations coincide.",
+      "Merges drawing-only anchors into the sparse row-major traversal.",
+      "Merges sparse arrow-only anchors with other worksheet content.",
+      "Merges operation-only anchors with live cells during sparse export."
     ],
     "omittedResponsibilities": [
       "Drawing and detective streams remain outside the represented traversal."
@@ -33,6 +36,18 @@
         {
           "path": "apps/office/src/sc/source/filter/xml/ods-area-links.test.ts",
           "marker": "tdf124829.ods"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-detective.test.tsx",
+          "marker": "retains an empty-cell drawing through the Worker, ODS and Detective undo history"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-detective-traces.test.tsx",
+          "marker": "round-trips cross-sheet arrows and range frames across Worker and ODS"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-detective-refresh.test.tsx",
+          "marker": "preserves operation order through Worker and ODS, including an empty recorded cell"
         }
       ],
       "upstream": [
@@ -43,6 +58,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/filter/xml/XMLExportIterator.cxx",
           "marker": "ScMyAreaLinksContainer::SetCellData"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/filter/xml/xmlexprt.cxx",
+          "marker": "ScXMLExport::WriteDetective"
         }
       ]
     }

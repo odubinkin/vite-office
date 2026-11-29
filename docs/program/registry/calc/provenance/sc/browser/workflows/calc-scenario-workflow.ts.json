@@ -1,0 +1,74 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/workflows/calc-scenario-workflow.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-scenario-workflow.ts",
+          "marker": "createCalcScenarioSlot"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "dispatches the native scenario name and rejects protected base cells"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-scenario-workflow.ts",
+          "marker": "createCalcScenarioManagerSlot"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "creates a scenario through the native Name and Comment arguments"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-scenario-workflow.ts",
+          "marker": "createCalcEditScenarioSlot"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "edits scenario properties through the Navigator and preserves native name collision behavior"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-scenario-workflow.ts",
+          "marker": "createCalcDeleteScenarioSlot"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-scenario-workflow.ts",
+          "marker": "confirmCalcScenarioDeletion"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "ports single-sheet deletion history for the original B2 text through the typed scenario slot"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-scenario-workflow.ts",
+          "marker": "createCalcScenarioSlots"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-rename.test.tsx",
+          "marker": "ports native Rename Sheet, input warning and retry interactions"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
+          "marker": "validates the insert draft and places an after insertion beyond attached scenario sheets"
+        }
+      ]
+    },
+    "status": "local-only",
+    "rationale": "Binds the original typed scenario name request and exposes the native scenario list state.",
+    "responsibilities": [
+      "Binds the original typed scenario name request and exposes the native scenario list state.",
+      "Dispatches interactive native scenario creation and extension, and accepts typed Name and Comment arguments.",
+      "Binds the native EditScenario slot with the typed ScenarioName argument and modal lifecycle.",
+      "Dispatches the typed original ScenarioName and keeps the confirmation in the Navigator workflow.",
+      "Shares the broader sheet modal contract with scenario commands.",
+      "Keeps scenario acceptance confined to its original response while the worksheet presenter gains other dialog controls."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Binds the original typed scenario name request and exposes the native scenario list state."
+    }
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/presentation/navipi/ScNavigatorDlg.tsx",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/navipi/ScNavigatorDlg.tsx",
+          "marker": "ScNavigatorDlg"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "uses the Navigator scenario list and comment to activate a saved scenario"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "deletes a hidden scenario from Navigator and restores its cells and references on Undo"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/navipi/ScNavigatorDlg.tsx",
+          "marker": "NavigatorEntry"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-rename.test.tsx",
+          "marker": "ports the native Navigator rename assertions for sheets, local scopes and comments"
+        }
+      ]
+    },
+    "status": "local-only",
+    "rationale": "Switches from the sheet content tree to the scenario list and routes scenario sheet navigation to its original base sheet.",
+    "responsibilities": [
+      "Switches from the sheet content tree to the scenario list and routes scenario sheet navigation to its original base sheet.",
+      "Routes scenario deletion confirmation from the active Navigator mode.",
+      "Projects live sheet names, local range labels and comment previews and activates native targets."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Switches from the sheet content tree to the scenario list and routes scenario sheet navigation to its original base sheet."
+    }
+  }
+}

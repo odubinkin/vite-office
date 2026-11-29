@@ -1,0 +1,143 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-5f947f6d-685e-4839-80ac-f4a51fb01d40",
+    "capabilityId": "CAP-5f947f6d-685e-4839-80ac-f4a51fb01d40",
+    "suite": "calc",
+    "subsystem": "advanced-filter",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc Advanced Filter criteria ranges and query history",
+    "assertions": [
+      "Resolves a named, typed or selected worksheet criteria range.",
+      "Parses both native worksheet criteria formats and runs the query in place or copies matching rows.",
+      "Stores the criteria reference in query history and ODS according to existing query persistence options."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "The existing modeless sheet reference channel and browser form controls collect the original query options."
+    },
+    "gaps": [
+      "The existing ODS importer omits embedded workbook forms. The pinned test uses the original criteria and worksheet data with the unsupported form subtree removed."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table3.cxx",
+          "marker": "ScTable::CreateQueryParam"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/dbgui/sfiltdlg.cxx",
+          "marker": "ScSpecialFilterDlg::GetOutputItem"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undodat.cxx",
+          "marker": "ScUndoQuery::Redo"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/calc_tests6/tdf147830_advanced_filter.py",
+          "marker": "def test_tdf147830"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/advancedfilterdialog.ui",
+          "marker": "AdvancedFilterDialog"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/source/core/data/table3.criteria.ts",
+          "marker": "ReadCriteriaTable"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/doubleref.ts",
+          "marker": "ScDBInternalRange"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/dbdata.ts",
+          "marker": "ScDBData"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/dbgui/foptmgr.ts",
+          "marker": "ScFilterOptionsMgr"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/dbgui/filtdlg.ts",
+          "marker": "ScFilterDlg"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/dbgui/sfiltdlg.ts",
+          "marker": "ScSpecialFilterDlg"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undodat.filter.ts",
+          "marker": "ScUndoQuery"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/operation/QueryOperation.ts",
+          "marker": "QueryOperation"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/dbfunc.autofilter.ts",
+          "marker": "ApplyQueryParam"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-autofilter-workflow.ts",
+          "marker": "CalcAutoFilterWorkflow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/dbgui/ScFilterDestination.tsx",
+          "marker": "ScFilterDestination"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/dbgui/ScFilterDlg.tsx",
+          "marker": "ScFilterDlg"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/dbgui/ScSpecialFilterDlg.tsx",
+          "marker": "ScSpecialFilterWindow"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-advanced-filter.test.tsx",
+          "marker": "ports tdf147830 named Advanced Filter criteria from the pinned workbook"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-advanced-filter.test.tsx",
+          "marker": "parses StarOffice criteria from another sheet and persists their source through ODS and redo"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-advanced-filter.test.tsx",
+          "marker": "picks the Advanced Filter criteria sheet, validates fields, and copies matches to a fixed result range"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-advanced-filter.test.tsx",
+          "marker": "shares Excel criteria grouping with database formulas and extends an anonymous source downward"
+        }
+      ],
+      "docs": [
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-919"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-state",
+    "atomicOperation": "calc-advanced-filter-criteria",
+    "scopeLimitations": [
+      "Original worksheet-based criteria applied in place and copied to currently represented fixed destinations."
+    ]
+  }
+}

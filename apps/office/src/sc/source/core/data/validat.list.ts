@@ -3,7 +3,15 @@ import type {
   RefUpdateDeleteTabContext,
   RefUpdateInsertTabContext,
 } from "../../../inc/refupdatecontext";
+import type { ScDocument } from "../../../inc/document";
 import type { ScValidationData } from "./validat";
+
+/** Original stored list visibility. */
+export enum TableValidationVisibility {
+  Invisible,
+  Unsorted,
+  SortedAscending,
+}
 
 /** The document-owned ordered table of native validation identities. */
 export class ScValidationDataList {
@@ -19,6 +27,12 @@ export class ScValidationDataList {
     const key = rule.GetKey();
     if (this.entries.has(key)) throw new Error("Duplicate Calc validation key");
     this.entries.set(key, rule);
+  }
+
+  /** Restores original validation entries with their stable keys. @param document - Live workbook. @param originals - Detached validation values. @returns Nothing. */
+  public Assign(document: ScDocument, originals: readonly ScValidationData[]): void {
+    this.Dispose();
+    for (const original of originals) this.InsertNew(original.Clone(document));
   }
 
   /** Updates every native rule before an existing tab is shifted. @param context - Sheet insertion. @returns Nothing. */

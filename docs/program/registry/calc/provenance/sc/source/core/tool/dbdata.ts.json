@@ -8,17 +8,35 @@
     "upstreamPath": "sc/source/core/tool/dbdata.cxx",
     "localSymbols": [
       "ScDBData",
-      "ScDBCollection"
+      "ScDBCollection",
+      "NamedDBs",
+      "GetDBAtCursor",
+      "GetDBNearCursor",
+      "ScDBDataPortion",
+      "ExtendDataArea",
+      "Clone"
     ],
     "upstreamSymbols": [
       "ScDBData::ScDBData",
       "ScDBCollection::NamedDBs::insert",
       "ScDBCollection::AnonDBs::insert",
-      "ScDBData::GetQueryParam"
+      "ScDBData::GetQueryParam",
+      "ScDBData::MoveTo",
+      "ScDBCollection::ScDBCollection",
+      "ScDBData::SetArea",
+      "ScDBCollection::GetDBAtCursor",
+      "ScDBCollection::GetDBNearCursor",
+      "ScDBData::ExtendDataArea",
+      "ScDBCollection::CopyToTable"
     ],
     "preservedResponsibilities": [
       "Owns the database area, native flags and query, preserving separate named and anonymous storage and the name index counter.",
-      "Owns the native sort and subtotal descriptors using the existing range coordinates and exact area lookup precedence."
+      "Owns the native sort and subtotal descriptors using the existing range coordinates and exact area lookup precedence.",
+      "Clones represented database and query/sort/subtotal descriptors, retains original allocator state and adjusts absolute fields when the named range moves.",
+      "Resolves exact, contained and neighboring database ranges and sets bounds on the original database descriptor owner.",
+      "Resolves an output owner at its actual top-left point without choosing another overlapping range.",
+      "Extends unnamed source data downward according to the contiguous source and existing row limits.",
+      "Clones native database range descriptors for the inserted tab and keeps their formula indices and names distinct."
     ],
     "omittedResponsibilities": [
       "Reference updates, table column listeners, database source refresh and database formula evaluation remain unported."
@@ -40,6 +58,50 @@
         {
           "path": "apps/office/src/sc/source/filter/xml/ods-database-descriptors.test.ts",
           "marker": "@fileoverview"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/dbdata.ts",
+          "marker": "NamedDBs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-database-range.test.tsx",
+          "marker": "defines two independent database names and resumes the native tdf119954 formulas"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/dbdata.ts",
+          "marker": "GetDBAtCursor"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/dbdata.ts",
+          "marker": "GetDBNearCursor"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "uses a named database range and honors the sheet protection AutoFilter permission"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/dbdata.ts",
+          "marker": "ScDBDataPortion"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-query-copy.test.tsx",
+          "marker": "ports the next-sheet named destination, keeps its formatting and persists the source query"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/dbdata.ts",
+          "marker": "ExtendDataArea"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-advanced-filter.test.tsx",
+          "marker": "shares Excel criteria grouping with database formulas and extends an anonymous source downward"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/dbdata.ts",
+          "marker": "Clone"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "ports the two native Scenario Manager interactions for B1:B4"
         }
       ],
       "upstream": [
@@ -62,6 +124,34 @@
         {
           "path": "vendor/libreoffice-reference/sc/qa/unit/subsequent_filters_test.cxx",
           "marker": "testDatabaseRangesODS"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/dbdata.cxx",
+          "marker": "ScDBData::MoveTo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/dbdata.cxx",
+          "marker": "ScDBCollection::ScDBCollection"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/dbdata.cxx",
+          "marker": "ScDBData::SetArea"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/dbdata.cxx",
+          "marker": "ScDBCollection::GetDBAtCursor"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/dbdata.cxx",
+          "marker": "ScDBCollection::GetDBNearCursor"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/dbdata.cxx",
+          "marker": "ScDBData::ExtendDataArea"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/dbdata.cxx",
+          "marker": "ScDBCollection::CopyToTable"
         }
       ]
     }

@@ -1,0 +1,44 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/tool/detfunc.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/tool/detfunc.ts",
+          "marker": "MarkInvalid"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/detfunc.test.ts",
+          "marker": "counts covered and empty invalid cells toward the native Detective limit without allocating columns"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/detfunc.cxx",
+          "marker": "ScDetectiveFunc::MarkInvalid"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx",
+          "marker": "ScDocFunc::DetectiveMarkInvalid"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sc/source/core/tool/detfunc.cxx",
+    "upstreamSymbols": [
+      "ScDetectiveFunc::MarkInvalid"
+    ],
+    "localSymbols": [
+      "MarkInvalid"
+    ],
+    "preservedResponsibilities": [
+      "Scans validation attribute spans and derives cell-anchored circles with native overlap and overflow rules."
+    ],
+    "omittedResponsibilities": [
+      "Full Sdr drawing and precedent or dependent trace services."
+    ]
+  }
+}

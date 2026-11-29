@@ -1,0 +1,41 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/cctrl/checklistmenu.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "autofilter",
+    "capabilityIds": [
+      "CAP-9771b324-e4ec-4662-a937-6951667be7e4",
+      "CAP-79413b8c-a128-4ff8-a202-6f934f24c3d7",
+      "CAP-60c91580-a035-474f-817a-9d1970b8f2de",
+      "CAP-28c658e1-040a-4446-9fa7-95f542324040"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/cctrl/checklistmenu.ts",
+        "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx"
+      ],
+      "justification": "Builds and sorts original filter members, present choices and entries hidden by conditions from another field.",
+      "knownViolations": [],
+      "localSymbols": [
+        "GetFilterEntries",
+        "GroupFilterDates",
+        "FilterMemberMatches",
+        "GetFilterMonthName"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/ui/cctrl/checklistmenu.cxx",
+      "upstreamSymbols": [
+        "ScCheckListMenuControl::UpdateVisibleMembers",
+        "ScCheckListMenuControl::addDateMember"
+      ]
+    }
+  }
+}

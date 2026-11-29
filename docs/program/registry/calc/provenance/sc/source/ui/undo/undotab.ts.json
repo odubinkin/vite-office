@@ -8,14 +8,28 @@
     "upstreamPath": "sc/source/ui/undo/undotab.cxx",
     "localSymbols": [
       "ScUndoShowHideTab",
-      "ScUndoTabColor"
+      "ScUndoTabColor",
+      "ScUndoInsertTab",
+      "ScUndoRenameTab",
+      "ScUndoInsertTables"
     ],
     "upstreamSymbols": [
       "ScUndoShowHideTab::DoChange",
-      "ScUndoTabColor::DoChange"
+      "ScUndoTabColor::DoChange",
+      "ScUndoTabColor::Undo",
+      "ScUndoInsertTab::Undo",
+      "ScUndoRenameTab::DoChange",
+      "ScUndoRenameTab::Undo",
+      "ScUndoRenameTab::Redo",
+      "ScUndoInsertTables::Undo",
+      "ScUndoInsertTables::Redo",
+      "ScUndoInsertTab::Redo"
     ],
     "preservedResponsibilities": [
-      "Visibility history replays actual ordered sheet activation and color history replays independent per-sheet values."
+      "Visibility history replays actual ordered sheet activation and color history replays independent per-sheet values.",
+      "Retains the original Calc undo base for represented sheet actions.",
+      "Retains both table names and replays rename history without changing sheet identities.",
+      "Reconciles sheet ranges, reference owners and active view selection during Undo and Redo."
     ],
     "omittedResponsibilities": [
       "The session supplies the live view instead of global VCL view lookup. Native Repeat and application broadcast services are unported."
@@ -25,12 +39,72 @@
         {
           "path": "apps/office/src/sc/source/ui/undo/undotab.ts",
           "marker": "ScUndoShowHideTab"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undotab.ts",
+          "marker": "ScUndoTabColor"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-detective-refresh.test.tsx",
+          "marker": "updates the error chain after value edits in the same history action"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undotab.ts",
+          "marker": "ScUndoInsertTab"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undotab.ts",
+          "marker": "ScUndoRenameTab"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-rename.test.tsx",
+          "marker": "ports the native Navigator rename assertions for sheets, local scopes and comments"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undotab.ts",
+          "marker": "ScUndoInsertTables"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
+          "marker": "inserts a marked group in one action and preserves inter-sheet references in both history directions"
         }
       ],
       "upstream": [
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/undo/undotab.cxx",
           "marker": "ScUndoShowHideTab::DoChange"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undotab.cxx",
+          "marker": "ScUndoTabColor::Undo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undotab.cxx",
+          "marker": "ScUndoInsertTab::Undo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undotab.cxx",
+          "marker": "ScUndoRenameTab::DoChange"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undotab.cxx",
+          "marker": "ScUndoRenameTab::Undo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undotab.cxx",
+          "marker": "ScUndoRenameTab::Redo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undotab.cxx",
+          "marker": "ScUndoInsertTables::Undo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undotab.cxx",
+          "marker": "ScUndoInsertTables::Redo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undotab.cxx",
+          "marker": "ScUndoInsertTab::Redo"
         }
       ]
     }

@@ -1,4 +1,5 @@
 /** @fileoverview Captures Calc workbook state for transfer to the ODF worker. */
+import { EncodeDetectiveOperations } from "./calc-detective-codec";
 import { encodeCalcChangeTrack } from "./calc-change-track-codec";
 import { ScAreaLink } from "../../../source/ui/docshell/arealink";
 import { encodeCalcAreaLink, type CalcAreaLinkRecord } from "./calc-area-link-codec";
@@ -177,6 +178,8 @@ export function* encodeSteps(document: ScDocument): Generator<void, CalcDocument
     const noteEntries: NoteEntry[] = [];
     document.GetAllNoteEntries(tab, noteEntries);
     const notes: CalcCellNoteRecord[] = [];
+    const invalidCells = table.drawPage.GetValidationCircles();
+    const detectiveArrows = table.drawPage.GetDetectiveArrows();
     const scenario = table.IsScenario() ? table.GetScenarioData() : undefined;
     const sheet: Sheet = {
       ...(scenario
@@ -224,6 +227,15 @@ export function* encodeSteps(document: ScDocument): Generator<void, CalcDocument
       optimalMinRowHeight: table.GetOptimalMinRowHeight(),
       cells: [],
       ...(noteEntries.length ? { notes } : {}),
+      ...(detectiveArrows.length ? { detectiveArrows } : {}),
+      ...(invalidCells.length
+        ? {
+            invalidCells: invalidCells.map(
+              /** Retains the native cell anchors in the Worker sheet. @param circle - Draw object. @returns Anchor. */
+              ({ column, row }) => [column, row] as const,
+            ),
+          }
+        : {}),
       patterns: [],
       merges,
       columns: [],
@@ -471,6 +483,7 @@ export function* encodeSteps(document: ScDocument): Generator<void, CalcDocument
   }
   const columnLabels = encodeLabelRanges(document.GetColNameRanges());
   const rowLabels = encodeLabelRanges(document.GetRowNameRanges());
+  const detective = EncodeDetectiveOperations(document);
   return {
     version: 1,
     ...(columnLabels.length || rowLabels.length ? { labelRanges: [columnLabels, rowLabels] } : {}),
@@ -488,6 +501,7 @@ export function* encodeSteps(document: ScDocument): Generator<void, CalcDocument
       ? { docProtection: encodeProtection(docProtection, ScDocProtectionOption.NONE) }
       : {}),
     ...(changeTrack ? { changeTrack } : {}),
+    ...(detective ? { detective } : {}),
     ...(FormulaGrammar.isPODF(document.GetStorageGrammar())
       ? { storageGrammar: FormulaGrammar.Grammar.GRAM_PODF }
       : {}),

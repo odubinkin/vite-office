@@ -10,7 +10,8 @@
       "ScXMLTableRowCellContext"
     ],
     "upstreamSymbols": [
-      "ScXMLTableRowCellContext"
+      "ScXMLTableRowCellContext",
+      "ScXMLTableRowCellContext::SetDetectiveObj"
     ],
     "preservedResponsibilities": [
       "Task204 imports modern ODF scalar content directly through native Calc document/body/table/row/cell/paragraph context boundaries and ScDocumentImport. Float missing/nonfinite defaults,repeat counts,covered/empty spans,valid sheet names,namespace-resolved same-sheet ODFF source and significant single-line text are represented. Actual SAX namespace resolution is borrowed;cached formula values are recomputed through the supported source-string formula owner rather than a second cached document.",
@@ -18,7 +19,8 @@
       "AQF9AG retains the existing plain-text multiline bridge through ScDocument::SetTextCell and invalidates the importer block-position set after this external write. The ScDocumentImport::setEditCell contract itself now takes an owned EditTextObject as upstream; full EditEngine construction in XML remains unported.",
       "Styled text spans are applied to native edit cells. Primary ODS reload retains explicit character ranges.",
       "Creates the native annotation context and installs note payloads at the represented cell positions, including cells without a value.",
-      "Shares the extracted text and grammar across regular and matrix cell formula queues."
+      "Shares the extracted text and grammar across regular and matrix cell formula queues.",
+      "Restores highlighted-range cells at their actual sheet coordinates."
     ],
     "omittedResponsibilities": [
       "Supported content only:full style/number-format/layout/font metadata,objects,rich/multiline text,merged/matrix/group/external/legacy formulas,repeated formula services,full cache/version/recalc policies and complete document/shell/import constructors remain unported. Unsupported metadata emits concrete diagnostics;unsupported cell semantics reject. This is not lossless full-ODF or UI parity. Browser ceilings and explicit grammar/byte transport are documented adaptations. No native C++/binary QA execution or physical memory management is claimed."
@@ -40,6 +42,10 @@
         {
           "path": "apps/office/src/sc/source/filter/xml/ods-formula-grammar.test.ts",
           "marker": "tdf37341"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-detective.test.tsx",
+          "marker": "retains an empty-cell drawing through the Worker, ODS and Detective undo history"
         }
       ],
       "upstream": [
@@ -54,6 +60,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/filter/xml/xmlcelli.cxx",
           "marker": "ScXMLTableRowCellContext::PutFormulaCell"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/filter/xml/xmlcelli.cxx",
+          "marker": "ScXMLTableRowCellContext::SetDetectiveObj"
         }
       ]
     }

@@ -1,0 +1,34 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/core/tool/detfunc.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "cell-validation",
+    "capabilityIds": [
+      "CAP-57bdccc6-f201-4d90-bbc8-38f8f6c459d7"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/core/tool/detfunc.ts",
+        "apps/office/src/sc/source/core/tool/detfunc.test.ts"
+      ],
+      "justification": "Scans validation attribute spans and derives cell-anchored circles with native overlap and overflow rules.",
+      "knownViolations": [],
+      "localSymbols": [
+        "MarkInvalid"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/core/tool/detfunc.cxx",
+      "upstreamSymbols": [
+        "ScDetectiveFunc::MarkInvalid"
+      ]
+    }
+  }
+}

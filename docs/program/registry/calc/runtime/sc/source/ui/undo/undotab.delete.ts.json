@@ -1,0 +1,37 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/undo/undotab.delete.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "scenario-deletion",
+    "capabilityIds": [
+      "CAP-b4367895-682f-400e-aecf-effb29aec332",
+      "CAP-41bcb812-458d-4739-8c8b-ec0839740593"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/undo/undotab.delete.ts",
+        "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-sheet-delete.test.tsx"
+      ],
+      "justification": "Restores the removed sheet contents, table flags and drawing state before formula references.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScUndoDeleteTab"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/ui/undo/undotab.cxx",
+      "upstreamSymbols": [
+        "ScUndoDeleteTab::Undo",
+        "ScUndoDeleteTab::Redo"
+      ]
+    }
+  }
+}

@@ -1,4 +1,6 @@
 /** @fileoverview Native SetOptimalHeightsToRows reducer over actual compressed row flags and calculated heights; drawing services remain unported. */
+import { GetFirstVisibleAttr } from "./attarray.visible";
+import type { NoteEntry } from "../../../inc/postit";
 import type { ScPrintSaverTab } from "../tool/prnsave";
 import { RangeDataType } from "../tool/rangenam";
 import { ScOutlineTable } from "./olinetab";
@@ -295,10 +297,15 @@ export function UpdateReference(
 ): void {
   void includeDraw;
   void updateNoteCaptionPos;
-  if (context.meMode !== UpdateRefMode.URM_COPY)
-    throw new Error("Non-copy table reference updates are not implemented");
-  const last = Math.min(context.maRange.aEnd.Col(), this.GetAllocatedColumnsCount() - 1);
-  for (let col = Math.max(0, context.maRange.aStart.Col()); col <= last; ++col)
+  const move = context.meMode === UpdateRefMode.URM_MOVE;
+  if (!move && context.meMode !== UpdateRefMode.URM_COPY)
+    throw new Error("Unsupported table reference update mode");
+  const first = move ? 0 : Math.max(0, context.maRange.aStart.Col());
+  const last = Math.min(
+    move ? this.GetDoc().MaxCol() : context.maRange.aEnd.Col(),
+    this.GetAllocatedColumnsCount() - 1,
+  );
+  for (let col = first; col <= last; ++col)
     (this["aCol"][col] as ScColumn).UpdateReference(context, undo);
   this["mpCondFormatList"]?.UpdateReference(context);
 }
@@ -460,4 +467,14 @@ export function SetOptimalHeight(
 /** Original table1 cleanup visits only actual allocated columns. @param this - Native sheet. @returns Nothing. */
 export function DeleteEmptyBroadcasters(this: ScTable): void {
   for (const column of this["aCol"]) column.DeleteEmptyBroadcasters();
+}
+
+/** Checks the native data-start sources used before asking to delete a sheet. @param table - Actual worksheet. @returns Whether cells, visible attributes or notes exist. */
+export function HasDataStart(table: ScTable): boolean {
+  for (const column of table["aCol"]) {
+    if (!column.IsEmptyData() || GetFirstVisibleAttr(column["pAttrArray"])) return true;
+  }
+  const notes: NoteEntry[] = [];
+  table.GetAllNoteEntries(notes);
+  return notes.length > 0;
 }

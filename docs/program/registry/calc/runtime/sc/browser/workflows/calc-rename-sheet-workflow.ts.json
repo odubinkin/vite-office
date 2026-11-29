@@ -1,0 +1,32 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/browser/workflows/calc-rename-sheet-workflow.ts",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "sheet-rename",
+    "capabilityIds": [
+      "CAP-53f77d19-396d-46d7-95e7-2695088de024"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/browser/workflows/calc-rename-sheet-workflow.ts",
+        "apps/office/src/sc/browser/presentation/calc-sheet-rename.test.tsx"
+      ],
+      "justification": "Dispatches native RenameTable and Name slots, including the typed Index and modal retry.",
+      "knownViolations": [],
+      "localSymbols": [
+        "createCalcRenameSheetSlots"
+      ],
+      "sourceResponsibility": "browser-owned",
+      "upstreamFile": null,
+      "upstreamSymbols": []
+    }
+  }
+}

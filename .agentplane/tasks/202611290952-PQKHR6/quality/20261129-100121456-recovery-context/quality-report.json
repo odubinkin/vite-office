@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202611290952-PQKHR6",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-11-29T10:01:21.456Z",
+  "verdict": "pass",
+  "summary": "Conditional format overlap routing and native signed preset dispatch match the approved scope.",
+  "evaluated_sha": "f09524dce2c094e04c3428debd7a11af3b8ad3cf",
+  "blueprint_digest": "ee763250eb5964db140f2edf4ede2d51a3d1d7f2ea92527af13e67a46ce3c3b2",
+  "findings": [
+    "The tdf164722 port, exact matches, overlap choices, signed preset rules and history passed. CALC-920 and CALC-921 record preserved upstream response quirks."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202611290952-PQKHR6/README.md",
+    "66 affected tests in 10 files, two final regressions and seven scoped provenance owners"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}

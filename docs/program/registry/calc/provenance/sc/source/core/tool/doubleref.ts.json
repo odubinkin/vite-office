@@ -7,7 +7,8 @@
     "localPath": "apps/office/src/sc/source/core/tool/doubleref.ts",
     "upstreamPath": "sc/source/core/tool/doubleref.cxx",
     "localSymbols": [
-      "ScDBInternalRange"
+      "ScDBInternalRange",
+      "createQueryParam"
     ],
     "upstreamSymbols": [
       "ScDBInternalRange::createQueryParam",
@@ -15,7 +16,8 @@
       "lcl_createExcelQuery"
     ],
     "preservedResponsibilities": [
-      "Binds worksheet database fields and reads native StarOffice and Excel criteria in order."
+      "Binds worksheet database fields and reads native StarOffice and Excel criteria in order.",
+      "Shares worksheet criteria interpretation with database functions and preserves their formula-specific evaluation."
     ],
     "omittedResponsibilities": [
       "Matrix and external database operands and realm-specific ICU pattern services are outside the represented worksheet count path."
@@ -29,6 +31,14 @@
         {
           "path": "apps/office/src/sc/source/filter/xml/ods-database-ranges.test.ts",
           "marker": "testDatabaseRangesODS"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/doubleref.ts",
+          "marker": "createQueryParam"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-advanced-filter.test.tsx",
+          "marker": "shares Excel criteria grouping with database formulas and extends an anonymous source downward"
         }
       ],
       "upstream": [

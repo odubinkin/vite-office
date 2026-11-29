@@ -10,17 +10,27 @@
       "AddCondFormat",
       "GetCondResult",
       "GetCondColor",
-      "CompileColRowNameFormula"
+      "CompileColRowNameFormula",
+      "GetDetOpList",
+      "AddDetectiveOperation",
+      "ClearDetectiveOperations",
+      "SetDetOpList",
+      "UpdateLabelRangesOnTab"
     ],
     "upstreamSymbols": [
       "ScDocument::AddCondFormat",
       "ScDocument::GetCondResult",
-      "ScDocument::CompileColRowNameFormula"
+      "ScDocument::CompileColRowNameFormula",
+      "ScDocument::AddDetectiveOperation",
+      "ScDocument::ClearDetectiveOperations",
+      "ScDocument::SetDetOpList"
     ],
     "preservedResponsibilities": [
       "Hands conditional rules to their native sheet and resolves the first matching style through a cell's format indexes.",
       "The presentation lookup walks the same ordered native conditional indices to resolve the first scale background.",
-      "Recompiles existing label-reference tokens and reattaches their data subscriptions after the dialog applies its pair lists."
+      "Recompiles existing label-reference tokens and reattaches their data subscriptions after the dialog applies its pair lists.",
+      "Owns the native allocation, mutation and clearing of the workbook replay list.",
+      "Updates stored row and column label ranges by the count of inserted sheets."
     ],
     "omittedResponsibilities": [
       "Other documen4 mechanisms are outside this module."
@@ -38,6 +48,34 @@
         {
           "path": "apps/office/src/sc/source/filter/oox/condformatbuffer.colorscale.test.ts",
           "marker": "ports the upstream two- and three-stop"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen4.ts",
+          "marker": "GetDetOpList"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen4.ts",
+          "marker": "AddDetectiveOperation"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen4.ts",
+          "marker": "ClearDetectiveOperations"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen4.ts",
+          "marker": "SetDetOpList"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/detdata.test.ts",
+          "marker": "retains the append-only error flag on removal but clears it in a native copy"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen4.ts",
+          "marker": "UpdateLabelRangesOnTab"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
+          "marker": "inserts a marked group in one action and preserves inter-sheet references in both history directions"
         }
       ],
       "upstream": [
@@ -52,6 +90,22 @@
         {
           "path": "sc/source/core/data/fillinfo.cxx",
           "marker": "handleConditionalFormat"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen4.cxx",
+          "marker": "ScDocument::AddDetectiveOperation"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen4.cxx",
+          "marker": "ScDocument::ClearDetectiveOperations"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen4.cxx",
+          "marker": "ScDocument::SetDetOpList"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::InsertTabs"
         }
       ]
     }

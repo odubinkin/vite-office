@@ -1,0 +1,103 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-e250e4c4-51c8-49b3-8a70-17c6014842d1",
+    "capabilityId": "CAP-e250e4c4-51c8-49b3-8a70-17c6014842d1",
+    "suite": "calc",
+    "subsystem": "cell-validation",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc Validity dialog and selected attribute application",
+    "assertions": [
+      "Routes Validity and Data Validation to the source Criteria, Input Help and Error Alert pages.",
+      "Preserves cursor formula origin and applies the document rule key through native selected attributes.",
+      "Supports opening existing definitions, worksheet reference picking, cancel and undo."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "The browser uses HTML inputs and the existing Calc reference owner."
+    },
+    "gaps": [
+      "The authoring scope preserves error alert settings. Runtime entry admission and the desktop macro picker are separate services."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/dbgui/validate.cxx",
+          "marker": "ScTPValidationValue::FillItemSet"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh2.cxx",
+          "marker": "case FID_VALIDATION:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx",
+          "marker": "ScViewFunc::SetValidation"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/calc_tests/CellDropDownItems.py",
+          "marker": "test_dropdownitems"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/validationdialog.ui",
+          "marker": "Validity"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/menubar/menubar.xml",
+          "marker": ".uno:Validation"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/source/ui/dbgui/validate.ts",
+          "marker": "ScValidationDlg"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-validation-workflow.ts",
+          "marker": "CalcValidationWorkflow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/dbgui/ScValidationDlg.tsx",
+          "marker": "ScValidationDlg"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/source/ui/dbgui/validate.test.ts",
+          "marker": "rewrites a late-to-early time interval as the opposite comparison with ordered operands"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-validity-dialog.test.tsx",
+          "marker": "creates literal validation for the marked cells and retains its messages through Undo and ODS"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-validity-dialog.test.tsx",
+          "marker": "picks a source reference while preserving the validation target"
+        }
+      ],
+      "docs": [
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-900"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-state",
+    "atomicOperation": "calc-validation-rule-dialog",
+    "scopeLimitations": [
+      "Scope covers the existing native validation rule types and reference formula services."
+    ]
+  }
+}

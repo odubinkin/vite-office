@@ -1,4 +1,5 @@
 /** @fileoverview Original column3.cxx GroupFormulaCells functor and whole-column regrouping over actual typed storage. */
+import { CopyCellNotesToDocument } from "./column2";
 import { SvNumberFormatter } from "../../../../svl/source/numbers/zforlist";
 import type { SetFormulaDirtyContext } from "../../../inc/refupdatecontext";
 import type { ScRange } from "../../../inc/address";
@@ -56,6 +57,7 @@ import { assignBlockPosition } from "./column3.clip";
 import type { SharedStringPool } from "../../../../svl/inc/sharedstringpool";
 import { ScMatrixMode } from "../../../inc/formulacell";
 import { SharedFormulaUtil } from "../../../inc/sharedformula";
+import { FormulaError } from "../../../../formula/inc/errorcodes";
 import type { EditTextObject } from "../../../../editeng/inc/editobj";
 import {
   edittext_block,
@@ -302,8 +304,9 @@ export {
 export class CopyByCloneHandler implements BlockFunction {
   private readonly maDestPos = new ColumnBlockPosition();
   private meListenType: StartListeningType = SingleCellListening;
-  /** Captures copied native cursor values and real source/destination/string owners. @param mrDestCol - Destination column. @param mpDestPos - Operation cursor or native null. @param mnCopyFlags - Native copy mask. @param mpSharedStringPool - Foreign destination pool or null. @returns Handler. */
+  /** Captures copied native cursor values and real source/destination/string owners. @param source - Source column. @param mrDestCol - Destination column. @param mpDestPos - Operation cursor or native null. @param mnCopyFlags - Native copy mask. @param mpSharedStringPool - Foreign destination pool or null. @returns Handler. */
   constructor(
+    private readonly source: ScColumn,
     private readonly mrDestCol: ScColumn,
     private readonly mpDestPos: ColumnBlockPosition | null,
     private readonly mnCopyFlags: InsertDeleteFlags,
@@ -326,7 +329,7 @@ export class CopyByCloneHandler implements BlockFunction {
         celltextattr_element_callbacks,
       );
   }
-  /** Original represented formula clone branch;STRING-only copying consumes actual string results and keeps rich multiline output an explicit boundary. @param row - Row. @param source - Actual formula. @returns Nothing. */
+  /** Copies the native formula or its requested result into the destination. @param row - Row. @param source - Actual formula. @returns Nothing. */
   private cloneFormulaCell(row: number, source: ScFormulaCell): void {
     if (this.mnCopyFlags & InsertDeleteFlags.FORMULA) {
       if (source.GetMatrixFlag() !== ScMatrixMode.NONE)
@@ -347,7 +350,29 @@ export class CopyByCloneHandler implements BlockFunction {
       this.setDefaultAttrToDest(row);
       return;
     }
-    if (this.mrDestCol.GetDoc().IsUndo()) return;
+    const doc = this.mrDestCol.GetDoc();
+    if (doc.IsUndo()) return;
+    const numeric = Boolean(this.mnCopyFlags & InsertDeleteFlags.VALUE);
+    const dateTime = Boolean(this.mnCopyFlags & InsertDeleteFlags.DATETIME);
+    if (numeric) {
+      const error = source.GetErrCode();
+      if (error !== FormulaError.NONE) {
+        const cell = new ScFormulaCell(
+          doc,
+          new ScAddress(this.mrDestCol.GetCol(), row, this.mrDestCol.GetTab()),
+        );
+        cell.SetErrCode(error);
+        this.mrDestCol.SetFormulaCell(this.maDestPos, row, cell, this.meListenType);
+        this.setDefaultAttrToDest(row);
+        return;
+      }
+    }
+    if ((numeric || dateTime) && source.IsValue()) {
+      if ((numeric && dateTime) || IsDateCell(this.source, row) === dateTime)
+        this.copyNumeric(row, source.GetValue());
+      return;
+    }
+    if (!(this.mnCopyFlags & InsertDeleteFlags.STRING)) return;
     const string = source.GetString();
     if (string.isEmpty()) return;
     if (text(string.getString()).includes("\n"))
@@ -362,24 +387,32 @@ export class CopyByCloneHandler implements BlockFunction {
       );
     this.setDefaultAttrToDest(row);
   }
-  /** Original block alternatives retain empty-source no-op semantics and empty-string removal sentinels. CONTENTS admits both numeric/date classes,so unrepresented format classification cannot affect that result. @param node - Actual block. @param offset - First source element. @param size - Count. @returns Nothing. */
+  /** Stores an admitted numeric cell and resets its text attribute. @param row - Target row. @param value - Source number. @returns Nothing. */
+  private copyNumeric(row: number, value: number): void {
+    this.maDestPos.miCellPos = this.mrDestCol
+      .GetCellStore()
+      .set(
+        this.maDestPos.miCellPos as ReturnType<CellStoreType["begin"]>,
+        row,
+        value,
+        double_element_callbacks,
+      );
+    this.setDefaultAttrToDest(row);
+  }
+  /** Original block alternatives retain empty-source semantics and classify numeric cells by their source format. @param node - Actual block. @param offset - First source element. @param size - Count. @returns Nothing. */
   call(node: CellStoreNode, offset: number, size: number): void {
     let row = node.position + offset;
     switch (node.type) {
-      case element_type_numeric:
-        if (!(this.mnCopyFlags & (InsertDeleteFlags.VALUE | InsertDeleteFlags.DATETIME))) return;
+      case element_type_numeric: {
+        const numeric = !!(this.mnCopyFlags & InsertDeleteFlags.VALUE);
+        const dateTime = !!(this.mnCopyFlags & InsertDeleteFlags.DATETIME);
+        if (!numeric && !dateTime) return;
         for (let index = 0; index < size; ++index, ++row) {
-          this.maDestPos.miCellPos = this.mrDestCol
-            .GetCellStore()
-            .set(
-              this.maDestPos.miCellPos as ReturnType<CellStoreType["begin"]>,
-              row,
-              numeric_block.at(node.data as base_element_block, offset + index),
-              double_element_callbacks,
-            );
-          this.setDefaultAttrToDest(row);
+          if (numeric !== dateTime && IsDateCell(this.source, row) !== dateTime) continue;
+          this.copyNumeric(row, numeric_block.at(node.data as base_element_block, offset + index));
         }
         break;
+      }
       case element_type_string:
         if (!(this.mnCopyFlags & InsertDeleteFlags.STRING)) return;
         for (let index = 0; index < size; ++index, ++row) {
@@ -516,15 +549,7 @@ export function CopyToColumn(
         InsertDeleteFlags.ATTRIB |
         InsertDeleteFlags.EDITATTR |
         InsertDeleteFlags.NOCAPTIONS
-      ) ||
-    (content !== InsertDeleteFlags.NONE &&
-      content !== InsertDeleteFlags.STRING &&
-      content !== InsertDeleteFlags.FORMULA &&
-      content !==
-        (InsertDeleteFlags.VALUE |
-          InsertDeleteFlags.DATETIME |
-          InsertDeleteFlags.STRING |
-          InsertDeleteFlags.FORMULA))
+      )
   )
     throw new Error("Nondefault document copy services are not implemented");
   if (flags & InsertDeleteFlags.ATTRIB) {
@@ -544,12 +569,14 @@ export function CopyToColumn(
       }
     } else this["pAttrArray"].CopyArea(first, last, 0, target["pAttrArray"]);
   }
+  if (flags & InsertDeleteFlags.NOTE) CopyCellNotesToDocument.call(this, first, last, target);
   if (!content) return;
   const pool =
       this.GetDoc().GetPool() === target.GetDoc().GetPool()
         ? null
         : target.GetDoc().GetSharedStringPool(),
     action = new CopyByCloneHandler(
+      this,
       target,
       context.getBlockPosition(target.GetTab(), target.GetCol()),
       flags,

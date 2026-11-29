@@ -1,9 +1,24 @@
 /** @fileoverview Coordinates Calc sheet commands, confirmation dialogs and document-sheet operations. */
+import {
+  createCalcSheetTabActionSlots,
+  type CalcSheetActionDialog,
+  type CalcSheetActionDialogResult,
+} from "./calc-delete-sheets-workflow";
+import { confirmCalcScenarioDeletion } from "./calc-scenario-workflow";
 import { CalcCellFormatWorkflow, createCellFormatSlot } from "./calc-cell-format-workflow";
+import { CalcAutoFilterWorkflow, createCalcAutoFilterSlots } from "./calc-autofilter-workflow";
 import { CalcClipboardWorkflow } from "./calc-clipboard-workflow";
 import { CalcOptionsWorkflow } from "./calc-options-workflow";
-import { CalcLabelRangeWorkflow } from "./calc-label-range-workflow";
-import { CalcMergeWorkflow } from "./calc-merge-workflow";
+import {
+  CalcDatabaseRangeWorkflow,
+  createCalcDatabaseRangeSlots,
+} from "./calc-database-range-workflow";
+import { CalcLabelRangeWorkflow, createCalcLabelRangeSlot } from "./calc-label-range-workflow";
+import {
+  CalcDeleteContentsWorkflow,
+  createCalcDeleteContentsSlots,
+} from "./calc-delete-contents-workflow";
+import { CalcMergeWorkflow, createCalcMergeSlots } from "./calc-merge-workflow";
 import { STD_COL_WIDTH, MAX_COL_WIDTH, MAX_ROW_HEIGHT, ScInputMode } from "../../inc/global";
 import { ScMetricInputDlg } from "../../source/ui/miscdlgs/mtrindlg";
 import { ScOptionsUtil } from "../../source/core/tool/optutil";
@@ -46,8 +61,8 @@ import {
   calcSheetCommands,
   FID_TAB_SET_TAB_BG_COLOR,
 } from "../../sdi/scalc";
-import { calcMergeCommands } from "../../sdi/cellsh";
 import { CalcPageStyleWorkflow, calcPageStyleSlots } from "./calc-page-style-workflow";
+import { CalcValidationWorkflow, createValidationSlots } from "./calc-validation-workflow";
 import { CalcConditionalWorkflows, conditionalFormatCommands } from "./calc-conditional-workflows";
 import {
   FormatNameReference,
@@ -99,11 +114,18 @@ export type CreateNamesResult = CreateNameFlags | Exclude<CreateNameAnswer, "can
 /** Session-owned native Go to Sheet request and asynchronous result application. */
 export class CalcSheetWorkflows {
   readonly options: CalcOptionsWorkflow;
+  readonly autoFilter: CalcAutoFilterWorkflow;
   readonly clipboard: CalcClipboardWorkflow;
+  readonly databaseRanges: CalcDatabaseRangeWorkflow;
   readonly labelRanges: CalcLabelRangeWorkflow;
+  readonly validation: CalcValidationWorkflow;
+  readonly clearContents: CalcDeleteContentsWorkflow;
   readonly merge: CalcMergeWorkflow;
   readonly protection: CalcSheetProtectionWorkflow;
-  readonly dialogs = new SfxDialogController<CalcGoToSheetRequest, string>();
+  readonly dialogs = new SfxDialogController<
+    CalcGoToSheetRequest | CalcSheetActionDialog,
+    CalcSheetActionDialogResult
+  >();
   readonly tabDialogs = new SfxDialogController<CalcSheetTabDialog, number[] | string>();
   readonly metricDialogs = new SfxDialogController<ScMetricInputDlg, number>();
   readonly pageStyles: CalcPageStyleWorkflow;
@@ -126,7 +148,7 @@ export class CalcSheetWorkflows {
   /** Connects a source command to the active document view. @param controller - Actual Calc controller. @param dispatcher - Active view dispatcher. @returns Workflow. */
   constructor(
     readonly controller: CalcViewController,
-    dispatcher: SfxDispatcher,
+    private readonly dispatcher: SfxDispatcher,
   ) {
     this.cellFormat = new CalcCellFormatWorkflow(
       controller,
@@ -142,6 +164,11 @@ export class CalcSheetWorkflows {
       /** Checks whether the sheet workflow currently permits opening the label range dialog. @returns Whether the dialog can open. */ () =>
         !this.HasSheetDialog(),
     );
+    this.clearContents = new CalcDeleteContentsWorkflow(
+      controller,
+      /** Admits a Clear Cells dialog when sheet input is available. @returns Whether the command can open. */ () =>
+        !this.HasSheetDialog(),
+    );
     this.merge = new CalcMergeWorkflow(
       controller,
       /** Checks whether the sheet workflow currently permits opening a merge confirmation. @returns Whether the dialog can open. */ () =>
@@ -151,6 +178,11 @@ export class CalcSheetWorkflows {
       controller,
       /** Shares sheet dialogs. @returns Availability. */ () => !this.HasSheetDialog(),
     );
+    this.autoFilter = new CalcAutoFilterWorkflow(
+      controller,
+      /** Uses the shared sheet modal admission. @returns Whether AutoFilter can open. */ () =>
+        !this.HasSheetDialog(),
+    );
     this.clipboard = new CalcClipboardWorkflow(
       controller,
       /** Checks whether the sheet workflow currently permits opening a page style dialog. @returns Whether the dialog can open. */ () =>
@@ -158,32 +190,29 @@ export class CalcSheetWorkflows {
       dispatcher,
     );
     this.conditionals = new CalcConditionalWorkflows(controller);
-    this.labelRanges = new CalcLabelRangeWorkflow(this.controller);
+    this.databaseRanges = new CalcDatabaseRangeWorkflow(
+      controller,
+      /** Uses shared sheet dialog admission. @returns Whether the database dialog can open. */ () =>
+        !this.HasSheetDialog(),
+    );
+    this.labelRanges = new CalcLabelRangeWorkflow(
+      controller,
+      /** Checks shared sheet dialog admission. @returns Whether available. */ () =>
+        !this.HasSheetDialog(),
+    );
+    this.validation = new CalcValidationWorkflow(
+      controller,
+      /** Shares validity dialog admission with the other sheet dialogs. @returns Availability. */ () =>
+        !this.HasSheetDialog(),
+    );
     this.shell = createSfxShell(
       this,
       new SfxInterface<CalcSheetWorkflows>([
         createCellFormatSlot(),
-        ...calcMergeCommands.map(
-          /** Registers one original merge or split cell command. @param entry - Merge command metadata and operation. @returns Browser slot definition. */ ({
-            id,
-            slotId,
-            label,
-            kind,
-          }) => ({
-            commandUrl: id,
-            slotId,
-            label,
-            getState:
-              /** Queries the availability of the registered cell merge operation. @param target - Active Calc slot target. @returns Merge command state. */ (
-                target: CalcSheetWorkflows,
-              ) => target.merge.GetState(kind),
-            execute:
-              /** Executes the registered cell merge operation from the slot. @param target - Active Calc slot target. @param request - Original Sfx slot request. @returns Merge completion. */ (
-                target: CalcSheetWorkflows,
-                request: SfxRequest,
-              ) => target.merge.Execute(kind, request),
-          }),
-        ),
+        ...createValidationSlots(),
+        ...createCalcDeleteContentsSlots(),
+        ...createCalcMergeSlots(),
+        ...createCalcAutoFilterSlots(),
         {
           commandUrl: ".uno:TextToColumns",
           slotId: 26347,
@@ -261,23 +290,12 @@ export class CalcSheetWorkflows {
               request: SfxRequest,
             ) => !request.GetArgs().length && target.CreateNames(),
         },
-        {
-          commandUrl: ".uno:DefineLabelRange",
-          slotId: 26629,
-          label: "Define Label Range",
-          getState:
-            /** Enables the command when its dialog is active or the session can open it. @param target - Active Calc slot target. @returns Define Label Range command state. */ (
-              target: CalcSheetWorkflows,
-            ) => ({
-              enabled:
-                Boolean(target.labelRanges.dialogs.GetSnapshot()) || !target.HasSheetDialog(),
-            }),
-          execute:
-            /** Opens the label range editor when the request contains no slot arguments. @param target - Active Calc slot target. @param request - Original Sfx slot request. @returns Dispatch completion. */ (
-              target: CalcSheetWorkflows,
-              request: SfxRequest,
-            ) => !request.GetArgs().length && target.labelRanges.Execute(),
-        },
+        ...createCalcDatabaseRangeSlots(),
+        ...createCalcSheetTabActionSlots(
+          /** Shares the existing tab command modal admission. @returns Whether sheet actions can open. */ () =>
+            !this.HasSheetDialog(),
+        ),
+        createCalcLabelRangeSlot(),
         ...conditionalFormatCommands.map(
           /** Binds one original conditional-format Sfx command. @param slot - Source command. @returns Slot definition. */ ([
             commandUrl,
@@ -295,24 +313,10 @@ export class CalcSheetWorkflows {
                 enabled: !target.HasSheetDialog() && target.conditionals.CanExecute(kind),
               }),
             execute:
-              /** Prompts for the requested conditional formatting action and uses the supplied rule mode for Easy Conditional Format. @param target - Active Calc slot target. @param request - Original Sfx slot request. @returns Dispatch completion. */ (
+              /** Delivers the native conditional-format slot arguments. @param target - Active Calc slot target. @param request - Original Sfx slot request. @returns Dispatch completion. */ (
                 target: CalcSheetWorkflows,
                 request: SfxRequest,
-              ) => {
-                const [argument] = request.GetArgs();
-                if (kind === "easy") {
-                  const value = argument instanceof SfxUnoAnyItem ? argument.GetValue() : undefined;
-                  const mode =
-                    typeof value === "object" && value !== null && "FormatRule" in value
-                      ? Number(value.FormatRule)
-                      : argument instanceof SfxInt16Item
-                        ? argument.GetValue()
-                        : undefined;
-                  if (mode !== undefined && ![0, 1, 2, 6, 23].includes(mode)) return false;
-                  return target.conditionals.Execute(kind, mode);
-                }
-                return !argument && target.conditionals.Execute(kind);
-              },
+              ) => target.conditionals.ExecuteRequest(kind, request),
           }),
         ),
         ...(
@@ -488,7 +492,7 @@ export class CalcSheetWorkflows {
       name.dispose();
     }
     const result = await this.dialogs.Request({ names: this.Names(), selectedName });
-    if (result.kind === "accepted") {
+    if (result.kind === "accepted" && typeof result.result === "string") {
       const target = unicode(result.result);
       const tab: [number] = [0];
       try {
@@ -706,6 +710,11 @@ export class CalcSheetWorkflows {
     return true;
   }
 
+  /** Opens the original scenario deletion question. @param name - Selected scenario. @returns Completion. */
+  ConfirmScenarioDeletion(name: string): void {
+    if (!this.HasSheetDialog()) void confirmCalcScenarioDeletion(this, this.dispatcher, name);
+  }
+
   /** Checks whether the sheet workflows already own a modal. @returns Active modal state. */
   private HasSheetDialog(): boolean {
     return Boolean(
@@ -720,9 +729,14 @@ export class CalcSheetWorkflows {
       this.creatingNames ||
       this.namePasteDialogs.GetSnapshot() ||
       this.nameDialogs.GetSnapshot() ||
+      this.databaseRanges.dialogs.GetSnapshot() ||
       this.labelRanges.dialogs.GetSnapshot() ||
+      this.validation.dialogs.GetSnapshot() ||
+      this.autoFilter.dialogs.GetSnapshot() ||
+      this.autoFilter.standard.GetSnapshot() ||
       this.clipboard.dialogs.GetSnapshot() ||
       this.merge.dialogs.GetSnapshot() ||
+      this.clearContents.dialogs.GetSnapshot() ||
       this.protection.IsOpen() ||
       this.options.dialogs.GetSnapshot() ||
       this.conditionals.IsOpen(),
@@ -943,11 +957,15 @@ export class CalcSheetWorkflows {
   /** Cancels the native async request before the session destroys its document. @returns Nothing. */
   Close(): void {
     this.options.Close();
+    this.autoFilter.Close();
     this.clipboard.Close();
     this.merge.Close();
+    this.clearContents.Close();
     this.protection.Close();
     this.conditionals.Close();
+    this.databaseRanges.Close();
     this.labelRanges.Close();
+    this.validation.Close();
     this.managing = undefined;
     this.creatingNames?.abort();
     const createNames = this.createNamesDialogs.GetSnapshot();

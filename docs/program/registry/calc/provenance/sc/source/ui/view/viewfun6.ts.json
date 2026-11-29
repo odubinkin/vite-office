@@ -1,0 +1,44 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/view/viewfun6.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun6.ts",
+          "marker": "ScNoteEditSession"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/comment-edit.test.ts",
+          "marker": "replaces a caption through native text, author, date and ID items"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun6.cxx",
+          "marker": "ScViewFunc::EditNote"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/drawfunc/futext3.cxx",
+          "marker": "FuText::StopEditMode"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sc/source/ui/view/viewfun6.cxx",
+    "upstreamSymbols": [
+      "ScViewFunc::EditNote"
+    ],
+    "localSymbols": [
+      "ScNoteEditSession"
+    ],
+    "preservedResponsibilities": [
+      "Owns the temporary note draft and commits the edited caption through the document and note undo action."
+    ],
+    "omittedResponsibilities": [
+      "Sdr caption objects and LibreOfficeKit notifications."
+    ]
+  }
+}

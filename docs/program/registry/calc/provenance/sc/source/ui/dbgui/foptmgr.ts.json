@@ -1,0 +1,60 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/dbgui/foptmgr.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/dbgui/foptmgr.ts",
+          "marker": "ScFilterOptionsMgr"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/dbgui/foptmgr.ts",
+          "marker": "ApplyOptions"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-advanced-filter.test.tsx",
+          "marker": "picks the Advanced Filter criteria sheet, validates fields, and copies matches to a fixed result range"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/dbgui/foptmgr.ts",
+          "marker": "VerifyPosStr"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/dbgui/foptmgr.ts",
+          "marker": "FormatDestination"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/dbgui/foptmgr.cxx",
+          "marker": "ScFilterOptionsMgr::Init"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/dbgui/foptmgr.cxx",
+          "marker": "ScFilterOptionsMgr::VerifyPosStr"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sc/source/ui/dbgui/foptmgr.cxx",
+    "upstreamSymbols": [
+      "ScFilterOptionsMgr::Init",
+      "ScFilterOptionsMgr::VerifyPosStr"
+    ],
+    "localSymbols": [
+      "ScFilterOptionsMgr",
+      "ApplyOptions",
+      "VerifyPosStr",
+      "FormatDestination"
+    ],
+    "preservedResponsibilities": [
+      "Supplies shared native filter defaults, named destinations and copy options to both filter dialogs."
+    ],
+    "omittedResponsibilities": [
+      "The criteria owner covers worksheet ranges and leaves query execution and native drawing-layer state to their existing owners."
+    ]
+  }
+}
