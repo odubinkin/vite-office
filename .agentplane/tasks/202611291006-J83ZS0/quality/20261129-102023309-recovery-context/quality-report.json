@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202611291006-J83ZS0",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-11-29T10:20:23.309Z",
+  "verdict": "pass",
+  "summary": "Imported Calc scenarios switch through the native grid and slot workflows with protected and two-way history.",
+  "evaluated_sha": "d6dfda68fbb58d4cd0890fbe9201b3dd35110021",
+  "blueprint_digest": "301ebeb1853d65288f2a46adee4b8e4f74802065957150fc36d7c5d10603575a",
+  "findings": [
+    "Mounted scenario marks, value and formula/note copy, protection, active metadata, Undo/Redo, and ODS reopening passed. CALC-922 records the source column allocation boundary."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202611291006-J83ZS0/README.md",
+    "42 affected tests in 10 files and 14 scoped source provenance owners"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}

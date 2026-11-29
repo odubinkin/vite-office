@@ -4,7 +4,7 @@ title: "Connect saved Calc scenarios to grid frames and selection history"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 7
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -19,11 +19,27 @@ plan_approval:
   updated_by: "ORCHESTRATOR"
   note: null
 verification:
-  state: "pending"
-  updated_at: null
-  updated_by: null
-  note: null
+  state: "ok"
+  updated_at: "2026-11-29T10:20:22.139Z"
+  updated_by: "CODER"
+  note: "42 Calc tests passed in 10 affected files with one worker. Office types, dependencies, file size, scoped formatting, ESLint and JSDoc, policy routing, Calc inventory and provenance passed."
   attempts: 0
+quality_review:
+  state: "pass"
+  updated_at: "2026-11-29T10:20:23.309Z"
+  updated_by: "EVALUATOR"
+  note: "Imported Calc scenarios switch through the native grid and slot workflows with protected and two-way history."
+  evaluated_sha: "d6dfda68fbb58d4cd0890fbe9201b3dd35110021"
+  blueprint_digest: "301ebeb1853d65288f2a46adee4b8e4f74802065957150fc36d7c5d10603575a"
+  evidence_refs:
+    - ".agentplane/tasks/202611291006-J83ZS0/README.md"
+    - ".agentplane/tasks/202611291006-J83ZS0/quality/20261129-102023309-recovery-context/quality-report.json"
+    - ".agentplane/tasks/202611291006-J83ZS0/quality/20261129-102023309-recovery-context/evaluator-prompt.md"
+    - ".agentplane/tasks/202611291006-J83ZS0/quality/20261129-102023309-recovery-context/evaluator-opinion.md"
+    - ".agentplane/tasks/202611291006-J83ZS0/blueprint/resolved-snapshot.json"
+    - "42 affected tests in 10 files and 14 scoped source provenance owners"
+  findings:
+    - "Mounted scenario marks, value and formula/note copy, protection, active metadata, Undo/Redo, and ODS reopening passed. CALC-922 records the source column allocation boundary."
 commit: null
 comments:
   -
@@ -37,8 +53,14 @@ events:
     from: "TODO"
     to: "DOING"
     note: "Start: continue direct-mode task in current checkout."
+  -
+    type: "verify"
+    at: "2026-11-29T10:20:22.139Z"
+    author: "CODER"
+    state: "ok"
+    note: "42 Calc tests passed in 10 affected files with one worker. Office types, dependencies, file size, scoped formatting, ESLint and JSDoc, policy routing, Calc inventory and provenance passed."
 doc_version: 3
-doc_updated_at: "2026-11-29T10:20:08.213Z"
+doc_updated_at: "2026-11-29T10:20:22.195Z"
 doc_updated_by: "CODER"
 description: "Expose the native saved scenario marks, range frames and selection, apply original content-copy and two-way lifecycle through Undo and Redo."
 sections:
@@ -51,6 +73,36 @@ sections:
   Verify Steps: "Mount scenario metadata from ODS, verify native visible frames and names, switch one-way and two-way scenarios, active flags, note/value/formula contents, protection, marks, Undo/Redo and ODS reopening. Run affected Vitest files with one worker, Office typecheck, scoped formatting lint JSDoc, dependency and size gates, routing, Calc registry and provenance."
   Verification: |-
     <!-- BEGIN VERIFICATION RESULTS -->
+    ### 2026-11-29T10:20:22.139Z — VERIFY — ok
+
+    By: CODER
+
+    Note: 42 Calc tests passed in 10 affected files with one worker. Office types, dependencies, file size, scoped formatting, ESLint and JSDoc, policy routing, Calc inventory and provenance passed.
+    Attempts: 0
+
+    VerifyStepsRef: doc_version=3, doc_updated_at=2026-11-29T10:20:08.213Z, excerpt_hash=sha256:a725101401da3ca30adab9c9c7adb85587abf64b77ec563c42e3f3f840ddf5a9
+
+    Details:
+
+    BlueprintSnapshotRef:
+    - state: current
+    - path: /Users/odubinkin/Projects/vite-office-calc/.agentplane/tasks/202611291006-J83ZS0/blueprint/resolved-snapshot.json
+    - old_digest: 301ebeb1853d65288f2a46adee4b8e4f74802065957150fc36d7c5d10603575a
+    - current_digest: 301ebeb1853d65288f2a46adee4b8e4f74802065957150fc36d7c5d10603575a
+    - route_changed: no
+    - safe_command: agentplane blueprint snapshot 202611291006-J83ZS0
+
+    DecisionContextRef:
+    - operator_action: run_exact_argv
+    - can_execute_now: true
+    - safe_command: agentplane task verify-show 202611291006-J83ZS0
+    - diagnostic_command: none
+    - source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+    - freshness: route=computed_local remote=remote_skipped
+    - repeat_allowed: false
+    - repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+    - risks: none
+
     <!-- END VERIFICATION RESULTS -->
   Rollback Plan: |-
     - Revert task-related commit(s).
@@ -87,6 +139,36 @@ Mount scenario metadata from ODS, verify native visible frames and names, switch
 ## Verification
 
 <!-- BEGIN VERIFICATION RESULTS -->
+### 2026-11-29T10:20:22.139Z — VERIFY — ok
+
+By: CODER
+
+Note: 42 Calc tests passed in 10 affected files with one worker. Office types, dependencies, file size, scoped formatting, ESLint and JSDoc, policy routing, Calc inventory and provenance passed.
+Attempts: 0
+
+VerifyStepsRef: doc_version=3, doc_updated_at=2026-11-29T10:20:08.213Z, excerpt_hash=sha256:a725101401da3ca30adab9c9c7adb85587abf64b77ec563c42e3f3f840ddf5a9
+
+Details:
+
+BlueprintSnapshotRef:
+- state: current
+- path: /Users/odubinkin/Projects/vite-office-calc/.agentplane/tasks/202611291006-J83ZS0/blueprint/resolved-snapshot.json
+- old_digest: 301ebeb1853d65288f2a46adee4b8e4f74802065957150fc36d7c5d10603575a
+- current_digest: 301ebeb1853d65288f2a46adee4b8e4f74802065957150fc36d7c5d10603575a
+- route_changed: no
+- safe_command: agentplane blueprint snapshot 202611291006-J83ZS0
+
+DecisionContextRef:
+- operator_action: run_exact_argv
+- can_execute_now: true
+- safe_command: agentplane task verify-show 202611291006-J83ZS0
+- diagnostic_command: none
+- source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+- freshness: route=computed_local remote=remote_skipped
+- repeat_allowed: false
+- repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+- risks: none
+
 <!-- END VERIFICATION RESULTS -->
 
 ## Rollback Plan
