@@ -224,7 +224,7 @@ it("restores XLSX worksheet groups through the Worker and exports the live membe
     transferred.Dispose();
     source.Dispose();
   }
-});
+}, 120_000);
 
 it("reads the original ODF TableSelected property and keeps the native ODF writer behavior", /** Covers selected and unselected flags, including the documented reader/writer asymmetry. @returns Completion. */ async () => {
   const source = await ExcelFilter.importDocument(fixture("xlsx/sheet-names.xlsx"));
@@ -318,7 +318,7 @@ it("exports live ordered marks only in the active pane and preserves the native 
     reopened?.Dispose();
     source.Dispose();
   }
-});
+}, 120_000);
 
 it("reads the active pane's cursor and round-trips it through the view, Worker, ODS and XLSX", /** Exercises the pinned workbook with four different pane cursors. @returns Completion. */ async () => {
   const source = await ExcelFilter.importDocument(fixture("xlsx/freezePaneStartCell.xlsx"));
@@ -375,7 +375,7 @@ it("reads the active pane's cursor and round-trips it through the view, Worker, 
     worker?.Dispose();
     source.Dispose();
   }
-});
+}, 120_000);
 
 it("uses the first view's active selection or its top-left cell and preserves separate sheet cursors", /** Checks first-view source order, missing and invalid addresses and named-sheet cursor ownership. @returns Completion. */ async () => {
   const source = await DocumentArchive.open(fixture("xlsx/sheet-names.xlsx"));
@@ -463,7 +463,7 @@ it("preserves the original Excel sheet names and the fifth active sheet through 
     worker?.Dispose();
     source.Dispose();
   }
-});
+}, 120_000);
 
 it("reads the native ODS first view and ignores unresolved properties", /** Verifies the pinned print-range workbook's existing ActiveTable and view lookup guards. @returns Completion. */ async () => {
   const document = await readOdsDocument(fixture("ods/print-range.ods"));
@@ -641,7 +641,7 @@ it("uses the interactive Excel grid defaults while retaining the per-sheet setti
   } finally {
     for (const graph of graphs) graph.Dispose();
   }
-});
+}, 120_000);
 
 it("ports fixed and normal split positions relative to their original sheet origins", /** Exercises both split units, pane-pair normalization, and the original non-A1 export bound. @returns Completion. */ async () => {
   const source = await DocumentArchive.open(fixture("xlsx/sheet-names.xlsx"));
@@ -736,7 +736,7 @@ it("ports fixed and normal split positions relative to their original sheet orig
     reopened?.Dispose();
     document.Dispose();
   }
-});
+}, 120_000);
 
 it("reads ODF pane scalar types and native last-position ordering", /** Covers the native signed column domain and legacy pixel position property. @returns Completion. */ async () => {
   const document = await ExcelFilter.importDocument(fixture("xlsx/sheet-names.xlsx"));

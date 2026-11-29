@@ -4,7 +4,7 @@ title: "Integrate November 28 Writer and Calc branch updates"
 status: "DOING"
 priority: "high"
 owner: "CODER"
-revision: 13
+revision: 14
 origin:
   system: "manual"
 depends_on: []
@@ -42,7 +42,7 @@ events:
     state: "needs_rework"
     note: "Full npm run verify reached Istanbul and exited 1. The run executed 2353 test files, with 34370 passing tests, 17 failures reproduced and repaired in focused suites, and 12 existing skips. Global coverage remained below the unchanged 100 percent gate: statements 94.76, branches 90.94, functions 96.89, lines 95.88. Inventory passed 131 tests and all four 100 percent thresholds. Full Chromium reported 652/654, and both scenarios passed the two-worker rerun after native file wait fixes."
 doc_version: 3
-doc_updated_at: "2026-11-28T17:45:30.699Z"
+doc_updated_at: "2026-11-29T12:29:05.648Z"
 doc_updated_by: "CODER"
 description: "Publish current feature heads, merge both into main, resolve conflicts with targeted checks, repair failures found by full verification, document suspected upstream issues and merge verified main back into both published feature branches."
 sections:
@@ -116,6 +116,18 @@ sections:
     - Observation: The Istanbul report shows 1300 incomplete source files, 1043 outside the source paths changed by the integration. The preexisting report identifies coverage gaps in 873 of those unchanged files.
       Impact: Publication and reverse merges require a green strict verify.
       Resolution: Keep the integrated result local and preserve all verification thresholds. Focused repairs address reproduced functional and deadline failures. The global application coverage deficit remains open.
+
+    - Observation: Published Writer 8ae61248c and Calc 0f1740367. The shared ODF XMLToken merge conflict combined five Writer style tokens with seven Calc detective tokens in d9b26ea9c. The 42 focused ODF tests, AgentPlane doctor, and policy routing passed.
+      Impact: Both feature tips are ancestors of local main. The authored upstream-suspicion entries from both feature branches were preserved in their existing journals.
+      Resolution: Preserve both token sets and keep the full verify gate active.
+
+    - Observation: The integrated registry rejected enum-member declarations and a stale Writer style-owner reference. The Writer WhichId test expected the old count of 135 after five verified IDs were added.
+      Impact: Inventory validation and tooling verification required repairs before a full passing run.
+      Resolution: ed398a1c0 recognizes enum members, attributes findParagraphStyle to docstyle, and checks all 140 pinned identities. Both registry commands, 7 runtime inventory tests, and 3 WhichId tests passed. The remote main moved to ed398a1c0 during verification independently of the branch pushes performed here.
+
+    - Observation: Browser verification reproduced a Writer rich-copy regression that serialized a document outline heading as an ordered-list item.
+      Impact: The receiving editor could paste a heading into an artificial list.
+      Resolution: fb14dd1f0 follows the pinned native HTML writer's outline exclusion and retains escaped outline labels as inline text. The 16 focused unit tests and both Chromium clipboard scenarios passed. The complete coverage and Chromium runs remain in progress.
 id_source: "generated"
 ---
 ## Summary
@@ -205,3 +217,15 @@ Pending execution.
 - Observation: The Istanbul report shows 1300 incomplete source files, 1043 outside the source paths changed by the integration. The preexisting report identifies coverage gaps in 873 of those unchanged files.
   Impact: Publication and reverse merges require a green strict verify.
   Resolution: Keep the integrated result local and preserve all verification thresholds. Focused repairs address reproduced functional and deadline failures. The global application coverage deficit remains open.
+
+- Observation: Published Writer 8ae61248c and Calc 0f1740367. The shared ODF XMLToken merge conflict combined five Writer style tokens with seven Calc detective tokens in d9b26ea9c. The 42 focused ODF tests, AgentPlane doctor, and policy routing passed.
+  Impact: Both feature tips are ancestors of local main. The authored upstream-suspicion entries from both feature branches were preserved in their existing journals.
+  Resolution: Preserve both token sets and keep the full verify gate active.
+
+- Observation: The integrated registry rejected enum-member declarations and a stale Writer style-owner reference. The Writer WhichId test expected the old count of 135 after five verified IDs were added.
+  Impact: Inventory validation and tooling verification required repairs before a full passing run.
+  Resolution: ed398a1c0 recognizes enum members, attributes findParagraphStyle to docstyle, and checks all 140 pinned identities. Both registry commands, 7 runtime inventory tests, and 3 WhichId tests passed. The remote main moved to ed398a1c0 during verification independently of the branch pushes performed here.
+
+- Observation: Browser verification reproduced a Writer rich-copy regression that serialized a document outline heading as an ordered-list item.
+  Impact: The receiving editor could paste a heading into an artificial list.
+  Resolution: fb14dd1f0 follows the pinned native HTML writer's outline exclusion and retains escaped outline labels as inline text. The 16 focused unit tests and both Chromium clipboard scenarios passed. The complete coverage and Chromium runs remain in progress.

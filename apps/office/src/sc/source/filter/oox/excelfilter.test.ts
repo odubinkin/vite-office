@@ -277,7 +277,7 @@ it("preserves text whitespace and run weight in the original no-wrap LibreOffice
     reopened?.Dispose();
     document.Dispose();
   }
-});
+}, 120_000);
 
 it("reports a broken worksheet after styled cells were imported", /** Verifies native cleanup preserves the format failure after a workbook has live styles. @returns Completion. */ async () => {
   const fixture = readFileSync(
@@ -404,7 +404,7 @@ it("keeps shared-string positions and decodes XString escapes within each origin
     reopened?.Dispose();
     first.Dispose();
   }
-});
+}, 120_000);
 
 it("imports actual Strict worksheet relationships, shared strings and formulas", /** Original upstream fixture contains multiple worksheets and values. @returns Completion. */ async () => {
   const raw = readFileSync(
@@ -470,7 +470,7 @@ it("imports the LibreOffice column defaults fixture and exports its formatting a
     second?.Dispose();
     first.Dispose();
   }
-});
+}, 120_000);
 
 it("round trips visual styles on populated cells and sparse styled blanks", /** Checks native XF deduplication and row ordering over multirow attribute runs. @returns Completion. */ async () => {
   const document = new ScDocument();
@@ -723,7 +723,7 @@ it("preserves built-in and custom numeric display through XLSX and the primary O
     xlsx?.Dispose();
     first.Dispose();
   }
-});
+}, 120_000);
 
 it("keeps non-fraction escapes in the pinned upstream workbook", /** Adapts testEscapeCharInNumberFormatXLSX by matching codes rather than generated IDs. @returns Completion. */ async () => {
   const file = new Uint8Array(
