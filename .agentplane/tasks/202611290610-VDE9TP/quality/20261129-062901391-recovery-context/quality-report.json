@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "task_id": "202611290610-VDE9TP",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-11-29T06:29:01.391Z",
+  "verdict": "pass",
+  "summary": "The native selected Frame Properties routes represented pooled geometry and appearance controls to one undoable edit.",
+  "evaluated_sha": "c1bc6a90821c83a78a4deef80c5eba8f8bd23612",
+  "blueprint_digest": "6c4a10eb1a3e5bb0f78c8d00dcee7bc898a5266156b57c66e122970fd0ff85d8",
+  "findings": [
+    "Frame menu and context request identity, native ODT protection and shadow, border and fill paint after inline conversion, and parent protection are exercised."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202611290610-VDE9TP/README.md",
+    "apps/office/e2e/writer-frame-properties.spec.ts",
+    "apps/office/src/sw/source/uibase/shells/native-frame-properties-dialog.test.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
