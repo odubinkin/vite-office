@@ -4,7 +4,7 @@ title: "Connect native style previews to the Writer Styles sidebar"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 7
+revision: 8
 origin:
   system: "manual"
 depends_on: []
@@ -23,6 +23,23 @@ verification:
   updated_by: "CODER"
   note: "102 targeted Writer tests, eight shared preview tests, 14 Chromium scenarios, production build and touched source checks passed."
   attempts: 0
+quality_review:
+  state: "pass"
+  updated_at: "2026-11-29T10:56:49.552Z"
+  updated_by: "EVALUATOR"
+  note: "Writer Styles paints the original named style preview families in both modes without changing style content."
+  evaluated_sha: "ccfb62b10b77a0db0dd1942ca2c9e0c76733b759"
+  blueprint_digest: "f3edf54b3995e5abf25941add62f7709dda5712dcae239832c26f1488f773d31"
+  evidence_refs:
+    - ".agentplane/tasks/202611291044-TG12M1/README.md"
+    - ".agentplane/tasks/202611291044-TG12M1/quality/20261129-105649552-recovery-context/quality-report.json"
+    - ".agentplane/tasks/202611291044-TG12M1/quality/20261129-105649552-recovery-context/evaluator-prompt.md"
+    - ".agentplane/tasks/202611291044-TG12M1/quality/20261129-105649552-recovery-context/evaluator-opinion.md"
+    - ".agentplane/tasks/202611291044-TG12M1/blueprint/resolved-snapshot.json"
+    - "102 Writer cases, eight shared preview cases and 14 Chromium scenarios"
+    - "docs/program/writer-upstream-suspected-issues.md#writer-811--styles-keyboard-activation-can-reuse-an-earlier-mouse-modifier"
+  findings:
+    - "Native temporary owners, persistent toggle, selected-row paint, keyboard type-ahead and existing style actions are verified by focused core and real Chromium checks."
 commit: null
 comments:
   -
