@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "task_id": "202611290955-887DVK",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-11-29T10:05:28.155Z",
+  "verdict": "pass",
+  "summary": "The named list and page template editors are connected to the original sidebar style action with native request ownership and verified history.",
+  "evaluated_sha": "753a5a0f0cb1667315906aa36b025f90b67cb376",
+  "blueprint_digest": "df2ab787589cee20c6072a15e068e938f9db690e591dd7a5c565bc5f8aa84995",
+  "findings": [
+    "Pointer and keyboard select the correct style; editing never applies a template to the current body selection.",
+    "List Apply and rename reuse the existing rule exchange, and page follow changes route through SwUndoPageDesc."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202611290955-887DVK/README.md",
+    "apps/office/src/sw/source/uibase/app/docst.test.ts",
+    "apps/office/e2e/writer-sidebar-deck.spec.ts",
+    "apps/office/e2e/writer-list-style-dialog.spec.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Page style renaming and other style families' editors remain outside this task."
+  ]
+}
