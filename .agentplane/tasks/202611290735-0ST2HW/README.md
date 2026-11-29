@@ -1,10 +1,11 @@
 ---
 id: "202611290735-0ST2HW"
 title: "Complete Writer interactive frame text transfer and drawing modifiers"
-status: "DOING"
+result_summary: "Connected native selected-text transfer and cursor-based anchor restoration to interactive frame insertion, with Shift and Alt drawing geometry."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - ".agentplane/tasks/202611290735-0ST2HW/blueprint/resolved-snapshot.json"
   findings:
     - "Final Chromium verifies the actual Insert command, a stable source paragraph after transfer, one Undo/Redo, centered orthogonal preview and commit, and standard modifier dimensions."
-commit: null
+commit:
+  hash: "858496ea4000ff61f8d3ceca0243cf9dc21bef12"
+  message: "🧩 0ST2HW code: Move text into interactive Writer frames"
 comments:
   -
     author: "CODER"
     body: "Start: Wire the existing native Writer text transfer into interactive frame creation and match the pinned drawing gestures."
+  -
+    author: "CODER"
+    body: "Verified: 19 focused Writer tests, 4 Chromium frame scenarios, production build and all scoped static checks passed."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 19 focused Writer tests, all 4 Chromium frame tests, TypeScript and a production build, ESLint, Prettier, provenance, module boundaries, file size, JSDoc and policy routing. Findings record pinned source and WRITER-801."
+  -
+    type: "status"
+    at: "2026-11-29T07:42:55.444Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 19 focused Writer tests, 4 Chromium frame scenarios, production build and all scoped static checks passed."
 doc_version: 3
-doc_updated_at: "2026-11-29T07:41:31.105Z"
+doc_updated_at: "2026-11-29T07:42:55.445Z"
 doc_updated_by: "CODER"
 description: "Connect interactive frame creation to the existing native supported text selection move and one undo action. Match the pinned post-transfer anchor contract, Shift orthogonal and Alt centered draw gestures, including preview and commit. Verify focused shell and Chromium behavior."
 sections:
