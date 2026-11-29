@@ -1,10 +1,11 @@
 ---
 id: "202611290744-CXQCB1"
 title: "Connect Writer page-bound text frames and default click insertion"
-status: "DOING"
+result_summary: "Connected page-bound Writer text frames through drawing, layout, undo, Worker and ODT, with the native click fallback."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - ".agentplane/tasks/202611290744-CXQCB1/blueprint/resolved-snapshot.json"
   findings:
     - "Verified real menu click placement with stored 999-twip extents and original page ownership. The pinned page-four frame retains its rectangle after body relayout."
-commit: null
+commit:
+  hash: "8f08772abcf1323a2e88162d80a0e7fd2c8f3eea"
+  message: "🧩 CXQCB1 code: Connect Writer page-bound text frames"
 comments:
   -
     author: "CODER"
     body: "Start: connect physical-page fly ownership through interactive Writer insertion, rendering, history and ODT."
+  -
+    author: "CODER"
+    body: "Verified: 39 focused Writer tests, 6 Chromium scenarios, production build and all scoped static checks passed."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 39 focused Writer tests, 6 Chromium scenarios including the pinned upstream relayout case, production build, lint, formatting, provenance, dependency limits, file sizes, JSDoc and routing."
+  -
+    type: "status"
+    at: "2026-11-29T07:56:53.021Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 39 focused Writer tests, 6 Chromium scenarios, production build and all scoped static checks passed."
 doc_version: 3
-doc_updated_at: "2026-11-29T07:54:33.630Z"
+doc_updated_at: "2026-11-29T07:56:53.026Z"
 doc_updated_by: "CODER"
 description: "Connect the existing native physical-page anchor to laid-out Writer text frames, interactive drawing fallback, native click defaults, frame undo and ODT round-trip. Preserve paragraph placement and existing file workflows."
 sections:
