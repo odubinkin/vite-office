@@ -143,7 +143,7 @@ it("preserves distributed row heights and the default tail from miscrowheights.x
     copy?.Dispose();
     source.Dispose();
   }
-});
+}, 120_000);
 
 it("exports geometry-only rows and preserves hidden dimensions through XLSX and ODS", /** Keeps row visibility independent of height and of the cell iterator. @returns Completion. */ async () => {
   const document = new ScDocument();

@@ -4,7 +4,7 @@ title: "Integrate November 28 Writer and Calc branch updates"
 status: "DOING"
 priority: "high"
 owner: "CODER"
-revision: 15
+revision: 16
 origin:
   system: "manual"
 depends_on: []
@@ -42,7 +42,7 @@ events:
     state: "needs_rework"
     note: "Full npm run verify reached Istanbul and exited 1. The run executed 2353 test files, with 34370 passing tests, 17 failures reproduced and repaired in focused suites, and 12 existing skips. Global coverage remained below the unchanged 100 percent gate: statements 94.76, branches 90.94, functions 96.89, lines 95.88. Inventory passed 131 tests and all four 100 percent thresholds. Full Chromium reported 652/654, and both scenarios passed the two-worker rerun after native file wait fixes."
 doc_version: 3
-doc_updated_at: "2026-11-29T12:48:18.506Z"
+doc_updated_at: "2026-11-29T13:00:24.089Z"
 doc_updated_by: "CODER"
 description: "Publish current feature heads, merge both into main, resolve conflicts with targeted checks, repair failures found by full verification, document suspected upstream issues and merge verified main back into both published feature branches."
 sections:
@@ -140,6 +140,10 @@ sections:
     - Observation: The preliminary application coverage effort reported fixture deadlines across Calc XLSX, ODS and Worker round trips. The focused retries passed the reported cases with the established native-fixture time budget.
       Impact: The default 30-second limit was insufficient for the affected fixtures under instrumentation. The preliminary coverage process was stopped before the strict verify run could invoke coverage against the same output directory.
       Resolution: Use per-case 120-second limits for the reproduced fixture paths. Keep assertions, test discovery and all coverage thresholds.
+
+    - Observation: The integrated browser run detected three Writer Navigator chapter moves that invalidated the numbering tree, plus an ODT fixture that was demoting the document outline instead of an ordinary list.
+      Impact: Moving an already-numbered chapter could unmount the editor when its reordered node no longer appeared at the old position in the sorted list tree.
+      Resolution: b6510bd2b matches the native node move by detaching list records before changing indices and reinserting them afterwards. The ODT fixture explicitly creates the ordinary list it exercises. All four affected Chromium cases passed against a fresh build. The second complete inventory campaign passed all 131 tests and reached 100% for statements, branches, functions and lines. Strict verify passed 194 tooling tests and is collecting Office application coverage.
 id_source: "generated"
 ---
 ## Summary
@@ -253,3 +257,7 @@ Pending execution.
 - Observation: The preliminary application coverage effort reported fixture deadlines across Calc XLSX, ODS and Worker round trips. The focused retries passed the reported cases with the established native-fixture time budget.
   Impact: The default 30-second limit was insufficient for the affected fixtures under instrumentation. The preliminary coverage process was stopped before the strict verify run could invoke coverage against the same output directory.
   Resolution: Use per-case 120-second limits for the reproduced fixture paths. Keep assertions, test discovery and all coverage thresholds.
+
+- Observation: The integrated browser run detected three Writer Navigator chapter moves that invalidated the numbering tree, plus an ODT fixture that was demoting the document outline instead of an ordinary list.
+  Impact: Moving an already-numbered chapter could unmount the editor when its reordered node no longer appeared at the old position in the sorted list tree.
+  Resolution: b6510bd2b matches the native node move by detaching list records before changing indices and reinserting them afterwards. The ODT fixture explicitly creates the ordinary list it exercises. All four affected Chromium cases passed against a fresh build. The second complete inventory campaign passed all 131 tests and reached 100% for statements, branches, functions and lines. Strict verify passed 194 tooling tests and is collecting Office application coverage.

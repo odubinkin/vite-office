@@ -487,7 +487,7 @@ it("retains the native mixed forbidden-character selection through Reset, Cancel
     },
   );
   expect(read()).toBe(false);
-});
+}, 120_000);
 
 it("uses the native Add, Edit Comment and Remove controls for document number formats" /** Drives real formatter entries and defers catalog deletion through the typed response. @returns Completion. */, async () => {
   const { controller } = mount();
