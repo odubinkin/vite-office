@@ -6,6 +6,7 @@
     "status": "mapped",
     "localPath": "apps/office/src/sw/source/uibase/app/docstyle.ts",
     "localSymbols": [
+      "findParagraphStyle",
       "getParagraphStyleItemSetForPreview",
       "flattenSwFormatForPreview",
       "getListStyleItemSet",

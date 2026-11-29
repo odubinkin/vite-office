@@ -340,7 +340,7 @@ export function analyzeRuntimeModuleSemantics(
   return [...violations].sort();
 }
 
-/** Collects declared top-level and class-member API names. @param sourceFile - Parsed source file. @returns Declared symbol set. */
+/** Collects declared API names, including class and enum members. @param sourceFile - Parsed source file. @returns Declared symbol set. */
 function collectDeclaredSymbols(sourceFile: ts.SourceFile): ReadonlySet<string> {
   const symbols = new Set<string>();
   /** Visits declarations recursively. @param node - Current syntax node. @returns Nothing. */
@@ -348,6 +348,7 @@ function collectDeclaredSymbols(sourceFile: ts.SourceFile): ReadonlySet<string> 
     if (
       (ts.isClassDeclaration(node) ||
         ts.isEnumDeclaration(node) ||
+        ts.isEnumMember(node) ||
         ts.isFunctionDeclaration(node) ||
         ts.isInterfaceDeclaration(node) ||
         ts.isTypeAliasDeclaration(node) ||

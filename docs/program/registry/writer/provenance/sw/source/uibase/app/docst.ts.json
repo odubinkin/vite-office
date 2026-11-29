@@ -68,7 +68,6 @@
     "localPath": "apps/office/src/sw/source/uibase/app/docst.ts",
     "localSymbols": [
       "execStyleSheet",
-      "findParagraphStyle",
       "createWriterDocStyleInterface",
       "editListStyle"
     ],

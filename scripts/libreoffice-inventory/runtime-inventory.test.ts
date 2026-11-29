@@ -398,6 +398,7 @@ describe("runtime inventory" /** Groups strict parser and complete-coverage chec
             localSymbols: [
               "Alpha",
               "Mode",
+              "One",
               "run",
               "Shape",
               "Alias",
