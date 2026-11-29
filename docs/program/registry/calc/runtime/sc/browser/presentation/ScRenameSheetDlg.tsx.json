@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "sheet-rename",
     "capabilityIds": [
-      "CAP-53f77d19-396d-46d7-95e7-2695088de024"
+      "CAP-53f77d19-396d-46d7-95e7-2695088de024",
+      "CAP-091d9c7b-af2f-4fa4-b665-63b1251ff389"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -17,12 +18,14 @@
       "divergenceClass": "B",
       "evidence": [
         "apps/office/src/sc/browser/presentation/ScRenameSheetDlg.tsx",
-        "apps/office/src/sc/browser/presentation/calc-sheet-rename.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-sheet-rename.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx"
       ],
       "justification": "Presents the native string input with its original warning and retry behavior.",
       "knownViolations": [],
       "localSymbols": [
-        "ScRenameSheetDlg"
+        "ScRenameSheetDlg",
+        "ScInvalidSheetNameWarning"
       ],
       "sourceResponsibility": "browser-owned",
       "upstreamFile": null,

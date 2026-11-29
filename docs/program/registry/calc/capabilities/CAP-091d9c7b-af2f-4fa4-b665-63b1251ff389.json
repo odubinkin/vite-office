@@ -1,0 +1,204 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-091d9c7b-af2f-4fa4-b665-63b1251ff389",
+    "capabilityId": "CAP-091d9c7b-af2f-4fa4-b665-63b1251ff389",
+    "suite": "calc",
+    "subsystem": "insert-sheets",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc inserts or appends single and grouped blank sheets via native commands",
+    "assertions": [
+      "Routes the Sheet menu and tab popup, typed Name/Index arguments, and the tab strip plus button.",
+      "Presents the native blank-sheet position and count controls and the shared append name prompt.",
+      "Uses grouped sheet and reference updates and one history operation for a contiguous range."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Browser forms present the represented sheet insertion paths through the source workbook and view owners. Cross-document sheet transfer is a separate workflow."
+    },
+    "gaps": [
+      "File-backed worksheet transfer and linking require their own workbook import and link owners.",
+      "The represented default sheet-name prefix is Sheet. Native script modules and change tracking are outside the current insertion profile."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwshf.cxx",
+          "marker": "ScTabViewShell::ExecuteInsertTable"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwshf.cxx",
+          "marker": "ScTabViewShell::ExecuteAppendOrRenameTable"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx",
+          "marker": "ScViewFunc::InsertTables"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undotab.cxx",
+          "marker": "ScUndoInsertTables::Undo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::CreateValidTabName"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::InsertTabs"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/calc_tests/goToSheet.py",
+          "marker": "def test_go_to_sheet"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/range_name/tdf148072.py",
+          "marker": "def test_tdf148072"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/scalc.sdi",
+          "marker": "SfxVoidItem Insert FID_INS_TABLE"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/scalc.sdi",
+          "marker": "SfxVoidItem Add FID_TAB_APPEND"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/insertsheet.ui",
+          "marker": "insertsheet|InsertSheetDialog"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/source/core/data/document.tabs-insert.ts",
+          "marker": "InsertTab"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.ts",
+          "marker": "ScDocument"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document10.ts",
+          "marker": "InsertTab"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.sheet-names.ts",
+          "marker": "CreateValidTabName"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen2.scenario.ts",
+          "marker": "InsertTabsWithReferences"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen4.ts",
+          "marker": "UpdateLabelRangesOnTab"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docfunc.ts",
+          "marker": "InsertTable"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undotab.ts",
+          "marker": "ScUndoInsertTables"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfunc.ts",
+          "marker": "InsertTable"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-history.ts",
+          "marker": "History"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-view-controller.ts",
+          "marker": "InsertSheet"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcSheetDialogs.tsx",
+          "marker": "CalcSheetDialogs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScRenameSheetDlg.tsx",
+          "marker": "ScRenameSheetDlg"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScInsertSheetDlg.tsx",
+          "marker": "ScInsertSheetDlg"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-insert-sheet-workflow.ts",
+          "marker": "createCalcInsertSheetSlots"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-delete-sheets-workflow.ts",
+          "marker": "createCalcSheetTabActionSlots"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-workflows.ts",
+          "marker": "CalcSheetWorkflows"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-scenario-workflow.ts",
+          "marker": "createCalcScenarioSlots"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
+          "marker": "inserts three default sheets before the current tab as in native Go to Sheet setup"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
+          "marker": "inserts a marked group in one action and preserves inter-sheet references in both history directions"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
+          "marker": "validates the insert draft and places an after insertion beyond attached scenario sheets"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
+          "marker": "opens the native Append Sheet name, retries a duplicate and adds a default sheet with the plus button"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
+          "marker": "records the native single-sheet dialog request before reporting a duplicate"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
+          "marker": "routes native typed names and insertion indices with count-based name generation"
+        }
+      ],
+      "docs": [
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-934"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-935"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-936"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-state",
+    "atomicOperation": "calc-insert-sheets",
+    "scopeLimitations": [
+      "Blank worksheets in the active workbook and represented structural reference owners."
+    ]
+  }
+}

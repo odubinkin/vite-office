@@ -1,6 +1,7 @@
 /** @fileoverview Native Calc string input dialog and sheet-name warning. */
 import { useLayoutEffect, useRef, useState } from "react";
 import { DialogHeader } from "../../../framework/browser/presentation/DialogHeader";
+import type { CalcAppendSheetDialog } from "../workflows/calc-insert-sheet-workflow";
 import type { CalcRenameSheetDialog } from "../workflows/calc-rename-sheet-workflow";
 
 const invalidName =
@@ -12,10 +13,11 @@ export function ScRenameSheetDlg({
   onCancel,
   onAccept,
 }: {
-  readonly request: CalcRenameSheetDialog;
+  readonly request: CalcRenameSheetDialog | CalcAppendSheetDialog;
   readonly onCancel: () => void;
   readonly onAccept: (name: string) => void;
 }): React.JSX.Element {
+  const title = request.kind === "append-sheet" ? "Append Sheet" : "Rename Sheet";
   const [name, setName] = useState(request.name);
   const [warning, setWarning] = useState(!!request.invalid);
   const input = useRef<HTMLInputElement>(null);
@@ -38,7 +40,7 @@ export function ScRenameSheetDlg({
       <form
         className="office-dialog-panel fixed left-1/2 top-24 z-[60] w-[min(31rem,calc(100vw-2rem))] -translate-x-1/2"
         role="dialog"
-        aria-label="Rename Sheet"
+        aria-label={title}
         aria-modal="true"
         aria-hidden={warning || undefined}
         inert={warning}
@@ -63,7 +65,7 @@ export function ScRenameSheetDlg({
           }
         }
       >
-        <DialogHeader title="Rename Sheet" onClose={onCancel} />
+        <DialogHeader title={title} onClose={onCancel} />
         <label className="office-dialog-content flex items-center gap-3">
           Name
           <input
@@ -86,39 +88,43 @@ export function ScRenameSheetDlg({
           </button>
         </div>
       </form>
-      {warning && (
-        <div
-          className="office-dialog-panel fixed left-1/2 top-1/3 z-[62] w-[min(26rem,calc(100vw-2rem))] -translate-x-1/2"
-          role="alertdialog"
-          aria-label="Invalid sheet name."
-          aria-modal="true"
-          data-office-modal-panel="true"
-          onKeyDown={
-            /** Dismisses only the warning on Escape. @param event - Warning key. @returns Nothing. */ (
-              event,
-            ) => {
-              if (event.key === "Escape") {
-                event.preventDefault();
-                event.stopPropagation();
-                closeWarning();
-              }
-            }
-          }
-        >
-          <DialogHeader title="Invalid sheet name." onClose={closeWarning} />
-          <p className="office-dialog-content whitespace-pre-wrap text-sm">{invalidName}</p>
-          <div className="office-dialog-actions">
-            <button
-              type="button"
-              autoFocus
-              className="office-dialog-primary"
-              onClick={closeWarning}
-            >
-              OK
-            </button>
-          </div>
-        </div>
-      )}
+      {warning && <ScInvalidSheetNameWarning onDismiss={closeWarning} />}
     </>
+  );
+}
+
+/** Presents the native sheet-name warning shared by the insertion and string dialogs. @param props - Warning dismissal. @returns Sheet-name warning. */
+export function ScInvalidSheetNameWarning({
+  onDismiss,
+}: {
+  readonly onDismiss: () => void;
+}): React.JSX.Element {
+  return (
+    <div
+      className="office-dialog-panel fixed left-1/2 top-1/3 z-[62] w-[min(26rem,calc(100vw-2rem))] -translate-x-1/2"
+      role="alertdialog"
+      aria-label="Invalid sheet name."
+      aria-modal="true"
+      data-office-modal-panel="true"
+      onKeyDown={
+        /** Dismisses only the warning on Escape. @param event - Warning key. @returns Nothing. */ (
+          event,
+        ) => {
+          if (event.key === "Escape") {
+            event.preventDefault();
+            event.stopPropagation();
+            onDismiss();
+          }
+        }
+      }
+    >
+      <DialogHeader title="Invalid sheet name." onClose={onDismiss} />
+      <p className="office-dialog-content whitespace-pre-wrap text-sm">{invalidName}</p>
+      <div className="office-dialog-actions">
+        <button type="button" autoFocus className="office-dialog-primary" onClick={onDismiss}>
+          OK
+        </button>
+      </div>
+    </div>
   );
 }

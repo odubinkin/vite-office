@@ -3,7 +3,7 @@ import { UpdateLabelRangesOnTab } from "./documen4";
 import type { OUStringConstReference } from "../../../../sal/inc/rtl/ustring";
 import { SfxHintId } from "../../../../svl/inc/hint";
 import type { SfxPoolItem } from "../../../../svl/inc/poolitem";
-import { MAXTAB, SC_TAB_APPEND, ValidTab } from "../../../inc/address";
+import { MAXTAB, ValidTab } from "../../../inc/address";
 import { ScMF, type ScMergeFlagAttr } from "../../../inc/attrib";
 import { CellType, ScGlobal, InsertDeleteFlags, UpdateRefMode } from "../../../inc/global";
 import type { ScPatternAttr } from "../../../inc/patattr";
@@ -12,7 +12,6 @@ import { ScRangeList } from "../../../inc/rangelst";
 import {
   RefUpdateContext,
   RefUpdateDeleteTabContext,
-  RefUpdateInsertTabContext,
   SetFormulaDirtyContext,
 } from "../../../inc/refupdatecontext";
 import { AutoCalcSwitch } from "../../../inc/scopetools";
@@ -746,29 +745,7 @@ export function ExtendMergeSel(
   }
 }
 
-/** Existing scalar sheet insertion body moved unchanged from the size-bounded facade. @param this - Actual document. @param position - Sheet position. @param name - Native name. @returns Inserted. */
-export function InsertTab(
-  this: ScDocument,
-  position: number,
-  name: OUStringConstReference,
-): boolean {
-  if (this["maTabs"].length > MAXTAB || !this.ValidNewTabName(name)) return false;
-  if (position === SC_TAB_APPEND || position >= this["maTabs"].length)
-    position = this["maTabs"].length;
-  if (!ValidTab(position)) return false;
-  const shifted = new ScRange(0, 0, position, this.MaxCol(), this.MaxRow(), MAXTAB);
-  const isInsertion = position < this["maTabs"].length;
-  if (isInsertion) {
-    UpdateLabelRangesOnTab(this, shifted, 1);
-    this.GetDetOpList()?.UpdateReference(this, UpdateRefMode.URM_INSDEL, shifted, 0, 0, 1);
-    this.GetValidationList()?.UpdateInsertTab(new RefUpdateInsertTabContext(this, position, 1));
-  }
-  this["maTabs"].splice(position, 0, new ScTable(this, position, name));
-  for (let i = position + 1; i < this["maTabs"].length; i++) this["maTabs"][i]?.SetTabNo(i);
-  if (isInsertion) this["pBASM"]?.UpdateBroadcastAreas(UpdateRefMode.URM_INSDEL, shifted, 0, 0, 1);
-  this.SetAllFormulasDirty(new SetFormulaDirtyContext());
-  return true;
-}
+export { InsertTab, InsertTabs } from "./document.tabs-insert";
 /** Original document.cxx filter-span dispatch. @param this - Actual document. @param first - First row. @param last - Last row. @param tab - Sheet. @returns Any filtered row. */
 export function HasFilteredRows(
   this: ScDocument,

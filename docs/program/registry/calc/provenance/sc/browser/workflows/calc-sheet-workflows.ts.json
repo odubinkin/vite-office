@@ -20,7 +20,8 @@
       "Registers scenario properties on the existing active sheet frame.",
       "Registers scenario removal and the native modal admission in the active sheet frame.",
       "Registers the original rename slots and hosts their dialog requests in the worksheet dispatcher.",
-      "Registers native sheet deletion and hosts the original question alongside the other active sheet commands."
+      "Registers native sheet deletion and hosts the original question alongside the other active sheet commands.",
+      "Shares the original modal admission and result ownership with the new native insertion and append dialogs."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -91,6 +92,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-sheet-delete.test.tsx",
           "marker": "ports the native empty and populated single-sheet deletion interactions"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
+          "marker": "inserts three default sheets before the current tab as in native Go to Sheet setup"
         }
       ]
     }

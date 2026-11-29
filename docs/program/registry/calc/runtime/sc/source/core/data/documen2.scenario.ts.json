@@ -10,7 +10,8 @@
     "capabilityIds": [
       "CAP-57eeb3af-7a38-4cd0-bd2d-f90bc94a6b98",
       "CAP-b4367895-682f-400e-aecf-effb29aec332",
-      "CAP-41bcb812-458d-4739-8c8b-ec0839740593"
+      "CAP-41bcb812-458d-4739-8c8b-ec0839740593",
+      "CAP-091d9c7b-af2f-4fa4-b665-63b1251ff389"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -20,7 +21,8 @@
       "evidence": [
         "apps/office/src/sc/source/core/data/documen2.scenario.ts",
         "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-sheet-delete.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-sheet-delete.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx"
       ],
       "justification": "Copies a marked or full sheet and reconciles tab, name and database references during structural scenario operations.",
       "knownViolations": [],
@@ -28,7 +30,8 @@
         "CopyScenarioTab",
         "DeleteTabWithReferences",
         "UpdateScenarioTabReferences",
-        "DeleteTabsWithReferences"
+        "DeleteTabsWithReferences",
+        "InsertTabsWithReferences"
       ],
       "sourceResponsibility": "divergent",
       "upstreamFile": "sc/source/core/data/documen2.cxx",

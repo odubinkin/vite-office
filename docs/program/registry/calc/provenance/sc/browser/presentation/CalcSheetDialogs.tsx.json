@@ -18,7 +18,8 @@
       "Hosts the scenario dialogs in the existing sheet modal boundary.",
       "Hosts the native deletion question through the existing sheet modal channel.",
       "Hosts native rename input and warning in the current sheet modal region.",
-      "Presents the native sheet deletion confirmation in the existing worksheet modal owner."
+      "Presents the native sheet deletion confirmation in the existing worksheet modal owner.",
+      "Presents native new-sheet settings and the append string request under the existing worksheet modal owner."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -81,6 +82,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-sheet-delete.test.tsx",
           "marker": "ports the native empty and populated single-sheet deletion interactions"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
+          "marker": "inserts three default sheets before the current tab as in native Go to Sheet setup"
         }
       ]
     }

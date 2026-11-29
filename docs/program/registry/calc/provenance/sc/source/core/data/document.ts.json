@@ -58,7 +58,8 @@
       "GetDetOpList",
       "AddDetectiveOperation",
       "SetAnonymousDBData",
-      "CopyScenario"
+      "CopyScenario",
+      "InsertTabs"
     ],
     "upstreamSymbols": [
       "ScDocument::SetValue",
@@ -85,7 +86,8 @@
       "ScDocument::GetTableCount",
       "ScDocument::AddPerson",
       "ScDocument::GetPersonById",
-      "ScDocument::SetAnonymousDBData"
+      "ScDocument::SetAnonymousDBData",
+      "ScDocument::InsertTabs"
     ],
     "preservedResponsibilities": [
       "Task76 in progress: original clipboard ResetClip/InitClipPtrs and SharePooledResources retain genuine pool/string/attribute helper identities,source option values and sparse selected-sheet indexes. Clear releases actual formula and attribute owners before sheet removal. Native column4 CloneFormulaCell creates shared code once per shareable span,bulk-inserts actual typed storage and joins boundaries. Default CONTENTS CopyFromClipContext retains native cursor caches,cell values,metadata and deferred listening spans;single-cell column replication handles represented values,strings,empty and grouped formulas. Original temporary/inserting document guards suppress premature subscriptions and broadcasts. No browser fill loop,formula-text reparse,alternate workbook or simulated physical refcount is introduced. Document-level paste/reference completion,real paste undo and EnterBlock/UI acceptance are still pending;this progress record does not certify task76 or full native parity.",
@@ -136,7 +138,8 @@
       "Uses the native ODF storage grammar alongside the independent UI grammar.",
       "Keeps the native replay list on each workbook.",
       "Publishes the original nullable sheet-local database owner for copied query history restoration.",
-      "Publishes the original workbook scenario-copy boundary on the existing document."
+      "Publishes the original workbook scenario-copy boundary on the existing document.",
+      "Publishes both single and contiguous sheet insertion on the actual workbook."
     ],
     "omittedResponsibilities": [
       "The browser document text-object slice only admits the consumed operations."
@@ -394,6 +397,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
           "marker": "switches saved scenarios in the frame and restores two-way content on Undo and Redo"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.ts",
+          "marker": "InsertTabs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
+          "marker": "inserts a marked group in one action and preserves inter-sheet references in both history directions"
         }
       ],
       "upstream": [
@@ -684,6 +695,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/documen3.cxx",
           "marker": "ScDocument::CopyScenario"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::InsertTabs"
         }
       ]
     }

@@ -1,9 +1,14 @@
 /** @fileoverview Calc native sheet editing and drawing history from undotab.cxx. */
+import {
+  DeleteTabsWithReferences,
+  InsertTabsWithReferences,
+} from "../../core/data/documen2.scenario";
 import { unicode } from "../../../../i18nlangtag/source/isolang/isolang.tables";
 import { ScSimpleUndo } from "./undobase";
 import type { Color } from "../../../../tools/inc/color";
 import { ScTableProtection } from "../../core/data/tabprotection";
 import type { ScPrintRangeSaver } from "../../core/tool/prnsave";
+import type { ScViewFunc } from "../view/viewfunc";
 import type { ScDocShell } from "../docshell/docsh";
 import type { ScTabView } from "../view/tabview3";
 
@@ -139,31 +144,54 @@ export class ScUndoTabProtect extends ScSimpleUndo {
   }
 }
 
-/** Undoable sheet append within the current scalar document slice. */
-export class ScUndoInsertTab extends ScSimpleUndo {
-  /** Retains the inserted sheet identity. @param tab - Tab index. @param name - Valid sheet name. @returns Action. */
+/** Recreates the original ordered names in an inserted range of empty sheets. */
+export class ScUndoInsertTables extends ScSimpleUndo {
+  /** Retains the inserted group. @param tab - First sheet index. @param names - Inserted names in order. @returns History action. */
   constructor(
     private readonly tab: number,
-    private readonly name: string,
+    private readonly names: readonly string[],
   ) {
     super();
   }
-  /** Removes the empty sheet after subsequent edits have been undone. @param shell - Shell. @returns Nothing. */
+
+  /** Removes the original range after subsequent sheet edits have been undone. @param shell - Document shell. @returns Nothing. */
   protected override UndoAction(shell: ScDocShell): void {
-    shell.GetDocument().DeleteTab(this.tab);
+    DeleteTabsWithReferences(
+      shell.GetDocument(),
+      this.names.map(
+        /** Locates each inserted sheet. @param _name - Sheet name. @param index - Group offset. @returns Actual position. */ (
+          _name,
+          index,
+        ) => this.tab + index,
+      ),
+    );
   }
-  /** Recreates the same sheet before subsequent edits are redone. @param shell - Shell. @returns Nothing. */
+
+  /** Recreates the same sheet names and reference positions. @param shell - Document shell. @returns Nothing. */
   protected override RedoAction(shell: ScDocShell): void {
-    const name = unicode(this.name);
-    try {
-      shell.GetDocument().InsertTab(this.tab, name);
-    } finally {
-      name.dispose();
-    }
+    InsertTabsWithReferences(shell.GetDocument(), this.tab, this.names);
   }
-  /** Returns the source operation label. @returns Label. */
+
+  /** Reconciles the tab data and selects the native history target. @param view - Actual worksheet view. @param redo - Direction. @returns Nothing. */
+  RestoreView(view: ScViewFunc, redo: boolean): void {
+    const data = view.GetViewData();
+    for (let offset = 0; offset < this.names.length; offset++) {
+      data.UpdateScenarioTab(redo ? this.tab + offset : this.tab, redo);
+    }
+    view.SetTabNo(Math.min(this.tab, data.GetDocument().GetTableCount() - 1), true);
+  }
+
+  /** Returns the native group operation label. @returns Caption. */
   override GetComment(): string {
     return "Insert Sheet";
+  }
+}
+
+/** Original one-sheet insertion and append history. */
+export class ScUndoInsertTab extends ScUndoInsertTables {
+  /** Retains the inserted sheet identity. @param tab - Sheet index. @param name - Valid name. @returns History action. */
+  constructor(tab: number, name: string) {
+    super(tab, [name]);
   }
 }
 

@@ -21,7 +21,10 @@
       "ExtendScenario",
       "DeleteTable",
       "RenameTable",
-      "DeleteTables"
+      "DeleteTables",
+      "InsertTable",
+      "InsertTables",
+      "AppendTable"
     ],
     "upstreamSymbols": [
       "GetSelectionPattern",
@@ -51,7 +54,8 @@
       "Exposes worksheet view entry points for creating scenarios and extending their marked ranges.",
       "Coordinates deletion with shared worksheet selection and the active view.",
       "Forwards the original tab-view operation through the document function.",
-      "Coordinates native ordered sheet deletion, view batch and one Undo operation."
+      "Coordinates native ordered sheet deletion, view batch and one Undo operation.",
+      "Coordinates the original single and grouped native insertion and append operations in the worksheet view."
     ],
     "omittedResponsibilities": [
       "Full native services and device/widget parity remain unported; shared item ownership uses existing JS lifetime rules."
@@ -157,6 +161,22 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-sheet-delete.test.tsx",
           "marker": "deletes disjoint marked sheets together and recovers cross-sheet references and RTL"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfunc.ts",
+          "marker": "InsertTable"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfunc.ts",
+          "marker": "InsertTables"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfunc.ts",
+          "marker": "AppendTable"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
+          "marker": "opens the native Append Sheet name, retries a duplicate and adds a default sheet with the plus button"
         }
       ],
       "upstream": [
@@ -207,6 +227,18 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx",
           "marker": "ScViewFunc::DeleteTables"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx",
+          "marker": "ScViewFunc::InsertTable"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx",
+          "marker": "ScViewFunc::InsertTables"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx",
+          "marker": "ScViewFunc::AppendTable"
         }
       ]
     }

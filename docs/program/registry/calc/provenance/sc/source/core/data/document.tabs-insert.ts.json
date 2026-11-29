@@ -1,0 +1,55 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/data/document.tabs-insert.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/data/document.tabs-insert.ts",
+          "marker": "InsertTab"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.tabs-insert.ts",
+          "marker": "InsertTabs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
+          "marker": "inserts a marked group in one action and preserves inter-sheet references in both history directions"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::InsertTab"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::InsertTabs"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sc/source/core/data/document.cxx",
+    "upstreamSymbols": [
+      "ScDocument::InsertTab",
+      "ScDocument::InsertTabs"
+    ],
+    "localSymbols": [
+      "InsertTab",
+      "InsertTabs"
+    ],
+    "preservedResponsibilities": [
+      "Inserts the native worksheet group and moves document-owned range, validity and area state by its size."
+    ],
+    "omittedResponsibilities": [
+      "This source partition covers blank sheet insertion within the existing browser document model."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/core/data/document.tabs-insert.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Splits the original large native translation unit by responsibility so the TypeScript implementation preserves ownership and stays within independent review and source size limits."
+    }
+  }
+}

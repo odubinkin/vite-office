@@ -33,6 +33,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-sheet-delete.test.tsx",
           "marker": "deletes disjoint marked sheets together and recovers cross-sheet references and RTL"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen2.scenario.ts",
+          "marker": "InsertTabsWithReferences"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
+          "marker": "inserts a marked group in one action and preserves inter-sheet references in both history directions"
         }
       ],
       "upstream": [
@@ -43,6 +51,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
           "marker": "ScDocument::DeleteTab"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::InsertTabs"
         }
       ]
     },
@@ -55,12 +67,14 @@
       "CopyScenarioTab",
       "DeleteTabWithReferences",
       "UpdateScenarioTabReferences",
-      "DeleteTabsWithReferences"
+      "DeleteTabsWithReferences",
+      "InsertTabsWithReferences"
     ],
     "preservedResponsibilities": [
       "Copies a marked or full sheet and reconciles tab, name and database references during structural scenario operations.",
       "Reuses the structural reference remap during Calc sheet deletion and starts surviving listeners.",
-      "Removes ordered tab positions in reverse while preserving surviving sheet reference owners."
+      "Removes ordered tab positions in reverse while preserving surviving sheet reference owners.",
+      "Displaces the represented sheet reference owners once for the original contiguous insertion count."
     ],
     "omittedResponsibilities": [
       "This source partition covers scenario creation and extension within the existing browser document model."

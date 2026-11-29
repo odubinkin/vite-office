@@ -1,0 +1,32 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/browser/presentation/ScInsertSheetDlg.tsx",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "insert-sheets",
+    "capabilityIds": [
+      "CAP-091d9c7b-af2f-4fa4-b665-63b1251ff389"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/browser/presentation/ScInsertSheetDlg.tsx",
+        "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx"
+      ],
+      "justification": "Uses browser form controls for the original position and sheet sections, their count-dependent name and warning.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScInsertSheetDlg"
+      ],
+      "sourceResponsibility": "browser-owned",
+      "upstreamFile": null,
+      "upstreamSymbols": []
+    }
+  }
+}

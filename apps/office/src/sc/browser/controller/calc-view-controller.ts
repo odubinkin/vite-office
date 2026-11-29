@@ -39,14 +39,14 @@ import {
   type CalcColorKind,
 } from "../../source/ui/view/formatsh";
 import { OpCode } from "../../../formula/inc/opcode";
-import { text, unicode } from "../../../i18nlangtag/source/isolang/isolang.tables";
+import { text } from "../../../i18nlangtag/source/isolang/isolang.tables";
 import { ScInputMode, CellType } from "../../inc/global";
 import { ScInputHandler } from "../../source/ui/inc/inputhdl";
 import { ScDocShell } from "../../source/ui/docshell/docsh";
 import { ScViewData } from "../../source/ui/inc/viewdata";
 import { ScRangeList } from "../../inc/rangelst";
 import { ScAddress, ScRange } from "../../inc/address";
-import { ScUndoInsertTab } from "../../source/ui/undo/undotab";
+import { CreateValidTabName } from "../../source/core/data/document.sheet-names";
 import { cellInputText } from "../editor/cell-input";
 import { CalcViewport } from "./calc-viewport";
 import type { CalcGridViewport } from "../presentation/calc-grid-axis";
@@ -881,18 +881,11 @@ export class CalcViewController {
   HasMultipleSelectedTables(): boolean {
     return this.viewData.GetMarkData().GetSelectCount() > 1;
   }
-  /** Appends a real uniquely named sheet and records a reversible action. @returns Nothing. */
+  /** Implements the plus button with the native generated-name insertion. @returns Nothing. */
   InsertSheet(): void {
     const doc = this.shell.GetDocument();
     if (doc.IsDocProtected() || !this.Commit()) return;
-    let index = 1;
-    while (!doc.ValidNewTabName(unicode(`Sheet${index}`))) index++;
-    const tab = doc.GetTableCount(),
-      name = `Sheet${index}`;
-    if (!doc.InsertTab(tab, unicode(name))) return;
-    this.shell.GetUndoManager().AddUndoAction(new ScUndoInsertTab(tab, name));
-    this.shell.SetDocumentModified();
-    this.SelectTab(tab);
+    if (this.viewShell.AppendTable(CreateValidTabName(doc))) this.SyncSheetView();
   }
   /** Queries actual action availability. @returns Can undo. */
   CanUndo(): boolean {

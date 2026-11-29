@@ -14,6 +14,7 @@ import { ScUndoAutoFilter, ScUndoQuery } from "../../source/ui/undo/undodat.filt
 import { ScUndoDBData, ScUndoOutline } from "../../source/ui/undo/undodat";
 import {
   ScUndoShowHideTab,
+  ScUndoInsertTables,
   ScUndoRenameTab,
   ScUndoTabColor,
   ScUndoPrintRange,
@@ -42,7 +43,9 @@ export function History(this: CalcViewController, redo: boolean): boolean {
   while (cursorAction instanceof SfxListUndoAction)
     cursorAction = cursorAction.GetUndoAction(redo ? cursorAction.GetActionCount() - 1 : 0);
   const structuralAction =
-    cursorAction instanceof ScUndoMakeScenario || cursorAction instanceof ScUndoDeleteTab
+    cursorAction instanceof ScUndoMakeScenario ||
+    cursorAction instanceof ScUndoDeleteTab ||
+    cursorAction instanceof ScUndoInsertTables
       ? cursorAction
       : undefined;
   const restoreView = structuralAction
@@ -85,6 +88,7 @@ export function History(this: CalcViewController, redo: boolean): boolean {
     cursorAction instanceof ScUndoUseScenario ||
     cursorAction instanceof ScUndoMakeScenario ||
     cursorAction instanceof ScUndoDeleteTab ||
+    cursorAction instanceof ScUndoInsertTables ||
     cursorAction instanceof ScUndoOutline ||
     cursorAction instanceof UndoFormulaToValue
   ) {

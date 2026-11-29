@@ -54,7 +54,8 @@
       "Routes wheel axes to the appropriate normal pane pair and keeps trailing DOM scroll tracks in sync.",
       "Dispatches the native application option and invalidates command bindings.",
       "Adopts the active mode and projects the native absolute move and protection ordering using the existing cursor and mark owners.",
-      "Consumes grid viewport geometry directly from its browser pane owner so scenario view rendering stays in the grid."
+      "Consumes grid viewport geometry directly from its browser pane owner so scenario view rendering stays in the grid.",
+      "Routes the tab bar plus button to native default-name insertion at the last position."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -165,6 +166,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
           "marker": "switches saved scenarios in the frame and restores two-way content on Undo and Redo"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-view-controller.ts",
+          "marker": "InsertSheet"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
+          "marker": "opens the native Append Sheet name, retries a duplicate and adds a default sheet with the plus button"
         }
       ],
       "upstream": [

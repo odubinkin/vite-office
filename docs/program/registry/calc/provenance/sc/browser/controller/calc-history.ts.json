@@ -15,7 +15,8 @@
       "Reconciles browser per-sheet state and visible tabs during scenario creation history.",
       "Restores native tab selection and per-sheet view state during history reconciliation.",
       "Refreshes Navigator and tab presentation without moving the browser worksheet cursor after rename history.",
-      "Reconciles the browser command state through the native tab history view before broadcasting structural changes."
+      "Reconciles the browser command state through the native tab history view before broadcasting structural changes.",
+      "Restores the valid active worksheet position before the browser observes the history notification."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -62,6 +63,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-sheet-delete.test.tsx",
           "marker": "ports the native empty and populated single-sheet deletion interactions"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
+          "marker": "inserts a marked group in one action and preserves inter-sheet references in both history directions"
         }
       ]
     }

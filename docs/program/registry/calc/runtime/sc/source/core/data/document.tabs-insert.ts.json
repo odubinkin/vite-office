@@ -1,0 +1,36 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/core/data/document.tabs-insert.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "insert-sheets",
+    "capabilityIds": [
+      "CAP-091d9c7b-af2f-4fa4-b665-63b1251ff389"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/core/data/document.tabs-insert.ts",
+        "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx"
+      ],
+      "justification": "Inserts the native worksheet group and moves document-owned range, validity and area state by its size.",
+      "knownViolations": [],
+      "localSymbols": [
+        "InsertTab",
+        "InsertTabs"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/core/data/document.cxx",
+      "upstreamSymbols": [
+        "ScDocument::InsertTab",
+        "ScDocument::InsertTabs"
+      ]
+    }
+  }
+}

@@ -8961,3 +8961,31 @@ preserves the two native paths and restores sheet protection through vector
 deletion undo.
 [Native tab-view removal](../../vendor/libreoffice-reference/sc/source/ui/view/tabvwshf.cxx)
 [Native vector undo preparation](../../vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx)
+
+## CALC-934: The new-sheet count control admits a final group the document rejects
+
+The Insert Sheet dialog sets its upper bound to MAXTAB minus the current
+count plus one. The single-sheet method admits that final position, while
+the grouped method validates the resulting count as a tab index and requires
+one more slot. Calc retains that distinction.
+[Native count control](../../vendor/libreoffice-reference/sc/source/ui/miscdlgs/instbdlg.cxx)
+[Native single and grouped sheet insertion](../../vendor/libreoffice-reference/sc/source/core/data/document.cxx)
+
+## CALC-935: After selection can insert before the last selected sheet
+
+The After branch starts with active tab plus one and searches past the last
+selected tab for an insertion position. When the highest marked tab is the
+last sheet and a lower tab remains active, the scan has no elements. The
+insertion uses active tab plus one, which can precede a marked sheet. Calc
+preserves that position.
+[Native blank-sheet insertion placement](../../vendor/libreoffice-reference/sc/source/ui/view/tabvwshf.cxx)
+
+## CALC-936: The dialog records single sheet insertion before checking name uniqueness
+
+The Insert Sheet dialog checks the name syntax. For a syntactically valid
+single name, the tab-view handler records the name and one-based index and
+completes the request before the document attempts insertion. A duplicate
+therefore closes the dialog and reports a document error after completing
+the request. Calc preserves this order.
+[Native dialog and tab-view insertion](../../vendor/libreoffice-reference/sc/source/ui/view/tabvwshf.cxx)
+[Native document insertion error](../../vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx)

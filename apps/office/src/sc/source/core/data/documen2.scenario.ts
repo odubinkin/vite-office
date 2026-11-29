@@ -1,10 +1,11 @@
 /** @fileoverview Original scenario sheet duplication and structural formula maintenance. */
 import { OpCode } from "../../../../formula/inc/opcode";
 import { FormulaIndexToken } from "../../../../formula/source/core/api/token.values";
+import { text, unicode } from "../../../../i18nlangtag/source/isolang/isolang.tables";
 import type { OUStringConstReference } from "../../../../sal/inc/rtl/ustring";
-import { ScRange, ValidTab } from "../../../inc/address";
+import { MAXTAB, ScRange, ValidTab } from "../../../inc/address";
 import { CopyToDocContext } from "../../../inc/clipcontext";
-import { InsertDeleteFlags, ScCloneFlags, UpdateRefMode } from "../../../inc/global";
+import { InsertDeleteFlags, ScCloneFlags, ScGlobal, UpdateRefMode } from "../../../inc/global";
 import type { ScMarkData } from "../../../inc/markdata";
 import { AutoCalcSwitch } from "../../../inc/scopetools";
 import type { ScTokenArray } from "../../../inc/tokenarray";
@@ -20,21 +21,22 @@ import { CopyCaptionsToTable } from "./table2.copydata";
 import type { ScDBData } from "../tool/dbdata";
 import { UpdateTabReferences } from "../tool/token.tab";
 
-/** Adjusts existing formulas, names and condition owners across a scenario insertion or Undo deletion. @param doc - Workbook. @param position - Changed sheet index. @param insertion - Whether inserting. @returns Nothing. */
+/** Adjusts existing formulas, names and condition owners across a structural sheet change. @param doc - Workbook. @param position - Changed sheet index. @param insertion - Whether inserting. @param count - Contiguous insertion size. @returns Nothing. */
 export function UpdateScenarioTabReferences(
   doc: ScDocument,
   position: number,
   insertion: boolean,
+  count = 1,
 ): void {
   const context = insertion
-    ? new RefUpdateInsertTabContext(doc, position, 1)
+    ? new RefUpdateInsertTabContext(doc, position, count)
     : new RefUpdateDeleteTabContext(doc, position, 1);
 
   /** Maps surviving sheet indices through the original inserted or removed tab. @param tab - Previous tab. @returns Sheet after the operation or null. */
   function map(tab: number): number | null {
     if (tab < position) return tab;
     if (!insertion && tab === position) return null;
-    return tab + (insertion ? 1 : -1);
+    return tab + (insertion ? count : -1);
   }
 
   const databases = doc.GetDBCollection();
@@ -297,5 +299,48 @@ export function DeleteTabsWithReferences(doc: ScDocument, tabs: readonly number[
   } finally {
     doc.StartAllListeners();
     auto.Dispose();
+  }
+}
+
+/** Inserts a contiguous group with the existing native reference owners and one listener restart. @param doc - Workbook. @param position - First new sheet index. @param names - Requested sheet names in order. @returns Whether the group was inserted. */
+export function InsertTabsWithReferences(
+  doc: ScDocument,
+  position: number,
+  names: readonly string[],
+): boolean {
+  if (
+    !names.length ||
+    !ValidTab(position) ||
+    position > doc.GetTableCount() ||
+    doc.GetTableCount() + names.length > (names.length === 1 ? MAXTAB + 1 : MAXTAB)
+  )
+    return false;
+  const values = names.map(unicode);
+  const seen = new Set<string>();
+  try {
+    for (const value of values) {
+      if (!doc.ValidNewTabName(value)) return false;
+      const key = ScGlobal.getCharClass().uppercase(value);
+      try {
+        const upper = text(key);
+        if (seen.has(upper)) return false;
+        seen.add(upper);
+      } finally {
+        key.dispose();
+      }
+    }
+    const auto = new AutoCalcSwitch(doc, false);
+    try {
+      if (position < doc.GetTableCount())
+        UpdateScenarioTabReferences(doc, position, true, values.length);
+      return values.length === 1
+        ? doc.InsertTab(position, values[0] as ReturnType<typeof unicode>)
+        : doc.InsertTabs(position, values);
+    } finally {
+      doc.StartAllListeners();
+      auto.Dispose();
+    }
+  } finally {
+    for (const value of values) value.dispose();
   }
 }

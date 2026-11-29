@@ -4,8 +4,21 @@ import type { SfxRequest } from "../../../sfx2/source/control/request";
 import { SfxUnoAnyItem } from "../../../sfx2/source/view/frame";
 import { SfxUInt16Item } from "../../../svl/source/items/intitem";
 import { HasSheetDataStart } from "../../source/core/data/documen2";
-import { createCalcRenameSheetSlots } from "./calc-rename-sheet-workflow";
-import { createCalcScenarioSlots } from "./calc-scenario-workflow";
+import {
+  createCalcInsertSheetSlots,
+  type CalcAppendSheetDialog,
+  type CalcInsertSheetDialog,
+  type CalcInsertSheetResult,
+} from "./calc-insert-sheet-workflow";
+import {
+  createCalcRenameSheetSlots,
+  type CalcRenameSheetDialog,
+} from "./calc-rename-sheet-workflow";
+import {
+  createCalcScenarioSlots,
+  type CalcScenarioDialog,
+  type CalcScenarioDialogResult,
+} from "./calc-scenario-workflow";
 import type { CalcSheetWorkflows } from "./calc-sheet-workflows";
 
 const FID_DELETE_TABLE = 26223;
@@ -122,11 +135,22 @@ export function createCalcDeleteSheetsSlot(
   };
 }
 
+/** Worksheet actions that present a modal under the shared sheet owner. */
+export type CalcSheetActionDialog =
+  | CalcDeleteSheetsDialog
+  | CalcRenameSheetDialog
+  | CalcScenarioDialog
+  | CalcAppendSheetDialog
+  | CalcInsertSheetDialog;
+/** Accepted values from the source worksheet actions. */
+export type CalcSheetActionDialogResult = string | CalcScenarioDialogResult | CalcInsertSheetResult;
+
 /** Supplies native sheet actions under their shared modal and dispatch ownership. @param canOpen - Worksheet admission. @returns Tab commands. */
 export function createCalcSheetTabActionSlots(
   canOpen: () => boolean,
 ): SfxSlotDefinition<CalcSheetWorkflows>[] {
   return [
+    ...createCalcInsertSheetSlots(canOpen),
     ...createCalcRenameSheetSlots(canOpen),
     ...createCalcScenarioSlots(canOpen),
     createCalcDeleteSheetsSlot(canOpen),

@@ -42,9 +42,12 @@ import { RowHeightContext } from "../../../inc/rowheightcontext";
 import { ScRange, type ScAddress } from "../../../inc/address";
 import { ChangeIndentOperation } from "../operation/ChangeIndentOperation";
 import type { ScTableProtection } from "../../core/data/tabprotection";
-import { DeleteTabWithReferences } from "../../core/data/documen2.scenario";
+import {
+  DeleteTabWithReferences,
+  InsertTabsWithReferences,
+} from "../../core/data/documen2.scenario";
 import { ScUndoDeleteTab } from "../undo/undotab.delete";
-import { ScUndoRenameTab, ScUndoTabProtect } from "../undo/undotab";
+import { ScUndoInsertTab, ScUndoRenameTab, ScUndoTabProtect } from "../undo/undotab";
 import type { ScDocShell } from "./docsh";
 import type { ScMarkData } from "../../../inc/markdata";
 import { HasAttrFlags, InsertDeleteFlags } from "../../../inc/global";
@@ -243,6 +246,19 @@ export class ScDocFunc {
 
   /** Borrows the actual shell. @param shell - Document owner. @returns Function owner. */
   constructor(private readonly shell: ScDocShell) {}
+
+  /** Inserts one native named sheet and records the original sheet operation. @param tab - Target position. @param name - Exact valid name. @param record - Whether to record history. @param api - Whether to suppress interactive errors. @returns Whether inserted. */
+  InsertTable(tab: number, name: string, record = true, api = false): boolean {
+    if (!InsertTabsWithReferences(this.shell.GetDocument(), tab, [name])) {
+      if (!api) this.shell.ErrorMessage("The table could not be inserted.");
+      return false;
+    }
+    const history = this.shell.GetUndoManager();
+    if (record && history.GetMaxUndoActionCount() > 0)
+      history.AddUndoAction(new ScUndoInsertTab(tab, name));
+    this.shell.SetDocumentModified();
+    return true;
+  }
 
   /** Moves the existing caption between the hidden and shown layers. @param position - Note address. @param shown - Desired visibility. @returns Whether visibility changed. */
   ShowNote(position: ScAddress, shown: boolean): boolean {

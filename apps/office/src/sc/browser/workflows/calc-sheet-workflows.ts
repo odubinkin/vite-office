@@ -1,14 +1,10 @@
 /** @fileoverview Coordinates Calc sheet commands, confirmation dialogs and document-sheet operations. */
 import {
   createCalcSheetTabActionSlots,
-  type CalcDeleteSheetsDialog,
+  type CalcSheetActionDialog,
+  type CalcSheetActionDialogResult,
 } from "./calc-delete-sheets-workflow";
-import {
-  confirmCalcScenarioDeletion,
-  type CalcScenarioDialog,
-  type CalcScenarioDialogResult,
-} from "./calc-scenario-workflow";
-import { type CalcRenameSheetDialog } from "./calc-rename-sheet-workflow";
+import { confirmCalcScenarioDeletion } from "./calc-scenario-workflow";
 import { CalcCellFormatWorkflow, createCellFormatSlot } from "./calc-cell-format-workflow";
 import { CalcAutoFilterWorkflow, createCalcAutoFilterSlots } from "./calc-autofilter-workflow";
 import { CalcClipboardWorkflow } from "./calc-clipboard-workflow";
@@ -127,8 +123,8 @@ export class CalcSheetWorkflows {
   readonly merge: CalcMergeWorkflow;
   readonly protection: CalcSheetProtectionWorkflow;
   readonly dialogs = new SfxDialogController<
-    CalcGoToSheetRequest | CalcScenarioDialog | CalcRenameSheetDialog | CalcDeleteSheetsDialog,
-    string | CalcScenarioDialogResult
+    CalcGoToSheetRequest | CalcSheetActionDialog,
+    CalcSheetActionDialogResult
   >();
   readonly tabDialogs = new SfxDialogController<CalcSheetTabDialog, number[] | string>();
   readonly metricDialogs = new SfxDialogController<ScMetricInputDlg, number>();

@@ -919,7 +919,6 @@ export class ScDocument {
   GetPersonList(): readonly ScPersonData[] {
     return this.maPersonList;
   }
-
   GetAllNoteEntries = documentNotes.GetAllNoteEntries;
   GetNotesInRange = documentNotes.GetNotesInRange;
   /** Checks native column/row bounds. @param col - Column. @param row - Row. @returns Validity. */
@@ -946,6 +945,7 @@ export class ScDocument {
   GetAllTableNames = documentNames.GetAllTableNames;
   SetTabNameOnLoad = documentNames.SetTabNameOnLoad;
   InsertTab = document10.InsertTab;
+  InsertTabs = document10.InsertTabs;
   RenameTab = document10.RenameTab;
   DeleteTab = document10.DeleteTab;
   /** Writes a number through the actual sheet/column chain. @param position - Cell address. @param value - Number. @returns Nothing. */

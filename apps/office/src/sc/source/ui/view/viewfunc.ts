@@ -1,5 +1,10 @@
 /** @fileoverview Consumed native ScViewFunc selection formatting,frame operations and explicit sheet geometry;device/rich-edit/alternate-view services remain unported. */
-import { DeleteTabsWithReferences } from "../../core/data/documen2.scenario";
+import { CreateValidTabNames } from "../../core/data/document.sheet-names";
+import { ScUndoInsertTables } from "../undo/undotab";
+import {
+  DeleteTabsWithReferences,
+  InsertTabsWithReferences,
+} from "../../core/data/documen2.scenario";
 import { ScUndoDeleteTab, visibleTabBefore } from "../undo/undotab.delete";
 import type { ScScenarioData } from "../dbgui/scendlg";
 import { CreateScenarioPattern } from "./viewfun2.scenario";
@@ -180,6 +185,37 @@ export class ScViewFunc extends ScTabView {
     this.data.UpdateScenarioTab(tab, false);
     this.SetTabNo(Math.min(tab, this.data.GetDocument().GetTableCount() - 1), true);
     return true;
+  }
+
+  /** Inserts one named sheet through the document function and selects it. @param name - Sheet name. @param tab - Insertion index. @param reportError - Whether the native Insert path reports a failure. @returns Whether inserted. */
+  InsertTable(name: string, tab: number, reportError = true): boolean {
+    return this.shell.RunDocumentEditGroup(
+      /** Publishes the edit after the tab selection is updated. @returns Whether inserted. */ () => {
+        if (!this.shell.GetDocFunc().InsertTable(tab, name, true, !reportError)) return false;
+        this.data.UpdateScenarioTab(tab, true);
+        this.SetTabNo(tab, true);
+        return true;
+      },
+    );
+  }
+
+  /** Inserts ordered blank worksheets and records one group action. @param tab - First sheet index. @param count - Number of new sheets. @returns Whether inserted. */
+  InsertTables(tab: number, count: number): boolean {
+    const doc = this.data.GetDocument();
+    const names = CreateValidTabNames(doc, count);
+    if (!InsertTabsWithReferences(doc, tab, names)) return false;
+    for (let offset = 0; offset < count; offset++) this.data.UpdateScenarioTab(tab + offset, true);
+    this.SetTabNo(tab, true);
+    const history = this.shell.GetUndoManager();
+    if (history.GetMaxUndoActionCount() > 0)
+      history.AddUndoAction(new ScUndoInsertTables(tab, names));
+    this.shell.SetDocumentModified();
+    return true;
+  }
+
+  /** Appends a sheet through the original active view operation. @param name - Exact sheet name. @returns Whether appended. */
+  AppendTable(name: string): boolean {
+    return this.InsertTable(name, this.data.GetDocument().GetTableCount(), false);
   }
 
   /** Deletes ordered sheets as one native action. @param tabs - Unique, ascending original positions. @returns Whether sheets were removed. */

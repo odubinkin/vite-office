@@ -23,6 +23,7 @@ import { ScHFEditDlg } from "./pagedlg/ScHFEditDlg";
 import { ScPageStyleDlg } from "./pagedlg/ScPageStyleDlg";
 import { ScExtendScenarioDlg, ScNewScenarioDlg } from "./dbgui/ScNewScenarioDlg";
 import { ScSheetQuestionDlg } from "./ScSheetQuestionDlg";
+import { ScInsertSheetDlg } from "./ScInsertSheetDlg";
 import { ScRenameSheetDlg } from "./ScRenameSheetDlg";
 import { ScGoToTabDlg } from "./ScGoToTabDlg";
 import { ScProtectSheetDialog } from "./ScProtectSheetDialog";
@@ -514,7 +515,8 @@ export function CalcSheetDialogs({
         )}
       {sheetDialog &&
         "kind" in sheetDialog.request &&
-        sheetDialog.request.kind === "rename-sheet" && (
+        (sheetDialog.request.kind === "rename-sheet" ||
+          sheetDialog.request.kind === "append-sheet") && (
           <ScRenameSheetDlg
             key={sheetDialog.id}
             request={sheetDialog.request}
@@ -531,6 +533,25 @@ export function CalcSheetDialogs({
         )}
       {sheetDialog &&
         "kind" in sheetDialog.request &&
+        sheetDialog.request.kind === "insert-sheet" && (
+          <ScInsertSheetDlg
+            key={sheetDialog.id}
+            request={sheetDialog.request}
+            onCancel={
+              /** Cancels the insertion request. @returns Nothing. */ () =>
+                sheetWorkflows.dialogs.Cancel(sheetDialog.id)
+            }
+            onAccept={
+              /** Returns the original insertion settings. @param result - Position, count and name. @returns Nothing. */ (
+                result,
+              ) => sheetWorkflows.dialogs.Complete(sheetDialog.id, result)
+            }
+          />
+        )}
+      {sheetDialog &&
+        "kind" in sheetDialog.request &&
+        sheetDialog.request.kind !== "insert-sheet" &&
+        sheetDialog.request.kind !== "append-sheet" &&
         sheetDialog.request.kind !== "rename-sheet" &&
         sheetDialog.request.kind !== "delete-sheets" &&
         (sheetDialog.request.kind === "new-scenario" ? (

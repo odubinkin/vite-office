@@ -142,6 +142,7 @@ export function createCalcScenarioManagerSlot(
         if (
           response.kind !== "accepted" ||
           typeof response.result !== "object" ||
+          !("flags" in response.result) ||
           doc !== data.GetDocument()
         )
           return false;
@@ -188,6 +189,7 @@ export function createCalcEditScenarioSlot(
       if (
         response.kind !== "accepted" ||
         typeof response.result !== "object" ||
+        !("flags" in response.result) ||
         doc !== shell.GetDocument() ||
         table !== doc.FetchTable(tab)
       )

@@ -106,7 +106,7 @@ export function CompileColRowNameFormula(document: ScDocument): void {
 export function UpdateLabelRangesOnTab(
   document: ScDocument,
   affected: ScRange,
-  delta: 1 | -1,
+  delta: number,
 ): void {
   for (const list of [document.GetColNameRanges(), document.GetRowNameRanges()]) {
     if (delta < 0) list.DeleteOnTab(affected.aStart.Tab());

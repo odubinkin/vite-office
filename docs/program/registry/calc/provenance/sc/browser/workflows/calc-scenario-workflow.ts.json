@@ -49,6 +49,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-sheet-rename.test.tsx",
           "marker": "ports native Rename Sheet, input warning and retry interactions"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
+          "marker": "validates the insert draft and places an after insertion beyond attached scenario sheets"
         }
       ]
     },
@@ -59,7 +63,8 @@
       "Dispatches interactive native scenario creation and extension, and accepts typed Name and Comment arguments.",
       "Binds the native EditScenario slot with the typed ScenarioName argument and modal lifecycle.",
       "Dispatches the typed original ScenarioName and keeps the confirmation in the Navigator workflow.",
-      "Shares the broader sheet modal contract with scenario commands."
+      "Shares the broader sheet modal contract with scenario commands.",
+      "Keeps scenario acceptance confined to its original response while the worksheet presenter gains other dialog controls."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
