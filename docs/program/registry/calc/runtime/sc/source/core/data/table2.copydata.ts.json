@@ -1,0 +1,34 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/core/data/table2.copydata.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "query-copy",
+    "capabilityIds": [
+      "CAP-58495395-9b67-4736-8662-ea348a76560f"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/core/data/table2.copydata.ts",
+        "apps/office/src/sc/browser/presentation/calc-query-copy.test.tsx"
+      ],
+      "justification": "Copies each query row using original cell variants, relative formulas and canonical patterns.",
+      "knownViolations": [],
+      "localSymbols": [
+        "CopyData"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/core/data/table2.cxx",
+      "upstreamSymbols": [
+        "ScTable::CopyData"
+      ]
+    }
+  }
+}

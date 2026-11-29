@@ -11,7 +11,8 @@
       "CAP-9771b324-e4ec-4662-a937-6951667be7e4",
       "CAP-79413b8c-a128-4ff8-a202-6f934f24c3d7",
       "CAP-60c91580-a035-474f-817a-9d1970b8f2de",
-      "CAP-28c658e1-040a-4446-9fa7-95f542324040"
+      "CAP-28c658e1-040a-4446-9fa7-95f542324040",
+      "CAP-58495395-9b67-4736-8662-ea348a76560f"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -20,13 +21,15 @@
       "divergenceClass": "B",
       "evidence": [
         "apps/office/src/sc/source/core/data/table3.query.ts",
-        "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-query-copy.test.tsx"
       ],
       "justification": "Evaluates in-place query conditions against worksheet rows and updates row visibility and filtered state in consecutive spans.",
       "knownViolations": [],
       "localSymbols": [
         "Query",
-        "CanQuery"
+        "CanQuery",
+        "CreateQueryPredicate"
       ],
       "sourceResponsibility": "divergent",
       "upstreamFile": "sc/source/core/data/table3.cxx",

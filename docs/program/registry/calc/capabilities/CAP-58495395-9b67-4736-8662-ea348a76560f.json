@@ -1,0 +1,179 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-58495395-9b67-4736-8662-ea348a76560f",
+    "capabilityId": "CAP-58495395-9b67-4736-8662-ea348a76560f",
+    "suite": "calc",
+    "subsystem": "query-copy",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc Standard Filter fixed copied results",
+    "assertions": [
+      "Accepts a native destination address, named range, or cross-sheet reference picker.",
+      "Copies the original header and matching rows with native cell and formula variants and fixed target formatting.",
+      "Restores original worksheet cells and database state through history and preserves selected query options in ODS."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "The existing modeless sheet reference channel and native browser form controls supply original query options and target address."
+    },
+    "gaps": [
+      "Automatic insertion and deletion to fit a structurally resizing destination and original drawing layer Undo remain separately owned."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/operation/QueryOperation.cxx",
+          "marker": "QueryOperation::runImplementation"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table2.cxx",
+          "marker": "ScTable::CopyData"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/dbgui/foptmgr.cxx",
+          "marker": "ScFilterOptionsMgr::VerifyPosStr"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undodat.cxx",
+          "marker": "ScUndoQuery::Undo"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/calc_tests2/standardFilter.py",
+          "marker": "test_standard_filter_copy_result("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/calc_tests2/standardFilter.py",
+          "marker": "test_standard_filter_copy_result_next_sheet"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/standardfilterdialog.ui",
+          "marker": "copyresult"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/source/ui/operation/QueryOperation.ts",
+          "marker": "QueryOperation"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table2.copydata.ts",
+          "marker": "CopyData"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table3.query.ts",
+          "marker": "Query"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.ts",
+          "marker": "SetAnonymousDBData"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table.ts",
+          "marker": "SetAnonymousDBData"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/dbdata.ts",
+          "marker": "ScDBDataPortion"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/dbgui/filtdlg.ts",
+          "marker": "ScFilterDlg"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undodat.copyquery.ts",
+          "marker": "ScUndoCopyQuery"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undodat.filter.ts",
+          "marker": "ScUndoQuery"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/dbfunc.autofilter.ts",
+          "marker": "AdoptFilterRange"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-autofilter-workflow.ts",
+          "marker": "CalcAutoFilterWorkflow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-history.ts",
+          "marker": "History"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcSheetDialogs.tsx",
+          "marker": "CalcSheetDialogs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScPrintAreasDlg.tsx",
+          "marker": "ScReferenceSelection"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbench.tsx",
+          "marker": "CalcWorkbench"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/dbgui/ScFilterDlg.tsx",
+          "marker": "ScFilterDlg"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/dbgui/ScFilterDestination.tsx",
+          "marker": "ScFilterDestination"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-query-copy.test.tsx",
+          "marker": "preserves the original missing cell snapshot when copying results to the source origin"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-query-copy.test.tsx",
+          "marker": "ports Standard Filter Copy Results to the same sheet with relative formulas, patterns and Undo"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-query-copy.test.tsx",
+          "marker": "ports the next-sheet named destination, keeps its formatting and persists the source query"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-query-copy.test.tsx",
+          "marker": "picks a result cell on another sheet and runs with Keep filter criteria off"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-query-copy.test.tsx",
+          "marker": "keeps an invalid destination editable and preserves the native range-text fallback"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-query-copy.test.tsx",
+          "marker": "retains another sheet-local AutoFilter while copying a separate source on the same sheet"
+        }
+      ],
+      "docs": [
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-917"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-918"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-state",
+    "atomicOperation": "calc-standard-filter-copy-result",
+    "scopeLimitations": [
+      "Original native query copy to represented fixed destination ranges."
+    ]
+  }
+}

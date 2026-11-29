@@ -95,7 +95,11 @@ export function CalcSheetDialogs({
   return (
     <>
       <ScAutoFilterHeaderDlg workflow={sheetWorkflows.autoFilter} />
-      <ScStandardFilterDialogHost workflow={sheetWorkflows.autoFilter} />
+      <ScStandardFilterDialogHost
+        workflow={sheetWorkflows.autoFilter}
+        referenceInput={referenceInput}
+        onReference={onReference}
+      />
       {validity && (
         <ScValidationDlg
           key={validity.id}

@@ -1,7 +1,8 @@
 /** @fileoverview Native Standard Filter criterion and output-query draft. */
 import { SearchParam } from "../../../../unotools/source/i18n/textsearch";
 import { Color } from "../../../../tools/inc/color";
-import { ScAddress } from "../../../inc/address";
+import { text, unicode } from "../../../../i18nlangtag/source/isolang/isolang.tables";
+import { ScAddress, ScRange, ScRefFlags } from "../../../inc/address";
 import type { ScDocument } from "../../../inc/document";
 import { ScQueryConnect, ScQueryOp } from "../../../inc/global";
 import { PrepareDateQuery } from "../../core/data/queryevaluator.date";
@@ -45,6 +46,9 @@ export interface ScFilterOptions {
   readonly caseSensitive: boolean;
   readonly regexp: boolean;
   readonly unique: boolean;
+  readonly copy: boolean;
+  readonly destination: string;
+  readonly persistent: boolean;
 }
 
 /** Provides the original Standard Filter options, field choices and accepted query parameter. */
@@ -52,6 +56,7 @@ export class ScFilterDlg {
   readonly fields: readonly { col: number; header: string }[];
   readonly rows: readonly ScFilterRow[];
   readonly options: ScFilterOptions;
+  readonly destinations: readonly { name: string; address: string }[];
   private readonly colors = new Map<string, ScDBQueryColorItem[]>();
   private readonly values = new Map<string, string[]>();
 
@@ -113,7 +118,27 @@ export class ScFilterDlg {
       caseSensitive: source.bCaseSens,
       regexp: source.eSearchType === SearchParam.SearchType.Regexp,
       unique: !source.bDuplicate,
+      copy: !source.bInplace,
+      destination: source.bInplace
+        ? ""
+        : this.FormatDestination(new ScAddress(source.nDestCol, source.nDestRow, source.nDestTab)),
+      persistent: true,
     };
+    const destinations: { name: string; address: string }[] = [];
+    for (const name of doc.GetRangeName() ?? []) {
+      const range = new ScRange();
+      if (name.IsReference(range) && range.IsValid())
+        destinations.push({
+          name: name.name,
+          address: this.FormatDestination(range.aStart),
+        });
+    }
+    for (const data of doc.GetDBCollection().getNamedDBs())
+      destinations.push({
+        name: data.GetName(),
+        address: this.FormatDestination(data.GetArea().aStart),
+      });
+    this.destinations = destinations;
   }
 
   /** Lists the native formatted column values after applying the dialog header and case options. @param field - Worksheet column. @param options - Current filter options. @returns Available strings, excluding empty entries. */
@@ -162,7 +187,43 @@ export class ScFilterDlg {
     );
   }
 
-  /** Returns the original in-place result after acceptance. @param rows - Ordered active draft rows. @param options - Accepted user options. @returns Independent query parameter. */
+  /** Formats the picked first cell as an absolute sheet-qualified reference. @param position - Destination cell. @returns Native address spelling. */
+  FormatDestination(position: ScAddress): string {
+    const value = position.Format(
+      ScRefFlags.ADDR_ABS_3D,
+      this.doc,
+      new ScAddress.Details(this.doc.GetAddressConvention()),
+    );
+    try {
+      return text(value);
+    } finally {
+      value.dispose();
+    }
+  }
+
+  /** Checks the original destination input, which validates its first range endpoint. @param value - Entered reference. @returns Whether the address is valid. */
+  VerifyPosStr(value: string): boolean {
+    return this.ParseDestination(value.split(":", 1)[0] ?? "") !== undefined;
+  }
+
+  /** Parses a single destination through native Calc address syntax. @param value - Text input. @returns Destination or undefined. */
+  private ParseDestination(value: string): ScAddress | undefined {
+    const position = new ScAddress();
+    const spelling = unicode(value);
+    try {
+      return position.Parse(
+        spelling,
+        this.doc,
+        new ScAddress.Details(this.doc.GetAddressConvention()),
+      ) & ScRefFlags.VALID
+        ? position
+        : undefined;
+    } finally {
+      spelling.dispose();
+    }
+  }
+
+  /** Returns the original query result after acceptance. @param rows - Ordered active draft rows. @param options - Accepted user options. @returns Independent query parameter. */
   GetOutputItem(rows: readonly ScFilterRow[], options: ScFilterOptions): ScQueryParam {
     const result = this.source.Clone();
     result.entries.length = 0;
@@ -171,15 +232,18 @@ export class ScFilterDlg {
       result.entries.push(this.GetQueryEntry(row, row.field));
     }
     result.bByRow = true;
-    result.bInplace = true;
+    const destination = options.copy ? this.ParseDestination(options.destination) : undefined;
+    result.bInplace = !destination;
     result.bHasHeader = this.areaLabel ? this.source.bHasHeader : options.header;
     result.bCaseSens = options.caseSensitive;
     result.bDuplicate = !options.unique;
     result.eSearchType = options.regexp
       ? SearchParam.SearchType.Regexp
       : SearchParam.SearchType.Normal;
-    result.bDestPers = true;
-    result.nDestTab = result.nDestCol = result.nDestRow = 0;
+    result.bDestPers = options.persistent;
+    result.nDestTab = destination?.Tab() ?? 0;
+    result.nDestCol = destination?.Col() ?? 0;
+    result.nDestRow = destination?.Row() ?? 0;
     return result;
   }
 

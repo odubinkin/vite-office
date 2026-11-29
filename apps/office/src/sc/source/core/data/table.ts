@@ -185,7 +185,7 @@ export class ScTable {
     return this.mpDBDataNoName;
   }
   /** Replaces the anonymous database range. @param data - New owner. @returns Nothing. */
-  SetAnonymousDBData(data: ScDBData): void {
+  SetAnonymousDBData(data: ScDBData | null): void {
     if (this.mpDBDataNoName !== data) this.mpDBDataNoName?.Dispose();
     this.mpDBDataNoName = data;
   }

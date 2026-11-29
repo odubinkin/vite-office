@@ -37,6 +37,18 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
           "marker": "groups date-only leaves by year and month and searches the native localized labels"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/dbgui/filtdlg.ts",
+          "marker": "VerifyPosStr"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/dbgui/filtdlg.ts",
+          "marker": "FormatDestination"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-query-copy.test.tsx",
+          "marker": "keeps an invalid destination editable and preserves the native range-text fallback"
         }
       ],
       "upstream": [
@@ -55,6 +67,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/dbgui/filtdlg.cxx",
           "marker": "ScFilterDlg::UpdateColorList"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/dbgui/filtdlg.cxx",
+          "marker": "ScFilterDlg::SetReference"
         }
       ]
     },
@@ -64,19 +80,23 @@
       "ScFilterDlg::GetOutputItem",
       "ScFilterDlg::UpdateValueList",
       "ScFilterDlg::Init",
-      "ScFilterDlg::UpdateColorList"
+      "ScFilterDlg::UpdateColorList",
+      "ScFilterDlg::SetReference"
     ],
     "localSymbols": [
       "ScFilterDlg",
       "GetOutputItem",
       "UpdateValueList",
       "UpdateColorList",
-      "GetFilterColorType"
+      "GetFilterColorType",
+      "VerifyPosStr",
+      "FormatDestination"
     ],
     "preservedResponsibilities": [
       "Holds the native ordered condition draft and filter options, resolves formatted field members and builds an independent native query parameter.",
       "Publishes standard filter colors and rank operators, restores native typed criteria and preserves the dialog RGB conversion.",
-      "Restores the original lexical date operand and supplies date-only and date-time checklist values through the workbook formatter."
+      "Restores the original lexical date operand and supplies date-only and date-time checklist values through the workbook formatter.",
+      "Builds the original typed output address and persistence policy from the native reference and options fields."
     ],
     "omittedResponsibilities": [
       "The represented in-place Standard Filter criteria exclude destination copying and specialized color and ranking queries."

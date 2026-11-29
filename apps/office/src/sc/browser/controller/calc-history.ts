@@ -6,6 +6,7 @@ import { SfxListUndoAction } from "../../../svl/source/undo/undo";
 import { PositionText } from "./calc-name-box";
 import { ScUndoModifyStyle } from "../../source/ui/undo/undostyl";
 import { UndoFormulaToValue } from "../../source/ui/undo/undoconvert";
+import { ScUndoCopyQuery } from "../../source/ui/undo/undodat.copyquery";
 import { ScUndoAutoFilter, ScUndoQuery } from "../../source/ui/undo/undodat.filter";
 import { ScUndoDBData, ScUndoOutline } from "../../source/ui/undo/undodat";
 import {
@@ -39,6 +40,7 @@ export function History(this: CalcViewController, redo: boolean): boolean {
   let cursorAction = action;
   while (cursorAction instanceof SfxListUndoAction)
     cursorAction = cursorAction.GetUndoAction(redo ? cursorAction.GetActionCount() - 1 : 0);
+  if (cursorAction instanceof ScUndoCopyQuery) cursorAction.RestoreView(this.GetViewShell(), redo);
   if (cursorAction instanceof ScUndoOutline) cursorAction.RestoreView(this.GetViewShell(), redo);
   if (cursorAction instanceof UndoFormulaToValue) cursorAction.RestoreView(this.GetViewShell());
   if (cursorAction instanceof ScUndoMerge || cursorAction instanceof ScUndoRemoveMerge) {
@@ -65,6 +67,7 @@ export function History(this: CalcViewController, redo: boolean): boolean {
     cursorAction instanceof ScUndoDBData ||
     cursorAction instanceof ScUndoAutoFilter ||
     cursorAction instanceof ScUndoQuery ||
+    cursorAction instanceof ScUndoCopyQuery ||
     cursorAction instanceof ScUndoOutline ||
     cursorAction instanceof UndoFormulaToValue
   ) {

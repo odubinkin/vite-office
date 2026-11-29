@@ -47,7 +47,8 @@
       "GetUpperName",
       "SetAttrEntries",
       "SetMergedCells",
-      "GetNotesInRange"
+      "GetNotesInRange",
+      "SetAnonymousDBData"
     ],
     "upstreamSymbols": [
       "ScTable::SetValue",
@@ -105,7 +106,8 @@
       "Maintains the original sheet-owned named page-style pointer by its style identity.",
       "Owns its single anonymous database range.",
       "Limits note range enumeration to allocated columns.",
-      "Removes the conditional format ranges in the native sheet paths when clearing cell attributes."
+      "Removes the conditional format ranges in the native sheet paths when clearing cell attributes.",
+      "Restores the sheet-local database identity or its absence while replacing the source native owned descriptor."
     ],
     "omittedResponsibilities": [
       "Task76 document/table paste orchestration,source general sparse-sheet copy,UndoToDocument/paste history and EnterBlock/UI are pending. Rich text,notes,sparklines,drawings,3D/matrix,nondefault paste and complete formatter/layout services remain outside this admitted slice."
@@ -303,6 +305,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-clear-contents.test.tsx",
           "marker": "routes context menu formatting, typed Flags and the direct Delete key"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-query-copy.test.tsx",
+          "marker": "ports Standard Filter Copy Results to the same sheet with relative formulas, patterns and Undo"
         }
       ],
       "upstream": [
@@ -485,6 +491,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/table2.cxx",
           "marker": "ScTable::DeleteSelection"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table1.cxx",
+          "marker": "ScTable::SetAnonymousDBData"
         }
       ]
     },

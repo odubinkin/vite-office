@@ -41,6 +41,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
           "marker": "filters by background color on empty cells and toggles the selected original color"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-query-copy.test.tsx",
+          "marker": "retains another sheet-local AutoFilter while copying a separate source on the same sheet"
         }
       ],
       "upstream": [
@@ -81,7 +85,8 @@
     "preservedResponsibilities": [
       "Owns native AutoFilter database discovery, header flag handling and the different clear, hide and remove commands.",
       "Reuses the original query history and database range ownership when applying an accepted Standard Filter descriptor.",
-      "Uses the original query owner for selection and cancellation of current-field color conditions and their history."
+      "Uses the original query owner for selection and cancellation of current-field color conditions and their history.",
+      "Keeps the original sheet-local AutoFilter range while using a temporary database for a separate source or destination."
     ],
     "omittedResponsibilities": [
       "Limited to in-place AutoFilter and represented checklist query values."

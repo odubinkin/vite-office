@@ -13,6 +13,12 @@ export enum ScDBRangeType {
   SheetAnonymous,
 }
 
+/** Original cursor lookup distinguishes the whole area and its top-left cell. */
+export enum ScDBDataPortion {
+  AREA,
+  TOP_LEFT,
+}
+
 /** Owns a database range, the source flags and the native query descriptor. */
 export class ScDBData {
   private readonly aUpper: string;
@@ -371,12 +377,19 @@ export class ScDBCollection {
     return null;
   }
 
-  /** Looks up the original database range containing the cursor, in native owner order. @param cursor - Document address. @returns Borrowed range or null. */
-  GetDBAtCursor(cursor: ScAddress): ScDBData | null {
-    for (const entry of this.maNamedDBs) if (entry.GetArea().Contains(cursor)) return entry;
+  /** Looks up the original database range in native owner order. @param cursor - Document address. @param portion - Whether to require the top-left cell. @returns Borrowed range or null. */
+  GetDBAtCursor(cursor: ScAddress, portion = ScDBDataPortion.AREA): ScDBData | null {
+    /** Matches the position using the requested native portion. @param entry - Database candidate. @returns Whether its area matches. */
+    function matches(entry: ScDBData): boolean {
+      const area = entry.GetArea();
+      return portion === ScDBDataPortion.TOP_LEFT
+        ? area.aStart.equals(cursor)
+        : area.Contains(cursor);
+    }
+    for (const entry of this.maNamedDBs) if (matches(entry)) return entry;
     const local = this.document.GetAnonymousDBData(cursor.Tab());
-    if (local?.GetArea().Contains(cursor)) return local;
-    for (const entry of this.maAnonDBs) if (entry.GetArea().Contains(cursor)) return entry;
+    if (local && matches(local)) return local;
+    for (const entry of this.maAnonDBs) if (matches(entry)) return entry;
     return null;
   }
 

@@ -47,13 +47,13 @@ import {
   useCalcCommandSource,
 } from "./calc-workbench-keys";
 import { useCalcDialog } from "./use-calc-dialog";
-import type { ScPrintReferenceInput } from "./ScPrintAreasDlg";
+import type { ScPrintReferenceInput, ScReferenceSelection } from "./ScPrintAreasDlg";
 import type { CalcSheetWorkflows } from "../workflows/calc-sheet-workflows";
 import { CalcFileDialog } from "./CalcFileDialog";
 import { CommandMenuBar } from "../../../framework/browser/presentation/CommandMenuBar";
 import { selectAvailableMenuItems } from "../../../framework/browser/presentation/available-menu-items";
 import { calcMenus, getCalcCommandResource } from "../../uiconfig/scalc/menubar/menubar";
-import { ScAddress, MAXTAB, type ScRange } from "../../inc/address";
+import { ScAddress, MAXTAB } from "../../inc/address";
 /** Production document/view and its shared Sfx frame. */
 export interface CalcWorkbenchProps {
   readonly sheetWorkflows: CalcSheetWorkflows;
@@ -92,7 +92,9 @@ export function CalcWorkbench({
   const labelRanges = useCalcDialog(sheetWorkflows.labelRanges.dialogs);
   const validity = useCalcDialog(sheetWorkflows.validation.dialogs);
   const validityAlert = useCalcDialog(controller.inputHandler.validityAlerts);
+  const filterDialog = useCalcDialog(sheetWorkflows.autoFilter.standard);
   const referenceDialog =
+    filterDialog ??
     printDialog ??
     condEditor ??
     nameDialog ??
@@ -101,10 +103,7 @@ export function CalcWorkbench({
     validity ??
     (databaseDialog?.request.kind === "define" ? databaseDialog : undefined);
   const printInput = useRef<ScPrintReferenceInput>(null);
-  const [referenceSelection, setReferenceSelection] = useState<{
-    owner: object;
-    range: ScRange | undefined;
-  }>();
+  const [referenceSelection, setReferenceSelection] = useState<ScReferenceSelection>();
   const referenceOpen = referenceDialog !== undefined;
   useBrowserSaveShortcut({
     isActive: true,
@@ -869,7 +868,7 @@ export function CalcWorkbench({
             }
             onInputKeyDown={inputKey}
           />
-          <div ref={tabs} hidden={!showSheetTabs} inert={referenceOpen}>
+          <div ref={tabs} hidden={!showSheetTabs} inert={referenceOpen && !filterDialog}>
             <ScTabControl
               viewData={view}
               canInsert={!doc.IsDocProtected() && doc.GetTableCount() <= MAXTAB}

@@ -7,7 +7,8 @@
     "localPath": "apps/office/src/sc/browser/presentation/ScPrintAreasDlg.tsx",
     "rationale": "Presents the three source print-range field groups, presets and modeless reference selection.",
     "responsibilities": [
-      "Presents the three source print-range field groups, presets and modeless reference selection."
+      "Presents the three source print-range field groups, presets and modeless reference selection.",
+      "Shares the original displayed worksheet range owner and geometry across modeled reference inputs."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -22,6 +23,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-print-areas.test.tsx",
           "marker": "ports the upstream Define"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScPrintAreasDlg.tsx",
+          "marker": "ScReferenceSelection"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-query-copy.test.tsx",
+          "marker": "picks a result cell on another sheet and runs with Keep filter criteria off"
         }
       ]
     }

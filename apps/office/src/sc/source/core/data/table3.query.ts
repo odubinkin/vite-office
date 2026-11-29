@@ -11,7 +11,6 @@ import { GetFilterValue, ScQueryEvaluator, ScQueryFilterSearch } from "./queryev
 export function CanQuery(query: ScQueryParam): boolean {
   return (
     query.bByRow &&
-    query.bInplace &&
     (query.eSearchType === SearchParam.SearchType.Normal ||
       query.eSearchType === SearchParam.SearchType.Regexp ||
       query.eSearchType === SearchParam.SearchType.Wildcard) &&
@@ -34,14 +33,11 @@ export function CanQuery(query: ScQueryParam): boolean {
 
 /** Applies native query visibility in contiguous runs, leaving the header outside the query. @param doc - Workbook. @param query - Accepted descriptor. @returns Whether the sheet could be filtered. */
 export function Query(doc: ScDocument, query: ScQueryParam): boolean {
-  if (!CanQuery(query)) return false;
+  if (!query.bInplace || !CanQuery(query)) return false;
   const table = doc.FetchTable(query.nTab);
   if (!table) return false;
   const first = query.nRow1 + Number(query.bHasHeader);
   const last = query.nRow2;
-  const prepared = PrepareQuery(doc, query);
-  const search = new ScQueryFilterSearch(doc, prepared);
-  const seen = query.bDuplicate ? undefined : new Set<string>();
 
   /** Writes the same filtered and hidden flags as DBShowRows. @param start - First row. @param end - Last row. @param visible - Query result. @returns Nothing. */
   function flush(start: number, end: number, visible: boolean): void {
@@ -54,22 +50,13 @@ export function Query(doc: ScDocument, query: ScQueryParam): boolean {
         ?.SetRangeDirty(new ScRange(0, start, query.nTab, doc.MaxCol(), end, query.nTab));
   }
 
-  if (!query.entries.length && !seen) flush(first, last, true);
+  if (!query.entries.length && query.bDuplicate) flush(first, last, true);
   else {
     let start = first;
     let visible = true;
+    const matches = CreateQueryPredicate(doc, query);
     for (let row = first; row <= last; row++) {
-      let result =
-        (query.bHasTotals && row === last) ||
-        ScQueryEvaluator.ValidQuery(doc, prepared, row, undefined, search);
-      if (result && seen) {
-        const values: string[] = [];
-        for (let col = query.nCol1; col <= query.nCol2; col++)
-          values.push(GetFilterValue(doc, new ScAddress(col, row, query.nTab)).text);
-        const key = values.join("\u0001");
-        result = !seen.has(key);
-        seen.add(key);
-      }
+      const result = matches(row);
       if (result === visible) continue;
       flush(start, row - 1, visible);
       start = row;
@@ -80,4 +67,29 @@ export function Query(doc: ScDocument, query: ScQueryParam): boolean {
   table.SetStreamValid(false);
   table.InvalidatePageBreaks();
   return true;
+}
+
+/** Prepares the original query predicate and duplicate state for worksheet visibility or copied output. @param doc - Workbook. @param query - Original query. @returns Sequential row evaluator. */
+export function CreateQueryPredicate(
+  doc: ScDocument,
+  query: ScQueryParam,
+): (row: number) => boolean {
+  const prepared = PrepareQuery(doc, query);
+  const search = new ScQueryFilterSearch(doc, prepared);
+  const seen = query.bDuplicate ? undefined : new Set<string>();
+  return /** Tests one row in original query order. @param row - Source row. @returns Whether retained. */ (
+    row,
+  ) => {
+    const valid =
+      (query.bHasTotals && row === query.nRow2) ||
+      ScQueryEvaluator.ValidQuery(doc, prepared, row, undefined, search);
+    if (!valid || !seen) return valid;
+    const values: string[] = [];
+    for (let col = query.nCol1; col <= query.nCol2; col++)
+      values.push(GetFilterValue(doc, new ScAddress(col, row, query.nTab)).text);
+    const key = values.join("\u0001");
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  };
 }

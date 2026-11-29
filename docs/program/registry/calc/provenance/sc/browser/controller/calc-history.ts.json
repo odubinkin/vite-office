@@ -9,7 +9,8 @@
     "responsibilities": [
       "Projects native Undo and Redo into the active browser sheet, cursor and mark state after the document action runs.",
       "Refreshes the Calc view after native database undo without restoring a synthetic cell position for the document-level action.",
-      "Refreshes the browser worksheet view for native AutoFilter and query history without moving the cursor."
+      "Refreshes the browser worksheet view for native AutoFilter and query history without moving the cursor.",
+      "Restores the source sheet or copied result selection for the native copied query action through existing browser history."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -32,6 +33,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
           "marker": "hides buttons independently of filter criteria and preserves distinct clear commands"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-query-copy.test.tsx",
+          "marker": "ports the next-sheet named destination, keeps its formatting and persists the source query"
         }
       ]
     }

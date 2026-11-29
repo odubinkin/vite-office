@@ -1,0 +1,45 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/data/table2.copydata.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/data/table2.copydata.ts",
+          "marker": "CopyData"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-query-copy.test.tsx",
+          "marker": "ports Standard Filter Copy Results to the same sheet with relative formulas, patterns and Undo"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table2.cxx",
+          "marker": "ScTable::CopyData"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sc/source/core/data/table2.cxx",
+    "upstreamSymbols": [
+      "ScTable::CopyData"
+    ],
+    "localSymbols": [
+      "CopyData"
+    ],
+    "preservedResponsibilities": [
+      "Copies each query row using original cell variants, relative formulas and canonical patterns."
+    ],
+    "omittedResponsibilities": [
+      "The represented query copying excludes automatic structural destination resizing and original drawing-layer snapshots."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/core/data/table2.copydata.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Splits the original large native translation unit by responsibility so the TypeScript implementation preserves ownership and stays within independent review and source size limits."
+    }
+  }
+}

@@ -12,7 +12,8 @@
       "Routes the active clear request to the shared Calc sheet modal host and completes the corresponding native dialog controller.",
       "Mounts the modeless Define child and Select modal at the active Calc sheet frame and reference gesture owner.",
       "Mounts the AutoFilter header prompt in the frame that hosts original Calc sheet dialogs and filters.",
-      "Mounts the modeless Standard Filter child in the existing active Calc sheet presentation host."
+      "Mounts the modeless Standard Filter child in the existing active Calc sheet presentation host.",
+      "Passes the shared browser reference selection surface to the modeless Standard Filter child."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -47,6 +48,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
           "marker": "ports Standard Filter OR criteria, native initial field, reopen and restore"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-query-copy.test.tsx",
+          "marker": "picks a result cell on another sheet and runs with Keep filter criteria off"
         }
       ]
     }

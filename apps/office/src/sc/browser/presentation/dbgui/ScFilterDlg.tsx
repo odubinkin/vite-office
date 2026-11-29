@@ -1,6 +1,9 @@
 /** @fileoverview Browser child window for the native Standard Filter editor. */
-import { useId, useLayoutEffect, useRef, useState } from "react";
+import { useId, useLayoutEffect, useRef, useState, type Ref } from "react";
 import { DialogHeader } from "../../../../framework/browser/presentation/DialogHeader";
+import type { ScRange } from "../../../inc/address";
+import type { ScPrintReferenceInput } from "../ScPrintAreasDlg";
+import { ScFilterDestination } from "./ScFilterDestination";
 import { ScQueryConnect, ScQueryOp } from "../../../inc/global";
 import {
   FILTER_EMPTY,
@@ -47,6 +50,8 @@ const input = "min-w-0 rounded border border-slate-300 bg-white px-1.5 py-1 disa
 /** Source model and child-window response handlers. */
 interface Props {
   readonly model: Model;
+  readonly referenceInput: Ref<ScPrintReferenceInput>;
+  readonly onReference: (range: ScRange | undefined) => void;
   readonly onAccept: (rows: readonly ScFilterRow[], options: ScFilterOptions) => void;
   readonly onCancel: () => void;
 }
@@ -54,8 +59,12 @@ interface Props {
 /** Mounts the original child window in the active Calc browser sheet. @param props - Active filter workflow. @returns Open dialog, when present. */
 export function ScStandardFilterDialogHost({
   workflow,
+  referenceInput,
+  onReference,
 }: {
   workflow: CalcAutoFilterWorkflow;
+  referenceInput: Ref<ScPrintReferenceInput>;
+  onReference: (owner: object, range: ScRange | undefined) => void;
 }): React.JSX.Element | null {
   const active = useCalcDialog(workflow.standard);
   if (!active) return null;
@@ -63,6 +72,12 @@ export function ScStandardFilterDialogHost({
     <ScFilterDlg
       key={active.id}
       model={active.request}
+      referenceInput={referenceInput}
+      onReference={
+        /** Sends the selected point to the shared grid reference painter. @param range - Picked point. @returns Nothing. */ (
+          range,
+        ) => onReference(active, range)
+      }
       onAccept={
         /** Replies with the original query item. @param rows - Criteria. @param options - Filter parameters. @returns Nothing. */ (
           rows,
@@ -81,12 +96,21 @@ export function ScStandardFilterDialogHost({
 }
 
 /** Projects the ordered native criteria table and its Options expander. @param props - Active dialog bindings. @returns Modeless window. */
-function ScFilterDlg({ model, onAccept, onCancel }: Props): React.JSX.Element {
+function ScFilterDlg({
+  model,
+  referenceInput,
+  onReference,
+  onAccept,
+  onCancel,
+}: Props): React.JSX.Element {
   const [rows, setRows] = useState(model.rows);
   const [options, setOptions] = useState(model.options);
+  const [picking, setPicking] = useState(false);
+  const [invalid, setInvalid] = useState(false);
   const id = useId();
   const criteria = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLFormElement>(null);
+  const optionPanel = useRef<HTMLDetailsElement>(null);
 
   useLayoutEffect(
     /** Gives the native child window focus when opened. @returns Nothing. */ () => {
@@ -114,6 +138,11 @@ function ScFilterDlg({ model, onAccept, onCancel }: Props): React.JSX.Element {
           event,
         ) => {
           event.preventDefault();
+          if (options.copy && !model.VerifyPosStr(options.destination)) {
+            if (optionPanel.current) optionPanel.current.open = true;
+            setInvalid(true);
+            return;
+          }
           onAccept(rows, options);
         }
       }
@@ -122,19 +151,25 @@ function ScFilterDlg({ model, onAccept, onCancel }: Props): React.JSX.Element {
           event,
         ) => {
           event.stopPropagation();
-          if (event.key === "Escape") onCancel();
+          if (event.key === "Escape") {
+            if (picking) setPicking(false);
+            else onCancel();
+          }
         }
       }
     >
       <DialogHeader title="Standard Filter" onClose={onCancel} />
-      <div className="grid grid-cols-[5rem_minmax(0,1fr)_minmax(0,1.15fr)_minmax(0,1.4fr)_2rem] gap-2 pb-1 font-medium">
+      <div
+        hidden={picking}
+        className="grid grid-cols-[5rem_minmax(0,1fr)_minmax(0,1.15fr)_minmax(0,1.4fr)_2rem] gap-2 pb-1 font-medium"
+      >
         <span>Operator</span>
         <span>Field name</span>
         <span>Condition</span>
         <span>Value</span>
         <span />
       </div>
-      <div ref={criteria} className="max-h-36 overflow-y-auto pr-1">
+      <div hidden={picking} ref={criteria} className="max-h-36 overflow-y-auto pr-1">
         {Array.from(
           { length: Math.max(8, rows.length) },
           /** Renders one native criterion and guards row activation in order. @param unused - Sparse index. @param index - Criterion index. @returns Criteria controls. */ (
@@ -237,7 +272,10 @@ function ScFilterDlg({ model, onAccept, onCancel }: Props): React.JSX.Element {
                     ) => {
                       setRow(
                         index,
-                        rewrite({ operation: Number(event.currentTarget.value), color: undefined }),
+                        rewrite({
+                          operation: Number(event.currentTarget.value),
+                          color: undefined,
+                        }),
                       );
                     }
                   }
@@ -345,7 +383,7 @@ function ScFilterDlg({ model, onAccept, onCancel }: Props): React.JSX.Element {
           },
         )}
       </div>
-      <details className="my-3 border-y border-slate-200 py-2">
+      <details ref={optionPanel} className="my-3 border-y border-slate-200 py-2">
         <summary className="cursor-pointer">Options</summary>
         <div className="mt-2 grid grid-cols-2 gap-2">
           {fields.map(
@@ -368,15 +406,23 @@ function ScFilterDlg({ model, onAccept, onCancel }: Props): React.JSX.Element {
               </label>
             ),
           )}
-          <label className="flex items-center gap-2">
-            <input type="checkbox" disabled />
-            Copy results to:
-          </label>
-          <label className="flex items-center gap-2">
-            <input type="checkbox" disabled checked readOnly />
-            Keep filter criteria
-          </label>
-          <input aria-label="Copy results to" className={input} disabled />
+          <ScFilterDestination
+            model={model}
+            options={options}
+            invalid={invalid}
+            picking={picking}
+            referenceInput={referenceInput}
+            onReference={onReference}
+            onPick={setPicking}
+            onChange={
+              /** Stores destination changes and clears the corresponding validation message. @param next - Edited query options. @returns Nothing. */ (
+                next,
+              ) => {
+                setInvalid(false);
+                setOptions(next);
+              }
+            }
+          />
           {model.areaLabel && <div>Data range {model.areaLabel}</div>}
         </div>
       </details>

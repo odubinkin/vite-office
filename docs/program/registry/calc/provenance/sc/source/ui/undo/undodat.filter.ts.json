@@ -21,6 +21,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
           "marker": "applies an anonymous Standard Filter header and the Does not end with condition independently"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undodat.filter.ts",
+          "marker": "GetDatabase"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-query-copy.test.tsx",
+          "marker": "retains another sheet-local AutoFilter while copying a separate source on the same sheet"
         }
       ],
       "upstream": [
@@ -47,11 +55,13 @@
     ],
     "localSymbols": [
       "ScUndoAutoFilter",
-      "ScUndoQuery"
+      "ScUndoQuery",
+      "GetDatabase"
     ],
     "preservedResponsibilities": [
       "Restores worksheet filter header flags, row visibility and query parameters with native AutoFilter and query history actions.",
-      "Restores the previous header option alongside row visibility and filter parameters when applying a Standard Filter query."
+      "Restores the previous header option alongside row visibility and filter parameters when applying a Standard Filter query.",
+      "Resolves the original in-place database descriptor following temporary query range and collection replacement."
     ],
     "omittedResponsibilities": [
       "Limited to in-place AutoFilter and represented checklist query values."

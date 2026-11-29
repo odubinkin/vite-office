@@ -29,6 +29,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
           "marker": "groups date-only leaves by year and month and searches the native localized labels"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table3.query.ts",
+          "marker": "CreateQueryPredicate"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-query-copy.test.tsx",
+          "marker": "ports Standard Filter Copy Results to the same sheet with relative formulas, patterns and Undo"
         }
       ],
       "upstream": [
@@ -50,13 +58,15 @@
     ],
     "localSymbols": [
       "Query",
-      "CanQuery"
+      "CanQuery",
+      "CreateQueryPredicate"
     ],
     "preservedResponsibilities": [
       "Evaluates in-place query conditions against worksheet rows and updates row visibility and filtered state in consecutive spans.",
       "Runs the represented regular expression, normal and wildcard descriptors over compressed worksheet visibility spans.",
       "Prepares ranked thresholds and admits stored typed font and fill criteria for compressed in-place worksheet queries.",
-      "Admits original typed day operands in existing in-place worksheet query execution without changing persisted descriptors."
+      "Admits original typed day operands in existing in-place worksheet query execution without changing persisted descriptors.",
+      "Shares native query evaluation and duplicate state across in-place row visibility and copied query results."
     ],
     "omittedResponsibilities": [
       "Limited to in-place AutoFilter and represented checklist query values."

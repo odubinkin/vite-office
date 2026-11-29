@@ -4,6 +4,7 @@ import { SfxDialogController } from "../../../sfx2/source/dialog/basedlgs";
 import type { SfxSlotDefinition } from "../../../sfx2/source/control/msg";
 import { ScAddress } from "../../inc/address";
 import { ScInputMode, ScQueryOp } from "../../inc/global";
+import { QueryOperation } from "../../source/ui/operation/QueryOperation";
 import { ScFilterDlg } from "../../source/ui/dbgui/filtdlg";
 import {
   isQueryColorItem,
@@ -161,8 +162,16 @@ export class CalcAutoFilterWorkflow {
     )
       return true;
     if (data.CurrentTabForData() !== query.nTab) view.SetTabNo(query.nTab);
-    const database = AdoptFilterRange(doc, range, query.bHasHeader);
-    if (!ApplyQueryParam(controller.shell, database, response.result)) return false;
+    const copy = response.result.bInplace
+      ? undefined
+      : new QueryOperation(controller.shell, response.result);
+    if (copy && !copy.CanCopy()) return false;
+    const database = AdoptFilterRange(doc, range, query.bHasHeader, true);
+    if (copy) {
+      const output = copy.Run(database);
+      view.MarkRange(output, false);
+      view.SetCursor(output.aStart.Col(), output.aStart.Row());
+    } else if (!ApplyQueryParam(controller.shell, database, response.result)) return false;
     controller.SyncSheetView();
     return true;
   }

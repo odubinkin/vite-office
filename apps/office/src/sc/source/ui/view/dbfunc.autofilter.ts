@@ -232,7 +232,7 @@ export function ApplyQueryParam(
   database: ScDBData,
   query: ScQueryParam,
 ): boolean {
-  if (!CanQuery(query)) return false;
+  if (!query.bInplace || !CanQuery(query)) return false;
   const action = new ScUndoQuery(shell.GetDocument(), database, query);
   action.RedoWithContext(shell);
   shell.GetUndoManager().AddUndoAction(action);
@@ -240,16 +240,22 @@ export function ApplyQueryParam(
   return true;
 }
 
-/** Adopts a discovered database range, replacing an older anonymous owner when necessary. @param doc - Workbook. @param range - Resolved range. @param header - Initial header flag. @returns Database descriptor. */
+/** Adopts a discovered database range, replacing an older anonymous owner when necessary. @param doc - Workbook. @param range - Resolved range. @param header - Initial header flag. @param retainAutoFilter - Uses an anonymous temporary owner outside an existing AutoFilter range. @returns Database descriptor. */
 export function AdoptFilterRange(
   doc: ScDocument,
   range: ScAutoFilterRange,
   header: boolean,
+  retainAutoFilter = false,
 ): ScDBData {
   const tab = range.area.aStart.Tab();
   let database = range.database;
   if (!database) {
     const previous = doc.GetAnonymousDBData(tab);
+    if (retainAutoFilter && previous?.HasAutoFilter()) {
+      const temporary = new ScDBData(STR_DB_LOCAL_NONAME, range.area, true, header);
+      doc.GetDBCollection().getAnonDBs().insert(temporary);
+      return temporary;
+    }
     if (previous) {
       const old = previous.GetArea();
       doc.RemoveFlagsTab(

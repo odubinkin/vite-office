@@ -12,12 +12,19 @@ import { ScSimpleUndo } from "./undobase";
 /** Finds a history action's current database owner after collection replacement. @param doc - Live document. @param area - Original range. @param name - Stored database name. @returns Current definition. */
 function GetDatabase(doc: ScDocument, area: ScRange, name: string): ScDBData | null {
   const { aStart, aEnd } = area;
-  return name === STR_DB_LOCAL_NONAME
-    ? doc.GetAnonymousDBData(aStart.Tab())
-    : (doc.GetDBCollection().getNamedDBs().findByUpperName(name.toUpperCase()) ??
-        doc
-          .GetDBCollection()
-          .GetDBAtArea(aStart.Tab(), aStart.Col(), aStart.Row(), aEnd.Col(), aEnd.Row()));
+  const collection = doc.GetDBCollection();
+  const atArea = collection.GetDBAtArea(
+    aStart.Tab(),
+    aStart.Col(),
+    aStart.Row(),
+    aEnd.Col(),
+    aEnd.Row(),
+  );
+  if (name === STR_DB_LOCAL_NONAME) {
+    const local = doc.GetAnonymousDBData(aStart.Tab());
+    return local?.GetArea().equals(area) ? local : (atArea ?? local);
+  }
+  return collection.getNamedDBs().findByUpperName(name.toUpperCase()) ?? atArea;
 }
 
 /** Replays the native AutoFilter flag and header cell attributes. */

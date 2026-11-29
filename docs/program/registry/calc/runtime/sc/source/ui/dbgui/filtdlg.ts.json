@@ -10,7 +10,8 @@
     "capabilityIds": [
       "CAP-79413b8c-a128-4ff8-a202-6f934f24c3d7",
       "CAP-60c91580-a035-474f-817a-9d1970b8f2de",
-      "CAP-28c658e1-040a-4446-9fa7-95f542324040"
+      "CAP-28c658e1-040a-4446-9fa7-95f542324040",
+      "CAP-58495395-9b67-4736-8662-ea348a76560f"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -19,7 +20,8 @@
       "divergenceClass": "B",
       "evidence": [
         "apps/office/src/sc/source/ui/dbgui/filtdlg.ts",
-        "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-query-copy.test.tsx"
       ],
       "justification": "Holds the native ordered condition draft and filter options, resolves formatted field members and builds an independent native query parameter.",
       "knownViolations": [],
@@ -28,7 +30,9 @@
         "GetOutputItem",
         "UpdateValueList",
         "UpdateColorList",
-        "GetFilterColorType"
+        "GetFilterColorType",
+        "VerifyPosStr",
+        "FormatDestination"
       ],
       "sourceResponsibility": "divergent",
       "upstreamFile": "sc/source/ui/dbgui/filtdlg.cxx",
@@ -36,7 +40,8 @@
         "ScFilterDlg::GetOutputItem",
         "ScFilterDlg::UpdateValueList",
         "ScFilterDlg::Init",
-        "ScFilterDlg::UpdateColorList"
+        "ScFilterDlg::UpdateColorList",
+        "ScFilterDlg::SetReference"
       ]
     }
   }

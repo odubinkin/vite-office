@@ -1,0 +1,50 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/operation/QueryOperation.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/operation/QueryOperation.ts",
+          "marker": "QueryOperation"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/operation/QueryOperation.ts",
+          "marker": "Copy"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/operation/QueryOperation.ts",
+          "marker": "CanCopy"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-query-copy.test.tsx",
+          "marker": "ports the next-sheet named destination, keeps its formatting and persists the source query"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/operation/QueryOperation.cxx",
+          "marker": "QueryOperation::runImplementation"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sc/source/ui/operation/QueryOperation.cxx",
+    "upstreamSymbols": [
+      "QueryOperation::runImplementation"
+    ],
+    "localSymbols": [
+      "QueryOperation",
+      "Copy",
+      "CanCopy"
+    ],
+    "preservedResponsibilities": [
+      "Orchestrates an existing workbook query and its editable fixed destination, including descriptor persistence and inherited target patterns."
+    ],
+    "omittedResponsibilities": [
+      "The represented query copying excludes automatic structural destination resizing and original drawing-layer snapshots."
+    ]
+  }
+}

@@ -239,7 +239,7 @@ export class ScDocument {
     return this.FetchTable(tab)?.GetAnonymousDBData() ?? null;
   }
   /** Transfers the anonymous range to its native sheet owner. @param tab - Sheet index. @param data - Database range. @returns Nothing. */
-  SetAnonymousDBData(tab: number, data: ScDBData): void {
+  SetAnonymousDBData(tab: number, data: ScDBData | null): void {
     this.FetchTable(tab)?.SetAnonymousDBData(data);
   }
   /** Original exact block lookup with local scope precedence. */

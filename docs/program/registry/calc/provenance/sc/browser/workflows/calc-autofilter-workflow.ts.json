@@ -37,6 +37,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
           "marker": "groups date-only leaves by year and month and searches the native localized labels"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-query-copy.test.tsx",
+          "marker": "picks a result cell on another sheet and runs with Keep filter criteria off"
         }
       ]
     },
@@ -46,7 +50,8 @@
       "Registers the original filter slots with the browser frame and guards deferred confirmation against document or view changes.",
       "Connects native standard filter slot, database selection, sheet restoration and asynchronous filter child reply to the browser command surface.",
       "Connects the original color, Top 10 and Bottom 10 menu actions to the live worksheet database and dialog responses.",
-      "Accepts original typed date leaves from the browser checklist and routes native date predicates through worksheet query and history."
+      "Accepts original typed date leaves from the browser checklist and routes native date predicates through worksheet query and history.",
+      "Routes native modeless reply, source sheet restoration, destination planning and result selection through the Calc browser frame."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

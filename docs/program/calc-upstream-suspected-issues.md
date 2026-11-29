@@ -8807,3 +8807,24 @@ preserves the dialog conversion. The AutoFilter color menu passes the original
 color value directly.
 [Standard Filter color handlers](../../vendor/libreoffice-reference/sc/source/ui/dbgui/filtdlg.cxx)
 [RGB conversion](../../vendor/libreoffice-reference/tools/source/generic/color.cxx)
+
+## CALC-917: Standard Filter validates a range destination and then parses it as one cell
+
+The Standard Filter dialog validates the text before the first colon when a
+copy destination includes a range. When constructing its query item, it parses
+the complete text as an address and falls back to in-place filtering when that
+parse fails. The reference picker supplies a single cell, so it avoids this
+mismatch. Calc preserves the address handling.
+[Destination validation](../../vendor/libreoffice-reference/sc/source/ui/dbgui/foptmgr.cxx)
+[Standard Filter query output](../../vendor/libreoffice-reference/sc/source/ui/dbgui/filtdlg.cxx)
+
+## CALC-918: Copying filter results to the source origin bypasses the destination cell snapshot
+
+When the copy destination is the first source cell, QueryOperation treats the
+undo capture as an in-place query. The query descriptor still requests source
+row copying, and ScUndoQuery uses that descriptor when deciding whether to
+clear and restore destination cells. This can leave the undo action without
+the original cell contents for a same-origin copy. Calc retains the snapshot
+rule for this case.
+[Query operation capture](../../vendor/libreoffice-reference/sc/source/ui/operation/QueryOperation.cxx)
+[Query undo](../../vendor/libreoffice-reference/sc/source/ui/undo/undodat.cxx)

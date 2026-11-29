@@ -39,7 +39,8 @@
       "Binds the audited pointer route and active frame to the shared sheet grid and context popup.",
       "Routes pinned Delete and Backspace accelerators through native dispatch and gives focus and input ownership to the active Calc modal.",
       "Routes sheet reference picking to the database definition dialog and shared focus restoration to the selection modal.",
-      "Shares the sheet dialog host, modal keyboard routing and worksheet grid with the AutoFilter browser workflow."
+      "Shares the sheet dialog host, modal keyboard routing and worksheet grid with the AutoFilter browser workflow.",
+      "Coordinates the active reference selection owner and enables sheet switching for Standard Filter destinations."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -114,6 +115,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
           "marker": "keeps the native non-Yes header outcome on an all-text range"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-query-copy.test.tsx",
+          "marker": "picks a result cell on another sheet and runs with Keep filter criteria off"
         }
       ]
     }

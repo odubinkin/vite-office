@@ -25,6 +25,12 @@ export interface ScPrintReferenceInput {
   End(): void;
 }
 
+/** Reference range displayed by the grid for an active modeless dialog. */
+export interface ScReferenceSelection {
+  readonly owner: object;
+  readonly range: ScRange | undefined;
+}
+
 /** Original dialog model and its reference selection callbacks. */
 interface PrintAreasDialogProps {
   readonly model: PrintAreasModel;

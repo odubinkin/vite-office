@@ -10,7 +10,8 @@
     "capabilityIds": [
       "CAP-52bb76b0-ff2d-4a8c-86df-79f033c21d86",
       "CAP-5912e34e-3c31-4e59-97ac-8be9d7cf0d56",
-      "CAP-9771b324-e4ec-4662-a937-6951667be7e4"
+      "CAP-9771b324-e4ec-4662-a937-6951667be7e4",
+      "CAP-58495395-9b67-4736-8662-ea348a76560f"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -23,7 +24,8 @@
         "ScDBCollection",
         "NamedDBs",
         "GetDBAtCursor",
-        "GetDBNearCursor"
+        "GetDBNearCursor",
+        "ScDBDataPortion"
       ],
       "upstreamFile": "sc/source/core/tool/dbdata.cxx",
       "upstreamSymbols": [
@@ -43,7 +45,8 @@
         "vendor/libreoffice-reference/sc/source/core/tool/dbdata.cxx",
         "apps/office/src/sc/source/filter/xml/ods-database-descriptors.test.ts",
         "apps/office/src/sc/browser/presentation/calc-database-range.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-query-copy.test.tsx"
       ],
       "knownViolations": [],
       "justification": "Owns the database area, native flags and query, preserving separate named and anonymous storage and the name index counter. Reference updates, table column listeners, database source refresh and database formula evaluation remain unported. Owns the native sort and subtotal descriptors using the existing range coordinates and exact area lookup precedence."
