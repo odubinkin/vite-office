@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "task_id": "202611290735-0ST2HW",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-11-29T07:41:47.861Z",
+  "verdict": "pass",
+  "summary": "Interactive insertion transfers supported Writer selections and follows the pinned draw geometry and undo contract.",
+  "evaluated_sha": "858496ea4000ff61f8d3ceca0243cf9dc21bef12",
+  "blueprint_digest": "5ecb8a9be3d7b67ea0ff3dc95983ce875e585cd3d7a2fd5c81f65958f87d2263",
+  "findings": [
+    "Final Chromium verifies the actual Insert command, a stable source paragraph after transfer, one Undo/Redo, centered orthogonal preview and commit, and standard modifier dimensions."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202611290735-0ST2HW/README.md"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Multi-paragraph and multi-range moves, partial tables, anchored objects and full layout fallback remain outside the current native range or placement contract."
+  ]
+}
