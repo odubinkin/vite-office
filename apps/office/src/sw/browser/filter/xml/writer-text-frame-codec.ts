@@ -2,6 +2,7 @@
 import { RndStdIds } from "../../../../svx/inc/swframetypes";
 import { SfxItemSet } from "../../../../svl/source/items/itemset";
 import type { SfxPoolItemSnapshot } from "../../../../svl/source/items/poolitem";
+import { SwPoolFormatId } from "../../../inc/poolfmt";
 import { SwFormatAnchor } from "../../../inc/fmtanchr";
 import { CH_TXTATR_BREAKWORD, RES_ANCHOR, RES_CNTNT } from "../../../inc/hintids";
 import { SetAttrMode } from "../../../inc/swtypes";
@@ -14,7 +15,7 @@ import { MakeFlySection } from "../../../source/core/doc/doclay";
 import { SwStartNode } from "../../../source/core/docnode/node";
 import { aNoTextNodeSetRange } from "../../../source/core/docnode/ndnotxt";
 import type { SwGrfNode } from "../../../source/core/graphic/ndgrf";
-import { SwFlyFrameFormat } from "../../../source/core/layout/atrfrm";
+import { SwFlyFrameFormat, type SwFrameFormat } from "../../../source/core/layout/atrfrm";
 import type { SwTextNode } from "../../../source/core/txtnode/ndtxt";
 import {
   decodeSectionBlocks,
@@ -45,6 +46,7 @@ type WriterFrameAnchorRecord =
 /** Native shared fly format with its actual attachment. */
 interface WriterFlyFrameFormatRecord {
   readonly name: string;
+  readonly parentStyle?: string;
   readonly anchor: WriterFrameAnchorRecord;
   readonly items: readonly SfxPoolItemSnapshot[];
 }
@@ -83,8 +85,12 @@ export function* encodeTextFrames(
     for (const item of format.GetAttrSet().entries())
       if (item.Which() !== RES_ANCHOR && item.Which() !== RES_CNTNT)
         items.push(encodeSfxPoolItem(item));
+    const parent = format.DerivedFrom();
     const formatRecord = {
       name: format.GetName(),
+      ...(parent && parent !== document.GetDfltFrameFormat()
+        ? { parentStyle: parent.GetName() }
+        : {}),
       anchor,
       items,
     };
@@ -185,6 +191,7 @@ export function* decodeTextFrames(
       typeof record !== "object" ||
       record === null ||
       typeof record.name !== "string" ||
+      (record.parentStyle !== undefined && typeof record.parentStyle !== "string") ||
       !record.anchor ||
       !Array.isArray(record.items) ||
       ("graphic" in record
@@ -219,6 +226,11 @@ export function* decodeTextFrames(
         "graphic" in record
           ? insertGraphic(document, position, set, record.graphic, mode)
           : MakeFlySection(document, type, position, set, mode);
+      if (record.parentStyle !== undefined) {
+        const parent = document.FindFrameFormatByName(record.parentStyle);
+        if (!parent) throw new Error("Stored Writer frame style parent is missing.");
+        format.SetDerivedFrom(parent);
+      }
       format.SetFormatName(record.name);
       const content = format.GetContent().GetContentIdx()?.GetNode();
       if (!(content instanceof SwStartNode)) throw new Error("assert(Writer text-frame section)");
@@ -343,5 +355,92 @@ function insertGraphic(
   } finally {
     selection.Dispose();
     attributes.Dispose();
+  }
+}
+
+/** Named frame style record independent of live fly selection or anchor positions. */
+export interface WriterFrameStyleRecord {
+  readonly name: string;
+  readonly parent?: string;
+  readonly poolId: number;
+  readonly anchorType?: RndStdIds;
+  readonly items: readonly SfxPoolItemSnapshot[];
+}
+
+/** Encodes registered native named frame styles before their fly clients. @param document - Native document. @returns Cloneable style graph. */
+export function encodeFrameStyles(document: SwDoc): WriterFrameStyleRecord[] {
+  const root = document.GetDfltFrameFormat();
+  const styles: WriterFrameStyleRecord[] = [];
+  for (const format of document.GetFrameFormats()) {
+    if (format === root || format.IsAuto()) continue;
+    const parent = format.DerivedFrom();
+    const items = [];
+    for (const item of format.GetAttrSet().entries())
+      if (item.Which() !== RES_ANCHOR && item.Which() !== RES_CNTNT)
+        items.push(encodeSfxPoolItem(item));
+    const anchor = format.GetAttrSet().GetItemIfSet(RES_ANCHOR, false);
+    styles.push({
+      name: format.GetName(),
+      ...(parent && parent !== root ? { parent: parent.GetName() } : {}),
+      poolId: format.GetPoolFormatId(),
+      ...(anchor instanceof SwFormatAnchor ? { anchorType: anchor.GetAnchorId() } : {}),
+      items,
+    });
+  }
+  return styles;
+}
+
+/** Installs the ordinary named styles and resolves their inherited items before any flies are restored. @param document - Native document. @param records - Optional named styles from the Worker. @returns Nothing. */
+export function decodeFrameStyles(
+  document: SwDoc,
+  records: readonly WriterFrameStyleRecord[] | undefined,
+): void {
+  if (records === undefined) return;
+  if (!Array.isArray(records)) throw new Error("Stored Writer frame styles are invalid.");
+  const manager = document.getIDocumentStylePoolAccess();
+  const root = document.GetDfltFrameFormat();
+  const formats = new Map<string, SwFrameFormat>();
+  for (const record of records as readonly WriterFrameStyleRecord[]) {
+    if (
+      typeof record?.name !== "string" ||
+      !record.name ||
+      record.name === root.GetName() ||
+      formats.has(record.name) ||
+      !Array.isArray(record.items) ||
+      !Number.isInteger(record.poolId) ||
+      record.poolId < 0 ||
+      record.poolId > 65535 ||
+      (record.parent !== undefined && typeof record.parent !== "string") ||
+      (record.anchorType !== undefined &&
+        !isTextFlyAnchor(record.anchorType) &&
+        record.anchorType !== RndStdIds.FLY_AT_FLY &&
+        record.anchorType !== RndStdIds.FLY_AT_PAGE)
+    )
+      throw new Error("Stored Writer frame style is invalid.");
+    const builtin =
+      record.poolId >= SwPoolFormatId.FRM_BEGIN && record.poolId < SwPoolFormatId.FRM_END;
+    const format = builtin
+      ? manager.GetFrameFormatFromPool(record.poolId)
+      : manager.MakeFrameFormat(record.name, root);
+    if (!format || (builtin && formats.has(format.GetName())))
+      throw new Error("Stored Writer frame style identity is invalid.");
+    format.SetFormatName(record.name);
+    format.SetPoolFormatId(record.poolId);
+    formats.set(record.name, format);
+  }
+  for (const record of records as readonly WriterFrameStyleRecord[]) {
+    const format = formats.get(record.name);
+    const parent = record.parent === undefined ? root : formats.get(record.parent);
+    if (!format || !parent || (format.DerivedFrom() !== parent && !format.SetDerivedFrom(parent)))
+      throw new Error("Stored Writer frame style hierarchy is invalid.");
+    const items = new SfxItemSet(document.GetAttrPool(), aFrameFormatSetRange);
+    try {
+      decodeFlyItems(items, record.items);
+      if (record.anchorType !== undefined) items.Put(new SwFormatAnchor(record.anchorType), true);
+      for (const item of [...format.GetAttrSet().entries()]) format.ResetFormatAttr(item.Which());
+      format.SetFormatAttrSet(items);
+    } finally {
+      items.Dispose();
+    }
   }
 }

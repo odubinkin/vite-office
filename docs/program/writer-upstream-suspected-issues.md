@@ -6773,3 +6773,17 @@ original name-based lookup. A compiled native differential remains unverified.
 - [Original fly-name update](../../vendor/libreoffice-reference/sw/source/core/doc/doclay.cxx#L1433)
 - [Original format lookup during Undo](../../vendor/libreoffice-reference/sw/source/core/undo/unattr.cxx#L263)
 - [Portable frame Options regression](../../apps/office/src/sw/source/uibase/shells/native-frame-properties-dialog.test.ts)
+
+### WRITER-803 — Redo can clear frame orientation that the original style application retained
+
+`SwFEShell::SetFrameFormat` forwards the keep-orientation option to
+`SwDoc::SetFrameFormatToFly`. Undo records the previous orientation and
+restores it. Both `SwUndoSetFlyFormat::RedoImpl` branches reapply the style
+without forwarding the original option. The default is false, so a replay
+after an application made with keep-orientation enabled can clear direct
+orientation. The Writer port keeps the same replay contract. The ordinary
+Styles sidebar uses the default option for its initial application as well.
+
+- [Original style application and orientation reset](../../vendor/libreoffice-reference/sw/source/core/doc/docfly.cxx#L643)
+- [Original redo calls](../../vendor/libreoffice-reference/sw/source/core/undo/undobj1.cxx#L624)
+- [Original false default](../../vendor/libreoffice-reference/sw/inc/doc.hxx#L659)

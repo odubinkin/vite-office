@@ -6,11 +6,9 @@ import { useBrowserSaveShortcut } from "../../../framework/browser/presentation/
 import { SwFormatVertOrient } from "../../inc/fmtornt";
 import { importBoxProperties } from "../../source/filter/xml/xmlimpit";
 import { RES_BOX } from "../../inc/hintids";
-
 import { SwInsertTableFlags } from "../../inc/itabenum";
 /* eslint-disable react-refresh/only-export-components -- Pure presentation helpers are exported for focused behavior verification. */
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-
 import { WriterCommandToolbar } from "./WriterCommandToolbar";
 import { WriterTableObjectBar } from "./WriterTableObjectBar";
 import { WriterFormattingToolbar } from "./WriterFormattingToolbar";
@@ -40,6 +38,7 @@ import {
   resolveSwListFirstLineIndent,
 } from "../../source/core/txtnode/ndtxt-list-indent";
 import { WriterPropertiesPanel } from "./WriterPropertiesPanel";
+import { WriterFrameStylesPanel } from "./WriterFrameStylesPanel";
 import { WriterNavigator } from "./WriterNavigator";
 import { useWriterSearchCursorReveal } from "./writer-cursor-reveal";
 import {
@@ -80,7 +79,6 @@ import { SwLineNumberInfo } from "../../inc/lineinfo";
 import { createSfxShell } from "../../../sfx2/source/control/shell";
 import { createWriterInterface } from "../../sdi/swriter";
 import { getUniqueWriterTitle, overwriteBrowserWriterDocument } from "../workflows/writer-odt-io";
-
 /** Manual title edit paused on an occupied browser title. */
 interface WriterRenameCollision {
   readonly conflicting: BrowserDocumentSummary;
@@ -686,6 +684,13 @@ export function WriterWorkbench({
           />
         }
         onDocumentTitleChange={handleDocumentTitleChange}
+        stylesSidebar={
+          <WriterFrameStylesPanel
+            objectShell={view.GetDocShell()}
+            commandSource={commandSource}
+            focusDocument={focusDocument}
+          />
+        }
         propertiesSidebar={
           <WriterPropertiesPanel
             objectShell={view.GetDocShell()}

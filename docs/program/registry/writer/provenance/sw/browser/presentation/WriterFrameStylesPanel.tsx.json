@@ -1,0 +1,43 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "status": "local-only",
+    "localPath": "apps/office/src/sw/browser/presentation/WriterFrameStylesPanel.tsx",
+    "rationale": "Projects the native Styles Sidebar frame family, current FrameStyle state and StyleApply activation through a browser list control.",
+    "responsibilities": [
+      "Projects the native Styles Sidebar frame family, current FrameStyle state and StyleApply activation through a browser list control."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Projects the native Styles Sidebar frame family, current FrameStyle state and StyleApply activation through a browser list control."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterFrameStylesPanel.tsx",
+          "marker": "WriterFrameStylesPanel"
+        },
+        {
+          "path": "apps/office/e2e/writer-frame-properties.spec.ts",
+          "marker": "Writer applies a named frame style from the Styles deck"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/officecfg/registry/data/org/openoffice/Office/UI/Sidebar.xcu",
+          "marker": "StyleListDeck"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sfx2/uiconfig/ui/templatepanel.ui",
+          "marker": "id=\"flatview\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/app/docst.cxx",
+          "marker": "case SID_STYLE_FAMILY3"
+        }
+      ]
+    }
+  }
+}

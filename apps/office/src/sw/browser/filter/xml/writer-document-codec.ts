@@ -114,8 +114,11 @@ import {
 } from "./writer-document-content-codec";
 import {
   encodeTextFrames,
+  encodeFrameStyles,
+  decodeFrameStyles,
   decodeTextFrames,
   type WriterTextFrameRecord,
+  type WriterFrameStyleRecord,
 } from "./writer-text-frame-codec";
 import type { WriterPageDescriptorValue } from "../../../source/core/layout/pagedesc";
 import {
@@ -189,6 +192,7 @@ export interface WriterDocumentRecord {
   readonly bodyOrder?: readonly ("text" | "table")[];
   readonly bodyBlocks?: readonly WriterSectionBlock[];
   readonly tables?: readonly WriterTableRecord[];
+  readonly frameStyles?: readonly WriterFrameStyleRecord[];
   readonly textFrames?: readonly WriterTextFrameRecord[];
   readonly annotations?: readonly WriterAnnotationRecord[];
   readonly bookmarks?: readonly Readonly<{
@@ -261,6 +265,7 @@ export function* encodeWriterDocumentSteps(document: SwDoc): Generator<void, Wri
   const textOwners = sectionTextNodes(document.nodes.getBodyContent());
   const pageStories = yield* encodePageStories(document, textOwners);
   const redlineSections = yield* encodeRedlineSections(document, textOwners);
+  const frameStyles = encodeFrameStyles(document);
   const textFrames = yield* encodeTextFrames(document, textOwners);
   const redlines = encodeRedlines(document, textOwners, redlineSections);
   const annotations = encodeAnnotations(document, textOwners);
@@ -297,6 +302,7 @@ export function* encodeWriterDocumentSteps(document: SwDoc): Generator<void, Wri
     ...(pairKerningDefault ? { pairKerningDefault: encodeSfxPoolItem(pairKerningDefault) } : {}),
     ...(tabStopDefault ? { tabStopDefault: encodeSfxPoolItem(tabStopDefault) } : {}),
     ...(hyphenationDefault ? { hyphenationDefault: encodeSfxPoolItem(hyphenationDefault) } : {}),
+    ...(frameStyles.length ? { frameStyles } : {}),
     ...(textFrames.length ? { textFrames } : {}),
     ...(annotations.length ? { annotations } : {}),
     ...(pageStories === undefined ? {} : { pageStories }),
@@ -881,6 +887,7 @@ export function* decodeWriterDocumentSteps(
     const textOwners = sectionTextNodes(document.nodes.getBodyContent());
     yield* decodePageStories(document, record.pageStories, textOwners);
     const redlineSections = yield* decodeRedlineSections(document, textOwners, record.redlines);
+    decodeFrameStyles(document, record.frameStyles);
     yield* decodeTextFrames(document, record.textFrames, textOwners);
     restoreRedlines(document, textOwners, redlineSections, record.redlines);
     restoreAnnotations(document, textOwners, record.annotations);

@@ -16,6 +16,7 @@ import {
   createWriterDocStyleInterface,
   execStyleSheet,
   findParagraphStyle,
+  findFrameStyle,
   updateStyle,
   makeByExample,
 } from "./docst";
@@ -239,11 +240,23 @@ export class SwDocShell extends SfxObjectShell {
     return execStyleSheet(this, request);
   }
 
-  /** Applies an existing or supported pool paragraph style and returns the native family even for no-op application. @param name - Exact display name. @param family - Native style family. @param modifier - Native request key mask, initially zero. @returns Para2 on success, None0 when unsupported or missing. */
+  /** Applies an existing or supported paragraph or frame style and returns the native family even for no-op application. @param name - Exact display name. @param family - Native style family. @param modifier - Native request key mask, initially zero. @returns Applied family or None when unsupported or missing. */
   public ApplyStyles(name: string, family: number, modifier = 0): number {
-    if (family !== 2) return 0;
     const shell = this.GetWrtShell();
     if (shell === undefined) return 0;
+    if (family === 4) {
+      const match = findFrameStyle(this.document, name);
+      if (match === undefined) return 0;
+      if (shell.GetSelectedFlyFrame() && !shell.GetViewOptions().IsReadonly()) {
+        const style =
+          typeof match === "number"
+            ? this.document.getIDocumentStylePoolAccess().GetFrameFormatFromPool(match)
+            : match;
+        if (style) shell.SetFrameFormat(style);
+      }
+      return family;
+    }
+    if (family !== 2) return 0;
     const style = findParagraphStyle(this.document, name);
     if (style === undefined) return 0;
     shell.SetParagraphStyle(style, (modifier & KEY_MOD1) !== 0);

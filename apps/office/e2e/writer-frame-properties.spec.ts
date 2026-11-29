@@ -523,3 +523,35 @@ test("Writer Options aligns frame text, controls print visibility and renames th
   await dialog.getByRole("button", { name: "OK", exact: true }).click();
   await expect(frame).toHaveAttribute("data-writer-fly-frame", "Edited frame");
 });
+
+test("Writer applies a named frame style from the Styles deck", /** Exercises the native frame style list, visible layout and Undo. @param fixtures - Browser fixtures. @param fixtures.page - Chromium editor. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/writer");
+  await openInsertFrame(page);
+  await page
+    .getByRole("dialog", { name: "Frame", exact: true })
+    .getByRole("button", { name: "OK", exact: true })
+    .click();
+  const frame = page.locator("[data-writer-fly-frame]");
+  await expect(frame).toHaveAttribute("data-writer-object-selected", "");
+  const rail = page.getByRole("toolbar", { name: "Sidebar deck selection" });
+  await rail.getByRole("button", { name: "Styles", exact: true }).click();
+  const sidebar = page.getByRole("complementary", { name: "Writer styles sidebar" });
+  const styles = sidebar.getByRole("listbox", { name: "Frame Styles" });
+  await expect(styles).toHaveValue("Frame");
+  /** Reads the painted frame width for the currently applied style. @returns Width in pixels. */
+  async function frameWidth(): Promise<number> {
+    return (await frame.boundingBox())?.width ?? 0;
+  }
+  const before = await frameWidth();
+  await styles.getByRole("option", { name: "Marginalia", exact: true }).dblclick();
+  await expect(styles).toHaveValue("Marginalia");
+  await expect.poll(frameWidth).toBeGreaterThan(before + 30);
+  const toolbar = page.getByRole("toolbar", { name: "Writer standard toolbar" });
+  await toolbar.getByRole("button", { name: "Undo", exact: true }).click();
+  await expect(styles).toHaveValue("Frame");
+  await expect.poll(frameWidth).toBeCloseTo(before, 0);
+  await toolbar.getByRole("button", { name: "Redo", exact: true }).click();
+  await expect(styles).toHaveValue("Marginalia");
+});

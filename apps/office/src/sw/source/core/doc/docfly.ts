@@ -1,11 +1,24 @@
 /** @fileoverview Enumerates the original connected text and graphic fly formats from docfly.cxx. */
-import type { SfxItemSet } from "../../../../svl/source/items/itemset";
+import { SfxItemSet } from "../../../../svl/source/items/itemset";
 import { ApplyFlyFrameAnchor } from "./docfly-anchor";
 import { SwFormatAnchor } from "../../../inc/fmtanchr";
-import { RES_ANCHOR } from "../../../inc/hintids";
+import {
+  RES_ANCHOR,
+  RES_BACKGROUND,
+  RES_COL,
+  RES_EDIT_IN_READONLY,
+  RES_FRM_SIZE,
+  RES_HORI_ORIENT,
+  RES_LR_SPACE,
+  RES_PRINT,
+  RES_SURROUND,
+  RES_UL_SPACE,
+  RES_VERT_ORIENT,
+} from "../../../inc/hintids";
 import { SwUndoFormatAttrHelper } from "../undo/unattr";
+import { SwUndoSetFlyFormat } from "../undo/undobj1-flyformat";
 import type { SwDoc } from "./doc";
-import { SwFlyFrameFormat } from "../layout/atrfrm";
+import { SwFlyFrameFormat, type SwFrameFormat } from "../layout/atrfrm";
 import type { SwNode, SwStartNode } from "../docnode/node";
 import { RndStdIds } from "../../../../svx/inc/swframetypes";
 
@@ -107,5 +120,55 @@ export function SetFlyFrameAttr(format: SwFlyFrameFormat, items: SfxItemSet): bo
     return true;
   } finally {
     helper?.Dispose();
+  }
+}
+
+/** Applies the original named frame style and replaces the native direct overrides that belong to the template. @param format - Selected fly format. @param style - Ordinary named frame style. @param anchor - Resolved target anchor from the editing shell. @param keepOrient - Retains existing orientation when updating a style. @returns Whether the anchor changed. */
+export function SetFrameFormatToFly(
+  format: SwFlyFrameFormat,
+  style: SwFrameFormat,
+  anchor: SwFormatAnchor | undefined,
+  keepOrient = false,
+): boolean {
+  const doc = format.GetDoc();
+  const undo = doc.GetUndoManager();
+  const beforeSize = format.GetFrameSize().Clone();
+  const changingParent = format.DerivedFrom() !== style;
+  const replaceSize = changingParent && !!style.GetAttrSet().GetItemIfSet(RES_FRM_SIZE, false);
+  const reset = [
+    [RES_PRINT, RES_SURROUND],
+    [RES_LR_SPACE, RES_UL_SPACE],
+    [RES_BACKGROUND, RES_COL],
+    [RES_EDIT_IN_READONLY, RES_EDIT_IN_READONLY],
+  ] as const;
+  const which: number[] = [RES_FRM_SIZE, RES_VERT_ORIENT, RES_HORI_ORIENT];
+  for (const [first, last] of reset)
+    for (let item: number = first; item <= last; item++) which.push(item);
+  const recording = undo.DoesUndo();
+  const history = recording ? new SwUndoSetFlyFormat(format, style, which) : undefined;
+  if (history) undo.AddUndoAction(history);
+  undo.DoUndo(false);
+  const delta = new SfxItemSet(doc.GetAttrPool(), format.GetAttrSet().GetRanges());
+  try {
+    if (!style.GetAttrSet().GetItemIfSet(RES_COL)) format.ResetFormatAttr(RES_COL);
+    let moved = false;
+    if (changingParent) {
+      format.SetDerivedFrom(style);
+      if (replaceSize) format.ResetFormatAttr(RES_FRM_SIZE);
+      if (anchor) moved = ApplyFlyFrameAnchor(format, anchor, delta);
+    }
+    if (!keepOrient) {
+      format.ResetFormatAttr(RES_VERT_ORIENT);
+      format.ResetFormatAttr(RES_HORI_ORIENT);
+    }
+    for (const [first, last] of reset) format.ResetFormatAttr(first, last);
+    if (!replaceSize) format.SetFormatAttr(beforeSize);
+    if (moved) history?.SaveNewAnchor();
+    doc.NotifyModelChange({ kind: "document-modified", modified: true });
+    return moved;
+  } finally {
+    delta.Dispose();
+    beforeSize.Dispose();
+    undo.DoUndo(recording);
   }
 }

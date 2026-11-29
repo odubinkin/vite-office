@@ -18,17 +18,7 @@ import {
 import { applyWriterCharacterStyleDefaults } from "./poolfmt-char";
 import { ApplyFrameFormatPoolDefaults } from "./poolfmt-frame";
 import { SwFrameFormat } from "../layout/atrfrm";
-
-const framePoolNames = [
-  "Frame",
-  "Graphics",
-  "OLE",
-  "Formula",
-  "Marginalia",
-  "Watermark",
-  "Labels",
-  "Inline Heading",
-] as const;
+import { SwStyleNameMapper } from "./SwStyleNameMapper";
 
 /** Owns document paragraph-style collections and their parent/follow graph. */
 export class DocumentStylePoolManager {
@@ -55,13 +45,19 @@ export class DocumentStylePoolManager {
     const doc = this.attrPool.GetDoc();
     for (const formats of [doc.GetSpzFrameFormats(), doc.GetFrameFormats()])
       for (const format of formats) if (format.GetPoolFormatId() === id) return format;
-    const name = framePoolNames[id - SwPoolFormatId.FRM_BEGIN];
-    if (name === undefined) throw new Error("assert(Writer frame pool name)");
-    const format = new SwFrameFormat(this.attrPool, name, undefined, doc.GetDfltFrameFormat());
-    doc.GetFrameFormats().push_back(format);
+    const name = SwStyleNameMapper.GetUIName(id, "");
+    if (name === "") throw new Error("assert(Writer frame pool name)");
+    const format = this.MakeFrameFormat(name, doc.GetDfltFrameFormat());
     format.SetPoolFormatId(id);
-    format.SetAuto(false);
     ApplyFrameFormatPoolDefaults(format);
+    return format;
+  }
+
+  /** Creates an ordinary named frame format with the original document-owned parent. @param name - UI style name. @param parent - Parent frame format. @returns Registered named format. */
+  public MakeFrameFormat(name: string, parent: SwFrameFormat): SwFrameFormat {
+    const format = new SwFrameFormat(this.attrPool, name, undefined, parent);
+    this.attrPool.GetDoc().GetFrameFormats().push_back(format);
+    format.SetAuto(false);
     return format;
   }
 

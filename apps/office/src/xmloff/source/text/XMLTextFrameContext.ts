@@ -29,8 +29,17 @@ import { importTextConstant } from "./txtprhdl";
 /** Represented ODF automatic graphic style values shared with text-frame export. */
 export interface XMLTextFrameStyle
   extends OdfFillProperties, OdfBitmapFillProperties, OdfBoxProperties, OdfBackgroundColor {
+  readonly anchor?: XMLTextFrameAttributes["anchor"] | undefined;
+  readonly frameSize?:
+    | Pick<
+        XMLTextFrameAttributes,
+        "width" | "height" | "minimumWidth" | "minimumHeight" | "relativeWidth" | "relativeHeight"
+      >
+    | undefined;
   readonly backgroundImage?: OdfBackgroundImage | null;
   readonly fillOpacityName?: string;
+  readonly x?: number | undefined;
+  readonly y?: number | undefined;
   readonly horizontal?: number | undefined;
   readonly horizontalRelation?: number | undefined;
   readonly toggle?: boolean | undefined;
@@ -111,15 +120,23 @@ export class XMLTextFrameStyleContext extends SvXMLImportContext {
   private style: XMLTextFrameStyle = {};
   private readonly name: string;
   private readonly parent: string | undefined;
+  private readonly displayName: string | undefined;
 
-  /** Captures source style identity and its parent. @param attrs - Style header. @param publish - Imports into the Writer style catalogue. @returns Context. */
+  /** Captures source style identity and its parent. @param attrs - Style header. @param publish - Imports into the Writer style catalogue. @param automatic - Style container kind. @returns Context. */
   constructor(
     attrs: FastAttributeList,
-    private readonly publish: (name: string, style: XMLTextFrameStyle, parent?: string) => void,
+    private readonly publish: (
+      name: string,
+      style: XMLTextFrameStyle,
+      parent?: string,
+      displayName?: string,
+    ) => void,
+    automatic = true,
   ) {
     super();
     this.name = attrs.require(T.STYLE_NAME, "graphic style");
     this.parent = attrs.get(T.STYLE_PARENT_STYLE_NAME) ?? undefined;
+    this.displayName = automatic ? undefined : (attrs.get(T.STYLE_DISPLAY_NAME) ?? this.name);
   }
 
   /** Reads scalar graphic properties and delegates element-valued properties. @param element - Original token. @param attrs - Property attributes. @returns Property context. */
@@ -151,7 +168,31 @@ export class XMLTextFrameStyleContext extends SvXMLImportContext {
       fillStyle === FillStyle.SOLID &&
       fill.fillColor === undefined &&
       background.backgroundColor === "transparent";
+    const anchor = attrs.get(T.TEXT_ANCHOR_TYPE);
+    const frameSize = {
+      width: length(attrs, T.SVG_WIDTH),
+      height: length(attrs, T.SVG_HEIGHT),
+      minimumWidth: length(attrs, T.FO_MIN_WIDTH),
+      minimumHeight: length(attrs, T.FO_MIN_HEIGHT),
+      relativeWidth: percent(attrs.get(T.STYLE_REL_WIDTH) ?? attrs.get(T.FO_MIN_WIDTH)),
+      relativeHeight: percent(attrs.get(T.STYLE_REL_HEIGHT) ?? attrs.get(T.FO_MIN_HEIGHT)),
+    };
     this.style = {
+      anchor:
+        anchor === "paragraph" ||
+        anchor === "char" ||
+        anchor === "as-char" ||
+        anchor === "frame" ||
+        anchor === "page"
+          ? anchor
+          : undefined,
+      frameSize: Object.values(frameSize).some(
+        /** Tests whether the style authors a size field. @param value - Parsed field. @returns Whether present. */ (
+          value,
+        ) => value !== undefined,
+      )
+        ? frameSize
+        : undefined,
       ...fill,
       ...(fillStyle === undefined || skipSolid ? {} : { fillStyle }),
       ...importBitmapFillProperties(attrs),
@@ -180,6 +221,8 @@ export class XMLTextFrameStyleContext extends SvXMLImportContext {
       borderLineWidthBottom: attrs.get(T.STYLE_BORDER_LINE_WIDTH_BOTTOM) ?? undefined,
       borderLineWidthLeft: attrs.get(T.STYLE_BORDER_LINE_WIDTH_LEFT) ?? undefined,
       borderLineWidthRight: attrs.get(T.STYLE_BORDER_LINE_WIDTH_RIGHT) ?? undefined,
+      x: length(attrs, T.SVG_X),
+      y: length(attrs, T.SVG_Y),
       horizontal: horizontalMode,
       horizontalRelation: importTextConstant(
         "horizontalRelation",
@@ -231,7 +274,7 @@ export class XMLTextFrameStyleContext extends SvXMLImportContext {
 
   /** Publishes the represented frame style. @returns Nothing. */
   public override endFastElement(): void {
-    this.publish(this.name, this.style, this.parent);
+    this.publish(this.name, this.style, this.parent, this.displayName);
   }
 }
 

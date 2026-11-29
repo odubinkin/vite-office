@@ -40,8 +40,12 @@ function percent(value: number | undefined): string | undefined {
   return value === undefined || value === 0 ? undefined : value === 255 ? "scale" : `${value}%`;
 }
 
-/** Emits the consumed native graphic style properties. @param frame - Original properties. @param styleName - Automatic style name. @returns ODF automatic style. */
-export function exportTextFrameStyle(frame: XMLTextFrameExportSource, styleName: string): string {
+/** Emits the consumed native graphic style properties. @param frame - Original properties. @param styleName - Encoded style name. @param displayName - Optional named style display label. @returns ODF graphic style. */
+export function exportTextFrameStyle(
+  frame: XMLTextFrameExportSource,
+  styleName: string,
+  displayName?: string,
+): string {
   const { style } = frame;
   const protection = style.protection;
   const protectedValues = protection
@@ -112,6 +116,19 @@ export function exportTextFrameStyle(frame: XMLTextFrameExportSource, styleName:
     length("fo:margin-right", style.marginRight) +
     length("fo:margin-top", style.marginTop) +
     length("fo:margin-bottom", style.marginBottom);
+  if (displayName !== undefined) {
+    const size = style.frameSize;
+    values +=
+      attribute("text:anchor-type", style.anchor) +
+      length("svg:x", style.horizontal === HoriOrientation.NONE ? style.x : undefined) +
+      length("svg:y", style.vertical === VertOrientation.NONE ? style.y : undefined) +
+      length("svg:width", size?.width) +
+      length("svg:height", size?.height) +
+      length("fo:min-width", size?.minimumWidth) +
+      length("fo:min-height", size?.minimumHeight) +
+      attribute("style:rel-width", percent(size?.relativeWidth)) +
+      attribute("style:rel-height", percent(size?.relativeHeight));
+  }
   for (const fill of exportFillProperties(style)) values += ` ${fill}`;
   for (const fill of exportBitmapFillProperties(style)) values += ` ${fill}`;
   if (style.fillStyle === FillStyle.SOLID && style.fillColor !== undefined) {
@@ -134,7 +151,11 @@ export function exportTextFrameStyle(frame: XMLTextFrameExportSource, styleName:
   const properties = frame.backgroundImage
     ? `<style:graphic-properties${values}>${exportBackgroundImage(frame.backgroundImage)}</style:graphic-properties>`
     : `<style:graphic-properties${values}/>`;
-  return `<style:style style:name="${styleName}" style:family="graphic"${parent}>${properties}</style:style>`;
+  const display = attribute(
+    "style:display-name",
+    displayName !== styleName ? displayName : undefined,
+  );
+  return `<style:style style:name="${escapeXml(styleName)}" style:family="graphic"${parent}${display}>${properties}</style:style>`;
 }
 
 /** Emits the original text frame and text box with already-exported native text and tables. @param frame - Actual frame properties. @param styleName - Automatic style name. @param content - Ordered text-box XML. @returns ODF frame element. */

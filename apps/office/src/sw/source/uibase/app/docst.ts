@@ -5,6 +5,7 @@ import type { WriterListStyleTemplateRequest } from "../dialog/writer-dialog-con
 import { SwGetPoolIdFromName } from "../../../inc/SwGetPoolIdFromName";
 import { SwStyleNameMapper } from "../../core/doc/SwStyleNameMapper";
 
+import { SID_STYLE_FAMILY3 } from "../../../../sfx2/inc/sfxsids";
 import { SfxInterface } from "../../../../sfx2/source/control/objface";
 import { SfxRequest } from "../../../../sfx2/source/control/request";
 import { SfxUInt16Item } from "../../../../svl/source/items/intitem";
@@ -28,6 +29,8 @@ const SID_STYLE_APPLY = getWriterSlotId(WRITER_COMMAND_IDS.styleApply);
 const SID_STYLE_FAMILY = 5553;
 const SID_STYLE_FAMILYNAME = 5566;
 const SID_APPLY_STYLE = 6703;
+/** Original state-only FrameStyle slot from sfx.sdi. */
+export const frameStyleCommand = ".uno:FrameStyle";
 const paragraphFamily = 2;
 const namedFamilies: Readonly<Record<string, number>> = {
   CharacterStyles: 1,
@@ -105,6 +108,14 @@ export function findParagraphStyle(doc: SwDoc, name: string): string | undefined
   return pool.id;
 }
 
+/** Finds an ordinary named frame style or its available built-in pool identity. @param doc - Current document model. @param name - Exact UI display name. @returns Existing frame style or an unmaterialized native style identity. */
+export function findFrameStyle(doc: SwDoc, name: string) {
+  const owned = doc.FindFrameFormatByName(name);
+  if (owned && owned !== doc.GetDfltFrameFormat() && !owned.IsAuto()) return owned;
+  const id = SwStyleNameMapper.GetPoolIdFromUIName(name, SwGetPoolIdFromName.FrmFmt);
+  return id === SwPoolFormatId.UNKNOWN ? undefined : id;
+}
+
 /** Reads a typed request item or the ordinary UNO presentation payload. @param request - Caller-owned request. @param which - Native argument identity. @param key - UNO argument name. @returns Argument value. */
 function readArgument(request: SfxRequest, which: number, key: string): unknown {
   const item = request.GetArgs().find(
@@ -161,6 +172,10 @@ export function execStyleSheet(
     else if (pool !== undefined) name = SwStyleNameMapper.GetUIName(pool.poolId, pool.name);
     else if (findParagraphStyle(doc, style) !== undefined) name = style;
   }
+  if (typeof style === "string" && familyName === "FrameStyles") {
+    const uiName = SwStyleNameMapper.FillUIName(style, SwGetPoolIdFromName.FrmFmt);
+    if (findFrameStyle(owner.GetDoc(), uiName)) name = uiName;
+  }
   if (name.length === 0) return undefined;
   const resolved = readStyleFamily(request);
   const result = owner.ApplyStyles(name, resolved, request.GetModifier());
@@ -173,6 +188,21 @@ export function execStyleSheet(
 export function createWriterDocStyleInterface(): SfxInterface<SwDocShell> {
   const resource = getWriterCommandResource(WRITER_COMMAND_IDS.styleApply);
   return new SfxInterface([
+    {
+      commandUrl: frameStyleCommand,
+      slotId: SID_STYLE_FAMILY3,
+      label: "Frame Style",
+      /** Returns the original Style dialog family state and selected style name. @param owner - Document shell. @returns Frame Style slot state. */
+      getState: (owner: SwDocShell) => {
+        const doc = owner.GetDoc();
+        if (doc.GetDocumentSettingManager().get("HTML_MODE")) return { enabled: false };
+        const parent = owner.GetWrtShell()?.GetSelectedFlyFrame()?.DerivedFrom();
+        return {
+          enabled: true,
+          value: parent && parent !== doc.GetDfltFrameFormat() ? parent.GetName() : undefined,
+        };
+      },
+    },
     ...[WRITER_COMMAND_IDS.styleNewByExample, WRITER_COMMAND_IDS.styleUpdateByExample].map(
       /** Registers native by-example commands at the document shell. @param commandUrl - Original command. @returns Slot definition. */
       (commandUrl) => ({

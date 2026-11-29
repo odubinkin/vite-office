@@ -23,7 +23,12 @@ import type { SwFormatRowSplit } from "../../../inc/fmtrowsplt";
 import { SwPosition } from "../crsr/pam";
 import type { SwFlyFrameFormat, SwFrameFormat } from "../layout/atrfrm";
 import { IsFlyAnchorCycle } from "../doc/docfly-anchor";
-import { GetFlyFrameFormats, SetFlyFrameAttr, type SwNavigatorFlyType } from "../doc/docfly";
+import {
+  GetFlyFrameFormats,
+  SetFlyFrameAttr,
+  SetFrameFormatToFly,
+  type SwNavigatorFlyType,
+} from "../doc/docfly";
 import { SvxProtectItem } from "../../../../editeng/source/items/frmitems";
 import { RES_ANCHOR, RES_PROTECT, RES_VERT_ORIENT } from "../../../inc/hintids";
 import { RndStdIds } from "../../../../svx/inc/swframetypes";
@@ -120,6 +125,27 @@ export abstract class SwFEShell extends SwEditShell {
           () => SetFlyFrameAttr(format, items),
         ),
     );
+  }
+
+  /** Applies an actual named frame style to the selected fly. @param style - Ordinary named frame format. @param keepOrient - Whether to retain direct position. @returns Nothing. */
+  public SetFrameFormat(style: SwFrameFormat, keepOrient = false): void {
+    const format = this.GetSelectedFlyFrame();
+    if (!format || this.GetViewOptions().IsReadonly()) return;
+    const item = style.GetAttrSet().GetItemIfSet(RES_ANCHOR, false);
+    const anchor =
+      item instanceof SwFormatAnchor ? this.CreateFlyFrameAnchor(item.GetAnchorId()) : undefined;
+    try {
+      this.RunNotificationTransaction(
+        /** Publishes one model change after applying the pooled style. @returns Whether the anchor changed. */
+        () =>
+          this.GetDoc().RunModelTransaction(
+            /** Applies the format and captures the native style history. @returns Whether the anchor changed. */
+            () => SetFrameFormatToFly(format, style, anchor, keepOrient),
+          ),
+      );
+    } finally {
+      anchor?.Dispose();
+    }
   }
 
   /** Locates the enclosing fly section from the painted object or its existing anchor. @returns Writable native parent section, when present. */

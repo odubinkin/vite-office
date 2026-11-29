@@ -62,7 +62,12 @@ export interface XMLStyleImportTarget extends XMLListStyleImportTarget {
   registerTheme?(theme: Theme): void;
   createNumberStyle?(element: XMLToken, attributes: FastAttributeList): SvXMLImportContext;
   registerTableStyle(name: string, style: OdfTableStyle): void;
-  registerTextFrameStyle?(name: string, style: XMLTextFrameStyle, parent?: string): void;
+  registerTextFrameStyle?(
+    name: string,
+    style: XMLTextFrameStyle,
+    parent?: string,
+    displayName?: string,
+  ): void;
   registerSectionStyle?(name: string, style: XMLSectionStyle): void;
   registerRubyStyle?(name: string, style: XMLRubyStyle): void;
   registerLineNumbering(value: OdfLineNumberingConfiguration): void;
@@ -181,6 +186,7 @@ export class XMLStylesContext extends SvXMLImportContext {
         return new XMLTextFrameStyleContext(
           attributes,
           this.target.registerTextFrameStyle.bind(this.target),
+          this.automatic,
         );
       if (
         family === "table" ||

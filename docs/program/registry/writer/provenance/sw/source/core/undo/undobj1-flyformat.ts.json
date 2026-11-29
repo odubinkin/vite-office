@@ -1,0 +1,56 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/core/undo/undobj1-flyformat.ts",
+          "marker": "SwUndoSetFlyFormat"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/shells/native-frame-style-apply.test.ts",
+          "marker": "restores a style-driven inline anchor and its text marker through history"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/undo/undobj1.cxx",
+          "marker": "SwUndoSetFlyFormat"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/undo/undobj1.cxx",
+          "marker": "SwUndoSetFlyFormat::UndoImpl"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/undo/undobj1.cxx",
+          "marker": "SwUndoSetFlyFormat::RedoImpl"
+        }
+      ]
+    },
+    "localPath": "apps/office/src/sw/source/core/undo/undobj1-flyformat.ts",
+    "localSymbols": [
+      "SwUndoSetFlyFormat"
+    ],
+    "omittedResponsibilities": [
+      "Native frame recreation and C++ modify-listener ABI are represented by the browser document model notification and marker update mechanisms."
+    ],
+    "preservedResponsibilities": [
+      "Retains original fly identity, previous direct attributes and the style names needed to undo or reapply the selected fly style. Restores inline marker ownership and selected frame."
+    ],
+    "status": "mapped",
+    "upstreamPath": "sw/source/core/undo/undobj1.cxx",
+    "upstreamSymbols": [
+      "SwUndoSetFlyFormat",
+      "SwUndoSetFlyFormat::UndoImpl",
+      "SwUndoSetFlyFormat::RedoImpl"
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sw/source/core/undo/undobj1-flyformat.ts",
+      "rationale": "Separates the frame style Undo action from the fly-deletion owners so the document style operation can replay through the original entry point without a module initialization cycle.",
+      "stackNecessity": "responsibility-split"
+    }
+  },
+  "legacyOrder": 230
+}

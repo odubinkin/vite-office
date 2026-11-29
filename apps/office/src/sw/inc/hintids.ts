@@ -488,3 +488,9 @@ export const HINT_END = RES_TBX_DUMMY;
 export const INVALID_HINT = HINT_END;
 /** Original pool-translation range bound. */
 export const RES_WHICHHINT_END = HINT_END;
+
+/** Original frame column item identity from hintids.hxx. */
+export const RES_COL = 119 as const;
+
+/** Original edit-in-read-only item identity from hintids.hxx. */
+export const RES_EDIT_IN_READONLY = 122 as const;
