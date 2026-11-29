@@ -275,3 +275,67 @@ test("applies the Landscape page style and edits its physical page", /** Exercis
     )
     .toBe(true);
 });
+
+test("edits named Page Styles with the row context menu and preserves the document style", /** Checks pointer selection and the native General exchange. @param fixtures - Browser fixtures. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/writer");
+  const editor = page.getByLabel("Writer document body", { exact: true });
+  await page.getByRole("textbox", { name: "Writer document text" }).fill("Page style template");
+  await editor.press("F11");
+  const sidebar = page.getByRole("complementary", { name: "Writer styles sidebar" });
+  await sidebar.getByRole("button", { name: "Page Styles", exact: true }).click();
+  const list = sidebar.getByRole("listbox", { name: "Page Styles" });
+  const popup = page.getByRole("menu", { name: "Style context menu" });
+  await list.getByRole("option", { name: "Landscape", exact: true }).click({ button: "right" });
+  await popup.getByRole("menuitem", { name: "Edit Style..." }).click();
+  const dialog = page.getByRole("dialog", { name: "Page Style: Landscape", exact: true });
+  const follow = dialog.getByRole("combobox", { name: "Next style" });
+  await expect(follow).toHaveValue("Landscape");
+  await follow.selectOption("First Page");
+  await dialog.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(list).toBeFocused();
+  const physicalPage = page.locator('[data-writer-page="1"]');
+  const bounds = await physicalPage.boundingBox();
+  expect(bounds?.height).toBeGreaterThan(bounds?.width ?? 0);
+  await list.press("Shift+F10");
+  await popup.getByRole("menuitem", { name: "Edit Style..." }).click();
+  await expect(follow).toHaveValue("First Page");
+  await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
+  await page.getByRole("button", { name: "Undo", exact: true }).click();
+  await list.selectOption("Landscape");
+  await list.press("Shift+F10");
+  await popup.getByRole("menuitem", { name: "Edit Style..." }).click();
+  await expect(follow).toHaveValue("Landscape");
+  await dialog.press("Escape");
+});
+
+test("edits a list template from Styles and restores focus to the list", /** Checks keyboard context and the original standalone list template exchange. @param fixtures - Browser fixtures. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/writer");
+  const editor = page.getByLabel("Writer document body", { exact: true });
+  await page.getByRole("textbox", { name: "Writer document text" }).fill("Styled list");
+  await editor.press("F11");
+  const sidebar = page.getByRole("complementary", { name: "Writer styles sidebar" });
+  await sidebar.getByRole("button", { name: "List Styles", exact: true }).click();
+  const list = sidebar.getByRole("listbox", { name: "List Styles" });
+  await list.getByRole("option", { name: "Numbering 123", exact: true }).dblclick();
+  const marker = page.locator("[data-writer-list-marker]");
+  await expect(marker).toHaveText("1.");
+  await list.press("Shift+F10");
+  await page
+    .getByRole("menu", { name: "Style context menu" })
+    .getByRole("menuitem", { name: "Edit Style..." })
+    .click();
+  const dialog = page.getByRole("dialog", { name: "List Style: Numbering 123", exact: true });
+  await expect(dialog.getByRole("tab", { name: "General" })).toBeFocused();
+  await dialog.getByRole("tab", { name: "Customize" }).click();
+  await dialog.getByRole("spinbutton", { name: "Start at" }).fill("5");
+  await dialog.getByRole("button", { name: "Apply", exact: true }).click();
+  await expect(marker).toHaveText("5.");
+  await dialog.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(list).toBeFocused();
+  await page.getByRole("button", { name: "Undo", exact: true }).click();
+  await expect(marker).toHaveText("1.");
+});

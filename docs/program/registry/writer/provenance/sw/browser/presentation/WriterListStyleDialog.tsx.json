@@ -5,9 +5,10 @@
     "classification": "browser-adaptation",
     "status": "local-only",
     "localPath": "apps/office/src/sw/browser/presentation/WriterListStyleDialog.tsx",
-    "rationale": "Presents the named Writer list style template and exchanges the native numbering-rule item within the Paragraph dialog. The browser binding reuses the original numbering values while replacing the desktop widget, painting and input APIs.",
+    "rationale": "Presents the named Writer list style template and exchanges the native numbering-rule item from Paragraph and the Styles sidebar. The browser binding reuses the original numbering values while replacing the desktop widget, painting and input APIs.",
     "responsibilities": [
-      "Presents the named Writer list style template and exchanges the native numbering-rule item within the Paragraph dialog."
+      "Presents the named Writer list style template and exchanges the native numbering-rule item from Paragraph and the Styles sidebar.",
+      "The same named template and native rule exchange open as standalone EditStyle or as a child of Paragraph, with Apply, Cancel and original focus restoration."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -22,6 +23,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterNativeTabulatorDialog.test.tsx",
           "marker": "edits a named list style in a child of Paragraph"
+        },
+        {
+          "path": "apps/office/e2e/writer-sidebar-deck.spec.ts",
+          "marker": "edits a list template from Styles"
         }
       ]
     }

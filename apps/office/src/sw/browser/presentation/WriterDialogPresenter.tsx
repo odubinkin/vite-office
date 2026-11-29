@@ -15,6 +15,7 @@ import { WriterBookmarkDialog } from "./WriterBookmarkDialog";
 import { WriterInsertBreakDialog } from "./WriterInsertBreakDialog";
 import { WriterFramePropertiesDialog } from "./WriterFramePropertiesDialog";
 import { WriterFrameWrapDialog } from "./WriterFrameWrapDialog";
+import { WriterListStyleDialog } from "./WriterListStyleDialog";
 import { WriterPageStyleDialog } from "./WriterPageStyleDialog";
 
 import { WRITER_COMMAND_IDS } from "../../uiconfig/swriter/menubar/menubar-commands";
@@ -37,6 +38,9 @@ export function WriterDialogPresenter({
   focusDocument: () => void;
 }>): React.JSX.Element {
   const localization = useBrowserLocalization();
+  const listRequest = request?.request.kind === "list-style" ? request.request : undefined;
+  const namedPageRequest =
+    request?.request.kind === "page-style" ? request.request.organizer : undefined;
   const characterRequest = request?.request.kind === "character" ? request.request : undefined;
   return (
     <>
@@ -227,6 +231,24 @@ export function WriterDialogPresenter({
           }
         />
       )}
+      {!request || !listRequest ? null : (
+        <WriterListStyleDialog
+          key={request.id}
+          request={listRequest.template}
+          unit={unit}
+          onRename={
+            /** The document owns the applied list style name. @returns Nothing. */ () => undefined
+          }
+          onClose={
+            /** Completes or cancels the original standalone template request. @param acceptedName - Style name if the final edit was accepted. @returns Nothing. */
+            (acceptedName) => {
+              if (acceptedName !== undefined)
+                controller.Complete(request.id, { name: acceptedName });
+              else controller.Cancel(request.id);
+            }
+          }
+        />
+      )}
       {request?.request.kind !== "page-style" ? null : (
         <WriterPageStyleDialog
           key={request.id}
@@ -235,25 +257,28 @@ export function WriterDialogPresenter({
           pageInput={request.request.pageInput}
           htmlMode={request.request.htmlMode}
           registerStyles={request.request.registerStyles}
+          {...(namedPageRequest ? { organizer: namedPageRequest } : {})}
           onCancel={
             /** Cancels the exact Page Style request and returns document focus. @returns Nothing. */ () => {
               controller.Cancel(request.id);
-              focusDocument();
+              if (!namedPageRequest) focusDocument();
             }
           }
           onSubmit={
-            /** Completes the exact Page Style request. @param pageDescriptor - Accepted geometry. @param pageItems - Owned native fill deltas. @returns Nothing. */ (
+            /** Completes the exact Page Style request. @param pageDescriptor - Accepted geometry. @param pageItems - Owned native fill deltas. @param followName - Accepted following page style. @returns Nothing. */ (
               pageDescriptor,
               pageItems,
+              followName,
             ) => {
               if (
                 !controller.Complete(request.id, {
                   pageDescriptor,
                   ...(pageItems && { pageItems }),
+                  ...(followName === undefined ? {} : { followName }),
                 })
               )
                 pageItems?.Dispose();
-              focusDocument();
+              if (!namedPageRequest) focusDocument();
             }
           }
         />

@@ -4,7 +4,7 @@ import { GetParagraphListStyleNames } from "../../core/doc/poolfmt-num";
 import { getListStyleItemSet, setListStyleItemSet } from "./docstyle";
 import type { WriterListStyleTemplateRequest } from "../dialog/writer-dialog-controller";
 import { SwGetPoolIdFromName } from "../../../inc/SwGetPoolIdFromName";
-import { defaultPageStyleName, FindPageDescByName } from "../../core/doc/poolfmt-page";
+import { FindPageDescByName, GetPageStyleDisplayName } from "../../core/doc/poolfmt-page";
 import { SwStyleNameMapper } from "../../core/doc/SwStyleNameMapper";
 
 import {
@@ -31,6 +31,7 @@ import type { SwDocShell } from "./docsh";
 
 import { SwUndoTextFormatCollCreate } from "../../core/undo/SwUndoFmt";
 
+const SID_STYLE_EDIT = getWriterSlotId(WRITER_COMMAND_IDS.editStyle);
 const SID_STYLE_NEW = getWriterSlotId(WRITER_COMMAND_IDS.styleNewByExample);
 const SID_STYLE_UPDATE = getWriterSlotId(WRITER_COMMAND_IDS.styleUpdateByExample);
 const SID_STYLE_APPLY = getWriterSlotId(WRITER_COMMAND_IDS.styleApply);
@@ -178,6 +179,7 @@ export function execStyleSheet(
   owner: SwDocShell,
   request: SfxRequest,
 ): number | undefined | Promise<void> {
+  if (request.GetSlot() === SID_STYLE_EDIT) return execEditStyle(owner, request);
   if (request.GetSlot() === SID_STYLE_NEW || request.GetSlot() === SID_STYLE_UPDATE)
     return execByExample(owner, request);
   if (request.GetSlot() !== SID_STYLE_APPLY) return undefined;
@@ -268,7 +270,7 @@ export function createWriterDocStyleInterface(): SfxInterface<SwDocShell> {
         const page = enabled ? owner.GetWrtShell()?.GetCurPageDesc() : undefined;
         return {
           enabled,
-          value: page?.GetName() === "Standard" ? defaultPageStyleName : page?.GetName(),
+          value: page && GetPageStyleDisplayName(page),
         };
       },
     },
@@ -295,6 +297,18 @@ export function createWriterDocStyleInterface(): SfxInterface<SwDocShell> {
           enabled: true,
           value: parent && parent !== doc.GetDfltFrameFormat() ? parent.GetName() : undefined,
         };
+      },
+    },
+    {
+      commandUrl: WRITER_COMMAND_IDS.editStyle,
+      slotId: SID_STYLE_EDIT,
+      label: getWriterCommandResource(WRITER_COMMAND_IDS.editStyle).label,
+      /** Executes the original named template request at the document shell. @param owner - Document shell. @param request - Original request. @returns Completion. */
+      execute: (owner: SwDocShell, request: SfxRequest) => execEditStyle(owner, request),
+      /** Admits the native edit slot only in writable documents. @param owner - Document shell. @returns Command state. */
+      getState: (owner: SwDocShell) => {
+        const shell = owner.GetWrtShell();
+        return { enabled: shell !== undefined && !shell.GetViewOptions().IsReadonly() };
       },
     },
     ...[WRITER_COMMAND_IDS.styleNewByExample, WRITER_COMMAND_IDS.styleUpdateByExample].map(
@@ -325,6 +339,50 @@ export function createWriterDocStyleInterface(): SfxInterface<SwDocShell> {
       slotId: SID_STYLE_APPLY,
     },
   ]);
+}
+
+/** Opens represented named style dialogs using SID_STYLE_EDIT and SID_STYLE_FAMILY. @param owner - Document shell. @param request - Original caller-owned slot request. @returns Dialog lifetime. */
+function execEditStyle(owner: SwDocShell, request: SfxRequest): Promise<void> | undefined {
+  const shell = owner.GetWrtShell();
+  const name = readArgument(request, SID_STYLE_EDIT, "Param");
+  if (!shell || shell.GetViewOptions().IsReadonly() || typeof name !== "string" || !name) return;
+  const family = readStyleFamily(request);
+  const doc = owner.GetDoc();
+  const view = shell.GetView();
+  if (family === namedFamilies.NumberingStyles) {
+    const template = editListStyle(doc, name);
+    if (!template) return;
+    request.Done();
+    return view
+      .GetDialogController()
+      .RequestListStyleDialog(WRITER_COMMAND_IDS.editStyle, {
+        ...template,
+        /** Discards an edit if the active graph or its write admission changed while the modal was open. @param next - Accepted name. @param items - Accepted native delta. @returns Whether the edit committed. */
+        apply: (next, items) =>
+          owner.GetDoc() === doc &&
+          owner.GetWrtShell() === shell &&
+          !shell.GetViewOptions().IsReadonly() &&
+          template.apply(next, items),
+      })
+      .finally(
+        /** Releases the independent style input after the dialog settles. @returns Nothing. */
+        () => template.input.Dispose(),
+      );
+  }
+  if (family === namedFamilies.PageStyles && !doc.GetDocumentSettingManager().get("HTML_MODE")) {
+    const match = FindPageDescByName(doc, name);
+    if (match === undefined) return;
+    const page =
+      typeof match === "number"
+        ? doc.getIDocumentStylePoolAccess().GetPageDescFromPool(match)
+        : match;
+    request.Done();
+    return view.OpenPageDialog(page).then(
+      /** Ends the void original EditStyle request after the Page dialog. @returns Nothing. */
+      () => undefined,
+    );
+  }
+  return undefined;
 }
 
 /** Resolves native paragraph by-example names, family precedence and optional asynchronous name dialog. @param owner - Document shell. @param request - Caller request. @returns Optional dialog completion. */

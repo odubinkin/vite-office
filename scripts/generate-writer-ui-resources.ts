@@ -28,6 +28,7 @@ import {
 interface CommandSpec {
   readonly acceleratorOnly?: boolean;
   readonly declarationOnly?: boolean;
+  readonly sidebarOnly?: boolean;
   readonly inlineLabelId?: string;
   readonly browserArguments?: readonly string[];
   readonly browserControlLabel?: string;
@@ -154,6 +155,7 @@ const specs: readonly CommandSpec[] = [
   { browserControlLabel: "Paragraph style", commandUrl: ".uno:StyleApply", semantics: "radio" },
   { commandUrl: ".uno:DesignerDialog", popupLabelProperty: "ContextLabel" },
   { commandUrl: ".uno:ResetAttributes" },
+  { commandUrl: ".uno:EditStyle", showsDialog: true, declarationOnly: true, sidebarOnly: true },
   { commandUrl: ".uno:StyleNewByExample", showsDialog: true },
   { commandUrl: ".uno:StyleUpdateByExample" },
   { commandUrl: ".uno:FormatPaintbrush", semantics: "check" },
@@ -300,6 +302,7 @@ const commandAliases = {
   saveOdt: ".uno:SaveAs",
   selectAll: ".uno:SelectAll",
   styleApply: ".uno:StyleApply",
+  editStyle: ".uno:EditStyle",
   manageStyles: ".uno:DesignerDialog",
   styleNewByExample: ".uno:StyleNewByExample",
   styleUpdateByExample: ".uno:StyleUpdateByExample",
@@ -756,11 +759,16 @@ const commands = Object.fromEntries(
 );
 
 const sourceToCommand = new Map(
-  specs.map(
-    /** Maps one upstream source URL to the public command URL. @param spec - Command specification. @returns Source and public URL pair. */ (
-      spec,
-    ) => [spec.sourceUrl ?? spec.commandUrl, spec.commandUrl] as const,
-  ),
+  specs
+    .filter(
+      /** Keeps the parameterized sidebar editor out of legacy parameterless document popups. @param spec - Command specification. @returns Whether its XML placements are represented. */
+      (spec) => !spec.sidebarOnly,
+    )
+    .map(
+      /** Maps one upstream source URL to the public command URL. @param spec - Command specification. @returns Source and public URL pair. */ (
+        spec,
+      ) => [spec.sourceUrl ?? spec.commandUrl, spec.commandUrl] as const,
+    ),
 );
 // GenericCommands.xcu redirects the View menu entry to the actual Styles slot.
 sourceToCommand.set(".uno:ViewSidebarStyles", ".uno:DesignerDialog");

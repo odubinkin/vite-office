@@ -48,6 +48,13 @@ import {
   applySwParagraphULSpaceItem,
 } from "./viewtab";
 import type { SvxULSpaceItem } from "../../../../editeng/inc/ulspitem";
+import {
+  FindPageDescByName,
+  GetPageStyleDisplayName,
+  GetPageStyleNames,
+} from "../../core/doc/poolfmt-page";
+import type { SwPageDesc } from "../../core/layout/pagedesc";
+import { setPageDescriptor } from "../wrtsh/wrtsh1-page";
 import { getPageRegisterStyles, PageDescToItemSet } from "../utlui/uitool";
 import { SwContentTree } from "../utlui/content";
 import type { NavigatorConfiguration } from "../utlui/navicfg";
@@ -532,32 +539,57 @@ export class SwView {
   public ToggleVerticalRuler(): void {
     this.viewOptions.ToggleVerticalRuler();
   }
-  /** Opens the active Page Style and applies the accepted tab output in one action. @returns Whether the document changed. */
-  public async OpenPageDialog(): Promise<boolean> {
+  /** Edits the current physical or named page style and applies the accepted tab output as one action. @param namedStyle - Optional selected template. @returns Whether the document changed. */
+  public async OpenPageDialog(namedStyle?: SwPageDesc): Promise<boolean> {
     const document = this.docShell.GetDoc();
-    const descriptor = this.wrtShell.GetCurPageDesc();
+    const descriptor = namedStyle ?? this.wrtShell.GetCurPageDesc();
     const pageInput = PageDescToItemSet(descriptor);
     const result = await this.dialogController
       .RequestPageDialog(
-        WRITER_COMMAND_IDS.pageDialog,
+        namedStyle ? WRITER_COMMAND_IDS.editStyle : WRITER_COMMAND_IDS.pageDialog,
         descriptor.GetValue(),
         pageInput,
         document.GetDocumentSettingManager().get("HTML_MODE"),
         getPageRegisterStyles(document),
+        namedStyle && {
+          name: GetPageStyleDisplayName(descriptor),
+          followName: GetPageStyleDisplayName(descriptor.GetFollow()),
+          pageStyleNames: GetPageStyleNames(document),
+        },
       )
       .finally(
         /** Releases the dialog's native input snapshot on acceptance or cancellation. @returns Nothing. */
         () => pageInput.Dispose(),
       );
     try {
-      return (
-        result !== undefined &&
-        this.docShell.GetDoc() === document &&
-        this.wrtShell.SetPageDescriptor(
+      if (
+        !result ||
+        this.docShell.GetDoc() !== document ||
+        !document.ContainsPageDesc(descriptor) ||
+        this.wrtShell.GetViewOptions().IsReadonly()
+      )
+        return false;
+      const target =
+        namedStyle && result.followName !== undefined
+          ? FindPageDescByName(document, result.followName)
+          : undefined;
+      const follow =
+        typeof target === "number"
+          ? document.getIDocumentStylePoolAccess().GetPageDescFromPool(target)
+          : target;
+      if (result.followName !== undefined && follow === undefined) return false;
+      if (!follow)
+        return this.wrtShell.SetPageDescriptor(
           result.pageDescriptor,
           descriptor.GetName(),
           result.pageItems,
-        )
+        );
+      return setPageDescriptor(
+        this.wrtShell,
+        result.pageDescriptor,
+        descriptor.GetName(),
+        result.pageItems,
+        follow,
       );
     } finally {
       result?.pageItems?.Dispose();

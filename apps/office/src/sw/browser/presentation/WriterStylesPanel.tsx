@@ -1,5 +1,12 @@
 /** @fileoverview Presents the implemented Writer families of the native StyleListDeck. */
-import { useContext, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
+import {
+  useContext,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type MouseEvent,
+} from "react";
 import {
   FilePlus,
   ListOrdered,
@@ -14,6 +21,9 @@ import {
   useBrowserCommandState,
   type BrowserCommandSurfaceProps,
 } from "../../../framework/browser/presentation/command-surface";
+import { CommandPopupMenu } from "../../../framework/browser/presentation/CommandPopupMenu";
+import type { SwNumRule } from "../../source/core/doc/number";
+import { GetPageStyleNames } from "../../source/core/doc/poolfmt-page";
 import { SidebarFocusContext } from "../../../sfx2/browser/presentation/SidebarFocusManager";
 import { KEY_SHIFT, KEY_MOD1, KEY_MOD2 } from "../../../vcl/keycodes";
 import { SfxStyleFamily as Family } from "../../../svl/inc/style-values";
@@ -31,6 +41,7 @@ import {
 } from "../../source/uibase/app/docst";
 import type { SwView } from "../../source/uibase/uiview/view";
 import { WRITER_COMMAND_IDS as commands } from "../../uiconfig/swriter/menubar/menubar-commands";
+import { resolveWriterCommandArguments } from "./writer-command-presentation";
 import { getWriterCommandResource } from "../../uiconfig/swriter/writer-command-resources";
 
 const families = [
@@ -91,7 +102,13 @@ export function WriterStylesPanel({
   const focusManager = useContext(SidebarFocusContext);
   const focusRequest = view.GetStylesFocusRequest();
   const deckOpen = view.GetSidebarDeck().open;
-  const [selection, setSelection] = useState<{ family: Family; current: string; name: string }>();
+  const [popup, setPopup] = useState<{ x: number; y: number; name: string; family: Family }>();
+  const [selection, setSelection] = useState<{
+    family: Family;
+    current: string;
+    name: string;
+    rule?: SwNumRule;
+  }>();
   const localization = useBrowserLocalization();
   const doc = view.GetDocShell().GetDoc();
   const shell = view.GetWrtShell();
@@ -101,6 +118,7 @@ export function WriterStylesPanel({
   const frameState = useBrowserCommandState(commandSource, frameStyleCommand);
   const pageState = useBrowserCommandState(commandSource, pageStyleCommand);
   const listState = useBrowserCommandState(commandSource, listStyleCommand);
+  const editStyleState = useBrowserCommandState(commandSource, commands.editStyle);
   const newStyleState = useBrowserCommandState(commandSource, commands.styleNewByExample);
   const updateStyleState = useBrowserCommandState(commandSource, commands.styleUpdateByExample);
   const states = {
@@ -130,24 +148,19 @@ export function WriterStylesPanel({
               ...SwStyleNameMapper.GetHTMLChrFormatUINameArray(),
             ]
           : family.id === Family.Page
-            ? SwStyleNameMapper.GetPageDescUINameArray()
+            ? GetPageStyleNames(doc)
             : SwStyleNameMapper.GetFrameFormatUINameArray(),
   );
   if (family.id === Family.Char)
     for (const style of doc.GetCharFormats())
       if (style !== doc.GetDfltCharFormat()) names.add(style.GetName());
-  if (family.id === Family.Page)
-    for (let index = 0; index < doc.GetPageDescCnt(); index++) {
-      const name = doc.GetPageDesc(index).GetName();
-      if (name !== "Standard") names.add(name);
-    }
   if (family.id === Family.Frame)
     for (const style of doc.GetFrameFormats())
       if (style !== doc.GetDfltFrameFormat() && !style.IsAuto()) names.add(style.GetName());
   const sorted = [...names].sort(new Intl.Collator(doc.GetLocale()).compare);
   const highlighted =
     selection?.family === family.id && selection.current === current
-      ? selection.name
+      ? (selection.rule?.GetName() ?? selection.name)
       : current || (family.id === Family.Pseudo ? noListStyle : "");
   const selected = names.has(highlighted) ? highlighted : "";
   const writable = !shell.GetViewOptions().IsReadonly() && !shell.HasReadonlyTableSelection();
@@ -191,11 +204,43 @@ export function WriterStylesPanel({
     focusDocument();
   }
 
+  const hasEditor = family.id === Family.Page || family.id === Family.Pseudo;
+
+  /** Retains the actual list-rule identity so editing its name keeps the row selected. @param name - Highlighted UI name. @returns Nothing. */
+  function highlightStyle(name: string): void {
+    const rule = family.id === Family.Pseudo ? doc.FindNumRulePtr(name) : undefined;
+    setSelection({ family: family.id, current, name, ...(rule ? { rule } : {}) });
+  }
+
+  /** Posts the original style-list context action for the highlighted style. @param name - Selected UI name. @param x - Device x. @param y - Device y. @returns Nothing. */
+  function openStyleContext(name: string, x: number, y: number): void {
+    if (!hasEditor || !names.has(name)) return;
+    highlightStyle(name);
+    list.current?.focus();
+    setPopup({ name, family: family.id, x, y });
+  }
+
+  /** Selects the context-target row and opens the style action menu. @param event - Native context event. @returns Nothing. */
+  function handleContextMenu(event: MouseEvent<HTMLSelectElement>): void {
+    if (!hasEditor) return;
+    event.preventDefault();
+    const name =
+      event.target instanceof HTMLOptionElement ? event.target.value : event.currentTarget.value;
+    openStyleContext(name, event.clientX, event.clientY);
+  }
+
   /** Activates a style by keyboard. @param event - List key event. @returns Nothing. */
   function handleListKey(event: KeyboardEvent<HTMLSelectElement>): void {
     if (event.key === "Enter") {
       event.preventDefault();
       apply(event.currentTarget.value);
+    } else if (
+      hasEditor &&
+      (event.key === "ContextMenu" || (event.shiftKey && event.key === "F10"))
+    ) {
+      event.preventDefault();
+      const bounds = event.currentTarget.getBoundingClientRect();
+      openStyleContext(event.currentTarget.value, bounds.left, bounds.top);
     }
   }
 
@@ -307,7 +352,7 @@ export function WriterStylesPanel({
         value={selected}
         onChange={
           /** Selects a row without applying it. @param event - List selection. @returns Nothing. */
-          (event) => setSelection({ family: family.id, current, name: event.currentTarget.value })
+          (event) => highlightStyle(event.currentTarget.value)
         }
         onMouseDown={
           /** Captures the original list mouse modifier for row activation. @param event - Mouse press. @returns Nothing. */
@@ -322,6 +367,7 @@ export function WriterStylesPanel({
           /** Activates the original selected row with the retained mouse modifier. @param event - Double click. @returns Nothing. */
           (event) => apply(event.currentTarget.value)
         }
+        onContextMenu={handleContextMenu}
         onKeyDown={handleListKey}
       >
         <option hidden value="" />
@@ -334,6 +380,34 @@ export function WriterStylesPanel({
           ),
         )}
       </select>
+      {popup && isActive && deckOpen && popup.family === family.id && (
+        <CommandPopupMenu
+          ariaLabel={localization.GetText("writer.styles.context-menu", "Style context menu")}
+          commandSource={commandSource}
+          getCommandResource={getWriterCommandResource}
+          resolveArguments={resolveWriterCommandArguments}
+          position={popup}
+          onClose={
+            /** Closes the sidebar context menu. @returns Nothing. */ () => setPopup(undefined)
+          }
+          items={[
+            {
+              kind: "local",
+              id: commands.editStyle,
+              label: localization.GetText("sfx.stylecontextmenu.edit", "Edit Style..."),
+              semantics: "action",
+              disabled: !editStyleState.enabled || popup.name === noListStyle,
+              activate:
+                /** Dispatches the original family and UI-style arguments. @returns Nothing. */ () => {
+                  commandSource.Execute(commands.editStyle, {
+                    Param: popup.name,
+                    Family: popup.family,
+                  });
+                },
+            },
+          ]}
+        />
+      )}
     </div>
   );
 }

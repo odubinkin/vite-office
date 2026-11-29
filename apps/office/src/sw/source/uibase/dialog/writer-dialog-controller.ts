@@ -43,7 +43,14 @@ export interface WriterBreakDialogRequest {
 export interface WriterBreakDialogResult {
   readonly breakKind: "page";
 }
-/** Page Style child-window request initialized from the active page descriptor. */
+/** Original General page exchange for a named page style. */
+export interface WriterPageStyleOrganizer {
+  readonly name: string;
+  readonly followName: string;
+  readonly pageStyleNames: readonly string[];
+}
+
+/** Page Style child-window request initialized from an owned page descriptor. */
 export interface WriterPageDialogRequest {
   readonly commandUrl: string;
   readonly htmlMode: boolean;
@@ -51,10 +58,12 @@ export interface WriterPageDialogRequest {
   readonly pageInput: SfxItemSet;
   readonly registerStyles: readonly string[];
   readonly kind: "page-style";
+  readonly organizer?: WriterPageStyleOrganizer;
 }
 /** Accepted Page geometry and native tab page deltas. */
 export interface WriterPageDialogResult {
   readonly pageDescriptor: WriterPageDescriptorValue;
+  readonly followName?: string;
   readonly pageItems?: SfxItemSet;
 }
 
@@ -116,6 +125,7 @@ export type WriterDialogRequest =
   | WriterBreakDialogRequest
   | Readonly<{ kind: "frame-wrap"; commandUrl: string; input: SwWrapPageInput }>
   | Readonly<{ kind: "frame-properties"; commandUrl: string; input: SwFramePageInput }>
+  | Readonly<{ kind: "list-style"; commandUrl: string; template: WriterListStyleTemplateRequest }>
   | WriterPageDialogRequest
   | WriterParagraphDialogRequest
   | Readonly<{ kind: "delete-comments"; commandUrl: string; author?: string }>
@@ -240,13 +250,22 @@ export class WriterDialogController {
       : undefined;
   }
 
-  /** Requests the Writer Page Style tabs and returns the accepted item exchange. @param commandUrl - Originating command. @param initialValue - Current page geometry. @param pageInput - Borrowed native page items. @param htmlMode - Whether the document uses Writer HTML mode. @param registerStyles - Standard reference style and the Page tab picker entries. @returns Accepted values or undefined. */
+  /** Opens a named list template through the shared dialog request lifecycle. @param commandUrl - Original style slot. @param template - Owned native template input. @returns Completion. */
+  public async RequestListStyleDialog(
+    commandUrl: string,
+    template: WriterListStyleTemplateRequest,
+  ): Promise<void> {
+    await this.controller.Request({ kind: "list-style", commandUrl, template });
+  }
+
+  /** Requests the Writer Page Style tabs and returns the accepted item exchange. @param commandUrl - Originating command. @param initialValue - Current page geometry. @param pageInput - Borrowed native page items. @param htmlMode - Whether the document uses Writer HTML mode. @param registerStyles - Standard reference style and the Page tab picker entries. @param organizer - Named style General page exchange. @returns Accepted values or undefined. */
   public async RequestPageDialog(
     commandUrl: string,
     initialValue: WriterPageDescriptorValue,
     pageInput: SfxItemSet,
     htmlMode = false,
     registerStyles: readonly string[] = [],
+    organizer?: WriterPageStyleOrganizer,
   ): Promise<WriterPageDialogResult | undefined> {
     const completion = await this.controller.Request({
       commandUrl,
@@ -255,6 +274,7 @@ export class WriterDialogController {
       kind: "page-style",
       pageInput,
       registerStyles,
+      ...(organizer === undefined ? {} : { organizer }),
     });
     return completion.kind === "accepted"
       ? (completion.result as WriterPageDialogResult)

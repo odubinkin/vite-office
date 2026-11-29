@@ -127,3 +127,16 @@ export function FindPageDescByName(doc: SwDoc, name: string): SwPageDesc | P | u
   const id = SwStyleNameMapper.GetPoolIdFromUIName(name, SwGetPoolIdFromName.PageDesc);
   return id === P.UNKNOWN ? undefined : id;
 }
+
+/** Names page descriptors consistently at UNO and style-list boundaries. @param descriptor - Original document page. @returns Display name. */
+export function GetPageStyleDisplayName(descriptor: SwPageDesc): string {
+  return descriptor.GetName() === standardName ? defaultPageStyleName : descriptor.GetName();
+}
+
+/** Lists original owned and available page style names without materializing the pool. @param doc - Active document. @returns Page names. */
+export function GetPageStyleNames(doc: SwDoc): readonly string[] {
+  const names = new Set(SwStyleNameMapper.GetPageDescUINameArray());
+  for (let index = 0; index < doc.GetPageDescCnt(); index++)
+    names.add(GetPageStyleDisplayName(doc.GetPageDesc(index)));
+  return [...names];
+}

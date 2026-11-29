@@ -657,3 +657,58 @@ it("materializes the complete native page pool and reserves the opposite-side em
   expect(left?.descriptor).toEqual(formatPageBodyGeometry(leftStyle, doc, leftStyle.GetLeft()));
   expect(shell.GetCurPageDesc().GetUseOn()).toBe(UseOnPage.Left);
 });
+
+it("edits a named page without applying it and retains its following template in undo", /** Exercises original family arguments, named dialog ownership and history. @returns Completion. */ async () => {
+  const { owner, view, dispatch, shell } = fixture();
+  const doc = owner.GetDoc();
+  const current = doc.GetPageDesc();
+  const page = doc.MakePageDesc("Editorial");
+  const next = doc.MakePageDesc("Following");
+  const controller = view.GetDialogController();
+  const request = new SfxRequest(5550, [
+    new SfxStringItem(5550, "Editorial"),
+    new SfxUInt16Item(5553, 8),
+  ]);
+  const result = dispatch.ExecuteRequest(request);
+  expect(result.status).toBe("executed");
+  expect(request.IsDone()).toBe(true);
+  const snapshot = controller.GetSnapshot();
+  expect(snapshot?.request).toMatchObject({
+    kind: "page-style",
+    commandUrl: ".uno:EditStyle",
+    initialValue: { name: "Editorial" },
+    organizer: { name: "Editorial", followName: "Editorial" },
+  });
+  if (!snapshot) throw new Error("Missing named page dialog.");
+  controller.Complete(snapshot.id, { pageDescriptor: page.GetValue(), followName: "Following" });
+  if (result.status === "executed") await result.value;
+  expect(page.GetFollow()).toBe(next);
+  expect(shell.GetCurPageDesc()).toBe(current);
+  expect(
+    (shell.GetActiveParagraph().GetAttr(RES_PAGEDESC) as SwFormatPageDesc).GetPageDescName(),
+  ).toBe("");
+  expect(shell.Undo()).toBe(true);
+  expect(page.GetFollow()).toBe(page);
+  expect(shell.Redo()).toBe(true);
+  expect(page.GetFollow()).toBe(next);
+});
+
+it("opens the list style by original named request and releases its input on cancel", /** Checks named list style ownership, cancellation and No List admission. @returns Completion. */ async () => {
+  const { view, dispatch, shell } = fixture();
+  const controller = view.GetDialogController();
+  dispatch.Execute(".uno:EditStyle", { Param: "No List", Family: 16 });
+  expect(controller.GetSnapshot()).toBeUndefined();
+  const result = dispatch.Execute(".uno:EditStyle?Param:string=Numbering%20123&Family:short=16");
+  expect(result.status).toBe("executed");
+  const snapshot = controller.GetSnapshot();
+  expect(snapshot?.request).toMatchObject({
+    kind: "list-style",
+    template: { name: "Numbering 123", nameEditable: false },
+  });
+  if (snapshot?.request.kind !== "list-style") throw new Error("Missing named list dialog.");
+  expect(snapshot.request.template.input.Count()).toBe(1);
+  controller.Cancel(snapshot.id);
+  if (result.status === "executed") await result.value;
+  expect(snapshot.request.template.input.Count()).toBe(0);
+  expect(shell.GetActiveParagraph().GetNumRule()).toBeUndefined();
+});

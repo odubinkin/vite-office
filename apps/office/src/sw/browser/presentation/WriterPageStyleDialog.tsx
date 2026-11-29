@@ -9,6 +9,7 @@ import { SvxFrameDirection } from "../../../editeng/inc/frmdir";
 import type { SvxFrameDirectionItem } from "../../../editeng/inc/frmdiritem";
 import { WriterFrameBorderPage } from "./WriterFrameBorderPage";
 import { WriterTextGridPage } from "./WriterTextGridPage";
+import type { WriterPageStyleOrganizer } from "../../source/uibase/dialog/writer-dialog-controller";
 import { WriterDialogHeader } from "./WriterDialogHeader";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 
@@ -55,8 +56,13 @@ export interface WriterPageStyleDialogProps {
   readonly initialValue: WriterPageDescriptorValue;
   readonly pageInput?: SfxItemSet;
   readonly registerStyles?: readonly string[];
+  readonly organizer?: WriterPageStyleOrganizer;
   readonly onCancel: () => void;
-  readonly onSubmit: (value: WriterPageDescriptorValue, items?: SfxItemSet) => void;
+  readonly onSubmit: (
+    value: WriterPageDescriptorValue,
+    items?: SfxItemSet,
+    followName?: string,
+  ) => void;
 }
 
 /** Collects the supported Page Style physical geometry with a live upstream-shaped preview. @param props - Initial geometry and completion callbacks. @returns Page Style dialog. */
@@ -66,19 +72,34 @@ export function WriterPageStyleDialog({
   pageInput,
   registerStyles = [],
   unit = FieldUnit.CM,
+  organizer,
   onCancel,
   onSubmit,
 }: WriterPageStyleDialogProps): React.JSX.Element {
   const initialControl = useRef<HTMLSelectElement>(null);
+  const followControl = useRef<HTMLSelectElement>(null);
+  const named = organizer !== undefined;
   useEffect(
-    /** Focuses this mounted page-format control. @returns Nothing. */ () => {
-      initialControl.current?.focus();
+    /** Focuses the General or Page tab input and restores the originating named style list. @returns Optional focus cleanup. */ () => {
+      const previous = document.activeElement;
+      (named ? followControl : initialControl).current?.focus();
+      if (!named) return;
+      return /** Restores focus to the initiating list after the modal closes. @returns Nothing. */ () =>
+        queueMicrotask(
+          /** Focuses the live invoker after leaving the modal. @returns Nothing. */ () => {
+            if (previous instanceof HTMLElement && previous.isConnected) previous.focus();
+          },
+        );
     },
-    [],
+    [named],
   );
   const localization = useBrowserLocalization();
   const id = useId();
-  const [active, setActive] = useState("page");
+  const [active, setActive] = useState(named ? "organizer" : "page");
+  const [followName, setFollowName] = useState(organizer?.followName);
+  const changedFollow = followName === organizer?.followName ? undefined : followName;
+  const baseTitle = localization.GetText("writer.page-style.title", "Page Style");
+  const title = organizer ? `${baseTitle}: ${organizer.name}` : baseTitle;
   const registerModeItem = pageInput?.GetItemIfSet(SID_SWREGISTER_MODE, false);
   const initialRegister = registerModeItem instanceof SfxBoolItem && registerModeItem.GetValue();
   const referenceStyle = pageInput?.GetItemIfSet(SID_SWREGISTER_COLLECTION, false);
@@ -164,6 +185,7 @@ export function WriterPageStyleDialog({
     return localization.GetText(`writer.page-style.${key}`, fallback);
   }
   const pages: readonly (readonly [string, string])[] = [
+    ...(organizer ? [["organizer", pageLabel("general-tab", "General")] as const] : []),
     ["page", pageLabel("page-tab", "Page")],
     ["area", pageLabel("area-tab", "Area")],
     ["transparence", pageLabel("transparency-tab", "Transparency")],
@@ -260,9 +282,16 @@ export function WriterPageStyleDialog({
     sync();
   }
 
+  /** Emits the accepted geometry and only the changed native dialog items. @param value - Accepted geometry. @param items - Optional owned output. @returns Nothing. */
+  function accept(value: WriterPageDescriptorValue, items?: SfxItemSet): void {
+    if (changedFollow !== undefined) onSubmit(value, items, changedFollow);
+    else if (items) onSubmit(value, items);
+    else onSubmit(value);
+  }
+
   return (
     <div
-      aria-label={localization.GetText("writer.page-style.title", "Page Style")}
+      aria-label={title}
       aria-modal="true"
       data-writer-modal="true"
       className="fixed inset-0 z-50 grid place-items-center bg-slate-950/40 p-4"
@@ -299,7 +328,7 @@ export function WriterPageStyleDialog({
                 ...page.GetAcceptedGeometry(),
               });
               if (!pageInput) {
-                onSubmit(geometry);
+                accept(geometry);
                 return;
               }
               const output = new SfxItemSet(pageInput.GetPool(), [
@@ -321,10 +350,10 @@ export function WriterPageStyleDialog({
                 if (registerMode)
                   output.Put(new SfxStringItem(SID_SWREGISTER_COLLECTION, registerStyle), true);
               }
-              if (output.Count()) onSubmit(geometry, output);
+              if (output.Count()) accept(geometry, output);
               else {
                 output.Dispose();
-                onSubmit(geometry);
+                accept(geometry);
               }
             } catch (caught) {
               setError(caught instanceof Error ? caught.message : "Invalid page geometry.");
@@ -332,10 +361,7 @@ export function WriterPageStyleDialog({
           }
         }
       >
-        <WriterDialogHeader
-          title={localization.GetText("writer.page-style.title", "Page Style")}
-          onClose={onCancel}
-        />
+        <WriterDialogHeader title={title} onClose={onCancel} />
         <div className="writer-dialog-content">
           {area && (
             <div
@@ -380,6 +406,47 @@ export function WriterPageStyleDialog({
                   </button>
                 ),
               )}
+            </div>
+          )}
+          {organizer && (
+            <div
+              role="tabpanel"
+              id={`${id}-panel-organizer`}
+              aria-labelledby={`${id}-organizer`}
+              hidden={active !== "organizer"}
+            >
+              <div className="grid gap-3">
+                <label className="grid gap-1 text-sm font-semibold">
+                  {pageLabel("name", "Name")}
+                  <input
+                    className="rounded border border-slate-300 px-3 py-2 font-normal"
+                    readOnly
+                    value={organizer.name}
+                  />
+                </label>
+                <label className="grid gap-1 text-sm font-semibold">
+                  {pageLabel("next-style", "Next style")}
+                  <select
+                    ref={followControl}
+                    value={followName}
+                    onChange={
+                      /** Selects the next page style in the original General tab. @param event - Native choice. @returns Nothing. */ (
+                        event,
+                      ) => setFollowName(event.currentTarget.value)
+                    }
+                    className="rounded border border-slate-300 px-3 py-2 font-normal"
+                  >
+                    {organizer.pageStyleNames.map(
+                      /** Adds an available named page template. @param name - Style name. @returns Style option. */
+                      (name) => (
+                        <option key={name} value={name}>
+                          {name}
+                        </option>
+                      ),
+                    )}
+                  </select>
+                </label>
+              </div>
             </div>
           )}
           <div

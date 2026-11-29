@@ -77,6 +77,7 @@
     "saveOdt": ".uno:SaveAs",
     "selectAll": ".uno:SelectAll",
     "styleApply": ".uno:StyleApply",
+    "editStyle": ".uno:EditStyle",
     "manageStyles": ".uno:DesignerDialog",
     "styleNewByExample": ".uno:StyleNewByExample",
     "styleUpdateByExample": ".uno:StyleUpdateByExample",
@@ -1622,6 +1623,24 @@
       "showsDialog": false,
       "shortcuts": ["Ctrl+M", "Meta+M"],
       "slotId": 20469
+    },
+    ".uno:EditStyle": {
+      "browserOwned": false,
+      "argumentSchema": ["Param:SfxStringItem", "Family:SfxUInt16Item"],
+      "controlLabel": "Edit",
+      "label": "Edit",
+      "iconName": "lc_editstyle.svg",
+      "placements": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/toolbar/textobjectbar.xml",
+        "sw/uiconfig/swriter/popupmenu/text.xml",
+        "sw/uiconfig/swriter/popupmenu/table.xml",
+        "sfx2/sdi/sfx.sdi"
+      ],
+      "semantics": "action",
+      "showsDialog": true,
+      "shortcuts": ["Alt+P"],
+      "slotId": 5550
     },
     ".uno:StyleNewByExample": {
       "browserOwned": false,
@@ -3199,6 +3218,17 @@
         "sw/uiconfig/swriter/toolbar/textobjectbar.xml",
         "sw/uiconfig/swriter/popupmenu/text.xml",
         "sw/uiconfig/swriter/popupmenu/table.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:EditStyle",
+      "sources": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/toolbar/textobjectbar.xml",
+        "sw/uiconfig/swriter/popupmenu/text.xml",
+        "sw/uiconfig/swriter/popupmenu/table.xml",
+        "sfx2/sdi/sfx.sdi"
       ]
     },
     {
