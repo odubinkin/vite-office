@@ -227,14 +227,18 @@ export function createInsertFrameSlot(
   };
 }
 
-/** Commits one new fly and its optional moved contents. @param shell - Editing shell. @param selection - Admitted source text. @param attributes - New frame's direct items. @param type - Requested anchor. @returns Whether inserted. */
+/** Commits one new fly and its optional moved contents. @param shell - Editing shell. @param selection - Admitted source text. @param attributes - New frame's direct items. @param type - Requested anchor. @param pageNumber - Physical page of a page-bound fly. @returns Whether inserted. */
 function insertFrame(
   shell: FrameShell,
   selection: FrameSelection,
   attributes: SfxItemSet,
   type: RndStdIds,
+  pageNumber = 0,
 ): boolean {
   switch (type) {
+    case RndStdIds.FLY_AT_PAGE:
+      if (!pageNumber) return false;
+      break;
     case RndStdIds.FLY_AT_PARA:
     case RndStdIds.FLY_AT_CHAR:
       break;
@@ -247,7 +251,7 @@ function insertFrame(
     default:
       return false;
   }
-  attributes.Put(new SwFormatAnchor(type), true);
+  attributes.Put(new SwFormatAnchor(type, pageNumber), true);
   const before = shell.CaptureCursorState();
   try {
     const action = new SwUndoInsLayFormat(
@@ -273,10 +277,23 @@ function insertFrame(
 export function InsertDrawnFrame(shell: FrameShell, placement: SwDrawnFramePlacement): boolean {
   if (shell.GetViewOptions().IsReadonly()) return false;
   const doc = shell.GetDoc();
-  const node = doc.GetNodes().entries()[placement.nodeIndex]?.GetTextNode();
-  if (!node || isInProtectedTable(node) || node.GetFlyFormat()?.GetProtect().IsContentProtected())
+  const hit =
+    placement.nodeIndex === undefined
+      ? undefined
+      : doc.GetNodes().entries()[placement.nodeIndex]?.GetTextNode();
+  const anchor =
+    hit && !isInProtectedTable(hit) && !hit.GetFlyFormat()?.GetProtect().IsContentProtected()
+      ? hit
+      : undefined;
+  const page = anchor ? undefined : placement.page;
+  if (
+    !anchor &&
+    (!page || !Number.isInteger(page.number) || page.number < 1 || page.number > 65535)
+  )
     return false;
   const cursor = shell.GetCursor();
+  const node = anchor ?? cursor.GetPoint().GetNode().GetTextNode();
+  if (!node) return false;
   const movesContent =
     shell.IsTableMode() || cursor.IsMultiSelection() || cursor.Start().compare(cursor.End()) !== 0;
   // NewFlyFrame resolves the final anchor at the original cursor position after the move.
@@ -297,15 +314,21 @@ export function InsertDrawnFrame(shell: FrameShell, placement: SwDrawnFramePlace
       true,
     );
     attributes.Put(
-      new SwFormatHoriOrient(placement.x, HoriOrientation.NONE, RelOrientation.FRAME),
+      new SwFormatHoriOrient(page?.x ?? placement.x, HoriOrientation.NONE, RelOrientation.FRAME),
       true,
     );
     attributes.Put(
-      new SwFormatVertOrient(placement.y, VertOrientation.NONE, RelOrientation.FRAME),
+      new SwFormatVertOrient(page?.y ?? placement.y, VertOrientation.NONE, RelOrientation.FRAME),
       true,
     );
     attributes.Put(new SwFormatSurround(WrapTextMode.PARALLEL), true);
-    return insertFrame(shell, selection, attributes, RndStdIds.FLY_AT_PARA);
+    return insertFrame(
+      shell,
+      selection,
+      attributes,
+      page ? RndStdIds.FLY_AT_PAGE : RndStdIds.FLY_AT_PARA,
+      page?.number,
+    );
   } finally {
     attributes.Dispose();
   }

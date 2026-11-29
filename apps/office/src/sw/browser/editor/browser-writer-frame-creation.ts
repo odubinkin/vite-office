@@ -82,11 +82,15 @@ export class BrowserWriterFrameCreation implements SwFrameCreationDevice {
   /** Completes an owned rectangle once on primary button release. @param event - Native browser release. @returns Whether consumed. */
   public MouseUp(event: MouseEvent): boolean {
     if (!this.start || event.button !== 0) return false;
-    const rect = this.drawnRectangle ?? frameRectangle(this.start, event, event.shiftKey);
+    let rect = this.drawnRectangle ?? frameRectangle(this.start, event, event.shiftKey);
+    if (rect.width === 0 || rect.height === 0) {
+      // tools::Rectangle(Point, Size(1000, 1000)) uses inclusive right and bottom edges.
+      const offset = 500 / twipsPerPixel;
+      const extent = 999 / twipsPerPixel;
+      rect = new DOMRect(event.clientX - offset, event.clientY - offset, extent, extent);
+    }
     this.suppressClick = true;
-    this.editWindow.EndFrameCreation(
-      rect.width > 0 && rect.height > 0 ? this.ResolvePlacement(this.start.page, rect) : undefined,
-    );
+    this.editWindow.EndFrameCreation(this.ResolvePlacement(this.start.page, rect));
     return true;
   }
 
@@ -114,14 +118,28 @@ export class BrowserWriterFrameCreation implements SwFrameCreationDevice {
   /** Resolves the original paragraph by page and preceding block position. @param page - Actual rendered page. @param rect - Device rectangle. @returns Native anchor-relative placement. */
   private ResolvePlacement(page: HTMLElement, rect: DOMRect): SwDrawnFramePlacement | undefined {
     const doc = page.ownerDocument;
+    const topRight = doc.elementFromPoint(rect.right, rect.top);
+    const hitPage = topRight?.closest<HTMLElement>(pageSelector);
+    if (hitPage && this.root.contains(hitPage)) page = hitPage;
     const bounds = page.getBoundingClientRect();
+    const pagePlacement = {
+      number: Number(page.dataset.writerPage),
+      x: Math.round((rect.left - bounds.left) * twipsPerPixel),
+      y: Math.round((rect.top - bounds.top) * twipsPerPixel),
+    };
+    const size = {
+      width: Math.round(rect.width * twipsPerPixel),
+      height: Math.round(rect.height * twipsPerPixel),
+    };
     const hit = doc.elementFromPoint(
       Math.max(bounds.left, Math.min(rect.right, bounds.right - 1)),
       Math.max(bounds.top, Math.min(rect.top, bounds.bottom - 1)),
     );
     const storySelector =
       "[data-writer-page-story], [data-writer-fly-frame], [data-writer-table-cell]";
-    const story = hit?.closest(storySelector) ?? null;
+    if (!hit || hit.closest('[aria-readonly="true"]'))
+      return { page: pagePlacement, x: pagePlacement.x, y: pagePlacement.y, ...size };
+    const story = hit.closest(storySelector);
     let anchor: { element: HTMLElement; bounds: DOMRect } | undefined;
     for (const element of page.querySelectorAll<HTMLElement>(paragraphSelector)) {
       if (element.closest(storySelector) !== story) continue;
@@ -134,16 +152,16 @@ export class BrowserWriterFrameCreation implements SwFrameCreationDevice {
       )
         anchor = { element, bounds: current };
     }
-    if (!anchor) return undefined;
+    if (!anchor) return { page: pagePlacement, x: pagePlacement.x, y: pagePlacement.y, ...size };
     const rtl = doc.defaultView?.getComputedStyle(anchor.element).direction === "rtl";
     return {
       nodeIndex: Number(anchor.element.dataset.writerNodeIndex),
+      page: pagePlacement,
       x: Math.round(
         (rtl ? anchor.bounds.right - rect.right : rect.left - anchor.bounds.left) * twipsPerPixel,
       ),
       y: Math.round((rect.top - anchor.bounds.top) * twipsPerPixel),
-      width: Math.round(rect.width * twipsPerPixel),
-      height: Math.round(rect.height * twipsPerPixel),
+      ...size,
     };
   }
 }

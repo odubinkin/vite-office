@@ -39,7 +39,8 @@ function isTextFlyAnchor(type: number): type is TextFlyAnchor {
 /** Attachment serialized as an original text position or an earlier native fly section. */
 type WriterFrameAnchorRecord =
   | Readonly<{ type: TextFlyAnchor; node: number; offset: number }>
-  | Readonly<{ type: RndStdIds.FLY_AT_FLY; frame: number }>;
+  | Readonly<{ type: RndStdIds.FLY_AT_FLY; frame: number }>
+  | Readonly<{ type: RndStdIds.FLY_AT_PAGE; page: number }>;
 
 /** Native shared fly format with its actual attachment. */
 interface WriterFlyFrameFormatRecord {
@@ -150,6 +151,8 @@ function encodeFlyAnchor(
   const anchor = format.GetAnchor();
   const type = anchor.GetAnchorId();
   const target = anchor.GetAnchorNode();
+  if (type === RndStdIds.FLY_AT_PAGE && anchor.GetPageNum())
+    return { type, page: anchor.GetPageNum() };
   if (type === RndStdIds.FLY_AT_FLY) {
     const owner = target?.GetFlyFormat();
     const frame = owner instanceof SwFlyFrameFormat ? frames.get(owner) : undefined;
@@ -190,12 +193,25 @@ export function* decodeTextFrames(
     )
       throw new Error("Stored Writer text frame is invalid.");
     const type = record.anchor.type;
-    const position = decodeFlyAnchor(record.anchor, textOwners, frameSections);
-    const anchor = new SwFormatAnchor(type);
+    const physicalPage =
+      record.anchor.type === RndStdIds.FLY_AT_PAGE ? record.anchor.page : undefined;
+    if (
+      type === RndStdIds.FLY_AT_PAGE &&
+      (physicalPage === undefined ||
+        !Number.isInteger(physicalPage) ||
+        physicalPage < 1 ||
+        physicalPage > 65535)
+    )
+      throw new Error("Stored Writer frame has an invalid physical page anchor.");
+    const position =
+      physicalPage === undefined
+        ? decodeFlyAnchor(record.anchor, textOwners, frameSections)
+        : new SwPosition(document.GetNodes().GetEndOfContent());
+    const anchor = new SwFormatAnchor(type, physicalPage);
     const set = new SfxItemSet(document.GetAttrPool(), aFrameFormatSetRange);
     let start: SwStartNode;
     try {
-      anchor.SetAnchor(position);
+      if (physicalPage === undefined) anchor.SetAnchor(position);
       set.Put(anchor);
       decodeFlyItems(set, record.items);
       const mode = type === RndStdIds.FLY_AS_CHAR ? SetAttrMode.NOTXTATRCHR : SetAttrMode.DEFAULT;
@@ -229,7 +245,7 @@ function decodeFlyAnchor(
   if (type === RndStdIds.FLY_AT_FLY) {
     const owner = frames[anchor.frame];
     if (Number.isInteger(anchor.frame) && owner) return new SwPosition(owner);
-  } else if (isTextFlyAnchor(type)) {
+  } else if (type !== RndStdIds.FLY_AT_PAGE && isTextFlyAnchor(type)) {
     const { node, offset } = anchor;
     const owner = texts[node];
     if (

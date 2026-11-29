@@ -94,7 +94,8 @@ function GetFlyAnchorText(anchor: SwNode): SwTextNode | undefined {
 /** Native subset of SwUndoFlyBase and SwUndoDelLayFormat, embedded by the fly history entry. */
 export class SwUndoDelLayFormat {
   private readonly sectionPosition: number;
-  private readonly nodePosition: number;
+  private readonly nodePosition: number | undefined;
+  private readonly pageNumber: number;
   private readonly contentPosition: number;
   private readonly anchorType: RndStdIds;
   private sectionId: number | undefined;
@@ -108,7 +109,9 @@ export class SwUndoDelLayFormat {
     const section = hint?.GetGraphicSection() ?? GetUndoFlySection(format);
     const anchor = format.GetAnchor();
     const node = anchor.GetAnchorNode();
-    if (!section || !node) throw new Error("Writer fly history requires an anchored fly section.");
+    this.pageNumber = anchor.GetPageNum();
+    if (!section || (!node && !this.pageNumber))
+      throw new Error("Writer fly history requires an anchored fly section.");
     this.format = format;
     this.anchorType = anchor.GetAnchorId();
     this.contentPosition = anchor.GetAnchorContentOffset();
@@ -119,11 +122,17 @@ export class SwUndoDelLayFormat {
     this.sectionId = doc
       .GetUndoManager()
       .GetUndoNodes()
-      .RetainSection(nodes.DetachFlySection(section, GetFlyAnchorText(node), this.contentPosition));
-    this.nodePosition = node.GetIndex();
+      .RetainSection(
+        nodes.DetachFlySection(
+          section,
+          node ? GetFlyAnchorText(node) : undefined,
+          this.contentPosition,
+        ),
+      );
+    this.nodePosition = node?.GetIndex();
     if (hint) {
       hint.GetAttr().SetFlyFormat();
-      node.GetTextNode()?.EraseText(this.contentPosition, 1);
+      node?.GetTextNode()?.EraseText(this.contentPosition, 1);
     }
     format.ResetFormatAttr(RES_ANCHOR);
     doc.GetSpzFrameFormats().erase(format);
@@ -137,7 +146,7 @@ export class SwUndoDelLayFormat {
     if (id === undefined) return;
     const doc = this.format.GetDoc();
     const nodes = doc.GetNodes();
-    const node = nodes.at(this.nodePosition);
+    const node = this.nodePosition === undefined ? undefined : nodes.at(this.nodePosition);
     const section = doc.GetUndoManager().GetUndoNodes().TakeSection(id);
     const start = section[0];
     if (!start?.IsStartNode()) throw new Error("Writer fly history requires a section start.");
@@ -151,18 +160,18 @@ export class SwUndoDelLayFormat {
     }
     if (this.anchorType === RndStdIds.FLY_AS_CHAR) {
       const hint = new SwTextFlyCnt(new SwFormatFlyCnt(this.format), this.contentPosition);
-      const text = node.GetTextNode();
+      const text = node?.GetTextNode();
       if (!text) throw new Error("Writer inline history requires a text anchor.");
       text.InsertHint(hint, SetAttrMode.NOHINTEXPAND);
     } else {
-      const position = new SwPosition(node, this.contentPosition);
-      const anchor = new SwFormatAnchor(this.anchorType);
+      const position = node ? new SwPosition(node, this.contentPosition) : undefined;
+      const anchor = new SwFormatAnchor(this.anchorType, this.pageNumber);
       try {
-        anchor.SetAnchor(position);
+        if (position) anchor.SetAnchor(position);
         this.format.SetFormatAttr(anchor);
       } finally {
         anchor.Dispose();
-        position.Dispose();
+        position?.Dispose();
       }
     }
     this.sectionId = undefined;
@@ -185,6 +194,8 @@ export function GetFlyDeletionSource(
     return undefined;
   const anchor = format.GetAnchor();
   const target = anchor.GetAnchorNode();
+  if (anchor.GetAnchorId() === RndStdIds.FLY_AT_PAGE)
+    return anchor.GetPageNum() ? format : undefined;
   if (anchor.GetAnchorId() === RndStdIds.FLY_AT_FLY)
     return target?.IsStartNode() && target.FindFlyStartNode() === target ? format : undefined;
   const node = target?.GetTextNode();

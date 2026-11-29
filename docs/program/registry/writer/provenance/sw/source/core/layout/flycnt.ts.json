@@ -12,7 +12,8 @@
       "CollectGraphicFlyFrames",
       "CollectFlyAtFlyFrames",
       "GetFlySingleTable",
-      "CollectSplitFlyTables"
+      "CollectSplitFlyTables",
+      "CollectPageTextFlyFrames"
     ],
     "upstreamSymbols": [
       "GetAnchorFrameContainingAnchPos"
@@ -22,7 +23,8 @@
       "Collects native floating graphic nodes by their actual text anchor for export traversal.",
       "V4DQJW as-character graphic checkpoint. Format collection can include as-character fly formats at their existing point attachments for package export.",
       "Indexes frame-bound text and raster dependants by the native parent section node.",
-      "Admits a represented body-anchored split fly and borrows its exact single table section for native row pagination. The fly format remains the document owner."
+      "Admits a represented body-anchored split fly and borrows its exact single table section for native row pagination. The fly format remains the document owner.",
+      "Indexes text flies by physical page without manufacturing a paragraph anchor."
     ],
     "omittedResponsibilities": [
       "Full fly frame formatting, contact registration and fly layout notification remain outside the represented projection."
@@ -60,6 +62,10 @@
         {
           "path": "apps/office/e2e/writer-native-table-layout-split.spec.ts",
           "marker": "Writer continues a floating table on physical pages"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/shells/native-insert-frame-dialog.test.ts",
+          "marker": "retains a physical page anchor through interactive insertion"
         }
       ],
       "upstream": [
@@ -78,6 +84,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/qa/core/layout/flycnt.cxx",
           "marker": "testSplitFlyDisable"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/layout/flylay.cxx",
+          "marker": "SwPageFrame::AppendFlyToPage"
         }
       ]
     }

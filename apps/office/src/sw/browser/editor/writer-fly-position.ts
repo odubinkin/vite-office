@@ -32,6 +32,7 @@ export function useFlyVerticalPosition(
         sibling = sibling.nextElementSibling;
       const selector = `[data-writer-node-index="${format.GetAnchor().GetAnchorNode()?.GetIndex()}"]`;
       const atFly = format.GetAnchor().GetAnchorId() === RndStdIds.FLY_AT_FLY;
+      const atPage = format.GetAnchor().GetAnchorId() === RndStdIds.FLY_AT_PAGE;
       const anchor = atFly
         ? fly.parentElement?.closest("[data-writer-fly-frame]")
         : sibling?.matches(selector)
@@ -43,6 +44,18 @@ export function useFlyVerticalPosition(
         if (!fly || !container) return;
         const bounds = fly.getBoundingClientRect();
         const isTextFrame = graphicHeight === undefined;
+        if (atPage) {
+          setTop(
+            CalcRelPosY(format, graphicHeight ?? Math.round(bounds.height * 15), {
+              page,
+              body,
+              anchorTop: 0,
+              anchorHeight: page.height,
+              anchorFixedSize: true,
+            }),
+          );
+          return;
+        }
         const shiftedBy = isTextFrame ? Number.parseFloat(fly.style.top || "0") : 0;
         const margin = isTextFrame ? spacing.GetUpper() : 0;
         const anchorBounds = anchor?.getBoundingClientRect();

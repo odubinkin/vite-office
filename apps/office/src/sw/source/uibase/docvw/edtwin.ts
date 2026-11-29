@@ -44,7 +44,8 @@ export interface SwEditWindowSelection {
 
 /** Geometry carried from the original draw device in the paragraph's native twips. */
 export interface SwDrawnFramePlacement {
-  readonly nodeIndex: number;
+  readonly nodeIndex?: number;
+  readonly page?: Readonly<{ number: number; x: number; y: number }>;
   readonly x: number;
   readonly y: number;
   readonly width: number;

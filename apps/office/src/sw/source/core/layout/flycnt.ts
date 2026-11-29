@@ -41,6 +41,25 @@ export function CollectTextFlyFrames(document: SwDoc, includeInline = false): Bo
   return anchored;
 }
 
+/** Collects native text flies by physical page, independently of document text. @param document - Native Writer model. @returns Bound fragments by one-based physical page. */
+export function CollectPageTextFlyFrames(
+  document: SwDoc,
+): ReadonlyMap<number, readonly BoundTextFrame[]> {
+  const framesByPage = new Map<number, BoundTextFrame[]>();
+  for (const format of document.GetSpzFrameFormats()) {
+    if (!(format instanceof SwFlyFrameFormat)) continue;
+    const anchor = format.GetAnchor();
+    const page = anchor.GetPageNum();
+    if (anchor.GetAnchorId() !== RndStdIds.FLY_AT_PAGE || !page) continue;
+    const start = format.GetContent().GetContentIdx()?.GetNode();
+    if (!start?.IsStartNode() || document.nodes.at(start.GetIndex() + 1).GetGrfNode()) continue;
+    const frames = framesByPage.get(page) ?? [];
+    frames.push({ format, content: document.nodes.GetSectionContent(start) });
+    framesByPage.set(page, frames);
+  }
+  return framesByPage;
+}
+
 /** Selects the original fly anchor fragment, with a boundary character belonging to its follow. @param format - Connected native fly. @param frame - Native anchor master or follow. @returns Whether this fragment carries the anchor. */
 export function IsTextFlyAnchorFrame(format: SwFlyFrameFormat, frame: SwTextFrame): boolean {
   const anchor = format.GetAnchor();

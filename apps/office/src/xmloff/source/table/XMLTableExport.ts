@@ -91,7 +91,7 @@ function exportTableVisualProperties(
   return output;
 }
 
-/** Renders body and other text sections with shared automatic styles. @param blocks - Primary text blocks. @param renderParagraphs - Shared text exporter. @param isCancelled - Cooperative cancellation. @param exportNumberStyle - Data-style registration. @param sections - Additional text sections. @returns Rendered text and styles. */
+/** Renders body and other text sections with shared automatic styles. @param blocks - Primary text blocks. @param renderParagraphs - Shared text exporter. @param isCancelled - Cooperative cancellation. @param exportNumberStyle - Data-style registration. @param sections - Additional text sections. @param pageFrames - Text frames anchored directly to physical pages. @returns Rendered text and styles. */
 export function exportTableBlocks(
   blocks: Iterable<XMLTextExportBlock>,
   renderParagraphs: (
@@ -101,6 +101,7 @@ export function exportTableBlocks(
   isCancelled: () => boolean,
   sections?: Iterable<Iterable<XMLTextExportBlock>>,
   exportNumberStyle?: (key: number) => string | undefined,
+  pageFrames?: Iterable<XMLTextFrameExportSource>,
 ): {
   readonly body: string;
   readonly automaticStyles: string;
@@ -282,7 +283,7 @@ export function exportTableBlocks(
     flush();
     return body;
   }
-  const body = renderBlocks(blocks);
+  const body = Array.from(pageFrames ?? [], renderFrame).join("") + renderBlocks(blocks);
   const sectionBodies = sections === undefined ? undefined : Array.from(sections, renderBlocks);
   return {
     body,

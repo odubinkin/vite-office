@@ -33,6 +33,7 @@ import { SwLineNumberInfo, type SwLineNumberInfoValue } from "../../inc/lineinfo
 import {
   CollectFlyAtFlyFrames,
   CollectGraphicFlyFrames,
+  CollectPageTextFlyFrames,
   CollectSplitFlyTables,
   CollectTextFlyFrames,
   IsTextFlyAnchorFrame,
@@ -201,6 +202,7 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
   const measurements = createWriterLineMeasurements(props.paragraphs, measuredLines);
   const document = props.editWindow.GetDoc();
   const anchored = CollectTextFlyFrames(document);
+  const pageAnchored = CollectPageTextFlyFrames(document);
   const graphics = CollectGraphicFlyFrames(document);
   const flyChildren = CollectFlyAtFlyFrames(document);
   const modelRevision = document.GetDocumentStateManager().GetModelRevision();
@@ -844,6 +846,10 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
                     paragraphs={paragraphByNodeIndex}
                     graphics={graphics}
                   />
+                  {pageAnchored.get(pageIndex + 1)?.map(
+                    /** Paints the text frame on its actual physical page. @param frame - Page-bound frame. @returns Browser frame. */
+                    (frame) => renderTextFly(page, frame, undefined),
+                  )}
                   {page.tableFrames
                     .filter(
                       /** filter handles this value. @param frame - Input 1. @returns The result. */ (

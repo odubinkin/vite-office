@@ -100,7 +100,9 @@ function importFrame(
       ? RndStdIds.FLY_AS_CHAR
       : value.anchor === "char"
         ? RndStdIds.FLY_AT_CHAR
-        : RndStdIds.FLY_AT_PARA;
+        : value.anchor === "page"
+          ? RndStdIds.FLY_AT_PAGE
+          : RndStdIds.FLY_AT_PARA;
   const set = new SfxItemSet(doc.GetAttrPool(), aFrameFormatSetRange);
   /** Transfers a native item value into the original frame item set. @param item - Temporary item. @returns Nothing. */
   function put(item: SfxPoolItem): void {
@@ -111,10 +113,13 @@ function importFrame(
     }
   }
   try {
-    const anchor = new SwFormatAnchor(type);
+    const anchor = new SwFormatAnchor(
+      type,
+      type === RndStdIds.FLY_AT_PAGE ? value.pageNumber : undefined,
+    );
     const flyPosition = parentFly ? new SwPosition(parentFly) : undefined;
     try {
-      anchor.SetAnchor(flyPosition ?? position);
+      if (type !== RndStdIds.FLY_AT_PAGE) anchor.SetAnchor(flyPosition ?? position);
       set.Put(anchor);
     } finally {
       anchor.Dispose();
@@ -288,14 +293,17 @@ export function exportTextFrame(
   return {
     name: format.GetName(),
     parentStyle: format.DerivedFrom()?.GetName() ?? "",
+    pageNumber: anchor === RndStdIds.FLY_AT_PAGE ? format.GetAnchor().GetPageNum() : undefined,
     anchor:
-      anchor === RndStdIds.FLY_AT_FLY
-        ? "frame"
-        : anchor === RndStdIds.FLY_AS_CHAR
-          ? "as-char"
-          : anchor === RndStdIds.FLY_AT_CHAR
-            ? "char"
-            : "paragraph",
+      anchor === RndStdIds.FLY_AT_PAGE
+        ? "page"
+        : anchor === RndStdIds.FLY_AT_FLY
+          ? "frame"
+          : anchor === RndStdIds.FLY_AS_CHAR
+            ? "as-char"
+            : anchor === RndStdIds.FLY_AT_CHAR
+              ? "char"
+              : "paragraph",
     x: horizontal.GetPos(),
     y: vertical.GetPos(),
     width: widthType === SwFrameSize.Fixed ? size.GetWidth() : undefined,
@@ -406,7 +414,7 @@ export function projectAnchoredTextFrames(
 }
 
 /** Projects the real XML text box or raster with its own frame-bound dependants. @param child - Original frame and content kind. @param anchored - Native document frame index. @param projectBlock - Original content projection. @returns Frame export source. */
-function projectFrame(
+export function projectFrame(
   child: BoundFlyAtFly,
   anchored: XMLBoundWriterFrames,
   projectBlock: (block: SwSectionBlock, frames: XMLBoundWriterFrames) => XMLTextExportBlock,

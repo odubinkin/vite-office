@@ -141,6 +141,10 @@ export function exportTextFrameElement(
   const values =
     attribute("draw:name", frame.name || undefined) +
     attribute("text:anchor-type", frame.anchor) +
+    attribute(
+      "text:anchor-page-number",
+      frame.anchor === "page" && frame.pageNumber ? String(frame.pageNumber) : undefined,
+    ) +
     length("svg:x", frame.style.horizontal === HoriOrientation.NONE ? frame.x : undefined) +
     length("svg:y", frame.style.vertical === VertOrientation.NONE ? frame.y : undefined) +
     length("svg:width", frame.width) +

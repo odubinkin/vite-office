@@ -57,7 +57,8 @@ export interface XMLTextFrameStyle
 /** Original draw:frame attributes with dimensions read from the text box when present. */
 export interface XMLTextFrameAttributes {
   readonly name: string;
-  readonly anchor: "paragraph" | "char" | "as-char" | "frame";
+  readonly anchor: "paragraph" | "char" | "as-char" | "frame" | "page";
+  readonly pageNumber?: number | undefined;
   readonly styleName: string;
   readonly x?: number | undefined;
   readonly y?: number | undefined;
@@ -254,12 +255,23 @@ export class XMLTextFrameContext extends SvXMLImportContext {
     const frame = this.attrs;
     const anchor =
       frame.get(T.TEXT_ANCHOR_TYPE) ?? (element === T.DRAW_IMAGE ? "as-char" : "paragraph");
-    if (anchor !== "paragraph" && anchor !== "char" && anchor !== "as-char" && anchor !== "frame")
+    if (
+      anchor !== "paragraph" &&
+      anchor !== "char" &&
+      anchor !== "as-char" &&
+      anchor !== "frame" &&
+      anchor !== "page"
+    )
       return null;
+    const rawPage = frame.get(T.TEXT_ANCHOR_PAGE_NUMBER) ?? "";
+    const number = /^\+?\d+$/.test(rawPage.trim()) ? Number(rawPage) : 0;
+    const pageNumber = number >= 1 && number <= 32767 ? number : undefined;
+    if (anchor === "page" && (pageNumber === undefined || element === T.DRAW_IMAGE)) return null;
     const value: XMLTextFrameAttributes = {
       name: frame.get(T.DRAW_NAME) ?? "",
       styleName: frame.get(T.DRAW_STYLE_NAME) ?? "",
       anchor,
+      pageNumber,
       x: length(frame, T.SVG_X),
       y: length(frame, T.SVG_Y),
       width: length(frame, T.SVG_WIDTH),

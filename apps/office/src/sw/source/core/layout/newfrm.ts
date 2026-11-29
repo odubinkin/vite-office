@@ -1,5 +1,6 @@
 /** @fileoverview Creates Writer page frames from measured text-frame lines. */
 
+import { CollectPageTextFlyFrames } from "./flycnt";
 import type { WriterPageDescriptorValue } from "./pagedesc";
 import type { SwTextNode } from "../txtnode/ndtxt";
 import {
@@ -434,7 +435,17 @@ export class SwRootFrame extends SwLayoutFrame {
           ),
       );
       const layoutGeometryUnchanged = sameDescriptor && sameSettings;
-      const created = createSwPageFrames(paragraphs, descriptor, settings, tableInputs, this);
+      let lastFlyPage = 0;
+      for (const page of CollectPageTextFlyFrames(document).keys())
+        lastFlyPage = Math.max(lastFlyPage, page);
+      const created = createSwPageFrames(
+        paragraphs,
+        descriptor,
+        settings,
+        tableInputs,
+        this,
+        lastFlyPage,
+      );
       const pages = Object.freeze(
         created.map(
           /** Retains unchanged frame identities after formatting. @param page - New page. @param index - Page position. @returns Reconciled page. */
@@ -572,13 +583,14 @@ function linkTextFrameFollows(pages: readonly (readonly SwTextFrame[])[]): void 
     }
 }
 
-/** Creates at least the initial page; splits a text node only at measured line boundaries. @param paragraphs - Ordered text node measurements. @param descriptor - Physical page geometry. @param settings - Paragraph spacing policy. @param tables - Ordered table frames. @param sibling - Existing native frame supplying the original root. @returns Ordered page frames. */
+/** Creates at least the initial page; splits a text node only at measured line boundaries. @param paragraphs - Ordered text node measurements. @param descriptor - Physical page geometry. @param settings - Paragraph spacing policy. @param tables - Ordered table frames. @param sibling - Existing native frame supplying the original root. @param lastFlyPage - Last physical page required by its anchored flies. @returns Ordered page frames. */
 export function createSwPageFrames(
   paragraphs: readonly SwTextFrameInput[],
   descriptor: WriterPageDescriptorValue | SwPageDescriptorLayout,
   settings?: SwTextFrameSettings,
   tables: readonly SwTableFrameInput[] = [],
   sibling?: SwFrame,
+  lastFlyPage = 0,
 ): readonly SwPageFrame[] {
   const descriptorRecords =
     "descriptors" in descriptor
@@ -906,6 +918,8 @@ export function createSwPageFrames(
       }
       placeTables(paragraphIndex);
     }
+    // AssertFlyPages keeps enough physical pages for explicitly page-bound objects.
+    while (pages.length < lastFlyPage) startFollowPage();
     linkTextFrameFollows(pages);
     let numberedPage = 0;
     return Object.freeze(

@@ -257,6 +257,7 @@ const entries: readonly (readonly [string, string, XMLToken])[] = [
   [ODF_NAMESPACES.fo, "min-width", XMLToken.FO_MIN_WIDTH],
   [ODF_NAMESPACES.fo, "min-height", XMLToken.FO_MIN_HEIGHT],
   [ODF_NAMESPACES.text, "anchor-type", XMLToken.TEXT_ANCHOR_TYPE],
+  [ODF_NAMESPACES.text, "anchor-page-number", XMLToken.TEXT_ANCHOR_PAGE_NUMBER],
   [ODF_NAMESPACES.style, "graphic-properties", XMLToken.STYLE_GRAPHIC_PROPERTIES],
   [ODF_NAMESPACES.style, "wrap", XMLToken.STYLE_WRAP],
   [ODF_NAMESPACES.style, "run-through", XMLToken.STYLE_RUN_THROUGH],

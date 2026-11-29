@@ -1,6 +1,12 @@
 /** @fileoverview Verifies selected text frame Properties and native appearance across dialog tabs. */
 import { fileURLToPath } from "node:url";
 import { expect, test, type Page } from "@playwright/test";
+import { SfxItemSet } from "../src/svl/inc/itemset";
+import { RndStdIds } from "../src/svx/inc/swframetypes";
+import { SwFormatAnchor } from "../src/sw/inc/fmtanchr";
+import { aFrameFormatSetRange } from "../src/sw/source/core/bastyp/init";
+import { SwPosition } from "../src/sw/source/core/crsr/pam";
+import { MakeFlySection } from "../src/sw/source/core/doc/doclay";
 import { SwDoc } from "../src/sw/source/core/doc/doc";
 import { writeOdtDocument } from "../src/sw/source/filter/xml/wrtxml";
 import { openBrowserMenu } from "../test-support/menu-pointer-e2e";
@@ -278,4 +284,101 @@ test("Writer draws a text frame by dragging in the original interactive Insert m
   const defaultBounds = await frame.boundingBox();
   expect(defaultBounds?.width).toBeCloseTo(302.4, 1);
   expect(defaultBounds?.height).toBeCloseTo(151.2, 1);
+});
+
+test("Writer shows a page-bound frame on its physical page and inserts the default frame on a click", /** Exercises page ownership, the real menu and a no-drag browser gesture. @param fixtures - Browser fixtures. @param fixtures.page - Chromium editor. @returns Completion. */ async ({
+  page,
+}) => {
+  const doc = new SwDoc();
+  const body = doc.paragraphs[0];
+  if (!body) throw new Error("Missing initial Writer paragraph.");
+  const point = new SwPosition(body);
+  const items = new SfxItemSet(doc.GetAttrPool(), aFrameFormatSetRange);
+  const anchor = new SwFormatAnchor(RndStdIds.FLY_AT_PAGE, 2);
+  let bytes: Uint8Array;
+  try {
+    items.Put(anchor);
+    const format = MakeFlySection(doc, RndStdIds.FLY_AT_PAGE, point, items);
+    const start = format.GetContent().GetContentIdx()?.GetNode();
+    const text =
+      start &&
+      doc
+        .GetNodes()
+        .at(start.GetIndex() + 1)
+        .GetTextNode();
+    if (!text) throw new Error("Missing page frame content.");
+    text.SetText("Original second-page frame");
+    bytes = await writeOdtDocument(doc, { title: "Physical page frames" });
+  } finally {
+    anchor.Dispose();
+    items.Dispose();
+    point.Dispose();
+    doc.Dispose();
+  }
+  await page.goto("/writer");
+  await page.getByRole("button", { name: "Open", exact: true }).click();
+  await page.getByRole("tab", { name: "On computer" }).click();
+  await page.getByLabel("Browse").setInputFiles({
+    buffer: Buffer.from(bytes),
+    mimeType: "application/vnd.oasis.opendocument.text",
+    name: "page-frames.odt",
+  });
+  const second = page.locator('[data-writer-page="2"]');
+  const original = second.locator('[data-writer-fly-anchor-page="2"]');
+  await expect(original).toHaveText("Original second-page frame");
+  await expect(page.locator('[data-writer-page="1"] [data-writer-fly-frame]')).toHaveCount(0);
+  await openBrowserMenu(page, "Insert");
+  const submenu = page.getByRole("menuitem", { name: "Frame", exact: true });
+  await submenu.focus();
+  await submenu.press("ArrowRight");
+  await page.getByRole("menuitem", { name: /^(Insert )?Frame Interactively$/ }).click();
+  await second.click({ position: { x: 350, y: 270 } });
+  const selected = second.locator("[data-writer-object-selected]");
+  await expect(selected).toHaveAttribute("data-writer-fly-anchor-page", "2");
+  const pageBounds = await second.boundingBox();
+  const frameBounds = await selected.boundingBox();
+  if (!pageBounds || !frameBounds) throw new Error("Missing default frame geometry.");
+  expect(frameBounds.width).toBeCloseTo(999 / 15, 1);
+  expect(frameBounds.x - pageBounds.x).toBeCloseTo(350 - 500 / 15, 0);
+  expect(frameBounds.y - pageBounds.y).toBeCloseTo(270 - 500 / 15, 0);
+  await page
+    .getByRole("toolbar", { name: "Writer standard toolbar" })
+    .getByRole("button", { name: "Undo", exact: true })
+    .click();
+  await expect(second.locator("[data-writer-fly-frame]")).toHaveCount(1);
+  await expect(original).toHaveText("Original second-page frame");
+});
+
+test("Writer keeps the pinned page-bound frame in place after body relayout", /** Ports testStableAtPageAnchoredFlyPosition using its original ODT. @param fixtures - Browser fixtures. @param fixtures.page - Chromium editor. @returns Completion. */ async ({
+  page,
+}) => {
+  const fixture = fileURLToPath(
+    new URL(
+      "../../../vendor/libreoffice-reference/sw/qa/extras/layout/data/stable-at-page-anchored-fly-position.odt",
+      import.meta.url,
+    ),
+  );
+  await page.goto("/writer");
+  await page.getByRole("button", { name: "Open", exact: true }).click();
+  await page.getByRole("tab", { name: "On computer" }).click();
+  await page.getByLabel("Browse").setInputFiles(fixture);
+  const physicalPage = page.locator('[data-writer-page="4"]');
+  const frame = physicalPage.locator('[data-writer-fly-frame="Rahmen123"]');
+  await expect(frame).toHaveAttribute("data-writer-fly-anchor-page", "4");
+
+  /** Measures the frame against its physical page. @returns Page-relative rectangle. */
+  async function pageRelativeBounds(): Promise<number[]> {
+    const bounds = await frame.boundingBox();
+    const pageBounds = await physicalPage.boundingBox();
+    if (!bounds || !pageBounds) throw new Error("Missing anchored frame.");
+    return [bounds.x - pageBounds.x, bounds.y - pageBounds.y, bounds.width, bounds.height];
+  }
+
+  const before = await pageRelativeBounds();
+  const body = page.locator("[data-writer-page] > [data-active] [data-writer-paragraph-id]");
+  await body.first().focus();
+  await page.keyboard.press("Control+End");
+  await page.keyboard.insertText("foo");
+  await expect(body.last()).toContainText("foo");
+  await expect.poll(pageRelativeBounds).toEqual(before);
 });

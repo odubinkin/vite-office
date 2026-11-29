@@ -32,7 +32,14 @@ export function CalcRelPosX(
   const { page, paragraphLeft, paragraphRight, availableWidth } = environment;
   let offset = 0;
   let alignmentWidth = availableWidth;
-  if (relation === R.PAGE_FRAME) {
+  const anchor = format.GetAnchor();
+  if (anchor.GetAnchorId() === RndStdIds.FLY_AT_PAGE && anchor.GetPageNum() > 0) {
+    alignmentWidth = page.width;
+    if (relation === R.PRINT_AREA || relation === R.PAGE_PRINT_AREA) {
+      offset = page.leftMargin;
+      alignmentWidth -= page.leftMargin + page.rightMargin;
+    }
+  } else if (relation === R.PAGE_FRAME) {
     offset = -page.leftMargin;
     alignmentWidth = page.width;
   } else if (relation === R.PAGE_PRINT_AREA)
@@ -72,9 +79,11 @@ export function CalcRelPosY(
   const item = format.GetVertOrient();
   const relation = item.GetRelationOrient();
   const { page, body, anchorTop, anchorHeight } = environment;
+  const anchor = format.GetAnchor();
+  const atPage = anchor.GetAnchorId() === RndStdIds.FLY_AT_PAGE && anchor.GetPageNum() > 0;
   let start = anchorTop;
   let length = anchorHeight;
-  switch (relation) {
+  switch (atPage && relation === R.PRINT_AREA ? R.PAGE_PRINT_AREA : relation) {
     case R.PAGE_FRAME:
     case R.PAGE_PRINT_AREA_TOP:
       start = 0;
@@ -124,6 +133,7 @@ export function CalcRelPosY(
       if (
         atLine ||
         (!atFly &&
+          !atPage &&
           (relation === R.FRAME || relation === R.PRINT_AREA) &&
           wrap === WrapTextMode.NONE)
       )

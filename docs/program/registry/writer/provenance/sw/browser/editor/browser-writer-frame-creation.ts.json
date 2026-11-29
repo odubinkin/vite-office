@@ -9,7 +9,8 @@
     "responsibilities": [
       "Captures and paints the transient creation rectangle without mutating Writer before the release.",
       "Resolves existing mounted paragraph anchors and window geometry to the native edit-window placement contract.",
-      "Applies the original orthogonal and centered drawing gestures to the preview and committed rectangle."
+      "Applies the original orthogonal and centered drawing gestures to the preview and committed rectangle.",
+      "Projects physical-page fallback positions and the native closed-interval click rectangle."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -24,6 +25,10 @@
         {
           "path": "apps/office/e2e/writer-frame-properties.spec.ts",
           "marker": "Writer draws a text frame by dragging"
+        },
+        {
+          "path": "apps/office/e2e/writer-frame-properties.spec.ts",
+          "marker": "Writer shows a page-bound frame on its physical page"
         }
       ],
       "upstream": [
@@ -34,6 +39,10 @@
         {
           "path": "vendor/libreoffice-reference/svx/source/svdraw/svddrag.cxx",
           "marker": "SdrDragStat::TakeCreateRect"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/ribbar/drawbase.cxx",
+          "marker": "CreateDefaultObjectAtPosWithSize"
         }
       ]
     }

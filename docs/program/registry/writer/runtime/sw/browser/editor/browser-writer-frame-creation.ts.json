@@ -17,7 +17,8 @@
       "divergenceClass": "B",
       "evidence": [
         "apps/office/src/sw/browser/editor/browser-writer-frame-creation.ts#BrowserWriterFrameCreation",
-        "apps/office/e2e/writer-frame-properties.spec.ts#Writer draws a text frame by dragging"
+        "apps/office/e2e/writer-frame-properties.spec.ts#Writer draws a text frame by dragging",
+        "apps/office/e2e/writer-frame-properties.spec.ts#Writer shows a page-bound frame on its physical page"
       ],
       "justification": "Projects the original Writer frame creation rectangle and paragraph anchor through native browser mouse coordinates and paint.",
       "knownViolations": [],

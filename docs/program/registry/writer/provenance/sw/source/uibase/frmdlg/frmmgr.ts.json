@@ -20,10 +20,11 @@
       "Dispatches InsertFrame with the shared native Frame dialog or its typed anchor, position and size arguments, then hands the accepted item set to the Writer history transaction.",
       "Uses the complete native table selection to inherit frame size and clear outer borders before the table moves.",
       "Dispatches native interactive creation, the modifier-sized rectangle, and the complete table branch using original frame attributes and Writer undo.",
-      "Transfers the admitted text selection in interactive creation and preserves the cursor-based final anchor and original draw offsets."
+      "Transfers the admitted text selection in interactive creation and preserves the cursor-based final anchor and original draw offsets.",
+      "Uses the original page anchor when the drawing position has no writable text anchor."
     ],
     "omittedResponsibilities": [
-      "Partial table selection, multi-node and multi-range transfers, page anchors, captioning and graphic/OLE branches.",
+      "Partial table selection, multi-node and multi-range transfers, captioning and graphic/OLE branches.",
       "Transfer of anchored floating objects or registered mark endpoints within the cut is outside the represented same-node MoveRange contract."
     ],
     "evidence": {
@@ -51,6 +52,10 @@
         {
           "path": "apps/office/src/sw/source/uibase/shells/native-insert-frame-dialog.test.ts",
           "marker": "moves selected text into the interactive frame"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/shells/native-insert-frame-dialog.test.ts",
+          "marker": "retains a physical page anchor through interactive insertion"
         }
       ],
       "upstream": [
@@ -101,6 +106,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/doc/doclay.cxx",
           "marker": "SwDoc::MakeFlyAndMove"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/frmedt/feshview.cxx",
+          "marker": "pPage->GetPhyPageNum()"
         }
       ]
     }

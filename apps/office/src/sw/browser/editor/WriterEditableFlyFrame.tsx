@@ -100,7 +100,9 @@ export function WriterEditableFlyFrame({
   const fill = writerFrameBackgroundStyle(format.GetAttrSet());
   const writing = browserFrameWritingMode(format);
   const inline = inlineMarker !== undefined;
-  const atFly = format.GetAnchor().GetAnchorId() === RndStdIds.FLY_AT_FLY;
+  const anchor = format.GetAnchor();
+  const atPage = anchor.GetAnchorId() === RndStdIds.FLY_AT_PAGE;
+  const positioned = atPage || anchor.GetAnchorId() === RndStdIds.FLY_AT_FLY;
   const verticalOrientation = format.GetVertOrient().GetVertOrient();
   const protectedContent = format.GetProtect().IsContentProtected();
   useLayoutEffect(
@@ -182,7 +184,8 @@ export function WriterEditableFlyFrame({
       data-writer-fly-fixed-height={
         !tableFrame && heightType === SwFrameSize.Fixed ? "" : undefined
       }
-      data-writer-fly-anchor={format.GetAnchor().GetAnchorNode()?.GetIndex()}
+      data-writer-fly-anchor={anchor.GetAnchorNode()?.GetIndex()}
+      data-writer-fly-anchor-page={atPage ? anchor.GetPageNum() : undefined}
       style={
         inline
           ? {
@@ -214,20 +217,23 @@ export function WriterEditableFlyFrame({
               isolation: "isolate",
               ...writing,
               padding: `${pad.top / 15}px ${pad.right / 15}px ${pad.bottom / 15}px ${pad.left / 15}px`,
-              position: atFly ? "absolute" : "relative",
+              position: positioned ? "absolute" : "relative",
               top: tableFrame ? undefined : top / 15,
-              left: atFly ? left / 15 : undefined,
-              float: atFly || tableFrame ? undefined : side,
+              left: positioned ? left / 15 : undefined,
+              float: positioned || tableFrame ? undefined : side,
               width: autoWidth ? "max-content" : width / 15,
               minWidth: autoWidth ? width / 15 : undefined,
               maxWidth: autoWidth ? Math.max(width, availableWidth) / 15 : undefined,
               height: !tableFrame && heightType === SwFrameSize.Fixed ? height / 15 : undefined,
               minHeight:
                 !tableFrame && heightType === SwFrameSize.Minimum ? height / 15 : undefined,
-              marginLeft: atFly ? undefined : (side === "right" ? lr.ResolveLeft() : left) / 15,
-              marginRight:
-                (side === "right" ? availableWidth - left - width : lr.ResolveRight()) / 15,
-              marginTop: (ul.GetUpper() + (tableFrame?.flyOffset ?? 0)) / 15,
+              marginLeft: positioned
+                ? undefined
+                : (side === "right" ? lr.ResolveLeft() : left) / 15,
+              marginRight: atPage
+                ? undefined
+                : (side === "right" ? availableWidth - left - width : lr.ResolveRight()) / 15,
+              marginTop: atPage ? undefined : (ul.GetUpper() + (tableFrame?.flyOffset ?? 0)) / 15,
               marginBottom: ul.GetLower() / 15,
             }
       }

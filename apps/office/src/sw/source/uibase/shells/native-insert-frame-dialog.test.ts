@@ -5,6 +5,13 @@ import { KEY_MOD1 } from "../../../../vcl/keycodes";
 import { WrapTextMode } from "../../../../offapi/com/sun/star/text/WrapTextMode";
 import { RndStdIds } from "../../../../svx/inc/swframetypes";
 import { createWriterDocumentSession } from "../../../browser/composition/writer-module";
+import { SwLineNumberInfo } from "../../../inc/lineinfo";
+import { SwFlyFrameFormat } from "../../core/layout/atrfrm";
+import { DocumentArchive } from "../../../../package/source/zippackage/document-archive";
+import {
+  decodeWriterDocument,
+  encodeWriterDocument,
+} from "../../../browser/filter/xml/writer-document-codec";
 import { SwFrameSize } from "../../../inc/fmtfsize";
 import { WRITER_COMMAND_IDS } from "../../../uiconfig/swriter/menubar/menubar-commands";
 import { readOdtDocument } from "../../filter/xml/swxml";
@@ -394,6 +401,75 @@ it("moves the original selected table directly when interactive insertion has a 
     expect(doc.GetNodes().GetSectionContent(start)).toEqual([table.GetTableNode()]);
     expect(shell.Undo()).toBe(true);
     expect(doc.GetTables()).toEqual([table]);
+  } finally {
+    session.Close();
+  }
+});
+
+it("retains a physical page anchor through interactive insertion, layout history and ODT", /** Verifies page-bound fly ownership independently of body text. @returns Completion. */ async () => {
+  const session = createWriterDocumentSession();
+  const { view } = session;
+  const shell = view.GetWrtShell();
+  const doc = shell.GetDoc();
+  const body = shell.GetActiveParagraph();
+  body.SetText("Document body");
+  const descriptor = doc.GetPageDesc().GetValue();
+  const layout = shell.GetLayout();
+  const lines = new SwLineNumberInfo().QueryValue();
+  const rect = { page: { number: 2, x: 450, y: 900 }, x: 0, y: 0, width: 1400, height: 999 };
+  try {
+    const dispatch = view.Execute(WRITER_COMMAND_IDS.insertFrameInteract);
+    assert(dispatch.status === "executed");
+    expect(view.GetEditWin().EndFrameCreation(rect)).toBe(true);
+    const frame = shell.GetSelectedFlyFrame();
+    assert(frame);
+    expect(frame.GetAnchor().GetAnchorId()).toBe(RndStdIds.FLY_AT_PAGE);
+    expect(frame.GetAnchor().GetPageNum()).toBe(2);
+    expect(frame.GetAnchor().GetAnchorNode()).toBeNull();
+    expect(frame.GetHoriOrient().GetPos()).toBe(450);
+    expect(frame.GetVertOrient().GetPos()).toBe(900);
+    expect(layout.Format([], descriptor, undefined, lines).pages).toHaveLength(2);
+    expect(shell.Undo()).toBe(true);
+    expect(layout.Format([], descriptor, undefined, lines).pages).toHaveLength(1);
+    expect(body.GetText()).toBe("Document body");
+    expect(shell.Redo()).toBe(true);
+    expect(shell.GetSelectedFlyFrame()).toBe(frame);
+    expect(frame.GetAnchor().GetPageNum()).toBe(2);
+    const start = frame.GetContent().GetContentIdx()?.GetNode();
+    assert(start?.IsStartNode());
+    const text = start
+      .GetNodes()
+      .at(start.GetIndex() + 1)
+      .GetTextNode();
+    assert(text);
+    text.SetText("Page-bound text");
+    const metadata = { title: "Page-bound frame" };
+    const transferred = decodeWriterDocument(structuredClone(encodeWriterDocument(doc)));
+    const bytes = await writeOdtDocument(transferred, metadata);
+    const xml = await (await DocumentArchive.open(bytes)).readTextEntry("content.xml");
+    expect(xml).toContain('text:anchor-type="page" text:anchor-page-number="2"');
+    const reopened = (await readOdtDocument(bytes, metadata)).document;
+    try {
+      const imported = reopened.GetSpzFrameFormats().FindFormatByName(frame.GetName());
+      assert(imported instanceof SwFlyFrameFormat);
+      expect(imported.GetAnchor().GetAnchorId()).toBe(RndStdIds.FLY_AT_PAGE);
+      expect(imported.GetAnchor().GetPageNum()).toBe(2);
+      expect(imported.GetAnchor().GetAnchorNode()).toBeNull();
+      expect(imported.GetHoriOrient().GetPos()).toBe(450);
+      expect(imported.GetVertOrient().GetPos()).toBe(900);
+      const importedStart = imported.GetContent().GetContentIdx()?.GetNode();
+      assert(importedStart?.IsStartNode());
+      expect(
+        importedStart
+          .GetNodes()
+          .at(importedStart.GetIndex() + 1)
+          .GetTextNode()
+          ?.GetText(),
+      ).toBe("Page-bound text");
+    } finally {
+      reopened.Dispose();
+      transferred.Dispose();
+    }
   } finally {
     session.Close();
   }

@@ -21,7 +21,8 @@
         "apps/office/src/sw/source/uibase/shells/native-insert-frame-dialog.test.ts#moves an inline selection",
         "apps/office/src/sw/source/uibase/shells/native-insert-frame-dialog.test.ts#moves the whole selected table",
         "apps/office/src/sw/source/uibase/shells/native-insert-frame-dialog.test.ts#uses the native modifier rectangle",
-        "apps/office/src/sw/source/uibase/shells/native-insert-frame-dialog.test.ts#moves selected text into the interactive frame"
+        "apps/office/src/sw/source/uibase/shells/native-insert-frame-dialog.test.ts#moves selected text into the interactive frame",
+        "apps/office/src/sw/source/uibase/shells/native-insert-frame-dialog.test.ts#retains a physical page anchor through interactive insertion"
       ],
       "justification": "Initializes the new text frame from the pooled Frame style and the native 20 mm by 5 mm minimum size. Dispatches InsertFrame with the shared native Frame dialog or its typed anchor, position and size arguments, then hands the accepted item set to the Writer history transaction.",
       "knownViolations": [],
