@@ -1,10 +1,11 @@
 ---
 id: "202611290552-2V04KX"
 title: "Complete Calc Detective error tracing and arrow refresh"
-status: "DOING"
+result_summary: "Connected Calc Detective error tracing and refresh commands with native replay history, drawing undo and application preferences."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "output/calc-next/2V04KX-final-pass.log"
   findings:
     - "The upstream cross-sheet manual refresh flow, error update in the initiating undo action, saved automatic option and empty operation anchors pass the final targeted tests."
-commit: null
+commit:
+  hash: "5827b3da0c3422d3dc257c7d460716e3c0bb3c2b"
+  message: "🧩 2V04KX code: complete Calc Detective error tracing and refresh"
 comments:
   -
     author: "CODER"
     body: "Start: continue direct-mode task in current checkout."
+  -
+    author: "CODER"
+    body: "Verified: native Detective error chains, automatic and manual refresh, undo, stored preferences and ordered ODS and Worker replay passed affected checks."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Targeted checks passed, 106 tests in 15 files and 28 tests in the final 8-file rerun. Verified menu states, native error chains, ordered replay, nested drawing undo, stored option, Worker and ODS including empty anchors. Types, scoped source checks, provenance and Calc inventory passed."
+  -
+    type: "status"
+    at: "2026-11-29T06:15:10.645Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: native Detective error chains, automatic and manual refresh, undo, stored preferences and ordered ODS and Worker replay passed affected checks."
 doc_version: 3
-doc_updated_at: "2026-11-29T06:13:54.342Z"
+doc_updated_at: "2026-11-29T06:15:10.646Z"
 doc_updated_by: "CODER"
 description: "Connect Show Errors, Refresh Traces and AutoRefresh to the native ordered Detective operation list, drawing undo, document change handling, and Worker and ODS persistence. Keep the application option independent of documents and preserve drawing-only arrows without a replay list."
 sections:
