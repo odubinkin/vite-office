@@ -276,6 +276,13 @@ export function InsertDrawnFrame(shell: FrameShell, placement: SwDrawnFramePlace
   const node = doc.GetNodes().entries()[placement.nodeIndex]?.GetTextNode();
   if (!node || isInProtectedTable(node) || node.GetFlyFormat()?.GetProtect().IsContentProtected())
     return false;
+  const cursor = shell.GetCursor();
+  const movesContent =
+    shell.IsTableMode() || cursor.IsMultiSelection() || cursor.Start().compare(cursor.End()) !== 0;
+  // NewFlyFrame resolves the final anchor at the original cursor position after the move.
+  // A supported single-paragraph transfer leaves that paragraph connected.
+  const selection = movesContent ? getFrameSelection(shell) : { node, start: 0, end: 0 };
+  if (!selection) return false;
   const parent = doc.getIDocumentStylePoolAccess().GetFrameFormatFromPool(SwPoolFormatId.FRM_FRAME);
   if (!parent) return false;
   const style = parent.GetAttrSet();
@@ -298,7 +305,7 @@ export function InsertDrawnFrame(shell: FrameShell, placement: SwDrawnFramePlace
       true,
     );
     attributes.Put(new SwFormatSurround(WrapTextMode.PARALLEL), true);
-    return insertFrame(shell, { node, start: 0, end: 0 }, attributes, RndStdIds.FLY_AT_PARA);
+    return insertFrame(shell, selection, attributes, RndStdIds.FLY_AT_PARA);
   } finally {
     attributes.Dispose();
   }

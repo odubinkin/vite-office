@@ -6740,3 +6740,20 @@ comment was not reproduced independently.
 - This implementation preserves the context menu's grouped history. The
   overlay button and its different history handling remain an independent
   upstream path.
+
+### WRITER-801 — Drawing a frame with selected text can replace the drawn anchor
+
+The drawing path derives the paragraph anchor and its offsets from the top
+right of the rectangle. When text moves into the new frame, `NewFlyFrame`
+resolves the final paragraph anchor at the original cursor's document
+position and reapplies the original manual offsets. A selection in one
+paragraph and a rectangle relative to a different paragraph can therefore
+combine the selection's paragraph with offsets measured from the drawn
+paragraph. The source moves the anchor away from any content that was
+transferred. The resulting displacement has not been verified in native
+LibreOffice. Writer retains the cursor-based anchor and the original offsets
+for its supported single-paragraph transfer.
+
+- [Original drawn anchor and offsets](../../vendor/libreoffice-reference/sw/source/core/frmedt/feshview.cxx#L2032)
+- [Original post-transfer reanchor](../../vendor/libreoffice-reference/sw/source/core/frmedt/fefly1.cxx#L892)
+- [Portable two-paragraph regression](../../apps/office/src/sw/source/uibase/shells/native-insert-frame-dialog.test.ts)

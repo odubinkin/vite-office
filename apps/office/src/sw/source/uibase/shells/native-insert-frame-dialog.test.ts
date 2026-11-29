@@ -266,6 +266,108 @@ it("uses the native modifier rectangle and retains the drawn frame through Write
   }
 });
 
+it.each([false, true])(
+  "moves selected text into the interactive frame in one action (immediate=%s)",
+  /** Verifies the original cursor anchor and formatted fragment across frame history. @param immediate - Whether the modifier commits the rectangle immediately. @returns Nothing. */ (
+    immediate,
+  ) => {
+    const session = createWriterDocumentSession();
+    const { view } = session;
+    const edit = view.GetEditWin();
+    const shell = view.GetWrtShell();
+    const source = shell.GetActiveParagraph();
+    const doc = shell.GetDoc();
+    const drawAnchor = doc.GetNodes().MakeTextNode("Draw target");
+    source.SetText("aFRAMEz");
+    const first = new SwPosition(source, 1);
+    const last = new SwPosition(source, 6);
+    const rect = { nodeIndex: drawAnchor.GetIndex(), x: 240, y: 320, width: 4536, height: 2268 };
+    const detach = edit.BindFrameCreationDevice({
+      /** Receives the platform mode. @returns Nothing. */ SetActive() {},
+      /** Supplies the viewport-centered placement. @returns Placement. */ CenterFrame() {
+        return rect;
+      },
+    });
+    try {
+      shell.SetPaM(first, last);
+      expect(shell.ToggleCharacterFormat("bold")).toBe(true);
+      const history = doc.GetUndoManager();
+      const before = history.GetUndoActionCount();
+      const dispatch = view.Execute(
+        WRITER_COMMAND_IDS.insertFrameInteract,
+        immediate ? { Modifier: KEY_MOD1 } : undefined,
+      );
+      assert(dispatch.status === "executed");
+      expect(dispatch.value).toBe(true);
+      if (!immediate) expect(edit.EndFrameCreation(rect)).toBe(true);
+      const frame = shell.GetSelectedFlyFrame();
+      assert(frame);
+      expect(frame.GetAnchor().GetAnchorNode()).toBe(source);
+      expect(frame.GetHoriOrient().GetPos()).toBe(rect.x);
+      expect(frame.GetVertOrient().GetPos()).toBe(rect.y);
+      const start = frame.GetContent().GetContentIdx()?.GetNode();
+      assert(start?.IsStartNode());
+      const text = start
+        .GetNodes()
+        .at(start.GetIndex() + 1)
+        .GetTextNode();
+      assert(text);
+      expect(source.GetText()).toBe("az");
+      expect(text.GetText()).toBe("FRAME");
+      expect(text.GetTextRangeFormatState(0, 5, "bold")).toBe("on");
+      expect(history.GetUndoActionCount()).toBe(before + 1);
+      expect(shell.Undo()).toBe(true);
+      expect(source.GetText()).toBe("aFRAMEz");
+      expect(shell.GetCursor().GetPoint().GetContentIndex()).toBe(1);
+      expect(shell.GetCursor().GetMark().GetContentIndex()).toBe(6);
+      expect(shell.Redo()).toBe(true);
+      expect(shell.GetSelectedFlyFrame()).toBe(frame);
+      expect(text.GetText()).toBe("FRAME");
+      expect(text.GetTextRangeFormatState(0, 5, "bold")).toBe("on");
+    } finally {
+      detach();
+      last.Dispose();
+      first.Dispose();
+      session.Close();
+    }
+  },
+);
+
+it("retains an unsupported cross-paragraph selection without inserting an empty frame", /** Checks the native move admission boundary before changing history. @returns Nothing. */ () => {
+  const session = createWriterDocumentSession();
+  const { view } = session;
+  const shell = view.GetWrtShell();
+  const doc = shell.GetDoc();
+  const first = shell.GetActiveParagraph();
+  first.SetText("First paragraph");
+  const second = doc.GetNodes().MakeTextNode("Second paragraph");
+  const point = new SwPosition(first, 3);
+  const mark = new SwPosition(second, 4);
+  try {
+    shell.SetPaM(point, mark);
+    const before = doc.GetUndoManager().GetUndoActionCount();
+    view.Execute(WRITER_COMMAND_IDS.insertFrameInteract);
+    expect(
+      view.GetEditWin().EndFrameCreation({
+        nodeIndex: second.GetIndex(),
+        x: 240,
+        y: 320,
+        width: 1200,
+        height: 900,
+      }),
+    ).toBe(false);
+    expect(doc.GetUndoManager().GetUndoActionCount()).toBe(before);
+    expect(shell.GetCursor().GetPoint().GetNode()).toBe(first);
+    expect(shell.GetCursor().GetMark().GetNode()).toBe(second);
+    expect(shell.GetSelectedFlyFrame()).toBeUndefined();
+    expect([first.GetText(), second.GetText()]).toEqual(["First paragraph", "Second paragraph"]);
+  } finally {
+    mark.Dispose();
+    point.Dispose();
+    session.Close();
+  }
+});
+
 it("moves the original selected table directly when interactive insertion has a whole table", /** Checks the InsFrameMode table branch without arming a pointer drag. @returns Nothing. */ () => {
   const session = createWriterDocumentSession();
   const { view } = session;

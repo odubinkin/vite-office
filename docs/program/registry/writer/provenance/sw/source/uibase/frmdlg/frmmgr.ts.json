@@ -7,7 +7,8 @@
     "localPath": "apps/office/src/sw/source/uibase/frmdlg/frmmgr.ts",
     "localSymbols": [
       "createInsertFrameSlot",
-      "createInsertFrameInteractSlot"
+      "createInsertFrameInteractSlot",
+      "InsertDrawnFrame"
     ],
     "upstreamPath": "sw/source/uibase/frmdlg/frmmgr.cxx",
     "upstreamSymbols": [
@@ -18,10 +19,11 @@
       "Initializes the new text frame from the pooled Frame style and the native 20 mm by 5 mm minimum size.",
       "Dispatches InsertFrame with the shared native Frame dialog or its typed anchor, position and size arguments, then hands the accepted item set to the Writer history transaction.",
       "Uses the complete native table selection to inherit frame size and clear outer borders before the table moves.",
-      "Dispatches native interactive creation, the modifier-sized rectangle, and the complete table branch using original frame attributes and Writer undo."
+      "Dispatches native interactive creation, the modifier-sized rectangle, and the complete table branch using original frame attributes and Writer undo.",
+      "Transfers the admitted text selection in interactive creation and preserves the cursor-based final anchor and original draw offsets."
     ],
     "omittedResponsibilities": [
-      "Partial table selection, multi-node and multi-range transfers, page anchors, interactive drag insertion, captioning and graphic/OLE branches.",
+      "Partial table selection, multi-node and multi-range transfers, page anchors, captioning and graphic/OLE branches.",
       "Transfer of anchored floating objects or registered mark endpoints within the cut is outside the represented same-node MoveRange contract."
     ],
     "evidence": {
@@ -45,6 +47,10 @@
         {
           "path": "apps/office/src/sw/source/uibase/shells/native-insert-frame-dialog.test.ts",
           "marker": "uses the native modifier rectangle"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/shells/native-insert-frame-dialog.test.ts",
+          "marker": "moves selected text into the interactive frame"
         }
       ],
       "upstream": [
@@ -87,6 +93,14 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/uibase/uiview/view2.cxx",
           "marker": "SwView::InsFrameMode"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/frmedt/fefly1.cxx",
+          "marker": "SwFEShell::NewFlyFrame"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/doclay.cxx",
+          "marker": "SwDoc::MakeFlyAndMove"
         }
       ]
     }

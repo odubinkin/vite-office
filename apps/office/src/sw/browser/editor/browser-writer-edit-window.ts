@@ -134,6 +134,7 @@ export class BrowserWriterEditWindow {
       /** Gives native border tracking priority over document editing and shortcuts. @param event - Platform key. @returns Nothing. */
       (event: KeyboardEvent): void => {
         if (this.editWindow.IsInsFrame()) {
+          if (["Alt", "Shift", "Control", "Meta"].includes(event.key)) return;
           this.editWindow.StopInsFrame();
           if (event.key === "Escape") {
             event.preventDefault();

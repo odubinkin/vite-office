@@ -8,7 +8,8 @@
     "rationale": "Projects the original Writer frame creation rectangle and paragraph anchor through native browser mouse coordinates and paint.",
     "responsibilities": [
       "Captures and paints the transient creation rectangle without mutating Writer before the release.",
-      "Resolves existing mounted paragraph anchors and window geometry to the native edit-window placement contract."
+      "Resolves existing mounted paragraph anchors and window geometry to the native edit-window placement contract.",
+      "Applies the original orthogonal and centered drawing gestures to the preview and committed rectangle."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -25,7 +26,16 @@
           "marker": "Writer draws a text frame by dragging"
         }
       ],
-      "upstream": []
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/ribbar/drawbase.cxx",
+          "marker": "SwDrawBase::MouseMove"
+        },
+        {
+          "path": "vendor/libreoffice-reference/svx/source/svdraw/svddrag.cxx",
+          "marker": "SdrDragStat::TakeCreateRect"
+        }
+      ]
     }
   }
 }

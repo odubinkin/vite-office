@@ -8,13 +8,16 @@ import type {
 
 /** Browser client position with no model state. */
 type ClientPoint = Readonly<{ clientX: number; clientY: number }>;
+/** Initial frame gesture and the native creation mode latched on mouse press. */
+type FrameDrag = ClientPoint & { readonly page: HTMLElement; readonly centered: boolean };
 const twipsPerPixel = 15;
 const pageSelector = "[data-writer-page]";
 const paragraphSelector = "[data-writer-paragraph-id][data-writer-node-index]";
 
 /** Maps the device draw rectangle onto a preceding paragraph on the actual page. */
 export class BrowserWriterFrameCreation implements SwFrameCreationDevice {
-  private start: (ClientPoint & { readonly page: HTMLElement }) | undefined;
+  private start: FrameDrag | undefined;
+  private drawnRectangle: DOMRect | undefined;
   private preview: HTMLDivElement | undefined;
   private suppressClick = false;
 
@@ -30,6 +33,7 @@ export class BrowserWriterFrameCreation implements SwFrameCreationDevice {
     this.root.style.cursor = active ? "crosshair" : "";
     if (active) return;
     this.start = undefined;
+    this.drawnRectangle = undefined;
     this.preview?.remove();
     this.preview = undefined;
   }
@@ -44,14 +48,20 @@ export class BrowserWriterFrameCreation implements SwFrameCreationDevice {
       this.editWindow.StopInsFrame();
       return event.button === 0;
     }
-    this.start = { clientX: event.clientX, clientY: event.clientY, page };
+    this.start = {
+      clientX: event.clientX,
+      clientY: event.clientY,
+      centered: event.altKey,
+      page,
+    };
     return true;
   }
 
   /** Paints only an inert device preview while the pointer is held. @param point - Browser pointer. @returns Whether a frame gesture owns the motion. */
-  public MouseMove(point: ClientPoint): boolean {
+  public MouseMove(point: ClientPoint & Pick<MouseEvent, "shiftKey">): boolean {
     if (!this.start) return false;
-    const rect = frameRectangle(this.start, point);
+    const rect = frameRectangle(this.start, point, point.shiftKey);
+    this.drawnRectangle = rect;
     if (!this.preview) {
       this.preview = this.root.ownerDocument.createElement("div");
       this.preview.dataset.writerFramePreview = "";
@@ -72,7 +82,7 @@ export class BrowserWriterFrameCreation implements SwFrameCreationDevice {
   /** Completes an owned rectangle once on primary button release. @param event - Native browser release. @returns Whether consumed. */
   public MouseUp(event: MouseEvent): boolean {
     if (!this.start || event.button !== 0) return false;
-    const rect = frameRectangle(this.start, event);
+    const rect = this.drawnRectangle ?? frameRectangle(this.start, event, event.shiftKey);
     this.suppressClick = true;
     this.editWindow.EndFrameCreation(
       rect.width > 0 && rect.height > 0 ? this.ResolvePlacement(this.start.page, rect) : undefined,
@@ -138,12 +148,27 @@ export class BrowserWriterFrameCreation implements SwFrameCreationDevice {
   }
 }
 
-/** Normalizes native dragging in any direction to the same draw bounds. @param start - Initial pointer. @param end - Current pointer. @returns Normalized rectangle. */
-function frameRectangle(start: ClientPoint, end: ClientPoint): DOMRect {
+/**
+ * Applies Sdr orthogonal and centered creation rules before normalizing the bounds.
+ * @param start - Initial pointer and latched center mode.
+ * @param end - Current pointer.
+ * @param orthogonal - Whether the rectangle is constrained to a square.
+ * @returns Normalized rectangle.
+ */
+function frameRectangle(start: FrameDrag, end: ClientPoint, orthogonal: boolean): DOMRect {
+  let dx = end.clientX - start.clientX;
+  let dy = end.clientY - start.clientY;
+  if (orthogonal) {
+    const side = Math.max(Math.abs(dx), Math.abs(dy));
+    dx = dx < 0 ? -side : side;
+    dy = dy < 0 ? -side : side;
+  }
+  const width = Math.abs(dx);
+  const height = Math.abs(dy);
   return new DOMRect(
-    Math.min(start.clientX, end.clientX),
-    Math.min(start.clientY, end.clientY),
-    Math.abs(start.clientX - end.clientX),
-    Math.abs(start.clientY - end.clientY),
+    start.clientX - (start.centered ? width : Math.max(0, -dx)),
+    start.clientY - (start.centered ? height : Math.max(0, -dy)),
+    start.centered ? 2 * width : width,
+    start.centered ? 2 * height : height,
   );
 }

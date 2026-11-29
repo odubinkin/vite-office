@@ -181,8 +181,11 @@ test("Writer draws a text frame by dragging in the original interactive Insert m
 }) => {
   await page.goto("/writer");
   const host = page.locator("[data-writer-editing-host]");
-  const anchor = page.locator("[data-writer-page='1'] [data-writer-paragraph-id]").first();
-  await expect(anchor).toBeVisible();
+  const firstParagraph = page.locator("[data-writer-page='1'] [data-writer-paragraph-id]").first();
+  await expect(firstParagraph).toBeVisible();
+  const anchorId = await firstParagraph.getAttribute("data-writer-paragraph-id");
+  if (!anchorId) throw Error("Missing original anchor identity.");
+  const anchor = page.locator('[data-writer-paragraph-id="' + anchorId + '"]');
   const bounds = await anchor.boundingBox();
   if (!bounds) throw Error("Missing original anchor bounds.");
   const frame = host.locator("[data-writer-fly-frame]");
@@ -214,6 +217,21 @@ test("Writer draws a text frame by dragging in the original interactive Insert m
   await expect(host).not.toHaveAttribute("data-writer-insert-frame", "");
   await expect(frame).toHaveCount(0);
 
+  await anchor.click();
+  await page.keyboard.insertText("before framed after");
+  await page.keyboard.press("Home");
+  for (let count = 0; count < 7; count++) await page.keyboard.press("ArrowRight");
+  for (let count = 0; count < 6; count++) await page.keyboard.press("Shift+ArrowRight");
+  await expect
+    .poll(
+      /** Reads the live browser selection before opening the menu. @returns Selected text. */ () =>
+        page.evaluate(
+          /** Reads the native selection in Chromium. @returns Selected text. */ () =>
+            getSelection()?.toString(),
+        ),
+    )
+    .toBe("framed");
+
   await activate();
   await page.mouse.move(x + 80, y + 60);
   await page.mouse.down();
@@ -225,13 +243,35 @@ test("Writer draws a text frame by dragging in the original interactive Insert m
   await expect(frame).toHaveAttribute("data-writer-object-selected", "");
   await expect(frame).toHaveCSS("width", "80px");
   await expect(frame).toHaveCSS("min-height", "60px");
+  await expect(frame).toHaveText("framed");
+  await expect(anchor).toHaveText("before  after");
   const toolbar = page.getByRole("toolbar", { name: "Writer standard toolbar" });
   await toolbar.getByRole("button", { name: "Undo", exact: true }).click();
   await expect(frame).toHaveCount(0);
+  await expect(anchor).toHaveText("before framed after");
   await toolbar.getByRole("button", { name: "Redo", exact: true }).click();
   await expect(frame).toHaveAttribute("data-writer-object-selected", "");
+  await expect(frame).toHaveText("framed");
 
   await toolbar.getByRole("button", { name: "Undo", exact: true }).click();
+  await anchor.click();
+  await activate();
+  await page.keyboard.down("Alt");
+  await page.mouse.move(x + 80, y + 80);
+  await page.mouse.down();
+  await page.keyboard.up("Alt");
+  await page.keyboard.down("Shift");
+  await page.mouse.move(x + 120, y + 100, { steps: 4 });
+  await expect(preview).toHaveCSS("width", "80px");
+  await expect(preview).toHaveCSS("height", "80px");
+  expect((await preview.boundingBox())?.x).toBeCloseTo(x + 40, 0);
+  expect((await preview.boundingBox())?.y).toBeCloseTo(y + 40, 0);
+  await page.keyboard.up("Shift");
+  await page.mouse.up();
+  await expect(frame).toHaveCSS("width", "80px");
+  await expect(frame).toHaveCSS("min-height", "80px");
+  await toolbar.getByRole("button", { name: "Undo", exact: true }).click();
+
   await activate("Meta");
   await expect(host).not.toHaveAttribute("data-writer-insert-frame", "");
   await expect(frame).toHaveAttribute("data-writer-object-selected", "");
