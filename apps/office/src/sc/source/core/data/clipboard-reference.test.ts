@@ -168,9 +168,9 @@ it("retains copy dispatch guards,unrepresented shift boundaries and cached colum
   expect(column.UpdateReference(context)).toBe(false);
   doc.SetValue(new ScAddress(), 8);
   expect(
-    /** Non-copy engine is an explicit admission boundary. @returns Flag. */ () =>
+    /** Unsupported modes are an explicit admission boundary. @returns Flag. */ () =>
       column.UpdateReference(context),
-  ).toThrow("Non-copy column");
+  ).toThrow("Unsupported column reference update mode");
   context.meMode = UpdateRefMode.URM_COPY;
   const positions = new ColumnBlockPositionSet(doc);
   context.setBlockPositionReference(positions);
@@ -182,10 +182,8 @@ it("retains copy dispatch guards,unrepresented shift boundaries and cached colum
   context.meMode = UpdateRefMode.URM_REORDER;
   expect(cell.UpdateReference(context)).toBe(false);
   context.meMode = UpdateRefMode.URM_MOVE;
-  expect(
-    /** Source-specific move engine is not silently approximated. @returns Flag. */ () =>
-      cell.UpdateReference(context),
-  ).toThrow("shift/move");
+  expect(cell.UpdateReference(context)).toBe(false);
+  expect(cell.GetValue()).toBe(1);
   const clipCell = new ScFormulaCell(clip, new ScAddress(), unicode("=1"), grammar);
   clip.SetFormulaCell(new ScAddress(), clipCell);
   expect(clipCell.UpdateReference(context)).toBe(false);
@@ -248,14 +246,19 @@ it("limits document copy updates to actual sparse sheets and allocated destinati
   doc.UpdateReference(normal);
   normal.maRange.assign(new ScRange());
   normal.meMode = UpdateRefMode.URM_MOVE;
+  doc.UpdateReference(normal);
+  table.UpdateReference(normal);
+  expect(table.GetAllocatedColumnsCount()).toBe(allocated);
+  expect(doc.GetValue(new ScAddress())).toBe(2);
+  normal.meMode = UpdateRefMode.URM_REORDER;
   expect(
-    /** Non-copy global services remain explicit. @returns Nothing. */ () =>
+    /** Document reordering is outside the copy and move paths. @returns Nothing. */ () =>
       doc.UpdateReference(normal),
-  ).toThrow("Non-copy document");
+  ).toThrow("Unsupported document reference update mode");
   expect(
-    /** Non-copy sheet services remain explicit. @returns Nothing. */ () =>
+    /** Sheet reordering is outside the copy and move paths. @returns Nothing. */ () =>
       table.UpdateReference(normal),
-  ).toThrow("Non-copy table");
+  ).toThrow("Unsupported table reference update mode");
   clip.Dispose();
   doc.Dispose();
 });
@@ -268,11 +271,9 @@ it("handles original hybrid compile recursion guards and compiler error states",
     cell.SetResultToken(
       new ScHybridCellToken(0, SharedString.getEmptyString(), unicode(source), false),
     );
-    expect(
-      /** Native bad token reaches the existing shared compiler admission boundary. @returns Nothing. */ () =>
-        cell.CompileTokenArray(true),
-    ).toThrow("Formula opcode");
+    cell.CompileTokenArray(true);
     expect(cell.GetCode().GetLen()).toBe(1);
+    expect(cell.GetErrCode()).toBe(FormulaError.NoName);
     cell.Dispose();
   }
   const cell = new ScFormulaCell(doc, new ScAddress(), unicode("=1"), grammar);

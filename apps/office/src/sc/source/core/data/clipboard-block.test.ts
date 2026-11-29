@@ -129,12 +129,13 @@ it("skips genuine null destination slots and preserves foreign-pool cut behavior
   destination.Dispose();
   source.Dispose();
 });
-it("rejects unavailable same-document cut updates before changing destination content", /** No partial cut mutation is published across the explicit move-engine boundary. @returns Nothing. */ () => {
+it("applies a same-document cut block to its destination", /** Uses the native clipboard move path with populated source and destination cells. @returns Nothing. */ () => {
   const doc = new ScDocument(),
     clip = new ScDocument(ScDocumentMode.SCDOCMODE_CLIP);
   doc.InsertTab(0, unicode("Data"));
   clip.ResetClip(doc, 0);
   clip.GetClipParam().mbCutMode = true;
+  clip.SetValue(new ScAddress(), 99);
   doc.SetValue(new ScAddress(), 77);
   const context = new CopyFromClipContext(
       doc,
@@ -147,11 +148,8 @@ it("rejects unavailable same-document cut updates before changing destination co
     marks = new ScMarkData(doc.GetSheetLimits());
   context.setTabRange(0, 0);
   marks.SelectTable(0, true);
-  expect(
-    /** Calls the real unsupported move boundary. @returns Nothing. */ () =>
-      doc.CopyBlockFromClip(context, 0, 0, 0, 0, marks, 0, 0),
-  ).toThrow("cut reference");
-  expect(doc.GetValue(new ScAddress())).toBe(77);
+  doc.CopyBlockFromClip(context, 0, 0, 0, 0, marks, 0, 0);
+  expect(doc.GetValue(new ScAddress())).toBe(99);
   context.Dispose();
   clip.Dispose();
   doc.Dispose();
