@@ -211,7 +211,7 @@ export function exportWriterText(
     return dataStyles.get(identity)?.name;
   }
   const anchored: XMLBoundWriterFrames = {
-    text: CollectTextFlyFrames(document),
+    text: CollectTextFlyFrames(document, true),
     exportNumberStyle,
     ...(bitmapStyles ? { bitmapStyles } : {}),
     ...(graphicHelper ? { graphicHelper, graphics: CollectGraphicFlyFrames(document, true) } : {}),

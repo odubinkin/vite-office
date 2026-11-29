@@ -15,8 +15,8 @@ export type BoundTextFrame = Readonly<{
 /** Native export frame sets indexed by their actual text owner. */
 export type BoundTextFrames = ReadonlyMap<SwTextNode, readonly BoundTextFrame[]>;
 
-/** Collects native text frame formats by their actual anchored Writer paragraph. @param document - Native Writer model. @returns Bound frame sets. */
-export function CollectTextFlyFrames(document: SwDoc): BoundTextFrames {
+/** Collects native text frame formats by their actual anchored Writer paragraph. @param document - Native Writer model. @param includeInline - Includes formats occupying a native text marker. @returns Bound frame sets. */
+export function CollectTextFlyFrames(document: SwDoc, includeInline = false): BoundTextFrames {
   const anchored = new Map<SwTextNode, BoundTextFrame[]>();
   for (const format of document.GetSpzFrameFormats()) {
     if (!(format instanceof SwFlyFrameFormat)) continue;
@@ -28,7 +28,8 @@ export function CollectTextFlyFrames(document: SwDoc): BoundTextFrames {
       !start?.IsStartNode() ||
       document.nodes.at(start.GetIndex() + 1).GetGrfNode() !== null ||
       (anchor.GetAnchorId() !== RndStdIds.FLY_AT_PARA &&
-        anchor.GetAnchorId() !== RndStdIds.FLY_AT_CHAR)
+        anchor.GetAnchorId() !== RndStdIds.FLY_AT_CHAR &&
+        !(includeInline && anchor.GetAnchorId() === RndStdIds.FLY_AS_CHAR))
     )
       continue;
     const frames = anchored.get(owner) ?? [];
