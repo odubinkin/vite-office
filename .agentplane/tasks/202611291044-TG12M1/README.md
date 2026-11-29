@@ -1,10 +1,11 @@
 ---
 id: "202611291044-TG12M1"
 title: "Connect native style previews to the Writer Styles sidebar"
-status: "DOING"
+result_summary: "Native paragraph, character and frame preview sets; persisted Preview setting; flat and hierarchical source-backed paint and original style actions. Passed 102 Writer tests, eight shared paint tests, 14 Chromium scenarios, production build and static checks."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -40,11 +41,16 @@ quality_review:
     - "docs/program/writer-upstream-suspected-issues.md#writer-811--styles-keyboard-activation-can-reuse-an-earlier-mouse-modifier"
   findings:
     - "Native temporary owners, persistent toggle, selected-row paint, keyboard type-ahead and existing style actions are verified by focused core and real Chromium checks."
-commit: null
+commit:
+  hash: "ccfb62b10b77a0db0dd1942ca2c9e0c76733b759"
+  message: "🧩 TG12M1 code: Render named style previews in Writer Styles"
 comments:
   -
     author: "CODER"
     body: "Start: continue direct-mode task in current checkout."
+  -
+    author: "CODER"
+    body: "Verified: connected default-enabled named style previews in both Writer Styles modes."
 events:
   -
     type: "status"
@@ -59,8 +65,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "102 targeted Writer tests, eight shared preview tests, 14 Chromium scenarios, production build and touched source checks passed."
+  -
+    type: "status"
+    at: "2026-11-29T10:57:54.088Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: connected default-enabled named style previews in both Writer Styles modes."
 doc_version: 3
-doc_updated_at: "2026-11-29T10:56:31.915Z"
+doc_updated_at: "2026-11-29T10:57:54.089Z"
 doc_updated_by: "CODER"
 description: "Connect the default-enabled Preview setting and native style-sheet preview item acquisition to both flat and hierarchical Styles lists. Share the existing font and script ports, preserve separate common-style color rules, show plain fallbacks for unsupported preview families, and verify no temporary pool styles leak into document state."
 sections:
