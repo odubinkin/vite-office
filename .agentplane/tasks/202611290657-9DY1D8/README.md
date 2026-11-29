@@ -4,7 +4,7 @@ title: "Paginate Writer floating tables with the native split item"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 7
+revision: 8
 origin:
   system: "manual"
 depends_on:
@@ -26,6 +26,22 @@ verification:
   updated_by: "CODER"
   note: "43 focused Writer and 8 Chromium cases passed. Production build, scoped lint and formatting, provenance, boundaries, file size, JSDoc and policy routing passed."
   attempts: 0
+quality_review:
+  state: "pass"
+  updated_at: "2026-11-29T07:05:34.849Z"
+  updated_by: "EVALUATOR"
+  note: "The native split item now controls physical page continuations of eligible floating tables, with editable source cells, repeated headings and reversible frame properties."
+  evaluated_sha: "d49f256b2c446904a9cd42d989d8beda5b86588b"
+  blueprint_digest: "b342daa3bb6df02b8d422690084026fa08836b87c45d4a50ad46748e1a245dec"
+  evidence_refs:
+    - ".agentplane/tasks/202611290657-9DY1D8/README.md"
+    - ".agentplane/tasks/202611290657-9DY1D8/quality/20261129-070534849-recovery-context/quality-report.json"
+    - ".agentplane/tasks/202611290657-9DY1D8/quality/20261129-070534849-recovery-context/evaluator-prompt.md"
+    - ".agentplane/tasks/202611290657-9DY1D8/quality/20261129-070534849-recovery-context/evaluator-opinion.md"
+    - ".agentplane/tasks/202611290657-9DY1D8/blueprint/resolved-snapshot.json"
+    - "43 targeted Writer cases, 8 Chromium cases, production build and static gates."
+  findings:
+    - "The core preserves original table and fly identity and can find the physical page of each original data row. Browser verifies ordinary table regressions and the floating enable/disable path."
 commit: null
 comments:
   -

@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "task_id": "202611290657-9DY1D8",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-11-29T07:05:34.849Z",
+  "verdict": "pass",
+  "summary": "The native split item now controls physical page continuations of eligible floating tables, with editable source cells, repeated headings and reversible frame properties.",
+  "evaluated_sha": "d49f256b2c446904a9cd42d989d8beda5b86588b",
+  "blueprint_digest": "b342daa3bb6df02b8d422690084026fa08836b87c45d4a50ad46748e1a245dec",
+  "findings": [
+    "The core preserves original table and fly identity and can find the physical page of each original data row. Browser verifies ordinary table regressions and the floating enable/disable path."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202611290657-9DY1D8/README.md",
+    "43 targeted Writer cases, 8 Chromium cases, production build and static gates."
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "In-row splitting, nested flies, non-start character anchors and side-by-side wrapping require further layout work."
+  ]
+}
