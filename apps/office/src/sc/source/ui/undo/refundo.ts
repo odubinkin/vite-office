@@ -3,6 +3,7 @@ import { ScAddress, ScRange } from "../../../inc/address";
 import { ScDocument, ScDocumentMode } from "../../../inc/document";
 import { InsertDeleteFlags } from "../../../inc/global";
 import { ScHorizontalCellIterator } from "../../../inc/dociter";
+import { ScTabRefUndoData } from "./refundo.tables";
 import { ScDetOpList } from "../../core/tool/detdata";
 
 /** Owns the sparse changed formula documents and the represented native reference owners. */
@@ -11,6 +12,7 @@ export class ScRefUndoData {
   private readonly moved: ScDocument;
   private oldDetective: ScDetOpList | undefined;
   private newDetective: ScDetOpList | undefined;
+  private tabState: ScTabRefUndoData | undefined;
 
   /** Creates old/new reference documents without copying unrelated workbook cells. @param doc - Live destination workbook. @returns Reference action payload. */
   constructor(doc: ScDocument) {
@@ -21,6 +23,16 @@ export class ScRefUndoData {
     this.CaptureFormats(doc, this.original);
     const detective = doc.GetDetOpList();
     if (detective?.Count()) this.oldDetective = new ScDetOpList(detective);
+  }
+
+  /** Captures original reference owners and surviving sparse formulas before sheet deletion. @param doc - Live workbook. @param removed - Sheet saved in the separate contents document. @returns Nothing. */
+  CaptureDeleteReferences(doc: ScDocument, removed: number): void {
+    this.tabState = new ScTabRefUndoData(doc);
+    for (let tab = 0; tab < doc.GetTableCount(); tab++) {
+      if (tab === removed) continue;
+      const area = new ScRange(0, 0, tab, doc.MaxCol(), doc.MaxRow(), tab);
+      doc.CopyToDocument(area, InsertDeleteFlags.FORMULA, false, this.original, null, false);
+    }
   }
 
   /** Captures post-move references only at positions saved by UpdateReference. @param doc - Live workbook. @returns Nothing. */
@@ -35,6 +47,7 @@ export class ScRefUndoData {
 
   /** Restores formula code outside the paste destination and the original Detective operation anchors. @param doc - Live workbook. @param undo - Whether to restore the original state. @returns Nothing. */
   Restore(doc: ScDocument, undo: boolean): void {
+    if (undo) this.tabState?.Restore(doc);
     const source = undo ? this.original : this.moved;
     for (const address of this.UpdatedPositions())
       source.CopyToDocument(new ScRange(address), InsertDeleteFlags.FORMULA, false, doc);
@@ -76,6 +89,7 @@ export class ScRefUndoData {
 
   /** Releases the owned formula snapshots. @returns Nothing. */
   Dispose(): void {
+    this.tabState?.Dispose();
     this.original.Dispose();
     this.moved.Dispose();
   }

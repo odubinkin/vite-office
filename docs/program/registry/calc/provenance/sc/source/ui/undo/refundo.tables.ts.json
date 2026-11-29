@@ -1,0 +1,50 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/undo/refundo.tables.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/undo/refundo.tables.ts",
+          "marker": "ScTabRefUndoData"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "deletes a hidden scenario from Navigator and restores its cells and references on Undo"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/refundo.cxx",
+          "marker": "ScRefUndoData::ScRefUndoData"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/refundo.cxx",
+          "marker": "ScRefUndoData::DoUndo"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sc/source/ui/undo/refundo.cxx",
+    "upstreamSymbols": [
+      "ScRefUndoData::ScRefUndoData",
+      "ScRefUndoData::DoUndo"
+    ],
+    "localSymbols": [
+      "ScTabRefUndoData"
+    ],
+    "preservedResponsibilities": [
+      "Retains reference definitions from the deleted tab and all original reference scopes."
+    ],
+    "omittedResponsibilities": [
+      "This source partition covers Navigator scenario deletion within the existing browser document model."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/ui/undo/refundo.tables.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Splits the original large native translation unit by responsibility so the TypeScript implementation preserves ownership and stays within independent review and source size limits."
+    }
+  }
+}

@@ -3,6 +3,8 @@ import { act, cleanup, fireEvent, render, screen, within } from "@testing-librar
 import { afterEach, assert, expect, it } from "vitest";
 import { createDocument } from "../../../sfx2/source/doc/objsh";
 import { text, unicode } from "../../../i18nlangtag/source/isolang/isolang.tables";
+import { FormulaError } from "../../../formula/inc/errorcodes";
+import { FormulaGrammar } from "../../../formula/inc/grammar";
 import { ScAddress, ScRange } from "../../inc/address";
 import { ScScenarioFlags } from "../../inc/global";
 import { ScDBData } from "../../source/core/tool/dbdata";
@@ -527,4 +529,158 @@ it("opens saved scenario properties with the native unchecked copy sheet option"
   );
   expect(text(scenario.GetName())).toBe("A1");
   expect(scenario.GetScenarioData().flags & ScScenarioFlags.CopyAll).toBeTruthy();
+});
+
+it("deletes a hidden scenario from Navigator and restores its cells and references on Undo", /** Exercises the native question, document deletion and native tab history. @returns Completion. */ async () => {
+  const { doc, session } = await mount();
+  doc.SetVisible(2, false);
+  doc.SetActiveScenario(1, false);
+  doc.SetActiveScenario(2, true);
+  doc.FetchTable(2)?.StartOutlineTable().GetRowArray().Insert(6, 7, true);
+  doc.ShowRows(6, 7, 2, false);
+  const database = new ScDBData("ScenarioLocalData", new ScRange(1, 0, 2, 1, 2, 2));
+  const named = doc.GetDBCollection().getNamedDBs();
+  expect(named.insert(database)).toBe(true);
+  const linked = new ScAddress(0, 0, 4);
+  const formula = unicode("=[B1.B1]");
+  try {
+    doc.SetFormula(linked, formula, FormulaGrammar.Grammar.GRAM_ODFF);
+  } finally {
+    formula.dispose();
+  }
+  expect(doc.GetValue(linked)).toBe(4);
+  fireEvent.keyDown(screen.getByRole("grid"), { key: "F5", code: "F5" });
+  const navigator = within(screen.getByRole("complementary", { name: "Calc Navigator" }));
+  fireEvent.click(navigator.getByRole("button", { name: "Scenarios" }));
+  const list = navigator.getByRole("listbox");
+  fireEvent.change(list, { target: { value: "B1" } });
+  fireEvent.contextMenu(list);
+  fireEvent.click(screen.getByRole("menuitem", { name: "Delete" }));
+  let question = within(screen.getByRole("alertdialog", { name: "Delete Scenario" }));
+  expect(
+    question.getByText("Are you sure you want to delete the selected scenario?"),
+  ).toBeVisible();
+  expect(question.getByRole("button", { name: "Yes" })).toHaveFocus();
+  fireEvent.click(question.getByRole("button", { name: "No" }));
+  await act(/** Lets the native cancellation settle. @returns Completion. */ async () => {});
+  expect(doc.GetTableCount()).toBe(6);
+  expect(doc.GetValue(linked)).toBe(4);
+
+  fireEvent.keyDown(navigator.getByRole("listbox"), { key: "Delete" });
+  question = within(screen.getByRole("alertdialog", { name: "Delete Scenario" }));
+  fireEvent.click(question.getByRole("button", { name: "Yes" }));
+  await act(
+    /** Lets the native command consume the accepted response. @returns Completion. */ async () => {},
+  );
+  expect(doc.GetTableCount()).toBe(5);
+  expect(session.controller.viewData.GetTabNumber()).toBe(0);
+  expect(named.findByUpperName("SCENARIOLOCALDATA")).toBeNull();
+  expect(doc.GetErrCode(new ScAddress(0, 0, 3))).toBe(FormulaError.NoRef);
+  expect(navigator.queryByRole("option", { name: "B1" })).toBeNull();
+
+  act(
+    /** Restores the removed document sheet and affected formulas. @returns Nothing. */ () => {
+      expect(session.controller.Undo()).toBe(true);
+    },
+  );
+  const restored = doc.FetchTable(2);
+  assert(restored);
+  expect(text(restored.GetName())).toBe("B1");
+  expect(restored.IsScenario()).toBe(true);
+  expect(restored.IsVisible()).toBe(false);
+  expect(restored.IsActiveScenario()).toBe(true);
+  expect(restored.GetScenarioData().comment).toBe("Second");
+  expect(restored.GetOutlineTable()?.GetRowArray().GetEntryByPos(0, 6)?.hidden).toBe(true);
+  expect(restored.RowHidden(6)).toBe(true);
+  expect(doc.GetNote(new ScAddress(1, 1, 2))?.GetText()).toBe("Beta note");
+  expect(named.findByUpperName("SCENARIOLOCALDATA")?.GetArea().aStart.Tab()).toBe(2);
+  expect(doc.GetValue(linked)).toBe(4);
+  doc.SetValue(new ScAddress(1, 0, 2), 16);
+  expect(doc.GetValue(linked)).toBe(16);
+
+  const reopened = await readOdsDocument(await writeOdsDocument(doc));
+  try {
+    expect(reopened.FetchTable(2)?.GetScenarioData().comment).toBe("Second");
+    expect(reopened.GetValue(linked)).toBe(16);
+  } finally {
+    reopened.Dispose();
+  }
+
+  act(
+    /** Replays the original deletion. @returns Nothing. */ () => {
+      expect(session.controller.Redo()).toBe(true);
+    },
+  );
+  expect(doc.GetErrCode(new ScAddress(0, 0, 3))).toBe(FormulaError.NoRef);
+  expect(doc.GetTableCount()).toBe(5);
+});
+
+it("keeps the native Delete key behavior for protected Navigator scenario rows", /** Confirms the native keyboard and context menu difference. @returns Completion. */ async () => {
+  const { doc, session } = await mount();
+  const protection = new ScTableProtection();
+  protection.setProtected(true);
+  const scenario = doc.FetchTable(1);
+  assert(scenario);
+  const { comment, color, flags } = scenario.GetScenarioData();
+  act(
+    /** Prepares both protected flags and opens the Navigator. @returns Nothing. */ () => {
+      doc.SetTabProtection(0, protection);
+      scenario.SetScenarioData(comment, color, flags | ScScenarioFlags.Protected);
+      session.controller.SyncSheetView();
+    },
+  );
+  fireEvent.keyDown(screen.getByRole("grid"), { key: "F5", code: "F5" });
+  const navigator = within(screen.getByRole("complementary", { name: "Calc Navigator" }));
+  fireEvent.click(navigator.getByRole("button", { name: "Scenarios" }));
+  const list = navigator.getByRole("listbox");
+  fireEvent.change(list, { target: { value: "A1" } });
+  fireEvent.contextMenu(list);
+  expect(screen.queryByRole("menu", { name: "Scenario context menu" })).toBeNull();
+  fireEvent.keyDown(list, { key: "Delete" });
+  fireEvent.click(
+    within(screen.getByRole("alertdialog", { name: "Delete Scenario" })).getByRole("button", {
+      name: "Yes",
+    }),
+  );
+  await act(
+    /** Lets native protected scenario deletion complete. @returns Completion. */ async () => {},
+  );
+  expect(doc.GetTableCount()).toBe(5);
+  expect(navigator.queryByRole("option", { name: "A1" })).toBeNull();
+  expect(doc.IsTabProtected(0)).toBe(true);
+});
+
+it("ports single-sheet deletion history for the original B2 text through the typed scenario slot", /** Ports the native single-sheet history assertions using the Navigator document command. @returns Nothing. */ () => {
+  const session = createCalcSession();
+  active = session;
+  const doc = session.controller.shell.GetDocument();
+  const count = doc.GetTableCount();
+  session.controller.InsertSheet();
+  session.controller.InsertSheet();
+  expect(doc.GetTableCount()).toBe(count + 2);
+  const tab = count + 1;
+  const sheet = doc.FetchTable(tab);
+  assert(sheet);
+  expect(sheet.IsScenario()).toBe(false);
+  const b2 = new ScAddress(1, 1, tab);
+  const value = unicode("abcd");
+  try {
+    doc.SetString(b2, value);
+  } finally {
+    value.dispose();
+  }
+
+  const dispatcher = session.frame.GetDispatcher();
+  expect(dispatcher.QueryDispatch(".uno:DeleteScenario")?.slot.slotId).toBe(26666);
+  const command =
+    ".uno:DeleteScenario?ScenarioName:string=" + encodeURIComponent(text(sheet.GetName()));
+  expect(dispatcher.Execute(command)).toMatchObject({ status: "executed", value: true });
+  expect(doc.GetTableCount()).toBe(count + 1);
+  expect(session.controller.Undo()).toBe(true);
+  expect(doc.GetTableCount()).toBe(count + 2);
+  const restored = doc.GetRefCellValue(b2).getSharedString();
+  assert(restored);
+  expect(text(restored.getString())).toBe("abcd");
+  expect(session.controller.Redo()).toBe(true);
+  expect(doc.GetTableCount()).toBe(count + 1);
 });

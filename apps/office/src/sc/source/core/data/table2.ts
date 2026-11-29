@@ -1,5 +1,6 @@
 /** @fileoverview Original table2.cxx default-content clipboard dispatch over real contiguous columns. */
-import { CopyCellNotesToDocument } from "./column2";
+import { ScOutlineTable } from "./olinetab";
+import { CopyCaptionsToTable } from "./table2.copydata";
 import type { EditTextObject } from "../../../../editeng/inc/editobj";
 import type { SfxHintId } from "../../../../svl/inc/hint";
 import type { SharedStringConstReference } from "../../../../svl/inc/sharedstring";
@@ -335,7 +336,7 @@ export function GetRowHeight(
   return height;
 }
 
-/** Original table2 full copy dispatch for represented native cells,attributes and geometry. Names, database ranges, outlines and sparklines remain outside this port. @param this - Actual source. @param context - Destination context. @param col1 - First column. @param row1 - First row. @param col2 - Last column. @param row2 - Last row. @param flags - Native mask. @param marked - Restrict actual multi marks. @param target - Actual target. @param marks - Optional original marks. @param asLink - Link policy. @param colRowFlags - Geometry policy. @param cloneFlags - Clone policy. @param copyCaptions - Whether to restore notes after the cell copy. @returns Nothing. */
+/** Original table2 full copy dispatch for represented native cells,attributes and geometry. Names, database ranges and sparklines are handled separately. @param this - Actual source. @param context - Destination context. @param col1 - First column. @param row1 - First row. @param col2 - Last column. @param row2 - Last row. @param flags - Native mask. @param marked - Restrict actual multi marks. @param target - Actual target. @param marks - Optional original marks. @param asLink - Link policy. @param colRowFlags - Geometry policy. @param cloneFlags - Clone policy. @param copyCaptions - Whether to restore notes after the cell copy. @returns Nothing. */
 export function CopyToTable(
   this: ScTable,
   context: CopyToDocContext,
@@ -454,28 +455,12 @@ export function CopyToTable(
     (target["mpCondFormatList"] as ScConditionalFormatList).DeleteArea(col1, row1, col2, row2);
     target.CopyConditionalFormat(col1, row1, col2, row2, 0, 0, this);
   }
+  if (flags & InsertDeleteFlags.OUTLINE) {
+    const outline = this.GetOutlineTable();
+    target.SetOutlineTable(outline ? new ScOutlineTable(outline) : undefined);
+  }
   if (!toUndo && copyCaptions && flags & (InsertDeleteFlags.NOTE | InsertDeleteFlags.ADDNOTES))
     CopyCaptionsToTable.call(this, col1, row1, col2, row2, target);
-}
-
-/** Restores note captions after the ordinary table copy, independently of scalar values. @param this - Source table. @param col1 - First column. @param row1 - First row. @param col2 - Last column. @param row2 - Last row. @param target - Destination table. @returns Nothing. */
-export function CopyCaptionsToTable(
-  this: ScTable,
-  col1: number,
-  row1: number,
-  col2: number,
-  row2: number,
-  target: ScTable,
-): void {
-  const last = this.ClampToAllocatedColumns(col2);
-  for (let col = col1; col <= last; col++)
-    CopyCellNotesToDocument.call(
-      this["aCol"][col] as ScColumn,
-      row1,
-      row2,
-      target.CreateColumnIfNotExists(col),
-    );
-  target.SetStreamValid(false);
 }
 
 /** Original deduplication for represented date/empty entries. Date IsEqual is native false;empty entries are not range-dependent. Color-scale,databar and icon-set entry owners are unported. @param doc - Target owner. @param old - Existing format. @param incoming - Real copied format. @param tab - Destination sheet. @returns Deduplicated. */

@@ -29,6 +29,18 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
           "marker": "edits scenario properties through the Navigator and preserves native name collision behavior"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-scenario-workflow.ts",
+          "marker": "createCalcDeleteScenarioSlot"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-scenario-workflow.ts",
+          "marker": "confirmCalcScenarioDeletion"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "ports single-sheet deletion history for the original B2 text through the typed scenario slot"
         }
       ]
     },
@@ -37,7 +49,8 @@
     "responsibilities": [
       "Binds the original typed scenario name request and exposes the native scenario list state.",
       "Dispatches interactive native scenario creation and extension, and accepts typed Name and Comment arguments.",
-      "Binds the native EditScenario slot with the typed ScenarioName argument and modal lifecycle."
+      "Binds the native EditScenario slot with the typed ScenarioName argument and modal lifecycle.",
+      "Dispatches the typed original ScenarioName and keeps the confirmation in the Navigator workflow."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

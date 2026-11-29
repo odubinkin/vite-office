@@ -13,25 +13,40 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-query-copy.test.tsx",
           "marker": "ports Standard Filter Copy Results to the same sheet with relative formulas, patterns and Undo"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table2.copydata.ts",
+          "marker": "CopyCaptionsToTable"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "deletes a hidden scenario from Navigator and restores its cells and references on Undo"
         }
       ],
       "upstream": [
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/table2.cxx",
           "marker": "ScTable::CopyData"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table2.cxx",
+          "marker": "ScTable::CopyCaptionsToTable"
         }
       ]
     },
     "status": "mapped",
     "upstreamPath": "sc/source/core/data/table2.cxx",
     "upstreamSymbols": [
-      "ScTable::CopyData"
+      "ScTable::CopyData",
+      "ScTable::CopyCaptionsToTable"
     ],
     "localSymbols": [
-      "CopyData"
+      "CopyData",
+      "CopyCaptionsToTable"
     ],
     "preservedResponsibilities": [
-      "Copies each query row using original cell variants, relative formulas and canonical patterns."
+      "Copies each query row using original cell variants, relative formulas and canonical patterns.",
+      "Restores original cell notes independently of scalar cell and outline copying."
     ],
     "omittedResponsibilities": [
       "The represented query copying excludes automatic structural destination resizing and original drawing-layer snapshots."

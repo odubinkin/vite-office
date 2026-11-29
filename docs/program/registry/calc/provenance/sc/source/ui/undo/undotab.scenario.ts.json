@@ -21,6 +21,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
           "marker": "opens saved scenario properties with the native unchecked copy sheet option"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "deletes a hidden scenario from Navigator and restores its cells and references on Undo"
         }
       ],
       "upstream": [
@@ -56,7 +60,8 @@
     ],
     "preservedResponsibilities": [
       "Removes and recreates a scenario sheet through the native shell sequence during history operations.",
-      "Restores and replays the original name and flags without copying scenario cell data."
+      "Restores and replays the original name and flags without copying scenario cell data.",
+      "Uses the same structural delete path during creation undo."
     ],
     "omittedResponsibilities": [
       "This source partition covers scenario creation and extension within the existing browser document model."

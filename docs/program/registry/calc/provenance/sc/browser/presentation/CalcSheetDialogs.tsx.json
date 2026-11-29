@@ -15,7 +15,8 @@
       "Mounts the modeless Standard Filter child in the existing active Calc sheet presentation host.",
       "Passes the shared browser reference selection surface to the modeless Standard Filter child.",
       "Binds the native overlap request and manager to their independent response views.",
-      "Hosts the scenario dialogs in the existing sheet modal boundary."
+      "Hosts the scenario dialogs in the existing sheet modal boundary.",
+      "Hosts the native deletion question through the existing sheet modal channel."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -66,6 +67,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
           "marker": "copies a visible entire scenario sheet and extends its protected marks"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "deletes a hidden scenario from Navigator and restores its cells and references on Undo"
         }
       ]
     }

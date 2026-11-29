@@ -193,7 +193,7 @@ export class ScTable {
   IsProtected = table5.IsProtected;
   GetProtection = table5.GetProtection;
   SetProtection = table5.SetProtection;
-  private pOutlineTable: ScOutlineTable | undefined;
+  declare private pOutlineTable: ScOutlineTable | undefined;
   GetOutlineTable = table1.GetOutlineTable;
   finalizeOutlineImport = table7.finalizeOutlineImport;
   HasMultipleDataCells = table7.HasMultipleDataCells;

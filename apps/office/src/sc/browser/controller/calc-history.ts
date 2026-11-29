@@ -6,6 +6,7 @@ import { SfxListUndoAction } from "../../../svl/source/undo/undo";
 import { PositionText } from "./calc-name-box";
 import { ScUndoModifyStyle } from "../../source/ui/undo/undostyl";
 import { UndoFormulaToValue } from "../../source/ui/undo/undoconvert";
+import { ScUndoDeleteTab } from "../../source/ui/undo/undotab.delete";
 import { ScUndoMakeScenario } from "../../source/ui/undo/undotab.scenario";
 import { ScUndoUseScenario } from "../../source/ui/undo/undoblk.scenario";
 import { ScUndoCopyQuery } from "../../source/ui/undo/undodat.copyquery";
@@ -42,7 +43,7 @@ export function History(this: CalcViewController, redo: boolean): boolean {
   let cursorAction = action;
   while (cursorAction instanceof SfxListUndoAction)
     cursorAction = cursorAction.GetUndoAction(redo ? cursorAction.GetActionCount() - 1 : 0);
-  if (cursorAction instanceof ScUndoMakeScenario)
+  if (cursorAction instanceof ScUndoMakeScenario || cursorAction instanceof ScUndoDeleteTab)
     cursorAction.RestoreView(this.GetViewShell(), redo);
   if (cursorAction instanceof ScUndoUseScenario) cursorAction.RestoreView(this.GetViewShell());
   if (cursorAction instanceof ScUndoCopyQuery) cursorAction.RestoreView(this.GetViewShell(), redo);
@@ -75,6 +76,7 @@ export function History(this: CalcViewController, redo: boolean): boolean {
     cursorAction instanceof ScUndoCopyQuery ||
     cursorAction instanceof ScUndoUseScenario ||
     cursorAction instanceof ScUndoMakeScenario ||
+    cursorAction instanceof ScUndoDeleteTab ||
     cursorAction instanceof ScUndoOutline ||
     cursorAction instanceof UndoFormulaToValue
   ) {

@@ -18,7 +18,8 @@
       "ApplySelectionPattern",
       "UseScenario",
       "MakeScenario",
-      "ExtendScenario"
+      "ExtendScenario",
+      "DeleteTable"
     ],
     "upstreamSymbols": [
       "GetSelectionPattern",
@@ -45,7 +46,8 @@
       "Exposes Cut through the existing native view-function owner.",
       "Uses native filtered marks and the original cursor or marked-range operation entry point.",
       "Ends the previous block and switches scenario contents through the original worksheet view.",
-      "Exposes worksheet view entry points for creating scenarios and extending their marked ranges."
+      "Exposes worksheet view entry points for creating scenarios and extending their marked ranges.",
+      "Coordinates deletion with shared worksheet selection and the active view."
     ],
     "omittedResponsibilities": [
       "Full native services and device/widget parity remain unported; shared item ownership uses existing JS lifetime rules."
@@ -127,6 +129,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
           "marker": "copies a visible entire scenario sheet and extends its protected marks"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfunc.ts",
+          "marker": "DeleteTable"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "ports single-sheet deletion history for the original B2 text through the typed scenario slot"
         }
       ],
       "upstream": [
@@ -165,6 +175,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx",
           "marker": "ScViewFunc::ExtendScenario"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx",
+          "marker": "ScViewFunc::DeleteTable"
         }
       ]
     }

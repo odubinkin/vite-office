@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "scenario-creation",
     "capabilityIds": [
-      "CAP-57eeb3af-7a38-4cd0-bd2d-f90bc94a6b98"
+      "CAP-57eeb3af-7a38-4cd0-bd2d-f90bc94a6b98",
+      "CAP-b4367895-682f-400e-aecf-effb29aec332"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -23,7 +24,7 @@
       "knownViolations": [],
       "localSymbols": [
         "CopyScenarioTab",
-        "RemoveScenarioTab",
+        "DeleteTabWithReferences",
         "UpdateScenarioTabReferences"
       ],
       "sourceResponsibility": "divergent",

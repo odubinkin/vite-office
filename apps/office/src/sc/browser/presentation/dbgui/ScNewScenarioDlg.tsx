@@ -222,19 +222,22 @@ export function ScNewScenarioDlg({
   );
 }
 
-/** Presents the original confirmation for extending scenario membership. @param props - Reply handlers. @returns Yes or No question. */
+/** Presents the original confirmation for extending or deleting a scenario. @param props - Reply handlers. @returns Yes or No question. */
 export function ScExtendScenarioDlg({
+  deleting = false,
   onAccept,
   onCancel,
 }: {
+  readonly deleting?: boolean;
   readonly onAccept: () => void;
   readonly onCancel: () => void;
 }): React.JSX.Element {
+  const title = deleting ? "Delete Scenario" : "Extend Scenario";
   return (
     <form
       className="office-dialog-panel fixed left-1/2 top-1/3 z-[60] w-[min(26rem,calc(100vw-2rem))] -translate-x-1/2"
       role="alertdialog"
-      aria-label="Extend Scenario"
+      aria-label={title}
       aria-modal="true"
       data-office-modal-panel="true"
       onSubmit={
@@ -257,8 +260,12 @@ export function ScExtendScenarioDlg({
         }
       }
     >
-      <DialogHeader title="Extend Scenario" onClose={onCancel} />
-      <p className="office-dialog-content text-sm">Add selected ranges to current scenario?</p>
+      <DialogHeader title={title} onClose={onCancel} />
+      <p className="office-dialog-content text-sm">
+        {deleting
+          ? "Are you sure you want to delete the selected scenario?"
+          : "Add selected ranges to current scenario?"}
+      </p>
       <div className="office-dialog-actions">
         <button type="button" onClick={onCancel} className="office-dialog-secondary">
           No

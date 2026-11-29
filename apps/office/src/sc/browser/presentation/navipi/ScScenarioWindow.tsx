@@ -9,9 +9,11 @@ import { getCalcPopupCommandResource } from "../../../uiconfig/scalc/menubar/men
 export function ScScenarioWindow({
   state,
   source,
+  confirmDelete,
 }: {
   readonly state: ScScenarioWindowState;
   readonly source: BrowserCommandSource;
+  readonly confirmDelete: (name: string) => void;
 }): React.JSX.Element {
   const [name, setName] = useState("");
   const [popup, setPopup] = useState<{ x: number; y: number }>();
@@ -47,9 +49,11 @@ export function ScScenarioWindow({
           /** Activates the selected scenario with the native Return binding. @param event - List key. @returns Nothing. */ (
             event,
           ) => {
-            if (event.key !== "Enter") return;
+            if (event.key !== "Enter" && event.key !== "Delete") return;
             event.preventDefault();
-            apply(event.currentTarget.value);
+            const value = event.currentTarget.value;
+            if (event.key === "Enter") apply(value);
+            else if (value) confirmDelete(value);
           }
         }
         onContextMenu={
@@ -94,6 +98,15 @@ export function ScScenarioWindow({
           ariaLabel="Scenario context menu"
           commandSource={source}
           items={[
+            {
+              kind: "local",
+              id: "delete",
+              label: "Delete",
+              semantics: "action",
+              activate:
+                /** Requests confirmation for the selected scenario. @returns Nothing. */ () =>
+                  confirmDelete(selected.name),
+            },
             {
               kind: "local",
               id: "edit",

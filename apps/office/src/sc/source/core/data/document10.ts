@@ -5,7 +5,6 @@ import { SfxHintId } from "../../../../svl/inc/hint";
 import type { SfxPoolItem } from "../../../../svl/inc/poolitem";
 import { MAXTAB, SC_TAB_APPEND, ValidTab } from "../../../inc/address";
 import { ScMF, type ScMergeFlagAttr } from "../../../inc/attrib";
-import { ScHorizontalCellIterator } from "../../../inc/dociter";
 import { CellType, ScGlobal, InsertDeleteFlags, UpdateRefMode } from "../../../inc/global";
 import type { ScPatternAttr } from "../../../inc/patattr";
 import { ATTR_MERGE_FLAG } from "../../../inc/scitems";
@@ -789,23 +788,18 @@ export function LastNonFilteredRow(
   return this.FetchTable(tab)?.getFilterData().lastNonFilteredRow(first, last) ?? 2147483647;
 }
 
-/** Existing scalar sheet deletion body moved unchanged from the size-bounded facade. @param this - Actual document. @param tab - Sheet. @returns Deleted. */
+/** Deletes a sheet and releases the original owned table and reference-area state. @param this - Actual document. @param tab - Sheet. @returns Deleted. */
 export function DeleteTab(this: ScDocument, tab: number): boolean {
   if (!this.FetchTable(tab) || this["maTabs"].length <= 1) return false;
   const shifted = new ScRange(0, 0, tab, this.MaxCol(), this.MaxRow(), this.GetTableCount() - 1);
   this["pBASM"]?.DelBroadcastAreasInRange(
     new ScRange(0, 0, tab, this.MaxCol(), this.MaxRow(), tab),
   );
-  const iterator = new ScHorizontalCellIterator(this, tab, 0, 0, this.MaxCol(), this.MaxRow());
-  const col: [number] = [0],
-    row: [number] = [0];
-  let cell;
-  while ((cell = iterator.GetNext(col, row))) cell.getFormula()?.Dispose();
   UpdateLabelRangesOnTab(this, shifted, -1);
   this.GetDetOpList()?.DeleteOnTab(tab);
   this.GetDetOpList()?.UpdateReference(this, UpdateRefMode.URM_INSDEL, shifted, 0, 0, -1);
   this.GetValidationList()?.UpdateDeleteTab(new RefUpdateDeleteTabContext(this, tab, 1));
-  (this["maTabs"][tab] as ScTable).DisposeAttributes();
+  (this["maTabs"][tab] as ScTable).Dispose();
   this["maTabs"].splice(tab, 1);
   for (let index = tab; index < this["maTabs"].length; index++)
     this["maTabs"][index]?.SetTabNo(index);

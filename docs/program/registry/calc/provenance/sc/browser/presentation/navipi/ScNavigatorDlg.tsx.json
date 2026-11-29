@@ -13,13 +13,18 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
           "marker": "uses the Navigator scenario list and comment to activate a saved scenario"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "deletes a hidden scenario from Navigator and restores its cells and references on Undo"
         }
       ]
     },
     "status": "local-only",
     "rationale": "Switches from the sheet content tree to the scenario list and routes scenario sheet navigation to its original base sheet.",
     "responsibilities": [
-      "Switches from the sheet content tree to the scenario list and routes scenario sheet navigation to its original base sheet."
+      "Switches from the sheet content tree to the scenario list and routes scenario sheet navigation to its original base sheet.",
+      "Routes scenario deletion confirmation from the active Navigator mode."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

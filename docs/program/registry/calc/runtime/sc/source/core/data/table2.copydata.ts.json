@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "query-copy",
     "capabilityIds": [
-      "CAP-58495395-9b67-4736-8662-ea348a76560f"
+      "CAP-58495395-9b67-4736-8662-ea348a76560f",
+      "CAP-b4367895-682f-400e-aecf-effb29aec332"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -17,17 +18,20 @@
       "divergenceClass": "B",
       "evidence": [
         "apps/office/src/sc/source/core/data/table2.copydata.ts",
-        "apps/office/src/sc/browser/presentation/calc-query-copy.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-query-copy.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx"
       ],
       "justification": "Copies each query row using original cell variants, relative formulas and canonical patterns.",
       "knownViolations": [],
       "localSymbols": [
-        "CopyData"
+        "CopyData",
+        "CopyCaptionsToTable"
       ],
       "sourceResponsibility": "divergent",
       "upstreamFile": "sc/source/core/data/table2.cxx",
       "upstreamSymbols": [
-        "ScTable::CopyData"
+        "ScTable::CopyData",
+        "ScTable::CopyCaptionsToTable"
       ]
     }
   }

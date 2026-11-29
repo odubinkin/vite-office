@@ -13,6 +13,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-cut.test.tsx",
           "marker": "cuts and moves a formula with a cross-sheet Detective arrow"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/refundo.ts",
+          "marker": "CaptureDeleteReferences"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "deletes a hidden scenario from Navigator and restores its cells and references on Undo"
         }
       ],
       "upstream": [
@@ -23,6 +31,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/undo/refundo.cxx",
           "marker": "ScRefUndoData::DeleteUnchanged"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/refundo.cxx",
+          "marker": "ScRefUndoData::DoUndo"
         }
       ]
     },
@@ -30,13 +42,16 @@
     "upstreamPath": "sc/source/ui/undo/refundo.cxx",
     "upstreamSymbols": [
       "ScRefUndoData::ScRefUndoData",
-      "ScRefUndoData::DeleteUnchanged"
+      "ScRefUndoData::DeleteUnchanged",
+      "ScRefUndoData::DoUndo"
     ],
     "localSymbols": [
-      "ScRefUndoData"
+      "ScRefUndoData",
+      "CaptureDeleteReferences"
     ],
     "preservedResponsibilities": [
-      "Retains original and moved formula references and Detective operation positions for both directions of history."
+      "Retains original and moved formula references and Detective operation positions for both directions of history.",
+      "Captures formula and reference owners before tab deletion and restores them after insertion."
     ],
     "omittedResponsibilities": [
       "Limited to the represented Calc Cut and same-workbook move owners and supported clipboard selections."

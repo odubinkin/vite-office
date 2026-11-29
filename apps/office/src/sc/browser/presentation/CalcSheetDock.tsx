@@ -5,7 +5,7 @@ import {
   type BrowserCommandSource,
   useBrowserCommandState,
 } from "../../../framework/browser/presentation/command-surface";
-import type { CalcViewController } from "../controller/calc-view-controller";
+import type { CalcSheetWorkflows } from "../workflows/calc-sheet-workflows";
 import { NumberFormatPropertyPanel } from "../sidebar/NumberFormatPropertyPanel";
 import { NAVIGATOR_COMMAND, SIDEBAR_COMMAND } from "../workflows/calc-sidebar";
 import { ScNavigatorDlg } from "./navipi/ScNavigatorDlg";
@@ -14,23 +14,24 @@ import { ScNavigatorDlg } from "./navipi/ScNavigatorDlg";
  * @param props - Mounted Calc sheet and frame owners.
  * @param props.children - Grid and sheet tabs.
  * @param props.commandSource - Current Sfx frame.
- * @param props.controller - Actual Calc view.
+ * @param props.sheetWorkflows - Worksheet dialog and view owner.
  * @param props.focusDocument - Returns focus to the document.
  * @returns Sheet, sidebar and status chrome.
  */
 export function CalcSheetDock({
   children,
   commandSource,
-  controller,
+  sheetWorkflows,
   focusDocument,
 }: {
   readonly children: ReactNode;
   readonly commandSource: BrowserCommandSource;
-  readonly controller: CalcViewController;
+  readonly sheetWorkflows: CalcSheetWorkflows;
   readonly focusDocument: () => void;
 }): React.JSX.Element {
   const sidebar = useBrowserCommandState(commandSource, SIDEBAR_COMMAND);
   const navigator = useBrowserCommandState(commandSource, NAVIGATOR_COMMAND);
+  const controller = sheetWorkflows.controller;
   const objectShell = controller.shell;
   return (
     <>
@@ -71,6 +72,11 @@ export function CalcSheetDock({
               controller={controller}
               source={commandSource}
               focusDocument={focusDocument}
+              confirmDelete={
+                /** Requests the original Navigator deletion question. @param name - Selected scenario. @returns Nothing. */ (
+                  name,
+                ) => sheetWorkflows.ConfirmScenarioDeletion(name)
+              }
             />
           </aside>
         </div>

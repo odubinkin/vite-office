@@ -683,7 +683,7 @@ export function CalcWorkbench({
             onAction={inputAction}
           />
         </div>
-        <CalcSheetDock commandSource={source} controller={controller} focusDocument={focusGrid}>
+        <CalcSheetDock {...{ commandSource: source, sheetWorkflows, focusDocument: focusGrid }}>
           <ScGridWindow
             autoFilter={sheetWorkflows.autoFilter}
             noteEditor={controller.GetViewShell().noteEditor}

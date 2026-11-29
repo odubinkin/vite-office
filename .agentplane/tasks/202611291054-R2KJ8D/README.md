@@ -4,7 +4,7 @@ title: "Connect Calc Navigator scenario deletion and sheet history"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 5
+revision: 6
 origin:
   system: "manual"
 depends_on:
@@ -38,7 +38,7 @@ events:
     to: "DOING"
     note: "Start: connect Navigator scenario deletion to the native sheet removal and undo path."
 doc_version: 3
-doc_updated_at: "2026-11-29T10:54:46.368Z"
+doc_updated_at: "2026-11-29T11:09:07.442Z"
 doc_updated_by: "CODER"
 description: "Implement the native scenario confirmation, typed delete command, original sheet deletion view path, and undoable cell and reference restoration used by the Navigator."
 sections:
@@ -57,7 +57,25 @@ sections:
   Rollback Plan: |-
     - Revert task-related commit(s).
     - Re-run required checks to confirm rollback safety.
-  Findings: ""
+  Findings: |-
+    - Command: From apps/office, `../../node_modules/.bin/vitest run -c ../../output/calc-next/vitest.GE34WV.config.ts --project calc --maxWorkers 1 --testTimeout 120000 --reporter verbose src/sc/browser/presentation/{calc-scenarios,calc-workbench,calc-cut,calc-sheet-protection,calc-sheet-popup,calc-sheet-outline}.test.tsx src/sc/source/filter/xml/{ods-what-if,ods-named-expressions,ods-database-ranges}.test.ts src/sc/source/core/data/{reference-protocol,clipboard-undo-copy,document.sheet-names}.test.ts`.
+    - Result: pass.
+    - Evidence: 83 tests passed across 12 affected files. Coverage includes the Navigator confirmation and cancellation, protected keyboard deletion, the typed command and native B2 text history assertions, scenario marks, geometry and notes, named database restoration, cross-sheet formula deletion and live listener restoration, and ODS persistence.
+    - Scope: Navigator, sheet view and history, clipboard and reference owners, and affected Calc filters. The targeted test runs use a single worker.
+
+    - Command: From apps/office, `../../node_modules/.bin/vitest run -c ../../output/calc-next/vitest.GE34WV.config.ts --project calc --maxWorkers 1 --testTimeout 120000 --reporter verbose src/sc/browser/presentation/{calc-scenarios,calc-sheet-outline,calc-query-copy}.test.tsx src/sc/source/core/data/clipboard-undo-copy.test.ts`.
+    - Result: pass.
+    - Evidence: Rechecked the 36 scenario, outline, query and clipboard-copy tests after separating the note-copy helper and aligning the lazy sheet outline declaration.
+    - Scope: the final copy helper and sheet outline changes.
+
+    - Command: `npm run typecheck --workspace @vite-office/office`; `git diff --check`; `xargs node_modules/.bin/prettier --check < output/calc-next/R2KJ8D-paths.txt`; `xargs node_modules/.bin/eslint < output/calc-next/R2KJ8D-source-paths.txt`; `node output/calc-next/R2KJ8D-jsdoc.mjs`; `node .agentplane/policy/check-routing.mjs`; `npm run check:dependencies`; `npm run check:file-size`; `node_modules/.bin/tsx output/calc-next/R2KJ8D-provenance.ts`; `node_modules/.bin/tsx output/calc-next/R2KJ8D-semantics.ts`; `npm run inventory:parity:calc`.
+    - Result: pass.
+    - Evidence: 24 authored JSDoc-checked files, 22 registered runtime owners (13 mapped), and zero semantic inventory violations.
+    - Scope: source, routing, dependencies, file size, Calc inventory and pinned mappings.
+
+    - CALC-928 through CALC-930 describe retained native behavior for protected keyboard deletion, the document command's name lookup, and sheet-level protection and RTL in single-sheet undo.
+    - The shared native single-sheet deletion path covers the modeled workbook. The multi-sheet Remove command and native VBA, sparkline and additional drawing services remain separate.
+    - Verification found the current column copy boundary rejects the drawing-object bit. The action now stages those objects through the separate drawing owner, following the original sheet deletion design.
 id_source: "generated"
 ---
 ## Summary
@@ -90,3 +108,22 @@ Verify Navigator confirmation and cancellation, protection and Delete keyboard r
 - Re-run required checks to confirm rollback safety.
 
 ## Findings
+
+- Command: From apps/office, `../../node_modules/.bin/vitest run -c ../../output/calc-next/vitest.GE34WV.config.ts --project calc --maxWorkers 1 --testTimeout 120000 --reporter verbose src/sc/browser/presentation/{calc-scenarios,calc-workbench,calc-cut,calc-sheet-protection,calc-sheet-popup,calc-sheet-outline}.test.tsx src/sc/source/filter/xml/{ods-what-if,ods-named-expressions,ods-database-ranges}.test.ts src/sc/source/core/data/{reference-protocol,clipboard-undo-copy,document.sheet-names}.test.ts`.
+- Result: pass.
+- Evidence: 83 tests passed across 12 affected files. Coverage includes the Navigator confirmation and cancellation, protected keyboard deletion, the typed command and native B2 text history assertions, scenario marks, geometry and notes, named database restoration, cross-sheet formula deletion and live listener restoration, and ODS persistence.
+- Scope: Navigator, sheet view and history, clipboard and reference owners, and affected Calc filters. The targeted test runs use a single worker.
+
+- Command: From apps/office, `../../node_modules/.bin/vitest run -c ../../output/calc-next/vitest.GE34WV.config.ts --project calc --maxWorkers 1 --testTimeout 120000 --reporter verbose src/sc/browser/presentation/{calc-scenarios,calc-sheet-outline,calc-query-copy}.test.tsx src/sc/source/core/data/clipboard-undo-copy.test.ts`.
+- Result: pass.
+- Evidence: Rechecked the 36 scenario, outline, query and clipboard-copy tests after separating the note-copy helper and aligning the lazy sheet outline declaration.
+- Scope: the final copy helper and sheet outline changes.
+
+- Command: `npm run typecheck --workspace @vite-office/office`; `git diff --check`; `xargs node_modules/.bin/prettier --check < output/calc-next/R2KJ8D-paths.txt`; `xargs node_modules/.bin/eslint < output/calc-next/R2KJ8D-source-paths.txt`; `node output/calc-next/R2KJ8D-jsdoc.mjs`; `node .agentplane/policy/check-routing.mjs`; `npm run check:dependencies`; `npm run check:file-size`; `node_modules/.bin/tsx output/calc-next/R2KJ8D-provenance.ts`; `node_modules/.bin/tsx output/calc-next/R2KJ8D-semantics.ts`; `npm run inventory:parity:calc`.
+- Result: pass.
+- Evidence: 24 authored JSDoc-checked files, 22 registered runtime owners (13 mapped), and zero semantic inventory violations.
+- Scope: source, routing, dependencies, file size, Calc inventory and pinned mappings.
+
+- CALC-928 through CALC-930 describe retained native behavior for protected keyboard deletion, the document command's name lookup, and sheet-level protection and RTL in single-sheet undo.
+- The shared native single-sheet deletion path covers the modeled workbook. The multi-sheet Remove command and native VBA, sparkline and additional drawing services remain separate.
+- Verification found the current column copy boundary rejects the drawing-object bit. The action now stages those objects through the separate drawing owner, following the original sheet deletion design.

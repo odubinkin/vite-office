@@ -8906,3 +8906,27 @@ the saved CopyAll flag. Accepting the unchanged dialog can therefore clear the
 flag while the scenario sheet remains visible. Calc preserves the original
 option and visibility behavior.
 [Native scenario dialog initialization](../../vendor/libreoffice-reference/sc/source/ui/dbgui/scendlg.cxx)
+
+## CALC-928: The Navigator Delete key allows deletion of a protected scenario
+
+The context menu suppresses Delete and Properties when both the base sheet and
+the scenario are protected. The Delete key calls the same confirmation without
+checking protection. Calc preserves this keyboard behavior.
+[Native scenario window](../../vendor/libreoffice-reference/sc/source/ui/navipi/scenwnd.cxx)
+
+## CALC-929: DeleteScenario resolves a sheet name without checking scenario membership
+
+The document shell dispatch resolves the typed ScenarioName to any existing
+sheet and calls the single-sheet deletion path. The Navigator supplies only
+scenario names. Calc preserves the typed command behavior.
+[Native scenario dispatch](../../vendor/libreoffice-reference/sc/source/ui/docshell/docsh4.cxx)
+
+## CALC-930: Single-sheet deletion does not capture sheet protection and RTL for Undo
+
+The single-sheet document function stages visibility, link data, tab color and
+scenario properties. It does not stage sheet protection or RTL, although the
+multi-sheet path does and the shared undo action reads those properties. Calc
+preserves the single-sheet path for Navigator deletion.
+[Native single-sheet deletion](../../vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx)
+[Native multi-sheet deletion](../../vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx)
+[Native tab undo](../../vendor/libreoffice-reference/sc/source/ui/undo/undotab.cxx)

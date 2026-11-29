@@ -42,6 +42,8 @@ import { RowHeightContext } from "../../../inc/rowheightcontext";
 import { ScRange, type ScAddress } from "../../../inc/address";
 import { ChangeIndentOperation } from "../operation/ChangeIndentOperation";
 import type { ScTableProtection } from "../../core/data/tabprotection";
+import { DeleteTabWithReferences } from "../../core/data/documen2.scenario";
+import { ScUndoDeleteTab } from "../undo/undotab.delete";
 import { ScUndoTabProtect } from "../undo/undotab";
 import type { ScDocShell } from "./docsh";
 import type { ScMarkData } from "../../../inc/markdata";
@@ -56,6 +58,25 @@ import { ATTR_MERGE } from "../../../inc/scitems";
 import { ScPatternAttr } from "../../../inc/patattr";
 /** Native document-function owner delegates to concrete original operation classes. */
 export class ScDocFunc {
+  /** Deletes one existing sheet and records the native tab undo operation. @param tab - Sheet to remove. @param record - Whether to retain history. @returns Whether deleted. */
+  DeleteTable(tab: number, record = true): boolean {
+    const doc = this.shell.GetDocument();
+    const sheet = doc.FetchTable(tab);
+    if (!sheet || doc.GetTableCount() <= 1) return false;
+    const history = this.shell.GetUndoManager();
+    const undo =
+      record && history.GetMaxUndoActionCount() > 0
+        ? new ScUndoDeleteTab(doc, sheet, tab)
+        : undefined;
+    if (!DeleteTabWithReferences(doc, tab)) {
+      undo?.Dispose();
+      return false;
+    }
+    if (undo) history.AddUndoAction(undo);
+    this.shell.SetDocumentModified();
+    return true;
+  }
+
   /** Marks the current sheet using its native validation rules. @param tab - Sheet. @returns Whether the native cap was reached. */
   DetectiveMarkInvalid(tab: number): boolean {
     const result = MarkInvalid(this.shell.GetDocument(), tab);

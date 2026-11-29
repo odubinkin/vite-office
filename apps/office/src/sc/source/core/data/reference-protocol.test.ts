@@ -1,11 +1,11 @@
 /** @fileoverview Public local-reference/parser/tracking protocols over real Calc and shared observer owners. */
 import { assert, expect, it } from "vitest";
 import { ScDocument } from "../../../inc/document";
-import { ScAddress, ScRefFlags, ScRange, MAXROW, MAXCOL } from "../../../inc/address";
+import { ScAddress, ScRefFlags, ScRange, MAXROW, MAXCOL, SCTAB_MAX } from "../../../inc/address";
 import { ScCompiler } from "../../../inc/compiler";
 import { ScFormulaCell } from "../../../inc/formulacell";
 import { ScTokenArray } from "../../../inc/tokenarray";
-import { ScSingleRefData } from "../../../inc/refdata";
+import { ScComplexRefData, ScSingleRefData } from "../../../inc/refdata";
 import { ScSingleRefToken, ScDoubleRefToken } from "../../../inc/token";
 import { ScRefCellValue } from "../../../inc/cellvalue";
 import { SetFormulaDirtyContext } from "../../../inc/refupdatecontext";
@@ -16,6 +16,9 @@ import { SvtBroadcaster } from "../../../../svl/source/notify/broadcast";
 import { SvtListener } from "../../../../svl/source/notify/listener";
 import { SfxHint, SfxHintId } from "../../../../svl/inc/hint";
 import { FormulaGrammar } from "../../../../formula/inc/grammar";
+import { OpCode } from "../../../../formula/inc/opcode";
+import { FormulaIndexToken } from "../../../../formula/source/core/api/token.values";
+import { UpdateTabReferences } from "../tool/token.tab";
 import { FormulaError } from "../../../../formula/inc/errorcodes";
 import { unicode, text } from "../../../../i18nlangtag/source/isolang/isolang.tables";
 const grammar = FormulaGrammar.Grammar.GRAM_ODFF;
@@ -335,5 +338,36 @@ it("keeps deleted range tokens unsubscribed and preserves empty aggregate and no
     expect(doc.GetErrCode(pos)).toBe(error);
     expect(doc.GetValue(pos)).toBe(value);
   }
+  doc.Dispose();
+});
+
+it("shrinks native 3D endpoints and invalidates sheet-local names on tab deletion", /** Tests the sheet-delete token contracts on native token types. @returns Nothing. */ () => {
+  const doc = document();
+  const code = new ScTokenArray(doc);
+  const first = new ScComplexRefData();
+  first.InitRange(0, 0, 1, 0, 0, 3);
+  const last = new ScComplexRefData();
+  last.InitRange(0, 0, 0, 0, 0, 1);
+  const lo = code.AddDoubleReference(first);
+  const hi = code.AddDoubleReference(last);
+  const name = code.AddToken(new FormulaIndexToken(OpCode.ocName, 4, 1));
+  assert(lo instanceof ScDoubleRefToken && hi instanceof ScDoubleRefToken);
+  assert(name instanceof FormulaIndexToken);
+  UpdateTabReferences(
+    code,
+    3,
+    2,
+    /** Removes one tab while preserving the relative order of others. @param tab - Original index. @returns Adjusted index or deletion. */ (
+      tab,
+    ) => (tab === 1 ? null : tab > 1 ? tab - 1 : tab),
+  );
+  const left = lo.GetDoubleRef();
+  const right = hi.GetDoubleRef();
+  expect([left.Ref1.Tab(), left.Ref2.Tab()]).toEqual([1, 2]);
+  expect([right.Ref1.Tab(), right.Ref2.Tab()]).toEqual([0, 0]);
+  expect(left.Ref1.IsTabDeleted()).toBe(false);
+  expect(right.Ref2.IsTabDeleted()).toBe(false);
+  expect([name.GetIndex(), name.GetSheet()]).toEqual([4, SCTAB_MAX]);
+  code.Clear();
   doc.Dispose();
 });

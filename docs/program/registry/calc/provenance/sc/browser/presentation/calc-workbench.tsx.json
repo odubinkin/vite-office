@@ -41,7 +41,8 @@
       "Routes sheet reference picking to the database definition dialog and shared focus restoration to the selection modal.",
       "Shares the sheet dialog host, modal keyboard routing and worksheet grid with the AutoFilter browser workflow.",
       "Coordinates the active reference selection owner and enables sheet switching for Standard Filter destinations.",
-      "Includes the conditional-format question in the existing workbench modal focus ownership."
+      "Includes the conditional-format question in the existing workbench modal focus ownership.",
+      "Supplies the current workbook dialog and view ownership to the Navigator dock."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -128,6 +129,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-conditional-format.test.tsx",
           "marker": "routes overlapping conditional formats to edit, create or manage the live rules"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "deletes a hidden scenario from Navigator and restores its cells and references on Undo"
         }
       ]
     }

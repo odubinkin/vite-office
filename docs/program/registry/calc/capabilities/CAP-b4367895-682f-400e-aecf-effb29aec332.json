@@ -1,0 +1,203 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-b4367895-682f-400e-aecf-effb29aec332",
+    "capabilityId": "CAP-b4367895-682f-400e-aecf-effb29aec332",
+    "suite": "calc",
+    "subsystem": "scenario-deletion",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc deletes a scenario through Navigator and restores the removed sheet in history",
+    "assertions": [
+      "Opens the original confirmation from the context menu and Delete key.",
+      "Executes the native sheet deletion by typed ScenarioName and updates formulas on surviving sheets.",
+      "Restores removed scenario contents, flags, reference definitions and functioning formula listeners on Undo."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "The shared workbook modal lifecycle presents the native Navigator question. Undo uses separate pooled sheet and sparse formula documents and the represented drawing model."
+    },
+    "gaps": [
+      "The multi-sheet Remove command and unrepresented native VBA and drawing services are separate."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/navipi/scenwnd.cxx",
+          "marker": "ScScenarioWindow::DeleteScenario"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docsh4.cxx",
+          "marker": "case SID_DELETE_SCENARIO"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx",
+          "marker": "ScDocFunc::DeleteTable"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::DeleteTab"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undotab.cxx",
+          "marker": "ScUndoDeleteTab::Undo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/refundo.cxx",
+          "marker": "ScRefUndoData::DoUndo"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/calc_tests/calcSheetDelete.py",
+          "marker": "def test_tdf43078_insert_and_delete_sheet_insert_text"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/scalc.sdi",
+          "marker": "SfxVoidItem DeleteScenario SID_DELETE_SCENARIO"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/scenariomenu.ui",
+          "marker": "id=\"delete\""
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/source/core/data/documen2.scenario.ts",
+          "marker": "DeleteTabWithReferences"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document10.ts",
+          "marker": "DeleteTab"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table2.ts",
+          "marker": "CopyToTable"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table.ts",
+          "marker": "ScTable"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table2.copydata.ts",
+          "marker": "CopyCaptionsToTable"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/validat.list.ts",
+          "marker": "ScValidationDataList"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/token.tab.ts",
+          "marker": "UpdateTabReferences"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docfunc.ts",
+          "marker": "ScDocFunc"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/refundo.ts",
+          "marker": "ScRefUndoData"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/refundo.tables.ts",
+          "marker": "ScTabRefUndoData"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undotab.delete.ts",
+          "marker": "ScUndoDeleteTab"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undotab.scenario.ts",
+          "marker": "ScUndoMakeScenario"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfunc.ts",
+          "marker": "ScViewFunc"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-history.ts",
+          "marker": "History"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcSheetDialogs.tsx",
+          "marker": "CalcSheetDialogs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcSheetDock.tsx",
+          "marker": "CalcSheetDock"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbench.tsx",
+          "marker": "CalcWorkbench"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/dbgui/ScNewScenarioDlg.tsx",
+          "marker": "ScExtendScenarioDlg"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/navipi/ScNavigatorDlg.tsx",
+          "marker": "ScNavigatorDlg"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/navipi/ScScenarioWindow.tsx",
+          "marker": "ScScenarioWindow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-scenario-workflow.ts",
+          "marker": "createCalcDeleteScenarioSlot"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-workflows.ts",
+          "marker": "CalcSheetWorkflows"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "deletes a hidden scenario from Navigator and restores its cells and references on Undo"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "keeps the native Delete key behavior for protected Navigator scenario rows"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "ports single-sheet deletion history for the original B2 text through the typed scenario slot"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/reference-protocol.test.ts",
+          "marker": "shrinks native 3D endpoints and invalidates sheet-local names on tab deletion"
+        }
+      ],
+      "docs": [
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-928"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-929"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-930"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-state",
+    "atomicOperation": "calc-navigator-scenario-deletion",
+    "scopeLimitations": [
+      "Covers the Navigator command and the original single-sheet delete path within the existing workbook model."
+    ]
+  }
+}

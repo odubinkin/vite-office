@@ -21,6 +21,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
           "marker": "opens saved scenario properties with the native unchecked copy sheet option"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "deletes a hidden scenario from Navigator and restores its cells and references on Undo"
         }
       ]
     },
@@ -28,7 +32,8 @@
     "rationale": "Renders native fields, name warning and Mark additional cells confirmation with browser controls.",
     "responsibilities": [
       "Renders native fields, name warning and Mark additional cells confirmation with browser controls.",
-      "Presents the native Edit Scenario dialog using the same fields as creation."
+      "Presents the native Edit Scenario dialog using the same fields as creation.",
+      "Renders the native Yes or No scenario deletion confirmation with Yes focused."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

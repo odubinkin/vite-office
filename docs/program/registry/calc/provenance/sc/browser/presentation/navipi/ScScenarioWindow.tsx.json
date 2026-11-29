@@ -13,13 +13,18 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
           "marker": "edits scenario properties through the Navigator and preserves native name collision behavior"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "keeps the native Delete key behavior for protected Navigator scenario rows"
         }
       ]
     },
     "status": "local-only",
     "rationale": "Displays native scenario selection, the read-only comment and the protected context-menu rules.",
     "responsibilities": [
-      "Displays native scenario selection, the read-only comment and the protected context-menu rules."
+      "Displays native scenario selection, the read-only comment and the protected context-menu rules.",
+      "Offers native Delete context action and the original keyboard confirmation path."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

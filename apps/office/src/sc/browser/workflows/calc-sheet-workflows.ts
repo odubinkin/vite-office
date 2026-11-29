@@ -1,8 +1,7 @@
 /** @fileoverview Coordinates Calc sheet commands, confirmation dialogs and document-sheet operations. */
 import {
-  createCalcScenarioSlot,
-  createCalcEditScenarioSlot,
-  createCalcScenarioManagerSlot,
+  confirmCalcScenarioDeletion,
+  createCalcScenarioSlots,
   type CalcScenarioDialog,
   type CalcScenarioDialogResult,
 } from "./calc-scenario-workflow";
@@ -149,7 +148,7 @@ export class CalcSheetWorkflows {
   /** Connects a source command to the active document view. @param controller - Actual Calc controller. @param dispatcher - Active view dispatcher. @returns Workflow. */
   constructor(
     readonly controller: CalcViewController,
-    dispatcher: SfxDispatcher,
+    private readonly dispatcher: SfxDispatcher,
   ) {
     this.cellFormat = new CalcCellFormatWorkflow(
       controller,
@@ -292,13 +291,8 @@ export class CalcSheetWorkflows {
             ) => !request.GetArgs().length && target.CreateNames(),
         },
         ...createCalcDatabaseRangeSlots(),
-        createCalcScenarioSlot(),
-        createCalcEditScenarioSlot(
-          /** Reuses the worksheet modal admission. @returns Whether properties can open. */ () =>
-            !this.HasSheetDialog(),
-        ),
-        createCalcScenarioManagerSlot(
-          /** Reuses the worksheet modal admission. @returns Whether a dialog can open. */ () =>
+        ...createCalcScenarioSlots(
+          /** Shares the existing worksheet modal admission. @returns Whether scenarios can accept actions. */ () =>
             !this.HasSheetDialog(),
         ),
         createCalcLabelRangeSlot(),
@@ -714,6 +708,11 @@ export class CalcSheetWorkflows {
     if (!ImportTextToColumns(controller.shell, importer, stream, range)) return false;
     controller.SyncSheetView();
     return true;
+  }
+
+  /** Opens the original scenario deletion question. @param name - Selected scenario. @returns Completion. */
+  ConfirmScenarioDeletion(name: string): void {
+    if (!this.HasSheetDialog()) void confirmCalcScenarioDeletion(this, this.dispatcher, name);
   }
 
   /** Checks whether the sheet workflows already own a modal. @returns Active modal state. */

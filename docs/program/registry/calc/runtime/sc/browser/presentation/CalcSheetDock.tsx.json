@@ -9,7 +9,8 @@
     "subsystem": "number-formatting",
     "capabilityIds": [
       "CAP-baadca35-ed24-475a-b583-42f53f6c037e",
-      "CAP-1c212fe2-f977-43f3-ac14-864c66aa73d6"
+      "CAP-1c212fe2-f977-43f3-ac14-864c66aa73d6",
+      "CAP-b4367895-682f-400e-aecf-effb29aec332"
     ],
     "semantic": {
       "behaviorStatus": "unverified",

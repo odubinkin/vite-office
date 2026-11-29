@@ -14,10 +14,12 @@ export function ScNavigatorDlg({
   controller,
   source,
   focusDocument,
+  confirmDelete,
 }: {
   readonly controller: CalcViewController;
   readonly source: BrowserCommandSource;
   readonly focusDocument: () => void;
+  readonly confirmDelete: (name: string) => void;
 }): React.JSX.Element {
   const [scenarios, setScenarios] = useState(false);
   const state = useBrowserCommandState(source, ".uno:SelectScenario");
@@ -57,6 +59,7 @@ export function ScNavigatorDlg({
           key={JSON.stringify([view.CurrentTabForData(), state.value])}
           state={UpdateEntries(state.value)}
           source={source}
+          confirmDelete={confirmDelete}
         />
       ) : (
         <details open>

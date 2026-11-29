@@ -2,7 +2,7 @@
 import { unicode } from "../../../../i18nlangtag/source/isolang/isolang.tables";
 import { Color } from "../../../../tools/inc/color";
 import { ScMarkData } from "../../../inc/markdata";
-import { RemoveScenarioTab } from "../../core/data/documen2.scenario";
+import { DeleteTabWithReferences } from "../../core/data/documen2.scenario";
 import type { ScScenarioData } from "../dbgui/scendlg";
 import type { ScDocShell } from "../docshell/docsh";
 import type { ScViewFunc } from "../view/viewfunc";
@@ -25,7 +25,7 @@ export class ScUndoMakeScenario extends ScSimpleUndo {
 
   /** Deletes the scenario sheet as in the original undo. @param shell - Active shell. @returns Nothing. */
   protected override UndoAction(shell: ScDocShell): void {
-    RemoveScenarioTab(shell.GetDocument(), this.destination);
+    DeleteTabWithReferences(shell.GetDocument(), this.destination);
   }
 
   /** Reapplies scenario creation from the original marks. @param shell - Active shell. @returns Nothing. */

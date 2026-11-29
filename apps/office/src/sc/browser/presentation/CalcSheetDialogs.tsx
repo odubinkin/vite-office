@@ -508,6 +508,7 @@ export function CalcSheetDialogs({
         ) : (
           <ScExtendScenarioDlg
             key={sheetDialog.id}
+            deleting={sheetDialog.request.kind === "delete-scenario"}
             onCancel={
               /** Dismisses the original scenario question. @returns Nothing. */ () =>
                 sheetWorkflows.dialogs.Cancel(sheetDialog.id)

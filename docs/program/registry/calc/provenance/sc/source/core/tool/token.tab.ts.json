@@ -13,25 +13,39 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
           "marker": "ports the two native Scenario Manager interactions for B1:B4"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "deletes a hidden scenario from Navigator and restores its cells and references on Undo"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/reference-protocol.test.ts",
+          "marker": "shrinks native 3D endpoints and invalidates sheet-local names on tab deletion"
         }
       ],
       "upstream": [
         {
           "path": "vendor/libreoffice-reference/sc/source/core/tool/token.cxx",
           "marker": "ScTokenArray::AdjustReferenceOnShift"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/token.cxx",
+          "marker": "ScTokenArray::AdjustReferenceOnDeletedTab"
         }
       ]
     },
     "status": "mapped",
     "upstreamPath": "sc/source/core/tool/token.cxx",
     "upstreamSymbols": [
-      "ScTokenArray::AdjustReferenceOnShift"
+      "ScTokenArray::AdjustReferenceOnShift",
+      "ScTokenArray::AdjustReferenceOnDeletedTab"
     ],
     "localSymbols": [
       "UpdateTabReferences"
     ],
     "preservedResponsibilities": [
-      "Shifts lexical and compiled tab reference tokens while retaining relative and deleted reference flags."
+      "Shifts lexical and compiled tab reference tokens while retaining relative and deleted reference flags.",
+      "Adjusts native single references, 3D range endpoints and reference tokens for lost sheet names."
     ],
     "omittedResponsibilities": [
       "This source partition covers scenario creation and extension within the existing browser document model."

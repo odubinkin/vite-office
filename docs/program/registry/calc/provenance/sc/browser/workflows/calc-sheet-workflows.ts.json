@@ -17,7 +17,8 @@
       "Delivers optional native Sfx arguments to the applicable conditional-format slot workflow.",
       "Registers native scenario selection on the existing sheet shell.",
       "Registers native scenario management on the existing sheet shell.",
-      "Registers scenario properties on the existing active sheet frame."
+      "Registers scenario properties on the existing active sheet frame.",
+      "Registers scenario removal and the native modal admission in the active sheet frame."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -72,6 +73,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
           "marker": "edits scenario properties through the Navigator and preserves native name collision behavior"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-workflows.ts",
+          "marker": "ConfirmScenarioDeletion"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "deletes a hidden scenario from Navigator and restores its cells and references on Undo"
         }
       ]
     }

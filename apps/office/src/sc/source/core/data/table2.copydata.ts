@@ -1,4 +1,7 @@
-/** @fileoverview Original ScTable::CopyData cell and pattern copying for query output. */
+/** @fileoverview Native sheet cell, pattern and note copy helpers. */
+import type { ScColumn } from "../../../inc/column";
+import type { ScTable } from "../../../inc/table";
+import { CopyCellNotesToDocument } from "./column2";
 import { ScAddress, ScRange } from "../../../inc/address";
 import { ScCellValue } from "../../../inc/cellvalue";
 import type { ScDocument } from "../../../inc/document";
@@ -40,4 +43,24 @@ export function CopyData(
       pattern.Dispose();
     }
   }
+}
+
+/** Restores note captions after the ordinary table copy, independently of scalar values. @param this - Source table. @param col1 - First column. @param row1 - First row. @param col2 - Last column. @param row2 - Last row. @param target - Destination table. @returns Nothing. */
+export function CopyCaptionsToTable(
+  this: ScTable,
+  col1: number,
+  row1: number,
+  col2: number,
+  row2: number,
+  target: ScTable,
+): void {
+  const last = this.ClampToAllocatedColumns(col2);
+  for (let col = col1; col <= last; col++)
+    CopyCellNotesToDocument.call(
+      this["aCol"][col] as ScColumn,
+      row1,
+      row2,
+      target.CreateColumnIfNotExists(col),
+    );
+  target.SetStreamValid(false);
 }

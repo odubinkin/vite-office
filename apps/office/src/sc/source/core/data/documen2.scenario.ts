@@ -16,7 +16,7 @@ import {
 } from "../../../inc/refupdatecontext";
 import { ScHorizontalCellIterator } from "../../../inc/dociter";
 import type { ScDocument } from "../../../inc/document";
-import { CopyCaptionsToTable } from "./table2";
+import { CopyCaptionsToTable } from "./table2.copydata";
 import type { ScDBData } from "../tool/dbdata";
 import { UpdateTabReferences } from "../tool/token.tab";
 
@@ -264,7 +264,7 @@ export function CopyScenarioTab(
       doc.SetAllFormulasDirty(new SetFormulaDirtyContext());
       return true;
     } catch (error) {
-      RemoveScenarioTab(doc, target);
+      DeleteTabWithReferences(doc, target);
       throw error;
     }
   } finally {
@@ -274,9 +274,9 @@ export function CopyScenarioTab(
   }
 }
 
-/** Removes a scenario sheet while restoring surviving sheets' reference indices. @param doc - Workbook. @param tab - Original inserted tab. @returns Whether removed. */
-export function RemoveScenarioTab(doc: ScDocument, tab: number): boolean {
-  if (!doc.FetchTable(tab)) return false;
+/** Deletes a sheet while updating surviving reference indices. @param doc - Workbook. @param tab - Original inserted tab. @returns Whether removed. */
+export function DeleteTabWithReferences(doc: ScDocument, tab: number): boolean {
+  if (!doc.FetchTable(tab) || doc.GetTableCount() <= 1) return false;
   const auto = new AutoCalcSwitch(doc, false);
   try {
     UpdateScenarioTabReferences(doc, tab, false);

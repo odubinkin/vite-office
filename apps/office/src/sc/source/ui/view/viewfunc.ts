@@ -172,6 +172,14 @@ export class ScViewFunc extends ScTabView {
     return true;
   }
 
+  /** Removes the named tab through the document function and reconciles the view. @param tab - Existing sheet. @returns Whether deleted. */
+  DeleteTable(tab: number): boolean {
+    if (!this.shell.GetDocFunc().DeleteTable(tab)) return false;
+    this.data.UpdateScenarioTab(tab, false);
+    this.SetTabNo(Math.min(tab, this.data.GetDocument().GetTableCount() - 1), true);
+    return true;
+  }
+
   /** Adds the current editable selection to the active scenario membership. @returns Whether extended. */
   ExtendScenario(): boolean {
     const pattern = CreateScenarioPattern(this.data.GetDocument());

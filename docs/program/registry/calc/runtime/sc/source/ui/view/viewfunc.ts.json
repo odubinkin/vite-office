@@ -17,7 +17,8 @@
       "CAP-8f4e053f-0c52-47a6-af00-2c041ecc41f1",
       "CAP-8d625630-bc6b-43c1-81b2-e4c58e969c94",
       "CAP-03d4eb10-902f-44e2-9852-de3c313843d1",
-      "CAP-57eeb3af-7a38-4cd0-bd2d-f90bc94a6b98"
+      "CAP-57eeb3af-7a38-4cd0-bd2d-f90bc94a6b98",
+      "CAP-b4367895-682f-400e-aecf-effb29aec332"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -60,7 +61,8 @@
         "ApplySelectionPattern",
         "UseScenario",
         "MakeScenario",
-        "ExtendScenario"
+        "ExtendScenario",
+        "DeleteTable"
       ],
       "sourceResponsibility": "divergent",
       "upstreamFile": "sc/source/ui/view/viewfunc.cxx",

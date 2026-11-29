@@ -1,5 +1,7 @@
 /** @fileoverview Sfx binding for the original SID_SELECT_SCENARIO command. */
 import { text, unicode } from "../../../i18nlangtag/source/isolang/isolang.tables";
+import type { SfxDispatcher } from "../../../sfx2/source/control/dispatch";
+import type { ScDocument } from "../../inc/document";
 import type { SfxDialogController } from "../../../sfx2/source/dialog/basedlgs";
 import { COL_LIGHTGRAY } from "../../../tools/inc/color";
 import type { SfxSlotDefinition } from "../../../sfx2/source/control/msg";
@@ -13,6 +15,7 @@ import type { CalcViewController } from "../controller/calc-view-controller";
 
 const SID_SELECT_SCENARIO = 26391;
 const SID_EDIT_SCENARIO = 26667;
+const SID_DELETE_SCENARIO = 26666;
 
 /** Active sheet target for the original scenario argument. */
 interface Target {
@@ -67,7 +70,7 @@ const SID_NEW_TABLENAME = 26572;
 /** Original modal request types for creating or extending a scenario. */
 export type CalcScenarioDialog =
   | { readonly kind: "new-scenario"; readonly model: ScNewScenarioDlg }
-  | { readonly kind: "extend-scenario" };
+  | { readonly kind: "extend-scenario" | "delete-scenario" };
 
 /** Responses accepted by the scenario modal. */
 export type CalcScenarioDialogResult = ScScenarioData | true;
@@ -175,17 +178,12 @@ export function createCalcEditScenarioSlot(
       if (name === undefined || !canOpen() || !controller.Commit()) return false;
       const shell = controller.shell;
       const doc = shell.GetDocument();
-      const nativeName = unicode(name);
-      const tab: [number] = [0];
-      try {
-        if (!doc.GetTable(nativeName, tab)) return false;
-      } finally {
-        nativeName.dispose();
-      }
-      const table = doc.FetchTable(tab[0]);
+      const tab = findTable(doc, name);
+      if (tab === undefined) return false;
+      const table = doc.FetchTable(tab);
       if (!table?.IsScenario()) return false;
       const existing = { ...table.GetScenarioData(), name: text(table.GetName()) };
-      let base = tab[0] - 1;
+      let base = tab - 1;
       while (doc.IsScenario(base)) base--;
       const response = await dialogs.Request({
         kind: "new-scenario",
@@ -195,13 +193,82 @@ export function createCalcEditScenarioSlot(
         response.kind !== "accepted" ||
         typeof response.result !== "object" ||
         doc !== shell.GetDocument() ||
-        table !== doc.FetchTable(tab[0])
+        table !== doc.FetchTable(tab)
       )
         return false;
-      if (!shell.ModifyScenario(tab[0], response.result)) return false;
+      if (!shell.ModifyScenario(tab, response.result)) return false;
       controller.SyncSheetView();
       request.Done();
       return true;
     },
   };
+}
+
+/** Resolves a document-scoped original scenario name argument. @param doc - Workbook. @param name - Sheet name. @returns Original tab if found. */
+function findTable(doc: ScDocument, name: string): number | undefined {
+  const nativeName = unicode(name);
+  const tab: [number] = [0];
+  try {
+    return doc.GetTable(nativeName, tab) ? tab[0] : undefined;
+  } finally {
+    nativeName.dispose();
+  }
+}
+
+/** Asks the original Navigator question before sending its typed request. @param target - View and dialog owner. @param dispatcher - Original command dispatcher. @param name - Selected scenario name. @returns Completion. */
+export async function confirmCalcScenarioDeletion(
+  { controller, dialogs }: ScenarioManagerTarget,
+  dispatcher: SfxDispatcher,
+  name: string,
+): Promise<void> {
+  const doc = controller.shell.GetDocument();
+  const tab = findTable(doc, name);
+  if (tab === undefined) return;
+  const sheet = doc.FetchTable(tab);
+  const response = await dialogs.Request({ kind: "delete-scenario" });
+  if (
+    response.kind === "accepted" &&
+    response.result === true &&
+    doc === controller.shell.GetDocument() &&
+    sheet === doc.FetchTable(tab)
+  )
+    dispatcher.Execute(".uno:DeleteScenario", { ScenarioName: name });
+}
+
+/** Binds the original document-shell delete command. @param canOpen - Sheet interaction admission. @returns Native delete slot. */
+export function createCalcDeleteScenarioSlot(canOpen: () => boolean): SfxSlotDefinition<Target> {
+  return {
+    commandUrl: ".uno:DeleteScenario",
+    slotId: SID_DELETE_SCENARIO,
+    label: "Delete",
+    /** Exposes the command when the active workbook can accept actions. @returns Native slot state. */
+    getState: () => ({ enabled: canOpen() }),
+    /** Delegates the typed name directly to native sheet deletion. @param target - Active Calc view. @param request - Original slot request. @returns Whether deleted. */
+    execute: ({ controller }, request) => {
+      const name = ReadCellStringArgument(request, SID_DELETE_SCENARIO, "ScenarioName");
+      if (name === undefined || !canOpen() || !controller.Commit()) return false;
+      const data = controller.viewData;
+      const tab = findTable(data.GetDocument(), name);
+      if (tab === undefined) return false;
+      const view = controller.GetViewShell();
+      const displayed = data.CurrentTabForData();
+      if (!view.DeleteTable(tab)) return false;
+      view.SetTabNo(displayed);
+      controller.SyncSheetView();
+      request.Done();
+      return true;
+    },
+  };
+}
+
+/** Supplies the native scenario slots sharing one modal admission rule. @param canOpen - Sheet interaction admission. @returns Original scenario commands. */
+export function createCalcScenarioSlots(
+  canOpen: () => boolean,
+): SfxSlotDefinition<ScenarioManagerTarget>[] {
+  return [
+    createCalcScenarioSlot(),
+    createCalcEditScenarioSlot(canOpen),
+    createCalcScenarioManagerSlot(canOpen),
+    createCalcDeleteScenarioSlot(canOpen),
+  ];
 }
