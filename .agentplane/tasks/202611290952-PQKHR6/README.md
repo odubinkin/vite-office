@@ -4,7 +4,7 @@ title: "Connect Calc conditional-format overlap routing and typed presets"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 7
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -19,11 +19,27 @@ plan_approval:
   updated_by: "ORCHESTRATOR"
   note: null
 verification:
-  state: "pending"
-  updated_at: null
-  updated_by: null
-  note: null
+  state: "ok"
+  updated_at: "2026-11-29T10:01:19.375Z"
+  updated_by: "CODER"
+  note: "66 Calc tests passed in 10 affected files with one worker. Final overlap and typed preset regressions passed again. Office types, scoped formatting, ESLint and JSDoc, dependencies, file sizes, routing, Calc inventory and provenance passed."
   attempts: 0
+quality_review:
+  state: "pass"
+  updated_at: "2026-11-29T10:01:21.456Z"
+  updated_by: "EVALUATOR"
+  note: "Conditional format overlap routing and native signed preset dispatch match the approved scope."
+  evaluated_sha: "f09524dce2c094e04c3428debd7a11af3b8ad3cf"
+  blueprint_digest: "ee763250eb5964db140f2edf4ede2d51a3d1d7f2ea92527af13e67a46ce3c3b2"
+  evidence_refs:
+    - ".agentplane/tasks/202611290952-PQKHR6/README.md"
+    - ".agentplane/tasks/202611290952-PQKHR6/quality/20261129-100121456-recovery-context/quality-report.json"
+    - ".agentplane/tasks/202611290952-PQKHR6/quality/20261129-100121456-recovery-context/evaluator-prompt.md"
+    - ".agentplane/tasks/202611290952-PQKHR6/quality/20261129-100121456-recovery-context/evaluator-opinion.md"
+    - ".agentplane/tasks/202611290952-PQKHR6/blueprint/resolved-snapshot.json"
+    - "66 affected tests in 10 files, two final regressions and seven scoped provenance owners"
+  findings:
+    - "The tdf164722 port, exact matches, overlap choices, signed preset rules and history passed. CALC-920 and CALC-921 record preserved upstream response quirks."
 commit: null
 comments:
   -
@@ -37,8 +53,14 @@ events:
     from: "TODO"
     to: "DOING"
     note: "Start: continue direct-mode task in current checkout."
+  -
+    type: "verify"
+    at: "2026-11-29T10:01:19.375Z"
+    author: "CODER"
+    state: "ok"
+    note: "66 Calc tests passed in 10 affected files with one worker. Final overlap and typed preset regressions passed again. Office types, scoped formatting, ESLint and JSDoc, dependencies, file sizes, routing, Calc inventory and provenance passed."
 doc_version: 3
-doc_updated_at: "2026-11-29T10:00:59.933Z"
+doc_updated_at: "2026-11-29T10:01:19.473Z"
 doc_updated_by: "CODER"
 description: "Port ScCellShell conditional-format range discovery, overlap question and direct parameterized rule application with native tables."
 sections:
@@ -51,6 +73,36 @@ sections:
   Verify Steps: "Verify exact matching range, overlapping single and multiple existing formats, No accepting a new overlapping range, dismissal, tdf164722 after Undo, and signed native preset arguments and rule data. Run affected conditional-format, workbench, ODS and core tests with one worker, Office typecheck, scoped ESLint Prettier and JSDoc, dependency and file size checks, policy routing and Calc inventory and provenance."
   Verification: |-
     <!-- BEGIN VERIFICATION RESULTS -->
+    ### 2026-11-29T10:01:19.375Z — VERIFY — ok
+
+    By: CODER
+
+    Note: 66 Calc tests passed in 10 affected files with one worker. Final overlap and typed preset regressions passed again. Office types, scoped formatting, ESLint and JSDoc, dependencies, file sizes, routing, Calc inventory and provenance passed.
+    Attempts: 0
+
+    VerifyStepsRef: doc_version=3, doc_updated_at=2026-11-29T10:00:59.933Z, excerpt_hash=sha256:a8631fac3b1e0706ddc2ee95a988c5ed2b489e0910e16e007a05fd07b94e12ef
+
+    Details:
+
+    BlueprintSnapshotRef:
+    - state: current
+    - path: /Users/odubinkin/Projects/vite-office-calc/.agentplane/tasks/202611290952-PQKHR6/blueprint/resolved-snapshot.json
+    - old_digest: ee763250eb5964db140f2edf4ede2d51a3d1d7f2ea92527af13e67a46ce3c3b2
+    - current_digest: ee763250eb5964db140f2edf4ede2d51a3d1d7f2ea92527af13e67a46ce3c3b2
+    - route_changed: no
+    - safe_command: agentplane blueprint snapshot 202611290952-PQKHR6
+
+    DecisionContextRef:
+    - operator_action: run_exact_argv
+    - can_execute_now: true
+    - safe_command: agentplane task verify-show 202611290952-PQKHR6
+    - diagnostic_command: none
+    - source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+    - freshness: route=computed_local remote=remote_skipped
+    - repeat_allowed: false
+    - repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+    - risks: none
+
     <!-- END VERIFICATION RESULTS -->
   Rollback Plan: |-
     - Revert task-related commit(s).
@@ -87,6 +139,36 @@ Verify exact matching range, overlapping single and multiple existing formats, N
 ## Verification
 
 <!-- BEGIN VERIFICATION RESULTS -->
+### 2026-11-29T10:01:19.375Z — VERIFY — ok
+
+By: CODER
+
+Note: 66 Calc tests passed in 10 affected files with one worker. Final overlap and typed preset regressions passed again. Office types, scoped formatting, ESLint and JSDoc, dependencies, file sizes, routing, Calc inventory and provenance passed.
+Attempts: 0
+
+VerifyStepsRef: doc_version=3, doc_updated_at=2026-11-29T10:00:59.933Z, excerpt_hash=sha256:a8631fac3b1e0706ddc2ee95a988c5ed2b489e0910e16e007a05fd07b94e12ef
+
+Details:
+
+BlueprintSnapshotRef:
+- state: current
+- path: /Users/odubinkin/Projects/vite-office-calc/.agentplane/tasks/202611290952-PQKHR6/blueprint/resolved-snapshot.json
+- old_digest: ee763250eb5964db140f2edf4ede2d51a3d1d7f2ea92527af13e67a46ce3c3b2
+- current_digest: ee763250eb5964db140f2edf4ede2d51a3d1d7f2ea92527af13e67a46ce3c3b2
+- route_changed: no
+- safe_command: agentplane blueprint snapshot 202611290952-PQKHR6
+
+DecisionContextRef:
+- operator_action: run_exact_argv
+- can_execute_now: true
+- safe_command: agentplane task verify-show 202611290952-PQKHR6
+- diagnostic_command: none
+- source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+- freshness: route=computed_local remote=remote_skipped
+- repeat_allowed: false
+- repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+- risks: none
+
 <!-- END VERIFICATION RESULTS -->
 
 ## Rollback Plan
