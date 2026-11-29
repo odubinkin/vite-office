@@ -1,5 +1,13 @@
 /** @fileoverview Native grid ShiftBackspace ownership and Escape/editor/menu isolation through actual Sfx dispatch. */
-import { cleanup, createEvent, fireEvent, render, screen } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  createEvent,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import { afterEach, expect, it } from "vitest";
 import { createCalcSession } from "../composition/calc-module";
 import { ScInputMode } from "../../inc/global";
@@ -20,24 +28,33 @@ function setup() {
   );
   return s;
 }
-for (const [fields, deselect] of [
-  [{ shiftKey: true }, true],
-  [{}, false],
-  [{ shiftKey: true, ctrlKey: true }, false],
-  [{ shiftKey: true, metaKey: true }, false],
-  [{ shiftKey: true, altKey: true }, false],
-  [{ shiftKey: true, isComposing: true }, false],
+for (const [fields, action] of [
+  [{ shiftKey: true }, "deselect"],
+  [{}, "delete-contents"],
+  [{ shiftKey: true, ctrlKey: true }, "ignore"],
+  [{ shiftKey: true, metaKey: true }, "ignore"],
+  [{ shiftKey: true, altKey: true }, "ignore"],
+  [{ shiftKey: true, isComposing: true }, "ignore"],
 ] as const) {
-  it(`routes exact native grid ShiftBackspace ${JSON.stringify(fields)}`, /** Preserves modifier and composition ownership. @returns Nothing. */ () => {
+  it(`routes exact native grid ShiftBackspace ${JSON.stringify(fields)}`, /** Preserves modifier and composition ownership. @returns Completion. */ async () => {
     const s = setup();
     try {
       const grid = screen.getByRole("grid");
       grid.focus();
       fireEvent.keyDown(grid, { key: "Backspace", ...fields });
-      expect(s.controller.viewData.GetMarkData().IsMarked()).toBe(!deselect);
+      if (action === "delete-contents") {
+        const dialog = within(screen.getByRole("dialog", { name: "Delete Contents" }));
+        expect(dialog.getByRole("button", { name: "OK" })).toHaveFocus();
+        await act(
+          /** Cancels the native clear action so the original selection remains. @returns Completion. */ async () =>
+            fireEvent.click(dialog.getByRole("button", { name: "Cancel" })),
+        );
+      }
+      expect(s.controller.viewData.GetMarkData().IsMarked()).toBe(action !== "deselect");
       expect(s.controller.Address()).toBe("E8");
       expect(grid).toHaveFocus();
     } finally {
+      cleanup();
       s.Close();
     }
   });
