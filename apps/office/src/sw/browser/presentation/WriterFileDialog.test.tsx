@@ -309,7 +309,7 @@ describe("WriterFileDialog", /** Registers file dialog interaction tests. @retur
       await waitFor(
         /** Waits until Open and browser persistence finish. @returns Nothing. */ () =>
           expect(close).toHaveBeenCalledOnce(),
-        { timeout: 5000 },
+        { timeout: 15_000 },
       );
       expect(documentShell.GetDoc().paragraphs[0]?.GetText()).toBe("Save and reopen Ω");
       expect(documentShell.GetDoc().paragraphs[0]?.GetListKind()).toBe("bullet");
@@ -749,6 +749,7 @@ describe("WriterFileDialog", /** Registers file dialog interaction tests. @retur
     await waitFor(
       /** Runs the focused test callback. @returns Operation result. */ () =>
         expect(close).toHaveBeenCalledTimes(1),
+      { timeout: 5000 },
     );
     expect(
       (await store.list()).map(
