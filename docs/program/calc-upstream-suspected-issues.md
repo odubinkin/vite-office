@@ -8752,3 +8752,13 @@ The delete action currently removes those drawings when they lie in the
 selected cells. Calc preserves this behavior for the represented Detective
 arrows and validation circles and restores them with deletion Undo.
 [Drawing object deletion](../../vendor/libreoffice-reference/sc/source/core/data/drwlayer.cxx)
+
+## CALC-911: Undoing a deleted database range can leave its AutoFilter buttons absent
+
+The pinned Define Database Range dialog clears the removed range's header
+flags before replacing the database collection. Its bulk undo restores the
+database record, including its AutoFilter setting. The history entry uses
+empty individual range names, so it skips the branch that can reinstall the
+header buttons. Calc preserves this behavior.
+[Database dialog commit](../../vendor/libreoffice-reference/sc/source/ui/docshell/dbdocfun.cxx)
+[Database undo](../../vendor/libreoffice-reference/sc/source/ui/undo/undodat.cxx)

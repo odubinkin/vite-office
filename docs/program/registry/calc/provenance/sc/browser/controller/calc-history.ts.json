@@ -7,7 +7,8 @@
     "status": "local-only",
     "rationale": "Projects native Undo and Redo into the active browser sheet, cursor and mark state after the document action runs.",
     "responsibilities": [
-      "Projects native Undo and Redo into the active browser sheet, cursor and mark state after the document action runs."
+      "Projects native Undo and Redo into the active browser sheet, cursor and mark state after the document action runs.",
+      "Refreshes the Calc view after native database undo without restoring a synthetic cell position for the document-level action."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -22,6 +23,10 @@
         {
           "path": "apps/office/src/sc/source/ui/view/cell-merge-history.test.ts",
           "marker": "@fileoverview"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-database-range.test.tsx",
+          "marker": "edits and removes the database draft transactionally and rebinds formula listeners"
         }
       ]
     }

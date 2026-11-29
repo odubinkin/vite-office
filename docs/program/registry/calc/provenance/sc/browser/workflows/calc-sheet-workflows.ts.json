@@ -10,7 +10,8 @@
       "Task1J8SQQ connects native JumpToTable/SID_CURRENTTAB26042 and one-based UInt16 Nr to actual Calc sheet view ownership. The asynchronous menu path uses the existing shared SfxDialogController,actual document sheet names and native selected-name result semantics. ScGoToTabDlg retains native ordered single selection,initial active sheet,case-sensitive untrimmed substring mask,selection clearing after filter rebuild,double-click acceptance,empty acceptance with no movement and cancellation. Shared Writer DialogHeader and office-dialog styles render the original entry/list/OK/Cancel/Help composition;Help stays disabled because its service is unported. Pending input must commit before opening;modal background is inert and file/page accelerators are suppressed;session closure cancels the request before destroying the model. This is not hidden-sheet/reference/VCL service parity or full Calc UI completion.",
       "TaskQMVA57 connects native 200-twip indentation,width caps,alignment coercion,filtered working marks and ScUndoIndent to the existing shared Writer toolbar. Actual row-height/manual flags and independent hidden/filtered segments drive native height/hide/show requests,geometry documents,keyboard skipping,compressed grid projection and ODS. The common ScMetricInputDlg accepts original dialog/current/default/unit/digits/range inputs for both axes. Shared XMLMeasurePropHdl preserves original signed scalar saturation,Any assignment and typed extraction;Calc indentation uses original signed16 HMM and UInt16 twip boundaries. Default-view unprotected/unmerged scalar cells only;optimal/device sizing,global undo enablement,UNO service/argument transform graphs,protection,drawing,outline,alternate views and complete native parity remain unverified. Existing primary save/open/no-recovery policies remain. Only related module tests run between all-app checkpoint40 and planned checkpoint50.",
       "Shares active validity requests with the existing sheet workflow lifecycle.",
-      "Shares modal admission and disposal with the existing Calc sheet workflow after registering the native deletion slots."
+      "Shares modal admission and disposal with the existing Calc sheet workflow after registering the native deletion slots.",
+      "Registers both database commands and shares sheet commitment, reference dialog admission and view shutdown with existing commands."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -33,6 +34,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-clear-contents.test.tsx",
           "marker": "keeps the native delete commands unavailable for protected cells"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-database-range.test.tsx",
+          "marker": "selects the original range in another sheet from the modal or named DbName request"
         }
       ]
     }

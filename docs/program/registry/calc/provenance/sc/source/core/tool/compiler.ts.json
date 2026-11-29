@@ -17,7 +17,8 @@
       "ScCompiler::SetError",
       "ScCompiler::ParsePredetectedErrRefReference",
       "struct ConventionXL_OOX",
-      "ScCompiler::CreateStringFromMatrix"
+      "ScCompiler::CreateStringFromMatrix",
+      "maRawToken.NewOpCode( ocBad )"
     ],
     "preservedResponsibilities": [
       "Task200 connects numeric ODFF source to real ScTokenArray/shared FormulaCompiler RPN, ScInterpreter and existing ScFormulaResult inside the actual document-sheet-column formula blocks. Native scalar arithmetic precedence, code/runtime error projection, lazy result state, default bracket completion, forced recalc and logical formula-block events are represented. ScSheetLimits, RTL parsing/cancellation, mdds and shared token/result owners are reused. Formula pointers use JS GC; no physical pointer deletion or reference counting is introduced. Source constructor/service subsets are explicit. References/functions, localized formatter/string conversion, groups/listening/recalc dependencies, serialization/ODS/UI, complete contexts/RNG/caches/vector/hash scheduling and broad parity remain unsupported. Native power fenv-only subnormal classifications reject explicitly. Formula block copy/clone is noncopyable and unavailable semantic equality throws instead of substituting identity. Broad parity/verification flags remain false.",
@@ -38,7 +39,8 @@
       "Compiles OOO A1 and ODFF internal ranges with separately qualified endpoints and retains the second endpoint's sheet and absolute flag.",
       "Compiles native named database ranges with their global index, expands the data area for evaluation and restores the name for ODS output.",
       "Accepts the native pre-OpenFormula language with OOo A1 references for ODF named ranges.",
-      "Formats the matrix-cell result token through the native matrix string serializer."
+      "Formats the matrix-cell result token through the native matrix string serializer.",
+      "Retains an unqualified unresolved identifier as the original bad-name operand so a removed definition can be restored on Undo."
     ],
     "omittedResponsibilities": [
       "All services outside the explicitly represented numeric formula/arithmetic subset remain unsupported; no broad parity claim.",
@@ -137,6 +139,10 @@
         {
           "path": "apps/office/src/sc/source/core/data/validation-input.test.ts",
           "marker": "accepts a numeric formula result and keeps custom validation candidate storage temporary"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-database-range.test.tsx",
+          "marker": "edits and removes the database draft transactionally and rebinds formula listeners"
         }
       ],
       "upstream": [
@@ -191,6 +197,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/tool/compiler.cxx",
           "marker": "ScCompiler::CreateStringFromMatrix"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/compiler.cxx",
+          "marker": "maRawToken.NewOpCode( ocBad )"
         }
       ]
     }

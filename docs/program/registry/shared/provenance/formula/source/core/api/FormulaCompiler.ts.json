@@ -53,7 +53,8 @@
       "Compiles scalar IF using the native conditional jump offsets, comparisons and variable-arity reference calls.",
       "Compiles AVERAGEIF, MINIFS and MAXIFS using the existing variable-arity function path and native parameter classification.",
       "Serializes represented pre-OpenFormula opcodes using the original pre-OpenFormula resource.",
-      "Routes database range tokens through the derived formula compiler before RPN evaluation."
+      "Routes database range tokens through the derived formula compiler before RPN evaluation.",
+      "Emits a native ocBad operand into the original RPN so database removal keeps the original formula spelling and evaluation error."
     ],
     "omittedResponsibilities": [
       "All opcode families and services outside the scalar token subset, including text scanning, function calls, II and matrix compilation; complete upstream QA is not executed.",
@@ -148,6 +149,10 @@
         {
           "path": "apps/office/src/sc/source/filter/xml/ods-database-ranges.test.ts",
           "marker": "testDatabaseRangesODS"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-database-range.test.tsx",
+          "marker": "edits and removes the database draft transactionally and rebinds formula listeners"
         }
       ],
       "upstream": [
@@ -230,6 +235,10 @@
         {
           "path": "vendor/libreoffice-reference/formula/source/core/api/FormulaCompiler.cxx",
           "marker": "return HandleDbData()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/formula/source/core/api/FormulaCompiler.cxx",
+          "marker": "FormulaCompiler::Factor"
         }
       ]
     }

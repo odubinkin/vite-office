@@ -75,6 +75,23 @@ export function SetAllRangeNames(
   formulas: readonly ScRangeNameFormula[],
   forward: boolean,
 ): void {
+  ReplaceHybridFormulas(
+    document,
+    formulas,
+    forward,
+    /** Installs the new name lists before recompiling their references. @returns Nothing. */ () => {
+      for (const [scope, list] of names) document.GetRangeName(scope)?.Assign(list);
+    },
+  );
+}
+
+/** Rebinds existing formula owners after a native name or database collection change. @param document - Workbook. @param formulas - Captured expressions. @param forward - Whether to use edited spellings. @param install - Replaces the affected source collection. @returns Nothing. */
+export function ReplaceHybridFormulas(
+  document: ScDocument,
+  formulas: readonly ScRangeNameFormula[],
+  forward: boolean,
+  install: () => void,
+): void {
   const affected: { cell: ScFormulaCell; formula: ScRangeNameFormula }[] = [];
   const groups = new Map<ScFormulaCellGroup, ScRangeNameFormula>();
   for (const formula of formulas) {
@@ -85,7 +102,7 @@ export function SetAllRangeNames(
     const group = cell.GetCellGroup();
     if (group?.mpTopCell === cell) groups.set(group, formula);
   }
-  for (const [scope, list] of names) document.GetRangeName(scope)?.Assign(list);
+  install();
   const grammar = document.GetGrammar();
   const previousGroupCodes: ScTokenArray[] = [];
   for (const [group, formula] of groups) {

@@ -2,7 +2,11 @@
 import { CalcCellFormatWorkflow, createCellFormatSlot } from "./calc-cell-format-workflow";
 import { CalcClipboardWorkflow } from "./calc-clipboard-workflow";
 import { CalcOptionsWorkflow } from "./calc-options-workflow";
-import { CalcLabelRangeWorkflow } from "./calc-label-range-workflow";
+import {
+  CalcDatabaseRangeWorkflow,
+  createCalcDatabaseRangeSlots,
+} from "./calc-database-range-workflow";
+import { CalcLabelRangeWorkflow, createCalcLabelRangeSlot } from "./calc-label-range-workflow";
 import {
   CalcDeleteContentsWorkflow,
   createCalcDeleteContentsSlots,
@@ -105,6 +109,7 @@ export type CreateNamesResult = CreateNameFlags | Exclude<CreateNameAnswer, "can
 export class CalcSheetWorkflows {
   readonly options: CalcOptionsWorkflow;
   readonly clipboard: CalcClipboardWorkflow;
+  readonly databaseRanges: CalcDatabaseRangeWorkflow;
   readonly labelRanges: CalcLabelRangeWorkflow;
   readonly validation: CalcValidationWorkflow;
   readonly clearContents: CalcDeleteContentsWorkflow;
@@ -170,7 +175,16 @@ export class CalcSheetWorkflows {
       dispatcher,
     );
     this.conditionals = new CalcConditionalWorkflows(controller);
-    this.labelRanges = new CalcLabelRangeWorkflow(this.controller);
+    this.databaseRanges = new CalcDatabaseRangeWorkflow(
+      controller,
+      /** Uses shared sheet dialog admission. @returns Whether the database dialog can open. */ () =>
+        !this.HasSheetDialog(),
+    );
+    this.labelRanges = new CalcLabelRangeWorkflow(
+      controller,
+      /** Checks shared sheet dialog admission. @returns Whether available. */ () =>
+        !this.HasSheetDialog(),
+    );
     this.validation = new CalcValidationWorkflow(
       controller,
       /** Shares validity dialog admission with the other sheet dialogs. @returns Availability. */ () =>
@@ -280,23 +294,8 @@ export class CalcSheetWorkflows {
               request: SfxRequest,
             ) => !request.GetArgs().length && target.CreateNames(),
         },
-        {
-          commandUrl: ".uno:DefineLabelRange",
-          slotId: 26629,
-          label: "Define Label Range",
-          getState:
-            /** Enables the command when its dialog is active or the session can open it. @param target - Active Calc slot target. @returns Define Label Range command state. */ (
-              target: CalcSheetWorkflows,
-            ) => ({
-              enabled:
-                Boolean(target.labelRanges.dialogs.GetSnapshot()) || !target.HasSheetDialog(),
-            }),
-          execute:
-            /** Opens the label range editor when the request contains no slot arguments. @param target - Active Calc slot target. @param request - Original Sfx slot request. @returns Dispatch completion. */ (
-              target: CalcSheetWorkflows,
-              request: SfxRequest,
-            ) => !request.GetArgs().length && target.labelRanges.Execute(),
-        },
+        ...createCalcDatabaseRangeSlots(),
+        createCalcLabelRangeSlot(),
         ...conditionalFormatCommands.map(
           /** Binds one original conditional-format Sfx command. @param slot - Source command. @returns Slot definition. */ ([
             commandUrl,
@@ -739,6 +738,7 @@ export class CalcSheetWorkflows {
       this.creatingNames ||
       this.namePasteDialogs.GetSnapshot() ||
       this.nameDialogs.GetSnapshot() ||
+      this.databaseRanges.dialogs.GetSnapshot() ||
       this.labelRanges.dialogs.GetSnapshot() ||
       this.validation.dialogs.GetSnapshot() ||
       this.clipboard.dialogs.GetSnapshot() ||
@@ -969,6 +969,7 @@ export class CalcSheetWorkflows {
     this.clearContents.Close();
     this.protection.Close();
     this.conditionals.Close();
+    this.databaseRanges.Close();
     this.labelRanges.Close();
     this.validation.Close();
     this.managing = undefined;

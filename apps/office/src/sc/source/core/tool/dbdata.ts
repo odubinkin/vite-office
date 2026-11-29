@@ -33,8 +33,8 @@ export class ScDBData {
     private readonly name: string,
     range: ScRange,
     private byRow = true,
-    private readonly hasHeader = true,
-    private readonly hasTotals = false,
+    private hasHeader = true,
+    private hasTotals = false,
   ) {
     this.aUpper = name.toUpperCase();
     this.area = new ScRange(range);
@@ -54,6 +54,77 @@ export class ScDBData {
   /** Writes the owned area into the requested range. @param output - Optional destination. @returns The copied range. */
   GetArea(output = new ScRange()): ScRange {
     return output.assign(this.area);
+  }
+
+  /** Copies the live source descriptors and index into a detached database definition. @returns Owned copy. */
+  Clone(): ScDBData {
+    const result = new ScDBData(this.name, this.area, this.byRow, this.hasHeader, this.hasTotals);
+    result.query = this.query.Clone();
+    result.sort.assign(this.sort);
+    result.subtotal.assign(this.subtotal);
+    result.SetAdvancedQuerySource(this.advancedSource);
+    result.nIndex = this.nIndex;
+    result.bAutoFilter = this.bAutoFilter;
+    result.bKeepFmt = this.bKeepFmt;
+    result.bDoSize = this.bDoSize;
+    result.bStripData = this.bStripData;
+    result.bDBSelection = this.bDBSelection;
+    return result;
+  }
+
+  /** Moves the area and shifts the absolute descriptor fields that still fit the new area. @param range - Replacement area. @returns Nothing. */
+  MoveTo(range: ScRange): void {
+    const columns = range.aStart.Col() - this.area.aStart.Col();
+    const rows = range.aStart.Row() - this.area.aStart.Row();
+    const lastColumn = range.aEnd.Col();
+    const sortLast = this.byRow ? lastColumn : range.aEnd.Row();
+    for (const key of this.sort.maKeyState) {
+      key.nField += this.byRow ? columns : rows;
+      if (key.nField > sortLast) {
+        key.nField = 0;
+        key.bDoSort = false;
+      }
+    }
+    const remapped = this.query.entries.flatMap(
+      /** Shifts the active filter criteria. @param entry - Filter criterion. @returns Criteria that stay in bounds. */ (
+        entry,
+      ) => {
+        const nField = entry.nField + columns;
+        return nField <= lastColumn ? [{ ...entry, nField }] : [];
+      },
+    );
+    this.query.entries.splice(0, this.query.entries.length, ...remapped);
+    for (const group of this.subtotal.aGroups) {
+      group.nField += columns;
+      if (group.nField > lastColumn) {
+        group.nField = 0;
+        group.bActive = false;
+      }
+    }
+    this.area.assign(range);
+    this.area.SetTab(range.aStart.Tab());
+  }
+
+  /** Sets the original database orientation. @param flag - Row-oriented data. @returns Nothing. */
+  SetByRow(flag: boolean): void {
+    this.byRow = flag;
+  }
+  /** Updates the source column label flag. @param flag - Whether labels are present. @returns Nothing. */
+  SetHeader(flag: boolean): void {
+    this.hasHeader = flag;
+  }
+  /** Updates the source totals row flag. @param flag - Whether a totals row is present. @returns Nothing. */
+  SetTotals(flag: boolean): void {
+    this.hasTotals = flag;
+  }
+  /** Lists the native descriptors already associated with the range. @returns Localized operation names. */
+  GetOperations(): string {
+    const operations = [];
+    if (this.query.entries.length) operations.push("Filter");
+    if (this.sort.maKeyState[0]?.bDoSort) operations.push("Sort");
+    if (this.subtotal.aGroups[0]?.bActive && !this.subtotal.bRemoveOnly)
+      operations.push("Subtotals");
+    return operations.join(", ") || "None";
   }
 
   /** Publishes the container-assigned index. @returns Formula token index. */
@@ -219,6 +290,15 @@ class NamedDBs {
     );
   }
 
+  /** Erases the selected definition while retaining the monotonic name index. @param entry - Actual owned range. @returns Whether erased. */
+  erase(entry: ScDBData): boolean {
+    const index = this.ranges.indexOf(entry);
+    if (index < 0) return false;
+    this.ranges.splice(index, 1);
+    entry.Dispose();
+    return true;
+  }
+
   /** Borrows the ordered contents. @returns Native iterator. */
   [Symbol.iterator](): IterableIterator<ScDBData> {
     return this.ranges.values();
@@ -294,6 +374,22 @@ export class ScDBCollection {
   /** Borrows globally anonymous ranges. @returns Native anonymous container. */
   getAnonDBs(): AnonDBs {
     return this.maAnonDBs;
+  }
+
+  /** Creates a detached snapshot tied to the same workbook. @returns Owned collection. */
+  Clone(): ScDBCollection {
+    const copy = new ScDBCollection(this.document);
+    copy.Assign(this);
+    return copy;
+  }
+
+  /** Replaces named and global anonymous records from a detached collection. @param source - Source range state. @returns Nothing. */
+  Assign(source: ScDBCollection): void {
+    if (source === this) return;
+    this.clear();
+    for (const entry of source.maNamedDBs) this.maNamedDBs.insert(entry.Clone());
+    for (const entry of source.maAnonDBs) this.maAnonDBs.insert(entry.Clone());
+    this.maNamedDBs.SetNextIndex(source.maNamedDBs.GetNextIndex());
   }
 
   /** Releases contained data at document teardown. @returns Nothing. */

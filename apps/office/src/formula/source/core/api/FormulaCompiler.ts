@@ -29,6 +29,7 @@ import { OUString, type OUStringConstReference } from "../../../../sal/inc/rtl/u
 const arithmetic = new Set<OpCode>([
   OpCode.ocName,
   OpCode.ocDBArea,
+  OpCode.ocBad,
   OpCode.ocColRowName,
   OpCode.ocPush,
   OpCode.ocStop,
@@ -536,7 +537,7 @@ export class FormulaCompiler {
     if (op === OpCode.ocPush || op === OpCode.ocMatRef || op === OpCode.ocColRowNameAuto) {
       this.PutCode(this.mpToken);
       if (this.NextToken() === OpCode.ocOpen) this.SetError(FormulaError.OperatorExpected);
-    } else if (op === OpCode.ocMissing) {
+    } else if (op === OpCode.ocMissing || op === OpCode.ocBad) {
       this.PutCode(this.mpToken);
       this.NextToken();
     } else if (op === OpCode.ocIf || op === OpCode.ocIfError || op === OpCode.ocIfNA) {

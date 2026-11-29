@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "cell-merge",
     "capabilityIds": [
-      "CAP-1e59a9cf-0fe6-4a96-acde-b800951b36b6"
+      "CAP-1e59a9cf-0fe6-4a96-acde-b800951b36b6",
+      "CAP-5912e34e-3c31-4e59-97ac-8be9d7cf0d56"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -17,7 +18,8 @@
       "divergenceClass": "B",
       "evidence": [
         "apps/office/src/sc/browser/controller/calc-history.ts",
-        "apps/office/src/sc/source/ui/view/cell-merge-history.test.ts"
+        "apps/office/src/sc/source/ui/view/cell-merge-history.test.ts",
+        "apps/office/src/sc/browser/presentation/calc-database-range.test.tsx"
       ],
       "justification": "Projects native Undo and Redo into the active browser sheet, cursor and mark state after the document action runs. Browser viewport and input state remain with the existing Calc view controller.",
       "knownViolations": [],

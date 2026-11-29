@@ -1,0 +1,29 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/presentation/dbgui/ScDbNameDlg.tsx",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/dbgui/ScDbNameDlg.tsx",
+          "marker": "ScDbNameDlg"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-database-range.test.tsx",
+          "marker": "picks a range in the modeless dialog and rejects invalid input without committing"
+        }
+      ]
+    },
+    "status": "local-only",
+    "rationale": "Projects the native Define Database Range name, reference picker, actions and Options without changing the browser modeless selection contract.",
+    "responsibilities": [
+      "Projects the native Define Database Range name, reference picker, actions and Options without changing the browser modeless selection contract."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Projects the native Define Database Range name, reference picker, actions and Options without changing the browser modeless selection contract."
+    }
+  }
+}

@@ -8,17 +8,21 @@
     "upstreamPath": "sc/source/core/tool/dbdata.cxx",
     "localSymbols": [
       "ScDBData",
-      "ScDBCollection"
+      "ScDBCollection",
+      "NamedDBs"
     ],
     "upstreamSymbols": [
       "ScDBData::ScDBData",
       "ScDBCollection::NamedDBs::insert",
       "ScDBCollection::AnonDBs::insert",
-      "ScDBData::GetQueryParam"
+      "ScDBData::GetQueryParam",
+      "ScDBData::MoveTo",
+      "ScDBCollection::ScDBCollection"
     ],
     "preservedResponsibilities": [
       "Owns the database area, native flags and query, preserving separate named and anonymous storage and the name index counter.",
-      "Owns the native sort and subtotal descriptors using the existing range coordinates and exact area lookup precedence."
+      "Owns the native sort and subtotal descriptors using the existing range coordinates and exact area lookup precedence.",
+      "Clones represented database and query/sort/subtotal descriptors, retains original allocator state and adjusts absolute fields when the named range moves."
     ],
     "omittedResponsibilities": [
       "Reference updates, table column listeners, database source refresh and database formula evaluation remain unported."
@@ -40,6 +44,14 @@
         {
           "path": "apps/office/src/sc/source/filter/xml/ods-database-descriptors.test.ts",
           "marker": "@fileoverview"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/dbdata.ts",
+          "marker": "NamedDBs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-database-range.test.tsx",
+          "marker": "defines two independent database names and resumes the native tdf119954 formulas"
         }
       ],
       "upstream": [
@@ -62,6 +74,14 @@
         {
           "path": "vendor/libreoffice-reference/sc/qa/unit/subsequent_filters_test.cxx",
           "marker": "testDatabaseRangesODS"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/dbdata.cxx",
+          "marker": "ScDBData::MoveTo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/dbdata.cxx",
+          "marker": "ScDBCollection::ScDBCollection"
         }
       ]
     }

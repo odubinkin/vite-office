@@ -27,7 +27,8 @@
       "ScInterpreter::PopExternalSingleRef",
       "ScInterpreter::PopExternalDoubleRef",
       "bMatrixFormula = ( cMatFlag == ScMatrixMode::Formula )",
-      "ScInterpreter::AssertFormulaMatrix"
+      "ScInterpreter::AssertFormulaMatrix",
+      "case ocBad"
     ],
     "preservedResponsibilities": [
       "Task200 connects numeric ODFF source to real ScTokenArray/shared FormulaCompiler RPN, ScInterpreter and existing ScFormulaResult inside the actual document-sheet-column formula blocks. Native scalar arithmetic precedence, code/runtime error projection, lazy result state, default bracket completion, forced recalc and logical formula-block events are represented. ScSheetLimits, RTL parsing/cancellation, mdds and shared token/result owners are reused. Formula pointers use JS GC; no physical pointer deletion or reference counting is introduced. Source constructor/service subsets are explicit. References/functions, localized formatter/string conversion, groups/listening/recalc dependencies, serialization/ODS/UI, complete contexts/RNG/caches/vector/hash scheduling and broad parity remain unsupported. Native power fenv-only subnormal classifications reject explicitly. Formula block copy/clone is noncopyable and unavailable semantic equality throws instead of substituting identity. Broad parity/verification flags remain false.",
@@ -46,7 +47,8 @@
       "Dispatches scalar worksheet conditional aggregates through the native interpr1 execution boundary.",
       "Dispatches the original database counting opcodes to the worksheet database interpreter.",
       "Produces matrix results from double references according to the native matrix mode.",
-      "Forces native matrix result behavior for transient input formulas."
+      "Forces native matrix result behavior for transient input formulas.",
+      "Produces the original NoName outcome from a surviving bad-name operand at interpretation time."
     ],
     "omittedResponsibilities": [
       "All services outside the explicitly represented numeric formula/arithmetic subset remain unsupported; no broad parity claim."
@@ -136,6 +138,10 @@
         {
           "path": "apps/office/src/sc/source/core/data/validation-input.test.ts",
           "marker": "accepts a numeric formula result and keeps custom validation candidate storage temporary"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-database-range.test.tsx",
+          "marker": "edits and removes the database draft transactionally and rebinds formula listeners"
         }
       ],
       "upstream": [
@@ -218,6 +224,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr4.cxx",
           "marker": "ScInterpreter::AssertFormulaMatrix"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr4.cxx",
+          "marker": "case ocBad"
         }
       ]
     }

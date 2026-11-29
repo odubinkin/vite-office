@@ -89,11 +89,18 @@ export function CalcWorkbench({
   const namePaste = useCalcDialog(sheetWorkflows.namePasteDialogs);
   const optionsDialog = useCalcDialog(sheetWorkflows.options.dialogs);
   const pasteText = useCalcDialog(sheetWorkflows.clipboard.dialogs);
+  const databaseDialog = useCalcDialog(sheetWorkflows.databaseRanges.dialogs);
   const labelRanges = useCalcDialog(sheetWorkflows.labelRanges.dialogs);
   const validity = useCalcDialog(sheetWorkflows.validation.dialogs);
   const validityAlert = useCalcDialog(controller.inputHandler.validityAlerts);
   const referenceDialog =
-    printDialog ?? condEditor ?? nameDialog ?? nameManager ?? labelRanges ?? validity;
+    printDialog ??
+    condEditor ??
+    nameDialog ??
+    nameManager ??
+    labelRanges ??
+    validity ??
+    (databaseDialog?.request.kind === "define" ? databaseDialog : undefined);
   const printInput = useRef<ScPrintReferenceInput>(null);
   const [referenceSelection, setReferenceSelection] = useState<{
     owner: object;
@@ -134,6 +141,7 @@ export function CalcWorkbench({
     optionsDialog !== undefined ||
     mergeDialog !== undefined ||
     clearContentsDialog !== undefined ||
+    databaseDialog?.request.kind === "select" ||
     protectionDialog !== undefined ||
     pasteText !== undefined ||
     validityAlert !== undefined;
@@ -969,6 +977,7 @@ export function CalcWorkbench({
           namePaste,
           createNames,
           labelRanges,
+          databaseDialog,
           validity,
           optionsDialog,
           pasteText,

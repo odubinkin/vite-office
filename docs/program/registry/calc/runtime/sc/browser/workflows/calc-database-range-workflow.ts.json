@@ -1,0 +1,33 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/browser/workflows/calc-database-range-workflow.ts",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "database-ranges",
+    "capabilityIds": [
+      "CAP-5912e34e-3c31-4e59-97ac-8be9d7cf0d56"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/browser/workflows/calc-database-range-workflow.ts",
+        "apps/office/src/sc/browser/presentation/calc-database-range.test.tsx"
+      ],
+      "justification": "Registers native DefineDBName and SelectDB slot identities, typed DbName dispatch and guarded browser child-window completion.",
+      "knownViolations": [],
+      "localSymbols": [
+        "CalcDatabaseRangeWorkflow",
+        "createCalcDatabaseRangeSlots"
+      ],
+      "sourceResponsibility": "browser-owned",
+      "upstreamFile": null,
+      "upstreamSymbols": []
+    }
+  }
+}

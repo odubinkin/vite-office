@@ -1,0 +1,40 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/view/dbfunc.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/view/dbfunc.ts",
+          "marker": "GotoDBArea"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-database-range.test.tsx",
+          "marker": "selects the original range in another sheet from the modal or named DbName request"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/dbfunc.cxx",
+          "marker": "ScDBFunc::GotoDBArea"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sc/source/ui/view/dbfunc.cxx",
+    "upstreamSymbols": [
+      "ScDBFunc::GotoDBArea"
+    ],
+    "localSymbols": [
+      "GotoDBArea"
+    ],
+    "preservedResponsibilities": [
+      "Switches sheets, places the cursor and marks the actual range resolved from an original database name."
+    ],
+    "omittedResponsibilities": [
+      "Limited to represented named database definitions and their associated workbook descriptors."
+    ]
+  }
+}

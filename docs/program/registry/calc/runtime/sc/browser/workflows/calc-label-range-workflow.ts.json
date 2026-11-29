@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "editable-workspace",
     "capabilityIds": [
-      "CAP-52bb76b0-ff2d-4a8c-86df-79f033c21d86"
+      "CAP-52bb76b0-ff2d-4a8c-86df-79f033c21d86",
+      "CAP-5912e34e-3c31-4e59-97ac-8be9d7cf0d56"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -17,12 +18,14 @@
       "divergenceClass": "B",
       "evidence": [
         "apps/office/src/sc/browser/workflows/calc-label-range-workflow.ts",
-        "apps/office/src/sc/browser/presentation/calc-label-ranges.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-label-ranges.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-database-range.test.tsx"
       ],
       "justification": "Routes the original modeless label range slot through the browser dialog service and commits the native cloned lists.",
       "knownViolations": [],
       "localSymbols": [
-        "CalcLabelRangeWorkflow"
+        "CalcLabelRangeWorkflow",
+        "createCalcLabelRangeSlot"
       ],
       "sourceResponsibility": "browser-owned",
       "upstreamFile": null,

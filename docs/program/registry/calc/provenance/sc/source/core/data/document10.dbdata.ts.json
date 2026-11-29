@@ -1,0 +1,55 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/data/document10.dbdata.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/data/document10.dbdata.ts",
+          "marker": "PreprocessDBDataUpdate"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document10.dbdata.ts",
+          "marker": "SetDBCollection"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-database-range.test.tsx",
+          "marker": "edits and removes the database draft transactionally and rebinds formula listeners"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document10.cxx",
+          "marker": "ScDocument::PreprocessDBDataUpdate"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document10.cxx",
+          "marker": "ScDocument::CompileHybridFormula"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sc/source/core/data/document10.cxx",
+    "upstreamSymbols": [
+      "ScDocument::PreprocessDBDataUpdate",
+      "ScDocument::CompileHybridFormula"
+    ],
+    "localSymbols": [
+      "PreprocessDBDataUpdate",
+      "SetDBCollection"
+    ],
+    "preservedResponsibilities": [
+      "Checks the original database and bad-name token set, then rebinds their formulas and listeners around the collection replacement."
+    ],
+    "omittedResponsibilities": [
+      "Limited to represented named database definitions and their associated workbook descriptors."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/core/data/document10.dbdata.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the ownership and implementation of native database collection update and hybrid formula responsibilities together while respecting the repository limit for independently reviewable TypeScript source files."
+    }
+  }
+}

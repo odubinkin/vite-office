@@ -4,6 +4,7 @@ import {
   FormulaDoubleToken,
   FormulaErrorToken,
   FormulaStringToken,
+  FormulaStringOpToken,
   FormulaByteToken,
   FormulaJumpToken,
   StackVar,
@@ -832,7 +833,12 @@ export class ScInterpreter {
       else if (op === OpCode.ocColRowNameAuto && token instanceof ScDoubleRefToken)
         ScColRowNameAuto.call(this, token);
       else if (op === OpCode.ocMissing) this.PushWithoutError(token);
-      else if (op === OpCode.ocPi) this.PushDouble(Math.PI);
+      else if (op === OpCode.ocBad) {
+        for (let count = (token as FormulaStringOpToken).GetByte(); count > 0; count--)
+          this.PopError();
+        this.SetError(FormulaError.NoName);
+        this.PushWithoutError(new FormulaErrorToken(FormulaError.NoName));
+      } else if (op === OpCode.ocPi) this.PushDouble(Math.PI);
       else if (op === OpCode.ocRandom || op === OpCode.ocRandomNV) this.PushDouble(Math.random());
       else if (op === OpCode.ocNotAvail) {
         this.SetError(FormulaError.NotAvailable);

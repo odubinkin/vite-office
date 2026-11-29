@@ -877,19 +877,19 @@ export class ScCompiler extends FormulaCompiler {
       const labelName = quoted ? (quoted[1] ?? "").replaceAll("''", "'") : identifier?.[0];
       if (labelName) {
         const label = ParseColRowName(this.rDoc, this.aPos, labelName);
-        if (label || quoted) {
+        if (label || quoted || !qualifier) {
           if (label && !array.AddToken(label)) {
             this.SetError(FormulaError.CodeOverflow);
             break;
           }
           if (!label) {
-            const invalid = unicode(quoted?.[0] ?? labelName);
+            const invalid = unicode(quoted?.[0] ?? labelName.toLowerCase());
             try {
               array.AddBad(invalid);
             } finally {
               invalid.dispose();
             }
-            this.SetError(FormulaError.NoName);
+            if (quoted) this.SetError(FormulaError.NoName);
           }
           index += (quoted?.[0] ?? labelName).length;
           last = OpCode.ocPush;

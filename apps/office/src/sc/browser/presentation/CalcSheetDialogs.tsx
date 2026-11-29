@@ -22,6 +22,8 @@ import { ScHFEditDlg } from "./pagedlg/ScHFEditDlg";
 import { ScPageStyleDlg } from "./pagedlg/ScPageStyleDlg";
 import { ScGoToTabDlg } from "./ScGoToTabDlg";
 import { ScProtectSheetDialog } from "./ScProtectSheetDialog";
+import { ScDbNameDlg } from "./dbgui/ScDbNameDlg";
+import { ScSelEntryDlg } from "./dbgui/ScSelEntryDlg";
 import { ScDeleteContentsDlg } from "./ScDeleteContentsDlg";
 import { ScMergeCellsDialog } from "./ScMergeCellsDialog";
 
@@ -49,6 +51,9 @@ interface CalcSheetDialogsProps {
   readonly createNames: ReturnType<CalcSheetWorkflows["createNamesDialogs"]["GetSnapshot"]>;
   readonly namePaste: ReturnType<CalcSheetWorkflows["namePasteDialogs"]["GetSnapshot"]>;
   readonly validity: ReturnType<CalcSheetWorkflows["validation"]["dialogs"]["GetSnapshot"]>;
+  readonly databaseDialog: ReturnType<
+    CalcSheetWorkflows["databaseRanges"]["dialogs"]["GetSnapshot"]
+  >;
   readonly labelRanges: ReturnType<CalcSheetWorkflows["labelRanges"]["dialogs"]["GetSnapshot"]>;
   readonly printDialog: ReturnType<CalcSheetWorkflows["printDialogs"]["GetSnapshot"]>;
   readonly pasteText: ReturnType<CalcSheetWorkflows["clipboard"]["dialogs"]["GetSnapshot"]>;
@@ -77,6 +82,7 @@ export function CalcSheetDialogs({
   namePaste,
   createNames,
   labelRanges,
+  databaseDialog,
   validity,
   optionsDialog,
   pasteText,
@@ -210,6 +216,41 @@ export function CalcSheetDialogs({
           onAccept={
             /** Completes Calc Options with its accepted result. @returns Request completion result. */ () =>
               sheetWorkflows.options.dialogs.Complete(optionsDialog.id, true)
+          }
+        />
+      )}
+      {databaseDialog?.request.kind === "define" && (
+        <ScDbNameDlg
+          key={databaseDialog.id}
+          model={databaseDialog.request.model}
+          referenceInput={referenceInput}
+          onReference={
+            /** Sets the database range overlay for the active child. @param range - Picked region. @returns Nothing. */ (
+              range,
+            ) => onReference(databaseDialog, range)
+          }
+          onCancel={
+            /** Cancels the editable range draft. @returns Dialog cancellation. */ () =>
+              sheetWorkflows.databaseRanges.dialogs.Cancel(databaseDialog.id)
+          }
+          onAccept={
+            /** Commits the current database draft. @returns Dialog completion. */ () =>
+              sheetWorkflows.databaseRanges.dialogs.Complete(databaseDialog.id, true)
+          }
+        />
+      )}
+      {databaseDialog?.request.kind === "select" && (
+        <ScSelEntryDlg
+          key={databaseDialog.id}
+          names={databaseDialog.request.names}
+          onCancel={
+            /** Cancels database range selection. @returns Dialog cancellation. */ () =>
+              sheetWorkflows.databaseRanges.dialogs.Cancel(databaseDialog.id)
+          }
+          onAccept={
+            /** Selects the chosen database name in the worksheet. @param name - Native name. @returns Dialog completion. */ (
+              name,
+            ) => sheetWorkflows.databaseRanges.dialogs.Complete(databaseDialog.id, name)
           }
         />
       )}
