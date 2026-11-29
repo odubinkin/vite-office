@@ -74,9 +74,9 @@ import type { SwDoc } from "../../core/doc/doc";
 import type { SwNode, SwStartNode } from "../../core/docnode/node";
 import { setTextFormatCollAtShell } from "../../core/edit/edfcol";
 import { SwStartNodeType } from "../../../inc/ndtyp";
-import { CollectTextFlyFrames } from "../../core/layout/flycnt";
+import { RndStdIds } from "../../../../svx/inc/swframetypes";
+import { SwFlyFrameFormat } from "../../core/layout/atrfrm";
 import { isContentProtected, isInProtectedTable } from "../../core/crsr/trvltbl";
-import type { SwTextNode } from "../../core/txtnode/ndtxt";
 import { findParagraphStyle } from "../app/docst";
 import type { SwWrtShell } from "../wrtsh/wrtsh1";
 import type { SwPostItMgr } from "../docvw/PostItMgr";
@@ -180,42 +180,64 @@ function toOUString(value: string): OUString {
   return new OUString(units, units.length);
 }
 
+/** Resolves the actual native owner of a searchable text fly. @param section - Original fly section. @returns Paragraph or containing fly section of a represented anchor. */
+function getSearchFlyAnchor(section: SwStartNode): SwNode | undefined {
+  const fly = section.GetFlyFormat();
+  if (!(fly instanceof SwFlyFrameFormat)) return undefined;
+  const anchor = fly.GetAnchor();
+  const target = anchor.GetAnchorNode();
+  switch (anchor.GetAnchorId()) {
+    case RndStdIds.FLY_AT_PARA:
+    case RndStdIds.FLY_AT_CHAR:
+      return target?.GetTextNode() ?? undefined;
+    case RndStdIds.FLY_AS_CHAR: {
+      const text = target?.GetTextNode();
+      const marker = text?.GetpSwpHints()?.GetTextAttrForCharAt(anchor.GetAnchorContentOffset());
+      return marker?.GetAttr().GetFrameFormat() === fly ? (text ?? undefined) : undefined;
+    }
+    case RndStdIds.FLY_AT_FLY:
+      return target?.FindFlyStartNode() === target ? (target ?? undefined) : undefined;
+    default:
+      return undefined;
+  }
+}
+
 /** Admits body paragraphs, connected text frames, and active page stories. @param document - Current native model. @param pageStories - Visible page-story sections. @returns Admission for the represented profile. */
 function createSearchNodeFilter(
   document: SwDoc,
   pageStories: ReadonlySet<SwStartNode>,
 ): SwSearchNodeFilter {
-  const bodyStart = document.nodes.GetEndOfContent().StartOfSectionNode().GetIndex();
-  const frames = CollectTextFlyFrames(document);
-  return /** Follows the native fly chain to the editable body. @param node - Candidate paragraph. @returns Whether it is represented. */ (
+  const bodyStart = document.nodes.GetEndOfContent().StartOfSectionNode();
+  const visibility = new Map<SwStartNode, boolean>();
+  return /** Follows native anchor ownership to a visible document story. @param node - Candidate paragraph. @returns Whether the layout represents it. */ (
     node,
   ) => {
-    if (node.GetIndex() > bodyStart) return true;
-    const pageStory =
-      node.FindStartNodeByType(SwStartNodeType.SwHeaderStartNode) ??
-      node.FindStartNodeByType(SwStartNodeType.SwFooterStartNode);
-    if (pageStory !== null) return pageStories.has(pageStory);
-    const visited = new Set<SwTextNode>();
-    let owner = node;
-    while (owner.GetIndex() <= bodyStart) {
-      if (visited.has(owner)) return false;
-      visited.add(owner);
-      const fly = owner.GetFlyFormat();
-      const anchor = fly?.GetAnchor().GetAnchorNode()?.GetTextNode();
-      if (
-        !anchor ||
-        !frames
-          .get(anchor)
-          ?.some(
-            /** Checks the native layout's represented text-frame anchors. @param entry - Frame hosted by this anchor. @returns Whether it belongs to the candidate. */ (
-              entry,
-            ) => entry.format === fly,
-          )
-      )
-        return false;
-      owner = anchor;
+    const visited = new Set<SwStartNode>();
+    let visible = false;
+    for (let owner: SwNode | undefined = node; owner;) {
+      if (owner.GetIndex() > bodyStart.GetIndex()) {
+        visible = true;
+        break;
+      }
+      const story =
+        owner.FindStartNodeByType(SwStartNodeType.SwHeaderStartNode) ??
+        owner.FindStartNodeByType(SwStartNodeType.SwFooterStartNode);
+      if (story) {
+        visible = pageStories.has(story);
+        break;
+      }
+      const section = owner.FindFlyStartNode();
+      if (!section || visited.has(section)) break;
+      const known = visibility.get(section);
+      if (known !== undefined) {
+        visible = known;
+        break;
+      }
+      visited.add(section);
+      owner = getSearchFlyAnchor(section);
     }
-    return true;
+    for (const section of visited) visibility.set(section, visible);
+    return visible;
   };
 }
 

@@ -12,6 +12,18 @@
         {
           "path": "apps/office/src/sw/source/uibase/uiview/viewsrch.ts",
           "marker": "RepeatSearch"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/uiview/view-fly-search.test.ts",
+          "marker": "visits all three pinned text-frame matches"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/uiview/view-fly-search.test.ts",
+          "marker": "finds inline, character- and frame-bound descendants"
+        },
+        {
+          "path": "apps/office/e2e/writer-search.spec.ts",
+          "marker": "finds the pinned TextFrame and wraps"
         }
       ],
       "upstream": [
@@ -42,6 +54,14 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/uibase/uiview/viewmdi.cxx",
           "marker": "case NID_SRCH_REP"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/qa/extras/uiwriter/uiwriter9.cxx",
+          "marker": "testTdf163949"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/qa/extras/tiledrendering/tiledrendering.cxx",
+          "marker": "testSearchTextFrameWrapAround"
         }
       ]
     },
@@ -51,7 +71,7 @@
     ],
     "status": "mapped",
     "omittedResponsibilities": [
-      "Merged layout paragraphs, unrepresented stories such as footnotes, formatting and regular-expression search, full option configuration and native wait/threshold interactions."
+      "Merged layout paragraphs, unrepresented stories such as footnotes, unsupported specialized search options and full option configuration and native wait/threshold interactions."
     ],
     "preservedResponsibilities": [
       "Connects the represented SwView search command branches to actual Writer cursor ranges, search options and document history. Uses actual body, connected editable text-frame, and active header/footer ranges for text and paragraph-style search and replacement.",
@@ -65,7 +85,8 @@
       "Uses the visible paragraph stylesheet pool for style controls. Hidden styles remain listed while used, and hidden favourite built-in styles remain available on the replacement side (WRITER-694). Resolves existing and pool style names and preserves the native missing-template fallbacks (WRITER-693).",
       "Uses the existing table, row, cell and text fly content-protection owners for search replacement admission. Find includes protected matches under the native cursor-in-protected-area default. A style Replace All request with no replacement collection still uses the find-only admission.",
       "The view-shell ExecuteSearch slot supplies the represented SearchItem command and direction to this owner. Quiet requests suppress miss and bulk count labels while retaining the search result and repeat state. SearchOn makes the next StateSearch query initialize from the native selection; SearchProperties and SearchOff retain the dispatched dialog settings.",
-      "Overrides search direction temporarily for the Navigator repeat action."
+      "Overrides search direction temporarily for the Navigator repeat action.",
+      "Follows native inline marker and frame-section anchor ownership to searchable body or registered page stories while preserving native replacement protection."
     ],
     "upstreamPath": "sw/source/uibase/uiview/viewsrch.cxx",
     "upstreamSymbols": [
