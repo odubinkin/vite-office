@@ -1,10 +1,11 @@
 ---
 id: "202611291043-N5B4S4"
 title: "Connect Calc Navigator scenario selection and properties"
-status: "DOING"
+result_summary: "connected Calc Navigator scenario selection and properties"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on:
@@ -40,11 +41,16 @@ quality_review:
     - "42 passing tests in 6 affected Calc files, 15 JSDoc-checked sources and zero semantic inventory violations"
   findings:
     - "Targeted UI and ODS cases cover both Navigator entry points, comments, activation, edit initialization, protection, name collisions and persistence. The task isolates scenario deletion and broader contents for separate work."
-commit: null
+commit:
+  hash: "2e8e68b996e72eb01b083f68e5a33fddad6c73de"
+  message: "🧩 N5B4S4 code: connect Calc Navigator scenario selection and properties"
 comments:
   -
     author: "CODER"
     body: "Start: connect the native Navigator scenario state and property editing to the Calc workbench."
+  -
+    author: "CODER"
+    body: "Verified: native Calc Navigator scenario selection and properties passed 42 targeted tests, including keyboard activation, metadata history, and ODS persistence."
 events:
   -
     type: "status"
@@ -59,8 +65,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "42 Calc tests passed in six affected files with one worker. Office types, scoped formatting, ESLint, JSDoc, dependency, size, routing, pinned provenance and Calc inventory passed."
+  -
+    type: "status"
+    at: "2026-11-29T10:52:43.939Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: native Calc Navigator scenario selection and properties passed 42 targeted tests, including keyboard activation, metadata history, and ODS persistence."
 doc_version: 3
-doc_updated_at: "2026-11-29T10:51:27.788Z"
+doc_updated_at: "2026-11-29T10:52:43.940Z"
 doc_updated_by: "CODER"
 description: "Connect the native Calc Navigator scenario list and comment, scenario activation, and original scenario properties dialog and history using existing document state."
 sections:
