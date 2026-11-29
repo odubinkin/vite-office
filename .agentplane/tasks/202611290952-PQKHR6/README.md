@@ -1,10 +1,11 @@
 ---
 id: "202611290952-PQKHR6"
 title: "Connect Calc conditional-format overlap routing and typed presets"
-status: "DOING"
+result_summary: "Connected original conditional-format overlap routing and typed preset slots in Calc."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 9
+revision: 10
 origin:
   system: "manual"
 depends_on: []
@@ -40,11 +41,16 @@ quality_review:
     - "66 affected tests in 10 files, two final regressions and seven scoped provenance owners"
   findings:
     - "The tdf164722 port, exact matches, overlap choices, signed preset rules and history passed. CALC-920 and CALC-921 record preserved upstream response quirks."
-commit: null
+commit:
+  hash: "f09524dce2c094e04c3428debd7a11af3b8ad3cf"
+  message: "🧩 PQKHR6 code: port conditional format overlap and presets"
 comments:
   -
     author: "CODER"
     body: "Start: continue direct-mode task in current checkout."
+  -
+    author: "CODER"
+    body: "Verified: Calc conditional format overlaps and native signed presets passed 66 focused tests, final regressions and static checks."
 events:
   -
     type: "status"
@@ -59,8 +65,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "66 Calc tests passed in 10 affected files with one worker. Final overlap and typed preset regressions passed again. Office types, scoped formatting, ESLint and JSDoc, dependencies, file sizes, routing, Calc inventory and provenance passed."
+  -
+    type: "status"
+    at: "2026-11-29T10:03:16.955Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Calc conditional format overlaps and native signed presets passed 66 focused tests, final regressions and static checks."
 doc_version: 3
-doc_updated_at: "2026-11-29T10:01:19.473Z"
+doc_updated_at: "2026-11-29T10:03:16.957Z"
 doc_updated_by: "CODER"
 description: "Port ScCellShell conditional-format range discovery, overlap question and direct parameterized rule application with native tables."
 sections:
