@@ -4,7 +4,7 @@ title: "Connect Calc Standard Filter criteria and in-place query options"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 7
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -19,11 +19,27 @@ plan_approval:
   updated_by: "ORCHESTRATOR"
   note: null
 verification:
-  state: "pending"
-  updated_at: null
-  updated_by: null
-  note: null
+  state: "ok"
+  updated_at: "2026-11-29T08:31:12.491Z"
+  updated_by: "CODER"
+  note: "35 affected Calc scenarios in 8 files and Office types plus formatting, scoped lint and JSDoc, dependencies, file size, routing, Calc inventory and scoped provenance passed. The in-place scope and reserved Empty labels are recorded in Findings."
   attempts: 0
+quality_review:
+  state: "pass"
+  updated_at: "2026-11-29T08:31:24.594Z"
+  updated_by: "EVALUATOR"
+  note: "The original Standard Filter child window and represented in-place criteria are connected through native workbook query history."
+  evaluated_sha: "61ae967c55933656e0a792705bac12e010dfee1f"
+  blueprint_digest: "dabc28387111b6a48f9909386ce3da89fc3ec83fabaf5bf8e319e3087d26cc4a"
+  evidence_refs:
+    - ".agentplane/tasks/202611290819-YVFRWH/README.md"
+    - ".agentplane/tasks/202611290819-YVFRWH/quality/20261129-083124594-recovery-context/quality-report.json"
+    - ".agentplane/tasks/202611290819-YVFRWH/quality/20261129-083124594-recovery-context/evaluator-prompt.md"
+    - ".agentplane/tasks/202611290819-YVFRWH/quality/20261129-083124594-recovery-context/evaluator-opinion.md"
+    - ".agentplane/tasks/202611290819-YVFRWH/blueprint/resolved-snapshot.json"
+    - "35 affected Calc tests through the frame and core, Office types, scoped source provenance and inventory with zero semantic violations"
+  findings:
+    - "Verified menu and header entry, ordered conditions, native typed values, case, regex, uniqueness and visibility/history on live Calc sheets."
 commit: null
 comments:
   -
@@ -37,8 +53,14 @@ events:
     from: "TODO"
     to: "DOING"
     note: "Start: connect the pinned Calc Standard Filter window and original ordered in-place query options with workbook history."
+  -
+    type: "verify"
+    at: "2026-11-29T08:31:12.491Z"
+    author: "CODER"
+    state: "ok"
+    note: "35 affected Calc scenarios in 8 files and Office types plus formatting, scoped lint and JSDoc, dependencies, file size, routing, Calc inventory and scoped provenance passed. The in-place scope and reserved Empty labels are recorded in Findings."
 doc_version: 3
-doc_updated_at: "2026-11-29T08:31:08.837Z"
+doc_updated_at: "2026-11-29T08:31:12.549Z"
 doc_updated_by: "CODER"
 description: "Port the native Standard Filter child window and workflow from Calc Data and AutoFilter, including ordered conditions, initial and reopened values, scalar and regular-expression matching with the configured search service, and worksheet query history. Scope covers in-place filtering; retain positions of unsupported query modes in the native structure. Verify affected suites only."
 sections:
@@ -51,6 +73,36 @@ sections:
   Verify Steps: "Inspect the pinned child wrapper, Standard Filter resources and filter tests. Verify chosen/default field, logical connector, more than four rows and clearing, string relations, case, regex, duplicate and header, reopen, Undo, and AutoFilter entry. Use one-worker affected tests, Office types, scoped ESLint/format/JSDoc, dependencies, size, routing, Calc inventory and changed provenance. No full suite."
   Verification: |-
     <!-- BEGIN VERIFICATION RESULTS -->
+    ### 2026-11-29T08:31:12.491Z — VERIFY — ok
+
+    By: CODER
+
+    Note: 35 affected Calc scenarios in 8 files and Office types plus formatting, scoped lint and JSDoc, dependencies, file size, routing, Calc inventory and scoped provenance passed. The in-place scope and reserved Empty labels are recorded in Findings.
+    Attempts: 0
+
+    VerifyStepsRef: doc_version=3, doc_updated_at=2026-11-29T08:31:08.837Z, excerpt_hash=sha256:20ba81f63aaafcb6579ee96e7306e50ddb2982f36cf55a83023398fc0955be54
+
+    Details:
+
+    BlueprintSnapshotRef:
+    - state: current
+    - path: /Users/odubinkin/Projects/vite-office-calc/.agentplane/tasks/202611290819-YVFRWH/blueprint/resolved-snapshot.json
+    - old_digest: dabc28387111b6a48f9909386ce3da89fc3ec83fabaf5bf8e319e3087d26cc4a
+    - current_digest: dabc28387111b6a48f9909386ce3da89fc3ec83fabaf5bf8e319e3087d26cc4a
+    - route_changed: no
+    - safe_command: agentplane blueprint snapshot 202611290819-YVFRWH
+
+    DecisionContextRef:
+    - operator_action: run_exact_argv
+    - can_execute_now: true
+    - safe_command: agentplane task verify-show 202611290819-YVFRWH
+    - diagnostic_command: none
+    - source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+    - freshness: route=computed_local remote=remote_skipped
+    - repeat_allowed: false
+    - repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+    - risks: none
+
     <!-- END VERIFICATION RESULTS -->
   Rollback Plan: |-
     - Revert task-related commit(s).
@@ -87,6 +139,36 @@ Inspect the pinned child wrapper, Standard Filter resources and filter tests. Ve
 ## Verification
 
 <!-- BEGIN VERIFICATION RESULTS -->
+### 2026-11-29T08:31:12.491Z — VERIFY — ok
+
+By: CODER
+
+Note: 35 affected Calc scenarios in 8 files and Office types plus formatting, scoped lint and JSDoc, dependencies, file size, routing, Calc inventory and scoped provenance passed. The in-place scope and reserved Empty labels are recorded in Findings.
+Attempts: 0
+
+VerifyStepsRef: doc_version=3, doc_updated_at=2026-11-29T08:31:08.837Z, excerpt_hash=sha256:20ba81f63aaafcb6579ee96e7306e50ddb2982f36cf55a83023398fc0955be54
+
+Details:
+
+BlueprintSnapshotRef:
+- state: current
+- path: /Users/odubinkin/Projects/vite-office-calc/.agentplane/tasks/202611290819-YVFRWH/blueprint/resolved-snapshot.json
+- old_digest: dabc28387111b6a48f9909386ce3da89fc3ec83fabaf5bf8e319e3087d26cc4a
+- current_digest: dabc28387111b6a48f9909386ce3da89fc3ec83fabaf5bf8e319e3087d26cc4a
+- route_changed: no
+- safe_command: agentplane blueprint snapshot 202611290819-YVFRWH
+
+DecisionContextRef:
+- operator_action: run_exact_argv
+- can_execute_now: true
+- safe_command: agentplane task verify-show 202611290819-YVFRWH
+- diagnostic_command: none
+- source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+- freshness: route=computed_local remote=remote_skipped
+- repeat_allowed: false
+- repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+- risks: none
+
 <!-- END VERIFICATION RESULTS -->
 
 ## Rollback Plan

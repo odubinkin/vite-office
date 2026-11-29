@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202611290819-YVFRWH",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-11-29T08:31:24.594Z",
+  "verdict": "pass",
+  "summary": "The original Standard Filter child window and represented in-place criteria are connected through native workbook query history.",
+  "evaluated_sha": "61ae967c55933656e0a792705bac12e010dfee1f",
+  "blueprint_digest": "dabc28387111b6a48f9909386ce3da89fc3ec83fabaf5bf8e319e3087d26cc4a",
+  "findings": [
+    "Verified menu and header entry, ordered conditions, native typed values, case, regex, uniqueness and visibility/history on live Calc sheets."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202611290819-YVFRWH/README.md",
+    "35 affected Calc tests through the frame and core, Office types, scoped source provenance and inventory with zero semantic violations"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
