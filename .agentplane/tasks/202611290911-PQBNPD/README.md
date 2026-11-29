@@ -4,7 +4,7 @@ title: "Restore Writer Styles sidebar focus and native style activation"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 7
+revision: 8
 origin:
   system: "manual"
 depends_on: []
@@ -23,6 +23,23 @@ verification:
   updated_by: "CODER"
   note: "24 focused Writer, 53 shared focus and request, and 6 Chromium tests passed. Verified menu/F11 and rail focus, Ctrl activation, Undo and retained Enter modifier. Build and static checks passed."
   attempts: 0
+quality_review:
+  state: "pass"
+  updated_at: "2026-11-29T09:19:20.464Z"
+  updated_by: "EVALUATOR"
+  note: "Writer style activation uses a view-local titleless panel focus request and native mouse modifier dispatch."
+  evaluated_sha: "3314887f40280970d9388f4d9cd16b2fd1b6df8d"
+  blueprint_digest: "43b274082f146778a35f0edae50584f5b4dbcc4cd8368d744c9d6d2d1fbb3399"
+  evidence_refs:
+    - ".agentplane/tasks/202611290911-PQBNPD/README.md"
+    - ".agentplane/tasks/202611290911-PQBNPD/quality/20261129-091920464-recovery-context/quality-report.json"
+    - ".agentplane/tasks/202611290911-PQBNPD/quality/20261129-091920464-recovery-context/evaluator-prompt.md"
+    - ".agentplane/tasks/202611290911-PQBNPD/quality/20261129-091920464-recovery-context/evaluator-opinion.md"
+    - ".agentplane/tasks/202611290911-PQBNPD/blueprint/resolved-snapshot.json"
+    - "24 Writer cases; 53 shared sidebar and request cases; six Chromium cases; production build and static checks"
+  findings:
+    - "Opening by menu and F11, Escape through the rail, and editor focus after activation are verified in Chromium."
+    - "Native and browser cases preserve the upstream retained modifier behavior and undo observable direct formatting."
 commit: null
 comments:
   -

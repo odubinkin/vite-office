@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202611290911-PQBNPD",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-11-29T09:19:20.464Z",
+  "verdict": "pass",
+  "summary": "Writer style activation uses a view-local titleless panel focus request and native mouse modifier dispatch.",
+  "evaluated_sha": "3314887f40280970d9388f4d9cd16b2fd1b6df8d",
+  "blueprint_digest": "43b274082f146778a35f0edae50584f5b4dbcc4cd8368d744c9d6d2d1fbb3399",
+  "findings": [
+    "Opening by menu and F11, Escape through the rail, and editor focus after activation are verified in Chromium.",
+    "Native and browser cases preserve the upstream retained modifier behavior and undo observable direct formatting."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202611290911-PQBNPD/README.md",
+    "24 Writer cases; 53 shared sidebar and request cases; six Chromium cases; production build and static checks"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "The original list modifier behavior is retained and documented as WRITER-804. A compiled native differential was not run."
+  ]
+}
