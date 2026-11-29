@@ -18,13 +18,15 @@
       "evidence": [
         "apps/office/src/sw/source/uibase/shells/frmsh.ts#createFrameAlignmentSlots",
         "apps/office/src/sw/source/uibase/shells/native-frame-alignment.test.ts#writes only the selected axis",
-        "apps/office/src/sw/source/uibase/shells/frmsh.ts#createFrameWrapSlot"
+        "apps/office/src/sw/source/uibase/shells/frmsh.ts#createFrameWrapSlot",
+        "apps/office/src/sw/source/uibase/shells/native-frame-properties-dialog.test.ts#applies geometry, protection, direction, appearance and anchor"
       ],
-      "justification": "Admits and applies native selected fly alignment slots with orientation-item state, anchor-dependent labels, and frame attribute undo. Opens the original Frame or Image Wrap page and applies accepted native items to the retained fly.",
+      "justification": "Admits and applies native selected fly alignment slots with orientation-item state, anchor-dependent labels, and frame attribute undo. Opens the original Frame or Image Wrap page and applies accepted native items to the retained fly. Applies an accepted Frame Properties item set and optional native anchor as one selected-format undo action.",
       "knownViolations": [],
       "localSymbols": [
         "createFrameAlignmentSlots",
-        "createFrameWrapSlot"
+        "createFrameWrapSlot",
+        "createFramePropertiesSlot"
       ],
       "sourceResponsibility": "unverified",
       "upstreamFile": "sw/source/uibase/shells/frmsh.cxx",

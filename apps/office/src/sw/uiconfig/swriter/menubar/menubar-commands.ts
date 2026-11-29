@@ -142,7 +142,10 @@ export const writerMenuCommandIds = writerMenuPlacements.flatMap(
 const writerPopupPlacements = new Map<string, readonly WriterMenuItemPlacement[]>([
   ["text", adaptItems(generated.surfaces.popupText as unknown as readonly GeneratedMenuNode[])],
   ["table", adaptItems(generated.surfaces.popupTable as unknown as readonly GeneratedMenuNode[])],
-  ["frame", adaptItems(generated.surfaces.popupFrame as unknown as readonly GeneratedMenuNode[])],
+  [
+    "frame",
+    adaptItems(generated.surfaces.popupFrame as unknown as readonly GeneratedMenuNode[], true),
+  ],
   [
     "graphic",
     adaptItems(generated.surfaces.popupGraphic as unknown as readonly GeneratedMenuNode[]),

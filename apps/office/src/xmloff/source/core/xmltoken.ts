@@ -763,6 +763,7 @@ const entries: readonly (readonly [string, string, XMLToken])[] = [
   [ODF_NAMESPACES.table, "align", XMLToken.TABLE_ALIGN],
   [ODF_NAMESPACES.table, "border-model", XMLToken.TABLE_BORDER_MODEL],
   [ODF_NAMESPACES.style, "shadow", XMLToken.STYLE_SHADOW],
+  [ODF_NAMESPACES.style, "protect", XMLToken.STYLE_PROTECT],
   [ODF_NAMESPACES.loext, "margin-gutter", XMLToken.LOEXT_MARGIN_GUTTER],
   [ODF_NAMESPACES.loext, "border", XMLToken.LOEXT_BORDER],
   [ODF_NAMESPACES.loext, "border-top", XMLToken.LOEXT_BORDER_TOP],

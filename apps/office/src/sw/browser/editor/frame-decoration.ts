@@ -1,9 +1,11 @@
 /** @fileoverview Browser projection of the original Writer page border and directional frame shadows. */
 import type { CSSProperties } from "react";
+import { SvxFrameDirection } from "../../../editeng/inc/frmdir";
 import { SvxShadowLocation } from "../../../editeng/inc/svxenum";
 import { COL_AUTO, type Color } from "../../../tools/inc/color";
 import type { SvxShadowItem } from "../../../editeng/source/items/frmitems.shadow";
 import { RES_SHADOW } from "../../inc/hintids";
+import type { SwFrameFormat } from "../../source/core/layout/atrfrm";
 import type { SwDoc } from "../../source/core/doc/doc";
 import { getPageFrameMargins, getPageFrameShadowSpace } from "../../source/core/layout/atrfrm";
 import { ResolvePageFrameFormat } from "../../source/core/layout/hffrm";
@@ -70,4 +72,36 @@ export function writerPageBorderStyle(
     borderRight: right,
     boxShadow,
   };
+}
+
+/** Paints the native text fly box against its actual outer frame rectangle. @param frame - Original fly format. @returns Browser border layers and native text insets. */
+export function writerFlyBorderStyle(frame: SwFrameFormat) {
+  const box = frame.GetBox();
+  return {
+    borderTop: exportBorderShorthand(box.GetTop()),
+    borderBottom: exportBorderShorthand(box.GetBottom()),
+    borderLeft: exportBorderShorthand(box.GetLeft()),
+    borderRight: exportBorderShorthand(box.GetRight()),
+    boxShadow: writerFrameShadow(frame.GetAttrSet().Get(RES_SHADOW) as SvxShadowItem),
+  };
+}
+
+/** Maps the source frame axes to CSS without overriding inherited direction. @param format - Native frame owner. @returns Browser writing direction. */
+export function browserFrameWritingMode(format: SwFrameFormat): CSSProperties {
+  switch (format.GetFrameDir().GetValue()) {
+    case SvxFrameDirection.Horizontal_LR_TB:
+      return { direction: "ltr", writingMode: "horizontal-tb" };
+    case SvxFrameDirection.Horizontal_RL_TB:
+      return { direction: "rtl", writingMode: "horizontal-tb" };
+    case SvxFrameDirection.Vertical_RL_TB:
+      return { direction: "ltr", writingMode: "vertical-rl" };
+    case SvxFrameDirection.Vertical_LR_TB:
+      return { direction: "ltr", writingMode: "vertical-lr" };
+    case SvxFrameDirection.Vertical_LR_BT:
+      return { direction: "ltr", writingMode: "sideways-lr" };
+    case SvxFrameDirection.Vertical_RL_TB90:
+      return { direction: "ltr", writingMode: "sideways-rl" };
+    default:
+      return {};
+  }
 }

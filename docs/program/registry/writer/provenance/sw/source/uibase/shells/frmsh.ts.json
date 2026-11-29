@@ -7,7 +7,8 @@
     "localPath": "apps/office/src/sw/source/uibase/shells/frmsh.ts",
     "localSymbols": [
       "createFrameAlignmentSlots",
-      "createFrameWrapSlot"
+      "createFrameWrapSlot",
+      "createFramePropertiesSlot"
     ],
     "upstreamPath": "sw/source/uibase/shells/frmsh.cxx",
     "upstreamSymbols": [
@@ -16,7 +17,8 @@
     ],
     "preservedResponsibilities": [
       "Admits and applies native selected fly alignment slots with orientation-item state, anchor-dependent labels, and frame attribute undo.",
-      "Opens the original Frame or Image Wrap page and applies accepted native items to the retained fly."
+      "Opens the original Frame or Image Wrap page and applies accepted native items to the retained fly.",
+      "Applies an accepted Frame Properties item set and optional native anchor as one selected-format undo action."
     ],
     "omittedResponsibilities": [
       "Other FrameShell commands, Writer/Web HTML mode, embedded Math position restrictions, and native physical vertical-writing layout."
@@ -34,6 +36,14 @@
         {
           "path": "apps/office/src/sw/source/uibase/shells/frmsh.ts",
           "marker": "createFrameWrapSlot"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/shells/frmsh.ts",
+          "marker": "createFramePropertiesSlot"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/shells/native-frame-properties-dialog.test.ts",
+          "marker": "applies geometry, protection, direction, appearance and anchor"
         }
       ],
       "upstream": [

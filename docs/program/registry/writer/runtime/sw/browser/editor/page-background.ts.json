@@ -19,12 +19,14 @@
         "apps/office/src/sw/browser/editor/page-background.ts#writerPageBackgroundStyle",
         "apps/office/src/sw/browser/presentation/WriterPageAreaDialog.test.tsx",
         "apps/office/e2e/writer-page-area.spec.ts",
-        "vendor/libreoffice-reference/sw/source/core/layout/paintfrm.cxx#SwFrame::GetBackgroundBrush"
+        "vendor/libreoffice-reference/sw/source/core/layout/paintfrm.cxx#SwFrame::GetBackgroundBrush",
+        "apps/office/e2e/writer-frame-properties.spec.ts#edits a selected frame"
       ],
-      "justification": "Projects the selected physical page frame’s native solid color, opacity and bitmap placement to a noninteractive CSS background.",
+      "justification": "Projects the selected physical page frame’s native solid color, opacity and bitmap placement to a noninteractive CSS background. Shares the original solid and bitmap fill paint between page backgrounds and floating/inline fly frames.",
       "knownViolations": [],
       "localSymbols": [
-        "writerPageBackgroundStyle"
+        "writerPageBackgroundStyle",
+        "writerFrameBackgroundStyle"
       ],
       "sourceResponsibility": "browser-owned",
       "upstreamFile": null,

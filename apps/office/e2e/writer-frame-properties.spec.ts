@@ -1,0 +1,85 @@
+/** @fileoverview Verifies selected text frame Properties and native appearance across dialog tabs. */
+import { fileURLToPath } from "node:url";
+import { expect, test } from "@playwright/test";
+import { openBrowserMenu } from "../test-support/menu-pointer-e2e";
+
+test("Writer edits a selected frame's native size, borders and area with one Undo", /** Uses the native context command and a pinned ODT text frame. @param fixtures - Browser fixtures. @param fixtures.page - Chromium editor. @returns Completion. */ async ({
+  page,
+}) => {
+  const fixture = fileURLToPath(
+    new URL(
+      "../../../vendor/libreoffice-reference/sw/qa/extras/ooxmlexport/data/tdf76022_textboxWrap.odt",
+      import.meta.url,
+    ),
+  );
+  await page.goto("/writer");
+  await page.getByRole("button", { name: "Open", exact: true }).click();
+  await page.getByRole("tab", { name: "On computer" }).click();
+  await page.getByLabel("Browse").setInputFiles(fixture);
+  const frame = page.locator("[data-writer-fly-frame]").first();
+  await expect(frame).toBeVisible({ timeout: 20000 });
+  const name = await frame.getAttribute("data-writer-fly-frame");
+  const before = await frame.evaluate(
+    /** Reads the original laid-out width. @param value - Native fly presentation. @returns CSS width. */
+    (value) => getComputedStyle(value).width,
+  );
+  await page.keyboard.press("F5");
+  const navigator = page.getByRole("dialog", { name: "Navigator", exact: true });
+  await navigator.getByRole("treeitem", { name: name ?? "", exact: true }).dblclick();
+  await expect(frame).toHaveAttribute("data-writer-object-selected", "");
+  await page.keyboard.press("Shift+F10");
+  await page
+    .getByRole("menu", { name: "Writer context menu" })
+    .getByRole("menuitem", { name: /^Properties/ })
+    .click();
+  const dialog = page.getByRole("dialog", { name: "Frame", exact: true });
+  await expect(dialog.getByRole("tab", { name: "Position and Size" })).toBeFocused();
+  await dialog.getByRole("spinbutton", { name: "Width", exact: true }).press("ArrowUp");
+  await dialog.getByRole("tab", { name: "Wrap", exact: true }).click();
+  await expect(dialog.getByRole("radio", { name: "Wrap Off", exact: true })).toBeVisible();
+
+  await dialog.getByRole("tab", { name: "Borders", exact: true }).click();
+  await dialog.getByRole("button", { name: "All Four Borders", exact: true }).click();
+  await dialog.getByRole("tab", { name: "Area", exact: true }).click();
+  await dialog.getByRole("button", { name: "Color", exact: true }).click();
+  await dialog
+    .getByRole("group", { name: "Palette colors" })
+    .getByRole("button", { name: "Red", exact: true })
+    .click();
+  await dialog.getByRole("tab", { name: "Transparency", exact: true }).click();
+  await dialog.getByRole("radio", { name: "Transparency", exact: true }).check();
+  await dialog.getByRole("spinbutton", { name: "Transparency", exact: true }).press("ArrowUp");
+  await dialog.getByRole("button", { name: "OK", exact: true }).click();
+
+  const fill = frame.locator("[data-writer-fly-background]");
+  const border = frame.locator(":scope > [data-writer-fly-decoration]");
+  await expect(frame).not.toHaveCSS("width", before);
+  await expect(fill).toHaveCSS("background-color", "rgb(255, 0, 0)");
+  await expect(fill).toHaveCSS("opacity", "0.49");
+  await expect(border).not.toHaveCSS("border-top-style", "none");
+  const toolbar = page.getByRole("toolbar", { name: "Writer standard toolbar" });
+  await toolbar.getByRole("button", { name: "Undo", exact: true }).click();
+  await expect(frame).toHaveCSS("width", before);
+  await expect(fill).not.toHaveCSS("background-color", "rgb(255, 0, 0)");
+  await toolbar.getByRole("button", { name: "Redo", exact: true }).click();
+  await expect(fill).toHaveCSS("background-color", "rgb(255, 0, 0)");
+
+  await openBrowserMenu(page, "Format");
+  const frameMenu = page.getByRole("menuitem", { name: "Frame and Object", exact: true });
+  await frameMenu.focus();
+  await frameMenu.press("ArrowRight");
+  await page.getByRole("menuitem", { name: /^Frame or Object Properties/ }).click();
+  await expect(dialog.getByRole("spinbutton", { name: "Width", exact: true })).toBeVisible();
+  await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(fill).toHaveCSS("background-color", "rgb(255, 0, 0)");
+
+  await page.keyboard.press("Shift+F10");
+  const context = page.getByRole("menu", { name: "Writer context menu" });
+  const anchor = context.getByRole("menuitem", { name: "Anchor", exact: true });
+  await anchor.focus();
+  await anchor.press("ArrowRight");
+  await page.getByRole("menuitemradio", { name: "As Character", exact: true }).click();
+  await expect(frame).toHaveAttribute("data-writer-inline-text-frame", "");
+  await expect(fill).toHaveCSS("background-color", "rgb(255, 0, 0)");
+  await expect(border).not.toHaveCSS("border-top-style", "none");
+});

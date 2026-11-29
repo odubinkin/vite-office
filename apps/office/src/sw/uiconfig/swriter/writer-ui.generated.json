@@ -92,6 +92,7 @@
     "wrapContour": ".uno:WrapContour",
     "wrapAnchorOnly": ".uno:WrapAnchorOnly",
     "textWrap": ".uno:TextWrap",
+    "frameDialog": ".uno:FrameDialog",
     "anchorMenu": ".uno:AnchorMenu",
     "anchorToParagraph": ".uno:SetAnchorToPara",
     "anchorToCharacter": ".uno:SetAnchorAtChar",
@@ -1828,6 +1829,23 @@
       "shortcuts": [],
       "slotId": 20203
     },
+    ".uno:FrameDialog": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Frame or Object Properties",
+      "label": "Frame or Object Properties",
+      "popupLabel": "Properties",
+      "iconName": "lc_framedialog.svg",
+      "placements": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/frame.xml"
+      ],
+      "semantics": "action",
+      "showsDialog": true,
+      "shortcuts": [],
+      "slotId": 20456
+    },
     ".uno:AnchorMenu": {
       "browserOwned": false,
       "argumentSchema": [],
@@ -3222,6 +3240,14 @@
       "classification": "supported-upstream",
       "commandUrl": ".uno:TextWrap",
       "sources": ["sw/uiconfig/swriter/menubar/menubar.xml"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:FrameDialog",
+      "sources": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/frame.xml"
+      ]
     },
     {
       "classification": "supported-upstream",
@@ -5678,22 +5704,6 @@
       "context": [".uno:FormatMenu", ".uno:FormatFrameMenu"],
       "entryKind": "command",
       "sourceUrl": ".uno:UnhainFrames",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:FormatMenu", ".uno:FormatFrameMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:FrameDialog",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:FormatMenu"],
-      "entryKind": "menu",
-      "sourceUrl": ".uno:FormatFrameMenu",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
     },
@@ -8749,14 +8759,6 @@
       "classification": "X",
       "context": [],
       "entryKind": "command",
-      "sourceUrl": ".uno:FrameDialog",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/frame.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
       "sourceUrl": ".uno:Crop",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/popupmenu/graphic.xml"
@@ -9111,6 +9113,13 @@
           { "commandUrl": ".uno:FormatAllNotes", "kind": "command", "visible": true },
           { "kind": "separator" },
           {
+            "id": ".uno:FormatFrameMenu",
+            "items": [{ "commandUrl": ".uno:FrameDialog", "kind": "command", "visible": true }],
+            "kind": "menu",
+            "label": "Frame and Object"
+          },
+          { "kind": "separator" },
+          {
             "id": ".uno:AnchorMenu",
             "kind": "menu",
             "label": "Anchor",
@@ -9412,7 +9421,9 @@
         ],
         "kind": "menu",
         "label": "Align Objects"
-      }
+      },
+      { "kind": "separator" },
+      { "commandUrl": ".uno:FrameDialog", "kind": "command", "visible": true }
     ],
     "popupGraphic": [
       { "commandUrl": ".uno:Cut", "kind": "command", "visible": true },
@@ -11179,18 +11190,6 @@
         "context": [".uno:FormatMenu", ".uno:FormatFrameMenu"],
         "entryKind": "command",
         "sourceUrl": ".uno:UnhainFrames"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:FormatMenu", ".uno:FormatFrameMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:FrameDialog"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:FormatMenu"],
-        "entryKind": "menu",
-        "sourceUrl": ".uno:FormatFrameMenu"
       },
       {
         "classification": "X",
@@ -13426,12 +13425,6 @@
         "context": [],
         "entryKind": "command",
         "sourceUrl": ".uno:UnfloatFrame"
-      },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
-        "sourceUrl": ".uno:FrameDialog"
       }
     ],
     "sw/uiconfig/swriter/popupmenu/graphic.xml": [

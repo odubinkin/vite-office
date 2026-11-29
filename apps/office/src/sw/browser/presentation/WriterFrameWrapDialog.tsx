@@ -1,5 +1,12 @@
 /** @fileoverview Presents Writer's native Wrap tab with Settings, Spacing and Options. */
-import { useId, useLayoutEffect, useRef, useState } from "react";
+import {
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type Dispatch,
+  type SetStateAction,
+} from "react";
 import { MetricSpinButton } from "../../../svtools/browser/control/MetricSpinButton";
 import type { SfxItemSet } from "../../../svl/inc/itemset";
 import type { FieldUnit } from "../../../tools/inc/fldunit";
@@ -14,6 +21,7 @@ import {
   IsWrapModeEnabled,
   ResetWrapPage,
   type SwWrapPageInput,
+  type SwWrapPageValues,
 } from "../../source/ui/frmdlg/wrap";
 import { WriterDialogHeader } from "./WriterDialogHeader";
 
@@ -59,19 +67,6 @@ export function WriterFrameWrapDialog({
     () => tab.current?.focus(),
     [],
   );
-  const contour = IsContourEnabled(input, draft.mode);
-  const options = [
-    ["anchorOnly", "First paragraph", IsAnchorOnlyEnabled(input, draft.mode), true],
-    [
-      "transparent",
-      "In background",
-      draft.mode === W.THROUGH && !input.htmlMode && input.anchor !== RndStdIds.FLY_AS_CHAR,
-      true,
-    ],
-    ["contour", "Contour", contour, input.graphic && !input.htmlMode],
-    ["outside", "Outside only", contour && draft.contour, input.graphic && !input.htmlMode],
-    ["overlap", "Allow overlap", true, true],
-  ] as const;
 
   return (
     <div
@@ -122,96 +117,13 @@ export function WriterFrameWrapDialog({
           aria-labelledby={`${id}-tab`}
           className="writer-dialog-content"
         >
-          <fieldset className="grid grid-cols-3 gap-2 border border-slate-300 p-3 sm:grid-cols-6">
-            <legend className="px-1 text-sm font-semibold">
-              {localization.GetText("writer.wrap-page.settings", "Settings")}
-            </legend>
-            {settings.map(
-              /** Renders one original wrap radio with its mode preview. @param option - Native control definition. @returns Radio choice. */
-              ([mode, key, fallback]) => (
-                <label key={key} className="grid justify-items-center gap-1 text-center text-sm">
-                  <WrapPreview mode={mode} />
-                  <span>
-                    <input
-                      type="radio"
-                      name={`${id}-mode`}
-                      disabled={!IsWrapModeEnabled(input, mode)}
-                      checked={draft.mode === mode}
-                      onChange={
-                        /** Changes the selected native surround mode. @returns Nothing. */
-                        () => setDraft({ ...draft, mode })
-                      }
-                    />{" "}
-                    {localization.GetText(`writer.wrap-page.${key}`, fallback)}
-                  </span>
-                </label>
-              ),
-            )}
-          </fieldset>
-          <div className="grid grid-cols-2 gap-3">
-            <fieldset className="grid gap-2 border border-slate-300 p-3">
-              <legend className="px-1 text-sm font-semibold">
-                {localization.GetText("writer.wrap-page.spacing", "Spacing")}
-              </legend>
-              {spacing.map(
-                /** Renders a native metric spacing control. @param item - Side and native label. @returns Entry. */
-                ([side, fallback]) => {
-                  const label = localization.GetText(`writer.wrap-page.${side}`, fallback);
-                  return (
-                    <label
-                      key={side}
-                      className="grid grid-cols-[1fr_7rem] items-center gap-2 text-sm"
-                    >
-                      {label}:
-                      <MetricSpinButton
-                        aria-label={label}
-                        className="w-full min-w-0 border border-slate-300 px-2 py-1"
-                        unit={unit}
-                        resetKey={resetKey}
-                        maximum={
-                          side === "left" || side === "right"
-                            ? input.maxHorizontal
-                            : input.maxVertical
-                        }
-                        value={draft[side]}
-                        onValueChange={
-                          /** Applies the opposite margin's native range constraint. @param twips - Edited measurement. @returns Nothing. */
-                          (twips) =>
-                            setDraft(
-                              /** Uses the latest opposite margin. @param current - Current page controls. @returns Revised spacing. */
-                              (current) => ChangeWrapSpacing(input, current, side, twips),
-                            )
-                        }
-                      />
-                    </label>
-                  );
-                },
-              )}
-            </fieldset>
-            <fieldset className="grid content-start gap-2 border border-slate-300 p-3">
-              <legend className="px-1 text-sm font-semibold">
-                {localization.GetText("writer.wrap-page.options", "Options")}
-              </legend>
-              {options.map(
-                /** Renders an original option when the selected frame kind supports it. @param option - Option, label and admission. @returns Checkbox or nothing. */
-                ([key, fallback, enabled, visible]) =>
-                  visible ? (
-                    <label key={key} className="flex items-center gap-2 text-sm">
-                      <input
-                        type="checkbox"
-                        checked={draft[key]}
-                        disabled={!enabled}
-                        onChange={
-                          /** Reads the option before further control state is resolved. @param event - Checkbox change. @returns Nothing. */
-                          (event) => setDraft({ ...draft, [key]: event.target.checked })
-                        }
-                      />
-                      {localization.GetText(`writer.wrap-page.${key}`, fallback)}
-                    </label>
-                  ) : null,
-              )}
-            </fieldset>
-          </div>
+          <WriterFrameWrapPage
+            input={input}
+            unit={unit}
+            draft={draft}
+            setDraft={setDraft}
+            resetKey={resetKey}
+          />
         </div>
         <div className="writer-dialog-actions">
           <button
@@ -240,6 +152,127 @@ export function WriterFrameWrapDialog({
         </div>
       </form>
     </div>
+  );
+}
+
+/** Presents the original Wrap page without owning its tab host. @param props - Native wrap input, draft, metric unit, and change callback. @returns Wrap controls. */
+export function WriterFrameWrapPage({
+  input,
+  unit,
+  draft,
+  setDraft,
+  resetKey,
+}: Readonly<{
+  input: SwWrapPageInput;
+  unit: FieldUnit;
+  draft: SwWrapPageValues;
+  setDraft: Dispatch<SetStateAction<SwWrapPageValues>>;
+  resetKey: number;
+}>): React.JSX.Element {
+  const localization = useBrowserLocalization();
+  const id = useId();
+  const contour = IsContourEnabled(input, draft.mode);
+  const options = [
+    ["anchorOnly", "First paragraph", IsAnchorOnlyEnabled(input, draft.mode), true],
+    [
+      "transparent",
+      "In background",
+      draft.mode === W.THROUGH && !input.htmlMode && input.anchor !== RndStdIds.FLY_AS_CHAR,
+      true,
+    ],
+    ["contour", "Contour", contour, input.graphic && !input.htmlMode],
+    ["outside", "Outside only", contour && draft.contour, input.graphic && !input.htmlMode],
+    ["overlap", "Allow overlap", true, true],
+  ] as const;
+
+  return (
+    <>
+      <fieldset className="grid grid-cols-3 gap-2 border border-slate-300 p-3 sm:grid-cols-6">
+        <legend className="px-1 text-sm font-semibold">
+          {localization.GetText("writer.wrap-page.settings", "Settings")}
+        </legend>
+        {settings.map(
+          /** Renders one original wrap radio with its mode preview. @param option - Native control definition. @returns Radio choice. */
+          ([mode, key, fallback]) => (
+            <label key={key} className="grid justify-items-center gap-1 text-center text-sm">
+              <WrapPreview mode={mode} />
+              <span>
+                <input
+                  type="radio"
+                  name={`${id}-mode`}
+                  disabled={!IsWrapModeEnabled(input, mode)}
+                  checked={draft.mode === mode}
+                  onChange={
+                    /** Changes the selected native surround mode. @returns Nothing. */
+                    () => setDraft({ ...draft, mode })
+                  }
+                />{" "}
+                {localization.GetText(`writer.wrap-page.${key}`, fallback)}
+              </span>
+            </label>
+          ),
+        )}
+      </fieldset>
+      <div className="grid grid-cols-2 gap-3">
+        <fieldset className="grid gap-2 border border-slate-300 p-3">
+          <legend className="px-1 text-sm font-semibold">
+            {localization.GetText("writer.wrap-page.spacing", "Spacing")}
+          </legend>
+          {spacing.map(
+            /** Renders a native metric spacing control. @param item - Side and native label. @returns Entry. */
+            ([side, fallback]) => {
+              const label = localization.GetText(`writer.wrap-page.${side}`, fallback);
+              return (
+                <label key={side} className="grid grid-cols-[1fr_7rem] items-center gap-2 text-sm">
+                  {label}:
+                  <MetricSpinButton
+                    aria-label={label}
+                    className="w-full min-w-0 border border-slate-300 px-2 py-1"
+                    unit={unit}
+                    resetKey={resetKey}
+                    maximum={
+                      side === "left" || side === "right" ? input.maxHorizontal : input.maxVertical
+                    }
+                    value={draft[side]}
+                    onValueChange={
+                      /** Applies the opposite margin's native range constraint. @param twips - Edited measurement. @returns Nothing. */
+                      (twips) =>
+                        setDraft(
+                          /** Uses the latest opposite margin. @param current - Current page controls. @returns Revised spacing. */
+                          (current) => ChangeWrapSpacing(input, current, side, twips),
+                        )
+                    }
+                  />
+                </label>
+              );
+            },
+          )}
+        </fieldset>
+        <fieldset className="grid content-start gap-2 border border-slate-300 p-3">
+          <legend className="px-1 text-sm font-semibold">
+            {localization.GetText("writer.wrap-page.options", "Options")}
+          </legend>
+          {options.map(
+            /** Renders an original option when the selected frame kind supports it. @param option - Option, label and admission. @returns Checkbox or nothing. */
+            ([key, fallback, enabled, visible]) =>
+              visible ? (
+                <label key={key} className="flex items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    checked={draft[key]}
+                    disabled={!enabled}
+                    onChange={
+                      /** Reads the option before further control state is resolved. @param event - Checkbox change. @returns Nothing. */
+                      (event) => setDraft({ ...draft, [key]: event.target.checked })
+                    }
+                  />
+                  {localization.GetText(`writer.wrap-page.${key}`, fallback)}
+                </label>
+              ) : null,
+          )}
+        </fieldset>
+      </div>
+    </>
   );
 }
 

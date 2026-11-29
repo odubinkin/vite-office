@@ -130,7 +130,6 @@
       "localSymbols": [
         "WriterEditableTable",
         "browserFrameBackground",
-        "browserFrameWritingMode",
         "RenderAnchoredFrames"
       ],
       "sourceResponsibility": "browser-owned",

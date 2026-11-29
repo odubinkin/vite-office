@@ -145,23 +145,35 @@ export abstract class SwFEShell extends SwEditShell {
   /** Changes the represented content anchor from the selected fly's actual layout position. @param type - Native target anchor category. @returns Whether the original fly anchor changed. */
   public SetFlyFrameAnchor(type: RndStdIds): boolean {
     const format = this.GetSelectedFlyFrame();
-    if (!format || format.GetAnchor().GetAnchorId() === type) return false;
+    const anchor = this.CreateFlyFrameAnchor(type);
+    if (!format || !anchor) return false;
+    const items = new SfxItemSet(format.GetDoc().GetAttrPool(), [[RES_VERT_ORIENT, RES_ANCHOR]]);
+    try {
+      items.Put(anchor);
+      return this.SetFlyFrameAttr(items);
+    } finally {
+      anchor.Dispose();
+      items.Dispose();
+    }
+  }
+
+  /** Builds the native replacement anchor so dialog geometry and anchor changes form one edit. @param type - Requested original anchor type. @returns Owned native item for an admitted change. */
+  public CreateFlyFrameAnchor(type: RndStdIds): SwFormatAnchor | undefined {
+    const format = this.GetSelectedFlyFrame();
+    if (!format || format.GetAnchor().GetAnchorId() === type || type === RndStdIds.FLY_AT_PAGE)
+      return undefined;
     const section = type === RndStdIds.FLY_AT_FLY ? this.IsFlyInFly() : undefined;
     const position =
       type === RndStdIds.FLY_AT_FLY
         ? section && new SwPosition(section)
         : this.GetFlyTextAnchorPosition(format);
-    if (!position) return false;
+    if (!position) return undefined;
     const anchor = new SwFormatAnchor(type);
-    const items = new SfxItemSet(format.GetDoc().GetAttrPool(), [[RES_VERT_ORIENT, RES_ANCHOR]]);
     try {
       anchor.SetAnchor(position);
-      items.Put(anchor);
-      return this.SetFlyFrameAttr(items);
+      return anchor;
     } finally {
       position.Dispose();
-      anchor.Dispose();
-      items.Dispose();
     }
   }
 

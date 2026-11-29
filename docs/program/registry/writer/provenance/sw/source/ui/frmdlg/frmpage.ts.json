@@ -1,0 +1,55 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "status": "mapped",
+    "localPath": "apps/office/src/sw/source/ui/frmdlg/frmpage.ts",
+    "upstreamPath": "sw/source/ui/frmdlg/frmpage.cxx",
+    "localSymbols": [
+      "ResetFramePage",
+      "FillFramePageItemSet"
+    ],
+    "upstreamSymbols": [
+      "SwFramePage::Reset",
+      "SwFramePage::FillItemSet",
+      "SwFrameAddPage::FillItemSet"
+    ],
+    "preservedResponsibilities": [
+      "Exchanges represented size, orientation, protection and text direction through effective native frame attributes."
+    ],
+    "omittedResponsibilities": [
+      "Full desktop frame validation, frame chaining, and unrepresented property pages."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/ui/frmdlg/frmpage.ts",
+          "marker": "ResetFramePage"
+        },
+        {
+          "path": "apps/office/src/sw/source/ui/frmdlg/frmpage.ts",
+          "marker": "FillFramePageItemSet"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/shells/native-frame-properties-dialog.test.ts",
+          "marker": "applies geometry, protection, direction, appearance and anchor"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sw/source/ui/frmdlg/frmpage.cxx",
+          "marker": "SwFramePage::Reset"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/ui/frmdlg/frmpage.cxx",
+          "marker": "SwFramePage::FillItemSet"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/ui/frmdlg/frmpage.cxx",
+          "marker": "SwFrameAddPage::FillItemSet"
+        }
+      ]
+    }
+  }
+}

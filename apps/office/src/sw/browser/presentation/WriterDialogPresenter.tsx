@@ -13,6 +13,7 @@ import type { FieldUnit } from "../../../tools/inc/fldunit";
 import { WriterHyperlinkDialog } from "./WriterHyperlinkDialog";
 import { WriterBookmarkDialog } from "./WriterBookmarkDialog";
 import { WriterInsertBreakDialog } from "./WriterInsertBreakDialog";
+import { WriterFramePropertiesDialog } from "./WriterFramePropertiesDialog";
 import { WriterFrameWrapDialog } from "./WriterFrameWrapDialog";
 import { WriterPageStyleDialog } from "./WriterPageStyleDialog";
 
@@ -179,6 +180,27 @@ export function WriterDialogPresenter({
             /** Returns both the native query response and checkbox state. @param confirmed - Whether Yes was chosen. @param dontShowAgain - Common preference override. @returns Nothing. */
             (confirmed, dontShowAgain) => {
               controller.Complete(request.id, { confirmed, dontShowAgain });
+              focusDocument();
+            }
+          }
+        />
+      )}
+      {request?.request.kind !== "frame-properties" ? null : (
+        <WriterFramePropertiesDialog
+          key={request.id}
+          input={request.request.input}
+          unit={unit}
+          onCancel={
+            /** Cancels the native Frame Properties request. @returns Nothing. */
+            () => {
+              controller.Cancel(request.id);
+              focusDocument();
+            }
+          }
+          onSubmit={
+            /** Completes the request with one cumulative frame change. @param result - Native properties output. @returns Nothing. */
+            (result) => {
+              if (!controller.Complete(request.id, result)) result.attributes.Dispose();
               focusDocument();
             }
           }

@@ -5,6 +5,8 @@ import {
   type OdfBitmapFillProperties,
   type OdfFillProperties,
 } from "../draw/fill-properties";
+import type { ShadowFormat } from "../../../offapi/com/sun/star/table/ShadowFormat";
+import { XMLShadowPropHdl } from "../style/shadwhdl";
 import type { OdfBoxProperties } from "../style/bordrhdl";
 import { Converter } from "../../../sax/source/tools/converter";
 import { FillStyle } from "../../../offapi/com/sun/star/drawing/FillStyle";
@@ -43,6 +45,9 @@ export interface XMLTextFrameStyle
   readonly writingMode?: number | undefined;
   readonly relativeWidthRelation?: number | undefined;
   readonly relativeHeightRelation?: number | undefined;
+  readonly protection?:
+    Readonly<{ content: boolean; size: boolean; position: boolean }> | undefined;
+  readonly shadow?: ShadowFormat | undefined;
   readonly marginLeft?: number | undefined;
   readonly marginRight?: number | undefined;
   readonly marginTop?: number | undefined;
@@ -136,6 +141,8 @@ export class XMLTextFrameStyleContext extends SvXMLImportContext {
         writingMode = importWritingDirection(value) ?? writingMode;
     const { fillStyle, ...fill } = importFillProperties(attrs);
     const background = importBackgroundColor(attrs);
+    const protection = attrs.get(T.STYLE_PROTECT)?.trim().split(/\s+/u);
+    const rawShadow = attrs.get(T.STYLE_SHADOW);
     const opacityName = attrs.get(T.DRAW_OPACITY_NAME);
     const skipSolid =
       fillStyle === FillStyle.SOLID &&
@@ -146,6 +153,14 @@ export class XMLTextFrameStyleContext extends SvXMLImportContext {
       ...(fillStyle === undefined || skipSolid ? {} : { fillStyle }),
       ...importBitmapFillProperties(attrs),
       ...background,
+      protection: protection?.[0]
+        ? {
+            content: protection.includes("content"),
+            size: protection.includes("size"),
+            position: protection.includes("position"),
+          }
+        : undefined,
+      shadow: rawShadow === null ? undefined : new XMLShadowPropHdl().importXML(rawShadow),
       ...(opacityName === null ? {} : { fillOpacityName: opacityName }),
       padding: length(attrs, T.FO_PADDING),
       paddingTop: length(attrs, T.FO_PADDING_TOP),

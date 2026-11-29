@@ -1,0 +1,38 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/ui/frmdlg/frmpage.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "editing-view",
+    "capabilityIds": [
+      "CAP-0112"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/sw/source/ui/frmdlg/frmpage.ts#ResetFramePage",
+        "apps/office/src/sw/source/ui/frmdlg/frmpage.ts#FillFramePageItemSet",
+        "apps/office/src/sw/source/uibase/shells/native-frame-properties-dialog.test.ts#applies geometry, protection, direction, appearance and anchor"
+      ],
+      "justification": "Exchanges represented size, orientation, protection and text direction through effective native frame attributes.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ResetFramePage",
+        "FillFramePageItemSet"
+      ],
+      "sourceResponsibility": "unverified",
+      "upstreamFile": "sw/source/ui/frmdlg/frmpage.cxx",
+      "upstreamSymbols": [
+        "SwFramePage::Reset",
+        "SwFramePage::FillItemSet",
+        "SwFrameAddPage::FillItemSet"
+      ]
+    }
+  }
+}

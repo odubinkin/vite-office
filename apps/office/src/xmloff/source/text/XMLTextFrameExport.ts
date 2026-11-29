@@ -10,6 +10,7 @@ import { HoriOrientation } from "../../../offapi/com/sun/star/text/HoriOrientati
 import { VertOrientation } from "../../../offapi/com/sun/star/text/VertOrientation";
 import type { XMLTextExportBlock } from "../table/XMLTableExport";
 import { escapeXml, exportOdfLength } from "./txtparae";
+import { XMLShadowPropHdl } from "../style/shadwhdl";
 import { exportWritingDirection } from "../style/prhdlfac";
 import { exportTextConstant } from "./txtprhdl";
 import type { XMLTextFrameAttributes, XMLTextFrameStyle } from "./XMLTextFrameContext";
@@ -42,6 +43,16 @@ function percent(value: number | undefined): string | undefined {
 /** Emits the consumed native graphic style properties. @param frame - Original properties. @param styleName - Automatic style name. @returns ODF automatic style. */
 export function exportTextFrameStyle(frame: XMLTextFrameExportSource, styleName: string): string {
   const { style } = frame;
+  const protection = style.protection;
+  const protectedValues = protection
+    ? [
+        protection.content && "content",
+        protection.size && "size",
+        protection.position && "position",
+      ]
+        .filter(Boolean)
+        .join(" ") || "none"
+    : undefined;
   let values =
     attribute(
       "style:horizontal-pos",
@@ -86,6 +97,11 @@ export function exportTextFrameStyle(frame: XMLTextFrameExportSource, styleName:
       frame.relativeHeight
         ? exportTextConstant("verticalRelation", style.relativeHeightRelation)
         : undefined,
+    ) +
+    attribute("style:protect", protectedValues) +
+    attribute(
+      "style:shadow",
+      style.shadow === undefined ? undefined : new XMLShadowPropHdl().exportXML(style.shadow),
     ) +
     length("fo:margin-left", style.marginLeft) +
     length("fo:margin-right", style.marginRight) +

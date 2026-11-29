@@ -14,13 +14,18 @@ import {
 } from "./xmlexp-fill";
 import type { XFillBitmapItem } from "../../../../svx/inc/xbtmpit";
 import { importBoxProperties, putFrameFillProperties } from "./xmlimpit";
-import { exportBoxProperties } from "./xmlexpit";
+import { Any } from "../../../../cppu/inc/com/sun/star/uno/Any";
+import { cppu_detail_getUnoType_ShadowFormat as shadowType } from "../../../../offapi/com/sun/star/table/ShadowFormat";
+import { SvxShadowItem } from "../../../../editeng/source/items/frmitems.shadow";
+import { exportBoxProperties, exportShadowFormat } from "./xmlexpit";
 import type { SvxBoxItem } from "../../../../editeng/source/items/frmitems";
 import { SwFormatFlySplit } from "../../../inc/formatflysplit";
 import { SwFormatFollowTextFlow } from "../../../inc/fmtfollowtextflow";
 import {
   RES_FOLLOW_TEXT_FLOW,
   RES_OPAQUE,
+  RES_PROTECT,
+  RES_SHADOW,
   RES_WRAP_INFLUENCE_ON_OBJPOS,
 } from "../../../inc/hintids";
 import { SvxIndentValue, SvxLRSpaceItem } from "../../../../editeng/inc/lrspitem";
@@ -154,6 +159,23 @@ function importFrame(
       put(new SvxULSpaceItem(style.marginTop ?? 0, style.marginBottom ?? 0, RES_UL_SPACE));
     const box = importBoxProperties(style, RES_BOX);
     if (box !== undefined) put(box);
+    if (style.protection) {
+      const protection = defaults.GetProtect().Clone();
+      protection.SetContentProtect(style.protection.content);
+      protection.SetSizeProtect(style.protection.size);
+      protection.SetPosProtect(style.protection.position);
+      put(protection);
+    }
+    if (style.shadow) {
+      const shadow = new SvxShadowItem(RES_SHADOW);
+      const value = new Any(style.shadow, shadowType);
+      try {
+        if (shadow.PutValue(value, 0x80)) set.Put(shadow);
+      } finally {
+        value.dispose();
+        shadow.Dispose();
+      }
+    }
     putFrameFillProperties(set, style, bitmap);
     if (value.splitAllowed) put(new SwFormatFlySplit(true));
     if (style.followTextFlow !== undefined) put(new SwFormatFollowTextFlow(style.followTextFlow));
@@ -251,6 +273,7 @@ export function exportTextFrame(
   const horizontal = format.GetHoriOrient();
   const vertical = format.GetVertOrient();
   const wrap = format.GetSurround();
+  const protection = format.GetProtect();
   const items = format.GetAttrSet();
   const lr = items.GetItemIfSet(RES_LR_SPACE, false) as SvxLRSpaceItem | undefined;
   const ul = items.GetItemIfSet(RES_UL_SPACE, false) as SvxULSpaceItem | undefined;
@@ -308,6 +331,15 @@ export function exportTextFrame(
       ...fill,
       ...bitmapFill,
       ...exportBoxProperties(items.GetItemIfSet(RES_BOX, false) as SvxBoxItem | undefined),
+      shadow: exportShadowFormat(items.GetItemIfSet(RES_SHADOW, false)),
+      protection:
+        items.GetItemIfSet(RES_PROTECT, false) === undefined
+          ? undefined
+          : {
+              content: protection.IsContentProtected(),
+              size: protection.IsSizeProtected(),
+              position: protection.IsPosProtected(),
+            },
       horizontal: horizontal.GetHoriOrient(),
       horizontalRelation: horizontal.GetRelationOrient(),
       toggle: horizontal.IsPosToggle(),

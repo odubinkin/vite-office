@@ -1,0 +1,140 @@
+/** @fileoverview Verifies native FrameDialog admission and one pooled format/anchor history action. */
+import { assert, expect, it } from "vitest";
+import { SvxShadowLocation } from "../../../../editeng/inc/svxenum";
+import { SvxShadowItem } from "../../../../editeng/source/items/frmitems.shadow";
+import { SvxFrameDirection } from "../../../../editeng/inc/frmdir";
+import { FillStyle } from "../../../../offapi/com/sun/star/drawing/FillStyle";
+import { SfxItemSet } from "../../../../svl/inc/itemset";
+import { RndStdIds } from "../../../../svx/inc/swframetypes";
+import { XFillStyleItem } from "../../../../svx/inc/xfillit0";
+import { XATTR_FILLSTYLE } from "../../../../svx/inc/xdef";
+import { createWriterDocumentSession } from "../../../browser/composition/writer-module";
+import { RES_SHADOW } from "../../../inc/hintids";
+import { SwFrameSize } from "../../../inc/fmtfsize";
+import { WRITER_COMMAND_IDS } from "../../../uiconfig/swriter/menubar/menubar-commands";
+import { aFrameFormatSetRange } from "../../core/bastyp/init";
+import { SwPosition } from "../../core/crsr/pam";
+import { MakeFlySection } from "../../core/doc/doclay";
+import { SwFlyFrameFormat } from "../../core/layout/atrfrm";
+import { readOdtDocument } from "../../filter/xml/swxml";
+import { writeOdtDocument } from "../../filter/xml/wrtxml";
+import { FillFramePageItemSet, ResetFramePage } from "../../ui/frmdlg/frmpage";
+
+it("applies geometry, protection, direction, appearance and anchor as one native frame change", /** Checks pooled item exchange, unchanged defaults, and selection identity over Undo and Redo. @returns Completion. */ async () => {
+  const session = createWriterDocumentSession();
+  const { view } = session;
+  const shell = view.GetWrtShell();
+  const doc = shell.GetDoc();
+  const position = new SwPosition(shell.GetActiveParagraph());
+  const items = new SfxItemSet(doc.GetAttrPool(), aFrameFormatSetRange);
+  const command = WRITER_COMMAND_IDS.frameDialog;
+  const dialogs = view.GetDialogController();
+  try {
+    expect(view.QueryState(command).enabled).toBe(false);
+    const frame = MakeFlySection(doc, RndStdIds.FLY_AT_PARA, position, items);
+    assert(shell.GotoFly(frame));
+    expect(view.QueryState(command).enabled).toBe(true);
+    const dispatch = view.Execute(command);
+    assert(dispatch.status === "executed");
+    const pending = dialogs.GetSnapshot();
+    assert(pending?.request.kind === "frame-properties");
+    const input = pending.request.input;
+    const before = ResetFramePage(input);
+    FillFramePageItemSet(input, before, items);
+    expect(items.Count()).toBe(0);
+    FillFramePageItemSet(
+      input,
+      {
+        ...before,
+        width: 4500,
+        height: 2200,
+        heightType: SwFrameSize.Minimum,
+        protectContent: true,
+        direction: SvxFrameDirection.Horizontal_RL_TB,
+      },
+      items,
+    );
+    items.Put(new XFillStyleItem(FillStyle.SOLID), true);
+    const shadow = new SvxShadowItem(RES_SHADOW);
+    shadow.SetLocation(SvxShadowLocation.BottomRight);
+    shadow.SetWidth(180);
+    items.Put(shadow, true);
+    expect(
+      dialogs.Complete(pending.id, { attributes: items.Clone(), anchor: RndStdIds.FLY_AS_CHAR }),
+    ).toBe(true);
+    await expect(dispatch.value).resolves.toBe(true);
+    expect(frame.GetFrameSize().GetWidth()).toBe(4500);
+    expect(frame.GetFrameSize().GetHeightSizeType()).toBe(SwFrameSize.Minimum);
+    expect(frame.GetProtect().IsContentProtected()).toBe(true);
+    expect(frame.GetFrameDir().GetValue()).toBe(SvxFrameDirection.Horizontal_RL_TB);
+    expect((frame.GetAttrSet().Get(XATTR_FILLSTYLE) as XFillStyleItem).GetValue()).toBe(
+      FillStyle.SOLID,
+    );
+    expect(frame.GetAnchor().GetAnchorId()).toBe(RndStdIds.FLY_AS_CHAR);
+    expect(shell.Undo()).toBe(true);
+    expect(shell.GetSelectedFlyFrame()).toBe(frame);
+    expect(frame.GetFrameSize().GetWidth()).toBe(before.width);
+    expect(frame.GetProtect().IsContentProtected()).toBe(before.protectContent);
+    expect(frame.GetAnchor().GetAnchorId()).toBe(before.anchor);
+    expect(shell.Redo()).toBe(true);
+    expect(frame.GetFrameSize().GetWidth()).toBe(4500);
+    expect(frame.GetAnchor().GetAnchorId()).toBe(RndStdIds.FLY_AS_CHAR);
+
+    const metadata = { title: "Frame properties" };
+    const saved = (await readOdtDocument(await writeOdtDocument(doc, metadata), metadata)).document;
+    try {
+      const reopened = saved.GetSpzFrameFormats().FindFormatByName(frame.GetName());
+      assert(reopened instanceof SwFlyFrameFormat);
+      expect(reopened.GetAnchor().GetAnchorId()).toBe(RndStdIds.FLY_AS_CHAR);
+      expect(reopened.GetProtect().IsContentProtected()).toBe(true);
+      expect(reopened.GetFrameSize().GetWidth()).toBe(4500);
+      expect(reopened.GetFrameDir().GetValue()).toBe(SvxFrameDirection.Horizontal_RL_TB);
+      const restoredShadow = reopened.GetAttrSet().Get(RES_SHADOW) as SvxShadowItem;
+      expect(restoredShadow.GetLocation()).toBe(SvxShadowLocation.BottomRight);
+      expect(restoredShadow.GetWidth()).toBe(180);
+    } finally {
+      saved.Dispose();
+    }
+
+    const stale = view.Execute(command);
+    assert(stale.status === "executed");
+    const staleRequest = dialogs.GetSnapshot();
+    assert(staleRequest?.request.kind === "frame-properties");
+    shell.UnselectFrame();
+    dialogs.Complete(staleRequest.id, { attributes: items.Clone(), anchor: RndStdIds.FLY_AT_CHAR });
+    await expect(stale.value).resolves.toBe(false);
+    expect(frame.GetAnchor().GetAnchorId()).toBe(RndStdIds.FLY_AS_CHAR);
+
+    const start = frame.GetContent().GetContentIdx()?.GetNode();
+    assert(start?.IsStartNode());
+    const parentText = doc
+      .GetNodes()
+      .at(start.GetIndex() + 1)
+      .GetTextNode();
+    assert(parentText);
+    const childPosition = new SwPosition(parentText);
+    const blank = new SfxItemSet(doc.GetAttrPool(), aFrameFormatSetRange);
+    try {
+      const child = MakeFlySection(doc, RndStdIds.FLY_AT_PARA, childPosition, blank);
+      const childStart = child.GetContent().GetContentIdx()?.GetNode();
+      assert(childStart?.IsStartNode());
+      const childText = doc
+        .GetNodes()
+        .at(childStart.GetIndex() + 1)
+        .GetTextNode();
+      assert(childText);
+      childPosition.Assign(childText, 0);
+      const descendant = MakeFlySection(doc, RndStdIds.FLY_AT_PARA, childPosition, blank);
+      assert(shell.GotoFly(descendant));
+      expect(view.QueryState(command).enabled).toBe(false);
+      expect(view.QueryState(WRITER_COMMAND_IDS.textWrap).enabled).toBe(false);
+    } finally {
+      blank.Dispose();
+      childPosition.Dispose();
+    }
+  } finally {
+    items.Dispose();
+    position.Dispose();
+    session.Close();
+  }
+});

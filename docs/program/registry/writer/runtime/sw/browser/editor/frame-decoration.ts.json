@@ -18,13 +18,16 @@
       "evidence": [
         "apps/office/src/sw/browser/editor/frame-decoration.ts#writerPageBorderStyle",
         "apps/office/src/sw/browser/presentation/WriterPageBordersDialog.test.tsx",
-        "vendor/libreoffice-reference/sw/source/core/layout/paintfrm.cxx#SwFrame::PaintSwFrameShadowAndBorder"
+        "vendor/libreoffice-reference/sw/source/core/layout/paintfrm.cxx#SwFrame::PaintSwFrameShadowAndBorder",
+        "apps/office/e2e/writer-frame-properties.spec.ts#edits a selected frame"
       ],
-      "justification": "Paints page frame borders at the native physical margins and displays the directional shadow.",
+      "justification": "Paints page frame borders at the native physical margins and displays the directional shadow. Projects native border and shadow paint onto the selected text fly independently of its contents.",
       "knownViolations": [],
       "localSymbols": [
         "writerPageBorderStyle",
-        "writerFrameShadow"
+        "writerFrameShadow",
+        "writerFlyBorderStyle",
+        "browserFrameWritingMode"
       ],
       "sourceResponsibility": "browser-owned",
       "upstreamFile": null,

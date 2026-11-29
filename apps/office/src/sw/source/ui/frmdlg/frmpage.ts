@@ -1,0 +1,151 @@
+/** @fileoverview Pooled exchange for the represented Writer Frame Position and Size and Options pages. */
+import type { SvxFrameDirection } from "../../../../editeng/inc/frmdir";
+import type { SvxFrameDirectionItem } from "../../../../editeng/inc/frmdiritem";
+import type { SvxProtectItem } from "../../../../editeng/source/items/frmitems";
+import type { SfxItemSet } from "../../../../svl/inc/itemset";
+import type { SfxPoolItem } from "../../../../svl/source/items/poolitem";
+import type { RndStdIds } from "../../../../svx/inc/swframetypes";
+import type { SwFormatFrameSize, SwFrameSize } from "../../../inc/fmtfsize";
+import type { SwFormatHoriOrient, SwFormatVertOrient } from "../../../inc/fmtornt";
+import {
+  RES_FRAMEDIR,
+  RES_FRM_SIZE,
+  RES_HORI_ORIENT,
+  RES_PROTECT,
+  RES_VERT_ORIENT,
+} from "../../../inc/hintids";
+import type { SwFlyFrameFormat } from "../../core/layout/atrfrm";
+import type { WriterPageDescriptorValue } from "../../core/layout/pagedesc";
+import { CreateWrapPageInput, type SwWrapPageInput } from "./wrap";
+
+/** Effective native format and layout context captured by the issuing shell. */
+export interface SwFramePageInput {
+  readonly attributes: SfxItemSet;
+  readonly wrap: SwWrapPageInput;
+  readonly anchor: RndStdIds;
+  readonly canAnchorToFrame: boolean;
+  readonly maxWidth: number;
+  readonly maxHeight: number;
+  readonly printWidth: number;
+  readonly printHeight: number;
+}
+
+/** Editable represented controls from the native type and options pages. */
+export interface SwFramePageValues {
+  readonly anchor: RndStdIds;
+  readonly width: number;
+  readonly height: number;
+  readonly widthType: SwFrameSize;
+  readonly heightType: SwFrameSize;
+  readonly widthPercent: number;
+  readonly heightPercent: number;
+  readonly widthPercentRelation: number;
+  readonly heightPercentRelation: number;
+  readonly horizontal: number;
+  readonly vertical: number;
+  readonly horizontalRelation: number;
+  readonly verticalRelation: number;
+  readonly horizontalPosition: number;
+  readonly verticalPosition: number;
+  readonly mirror: boolean;
+  readonly protectContent: boolean;
+  readonly protectPosition: boolean;
+  readonly protectSize: boolean;
+  readonly direction: SvxFrameDirection;
+}
+
+/** Copies the actual format while retaining its native defaults loader. @param format - Original selected text fly. @param page - Original anchor page. @param canAnchorToFrame - Whether the layout admits a containing fly. @returns Owned page input. */
+export function CreateFramePageInput(
+  format: SwFlyFrameFormat,
+  page: WriterPageDescriptorValue,
+  canAnchorToFrame: boolean,
+): SwFramePageInput {
+  const attributes = format.GetAttrSet().Clone();
+  return {
+    attributes,
+    wrap: CreateWrapPageInput(format, false, page),
+    anchor: format.GetAnchor().GetAnchorId(),
+    canAnchorToFrame,
+    maxWidth: page.width,
+    maxHeight: page.height,
+    printWidth: page.width - page.leftMargin - page.rightMargin,
+    printHeight: page.height - page.topMargin - page.bottomMargin,
+  };
+}
+
+/** Loads the represented controls from effective native pooled attributes. @param input - Borrowed original values. @returns Frame controls. */
+export function ResetFramePage(input: SwFramePageInput): SwFramePageValues {
+  const set = input.attributes;
+  const size = set.Get(RES_FRM_SIZE) as SwFormatFrameSize;
+  const horizontal = set.Get(RES_HORI_ORIENT) as SwFormatHoriOrient;
+  const vertical = set.Get(RES_VERT_ORIENT) as SwFormatVertOrient;
+  const protection = set.Get(RES_PROTECT) as SvxProtectItem;
+  return {
+    anchor: input.anchor,
+    width: size.GetWidth(),
+    height: size.GetHeight(),
+    widthType: size.GetWidthSizeType(),
+    heightType: size.GetHeightSizeType(),
+    widthPercent: size.GetWidthPercent(),
+    heightPercent: size.GetHeightPercent(),
+    widthPercentRelation: size.GetWidthPercentRelation(),
+    heightPercentRelation: size.GetHeightPercentRelation(),
+    horizontal: horizontal.GetHoriOrient(),
+    vertical: vertical.GetVertOrient(),
+    horizontalRelation: horizontal.GetRelationOrient(),
+    verticalRelation: vertical.GetRelationOrient(),
+    horizontalPosition: horizontal.GetPos(),
+    verticalPosition: vertical.GetPos(),
+    mirror: horizontal.IsPosToggle(),
+    protectContent: protection.IsContentProtected(),
+    protectPosition: protection.IsPosProtected(),
+    protectSize: protection.IsSizeProtected(),
+    direction: (set.Get(RES_FRAMEDIR) as SvxFrameDirectionItem).GetValue(),
+  };
+}
+
+/** Emits changed pooled attributes, retaining members represented by other pages or format callers. @param input - Original page values. @param values - Edited type and options fields. @param output - Shared tab dialog output. @returns Nothing. */
+export function FillFramePageItemSet(
+  input: SwFramePageInput,
+  values: SwFramePageValues,
+  output: SfxItemSet,
+): void {
+  const set = input.attributes;
+  /** Transfers only different original items. @param item - Edited clone. @returns Nothing. */
+  function put(item: SfxPoolItem): void {
+    try {
+      if (!set.Get(item.Which()).equals(item)) output.Put(item);
+    } finally {
+      item.Dispose();
+    }
+  }
+  const size = (set.Get(RES_FRM_SIZE) as SwFormatFrameSize).Clone();
+  size.SetWidth(values.width);
+  size.SetHeight(values.height);
+  size.SetWidthSizeType(values.widthType);
+  size.SetHeightSizeType(values.heightType);
+  size.SetWidthPercent(values.widthPercent);
+  size.SetHeightPercent(values.heightPercent);
+  size.SetWidthPercentRelation(values.widthPercentRelation);
+  size.SetHeightPercentRelation(values.heightPercentRelation);
+  put(size);
+  const horizontal = (set.Get(RES_HORI_ORIENT) as SwFormatHoriOrient).Clone();
+  const vertical = (set.Get(RES_VERT_ORIENT) as SwFormatVertOrient).Clone();
+  horizontal.SetHoriOrient(values.horizontal);
+  horizontal.SetRelationOrient(values.horizontalRelation);
+  horizontal.SetPos(values.horizontalPosition);
+  horizontal.SetPosToggle(values.mirror);
+  vertical.SetVertOrient(values.vertical);
+  vertical.SetRelationOrient(values.verticalRelation);
+  vertical.SetPos(values.verticalPosition);
+  put(horizontal);
+  put(vertical);
+  const protection = (set.Get(RES_PROTECT) as SvxProtectItem).Clone();
+  protection.SetContentProtect(values.protectContent);
+  protection.SetPosProtect(values.protectPosition);
+  protection.SetSizeProtect(values.protectSize);
+  put(protection);
+  const direction = (set.Get(RES_FRAMEDIR) as SvxFrameDirectionItem).Clone();
+  direction.SetValue(values.direction);
+  put(direction);
+}

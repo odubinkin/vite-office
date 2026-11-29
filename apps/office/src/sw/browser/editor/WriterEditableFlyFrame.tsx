@@ -8,10 +8,13 @@ import type { BoundTextFrame } from "../../source/core/layout/flycnt";
 import { CalcFlyRelativeSize } from "../../source/core/layout/fly";
 import type { WriterPageDescriptorValue } from "../../source/core/layout/pagedesc";
 import { CalcRelPosX } from "../../source/core/objectpositioning/anchoredobjectposition";
+import { SvxBoxItemLine } from "../../../editeng/source/items/frmitems";
 import { SwTableNode } from "../../source/core/docnode/node";
 import type { WriterParagraphProjection } from "../presentation/writer-view-projection";
 import { graphicVerticalAlign, useFlyVerticalPosition } from "./writer-fly-position";
 import { WriterEditableParagraph } from "./WriterEditableParagraph";
+import { browserFrameWritingMode, writerFlyBorderStyle } from "./frame-decoration";
+import { writerFrameBackgroundStyle } from "./page-background";
 import { WriterEditableTable, type RenderAnchoredFrames } from "./WriterEditableTable";
 
 /** Paints one native fly and reuses the ordinary paragraph and table editing surfaces for its text section. @param props - Connected native frame, page and device inputs. @returns Editable browser frame. */
@@ -81,6 +84,18 @@ export function WriterEditableFlyFrame({
             ? "right"
             : undefined;
   const heightType = size.GetHeightSizeType();
+  const autoWidth = size.GetWidthSizeType() !== SwFrameSize.Fixed;
+  const box = format.GetBox();
+  const pad = {
+    top: box.CalcLineSpace(SvxBoxItemLine.TOP, true),
+    right: box.CalcLineSpace(SvxBoxItemLine.RIGHT, true),
+    bottom: box.CalcLineSpace(SvxBoxItemLine.BOTTOM, true),
+    left: box.CalcLineSpace(SvxBoxItemLine.LEFT, true),
+  };
+  const contentWidth = Math.max(0, width - pad.left - pad.right);
+  const borders = writerFlyBorderStyle(format);
+  const fill = writerFrameBackgroundStyle(format.GetAttrSet());
+  const writing = browserFrameWritingMode(format);
   const inline = inlineMarker !== undefined;
   const atFly = format.GetAnchor().GetAnchorId() === RndStdIds.FLY_AT_FLY;
   const verticalOrientation = format.GetVertOrient().GetVertOrient();
@@ -114,7 +129,7 @@ export function WriterEditableFlyFrame({
           <WriterEditableTable
             key={node.GetIndex()}
             table={node.GetTable()}
-            availableWidth={width}
+            availableWidth={contentWidth}
             paragraphs={paragraphs}
             activeParagraphId={activeParagraphId}
             retainParagraphElement={retainParagraphElement}
@@ -136,7 +151,7 @@ export function WriterEditableFlyFrame({
             listMarker={paragraph.listMarker}
             paragraph={paragraph}
             retainElement={retainParagraphElement}
-            inlineFrameWidth={width}
+            inlineFrameWidth={contentWidth}
             readOnly={readOnly}
             protectedContent={protectedContent}
           />
@@ -148,7 +163,7 @@ export function WriterEditableFlyFrame({
     <div
       aria-label={format.GetName()}
       ref={paint}
-      contentEditable={inline ? false : undefined}
+      contentEditable={inline || protectedContent || readOnly ? false : undefined}
       data-writer-fly-frame={format.GetName()}
       data-writer-inline-text-frame={inline ? "" : undefined}
       data-writer-fly-fixed-height={heightType === SwFrameSize.Fixed ? "" : undefined}
@@ -158,22 +173,39 @@ export function WriterEditableFlyFrame({
           ? {
               display: "inline-block",
               position: "relative",
-              overflow: "hidden",
-              boxSizing: "content-box",
+              boxSizing: "border-box",
+              isolation: "isolate",
+              ...writing,
               whiteSpace: "normal",
               textIndent: 0,
-              width: width / 15,
-              height: heightType === SwFrameSize.Fixed ? height / 15 : undefined,
-              minHeight: heightType === SwFrameSize.Minimum ? height / 15 : undefined,
-              padding: `${ul.GetUpper() / 15}px ${lr.ResolveRight() / 15}px ${ul.GetLower() / 15}px ${lr.ResolveLeft() / 15}px`,
+              width: autoWidth
+                ? "max-content"
+                : (width + lr.ResolveLeft() + lr.ResolveRight()) / 15,
+              minWidth: autoWidth ? width / 15 : undefined,
+              maxWidth: autoWidth ? Math.max(width, availableWidth) / 15 : undefined,
+              height:
+                heightType === SwFrameSize.Fixed
+                  ? (height + ul.GetUpper() + ul.GetLower()) / 15
+                  : undefined,
+              minHeight:
+                heightType === SwFrameSize.Minimum
+                  ? (height + ul.GetUpper() + ul.GetLower()) / 15
+                  : undefined,
+              padding: `${(ul.GetUpper() + pad.top) / 15}px ${(lr.ResolveRight() + pad.right) / 15}px ${(ul.GetLower() + pad.bottom) / 15}px ${(lr.ResolveLeft() + pad.left) / 15}px`,
             }
           : {
               display: "flow-root",
+              boxSizing: "border-box",
+              isolation: "isolate",
+              ...writing,
+              padding: `${pad.top / 15}px ${pad.right / 15}px ${pad.bottom / 15}px ${pad.left / 15}px`,
               position: atFly ? "absolute" : "relative",
               top: top / 15,
               left: atFly ? left / 15 : undefined,
               float: atFly ? undefined : side,
-              width: width / 15,
+              width: autoWidth ? "max-content" : width / 15,
+              minWidth: autoWidth ? width / 15 : undefined,
+              maxWidth: autoWidth ? Math.max(width, availableWidth) / 15 : undefined,
               height: heightType === SwFrameSize.Fixed ? height / 15 : undefined,
               minHeight: heightType === SwFrameSize.Minimum ? height / 15 : undefined,
               marginLeft: atFly ? undefined : (side === "right" ? lr.ResolveLeft() : left) / 15,
@@ -184,6 +216,22 @@ export function WriterEditableFlyFrame({
             }
       }
     >
+      <div
+        aria-hidden="true"
+        contentEditable={false}
+        data-writer-fly-decoration=""
+        style={{
+          position: "absolute",
+          inset: inline
+            ? `${ul.GetUpper() / 15}px ${lr.ResolveRight() / 15}px ${ul.GetLower() / 15}px ${lr.ResolveLeft() / 15}px`
+            : 0,
+          zIndex: -1,
+          pointerEvents: "none",
+          ...borders,
+        }}
+      >
+        {fill && <div data-writer-fly-background="" style={{ position: "absolute", ...fill }} />}
+      </div>
       {inline ? (
         <>
           <span

@@ -4,6 +4,8 @@ import { SfxDialogController } from "../../../../sfx2/source/dialog/basedlgs";
 import { WRITER_COMMAND_IDS } from "../../../uiconfig/swriter/menubar/menubar-commands";
 import type { SfxItemSet } from "../../../../svl/inc/itemset";
 import type { WriterHyperlink } from "../../core/txtnode/fmtatr2";
+import type { RndStdIds } from "../../../../svx/inc/swframetypes";
+import type { SwFramePageInput } from "../../ui/frmdlg/frmpage";
 import type { SwWrapPageInput } from "../../ui/frmdlg/wrap";
 import type { WriterPageDescriptorValue } from "../../core/layout/pagedesc";
 import type { WriterParagraphFormatValue } from "../shells/textsh1";
@@ -113,6 +115,7 @@ export type WriterDialogRequest =
   | WriterBookmarkDialogRequest
   | WriterBreakDialogRequest
   | Readonly<{ kind: "frame-wrap"; commandUrl: string; input: SwWrapPageInput }>
+  | Readonly<{ kind: "frame-properties"; commandUrl: string; input: SwFramePageInput }>
   | WriterPageDialogRequest
   | WriterParagraphDialogRequest
   | Readonly<{ kind: "delete-comments"; commandUrl: string; author?: string }>
@@ -123,6 +126,12 @@ export type WriterDialogRequest =
       input: SfxItemSet;
       initialPage?: string;
     }>;
+/** Selected frame tab dialog output and requested anchor category. */
+export interface WriterFramePropertiesResult {
+  readonly attributes: SfxItemSet;
+  readonly anchor: RndStdIds;
+}
+
 /** Every accepted result supported by the Writer dialog presenter. */
 export type WriterDialogResult =
   | Readonly<{ name: string }>
@@ -132,6 +141,7 @@ export type WriterDialogResult =
   | WriterPageDialogResult
   | WriterParagraphDialogResult
   | WriterCommentDeleteResult
+  | WriterFramePropertiesResult
   | Readonly<{ attributes: SfxItemSet }>;
 /** Observable snapshot published by the Writer dialog controller. */
 export type WriterDialogSnapshot = ReturnType<WriterDialogController["GetSnapshot"]>;
@@ -211,6 +221,20 @@ export class WriterDialogController {
     });
     return completion.kind === "accepted"
       ? (completion.result as Readonly<{ attributes: SfxItemSet }>).attributes
+      : undefined;
+  }
+
+  /** Requests the native selected frame notebook. @param input - Effective frame items and layout context. @returns Owned output or cancellation. */
+  public async RequestFramePropertiesDialog(
+    input: SwFramePageInput,
+  ): Promise<WriterFramePropertiesResult | undefined> {
+    const completion = await this.controller.Request({
+      commandUrl: WRITER_COMMAND_IDS.frameDialog,
+      kind: "frame-properties",
+      input,
+    });
+    return completion.kind === "accepted"
+      ? (completion.result as WriterFramePropertiesResult)
       : undefined;
   }
 

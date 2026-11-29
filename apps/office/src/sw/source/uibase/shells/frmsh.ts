@@ -8,9 +8,10 @@ import type { WriterSlotHandler } from "../../../sdi/swriter";
 import { WRITER_COMMAND_IDS as ids } from "../../../uiconfig/swriter/menubar/menubar-commands";
 import { getWriterCommandResource } from "../../../uiconfig/swriter/writer-command-resources";
 import { isInProtectedTable } from "../../core/crsr/trvltbl";
-import type { SwFlyFrameFormat } from "../../core/layout/atrfrm";
+import type { SwFlyFrameFormat, SwFrameFormat } from "../../core/layout/atrfrm";
 import type { SwWrtShell } from "../wrtsh/wrtsh1";
 import type { WriterDialogController } from "../dialog/writer-dialog-controller";
+import { CreateFramePageInput } from "../../ui/frmdlg/frmpage";
 import { CreateWrapPageInput } from "../../ui/frmdlg/wrap";
 
 const horizontal = [
@@ -155,47 +156,111 @@ export function createFrameAlignmentSlots(
   ];
 }
 
+/** Resolves the selected frame's original physical page context. @param shell - Editing shell. @param format - Selected original format. @returns Anchor page descriptor. */
+function getFramePage(shell: SwWrtShell, format: SwFlyFrameFormat) {
+  const document = format.GetDoc();
+  const visited = new Set<SwFrameFormat>();
+  for (let owner: SwFrameFormat | undefined = format; owner && !visited.has(owner);) {
+    visited.add(owner);
+    const anchor = owner.GetAnchor();
+    const target = anchor.GetAnchorNode();
+    const text = target?.GetTextNode();
+    const name =
+      text && shell.GetLayout().FindPageDescriptorAt(text, anchor.GetAnchorContentOffset());
+    const descriptor = name ? document.FindPageDesc(name) : undefined;
+    if (descriptor) return descriptor.GetValue();
+    owner = target?.GetFlyFormat();
+  }
+  return document.GetPageDesc().GetValue();
+}
+
+/** Resolves the writable selected object, including its native parent protection. @param shell - Editing shell. @returns Eligible original fly. */
+function getWritableFrame(shell: SwWrtShell): SwFlyFrameFormat | undefined {
+  const format = shell.GetSelectedFlyFrame();
+  if (!format || shell.GetViewOptions().IsReadonly()) return undefined;
+  const visited = new Set<SwFrameFormat>();
+  for (let anchor = format.GetAnchor().GetAnchorNode(); anchor;) {
+    const parent = anchor.GetFlyFormat();
+    if (isInProtectedTable(anchor) || parent?.GetProtect().IsContentProtected()) return undefined;
+    if (!parent) break;
+    if (visited.has(parent)) return undefined;
+    visited.add(parent);
+    anchor = parent.GetAnchor().GetAnchorNode();
+  }
+  return format;
+}
+
+/** Binds the native selected text frame Properties command. @param shell - Editing shell. @param dialogs - View-owned request lifecycle. @returns Original frame slot. */
+export function createFramePropertiesSlot(
+  shell: SwWrtShell,
+  dialogs: WriterDialogController,
+): WriterSlotHandler<unknown> {
+  return {
+    id: ids.frameDialog,
+    capabilityId: "CAP-0112",
+    /** Publishes selection admission for Properties. @returns Whether the original frame can be edited. */
+    isEnabled: () => getWritableFrame(shell) !== undefined,
+    /** Applies all pages of the dialog to the original format as one undo action. @returns Whether the frame changed. */
+    execute: async () => {
+      const format = getWritableFrame(shell);
+      if (!format) return false;
+      const input = CreateFramePageInput(
+        format,
+        getFramePage(shell, format),
+        shell.IsFlyInFly() !== undefined,
+      );
+      try {
+        const result = await dialogs.RequestFramePropertiesDialog(input);
+        if (!result) return false;
+        try {
+          if (getWritableFrame(shell) !== format) return false;
+          if (result.anchor !== input.anchor) {
+            const anchor = shell.CreateFlyFrameAnchor(result.anchor);
+            if (!anchor) return false;
+            try {
+              result.attributes.Put(anchor);
+            } finally {
+              anchor.Dispose();
+            }
+          }
+          return result.attributes.Count() > 0 && shell.SetFlyFrameAttr(result.attributes);
+        } finally {
+          result.attributes.Dispose();
+        }
+      } finally {
+        input.attributes.Dispose();
+        input.wrap.attributes.Dispose();
+      }
+    },
+  };
+}
+
 /** Supplies the original FrameShell or GraphicShell TextWrap route. @param shell - Active editing shell. @param popup - Selected object's dialog family. @param dialogs - View-owned request lifecycle. @returns Native Wrap page slot. */
 export function createFrameWrapSlot(
   shell: SwWrtShell,
   popup: "frame" | "graphic",
   dialogs: WriterDialogController,
 ): WriterSlotHandler<unknown> {
-  /** Resolves the writable selected object. @returns Current eligible fly. */
-  function getFormat(): SwFlyFrameFormat | undefined {
-    const format = shell.GetSelectedFlyFrame();
-    if (!format || shell.GetViewOptions().IsReadonly()) return undefined;
-    const anchor = format.GetAnchor().GetAnchorNode();
-    return anchor &&
-      (isInProtectedTable(anchor) || anchor.GetFlyFormat()?.GetProtect().IsContentProtected())
-      ? undefined
-      : format;
-  }
-
   return {
     id: ids.textWrap,
     capabilityId: "CAP-0112",
     /** Opens the original Wrap page and applies its output to the retained format. @returns Whether accepted items changed the document. */
     execute: async () => {
-      const format = getFormat();
+      const format = getWritableFrame(shell);
       if (!format) return false;
-      const document = format.GetDoc();
-      const anchor = format.GetAnchor();
-      const text = anchor.GetAnchorNode()?.GetTextNode();
-      const page =
-        text && shell.GetLayout().FindPageDescriptorAt(text, anchor.GetAnchorContentOffset());
-      const descriptor = (page && document.FindPageDesc(page)) || document.GetPageDesc();
-      const input = CreateWrapPageInput(format, popup === "graphic", descriptor.GetValue());
+      const input = CreateWrapPageInput(format, popup === "graphic", getFramePage(shell, format));
       let output: SfxItemSet | undefined;
       try {
         output = await dialogs.RequestFrameWrapDialog(input);
-        return !!output?.Count() && getFormat() === format && shell.SetFlyFrameAttr(output);
+        return (
+          !!output?.Count() && getWritableFrame(shell) === format && shell.SetFlyFrameAttr(output)
+        );
       } finally {
         output?.Dispose();
         input.attributes.Dispose();
       }
     },
     /** Publishes native object admission. @returns Whether the Wrap page is available. */
-    isEnabled: () => getFormat() !== undefined,
+    isEnabled: () => getWritableFrame(shell) !== undefined,
   };
 }
