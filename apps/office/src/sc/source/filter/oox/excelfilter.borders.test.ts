@@ -68,7 +68,7 @@ it("retains original cell-border line styles and twip widths on XLSX reopen", /*
     xlsx?.Dispose();
     source.Dispose();
   }
-});
+}, 120_000);
 
 it("retains the original themed borders through XLSX, ODS and the Worker record", /** Ports both native Calc theme border round trips. @returns Completion. */ async () => {
   const source = await fixture("Test_ThemeColor_Text_Background_Border.xlsx");

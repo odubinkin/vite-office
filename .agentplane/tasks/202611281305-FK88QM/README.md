@@ -4,7 +4,7 @@ title: "Integrate November 28 Writer and Calc branch updates"
 status: "DOING"
 priority: "high"
 owner: "CODER"
-revision: 14
+revision: 15
 origin:
   system: "manual"
 depends_on: []
@@ -42,7 +42,7 @@ events:
     state: "needs_rework"
     note: "Full npm run verify reached Istanbul and exited 1. The run executed 2353 test files, with 34370 passing tests, 17 failures reproduced and repaired in focused suites, and 12 existing skips. Global coverage remained below the unchanged 100 percent gate: statements 94.76, branches 90.94, functions 96.89, lines 95.88. Inventory passed 131 tests and all four 100 percent thresholds. Full Chromium reported 652/654, and both scenarios passed the two-worker rerun after native file wait fixes."
 doc_version: 3
-doc_updated_at: "2026-11-29T12:29:05.648Z"
+doc_updated_at: "2026-11-29T12:48:18.506Z"
 doc_updated_by: "CODER"
 description: "Publish current feature heads, merge both into main, resolve conflicts with targeted checks, repair failures found by full verification, document suspected upstream issues and merge verified main back into both published feature branches."
 sections:
@@ -128,6 +128,18 @@ sections:
     - Observation: Browser verification reproduced a Writer rich-copy regression that serialized a document outline heading as an ordered-list item.
       Impact: The receiving editor could paste a heading into an artificial list.
       Resolution: fb14dd1f0 follows the pinned native HTML writer's outline exclusion and retains escaped outline labels as inline text. The 16 focused unit tests and both Chromium clipboard scenarios passed. The complete coverage and Chromium runs remain in progress.
+
+    - Observation: The Calc Format Cells suite failed during module import. FormulaToken reached FormulaCompiler for one opcode predicate, and the compiler imported subclasses before their base class initialized.
+      Impact: The affected suite could not register its tests.
+      Resolution: d4ddab8fa shares the unchanged jump predicate at the opcode boundary. The existing compiler method delegates to it. All 40 tests in the Calc Format Cells and four formula suites passed, and source provenance and file-size checks passed.
+
+    - Observation: The first inventory coverage run passed 130 tests and detected that the legacy CLI expected 79 Writer commands while the current registry loads 80.
+      Impact: One assertion failed in the full inventory campaign.
+      Resolution: d4ddab8fa updates that count. The five focused CLI tests passed, and the complete inventory coverage check was restarted.
+
+    - Observation: The preliminary application coverage effort reported fixture deadlines across Calc XLSX, ODS and Worker round trips. The focused retries passed the reported cases with the established native-fixture time budget.
+      Impact: The default 30-second limit was insufficient for the affected fixtures under instrumentation. The preliminary coverage process was stopped before the strict verify run could invoke coverage against the same output directory.
+      Resolution: Use per-case 120-second limits for the reproduced fixture paths. Keep assertions, test discovery and all coverage thresholds.
 id_source: "generated"
 ---
 ## Summary
@@ -229,3 +241,15 @@ Pending execution.
 - Observation: Browser verification reproduced a Writer rich-copy regression that serialized a document outline heading as an ordered-list item.
   Impact: The receiving editor could paste a heading into an artificial list.
   Resolution: fb14dd1f0 follows the pinned native HTML writer's outline exclusion and retains escaped outline labels as inline text. The 16 focused unit tests and both Chromium clipboard scenarios passed. The complete coverage and Chromium runs remain in progress.
+
+- Observation: The Calc Format Cells suite failed during module import. FormulaToken reached FormulaCompiler for one opcode predicate, and the compiler imported subclasses before their base class initialized.
+  Impact: The affected suite could not register its tests.
+  Resolution: d4ddab8fa shares the unchanged jump predicate at the opcode boundary. The existing compiler method delegates to it. All 40 tests in the Calc Format Cells and four formula suites passed, and source provenance and file-size checks passed.
+
+- Observation: The first inventory coverage run passed 130 tests and detected that the legacy CLI expected 79 Writer commands while the current registry loads 80.
+  Impact: One assertion failed in the full inventory campaign.
+  Resolution: d4ddab8fa updates that count. The five focused CLI tests passed, and the complete inventory coverage check was restarted.
+
+- Observation: The preliminary application coverage effort reported fixture deadlines across Calc XLSX, ODS and Worker round trips. The focused retries passed the reported cases with the established native-fixture time budget.
+  Impact: The default 30-second limit was insufficient for the affected fixtures under instrumentation. The preliminary coverage process was stopped before the strict verify run could invoke coverage against the same output directory.
+  Resolution: Use per-case 120-second limits for the reproduced fixture paths. Keep assertions, test discovery and all coverage thresholds.

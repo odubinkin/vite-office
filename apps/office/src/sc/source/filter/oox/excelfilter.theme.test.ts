@@ -240,4 +240,4 @@ it("preserves the source tinted font and fill through XLSX and ODS", /** Ports t
     xlsx?.Dispose();
     source.Dispose();
   }
-});
+}, 120_000);

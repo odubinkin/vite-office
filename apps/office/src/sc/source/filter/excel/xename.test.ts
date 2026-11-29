@@ -142,6 +142,7 @@ it.each([
       document.Dispose();
     }
   },
+  120_000,
 );
 
 it("preserves literal error formulas and bounds mutually recursive names", /** Compiles the original name source and exercises the expansion stack. @returns Nothing. */ () => {

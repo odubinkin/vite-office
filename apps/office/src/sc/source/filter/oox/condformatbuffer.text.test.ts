@@ -84,7 +84,7 @@ it("uses the source corner for disjoint rules and exports the native ODF text co
     excel.Dispose();
     ods.Dispose();
   }
-});
+}, 120_000);
 
 it("matches mixed case without treating a numeric operand as a string needle", /** Tests the native begins-with, ends-with and substring services. @returns Completion. */ async () => {
   const document = await readOdsDocument(fixture("ods/conditionalformat_containstext.ods"));
@@ -227,7 +227,7 @@ it("keeps inclusive boundaries and nested operands as ordinary rules through bot
     ods?.Dispose();
     document.Dispose();
   }
-});
+}, 120_000);
 
 it("keeps usable XLSX rules beside malformed rule records and missing differential styles", /** Exercises rule admission, priority replacement and default style through the native filter. @returns Completion. */ async () => {
   const original = await DocumentArchive.open(fixture("xlsx/universal-content.xlsx"));
