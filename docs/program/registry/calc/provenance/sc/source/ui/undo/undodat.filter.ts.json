@@ -29,6 +29,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-query-copy.test.tsx",
           "marker": "retains another sheet-local AutoFilter while copying a separate source on the same sheet"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-advanced-filter.test.tsx",
+          "marker": "parses StarOffice criteria from another sheet and persists their source through ODS and redo"
         }
       ],
       "upstream": [
@@ -61,7 +65,8 @@
     "preservedResponsibilities": [
       "Restores worksheet filter header flags, row visibility and query parameters with native AutoFilter and query history actions.",
       "Restores the previous header option alongside row visibility and filter parameters when applying a Standard Filter query.",
-      "Resolves the original in-place database descriptor following temporary query range and collection replacement."
+      "Resolves the original in-place database descriptor following temporary query range and collection replacement.",
+      "Restores the previous Advanced Filter reference through Undo and replays the selected criteria reference through Redo."
     ],
     "omittedResponsibilities": [
       "Limited to in-place AutoFilter and represented checklist query values."

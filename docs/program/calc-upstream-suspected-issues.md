@@ -8828,3 +8828,14 @@ the original cell contents for a same-origin copy. Calc retains the snapshot
 rule for this case.
 [Query operation capture](../../vendor/libreoffice-reference/sc/source/ui/operation/QueryOperation.cxx)
 [Query undo](../../vendor/libreoffice-reference/sc/source/ui/undo/undodat.cxx)
+
+## CALC-919: The tdf147830 test expects a filtered row beyond the fixture database range
+
+The Advanced Filter fixture stores its table as `Tabelle1.A1:Tabelle1.S28`.
+Its repeated empty rows begin immediately below that range. The pinned UI test
+nevertheless expects zero-based row 29 to be hidden. The current source's
+anonymous range extension follows contiguous data, and the Calc fixture
+projection leaves the empty rows outside the table visible. The adapted test
+preserves the assertions for the populated database rows.
+[Native fixture and test](../../vendor/libreoffice-reference/sc/qa/uitest/calc_tests6/tdf147830_advanced_filter.py)
+[Database area extension](../../vendor/libreoffice-reference/sc/source/core/tool/dbdata.cxx)

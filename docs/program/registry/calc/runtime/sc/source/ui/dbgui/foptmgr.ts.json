@@ -1,0 +1,38 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/dbgui/foptmgr.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "advanced-filter",
+    "capabilityIds": [
+      "CAP-5f947f6d-685e-4839-80ac-f4a51fb01d40"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/dbgui/foptmgr.ts",
+        "apps/office/src/sc/browser/presentation/calc-advanced-filter.test.tsx"
+      ],
+      "justification": "Supplies shared native filter defaults, named destinations and copy options to both filter dialogs.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScFilterOptionsMgr",
+        "ApplyOptions",
+        "VerifyPosStr",
+        "FormatDestination"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/ui/dbgui/foptmgr.cxx",
+      "upstreamSymbols": [
+        "ScFilterOptionsMgr::Init",
+        "ScFilterOptionsMgr::VerifyPosStr"
+      ]
+    }
+  }
+}

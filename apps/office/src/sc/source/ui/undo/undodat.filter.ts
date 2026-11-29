@@ -81,11 +81,12 @@ export class ScUndoQuery extends ScSimpleUndo {
   private readonly source: ScRange | null;
   private readonly previous: Visibility[] = [];
 
-  /** Captures the old filter flags and criteria before querying the sheet. @param doc - Live workbook. @param database - Original range. @param after - Accepted query descriptor. @returns History action. */
+  /** Captures the old filter flags and criteria before querying the sheet. @param doc - Live workbook. @param database - Original range. @param after - Accepted query descriptor. @param advancedSource - New criteria reference. @returns History action. */
   constructor(
     doc: ScDocument,
     database: ScDBData,
     private readonly after: ScQueryParam,
+    private readonly advancedSource: ScRange | null = null,
   ) {
     super();
     this.area = database.GetArea();
@@ -127,6 +128,7 @@ export class ScUndoQuery extends ScSimpleUndo {
     if (!database || !Query(doc, this.after)) return;
     database.SetHeader(this.after.bHasHeader);
     database.SetQueryParam(this.after);
+    database.SetAdvancedQuerySource(this.advancedSource);
     doc.SetSubTotalCellsDirty(this.area);
   }
 

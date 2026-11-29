@@ -25,6 +25,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-query-copy.test.tsx",
           "marker": "keeps an invalid destination editable and preserves the native range-text fallback"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-advanced-filter.test.tsx",
+          "marker": "picks the Advanced Filter criteria sheet, validates fields, and copies matches to a fixed result range"
         }
       ]
     },
@@ -33,7 +37,8 @@
     "responsibilities": [
       "Projects the original scrolling criterion grid, ordered connectors and options using browser form controls and shared child-window lifetime.",
       "Enables the original ranked operators and native column color combo in the shared browser Standard Filter dialog.",
-      "Projects native destination validation, display options and address selection into the existing Standard Filter child."
+      "Projects native destination validation, display options and address selection into the existing Standard Filter child.",
+      "Shares the modeless browser dialog host between Standard and Advanced Filter."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

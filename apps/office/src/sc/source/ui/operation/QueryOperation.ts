@@ -18,10 +18,11 @@ export class QueryOperation {
   private readonly destination: ScRange;
   private readonly sameOrigin: boolean;
 
-  /** Captures the native source and maximum destination rectangle. @param shell - Owning Calc shell. @param query - Original typed query. @returns Query operation. */
+  /** Captures the native source and maximum destination rectangle. @param shell - Owning Calc shell. @param query - Original typed query. @param advancedSource - Original criteria reference, if any. @returns Query operation. */
   constructor(
     private readonly shell: ScDocShell,
     private readonly query: ScQueryParam,
+    private readonly advancedSource: ScRange | null = null,
   ) {
     const { nCol1, nRow1, nCol2, nRow2, nTab, nDestCol, nDestRow, nDestTab } = query;
     this.source = new ScRange(nCol1, nRow1, nTab, nCol2, nRow2, nTab);
@@ -136,6 +137,7 @@ export class QueryOperation {
       }
       if (query.bDestPers) {
         database.SetQueryParam(query);
+        database.SetAdvancedQuerySource(this.advancedSource);
         database.SetHeader(query.bHasHeader);
       }
       const output = new ScRange(

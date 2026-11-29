@@ -5,12 +5,9 @@ import type { SfxSlotDefinition } from "../../../sfx2/source/control/msg";
 import { ScAddress } from "../../inc/address";
 import { ScInputMode, ScQueryOp } from "../../inc/global";
 import { QueryOperation } from "../../source/ui/operation/QueryOperation";
+import { ScSpecialFilterDlg, type ScFilterOutput } from "../../source/ui/dbgui/sfiltdlg";
 import { ScFilterDlg } from "../../source/ui/dbgui/filtdlg";
-import {
-  isQueryColorItem,
-  type ScDBQueryColorItem,
-  type ScQueryParam,
-} from "../../source/core/tool/queryparam";
+import { isQueryColorItem, type ScDBQueryColorItem } from "../../source/core/tool/queryparam";
 import { ScDBData } from "../../source/core/tool/dbdata";
 import { STR_DB_LOCAL_NONAME } from "../../inc/globalnames";
 import { FormatNameReference } from "../../source/ui/namedlg/namedefdlg";
@@ -52,7 +49,7 @@ export type CalcAutoFilterResult =
 
 /** Owns browser modal and native AutoFilter operations for a view session. */
 export class CalcAutoFilterWorkflow {
-  readonly standard = new SfxDialogController<ScFilterDlg, ScQueryParam>();
+  readonly standard = new SfxDialogController<ScFilterDlg | ScSpecialFilterDlg, ScFilterOutput>();
   readonly dialogs = new SfxDialogController<"header", boolean>();
   readonly popups = new SfxDialogController<CalcAutoFilterPopupRequest, CalcAutoFilterResult>();
   private closed = false;
@@ -110,18 +107,31 @@ export class CalcAutoFilterWorkflow {
     return changed;
   }
 
-  /** Reads the Standard Filter slot state independently of the AutoFilter toolbar check. @returns Native command state. */
-  GetStandardState(): { enabled: boolean } {
+  /** Reads the Standard or Advanced Filter slot state independently of the toolbar check. @param advanced - Native child kind. @returns Native command state. */
+  GetStandardState(advanced = false): { enabled: boolean } {
+    const active = this.standard.GetSnapshot();
     return {
-      enabled: this.standard.GetSnapshot() !== undefined || this.GetState("toggle").enabled,
+      enabled: active
+        ? active.request instanceof ScSpecialFilterDlg === advanced
+        : this.GetState("toggle").enabled,
     };
   }
 
-  /** Opens the native modeless range filter and applies the resulting query item. @param position - Optional AutoFilter header origin. @returns Whether handled. */
-  async OpenStandard(position?: ScAddress): Promise<boolean> {
+  /** Opens the original Standard Filter editor. @param position - Optional AutoFilter header origin. @returns Whether handled. */
+  OpenStandard(position?: ScAddress): Promise<boolean> {
+    return this.OpenFilter(false, position);
+  }
+
+  /** Opens the original Advanced Filter editor. @returns Whether handled. */
+  OpenAdvanced(): Promise<boolean> {
+    return this.OpenFilter(true);
+  }
+
+  /** Opens the selected modeless filter and applies the original output item. @param advanced - Native criteria range mode. @param position - Optional AutoFilter header origin. @returns Whether handled. */
+  private async OpenFilter(advanced: boolean, position?: ScAddress): Promise<boolean> {
     const active = this.standard.GetSnapshot();
-    if (active) return this.standard.Cancel(active.id);
-    if (position ? !this.CanUseCells() : !this.GetStandardState().enabled) return false;
+    if (active) return this.GetStandardState(advanced).enabled && this.standard.Cancel(active.id);
+    if (position ? !this.CanUseCells() : !this.GetStandardState(advanced).enabled) return false;
     const { controller } = this;
     const view = controller.GetViewShell();
     const data = view.GetViewData();
@@ -132,24 +142,26 @@ export class CalcAutoFilterWorkflow {
       view.MarkRange(owner.GetArea(), false);
       view.SetCursor(position.Col(), position.Row());
     }
-    const range = GetAutoFilterRange(view);
-    if (!range) return false;
+    const selected = GetAutoFilterRange(view);
+    if (!selected) return false;
     const initial =
-      range.database?.Clone() ?? new ScDBData(STR_DB_LOCAL_NONAME, range.area, true, range.header);
-    initial.SetArea(range.area);
+      selected.database?.Clone() ??
+      new ScDBData(STR_DB_LOCAL_NONAME, selected.area, true, selected.header);
+    initial.SetArea(selected.area);
+    initial.ExtendDataArea(doc);
+    const range = { ...selected, area: initial.GetArea() };
     const query = initial.GetQueryParam();
     const column = data.GetCurX();
     view.MarkRange(range.area, false);
     controller.SyncSheetView();
+    const areaLabel =
+      initial.GetName() === STR_DB_LOCAL_NONAME
+        ? ""
+        : `${FormatNameReference(doc, range.area)} (${initial.GetName()})`;
     const response = await this.standard.Request(
-      new ScFilterDlg(
-        doc,
-        query,
-        column,
-        initial.GetName() === STR_DB_LOCAL_NONAME
-          ? ""
-          : `${FormatNameReference(doc, range.area)} (${initial.GetName()})`,
-      ),
+      advanced
+        ? new ScSpecialFilterDlg(doc, query, areaLabel, initial.GetAdvancedQuerySource())
+        : new ScFilterDlg(doc, query, column, areaLabel),
     );
     if (
       response.kind !== "accepted" ||
@@ -158,20 +170,21 @@ export class CalcAutoFilterWorkflow {
       controller.GetViewShell() !== view ||
       !doc.FetchTable(query.nTab) ||
       !CanUseAutoFilter(doc, query.nTab) ||
-      !CanQuery(response.result)
+      !CanQuery(response.result.query)
     )
       return true;
     if (data.CurrentTabForData() !== query.nTab) view.SetTabNo(query.nTab);
-    const copy = response.result.bInplace
+    const { query: outputQuery, criteria } = response.result;
+    const copy = outputQuery.bInplace
       ? undefined
-      : new QueryOperation(controller.shell, response.result);
+      : new QueryOperation(controller.shell, outputQuery, criteria);
     if (copy && !copy.CanCopy()) return false;
     const database = AdoptFilterRange(doc, range, query.bHasHeader, true);
     if (copy) {
       const output = copy.Run(database);
       view.MarkRange(output, false);
       view.SetCursor(output.aStart.Col(), output.aStart.Row());
-    } else if (!ApplyQueryParam(controller.shell, database, response.result)) return false;
+    } else if (!ApplyQueryParam(controller.shell, database, outputQuery, criteria)) return false;
     controller.SyncSheetView();
     return true;
   }
@@ -324,6 +337,19 @@ export function createCalcAutoFilterSlots(): SfxSlotDefinition<Target>[] {
       /** Opens or closes the modeless Standard Filter window. @param target - Active sheet shell. @returns Completion. */ (
         target,
       ) => target.autoFilter.OpenStandard(),
+  });
+  commands.push({
+    commandUrl: ".uno:DataFilterSpecialFilter",
+    slotId: 26332,
+    label: getCalcCommandResource(".uno:DataFilterSpecialFilter").label,
+    getState:
+      /** Reads the state of the native Advanced Filter child. @param target - Active sheet shell. @returns Availability. */ (
+        target,
+      ) => target.autoFilter.GetStandardState(true),
+    execute:
+      /** Opens or closes the Advanced Filter child. @param target - Active sheet shell. @returns Completion. */ (
+        target,
+      ) => target.autoFilter.OpenAdvanced(),
   });
   return commands;
 }

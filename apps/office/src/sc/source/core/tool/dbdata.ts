@@ -1,4 +1,5 @@
 /** @fileoverview Native named and anonymous Calc database range data and ownership. */
+import { STR_DB_LOCAL_NONAME } from "../../../inc/globalnames";
 import { ScRange, type ScAddress } from "../../../inc/address";
 import type { ScDocument } from "../../../inc/document";
 import { GetCollator } from "./queryentry";
@@ -114,6 +115,28 @@ export class ScDBData {
   SetArea(range: ScRange): void {
     this.area.assign(range);
     this.area.SetTab(range.aStart.Tab());
+  }
+
+  /** Extends a sheet anonymous query source downward while preserving its explicitly selected bounds. @param doc - Workbook data source. @returns Nothing. */
+  ExtendDataArea(doc: ScDocument): void {
+    if (this.hasTotals || this.GetName() !== STR_DB_LOCAL_NONAME) return;
+    const { aStart, aEnd } = this.area;
+    const firstCol: [number] = [aStart.Col()];
+    const firstRow: [number] = [aStart.Row()];
+    const lastCol: [number] = [aEnd.Col()];
+    const oldLast = aEnd.Row();
+    const lastRow: [number] = [oldLast];
+    doc.GetDataArea(aStart.Tab(), firstCol, firstRow, lastCol, lastRow, false, true);
+    this.SetArea(
+      new ScRange(
+        firstCol[0],
+        firstRow[0],
+        aStart.Tab(),
+        lastCol[0],
+        oldLast < doc.MaxRow() ? Math.max(oldLast, lastRow[0]) : lastRow[0],
+        aStart.Tab(),
+      ),
+    );
   }
 
   /** Sets the original database orientation. @param flag - Row-oriented data. @returns Nothing. */

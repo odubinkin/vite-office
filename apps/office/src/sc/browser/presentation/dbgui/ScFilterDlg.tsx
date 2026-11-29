@@ -3,14 +3,16 @@ import { useId, useLayoutEffect, useRef, useState, type Ref } from "react";
 import { DialogHeader } from "../../../../framework/browser/presentation/DialogHeader";
 import type { ScRange } from "../../../inc/address";
 import type { ScPrintReferenceInput } from "../ScPrintAreasDlg";
-import { ScFilterDestination } from "./ScFilterDestination";
+import { ScSpecialFilterDlg } from "../../../source/ui/dbgui/sfiltdlg";
+import type { ScFilterOptions } from "../../../source/ui/dbgui/foptmgr";
+import { ScSpecialFilterWindow } from "./ScSpecialFilterDlg";
+import { ScFilterDestination, ScFilterOptionChecks } from "./ScFilterDestination";
 import { ScQueryConnect, ScQueryOp } from "../../../inc/global";
 import {
   FILTER_EMPTY,
   FILTER_NOT_EMPTY,
   GetFilterColorType,
   type ScFilterDlg as Model,
-  type ScFilterOptions,
   type ScFilterRow,
 } from "../../../source/ui/dbgui/filtdlg";
 import type { CalcAutoFilterWorkflow } from "../../workflows/calc-autofilter-workflow";
@@ -38,12 +40,6 @@ const conditions = [
   "Font color",
   "Background color",
 ] as const;
-const fields = [
-  ["caseSensitive", "Case sensitive"],
-  ["header", "Range contains column labels"],
-  ["regexp", "Regular expressions"],
-  ["unique", "No duplications"],
-] as const satisfies readonly (readonly [keyof ScFilterOptions, string])[];
 const blank: ScFilterRow = { operation: ScQueryOp.SC_EQUAL, value: "" };
 const input = "min-w-0 rounded border border-slate-300 bg-white px-1.5 py-1 disabled:bg-slate-100";
 
@@ -68,27 +64,45 @@ export function ScStandardFilterDialogHost({
 }): React.JSX.Element | null {
   const active = useCalcDialog(workflow.standard);
   if (!active) return null;
+  const { request: model, id } = active;
+  /** Sends the selected point to the shared grid reference painter. @param range - Picked reference. @returns Nothing. */
+  function paintReference(range: ScRange | undefined): void {
+    if (active) onReference(active, range);
+  }
+  /** Closes the active modeless child. @returns Nothing. */
+  function close(): void {
+    workflow.standard.Cancel(id);
+  }
+  if (model instanceof ScSpecialFilterDlg)
+    return (
+      <ScSpecialFilterWindow
+        key={id}
+        model={model}
+        referenceInput={referenceInput}
+        onReference={paintReference}
+        onCancel={close}
+        onAccept={
+          /** Replies with the native query and the original criteria range. @param result - Accepted output item. @returns Nothing. */ (
+            result,
+          ) => {
+            workflow.standard.Complete(id, result);
+          }
+        }
+      />
+    );
   return (
     <ScFilterDlg
-      key={active.id}
-      model={active.request}
+      key={id}
+      model={model}
       referenceInput={referenceInput}
-      onReference={
-        /** Sends the selected point to the shared grid reference painter. @param range - Picked point. @returns Nothing. */ (
-          range,
-        ) => onReference(active, range)
-      }
+      onReference={paintReference}
+      onCancel={close}
       onAccept={
         /** Replies with the original query item. @param rows - Criteria. @param options - Filter parameters. @returns Nothing. */ (
           rows,
           options,
         ) => {
-          workflow.standard.Complete(active.id, active.request.GetOutputItem(rows, options));
-        }
-      }
-      onCancel={
-        /** Cancels the native child window. @returns Nothing. */ () => {
-          workflow.standard.Cancel(active.id);
+          workflow.standard.Complete(id, { query: model.GetOutputItem(rows, options) });
         }
       }
     />
@@ -386,26 +400,11 @@ function ScFilterDlg({
       <details ref={optionPanel} className="my-3 border-y border-slate-200 py-2">
         <summary className="cursor-pointer">Options</summary>
         <div className="mt-2 grid grid-cols-2 gap-2">
-          {fields.map(
-            /** Binds a native filter option. @param field - Option and source label. @returns Checkbox. */ ([
-              key,
-              label,
-            ]) => (
-              <label key={key} className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  checked={options[key]}
-                  disabled={key === "header" && Boolean(model.areaLabel)}
-                  onChange={
-                    /** Applies the checkbox to field and value choices. @param event - Changed checkbox. @returns Nothing. */ (
-                      event,
-                    ) => setOptions({ ...options, [key]: event.currentTarget.checked })
-                  }
-                />
-                {label}
-              </label>
-            ),
-          )}
+          <ScFilterOptionChecks
+            options={options}
+            headerLocked={Boolean(model.areaLabel)}
+            onChange={setOptions}
+          />
           <ScFilterDestination
             model={model}
             options={options}

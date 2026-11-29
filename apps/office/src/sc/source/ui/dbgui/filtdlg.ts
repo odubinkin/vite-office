@@ -1,10 +1,9 @@
 /** @fileoverview Native Standard Filter criterion and output-query draft. */
-import { SearchParam } from "../../../../unotools/source/i18n/textsearch";
 import { Color } from "../../../../tools/inc/color";
-import { text, unicode } from "../../../../i18nlangtag/source/isolang/isolang.tables";
-import { ScAddress, ScRange, ScRefFlags } from "../../../inc/address";
+import { ScAddress } from "../../../inc/address";
 import type { ScDocument } from "../../../inc/document";
 import { ScQueryConnect, ScQueryOp } from "../../../inc/global";
+import { ScFilterOptionsMgr, type ScFilterOptions } from "./foptmgr";
 import { PrepareDateQuery } from "../../core/data/queryevaluator.date";
 import { GetFilterValue } from "../../core/data/queryevaluator";
 import { GetCollator } from "../../core/tool/queryentry";
@@ -40,33 +39,16 @@ export interface ScFilterRow {
   readonly original?: ScQueryParamEntry;
 }
 
-/** Data and filter options for the independent dialog draft. */
-export interface ScFilterOptions {
-  readonly header: boolean;
-  readonly caseSensitive: boolean;
-  readonly regexp: boolean;
-  readonly unique: boolean;
-  readonly copy: boolean;
-  readonly destination: string;
-  readonly persistent: boolean;
-}
-
 /** Provides the original Standard Filter options, field choices and accepted query parameter. */
-export class ScFilterDlg {
+export class ScFilterDlg extends ScFilterOptionsMgr {
   readonly fields: readonly { col: number; header: string }[];
   readonly rows: readonly ScFilterRow[];
-  readonly options: ScFilterOptions;
-  readonly destinations: readonly { name: string; address: string }[];
   private readonly colors = new Map<string, ScDBQueryColorItem[]>();
   private readonly values = new Map<string, string[]>();
 
   /** Captures the original source range and active filter defaults. @param doc - Current worksheet document. @param source - Database query parameter. @param cursor - Selected field. @param areaLabel - Named database range, empty for an anonymous source. @returns Dialog draft. */
-  constructor(
-    private readonly doc: ScDocument,
-    private readonly source: ScQueryParam,
-    cursor: number,
-    readonly areaLabel: string,
-  ) {
+  constructor(doc: ScDocument, source: ScQueryParam, cursor: number, areaLabel: string) {
+    super(doc, source, areaLabel);
     this.fields = Array.from(
       { length: source.nCol2 - source.nCol1 + 1 },
       /** Converts one native column index. @param unused - Unfilled array index. @param index - Relative column. @returns Column and source header text. */ (
@@ -113,32 +95,6 @@ export class ScFilterDlg {
             value: "",
           },
         ];
-    this.options = {
-      header: source.bHasHeader,
-      caseSensitive: source.bCaseSens,
-      regexp: source.eSearchType === SearchParam.SearchType.Regexp,
-      unique: !source.bDuplicate,
-      copy: !source.bInplace,
-      destination: source.bInplace
-        ? ""
-        : this.FormatDestination(new ScAddress(source.nDestCol, source.nDestRow, source.nDestTab)),
-      persistent: true,
-    };
-    const destinations: { name: string; address: string }[] = [];
-    for (const name of doc.GetRangeName() ?? []) {
-      const range = new ScRange();
-      if (name.IsReference(range) && range.IsValid())
-        destinations.push({
-          name: name.name,
-          address: this.FormatDestination(range.aStart),
-        });
-    }
-    for (const data of doc.GetDBCollection().getNamedDBs())
-      destinations.push({
-        name: data.GetName(),
-        address: this.FormatDestination(data.GetArea().aStart),
-      });
-    this.destinations = destinations;
   }
 
   /** Lists the native formatted column values after applying the dialog header and case options. @param field - Worksheet column. @param options - Current filter options. @returns Available strings, excluding empty entries. */
@@ -187,42 +143,6 @@ export class ScFilterDlg {
     );
   }
 
-  /** Formats the picked first cell as an absolute sheet-qualified reference. @param position - Destination cell. @returns Native address spelling. */
-  FormatDestination(position: ScAddress): string {
-    const value = position.Format(
-      ScRefFlags.ADDR_ABS_3D,
-      this.doc,
-      new ScAddress.Details(this.doc.GetAddressConvention()),
-    );
-    try {
-      return text(value);
-    } finally {
-      value.dispose();
-    }
-  }
-
-  /** Checks the original destination input, which validates its first range endpoint. @param value - Entered reference. @returns Whether the address is valid. */
-  VerifyPosStr(value: string): boolean {
-    return this.ParseDestination(value.split(":", 1)[0] ?? "") !== undefined;
-  }
-
-  /** Parses a single destination through native Calc address syntax. @param value - Text input. @returns Destination or undefined. */
-  private ParseDestination(value: string): ScAddress | undefined {
-    const position = new ScAddress();
-    const spelling = unicode(value);
-    try {
-      return position.Parse(
-        spelling,
-        this.doc,
-        new ScAddress.Details(this.doc.GetAddressConvention()),
-      ) & ScRefFlags.VALID
-        ? position
-        : undefined;
-    } finally {
-      spelling.dispose();
-    }
-  }
-
   /** Returns the original query result after acceptance. @param rows - Ordered active draft rows. @param options - Accepted user options. @returns Independent query parameter. */
   GetOutputItem(rows: readonly ScFilterRow[], options: ScFilterOptions): ScQueryParam {
     const result = this.source.Clone();
@@ -231,19 +151,7 @@ export class ScFilterDlg {
       if (row.field === undefined) break;
       result.entries.push(this.GetQueryEntry(row, row.field));
     }
-    result.bByRow = true;
-    const destination = options.copy ? this.ParseDestination(options.destination) : undefined;
-    result.bInplace = !destination;
-    result.bHasHeader = this.areaLabel ? this.source.bHasHeader : options.header;
-    result.bCaseSens = options.caseSensitive;
-    result.bDuplicate = !options.unique;
-    result.eSearchType = options.regexp
-      ? SearchParam.SearchType.Regexp
-      : SearchParam.SearchType.Normal;
-    result.bDestPers = options.persistent;
-    result.nDestTab = destination?.Tab() ?? 0;
-    result.nDestCol = destination?.Col() ?? 0;
-    result.nDestRow = destination?.Row() ?? 0;
+    this.ApplyOptions(result, options);
     return result;
   }
 

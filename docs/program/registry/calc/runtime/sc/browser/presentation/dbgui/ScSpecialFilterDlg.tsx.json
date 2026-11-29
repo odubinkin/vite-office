@@ -1,0 +1,32 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/browser/presentation/dbgui/ScSpecialFilterDlg.tsx",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "advanced-filter",
+    "capabilityIds": [
+      "CAP-5f947f6d-685e-4839-80ac-f4a51fb01d40"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/browser/presentation/dbgui/ScSpecialFilterDlg.tsx",
+        "apps/office/src/sc/browser/presentation/calc-advanced-filter.test.tsx"
+      ],
+      "justification": "Presents native Advanced Filter controls for criteria selection, options and worksheet references.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScSpecialFilterWindow"
+      ],
+      "sourceResponsibility": "browser-owned",
+      "upstreamFile": null,
+      "upstreamSymbols": []
+    }
+  }
+}

@@ -12,7 +12,8 @@
       "NamedDBs",
       "GetDBAtCursor",
       "GetDBNearCursor",
-      "ScDBDataPortion"
+      "ScDBDataPortion",
+      "ExtendDataArea"
     ],
     "upstreamSymbols": [
       "ScDBData::ScDBData",
@@ -23,14 +24,16 @@
       "ScDBCollection::ScDBCollection",
       "ScDBData::SetArea",
       "ScDBCollection::GetDBAtCursor",
-      "ScDBCollection::GetDBNearCursor"
+      "ScDBCollection::GetDBNearCursor",
+      "ScDBData::ExtendDataArea"
     ],
     "preservedResponsibilities": [
       "Owns the database area, native flags and query, preserving separate named and anonymous storage and the name index counter.",
       "Owns the native sort and subtotal descriptors using the existing range coordinates and exact area lookup precedence.",
       "Clones represented database and query/sort/subtotal descriptors, retains original allocator state and adjusts absolute fields when the named range moves.",
       "Resolves exact, contained and neighboring database ranges and sets bounds on the original database descriptor owner.",
-      "Resolves an output owner at its actual top-left point without choosing another overlapping range."
+      "Resolves an output owner at its actual top-left point without choosing another overlapping range.",
+      "Extends unnamed source data downward according to the contiguous source and existing row limits."
     ],
     "omittedResponsibilities": [
       "Reference updates, table column listeners, database source refresh and database formula evaluation remain unported."
@@ -80,6 +83,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-query-copy.test.tsx",
           "marker": "ports the next-sheet named destination, keeps its formatting and persists the source query"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/dbdata.ts",
+          "marker": "ExtendDataArea"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-advanced-filter.test.tsx",
+          "marker": "shares Excel criteria grouping with database formulas and extends an anonymous source downward"
         }
       ],
       "upstream": [
@@ -122,6 +133,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/tool/dbdata.cxx",
           "marker": "ScDBCollection::GetDBNearCursor"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/dbdata.cxx",
+          "marker": "ScDBData::ExtendDataArea"
         }
       ]
     }

@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "query-copy",
     "capabilityIds": [
-      "CAP-58495395-9b67-4736-8662-ea348a76560f"
+      "CAP-58495395-9b67-4736-8662-ea348a76560f",
+      "CAP-5f947f6d-685e-4839-80ac-f4a51fb01d40"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -17,12 +18,14 @@
       "divergenceClass": "B",
       "evidence": [
         "apps/office/src/sc/browser/presentation/dbgui/ScFilterDestination.tsx",
-        "apps/office/src/sc/browser/presentation/calc-query-copy.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-query-copy.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-advanced-filter.test.tsx"
       ],
       "justification": "Uses browser form controls to present the original named reference list, address field, picker and persistence checkbox.",
       "knownViolations": [],
       "localSymbols": [
-        "ScFilterDestination"
+        "ScFilterDestination",
+        "ScFilterOptionChecks"
       ],
       "sourceResponsibility": "browser-owned",
       "upstreamFile": null,

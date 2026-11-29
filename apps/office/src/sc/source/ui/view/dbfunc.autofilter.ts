@@ -226,14 +226,15 @@ export function ApplyColorFilter(
   return ApplyQueryParam(shell, database, query);
 }
 
-/** Executes an in-place native query and records its original history action. @param shell - Workbook shell. @param database - Bound database range. @param query - Accepted output of the filter dialog. @returns Whether applied. */
+/** Executes an in-place native query and records its original history action. @param shell - Workbook shell. @param database - Bound database range. @param query - Accepted output of the filter dialog. @param advancedSource - Original criteria range, if any. @returns Whether applied. */
 export function ApplyQueryParam(
   shell: ScDocShell,
   database: ScDBData,
   query: ScQueryParam,
+  advancedSource: ScRange | null = null,
 ): boolean {
   if (!query.bInplace || !CanQuery(query)) return false;
-  const action = new ScUndoQuery(shell.GetDocument(), database, query);
+  const action = new ScUndoQuery(shell.GetDocument(), database, query, advancedSource);
   action.RedoWithContext(shell);
   shell.GetUndoManager().AddUndoAction(action);
   shell.SetDocumentModified();

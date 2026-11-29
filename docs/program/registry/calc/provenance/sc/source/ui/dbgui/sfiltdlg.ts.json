@@ -1,0 +1,50 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/dbgui/sfiltdlg.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/dbgui/sfiltdlg.ts",
+          "marker": "ScSpecialFilterDlg"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/dbgui/sfiltdlg.ts",
+          "marker": "GetOutputItem"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-advanced-filter.test.tsx",
+          "marker": "parses StarOffice criteria from another sheet and persists their source through ODS and redo"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/dbgui/sfiltdlg.cxx",
+          "marker": "ScSpecialFilterDlg::GetOutputItem"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/dbgui/sfiltdlg.cxx",
+          "marker": "ScSpecialFilterDlg::SetReference"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sc/source/ui/dbgui/sfiltdlg.cxx",
+    "upstreamSymbols": [
+      "ScSpecialFilterDlg::GetOutputItem",
+      "ScSpecialFilterDlg::SetReference"
+    ],
+    "localSymbols": [
+      "ScSpecialFilterDlg",
+      "GetOutputItem"
+    ],
+    "preservedResponsibilities": [
+      "Resolves named and selected criteria rectangles, validates source fields and builds the original header-based query."
+    ],
+    "omittedResponsibilities": [
+      "The criteria owner covers worksheet ranges and leaves query execution and native drawing-layer state to their existing owners."
+    ]
+  }
+}

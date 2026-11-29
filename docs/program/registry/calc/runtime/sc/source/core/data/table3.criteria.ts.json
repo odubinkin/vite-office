@@ -1,0 +1,37 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/core/data/table3.criteria.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "advanced-filter",
+    "capabilityIds": [
+      "CAP-5f947f6d-685e-4839-80ac-f4a51fb01d40"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/core/data/table3.criteria.ts",
+        "apps/office/src/sc/browser/presentation/calc-advanced-filter.test.tsx"
+      ],
+      "justification": "Reads original StarOffice and Excel worksheet criteria forms, applies native grouping, and prepares typed query items.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ReadCriteriaTable",
+        "CreateQueryParam"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/core/data/table3.cxx",
+      "upstreamSymbols": [
+        "ScTable::CreateQueryParam",
+        "ScTable::CreateStarQuery",
+        "ScTable::CreateExcelQuery"
+      ]
+    }
+  }
+}

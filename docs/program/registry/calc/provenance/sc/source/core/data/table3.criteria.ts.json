@@ -1,0 +1,60 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/data/table3.criteria.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/data/table3.criteria.ts",
+          "marker": "ReadCriteriaTable"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table3.criteria.ts",
+          "marker": "CreateQueryParam"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-advanced-filter.test.tsx",
+          "marker": "ports tdf147830 named Advanced Filter criteria from the pinned workbook"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table3.cxx",
+          "marker": "ScTable::CreateQueryParam"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table3.cxx",
+          "marker": "ScTable::CreateStarQuery"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table3.cxx",
+          "marker": "ScTable::CreateExcelQuery"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sc/source/core/data/table3.cxx",
+    "upstreamSymbols": [
+      "ScTable::CreateQueryParam",
+      "ScTable::CreateStarQuery",
+      "ScTable::CreateExcelQuery"
+    ],
+    "localSymbols": [
+      "ReadCriteriaTable",
+      "CreateQueryParam"
+    ],
+    "preservedResponsibilities": [
+      "Reads original StarOffice and Excel worksheet criteria forms, applies native grouping, and prepares typed query items."
+    ],
+    "omittedResponsibilities": [
+      "The criteria owner covers worksheet ranges and leaves query execution and native drawing-layer state to their existing owners."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/core/data/table3.criteria.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Splits the original large native translation unit by responsibility so the TypeScript implementation preserves ownership and stays within independent review and source size limits."
+    }
+  }
+}

@@ -41,6 +41,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-query-copy.test.tsx",
           "marker": "picks a result cell on another sheet and runs with Keep filter criteria off"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-autofilter-workflow.ts",
+          "marker": "OpenAdvanced"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-advanced-filter.test.tsx",
+          "marker": "ports tdf147830 named Advanced Filter criteria from the pinned workbook"
         }
       ]
     },
@@ -51,7 +59,8 @@
       "Connects native standard filter slot, database selection, sheet restoration and asynchronous filter child reply to the browser command surface.",
       "Connects the original color, Top 10 and Bottom 10 menu actions to the live worksheet database and dialog responses.",
       "Accepts original typed date leaves from the browser checklist and routes native date predicates through worksheet query and history.",
-      "Routes native modeless reply, source sheet restoration, destination planning and result selection through the Calc browser frame."
+      "Routes native modeless reply, source sheet restoration, destination planning and result selection through the Calc browser frame.",
+      "Routes the native Advanced Filter slot and modeless reply through the shared filter execution and sheet restoration."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

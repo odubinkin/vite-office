@@ -39,16 +39,20 @@
           "marker": "groups date-only leaves by year and month and searches the native localized labels"
         },
         {
-          "path": "apps/office/src/sc/source/ui/dbgui/filtdlg.ts",
+          "path": "apps/office/src/sc/source/ui/dbgui/foptmgr.ts",
           "marker": "VerifyPosStr"
         },
         {
-          "path": "apps/office/src/sc/source/ui/dbgui/filtdlg.ts",
+          "path": "apps/office/src/sc/source/ui/dbgui/foptmgr.ts",
           "marker": "FormatDestination"
         },
         {
           "path": "apps/office/src/sc/browser/presentation/calc-query-copy.test.tsx",
           "marker": "keeps an invalid destination editable and preserves the native range-text fallback"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-advanced-filter.test.tsx",
+          "marker": "picks the Advanced Filter criteria sheet, validates fields, and copies matches to a fixed result range"
         }
       ],
       "upstream": [
@@ -88,15 +92,14 @@
       "GetOutputItem",
       "UpdateValueList",
       "UpdateColorList",
-      "GetFilterColorType",
-      "VerifyPosStr",
-      "FormatDestination"
+      "GetFilterColorType"
     ],
     "preservedResponsibilities": [
       "Holds the native ordered condition draft and filter options, resolves formatted field members and builds an independent native query parameter.",
       "Publishes standard filter colors and rank operators, restores native typed criteria and preserves the dialog RGB conversion.",
       "Restores the original lexical date operand and supplies date-only and date-time checklist values through the workbook formatter.",
-      "Builds the original typed output address and persistence policy from the native reference and options fields."
+      "Builds the original typed output address and persistence policy from the native reference and options fields.",
+      "Produces the Standard Filter query using the shared native filter options owner."
     ],
     "omittedResponsibilities": [
       "The represented in-place Standard Filter criteria exclude destination copying and specialized color and ranking queries."

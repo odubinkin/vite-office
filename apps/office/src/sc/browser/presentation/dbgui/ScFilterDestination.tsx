@@ -1,18 +1,19 @@
 /** @fileoverview Standard Filter destination list and original first-cell reference selection. */
 import { useImperativeHandle, useLayoutEffect, useRef, type Ref } from "react";
 import { ScRange } from "../../../inc/address";
-import type { ScFilterDlg, ScFilterOptions } from "../../../source/ui/dbgui/filtdlg";
+import type { ScFilterOptionsMgr, ScFilterOptions } from "../../../source/ui/dbgui/foptmgr";
 import type { ScPrintReferenceInput } from "../ScPrintAreasDlg";
 
 /** Destination controls of the active modeless child. */
 interface Props {
-  readonly model: ScFilterDlg;
+  readonly model: ScFilterOptionsMgr;
   readonly options: ScFilterOptions;
   readonly invalid: boolean;
   readonly picking: boolean;
   readonly referenceInput: Ref<ScPrintReferenceInput>;
   readonly onReference: (range: ScRange | undefined) => void;
   readonly onPick: (picking: boolean) => void;
+  readonly onFocus?: () => void;
   readonly onChange: (options: ScFilterOptions) => void;
 }
 
@@ -25,6 +26,7 @@ export function ScFilterDestination({
   referenceInput,
   onReference,
   onPick,
+  onFocus,
   onChange,
 }: Props): React.JSX.Element {
   const address = useRef<HTMLInputElement>(null);
@@ -128,6 +130,7 @@ export function ScFilterDestination({
         <input
           aria-label="Copy results to"
           aria-invalid={invalid}
+          onFocus={onFocus}
           className="min-w-0 flex-1 rounded border border-slate-300 px-2"
           ref={address}
           disabled={!options.copy}
@@ -158,6 +161,49 @@ export function ScFilterDestination({
         <p className="col-span-2 text-red-700" role="alert">
           Enter a valid destination reference.
         </p>
+      )}
+    </>
+  );
+}
+
+const filterChecks = [
+  ["caseSensitive", "Case sensitive"],
+  ["header", "Range contains column labels"],
+  ["regexp", "Regular expressions"],
+  ["unique", "No duplications"],
+] as const satisfies readonly (readonly [keyof ScFilterOptions, string])[];
+
+/** Projects the checkboxes shared by the original Standard and Advanced Filter options. @param props - Draft and locked header state. @returns Native option controls. */
+export function ScFilterOptionChecks({
+  options,
+  headerLocked,
+  onChange,
+}: {
+  options: ScFilterOptions;
+  headerLocked: boolean;
+  onChange: (options: ScFilterOptions) => void;
+}): React.JSX.Element {
+  return (
+    <>
+      {filterChecks.map(
+        /** Binds one native filter option. @param field - Option and label. @returns Checkbox. */ ([
+          key,
+          label,
+        ]) => (
+          <label key={key} className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              checked={options[key]}
+              disabled={key === "header" && headerLocked}
+              onChange={
+                /** Captures the shared query flag. @param event - Checkbox input. @returns Nothing. */ (
+                  event,
+                ) => onChange({ ...options, [key]: event.currentTarget.checked })
+              }
+            />
+            {label}
+          </label>
+        ),
       )}
     </>
   );

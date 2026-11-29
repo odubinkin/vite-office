@@ -21,6 +21,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-query-copy.test.tsx",
           "marker": "ports the next-sheet named destination, keeps its formatting and persists the source query"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-advanced-filter.test.tsx",
+          "marker": "picks the Advanced Filter criteria sheet, validates fields, and copies matches to a fixed result range"
         }
       ],
       "upstream": [
@@ -41,7 +45,8 @@
       "CanCopy"
     ],
     "preservedResponsibilities": [
-      "Orchestrates an existing workbook query and its editable fixed destination, including descriptor persistence and inherited target patterns."
+      "Orchestrates an existing workbook query and its editable fixed destination, including descriptor persistence and inherited target patterns.",
+      "Persists the Advanced Filter source alongside its query for a fixed copied destination when requested."
     ],
     "omittedResponsibilities": [
       "The represented query copying excludes automatic structural destination resizing and original drawing-layer snapshots."
