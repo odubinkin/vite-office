@@ -4,6 +4,7 @@ import { SfxDialogController } from "../../../../sfx2/source/dialog/basedlgs";
 import { WRITER_COMMAND_IDS } from "../../../uiconfig/swriter/menubar/menubar-commands";
 import type { SfxItemSet } from "../../../../svl/inc/itemset";
 import type { WriterHyperlink } from "../../core/txtnode/fmtatr2";
+import type { SwWrapPageInput } from "../../ui/frmdlg/wrap";
 import type { WriterPageDescriptorValue } from "../../core/layout/pagedesc";
 import type { WriterParagraphFormatValue } from "../shells/textsh1";
 
@@ -111,6 +112,7 @@ export type WriterDialogRequest =
   | WriterHyperlinkDialogRequest
   | WriterBookmarkDialogRequest
   | WriterBreakDialogRequest
+  | Readonly<{ kind: "frame-wrap"; commandUrl: string; input: SwWrapPageInput }>
   | WriterPageDialogRequest
   | WriterParagraphDialogRequest
   | Readonly<{ kind: "delete-comments"; commandUrl: string; author?: string }>
@@ -197,6 +199,18 @@ export class WriterDialogController {
     const completion = await this.controller.Request({ commandUrl, kind: "insert-break" });
     return completion.kind === "accepted"
       ? (completion.result as WriterBreakDialogResult)
+      : undefined;
+  }
+
+  /** Requests the selected object's Wrap page. @param input - Borrowed native input. @returns Owned accepted attributes, or cancellation. */
+  public async RequestFrameWrapDialog(input: SwWrapPageInput): Promise<SfxItemSet | undefined> {
+    const completion = await this.controller.Request({
+      commandUrl: WRITER_COMMAND_IDS.textWrap,
+      kind: "frame-wrap",
+      input,
+    });
+    return completion.kind === "accepted"
+      ? (completion.result as Readonly<{ attributes: SfxItemSet }>).attributes
       : undefined;
   }
 

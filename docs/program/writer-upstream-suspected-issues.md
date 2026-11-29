@@ -6686,3 +6686,16 @@ fly. Writer preserves the native lookup.
 
 - [Original format history lookup](../../vendor/libreoffice-reference/sw/source/core/undo/unattr.cxx#L304)
 - [Original fly rename](../../vendor/libreoffice-reference/sw/source/core/doc/doclay.cxx#L1433)
+
+### WRITER-798 — Wrap Off can save a First paragraph flag that the dialog then hides
+
+The Wrap page disables First paragraph when Wrap Off is selected. The
+toggle handler retains the checkbox value, and the output always writes
+that value to the surround item. Reopening the page with Wrap Off skips
+initializing First paragraph from the item, so the disabled checkbox can
+appear unchecked while the saved flag is true. Writer retains the same
+toggle and item exchange.
+
+- [Original checkbox reset](../../vendor/libreoffice-reference/sw/source/ui/frmdlg/wrap.cxx#L169)
+- [Original item output](../../vendor/libreoffice-reference/sw/source/ui/frmdlg/wrap.cxx#L296)
+- [Original wrap mode handler](../../vendor/libreoffice-reference/sw/source/ui/frmdlg/wrap.cxx#L585)

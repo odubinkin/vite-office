@@ -1,6 +1,6 @@
 /** @fileoverview Verifies the modeless Writer Navigator menu, shortcut and native cursor activation. */
 import { fileURLToPath } from "node:url";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { openBrowserMenu } from "../test-support/menu-pointer-e2e";
 
 test("Writer Navigator tracks one heading while the cursor moves in the heading root", /** Ports the pinned tdf114724 heading tracking workflow. @param fixtures - Browser test inputs. @param fixtures.page - Writer page. @returns Completion. */ async ({
@@ -786,4 +786,101 @@ test("Writer aligns a selected text frame through the native frame popup", /** C
     .getByRole("button", { name: "Undo", exact: true })
     .click();
   await expect(frame).toHaveCSS("top", top);
+});
+
+test("Writer opens the native Wrap page from Format for a floating image", /** Exercises the original menu slot, resulting image paint, cancellation and Undo. @param fixtures - Browser fixtures. @param fixtures.page - Writer page. @returns Completion. */ async ({
+  page,
+}) => {
+  const fixture = fileURLToPath(
+    new URL(
+      "../../../vendor/libreoffice-reference/sw/qa/extras/ooxmlexport/data/tdf134114_allowOverlap.docx",
+      import.meta.url,
+    ),
+  );
+  await page.goto("/writer");
+  await page.getByRole("button", { name: "Open", exact: true }).click();
+  await page.getByRole("tab", { name: "On computer" }).click();
+  await page.getByLabel("Browse").setInputFiles(fixture);
+  const picture = page.locator("[data-writer-graphic-fly]").first();
+  await expect(picture.getByRole("img")).toBeVisible({ timeout: 20000 });
+  const originalHeight = await picture.evaluate(
+    /** Reads the original image placement reservation. @param element - Floating graphic wrapper. @returns Its CSS height. */
+    (element) => getComputedStyle(element).height,
+  );
+  const name = await picture.getAttribute("data-writer-graphic-fly");
+  await page.keyboard.press("F5");
+  await page
+    .getByRole("dialog", { name: "Navigator", exact: true })
+    .getByRole("treeitem", { name: name ?? "", exact: true })
+    .dblclick();
+  await expect(picture).toHaveAttribute("data-writer-object-selected", "");
+
+  const dialog = page.getByRole("dialog", { name: "Image", exact: true });
+  await openWrapPage(page);
+  await expect(dialog.getByRole("tab", { name: "Wrap", exact: true })).toBeFocused();
+  const left = dialog.getByRole("spinbutton", { name: "Left", exact: true });
+  const leftBefore = await left.getAttribute("aria-valuetext");
+  await left.press("ArrowUp");
+  await expect(left).not.toHaveAttribute("aria-valuetext", leftBefore ?? "");
+  await dialog.getByRole("button", { name: "Reset", exact: true }).click();
+  await expect(left).toHaveAttribute("aria-valuetext", leftBefore ?? "");
+  await dialog.getByRole("radio", { name: "Through", exact: true }).check();
+  await expect(dialog.getByRole("checkbox", { name: "Contour", exact: true })).toBeDisabled();
+  await expect(dialog.getByRole("checkbox", { name: "In background", exact: true })).toBeEnabled();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(picture).toHaveCSS("height", originalHeight);
+
+  await openWrapPage(page);
+  await dialog.getByRole("radio", { name: "Wrap Off", exact: true }).check();
+  await dialog.getByRole("spinbutton", { name: "Bottom", exact: true }).fill("0.2 in");
+  await dialog.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(picture).not.toHaveCSS("height", originalHeight);
+  await page
+    .getByRole("toolbar", { name: "Writer standard toolbar" })
+    .getByRole("button", { name: "Undo", exact: true })
+    .click();
+  await expect(picture).toHaveCSS("height", originalHeight);
+});
+
+/** Opens the original Format > Wrap menu command. @param page - Active browser page. @returns Completion. */
+async function openWrapPage(page: Page): Promise<void> {
+  await openBrowserMenu(page, "Format");
+  const wrap = page.getByRole("menuitem", { name: "Wrap", exact: true });
+  await wrap.focus();
+  await wrap.press("ArrowRight");
+  const submenu = page.getByRole("menu", { name: "Wrap menu" });
+  await submenu.getByRole("menuitem", { name: "Text Wrap…", exact: true }).click();
+}
+
+test("Writer opens the native Wrap page for a text frame", /** Checks the frame dialog family and its edited spacing. @param fixtures - Browser fixtures. @param fixtures.page - Writer page. @returns Completion. */ async ({
+  page,
+}) => {
+  const fixture = fileURLToPath(
+    new URL(
+      "../../../vendor/libreoffice-reference/sw/qa/extras/ooxmlexport/data/tdf76022_textboxWrap.odt",
+      import.meta.url,
+    ),
+  );
+  await page.goto("/writer");
+  await page.getByRole("button", { name: "Open", exact: true }).click();
+  await page.getByRole("tab", { name: "On computer" }).click();
+  await page.getByLabel("Browse").setInputFiles(fixture);
+  const frame = page.locator("[data-writer-fly-frame]").first();
+  await expect(frame).toBeVisible({ timeout: 20000 });
+  const name = await frame.getAttribute("data-writer-fly-frame");
+  await page.keyboard.press("F5");
+  await page
+    .getByRole("dialog", { name: "Navigator", exact: true })
+    .getByRole("treeitem", { name: name ?? "", exact: true })
+    .dblclick();
+  await expect(frame).toHaveAttribute("data-writer-object-selected", "");
+
+  await openWrapPage(page);
+  const dialog = page.getByRole("dialog", { name: "Frame", exact: true });
+  await expect(dialog.getByRole("tab", { name: "Wrap", exact: true })).toBeFocused();
+  await expect(dialog.getByRole("checkbox", { name: "Contour", exact: true })).toHaveCount(0);
+  await dialog.getByRole("spinbutton", { name: "Bottom", exact: true }).fill("0.5 in");
+  await dialog.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(frame).toHaveCSS("margin-bottom", "48px");
 });

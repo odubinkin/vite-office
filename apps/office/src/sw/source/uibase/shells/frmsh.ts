@@ -1,4 +1,4 @@
-/** @fileoverview Selected Writer fly alignment branches of SwFrameShell::Execute and GetState. */
+/** @fileoverview Selected Writer fly alignment and Wrap dialog branches of SwFrameShell::Execute and GetState. */
 import { HoriOrientation as H } from "../../../../offapi/com/sun/star/text/HoriOrientation";
 import { VertOrientation as V } from "../../../../offapi/com/sun/star/text/VertOrientation";
 import { SfxItemSet } from "../../../../svl/source/items/itemset";
@@ -10,6 +10,8 @@ import { getWriterCommandResource } from "../../../uiconfig/swriter/writer-comma
 import { isInProtectedTable } from "../../core/crsr/trvltbl";
 import type { SwFlyFrameFormat } from "../../core/layout/atrfrm";
 import type { SwWrtShell } from "../wrtsh/wrtsh1";
+import type { WriterDialogController } from "../dialog/writer-dialog-controller";
+import { CreateWrapPageInput } from "../../ui/frmdlg/wrap";
 
 const horizontal = [
   [ids.objectAlignLeft, H.LEFT, true],
@@ -151,4 +153,49 @@ export function createFrameAlignmentSlots(
       }),
     ),
   ];
+}
+
+/** Supplies the original FrameShell or GraphicShell TextWrap route. @param shell - Active editing shell. @param popup - Selected object's dialog family. @param dialogs - View-owned request lifecycle. @returns Native Wrap page slot. */
+export function createFrameWrapSlot(
+  shell: SwWrtShell,
+  popup: "frame" | "graphic",
+  dialogs: WriterDialogController,
+): WriterSlotHandler<unknown> {
+  /** Resolves the writable selected object. @returns Current eligible fly. */
+  function getFormat(): SwFlyFrameFormat | undefined {
+    const format = shell.GetSelectedFlyFrame();
+    if (!format || shell.GetViewOptions().IsReadonly()) return undefined;
+    const anchor = format.GetAnchor().GetAnchorNode();
+    return anchor &&
+      (isInProtectedTable(anchor) || anchor.GetFlyFormat()?.GetProtect().IsContentProtected())
+      ? undefined
+      : format;
+  }
+
+  return {
+    id: ids.textWrap,
+    capabilityId: "CAP-0112",
+    /** Opens the original Wrap page and applies its output to the retained format. @returns Whether accepted items changed the document. */
+    execute: async () => {
+      const format = getFormat();
+      if (!format) return false;
+      const document = format.GetDoc();
+      const anchor = format.GetAnchor();
+      const text = anchor.GetAnchorNode()?.GetTextNode();
+      const page =
+        text && shell.GetLayout().FindPageDescriptorAt(text, anchor.GetAnchorContentOffset());
+      const descriptor = (page && document.FindPageDesc(page)) || document.GetPageDesc();
+      const input = CreateWrapPageInput(format, popup === "graphic", descriptor.GetValue());
+      let output: SfxItemSet | undefined;
+      try {
+        output = await dialogs.RequestFrameWrapDialog(input);
+        return !!output?.Count() && getFormat() === format && shell.SetFlyFrameAttr(output);
+      } finally {
+        output?.Dispose();
+        input.attributes.Dispose();
+      }
+    },
+    /** Publishes native object admission. @returns Whether the Wrap page is available. */
+    isEnabled: () => getFormat() !== undefined,
+  };
 }

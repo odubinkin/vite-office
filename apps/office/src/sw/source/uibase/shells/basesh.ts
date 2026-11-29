@@ -7,7 +7,8 @@ import { createWriterInterface, type WriterSlotHandler } from "../../../sdi/swri
 import { WRITER_COMMAND_IDS } from "../../../uiconfig/swriter/menubar/menubar-commands";
 import type { SwWrtShell } from "../wrtsh/wrtsh1";
 import { isInProtectedTable } from "../../core/crsr/trvltbl";
-import { createFrameAlignmentSlots } from "./frmsh";
+import { createFrameAlignmentSlots, createFrameWrapSlot } from "./frmsh";
+import type { WriterDialogController } from "../dialog/writer-dialog-controller";
 import type { SwFlyFrameFormat } from "../../core/layout/atrfrm";
 import { WrapTextMode } from "../../../../offapi/com/sun/star/text/WrapTextMode";
 import { RndStdIds } from "../../../../svx/inc/swframetypes";
@@ -72,16 +73,18 @@ const wrapCommands = [
 export class SwFlyCommandShell {
   private readonly commandShell: SfxShell;
 
-  /** Creates one selected-object dispatch interface. @param shell - Original Writer editing shell. @param popup - Native popup resource. @returns Nothing. */
+  /** Creates one selected-object dispatch interface. @param shell - Original Writer editing shell. @param popup - Native popup resource. @param dialogs - View-owned dialog lifecycle. @returns Nothing. */
   public constructor(
     private readonly shell: SwWrtShell,
     private readonly popup: "frame" | "graphic",
+    dialogs: WriterDialogController,
   ) {
     this.commandShell = createSfxShell(
       this,
       createWriterInterface([
         ...createWriterHistorySlots(shell.GetTextShell()),
         ...createFrameAlignmentSlots(shell),
+        createFrameWrapSlot(shell, popup, dialogs),
         ...wrapCommands.map(
           /** Binds a native Wrap command. @param id - Slot command URL. @returns Native command handler. */
           (id) => ({

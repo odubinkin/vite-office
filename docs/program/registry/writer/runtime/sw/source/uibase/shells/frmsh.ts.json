@@ -17,12 +17,14 @@
       "divergenceClass": "none",
       "evidence": [
         "apps/office/src/sw/source/uibase/shells/frmsh.ts#createFrameAlignmentSlots",
-        "apps/office/src/sw/source/uibase/shells/native-frame-alignment.test.ts#writes only the selected axis"
+        "apps/office/src/sw/source/uibase/shells/native-frame-alignment.test.ts#writes only the selected axis",
+        "apps/office/src/sw/source/uibase/shells/frmsh.ts#createFrameWrapSlot"
       ],
-      "justification": "Admits and applies native selected fly alignment slots with orientation-item state, anchor-dependent labels, and frame attribute undo.",
+      "justification": "Admits and applies native selected fly alignment slots with orientation-item state, anchor-dependent labels, and frame attribute undo. Opens the original Frame or Image Wrap page and applies accepted native items to the retained fly.",
       "knownViolations": [],
       "localSymbols": [
-        "createFrameAlignmentSlots"
+        "createFrameAlignmentSlots",
+        "createFrameWrapSlot"
       ],
       "sourceResponsibility": "unverified",
       "upstreamFile": "sw/source/uibase/shells/frmsh.cxx",

@@ -1,0 +1,31 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "status": "local-only",
+    "localPath": "apps/office/src/sw/browser/presentation/WriterFrameWrapDialog.tsx",
+    "rationale": "Renders the selected-frame Wrap page with browser dialog, radio, checkbox and metric controls backed by native item exchange.",
+    "responsibilities": [
+      "Renders the selected-frame Wrap page with browser dialog, radio, checkbox and metric controls backed by native item exchange.",
+      "Preserves the Settings, Spacing and Options order and native Frame or Image dialog title."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Renders the selected-frame Wrap page with browser dialog, radio, checkbox and metric controls backed by native item exchange."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterFrameWrapDialog.tsx",
+          "marker": "WriterFrameWrapDialog"
+        },
+        {
+          "path": "apps/office/e2e/writer-navigator.spec.ts",
+          "marker": "opens the native Wrap page from Format"
+        }
+      ],
+      "upstream": []
+    }
+  }
+}

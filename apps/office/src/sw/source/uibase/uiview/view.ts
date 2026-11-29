@@ -134,8 +134,8 @@ export class SwView {
     );
     this.viewCommandShell = new SwViewCommandShell(this);
     this.tableShell = new SwTableShell(this.wrtShell);
-    this.frameShell = new SwFlyCommandShell(this.wrtShell, "frame");
-    this.graphicShell = new SwFlyCommandShell(this.wrtShell, "graphic");
+    this.frameShell = new SwFlyCommandShell(this.wrtShell, "frame", this.dialogController);
+    this.graphicShell = new SwFlyCommandShell(this.wrtShell, "graphic", this.dialogController);
     this.wrtShellSubscription = this.wrtShell.Subscribe(
       /** Converts typed Writer hints into dispatcher dependency invalidation. @param hint - Typed Writer hint. @returns Nothing. */ (
         hint,

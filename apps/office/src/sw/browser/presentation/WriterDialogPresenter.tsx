@@ -13,6 +13,7 @@ import type { FieldUnit } from "../../../tools/inc/fldunit";
 import { WriterHyperlinkDialog } from "./WriterHyperlinkDialog";
 import { WriterBookmarkDialog } from "./WriterBookmarkDialog";
 import { WriterInsertBreakDialog } from "./WriterInsertBreakDialog";
+import { WriterFrameWrapDialog } from "./WriterFrameWrapDialog";
 import { WriterPageStyleDialog } from "./WriterPageStyleDialog";
 
 import { WRITER_COMMAND_IDS } from "../../uiconfig/swriter/menubar/menubar-commands";
@@ -178,6 +179,27 @@ export function WriterDialogPresenter({
             /** Returns both the native query response and checkbox state. @param confirmed - Whether Yes was chosen. @param dontShowAgain - Common preference override. @returns Nothing. */
             (confirmed, dontShowAgain) => {
               controller.Complete(request.id, { confirmed, dontShowAgain });
+              focusDocument();
+            }
+          }
+        />
+      )}
+      {request?.request.kind !== "frame-wrap" ? null : (
+        <WriterFrameWrapDialog
+          key={request.id}
+          input={request.request.input}
+          unit={unit}
+          onCancel={
+            /** Cancels the requested Wrap page. @returns Nothing. */
+            () => {
+              controller.Cancel(request.id);
+              focusDocument();
+            }
+          }
+          onSubmit={
+            /** Transfers accepted native Wrap items to the shell. @param attributes - Native output items. @returns Nothing. */
+            (attributes) => {
+              if (!controller.Complete(request.id, { attributes })) attributes.Dispose();
               focusDocument();
             }
           }

@@ -6,7 +6,8 @@
     "status": "mapped",
     "localPath": "apps/office/src/sw/source/uibase/shells/frmsh.ts",
     "localSymbols": [
-      "createFrameAlignmentSlots"
+      "createFrameAlignmentSlots",
+      "createFrameWrapSlot"
     ],
     "upstreamPath": "sw/source/uibase/shells/frmsh.cxx",
     "upstreamSymbols": [
@@ -14,7 +15,8 @@
       "SwFrameShell::GetState"
     ],
     "preservedResponsibilities": [
-      "Admits and applies native selected fly alignment slots with orientation-item state, anchor-dependent labels, and frame attribute undo."
+      "Admits and applies native selected fly alignment slots with orientation-item state, anchor-dependent labels, and frame attribute undo.",
+      "Opens the original Frame or Image Wrap page and applies accepted native items to the retained fly."
     ],
     "omittedResponsibilities": [
       "Other FrameShell commands, Writer/Web HTML mode, embedded Math position restrictions, and native physical vertical-writing layout."
@@ -28,6 +30,10 @@
         {
           "path": "apps/office/src/sw/source/uibase/shells/native-frame-alignment.test.ts",
           "marker": "writes only the selected axis"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/shells/frmsh.ts",
+          "marker": "createFrameWrapSlot"
         }
       ],
       "upstream": [
@@ -42,6 +48,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/uibase/frmdlg/frmmgr.cxx",
           "marker": "SwFlyFrameAttrMgr::SetVertOrientation"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/shells/grfsh.cxx",
+          "marker": "FN_DRAW_WRAP_DLG"
         }
       ]
     }
