@@ -17,6 +17,7 @@ import type { XFillStyleItem } from "../../../svx/inc/xfillit0";
 import type { XFillColorItem } from "../../../svx/inc/xflclit";
 import type { XFillTransparenceItem } from "../../../svx/inc/xfltrit";
 import { SwFormatPageDesc } from "../../source/core/attr/fmtpdsc";
+import { formatPageBodyGeometry } from "../../source/core/layout/pagedesc";
 import { readOdtDocument } from "../../source/filter/xml/swxml";
 import { writeOdtDocument } from "../../source/filter/xml/wrtxml";
 import { WRITER_COMMAND_IDS } from "../../uiconfig/swriter/menubar/menubar-commands";
@@ -61,7 +62,31 @@ it("applies and reopens the active named page format and undoes geometry and fil
     const standard = doc.GetPageDesc();
     const alternate = doc.MakePageDesc("Cover Page", standard);
     shell.Insert("Cover");
-    shell.GetActiveParagraph().SetAttr(new SwFormatPageDesc(alternate.GetName()));
+    const paragraph = shell.GetActiveParagraph();
+    paragraph.SetAttr(new SwFormatPageDesc(alternate.GetName()));
+    shell.GetLayout().Format(
+      [
+        {
+          id: String(paragraph.GetIndex()),
+          lines: [{ start: 0, end: paragraph.Len(), height: 250 }],
+        },
+      ],
+      {
+        initialName: standard.GetName(),
+        descriptors: [standard, alternate].map(
+          /** Supplies both real page styles to the physical layout. @param page - Document style. @returns Layout descriptor. */
+          (page) => ({
+            value: page.GetValue(),
+            followName: page.GetFollow().GetName(),
+            useOn: page.GetUseOn(),
+            left: formatPageBodyGeometry(page, doc, page.GetLeft()),
+          }),
+        ),
+      },
+      undefined,
+      doc.GetLineNumberInfo().QueryValue(),
+    );
+    expect(shell.GetCurPageDesc()).toBe(alternate);
     const initial = alternate.GetValue();
     const result = open(session);
     expect(
