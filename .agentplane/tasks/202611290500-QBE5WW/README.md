@@ -1,10 +1,11 @@
 ---
 id: "202611290500-QBE5WW"
 title: "Connect Calc Validity rule dialog and marked-cell application"
-status: "DOING"
+result_summary: "Connected Calc Validity rule authoring, reference selection, and undoable validation attributes."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -42,11 +43,16 @@ quality_review:
   findings:
     - "The Data menu and context slot open original pages. Native literal and time conversion, selected rule binding, Undo/Redo, ODS and reference entry have passing focused evidence."
     - "CALC-900 tracks the original time wraparound ordering and retains it."
-commit: null
+commit:
+  hash: "a8e0fe583d3dbaad1a7857791d78f116315d3d22"
+  message: "🧩 QBE5WW code: connect Calc Validity rule dialog"
 comments:
   -
     author: "CODER"
     body: "Start: expose native Calc validation rule authoring through the existing selected-cell attributes."
+  -
+    author: "CODER"
+    body: "Verified: 15 focused tests in six modules and all declared static and provenance checks passed."
 events:
   -
     type: "status"
@@ -61,8 +67,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "15 one-worker tests passed in six affected modules. Office types, scoped ESLint, formatting and JSDoc, Calc inventory and provenance, file size, module boundaries and routing passed."
+  -
+    type: "status"
+    at: "2026-11-29T05:10:03.991Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 15 focused tests in six modules and all declared static and provenance checks passed."
 doc_version: 3
-doc_updated_at: "2026-11-29T05:08:55.823Z"
+doc_updated_at: "2026-11-29T05:10:03.992Z"
 doc_updated_by: "CODER"
 description: "Expose native Validity and Current Validation commands, original Criteria, Input Help and Error Alert pages, range picking, document-owned rule definitions, and native undoable application on the marked cells. Keep entry alert execution in its distinct input-handler scope."
 sections:
