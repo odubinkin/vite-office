@@ -249,6 +249,7 @@ export interface Sheet {
   readonly optimalMinRowHeight?: number;
   readonly cells: Cell[];
   readonly notes?: readonly CalcCellNoteRecord[];
+  readonly invalidCells?: readonly (readonly [column: number, row: number])[];
   readonly patterns: Pattern[];
   readonly merges?: [firstColumn: number, firstRow: number, lastColumn: number, lastRow: number][];
   readonly columns: [first: number, last: number, width: number, hidden: boolean][];
@@ -823,6 +824,15 @@ function* decodeSteps(record: CalcDocumentRecord): Generator<void, ScDocument> {
         table.SetRepeatColRange(decodeRange(sheet.repeatColumns, document, "print range"));
       if (sheet.repeatRows)
         table.SetRepeatRowRange(decodeRange(sheet.repeatRows, document, "print range"));
+      for (const [column, row] of sheet.invalidCells ?? []) {
+        if (
+          !Number.isInteger(column) ||
+          !Number.isInteger(row) ||
+          !document.ValidColRow(column, row)
+        )
+          throw new Error("Invalid Calc Detective anchor.");
+        table.drawPage.InsertValidationCircle(column, row);
+      }
       for (const note of sheet.notes ?? []) {
         decodeCalcCellNote(importer, tab, note);
         yield;

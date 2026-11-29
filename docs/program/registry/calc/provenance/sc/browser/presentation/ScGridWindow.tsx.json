@@ -39,7 +39,8 @@
       "Paints the native conditional icon alongside the data bar and suppresses the cell paint text when either result requests it.",
       "Paints the view-owned syntax colors, protected-cell backgrounds and anchored formula markers with native browser hover hints.",
       "Paints comment markers, temporary hints and shown captions for notes owned by the Calc document.",
-      "Projects active-cell validation against the visible pane geometry."
+      "Projects active-cell validation against the visible pane geometry.",
+      "Projects visible validation circles through merged and ordinary cell geometry."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -118,6 +119,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-validation.test.tsx",
           "marker": "shows active-cell validation help and enters a sorted validation-list choice through Calc history"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-detective.test.tsx",
+          "marker": "marks invalid cells on the active sheet and clears a corrected formula circle"
         }
       ],
       "upstream": [

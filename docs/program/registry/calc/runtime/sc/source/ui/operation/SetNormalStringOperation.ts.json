@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "cell-input",
     "capabilityIds": [
-      "CAP-a401bbe6-79f1-4730-855e-4be7ebf6e3ed"
+      "CAP-a401bbe6-79f1-4730-855e-4be7ebf6e3ed",
+      "CAP-57bdccc6-f201-4d90-bbc8-38f8f6c459d7"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -18,7 +19,8 @@
       "evidence": [
         "apps/office/src/sc/source/ui/operation/SetNormalStringOperation.ts#SetNormalStringOperation",
         "apps/office/src/sc/browser/controller/calc-view-controller.test.ts",
-        "vendor/libreoffice-reference/sc/source/ui/operation/SetNormalStringOperation.cxx#SetNormalStringOperation::runImplementation"
+        "vendor/libreoffice-reference/sc/source/ui/operation/SetNormalStringOperation.cxx#SetNormalStringOperation::runImplementation",
+        "apps/office/src/sc/browser/presentation/calc-detective.test.tsx"
       ],
       "justification": "Commits a normal string after native editability checks, retains the old owned value and format presence, holds native redo input, and uses ScDocument.SetString for number-format detection.",
       "knownViolations": [],
@@ -28,7 +30,8 @@
       "sourceResponsibility": "divergent",
       "upstreamFile": "sc/source/ui/operation/SetNormalStringOperation.cxx",
       "upstreamSymbols": [
-        "SetNormalStringOperation::runImplementation"
+        "SetNormalStringOperation::runImplementation",
+        "DeleteCirclesAt"
       ]
     }
   }

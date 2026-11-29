@@ -11,7 +11,7 @@ import { FormulaError } from "../../../../formula/inc/errorcodes";
 import { OpCode } from "../../../../formula/inc/opcode";
 import { text, unicode } from "../../../../i18nlangtag/source/isolang/isolang.tables";
 import { ScAddress, ScRange } from "../../../inc/address";
-import { ScGlobal } from "../../../inc/global";
+import { CellType, ScGlobal } from "../../../inc/global";
 import { GetCollator } from "../tool/queryentry";
 import { ScCellValue, ScRefCellValue } from "../../../inc/cellvalue";
 import { CalculateValidationFormula } from "./simpleformulacalc";
@@ -108,8 +108,9 @@ export class ScValidationData extends ScConditionEntry {
     );
   }
 
-  /** Checks input against the active validation mode in the format and reference origin of its target. @param input - Original edited text. @param pos - Editing cell. @returns Whether the rule admits the value. */
-  public IsDataValid(input: OUStringConstReference, pos: ScAddress): boolean {
+  /** Checks source text or stored cell content through the native validation modes. @param input - Text or stored cell. @param pos - Validation position. @returns Admission. */
+  public IsDataValid(input: OUStringConstReference | ScRefCellValue, pos: ScAddress): boolean {
+    if (input instanceof ScRefCellValue) return this.IsStoredDataValid(input, pos);
     if (this.dataMode === ScValidationMode.Any) return true;
     const source = text(input);
     if (!source) return this.IsIgnoreBlank();
@@ -127,7 +128,52 @@ export class ScValidationData extends ScConditionEntry {
       value = formatter.IsNumberFormat(input, format, numeric) ? numeric[0] : source;
     }
 
+    return this.CheckValue(value, pos, format[0], true);
+  }
+
+  /** Reads stored values independently of whether an interactive error alert is enabled. @param cell - Borrowed cell. @param pos - Validation position. @returns Admission. */
+  private IsStoredDataValid(cell: ScRefCellValue, pos: ScAddress): boolean {
+    if (this.dataMode === ScValidationMode.Custom) return this.IsCellValid(cell, pos);
+    switch (cell.getType()) {
+      case CellType.CELLTYPE_NONE:
+        return this.IsIgnoreBlank();
+      case CellType.CELLTYPE_VALUE:
+        return this.CheckValue(
+          cell.getDouble(),
+          pos,
+          this.mrDoc.GetNumberFormat(...pos.GetVars()),
+          false,
+        );
+      case CellType.CELLTYPE_FORMULA: {
+        const formula = cell.getFormula();
+        if (!formula) return this.IsIgnoreBlank();
+        const value = formula.IsValue()
+          ? formula.GetValue()
+          : text(formula.GetString().getString());
+        return this.CheckValue(value, pos, this.mrDoc.GetNumberFormat(...pos.GetVars()), false);
+      }
+      default: {
+        const value = ScCellFormat.GetInputString(cell, 0, null, this.mrDoc);
+        try {
+          return this.CheckValue(text(value), pos, 0, false);
+        } finally {
+          value.dispose();
+        }
+      }
+    }
+  }
+
+  /** Applies the original mode-specific validity rules to a scalar. @param value - Current or candidate value. @param pos - Validation position. @param format - Numeric input format. @param interactive - Whether a custom candidate must be installed. @returns Admission. */
+  private CheckValue(
+    value: number | string,
+    pos: ScAddress,
+    format: number,
+    interactive: boolean,
+  ): boolean {
+    const formatter = this.mrDoc.GetFormatTable();
     switch (this.dataMode) {
+      case ScValidationMode.Any:
+        return true;
       case ScValidationMode.Whole:
         if (typeof value !== "number" || !approxEqual(value, Math.floor(value + 0.5))) return false;
         return this.IsCellValid(new ScRefCellValue(value), pos);
@@ -137,7 +183,7 @@ export class ScValidationData extends ScConditionEntry {
         return typeof value === "number" && this.IsCellValid(new ScRefCellValue(value), pos);
       case ScValidationMode.TextLength: {
         const display =
-          typeof value === "number" ? formatter.GetInputLineString(value, format[0]) : null;
+          typeof value === "number" ? formatter.GetInputLineString(value, format) : null;
         try {
           const length = typeof value === "string" ? value.length : (display?.getLength() ?? 0);
           return this.IsCellValid(new ScRefCellValue(length), pos);
@@ -148,7 +194,7 @@ export class ScValidationData extends ScConditionEntry {
       case ScValidationMode.List:
         return this.IsListValid(value, pos);
       case ScValidationMode.Custom:
-        return this.IsDataValidCustom(value, pos);
+        return interactive && this.IsDataValidCustom(value, pos);
     }
   }
 

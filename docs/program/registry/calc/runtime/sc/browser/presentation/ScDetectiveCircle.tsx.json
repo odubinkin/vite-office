@@ -1,0 +1,32 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/browser/presentation/ScDetectiveCircle.tsx",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "cell-validation",
+    "capabilityIds": [
+      "CAP-57bdccc6-f201-4d90-bbc8-38f8f6c459d7"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/browser/presentation/ScDetectiveCircle.tsx",
+        "apps/office/src/sc/browser/presentation/calc-detective.test.tsx"
+      ],
+      "justification": "Projects the anchored decorative ellipse in the painted pane using source dimensions.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScDetectiveCircle"
+      ],
+      "sourceResponsibility": "browser-owned",
+      "upstreamFile": null,
+      "upstreamSymbols": []
+    }
+  }
+}

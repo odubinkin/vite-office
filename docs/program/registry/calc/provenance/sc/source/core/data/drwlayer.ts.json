@@ -1,0 +1,44 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/data/drwlayer.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/data/drwlayer.ts",
+          "marker": "ScDrawPage"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-detective.test.tsx",
+          "marker": "retains an empty-cell drawing through the Worker, ODS and Detective undo history"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/drwlayer.cxx",
+          "marker": "ScDrawLayer::GetCellRect"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx",
+          "marker": "ScDocFunc::DetectiveMarkInvalid"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sc/source/core/data/drwlayer.cxx",
+    "upstreamSymbols": [
+      "ScDrawLayer::GetCellRect"
+    ],
+    "localSymbols": [
+      "ScDrawPage"
+    ],
+    "preservedResponsibilities": [
+      "Retains the represented sheet drawing page objects and original cell anchoring."
+    ],
+    "omittedResponsibilities": [
+      "Full Sdr drawing and precedent or dependent trace services."
+    ]
+  }
+}

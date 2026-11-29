@@ -10,10 +10,12 @@
       "SetNormalStringOperation"
     ],
     "upstreamSymbols": [
-      "SetNormalStringOperation::runImplementation"
+      "SetNormalStringOperation::runImplementation",
+      "DeleteCirclesAt"
     ],
     "preservedResponsibilities": [
-      "Commits a normal string after native editability checks, retains the old owned value and format presence, holds native redo input, and uses ScDocument.SetString for number-format detection."
+      "Commits a normal string after native editability checks, retains the old owned value and format presence, holds native redo input, and uses ScDocument.SetString for number-format detection.",
+      "Removes an obsolete validation circle on normal cell writes."
     ],
     "omittedResponsibilities": [
       "The represented default sheet and recording profile uses the existing browser presentation for invalidation. Rich-text and matrix owner paths, validation circles, alternate sheet views, and spill synchronization are outside this slice."
@@ -27,12 +29,20 @@
         {
           "path": "apps/office/src/sc/browser/controller/calc-view-controller.test.ts",
           "marker": "groups native numeric input"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-detective.test.tsx",
+          "marker": "marks invalid cells on the active sheet and clears a corrected formula circle"
         }
       ],
       "upstream": [
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/operation/SetNormalStringOperation.cxx",
           "marker": "SetNormalStringOperation::runImplementation"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/operation/SetNormalStringOperation.cxx",
+          "marker": "DeleteCirclesAt"
         }
       ]
     }

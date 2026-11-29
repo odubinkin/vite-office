@@ -10,7 +10,8 @@
       "ScValidationData",
       "EqualEntries",
       "FillSelectionList",
-      "IsDataValid"
+      "IsDataValid",
+      "IsStoredDataValid"
     ],
     "upstreamSymbols": [
       "ScValidationData::ScValidationData",
@@ -21,7 +22,8 @@
     "preservedResponsibilities": [
       "Owns native validation conditions, modes, list visibility and saved input and error messages.",
       "Collects typed literals and matrix results in their original cell reference frame.",
-      "Checks typed text, numeric and formula candidates with the native validation and number-format owners."
+      "Checks typed text, numeric and formula candidates with the native validation and number-format owners.",
+      "Checks stored cells independently of interactive alerts."
     ],
     "omittedResponsibilities": [
       "The represented list path evaluates literals and formulas. Arbitrary input admission and macro invocation are outside this slice."
@@ -51,6 +53,14 @@
         {
           "path": "apps/office/src/sc/source/core/data/validation-input.test.ts",
           "marker": "accepts a numeric formula result and keeps custom validation candidate storage temporary"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/validat.ts",
+          "marker": "IsStoredDataValid"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/detfunc.test.ts",
+          "marker": "counts covered and empty invalid cells toward the native Detective limit without allocating columns"
         }
       ],
       "upstream": [

@@ -120,6 +120,7 @@ export interface CalcViewCommandTarget {
   GetViewShell(): ScTabViewShell;
   SyncSheetView(): void;
   Commit(): boolean;
+  ReportDetectiveOverflow(): void;
   GetCellStyleState(): SfxSlotState;
   GetNumFormatState(slot: number): SfxSlotState;
   ExecuteNumFormat(request: SfxRequest): boolean;
@@ -228,6 +229,29 @@ export function createCalcViewSlots(): SfxSlotDefinition<CalcViewCommandTarget>[
       execute: (target) => {
         const validation = TestHintWindow(target.viewData);
         if (validation) target.GetViewShell().dataSelect.Open(target.viewData, validation.pos);
+      },
+    },
+    {
+      commandUrl: ".uno:ShowInvalid",
+      slotId: 26482,
+      label: "Mark Invalid Data",
+      /** Scans the actual active sheet for invalid cells. @param target - Active view. @param request - Native slot. @returns Nothing. */
+      execute: (target, request) => {
+        if (!target.Commit()) return;
+        if (target.shell.GetDocFunc().DetectiveMarkInvalid(target.viewData.CurrentTabForData()))
+          target.ReportDetectiveOverflow();
+        request.Done();
+      },
+    },
+    {
+      commandUrl: ".uno:ClearArrows",
+      slotId: 26474,
+      label: "Remove All Traces",
+      /** Clears the current sheet's Detective objects. @param target - Active view. @param request - Native slot. @returns Nothing. */
+      execute: (target, request) => {
+        if (!target.Commit()) return;
+        target.shell.GetDocFunc().DetectiveDelAll(target.viewData.CurrentTabForData());
+        request.Done();
       },
     },
     ...createCalcNumberFormatSlots(),

@@ -10,6 +10,8 @@ import {
 } from "../../core/data/document10.rangenames";
 import type { ScRangeName } from "../../core/tool/rangenam";
 import { SfxUndoAction } from "../../../../svl/source/undo/undo";
+import type { ScTable } from "../../../inc/table";
+import type { ScValidationCircle } from "../../core/data/drwlayer";
 import type { ScPostIt } from "../../../inc/postit";
 import type { ScDocShell } from "../docshell/docsh";
 import { ScAddress, ScRange } from "../../../inc/address";
@@ -383,5 +385,35 @@ export class ScUndoReplaceNote extends SfxUndoAction<ScDocShell> {
   override Dispose(): void {
     this.before?.Dispose();
     this.after?.Dispose();
+  }
+}
+
+/** Records the native drawing action for marking or clearing validation circles. */
+export class ScUndoDetective extends SfxUndoAction<ScDocShell> {
+  /** Stores the affected drawing page and the before and after circle snapshots. @param table - Owning sheet. @param before - Previous drawing objects. @param after - Replacement objects. @param marking - Whether this command marked invalid data. @returns Undo action. */
+  constructor(
+    private readonly table: ScTable,
+    private readonly before: readonly ScValidationCircle[],
+    private readonly after: readonly ScValidationCircle[],
+    private readonly marking: boolean,
+  ) {
+    super();
+  }
+
+  /** Restores the old sheet drawings. @returns Nothing. */
+  override UndoWithContext(): void {
+    this.table.drawPage.SetValidationCircles(this.before);
+    this.table.SetStreamValid(false);
+  }
+
+  /** Replays the original drawing action. @returns Nothing. */
+  override RedoWithContext(): void {
+    this.table.drawPage.SetValidationCircles(this.after);
+    this.table.SetStreamValid(false);
+  }
+
+  /** Supplies the original action caption. @returns Undo comment. */
+  override GetComment(): string {
+    return this.marking ? "Mark invalid data" : "Remove all Traces";
   }
 }

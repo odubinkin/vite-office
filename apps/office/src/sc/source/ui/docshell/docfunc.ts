@@ -20,7 +20,14 @@ import { text } from "../../../../i18nlangtag/source/isolang/isolang.tables";
 import { Color } from "../../../../tools/inc/color";
 import { CreateNames, type ConfirmCreateName } from "./docfunc.names";
 import type { CreateNameFlags } from "../inc/scui_def";
-import { ScUndoPageBreak, ScUndoRangeNames, ScUndoShowHideNote } from "../undo/undocell";
+import { MarkInvalid } from "../../core/tool/detfunc";
+import type { ScValidationCircle } from "../../core/data/drwlayer";
+import {
+  ScUndoDetective,
+  ScUndoPageBreak,
+  ScUndoRangeNames,
+  ScUndoShowHideNote,
+} from "../undo/undocell";
 import { ScUndoTabColor, type ScUndoTabColorInfo } from "../undo/undotab";
 import type { OUStringConstReference } from "../../../../sal/inc/rtl/ustring";
 import { ReplaceNoteTextOperation } from "../operation/ReplaceNoteTextOperation";
@@ -45,6 +52,35 @@ import { ATTR_MERGE } from "../../../inc/scitems";
 import { ScPatternAttr } from "../../../inc/patattr";
 /** Native document-function owner delegates to concrete original operation classes. */
 export class ScDocFunc {
+  /** Marks the current sheet using its native validation rules. @param tab - Sheet. @returns Whether the native cap was reached. */
+  DetectiveMarkInvalid(tab: number): boolean {
+    const result = MarkInvalid(this.shell.GetDocument(), tab);
+    this.ReplaceDetectiveCircles(tab, result.circles, true, result.count > 0);
+    return result.overflow;
+  }
+
+  /** Removes the sheet's represented Detective objects. @param tab - Sheet. @returns Nothing. */
+  DetectiveDelAll(tab: number): void {
+    this.ReplaceDetectiveCircles(tab, [], false);
+  }
+
+  /** Records the internal drawing group against the sheet owner. @param tab - Sheet. @param after - Replacements. @param marking - Mark operation or removal. @param counted - Whether the scan counted an invalid cell. @returns Nothing. */
+  private ReplaceDetectiveCircles(
+    tab: number,
+    after: readonly ScValidationCircle[],
+    marking: boolean,
+    counted = false,
+  ): void {
+    const table = this.shell.GetDocument().FetchTable(tab);
+    if (!table) return;
+    const before = table.drawPage.GetValidationCircles();
+    if (!before.length && !after.length && !counted) return;
+    table.drawPage.SetValidationCircles(after);
+    this.shell.GetUndoManager().AddUndoAction(new ScUndoDetective(table, before, after, marking));
+    table.SetStreamValid(false);
+    this.shell.SetDocumentModified();
+  }
+
   /** Borrows the actual shell. @param shell - Document owner. @returns Function owner. */
   constructor(private readonly shell: ScDocShell) {}
 

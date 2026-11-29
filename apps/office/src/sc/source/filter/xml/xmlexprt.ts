@@ -1,4 +1,5 @@
 /** @fileoverview Scalar ScXMLExport content path over actual row-major document cells and native ODFF serialization. */
+import { WriteDetective } from "./XMLDetectiveContext";
 import type { ScAreaLink } from "../../ui/docshell/arealink";
 import { convertDaysToDuration } from "../../../../sax/source/tools/converter.duration";
 import { GetSheetLinkByName } from "../../ui/unoobj/linkuno";
@@ -511,7 +512,8 @@ export class ScXMLExport {
               const area = iterator.areaLink;
               const note = iterator.note;
               const address = new ScAddress(column, currentRow, tab);
-              const combine = area && !note && (range.covered || !range.merge.IsMerged());
+              const combine =
+                area && !note && !iterator.invalid && (range.covered || !range.merge.IsMerged());
               const first =
                 combine && iterator.cell ? new ScRefCellValue(iterator.cell) : iterator.cell;
               let count = 1;
@@ -522,6 +524,7 @@ export class ScXMLExport {
                   col[0] === column + count &&
                   col[0] <= range.last &&
                   !iterator.note &&
+                  !iterator.invalid &&
                   this.IsAreaLinkCellEqual(
                     area,
                     iterator.areaLink,
@@ -764,7 +767,8 @@ export class ScXMLExport {
   ): string {
     const annotation = note ? this.WriteAnnotation(note) : "";
     const area = areaLink ? this.WriteAreaLink(areaLink) : "";
-    if (!cell) return `<${element}${attribute}>${area}${annotation}</${element}>`;
+    if (!cell)
+      return `<${element}${attribute}>${area}${annotation}${this.exportDetective(address)}</${element}>`;
     const formatter = this.document.GetFormatTable();
     const key = this.document.GetPattern(address)?.GetNumberFormat(formatter) ?? 0;
     let formula = "",
@@ -843,7 +847,7 @@ export class ScXMLExport {
       const string = cell.getSharedString() as SharedStringConstReference;
       children = this.textParagraph(text(string.getString()));
     }
-    return `<${element}${attribute}${formula}${value}>${area}${annotation}${children}</${element}>`;
+    return `<${element}${attribute}${formula}${value}>${area}${annotation}${this.exportDetective(address)}${children}</${element}>`;
   }
   /** Checks the area-link branch of the native cell repeat comparison. @param first - Link at the first cell. @param next - Link at the next cell. @param firstCell - First cell value. @param nextCell - Next cell value. @param firstAddress - First cell coordinate. @param nextAddress - Next cell coordinate. @returns Whether a single ODF repeated cell can represent both. */
   private IsAreaLinkCellEqual(
@@ -898,6 +902,14 @@ export class ScXMLExport {
     const delay = link.GetRefreshDelaySeconds();
     if (delay) attributes += ` table:refresh-delay="${convertDaysToDuration(delay / 86400)}"`;
     return `<table:cell-range-source${attributes}/>`;
+  }
+
+  /** Serializes a represented internal drawing anchored at an ODF cell. @param pos - Actual position. @returns ODF Detective content. */
+  private exportDetective(pos: ScAddress): string {
+    return WriteDetective(
+      this.document.FetchTable(pos.Tab())?.drawPage.HasValidationCircle(pos.Col(), pos.Row()) ??
+        false,
+    );
   }
 
   /** Emits note metadata and caption text ahead of the cell's own text. @param note - Native note. @returns Annotation XML. */

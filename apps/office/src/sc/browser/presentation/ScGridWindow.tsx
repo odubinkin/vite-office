@@ -1,5 +1,4 @@
 /** @fileoverview Controlled browser rendering of ScGridWindow headers, visible cells and inline input; canonical cell/selection/input state stays with the view controller. */
-import type { SyntheticEvent } from "react";
 import { useWindowTracking } from "../../../vcl/browser/use-window-tracking";
 import {
   createCalcGridFrames,
@@ -38,6 +37,7 @@ import { ScViewData as NativeViewData } from "../../source/ui/inc/viewdata";
 import type { ScPatternAttr } from "../../inc/patattr";
 import {
   useLayoutEffect,
+  type SyntheticEvent,
   useRef,
   type KeyboardEvent,
   type CSSProperties,
@@ -45,16 +45,16 @@ import {
   type PointerEvent,
   type UIEvent,
 } from "react";
-import { ATTR_PROTECTION } from "../../inc/scitems";
 import { ViewOption } from "../../inc/viewopti";
 import { CellType, ScInputMode } from "../../inc/global";
 import { FontLineStyle } from "../../../tools/inc/fontenum";
 import { SvxFrameDirection as D } from "../../../editeng/inc/frmdir";
 import type { SvxFrameDirectionItem } from "../../../editeng/source/items/frmitems.direction";
-import { ATTR_BORDER, ATTR_WRITINGDIR } from "../../inc/scitems";
+import { ATTR_BORDER, ATTR_PROTECTION, ATTR_WRITINGDIR } from "../../inc/scitems";
 import { ScFormulaMark, ScNoteMark } from "./ScCellCornerMarks";
 import type { ScNoteEditor } from "../../source/ui/view/viewfun6";
 import { readFormulaHint, useScNoteOverlay } from "./ScNoteOverlay";
+import { ScDetectiveCircle } from "./ScDetectiveCircle";
 import { ScValidationOverlay } from "./ScValidationOverlay";
 import { ScCellText } from "./ScCellText";
 import { getCellTextLayout, setSyntaxColor } from "../../source/ui/view/output2";
@@ -657,6 +657,14 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                       headerHeight + top + clipTop,
                     );
                     if (comment?.caption) captions.push(comment.caption);
+                    if (table.drawPage.HasValidationCircle(position.Col(), position.Row()))
+                      captions.push(
+                        <ScDetectiveCircle
+                          key={`invalid-${cellId}`}
+                          rect={[headerWidth + left, headerHeight + top, width, height]}
+                          clip={[clipTop, clipRight, clipBottom, clipLeft]}
+                        />,
+                      );
                     if (active && !editing && !props.referenceMode)
                       captions.push(
                         <ScValidationOverlay

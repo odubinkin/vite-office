@@ -819,6 +819,7 @@ export class CalcViewController {
     this.Changed();
   }
   /** Commits actual input through the existing cell/history owners. @returns Accepted. */
+  ReportDetectiveOverflow = cellInput.ReportDetectiveOverflow;
   Commit = cellInput.Commit;
   EnterString = cellInput.EnterString;
   /** Changes transient position text. @param value - Name-box draft. @returns Nothing. */

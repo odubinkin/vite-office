@@ -8670,3 +8670,12 @@ matching, and temporary text values in custom validation. The equivalent
 plain input reaches those checks with its original text. Calc preserves
 this distinction.
 [Input formula validity conversion](../../vendor/libreoffice-reference/sc/source/core/data/validat.cxx)
+
+## CALC-902: Detective counts covered cells toward the invalid-data limit
+
+The pinned `ScDetectiveFunc::MarkInvalid` suppresses circles for overlapped
+merged cells but still increments the count for those positions. It reports
+overflow as soon as the count reaches 1,000, including when the sheet has
+exactly 1,000 invalid positions or fewer than 1,000 visible circles. Calc
+preserves the count and the original overflow condition.
+[Detective scan](../../vendor/libreoffice-reference/sc/source/core/tool/detfunc.cxx)

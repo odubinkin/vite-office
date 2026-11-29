@@ -1,4 +1,5 @@
 /** @fileoverview Browser input activation and commit through the native Calc view function. */
+import { ScValidErrorStyle } from "../../source/core/data/validat";
 import type { ScAddress } from "../../inc/address";
 import type { CalcViewController } from "./calc-view-controller";
 import { ScInputMode } from "../../inc/global";
@@ -106,4 +107,16 @@ export function EnterString(this: CalcViewController, value: string, dontCommit 
     this["Changed"]();
     return false;
   }
+}
+
+/** Presents native Detective overflow using the current worksheet message controller. @param this - Active controller. @returns Nothing. */
+export function ReportDetectiveOverflow(this: CalcViewController): void {
+  const dialogs = this.inputHandler.validityAlerts;
+  if (dialogs.GetSnapshot()) return;
+  void dialogs.Request({
+    style: ScValidErrorStyle.Info,
+    title: "Calc",
+    message:
+      "The maximum number of invalid cells has been exceeded.\nNot all invalid cells have been marked.",
+  });
 }

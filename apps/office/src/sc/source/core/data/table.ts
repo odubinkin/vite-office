@@ -1,4 +1,5 @@
 /** @fileoverview ScTable scalar/local-reference,cell-attribute and standard row-height operations over lazy contiguous columns. Device layout and full sheet services remain unported. */
+import { ScDrawPage } from "./drwlayer";
 import { ScLinkMode, ScScenarioFlags } from "../../../inc/global";
 import type { NoteEntry, ScPostIt } from "../../../inc/postit";
 import type { ScDBData } from "../../../inc/dbdata";
@@ -68,6 +69,7 @@ import * as table7 from "./table7";
 type ColumnDataApply = (column: ScColumnData, first: number, last: number) => void;
 /** Sheet owner for the supported scalar document operations. */
 export class ScTable {
+  readonly drawPage = new ScDrawPage();
   private bScenario = false;
   private bActiveScenario = false;
   private aScenarioColor = new Color(COL_LIGHTGRAY.toUInt32());

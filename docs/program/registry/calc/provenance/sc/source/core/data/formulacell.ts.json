@@ -13,7 +13,8 @@
       "GetResult",
       "IsValueNoError",
       "IsValueNoErrorConst",
-      "SetErrCode"
+      "SetErrCode",
+      "Interpret"
     ],
     "upstreamSymbols": [
       "ScFormulaCell::ScFormulaCell",
@@ -51,7 +52,8 @@
       "J0Z0KF native import-transfer checkpoint adds all4setFormulaCell overload paths over actual typed stores: numeric/string caches, owned token arrays and raw cells. Every non-null formula uses real document link inspection; raw overwrite unshares the actual old formula group, preserving the distinct source/token path. Rejected owned arrays release locally while raw cells remain caller-owned; release precedes the storage call. Numeric/string-only fillDown uses native cached column reads and existing vector/mdds range storage, preserving empty string, signed zero and error NaN bits. Raw append/count and direct origin-date options setup retain source editing/formatter boundaries. Actual formula defaults, clean empty construction and hybrid-string forwarding use existing owners. Initial native UI grammar resolves the real document convention as in SetGrammarAndRefConvention; full symbol maps and later unspecified transitions remain unported, and unsupported conventions still reject. Native const-token copy construction, style/Latin hints, matrix/data-table/visibility/merge import, outline/compute-cache finalization, full workbook/filter/UI and physical native ABI/lifetime parity remain unverified. CALC-521 is source-only; no null graph or fake provider/allocator is used.",
       "J0Z0KF calculation-policy checkpoint: actual interpreter global ScCalcConfig lazy owner, document value construction/assignment and interpreter global-then-document merge feed original ScGlobal::ConvertStringToValue. Actual context forwards formatter recognition and null date. Literal operands and shared-string/string-formula references now convert with native policies. Production interpretation releases actual config string ownership even on exceptions. Normal-build mutation guards have no upstream release behavior; no fake debug/thread service is installed. The existing selected-line-style body moves unchanged into document.frame for file-size compliance. The original ucalc testFuncParam six-policy/five-string matrix is asserted through real compiled formula cells. Rich-edit ScEditUtil extraction, complete formatter/interpreter services, full WorkbookGlobals/model properties/filter/UI and compiled native differential parity remain unverified; historical broad confidence flags are not promoted.",
       "J0Z0KF attribute-import checkpoint: Original mutable and const IsValueNoError queries use the real result owner and code error. The const query preserves lazy interpretation: the current supported noniterative, non-table-operation scalar profile supplies the existing dirty/auto-calc/matrix condition. Iteration-cell/table-operation dirty dependencies and whole-formula parity remain unported. The importer invokes only the const query.",
-      "Original tokenless error ownership sets the code and result error. Original multiline classification comes from the cached formula result."
+      "Original tokenless error ownership sets the code and result error. Original multiline classification comes from the cached formula result.",
+      "Removes obsolete validation circles when a stored formula is recomputed."
     ],
     "omittedResponsibilities": [
       "All services outside the explicitly represented numeric formula/arithmetic subset remain unsupported; no broad parity claim.",
@@ -146,6 +148,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-cell-clipboard.test.tsx",
           "marker": "ports CalcPasteOnly"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/formulacell.ts",
+          "marker": "Interpret"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-detective.test.tsx",
+          "marker": "marks invalid cells on the active sheet and clears a corrected formula circle"
         }
       ],
       "upstream": [
@@ -196,6 +206,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/formulacell.cxx",
           "marker": "ScFormulaCell::SetErrCode"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/output.cxx",
+          "marker": "DeleteCirclesAt"
         }
       ]
     }

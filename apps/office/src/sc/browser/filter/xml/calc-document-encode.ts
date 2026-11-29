@@ -177,6 +177,7 @@ export function* encodeSteps(document: ScDocument): Generator<void, CalcDocument
     const noteEntries: NoteEntry[] = [];
     document.GetAllNoteEntries(tab, noteEntries);
     const notes: CalcCellNoteRecord[] = [];
+    const invalidCells = table.drawPage.GetValidationCircles();
     const scenario = table.IsScenario() ? table.GetScenarioData() : undefined;
     const sheet: Sheet = {
       ...(scenario
@@ -224,6 +225,14 @@ export function* encodeSteps(document: ScDocument): Generator<void, CalcDocument
       optimalMinRowHeight: table.GetOptimalMinRowHeight(),
       cells: [],
       ...(noteEntries.length ? { notes } : {}),
+      ...(invalidCells.length
+        ? {
+            invalidCells: invalidCells.map(
+              /** Retains the native cell anchors in the Worker sheet. @param circle - Draw object. @returns Anchor. */
+              ({ column, row }) => [column, row] as const,
+            ),
+          }
+        : {}),
       patterns: [],
       merges,
       columns: [],

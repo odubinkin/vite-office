@@ -1,4 +1,5 @@
 /** @fileoverview Scalar/local-reference formula cells with native shared-code ownership, reference subscriptions and logical tracking. Iterative cycles and localized formatting remain unsupported. */
+import { DeleteValidCircleAt } from "../tool/detfunc";
 import {
   SvtListener,
   type SvtDyingHint,
@@ -641,6 +642,8 @@ export class ScFormulaCell extends SvtListener<SfxHint> {
         }
       }
       this.bDirty = false;
+      if (this.rDocument.GetFormulaCell(this.aPos) === this)
+        DeleteValidCircleAt(this.rDocument, this.aPos);
       this.pCode.ClearRecalcModeMustAfterImport();
       if (!this.pCode.IsRecalcModeAlways()) this.rDocument.RemoveFromFormulaTree(this);
       return true;

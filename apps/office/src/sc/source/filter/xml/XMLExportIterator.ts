@@ -1,5 +1,6 @@
 /** @fileoverview Calc ODS row-major merge of native cells, notes and external areas. */
 import { MAXCOL, MAXROW } from "../../../inc/address";
+import type { ScValidationCircle } from "../../core/data/drwlayer";
 import type { ScRefCellValue } from "../../../inc/cellvalue";
 import { ScHorizontalCellIterator } from "../../../inc/dociter";
 import type { ScDocument } from "../../../inc/document";
@@ -46,6 +47,9 @@ function cellOrder(col: number, row: number): number {
 /** Represented cell, annotation and area-link streams of the native nonempty XML iterator. */
 export class ScMyNotEmptyCellsIterator {
   private readonly iterator: ScHorizontalCellIterator;
+  private readonly circles: ScValidationCircle[];
+  private nextCircle = 0;
+  invalid = false;
   private readonly notes: NoteEntry[] = [];
   private readonly col: [number] = [0];
   private readonly row: [number] = [0];
@@ -63,6 +67,10 @@ export class ScMyNotEmptyCellsIterator {
     tab: number,
     private readonly areaLinks: readonly ScAreaLink[] = [],
   ) {
+    this.circles = [...(document.FetchTable(tab)?.drawPage.GetValidationCircles() ?? [])].sort(
+      /** Orders validation circles along with the original cell streams. @param a - First circle. @param b - Second circle. @returns Row-major ordering. */
+      (a, b) => cellOrder(a.column, a.row) - cellOrder(b.column, b.row),
+    );
     document.GetAllNoteEntries(tab, this.notes);
     this.notes.sort(
       /** Orders note positions for the XML sheet traversal. @param left - Left entry. @param right - Right entry. @returns Row-major ordering. */
@@ -81,7 +89,9 @@ export class ScMyNotEmptyCellsIterator {
     const cellPosition = this.nextCell ? cellOrder(this.col[0], this.row[0]) : Infinity;
     const notePosition = entry ? cellOrder(entry.maPos.Col(), entry.maPos.Row()) : Infinity;
     const areaPosition = anchor ? cellOrder(anchor.Col(), anchor.Row()) : Infinity;
-    const first = Math.min(cellPosition, notePosition, areaPosition);
+    const marker = this.circles[this.nextCircle];
+    const circlePosition = marker ? cellOrder(marker.column, marker.row) : Infinity;
+    const first = Math.min(cellPosition, notePosition, areaPosition, circlePosition);
     if (first === Infinity) return false;
     this.advanceCell = first === cellPosition;
     this.cell = this.advanceCell ? this.nextCell : null;
@@ -89,6 +99,8 @@ export class ScMyNotEmptyCellsIterator {
     this.areaLink = first === areaPosition && link ? link : null;
     row[0] = Math.floor(first / (MAXCOL + 1));
     col[0] = first % (MAXCOL + 1);
+    this.invalid = first === circlePosition;
+    if (this.invalid) this.nextCircle++;
     if (this.note) this.nextNote++;
     if (this.areaLink && anchor) {
       do this.nextAreaLink++;

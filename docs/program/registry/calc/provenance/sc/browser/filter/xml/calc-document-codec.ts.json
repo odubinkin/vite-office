@@ -88,6 +88,10 @@
         {
           "path": "apps/office/src/sc/source/filter/xml/ods-formula-grammar.test.ts",
           "marker": "tdf37341"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-detective.test.tsx",
+          "marker": "retains an empty-cell drawing through the Worker, ODS and Detective undo history"
         }
       ]
     },
@@ -115,7 +119,8 @@
       "Transfers optional note threads and native persons while admitting earlier version-one snapshots.",
       "Keeps the database range query and ownership state in compatible Worker records.",
       "Restores database names before formula tokens compile and applies autofilter flags after cell patterns.",
-      "The Worker keeps the original storage grammar while serializing the existing formula-token projection as OpenFormula."
+      "The Worker keeps the original storage grammar while serializing the existing formula-token projection as OpenFormula.",
+      "Restores validated Detective anchors on the correct transferred sheet drawing page."
     ],
     "stackDivergence": {
       "kind": "local-infrastructure",

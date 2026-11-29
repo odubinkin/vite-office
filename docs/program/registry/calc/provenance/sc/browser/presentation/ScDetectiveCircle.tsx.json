@@ -1,0 +1,29 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/presentation/ScDetectiveCircle.tsx",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScDetectiveCircle.tsx",
+          "marker": "ScDetectiveCircle"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-detective.test.tsx",
+          "marker": "marks invalid cells on the active sheet and clears a corrected formula circle"
+        }
+      ]
+    },
+    "status": "local-only",
+    "rationale": "Projects the anchored decorative ellipse in the painted pane using source dimensions.",
+    "responsibilities": [
+      "Projects the anchored decorative ellipse in the painted pane using source dimensions."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Projects the anchored decorative ellipse in the painted pane using source dimensions."
+    }
+  }
+}
