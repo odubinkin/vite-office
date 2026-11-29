@@ -40,7 +40,8 @@
       "Paints the view-owned syntax colors, protected-cell backgrounds and anchored formula markers with native browser hover hints.",
       "Paints comment markers, temporary hints and shown captions for notes owned by the Calc document.",
       "Projects active-cell validation against the visible pane geometry.",
-      "Projects visible validation circles through merged and ordinary cell geometry."
+      "Projects visible validation circles through merged and ordinary cell geometry.",
+      "Draws native arrows separately under each visible pane clip."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -123,6 +124,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-detective.test.tsx",
           "marker": "marks invalid cells on the active sheet and clears a corrected formula circle"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-detective-traces.test.tsx",
+          "marker": "adds and removes one drawn precedent or dependent level at a time with undo"
         }
       ],
       "upstream": [

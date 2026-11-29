@@ -1,0 +1,32 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/browser/presentation/ScDetectiveArrows.tsx",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "detective",
+    "capabilityIds": [
+      "CAP-5ea6a577-35c1-44b0-a754-ecf52a03abce"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/browser/presentation/ScDetectiveArrows.tsx",
+        "apps/office/src/sc/browser/presentation/calc-detective-traces.test.tsx"
+      ],
+      "justification": "Projects original dependency arrows, edge markers and range frames in each physical pane.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScDetectiveArrows"
+      ],
+      "sourceResponsibility": "browser-owned",
+      "upstreamFile": null,
+      "upstreamSymbols": []
+    }
+  }
+}

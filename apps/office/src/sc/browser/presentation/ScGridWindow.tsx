@@ -25,6 +25,7 @@ import type { ScTable } from "../../inc/table";
 import {
   CALC_SPLIT_HANDLE_SIZE,
   calcGridInsets,
+  columnLabel,
   cellInsets,
   firstVisible,
   getMergedCellRange,
@@ -54,6 +55,7 @@ import { ATTR_BORDER, ATTR_PROTECTION, ATTR_WRITINGDIR } from "../../inc/scitems
 import { ScFormulaMark, ScNoteMark } from "./ScCellCornerMarks";
 import type { ScNoteEditor } from "../../source/ui/view/viewfun6";
 import { readFormulaHint, useScNoteOverlay } from "./ScNoteOverlay";
+import { ScDetectiveArrows } from "./ScDetectiveArrows";
 import { ScDetectiveCircle } from "./ScDetectiveCircle";
 import { ScValidationOverlay } from "./ScValidationOverlay";
 import { ScCellText } from "./ScCellText";
@@ -104,13 +106,6 @@ export interface ScGridWindowProps {
   readonly onInputCommand?: (event: SyntheticEvent<HTMLInputElement>) => void;
   readonly onInputSelection?: (start: number, end: number, text: string) => void;
   readonly onInputKeyDown: (event: KeyboardEvent<HTMLInputElement>) => void;
-}
-/** Emits the native A1 column header alphabet without locale-dependent case or numeric coercion. @param column - Valid zero-based column. @returns Column label. */
-function columnLabel(column: number): string {
-  let label = "";
-  for (let value = column + 1; value > 0; value = Math.floor((value - 1) / 26))
-    label = String.fromCharCode(65 + ((value - 1) % 26)) + label;
-  return label;
 }
 /** Paints a bounded window of actual view-owned cells and emits platform input intents. @param props - Read-only view and controller bindings. @returns Accessible Calc grid. */
 export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
@@ -856,6 +851,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
           )}
         </div>
       </div>
+      <ScDetectiveArrows table={table} axes={[xAxis, yAxis]} inset={[headerWidth, headerHeight]} />
       {captions}
       {rowGutter > 0 && rowOutline && props.onOutline && (
         <ScOutlineWindow

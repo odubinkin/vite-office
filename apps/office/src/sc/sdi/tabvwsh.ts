@@ -1,4 +1,5 @@
 /** @fileoverview Original view-option slots from scalc.sdi/tabvwsh.sdi,sc.hrc and solar.hrc;browser dispatch retains native request/state owners. */
+import { ScAddress } from "../inc/address";
 import {
   ExecuteNoteVisibility,
   ExecuteEditNote,
@@ -254,6 +255,30 @@ export function createCalcViewSlots(): SfxSlotDefinition<CalcViewCommandTarget>[
         request.Done();
       },
     },
+    ...(
+      [
+        [".uno:ShowPrecedents", 26469, "Trace Precedents", "precedents", false, ["Shift+F9"]],
+        [".uno:ClearArrowPrecedents", 26470, "Remove Precedents", "precedents", true, []],
+        [".uno:ShowDependents", 26471, "Trace Dependents", "dependents", false, ["Shift+F5"]],
+        [".uno:ClearArrowDependents", 26472, "Remove Dependents", "dependents", true, []],
+      ] as const
+    ).map<SfxSlotDefinition<CalcViewCommandTarget>>(
+      /** Binds the original four trace commands. @param slot - Native slot data. @returns View command. */
+      ([commandUrl, slotId, label, direction, deleting, shortcuts]) => ({
+        commandUrl,
+        slotId,
+        label,
+        shortcuts,
+        /** Applies the corresponding trace level at the original cursor. @param target - View. @param request - Native slot. @returns Nothing. */
+        execute: (target, request) => {
+          if (!target.Commit()) return;
+          const data = target.viewData;
+          const position = new ScAddress(data.GetCurX(), data.GetCurY(), data.CurrentTabForData());
+          target.shell.GetDocFunc().DetectiveTrace(position, direction, deleting);
+          request.Done();
+        },
+      }),
+    ),
     ...createCalcNumberFormatSlots(),
     {
       commandUrl: ".uno:StyleApply",

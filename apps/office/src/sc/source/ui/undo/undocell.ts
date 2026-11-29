@@ -11,7 +11,7 @@ import {
 import type { ScRangeName } from "../../core/tool/rangenam";
 import { SfxUndoAction } from "../../../../svl/source/undo/undo";
 import type { ScTable } from "../../../inc/table";
-import type { ScValidationCircle } from "../../core/data/drwlayer";
+import type { ScDetectiveSnapshot } from "../../core/data/drwlayer";
 import type { ScPostIt } from "../../../inc/postit";
 import type { ScDocShell } from "../docshell/docsh";
 import { ScAddress, ScRange } from "../../../inc/address";
@@ -388,32 +388,32 @@ export class ScUndoReplaceNote extends SfxUndoAction<ScDocShell> {
   }
 }
 
-/** Records the native drawing action for marking or clearing validation circles. */
+/** Records the native drawing action for represented Detective objects. */
 export class ScUndoDetective extends SfxUndoAction<ScDocShell> {
-  /** Stores the affected drawing page and the before and after circle snapshots. @param table - Owning sheet. @param before - Previous drawing objects. @param after - Replacement objects. @param marking - Whether this command marked invalid data. @returns Undo action. */
+  /** Stores the drawing snapshots and original history text. @param table - Sheet. @param before - Previous objects. @param after - Replacement objects. @param comment - Undo caption. @returns Undo action. */
   constructor(
     private readonly table: ScTable,
-    private readonly before: readonly ScValidationCircle[],
-    private readonly after: readonly ScValidationCircle[],
-    private readonly marking: boolean,
+    private readonly before: ScDetectiveSnapshot,
+    private readonly after: ScDetectiveSnapshot,
+    private readonly comment: string,
   ) {
     super();
   }
 
   /** Restores the old sheet drawings. @returns Nothing. */
   override UndoWithContext(): void {
-    this.table.drawPage.SetValidationCircles(this.before);
+    this.table.drawPage.RestoreDetective(this.before);
     this.table.SetStreamValid(false);
   }
 
   /** Replays the original drawing action. @returns Nothing. */
   override RedoWithContext(): void {
-    this.table.drawPage.SetValidationCircles(this.after);
+    this.table.drawPage.RestoreDetective(this.after);
     this.table.SetStreamValid(false);
   }
 
   /** Supplies the original action caption. @returns Undo comment. */
   override GetComment(): string {
-    return this.marking ? "Mark invalid data" : "Remove all Traces";
+    return this.comment;
   }
 }

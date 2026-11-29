@@ -21,7 +21,8 @@ import { Color } from "../../../../tools/inc/color";
 import { CreateNames, type ConfirmCreateName } from "./docfunc.names";
 import type { CreateNameFlags } from "../inc/scui_def";
 import { MarkInvalid } from "../../core/tool/detfunc";
-import type { ScValidationCircle } from "../../core/data/drwlayer";
+import { ScDetectiveTrace, type ScTraceDirection } from "../../core/tool/detfunc.trace";
+import type { ScDetectiveSnapshot } from "../../core/data/drwlayer";
 import {
   ScUndoDetective,
   ScUndoPageBreak,
@@ -55,28 +56,60 @@ export class ScDocFunc {
   /** Marks the current sheet using its native validation rules. @param tab - Sheet. @returns Whether the native cap was reached. */
   DetectiveMarkInvalid(tab: number): boolean {
     const result = MarkInvalid(this.shell.GetDocument(), tab);
-    this.ReplaceDetectiveCircles(tab, result.circles, true, result.count > 0);
+    this.ReplaceDetectiveObjects(
+      tab,
+      { circles: result.circles },
+      "Mark invalid data",
+      result.count > 0,
+    );
     return result.overflow;
   }
 
   /** Removes the sheet's represented Detective objects. @param tab - Sheet. @returns Nothing. */
   DetectiveDelAll(tab: number): void {
-    this.ReplaceDetectiveCircles(tab, [], false);
+    this.ReplaceDetectiveObjects(tab, { circles: [], arrows: [] }, "Remove all Traces");
   }
 
-  /** Records the internal drawing group against the sheet owner. @param tab - Sheet. @param after - Replacements. @param marking - Mark operation or removal. @param counted - Whether the scan counted an invalid cell. @returns Nothing. */
-  private ReplaceDetectiveCircles(
+  /** Shows the next dependency level or removes the deepest one. @param pos - Cursor cell. @param direction - Native trace direction. @param deleting - Whether to remove a level. @returns Nothing. */
+  DetectiveTrace(pos: ScAddress, direction: ScTraceDirection, deleting: boolean): void {
+    const trace = new ScDetectiveTrace(this.shell.GetDocument(), pos, direction, deleting);
+    const arrows = deleting ? trace.Delete() : trace.Show();
+    if (!arrows) return;
+    const precedents = direction === "precedents";
+    const label = deleting
+      ? precedents
+        ? "Remove Precedent"
+        : "Remove Dependent"
+      : precedents
+        ? "Trace Precedents"
+        : "Trace Dependents";
+    this.ReplaceDetectiveObjects(pos.Tab(), { arrows }, label);
+  }
+
+  /** Records the internal drawing group against the sheet owner. @param tab - Sheet. @param after - Replacements. @param comment - Native undo label. @param counted - Whether an overlapped cell counted toward the marking result. @returns Nothing. */
+  private ReplaceDetectiveObjects(
     tab: number,
-    after: readonly ScValidationCircle[],
-    marking: boolean,
+    after: ScDetectiveSnapshot,
+    comment: string,
     counted = false,
   ): void {
     const table = this.shell.GetDocument().FetchTable(tab);
     if (!table) return;
-    const before = table.drawPage.GetValidationCircles();
-    if (!before.length && !after.length && !counted) return;
-    table.drawPage.SetValidationCircles(after);
-    this.shell.GetUndoManager().AddUndoAction(new ScUndoDetective(table, before, after, marking));
+    const page = table.drawPage;
+    const before = {
+      ...(after.circles ? { circles: page.GetValidationCircles() } : {}),
+      ...(after.arrows ? { arrows: page.GetDetectiveArrows() } : {}),
+    };
+    if (
+      !counted &&
+      !before.circles?.length &&
+      !after.circles?.length &&
+      !before.arrows?.length &&
+      !after.arrows?.length
+    )
+      return;
+    page.RestoreDetective(after);
+    this.shell.GetUndoManager().AddUndoAction(new ScUndoDetective(table, before, after, comment));
     table.SetStreamValid(false);
     this.shell.SetDocumentModified();
   }

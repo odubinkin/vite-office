@@ -92,6 +92,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-detective.test.tsx",
           "marker": "retains an empty-cell drawing through the Worker, ODS and Detective undo history"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-detective-traces.test.tsx",
+          "marker": "round-trips cross-sheet arrows and range frames across Worker and ODS"
         }
       ]
     },
@@ -120,7 +124,8 @@
       "Keeps the database range query and ownership state in compatible Worker records.",
       "Restores database names before formula tokens compile and applies autofilter flags after cell patterns.",
       "The Worker keeps the original storage grammar while serializing the existing formula-token projection as OpenFormula.",
-      "Restores validated Detective anchors on the correct transferred sheet drawing page."
+      "Restores validated Detective anchors on the correct transferred sheet drawing page.",
+      "Restores validated native arrow pairs on their owning sheets."
     ],
     "stackDivergence": {
       "kind": "local-infrastructure",

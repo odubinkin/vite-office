@@ -67,8 +67,14 @@ export class ScMyNotEmptyCellsIterator {
     tab: number,
     private readonly areaLinks: readonly ScAreaLink[] = [],
   ) {
-    this.circles = [...(document.FetchTable(tab)?.drawPage.GetValidationCircles() ?? [])].sort(
-      /** Orders validation circles along with the original cell streams. @param a - First circle. @param b - Second circle. @returns Row-major ordering. */
+    const page = document.FetchTable(tab)?.drawPage;
+    this.circles = [...(page?.GetValidationCircles() ?? [])];
+    for (const arrow of page?.GetDetectiveArrows() ?? []) {
+      const anchor = arrow.destination ?? arrow.source;
+      if (anchor) this.circles.push({ column: anchor[0], row: anchor[1] });
+    }
+    this.circles.sort(
+      /** Orders all Detective object anchors with the original cell streams. @param a - First anchor. @param b - Second anchor. @returns Row-major ordering. */
       (a, b) => cellOrder(a.column, a.row) - cellOrder(b.column, b.row),
     );
     document.GetAllNoteEntries(tab, this.notes);
@@ -100,7 +106,14 @@ export class ScMyNotEmptyCellsIterator {
     row[0] = Math.floor(first / (MAXCOL + 1));
     col[0] = first % (MAXCOL + 1);
     this.invalid = first === circlePosition;
-    if (this.invalid) this.nextCircle++;
+    if (this.invalid) {
+      for (
+        let entry = marker;
+        entry && cellOrder(entry.column, entry.row) === first;
+        entry = this.circles[this.nextCircle]
+      )
+        this.nextCircle++;
+    }
     if (this.note) this.nextNote++;
     if (this.areaLink && anchor) {
       do this.nextAreaLink++;

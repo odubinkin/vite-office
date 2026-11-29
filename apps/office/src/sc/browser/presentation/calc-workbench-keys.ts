@@ -26,7 +26,7 @@ export function HandleWorkspaceShortcut(
   }
   // The grid owns platform-specific row and column Space selection.
   if (
-    !(event.ctrlKey || event.metaKey || event.key === "F9") ||
+    !(event.ctrlKey || event.metaKey || event.key === "F9" || shortcut === "Shift+F5") ||
     event.code === "Space" ||
     event.key === " "
   )

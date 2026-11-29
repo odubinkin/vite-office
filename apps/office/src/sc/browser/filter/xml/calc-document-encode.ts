@@ -178,6 +178,7 @@ export function* encodeSteps(document: ScDocument): Generator<void, CalcDocument
     document.GetAllNoteEntries(tab, noteEntries);
     const notes: CalcCellNoteRecord[] = [];
     const invalidCells = table.drawPage.GetValidationCircles();
+    const detectiveArrows = table.drawPage.GetDetectiveArrows();
     const scenario = table.IsScenario() ? table.GetScenarioData() : undefined;
     const sheet: Sheet = {
       ...(scenario
@@ -225,6 +226,7 @@ export function* encodeSteps(document: ScDocument): Generator<void, CalcDocument
       optimalMinRowHeight: table.GetOptimalMinRowHeight(),
       cells: [],
       ...(noteEntries.length ? { notes } : {}),
+      ...(detectiveArrows.length ? { detectiveArrows } : {}),
       ...(invalidCells.length
         ? {
             invalidCells: invalidCells.map(

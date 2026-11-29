@@ -8679,3 +8679,21 @@ overflow as soon as the count reaches 1,000, including when the sheet has
 exactly 1,000 invalid positions or fewer than 1,000 visible circles. Calc
 preserves the count and the original overflow condition.
 [Detective scan](../../vendor/libreoffice-reference/sc/source/core/tool/detfunc.cxx)
+
+## CALC-903: Remove Dependents searches the current sheet for formula targets
+
+The pinned Detective inserts outgoing markers for dependent formulas on
+other sheets. Its depth search for Remove Dependents scans formulas on
+the current sheet only. A marker whose dependents are all on other
+sheets therefore survives Remove Dependents. Remove All Traces deletes
+that marker with the other drawing objects on its page. Calc preserves
+this distinction.
+[Dependent insertion and removal](../../vendor/libreoffice-reference/sc/source/core/tool/detfunc.cxx)
+
+## CALC-904: Removing a dependent range arrow can remove sibling arrows
+
+At the deepest displayed dependent level, the pinned `FindSuccLevel`
+passes the referenced range's starting cell to `DeleteArrowsAt`. This
+removes every dependent arrow starting at that cell, including one to a
+different formula. Calc uses the same drawing anchor for removal.
+[Dependent-level deletion](../../vendor/libreoffice-reference/sc/source/core/tool/detfunc.cxx)

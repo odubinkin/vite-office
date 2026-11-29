@@ -8,8 +8,68 @@ export interface ScValidationCircle {
   readonly row: number;
 }
 
+/** An anchored endpoint or range frame on the owning drawing page. */
+export type ScDetectivePoint = readonly [column: number, row: number];
+/** Source range frame with the original start and end cell anchors. */
+export type ScDetectiveArea = readonly [
+  column: number,
+  row: number,
+  endColumn: number,
+  endRow: number,
+];
+
+/** Native internal arrow. A missing endpoint uses the other-sheet symbol. */
+export interface ScDetectiveArrow {
+  readonly source: ScDetectiveArea | null;
+  readonly destination: ScDetectivePoint | null;
+  readonly error: boolean;
+}
+
+/** Native undo snapshot of the internal drawing objects changed by a command. */
+export interface ScDetectiveSnapshot {
+  readonly circles?: readonly ScValidationCircle[];
+  readonly arrows?: readonly ScDetectiveArrow[];
+}
+
 /** Sheet-owned page for the represented internal drawing objects. */
 export class ScDrawPage {
+  private arrows: ScDetectiveArrow[] = [];
+  private readonly arrowIndex = new Map<number, ScDetectiveArrow[]>();
+
+  /** Applies only the draw object collections recorded by the original command. @param snapshot - Drawing changes. @returns Nothing. */
+  RestoreDetective(snapshot: ScDetectiveSnapshot): void {
+    if (snapshot.circles) this.SetValidationCircles(snapshot.circles);
+    if (snapshot.arrows) this.SetDetectiveArrows(snapshot.arrows);
+  }
+
+  /** Captures the native arrow objects in drawing order. @returns Page arrows. */
+  GetDetectiveArrows(): readonly ScDetectiveArrow[] {
+    return this.arrows.slice();
+  }
+
+  /** Replaces the internal connector objects. @param arrows - Drawing snapshot. @returns Nothing. */
+  SetDetectiveArrows(arrows: readonly ScDetectiveArrow[]): void {
+    this.arrows = [];
+    this.arrowIndex.clear();
+    for (const arrow of arrows) this.InsertDetectiveArrow(arrow);
+  }
+
+  /** Installs a native arrow imported with its local or other-sheet endpoints. @param arrow - Source drawing object. @returns Nothing. */
+  InsertDetectiveArrow(arrow: ScDetectiveArrow): void {
+    const point = arrow.destination ?? arrow.source;
+    if (!point) return;
+    this.arrows.push(arrow);
+    const key = this.CircleKey(point[0], point[1]);
+    const group = this.arrowIndex.get(key);
+    if (group) group.push(arrow);
+    else this.arrowIndex.set(key, [arrow]);
+  }
+
+  /** Borrows the arrows serialized with one worksheet cell. @param column - Anchor column. @param row - Anchor row. @returns Anchored objects. */
+  GetDetectiveArrowsAt(column: number, row: number): readonly ScDetectiveArrow[] {
+    return this.arrowIndex.get(this.CircleKey(column, row)) ?? [];
+  }
+
   private circles: ScValidationCircle[] = [];
   private circleIndex = new Set<number>();
 

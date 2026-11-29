@@ -56,6 +56,8 @@ export function createSheetDataTokens(namespace: string): readonly TokenEntry[] 
     [namespace, "detective", XMLToken.TABLE_DETECTIVE],
     [namespace, "highlighted-range", XMLToken.TABLE_HIGHLIGHTED_RANGE],
     [namespace, "marked-invalid", XMLToken.TABLE_MARKED_INVALID],
+    [namespace, "direction", XMLToken.TABLE_DETECTIVE_DIRECTION],
+    [namespace, "contains-error", XMLToken.TABLE_CONTAINS_ERROR],
     [namespace, "last-column-spanned", XMLToken.TABLE_LAST_COLUMN_SPANNED],
     [namespace, "last-row-spanned", XMLToken.TABLE_LAST_ROW_SPANNED],
     [namespace, "table-name", XMLToken.TABLE_TABLE_NAME],

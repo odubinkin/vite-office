@@ -18,14 +18,16 @@
       "FID_TAB_TOGGLE_GRID",
       "SID_DELETE_NOTE",
       "SfxVoidItem DataSelect SID_DATA_SELECT",
-      "SfxVoidItem ShowInvalid SID_DETECTIVE_INVALID"
+      "SfxVoidItem ShowInvalid SID_DETECTIVE_INVALID",
+      "SfxVoidItem ShowPrecedents SID_DETECTIVE_ADD_PRED"
     ],
     "preservedResponsibilities": [
       "TaskSRFT0T implements original ScViewOptions19boolean fields/defaults/copy and genuine document/view value boundaries;object modes,color,drawing-grid aggregate,configuration/window services and full equality remain explicitly unported. Native View Headers26242 and Show Formulas26250 accept slot bools or invert;headers initially change only the view,formula copies the entire represented view options into the document. Grid25018 ignores arguments,creates selected tab-data slots,changes only current-sheet bShowGrid and marks the document modified without adding history or committing input. Genuine shared Writer View menus/Sfx bindings render native checked states;header offsets and scroll geometry disappear,implicit grid lines hide while real cell frames remain,formula output reads source before cached errors. Shared quote-key canonicalization consumes original QUOTELEFT accelerator. Browser redraw/invalidation projects native paint/resize callbacks;no fake window/modificator/configuration service or alternate model. Native view-settings XML persistence and complete parity remain unported;Writer IO/no-recovery deviations remain.",
       "Binds the original Delete Comment and Delete All Comments requests to the active cell shell.",
       "Binds the note slots and native keyboard shortcut.",
       "Binds the native Selection List context command and accelerator.",
-      "Binds the original Detective menu slots to the active sheet."
+      "Binds the original Detective menu slots to the active sheet.",
+      "Exposes four original trace slots and their configured accelerators."
     ],
     "omittedResponsibilities": [
       "Object modes,color,drawing-grid aggregation,configuration,window services,view-settings XML persistence and complete parity remain unported."
@@ -67,6 +69,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-detective.test.tsx",
           "marker": "marks invalid cells on the active sheet and clears a corrected formula circle"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-detective-traces.test.tsx",
+          "marker": "adds and removes one drawn precedent or dependent level at a time with undo"
         }
       ],
       "upstream": [
@@ -97,6 +103,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/sdi/scalc.sdi",
           "marker": "SfxVoidItem ShowInvalid SID_DETECTIVE_INVALID"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/scalc.sdi",
+          "marker": "SfxVoidItem ShowPrecedents SID_DETECTIVE_ADD_PRED"
         }
       ]
     },

@@ -9,7 +9,8 @@
     "subsystem": "ods-content-filter",
     "capabilityIds": [
       "CAP-eec4dd5f-723f-4652-b275-5ad5817f761d",
-      "CAP-57bdccc6-f201-4d90-bbc8-38f8f6c459d7"
+      "CAP-57bdccc6-f201-4d90-bbc8-38f8f6c459d7",
+      "CAP-5ea6a577-35c1-44b0-a754-ecf52a03abce"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -22,7 +23,8 @@
         "vendor/libreoffice-reference/sc/source/filter/xml/XMLExportIterator.cxx#ScMyNotEmptyCellsIterator::GetNext",
         "apps/office/src/sc/source/filter/xml/ods-area-links.test.ts",
         "vendor/libreoffice-reference/sc/source/filter/xml/XMLExportIterator.cxx#ScMyAreaLinksContainer::SetCellData",
-        "apps/office/src/sc/browser/presentation/calc-detective.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-detective.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-detective-traces.test.tsx"
       ],
       "justification": "Merges native cell values with notes and area-link anchors in row-major order. The first registered link supplies area metadata at a shared destination. Drawing and detective streams remain outside this traversal.",
       "knownViolations": [],

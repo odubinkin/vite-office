@@ -1,4 +1,5 @@
 /** @fileoverview Serializes the Calc document model for browser worker transfer and restores its sheets, cells and workbook settings. */
+import type { ScDetectiveArrow } from "../../../source/core/data/drwlayer";
 import {
   isOdfFontBytes,
   type OdfFontResource,
@@ -249,6 +250,7 @@ export interface Sheet {
   readonly optimalMinRowHeight?: number;
   readonly cells: Cell[];
   readonly notes?: readonly CalcCellNoteRecord[];
+  readonly detectiveArrows?: readonly ScDetectiveArrow[];
   readonly invalidCells?: readonly (readonly [column: number, row: number])[];
   readonly patterns: Pattern[];
   readonly merges?: [firstColumn: number, firstRow: number, lastColumn: number, lastRow: number][];
@@ -285,6 +287,14 @@ type DrawingGrid = readonly [
   visible: boolean,
   synchronized: boolean,
 ];
+
+/** Checks an imported Detective endpoint against native document limits. @param document - Workbook. @param point - Anchor coordinates. @returns Whether it is legal. */
+function validDetectivePoint(
+  document: ScDocument,
+  [column, row]: readonly [number, number],
+): boolean {
+  return Number.isInteger(column) && Number.isInteger(row) && document.ValidColRow(column, row);
+}
 
 /** Rebuilds native drawing-grid options from a validated transfer. @param input - Worker payload. @returns Drawing-grid value. */
 function decodeDrawingGrid(input: DrawingGrid): ScGridOptions {
@@ -824,6 +834,21 @@ function* decodeSteps(record: CalcDocumentRecord): Generator<void, ScDocument> {
         table.SetRepeatColRange(decodeRange(sheet.repeatColumns, document, "print range"));
       if (sheet.repeatRows)
         table.SetRepeatRowRange(decodeRange(sheet.repeatRows, document, "print range"));
+      for (const arrow of sheet.detectiveArrows ?? []) {
+        const { source, destination, error } = arrow;
+        if (
+          typeof error !== "boolean" ||
+          (!source && !destination) ||
+          (source &&
+            (!validDetectivePoint(document, [source[0], source[1]]) ||
+              !validDetectivePoint(document, [source[2], source[3]]) ||
+              source[2] < source[0] ||
+              source[3] < source[1])) ||
+          (destination && !validDetectivePoint(document, destination))
+        )
+          throw new Error("Invalid Calc Detective arrow.");
+        table.drawPage.InsertDetectiveArrow(arrow);
+      }
       for (const [column, row] of sheet.invalidCells ?? []) {
         if (
           !Number.isInteger(column) ||

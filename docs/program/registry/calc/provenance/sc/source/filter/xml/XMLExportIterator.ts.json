@@ -16,7 +16,8 @@
     ],
     "preservedResponsibilities": [
       "Merges native cell values, note entries and external area-link anchors by address, keeping the first registered link when destinations coincide.",
-      "Merges drawing-only anchors into the sparse row-major traversal."
+      "Merges drawing-only anchors into the sparse row-major traversal.",
+      "Merges sparse arrow-only anchors with other worksheet content."
     ],
     "omittedResponsibilities": [
       "Drawing and detective streams remain outside the represented traversal."
@@ -38,6 +39,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-detective.test.tsx",
           "marker": "retains an empty-cell drawing through the Worker, ODS and Detective undo history"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-detective-traces.test.tsx",
+          "marker": "round-trips cross-sheet arrows and range frames across Worker and ODS"
         }
       ],
       "upstream": [

@@ -4,7 +4,7 @@ title: "Connect Calc Detective precedent and dependent trace levels"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 5
+revision: 6
 origin:
   system: "manual"
 depends_on: []
@@ -37,7 +37,7 @@ events:
     to: "DOING"
     note: "Start: connect Calc Detective trace levels to the native formula-reference and drawing owners."
 doc_version: 3
-doc_updated_at: "2026-11-29T05:38:30.282Z"
+doc_updated_at: "2026-11-29T05:49:15.290Z"
 doc_updated_by: "CODER"
 description: "Connect Trace Precedents, Trace Dependents, removal of their levels and Remove All Traces to native formula-reference traversal. Keep existing sheet drawing ownership, range frames, cross-sheet indicators, drawing undo and ODS and Worker anchors."
 sections:
@@ -59,7 +59,14 @@ sections:
   Rollback Plan: |-
     - Revert task-related commit(s).
     - Re-run required checks to confirm rollback safety.
-  Findings: ""
+  Findings: |-
+    Checked the pinned LibreOffice trace commands, drawing anchors and ODF detective markup. The Calc menu and accelerators add and remove displayed levels in both directions. The drawing layer retains same-sheet range frames and cross-sheet markers through undo, Worker transfer and ODS export/import. Remove All clears arrows and invalid-data circles.
+
+    The pinned Remove Dependents implementation retains an outgoing-only marker and removes sibling arrows that share a source anchor at a removed level. Both behaviors are covered by tests and documented as CALC-903 and CALC-904.
+
+    Targeted Vitest passed 61 tests in 10 files with one worker. The regression adjacent to upstream testTdf150219 covers a transferred cross-sheet trace followed by document-level formula deletion. The Calc UI currently has no Cut command, so this test does not exercise cutting to the clipboard. Trace Error and trace replay are outside this task.
+
+    Office TypeScript, scoped ESLint and Prettier, git diff check, JSDoc for 18 affected sources, file size, dependency boundaries, policy routing, Calc parity inventory and scoped provenance for 11 modules passed. The full test suite was not run.
 id_source: "generated"
 ---
 ## Summary
@@ -94,3 +101,11 @@ Verify Office types, scoped lint, format and JSDoc, file size, boundaries, routi
 - Re-run required checks to confirm rollback safety.
 
 ## Findings
+
+Checked the pinned LibreOffice trace commands, drawing anchors and ODF detective markup. The Calc menu and accelerators add and remove displayed levels in both directions. The drawing layer retains same-sheet range frames and cross-sheet markers through undo, Worker transfer and ODS export/import. Remove All clears arrows and invalid-data circles.
+
+The pinned Remove Dependents implementation retains an outgoing-only marker and removes sibling arrows that share a source anchor at a removed level. Both behaviors are covered by tests and documented as CALC-903 and CALC-904.
+
+Targeted Vitest passed 61 tests in 10 files with one worker. The regression adjacent to upstream testTdf150219 covers a transferred cross-sheet trace followed by document-level formula deletion. The Calc UI currently has no Cut command, so this test does not exercise cutting to the clipboard. Trace Error and trace replay are outside this task.
+
+Office TypeScript, scoped ESLint and Prettier, git diff check, JSDoc for 18 affected sources, file size, dependency boundaries, policy routing, Calc parity inventory and scoped provenance for 11 modules passed. The full test suite was not run.

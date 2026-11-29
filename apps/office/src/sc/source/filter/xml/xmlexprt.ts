@@ -906,10 +906,7 @@ export class ScXMLExport {
 
   /** Serializes a represented internal drawing anchored at an ODF cell. @param pos - Actual position. @returns ODF Detective content. */
   private exportDetective(pos: ScAddress): string {
-    return WriteDetective(
-      this.document.FetchTable(pos.Tab())?.drawPage.HasValidationCircle(pos.Col(), pos.Row()) ??
-        false,
-    );
+    return WriteDetective(this.document, pos);
   }
 
   /** Emits note metadata and caption text ahead of the cell's own text. @param note - Native note. @returns Annotation XML. */

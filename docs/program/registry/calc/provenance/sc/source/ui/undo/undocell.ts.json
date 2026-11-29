@@ -35,7 +35,8 @@
       "The normal-string ScUndoEnterData slice retains the direct format's presence and key, restores typed content, and replays the original input through ScDocument.SetString.",
       "Replays the original address-based note visibility action.",
       "Restores owned before and after notes through comment history.",
-      "Restores the previous or replacement sheet drawing objects."
+      "Restores the previous or replacement sheet drawing objects.",
+      "Restores represented arrow objects independently of the validation circle layer."
     ],
     "omittedResponsibilities": [
       "Full ScSimpleUndo,change tracking,rich text,sheet-view sorting,spill resolution,VCL painting/cursor services and whole undo-module parity remain unported. Current plain text restoration uses real literal SetTextCell without applying number formats."
@@ -77,6 +78,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-detective.test.tsx",
           "marker": "retains an empty-cell drawing through the Worker, ODS and Detective undo history"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-detective-traces.test.tsx",
+          "marker": "adds and removes one drawn precedent or dependent level at a time with undo"
         }
       ],
       "upstream": [

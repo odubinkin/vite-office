@@ -13,6 +13,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-detective.test.tsx",
           "marker": "retains an empty-cell drawing through the Worker, ODS and Detective undo history"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-detective-traces.test.tsx",
+          "marker": "round-trips cross-sheet arrows and range frames across Worker and ODS"
         }
       ],
       "upstream": [
@@ -35,7 +39,8 @@
       "ScDrawPage"
     ],
     "preservedResponsibilities": [
-      "Retains the represented sheet drawing page objects and original cell anchoring."
+      "Retains the represented sheet drawing page objects and original cell anchoring.",
+      "Stores sheet-local connectors and joins their range anchors to the original drawing page."
     ],
     "omittedResponsibilities": [
       "Full Sdr drawing and precedent or dependent trace services."
