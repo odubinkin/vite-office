@@ -152,6 +152,7 @@ const specs: readonly CommandSpec[] = [
   },
   { commandUrl: ".uno:StatusBarVisible", semantics: "check" },
   { browserControlLabel: "Paragraph style", commandUrl: ".uno:StyleApply", semantics: "radio" },
+  { commandUrl: ".uno:DesignerDialog", popupLabelProperty: "ContextLabel" },
   { commandUrl: ".uno:ResetAttributes" },
   { commandUrl: ".uno:StyleNewByExample", showsDialog: true },
   { commandUrl: ".uno:StyleUpdateByExample" },
@@ -299,6 +300,7 @@ const commandAliases = {
   saveOdt: ".uno:SaveAs",
   selectAll: ".uno:SelectAll",
   styleApply: ".uno:StyleApply",
+  manageStyles: ".uno:DesignerDialog",
   styleNewByExample: ".uno:StyleNewByExample",
   styleUpdateByExample: ".uno:StyleUpdateByExample",
   formatPaintbrush: ".uno:FormatPaintbrush",
@@ -534,6 +536,7 @@ const commandCapabilities: Readonly<Record<string, `CAP-${string}`>> = {
   ".uno:SetOptimalRowHeight": "CAP-0137",
   ".uno:DistributeRows": "CAP-0137",
   ".uno:Undo": "CAP-0102",
+  ".uno:DesignerDialog": "CAP-0112",
   ".uno:StyleApply?Style:string=Standard&FamilyName:string=ParagraphStyles": "CAP-0112",
   ".uno:StyleApply?Style:string=Heading%201&FamilyName:string=ParagraphStyles": "CAP-0112",
 };
@@ -605,6 +608,7 @@ const inventoryAliasNames = [
   "toggleNavigator",
   "toggleVerticalRuler",
   "toggleSidebar",
+  "manageStyles",
   "showAnnotations",
   "showResolvedAnnotations",
   "toggleStatusBar",
@@ -758,6 +762,8 @@ const sourceToCommand = new Map(
     ) => [spec.sourceUrl ?? spec.commandUrl, spec.commandUrl] as const,
   ),
 );
+// GenericCommands.xcu redirects the View menu entry to the actual Styles slot.
+sourceToCommand.set(".uno:ViewSidebarStyles", ".uno:DesignerDialog");
 const resourceGraphs = Object.fromEntries(
   resourcePaths.map(
     /** Builds one source graph. @param path - Upstream resource path. @param index - Resource-text index. @returns Path and graph pair. */ (

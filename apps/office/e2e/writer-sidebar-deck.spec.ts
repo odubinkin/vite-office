@@ -50,3 +50,38 @@ for (const viewport of [
     ).toBe(true);
   });
 }
+
+test("opens the Styles deck from both original menus and applies paragraph and list styles", /** Exercises pinned menu entry points and native family activation. @param fixtures - Browser fixtures. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/writer");
+  const editor = page.getByRole("textbox", { name: "Writer document text" });
+  await editor.fill("Styled paragraph");
+  const menubar = page.getByRole("menubar");
+  await menubar.getByRole("menuitem", { name: "View", exact: true }).click();
+  await page.getByRole("menu").getByRole("menuitem", { name: "Styles", exact: true }).click();
+  const sidebar = page.getByRole("complementary", { name: "Writer styles sidebar" });
+  const paragraphs = sidebar.getByRole("listbox", { name: "Paragraph Styles" });
+  await paragraphs.getByRole("option", { name: "Heading 1", exact: true }).dblclick();
+  await expect(paragraphs).toHaveValue("Heading 1");
+  await sidebar.getByRole("button", { name: "List Styles", exact: true }).click();
+  const lists = sidebar.getByRole("listbox", { name: "List Styles" });
+  await lists.getByRole("option", { name: "Numbering ABC", exact: true }).dblclick();
+  await expect(lists).toHaveValue("Numbering ABC");
+  await sidebar.getByRole("button", { name: "Close Sidebar Deck" }).click();
+  await expect(lists).not.toBeVisible();
+  await menubar.getByRole("menuitem", { name: "Styles", exact: true }).click();
+  await page
+    .getByRole("menu")
+    .getByRole("menuitem", { name: "Manage Styles", exact: true })
+    .click();
+  await expect(lists).toHaveValue("Numbering ABC");
+  await lists.getByRole("option", { name: "No List", exact: true }).dblclick();
+  await expect(lists).toHaveValue("No List");
+  await sidebar.getByRole("button", { name: "Paragraph Styles", exact: true }).click();
+  await sidebar.getByRole("button", { name: "New Style from Selection", exact: true }).click();
+  const styleDialog = page.getByRole("dialog", { name: "New Style from Selection", exact: true });
+  await expect(styleDialog).toBeVisible();
+  await styleDialog.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(styleDialog).not.toBeVisible();
+});

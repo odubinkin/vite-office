@@ -77,6 +77,7 @@
     "saveOdt": ".uno:SaveAs",
     "selectAll": ".uno:SelectAll",
     "styleApply": ".uno:StyleApply",
+    "manageStyles": ".uno:DesignerDialog",
     "styleNewByExample": ".uno:StyleNewByExample",
     "styleUpdateByExample": ".uno:StyleUpdateByExample",
     "formatPaintbrush": ".uno:FormatPaintbrush",
@@ -235,6 +236,7 @@
     { "capabilityId": "CAP-0104", "commandUrl": ".uno:Navigator" },
     { "capabilityId": "CAP-0104", "commandUrl": ".uno:VRuler" },
     { "capabilityId": "CAP-0104", "commandUrl": ".uno:Sidebar" },
+    { "capabilityId": "CAP-0112", "commandUrl": ".uno:DesignerDialog" },
     { "capabilityId": "CAP-0104", "commandUrl": ".uno:ShowAnnotations" },
     { "capabilityId": "CAP-0104", "commandUrl": ".uno:ShowResolvedAnnotations" },
     { "capabilityId": "CAP-0104", "commandUrl": ".uno:StatusBarVisible" },
@@ -1585,6 +1587,23 @@
       "showsDialog": false,
       "shortcuts": [],
       "slotId": 5552
+    },
+    ".uno:DesignerDialog": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Styles",
+      "label": "Styles",
+      "popupLabel": "Manage Styles",
+      "iconName": "lc_designerdialog.svg",
+      "placements": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/toolbar/textobjectbar.xml"
+      ],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": ["F11"],
+      "slotId": 5539
     },
     ".uno:ResetAttributes": {
       "browserOwned": false,
@@ -3165,6 +3184,14 @@
     },
     {
       "classification": "supported-upstream",
+      "commandUrl": ".uno:DesignerDialog",
+      "sources": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/toolbar/textobjectbar.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
       "commandUrl": ".uno:ResetAttributes",
       "sources": [
         "sw/uiconfig/swriter/menubar/menubar.xml",
@@ -4474,14 +4501,6 @@
       "context": [".uno:ViewMenu"],
       "entryKind": "command",
       "sourceUrl": ".uno:ShowHiddenParagraphs",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:ViewMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:ViewSidebarStyles",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
     },
@@ -6119,14 +6138,6 @@
     },
     {
       "classification": "X",
-      "context": [".uno:FormatStylesMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:DesignerDialog",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
       "context": [".uno:TableMenu", ".uno:TableInsertMenu"],
       "entryKind": "command",
       "sourceUrl": ".uno:InsertRowDialog",
@@ -7428,14 +7439,6 @@
       "sourceUrl": ".uno:ExtendedHelp",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/toolbar/standardbar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
-      "sourceUrl": ".uno:DesignerDialog",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/toolbar/textobjectbar.xml"
     },
     {
       "classification": "X",
@@ -9076,6 +9079,7 @@
           { "commandUrl": ".uno:ShowResolvedAnnotations", "kind": "command", "visible": true },
           { "kind": "separator" },
           { "commandUrl": ".uno:Sidebar", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:DesignerDialog", "kind": "command", "visible": true },
           { "commandUrl": ".uno:Navigator", "kind": "command", "visible": true }
         ],
         "kind": "menu",
@@ -9216,7 +9220,9 @@
           { "commandUrl": ".uno:RemoveBullets", "kind": "command", "visible": true },
           { "kind": "separator" },
           { "commandUrl": ".uno:StyleUpdateByExample", "kind": "command", "visible": true },
-          { "commandUrl": ".uno:StyleNewByExample", "kind": "command", "visible": true }
+          { "commandUrl": ".uno:StyleNewByExample", "kind": "command", "visible": true },
+          { "kind": "separator" },
+          { "commandUrl": ".uno:DesignerDialog", "kind": "command", "visible": true }
         ],
         "kind": "menu",
         "label": "Styles"
@@ -9560,6 +9566,8 @@
       { "commandUrl": ".uno:InsertAnnotation", "kind": "command", "visible": true }
     ],
     "textobjectbar": [
+      { "commandUrl": ".uno:DesignerDialog", "kind": "command", "visible": false },
+      { "kind": "separator" },
       { "commandUrl": ".uno:StyleApply", "kind": "command", "visible": true },
       { "commandUrl": ".uno:StyleUpdateByExample", "kind": "command", "visible": true },
       { "commandUrl": ".uno:StyleNewByExample", "kind": "command", "visible": true },
@@ -10264,12 +10272,6 @@
         "context": [".uno:ViewMenu"],
         "entryKind": "command",
         "sourceUrl": ".uno:ShowHiddenParagraphs"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:ViewMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:ViewSidebarStyles"
       },
       {
         "classification": "X",
@@ -11497,12 +11499,6 @@
       },
       {
         "classification": "X",
-        "context": [".uno:FormatStylesMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:DesignerDialog"
-      },
-      {
-        "classification": "X",
         "context": [".uno:TableMenu", ".uno:TableInsertMenu"],
         "entryKind": "command",
         "sourceUrl": ".uno:InsertRowDialog"
@@ -12443,12 +12439,6 @@
       }
     ],
     "sw/uiconfig/swriter/toolbar/textobjectbar.xml": [
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
-        "sourceUrl": ".uno:DesignerDialog"
-      },
       {
         "classification": "X",
         "context": [],

@@ -12,6 +12,12 @@ import { PanelsTopLeft, SlidersHorizontal, X } from "lucide-react";
 import { SidebarFocusContext, SidebarFocusManager } from "./SidebarFocusManager";
 import { SidebarDockingWindow } from "./SidebarDockingWindow";
 
+/** View-owned activation state shared by the deck rail and original menu commands. */
+export interface SidebarDeckState {
+  readonly styles: boolean;
+  readonly open: boolean;
+}
+
 /** Supplies one implemented sidebar deck and its owning document client. */
 export interface SidebarDeckProps {
   readonly ariaLabel: string;
@@ -21,6 +27,10 @@ export interface SidebarDeckProps {
   readonly closeLabel?: string;
   readonly selectionLabel?: string;
   readonly initiallyOpen?: boolean;
+  readonly activation?: {
+    readonly state: SidebarDeckState;
+    readonly change: (state: SidebarDeckState) => void;
+  };
   readonly stylesDeck?: {
     readonly title: string;
     readonly ariaLabel: string;
@@ -37,6 +47,7 @@ export interface SidebarDeckProps {
  * @param props.closeLabel - Localized deck close label.
  * @param props.selectionLabel - Localized activation rail label.
  * @param props.initiallyOpen - Native module startup deck state.
+ * @param props.activation - Optional state controlled by the view and its bindings.
  * @param props.stylesDeck - Optional original Styles deck on the same tab bar.
  * @returns Sidebar deck chrome and its activation rail.
  */
@@ -49,9 +60,11 @@ export function SidebarDeck({
   selectionLabel = "Sidebar deck selection",
   initiallyOpen = true,
   stylesDeck,
+  activation,
 }: SidebarDeckProps): React.JSX.Element {
-  const [isOpen, setIsOpen] = useState(initiallyOpen);
-  const [showStyles, setShowStyles] = useState(false);
+  const [localState, setLocalState] = useState({ styles: false, open: initiallyOpen });
+  const { styles: showStyles, open: isOpen } = activation?.state ?? localState;
+  const setDeck = activation?.change ?? setLocalState;
   const activeStyles = showStyles ? stylesDeck : undefined;
   const contentId = useId();
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -91,13 +104,14 @@ export function SidebarDeck({
           (activationRef.current as HTMLButtonElement).focus(),
         /** Projects SidebarController ShowPanel before browser focus. @returns Nothing. */ () => {
           flushSync(
-            /** Opens the retained deck for panel entry. @returns Nothing. */ () => setIsOpen(true),
+            /** Opens the retained deck for panel entry. @returns Nothing. */ () =>
+              setDeck({ styles: showStyles, open: true }),
           );
         },
         showPanel,
       );
     },
-    [focusManager],
+    [focusManager, setDeck, showStyles],
   );
 
   /** Handles native deck-toolbox and tab-bar cancellation without closing the deck.
@@ -131,6 +145,10 @@ export function SidebarDeck({
     if (event.key === "Tab") {
       event.preventDefault();
       if (event.shiftKey) focusManager.FocusDeckTitle();
+      else if (activeStyles)
+        viewportRef.current
+          ?.querySelector<HTMLElement>("[aria-pressed='true']:not(:disabled)")
+          ?.focus();
       else focusManager.FocusPanel(0, true);
     } else if (event.key === "ArrowUp" || event.key === "ArrowDown") {
       event.preventDefault();
@@ -142,8 +160,7 @@ export function SidebarDeck({
   /** Activates the requested deck and matches the native toggle for the already selected deck. @param styles - Whether the Styles deck was requested. @returns Nothing. */
   function activate(styles: boolean): void {
     focusDocument?.();
-    setShowStyles(styles);
-    setIsOpen(styles === showStyles ? !isOpen : true);
+    setDeck({ styles, open: styles === showStyles ? !isOpen : true });
   }
 
   return (
@@ -161,7 +178,7 @@ export function SidebarDeck({
             className="grid size-7 shrink-0 place-items-center rounded hover:bg-slate-100"
             onClick={
               /** Requests a closed deck while retaining the tab bar and children. @returns Nothing. */ () =>
-                setIsOpen(false)
+                setDeck({ styles: showStyles, open: false })
             }
             onKeyDown={handleDeckKey}
             ref={closeRef}

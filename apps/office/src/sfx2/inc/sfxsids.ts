@@ -7,3 +7,8 @@ export const SID_SEARCH_QUIET = 6684;
 
 /** Original Frame Style family binding, SID_STYLE_FAMILY_START plus two. */
 export const SID_STYLE_FAMILY3 = 5543;
+
+/** Original paragraph style family binding. */
+export const SID_STYLE_FAMILY2 = 5542;
+/** Original list style family binding. */
+export const SID_STYLE_FAMILY5 = 5545;

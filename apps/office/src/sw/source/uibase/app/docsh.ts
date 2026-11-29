@@ -2,6 +2,7 @@
  * @fileoverview Reimplements the bounded Writer document-shell load/save boundary from pinned
  * `sw/source/uibase/app/docsh.cxx` and `docshini.cxx`.
  */
+import { GetNumRuleFromPool } from "../../core/doc/poolfmt-num";
 import { SwXTextDocument } from "../uno/unotxdoc";
 import { MapUnit } from "../../../../tools/inc/mapunit";
 import type { XmlPackage } from "../../../../svl/source/misc/storage";
@@ -17,6 +18,8 @@ import {
   execStyleSheet,
   findParagraphStyle,
   findFrameStyle,
+  hasListStyle,
+  noListStyle,
   updateStyle,
   makeByExample,
 } from "./docst";
@@ -240,7 +243,7 @@ export class SwDocShell extends SfxObjectShell {
     return execStyleSheet(this, request);
   }
 
-  /** Applies an existing or supported paragraph or frame style and returns the native family even for no-op application. @param name - Exact display name. @param family - Native style family. @param modifier - Native request key mask, initially zero. @returns Applied family or None when unsupported or missing. */
+  /** Applies an existing or supported paragraph, frame or list style and returns the native family even for no-op application. @param name - Exact display name. @param family - Native style family. @param modifier - Native request key mask, initially zero. @returns Applied family or None when unsupported or missing. */
   public ApplyStyles(name: string, family: number, modifier = 0): number {
     const shell = this.GetWrtShell();
     if (shell === undefined) return 0;
@@ -256,10 +259,26 @@ export class SwDocShell extends SfxObjectShell {
       }
       return family;
     }
+    if (family === 16) {
+      if (!hasListStyle(this.document, name)) return 0;
+      if (
+        shell.GetViewOptions().IsReadonly() ||
+        shell.HasReadonlyTableSelection() ||
+        shell.GetSelectedFlyFrame()
+      )
+        return family;
+      if (name === noListStyle) shell.DelNumRules();
+      else {
+        const rule = GetNumRuleFromPool(this.document, name);
+        if (rule) shell.SetCurNumRule(rule, false, rule.GetDefaultListId(), true);
+      }
+      return family;
+    }
     if (family !== 2) return 0;
     const style = findParagraphStyle(this.document, name);
     if (style === undefined) return 0;
-    shell.SetParagraphStyle(style, (modifier & KEY_MOD1) !== 0);
+    if (!shell.GetViewOptions().IsReadonly() && !shell.HasReadonlyTableSelection())
+      shell.SetParagraphStyle(style, (modifier & KEY_MOD1) !== 0);
     return family;
   }
 

@@ -2,7 +2,7 @@
   "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
   "baselineTag": "libreoffice-26.8.0.2",
   "record": {
-    "path": "apps/office/src/sw/browser/presentation/WriterFrameStylesPanel.tsx",
+    "path": "apps/office/src/sw/browser/presentation/WriterStylesPanel.tsx",
     "classification": "browser-adaptation",
     "state": "active",
     "suite": "writer",
@@ -16,16 +16,17 @@
       "defaultStatus": "unverified",
       "divergenceClass": "B",
       "evidence": [
-        "apps/office/src/sw/browser/presentation/WriterFrameStylesPanel.tsx#WriterFrameStylesPanel",
+        "apps/office/src/sw/browser/presentation/WriterStylesPanel.tsx#WriterStylesPanel",
         "apps/office/e2e/writer-frame-properties.spec.ts#Writer applies a named frame style from the Styles deck",
         "vendor/libreoffice-reference/officecfg/registry/data/org/openoffice/Office/UI/Sidebar.xcu#StyleListDeck",
         "vendor/libreoffice-reference/sfx2/uiconfig/ui/templatepanel.ui#id=\"flatview\"",
-        "vendor/libreoffice-reference/sw/source/uibase/app/docst.cxx#case SID_STYLE_FAMILY3"
+        "vendor/libreoffice-reference/sw/source/uibase/app/docst.cxx#case SID_STYLE_FAMILY3",
+        "apps/office/e2e/writer-sidebar-deck.spec.ts#opens the Styles deck from both original menus and applies paragraph and list styles"
       ],
-      "justification": "Projects the native Styles Sidebar frame family, current FrameStyle state and StyleApply activation through a browser list control.",
+      "justification": "Projects the native Styles sidebar for Writer paragraph, frame and list families. Uses original family state and StyleApply dispatch, and exposes the existing paragraph by-example commands.",
       "knownViolations": [],
       "localSymbols": [
-        "WriterFrameStylesPanel"
+        "WriterStylesPanel"
       ],
       "sourceResponsibility": "browser-owned",
       "upstreamFile": null,

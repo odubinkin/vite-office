@@ -4,24 +4,28 @@
   "record": {
     "classification": "browser-adaptation",
     "status": "local-only",
-    "localPath": "apps/office/src/sw/browser/presentation/WriterFrameStylesPanel.tsx",
-    "rationale": "Projects the native Styles Sidebar frame family, current FrameStyle state and StyleApply activation through a browser list control.",
+    "localPath": "apps/office/src/sw/browser/presentation/WriterStylesPanel.tsx",
+    "rationale": "Projects the native Styles sidebar for Writer paragraph, frame and list families. Uses original family state and StyleApply dispatch, and exposes the existing paragraph by-example commands.",
     "responsibilities": [
-      "Projects the native Styles Sidebar frame family, current FrameStyle state and StyleApply activation through a browser list control."
+      "Projects the native Styles sidebar for Writer paragraph, frame and list families. Uses original family state and StyleApply dispatch, and exposes the existing paragraph by-example commands."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
-      "rationale": "Projects the native Styles Sidebar frame family, current FrameStyle state and StyleApply activation through a browser list control."
+      "rationale": "Projects the native Styles sidebar for Writer paragraph, frame and list families. Uses original family state and StyleApply dispatch, and exposes the existing paragraph by-example commands."
     },
     "evidence": {
       "local": [
         {
-          "path": "apps/office/src/sw/browser/presentation/WriterFrameStylesPanel.tsx",
-          "marker": "WriterFrameStylesPanel"
+          "path": "apps/office/src/sw/browser/presentation/WriterStylesPanel.tsx",
+          "marker": "WriterStylesPanel"
         },
         {
           "path": "apps/office/e2e/writer-frame-properties.spec.ts",
           "marker": "Writer applies a named frame style from the Styles deck"
+        },
+        {
+          "path": "apps/office/e2e/writer-sidebar-deck.spec.ts",
+          "marker": "opens the Styles deck from both original menus and applies paragraph and list styles"
         }
       ],
       "upstream": [

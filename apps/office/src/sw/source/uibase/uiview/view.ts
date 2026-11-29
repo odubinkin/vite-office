@@ -3,6 +3,7 @@
  * coordination without owning browser workflows or presentation projections.
  */
 
+import { SfxStyleFamily } from "../../../../svl/inc/style-values";
 import { FieldUnit } from "../../../../tools/inc/fldunit";
 import { SwModule } from "../app/swmodule";
 import {
@@ -71,6 +72,8 @@ export class SwView {
   private readonly wrtShell: SwWrtShell;
   private readonly navigator: SwContentTree;
   private navigatorVisible = false;
+  private sidebarDeck = { styles: false, open: true };
+  private stylesFamily: SfxStyleFamily | undefined;
   private readonly search: SwViewSearch;
   private readonly postItMgr: SwPostItMgr;
   private readonly editWindow: SwEditWin;
@@ -415,6 +418,47 @@ export class SwView {
     return this.viewOptions.IsSidebarVisible();
   }
 
+  /** Returns the current sidebar deck independently of window visibility. @returns Selected deck state. */
+  public GetSidebarDeck(): Readonly<{ styles: boolean; open: boolean }> {
+    return this.sidebarDeck;
+  }
+
+  /** Stores the selected sidebar deck and whether the deck is expanded. @param state - Dock selection state. @returns Nothing. */
+  public readonly SetSidebarDeck =
+    /** Publishes a view-only change when the active deck changes. @param state - Selected deck. @returns Nothing. */
+    (state: { styles: boolean; open: boolean }): void => {
+      if (state.styles === this.sidebarDeck.styles && state.open === this.sidebarDeck.open) return;
+      this.sidebarDeck = state;
+      this.Invalidate("view");
+    };
+
+  /** Resolves the retained style family from the current view. @returns Family selected in the Styles deck. */
+  public GetStylesFamily(): SfxStyleFamily {
+    return (
+      this.stylesFamily ??
+      (this.wrtShell.GetSelectedFlyFrame() ? SfxStyleFamily.Frame : SfxStyleFamily.Para)
+    );
+  }
+
+  /** Tracks native style-family selection independently of document formatting. @param family - Selected family. @returns Nothing. */
+  public SetStylesFamily(family: SfxStyleFamily): void {
+    if (family === this.stylesFamily) return;
+    this.stylesFamily = family;
+    this.Invalidate("view");
+  }
+
+  /** Opens the native Styles deck even when the sidebar is hidden or collapsed. @returns Nothing. */
+  public ShowStylesSidebar(): void {
+    if (this.viewOptions.IsReadonly()) return;
+    this.SetSidebarDeck({ styles: true, open: true });
+    if (!this.IsSidebarVisible()) this.ToggleSidebar();
+  }
+
+  /** Reports native DesignerDialog admission for the current view. @returns Whether Styles may open by command. */
+  public CanShowStylesSidebar(): boolean {
+    return !this.viewOptions.IsReadonly();
+  }
+
   /** Borrows the current view's native Navigator content model. @returns Navigator owner. */
   public GetNavigator(): SwContentTree {
     return this.navigator;
@@ -513,6 +557,8 @@ export class SwView {
 
   /** Toggles sidebar visibility. @returns Nothing. */
   public ToggleSidebar(): void {
+    if (!this.IsSidebarVisible())
+      this.SetSidebarDeck({ styles: this.sidebarDeck.styles, open: true });
     this.viewOptions.ToggleSidebar();
   }
 

@@ -38,7 +38,7 @@ import {
   resolveSwListFirstLineIndent,
 } from "../../source/core/txtnode/ndtxt-list-indent";
 import { WriterPropertiesPanel } from "./WriterPropertiesPanel";
-import { WriterFrameStylesPanel } from "./WriterFrameStylesPanel";
+import { WriterStylesPanel } from "./WriterStylesPanel";
 import { WriterNavigator } from "./WriterNavigator";
 import { useWriterSearchCursorReveal } from "./writer-cursor-reveal";
 import {
@@ -83,7 +83,6 @@ import { getUniqueWriterTitle, overwriteBrowserWriterDocument } from "../workflo
 interface WriterRenameCollision {
   readonly conflicting: BrowserDocumentSummary;
 }
-
 /** Properties selecting a persistent Writer view for projection. */
 export interface WriterWorkbenchProps {
   readonly isActive: boolean;
@@ -93,7 +92,6 @@ export interface WriterWorkbenchProps {
   readonly services?: WriterSessionServices;
   readonly autosave?: WriterAutosaveController;
 }
-
 const subscribeNoDialog =
   /**
    * Handles the Writer browser operation.
@@ -684,9 +682,11 @@ export function WriterWorkbench({
           />
         }
         onDocumentTitleChange={handleDocumentTitleChange}
+        sidebarActivation={{ state: view.GetSidebarDeck(), change: view.SetSidebarDeck }}
         stylesSidebar={
-          <WriterFrameStylesPanel
-            objectShell={view.GetDocShell()}
+          <WriterStylesPanel
+            view={view}
+            paragraphNames={snapshot.paragraphStyleNames}
             commandSource={commandSource}
             focusDocument={focusDocument}
           />

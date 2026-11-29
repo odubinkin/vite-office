@@ -5,7 +5,11 @@ import type { WriterListStyleTemplateRequest } from "../dialog/writer-dialog-con
 import { SwGetPoolIdFromName } from "../../../inc/SwGetPoolIdFromName";
 import { SwStyleNameMapper } from "../../core/doc/SwStyleNameMapper";
 
-import { SID_STYLE_FAMILY3 } from "../../../../sfx2/inc/sfxsids";
+import {
+  SID_STYLE_FAMILY2,
+  SID_STYLE_FAMILY3,
+  SID_STYLE_FAMILY5,
+} from "../../../../sfx2/inc/sfxsids";
 import { SfxInterface } from "../../../../sfx2/source/control/objface";
 import { SfxRequest } from "../../../../sfx2/source/control/request";
 import { SfxUInt16Item } from "../../../../svl/source/items/intitem";
@@ -31,6 +35,12 @@ const SID_STYLE_FAMILYNAME = 5566;
 const SID_APPLY_STYLE = 6703;
 /** Original state-only FrameStyle slot from sfx.sdi. */
 export const frameStyleCommand = ".uno:FrameStyle";
+/** Original state-only ParaStyle slot from sfx.sdi. */
+export const paragraphStyleCommand = ".uno:ParaStyle";
+/** Original state-only ListStyle slot from sfx.sdi. */
+export const listStyleCommand = ".uno:ListStyle";
+/** UI name of the source list-family style that removes numbering. */
+export const noListStyle = SwStyleNameMapper.GetNumRuleUINameArray()[0] ?? "No List";
 const paragraphFamily = 2;
 const namedFamilies: Readonly<Record<string, number>> = {
   CharacterStyles: 1,
@@ -116,6 +126,11 @@ export function findFrameStyle(doc: SwDoc, name: string) {
   return id === SwPoolFormatId.UNKNOWN ? undefined : id;
 }
 
+/** Tests whether the document or the pool has a named list style without materializing it. @param doc - Current document. @param name - UI display name. @returns Whether the style exists. */
+export function hasListStyle(doc: SwDoc, name: string): boolean {
+  return name === noListStyle || GetParagraphListStyleNames(doc).includes(name);
+}
+
 /** Reads a typed request item or the ordinary UNO presentation payload. @param request - Caller-owned request. @param which - Native argument identity. @param key - UNO argument name. @returns Argument value. */
 function readArgument(request: SfxRequest, which: number, key: string): unknown {
   const item = request.GetArgs().find(
@@ -176,7 +191,14 @@ export function execStyleSheet(
     const uiName = SwStyleNameMapper.FillUIName(style, SwGetPoolIdFromName.FrmFmt);
     if (findFrameStyle(owner.GetDoc(), uiName)) name = uiName;
   }
-  if (name.length === 0) return undefined;
+  if (typeof style === "string" && familyName === "NumberingStyles") {
+    const uiName = SwStyleNameMapper.FillUIName(style, SwGetPoolIdFromName.NumRule);
+    if (hasListStyle(owner.GetDoc(), uiName)) name = uiName;
+  }
+  if (name.length === 0) {
+    if (request.GetArgs().length === 0) owner.GetWrtShell()?.GetView().ShowStylesSidebar();
+    return undefined;
+  }
   const resolved = readStyleFamily(request);
   const result = owner.ApplyStyles(name, resolved, request.GetModifier());
   request.SetReturnValue(new SfxUInt16Item(SID_STYLE_APPLY, result));
@@ -188,6 +210,26 @@ export function execStyleSheet(
 export function createWriterDocStyleInterface(): SfxInterface<SwDocShell> {
   const resource = getWriterCommandResource(WRITER_COMMAND_IDS.styleApply);
   return new SfxInterface([
+    {
+      commandUrl: paragraphStyleCommand,
+      slotId: SID_STYLE_FAMILY2,
+      label: "Paragraph Style",
+      /** Returns the actual current paragraph's style name. @param owner - Document shell. @returns Paragraph style state. */
+      getState: (owner: SwDocShell) => ({
+        enabled: true,
+        value: owner.GetWrtShell()?.GetActiveParagraph().GetTextFormatColl().GetName(),
+      }),
+    },
+    {
+      commandUrl: listStyleCommand,
+      slotId: SID_STYLE_FAMILY5,
+      label: "List Style",
+      /** Returns the original list rule at the cursor. @param owner - Document shell. @returns List style state. */
+      getState: (owner: SwDocShell) => ({
+        enabled: true,
+        value: owner.GetWrtShell()?.GetActiveParagraph().GetNumRule()?.GetName() ?? "",
+      }),
+    },
     {
       commandUrl: frameStyleCommand,
       slotId: SID_STYLE_FAMILY3,
