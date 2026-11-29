@@ -4,7 +4,7 @@ title: "Connect Calc Clear Cells commands and selective deletion dialog"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 6
+revision: 8
 origin:
   system: "manual"
 depends_on: []
@@ -18,11 +18,28 @@ plan_approval:
   updated_by: "ORCHESTRATOR"
   note: null
 verification:
-  state: "pending"
-  updated_at: null
-  updated_by: null
-  note: null
+  state: "ok"
+  updated_at: "2026-11-29T07:16:53.154Z"
+  updated_by: "CODER"
+  note: "Final focused rerun passed 14 tests in 3 files, including the corrected named Flags dispatch. Thirteen adjacent modules passed in the larger affected Calc selection. Office types, lint, JSDoc, format, dependencies, resources, file size, routing, Calc registry and provenance passed. The full suite was not run."
   attempts: 0
+quality_review:
+  state: "pass"
+  updated_at: "2026-11-29T07:16:54.348Z"
+  updated_by: "EVALUATOR"
+  note: "Native Clear Cells and Clear Contents commands, the pinned dialog and the represented deletion history are connected and verified."
+  evaluated_sha: "173881748c1108f5cd6a00472926f530207536d3"
+  blueprint_digest: "0707ede4179ea2ffecf9c74f168bf83aff0052049962c932fe7463d7fff9a3d4"
+  evidence_refs:
+    - ".agentplane/tasks/202611290657-H32BNG/README.md"
+    - ".agentplane/tasks/202611290657-H32BNG/quality/20261129-071654348-recovery-context/quality-report.json"
+    - ".agentplane/tasks/202611290657-H32BNG/quality/20261129-071654348-recovery-context/evaluator-prompt.md"
+    - ".agentplane/tasks/202611290657-H32BNG/quality/20261129-071654348-recovery-context/evaluator-opinion.md"
+    - ".agentplane/tasks/202611290657-H32BNG/blueprint/resolved-snapshot.json"
+    - "output/calc-next/H32BNG-repeat.log"
+    - "output/calc-next/H32BNG-repair.log"
+  findings:
+    - "Pinned date, type and format separation, default and canceled dialog state, typed and named Flags, drawing and note history, filters, and protection are covered. The original conditional-format capture and cut transfer agree in the selected tests."
 commit: null
 comments:
   -
@@ -36,8 +53,14 @@ events:
     from: "TODO"
     to: "DOING"
     note: "Start: connect the native Calc clear-contents slots and selective deletion dialog."
+  -
+    type: "verify"
+    at: "2026-11-29T07:16:53.154Z"
+    author: "CODER"
+    state: "ok"
+    note: "Final focused rerun passed 14 tests in 3 files, including the corrected named Flags dispatch. Thirteen adjacent modules passed in the larger affected Calc selection. Office types, lint, JSDoc, format, dependencies, resources, file size, routing, Calc registry and provenance passed. The full suite was not run."
 doc_version: 3
-doc_updated_at: "2026-11-29T07:16:37.271Z"
+doc_updated_at: "2026-11-29T07:16:53.213Z"
 doc_updated_by: "CODER"
 description: "Wire native SID_DELETE and SID_DELETE_CONTENTS to existing marked-range and cursor deletion owners. Port the pinned Delete Contents dialog structure, default and accepted-session checkbox state, typed Flags parameter and keyboard/menu routing. Verify selective deletion, protection, cancellation and Undo/Redo."
 sections:
@@ -52,6 +75,36 @@ sections:
   Verify Steps: "Read pinned cellsh1.cxx, delcodlg.cxx, deletecontents.ui, the two native deletion operations and sc/qa/uitest/calc_tests3/clearCells.py. Run only targeted Calc browser Clear Cells and related deletion, clipboard, protection and history tests with one worker. Check defaults, all toggle, selection persistence only on accepted dialogs, cancellation, typed Flags, text/number/date/formula/note/format separation, protection and Undo/Redo. Run Office types, scoped ESLint/Prettier/JSDoc, module boundaries, file size, policy routing, Calc inventory and scoped source provenance. Do not run the full suite."
   Verification: |-
     <!-- BEGIN VERIFICATION RESULTS -->
+    ### 2026-11-29T07:16:53.154Z — VERIFY — ok
+
+    By: CODER
+
+    Note: Final focused rerun passed 14 tests in 3 files, including the corrected named Flags dispatch. Thirteen adjacent modules passed in the larger affected Calc selection. Office types, lint, JSDoc, format, dependencies, resources, file size, routing, Calc registry and provenance passed. The full suite was not run.
+    Attempts: 0
+
+    VerifyStepsRef: doc_version=3, doc_updated_at=2026-11-29T07:16:37.271Z, excerpt_hash=sha256:ea94baf3cb42b2fd940ee2b182208a698f6c2f88ff834eb4045fdafb1d6e93de
+
+    Details:
+
+    BlueprintSnapshotRef:
+    - state: current
+    - path: /Users/odubinkin/Projects/vite-office-calc/.agentplane/tasks/202611290657-H32BNG/blueprint/resolved-snapshot.json
+    - old_digest: 0707ede4179ea2ffecf9c74f168bf83aff0052049962c932fe7463d7fff9a3d4
+    - current_digest: 0707ede4179ea2ffecf9c74f168bf83aff0052049962c932fe7463d7fff9a3d4
+    - route_changed: no
+    - safe_command: agentplane blueprint snapshot 202611290657-H32BNG
+
+    DecisionContextRef:
+    - operator_action: run_exact_argv
+    - can_execute_now: true
+    - safe_command: agentplane task verify-show 202611290657-H32BNG
+    - diagnostic_command: none
+    - source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+    - freshness: route=computed_local remote=remote_skipped
+    - repeat_allowed: false
+    - repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+    - risks: none
+
     <!-- END VERIFICATION RESULTS -->
   Rollback Plan: |-
     - Revert task-related commit(s).
@@ -93,6 +146,36 @@ Read pinned cellsh1.cxx, delcodlg.cxx, deletecontents.ui, the two native deletio
 ## Verification
 
 <!-- BEGIN VERIFICATION RESULTS -->
+### 2026-11-29T07:16:53.154Z — VERIFY — ok
+
+By: CODER
+
+Note: Final focused rerun passed 14 tests in 3 files, including the corrected named Flags dispatch. Thirteen adjacent modules passed in the larger affected Calc selection. Office types, lint, JSDoc, format, dependencies, resources, file size, routing, Calc registry and provenance passed. The full suite was not run.
+Attempts: 0
+
+VerifyStepsRef: doc_version=3, doc_updated_at=2026-11-29T07:16:37.271Z, excerpt_hash=sha256:ea94baf3cb42b2fd940ee2b182208a698f6c2f88ff834eb4045fdafb1d6e93de
+
+Details:
+
+BlueprintSnapshotRef:
+- state: current
+- path: /Users/odubinkin/Projects/vite-office-calc/.agentplane/tasks/202611290657-H32BNG/blueprint/resolved-snapshot.json
+- old_digest: 0707ede4179ea2ffecf9c74f168bf83aff0052049962c932fe7463d7fff9a3d4
+- current_digest: 0707ede4179ea2ffecf9c74f168bf83aff0052049962c932fe7463d7fff9a3d4
+- route_changed: no
+- safe_command: agentplane blueprint snapshot 202611290657-H32BNG
+
+DecisionContextRef:
+- operator_action: run_exact_argv
+- can_execute_now: true
+- safe_command: agentplane task verify-show 202611290657-H32BNG
+- diagnostic_command: none
+- source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+- freshness: route=computed_local remote=remote_skipped
+- repeat_allowed: false
+- repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+- risks: none
+
 <!-- END VERIFICATION RESULTS -->
 
 ## Rollback Plan

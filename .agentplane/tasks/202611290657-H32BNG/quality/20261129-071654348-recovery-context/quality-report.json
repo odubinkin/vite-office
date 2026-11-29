@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "task_id": "202611290657-H32BNG",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-11-29T07:16:54.348Z",
+  "verdict": "pass",
+  "summary": "Native Clear Cells and Clear Contents commands, the pinned dialog and the represented deletion history are connected and verified.",
+  "evaluated_sha": "173881748c1108f5cd6a00472926f530207536d3",
+  "blueprint_digest": "0707ede4179ea2ffecf9c74f168bf83aff0052049962c932fe7463d7fff9a3d4",
+  "findings": [
+    "Pinned date, type and format separation, default and canceled dialog state, typed and named Flags, drawing and note history, filters, and protection are covered. The original conditional-format capture and cut transfer agree in the selected tests."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202611290657-H32BNG/README.md",
+    "output/calc-next/H32BNG-repeat.log",
+    "output/calc-next/H32BNG-repair.log"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
