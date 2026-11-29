@@ -1,10 +1,11 @@
 ---
 id: "202611290900-0PYXF5"
 title: "Connect Calc Standard Filter Copy Results destination and query history"
-status: "DOING"
+result_summary: "Connected Calc Standard Filter destination selection, fixed query copy and native history"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 9
+revision: 10
 origin:
   system: "manual"
 depends_on: []
@@ -40,11 +41,16 @@ quality_review:
     - "86 affected Calc cases in 10 files and successful Office type, static, registry and source provenance checks"
   findings:
     - "Verified same-sheet and cross-sheet output, formulas, formatting, named and picked ranges, persistence, Undo and Redo, and isolated tests for the two pinned anomalies."
-commit: null
+commit:
+  hash: "79378eeb4a26630b7248d5ccde0e590817f3cdf5"
+  message: "🧩 0PYXF5 code: connect Calc Standard Filter copy results"
 comments:
   -
     author: "CODER"
     body: "Start: connect original Standard Filter output address, query operation and copied destination history."
+  -
+    author: "CODER"
+    body: "Verified: Calc Standard Filter copies query results to fixed destinations and passes affected worksheet, history and ODS checks."
 events:
   -
     type: "status"
@@ -59,8 +65,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "86 affected Calc tests in 10 files with one worker plus Office types, formatting, scoped ESLint and JSDoc, dependencies, file size, routing, Calc inventory and scoped provenance passed. CALC-917 and CALC-918 are covered in isolated fixtures."
+  -
+    type: "status"
+    at: "2026-11-29T09:19:26.262Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Calc Standard Filter copies query results to fixed destinations and passes affected worksheet, history and ODS checks."
 doc_version: 3
-doc_updated_at: "2026-11-29T09:17:38.691Z"
+doc_updated_at: "2026-11-29T09:19:26.263Z"
 doc_updated_by: "CODER"
 description: "Bind native Standard Filter destination address and picker, original source cursor restoration and copied row QueryOperation using represented Calc cell/range owners. Cover same-sheet and cross-sheet results, destination attributes and named range state, persistence and Undo. Verify affected modules only."
 sections:
