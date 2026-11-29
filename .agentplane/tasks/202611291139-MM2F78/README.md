@@ -4,7 +4,7 @@ title: "Edit named Writer frame style templates"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 10
+revision: 11
 origin:
   system: "manual"
 depends_on: []
@@ -22,6 +22,22 @@ verification:
   updated_by: "CODER"
   note: "117 targeted Writer tests and 10 Chromium cases passed. Production build, format notifications, native style history and changed-source checks passed."
   attempts: 0
+quality_review:
+  state: "pass"
+  updated_at: "2026-11-29T11:50:52.928Z"
+  updated_by: "EVALUATOR"
+  note: "Named Frame templates edit ordinary Writer frame formats, updating live fly clients and preserving their direct attributes."
+  evaluated_sha: "1a42d6148c52e9d8f77c20e4f60e7d37def32f4d"
+  blueprint_digest: "c0d14926d4cfa7f95b1c746448e4c1b9072b00010d9aab29a6b420e1ffe43fea"
+  evidence_refs:
+    - ".agentplane/tasks/202611291139-MM2F78/README.md"
+    - ".agentplane/tasks/202611291139-MM2F78/quality/20261129-115052928-recovery-context/quality-report.json"
+    - ".agentplane/tasks/202611291139-MM2F78/quality/20261129-115052928-recovery-context/evaluator-prompt.md"
+    - ".agentplane/tasks/202611291139-MM2F78/quality/20261129-115052928-recovery-context/evaluator-opinion.md"
+    - ".agentplane/tasks/202611291139-MM2F78/blueprint/resolved-snapshot.json"
+    - "117 Writer tests, 10 Chromium cases, production build, source and registry checks"
+  findings:
+    - "The real Frame dialog verifies live Apply, staged Reset to Parent, Cancel, accepted inheritance and native Undo."
 commit: null
 comments:
   -

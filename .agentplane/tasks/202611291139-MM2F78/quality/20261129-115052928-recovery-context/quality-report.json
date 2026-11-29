@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "task_id": "202611291139-MM2F78",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-11-29T11:50:52.928Z",
+  "verdict": "pass",
+  "summary": "Named Frame templates edit ordinary Writer frame formats, updating live fly clients and preserving their direct attributes.",
+  "evaluated_sha": "1a42d6148c52e9d8f77c20e4f60e7d37def32f4d",
+  "blueprint_digest": "c0d14926d4cfa7f95b1c746448e4c1b9072b00010d9aab29a6b420e1ffe43fea",
+  "findings": [
+    "The real Frame dialog verifies live Apply, staged Reset to Parent, Cancel, accepted inheritance and native Undo."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202611291139-MM2F78/README.md",
+    "117 Writer tests, 10 Chromium cases, production build, source and registry checks"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Columns, macro binding and remaining automatic-update entry points or persistence require separate parity work."
+  ]
+}
