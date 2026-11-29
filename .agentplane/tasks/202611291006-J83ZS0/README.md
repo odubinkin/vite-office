@@ -1,10 +1,11 @@
 ---
 id: "202611291006-J83ZS0"
 title: "Connect saved Calc scenarios to grid frames and selection history"
-status: "DOING"
+result_summary: "Connected saved scenario frames and native scenario application in Calc."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 9
+revision: 10
 origin:
   system: "manual"
 depends_on: []
@@ -40,11 +41,16 @@ quality_review:
     - "42 affected tests in 10 files and 14 scoped source provenance owners"
   findings:
     - "Mounted scenario marks, value and formula/note copy, protection, active metadata, Undo/Redo, and ODS reopening passed. CALC-922 records the source column allocation boundary."
-commit: null
+commit:
+  hash: "d6dfda68fbb58d4cd0890fbe9201b3dd35110021"
+  message: "🧩 J83ZS0 code: connect saved Calc scenario switching"
 comments:
   -
     author: "CODER"
     body: "Start: continue direct-mode task in current checkout."
+  -
+    author: "CODER"
+    body: "Verified: saved Calc scenario frames, native selection and copy-back, protection, history and ODS passed 42 affected tests and static gates."
 events:
   -
     type: "status"
@@ -59,8 +65,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "42 Calc tests passed in 10 affected files with one worker. Office types, dependencies, file size, scoped formatting, ESLint and JSDoc, policy routing, Calc inventory and provenance passed."
+  -
+    type: "status"
+    at: "2026-11-29T10:21:46.099Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: saved Calc scenario frames, native selection and copy-back, protection, history and ODS passed 42 affected tests and static gates."
 doc_version: 3
-doc_updated_at: "2026-11-29T10:20:22.195Z"
+doc_updated_at: "2026-11-29T10:21:46.100Z"
 doc_updated_by: "CODER"
 description: "Expose the native saved scenario marks, range frames and selection, apply original content-copy and two-way lifecycle through Undo and Redo."
 sections:
