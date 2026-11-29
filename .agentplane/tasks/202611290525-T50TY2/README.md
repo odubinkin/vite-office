@@ -1,10 +1,11 @@
 ---
 id: "202611290525-T50TY2"
 title: "Connect as-character text fly frames to Writer editing and line layout"
-status: "DOING"
+result_summary: "Connected editable as-character text frames, their original Anchor command and native history, browser line bounds and caret ownership, and ODT import/export."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 9
+revision: 10
 origin:
   system: "manual"
 depends_on: []
@@ -41,11 +42,16 @@ quality_review:
     - "apps/office/src/sw/source/filter/xml/odt-inline-text-frame.test.ts"
   findings:
     - "The original frame uses one Writer marker while supplying line bounds and a separate editable section. Browser history and the ODT round trip use the native frame ownership."
-commit: null
+commit:
+  hash: "1c83b51565626bc56190b7acd7aa57f35f174db6"
+  message: "🧩 T50TY2 code: Document frame round-trip assertion"
 comments:
   -
     author: "CODER"
     body: "Start: continue direct-mode task in current checkout."
+  -
+    author: "CODER"
+    body: "Verified: targeted Writer and shared measurement tests, Chromium Anchor and ODT editing scenarios, ODT and Worker frame round trip, and static checks passed."
 events:
   -
     type: "status"
@@ -60,8 +66,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Targeted Writer and shared browser measurement tests, all three Chromium Anchor scenarios, upstream ODT/Worker round trip, TypeScript build, lint, format, module boundaries and provenance passed."
+  -
+    type: "status"
+    at: "2026-11-29T05:41:27.845Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: targeted Writer and shared measurement tests, Chromium Anchor and ODT editing scenarios, ODT and Worker frame round trip, and static checks passed."
 doc_version: 3
-doc_updated_at: "2026-11-29T05:40:19.436Z"
+doc_updated_at: "2026-11-29T05:41:27.846Z"
 doc_updated_by: "CODER"
 description: "Paint original text-frame sections as single native inline portions, measure their visual line contribution, retain cursor mapping and editable content, and enable the original As Character command with format undo."
 sections:
