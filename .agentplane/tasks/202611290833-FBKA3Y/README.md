@@ -1,10 +1,11 @@
 ---
 id: "202611290833-FBKA3Y"
 title: "Connect Calc ranked and color filter criteria"
-status: "DOING"
+result_summary: "Connected Calc ranked and font and background color criteria in AutoFilter and Standard Filter"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 9
+revision: 10
 origin:
   system: "manual"
 depends_on: []
@@ -40,11 +41,16 @@ quality_review:
     - "44 affected Calc scenarios, Office types, dependency and file-size checks, Calc inventory and scoped source provenance"
   findings:
     - "Verified inclusive ranks, repeated active-color behavior, styled empty cells, conditional and direct colors, query Undo and ODS persistence."
-commit: null
+commit:
+  hash: "c2c59234998c2c98d764db6ccc13a3e26a5a0217"
+  message: "🧩 FBKA3Y code: connect Calc ranked and color filters"
 comments:
   -
     author: "CODER"
     body: "Start: activate original Calc rank and filter color criteria in the grid popup and Standard Filter."
+  -
+    author: "CODER"
+    body: "Verified: original ranked and color filters are active in Calc and passed affected worksheet, history and descriptor checks."
 events:
   -
     type: "status"
@@ -59,8 +65,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "44 affected Calc tests in 10 files plus Office types, formatting, scoped lint and JSDoc, dependencies, file size, routing, Calc inventory and scoped provenance passed."
+  -
+    type: "status"
+    at: "2026-11-29T08:43:58.348Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: original ranked and color filters are active in Calc and passed affected worksheet, history and descriptor checks."
 doc_version: 3
-doc_updated_at: "2026-11-29T08:42:35.354Z"
+doc_updated_at: "2026-11-29T08:43:58.349Z"
 doc_updated_by: "CODER"
 description: "Apply original ranked and text/background color predicates through native query history. Enable Top/Bottom 10 and Filter by Color in the AutoFilter popup and ranked and color controls in the Standard Filter dialog. Preserve ODS descriptors and verify affected modules only."
 sections:
