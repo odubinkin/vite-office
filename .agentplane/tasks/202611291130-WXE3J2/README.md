@@ -1,10 +1,11 @@
 ---
 id: "202611291130-WXE3J2"
 title: "Connect Calc Delete Sheet command and grouped tab history"
-status: "DOING"
+result_summary: "Connected native Remove in the Sheet menu and tab popup, implemented the conditional dialog and typed Index, and restored grouped sheets and reference state in one history operation."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on:
@@ -40,11 +41,16 @@ quality_review:
     - "14 affected Vitest files, 100 tests; Office types; scoped style; Calc pinned provenance and inventory; routing, dependencies and file size"
   findings:
     - "Sheet deletion restores sparse data, protection, layout, cross-sheet references and the active tab in one action. The unrepresented pivot warning is outside approved scope."
-commit: null
+commit:
+  hash: "bae29ae392cebec0ad90feac055ca79629a9fea3"
+  message: "🧩 WXE3J2 code: connect Calc Delete Sheet and grouped history"
 comments:
   -
     author: "CODER"
     body: "Start: bind Remove to native grouped sheet deletion with confirmation and original reference history."
+  -
+    author: "CODER"
+    body: "Verified: 100 tests in 14 affected files passed with one worker. Office types, scoped style, policy, Calc pinned provenance and inventory passed."
 events:
   -
     type: "status"
@@ -59,8 +65,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "14 affected Vitest files and 100 tests passed with one worker. Office types, diff, formatting, scoped lint and JSDoc, routing, dependencies, file size, pinned Calc provenance and inventory passed with zero semantic violations."
+  -
+    type: "status"
+    at: "2026-11-29T11:47:01.040Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 100 tests in 14 affected files passed with one worker. Office types, scoped style, policy, Calc pinned provenance and inventory passed."
 doc_version: 3
-doc_updated_at: "2026-11-29T11:45:11.912Z"
+doc_updated_at: "2026-11-29T11:47:01.040Z"
 doc_updated_by: "CODER"
 description: "Route native Remove from the Sheet menu and tab context menu. Implement original conditional confirmation, one-based Index, selection and protected sheet rules, and multi-tab undo and reference restoration building on the existing single-tab owner."
 sections:
