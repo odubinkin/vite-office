@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202611290458-VRPANE",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-11-29T05:09:16.304Z",
+  "verdict": "pass",
+  "summary": "Native TextWrap applies the selected fly Wrap settings and spacing through a single native item history operation.",
+  "evaluated_sha": "6f0a0888696a94efc37806e1c591658435b3a700",
+  "blueprint_digest": "a73f848fc7eece68bb0544142b0225f138f2728aa57c5c2a4c473a4a4cc7bd29",
+  "findings": [
+    "The output item set reproduces source checkbox state, retains untouched spacing items and refuses a stale selected format."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202611290458-VRPANE/README.md",
+    "apps/office/src/sw/source/uibase/shells/native-frame-wrap-dialog.test.ts",
+    "apps/office/e2e/writer-navigator.spec.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Full native physical positioning and the DrawPage shape/textbox test require the drawing model."
+  ]
+}
