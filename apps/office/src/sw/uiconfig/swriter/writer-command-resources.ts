@@ -13,6 +13,8 @@ export interface WriterCommandResource {
   readonly label: string;
   readonly popupLabel?: string;
   readonly iconName?: string;
+  readonly inlineLabel?: string;
+  readonly labelFromState?: boolean;
   readonly placements: readonly string[];
   readonly selectionValue?: string;
   readonly semantics: "action" | "check" | "radio";

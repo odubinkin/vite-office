@@ -11,6 +11,7 @@ export interface WriterInlineGraphicProjection {
   readonly right: number;
   readonly upper: number;
   readonly lower: number;
+  readonly vertOrient: number;
 }
 
 /** Projects a graphic's native point and frame attributes as a single device portion. @param node - Anchor paragraph. @param start - Native UTF16 position. @returns Inline image or absence. */
@@ -38,5 +39,6 @@ export function projectInlineGraphic(
     right: horizontal.ResolveRight(),
     upper: vertical.GetUpper(),
     lower: vertical.GetLower(),
+    vertOrient: format.GetVertOrient().GetVertOrient(),
   });
 }

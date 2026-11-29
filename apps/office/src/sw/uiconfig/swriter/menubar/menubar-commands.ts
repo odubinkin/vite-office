@@ -81,6 +81,7 @@ function adaptItems(nodes: readonly GeneratedMenuNode[]): readonly WriterMenuIte
       }
       return [
         {
+          ...(node.id === WRITER_COMMAND_IDS.objectAlign ? { commandId: node.id } : {}),
           id: resourceId(node.id),
           items: adaptItems(node.items),
           kind: "submenu",

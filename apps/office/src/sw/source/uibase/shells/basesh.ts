@@ -7,7 +7,7 @@ import { createWriterInterface, type WriterSlotHandler } from "../../../sdi/swri
 import { WRITER_COMMAND_IDS } from "../../../uiconfig/swriter/menubar/menubar-commands";
 import type { SwWrtShell } from "../wrtsh/wrtsh1";
 import { isInProtectedTable } from "../../core/crsr/trvltbl";
-import { SetFlyWrapAttr } from "../../core/doc/docfly";
+import { createFrameAlignmentSlots } from "./frmsh";
 import type { SwFlyFrameFormat } from "../../core/layout/atrfrm";
 import { WrapTextMode } from "../../../../offapi/com/sun/star/text/WrapTextMode";
 import { RndStdIds } from "../../../../svx/inc/swframetypes";
@@ -81,6 +81,7 @@ export class SwFlyCommandShell {
       this,
       createWriterInterface([
         ...createWriterHistorySlots(shell.GetTextShell()),
+        ...createFrameAlignmentSlots(shell),
         ...wrapCommands.map(
           /** Binds a native Wrap command. @param id - Slot command URL. @returns Native command handler. */
           (id) => ({
@@ -204,14 +205,7 @@ export class SwFlyCommandShell {
       if (old.equals(surround) && oldOpaque === opaque) return false;
       items.Put(surround);
       items.Put(opacity);
-      return this.shell.RunNotificationTransaction(
-        /** Writes the original attribute set and publishes the native frame state. @returns Whether changed. */
-        () =>
-          document.RunModelTransaction(
-            /** Applies Wrap items through the original native frame history. @returns Whether changed. */
-            () => SetFlyWrapAttr(format, items),
-          ),
-      );
+      return this.shell.SetFlyFrameAttr(items);
     } finally {
       items.Dispose();
       opacity.Dispose();

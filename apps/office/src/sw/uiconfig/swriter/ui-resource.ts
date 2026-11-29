@@ -8,6 +8,7 @@ export interface WriterCommandPlacement {
 
 /** Places a labelled nested menu. */
 export interface WriterSubmenuPlacement {
+  readonly commandId?: string;
   readonly id: string;
   readonly items: readonly WriterMenuItemPlacement[];
   readonly kind: "submenu";

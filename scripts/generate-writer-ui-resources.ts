@@ -21,6 +21,8 @@ import {
 /** One supported command and any explicit browser-bound divergence. */
 interface CommandSpec {
   readonly acceleratorOnly?: boolean;
+  readonly declarationOnly?: boolean;
+  readonly inlineLabelId?: string;
   readonly browserArguments?: readonly string[];
   readonly browserControlLabel?: string;
   readonly browserLabel?: string;
@@ -159,6 +161,29 @@ const specs: readonly CommandSpec[] = [
   { commandUrl: ".uno:WrapThroughTransparencyToggle", semantics: "check" },
   { commandUrl: ".uno:WrapContour", semantics: "check", popupLabelProperty: "ContextLabel" },
   { commandUrl: ".uno:WrapAnchorOnly", semantics: "check" },
+  { commandUrl: ".uno:ObjectAlignLeft", semantics: "check" },
+  { commandUrl: ".uno:AlignCenter", semantics: "check" },
+  { commandUrl: ".uno:ObjectAlignRight", semantics: "check" },
+  { commandUrl: ".uno:AlignUp", inlineLabelId: "STR_FRMUI_TOP_BASE" },
+  { commandUrl: ".uno:AlignMiddle", inlineLabelId: "STR_FRMUI_CENTER_BASE" },
+  { commandUrl: ".uno:AlignDown", inlineLabelId: "STR_FRMUI_BOTTOM_BASE" },
+  { commandUrl: ".uno:AlignLeft", declarationOnly: true },
+  { commandUrl: ".uno:AlignHorizontalCenter", declarationOnly: true },
+  { commandUrl: ".uno:AlignRight", declarationOnly: true },
+  { commandUrl: ".uno:AlignTop", inlineLabelId: "STR_FRMUI_TOP_BASE", declarationOnly: true },
+  {
+    commandUrl: ".uno:AlignVerticalCenter",
+    inlineLabelId: "STR_FRMUI_CENTER_BASE",
+    declarationOnly: true,
+  },
+  { commandUrl: ".uno:AlignBottom", inlineLabelId: "STR_FRMUI_BOTTOM_BASE", declarationOnly: true },
+  { commandUrl: ".uno:AlignCharTop", declarationOnly: true },
+  { commandUrl: ".uno:AlignVerticalCharCenter", declarationOnly: true },
+  { commandUrl: ".uno:AlignCharBottom", declarationOnly: true },
+  { commandUrl: ".uno:AlignRowTop", declarationOnly: true },
+  { commandUrl: ".uno:AlignVerticalRowCenter", declarationOnly: true },
+  { commandUrl: ".uno:AlignRowBottom", declarationOnly: true },
+  { commandUrl: ".uno:ObjectAlign" },
   { commandUrl: ".uno:DeleteTable" },
   { commandUrl: ".uno:Protect" },
   { commandUrl: ".uno:UnsetCellsReadOnly" },
@@ -272,6 +297,25 @@ const commandAliases = {
   wrapThroughToggle: ".uno:WrapThroughTransparencyToggle",
   wrapContour: ".uno:WrapContour",
   wrapAnchorOnly: ".uno:WrapAnchorOnly",
+  objectAlignLeft: ".uno:ObjectAlignLeft",
+  objectAlignCenter: ".uno:AlignCenter",
+  objectAlignRight: ".uno:ObjectAlignRight",
+  objectAlignTop: ".uno:AlignUp",
+  objectAlignMiddle: ".uno:AlignMiddle",
+  objectAlignBottom: ".uno:AlignDown",
+  frameAlignLeft: ".uno:AlignLeft",
+  frameAlignCenter: ".uno:AlignHorizontalCenter",
+  frameAlignRight: ".uno:AlignRight",
+  frameAlignTop: ".uno:AlignTop",
+  frameAlignMiddle: ".uno:AlignVerticalCenter",
+  frameAlignBottom: ".uno:AlignBottom",
+  frameAlignCharTop: ".uno:AlignCharTop",
+  frameAlignCharCenter: ".uno:AlignVerticalCharCenter",
+  frameAlignCharBottom: ".uno:AlignCharBottom",
+  frameAlignRowTop: ".uno:AlignRowTop",
+  frameAlignRowCenter: ".uno:AlignVerticalRowCenter",
+  frameAlignRowBottom: ".uno:AlignRowBottom",
+  objectAlign: ".uno:ObjectAlign",
   deleteTable: ".uno:DeleteTable",
   protectCells: ".uno:Protect",
   unprotectCells: ".uno:UnsetCellsReadOnly",
@@ -413,6 +457,25 @@ const commandCapabilities: Readonly<Record<string, `CAP-${string}`>> = {
   ".uno:WrapThroughTransparencyToggle": "CAP-0112",
   ".uno:WrapContour": "CAP-0112",
   ".uno:WrapAnchorOnly": "CAP-0112",
+  ".uno:ObjectAlignLeft": "CAP-0112",
+  ".uno:AlignCenter": "CAP-0112",
+  ".uno:ObjectAlignRight": "CAP-0112",
+  ".uno:AlignUp": "CAP-0112",
+  ".uno:AlignMiddle": "CAP-0112",
+  ".uno:AlignDown": "CAP-0112",
+  ".uno:AlignLeft": "CAP-0112",
+  ".uno:AlignHorizontalCenter": "CAP-0112",
+  ".uno:AlignRight": "CAP-0112",
+  ".uno:AlignTop": "CAP-0112",
+  ".uno:AlignVerticalCenter": "CAP-0112",
+  ".uno:AlignBottom": "CAP-0112",
+  ".uno:AlignCharTop": "CAP-0112",
+  ".uno:AlignVerticalCharCenter": "CAP-0112",
+  ".uno:AlignCharBottom": "CAP-0112",
+  ".uno:AlignRowTop": "CAP-0112",
+  ".uno:AlignVerticalRowCenter": "CAP-0112",
+  ".uno:AlignRowBottom": "CAP-0112",
+  ".uno:ObjectAlign": "CAP-0112",
   ".uno:DeleteTable": "CAP-0137",
   ".uno:Protect": "CAP-0137",
   ".uno:UnsetCellsReadOnly": "CAP-0137",
@@ -540,32 +603,34 @@ const macroPaths = [
   "include/editeng/editids.hrc",
   "sw/inc/cmdid.h",
 ] as const;
-const [genericCommands, writerCommands, accelerators, ...remainingTexts] = await Promise.all([
-  readFile(
-    `${upstreamRoot}/officecfg/registry/data/org/openoffice/Office/UI/GenericCommands.xcu`,
-    "utf8",
-  ),
-  readFile(
-    `${upstreamRoot}/officecfg/registry/data/org/openoffice/Office/UI/WriterCommands.xcu`,
-    "utf8",
-  ),
-  readFile(`${upstreamRoot}/${acceleratorPath}`, "utf8"),
-  ...resourcePaths.map(
-    /** Reads one upstream UI resource. @param path - Relative source path. @returns Resource text promise. */ (
-      path,
-    ) => readFile(`${upstreamRoot}/${path}`, "utf8"),
-  ),
-  ...sdiPaths.map(
-    /** Reads one upstream SDI declaration. @param path - Relative source path. @returns SDI text promise. */ (
-      path,
-    ) => readFile(`${upstreamRoot}/${path}`, "utf8"),
-  ),
-  ...macroPaths.map(
-    /** Reads one upstream macro catalog. @param path - Relative source path. @returns Macro text promise. */ (
-      path,
-    ) => readFile(`${upstreamRoot}/${path}`, "utf8"),
-  ),
-]);
+const [genericCommands, writerCommands, accelerators, writerStrings, ...remainingTexts] =
+  await Promise.all([
+    readFile(
+      `${upstreamRoot}/officecfg/registry/data/org/openoffice/Office/UI/GenericCommands.xcu`,
+      "utf8",
+    ),
+    readFile(
+      `${upstreamRoot}/officecfg/registry/data/org/openoffice/Office/UI/WriterCommands.xcu`,
+      "utf8",
+    ),
+    readFile(`${upstreamRoot}/${acceleratorPath}`, "utf8"),
+    readFile(`${upstreamRoot}/sw/inc/strings.hrc`, "utf8"),
+    ...resourcePaths.map(
+      /** Reads one upstream UI resource. @param path - Relative source path. @returns Resource text promise. */ (
+        path,
+      ) => readFile(`${upstreamRoot}/${path}`, "utf8"),
+    ),
+    ...sdiPaths.map(
+      /** Reads one upstream SDI declaration. @param path - Relative source path. @returns SDI text promise. */ (
+        path,
+      ) => readFile(`${upstreamRoot}/${path}`, "utf8"),
+    ),
+    ...macroPaths.map(
+      /** Reads one upstream macro catalog. @param path - Relative source path. @returns Macro text promise. */ (
+        path,
+      ) => readFile(`${upstreamRoot}/${path}`, "utf8"),
+    ),
+  ]);
 const resourceTexts = remainingTexts.slice(0, resourcePaths.length);
 const sdiTexts = remainingTexts.slice(resourcePaths.length, resourcePaths.length + sdiPaths.length);
 const macroTexts = remainingTexts.slice(resourcePaths.length + sdiPaths.length);
@@ -602,7 +667,7 @@ const commands = Object.fromEntries(
         ) => resourceTexts[index]?.includes(sourceUrl),
       );
       if (spec.acceleratorOnly && shortcuts.length > 0) placements.push(acceleratorPath);
-      if (spec.internalLabel !== undefined)
+      if (spec.declarationOnly || spec.internalLabel !== undefined)
         placements.push(
           ...sdiPaths.filter(
             /** Locates the declaration of an internal slot. @param path - SDI source path. @param index - Source index. @returns Whether the slot is declared here. */ (
@@ -615,6 +680,12 @@ const commands = Object.fromEntries(
         throw new Error(
           `Supported upstream command has no Writer resource placement: ${sourceUrl}`,
         );
+      const inlineLabel =
+        spec.inlineLabelId === undefined
+          ? undefined
+          : writerStrings.match(new RegExp(`NC_\\("${spec.inlineLabelId}", "([^"]+)"\\)`))?.[1];
+      if (spec.inlineLabelId !== undefined && inlineLabel === undefined)
+        throw new Error(`Missing Writer inline alignment label: ${spec.inlineLabelId}`);
       const iconName = `lc_${spec.commandUrl.replace(/^\.uno:/, "").toLowerCase()}.svg`;
       return [
         spec.commandUrl,
@@ -625,6 +696,9 @@ const commands = Object.fromEntries(
           controlLabel: spec.browserControlLabel ?? stripMnemonic(label),
           label: stripMnemonic(label),
           ...(popupLabel === undefined ? {} : { popupLabel: stripMnemonic(popupLabel) }),
+          ...(inlineLabel === undefined
+            ? {}
+            : { inlineLabel: stripMnemonic(inlineLabel), labelFromState: true }),
           ...(upstreamIconFiles.has(iconName) ? { iconName } : {}),
           placements:
             spec.browserLabel === undefined ? placements : ["browser-extension:file-menu"],

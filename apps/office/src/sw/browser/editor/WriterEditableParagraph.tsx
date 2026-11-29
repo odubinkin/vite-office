@@ -1,5 +1,5 @@
 /** @fileoverview Projects one canonical Writer paragraph inside the browser editing host. */
-import { VertOrientation } from "../../../offapi/com/sun/star/text/VertOrientation";
+import { graphicVerticalAlign } from "./writer-fly-position";
 import { WriterInlineGraphic } from "./WriterFloatingGraphic";
 import { WriterCharacterGeometryText } from "./WriterCharacterGeometryText";
 import { EscapementText } from "./EscapementText";
@@ -41,29 +41,6 @@ export interface WriterEditableParagraphProps {
   readonly isFollow?: boolean;
   readonly lineNumbers?: readonly Readonly<{ number: number; topPt: number }>[];
   readonly retainElement: (paragraphId: string, element: HTMLParagraphElement | null) => void;
-}
-
-/** Maps native graphic orientations to the browser's inline alignment. @param orientation - Native orientation code. @param heightPt - Graphic extent. @returns CSS vertical alignment. */
-function graphicVerticalAlign(orientation: number, heightPt: number): string {
-  switch (orientation) {
-    case VertOrientation.LINE_TOP:
-      return "top";
-    case VertOrientation.LINE_BOTTOM:
-      return "bottom";
-    case VertOrientation.LINE_CENTER:
-    case VertOrientation.CHAR_CENTER:
-      return "middle";
-    case VertOrientation.CHAR_TOP:
-      return "text-top";
-    case VertOrientation.CHAR_BOTTOM:
-      return "text-bottom";
-    case VertOrientation.CENTER:
-      return `-${heightPt / 2}pt`;
-    case VertOrientation.BOTTOM:
-      return `-${heightPt}pt`;
-    default:
-      return "baseline";
-  }
 }
 
 /** Renders a paragraph projection that inherits editability from the one document root. @param props - Immutable paragraph projection state. @returns Rendered paragraph projection. */

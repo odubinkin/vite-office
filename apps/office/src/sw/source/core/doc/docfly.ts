@@ -52,8 +52,8 @@ export function RenameFlyFormat(format: SwFlyFrameFormat, name: string): boolean
   );
 }
 
-/** Applies admitted native fly wrap items and captures the original format notification for history. @param format - Selected fly. @param items - Native surround and opaque items. @returns Whether the format changed. */
-export function SetFlyWrapAttr(format: SwFlyFrameFormat, items: SfxItemSet): boolean {
+/** Applies admitted native fly frame items and captures the original format notification for history. @param format - Selected fly. @param items - Native frame attribute items. @returns Whether the format changed. */
+export function SetFlyFrameAttr(format: SwFlyFrameFormat, items: SfxItemSet): boolean {
   const document = format.GetDoc();
   const undo = document.GetUndoManager();
   const helper = undo.DoesUndo() ? new SwUndoFormatAttrHelper(format) : undefined;

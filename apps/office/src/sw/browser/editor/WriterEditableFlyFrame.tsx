@@ -1,4 +1,5 @@
 /** @fileoverview Browser paint boundary for native content-anchored Writer text fly frames. */
+import { useRef } from "react";
 import { HoriOrientation } from "../../../offapi/com/sun/star/text/HoriOrientation";
 import { WrapTextMode } from "../../../offapi/com/sun/star/text/WrapTextMode";
 import { SwFrameSize } from "../../inc/fmtfsize";
@@ -8,6 +9,7 @@ import type { WriterPageDescriptorValue } from "../../source/core/layout/pagedes
 import { CalcRelPosX } from "../../source/core/objectpositioning/anchoredobjectposition";
 import { SwTableNode } from "../../source/core/docnode/node";
 import type { WriterParagraphProjection } from "../presentation/writer-view-projection";
+import { useFlyVerticalPosition } from "./writer-fly-position";
 import { WriterEditableParagraph } from "./WriterEditableParagraph";
 import { WriterEditableTable, type RenderAnchoredFrames } from "./WriterEditableTable";
 
@@ -40,6 +42,8 @@ export function WriterEditableFlyFrame({
   renderAnchoredFrames: RenderAnchoredFrames;
 }>): React.JSX.Element {
   const { format, content } = fly;
+  const paint = useRef<HTMLDivElement>(null);
+  const top = useFlyVerticalPosition(paint, format, page, page);
   const size = format.GetFrameSize();
   const { width, height } = CalcFlyRelativeSize(
     size,
@@ -71,10 +75,13 @@ export function WriterEditableFlyFrame({
   return (
     <div
       aria-label={format.GetName()}
+      ref={paint}
       data-writer-fly-frame={format.GetName()}
       data-writer-fly-anchor={format.GetAnchor().GetAnchorNode()?.GetIndex()}
       style={{
         display: "flow-root",
+        position: "relative",
+        top: top / 15,
         float: side,
         width: width / 15,
         height: heightType === SwFrameSize.Fixed ? height / 15 : undefined,

@@ -52,7 +52,8 @@
       "Task TV1H69 also completes the original SetRowHeight action before a subsequent sizing command reads registered frame areas, matching native EndAllActionAndCall without waiting for a browser render.",
       "Connects Writer selected-cell protection, unprotect and cursor movement.",
       "Selects represented frame or graphic objects by native physical direction and same-height rescan.",
-      "Checks selected native object removal admission before entering fly history."
+      "Checks selected native object removal admission before entering fly history.",
+      "The selected-fly SetFlyFrameAttr route applies Writer orientation and Wrap items as one document notification transaction."
     ],
     "omittedResponsibilities": [
       "Full native item-format,complex-table,frame-cache and UI lifecycle parity remains unverified."
@@ -334,6 +335,10 @@
         {
           "path": "apps/office/src/sw/source/uibase/uiview/view-navigation.test.ts",
           "marker": "renames and deletes native frames and images without replacing"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/frmedt/fetab.ts",
+          "marker": "SetFlyFrameAttr"
         }
       ],
       "upstream": [
@@ -544,6 +549,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/frmedt/feshview.cxx",
           "marker": "SwFEShell::DelSelectedObj"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/frmedt/fefly1.cxx",
+          "marker": "SwFEShell::SetFlyFrameAttr"
         }
       ]
     },

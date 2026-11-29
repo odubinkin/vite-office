@@ -22,11 +22,11 @@
         "apps/office/src/sw/source/core/doc/docfly.ts#RenameFlyFormat",
         "apps/office/src/sw/source/uibase/uiview/view-navigation.test.ts#renames and deletes native frames and images without replacing",
         "vendor/libreoffice-reference/sw/source/core/doc/doclay.cxx#SwDoc::SetFlyName",
-        "apps/office/src/sw/source/core/doc/docfly.ts#SetFlyWrapAttr",
+        "apps/office/src/sw/source/core/doc/docfly.ts#SetFlyFrameAttr",
         "apps/office/src/sw/source/uibase/shells/native-frame-wrap.test.ts#dispatches native wrap for the selected image",
         "vendor/libreoffice-reference/sw/source/core/doc/docfly.cxx#SwDoc::SetFlyFrameAttr"
       ],
-      "justification": "Enumerates connected Writer text frames and graphics from the original fly formats and their content sections. Applies the existing registered frame-name transition with Navigator uniqueness and modification state. Applies the native fly wrap items with original format attribute undo capture.",
+      "justification": "Enumerates connected Writer text frames and graphics from the original fly formats and their content sections. Applies the existing registered frame-name transition with Navigator uniqueness and modification state. Applies the native fly wrap items with original format attribute undo capture. Applies selected-fly orientation through the same retained format attribute undo as Wrap.",
       "knownViolations": [],
       "localSymbols": [
         "GetFlyFrameFormats"

@@ -91,6 +91,25 @@
     "wrapThroughToggle": ".uno:WrapThroughTransparencyToggle",
     "wrapContour": ".uno:WrapContour",
     "wrapAnchorOnly": ".uno:WrapAnchorOnly",
+    "objectAlignLeft": ".uno:ObjectAlignLeft",
+    "objectAlignCenter": ".uno:AlignCenter",
+    "objectAlignRight": ".uno:ObjectAlignRight",
+    "objectAlignTop": ".uno:AlignUp",
+    "objectAlignMiddle": ".uno:AlignMiddle",
+    "objectAlignBottom": ".uno:AlignDown",
+    "frameAlignLeft": ".uno:AlignLeft",
+    "frameAlignCenter": ".uno:AlignHorizontalCenter",
+    "frameAlignRight": ".uno:AlignRight",
+    "frameAlignTop": ".uno:AlignTop",
+    "frameAlignMiddle": ".uno:AlignVerticalCenter",
+    "frameAlignBottom": ".uno:AlignBottom",
+    "frameAlignCharTop": ".uno:AlignCharTop",
+    "frameAlignCharCenter": ".uno:AlignVerticalCharCenter",
+    "frameAlignCharBottom": ".uno:AlignCharBottom",
+    "frameAlignRowTop": ".uno:AlignRowTop",
+    "frameAlignRowCenter": ".uno:AlignVerticalRowCenter",
+    "frameAlignRowBottom": ".uno:AlignRowBottom",
+    "objectAlign": ".uno:ObjectAlign",
     "deleteTable": ".uno:DeleteTable",
     "protectCells": ".uno:Protect",
     "unprotectCells": ".uno:UnsetCellsReadOnly",
@@ -1791,6 +1810,279 @@
       "shortcuts": [],
       "slotId": 20581
     },
+    ".uno:ObjectAlignLeft": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Left",
+      "label": "Left",
+      "iconName": "lc_objectalignleft.svg",
+      "placements": [
+        "sw/uiconfig/swriter/popupmenu/frame.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
+      ],
+      "semantics": "check",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 10131
+    },
+    ".uno:AlignCenter": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Centered",
+      "label": "Centered",
+      "iconName": "lc_aligncenter.svg",
+      "placements": [
+        "sw/uiconfig/swriter/popupmenu/frame.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
+      ],
+      "semantics": "check",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 10132
+    },
+    ".uno:ObjectAlignRight": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Right",
+      "label": "Right",
+      "iconName": "lc_objectalignright.svg",
+      "placements": [
+        "sw/uiconfig/swriter/popupmenu/frame.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
+      ],
+      "semantics": "check",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 10133
+    },
+    ".uno:AlignUp": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Top",
+      "label": "Top",
+      "inlineLabel": "Base line at top",
+      "labelFromState": true,
+      "iconName": "lc_alignup.svg",
+      "placements": [
+        "sw/uiconfig/swriter/popupmenu/frame.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
+      ],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 10134
+    },
+    ".uno:AlignMiddle": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Middle",
+      "label": "Middle",
+      "inlineLabel": "Base line centered",
+      "labelFromState": true,
+      "iconName": "lc_alignmiddle.svg",
+      "placements": [
+        "sw/uiconfig/swriter/popupmenu/frame.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
+      ],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 10135
+    },
+    ".uno:AlignDown": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Bottom",
+      "label": "Bottom",
+      "inlineLabel": "Base line at bottom",
+      "labelFromState": true,
+      "iconName": "lc_aligndown.svg",
+      "placements": [
+        "sw/uiconfig/swriter/popupmenu/frame.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
+      ],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 10136
+    },
+    ".uno:AlignLeft": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Align Left",
+      "label": "Align Left",
+      "iconName": "lc_alignleft.svg",
+      "placements": ["sw/sdi/swriter.sdi"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 20475
+    },
+    ".uno:AlignHorizontalCenter": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Center Horizontal",
+      "label": "Center Horizontal",
+      "iconName": "lc_alignhorizontalcenter.svg",
+      "placements": ["sw/sdi/swriter.sdi"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 20477
+    },
+    ".uno:AlignRight": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Align Right",
+      "label": "Align Right",
+      "iconName": "lc_alignright.svg",
+      "placements": ["sw/sdi/swriter.sdi"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 20476
+    },
+    ".uno:AlignTop": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Align Top to Anchor",
+      "label": "Align Top to Anchor",
+      "inlineLabel": "Base line at top",
+      "labelFromState": true,
+      "iconName": "lc_aligntop.svg",
+      "placements": ["sw/sdi/swriter.sdi"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 20478
+    },
+    ".uno:AlignVerticalCenter": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Align Middle to Anchor",
+      "label": "Align Middle to Anchor",
+      "inlineLabel": "Base line centered",
+      "labelFromState": true,
+      "iconName": "lc_alignverticalcenter.svg",
+      "placements": ["sw/sdi/swriter.sdi"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 20480
+    },
+    ".uno:AlignBottom": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Align Bottom to Anchor",
+      "label": "Align Bottom to Anchor",
+      "inlineLabel": "Base line at bottom",
+      "labelFromState": true,
+      "iconName": "lc_alignbottom.svg",
+      "placements": ["sw/sdi/swriter.sdi"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 20479
+    },
+    ".uno:AlignCharTop": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Align to Top of Character",
+      "label": "Align to Top of Character",
+      "placements": ["sw/sdi/swriter.sdi"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 20568
+    },
+    ".uno:AlignVerticalCharCenter": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Align to Vertical Center of Character",
+      "label": "Align to Vertical Center of Character",
+      "placements": ["sw/sdi/swriter.sdi"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 20570
+    },
+    ".uno:AlignCharBottom": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Align to Bottom of Character",
+      "label": "Align to Bottom of Character",
+      "placements": ["sw/sdi/swriter.sdi"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 20569
+    },
+    ".uno:AlignRowTop": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Align to Top of Line",
+      "label": "Align to Top of Line",
+      "placements": ["sw/sdi/swriter.sdi"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 20565
+    },
+    ".uno:AlignVerticalRowCenter": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Align to Vertical Center of Line",
+      "label": "Align to Vertical Center of Line",
+      "placements": ["sw/sdi/swriter.sdi"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 20567
+    },
+    ".uno:AlignRowBottom": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Align to Bottom of Line",
+      "label": "Align to Bottom of Line",
+      "placements": ["sw/sdi/swriter.sdi"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 20566
+    },
+    ".uno:ObjectAlign": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Align Objects",
+      "label": "Align Objects",
+      "placements": [
+        "sw/uiconfig/swriter/popupmenu/frame.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
+      ],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 10130
+    },
     ".uno:DeleteTable": {
       "browserOwned": false,
       "argumentSchema": [],
@@ -2836,6 +3128,122 @@
       "commandUrl": ".uno:WrapAnchorOnly",
       "sources": [
         "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/frame.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:ObjectAlignLeft",
+      "sources": [
+        "sw/uiconfig/swriter/popupmenu/frame.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:AlignCenter",
+      "sources": [
+        "sw/uiconfig/swriter/popupmenu/frame.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:ObjectAlignRight",
+      "sources": [
+        "sw/uiconfig/swriter/popupmenu/frame.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:AlignUp",
+      "sources": [
+        "sw/uiconfig/swriter/popupmenu/frame.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:AlignMiddle",
+      "sources": [
+        "sw/uiconfig/swriter/popupmenu/frame.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:AlignDown",
+      "sources": [
+        "sw/uiconfig/swriter/popupmenu/frame.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:AlignLeft",
+      "sources": ["sw/sdi/swriter.sdi"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:AlignHorizontalCenter",
+      "sources": ["sw/sdi/swriter.sdi"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:AlignRight",
+      "sources": ["sw/sdi/swriter.sdi"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:AlignTop",
+      "sources": ["sw/sdi/swriter.sdi"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:AlignVerticalCenter",
+      "sources": ["sw/sdi/swriter.sdi"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:AlignBottom",
+      "sources": ["sw/sdi/swriter.sdi"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:AlignCharTop",
+      "sources": ["sw/sdi/swriter.sdi"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:AlignVerticalCharCenter",
+      "sources": ["sw/sdi/swriter.sdi"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:AlignCharBottom",
+      "sources": ["sw/sdi/swriter.sdi"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:AlignRowTop",
+      "sources": ["sw/sdi/swriter.sdi"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:AlignVerticalRowCenter",
+      "sources": ["sw/sdi/swriter.sdi"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:AlignRowBottom",
+      "sources": ["sw/sdi/swriter.sdi"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:ObjectAlign",
+      "sources": [
         "sw/uiconfig/swriter/popupmenu/frame.xml",
         "sw/uiconfig/swriter/popupmenu/graphic.xml"
       ]
@@ -8187,62 +8595,6 @@
     },
     {
       "classification": "X",
-      "context": [".uno:ObjectAlign"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:ObjectAlignLeft",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/frame.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:ObjectAlign"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:AlignCenter",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/frame.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:ObjectAlign"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:ObjectAlignRight",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/frame.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:ObjectAlign"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:AlignUp",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/frame.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:ObjectAlign"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:AlignMiddle",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/frame.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:ObjectAlign"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:AlignDown",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/frame.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "menu",
-      "sourceUrl": ".uno:ObjectAlign",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/frame.xml"
-    },
-    {
-      "classification": "X",
       "context": [".uno:ArrangeFrameMenu"],
       "entryKind": "command",
       "sourceUrl": ".uno:BringToFront",
@@ -8382,62 +8734,6 @@
       "context": [".uno:WrapMenu"],
       "entryKind": "command",
       "sourceUrl": ".uno:ContourDialog",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/graphic.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:ObjectAlign"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:ObjectAlignLeft",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/graphic.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:ObjectAlign"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:AlignCenter",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/graphic.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:ObjectAlign"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:ObjectAlignRight",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/graphic.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:ObjectAlign"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:AlignUp",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/graphic.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:ObjectAlign"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:AlignMiddle",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/graphic.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:ObjectAlign"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:AlignDown",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/graphic.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "menu",
-      "sourceUrl": ".uno:ObjectAlign",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/popupmenu/graphic.xml"
     },
@@ -8990,6 +9286,20 @@
         ],
         "kind": "menu",
         "label": "Wrap"
+      },
+      {
+        "id": ".uno:ObjectAlign",
+        "items": [
+          { "commandUrl": ".uno:ObjectAlignLeft", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:AlignCenter", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:ObjectAlignRight", "kind": "command", "visible": true },
+          { "kind": "separator" },
+          { "commandUrl": ".uno:AlignUp", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:AlignMiddle", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:AlignDown", "kind": "command", "visible": true }
+        ],
+        "kind": "menu",
+        "label": "Align Objects"
       }
     ],
     "popupGraphic": [
@@ -9018,6 +9328,20 @@
         ],
         "kind": "menu",
         "label": "Wrap"
+      },
+      {
+        "id": ".uno:ObjectAlign",
+        "items": [
+          { "commandUrl": ".uno:ObjectAlignLeft", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:AlignCenter", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:ObjectAlignRight", "kind": "command", "visible": true },
+          { "kind": "separator" },
+          { "commandUrl": ".uno:AlignUp", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:AlignMiddle", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:AlignDown", "kind": "command", "visible": true }
+        ],
+        "kind": "menu",
+        "label": "Align Objects"
       }
     ],
     "standardbar": [
@@ -12958,48 +13282,6 @@
       },
       {
         "classification": "X",
-        "context": [".uno:ObjectAlign"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:ObjectAlignLeft"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:ObjectAlign"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:AlignCenter"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:ObjectAlign"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:ObjectAlignRight"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:ObjectAlign"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:AlignUp"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:ObjectAlign"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:AlignMiddle"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:ObjectAlign"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:AlignDown"
-      },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "menu",
-        "sourceUrl": ".uno:ObjectAlign"
-      },
-      {
-        "classification": "X",
         "context": [".uno:ArrangeFrameMenu"],
         "entryKind": "command",
         "sourceUrl": ".uno:BringToFront"
@@ -13102,48 +13384,6 @@
         "context": [".uno:WrapMenu"],
         "entryKind": "command",
         "sourceUrl": ".uno:ContourDialog"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:ObjectAlign"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:ObjectAlignLeft"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:ObjectAlign"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:AlignCenter"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:ObjectAlign"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:ObjectAlignRight"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:ObjectAlign"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:AlignUp"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:ObjectAlign"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:AlignMiddle"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:ObjectAlign"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:AlignDown"
-      },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "menu",
-        "sourceUrl": ".uno:ObjectAlign"
       },
       {
         "classification": "X",

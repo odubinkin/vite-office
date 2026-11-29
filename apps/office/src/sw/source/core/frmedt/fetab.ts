@@ -22,7 +22,7 @@ import type { SwFormatFrameSize } from "../../../inc/fmtfsize";
 import type { SwFormatRowSplit } from "../../../inc/fmtrowsplt";
 import { SwPosition } from "../crsr/pam";
 import type { SwFlyFrameFormat } from "../layout/atrfrm";
-import { GetFlyFrameFormats, type SwNavigatorFlyType } from "../doc/docfly";
+import { GetFlyFrameFormats, SetFlyFrameAttr, type SwNavigatorFlyType } from "../doc/docfly";
 import { SvxProtectItem } from "../../../../editeng/source/items/frmitems";
 import { RES_PROTECT } from "../../../inc/hintids";
 import { SfxItemSet } from "../../../../svl/source/items/itemset";
@@ -98,6 +98,20 @@ export abstract class SwFEShell extends SwEditShell {
     return this.selectedFly && this.GetDoc().GetSpzFrameFormats().IsAlive(this.selectedFly)
       ? this.selectedFly
       : undefined;
+  }
+
+  /** Applies admitted attributes through the selected fly and publishes its document update. @param items - Set of native frame attributes. @returns Whether the format changed. */
+  public SetFlyFrameAttr(items: SfxItemSet): boolean {
+    const format = this.GetSelectedFlyFrame();
+    if (!format) return false;
+    return this.RunNotificationTransaction(
+      /** Publishes selected-fly changes only after the document transaction. @returns Whether changed. */
+      () =>
+        this.GetDoc().RunModelTransaction(
+          /** Applies the original fly-format items with undo. @returns Whether changed. */
+          () => SetFlyFrameAttr(format, items),
+        ),
+    );
   }
 
   /** Clears the selected object before entering ordinary text selection. @returns Whether selection changed. */

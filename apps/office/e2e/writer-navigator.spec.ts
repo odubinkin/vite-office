@@ -604,6 +604,26 @@ test("Writer Navigator selects and traverses actual inline images, then renames 
   await expect(images.first()).not.toHaveAttribute("data-writer-object-selected", "");
   await navigator.getByRole("button", { name: "Previous graphic", exact: true }).click();
   await expect(images.first()).toHaveAttribute("data-writer-object-selected", "");
+  const alignmentBefore = await images.first().evaluate(
+    /** Reads the loaded image's baseline geometry. @param element - Native inline portion. @returns Computed alignment. */
+    (element) => getComputedStyle(element).verticalAlign,
+  );
+  await page.keyboard.press("Shift+F10");
+  const align = page.getByRole("menuitem", { name: "Align Objects", exact: true });
+  await align.focus();
+  await align.press("ArrowRight");
+  const alignment = page.getByRole("menu", { name: "Align Objects menu" });
+  await expect(
+    alignment.getByRole("menuitemcheckbox", { name: "Left", exact: true }),
+  ).toBeDisabled();
+  await alignment.getByRole("menuitem", { name: "Base line at bottom", exact: true }).click();
+  await expect(images.first()).not.toHaveCSS("vertical-align", alignmentBefore);
+  await page
+    .getByRole("toolbar", { name: "Writer standard toolbar" })
+    .getByRole("button", { name: "Undo", exact: true })
+    .click();
+  await expect(images.first()).toHaveCSS("vertical-align", alignmentBefore);
+  await navigator.getByRole("treeitem", { name: name ?? "", exact: true }).dblclick();
   await page.keyboard.press("Escape");
   await expect(images.first()).not.toHaveAttribute("data-writer-object-selected", "");
   const imageRow = navigator.getByRole("treeitem", { name: name ?? "", exact: true });
@@ -676,4 +696,94 @@ test("Writer uses the selected image Wrap menu and native undo", /** Exercises t
     .getByRole("button", { name: "Undo", exact: true })
     .click();
   await expect(picture).toHaveCSS("height", "0px");
+});
+
+test("Writer aligns a selected floating image and undoes its native position", /** Exercises the original object alignment popup and position paint. @param fixtures - Browser fixtures. @param fixtures.page - Writer page. @returns Completion. */ async ({
+  page,
+}) => {
+  const fixture = fileURLToPath(
+    new URL(
+      "../../../vendor/libreoffice-reference/sw/qa/extras/ooxmlexport/data/tdf134114_allowOverlap.docx",
+      import.meta.url,
+    ),
+  );
+  await page.goto("/writer");
+  await page.getByRole("button", { name: "Open", exact: true }).click();
+  await page.getByRole("tab", { name: "On computer" }).click();
+  await page.getByLabel("Browse").setInputFiles(fixture);
+  const picture = page.locator("[data-writer-graphic-fly]").first();
+  const image = picture.getByRole("img");
+  await expect(image).toBeVisible({ timeout: 20000 });
+  const before = await image.evaluate(
+    /** Reads the resolved original device position. @param element - Actual mounted image. @returns Its paint origin. */
+    (element) => [element.style.left, element.style.top],
+  );
+  const name = await picture.getAttribute("data-writer-graphic-fly");
+  await page.keyboard.press("F5");
+  const navigator = page.getByRole("dialog", { name: "Navigator", exact: true });
+  await navigator.getByRole("treeitem", { name: name ?? "", exact: true }).dblclick();
+  await expect(picture).toHaveAttribute("data-writer-object-selected", "");
+
+  /** Opens the original alignment submenu with the keyboard. @returns Completion. */
+  async function openAlignment(): Promise<void> {
+    await page.keyboard.press("Shift+F10");
+    const align = page.getByRole("menuitem", { name: "Align Objects", exact: true });
+    await align.focus();
+    await align.press("ArrowRight");
+  }
+  await openAlignment();
+  const submenu = page.getByRole("menu", { name: "Align Objects menu" });
+  const horizontal = submenu.getByRole("menuitemcheckbox", { name: "Right", exact: true });
+  await horizontal.click();
+  await expect(image).not.toHaveCSS("left", before[0] as string);
+  await openAlignment();
+  await expect(horizontal).toHaveAttribute("aria-checked", "true");
+  await submenu.getByRole("menuitem", { name: "Align Bottom to Anchor", exact: true }).click();
+  await expect(image).not.toHaveCSS("top", before[1] as string);
+
+  const undo = page
+    .getByRole("toolbar", { name: "Writer standard toolbar" })
+    .getByRole("button", { name: "Undo", exact: true });
+  await undo.click();
+  await expect(image).toHaveCSS("top", before[1] as string);
+  await undo.click();
+  await expect(image).toHaveCSS("left", before[0] as string);
+  await expect(picture).toHaveAttribute("data-writer-object-selected", "");
+});
+
+test("Writer aligns a selected text frame through the native frame popup", /** Checks native text-frame geometry after an alignment edit and Undo. @param fixtures - Browser fixtures. @param fixtures.page - Writer page. @returns Completion. */ async ({
+  page,
+}) => {
+  const fixture = fileURLToPath(
+    new URL(
+      "../../../vendor/libreoffice-reference/sw/qa/extras/ooxmlexport/data/tdf76022_textboxWrap.odt",
+      import.meta.url,
+    ),
+  );
+  await page.goto("/writer");
+  await page.getByRole("button", { name: "Open", exact: true }).click();
+  await page.getByRole("tab", { name: "On computer" }).click();
+  await page.getByLabel("Browse").setInputFiles(fixture);
+  const frame = page.locator("[data-writer-fly-frame]").first();
+  await expect(frame).toBeVisible({ timeout: 20000 });
+  const top = await frame.evaluate(
+    /** Reads the current visual offset. @param element - Mounted text frame. @returns CSS top. */
+    (element) => getComputedStyle(element).top,
+  );
+  const name = await frame.getAttribute("data-writer-fly-frame");
+  await page.keyboard.press("F5");
+  const navigator = page.getByRole("dialog", { name: "Navigator", exact: true });
+  await navigator.getByRole("treeitem", { name: name ?? "", exact: true }).dblclick();
+  await expect(frame).toHaveAttribute("data-writer-object-selected", "");
+  await page.keyboard.press("Shift+F10");
+  const align = page.getByRole("menuitem", { name: "Align Objects", exact: true });
+  await align.focus();
+  await align.press("ArrowRight");
+  await page.getByRole("menuitem", { name: "Align Middle to Anchor", exact: true }).click();
+  await expect(frame).not.toHaveCSS("top", top);
+  await page
+    .getByRole("toolbar", { name: "Writer standard toolbar" })
+    .getByRole("button", { name: "Undo", exact: true })
+    .click();
+  await expect(frame).toHaveCSS("top", top);
 });
