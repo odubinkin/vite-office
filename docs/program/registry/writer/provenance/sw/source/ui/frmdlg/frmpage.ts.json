@@ -1,0 +1,79 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "status": "mapped",
+    "localPath": "apps/office/src/sw/source/ui/frmdlg/frmpage.ts",
+    "upstreamPath": "sw/source/ui/frmdlg/frmpage.cxx",
+    "localSymbols": [
+      "ResetFramePage",
+      "FillFramePageItemSet",
+      "GetPageFrameRelations"
+    ],
+    "upstreamSymbols": [
+      "SwFramePage::Reset",
+      "SwFramePage::FillItemSet",
+      "SwFrameAddPage::FillItemSet"
+    ],
+    "preservedResponsibilities": [
+      "Exchanges represented size, orientation, protection and text direction through effective native frame attributes.",
+      "Exchanges the Fly Split item when the insertion will receive a whole table or the selected fly owns exactly one table.",
+      "Normalizes the page anchor relation map for its controls while retaining unchanged stored items."
+    ],
+    "omittedResponsibilities": [
+      "Full desktop frame validation, frame chaining, and unrepresented property pages.",
+      "Chain and shape-textbox suppression depend on layout and drawing owners outside the represented text-frame model. Physical floating-table page splitting is not provided by this item exchange."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/ui/frmdlg/frmpage.ts",
+          "marker": "ResetFramePage"
+        },
+        {
+          "path": "apps/office/src/sw/source/ui/frmdlg/frmpage.ts",
+          "marker": "FillFramePageItemSet"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/shells/native-frame-properties-dialog.test.ts",
+          "marker": "applies geometry, protection, direction, appearance and anchor"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/shells/native-insert-frame-dialog.test.ts",
+          "marker": "moves the whole selected table"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/shells/native-frame-properties-dialog.test.ts",
+          "marker": "uses the physical frame page for native Page reanchoring"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sw/source/ui/frmdlg/frmpage.cxx",
+          "marker": "SwFramePage::Reset"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/ui/frmdlg/frmpage.cxx",
+          "marker": "SwFramePage::FillItemSet"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/ui/frmdlg/frmpage.cxx",
+          "marker": "SwFrameAddPage::FillItemSet"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/ui/frmdlg/frmpage.cxx",
+          "marker": "ContainsSingleTable"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/ui/frmdlg/frmpage.cxx",
+          "marker": "m_xFlySplitCB"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/ui/frmdlg/frmpage.cxx",
+          "marker": "aHPageMap"
+        }
+      ]
+    }
+  }
+}

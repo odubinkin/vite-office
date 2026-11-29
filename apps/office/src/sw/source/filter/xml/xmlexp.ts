@@ -1,6 +1,7 @@
 /**
  * @fileoverview Reimplements the bounded Writer ODF XML export bridge from pinned LibreOffice `sw/source/filter/xml/xmlexp.cxx`.
  */
+import { exportNamedFrameStyles } from "./xmltextframe";
 import { GetRedlineAuthor } from "../../core/doc/docredln";
 import type { SwRedlineData } from "../../core/doc/docredln";
 import { SwFormatCharFormat } from "../../core/txtnode/fmtatr2";
@@ -8,7 +9,7 @@ import { RES_TXTATR_CHARFMT } from "../../../inc/hintids";
 import type { XMLRedlineStyleSource } from "../../../../xmloff/source/text/txtparae";
 import { SvxHyphenZoneItem } from "../../../../editeng/source/items/paraitem";
 import { IsSquaredPageMode } from "../../core/doc/docdesc";
-import { UseOnPage } from "../../core/layout/pagedesc";
+import { defaultPageFootnoteInfo, UseOnPage } from "../../core/layout/pagedesc";
 import { PageStyleLayout } from "../../../../offapi/com/sun/star/style/PageStyleLayout";
 import { SvXMLUnitConverter } from "../../../../xmloff/source/core/xmluconv";
 import { exportPageUsage } from "../../../../xmloff/source/style/PageMasterStyleMap";
@@ -34,6 +35,7 @@ import type { SwNumRuleItem } from "../../core/para/paratr";
 import {
   exportParagraphStyleNumberingAttributes,
   exportStyleNameAttributes,
+  exportStyleHidden,
 } from "../../../../xmloff/source/style/styleexp";
 import { encodeStyleName } from "../../../../xmloff/source/core/xmluconv";
 import {
@@ -220,7 +222,7 @@ export function exportStylesXml(
             );
       const nextName = getParagraphOdfStyleName(document, collection.GetNextTextFormatColl().id);
       const next = nextName === name ? "" : ` style:next-style-name="${escapeXml(nextName)}"`;
-      return `<style:style${exportParagraphStyleNameAttributes(collection)} style:family="paragraph"${next}${parent}${masterPage}${numberingAttributes}>${paragraphProperties}${textProperties}</style:style>`;
+      return `<style:style${exportParagraphStyleNameAttributes(collection)} style:family="paragraph"${exportStyleHidden(collection.IsHidden())}${next}${parent}${masterPage}${numberingAttributes}>${paragraphProperties}${textProperties}</style:style>`;
     },
   );
   const characterStyles = document
@@ -248,7 +250,7 @@ export function exportStylesXml(
                 undefined,
                 true,
               );
-        return `<style:style${exportCharacterStyleNameAttributes(format)} style:family="text"${basedOn}>${text}</style:style>`;
+        return `<style:style${exportCharacterStyleNameAttributes(format)} style:family="text"${exportStyleHidden(format.IsHidden())}${basedOn}>${text}</style:style>`;
       },
     );
   const pageLayouts: string[] = [];
@@ -285,8 +287,17 @@ export function exportStylesXml(
       ` style:num-format="${escapeXml(numberingFormat)}"` +
       (letterSync ? ` style:num-letter-sync="${letterSync}"` : "");
     const properties = `<style:page-layout-properties fo:page-width="${exportOdfLength(page.width)}" fo:page-height="${exportOdfLength(page.height)}" style:print-orientation="${page.landscape ? "landscape" : "portrait"}" fo:margin-top="${top}" fo:margin-bottom="${exportPageMargin(page.bottomMargin)}" fo:margin-left="${left}" fo:margin-right="${right}"${exportPageLayoutBox(master, exportOdfLength)}${exportPageWritingAndGrid(master)}${registerProperty}${background.attributes}${numbering}`;
-    const content = background.children
-      ? `${properties}>${background.children}</style:page-layout-properties>`
+    const separator = descriptor.GetFootnoteInfo();
+    const separatorChanged =
+      separator.lineWidth !== defaultPageFootnoteInfo.lineWidth ||
+      separator.topDistance !== defaultPageFootnoteInfo.topDistance ||
+      separator.bottomDistance !== defaultPageFootnoteInfo.bottomDistance;
+    const footnote = separatorChanged
+      ? `<style:footnote-sep style:width="${exportOdfLength(separator.lineWidth)}" style:distance-before-sep="${exportOdfLength(separator.topDistance)}" style:distance-after-sep="${exportOdfLength(separator.bottomDistance)}"/>`
+      : "";
+    const layoutChildren = (background.children ?? "") + footnote;
+    const content = layoutChildren
+      ? `${properties}>${layoutChildren}</style:page-layout-properties>`
       : `${properties}/>`;
     pageLayouts.push(
       `<style:page-layout style:name="${layoutName}"${exportPageUsage(layout)}>${content}${exportPageStoryStyles(master, exportOdfLength, pageBackgrounds)}</style:page-layout>`,
@@ -305,7 +316,7 @@ export function exportStylesXml(
       .join("");
     const name = descriptor.GetName();
     const nameAttributes = exportStyleNameAttributes(name, encodeStyleName(name));
-    const open = `<style:master-page${nameAttributes} style:page-layout-name="${layoutName}"${follow}`;
+    const open = `<style:master-page${nameAttributes} style:page-layout-name="${layoutName}"${follow}${exportStyleHidden(descriptor.IsHidden())}`;
     masterPages.push(children ? `${open}>${children}</style:master-page>` : `${open}/>`);
   }
   const exporter = new SvxXMLNumRuleExport(
@@ -344,7 +355,9 @@ export function exportStylesXml(
     .map(
       /** Emits the referenced named numbering definition, including rules absent from the current body. @param rule - Owned rule. @returns Definition XML. */
       (rule) =>
-        `<text:list-style style:name="${escapeXml(rule.GetName())}">${projectNumberingRule(rule)
+        `<text:list-style style:name="${escapeXml(rule.GetName())}"${exportStyleHidden(rule.IsHidden())}>${projectNumberingRule(
+          rule,
+        )
           .levels.map(
             /** Emits one supported native level. @param properties - Level properties. @param level - Level index. @returns XML. */
             (properties, level) => exporter.exportLevelStyle(level, properties),
@@ -374,7 +387,7 @@ export function exportStylesXml(
   const defaultPageLayout = IsSquaredPageMode(document)
     ? ""
     : '<style:default-page-layout><style:page-layout-properties style:layout-grid-standard-mode="true"/></style:default-page-layout>';
-  return `<?xml version="1.0" encoding="UTF-8"?><office:document-styles ${OFFICE_NAMESPACES} office:version="1.3">${fonts.exportXML()}<office:styles>${defaultPageLayout}${defaults}${styles.join("")}${characterStyles.join("")}${outlineStyle}${numberingStyles}${inheritedStyles.namedStyles}${lineNumbering}${bitmapStyles.exportStyles()}${ExportThemeElement(document.theme)}</office:styles><office:automatic-styles>${pageLayouts.join("")}${sections.length ? inheritedStyles.automaticStyles : ""}</office:automatic-styles><office:master-styles>${masterPages.join("")}</office:master-styles></office:document-styles>`;
+  return `<?xml version="1.0" encoding="UTF-8"?><office:document-styles ${OFFICE_NAMESPACES} office:version="1.3">${fonts.exportXML()}<office:styles>${defaultPageLayout}${defaults}${styles.join("")}${characterStyles.join("")}${outlineStyle}${numberingStyles}${inheritedStyles.namedStyles}${exportNamedFrameStyles(document, bitmapStyles)}${lineNumbering}${bitmapStyles.exportStyles()}${ExportThemeElement(document.theme)}</office:styles><office:automatic-styles>${pageLayouts.join("")}${sections.length ? inheritedStyles.automaticStyles : ""}</office:automatic-styles><office:master-styles>${masterPages.join("")}</office:master-styles></office:document-styles>`;
 }
 
 /** Exports the page margin and independently converted binding allowance in UNO units. @param twips - Base margin in Twips. @param gutter - Gutter in hundredths of a millimetre. @returns XML measure. */

@@ -1,0 +1,40 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "status": "local-only",
+    "localPath": "apps/office/src/sw/browser/presentation/WriterFramePositionPage.tsx",
+    "rationale": "Presents native Size, Anchor, Protect and Position controls in the browser notebook.",
+    "responsibilities": [
+      "Presents native Size, Anchor, Protect and Position controls in the browser notebook.",
+      "Presents the source page-anchor radio and the page relation controls."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Presents native Size, Anchor, Protect and Position controls in the browser notebook."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterFramePositionPage.tsx",
+          "marker": "WriterFramePositionPage"
+        },
+        {
+          "path": "apps/office/e2e/writer-frame-properties.spec.ts",
+          "marker": "edits a selected frame"
+        },
+        {
+          "path": "apps/office/e2e/writer-frame-properties.spec.ts",
+          "marker": "Writer selects the Page anchor and page-specific geometry"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sw/uiconfig/swriter/ui/frmtypepage.ui",
+          "marker": "id=\"topage\""
+        }
+      ]
+    }
+  }
+}

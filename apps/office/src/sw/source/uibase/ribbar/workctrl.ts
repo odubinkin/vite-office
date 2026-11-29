@@ -3,6 +3,8 @@
 /** Navigation IDs from workctrl.hxx used by the active Writer view. */
 export enum SwNavigationElement {
   Table = 20000,
+  Frame = 20001,
+  Graphic = 20007,
   Page = 20002,
   Bookmark = 20006,
   Heading = 20009,
@@ -13,6 +15,8 @@ export enum SwNavigationElement {
 /** Native toolbox entries in workctrl.cxx insertion order. */
 export const navigationElements = [
   [SwNavigationElement.Table, "Table", "Previous table", "Next table"],
+  [SwNavigationElement.Frame, "Frames", "Previous frame", "Next frame"],
+  [SwNavigationElement.Graphic, "Images", "Previous graphic", "Next graphic"],
   [SwNavigationElement.Page, "Page", "Previous page", "Next page"],
   [SwNavigationElement.Heading, "Heading", "Previous heading", "Next heading"],
   [SwNavigationElement.Bookmark, "Bookmark", "Previous bookmark", "Next bookmark"],

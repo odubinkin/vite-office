@@ -35,6 +35,7 @@ export function WriterParagraphOutlinePage({
   label,
   listStyleNames = [],
   outlineLocked = false,
+  template = false,
   onEditListStyle,
 }: Readonly<{
   input: SfxItemSet;
@@ -42,6 +43,7 @@ export function WriterParagraphOutlinePage({
   label: (key: string, fallback: string) => string;
   listStyleNames?: readonly string[];
   outlineLocked?: boolean;
+  template?: boolean;
   onEditListStyle?: (
     name: string,
     invoker: HTMLButtonElement,
@@ -175,6 +177,7 @@ export function WriterParagraphOutlinePage({
           <select
             className="rounded border border-slate-400 p-1"
             value={isKnownStyle ? style : "\u0001"}
+            disabled={template && outlineLocked}
             onChange={
               /** Stages the native list rule name. @param event - Selected style. @returns Nothing. */
               (event) => {
@@ -242,56 +245,60 @@ export function WriterParagraphOutlinePage({
             </select>
           </label>
         )}
-        <label className="flex items-center gap-2 text-sm">
-          <input
-            type="checkbox"
-            checked={restart}
-            disabled={!hasStyle}
-            onChange={
-              /** Stages the native restart checkbox. @param event - Changed checkbox. @returns Nothing. */
-              (event) => {
-                setRestart(event.currentTarget.checked);
-                writeRestart(event.currentTarget.checked, explicitStart, start);
-              }
-            }
-          />
-          {label("restart-numbering", "Restart numbering at this paragraph")}
-        </label>
-        <div className="flex flex-wrap items-center gap-2">
-          <label className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              checked={explicitStart}
-              disabled={!hasStyle || !restart}
-              onChange={
-                /** Stages whether to override the rule's start value. @param event - Changed checkbox. @returns Nothing. */
-                (event) => {
-                  setExplicitStart(event.currentTarget.checked);
-                  writeRestart(restart, event.currentTarget.checked, start);
+        {!template && (
+          <>
+            <label className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={restart}
+                disabled={!hasStyle}
+                onChange={
+                  /** Stages the native restart checkbox. @param event - Changed checkbox. @returns Nothing. */
+                  (event) => {
+                    setRestart(event.currentTarget.checked);
+                    writeRestart(event.currentTarget.checked, explicitStart, start);
+                  }
                 }
-              }
-            />
-            {label("start-with", "Start with")}
-          </label>
-          <input
-            type="number"
-            min={0}
-            max={maximumStart}
-            className="w-24 rounded border border-slate-400 p-1"
-            aria-label={label("numbering-start-value", "Numbering start value")}
-            disabled={!hasStyle || !restart || !explicitStart}
-            value={start}
-            onChange={
-              /** Accepts the native explicit unsigned start. @param event - Numeric change. @returns Nothing. */
-              (event) => {
-                const value = event.currentTarget.valueAsNumber;
-                if (!Number.isInteger(value) || value < 0 || value > maximumStart) return;
-                setStart(value);
-                writeRestart(restart, explicitStart, value);
-              }
-            }
-          />
-        </div>
+              />
+              {label("restart-numbering", "Restart numbering at this paragraph")}
+            </label>
+            <div className="flex flex-wrap items-center gap-2">
+              <label className="flex items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  checked={explicitStart}
+                  disabled={!hasStyle || !restart}
+                  onChange={
+                    /** Stages whether to override the rule's start value. @param event - Changed checkbox. @returns Nothing. */
+                    (event) => {
+                      setExplicitStart(event.currentTarget.checked);
+                      writeRestart(restart, event.currentTarget.checked, start);
+                    }
+                  }
+                />
+                {label("start-with", "Start with")}
+              </label>
+              <input
+                type="number"
+                min={0}
+                max={maximumStart}
+                className="w-24 rounded border border-slate-400 p-1"
+                aria-label={label("numbering-start-value", "Numbering start value")}
+                disabled={!hasStyle || !restart || !explicitStart}
+                value={start}
+                onChange={
+                  /** Accepts the native explicit unsigned start. @param event - Numeric change. @returns Nothing. */
+                  (event) => {
+                    const value = event.currentTarget.valueAsNumber;
+                    if (!Number.isInteger(value) || value < 0 || value > maximumStart) return;
+                    setStart(value);
+                    writeRestart(restart, explicitStart, value);
+                  }
+                }
+              />
+            </div>
+          </>
+        )}
       </fieldset>
       <fieldset className="grid gap-2 rounded border border-slate-200 p-2">
         <legend>{label("line-numbering", "Line Numbering")}</legend>

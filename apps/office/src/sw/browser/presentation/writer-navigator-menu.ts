@@ -30,6 +30,9 @@ interface NavigatorMenuOptions {
   readonly selectContent: () => void;
   readonly readOnly: boolean;
   readonly canDeleteTable: boolean;
+  readonly canDeleteFly: boolean;
+  readonly tableProtection: ReturnType<SwContentTree["GetTableProtection"]>;
+  readonly unprotectTable: () => void;
   readonly runHeadingCommand: (command: SwNavigatorHeadingCommand) => void;
   readonly deleteBookmarks: () => void;
   readonly editContent: () => void;
@@ -48,6 +51,8 @@ const headingActions = [
 
 const trackingLabels = {
   table: ["table-tracking", "Table Tracking"],
+  frame: ["frame-tracking", "Frame Tracking"],
+  graphic: ["image-tracking", "Image Tracking"],
   bookmark: ["bookmark-tracking", "Bookmark Tracking"],
   hyperlink: ["hyperlink-tracking", "Hyperlink Tracking"],
   comment: ["comment-tracking", "Comment Tracking"],
@@ -74,6 +79,9 @@ export function getWriterNavigatorMenuItems(
     selectContent,
     readOnly,
     canDeleteTable,
+    canDeleteFly,
+    tableProtection,
+    unprotectTable,
     runHeadingCommand,
     deleteBookmarks,
     editContent,
@@ -134,9 +142,19 @@ export function getWriterNavigatorMenuItems(
       id: "403",
       label: label("edit-entry", "Edit…"),
       semantics: "action",
+      disabled: tableProtection?.full === true,
       activate: editContent,
     });
-  if (type === "table" && canDeleteTable)
+  if (!group && !readOnly && type === "table")
+    items.push({
+      kind: "local",
+      id: "404",
+      label: label("unprotect-table", "Unprotect"),
+      semantics: "action",
+      disabled: !tableProtection?.any,
+      activate: unprotectTable,
+    });
+  if (type === "table" && (group ? canDeleteTable : !readOnly))
     items.push({
       kind: "local",
       id: group ? "deletealltables" : "deletetable",
@@ -144,8 +162,32 @@ export function getWriterNavigatorMenuItems(
         ? label("delete-all-tables", "Delete All Tables")
         : label("delete-table", "Delete Table"),
       semantics: "action",
+      disabled: !canDeleteTable,
       activate: deleteContent,
     });
+  if ((type === "frame" || type === "graphic") && canDeleteFly)
+    items.push({
+      kind: "local",
+      id:
+        type === "frame"
+          ? group
+            ? "deleteallframes"
+            : "deleteframe"
+          : group
+            ? "deleteallimages"
+            : "deleteimage",
+      label:
+        type === "frame"
+          ? group
+            ? label("delete-all-frames", "Delete All Frames")
+            : label("delete-frame", "Delete Frame")
+          : group
+            ? label("delete-all-images", "Delete All Images")
+            : label("delete-image", "Delete Image"),
+      semantics: "action",
+      activate: deleteContent,
+    });
+
   if (type === "bookmark" && hasContents)
     items.push({
       kind: "local",
@@ -175,7 +217,7 @@ export function getWriterNavigatorMenuItems(
       semantics: "action",
       activate: deleteContent,
     });
-  if (!group && !readOnly && type === "table")
+  if (!group && !readOnly && (type === "table" || type === "frame" || type === "graphic"))
     items.push({
       kind: "local",
       id: "502",

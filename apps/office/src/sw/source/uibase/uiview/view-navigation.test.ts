@@ -1,7 +1,12 @@
 /** @fileoverview Verifies the native Writer view slots for directional navigation. */
 import { assert, expect, it, vi } from "vitest";
 import { SvxProtectItem } from "../../../../editeng/source/items/frmitems";
-import { RES_PROTECT } from "../../../inc/hintids";
+import { Size } from "../../../../tools/inc/gen";
+import { Graphic } from "../../../../vcl/source/gdi/graph";
+import { RndStdIds } from "../../../../svx/inc/swframetypes";
+import { SfxItemSet } from "../../../../svl/source/items/itemset";
+import { MakeFlySection } from "../../core/doc/doclay";
+import { RES_FRMATR_BEGIN, RES_FRMATR_END, RES_PROTECT } from "../../../inc/hintids";
 import { SfxUInt32Item } from "../../../../svl/source/items/intitem";
 import { createWriterDocumentSession } from "../../../browser/composition/writer-module";
 import { getWriterSlotId } from "../../../sdi/swriter";
@@ -224,6 +229,213 @@ it("deletes the Navigator table category in one undo group", /** Checks adjacent
     expect(doc.GetTables()).toEqual([protectedTable]);
   } finally {
     protect.Dispose();
+    session.Close();
+  }
+});
+
+it("projects native table protection and unprotects the named table with undo", /** Covers Writer slots, read-only editing, mixed protection and whole-table history. @returns Nothing. */ () => {
+  const session = createWriterDocumentSession();
+  try {
+    const { view } = session;
+    const shell = view.GetWrtShell();
+    const doc = shell.GetDoc();
+    const table = doc.nodes.MakeTableNode("Protection", { width: 6000 });
+    table.AddColumnWidth(3000);
+    table.AddColumnWidth(3000);
+    const [first, second] = doc.nodes.AppendTableRow(table, 2).GetTabBoxes();
+    assert(first);
+    assert(second);
+    const firstText = first.GetParagraphs()[0];
+    assert(firstText);
+    const start = new SwPosition(firstText, 0);
+    try {
+      shell.SetCursor(start);
+      expect(view.Execute(WRITER_COMMAND_IDS.protectCells)).toMatchObject({
+        status: "executed",
+        value: true,
+      });
+      expect(second.GetFrameFormat().GetProtect().IsContentProtected()).toBe(false);
+      const navigator = view.GetNavigator();
+      const id = navigator.GetContents().find(
+        /** Finds the native table category. @param group - Navigator category. @returns Whether it holds the table. */
+        (group) => group.type === "table",
+      )?.contents[0]?.id;
+      assert(id);
+      // Reverse source traversal ignores the writable later box before finding protection.
+      expect(navigator.GetTableProtection(id)).toEqual({ any: true, full: true });
+      expect(navigator.CanDeleteTable(id)).toBe(false);
+      shell.SetCursor(start);
+      expect(shell.Insert("blocked")).toBe(false);
+      expect(view.Execute(WRITER_COMMAND_IDS.unprotectCells)).toMatchObject({
+        status: "executed",
+        value: true,
+      });
+      expect(shell.Undo()).toBe(true);
+      expect(first.GetFrameFormat().GetProtect().IsContentProtected()).toBe(true);
+      expect(navigator.UnProtectTable(id)).toBe(true);
+      expect(navigator.GetTableProtection(id)).toEqual({ any: false, full: false });
+      expect(shell.Undo()).toBe(true);
+      expect(navigator.GetTableProtection(id)?.any).toBe(true);
+      expect(shell.Redo()).toBe(true);
+      expect(navigator.GetTableProtection(id)?.any).toBe(false);
+      shell.SetCursor(start);
+      expect(shell.SelectTable()).toBe(true);
+      expect(view.Execute(WRITER_COMMAND_IDS.protectCells)).toMatchObject({
+        status: "executed",
+        value: true,
+      });
+      expect(second.GetFrameFormat().GetProtect().IsContentProtected()).toBe(true);
+      shell.SetCursor(start);
+      expect(view.Execute(WRITER_COMMAND_IDS.unprotectCells)).toMatchObject({
+        status: "executed",
+        value: true,
+      });
+      expect(first.GetFrameFormat().GetProtect().IsContentProtected()).toBe(false);
+      expect(second.GetFrameFormat().GetProtect().IsContentProtected()).toBe(true);
+      expect(navigator.GetTableProtection(id)).toEqual({ any: true, full: false });
+    } finally {
+      start.Dispose();
+    }
+  } finally {
+    session.Close();
+  }
+});
+
+it("tracks native frame identity and selects the next physical frame without moving the caret", /** Exercises original frame content, selection, track state and physical ordering. @returns Nothing. */ () => {
+  const session = createWriterDocumentSession();
+  const { view } = session;
+  const shell = view.GetWrtShell();
+  const document = shell.GetDoc();
+  const anchor = new SwPosition(shell.GetActiveParagraph(), 0);
+  const items = new SfxItemSet(document.GetAttrPool(), [[RES_FRMATR_BEGIN, RES_FRMATR_END - 1]]);
+  try {
+    const upper = MakeFlySection(document, RndStdIds.FLY_AT_PARA, anchor, items);
+    const lower = MakeFlySection(document, RndStdIds.FLY_AT_PARA, anchor, items);
+    assert(upper);
+    assert(lower);
+    upper.SetFormatName("Upper frame");
+    lower.SetFormatName("Lower frame");
+    const anchorRange = new SwPaM(anchor);
+    const graphic = document
+      .GetDocumentContentOperationsManager()
+      .InsertGraphic(
+        anchorRange,
+        new Graphic(new Uint8Array([137, 80, 78, 71]), "image/png", new Size(100, 100)),
+      );
+    anchorRange.Dispose();
+    graphic.SetFormatName("Near graphic");
+    let sameHeight = false;
+    const release = shell.SetFlyNavigationLayout({
+      GetFramePosition:
+        /** Supplies a measured origin opposite to construction order. @param format - Writer frame. @returns Physical position. */
+        (format) => ({
+          x: format === graphic ? 15 : format === upper ? 20 : 10,
+          y: format === upper && !sameHeight ? 100 : 50,
+        }),
+      GetCursorPosition:
+        /** Supplies the retained caret position. @returns Physical center. */
+        () => ({ x: 0, y: 0 }),
+    });
+    try {
+      const navigator = view.GetNavigator();
+      const frames = navigator.GetContents().find(
+        /** Resolves the native text-frame category. @param group - Navigator category. @returns Whether it contains text frames. */
+        (group) => group.type === "frame",
+      );
+      expect(
+        frames?.contents.map(
+          /** Reads native frame names. @param row - Navigator entry. @returns Display name. */
+          (row) => row.title,
+        ),
+      ).toEqual(["Lower frame", "Upper frame"]);
+      const firstRow = frames?.contents[0];
+      assert(firstRow);
+      view.SetMoveType(SwNavigationElement.Frame);
+      expect(view.Execute(WRITER_COMMAND_IDS.scrollToNext)).toMatchObject({ value: true });
+      expect(shell.GetSelectedFlyFrame()).toBe(lower);
+      expect(navigator.UpdateTracking("frame")).toBe(firstRow.id);
+      navigator.SetContentTypeTracking("frame", false);
+      expect(navigator.UpdateTracking("frame")).toBeNull();
+      sameHeight = true;
+      expect(view.Execute(WRITER_COMMAND_IDS.scrollToNext)).toMatchObject({ value: true });
+      expect(shell.GetSelectedFlyFrame()).toBe(graphic);
+      sameHeight = false;
+      expect(view.Execute(WRITER_COMMAND_IDS.scrollToNext)).toMatchObject({ value: true });
+      expect(shell.GetSelectedFlyFrame()).toBe(upper);
+      expect(shell.getShellCursor().GetPoint().compare(anchor)).toBe(0);
+      expect(navigator.GotoContent(firstRow.id)).toBe(true);
+      expect(shell.GetSelectedFlyFrame()).toBe(lower);
+      expect(shell.UnselectFrame()).toBe(true);
+      expect(shell.GetSelectedFlyFrame()).toBeUndefined();
+    } finally {
+      release();
+    }
+  } finally {
+    anchor.Dispose();
+    items.Dispose();
+    view.SetMoveType(SwNavigationElement.Page);
+    session.Close();
+  }
+});
+
+it("renames and deletes native frames and images without replacing their model identity", /** Exercises native ownership, protected admission and grouped undo from Navigator. @returns Nothing. */ () => {
+  const session = createWriterDocumentSession();
+  const { view } = session;
+  const shell = view.GetWrtShell();
+  const document = shell.GetDoc();
+  const anchor = new SwPosition(shell.GetActiveParagraph(), 0);
+  const items = new SfxItemSet(document.GetAttrPool(), [[RES_FRMATR_BEGIN, RES_FRMATR_END - 1]]);
+  const range = new SwPaM(anchor);
+  const protect = new SvxProtectItem(RES_PROTECT);
+  try {
+    const first = MakeFlySection(document, RndStdIds.FLY_AT_PARA, anchor, items);
+    const second = MakeFlySection(document, RndStdIds.FLY_AT_PARA, anchor, items);
+    const image = document
+      .GetDocumentContentOperationsManager()
+      .InsertGraphic(
+        range,
+        new Graphic(new Uint8Array([137, 80, 78, 71]), "image/png", new Size(100, 100)),
+      );
+    assert(first);
+    assert(second);
+    first.SetFormatName("One");
+    second.SetFormatName("Two");
+    image.SetFormatName("Picture");
+    const navigator = view.GetNavigator();
+    const frames = navigator.GetContents().find(
+      /** Selects the native frame group. @param group - Navigator group. @returns Whether it contains text frames. */
+      (group) => group.type === "frame",
+    );
+    const entry = frames?.contents[0];
+    assert(entry);
+    expect(navigator.RenameContent(entry.id, "Picture")).toBe(false);
+    expect(navigator.RenameContent(entry.id, "New frame")).toBe(true);
+    expect(document.GetSpzFrameFormats().FindFormatByName("New frame")).toBe(first);
+    const original = first.GetContent().GetContentIdx()?.GetNode();
+    assert(original);
+    protect.SetContentProtect(true);
+    second.SetFormatAttr(protect);
+    expect(navigator.DeleteFlyContent("frame")).toBe(true);
+    expect(document.GetSpzFrameFormats().IsAlive(first)).toBe(false);
+    expect(document.GetSpzFrameFormats().IsAlive(second)).toBe(true);
+    expect(shell.Undo()).toBe(true);
+    expect(first.GetContent().GetContentIdx()?.GetNode()).toBe(original);
+    second.ResetFormatAttr(RES_PROTECT);
+    expect(navigator.DeleteFlyContent("frame")).toBe(true);
+    expect(document.GetSpzFrameFormats().IsAlive(first)).toBe(false);
+    expect(document.GetSpzFrameFormats().IsAlive(second)).toBe(false);
+    expect(shell.Undo()).toBe(true);
+    expect(document.GetSpzFrameFormats().IsAlive(first)).toBe(true);
+    expect(document.GetSpzFrameFormats().IsAlive(second)).toBe(true);
+    expect(shell.Redo()).toBe(true);
+    expect(document.GetSpzFrameFormats().IsAlive(first)).toBe(false);
+    expect(document.GetSpzFrameFormats().IsAlive(second)).toBe(false);
+    expect(document.GetSpzFrameFormats().IsAlive(image)).toBe(true);
+  } finally {
+    protect.Dispose();
+    range.Dispose();
+    items.Dispose();
+    anchor.Dispose();
     session.Close();
   }
 });

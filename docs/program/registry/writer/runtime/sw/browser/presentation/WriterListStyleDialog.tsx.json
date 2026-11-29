@@ -20,7 +20,7 @@
         "vendor/libreoffice-reference/sw/source/ui/fmtui/tmpdlg.cxx#SfxStyleFamily::Pseudo",
         "apps/office/src/sw/browser/presentation/WriterNativeTabulatorDialog.test.tsx#edits a named list style in a child of Paragraph"
       ],
-      "justification": "Presents the named Writer list style template and exchanges the native numbering-rule item within the Paragraph dialog.",
+      "justification": "Presents the named Writer list style template and exchanges the native numbering-rule item from Paragraph and the Styles sidebar. The same named template and native rule exchange open as standalone EditStyle or as a child of Paragraph, with Apply, Cancel and original focus restoration.",
       "knownViolations": [],
       "localSymbols": [
         "WriterListStyleDialog"

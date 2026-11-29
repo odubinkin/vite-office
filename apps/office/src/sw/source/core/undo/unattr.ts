@@ -1,9 +1,13 @@
 /** @fileoverview Implements direct character and paragraph attribute undo from pinned LibreOffice unattr.cxx. */
+import { ApplyFlyFrameAnchor } from "../doc/docfly-anchor";
+import { SwFormatAnchor } from "../../../inc/fmtanchr";
+import { RndStdIds as AnchorId } from "../../../../svx/inc/swframetypes";
+import { SwFlyFrameFormat } from "../layout/atrfrm";
 import { SfxItemIter } from "../../../../svl/inc/itemiter";
 import { SwClient, type SwModify } from "../../../inc/calbck";
 import type { SwModelHint } from "../../../inc/hints";
 import { SvxTabStopItem } from "../../../../editeng/inc/tstpitem";
-import { RES_PARATR_TABSTOP, RES_CNTNT, POOLATTR_END } from "../../../inc/hintids";
+import { RES_ANCHOR, RES_PARATR_TABSTOP, RES_CNTNT, POOLATTR_END } from "../../../inc/hintids";
 import { SfxUndoAction } from "../../../../svl/source/undo/undo";
 import type { SwFormat } from "../attr/format";
 import {
@@ -29,6 +33,9 @@ import {
 import { getTextFormatCollNodes } from "../doc/docfmt";
 import { SwpHints } from "../txtnode/ndhints";
 import { setCharacterItems } from "../txtnode/ndhints-font";
+import { InsertCharFormat } from "../doc/DocumentContentOperationsManager.attr";
+import { SetAttrMode } from "../../../inc/swtypes";
+import { SwFormatCharFormat } from "../txtnode/fmtatr2";
 import { SwFormatAutoFormat } from "../txtnode/txatbase";
 import { MakeTextAttr } from "../txtnode/thints";
 import { clipHintOutsideRange } from "../txtnode/ndhints-range";
@@ -343,17 +350,78 @@ export class SwUndoAttr extends SwUndo {
   }
 }
 
+/** Original SwUndoAttr history path for insertion of a named character format item. */
+export class SwUndoCharFormat extends SwUndo {
+  private readonly range: SwUndRng;
+  private readonly history = new SwHistory();
+
+  /** Captures the original insertion range, style name and cursor. @param range - Shell PaM. @param name - Style owner name. @param mode - Original flags. @param state - Current shell cursor. @returns Nothing. */
+  public constructor(
+    range: SwPaM,
+    private readonly name: string,
+    private readonly mode: SetAttrMode,
+    state: SwUndoCursorState,
+  ) {
+    super("Character Formatting", state, state);
+    this.range = new SwUndRng(range);
+  }
+
+  /** Borrows original native mutation history. @returns History recorder. */
+  public GetHistory(): SwHistory {
+    return this.history;
+  }
+
+  /** Reports the retained native entries. @returns Undo payload size. */
+  public override GetPayloadSize(): number {
+    return this.history.Count();
+  }
+
+  /** Releases all retained items. @returns Nothing. */
+  public override Dispose(): void {
+    this.history.Dispose();
+    super.Dispose();
+  }
+
+  /** Rolls back native hint changes. @param context - Active document. @returns Nothing. */
+  protected override UndoImpl(context: SwUndoRedoContext): void {
+    this.history.TmpRollback(context.GetDoc(), 0);
+    this.history.SetTmpEnd(this.history.Count());
+  }
+
+  /** Replays InsertItemSet's named format branch, which skips the InsertPoolItem-only reset. @param context - Active document. @returns Nothing. */
+  protected override RedoImpl(context: SwUndoRedoContext): void {
+    const doc = context.GetDoc();
+    const style = doc.FindCharFormatByName(this.name);
+    if (!style) return;
+    const position = new SwPosition(
+      doc.GetNodes().at(this.range.m_nSttNode),
+      this.range.m_nSttContent,
+    );
+    const range = new SwPaM(position);
+    position.Dispose();
+    const item = new SwFormatCharFormat(style);
+    try {
+      this.range.SetPaM(range);
+      InsertCharFormat(doc, range, item, this.mode & ~SetAttrMode.REMOVE_ALL_ATTR);
+    } finally {
+      range.Dispose();
+      item.Dispose();
+    }
+  }
+}
+
 /** Reversible replacement of one direct paragraph item, retaining inherited state. */
 export class SwUndoParagraphItem extends SwUndo {
   private readonly m_rDoc: SwDoc;
   private readonly m_nNode: number;
   private readonly beforeItem: SfxPoolItem | undefined;
-  private readonly afterItem: SfxPoolItem;
+  private readonly afterItem: SfxPoolItem | undefined;
+  private readonly which: number;
   /** Stores the direct item before and after a paragraph edit. @param paragraph - Target node. @param beforeItem - Previous direct item. @param afterItem - Replacement item. @param before - Prior cursor. @param after - Result cursor. */
   /** Handles Writer formatting state. @param paragraph - Input value. @param beforeItem - Input value. @param afterItem - Input value. @param before - Input value. @param after - Input value. @returns Callback result. */ public constructor(
     paragraph: SwTextNode,
     beforeItem: SfxPoolItem | undefined,
-    afterItem: SfxPoolItem,
+    afterItem: SfxPoolItem | undefined,
     before: SwUndoCursorState,
     after: SwUndoCursorState,
   ) {
@@ -361,12 +429,15 @@ export class SwUndoParagraphItem extends SwUndo {
     this.m_rDoc = paragraph.GetDoc();
     this.m_nNode = paragraph.GetIndex();
     this.beforeItem = beforeItem?.Clone() as SfxPoolItem | undefined;
-    this.afterItem = afterItem.Clone() as SfxPoolItem;
+    const which = afterItem?.Which() ?? beforeItem?.Which();
+    if (which === undefined) throw new Error("Expected a paragraph item to apply or reset.");
+    this.which = which;
+    this.afterItem = afterItem?.Clone() as SfxPoolItem | undefined;
   }
 
   /** Native unique old/new item destruction. @returns Nothing. */
   public override Dispose(): void {
-    this.afterItem.Dispose();
+    this.afterItem?.Dispose();
     this.beforeItem?.Dispose();
     super.Dispose();
   }
@@ -382,16 +453,18 @@ export class SwUndoParagraphItem extends SwUndo {
       context.GetDoc(),
       this.m_rDoc.GetNodes().at(this.m_nNode) as SwTextNode,
     );
-    if (this.beforeItem === undefined) node.ResetAttr(this.afterItem.Which());
+    if (this.beforeItem === undefined) node.ResetAttr(this.which);
     else node.SetAttr(this.beforeItem);
   }
 
   /** Applies the replacement item. @param context - Undo context. @returns Nothing. */
   protected override RedoImpl(context: SwUndoRedoContext): void {
-    GetUndoTextNode(
+    const node = GetUndoTextNode(
       context.GetDoc(),
       this.m_rDoc.GetNodes().at(this.m_nNode) as SwTextNode,
-    ).SetAttr(this.afterItem);
+    );
+    if (this.afterItem === undefined) node.ResetAttr(this.which);
+    else node.SetAttr(this.afterItem);
   }
 }
 
@@ -571,6 +644,7 @@ export class SwUndoFormatAttr extends SfxUndoAction<SwUndoRedoContext> {
   public m_oOldSet: SfxItemSet | undefined;
   private readonly m_sFormatName: string;
   private readonly m_nFormatWhich: number;
+  private anchorPosition: { node: number; offset: number } | undefined;
   /** Original item-set rvalue or scalar constructor; represented name-lookup families use their actual document tables. @param source - Transferred set or borrowed item. @param format - Actual native format. @returns Action. */
   public constructor(source: SfxItemSet | SfxPoolItem, format: SwFormat) {
     super();
@@ -581,6 +655,7 @@ export class SwUndoFormatAttr extends SfxUndoAction<SwUndoRedoContext> {
     if (!(source instanceof SfxItemSet)) this.m_oOldSet.Put(source);
     // Original Init never retains a content-node index that can become stale.
     this.m_oOldSet.ClearItem(RES_CNTNT);
+    this.SaveFlyAnchor();
   }
   /** Native optional old item-set member destruction. @returns Nothing. */
   public override Dispose(): void {
@@ -591,6 +666,7 @@ export class SwUndoFormatAttr extends SfxUndoAction<SwUndoRedoContext> {
   public PutAttr(item: SfxPoolItem, doc: SwDoc): void {
     void doc;
     if (item.Which() !== RES_CNTNT) this.m_oOldSet?.Put(item);
+    if (item.Which() === RES_ANCHOR) this.SaveFlyAnchor();
   }
   /** Retains the existing browser translation of this native undo operation. @returns Label. */
   public override GetComment(): string {
@@ -603,18 +679,72 @@ export class SwUndoFormatAttr extends SfxUndoAction<SwUndoRedoContext> {
     if (!format) return;
     const helper = new SwUndoFormatAttrHelper(format);
     try {
-      format.SetFormatAttrSet(this.m_oOldSet);
+      const anchor = this.m_oOldSet.GetItemIfSet(RES_ANCHOR, false);
+      let restored = false;
+      if (anchor instanceof SwFormatAnchor && format instanceof SwFlyFrameFormat) {
+        restored = this.RestoreFlyAnchor(format, anchor, this.m_oOldSet);
+        if (!restored) this.m_oOldSet.ClearItem(RES_ANCHOR);
+      }
+      if (!restored) format.SetFormatAttrSet(this.m_oOldSet);
       const undo = helper.GetUndo();
       if (undo) {
         this.m_oOldSet.Dispose();
         this.m_oOldSet = undo.m_oOldSet;
+        this.anchorPosition = undo.anchorPosition;
         undo.m_oOldSet = undefined;
       } else this.m_oOldSet.ClearItem();
     } finally {
       helper.Dispose();
     }
+    if (format instanceof SwFlyFrameFormat) context.RestoreFlySelection?.(format);
   }
-  /** Original represented name lookup branches over real family tables. Volatile table/section/box node-index capture, fly-anchor restore and draw-selection responsibilities remain unported. @param document - Actual document. @returns Actual named owner or absence. */
+  /** Stores the original numeric anchor coordinates, leaving no registered position in Undo history. @returns Nothing. */
+  private SaveFlyAnchor(): void {
+    const item = this.m_oOldSet?.GetItemIfSet(RES_ANCHOR, false);
+    if (!(item instanceof SwFormatAnchor)) return;
+    const node = item.GetAnchorNode();
+    if (!node || item.GetAnchorId() === AnchorId.FLY_AT_PAGE) {
+      this.anchorPosition = undefined;
+      return;
+    }
+    this.anchorPosition = { node: node.GetIndex(), offset: item.GetAnchorContentOffset() };
+    this.m_oOldSet?.Put(new SwFormatAnchor(item.GetAnchorId()), true);
+  }
+
+  /** Restores the original marker and attribute set at the recorded numeric anchor position. @param format - Resolved original fly. @param anchor - Stored anchor type. @param items - Other recorded items. @returns Whether the anchor position was still available. */
+  private RestoreFlyAnchor(
+    format: SwFlyFrameFormat,
+    anchor: SwFormatAnchor,
+    items: SfxItemSet,
+  ): boolean {
+    const type = anchor.GetAnchorId();
+    const coordinates = this.anchorPosition;
+    const doc = format.GetDoc();
+    const node = coordinates && doc.GetNodes().entries()[coordinates.node];
+    const text = node?.GetTextNode();
+    if (
+      type !== AnchorId.FLY_AT_PAGE &&
+      (type === AnchorId.FLY_AT_FLY
+        ? node?.FindFlyStartNode() !== node
+        : !text || (coordinates?.offset ?? 0) > text.Len())
+    )
+      return false;
+
+    const next = new SwFormatAnchor(type, anchor.GetPageNum());
+    const position = node && new SwPosition(node, coordinates?.offset ?? 0);
+    const delta = items.Clone();
+    try {
+      if (position) next.SetAnchor(position);
+      delta.ClearItem(RES_ANCHOR);
+      return ApplyFlyFrameAnchor(format, next, delta, true);
+    } finally {
+      position?.Dispose();
+      next.Dispose();
+      delta.Dispose();
+    }
+  }
+
+  /** Original represented name lookup branches over real family tables. Volatile table/section/box node-index capture, draw-selection responsibilities remain unported. @param document - Actual document. @returns Actual named owner or absence. */
   private GetFormat(document: SwDoc): SwFormat | undefined {
     switch (this.m_nFormatWhich) {
       case RES_TXTFMTCOLL:
@@ -640,6 +770,49 @@ export class SwUndoFormatAttr extends SfxUndoAction<SwUndoRedoContext> {
   /** Original redo calls the same operation. @param context - Current document. @returns Nothing. */
   public override RedoWithContext(context: SwUndoRedoContext): void {
     this.UndoWithContext(context);
+  }
+}
+
+/** Native ResetAttrAtFormat history retains the direct attributes and exact format owner. */
+export class SwUndoFormatResetAttr extends SwUndo {
+  private readonly original: SfxItemSet;
+
+  /** Captures only direct attributes that the reset will clear. @param format - Actual style owner. @param ids - WhichIds to reset. @returns Undo action. */
+  constructor(
+    private readonly format: SwFormat,
+    ids: readonly number[],
+  ) {
+    super("Reset Style Attributes");
+    const attributes = format.GetAttrSet();
+    this.original = new SfxItemSet(attributes.GetPool(), attributes.GetRanges());
+    for (const which of ids) {
+      const item = attributes.GetItemIfSet(which, false);
+      if (item) this.original.Put(item);
+    }
+  }
+
+  /** Releases the old native item set. @returns Nothing. */
+  public override Dispose(): void {
+    this.original.Dispose();
+  }
+
+  /** Restores the original direct style attributes. @returns Nothing. */
+  protected override UndoImpl(): void {
+    this.format.SetFormatAttrSet(this.original);
+    this.broadcastStyleChange();
+  }
+
+  /** Clears exactly the same old direct attributes. @returns Nothing. */
+  protected override RedoImpl(): void {
+    for (const item of this.original.entries()) this.format.ResetFormatAttr(item.Which());
+    this.broadcastStyleChange();
+  }
+
+  /** Refreshes style lists and their document clients. @returns Nothing. */
+  private broadcastStyleChange(): void {
+    this.format
+      .GetDoc()
+      .NotifyModelChange({ kind: "format-inheritance-changed", formatId: this.format.GetName() });
   }
 }
 

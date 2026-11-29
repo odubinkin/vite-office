@@ -8,9 +8,15 @@ import {
   type KeyboardEvent,
 } from "react";
 import { flushSync } from "react-dom";
-import { SlidersHorizontal, X } from "lucide-react";
+import { PanelsTopLeft, SlidersHorizontal, X } from "lucide-react";
 import { SidebarFocusContext, SidebarFocusManager } from "./SidebarFocusManager";
 import { SidebarDockingWindow } from "./SidebarDockingWindow";
+
+/** View-owned activation state shared by the deck rail and original menu commands. */
+export interface SidebarDeckState {
+  readonly styles: boolean;
+  readonly open: boolean;
+}
 
 /** Supplies one implemented sidebar deck and its owning document client. */
 export interface SidebarDeckProps {
@@ -21,6 +27,15 @@ export interface SidebarDeckProps {
   readonly closeLabel?: string;
   readonly selectionLabel?: string;
   readonly initiallyOpen?: boolean;
+  readonly activation?: {
+    readonly state: SidebarDeckState;
+    readonly change: (state: SidebarDeckState) => void;
+  };
+  readonly stylesDeck?: {
+    readonly title: string;
+    readonly ariaLabel: string;
+    readonly children: ReactNode;
+  };
 }
 
 /** Renders a deck title and activation rail independently of whole-sidebar visibility.
@@ -32,6 +47,8 @@ export interface SidebarDeckProps {
  * @param props.closeLabel - Localized deck close label.
  * @param props.selectionLabel - Localized activation rail label.
  * @param props.initiallyOpen - Native module startup deck state.
+ * @param props.activation - Optional state controlled by the view and its bindings.
+ * @param props.stylesDeck - Optional original Styles deck on the same tab bar.
  * @returns Sidebar deck chrome and its activation rail.
  */
 export function SidebarDeck({
@@ -42,11 +59,18 @@ export function SidebarDeck({
   closeLabel = "Close Sidebar Deck",
   selectionLabel = "Sidebar deck selection",
   initiallyOpen = true,
+  stylesDeck,
+  activation,
 }: SidebarDeckProps): React.JSX.Element {
-  const [isOpen, setIsOpen] = useState(initiallyOpen);
+  const [localState, setLocalState] = useState({ styles: false, open: initiallyOpen });
+  const { styles: showStyles, open: isOpen } = activation?.state ?? localState;
+  const setDeck = activation?.change ?? setLocalState;
+  const activeStyles = showStyles ? stylesDeck : undefined;
   const contentId = useId();
   const closeRef = useRef<HTMLButtonElement>(null);
   const activationRef = useRef<HTMLButtonElement>(null);
+  const propertiesRef = useRef<HTMLButtonElement>(null);
+  const stylesRef = useRef<HTMLButtonElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
   const [focusManager] = useState(
     /** Creates focus ownership for this deck's mounted lifetime. @returns Owned manager. */ () =>
@@ -80,13 +104,14 @@ export function SidebarDeck({
           (activationRef.current as HTMLButtonElement).focus(),
         /** Projects SidebarController ShowPanel before browser focus. @returns Nothing. */ () => {
           flushSync(
-            /** Opens the retained deck for panel entry. @returns Nothing. */ () => setIsOpen(true),
+            /** Opens the retained deck for panel entry. @returns Nothing. */ () =>
+              setDeck({ styles: showStyles, open: true }),
           );
         },
         showPanel,
       );
     },
-    [focusManager],
+    [focusManager, setDeck, showStyles],
   );
 
   /** Handles native deck-toolbox and tab-bar cancellation without closing the deck.
@@ -123,24 +148,33 @@ export function SidebarDeck({
       else focusManager.FocusPanel(0, true);
     } else if (event.key === "ArrowUp" || event.key === "ArrowDown") {
       event.preventDefault();
-      focusManager.FocusButton();
+      const next = event.currentTarget === propertiesRef.current ? stylesRef : propertiesRef;
+      (stylesDeck ? next.current : activationRef.current)?.focus();
     } else returnToDocument(event);
+  }
+
+  /** Activates the requested deck and matches the native toggle for the already selected deck. @param styles - Whether the Styles deck was requested. @returns Nothing. */
+  function activate(styles: boolean): void {
+    focusDocument?.();
+    setDeck({ styles, open: styles === showStyles ? !isOpen : true });
   }
 
   return (
     <SidebarDockingWindow
-      ariaLabel={ariaLabel}
+      ariaLabel={activeStyles?.ariaLabel ?? ariaLabel}
       className={`flex min-h-0 max-h-[40vh] min-w-0 border-t border-slate-200 bg-white lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:max-h-none lg:border-l lg:border-t-0 ${isOpen ? "lg:w-60" : "lg:w-9"}`}
     >
       <div className="min-w-0 flex-1" hidden={!isOpen} id={contentId}>
         <header className="flex items-center justify-between gap-2 border-b border-slate-200 px-3 py-1">
-          <h2 className="truncate text-sm font-bold text-slate-950">{title}</h2>
+          <h2 className="truncate text-sm font-bold text-slate-950">
+            {activeStyles?.title ?? title}
+          </h2>
           <button
             aria-label={closeLabel}
             className="grid size-7 shrink-0 place-items-center rounded hover:bg-slate-100"
             onClick={
               /** Requests a closed deck while retaining the tab bar and children. @returns Nothing. */ () =>
-                setIsOpen(false)
+                setDeck({ styles: showStyles, open: false })
             }
             onKeyDown={handleDeckKey}
             ref={closeRef}
@@ -154,7 +188,7 @@ export function SidebarDeck({
           ref={viewportRef}
         >
           <SidebarFocusContext.Provider value={focusManager}>
-            {children}
+            {activeStyles ? activeStyles.children : children}
           </SidebarFocusContext.Provider>
         </div>
       </div>
@@ -163,27 +197,38 @@ export function SidebarDeck({
         className="flex w-9 shrink-0 flex-col items-center border-l border-slate-200 bg-slate-50 py-1"
         role="toolbar"
       >
-        <button
-          aria-controls={contentId}
-          aria-label={title}
-          aria-pressed={isOpen}
-          className={`grid size-7 place-items-center rounded ${isOpen ? "bg-indigo-100 text-indigo-800" : "hover:bg-slate-100"}`}
-          onClick={
-            /** Activates the selected deck after returning focus to its document. @returns Nothing. */ () => {
-              focusDocument?.();
-              setIsOpen(
-                /** Toggles the current selected deck. @param open - Current deck state. @returns Requested state. */ (
-                  open,
-                ) => !open,
-              );
-            }
-          }
-          onKeyDown={handleActivationKey}
-          ref={activationRef}
-          type="button"
-        >
-          <SlidersHorizontal aria-hidden size={16} />
-        </button>
+        {([false, ...(stylesDeck ? [true] : [])] as const).map(
+          /** Renders each original deck tab in rail order. @param styles - Whether this is the Styles tab. @returns Native deck button. */
+          (styles) => {
+            const active = styles === Boolean(activeStyles);
+            const Icon = styles ? PanelsTopLeft : SlidersHorizontal;
+            const ref = styles ? stylesRef : propertiesRef;
+            return (
+              <button
+                key={String(styles)}
+                aria-controls={contentId}
+                aria-label={styles ? stylesDeck?.title : title}
+                aria-pressed={active && isOpen}
+                className={`grid size-7 place-items-center rounded ${active && isOpen ? "bg-indigo-100 text-indigo-800" : "hover:bg-slate-100"}`}
+                onClick={
+                  /** Activates the requested native deck. @returns Nothing. */ () =>
+                    activate(styles)
+                }
+                onKeyDown={handleActivationKey}
+                ref={
+                  /** Keeps the deck toolbox linked to the currently selected tab. @param button - Mounted button. @returns Nothing. */
+                  (button) => {
+                    ref.current = button;
+                    if (active) activationRef.current = button;
+                  }
+                }
+                type="button"
+              >
+                <Icon aria-hidden size={16} />
+              </button>
+            );
+          },
+        )}
       </div>
     </SidebarDockingWindow>
   );

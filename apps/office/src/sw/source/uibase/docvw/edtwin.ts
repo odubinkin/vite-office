@@ -3,6 +3,8 @@
  * LibreOffice `sw/source/uibase/docvw/edtwin.cxx` boundary.
  */
 
+import { Length, toTwips } from "../../../../o3tl/inc/unit_conversion";
+import { InsertDrawnFrame } from "../frmdlg/frmmgr";
 import { SwPosition } from "../../core/crsr/pam";
 import type { SwTextNode } from "../../core/txtnode/ndtxt";
 import type { SwDoc } from "../../core/doc/doc";
@@ -40,6 +42,22 @@ export interface SwEditWindowSelection {
   readonly point: SwEditWindowPosition;
 }
 
+/** Geometry carried from the original draw device in the paragraph's native twips. */
+export interface SwDrawnFramePlacement {
+  readonly nodeIndex?: number;
+  readonly page?: Readonly<{ number: number; x: number; y: number }>;
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+}
+
+/** Edit-window binding for the displayed mode and native window-centered placement. */
+export interface SwFrameCreationDevice {
+  SetActive(active: boolean): void;
+  CenterFrame(width: number, height: number): SwDrawnFramePlacement | undefined;
+}
+
 /**
  * Owns platform-neutral edit-window operations over one persistent Writer shell.
  *
@@ -48,6 +66,8 @@ export interface SwEditWindowSelection {
  */
 export class SwEditWin {
   private readonly invalidateBindings: () => void;
+  private insertingFrame = false;
+  private frameCreationDevice: SwFrameCreationDevice | undefined;
   private tableMouseStart: SwTableMousePoint | undefined;
   private tableRowDrag = false;
   private pointer = PointerStyle.Null;
@@ -59,6 +79,55 @@ export class SwEditWin {
         readonly ruler: SvxRuler;
       }
     | undefined;
+
+  /** Connects the edit window's active frame creation device. @param device - Current device callbacks. @returns Detach callback. */
+  public BindFrameCreationDevice(device: SwFrameCreationDevice): () => void {
+    this.frameCreationDevice = device;
+    device.SetActive(this.insertingFrame);
+    return /** Releases the device and any unfinished creation. @returns Nothing. */ () => {
+      if (this.frameCreationDevice !== device) return;
+      this.StopInsFrame();
+      this.frameCreationDevice = undefined;
+    };
+  }
+
+  /** Activates the frame tool or uses the native centered 8-by-4 cm rectangle. @param immediate - Modifier-driven placement. @returns Whether activated or inserted. */
+  public InsFrame(immediate = false): boolean {
+    const shell = this.m_rView.GetWrtShell();
+    if (shell.GetViewOptions().IsReadonly()) return false;
+    if (immediate) {
+      this.StopInsFrame();
+      const placement = this.frameCreationDevice?.CenterFrame(
+        2 * Number(toTwips(4n, Length.cm)),
+        2 * Number(toTwips(2n, Length.cm)),
+      );
+      return placement ? this.Complete(InsertDrawnFrame(shell, placement)) : false;
+    }
+    this.insertingFrame = true;
+    this.frameCreationDevice?.SetActive(true);
+    return true;
+  }
+
+  /** Checks whether the edit window owns the upcoming draw gesture. @returns Whether insertion mode is active. */
+  public IsInsFrame(): boolean {
+    return this.insertingFrame;
+  }
+
+  /** Leaves native frame creation mode and clears its preview. @returns Nothing. */
+  public StopInsFrame(): void {
+    if (!this.insertingFrame) return;
+    this.insertingFrame = false;
+    this.frameCreationDevice?.SetActive(false);
+  }
+
+  /** Finalizes one drawn rectangle in normal Writer undo history. @param placement - Native draw result, absent for an empty gesture. @returns Whether inserted. */
+  public EndFrameCreation(placement?: SwDrawnFramePlacement): boolean {
+    if (!this.insertingFrame) return false;
+    this.StopInsFrame();
+    return placement
+      ? this.Complete(InsertDrawnFrame(this.m_rView.GetWrtShell(), placement))
+      : false;
+  }
 
   /** Returns the native window pointer selected by mouse policy. @returns Current pointer style. */
   public GetPointer(): PointerStyle {
@@ -424,6 +493,9 @@ export class SwEditWin {
 
   /** Handles Backspace numbering and indentation before text deletion. @param shift - ShiftBackspace restores numbering. @returns Whether the document changed. */
   public DeleteLeft(shift = false): boolean {
+    if (this.m_rView.GetWrtShell().GetSelectedFlyFrame())
+      return this.Complete(this.m_rView.GetWrtShell().DelLeft());
+    if (this.m_rView.GetWrtShell().HasReadonlyTableSelection()) return false;
     const cursor = this.m_rView.GetWrtShell().getShellCursor(),
       point = cursor.GetPoint(),
       node = point.GetNode() as SwTextNode;
@@ -455,6 +527,7 @@ export class SwEditWin {
 
   /** Handles ordinary Enter before deciding whether to split,as native KeyInput does. @returns Whether the document changed. */
   public InsertParagraph(): boolean {
+    if (this.m_rView.GetWrtShell().HasReadonlyTableSelection()) return false;
     const cursor = this.m_rView.GetWrtShell().getShellCursor();
     const node = cursor.GetPoint().GetNode() as SwTextNode;
     const rule = node.GetNumRule();
@@ -526,6 +599,7 @@ export class SwEditWin {
 
   /** Inserts a Writer transfer document into the current target pool through the shell. @param paste - Writer-owned transfer document. @returns Whether the document changed. */
   public PasteTransfer(paste: WriterTransferDocument): boolean {
+    if (this.m_rView.GetWrtShell().HasReadonlyTableSelection()) return false;
     return this.Complete(this.m_rView.GetWrtShell().CreateTransferable().Paste(paste));
   }
 

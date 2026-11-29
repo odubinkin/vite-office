@@ -4,6 +4,9 @@ import { SfxDialogController } from "../../../../sfx2/source/dialog/basedlgs";
 import { WRITER_COMMAND_IDS } from "../../../uiconfig/swriter/menubar/menubar-commands";
 import type { SfxItemSet } from "../../../../svl/inc/itemset";
 import type { WriterHyperlink } from "../../core/txtnode/fmtatr2";
+import type { RndStdIds } from "../../../../svx/inc/swframetypes";
+import type { SwFramePageInput } from "../../ui/frmdlg/frmpage";
+import type { SwWrapPageInput } from "../../ui/frmdlg/wrap";
 import type { WriterPageDescriptorValue } from "../../core/layout/pagedesc";
 import type { WriterParagraphFormatValue } from "../shells/textsh1";
 
@@ -40,7 +43,14 @@ export interface WriterBreakDialogRequest {
 export interface WriterBreakDialogResult {
   readonly breakKind: "page";
 }
-/** Page Style child-window request initialized from the active page descriptor. */
+/** Original General page exchange for a named page style. */
+export interface WriterPageStyleOrganizer {
+  readonly name: string;
+  readonly followName: string;
+  readonly pageStyleNames: readonly string[];
+}
+
+/** Page Style child-window request initialized from an owned page descriptor. */
 export interface WriterPageDialogRequest {
   readonly commandUrl: string;
   readonly htmlMode: boolean;
@@ -48,10 +58,12 @@ export interface WriterPageDialogRequest {
   readonly pageInput: SfxItemSet;
   readonly registerStyles: readonly string[];
   readonly kind: "page-style";
+  readonly organizer?: WriterPageStyleOrganizer;
 }
 /** Accepted Page geometry and native tab page deltas. */
 export interface WriterPageDialogResult {
   readonly pageDescriptor: WriterPageDescriptorValue;
+  readonly followName?: string;
   readonly pageItems?: SfxItemSet;
 }
 
@@ -66,6 +78,82 @@ export interface WriterListStyleTemplateRequest {
   readonly nameEditable: boolean;
   readonly isValidName: (name: string) => boolean;
   readonly apply: (name: string, items?: SfxItemSet) => boolean;
+}
+/** Named Character style template and its native item-set exchange. */
+export interface WriterCharacterStyleTemplateRequest {
+  readonly name: string;
+  readonly nameEditable: boolean;
+  readonly initialInput: SfxItemSet;
+  readonly parent: string;
+  readonly parentEditable: boolean;
+  readonly parentNames: readonly string[];
+  readonly isValidName: (name: string) => boolean;
+  readonly createInput: (
+    parent: string,
+    edits?: SfxItemSet,
+    reset?: ReadonlySet<number>,
+  ) => SfxItemSet;
+  readonly apply: (
+    name: string,
+    parent: string,
+    edits: SfxItemSet,
+    reset: ReadonlySet<number>,
+  ) => boolean;
+}
+/** Values exchanged by the named Paragraph style's General page. */
+export interface WriterParagraphStyleOrganizer {
+  readonly name: string;
+  readonly parent: string;
+  readonly next: string;
+  readonly autoUpdate: boolean;
+}
+
+/** Native Paragraph template owns its General links and effective format input independently of selection. */
+export interface WriterParagraphStyleTemplateRequest {
+  readonly organizer: WriterParagraphStyleOrganizer;
+  readonly nameEditable: boolean;
+  readonly parentEditable: boolean;
+  readonly parentNames: readonly string[];
+  readonly nextNames: readonly string[];
+  readonly pageStyleNames: readonly string[];
+  readonly getListStyleNames: () => readonly string[];
+  readonly editListStyle: (name: string) => WriterListStyleTemplateRequest | undefined;
+  readonly outlineLocked: boolean;
+  readonly initialInput: SfxItemSet;
+  readonly createInput: (
+    parent: string,
+    edits?: SfxItemSet,
+    reset?: ReadonlySet<number>,
+  ) => SfxItemSet;
+  readonly apply: (
+    organizer: WriterParagraphStyleOrganizer,
+    edits: SfxItemSet,
+    reset: ReadonlySet<number>,
+  ) => boolean;
+}
+/** Editable General values for a named Frame template. */
+export interface WriterFrameStyleOrganizer {
+  readonly name: string;
+  readonly parent: string;
+  readonly autoUpdate: boolean;
+}
+
+/** Native Frame template exchange over a named format and its effective page input. */
+export interface WriterFrameStyleTemplateRequest {
+  readonly organizer: WriterFrameStyleOrganizer;
+  readonly nameEditable: boolean;
+  readonly parentNames: readonly string[];
+  readonly initialInput: SwFramePageInput;
+  readonly createInput: (
+    parent: string,
+    edits?: SfxItemSet,
+    reset?: ReadonlySet<number>,
+  ) => SwFramePageInput;
+  readonly apply: (
+    organizer: WriterFrameStyleOrganizer,
+    edits: SfxItemSet,
+    reset: ReadonlySet<number>,
+  ) => boolean;
 }
 /** Paragraph dialog request initialized by the text shell. */
 export interface WriterParagraphDialogRequest {
@@ -111,8 +199,22 @@ export type WriterDialogRequest =
   | WriterHyperlinkDialogRequest
   | WriterBookmarkDialogRequest
   | WriterBreakDialogRequest
+  | Readonly<{ kind: "frame-wrap"; commandUrl: string; input: SwWrapPageInput }>
+  | Readonly<{ kind: "frame-properties"; commandUrl: string; input: SwFramePageInput }>
+  | Readonly<{ kind: "frame-style"; commandUrl: string; template: WriterFrameStyleTemplateRequest }>
+  | Readonly<{ kind: "list-style"; commandUrl: string; template: WriterListStyleTemplateRequest }>
   | WriterPageDialogRequest
   | WriterParagraphDialogRequest
+  | Readonly<{
+      kind: "character-style";
+      commandUrl: string;
+      template: WriterCharacterStyleTemplateRequest;
+    }>
+  | Readonly<{
+      kind: "paragraph-style";
+      commandUrl: string;
+      template: WriterParagraphStyleTemplateRequest;
+    }>
   | Readonly<{ kind: "delete-comments"; commandUrl: string; author?: string }>
   | Readonly<{
       kind: "character";
@@ -121,6 +223,13 @@ export type WriterDialogRequest =
       input: SfxItemSet;
       initialPage?: string;
     }>;
+/** Selected frame tab dialog output and requested anchor category. */
+export interface WriterFramePropertiesResult {
+  readonly frameName?: string;
+  readonly attributes: SfxItemSet;
+  readonly anchor: RndStdIds;
+}
+
 /** Every accepted result supported by the Writer dialog presenter. */
 export type WriterDialogResult =
   | Readonly<{ name: string }>
@@ -130,6 +239,7 @@ export type WriterDialogResult =
   | WriterPageDialogResult
   | WriterParagraphDialogResult
   | WriterCommentDeleteResult
+  | WriterFramePropertiesResult
   | Readonly<{ attributes: SfxItemSet }>;
 /** Observable snapshot published by the Writer dialog controller. */
 export type WriterDialogSnapshot = ReturnType<WriterDialogController["GetSnapshot"]>;
@@ -200,13 +310,57 @@ export class WriterDialogController {
       : undefined;
   }
 
-  /** Requests the Writer Page Style tabs and returns the accepted item exchange. @param commandUrl - Originating command. @param initialValue - Current page geometry. @param pageInput - Borrowed native page items. @param htmlMode - Whether the document uses Writer HTML mode. @param registerStyles - Standard reference style and the Page tab picker entries. @returns Accepted values or undefined. */
+  /** Requests the selected object's Wrap page. @param input - Borrowed native input. @returns Owned accepted attributes, or cancellation. */
+  public async RequestFrameWrapDialog(input: SwWrapPageInput): Promise<SfxItemSet | undefined> {
+    const completion = await this.controller.Request({
+      commandUrl: WRITER_COMMAND_IDS.textWrap,
+      kind: "frame-wrap",
+      input,
+    });
+    return completion.kind === "accepted"
+      ? (completion.result as Readonly<{ attributes: SfxItemSet }>).attributes
+      : undefined;
+  }
+
+  /** Requests the native frame notebook. @param input - Effective frame items and layout context. @param commandUrl - Originating frame slot. @returns Owned output or cancellation. */
+  public async RequestFramePropertiesDialog(
+    input: SwFramePageInput,
+    commandUrl: string = WRITER_COMMAND_IDS.frameDialog,
+  ): Promise<WriterFramePropertiesResult | undefined> {
+    const completion = await this.controller.Request({
+      commandUrl,
+      kind: "frame-properties",
+      input,
+    });
+    return completion.kind === "accepted"
+      ? (completion.result as WriterFramePropertiesResult)
+      : undefined;
+  }
+
+  /** Opens the original Frame style template over an ordinary named format. @param commandUrl - EditStyle command. @param template - Native style exchange. @returns Dialog lifetime. */
+  public async RequestFrameStyleDialog(
+    commandUrl: string,
+    template: WriterFrameStyleTemplateRequest,
+  ): Promise<void> {
+    await this.controller.Request({ kind: "frame-style", commandUrl, template });
+  }
+
+  /** Opens a named list template through the shared dialog request lifecycle. @param commandUrl - Original style slot. @param template - Owned native template input. @returns Completion. */
+  public async RequestListStyleDialog(
+    commandUrl: string,
+    template: WriterListStyleTemplateRequest,
+  ): Promise<void> {
+    await this.controller.Request({ kind: "list-style", commandUrl, template });
+  }
+
+  /** Requests the Writer Page Style tabs and returns the accepted item exchange. @param commandUrl - Originating command. @param initialValue - Current page geometry. @param pageInput - Borrowed native page items. @param htmlMode - Whether the document uses Writer HTML mode. @param registerStyles - Standard reference style and the Page tab picker entries. @param organizer - Named style General page exchange. @returns Accepted values or undefined. */
   public async RequestPageDialog(
     commandUrl: string,
     initialValue: WriterPageDescriptorValue,
     pageInput: SfxItemSet,
     htmlMode = false,
     registerStyles: readonly string[] = [],
+    organizer?: WriterPageStyleOrganizer,
   ): Promise<WriterPageDialogResult | undefined> {
     const completion = await this.controller.Request({
       commandUrl,
@@ -215,6 +369,7 @@ export class WriterDialogController {
       kind: "page-style",
       pageInput,
       registerStyles,
+      ...(organizer === undefined ? {} : { organizer }),
     });
     return completion.kind === "accepted"
       ? (completion.result as WriterPageDialogResult)
@@ -246,6 +401,22 @@ export class WriterDialogController {
     return completion.kind === "accepted"
       ? (completion.result as WriterParagraphDialogResult)
       : undefined;
+  }
+
+  /** Opens a named Char template independently of the editing selection. @param commandUrl - Original EditStyle command. @param template - Native dialog exchange. @returns Dialog lifetime. */
+  public async RequestCharacterStyleDialog(
+    commandUrl: string,
+    template: WriterCharacterStyleTemplateRequest,
+  ): Promise<void> {
+    await this.controller.Request({ kind: "character-style", commandUrl, template });
+  }
+
+  /** Opens a named Paragraph template over its format collection. @param commandUrl - Original EditStyle command. @param template - Native dialog exchange. @returns Dialog lifetime. */
+  public async RequestParagraphStyleDialog(
+    commandUrl: string,
+    template: WriterParagraphStyleTemplateRequest,
+  ): Promise<void> {
+    await this.controller.Request({ kind: "paragraph-style", commandUrl, template });
   }
 
   /** Requests the original Writer Character dialog. @param commandUrl - Original slot. @param input - Borrowed native attributes. @param mode - Writer dialog mode. @param initialPage - Original tab ID, if supplied. @returns Owned output item set on acceptance. */

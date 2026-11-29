@@ -1,5 +1,6 @@
 /** @fileoverview Extracted SvxStyleBox SetFont, SetFontSize and SetFontStyle from pinned tbcontrl.cxx; callers retain actual style pools, shell units and device conversion. */
 import { SfxItemState, type SfxItemSet } from "../../../svl/source/items/itemset";
+import type { TextAlign } from "../../../tools/inc/fontenum";
 import { Font } from "../../../vcl/source/font/font";
 import { Size, type ReadonlySize } from "../../../tools/inc/gen";
 import type { MapUnit } from "../../../tools/inc/mapunit";
@@ -120,16 +121,19 @@ export function setStylePreviewFontDecorations(
   }
 }
 
-/** Original SetupEntry optional-font commit after posture/weight/decorations. Font and size must both succeed before replacing a script member; missing items or shell retain the previous row's optional member exactly as the source does. Derived SvxFont case mapping does not survive the source base-Font output-device copy. @param set - Actual pool-provided preview items. @param previous - Current native optional members. @param shellUnit - Actual current shell map unit,or no shell. @param logicToPixel - Actual device conversion. @returns Next source optional-font state. */
+/** Original SetupEntry optional-font commit after posture/weight/decorations. Font and size must both succeed before replacing a script member; missing items or shell retain the previous row's optional member exactly as the source does. Derived SvxFont case mapping does not survive the source base-Font output-device copy. @param set - Actual pool-provided preview items. @param previous - Current native optional members. @param shellUnit - Actual current shell map unit,or no shell. @param logicToPixel - Actual device conversion. @param alignment - Optional baseline alignment for common style preview. @returns Next source optional-font state. */
 export function setupStylePreviewFonts(
   set: SfxItemSet,
   previous: StylePreviewFonts,
   shellUnit: MapUnit | undefined,
   logicToPixel: StylePreviewLogicToPixel,
+  alignment?: TextAlign,
 ): StylePreviewFonts {
   const latin = new Font(),
     asian = new Font(),
     complex = new Font();
+  if (alignment !== undefined)
+    for (const font of [latin, asian, complex]) font.SetAlignment(alignment);
   setStylePreviewFontStyle(set, slots.SID_ATTR_CHAR_POSTURE, slots.SID_ATTR_CHAR_WEIGHT, latin);
   setStylePreviewFontStyle(
     set,

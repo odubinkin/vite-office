@@ -6,28 +6,27 @@ export interface BrowserTextLine {
   readonly height: number;
 }
 
-/** Reads browser-shaped lines without selecting a cursor target. @param element - Device paragraph. @param text - Actual projection text. @param height - Fallback twip height. @param base - Native fragment offset. @param measurePortion - Optional device rectangle for an object occupying one text unit. @returns Measured native lines. */
+/** Reads browser-shaped lines without selecting a cursor target. @param element - Device paragraph. @param text - Actual projection text. @param height - Fallback twip height. @param base - Native fragment offset. @param measurePortion - Optional device rectangle for an object occupying one text unit. @param textNodes - Optional owner-filtered text traversal. @returns Measured native lines. */
 export function measureBrowserTextLines(
   element: HTMLElement,
   text: string,
   height: number,
   base: number,
   measurePortion?: (text: Text) => DOMRect | undefined,
+  textNodes?: Iterable<Text>,
 ): readonly BrowserTextLine[] {
   const fallback = Object.freeze([{ start: base, end: base + text.length, height }]);
   if (text.length === 0) return fallback;
-  const walker = element.ownerDocument.createTreeWalker(element, NodeFilter.SHOW_TEXT);
   const range = element.ownerDocument.createRange();
   if (typeof range.getClientRects !== "function") return fallback;
   const lines: BrowserTextLine[] = [];
-  let textNode = walker.nextNode();
   let offset = base;
   let lineStart = base;
   let lineTop: number | undefined;
   let lineBottom: number | undefined;
   let lastTop: number | undefined;
   let lineHeight = height;
-  while (textNode instanceof Text) {
+  for (const textNode of textNodes ?? walkDeviceText(element)) {
     for (let index = 0; index < textNode.length;) {
       const size = String.fromCodePoint(textNode.data.codePointAt(index) as number).length;
       range.setStart(textNode, index);
@@ -62,7 +61,6 @@ export function measureBrowserTextLines(
       index += size;
       offset += size;
     }
-    textNode = walker.nextNode();
   }
   if (lastTop === undefined || offset !== base + text.length) return fallback;
   lines.push({ start: lineStart, end: offset, height: lineHeight });
@@ -73,4 +71,10 @@ export function measureBrowserTextLines(
       ) => Object.freeze(line),
     ),
   );
+}
+
+/** Enumerates every DOM text node when the caller does not provide an owned text traversal. @param element - Measured text container. @returns Device text nodes. */
+function* walkDeviceText(element: HTMLElement): IterableIterator<Text> {
+  const walker = element.ownerDocument.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node instanceof Text; node = walker.nextNode()) yield node;
 }

@@ -28,7 +28,10 @@ export interface BrowserCommandSource {
 /** Common properties consumed by generic Writer command presenters. */
 export interface BrowserCommandSurfaceProps {
   readonly commandSource: BrowserCommandSource;
-  readonly resolveArguments: (commandUrl: string) => unknown;
+  readonly resolveArguments: (
+    commandUrl: string,
+    modifiers?: Readonly<Pick<MouseEvent, "ctrlKey" | "metaKey">>,
+  ) => unknown;
 }
 
 /** Adapts one active Sfx frame without adding presentation-owned command semantics. @param frame - Active frame. @returns Stable command source. */
@@ -78,6 +81,7 @@ export interface BrowserCommandPresentationResource {
   readonly label: string;
   readonly selectionValue?: string;
   readonly semantics: "action" | "check" | "radio";
+  readonly labelFromState?: boolean;
   readonly shortcuts?: readonly string[];
 }
 
@@ -95,6 +99,7 @@ export function useBrowserCommandPresentation<Resource extends BrowserCommandPre
   selectedValue: CommandState["value"];
   pending: boolean;
   error: CommandState["error"];
+  label: string | undefined;
 }> {
   const state = useBrowserCommandState(commandSource, commandUrl);
   const resource = getCommandResource(commandUrl);
@@ -108,5 +113,6 @@ export function useBrowserCommandPresentation<Resource extends BrowserCommandPre
     selectedValue: state.value,
     pending: state.pending === true,
     error: state.error,
+    label: resource.labelFromState && typeof state.value === "string" ? state.value : undefined,
   };
 }

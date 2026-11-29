@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202611290512-C81MM5",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-11-29T05:22:42.105Z",
+  "verdict": "pass",
+  "summary": "Selected Writer fly context and Format Anchor menus route native content-anchor changes with original inline marker exchange and format history.",
+  "evaluated_sha": "08fb9478e4ce1e2ecc2661790a671a9e05f1a50c",
+  "blueprint_digest": "d2b1c3914e09d6f7d5b93a4e9ebacd335ea67c590e464d4231c5283af1fc83c2",
+  "findings": [
+    "Tests cover selected image and text frame admission, the original radio order, undo and redo, and source restoration ordering in WRITER-799."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202611290512-C81MM5/README.md",
+    "apps/office/src/sw/source/uibase/shells/native-fly-anchor.test.ts",
+    "apps/office/e2e/writer-fly-anchor.spec.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Physical anchoring to page or frame and the inline text-frame renderer are outside the represented browser slice."
+  ]
+}

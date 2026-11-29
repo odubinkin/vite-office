@@ -1,9 +1,15 @@
 /** @fileoverview Connects the represented native Writer Navigator content index and cursor targets. */
+import type { SwFlyFrameFormat } from "../../core/layout/atrfrm";
+import {
+  GetFlyFrameFormats,
+  RenameFlyFormat,
+  type SwNavigatorFlyType,
+} from "../../core/doc/docfly";
 import { RES_TXTATR_ANNOTATION, RES_TXTATR_INETFMT } from "../../../inc/hintids";
 import type { SwFormatField } from "../../../inc/fmtfld";
 import { SwPaM, SwPosition } from "../../core/crsr/pam";
 import { GetTableCursorStart } from "../../core/crsr/trvltbl";
-import { SwTableNode } from "../../core/docnode/node";
+import { SwTableNode, type SwNode } from "../../core/docnode/node";
 import { WRITER_MAX_LIST_LEVEL } from "../../core/doc/list";
 import { SwPostItFieldType } from "../../core/fields/docufld";
 import type { SwRootFrame } from "../../core/layout/newfrm";
@@ -43,13 +49,22 @@ export interface SwNavigatorContentGroup {
 /** Internal target borrows its registered owner until the next snapshot. */
 interface SwNavigatorTarget extends SwNavigatorContent {
   readonly type: SwNavigatorContentType;
-  readonly node: SwTextNode;
+  readonly node: SwNode;
   readonly offset: number;
   readonly hyperlink?: SwTextINetFormat;
   readonly comment?: SwFormatField;
+  readonly fly?: SwFlyFrameFormat;
 }
 
-const contentTypes = ["outline", "table", "bookmark", "hyperlink", "comment"] as const;
+const contentTypes = [
+  "outline",
+  "table",
+  "frame",
+  "graphic",
+  "bookmark",
+  "hyperlink",
+  "comment",
+] as const;
 const naturalNameOrder = new Intl.Collator(undefined, { numeric: true });
 
 /** Builds the native content tree from the active document and moves its real editing cursor. */
@@ -83,6 +98,8 @@ export class SwContentTree {
     this.outlineTracking = config.GetOutlineTracking();
     this.trackContentType = {
       table: config.GetContentTypeTrack("table"),
+      frame: config.GetContentTypeTrack("frame"),
+      graphic: config.GetContentTypeTrack("graphic"),
       bookmark: config.GetContentTypeTrack("bookmark"),
       hyperlink: config.GetContentTypeTrack("hyperlink"),
       comment: config.GetContentTypeTrack("comment"),
@@ -126,6 +143,7 @@ export class SwContentTree {
       target.type === "outline"
         ? this.shell.GetDoc().GetNodes().GetOutLineNds().Seek_Entry(target.node).position
         : undefined;
+    if (target.fly) return this.shell.GotoFly(target.fly);
     if (target.hyperlink) {
       const start = new SwPosition(target.node, target.offset);
       const position = new SwPaM(start);
@@ -141,6 +159,62 @@ export class SwContentTree {
     return this.SetCursor(target.node, target.offset, oldBookmark !== this.selectedBookmarkName);
   }
 
+  /** Applies source inline rename through the matching document name owner. @param id - Navigator content identity. @param name - New name. @returns Whether renamed. */
+  public RenameContent(id: string, name: string): boolean {
+    if (this.shell.GetViewOptions().IsReadonly()) return false;
+    const target = this.GetTargets().find(
+      /** Resolves the still attached original fly. @param entry - Current Navigator target. @returns Whether it matches. */
+      (entry) => entry.id === id,
+    );
+    return target?.fly ? RenameFlyFormat(target.fly, name) : this.RenameTable(id, name);
+  }
+
+  /** Reads whether any requested fly row can execute native deletion. @param type - Original frame or image category. @param id - Specific row or whole category. @returns Whether deletion is available. */
+  public CanDeleteFlyContent(type: SwNavigatorFlyType, id?: string): boolean {
+    return this.GetDeletableFlies(type, id).length > 0;
+  }
+
+  /** Runs the original selected-object deletion path, grouping category removal as one action. @param type - Frame or image category. @param id - Optional single row. @returns Whether any object changed. */
+  public DeleteFlyContent(type: SwNavigatorFlyType, id?: string): boolean {
+    const flies = this.GetDeletableFlies(type, id);
+    if (flies.length === 0) return false;
+    const document = this.shell.GetDoc();
+    const history = document.GetUndoManager();
+    return this.shell.RunNotificationTransaction(
+      /** Publishes object removal and caret state together. @returns Whether changed. */
+      () =>
+        document.RunModelTransaction(
+          /** Uses one native undo group for a category. @returns Whether changed. */
+          () => {
+            if (id === undefined)
+              history.StartUndo(type === "frame" ? "Delete Frames" : "Delete Images");
+            let changed = false;
+            try {
+              for (const fly of flies)
+                if (this.shell.GotoFly(fly)) changed = this.shell.DelRight() || changed;
+            } finally {
+              if (id === undefined) history.EndUndo();
+            }
+            return changed;
+          },
+        ),
+    );
+  }
+
+  /** Resolves visible, still admitted native frame formats. @param type - Original category. @param id - Specific row or whole group. @returns Deletable fly owners in tree order. */
+  private GetDeletableFlies(type: SwNavigatorFlyType, id?: string): SwFlyFrameFormat[] {
+    return this.GetTargets().flatMap(
+      /** Keeps only the original requested fly format. @param entry - Live tree row. @returns A deletable format or empty. */
+      (entry) =>
+        entry.type === type &&
+        (id === undefined || id === entry.id) &&
+        entry.fly &&
+        this.shell.CanDeleteFly(entry.fly)
+          ? [entry.fly]
+          : [],
+    );
+  }
+
   /** Applies the native Navigator table-name admission before changing the real frame format. @param id - Stable Navigator table identity. @param name - Requested tree label. @returns Whether the table was renamed. */
   public RenameTable(id: string, name: string): boolean {
     const doc = this.shell.GetDoc();
@@ -151,12 +225,32 @@ export class SwContentTree {
     return true;
   }
 
+  /** Reads the native protection status of a connected Navigator table. @param id - Stable table row identity. @returns Current protection state. */
+  public GetTableProtection(
+    id: string,
+  ): { readonly any: boolean; readonly full: boolean } | undefined {
+    const table = this.FindTableTarget(id);
+    return table && this.shell.GetDoc().HasTableAnyProtection(table.GetTable().GetName());
+  }
+
+  /** Clears cell protection through the native named-table command. @param id - Stable table row identity. @returns Whether any cell changed. */
+  public UnProtectTable(id: string): boolean {
+    const table = this.FindTableTarget(id);
+    if (!table || this.shell.GetViewOptions().IsReadonly()) return false;
+    this.GotoContent(id);
+    return this.shell.UnProtectCells(table.GetTable().GetName());
+  }
+
   /** Reports whether a table row or category permits a native Delete action. @param id - Specific Navigator table identity, or undefined for the category. @returns Whether a writable table can be deleted. */
   public CanDeleteTable(id?: string): boolean {
     if (this.shell.GetViewOptions().IsReadonly()) return false;
     if (id !== undefined) {
       const table = this.FindTableTarget(id);
-      return table !== undefined && GetTableCursorStart(table, false) !== undefined;
+      return (
+        table !== undefined &&
+        !this.GetTableProtection(id)?.full &&
+        GetTableCursorStart(table, false) !== undefined
+      );
     }
     return this.shell
       .GetDoc()
@@ -412,6 +506,18 @@ export class SwContentTree {
 
   /** Resolves the native cursor tracking priority in the current tree scope. @param root - Optional original content category root. @returns Tracked identity, undefined to clear, or null when tracking stops without changing selection. */
   public UpdateTracking(root?: SwNavigatorContentType): string | null | undefined {
+    const selectedFly = this.shell.GetSelectedFlyFrame();
+    const cursorFly = this.shell.getShellCursor().GetPoint().GetNode().GetFlyFormat();
+    const fly = selectedFly ?? cursorFly;
+    if (fly) {
+      const entry = GetFlyFrameFormats(this.shell.GetDoc()).find(
+        /** Resolves the actual selected or enclosing fly. @param candidate - Connected object. @returns Whether it is the active owner. */
+        (candidate) => candidate.format === fly,
+      );
+      if (entry && (root === undefined || root === entry.type))
+        return this.GetContentTypeTracking(entry.type) ? this.GetIdentity(fly) : null;
+      if (selectedFly) return undefined;
+    }
     const outline = this.shell.GetOutlinePos();
     const afterOutlineNavigation =
       this.lastGotoOutline !== undefined && outline === this.lastGotoOutline;
@@ -715,6 +821,32 @@ export class SwContentTree {
           offset: 0,
         });
     }
+    const flies = GetFlyFrameFormats(document);
+    flies.sort(
+      /** Orders fly rows by their physical top, retaining the anchor order for unformatted objects. @param first - First fly. @param second - Second fly. @returns Sort order. */
+      (first, second) => {
+        const a = this.shell.GetFlyPosition(first.format),
+          b = this.shell.GetFlyPosition(second.format);
+        return a && b
+          ? a.y - b.y
+          : a
+            ? -1
+            : b
+              ? 1
+              : (first.anchor ?? first.section).GetIndex() -
+                (second.anchor ?? second.section).GetIndex();
+      },
+    );
+    for (const { format, type, anchor, section } of flies) {
+      entries.push({
+        type,
+        id: this.GetIdentity(format),
+        title: format.GetName(),
+        node: anchor ?? section,
+        offset: format.GetAnchor().GetAnchorContentOffset(),
+        fly: format,
+      });
+    }
     for (const bookmark of document.GetIDocumentMarkAccess().GetBookmarks()) {
       const point = bookmark.GetMarkStart();
       const node = point.GetNode();
@@ -782,8 +914,8 @@ export class SwContentTree {
   }
 
   /** Transfers an owned position into the persistent Writer cursor. @param node - Native text node. @param offset - UTF-16 content position. @param updateTracking - Whether the Navigator bookmark identity changed. @returns Whether the position belongs to the active document. */
-  private SetCursor(node: SwTextNode, offset: number, updateTracking = false): boolean {
-    if (node.GetDoc() !== this.shell.GetDoc()) return false;
+  private SetCursor(node: SwNode, offset: number, updateTracking = false): boolean {
+    if (!node.IsTextNode() || node.GetDoc() !== this.shell.GetDoc()) return false;
     const position = new SwPosition(node, offset);
     try {
       if (!this.shell.SetCursor(position) && updateTracking) this.shell.NotifySelectionChanged();

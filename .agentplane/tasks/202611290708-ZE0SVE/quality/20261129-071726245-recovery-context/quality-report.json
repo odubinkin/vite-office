@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "task_id": "202611290708-ZE0SVE",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-11-29T07:17:26.245Z",
+  "verdict": "pass",
+  "summary": "Complete table ownership is retained in selected frame deletion and native popup UnfloatFrame moves the supported body section in one history entry.",
+  "evaluated_sha": "d723f76e8b527243ab9137fcde5e514916463c1f",
+  "blueprint_digest": "e3c37e208dc1cbcdcfdda1f7ba113ac1f8014be3cf0186ecaebfeede140a8817",
+  "findings": [
+    "Original table, text, caret, linked physical continuations and frame selection are covered. The independent overlay history behavior is recorded as WRITER-037."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202611290708-ZE0SVE/README.md",
+    "841 scoped Writer tests, one Chromium workflow, passed two resource checks and the production build and static gates."
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Selected deletion still uses conservative admission for nested fly and mark history. The overlay and frame-child reanchoring are separate."
+  ]
+}

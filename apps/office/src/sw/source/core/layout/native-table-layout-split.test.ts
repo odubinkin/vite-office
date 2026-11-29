@@ -1,9 +1,23 @@
 /** @fileoverview Verifies native table layout split and whole-master page movement through original row owners. */
+import { SvxBoxItem } from "../../../../editeng/source/items/frmitems";
+import { RelOrientation } from "../../../../offapi/com/sun/star/text/RelOrientation";
+import { VertOrientation } from "../../../../offapi/com/sun/star/text/VertOrientation";
+import { SfxItemSet } from "../../../../svl/inc/itemset";
+import { RndStdIds } from "../../../../svx/inc/swframetypes";
+import { SwFormatFrameSize, SwFrameSize } from "../../../inc/fmtfsize";
+import { SwFormatVertOrient } from "../../../inc/fmtornt";
+import { SwFormatFlySplit } from "../../../inc/formatflysplit";
+import { RES_BOX } from "../../../inc/hintids";
+import { SwLineNumberInfo } from "../../../inc/lineinfo";
+import { aFrameFormatSetRange } from "../bastyp/init";
+import { SwPosition } from "../crsr/pam";
+import { SetFlyFrameAttr } from "../doc/docfly";
+import { MakeFlySection } from "../doc/doclay";
 import { expect, it } from "vitest";
 import { SwDoc } from "../doc/doc";
 import type { SwTableFormat } from "../table/swtable";
 import { createDefaultWriterPageDescriptor } from "../../../../test/writer-page-descriptor";
-import { createSwPageFrames, type SwPageFrame } from "./newfrm";
+import { createSwPageFrames, SwRootFrame, type SwPageFrame } from "./newfrm";
 import { SwTabFrame } from "./tabfrm";
 const page = {
   ...createDefaultWriterPageDescriptor("en-GB").GetValue(),
@@ -138,4 +152,84 @@ it("native whole master uses the follow descriptor and preserves original headli
 it("native empty table never creates a phantom follow page", /** Checks absent row owners. @returns Nothing. */ () => {
   const f = fixture({ layoutSplit: false, marginTop: 900 }, []);
   expect(ranges(createSwPageFrames(before(f.doc), page, undefined, [f.input]))).toEqual([[]]);
+});
+
+it("places continuation rows and repeated headlines of a split fly on their physical pages", /** Ports the represented three-page, enable and disable branches from flycnt.cxx. @returns Nothing. */ () => {
+  const doc = new SwDoc();
+  const anchor = doc.paragraphs[0];
+  if (!anchor) throw Error("Missing native anchor.");
+  anchor.SetText("After");
+  const attributes = new SfxItemSet(doc.GetAttrPool(), aFrameFormatSetRange);
+  const point = new SwPosition(anchor);
+  const root = new SwRootFrame(
+    /** Borrows the original Writer document. @returns Actual document. */ () => doc,
+  );
+  try {
+    attributes.Put(new SwFormatFrameSize(SwFrameSize.Minimum, 3600, 0), true);
+    attributes.Put(new SwFormatVertOrient(50, VertOrientation.NONE, RelOrientation.FRAME), true);
+    attributes.Put(new SvxBoxItem(RES_BOX), true);
+    const fly = MakeFlySection(doc, RndStdIds.FLY_AT_PARA, point, attributes);
+    const start = fly.GetContent().GetContentIdx()?.GetNode();
+    if (!start?.IsStartNode()) throw Error("Missing original fly section.");
+    const seed = doc.GetNodes().at(start.GetIndex() + 1);
+    const table = doc.GetNodes().MakeTableNodeBefore(seed, "Floating", {
+      width: 3600,
+      headerRows: 1,
+      repeatHeaderRows: true,
+    });
+    table.AddColumnWidth(3600);
+    for (let row = 0; row < 4; row++) doc.GetNodes().AppendTableRow(table, 1);
+    doc.GetNodes().RemoveNode(seed.GetIndex(), 1, true);
+    const before = [...doc.GetNodes().entries()];
+    const info = new SwLineNumberInfo().QueryValue();
+    /** Formats with literal original device line and row heights. @returns Real root snapshot. */
+    function layout() {
+      return root.Format(
+        [{ id: "anchor", lines: [{ start: 0, end: 5, height: 100 }] }],
+        { ...page, height: 1300 },
+        undefined,
+        info,
+        0,
+        [{ tableName: "Floating", rowHeights: [200, 430, 430, 430] }],
+      );
+    }
+    expect(ranges(layout().pages)).toEqual([[]]);
+    attributes.ClearItem();
+    attributes.Put(new SwFormatFlySplit(true), true);
+    expect(SetFlyFrameAttr(fly, attributes)).toBe(true);
+    const placed = layout();
+    expect(ranges(placed.pages)).toEqual([[[0, 1, 0]], [[2, 2, 1]], [[3, 3, 1]]]);
+    const fragments = placed.pages.flatMap(
+      /** Reads each physical occurrence. @param page - Root page. @returns Native table occurrences. */
+      (page) => page.tableFrames,
+    );
+    expect(
+      fragments.map(
+        /** Reads the native top offset preserved only on the master. @param frame - Table occurrence. @returns Twip offset. */
+        (frame) => frame.flyOffset,
+      ),
+    ).toEqual([50, 0, 0]);
+    for (const fragment of fragments) {
+      expect(fragment.fly).toBe(fly);
+      expect(fragment.table).toBe(table);
+      expect(fragment.nativeFrame).toBe(placed.tableFrames[0]);
+      expect(fragment.printArea.width).toBe(3600);
+    }
+    const continuationCell = table.GetTabLines()[2]?.GetTabBoxes()[0]?.GetParagraphs()[0];
+    const headlineCell = table.GetTabLines()[0]?.GetTabBoxes()[0]?.GetParagraphs()[0];
+    if (!continuationCell || !headlineCell) throw Error("Missing native row paragraphs.");
+    expect(root.FindPageIndexAt(continuationCell, 0)).toBe(1);
+    expect(root.FindPageIndexAt(headlineCell, 0)).toBe(0);
+    expect(layout()).toBe(placed);
+    attributes.Put(new SwFormatFlySplit(false), true);
+    expect(SetFlyFrameAttr(fly, attributes)).toBe(true);
+    expect(ranges(layout().pages)).toEqual([[]]);
+    expect(doc.GetNodes().entries()).toEqual(before);
+    expect(start.GetNodes().GetSectionContent(start)).toEqual([table.GetTableNode()]);
+  } finally {
+    root.DestroyImpl();
+    point.Dispose();
+    attributes.Dispose();
+    doc.Dispose();
+  }
 });

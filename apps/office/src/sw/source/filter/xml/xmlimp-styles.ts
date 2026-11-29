@@ -151,7 +151,11 @@ export function applyNamedPageStyles(
         if (layout.usage !== undefined)
           setProperty("PageStyleLayout", pageLayoutType(), layout.usage);
         const page = this["model"].GetDoc().FindPageDesc(name);
-        if (page) importPageLayoutBox(page, layout);
+        if (page) {
+          importPageLayoutBox(page, layout);
+          if (layout.footnoteSeparator)
+            page.SetFootnoteInfo({ ...page.GetFootnoteInfo(), ...layout.footnoteSeparator });
+        }
         if (page && layout.registerParagraphStyle) {
           const styleName = layout.registerParagraphStyle;
           const identity =

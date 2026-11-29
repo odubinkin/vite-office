@@ -5,6 +5,8 @@ import {
   type OdfBitmapFillProperties,
   type OdfFillProperties,
 } from "../draw/fill-properties";
+import type { ShadowFormat } from "../../../offapi/com/sun/star/table/ShadowFormat";
+import { XMLShadowPropHdl } from "../style/shadwhdl";
 import type { OdfBoxProperties } from "../style/bordrhdl";
 import { Converter } from "../../../sax/source/tools/converter";
 import { FillStyle } from "../../../offapi/com/sun/star/drawing/FillStyle";
@@ -21,18 +23,30 @@ import {
   type OdfBackgroundImage,
 } from "../style/XMLBackgroundImageContext";
 import { XMLTextPropertySetContext } from "./XMLTextPropertySetContext";
+import { importStyleHidden } from "../style/xmlstyle";
 import { importWritingDirection } from "../style/prhdlfac";
 import { importTextConstant } from "./txtprhdl";
 
 /** Represented ODF automatic graphic style values shared with text-frame export. */
 export interface XMLTextFrameStyle
   extends OdfFillProperties, OdfBitmapFillProperties, OdfBoxProperties, OdfBackgroundColor {
+  readonly anchor?: XMLTextFrameAttributes["anchor"] | undefined;
+  readonly frameSize?:
+    | Pick<
+        XMLTextFrameAttributes,
+        "width" | "height" | "minimumWidth" | "minimumHeight" | "relativeWidth" | "relativeHeight"
+      >
+    | undefined;
   readonly backgroundImage?: OdfBackgroundImage | null;
   readonly fillOpacityName?: string;
+  readonly x?: number | undefined;
+  readonly y?: number | undefined;
   readonly horizontal?: number | undefined;
   readonly horizontalRelation?: number | undefined;
   readonly toggle?: boolean | undefined;
   readonly vertical?: number | undefined;
+  readonly print?: boolean | undefined;
+  readonly contentAlignment?: number | undefined;
   readonly verticalRelation?: number | undefined;
   readonly wrap?: number | undefined;
   readonly opaque?: boolean | undefined;
@@ -43,6 +57,9 @@ export interface XMLTextFrameStyle
   readonly writingMode?: number | undefined;
   readonly relativeWidthRelation?: number | undefined;
   readonly relativeHeightRelation?: number | undefined;
+  readonly protection?:
+    Readonly<{ content: boolean; size: boolean; position: boolean }> | undefined;
+  readonly shadow?: ShadowFormat | undefined;
   readonly marginLeft?: number | undefined;
   readonly marginRight?: number | undefined;
   readonly marginTop?: number | undefined;
@@ -52,7 +69,8 @@ export interface XMLTextFrameStyle
 /** Original draw:frame attributes with dimensions read from the text box when present. */
 export interface XMLTextFrameAttributes {
   readonly name: string;
-  readonly anchor: "paragraph" | "char" | "as-char";
+  readonly anchor: "paragraph" | "char" | "as-char" | "frame" | "page";
+  readonly pageNumber?: number | undefined;
   readonly styleName: string;
   readonly x?: number | undefined;
   readonly y?: number | undefined;
@@ -103,15 +121,26 @@ export class XMLTextFrameStyleContext extends SvXMLImportContext {
   private style: XMLTextFrameStyle = {};
   private readonly name: string;
   private readonly parent: string | undefined;
+  private readonly displayName: string | undefined;
+  private readonly hidden: boolean;
 
-  /** Captures source style identity and its parent. @param attrs - Style header. @param publish - Imports into the Writer style catalogue. @returns Context. */
+  /** Captures source style identity and its parent. @param attrs - Style header. @param publish - Imports into the Writer style catalogue. @param automatic - Style container kind. @returns Context. */
   constructor(
     attrs: FastAttributeList,
-    private readonly publish: (name: string, style: XMLTextFrameStyle, parent?: string) => void,
+    private readonly publish: (
+      name: string,
+      style: XMLTextFrameStyle,
+      parent?: string,
+      displayName?: string,
+      hidden?: boolean,
+    ) => void,
+    automatic = true,
   ) {
     super();
     this.name = attrs.require(T.STYLE_NAME, "graphic style");
     this.parent = attrs.get(T.STYLE_PARENT_STYLE_NAME) ?? undefined;
+    this.displayName = automatic ? undefined : (attrs.get(T.STYLE_DISPLAY_NAME) ?? this.name);
+    this.hidden = !automatic && importStyleHidden(attrs);
   }
 
   /** Reads scalar graphic properties and delegates element-valued properties. @param element - Original token. @param attrs - Property attributes. @returns Property context. */
@@ -136,16 +165,50 @@ export class XMLTextFrameStyleContext extends SvXMLImportContext {
         writingMode = importWritingDirection(value) ?? writingMode;
     const { fillStyle, ...fill } = importFillProperties(attrs);
     const background = importBackgroundColor(attrs);
+    const protection = attrs.get(T.STYLE_PROTECT)?.trim().split(/\s+/u);
+    const rawShadow = attrs.get(T.STYLE_SHADOW);
     const opacityName = attrs.get(T.DRAW_OPACITY_NAME);
     const skipSolid =
       fillStyle === FillStyle.SOLID &&
       fill.fillColor === undefined &&
       background.backgroundColor === "transparent";
+    const anchor = attrs.get(T.TEXT_ANCHOR_TYPE);
+    const frameSize = {
+      width: length(attrs, T.SVG_WIDTH),
+      height: length(attrs, T.SVG_HEIGHT),
+      minimumWidth: length(attrs, T.FO_MIN_WIDTH),
+      minimumHeight: length(attrs, T.FO_MIN_HEIGHT),
+      relativeWidth: percent(attrs.get(T.STYLE_REL_WIDTH) ?? attrs.get(T.FO_MIN_WIDTH)),
+      relativeHeight: percent(attrs.get(T.STYLE_REL_HEIGHT) ?? attrs.get(T.FO_MIN_HEIGHT)),
+    };
     this.style = {
+      anchor:
+        anchor === "paragraph" ||
+        anchor === "char" ||
+        anchor === "as-char" ||
+        anchor === "frame" ||
+        anchor === "page"
+          ? anchor
+          : undefined,
+      frameSize: Object.values(frameSize).some(
+        /** Tests whether the style authors a size field. @param value - Parsed field. @returns Whether present. */ (
+          value,
+        ) => value !== undefined,
+      )
+        ? frameSize
+        : undefined,
       ...fill,
       ...(fillStyle === undefined || skipSolid ? {} : { fillStyle }),
       ...importBitmapFillProperties(attrs),
       ...background,
+      protection: protection?.[0]
+        ? {
+            content: protection.includes("content"),
+            size: protection.includes("size"),
+            position: protection.includes("position"),
+          }
+        : undefined,
+      shadow: rawShadow === null ? undefined : new XMLShadowPropHdl().importXML(rawShadow),
       ...(opacityName === null ? {} : { fillOpacityName: opacityName }),
       padding: length(attrs, T.FO_PADDING),
       paddingTop: length(attrs, T.FO_PADDING_TOP),
@@ -162,6 +225,8 @@ export class XMLTextFrameStyleContext extends SvXMLImportContext {
       borderLineWidthBottom: attrs.get(T.STYLE_BORDER_LINE_WIDTH_BOTTOM) ?? undefined,
       borderLineWidthLeft: attrs.get(T.STYLE_BORDER_LINE_WIDTH_LEFT) ?? undefined,
       borderLineWidthRight: attrs.get(T.STYLE_BORDER_LINE_WIDTH_RIGHT) ?? undefined,
+      x: length(attrs, T.SVG_X),
+      y: length(attrs, T.SVG_Y),
       horizontal: horizontalMode,
       horizontalRelation: importTextConstant(
         "horizontalRelation",
@@ -172,6 +237,11 @@ export class XMLTextFrameStyleContext extends SvXMLImportContext {
           ? undefined
           : ["from-inside", "inside", "outside"].includes(horizontal),
       vertical: importTextConstant("vertical", attrs.get(T.STYLE_VERTICAL_POS)),
+      print: boolean(attrs, T.STYLE_PRINT_CONTENT),
+      contentAlignment: importTextConstant(
+        "textVerticalAdjust",
+        attrs.get(T.DRAW_TEXTAREA_VERTICAL_ALIGN),
+      ),
       verticalRelation: importTextConstant("verticalRelation", attrs.get(T.STYLE_VERTICAL_REL)),
       wrap: importTextConstant("wrap", attrs.get(T.STYLE_WRAP)),
       opaque: opaque(attrs.get(T.STYLE_RUN_THROUGH)),
@@ -208,7 +278,7 @@ export class XMLTextFrameStyleContext extends SvXMLImportContext {
 
   /** Publishes the represented frame style. @returns Nothing. */
   public override endFastElement(): void {
-    this.publish(this.name, this.style, this.parent);
+    this.publish(this.name, this.style, this.parent, this.displayName, this.hidden);
   }
 }
 
@@ -242,13 +312,20 @@ export class XMLTextFrameContext extends SvXMLImportContext {
     if (
       anchor !== "paragraph" &&
       anchor !== "char" &&
-      !(element === T.DRAW_IMAGE && anchor === "as-char")
+      anchor !== "as-char" &&
+      anchor !== "frame" &&
+      anchor !== "page"
     )
       return null;
+    const rawPage = frame.get(T.TEXT_ANCHOR_PAGE_NUMBER) ?? "";
+    const number = /^\+?\d+$/.test(rawPage.trim()) ? Number(rawPage) : 0;
+    const pageNumber = number >= 1 && number <= 32767 ? number : undefined;
+    if (anchor === "page" && (pageNumber === undefined || element === T.DRAW_IMAGE)) return null;
     const value: XMLTextFrameAttributes = {
       name: frame.get(T.DRAW_NAME) ?? "",
       styleName: frame.get(T.DRAW_STYLE_NAME) ?? "",
       anchor,
+      pageNumber,
       x: length(frame, T.SVG_X),
       y: length(frame, T.SVG_Y),
       width: length(frame, T.SVG_WIDTH),
@@ -339,7 +416,9 @@ class XMLTextBoxContext extends SvXMLImportContext {
     element: T,
     attrs: FastAttributeList,
   ): SvXMLImportContext | null {
-    return this.helper.CreateTextChildContext(element, attrs, "TextBox");
+    return element === T.DRAW_FRAME
+      ? this.helper.CreateTextFrameContext(attrs)
+      : this.helper.CreateTextChildContext(element, attrs, "TextBox");
   }
 
   /** Removes the trailing import paragraph and restores the original parent cursor. @returns Nothing. */

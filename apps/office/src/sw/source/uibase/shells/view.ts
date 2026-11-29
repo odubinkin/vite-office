@@ -245,6 +245,14 @@ export function createWriterViewCommandRegistry(
       /** Reads sidebar visibility. @returns Checked state. */
       isChecked: (): boolean => target.IsSidebarVisible(),
     },
+    {
+      id: WRITER_COMMAND_IDS.manageStyles,
+      capabilityId: "CAP-0112",
+      /** Shows the original Styles deck without toggling it off. @returns Nothing. */
+      execute: (): void => target.ShowStylesSidebar(),
+      /** Reflects the original command's read-only admission. @returns Whether enabled. */
+      isEnabled: (): boolean => target.CanShowStylesSidebar(),
+    },
     ...([false, true] as const).map<WriterSlotHandler<WriterViewCommandTarget>>(
       /** Binds the two native comment visibility options. @param resolved - Whether this slot filters resolved comments. @returns Slot handler. */
       (resolved) => {

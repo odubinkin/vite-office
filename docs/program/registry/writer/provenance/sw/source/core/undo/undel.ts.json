@@ -28,6 +28,18 @@
         {
           "path": "apps/office/src/sw/source/core/undo/native-auto-style-lifetime.test.ts",
           "marker": "it("
+        },
+        {
+          "path": "apps/office/src/sw/source/core/undo/undel.ts",
+          "marker": "SwUndoDeleteFly"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/uiview/view-navigation.test.ts",
+          "marker": "renames and deletes native frames and images without replacing"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/shells/native-frame-content-history.test.ts",
+          "marker": "unfloats the original content"
         }
       ],
       "upstream": [
@@ -46,6 +58,18 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/undo/undel.cxx",
           "marker": "SwUndoDelete::RedoImpl"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/undo/undobj1.cxx",
+          "marker": "SwUndoDelLayFormat::RedoImpl"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/frmedt/fefly1.cxx",
+          "marker": "SwFEShell::UnfloatFlyFrame"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/qa/core/frmedt/frmedt.cxx",
+          "marker": "testSplitFlyUnfloat"
         }
       ]
     },
@@ -54,7 +78,8 @@
       "SwUndoDeleteDirection",
       "SwUndoDeleteGroup",
       "SwUndoDelete",
-      "SwUndoJoinParagraphs"
+      "SwUndoJoinParagraphs",
+      "SwUndoUnfloatFly"
     ],
     "omittedResponsibilities": [
       "Upstream obligations outside SwUndoDelete, SwUndoDelete::SwUndoDelete, SwUndoDelete::SaveContent, SwUndoDelete::CanGrouping and the bounded SwUndoDeleteDirection, SwUndoDeleteGroup, SwUndoDelete contract remain intentionally omitted."
@@ -66,7 +91,9 @@
       "Iteration137 restores body-text cross-node selection flags and JoinPrev/JoinNext survivor choice through source-owned docedt helpers and actual SwPaM Exchange. DeleteAndJoin erases raw first-tail/last-head strings and removes intact middle nodes before joining. One SwUndoDelete retains both boundary whole-hint/direct-item/live-collection history and middle content; Undo reconstructs fresh native hints with NOHINTEXPAND, Redo resets temporary history end. Cross-node Undo direction follows the normalized native join flag. Selected Insert/Replace/composition use the deletion result and actual survivor for FORCEHINTEXPAND plus EMPTYEXPAND mode5 inside the common Replace list. Existing boundary object identity/cursor references, AppendTextNode cloning and zero-length CopyAttr remain bounded adapters requiring subsequent refactoring; full native node-index/ring/bookmark/redline/field/layout and structural section history remain unverified. SwNodes insertion accepts an actual SwNode predecessor, including the body start sentinel, without a temporary paragraph. Literal real-owner boundary/direction/middle-node/family/history/survivor/input tests exercise the registered profile. Existing243 semantic states/defaults/exceptions and registered I/O/recovery deviations are unchanged; new docedt module remains wholly unverified, no whole-module or goal promotion.",
       "Iteration156 integration records numeric cursor coordinates at actual completed native mutations: selected deletion captures live collapsed post-delete point once, sequential per-cell children use local current active nodes and final native outer point instead of removed forecast references. Table row history saves original numeric point and owns only after offset/items until new cells are connected, then records live first cell. Split Redo uses native new-paragraph content0. Original155failed app and3Chromium cases are retried only,408prior test files unchanged. Full physical split/payload node identity, native full table SaveTable/SwNodes sections and complete native action/shell cursor lifetimes remain unverified;250states/defaults/classifications/exceptions/prior evidence preserved.",
       "Leaf4586BY removes the obsolete fragment-shaped SwUndoReplace action from undel. Actual SwUndoReplace now lives in its original unins owner; rich fragment transitions use existing native insertion/deletion/attribute actions. Delete and join payload responsibilities remain unchanged.",
-      "Native lifetime checkpoint: logical history/action destructors release unique item, item-set and automatic-style owners on rollback, discard and replacement; temporary fragment snapshots and reduced reset-style handles are balanced in represented editing paths. Real font collection observes undo-held styles until the final owner is discarded. Browser fragment and disconnected-node ID carriers remain explicit bindings, not native SwNodes undo sections or full C++ ABI. Complete UNO/import/cache/temporary-owner closure and native item-instance interning remain unverified; no whole-filter parity promotion."
+      "Native lifetime checkpoint: logical history/action destructors release unique item, item-set and automatic-style owners on rollback, discard and replacement; temporary fragment snapshots and reduced reset-style handles are balanced in represented editing paths. Real font collection observes undo-held styles until the final owner is discarded. Browser fragment and disconnected-node ID carriers remain explicit bindings, not native SwNodes undo sections or full C++ ABI. Complete UNO/import/cache/temporary-owner closure and native item-instance interning remain unverified; no whole-filter parity promotion.",
+      "Integrates retained native layout removal with the active shell history and anchor caret.",
+      "Groups the original text or table node move and the removal of the empty fly, preserving source node identity and selection when undo restores the fly."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/core/undo/undel.cxx",

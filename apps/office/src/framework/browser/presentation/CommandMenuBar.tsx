@@ -1,5 +1,14 @@
 /** @fileoverview Renders generated menu resources through one reusable command-driven state machine. */
-import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
+import {
+  cloneElement,
+  type ButtonHTMLAttributes,
+  type ReactElement,
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { flushSync } from "react-dom";
 import {
   MenuPopupPointer,
@@ -9,7 +18,11 @@ import {
 } from "./menu-popup-pointer";
 import { MenuBarOverflow, MENUBAR_OVERFLOW_ID, menuBarTriggerClassName } from "./menubar-overflow";
 
-import { type BrowserCommandSurfaceProps, useBrowserCommandPresentation } from "./command-surface";
+import {
+  type BrowserCommandSurfaceProps,
+  useBrowserCommandPresentation,
+  useBrowserCommandState,
+} from "./command-surface";
 
 /** Command resource fields consumed by an accessible menu item. */
 export interface MenuCommandResource {
@@ -31,6 +44,7 @@ export type CommandMenuItemPlacement =
       id: string;
       items: readonly CommandMenuItemPlacement[];
       kind: "submenu";
+      commandId?: string;
       label: string;
     }>;
 
@@ -169,7 +183,7 @@ function CommandMenuBarContent({
     trigger: HTMLElement,
     depth: number,
   ): void {
-    if (openSubmenuPath[depth] === item.id) return;
+    if (trigger.hasAttribute("disabled") || openSubmenuPath[depth] === item.id) return;
     pendingSubmenuFocus.current =
       item.items.length === 0 ? undefined : { id: item.id, preSelectFirst };
     setOpenSubmenuPath([
@@ -449,28 +463,37 @@ function CommandMenuBarContent({
         if (item.kind === "submenu") {
           const isOpen = openSubmenuPath[depth] === item.id;
           const label = getMenuLabel(item.id, item.label);
+          const trigger = (
+            <button
+              aria-expanded={isOpen}
+              aria-haspopup="menu"
+              className="flex w-full items-center rounded-md px-2 py-2 text-left text-sm text-slate-700 data-[popup-highlighted]:bg-slate-100 disabled:opacity-45"
+              data-submenu-trigger={item.id}
+              onClick={
+                /** Opens the current original child on native browser activation. @param event - Original button activation. @returns Nothing. */ (
+                  event,
+                ) => openSubmenu(item, false, event.currentTarget, depth)
+              }
+              role="menuitem"
+              tabIndex={-1}
+              type="button"
+            >
+              <span aria-hidden="true" className="w-3 shrink-0" />
+              <span>{label}</span>
+              <span aria-hidden="true" className="ml-auto">
+                ›
+              </span>
+            </button>
+          );
           return (
             <div className="relative" key={item.id}>
-              <button
-                aria-expanded={isOpen}
-                aria-haspopup="menu"
-                className="flex w-full items-center rounded-md px-2 py-2 text-left text-sm text-slate-700 data-[popup-highlighted]:bg-slate-100"
-                data-submenu-trigger={item.id}
-                onClick={
-                  /** Opens the current original child on native browser activation. @param event - Original button activation. @returns Nothing. */ (
-                    event,
-                  ) => openSubmenu(item, false, event.currentTarget, depth)
-                }
-                role="menuitem"
-                tabIndex={-1}
-                type="button"
-              >
-                <span aria-hidden="true" className="w-3 shrink-0" />
-                <span>{label}</span>
-                <span aria-hidden="true" className="ml-auto">
-                  ›
-                </span>
-              </button>
+              {item.commandId === undefined ? (
+                trigger
+              ) : (
+                <BoundMenuSubmenu commandId={item.commandId} source={commandSource}>
+                  {trigger}
+                </BoundMenuSubmenu>
+              )}
               {isOpen ? (
                 <CommandMenuPopup
                   aria-label={`${label} menu`}
@@ -765,6 +788,20 @@ export function CommandMenuPopup({
   );
 }
 
+/** Binds the native admission of a menubar popup controller. @param props - Native menu button and dispatcher source. @returns Bound submenu trigger. */
+function BoundMenuSubmenu({
+  children,
+  commandId,
+  source,
+}: Readonly<{
+  children: ReactElement<ButtonHTMLAttributes<HTMLButtonElement>>;
+  commandId: string;
+  source: BrowserCommandSurfaceProps["commandSource"];
+}>): React.JSX.Element {
+  const state = useBrowserCommandState(source, commandId);
+  return cloneElement(children, { disabled: !state.enabled || state.pending === true });
+}
+
 /** Renders one menu command through a persistent slot controller item. @param props - Command/menu inputs. @returns Bindings-backed menu item. */
 export function BindingsMenuCommand({
   closeMenu,
@@ -793,7 +830,7 @@ export function BindingsMenuCommand({
         : "menuitem";
   const isCheckable = role !== "menuitem";
   const isChecked = presentation.checked;
-  const label = `${item.label ?? resource.label}${item.showsDialog === true ? "…" : ""}`;
+  const label = `${presentation.label ?? item.label ?? resource.label}${item.showsDialog === true ? "…" : ""}`;
   return (
     <button
       aria-checked={isCheckable ? isChecked : undefined}
@@ -801,9 +838,12 @@ export function BindingsMenuCommand({
       className="flex w-full items-center rounded-md py-2 pr-2 pl-1 text-left text-sm text-slate-700 data-[popup-highlighted]:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-45"
       disabled={!presentation.enabled}
       onClick={
-        /** Unmounts the popup and restores focus before dispatching this command. @returns Nothing. */ () => {
+        /** Forwards activation modifiers, then restores document focus before dispatch. @param event - Menu activation. @returns Nothing. */ (
+          event,
+        ) => {
+          const arguments_ = resolveArguments(item.commandId, event);
           flushSync(closeMenu);
-          commandSource.Execute(item.commandId, resolveArguments(item.commandId));
+          commandSource.Execute(item.commandId, arguments_);
         }
       }
       role={role}

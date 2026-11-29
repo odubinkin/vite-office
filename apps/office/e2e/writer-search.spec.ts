@@ -1,7 +1,8 @@
 /** @fileoverview Verifies Writer search shortcuts, focus, and replacement history in Chromium. */
 
 import { readFile } from "node:fs/promises";
-import { expect, test } from "@playwright/test";
+import { fileURLToPath } from "node:url";
+import { expect, test, type Page } from "@playwright/test";
 
 test("Writer Find and Replace restores editor focus and undoes all replacements together", /** Drives the browser shortcuts and checks the visible document. @param fixtures - Playwright fixtures. @param fixtures.page - Chromium page. @returns Test completion. */ async ({
   page,
@@ -866,3 +867,121 @@ test("Writer applies the built-in list style and numbered restart from Paragraph
   await page.keyboard.press("Control+z");
   await expect(editor).toHaveAttribute("data-list-kind", "none");
 });
+
+/** Opens a pinned original Writer document through the normal browser file picker. @param page - Chromium page. @param fixture - Path relative to the pinned Writer extras tests. @returns Completion. */
+async function openSearchDocument(page: Page, fixture: string): Promise<void> {
+  const path = fileURLToPath(
+    new URL(`../../../vendor/libreoffice-reference/sw/qa/extras/${fixture}`, import.meta.url),
+  );
+  await page.goto("/writer");
+  await page.getByRole("button", { name: "Open", exact: true }).click();
+  await page.getByRole("tab", { name: "On computer" }).click();
+  await page.getByLabel("Browse").setInputFiles(path);
+}
+
+/** Reads the live browser selection and the native frame that owns it. @param page - Chromium page. @returns Selected text with its registered frame name. */
+async function readSelectedFrame(
+  page: Page,
+): Promise<Readonly<{ text: string; frame: string | undefined }>> {
+  return page.evaluate(
+    /** Reads the real selection endpoint painted by Writer. @returns Frame and selected text. */
+    () => {
+      const selection = document.getSelection();
+      const node = selection?.focusNode;
+      const element = node instanceof HTMLElement ? node : node?.parentElement;
+      return {
+        text: selection?.toString() ?? "",
+        frame: element?.closest<HTMLElement>("[data-writer-fly-frame]")?.dataset.writerFlyFrame,
+      };
+    },
+  );
+}
+
+test("Writer finds the pinned TextFrame and wraps to the same highlighted match", /** Ports the pinned tiledrendering frame selection and wrap cases. @param fixtures - Browser fixtures. @param fixtures.page - Chromium page. @returns Completion. */ async ({
+  page,
+}) => {
+  await openSearchDocument(page, "tiledrendering/data/search.odt");
+  await expect(page.locator('[data-writer-fly-frame="Frame1"]')).toContainText("TextFrame");
+  await page.keyboard.press("Control+f");
+  const bar = page.getByRole("toolbar", { name: "Find", exact: true });
+  await bar.getByRole("combobox", { name: "Find", exact: true }).fill("TextFrame");
+  const next = bar.getByRole("button", { name: "Find Next", exact: true });
+  await next.click();
+  await expect
+    .poll(
+      /** Reads current physical frame selection. @returns Native match projection. */ () =>
+        readSelectedFrame(page),
+    )
+    .toEqual({ text: "TextFrame", frame: "Frame1" });
+  await next.click();
+  await expect(bar.getByRole("status")).toHaveText("Reached the end of the document");
+  await expect
+    .poll(
+      /** Verifies wraparound restored the original range. @returns Native match projection. */ () =>
+        readSelectedFrame(page),
+    )
+    .toEqual({ text: "TextFrame", frame: "Frame1" });
+});
+
+for (const fixture of [
+  { mode: "inline", path: "ooxmlexport/data/textframes.odt", frame: "Frame3", find: "Frame bound" },
+  { mode: "nested", path: "uiwriter/data/tdf169651.odt", frame: "Frame2", find: "Frame2: A frame" },
+]) {
+  test(`Writer finds, replaces and undoes text in a pinned ${fixture.mode} fly`, /** Drives the browser search dialog for the actual fly text owner. @param fixtures - Browser fixtures. @param fixtures.page - Chromium page. @returns Completion. */ async ({
+    page,
+  }) => {
+    await openSearchDocument(page, fixture.path);
+    const frame = page.locator(`[data-writer-fly-frame="${fixture.frame}"]`);
+    await expect(frame).toContainText(fixture.find);
+    await page.keyboard.press("Control+h");
+    const dialog = page.getByRole("dialog", { name: "Find and Replace", exact: true });
+    if (fixture.mode === "inline") {
+      await dialog.getByLabel("Find", { exact: true }).fill("frame");
+      await dialog.getByRole("button", { name: "Find All", exact: true }).click();
+      await expect(dialog.getByRole("status")).toHaveText("3 results");
+      await expect
+        .poll(
+          /** Counts the selected and additional physical frame owners. @returns Original names of the highlighted flies. */
+          () =>
+            page.evaluate(
+              /** Resolves highlight ranges through the original mounted text owners. @returns Highlighted frame names. */
+              () => {
+                const selection = document.getSelection();
+                const nodes = [selection?.focusNode];
+                for (const range of CSS.highlights.get("writer-additional-selection")?.values() ??
+                  [])
+                  nodes.push(range.startContainer);
+                const frames: string[] = [];
+                for (const node of nodes) {
+                  const element = node instanceof HTMLElement ? node : node?.parentElement;
+                  const name =
+                    element?.closest<HTMLElement>("[data-writer-fly-frame]")?.dataset
+                      .writerFlyFrame;
+                  if (name) frames.push(name);
+                }
+                return frames.sort();
+              },
+            ),
+        )
+        .toEqual(["Frame1", "Frame2", "Frame3"]);
+    }
+    await dialog.getByLabel("Find", { exact: true }).fill(fixture.find);
+    await dialog.getByRole("button", { name: "Find All", exact: true }).click();
+    await expect(dialog.getByRole("status")).toHaveText("One match found.");
+    await expect
+      .poll(
+        /** Reads the actual selected frame contents. @returns Native match projection. */ () =>
+          readSelectedFrame(page),
+      )
+      .toEqual({ text: fixture.find, frame: fixture.frame });
+
+    await dialog.getByLabel("Replace with", { exact: true }).fill("Edited frame");
+    await dialog.getByRole("button", { name: "Replace All", exact: true }).click();
+    await expect(dialog.getByRole("status")).toHaveText("Search key replaced 1 times.");
+    await expect(frame).toContainText("Edited frame");
+    await page.keyboard.press("Escape");
+    const toolbar = page.getByRole("toolbar", { name: "Writer standard toolbar" });
+    await toolbar.getByRole("button", { name: "Undo", exact: true }).click();
+    await expect(frame).toContainText(fixture.find);
+  });
+}

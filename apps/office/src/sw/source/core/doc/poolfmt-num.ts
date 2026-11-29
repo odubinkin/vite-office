@@ -134,7 +134,8 @@ export function GetNumRuleFromPool(doc: SwDoc, name: string): SwNumRule | undefi
     rule.Set(depth, value);
     value.Dispose();
   }
-  return doc.AddNumRule(rule);
+  // GetNumRuleFromPool preserves the modified state when it first materializes a builtin.
+  return doc.AddNumRule(rule, true);
 }
 
 /** Enumerates real named list styles and names in the built-in pseudo family. @param doc - Current document. @returns Source-style UI names in the default collation order. */

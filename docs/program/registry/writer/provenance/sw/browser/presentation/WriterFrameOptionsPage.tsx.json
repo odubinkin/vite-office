@@ -1,0 +1,35 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "status": "local-only",
+    "localPath": "apps/office/src/sw/browser/presentation/WriterFrameOptionsPage.tsx",
+    "rationale": "Presents frame name, vertical content alignment, Print and text direction in LibreOffice Options group order.",
+    "responsibilities": [
+      "Presents frame name, vertical content alignment, Print and text direction in LibreOffice Options group order."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Presents frame name, vertical content alignment, Print and text direction in LibreOffice Options group order."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterFrameOptionsPage.tsx",
+          "marker": "WriterFrameOptionsPage"
+        },
+        {
+          "path": "apps/office/e2e/writer-frame-properties.spec.ts",
+          "marker": "Writer Options aligns frame text"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sw/uiconfig/swriter/ui/frmaddpage.ui",
+          "marker": "id=\"vertalign\""
+        }
+      ]
+    }
+  }
+}

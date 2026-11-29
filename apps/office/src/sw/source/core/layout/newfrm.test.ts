@@ -217,9 +217,11 @@ describe("Writer text and page frames", /** Groups Writer page-frame tests. @ret
       ),
     ).toEqual([
       ["Standard", 1],
+      ["Standard", 2],
       ["Alternate", 7],
       ["Alternate", 8],
     ]);
+    expect(pages[1]?.empty).toBe(true);
     expect(
       createSwPageFrames([{ ...paragraph("first", 1), pageNumber: 5 }], standard)[0]?.number,
     ).toBe(5);
@@ -332,7 +334,7 @@ describe("Writer text and page frames", /** Groups Writer page-frame tests. @ret
     ).toEqual([["first"], ["second"]]);
     expect(createSwPageFrames([paragraph("large", 1, 700)], page)[0]?.textFrames).toHaveLength(1);
     expect(createSwPageFrames([], page)).toEqual([
-      { descriptor: page, number: 1, textFrames: [], tableFrames: [] },
+      { descriptor: page, number: 1, physicalNumber: 1, textFrames: [], tableFrames: [] },
     ]);
   });
 

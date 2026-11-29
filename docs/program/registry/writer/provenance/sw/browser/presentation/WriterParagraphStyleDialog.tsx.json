@@ -1,0 +1,31 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterParagraphStyleDialog.tsx",
+          "marker": "WriterParagraphStyleDialog"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sfx2/source/dialog/mgetempl.cxx",
+          "marker": "SfxManageStyleSheetPage"
+        }
+      ]
+    },
+    "localPath": "apps/office/src/sw/browser/presentation/WriterParagraphStyleDialog.tsx",
+    "rationale": "Presents the Paragraph family General page and retains native template deltas across Apply, reset and cancellation.",
+    "responsibilities": [
+      "Presents the Paragraph family General page and retains native template deltas across Apply, reset and cancellation."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "React and DOM controls replace native VCL dialog widgets."
+    },
+    "status": "local-only"
+  }
+}

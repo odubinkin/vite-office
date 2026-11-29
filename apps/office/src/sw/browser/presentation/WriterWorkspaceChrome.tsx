@@ -5,7 +5,7 @@
 
 import { useState, type ReactNode } from "react";
 import { OfficeWorkspaceHeader } from "../../../framework/browser/presentation/OfficeWorkspaceHeader";
-import { SidebarDeck } from "../../../sfx2/browser/presentation/SidebarDeck";
+import { SidebarDeck, type SidebarDeckProps } from "../../../sfx2/browser/presentation/SidebarDeck";
 import { useBrowserLocalization } from "../../../framework/browser/localization/browser-localization-context";
 import { WriterRulerLaneContext } from "./writer-ruler-lane-context";
 
@@ -39,6 +39,10 @@ export interface WriterWorkspaceChromeProps {
   readonly isStatusBarVisible: boolean;
   /** Current contextual controls and feedback placed in the Writer properties sidebar. */
   readonly propertiesSidebar: ReactNode;
+  /** Native frame style list placed in the Styles deck. */
+  readonly stylesSidebar?: ReactNode;
+  /** View-owned sidebar activation. */
+  readonly sidebarActivation?: SidebarDeckProps["activation"];
   /** Retained Navigator child window, independent of the Properties deck. */
   readonly navigator?: ReactNode;
   /** Returns sidebar activation and cancellation to this document client. */
@@ -67,6 +71,8 @@ export interface WriterWorkspaceChromeProps {
  * @param props.isStatusBarVisible - Whether the status feedback row remains visible below the canvas.
  * @param props.menuBar - Functional Writer menus placed beside the document title row.
  * @param props.propertiesSidebar - Contextual properties content placed in the right sidebar.
+ * @param props.stylesSidebar - Styles deck content.
+ * @param props.sidebarActivation - Deck state managed by the view.
  * @param props.navigator - The retained modeless Navigator window.
  * @param props.focusDocument - Focuses the owning Writer document client.
  * @param props.status - Current storage or download feedback.
@@ -87,6 +93,8 @@ export function WriterWorkspaceChrome({
   menuBar,
   onDocumentTitleChange,
   propertiesSidebar,
+  stylesSidebar,
+  sidebarActivation,
   navigator,
   focusDocument,
   rulers,
@@ -167,6 +175,19 @@ export function WriterWorkspaceChrome({
             )}
             {...(focusDocument === undefined ? {} : { focusDocument })}
             title={localization.GetText("writer.properties.title", "Properties")}
+            {...(sidebarActivation === undefined ? {} : { activation: sidebarActivation })}
+            {...(stylesSidebar === undefined
+              ? {}
+              : {
+                  stylesDeck: {
+                    title: localization.GetText("writer.styles.title", "Styles"),
+                    ariaLabel: localization.GetText(
+                      "writer.styles.sidebar",
+                      "Writer styles sidebar",
+                    ),
+                    children: stylesSidebar,
+                  },
+                })}
           >
             {propertiesSidebar}
           </SidebarDeck>

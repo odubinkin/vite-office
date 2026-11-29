@@ -136,7 +136,12 @@ export type SwAtomicModelHint =
   | Readonly<{ index: number; kind: "node-inserted"; nodeId?: string }>
   | Readonly<{ index: number; kind: "node-removed"; nodeId?: string }>
   | Readonly<{ kind: "node-content-changed"; nodeId?: string; nodeIndex?: number | undefined }>
-  | Readonly<{ kind: "numbering-changed"; nodeIndex?: number; ruleName?: string }>
+  | Readonly<{
+      kind: "numbering-changed";
+      nodeIndex?: number;
+      ruleName?: string;
+      poolMaterialization?: true;
+    }>
   | Readonly<{ kind: "page-descriptor-changed" }>
   | Readonly<{ kind: "medium-operation-changed" }>;
 

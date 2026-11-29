@@ -548,6 +548,14 @@
         {
           "path": "apps/office/src/sw/source/filter/ww8/docxexport.compat.test.ts",
           "marker": "@fileoverview"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/doc/doc.ts",
+          "marker": "UnProtectCells"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/uiview/view-navigation.test.ts",
+          "marker": "projects native table protection and unprotects the named table with undo"
         }
       ],
       "upstream": [
@@ -910,6 +918,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/docnode/ndtbl.cxx",
           "marker": "TableMergeErr SwDoc::MergeTable"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/docnode/ndtbl.cxx",
+          "marker": "SwDoc::HasTableAnyProtection"
         }
       ]
     },
@@ -1009,7 +1021,8 @@
       "Delegates the actual selected cell merge to the original document table-operation owner.",
       "Owns the represented document Theme used by the Writer format filters and Worker boundary.",
       "Retains original theme-font language attributes with the current Writer graph.",
-      "Holds the document interoperability bag shared by its short-lived UNO wrappers."
+      "Holds the document interoperability bag shared by its short-lived UNO wrappers.",
+      "Resolves named tables and selected cell boxes through document-owned protection operations."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/core/doc/doc.cxx",

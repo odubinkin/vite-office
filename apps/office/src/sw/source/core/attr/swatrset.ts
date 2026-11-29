@@ -340,6 +340,8 @@ export class SwAttrPool extends SfxItemPool {
     register(WriterWhich.RES_FRM_SIZE);
     register(WriterWhich.RES_VERT_ORIENT);
     register(WriterWhich.RES_HORI_ORIENT);
+    register(WriterWhich.RES_PRINT);
+    register(WriterWhich.RES_TEXT_VERT_ADJUST);
     register(
       WriterWhich.RES_LAYOUT_SPLIT,
       /** Applies register to value. @param value - value value. @returns Callback result. */ (

@@ -52,8 +52,12 @@ interface GeneratedMenu {
 
 const generatedMenubar = generated.surfaces.menubar as unknown as readonly GeneratedMenu[];
 
-/** Converts generated resource nodes and expands the bounded StyleApply collection. @param nodes - Generated nodes. @returns Presentation placements. */
-function adaptItems(nodes: readonly GeneratedMenuNode[]): readonly WriterMenuItemPlacement[] {
+/** Converts generated resource nodes and expands the bounded StyleApply collection. @param nodes - Generated nodes. @param contextualLabels - Whether the native menu asks for ContextLabel. @param stylesMenu - Whether to use the Designer command context label. @returns Presentation placements. */
+function adaptItems(
+  nodes: readonly GeneratedMenuNode[],
+  contextualLabels = false,
+  stylesMenu = false,
+): readonly WriterMenuItemPlacement[] {
   return nodes.flatMap(
     /** Adapts one generated menu node. @param node - Generated node. @returns Presentation placements. */ (
       node,
@@ -76,13 +80,21 @@ function adaptItems(nodes: readonly GeneratedMenuNode[]): readonly WriterMenuIte
             commandId: commandUrl,
             kind: "command",
             ...(resource.showsDialog ? { showsDialog: true } : {}),
+            ...((contextualLabels ||
+              (stylesMenu && commandUrl === WRITER_COMMAND_IDS.manageStyles)) &&
+            resource.popupLabel
+              ? { label: resource.popupLabel }
+              : {}),
           },
         ];
       }
       return [
         {
+          ...([WRITER_COMMAND_IDS.objectAlign, WRITER_COMMAND_IDS.anchorMenu].includes(node.id)
+            ? { commandId: node.id }
+            : {}),
           id: resourceId(node.id),
-          items: adaptItems(node.items),
+          items: adaptItems(node.items, node.id === WRITER_COMMAND_IDS.anchorMenu),
           kind: "submenu",
           label: node.label,
         },
@@ -106,7 +118,7 @@ export const writerMenuPlacements: readonly WriterMenuPlacement[] = generatedMen
   ) => {
     return {
       id: resourceId(menu.id),
-      items: adaptItems(menu.items),
+      items: adaptItems(menu.items, false, resourceId(menu.id) === "formatstylesmenu"),
       label: menu.label,
     };
   },
@@ -135,6 +147,14 @@ export const writerMenuCommandIds = writerMenuPlacements.flatMap(
 const writerPopupPlacements = new Map<string, readonly WriterMenuItemPlacement[]>([
   ["text", adaptItems(generated.surfaces.popupText as unknown as readonly GeneratedMenuNode[])],
   ["table", adaptItems(generated.surfaces.popupTable as unknown as readonly GeneratedMenuNode[])],
+  [
+    "frame",
+    adaptItems(generated.surfaces.popupFrame as unknown as readonly GeneratedMenuNode[], true),
+  ],
+  [
+    "graphic",
+    adaptItems(generated.surfaces.popupGraphic as unknown as readonly GeneratedMenuNode[]),
+  ],
 ]);
 
 /** Resolves an original interface resource name without inventing a fallback for missing registrations. @param resourceName - Original native popup resource. @returns Generated supported placements, or no registered graph. */

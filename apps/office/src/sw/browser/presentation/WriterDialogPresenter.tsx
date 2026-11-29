@@ -13,9 +13,15 @@ import type { FieldUnit } from "../../../tools/inc/fldunit";
 import { WriterHyperlinkDialog } from "./WriterHyperlinkDialog";
 import { WriterBookmarkDialog } from "./WriterBookmarkDialog";
 import { WriterInsertBreakDialog } from "./WriterInsertBreakDialog";
+import { WriterFrameStyleDialog } from "./WriterFrameStyleDialog";
+import { WriterFramePropertiesDialog } from "./WriterFramePropertiesDialog";
+import { WriterFrameWrapDialog } from "./WriterFrameWrapDialog";
+import { WriterListStyleDialog } from "./WriterListStyleDialog";
 import { WriterPageStyleDialog } from "./WriterPageStyleDialog";
 
 import { WRITER_COMMAND_IDS } from "../../uiconfig/swriter/menubar/menubar-commands";
+import { WriterParagraphStyleDialog } from "./WriterParagraphStyleDialog";
+import { WriterCharacterStyleDialog } from "./WriterCharacterStyleDialog";
 import { WriterCharacterDialog } from "./WriterCharacterDialog";
 
 /** Forwards original request identity and completion payloads;the paragraph presenter stays with its formatting controls. @param props - Actual controller,snapshot and module metric. @returns Active dialog or no dialog. */
@@ -35,7 +41,15 @@ export function WriterDialogPresenter({
   focusDocument: () => void;
 }>): React.JSX.Element {
   const localization = useBrowserLocalization();
+  const listRequest = request?.request.kind === "list-style" ? request.request : undefined;
+  const namedPageRequest =
+    request?.request.kind === "page-style" ? request.request.organizer : undefined;
   const characterRequest = request?.request.kind === "character" ? request.request : undefined;
+  const characterStyleRequest =
+    request?.request.kind === "character-style" ? request.request : undefined;
+  const paragraphStyleRequest =
+    request?.request.kind === "paragraph-style" ? request.request : undefined;
+  const frameStyleRequest = request?.request.kind === "frame-style" ? request.request : undefined;
   return (
     <>
       {request?.request.kind !== "new-style" ? null : (
@@ -170,6 +184,39 @@ export function WriterDialogPresenter({
           }
         />
       )}
+      {!request || !paragraphStyleRequest ? null : (
+        <WriterParagraphStyleDialog
+          key={request.id}
+          id={request.id}
+          template={paragraphStyleRequest.template}
+          unit={unit}
+          onClose={
+            /** Resolves the corresponding named Paragraph style request. @param accepted - Whether accepted. @returns Nothing. */
+            (accepted) => {
+              if (accepted)
+                controller.Complete(request.id, {
+                  name: paragraphStyleRequest.template.organizer.name,
+                });
+              else controller.Cancel(request.id);
+            }
+          }
+        />
+      )}
+      {!request || !characterStyleRequest ? null : (
+        <WriterCharacterStyleDialog
+          key={request.id}
+          request={characterStyleRequest.template}
+          unit={unit}
+          onClose={
+            /** Resolves named style editing without redirecting the original sidebar focus. @param accepted - Whether the style was accepted. @returns Nothing. */
+            (accepted) => {
+              if (accepted)
+                controller.Complete(request.id, { name: characterStyleRequest.template.name });
+              else controller.Cancel(request.id);
+            }
+          }
+        />
+      )}
       {request?.request.kind !== "delete-comments" ? null : (
         <WriterDeleteCommentsQuery
           key={request.id}
@@ -183,6 +230,83 @@ export function WriterDialogPresenter({
           }
         />
       )}
+      {!request || !frameStyleRequest ? null : (
+        <WriterFrameStyleDialog
+          key={request.id}
+          template={frameStyleRequest.template}
+          unit={unit}
+          onClose={
+            /** Closes the native Frame style request. @param accepted - Whether accepted. @returns Nothing. */
+            (accepted) => {
+              if (accepted)
+                controller.Complete(request.id, {
+                  name: frameStyleRequest.template.organizer.name,
+                });
+              else controller.Cancel(request.id);
+            }
+          }
+        />
+      )}
+      {request?.request.kind !== "frame-properties" ? null : (
+        <WriterFramePropertiesDialog
+          key={request.id}
+          input={request.request.input}
+          unit={unit}
+          onCancel={
+            /** Cancels the native Frame Properties request. @returns Nothing. */
+            () => {
+              controller.Cancel(request.id);
+              focusDocument();
+            }
+          }
+          onSubmit={
+            /** Completes the request with one cumulative frame change. @param result - Native properties output. @returns Nothing. */
+            (result) => {
+              if (!controller.Complete(request.id, result)) result.attributes.Dispose();
+              focusDocument();
+            }
+          }
+        />
+      )}
+      {request?.request.kind !== "frame-wrap" ? null : (
+        <WriterFrameWrapDialog
+          key={request.id}
+          input={request.request.input}
+          unit={unit}
+          onCancel={
+            /** Cancels the requested Wrap page. @returns Nothing. */
+            () => {
+              controller.Cancel(request.id);
+              focusDocument();
+            }
+          }
+          onSubmit={
+            /** Transfers accepted native Wrap items to the shell. @param attributes - Native output items. @returns Nothing. */
+            (attributes) => {
+              if (!controller.Complete(request.id, { attributes })) attributes.Dispose();
+              focusDocument();
+            }
+          }
+        />
+      )}
+      {!request || !listRequest ? null : (
+        <WriterListStyleDialog
+          key={request.id}
+          request={listRequest.template}
+          unit={unit}
+          onRename={
+            /** The document owns the applied list style name. @returns Nothing. */ () => undefined
+          }
+          onClose={
+            /** Completes or cancels the original standalone template request. @param acceptedName - Style name if the final edit was accepted. @returns Nothing. */
+            (acceptedName) => {
+              if (acceptedName !== undefined)
+                controller.Complete(request.id, { name: acceptedName });
+              else controller.Cancel(request.id);
+            }
+          }
+        />
+      )}
       {request?.request.kind !== "page-style" ? null : (
         <WriterPageStyleDialog
           key={request.id}
@@ -191,25 +315,28 @@ export function WriterDialogPresenter({
           pageInput={request.request.pageInput}
           htmlMode={request.request.htmlMode}
           registerStyles={request.request.registerStyles}
+          {...(namedPageRequest ? { organizer: namedPageRequest } : {})}
           onCancel={
             /** Cancels the exact Page Style request and returns document focus. @returns Nothing. */ () => {
               controller.Cancel(request.id);
-              focusDocument();
+              if (!namedPageRequest) focusDocument();
             }
           }
           onSubmit={
-            /** Completes the exact Page Style request. @param pageDescriptor - Accepted geometry. @param pageItems - Owned native fill deltas. @returns Nothing. */ (
+            /** Completes the exact Page Style request. @param pageDescriptor - Accepted geometry. @param pageItems - Owned native fill deltas. @param followName - Accepted following page style. @returns Nothing. */ (
               pageDescriptor,
               pageItems,
+              followName,
             ) => {
               if (
                 !controller.Complete(request.id, {
                   pageDescriptor,
                   ...(pageItems && { pageItems }),
+                  ...(followName === undefined ? {} : { followName }),
                 })
               )
                 pageItems?.Dispose();
-              focusDocument();
+              if (!namedPageRequest) focusDocument();
             }
           }
         />

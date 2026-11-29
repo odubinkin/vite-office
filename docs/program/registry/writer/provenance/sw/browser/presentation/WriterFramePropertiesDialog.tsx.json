@@ -1,0 +1,30 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "status": "local-only",
+    "localPath": "apps/office/src/sw/browser/presentation/WriterFramePropertiesDialog.tsx",
+    "rationale": "Hosts the represented original frame tabs and exchanges their combined changed items through one Writer request.",
+    "responsibilities": [
+      "Hosts the represented original frame tabs and exchanges their combined changed items through one Writer request."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Hosts the represented original frame tabs and exchanges their combined changed items through one Writer request."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterFramePropertiesDialog.tsx",
+          "marker": "WriterFramePropertiesDialog"
+        },
+        {
+          "path": "apps/office/e2e/writer-frame-properties.spec.ts",
+          "marker": "edits a selected frame"
+        }
+      ],
+      "upstream": []
+    }
+  }
+}

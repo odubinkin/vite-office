@@ -1,6 +1,12 @@
 /** @fileoverview Implements the bounded SwUndoInsert and normal SwUndoReplace actions from pinned LibreOffice unins.cxx. */
 
-import { SwPaM, SwPosition } from "../crsr/pam";
+import { RndStdIds } from "../../../../svx/inc/swframetypes";
+import { MakeFlySection } from "../doc/doclay";
+import type { SwFlyFrameFormat } from "../layout/atrfrm";
+import { GetFlyDeletionSource, SwUndoDelLayFormat } from "./undobj1";
+import { SwNodeRange } from "../../../inc/ndindex";
+import type { SwNode, SwTableNode } from "../docnode/node";
+import { SwNodeIndex, SwPaM, SwPosition } from "../crsr/pam";
 import { SwHistory } from "./rolbck";
 import { createWriterUndoCursorState } from "./undobj";
 import { SwInsertFlags } from "../../../inc/IDocumentContentOperations";
@@ -344,4 +350,180 @@ class SwUndoReplaceImpl extends SwUndoSaveContent {
 /** Compares the two fragments that become adjacent after grouping. @param left - Earlier inserted fragment. @param right - Later inserted fragment. @returns Whether native hint state agrees. */
 function haveEqualBoundaryHints(left: SwTextFragment, right: SwTextFragment): boolean {
   return left.hints.equals(right.hints);
+}
+
+/** SwUndoInsLayFormat keeps the new fly and its moved content in one history entry. */
+export class SwUndoInsLayFormat extends SwUndo {
+  private format: SwFlyFrameFormat | undefined;
+  private removed: SwUndoDelLayFormat | undefined;
+  private readonly tableSuccessor: SwNode | undefined;
+  private tableAnchor: SwTextNode | undefined;
+  private addedAnchorId: number | undefined;
+
+  /** Records a new frame and the original source range. @param node - Source text node. @param start - Selection start or insertion offset. @param length - Count of selected text units. @param type - Native anchor. @param before - Original cursor and selection. @param table - Complete selected table, if any. @returns Nothing. */
+  constructor(
+    private readonly node: SwTextNode,
+    private readonly start: number,
+    private readonly length: number,
+    private readonly type: RndStdIds,
+    before: SwUndoCursorState,
+    private readonly table?: SwTableNode,
+  ) {
+    super("Insert Frame", before, table ? { ...before, tableSelection: false } : before);
+    this.tableSuccessor = table?.GetNodes().at(table.EndOfSectionIndex() + 1);
+  }
+
+  /** Creates the original fly before committing history. @param context - Active Writer history context. @param items - Borrowed frame items. @returns Nothing. */
+  public Insert(context: SwUndoRedoContext, items: SfxItemSet): void {
+    this.PrepareTableAnchor();
+    const point = new SwPosition(this.tableAnchor ?? this.node, this.start);
+    try {
+      this.format = MakeFlySection(context.GetDoc(), this.type, point, items);
+    } finally {
+      point.Dispose();
+    }
+    if (this.table) {
+      const seed = this.GetFrameText();
+      this.MoveTable(seed);
+      const seedIndex = new SwNodeIndex(seed);
+      try {
+        seed.GetNodes().DelNodes(seedIndex);
+      } finally {
+        seedIndex.Dispose();
+      }
+    }
+    this.MoveIntoFrame();
+    context.RestoreCursor(this.GetAfterCursorState(context.GetDoc()));
+    context.RestoreFlySelection?.(this.GetInsertedFormat());
+  }
+
+  /** Restores the same layout object and re-enters frame selection mode. @param context - Active Writer history context. @returns Nothing. */
+  public override RedoWithContext(context: SwUndoRedoContext): void {
+    super.RedoWithContext(context);
+    context.RestoreFlySelection?.(this.GetInsertedFormat());
+  }
+
+  /** Leaves frame selection before detaching the fly. @param context - Active Writer history context. @returns Nothing. */
+  public override UndoWithContext(context: SwUndoRedoContext): void {
+    context.RestoreFlySelection?.();
+    super.UndoWithContext(context);
+  }
+
+  /** Releases the retained section when undone history is discarded. @returns Nothing. */
+  public override Dispose(): void {
+    this.removed?.Dispose();
+    if (this.addedAnchorId !== undefined)
+      this.node.GetDoc().GetUndoManager().GetUndoNodes().Release(this.addedAnchorId);
+    super.Dispose();
+  }
+
+  /** Returns transferred content to the source before detaching the now-empty fly. @returns Nothing. */
+  protected override UndoImpl(): void {
+    const format = this.GetInsertedFormat();
+    if (this.tableSuccessor) this.MoveTable(this.tableSuccessor);
+    if (this.length) this.MoveText(this.GetFrameText(), 0, this.node, this.GetSourceOffset());
+    const source = GetFlyDeletionSource(format);
+    if (!source) throw new Error("Writer insertion history requires its original fly.");
+    this.removed = new SwUndoDelLayFormat(source);
+    if (this.addedAnchorId !== undefined && this.tableAnchor)
+      this.tableAnchor.GetNodes().RemoveNode(this.tableAnchor.GetIndex(), 1, false);
+  }
+
+  /** Reconnects the original frame for ordinary Writer Redo. @returns Nothing. */
+  protected override RedoImpl(): void {
+    this.PrepareTableAnchor();
+    this.removed?.Restore();
+    this.removed = undefined;
+    if (this.table) this.MoveTable(this.GetFrameStart().EndOfSectionNode());
+    this.MoveIntoFrame();
+  }
+
+  /** Moves the selected text and records the collapsed source caret. @returns Nothing. */
+  private MoveIntoFrame(): void {
+    if (this.length) this.MoveText(this.node, this.GetSourceOffset(), this.GetFrameText(), 0);
+    const position = new SwPosition(this.tableAnchor ?? this.node, this.start);
+    try {
+      this.SetAfterCursorPosition(position);
+    } finally {
+      position.Dispose();
+    }
+  }
+
+  /** Accounts for the owning inline text hint inserted before the original range. @returns Live offset. */
+  private GetSourceOffset(): number {
+    return this.start + (this.type === RndStdIds.FLY_AS_CHAR ? 1 : 0);
+  }
+
+  /** Resolves the owned format. @returns Original frame. */
+  private GetInsertedFormat(): SwFlyFrameFormat {
+    if (!this.format) throw new Error("Writer insertion history has no fly.");
+    return this.format;
+  }
+
+  /** Keeps the table's anchor in the original story while the table is moved to the fly. @returns Nothing. */
+  private PrepareTableAnchor(): void {
+    const table = this.table;
+    if (!table) return;
+    const nodes = table.GetNodes();
+    if (this.addedAnchorId !== undefined && this.tableAnchor) {
+      nodes.insertTextNodeAfter(nodes.at(table.GetIndex() - 1), this.tableAnchor);
+      return;
+    }
+    const successor = this.tableSuccessor?.GetTextNode();
+    if (successor?.StartOfSectionNode() === table.StartOfSectionNode()) {
+      this.tableAnchor = successor;
+      return;
+    }
+    const anchor = nodes.MakeTextNode(table, table.GetDoc().GetDfltTextFormatColl());
+    this.tableAnchor = anchor;
+    this.addedAnchorId = table.GetDoc().GetUndoManager().GetUndoNodes().RetainNode(anchor);
+  }
+
+  /** Moves the original table section, keeping its table, rows, boxes and cell nodes intact. @param destination - Connected insertion boundary outside the table. @returns Nothing. */
+  private MoveTable(destination: SwNode): void {
+    const table = this.table;
+    if (!table) throw new Error("Writer frame history requires its original table.");
+    const nodes = table.GetNodes();
+    const range = new SwNodeRange(table, nodes.at(table.EndOfSectionIndex() + 1));
+    try {
+      if (!table.GetDoc().GetDocumentContentOperationsManager().MoveNodeRange(range, destination))
+        throw new Error("Writer could not move the complete table section.");
+    } finally {
+      range.Dispose();
+    }
+  }
+
+  /** Finds the current live section of the retained fly. @returns Native fly start node. */
+  private GetFrameStart() {
+    const start = this.GetInsertedFormat().GetContent().GetContentIdx()?.GetNode();
+    if (!start?.IsStartNode()) throw new Error("Writer insertion history requires a fly section.");
+    return start;
+  }
+
+  /** Resolves the original frame's native text node. @returns The frame paragraph. */
+  private GetFrameText(): SwTextNode {
+    const start = this.GetInsertedFormat().GetContent().GetContentIdx()?.GetNode();
+    const text = start
+      ?.GetNodes()
+      .at(start.GetIndex() + 1)
+      .GetTextNode();
+    if (!text) throw new Error("Writer insertion history requires a text fly.");
+    return text;
+  }
+
+  /** Transfers the native fragment and its hints between the source and fly. @param source - Origin node. @param start - First transferred unit. @param target - Destination node. @param offset - Destination offset. @returns Nothing. */
+  private MoveText(source: SwTextNode, start: number, target: SwTextNode, offset: number): void {
+    const first = new SwPosition(source, start);
+    const end = new SwPosition(source, start + this.length);
+    const destination = new SwPosition(target, offset);
+    const range = new SwPaM(first, end);
+    try {
+      source.GetDoc().GetDocumentContentOperationsManager().MoveRange(range, destination).Dispose();
+    } finally {
+      range.Dispose();
+      destination.Dispose();
+      end.Dispose();
+      first.Dispose();
+    }
+  }
 }

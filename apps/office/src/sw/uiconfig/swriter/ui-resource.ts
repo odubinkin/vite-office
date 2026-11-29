@@ -3,11 +3,13 @@
 export interface WriterCommandPlacement {
   readonly commandId: string;
   readonly kind: "command";
+  readonly label?: string;
   readonly showsDialog?: boolean;
 }
 
 /** Places a labelled nested menu. */
 export interface WriterSubmenuPlacement {
+  readonly commandId?: string;
   readonly id: string;
   readonly items: readonly WriterMenuItemPlacement[];
   readonly kind: "submenu";

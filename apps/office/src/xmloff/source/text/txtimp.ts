@@ -876,6 +876,12 @@ export class XMLTextImportHelper {
     if (element === XMLToken.TEXT_LIST)
       return new XMLTextListBlockContext(this.target, attributes, this.lists);
     if (type === "Annotation") return null;
+    if (
+      type === "Body" &&
+      element === XMLToken.DRAW_FRAME &&
+      attributes.get(XMLToken.TEXT_ANCHOR_TYPE) === "page"
+    )
+      return this.CreateTextFrameContext(attributes);
     if (this.target.redlineImport) {
       if (element === XMLToken.TEXT_TRACKED_CHANGES)
         return new XMLTrackedChangesImportContext(this, this.target.redlineImport);

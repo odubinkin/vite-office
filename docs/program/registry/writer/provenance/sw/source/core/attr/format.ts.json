@@ -196,6 +196,14 @@
         {
           "path": "apps/office/src/sw/inc/fmthdft.native.test.ts",
           "marker": "@fileoverview"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/attr/format.ts",
+          "marker": "GetProtect"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/uiview/view-navigation.test.ts",
+          "marker": "projects native table protection and unprotects the named table with undo"
         }
       ],
       "upstream": [
@@ -266,6 +274,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/inc/formatflysplit.hxx",
           "marker": "SwFormat::GetFlySplit"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/inc/format.hxx",
+          "marker": "GetProtect("
         }
       ]
     },
@@ -313,7 +325,8 @@
       "S3HW1E HTML73: Typed direction is borrowed from the actual format's SwAttrSet and preserves the native inheritance flag.",
       "Reads original effective fly split, flow and overlap items from the native frame set.",
       "Native stylesheet metadata checkpoint ports help IDs/default widths, hidden/favourite flags, parent-based IsDefault, UNKNOWN-ID favourite side effect and actual GetGrabBagItem/SetGrabBagItem/ParseFavourites. Reuses genuine SfxGrabBagItem/Any/PropertyValue sequences; absent qFormat false, zero false, nonzero true, invalid existing key unchanged. Setter deliberately ignores PutValue result (WRITER453); destructor releases the represented sole bag owner before the attribute set. Native copy constructor/operator= and their shared_ptr bag-copy responsibilities remain unported; no whole-class/filter/UI readiness claim. See docs/program/writer-style-metadata.md and native-format-metadata.test.ts.",
-      "Uses the native header/footer typed getters and releases temporary item-set copies and section-bearing inherited notification deltas."
+      "Uses the native header/footer typed getters and releases temporary item-set copies and section-bearing inherited notification deltas.",
+      "Reads the borrowed effective frame protection item."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/core/attr/format.cxx",

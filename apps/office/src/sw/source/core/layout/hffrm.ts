@@ -27,7 +27,10 @@ function isFirstPageFormat(
   page: SwPageFrame,
   previous?: SwPageFrame,
 ): boolean {
-  return previous?.descriptor.name !== page.descriptor.name && !descriptor.IsFirstShared();
+  return (
+    (!previous || previous.empty || previous.descriptor.name !== page.descriptor.name) &&
+    !descriptor.IsFirstShared()
+  );
 }
 
 /** Gets the same registered format used by stories and background paint for this physical page. @param descriptor - Native descriptor. @param page - Page to resolve. @param previous - Optional preceding physical page. @returns Page frame format. */
@@ -36,7 +39,7 @@ export function ResolvePageFrameFormat(
   page: SwPageFrame,
   previous?: SwPageFrame,
 ): SwFrameFormat {
-  const left = page.number % 2 === 0;
+  const left = (page.physicalNumber ?? page.number) % 2 === 0;
   if (isFirstPageFormat(descriptor, page, previous))
     return left ? descriptor.GetFirstLeft() : descriptor.GetFirstMaster();
   return left ? descriptor.GetLeft() : descriptor.GetMaster();
@@ -51,7 +54,7 @@ export function PreparePageStories(
   const descriptor = doc.FindPageDesc(page.descriptor.name);
   if (!descriptor) return [];
   const firstFormat = isFirstPageFormat(descriptor, page, previous);
-  const leftPage = page.number % 2 === 0;
+  const leftPage = (page.physicalNumber ?? page.number) % 2 === 0;
   const format = ResolvePageFrameFormat(descriptor, page, previous);
   const margins = getPageFrameMargins(format);
   const border = getPageFrameBorderSpace(format);

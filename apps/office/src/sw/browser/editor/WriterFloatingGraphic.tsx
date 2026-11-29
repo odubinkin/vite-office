@@ -1,14 +1,13 @@
 /** @fileoverview Browser painting of a native anchored Writer graphic and its encoded raster. */
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import type { Graphic } from "../../../vcl/source/gdi/graph";
 import type { WriterInlineGraphicProjection } from "../presentation/writer-view-projection";
 import { WrapTextMode } from "../../../offapi/com/sun/star/text/WrapTextMode";
+import { RndStdIds } from "../../../svx/inc/swframetypes";
 import { SvxFrameDirection } from "../../../editeng/inc/frmdir";
 import { CalcFlyRelativeSize } from "../../source/core/layout/fly";
-import {
-  CalcRelPosX,
-  CalcRelPosY,
-} from "../../source/core/objectpositioning/anchoredobjectposition";
+import { CalcRelPosX } from "../../source/core/objectpositioning/anchoredobjectposition";
+import { graphicVerticalAlign, useFlyVerticalPosition } from "./writer-fly-position";
 import type { BoundGraphicFrame } from "../../source/core/layout/flycnt";
 import type { WriterPageDescriptorValue } from "../../source/core/layout/pagedesc";
 import type { SwTextNode } from "../../source/core/txtnode/ndtxt";
@@ -29,10 +28,9 @@ export function WriterFloatingGraphic({
   pageNumber: number;
   width: number;
   height: number;
-  node: SwTextNode;
+  node?: SwTextNode;
 }>): React.JSX.Element {
   const paint = useRef<HTMLDivElement | null>(null);
-  const [top, setTop] = useState(0);
   const { format, graphic } = frame;
   const raster = useRaster(graphic.GetGraphic());
   const size = CalcFlyRelativeSize(format.GetFrameSize(), { width, height }, page);
@@ -40,60 +38,31 @@ export function WriterFloatingGraphic({
     availableWidth: width,
     page,
     pageNumber,
-    paragraphLeft: node.GetParagraphTextLeftMargin(),
-    paragraphRight: node.GetParagraphRightMargin(),
+    paragraphLeft: node?.GetParagraphTextLeftMargin() ?? 0,
+    paragraphRight: node?.GetParagraphRightMargin() ?? 0,
     rightToLeft:
-      node.GetSwAttrSet().GetFrameDir().GetValue() === SvxFrameDirection.Horizontal_RL_TB,
+      node?.GetSwAttrSet().GetFrameDir().GetValue() === SvxFrameDirection.Horizontal_RL_TB,
   }).left;
 
-  useLayoutEffect(
-    /** Resolves page-relative geometry once the actual anchor and page are mounted. @returns Geometry observer cleanup. */
-    () => {
-      const anchor = paint.current;
-      const container = anchor?.closest("[data-writer-page]");
-      if (!anchor || !container) return;
-      let paragraph = anchor.nextElementSibling;
-      while (paragraph?.hasAttribute("data-writer-graphic-fly"))
-        paragraph = paragraph.nextElementSibling;
-      /** Projects the mounted anchor device positions back to native twips. @returns Nothing. */
-      function update(): void {
-        const bounds = anchor?.getBoundingClientRect();
-        const pageBounds = container?.getBoundingClientRect();
-        if (!bounds || !pageBounds) return;
-        setTop(
-          CalcRelPosY(format, size.height, {
-            page,
-            body,
-            anchorTop: Math.round((bounds.top - pageBounds.top) * 15),
-            anchorHeight: Math.round((paragraph?.getBoundingClientRect().height ?? 0) * 15),
-          }),
-        );
-      }
-      update();
-      const observer =
-        typeof ResizeObserver === "function" ? new ResizeObserver(update) : undefined;
-      observer?.observe(container);
-      if (paragraph) observer?.observe(paragraph);
-      return /** Removes the native paint geometry observer. @returns Nothing. */ () =>
-        observer?.disconnect();
-    },
-    [body, format, node, page, size.height],
-  );
+  const top = useFlyVerticalPosition(paint, format, page, body, size.height);
 
   const surround = format.GetSurround().GetSurround();
-  const reservesHeight = surround === WrapTextMode.NONE;
+  const atFly = format.GetAnchor().GetAnchorId() === RndStdIds.FLY_AT_FLY;
+  const reservesHeight = !atFly && surround === WrapTextMode.NONE;
   return (
     <div
       contentEditable={false}
       data-writer-graphic-fly={format.GetName()}
-      data-writer-fly-anchor={node.GetIndex()}
+      data-writer-fly-anchor={format.GetAnchor().GetAnchorNode()?.GetIndex()}
       ref={paint}
       style={{
         height: reservesHeight
           ? Math.max(0, top + size.height + format.GetULSpace().GetLower()) / 15
           : 0,
         flexShrink: 0,
-        position: "relative",
+        position: atFly ? "absolute" : "relative",
+        top: atFly ? 0 : undefined,
+        left: atFly ? 0 : undefined,
         pointerEvents: "none",
       }}
     >
@@ -127,6 +96,7 @@ export function WriterInlineGraphic({
       data-writer-inline-graphic={value.name}
       style={{
         display: "inline-block",
+        verticalAlign: graphicVerticalAlign(value.vertOrient, value.height / 20),
         position: "relative",
         padding: `${Math.max(0, value.upper) / 15}px ${Math.max(0, value.right) / 15}px ${Math.max(0, value.lower) / 15}px ${Math.max(0, value.left) / 15}px`,
       }}

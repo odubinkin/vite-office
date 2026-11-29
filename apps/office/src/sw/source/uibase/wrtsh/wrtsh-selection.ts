@@ -53,8 +53,22 @@ export function RejectRepeatedHeadlineSelection(
 }
 /** Reads actual point list context and represented native text/table flags. @param shell - Existing cursor/table owner. @returns Native represented flags; draw/fly/row-col subtypes remain unrepresented. */
 export function GetSelectionType(
-  shell: Pick<SwWrtShell, "GetCursor" | "IsCursorInTable" | "HasBoxSelection">,
+  shell: Pick<
+    SwWrtShell,
+    "GetCursor" | "IsCursorInTable" | "HasBoxSelection" | "GetSelectedFlyFrame"
+  >,
 ): SelectionType {
+  const fly = shell.GetSelectedFlyFrame();
+  if (fly) {
+    const start = fly.GetContent().GetContentIdx()?.GetNode();
+    return start &&
+      start
+        .GetNodes()
+        .at(start.GetIndex() + 1)
+        .GetGrfNode()
+      ? SelectionType.Graphic
+      : SelectionType.Frame;
+  }
   const node = shell.GetCursor().GetPoint().GetNode();
   let type = node instanceof SwTextNode ? SelectionType.Text : SelectionType.NONE;
   if (shell.IsCursorInTable() !== undefined) type |= SelectionType.Table;

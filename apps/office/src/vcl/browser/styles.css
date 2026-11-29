@@ -428,3 +428,8 @@ a {
   background-color: #c7d2fe;
   color: #1e1b4b;
 }
+
+[data-writer-editing-host] [data-writer-object-selected] {
+  outline: 2px solid var(--color-indigo-600);
+  outline-offset: 2px;
+}

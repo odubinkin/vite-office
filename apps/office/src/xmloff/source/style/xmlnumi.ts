@@ -11,6 +11,7 @@ import type { XMLGraphicSource } from "../core/xmlgrhlp";
 import { FastAttributeList, SvXMLImport, SvXMLImportContext } from "../core/xmlimp";
 import { XMLToken } from "../core/xmltoken";
 import { SvXMLUnitConverter } from "../core/xmluconv";
+import { importStyleHidden } from "./xmlstyle";
 import { importFamilyName } from "./fonthdl";
 import type {
   XMLListLevelImport,
@@ -329,6 +330,7 @@ export class SvxXMLListStyleContext extends SvXMLImportContext {
   private readonly levelStyles: SvxXMLListLevelStyleContext_Impl[] = [];
   private readonly name: string;
   private readonly ruleName: string;
+  private readonly hidden: boolean;
   /** Reads identity while retaining declarations in their own contexts. @param target - Writer numbering consumer. @param attributes - List identity attributes. @param outline - Whether this style represents document outline numbering. @returns Context.  @param automatic - Native operation input. */
   public constructor(
     private readonly target: XMLListStyleImportTarget,
@@ -337,7 +339,16 @@ export class SvxXMLListStyleContext extends SvXMLImportContext {
     private readonly outline = false,
   ) {
     super();
-    attributes.assertOnly([XMLToken.STYLE_NAME, XMLToken.STYLE_DISPLAY_NAME], "style property");
+    attributes.assertOnly(
+      [
+        XMLToken.STYLE_NAME,
+        XMLToken.STYLE_DISPLAY_NAME,
+        XMLToken.STYLE_HIDDEN,
+        XMLToken.LOEXT_HIDDEN,
+      ],
+      "style property",
+    );
+    this.hidden = importStyleHidden(attributes);
     this.name = outline
       ? (attributes.get(XMLToken.STYLE_NAME) ?? "")
       : attributes.require(XMLToken.STYLE_NAME, "list style name");
@@ -369,7 +380,12 @@ export class SvxXMLListStyleContext extends SvXMLImportContext {
       const level = context.GetLevel();
       if (level >= 0 && level < 10) levels.push(context.GetProperties());
     }
-    const rule = { name: this.ruleName, levelCount: 10, levels };
+    const rule = {
+      name: this.ruleName,
+      levelCount: 10,
+      levels,
+      ...(this.hidden ? { hidden: true } : {}),
+    };
     if (this.outline) this.target.registerOutlineStyle?.(rule);
     else this.target.registerListStyle(this.name, rule, this.automatic);
   }

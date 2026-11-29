@@ -1,6 +1,6 @@
 /** @fileoverview Verifies the Writer selection shell translates nested direct-format DOM ranges without treating cross-paragraph selection as a character command. */
 
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, assert, describe, expect, it } from "vitest";
 
 import {
   BrowserWriterSelectionMapper,
@@ -260,4 +260,23 @@ describe("Writer selection shell" /** Groups nested Writer DOM selection bridge 
     ).toBeUndefined();
     expect(getWriterCollapsedParagraphCaret(null)).toBeUndefined();
   });
+});
+
+it("counts an inline text frame as one outer marker and maps the inner paragraph independently", /** Verifies caret round trips at both the containing and contained text nodes. @returns Nothing. */ () => {
+  document.body.innerHTML =
+    '<div data-writer-paragraph-id="outer">A<div data-writer-inline-text-frame><span data-writer-inline-fly-marker>\ufffc</span><div data-writer-inline-fly-content><p data-writer-paragraph-id="inner">Frame text</p></div></div>BC</div>';
+  const outer = document.querySelector<HTMLElement>('[data-writer-paragraph-id="outer"]');
+  const inner = document.querySelector<HTMLElement>('[data-writer-paragraph-id="inner"]');
+  assert(outer && inner);
+  const selection = globalThis.getSelection();
+  restoreWriterCollapsedCaret(outer, 3, selection);
+  expect(selection?.focusNode).toBe(outer.lastChild);
+  expect(selection?.focusOffset).toBe(1);
+  expect(getWriterCollapsedCaretOffset(outer, selection)).toBe(3);
+  expect(getWriterDomSelection(selection)?.point).toEqual({ paragraphId: "outer", offset: 3 });
+  restoreWriterCollapsedCaret(outer, 2, selection);
+  expect(getWriterDomSelection(selection)?.point).toEqual({ paragraphId: "outer", offset: 2 });
+  restoreWriterCollapsedCaret(inner, 5, selection);
+  expect(getWriterDomSelection(selection)?.point).toEqual({ paragraphId: "inner", offset: 5 });
+  expect(getWriterCollapsedCaretOffset(outer, selection)).toBeUndefined();
 });

@@ -1,0 +1,31 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "status": "local-only",
+    "localPath": "apps/office/src/sw/browser/editor/writer-inline-frame-renderer.ts",
+    "rationale": "Provides native text frame section painting to paragraph devices within each page and its measurement surface.",
+    "responsibilities": [
+      "Provides native text frame section painting to paragraph devices within each page and its measurement surface.",
+      "Uses the containing text width and protection state at the actual as-character marker."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Provides native text frame section painting to paragraph devices within each page and its measurement surface."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/browser/editor/writer-inline-frame-renderer.ts",
+          "marker": "WriterInlineFrameRenderer"
+        },
+        {
+          "path": "apps/office/e2e/writer-fly-anchor.spec.ts",
+          "marker": "displays and edits the original as-character text frame"
+        }
+      ],
+      "upstream": []
+    }
+  }
+}

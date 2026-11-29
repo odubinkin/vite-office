@@ -56,6 +56,8 @@ interface NavigatorRow {
 const contentTitles = {
   outline: "Headings",
   table: "Tables",
+  frame: "Frames",
+  graphic: "Images",
   bookmark: "Bookmarks",
   hyperlink: "Hyperlinks",
   comment: "Comments",
@@ -377,7 +379,7 @@ export function WriterNavigator({
     else if (row.type === "comment") tree.EditComment(row.id);
   }
 
-  /** Removes a represented hyperlink attribute or annotation through its native owner. @param row - Target content or group. @returns Nothing. */
+  /** Removes a represented Navigator entry through its native owner. @param row - Target content or group. @returns Nothing. */
   function deleteContent(row: NavigatorRow): void {
     if (row.type === "table") {
       if (row.group) {
@@ -386,6 +388,8 @@ export function WriterNavigator({
         const result = view.Execute(WRITER_COMMAND_IDS.deleteTable);
         if (result.status === "executed" && result.value === true) reveal();
       }
+    } else if (row.type === "frame" || row.type === "graphic") {
+      if (tree.DeleteFlyContent(row.type, row.group ? undefined : row.id)) reveal();
     } else if (row.type === "hyperlink" && tree.SelectHyperlink(row.id)) {
       view.Execute(WRITER_COMMAND_IDS.removeHyperlink);
       reveal();
@@ -533,6 +537,11 @@ export function WriterNavigator({
       case "Enter":
         activate(selectedRow);
         break;
+      case "Delete":
+        if (selectedRow.group || (selectedRow.type !== "frame" && selectedRow.type !== "graphic"))
+          return;
+        deleteContent(selectedRow);
+        break;
       default:
         return;
     }
@@ -604,7 +613,17 @@ export function WriterNavigator({
       canCollapseCategories: root === undefined && categories.length > 0,
       hasContents: !row.group || row.children === true,
       readOnly: view.GetWrtShell().GetViewOptions().IsReadonly(),
+      canDeleteFly:
+        (row.type === "frame" || row.type === "graphic") &&
+        tree.CanDeleteFlyContent(row.type, row.group ? undefined : row.id),
       canDeleteTable: row.type === "table" && tree.CanDeleteTable(row.group ? undefined : row.id),
+      tableProtection:
+        row.type === "table" && !row.group ? tree.GetTableProtection(row.id) : undefined,
+      unprotectTable:
+        /** Clears the actual selected table's box protection. @returns Nothing. */
+        () => {
+          if (tree.UnProtectTable(row.id)) reveal();
+        },
       label,
       toggleOutlineBranch:
         /** Applies the native expand or collapse operation to the whole outline branch. @returns Nothing. */ () => {
@@ -689,6 +708,8 @@ export function WriterNavigator({
             (type) => {
               const category = {
                 [SwNavigationElement.Table]: "table",
+                [SwNavigationElement.Frame]: "frame",
+                [SwNavigationElement.Graphic]: "graphic",
                 [SwNavigationElement.Heading]: "outline",
                 [SwNavigationElement.Bookmark]: "bookmark",
                 [SwNavigationElement.Comment]: "comment",
@@ -885,12 +906,18 @@ export function WriterNavigator({
               {renaming === row.id ? (
                 <WriterNavigatorRename
                   title={row.title}
-                  label={label("table-name", "Table name")}
+                  label={
+                    row.type === "graphic"
+                      ? label("image-name", "Image name")
+                      : row.type === "frame"
+                        ? label("frame-name", "Frame name")
+                        : label("table-name", "Table name")
+                  }
                   onComplete={
                     /** Commits the native table rename and returns focus to the tree. @param name - New name or canceled edit. @returns Nothing. */
                     (name) => {
                       setRenaming(undefined);
-                      if (name !== undefined) tree.RenameTable(row.id, name);
+                      if (name !== undefined) tree.RenameContent(row.id, name);
                       rowRefs.current.get(row.id)?.focus({ preventScroll: true });
                     }
                   }

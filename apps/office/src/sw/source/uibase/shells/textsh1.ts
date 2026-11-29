@@ -1,6 +1,5 @@
 /** @fileoverview Owns the supported SwTextShell execute/state handlers from textsh1.cxx. */
 import { paragraphFormattingItemEquals } from "../../core/attr/paragraph-fill";
-import { SwFormatLineNumber } from "../../../inc/fmtline";
 import * as ParaItems from "../../../../editeng/source/items/paraitem.controls";
 import { SwBaseShell } from "./basesh";
 import { canChangeWriterFontSize, changeWriterFontSize } from "./txtattr-fontsize";
@@ -18,14 +17,12 @@ import { Any } from "../../../../cppu/inc/com/sun/star/uno/Any";
 import { RES_CHRATR_FONT, RES_CHRATR_CJK_FONT, RES_CHRATR_CTL_FONT } from "../../../inc/hintids";
 import { SID_ATTR_PARA_LINESPACE } from "../../../../editeng/inc/editids";
 import { SvxLineSpaceRule } from "../../../../editeng/inc/svxenum";
-import { projectWriterLineSpacing } from "../../core/text/itrform2";
 import { createSfxShell, type SfxShell } from "../../../../sfx2/source/control/shell";
 import { SfxListUndoAction, type SfxUndoAction } from "../../../../svl/source/undo/undo";
-import { SfxItemState, type SfxItemSet } from "../../../../svl/source/items/itemset";
+import { SfxItemSet, SfxItemState } from "../../../../svl/source/items/itemset";
 import { SfxBoolItem } from "../../../../svl/source/items/cenumitm";
 import { SfxInt16Item } from "../../../../svl/source/items/intitem";
 import { type SfxPoolItem } from "../../../../svl/source/items/poolitem";
-import { SwFormatPageDesc } from "../../core/attr/fmtpdsc";
 import { SvxTabStopItem, SvxTabStop, SvxTabAdjust } from "../../../../editeng/inc/tstpitem";
 import { SvxLineSpacingItem } from "../../../../editeng/inc/lspcitem";
 import {
@@ -39,6 +36,7 @@ import {
   createParagraphLineCountItem,
   createParagraphPageDescItems,
   createSwParagraphLRSpaceItem,
+  readWriterParagraphFormat,
   type WriterParagraphFormatValue,
 } from "./txtattr-paragraph";
 import { SvxULSpaceItem } from "../../../../editeng/source/items/frmitems";
@@ -49,11 +47,9 @@ import {
   RES_MARGIN_TEXTLEFT,
   RES_MARGIN_RIGHT,
   RES_BREAK,
-  RES_PAGEDESC,
   RES_PARATR_SPLIT,
   RES_PARATR_ORPHANS,
   RES_PARATR_WIDOWS,
-  RES_LINENUMBER,
   RES_PARATR_LINESPACING,
   RES_PARATR_TABSTOP,
   RES_UL_SPACE,
@@ -94,6 +90,8 @@ export interface SwTextShellTarget extends Pick<
   | "GetScalingOfSelectedText"
   | "SetCurNumRule"
   | "DelNumRules"
+  | "GetLayout"
+  | "GetTableSel"
   | "SelectionHasNumber"
   | "SelectionHasBullet"
   | "SearchNumRule"
@@ -109,13 +107,18 @@ export interface SwTextShellTarget extends Pick<
   readonly CaptureCursorState: () => SwUndoCursorState;
   readonly GetActiveParagraph: () => SwTextNode;
   readonly GetCursor: () => import("../../core/crsr/pam").SwPaM;
+  readonly GetView: () => import("../uiview/view").SwView;
   readonly GetViewOptions: () => import("../../../inc/viewopt").SwViewOption;
   readonly IsTableMode: () => boolean;
   readonly GetDefaultFontFamily: () => string;
   readonly GetDefaultFontSizePt: () => number;
+  readonly GetSelectedFlyFrame: () =>
+    import("../../core/layout/atrfrm").SwFlyFrameFormat | undefined;
+  readonly GetPhyPageNum: () => number;
   readonly GetDoc: () => import("../../core/doc/doc").SwDoc;
   readonly GetLineNumberInfo: () => SwLineNumberInfo;
   readonly GetDocShell: () => Readonly<{
+    GetContentGeneration(): number;
     GetUndoManager(): Readonly<{
       BreakUndoGrouping(): void;
       GetRedoActionCount(): number;
@@ -678,49 +681,10 @@ export class SwTextShell extends SwBaseShell {
   /** Reads paragraph-dialog values from the active pooled items. @returns Primitive current paragraph format. */
   public GetParagraphFormat(): WriterParagraphFormatValue {
     const paragraph = this.target.GetActiveParagraph();
-    const spacing = paragraph.GetAttr(RES_UL_SPACE) as SvxULSpaceItem;
-    const lineSpacing = paragraph.GetAttr(RES_PARATR_LINESPACING) as SvxLineSpacingItem;
-    const tabStops = paragraph.GetAttr(RES_PARATR_TABSTOP) as SvxTabStopItem;
-    const paragraphBreak = (paragraph.GetAttr(RES_BREAK) as SfxInt16Item).GetValue();
-    const firstLine = paragraph.GetAttr(RES_MARGIN_FIRSTLINE) as SvxFirstLineIndentItem;
-    const pageDesc = paragraph.GetAttr(RES_PAGEDESC) as SwFormatPageDesc;
-    return {
-      upperPt: spacing.GetUpper() / 20,
-      lowerPt: spacing.GetLower() / 20,
-      contextual: spacing.GetContext(),
-      lineMode: projectWriterLineSpacing(lineSpacing).mode,
-      lineValue: projectWriterLineSpacing(lineSpacing).value,
-      tabStopsPt: Array.from(
-        { length: tabStops.Count() },
-        /** Reads one original const tab. @param unused - Empty array slot. @param index - Native index. @returns Borrowed tab. */ (
-          unused,
-          index,
-        ) => {
-          void unused;
-          return tabStops.At(index);
-        },
-      )
-        .filter(
-          /** Keeps authored stops. @param stop - Candidate tab. @returns Whether explicit. */ (
-            stop,
-          ) => stop.GetAdjustment() !== SvxTabAdjust.Default,
-        )
-        .map(
-          /** Converts to points. @param stop - Explicit tab. @returns Point position. */ (stop) =>
-            stop.GetTabPos() / 20,
-        ),
-      keepWithNext: (paragraph.GetAttr(RES_KEEP) as SfxBoolItem).GetValue(),
-      keepTogether: !(paragraph.GetAttr(RES_PARATR_SPLIT) as SfxBoolItem).GetValue(),
-      orphans: (paragraph.GetAttr(RES_PARATR_ORPHANS) as SfxInt16Item).GetValue(),
-      widows: (paragraph.GetAttr(RES_PARATR_WIDOWS) as SfxInt16Item).GetValue(),
-      breakBefore: paragraphBreak === 4 || paragraphBreak === 6 ? "page" : "auto",
-      breakAfter: paragraphBreak === 5 || paragraphBreak === 6 ? "page" : "auto",
-      firstLineIndentPt: firstLine.ResolveTextFirstLineOffset() / 20,
-      autoTextIndent: firstLine.IsAutoFirst(),
-      pageStyleName: pageDesc.GetPageDescName(),
-      pageNumber: pageDesc.GetNumOffset() ?? "auto",
-      countLineNumbers: (paragraph.GetAttr(RES_LINENUMBER) as SwFormatLineNumber).IsCount(),
-    };
+    return readWriterParagraphFormat(
+      /** Borrows effective edit attributes. @param which - Native item identity. @returns Effective item. */
+      (which) => paragraph.GetAttr(which),
+    );
   }
 
   /** Lists page descriptors for the paragraph Text Flow control. @returns Existing document page-style names. */
@@ -812,6 +776,42 @@ export class SwTextShell extends SwBaseShell {
     const action = new SfxListUndoAction<SwUndoRedoContext>("Paragraph Formatting");
     for (const child of actions) action.AddAction(child);
     return this.target.ApplyAction(action);
+  }
+
+  /** Moves formatted attributes from the active selection to a style that has automatic update enabled. @param output - Accepted native paragraph items. @returns Whether a style changed. */
+  public AutoUpdatePara(output: SfxItemSet): boolean {
+    const doc = this.target.GetDoc();
+    const paragraphs = getParagraphAttributeNodes(doc, this.target.GetCursor());
+    const style = paragraphs[0]?.GetTextFormatColl();
+    if (!style?.IsAutoUpdateOnDirectFormat()) return false;
+    const native = new SfxItemSet(doc.GetAttrPool(), style.GetAttrSet().GetRanges());
+    try {
+      native.PutSet(output);
+      if (!native.Count()) return false;
+      const cursor = this.target.CaptureCursorState();
+      for (const item of native.entries()) {
+        const which = item.Which();
+        if (
+          !this.GetUniformParagraphItem(
+            /** Checks the selection's original uniform attribute before resetting it. @param node - Selected paragraph. @returns Item. */
+            (node) => node.GetAttr(which),
+          )
+        )
+          continue;
+        for (const node of paragraphs) {
+          const direct = node.GetpSwAttrSet()?.GetItemIfSet(which, false);
+          if (direct)
+            this.target.ApplyAction(
+              new SwUndoParagraphItem(node, direct, undefined, cursor, cursor),
+            );
+        }
+      }
+      doc.ChgFormat(style, native);
+      doc.GetDocumentStateManager().SetModified();
+      return true;
+    } finally {
+      native.Dispose();
+    }
   }
 
   /** Applies all non-no-op per-paragraph font actions as one Writer history entry. @param ranges - Selected ranges. @param createAction - Per-range action factory. @returns Whether content changed. */

@@ -596,14 +596,18 @@ export class SwNodes {
       node.DisposeModify();
     }
   }
-  /** Moves a complete fly section out of the live document for undo. @param section - Actual fly section. @returns Owned detached section. */
-  public DetachFlySection(section: SwStartNode): readonly SwNode[] {
+  /** Moves a complete fly section out of the live document for undo. @param section - Actual fly section. @param target - Surviving anchor text when available. @param offset - Anchor offset for corrected positions. @returns Owned detached section. */
+  public DetachFlySection(
+    section: SwStartNode,
+    target?: SwTextNode,
+    offset = 0,
+  ): readonly SwNode[] {
     if (
       section.GetNodes() !== this ||
       section.GetStartNodeType() !== SwStartNodeType.SwFlyStartNode
     )
       throw new Error("Writer fly history requires a fly section.");
-    return this.DetachSection(section);
+    return this.DetachSection(section, target, offset);
   }
 
   /** Moves a complete table section into Writer undo storage while correcting live text positions. @param section - Connected table node. @param target - Legal caret outside the table. @returns Detached native nodes. */
@@ -616,15 +620,15 @@ export class SwNodes {
     return this.DetachSection(section, target);
   }
 
-  /** Removes the layout owners and detaches the complete logical section for undo. @param section - Connected section start. @param target - Optional corrected content position. @returns Detached native nodes. */
-  private DetachSection(section: SwStartNode, target?: SwTextNode): readonly SwNode[] {
+  /** Removes the layout owners and detaches the complete logical section for undo. @param section - Connected section start. @param target - Optional corrected content position. @param offset - Correction offset in the surviving node. @returns Detached native nodes. */
+  private DetachSection(section: SwStartNode, target?: SwTextNode, offset = 0): readonly SwNode[] {
     const start = section.GetIndex();
     const end = section.EndOfSectionNode().GetIndex();
     const detached = this.nodeArray.slice(start, end + 1);
     for (const node of detached) {
       if (node instanceof SwTableNode) destroyTableFrames(node.GetTable());
       if (node instanceof SwTextNode) {
-        if (target) node.CollapseContentIndicesTo(target, 0);
+        if (target) node.CollapseContentIndicesTo(target, offset);
         this.m_aOutlineNodes.erase(node);
       }
       if (node instanceof SwContentNode) node.DelFrames();

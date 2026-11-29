@@ -18,9 +18,12 @@
       "divergenceClass": "B",
       "evidence": [
         "apps/office/src/sw/browser/presentation/writer-cursor-reveal.ts#queueWriterCursorReveal",
-        "apps/office/src/sw/browser/presentation/WriterNavigator.test.tsx"
+        "apps/office/src/sw/browser/presentation/WriterNavigator.test.tsx",
+        "apps/office/src/sw/browser/presentation/writer-cursor-reveal.ts#findWriterFlyElement",
+        "apps/office/e2e/writer-navigator.spec.ts#selects and traverses actual inline images",
+        "vendor/libreoffice-reference/sw/source/core/frmedt/feshview.cxx#SwFEShell::GetBestObject"
       ],
-      "justification": "Reveals the projected Writer model position after Navigator and Find commands. Uses the browser paint callback and the actual editable DOM scroll surface.",
+      "justification": "Reveals the projected Writer model position after Navigator and Find commands. Uses the browser paint callback and the actual editable DOM scroll surface. Reveals the existing physical browser paint owner on object selection.",
       "knownViolations": [],
       "localSymbols": [
         "queueWriterCursorReveal",

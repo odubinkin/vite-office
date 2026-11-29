@@ -168,6 +168,14 @@
         {
           "path": "apps/office/src/sw/source/filter/ww8/docxexport.numbered-list.test.ts",
           "marker": "@fileoverview"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/docnode/ndtbl.ts",
+          "marker": "HasSwTableAnyProtection"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/uiview/view-navigation.test.ts",
+          "marker": "projects native table protection and unprotects the named table with undo"
         }
       ],
       "upstream": [
@@ -266,6 +274,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/docnode/ndtbl.cxx",
           "marker": "SwDoc::MergeTable"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/docnode/ndtbl.cxx",
+          "marker": "SwDoc::HasTableAnyProtection"
         }
       ]
     },
@@ -313,7 +325,8 @@
       "S3HW1E HTML69 retains the existing document InsertRow/InsertCol optional arguments and true/true/count1 wrapper defaults through a shared type-only SwInsertRowsColsArgs declaration at the existing ndtbl argument-contract boundary. Native operations, history and notification bodies are unchanged; this frees source-owner space for actual mail-merge state without moving private fields or inventing a new state provider.",
       "Applies the same-row new-model branch, repositions the registered cursor before deletion and publishes modified state.",
       "Delegates physical compound rectangles to the original new-table selection, preparation and deletion mechanisms.",
-      "TextToTable moves complete nested table sections into their final Writer cells while retaining every inner node and section identity."
+      "TextToTable moves complete nested table sections into their final Writer cells while retaining every inner node and section identity.",
+      "Preserves reverse sorted-box status and table or selection unprotect through native attribute history."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/core/docnode/ndtbl.cxx",

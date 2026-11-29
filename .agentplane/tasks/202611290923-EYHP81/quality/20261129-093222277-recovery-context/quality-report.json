@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "task_id": "202611290923-EYHP81",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-11-29T09:32:22.277Z",
+  "verdict": "pass",
+  "summary": "The native Character Styles request and browser panel are connected within the approved text-formatting scope.",
+  "evaluated_sha": "05c0c7fbeaeba3505d23aa2b377bb797b45e1cce",
+  "blueprint_digest": "021bfa29b4aededbd9d50ea734ddee6695a905a9ae2b437745e0e8775da052e6",
+  "findings": [
+    "Verified original current style lookup, range and caret selection, named ODT persistence, and browser default-style undo.",
+    "The original modifier reset and same-range history behaviors are retained and recorded as WRITER-805 and WRITER-806."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202611290923-EYHP81/README.md",
+    "apps/office/src/sw/source/uibase/app/docst.test.ts",
+    "apps/office/e2e/writer-sidebar-deck.spec.ts",
+    "docs/program/writer-upstream-suspected-issues.md"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "No compiled upstream differential. List-label formatting and format redline semantics remain outside the represented branch."
+  ]
+}

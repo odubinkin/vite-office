@@ -30,7 +30,12 @@ import type { XMLStyle, XMLTextCursor } from "../../../../xmloff/inc/txtimp";
 import { XMLTextMasterPageContext } from "./xmlpageheaderfooter";
 import type { SwXTextCursor } from "../../core/unocore/unoobj";
 import { SvXMLGraphicHelper } from "../../../../xmloff/source/core/xmlgrhlp";
-import { importGraphicFrame, importTextFrame, endTextFrame } from "./xmltextframe";
+import {
+  importGraphicFrame,
+  importNamedFrameStyle,
+  importTextFrame,
+  endTextFrame,
+} from "./xmltextframe";
 import { UnoGraphic } from "../../../../vcl/source/graphic/UnoGraphic";
 import { FillUnoNumRule } from "../../../../xmloff/source/style/xmlnumi";
 import { Reference, UNO_QUERY } from "../../../../cppu/inc/com/sun/star/uno/Reference";
@@ -65,7 +70,12 @@ import {
   type XMLFontStylesImportTarget,
   type OdfFontFaceMetadata,
 } from "../../../../xmloff/source/style/XMLFontStylesContext";
-import { XMLStylesContext, type OdfPageLayout } from "../../../../xmloff/source/style/xmlstyle";
+import {
+  applyStyleHidden,
+  importStyleHidden,
+  XMLStylesContext,
+  type OdfPageLayout,
+} from "../../../../xmloff/source/style/xmlstyle";
 import type {
   XMLSectionImport,
   XMLSectionImportProperties,
@@ -288,22 +298,60 @@ export class SwXMLImport
 
   private readonly textFrameStyles = new Map<
     string,
-    { style: XMLTextFrameStyle; parent: string | undefined }
+    {
+      style: XMLTextFrameStyle;
+      parent: string | undefined;
+      displayName: string | undefined;
+      hidden: boolean;
+    }
   >();
+  private readonly namedFrameFormats = new Map<string, SwFrameFormat>();
 
-  /** Registers the native graphic style values referenced by a text frame. @param name - ODF style name. @param style - Native frame values. @param parent - Optional inherited style. @returns Nothing. */
-  public registerTextFrameStyle(name: string, style: XMLTextFrameStyle, parent?: string): void {
-    this.textFrameStyles.set(name, { style, parent });
+  /** Registers the native graphic style values referenced by a text frame. @param name - ODF style name. @param style - Native frame values. @param parent - Optional inherited style. @param displayName - Display name of a named style. @param hidden - Original style flag. @returns Nothing. */
+  public registerTextFrameStyle(
+    name: string,
+    style: XMLTextFrameStyle,
+    parent?: string,
+    displayName?: string,
+    hidden = false,
+  ): void {
+    this.textFrameStyles.set(name, { style, parent, displayName, hidden });
+  }
+
+  /** Resolves the ordinary frame style chain before its automatic fly clients are imported. @param name - ODF style name. @param visited - Current ancestry guard. @returns Imported ordinary format. */
+  private getNamedFrameFormat(
+    name: string,
+    visited = new Set<string>(),
+  ): SwFrameFormat | undefined {
+    const cached = this.namedFrameFormats.get(name);
+    if (cached) return cached;
+    const entry = this.textFrameStyles.get(name);
+    if (entry?.displayName === undefined || visited.has(name)) return undefined;
+    visited.add(name);
+    const doc = this.document;
+    const parent =
+      (entry.parent && this.getNamedFrameFormat(entry.parent, visited)) || doc.GetDfltFrameFormat();
+    const format = importNamedFrameStyle(
+      doc,
+      entry.displayName,
+      parent,
+      entry.style,
+      this.resolveFrameBitmap(entry.style),
+    );
+    format.SetHidden(entry.hidden);
+    this.namedFrameFormats.set(name, format);
+    return format;
   }
 
   /** Enters the native Writer frame anchored at the current paragraph cursor. @param value - Original frame attributes. @returns Native frame text cursor. */
   public beginTextFrame(value: XMLTextFrameAttributes): XMLTextCursor {
-    const style = this.getTextFrameStyle(value.styleName);
+    const { style, parent } = this.getTextFrameStyle(value.styleName);
     return importTextFrame(
       this.GetTextImport().GetCursor() as SwXTextCursor,
       value,
       style,
       this.resolveFrameBitmap(style),
+      parent,
     );
   }
 
@@ -311,26 +359,35 @@ export class SwXMLImport
   public insertGraphicFrame(value: XMLTextFrameAttributes, source: XMLGraphicSource): boolean {
     const graphic = this.loadGraphic(source);
     if (!graphic) return false;
-    const style = this.getTextFrameStyle(value.styleName);
+    const { style, parent } = this.getTextFrameStyle(value.styleName);
     importGraphicFrame(
       this.GetTextImport().GetCursor() as SwXTextCursor,
       value,
       style,
       graphic,
       this.resolveFrameBitmap(style),
+      parent,
     );
     return true;
   }
 
-  /** Resolves the inherited graphic style chain in native order. @param styleName - Source style name. @returns Effective graphic properties. */
-  private getTextFrameStyle(styleName: string): XMLTextFrameStyle {
+  /** Resolves the inherited graphic style chain in native order. @param styleName - Source style name. @returns Direct graphic properties and the original named format. */
+  private getTextFrameStyle(styleName: string): {
+    style: XMLTextFrameStyle;
+    parent: SwFrameFormat | undefined;
+  } {
     const chain: XMLTextFrameStyle[] = [];
     const visited = new Set<string>();
+    let parent: SwFrameFormat | undefined;
     let name: string | undefined = styleName;
     while (name !== undefined && !visited.has(name)) {
       visited.add(name);
       const entry = this.textFrameStyles.get(name);
       if (!entry) break;
+      if (entry.displayName !== undefined) {
+        parent = this.getNamedFrameFormat(name);
+        break;
+      }
       chain.unshift(entry.style);
       name = entry.parent;
     }
@@ -346,7 +403,10 @@ export class SwXMLImport
     );
     const bitmapGeometry: OdfBitmapGeometry = {};
     for (const entry of chain) Object.assign(bitmapGeometry, entry.bitmapGeometry);
-    return Object.keys(bitmapGeometry).length ? { ...style, bitmapGeometry } : style;
+    return {
+      style: Object.keys(bitmapGeometry).length ? { ...style, bitmapGeometry } : style,
+      parent,
+    };
   }
 
   /** Closes the original Writer text frame content section. @param cursor - Active frame text cursor. @returns Nothing. */
@@ -749,6 +809,11 @@ export class SwXMLImport
     }
   }
 
+  /** Resolves authored table master-page aliases before the builtin style lookup. @param name - Source style reference. @returns Native descriptor name if found. */
+  protected override resolveTablePageStyle(name: string): string | undefined {
+    return this.resolvePageStyleReference(name) ?? super.resolveTablePageStyle(name);
+  }
+
   /** Resolves an ODF master name to an existing page style. @param name - Original name. @returns Native name, empty clear marker or no style. */
   private resolvePageStyleReference(name: string): string | undefined {
     if (!name) return "";
@@ -770,6 +835,7 @@ export class SwXMLImport
       pageLayoutName: attributes.get(XMLToken.STYLE_PAGE_LAYOUT_NAME) ?? "",
     });
     const page = this.document.FindPageDesc(name) ?? this.document.MakePageDesc(name);
+    page.SetHidden(importStyleHidden(attributes));
     return new XMLTextMasterPageContext(
       page,
       this.GetTextImport(),
@@ -827,6 +893,7 @@ export class SwXMLImport
         const value = new Any([rules], ["Reference", indexReplaceType]);
         try {
           style.setPropertyValue(xmlTextString("NumberingRules"), value);
+          if (rule.hidden !== undefined) applyStyleHidden(style, rule.hidden);
         } finally {
           value.dispose();
         }
@@ -855,6 +922,7 @@ export class SwXMLImport
   /** Finalizes declared styles before the first text attachment. @returns Nothing. */
   private finishStyleDefinitions(): void {
     if (this.styleDefinitionsApplied) return;
+    for (const name of this.textFrameStyles.keys()) this.getNamedFrameFormat(name);
     const defaults = this.model.createTextDefaults();
     applyParagraphTextDefaults(defaults, this.defaultParagraphStyle);
     const hyphenation = this.defaultParagraphStyle?.paragraphProperties?.hyphenation;

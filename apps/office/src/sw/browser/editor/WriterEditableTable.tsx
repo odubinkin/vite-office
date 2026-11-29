@@ -7,6 +7,7 @@ import { VertOrientation } from "../../../offapi/com/sun/star/text/VertOrientati
 import { SwRowFrame, SwCellFrame } from "../../source/core/layout/tabfrm";
 
 import type { SwTable } from "../../source/core/table/swtable";
+import { isInProtectedTable } from "../../source/core/crsr/trvltbl";
 import { SwTableNode } from "../../source/core/docnode/node";
 import { SwTabFrame, type SwTablePrintArea } from "../../source/core/layout/tabfrm";
 import type { WriterParagraphProjection } from "../presentation/writer-view-projection";
@@ -17,35 +18,16 @@ import { Style } from "../../../svx/source/dialog/framelink";
 import { SwTabFramePainter } from "../../source/core/layout/paintfrm";
 
 import type { SvxBrushItem } from "../../../editeng/source/items/frmitems.brush";
-import { SvxFrameDirection } from "../../../editeng/inc/frmdir";
 import { RES_BACKGROUND } from "../../inc/hintids";
 import { writerColorValue } from "../../source/core/attr/swatrset";
 import type { SwFrameFormat } from "../../source/core/layout/atrfrm";
+
+import { browserFrameWritingMode } from "./frame-decoration";
 
 /** Projects an authored frame brush at the browser paint boundary. @param format - Native frame owner. @returns Browser color or absent. */
 function browserFrameBackground(format: SwFrameFormat): string | undefined {
   const brush = format.GetAttrSet().GetItemIfSet(RES_BACKGROUND, false) as SvxBrushItem | undefined;
   return brush === undefined ? undefined : writerColorValue(brush.GetColor(), "transparent");
-}
-
-/** Maps the source frame axes to CSS without overriding inherited direction. @param format - Native frame owner. @returns Browser writing direction. */
-function browserFrameWritingMode(format: SwFrameFormat): React.CSSProperties {
-  switch (format.GetFrameDir().GetValue()) {
-    case SvxFrameDirection.Horizontal_LR_TB:
-      return { direction: "ltr", writingMode: "horizontal-tb" };
-    case SvxFrameDirection.Horizontal_RL_TB:
-      return { direction: "rtl", writingMode: "horizontal-tb" };
-    case SvxFrameDirection.Vertical_RL_TB:
-      return { direction: "ltr", writingMode: "vertical-rl" };
-    case SvxFrameDirection.Vertical_LR_TB:
-      return { direction: "ltr", writingMode: "vertical-lr" };
-    case SvxFrameDirection.Vertical_LR_BT:
-      return { direction: "ltr", writingMode: "sideways-lr" };
-    case SvxFrameDirection.Vertical_RL_TB90:
-      return { direction: "ltr", writingMode: "sideways-rl" };
-    default:
-      return {};
-  }
 }
 
 /** Projects the four independent native edges and distances directly. @param item - Actual box item. @param fixedGuide - Use isolated fixed-row guides. @returns Browser geometry. */
@@ -97,7 +79,7 @@ export type RenderAnchoredFrames = (nodeIndex: number, availableWidth: number) =
   retainElement?: (element: HTMLTableElement | null) => void;
   paragraphs: ReadonlyMap<number, WriterParagraphProjection>;
   activeParagraphId?: string;
-  retainParagraphElement?: (id: string, element: HTMLParagraphElement | null) => void;
+  retainParagraphElement?: (id: string, element: HTMLElement | null) => void;
   renderAnchoredFrames?: RenderAnchoredFrames | undefined;
 }>): React.JSX.Element {
   const nativeTable = nativeFrame ?? new SwTabFrame(table);
@@ -300,10 +282,12 @@ export type RenderAnchoredFrames = (nodeIndex: number, availableWidth: number) =
                                 cellPosition={{ rowIndex, cellIndex, paragraphIndex: index }}
                                 index={index}
                                 isActive={activeParagraphId === projection.id}
+                                inlineFrameWidth={cellPrintWidth}
                                 key={projection.id}
                                 listMarker={projection.listMarker}
                                 paragraph={projection}
                                 readOnly={readOnly}
+                                protectedContent={isInProtectedTable(paragraph)}
                                 retainElement={
                                   /** Registers visible paragraphs;measurement uses the same render without a live selection surface. @param id - Stable display ID. @param element - Paragraph mount or cleanup. @returns Nothing. */ (
                                     id,

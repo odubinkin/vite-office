@@ -206,6 +206,7 @@ export interface XMLTextExportSource {
   readonly commonCharacterStyleNames?: readonly string[];
   paragraphs(): Iterable<XMLTextParagraphSource>;
   blocks?(): Iterable<XMLTextExportBlock>;
+  pageFrames?(): Iterable<XMLTextFrameExportSource>;
   sections?(): Iterable<Iterable<XMLTextExportBlock>>;
   readonly redlineStyles?: readonly XMLRedlineStyleSource[];
 }
@@ -440,6 +441,7 @@ export class XMLTextParagraphExport {
             isCancelled,
             source.sections?.(),
             source.exportNumberStyle?.bind(source),
+            source.pageFrames?.(),
           );
     return {
       automaticStyles: [

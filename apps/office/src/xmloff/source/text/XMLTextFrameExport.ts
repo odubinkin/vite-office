@@ -1,4 +1,5 @@
 /** @fileoverview Native Writer text-frame element and graphic style export from txtparae.cxx. */
+import { exportStyleHidden } from "../style/styleexp";
 import { exportBitmapFillProperties, exportFillProperties } from "../draw/fill-properties";
 import { Converter } from "../../../sax/source/tools/converter";
 import { FillStyle } from "../../../offapi/com/sun/star/drawing/FillStyle";
@@ -10,6 +11,7 @@ import { HoriOrientation } from "../../../offapi/com/sun/star/text/HoriOrientati
 import { VertOrientation } from "../../../offapi/com/sun/star/text/VertOrientation";
 import type { XMLTextExportBlock } from "../table/XMLTableExport";
 import { escapeXml, exportOdfLength } from "./txtparae";
+import { XMLShadowPropHdl } from "../style/shadwhdl";
 import { exportWritingDirection } from "../style/prhdlfac";
 import { exportTextConstant } from "./txtprhdl";
 import type { XMLTextFrameAttributes, XMLTextFrameStyle } from "./XMLTextFrameContext";
@@ -21,6 +23,7 @@ export interface XMLTextFrameExportSource extends Omit<XMLTextFrameAttributes, "
   readonly backgroundImage?: OdfBackgroundImageExport;
   readonly graphic?: { readonly href: string; readonly mediaType: string };
   readonly content: readonly XMLTextExportBlock[];
+  readonly frames?: readonly XMLTextFrameExportSource[];
 }
 
 /** Formats one optional XML attribute after lexical conversion. @param name - Qualified name. @param value - Converted value. @returns Attribute text. */
@@ -38,9 +41,24 @@ function percent(value: number | undefined): string | undefined {
   return value === undefined || value === 0 ? undefined : value === 255 ? "scale" : `${value}%`;
 }
 
-/** Emits the consumed native graphic style properties. @param frame - Original properties. @param styleName - Automatic style name. @returns ODF automatic style. */
-export function exportTextFrameStyle(frame: XMLTextFrameExportSource, styleName: string): string {
+/** Emits the consumed native graphic style properties. @param frame - Original properties. @param styleName - Encoded style name. @param displayName - Optional named style display label. @param hidden - Named style visibility. @returns ODF graphic style. */
+export function exportTextFrameStyle(
+  frame: XMLTextFrameExportSource,
+  styleName: string,
+  displayName?: string,
+  hidden = false,
+): string {
   const { style } = frame;
+  const protection = style.protection;
+  const protectedValues = protection
+    ? [
+        protection.content && "content",
+        protection.size && "size",
+        protection.position && "position",
+      ]
+        .filter(Boolean)
+        .join(" ") || "none"
+    : undefined;
   let values =
     attribute(
       "style:horizontal-pos",
@@ -56,6 +74,11 @@ export function exportTextFrameStyle(frame: XMLTextFrameExportSource, styleName:
       exportTextConstant("verticalRelation", style.verticalRelation),
     ) +
     attribute("style:wrap", exportTextConstant("wrap", style.wrap)) +
+    attribute("style:print-content", style.print?.toString()) +
+    attribute(
+      "draw:textarea-vertical-align",
+      exportTextConstant("textVerticalAdjust", style.contentAlignment),
+    ) +
     attribute(
       "style:run-through",
       style.opaque === undefined ? undefined : style.opaque ? "foreground" : "background",
@@ -86,10 +109,28 @@ export function exportTextFrameStyle(frame: XMLTextFrameExportSource, styleName:
         ? exportTextConstant("verticalRelation", style.relativeHeightRelation)
         : undefined,
     ) +
+    attribute("style:protect", protectedValues) +
+    attribute(
+      "style:shadow",
+      style.shadow === undefined ? undefined : new XMLShadowPropHdl().exportXML(style.shadow),
+    ) +
     length("fo:margin-left", style.marginLeft) +
     length("fo:margin-right", style.marginRight) +
     length("fo:margin-top", style.marginTop) +
     length("fo:margin-bottom", style.marginBottom);
+  if (displayName !== undefined) {
+    const size = style.frameSize;
+    values +=
+      attribute("text:anchor-type", style.anchor) +
+      length("svg:x", style.horizontal === HoriOrientation.NONE ? style.x : undefined) +
+      length("svg:y", style.vertical === VertOrientation.NONE ? style.y : undefined) +
+      length("svg:width", size?.width) +
+      length("svg:height", size?.height) +
+      length("fo:min-width", size?.minimumWidth) +
+      length("fo:min-height", size?.minimumHeight) +
+      attribute("style:rel-width", percent(size?.relativeWidth)) +
+      attribute("style:rel-height", percent(size?.relativeHeight));
+  }
   for (const fill of exportFillProperties(style)) values += ` ${fill}`;
   for (const fill of exportBitmapFillProperties(style)) values += ` ${fill}`;
   if (style.fillStyle === FillStyle.SOLID && style.fillColor !== undefined) {
@@ -112,7 +153,11 @@ export function exportTextFrameStyle(frame: XMLTextFrameExportSource, styleName:
   const properties = frame.backgroundImage
     ? `<style:graphic-properties${values}>${exportBackgroundImage(frame.backgroundImage)}</style:graphic-properties>`
     : `<style:graphic-properties${values}/>`;
-  return `<style:style style:name="${styleName}" style:family="graphic"${parent}>${properties}</style:style>`;
+  const display = attribute(
+    "style:display-name",
+    displayName !== styleName ? displayName : undefined,
+  );
+  return `<style:style style:name="${escapeXml(styleName)}" style:family="graphic"${parent}${display}${exportStyleHidden(hidden)}>${properties}</style:style>`;
 }
 
 /** Emits the original text frame and text box with already-exported native text and tables. @param frame - Actual frame properties. @param styleName - Automatic style name. @param content - Ordered text-box XML. @returns ODF frame element. */
@@ -124,6 +169,10 @@ export function exportTextFrameElement(
   const values =
     attribute("draw:name", frame.name || undefined) +
     attribute("text:anchor-type", frame.anchor) +
+    attribute(
+      "text:anchor-page-number",
+      frame.anchor === "page" && frame.pageNumber ? String(frame.pageNumber) : undefined,
+    ) +
     length("svg:x", frame.style.horizontal === HoriOrientation.NONE ? frame.x : undefined) +
     length("svg:y", frame.style.vertical === VertOrientation.NONE ? frame.y : undefined) +
     length("svg:width", frame.width) +

@@ -17,7 +17,10 @@
       "Exposes Hyperlinks and Comments in the retained content tree and routes their contextual actions to Writer slots and annotation management.",
       "Restores the native root and projects display-sorted outlines as sibling rows while preserving their original identities.",
       "Selects the native category corresponding to the Navigate By chooser.",
-      "Connects native table selection, properties, inline rename and deletion in the Navigator tree."
+      "Connects native table selection, properties, inline rename and deletion in the Navigator tree.",
+      "Connects Navigator to named-table unprotect through the original content tree.",
+      "Projects the original frame and image Navigator categories.",
+      "Connects row rename, deletion and category deletion to the Navigator content tree."
     ],
     "evidence": {
       "local": [
@@ -68,6 +71,30 @@
         {
           "path": "apps/office/e2e/writer-navigator.spec.ts",
           "marker": "selects, edits, renames and deletes a table"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterNavigator.tsx",
+          "marker": "unprotectTable"
+        },
+        {
+          "path": "apps/office/e2e/writer-native-table-selection.spec.ts",
+          "marker": "protects selected cells and unprotects the table from Navigator"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterNavigator.tsx",
+          "marker": "SwNavigationElement.Graphic"
+        },
+        {
+          "path": "apps/office/e2e/writer-navigator.spec.ts",
+          "marker": "selects and traverses actual inline images"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterNavigator.tsx",
+          "marker": "DeleteFlyContent"
+        },
+        {
+          "path": "apps/office/e2e/writer-navigator.spec.ts",
+          "marker": "traverses actual inline images, then renames and deletes them"
         }
       ],
       "upstream": [
@@ -102,6 +129,14 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/uibase/utlui/content.cxx",
           "marker": "SwContentTree::DeleteAllContentOfEntryContentType"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/utlui/content.cxx",
+          "marker": "HasTableAnyProtection"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/utlui/content.cxx",
+          "marker": "GetFlyFrameFormats"
         }
       ]
     },

@@ -3,6 +3,7 @@
  * coordination without owning browser workflows or presentation projections.
  */
 
+import { SfxStyleFamily, SfxStyleSearchBits } from "../../../../svl/inc/style-values";
 import { FieldUnit } from "../../../../tools/inc/fldunit";
 import { SwModule } from "../app/swmodule";
 import {
@@ -27,6 +28,7 @@ import {
 import { SwPostItMgr } from "../docvw/PostItMgr";
 import { SwEditWin } from "../docvw/edtwin";
 import { SwAnnotationShell } from "../shells/annotsh";
+import { SwFlyCommandShell } from "../shells/basesh";
 import { SwTableShell } from "../shells/tabsh";
 import { SwNavigationElement } from "../ribbar/workctrl";
 import { GetNavigationPage, type SwNavigationViewport } from "./viewmdi";
@@ -46,8 +48,13 @@ import {
   applySwParagraphULSpaceItem,
 } from "./viewtab";
 import type { SvxULSpaceItem } from "../../../../editeng/inc/ulspitem";
-import { RES_PAGEDESC } from "../../../inc/hintids";
-import type { SwFormatPageDesc } from "../../core/attr/fmtpdsc";
+import {
+  FindPageDescByName,
+  GetPageStyleDisplayName,
+  GetPageStyleNames,
+} from "../../core/doc/poolfmt-page";
+import type { SwPageDesc } from "../../core/layout/pagedesc";
+import { setPageDescriptor } from "../wrtsh/wrtsh1-page";
 import { getPageRegisterStyles, PageDescToItemSet } from "../utlui/uitool";
 import { SwContentTree } from "../utlui/content";
 import type { NavigatorConfiguration } from "../utlui/navicfg";
@@ -64,10 +71,22 @@ export class SwView {
   private readonly viewCommandShell: SwViewCommandShell;
   private readonly annotationShell: SwAnnotationShell;
   private readonly tableShell: SwTableShell;
+  private readonly frameShell: SwFlyCommandShell;
+  private readonly graphicShell: SwFlyCommandShell;
   private readonly viewOptions: SwViewOption;
   private readonly wrtShell: SwWrtShell;
   private readonly navigator: SwContentTree;
   private navigatorVisible = false;
+  private sidebarDeck = { styles: false, open: true };
+  private stylesFamily: SfxStyleFamily | undefined;
+  private readonly stylesFilters = new Map<SfxStyleFamily, ReadonlySet<SfxStyleSearchBits>>();
+  private stylesHierarchical = false;
+  private readonly stylesExpansion = new Map<
+    SfxStyleFamily,
+    Map<string, { root: boolean; open: boolean }>
+  >();
+  private stylesFocusRequest = 0;
+  private consumedStylesFocus = 0;
   private readonly search: SwViewSearch;
   private readonly postItMgr: SwPostItMgr;
   private readonly editWindow: SwEditWin;
@@ -131,6 +150,8 @@ export class SwView {
     );
     this.viewCommandShell = new SwViewCommandShell(this);
     this.tableShell = new SwTableShell(this.wrtShell);
+    this.frameShell = new SwFlyCommandShell(this.wrtShell, "frame", this.dialogController);
+    this.graphicShell = new SwFlyCommandShell(this.wrtShell, "graphic", this.dialogController);
     this.wrtShellSubscription = this.wrtShell.Subscribe(
       /** Converts typed Writer hints into dispatcher dependency invalidation. @param hint - Typed Writer hint. @returns Nothing. */ (
         hint,
@@ -155,7 +176,7 @@ export class SwView {
     if (this.frame !== undefined) throw new Error("SwView is already attached to an SfxViewFrame.");
     this.frame = frame;
   }
-  /** Selects the annotation shell or the represented native text/list/table stack. @returns Nothing. */
+  /** Selects the native annotation, fly or text/list/table dispatch shell. @returns Nothing. */
   public SelectShell(): void {
     if (this.frame === undefined || this.frame.GetActiveView() !== this) return;
     const selectionType = this.postItMgr.GetActiveField()
@@ -166,14 +187,22 @@ export class SwView {
     const dispatcher = this.frame.GetDispatcher(),
       annotation = this.annotationShell.GetShell(),
       table = this.tableShell.GetCommandShell(),
+      graphic = this.graphicShell.GetCommandShell(),
+      frame = this.frameShell.GetCommandShell(),
       list = this.wrtShell.GetListShell().GetCommandShell(),
       text = this.wrtShell.GetCommandShell();
     dispatcher.Pop(annotation);
+    dispatcher.Pop(graphic);
+    dispatcher.Pop(frame);
     dispatcher.Pop(table);
     dispatcher.Pop(text);
     dispatcher.Pop(list);
     if (selectionType === SelectionType.PostIt) {
       dispatcher.Push(annotation);
+      return;
+    }
+    if (selectionType === SelectionType.Frame || selectionType === SelectionType.Graphic) {
+      dispatcher.Push(selectionType === SelectionType.Frame ? frame : graphic);
       return;
     }
     if ((selectionType & SelectionType.NumberList) !== 0) dispatcher.Push(list);
@@ -248,6 +277,10 @@ export class SwView {
       }
       case SwNavigationElement.Table:
         return this.navigator.MoveContent("table", forward);
+      case SwNavigationElement.Frame:
+        return this.GetWrtShell().GotoObj("frame", forward);
+      case SwNavigationElement.Graphic:
+        return this.GetWrtShell().GotoObj("graphic", forward);
       case SwNavigationElement.Heading:
         return this.navigator.MoveContent("outline", forward);
       case SwNavigationElement.Bookmark:
@@ -398,6 +431,108 @@ export class SwView {
     return this.viewOptions.IsSidebarVisible();
   }
 
+  /** Returns the current sidebar deck independently of window visibility. @returns Selected deck state. */
+  public GetSidebarDeck(): Readonly<{ styles: boolean; open: boolean }> {
+    return this.sidebarDeck;
+  }
+
+  /** Stores the selected sidebar deck and whether the deck is expanded. @param state - Dock selection state. @returns Nothing. */
+  public readonly SetSidebarDeck =
+    /** Publishes a view-only change when the active deck changes. @param state - Selected deck. @returns Nothing. */
+    (state: { styles: boolean; open: boolean }): void => {
+      if (state.styles === this.sidebarDeck.styles && state.open === this.sidebarDeck.open) return;
+      this.sidebarDeck = state;
+      this.Invalidate("view");
+    };
+
+  /** Resolves the retained style family from the current view. @returns Family selected in the Styles deck. */
+  public GetStylesFamily(): SfxStyleFamily {
+    return (
+      this.stylesFamily ??
+      (this.wrtShell.GetSelectedFlyFrame() ? SfxStyleFamily.Frame : SfxStyleFamily.Para)
+    );
+  }
+
+  /** Tracks native style-family selection independently of document formatting. @param family - Selected family. @returns Nothing. */
+  public SetStylesFamily(family: SfxStyleFamily): void {
+    if (family === this.stylesFamily) return;
+    this.stylesFamily = family;
+    this.Invalidate("view");
+  }
+
+  /** Retains each StyleList filter selection across deck activation. @param family - Native style family. @returns Selected search flags, or absence before the first filter change. */
+  public GetStylesFilters(family: SfxStyleFamily): ReadonlySet<SfxStyleSearchBits> | undefined {
+    return this.stylesFilters.get(family);
+  }
+
+  /** Stores the current family selection when the filters popup closes. @param family - Native style family. @param filters - Selected search flags. @returns Nothing. */
+  public SetStylesFilters(family: SfxStyleFamily, filters: ReadonlySet<SfxStyleSearchBits>): void {
+    this.stylesFilters.set(family, filters);
+    const expansion = this.stylesExpansion.get(family);
+    if (this.stylesHierarchical && expansion) {
+      for (const [name, state] of expansion) if (state.root) expansion.delete(name);
+    }
+    this.Invalidate("view");
+  }
+
+  /** Reads the native Styles tree-mode toggle. @returns Whether to show the hierarchical list. */
+  public IsStylesHierarchical(): boolean {
+    return this.stylesHierarchical;
+  }
+
+  /** Switches the Styles deck between the flat list and the native derivation tree. @param enabled - Toggle value. @returns Nothing. */
+  public SetStylesHierarchical(enabled: boolean): void {
+    if (enabled === this.stylesHierarchical) return;
+    this.stylesHierarchical = enabled;
+    this.Invalidate("view");
+  }
+
+  /** Restores expansion for the current family, with root parents expanded on the first visit. @param family - Style family. @param name - Style row. @param root - Whether this row is a root. @returns Whether the row is open. */
+  public IsStyleTreeRowExpanded(family: SfxStyleFamily, name: string, root: boolean): boolean {
+    const state = this.stylesExpansion.get(family)?.get(name);
+    return state?.root === root ? state.open : root;
+  }
+
+  /** Retains the expanded or collapsed style row across deck and family switches. @param family - Style family. @param name - Style row. @param root - Whether this row is a root. @param open - Whether the row is open. @returns Nothing. */
+  public SetStyleTreeRowExpanded(
+    family: SfxStyleFamily,
+    name: string,
+    root: boolean,
+    open: boolean,
+  ): void {
+    const expansion =
+      this.stylesExpansion.get(family) ?? new Map<string, { root: boolean; open: boolean }>();
+    this.stylesExpansion.set(family, expansion);
+    expansion.set(name, { root, open });
+    this.Invalidate("view");
+  }
+
+  /** Opens the native Styles deck even when the sidebar is hidden or collapsed. @returns Nothing. */
+  public ShowStylesSidebar(): void {
+    if (this.viewOptions.IsReadonly()) return;
+    this.sidebarDeck = { styles: true, open: true };
+    this.stylesFocusRequest++;
+    if (!this.IsSidebarVisible()) this.ToggleSidebar();
+    else this.Invalidate("view");
+  }
+
+  /** Returns the latest request for the native style panel to acquire focus. @returns View-local request number. */
+  public GetStylesFocusRequest(): number {
+    return this.stylesFocusRequest;
+  }
+
+  /** Acquires the outstanding request once after the Styles panel has mounted. @param request - Observed view request. @returns Whether this request should focus the panel. */
+  public TakeStylesFocusRequest(request: number): boolean {
+    if (request !== this.stylesFocusRequest || request <= this.consumedStylesFocus) return false;
+    this.consumedStylesFocus = request;
+    return true;
+  }
+
+  /** Reports native DesignerDialog admission for the current view. @returns Whether Styles may open by command. */
+  public CanShowStylesSidebar(): boolean {
+    return !this.viewOptions.IsReadonly();
+  }
+
   /** Borrows the current view's native Navigator content model. @returns Navigator owner. */
   public GetNavigator(): SwContentTree {
     return this.navigator;
@@ -457,37 +592,57 @@ export class SwView {
   public ToggleVerticalRuler(): void {
     this.viewOptions.ToggleVerticalRuler();
   }
-  /** Opens the active Page Style and applies the accepted tab output in one action. @returns Whether the document changed. */
-  public async OpenPageDialog(): Promise<boolean> {
+  /** Edits the current physical or named page style and applies the accepted tab output as one action. @param namedStyle - Optional selected template. @returns Whether the document changed. */
+  public async OpenPageDialog(namedStyle?: SwPageDesc): Promise<boolean> {
     const document = this.docShell.GetDoc();
-    const node = this.wrtShell.GetActiveParagraph();
-    const point = this.wrtShell.GetCursor().GetPoint();
-    const assigned = node.GetAttr(RES_PAGEDESC) as SwFormatPageDesc;
-    const name =
-      this.layout.FindPageDescriptorAt(node, point.GetContentIndex()) ?? assigned.GetPageDescName();
-    const descriptor = document.FindPageDesc(name) ?? document.GetPageDesc();
+    const descriptor = namedStyle ?? this.wrtShell.GetCurPageDesc();
     const pageInput = PageDescToItemSet(descriptor);
     const result = await this.dialogController
       .RequestPageDialog(
-        WRITER_COMMAND_IDS.pageDialog,
+        namedStyle ? WRITER_COMMAND_IDS.editStyle : WRITER_COMMAND_IDS.pageDialog,
         descriptor.GetValue(),
         pageInput,
         document.GetDocumentSettingManager().get("HTML_MODE"),
         getPageRegisterStyles(document),
+        namedStyle && {
+          name: GetPageStyleDisplayName(descriptor),
+          followName: GetPageStyleDisplayName(descriptor.GetFollow()),
+          pageStyleNames: GetPageStyleNames(document),
+        },
       )
       .finally(
         /** Releases the dialog's native input snapshot on acceptance or cancellation. @returns Nothing. */
         () => pageInput.Dispose(),
       );
     try {
-      return (
-        result !== undefined &&
-        this.docShell.GetDoc() === document &&
-        this.wrtShell.SetPageDescriptor(
+      if (
+        !result ||
+        this.docShell.GetDoc() !== document ||
+        !document.ContainsPageDesc(descriptor) ||
+        this.wrtShell.GetViewOptions().IsReadonly()
+      )
+        return false;
+      const target =
+        namedStyle && result.followName !== undefined
+          ? FindPageDescByName(document, result.followName)
+          : undefined;
+      const follow =
+        typeof target === "number"
+          ? document.getIDocumentStylePoolAccess().GetPageDescFromPool(target)
+          : target;
+      if (result.followName !== undefined && follow === undefined) return false;
+      if (!follow)
+        return this.wrtShell.SetPageDescriptor(
           result.pageDescriptor,
           descriptor.GetName(),
           result.pageItems,
-        )
+        );
+      return setPageDescriptor(
+        this.wrtShell,
+        result.pageDescriptor,
+        descriptor.GetName(),
+        result.pageItems,
+        follow,
       );
     } finally {
       result?.pageItems?.Dispose();
@@ -496,6 +651,8 @@ export class SwView {
 
   /** Toggles sidebar visibility. @returns Nothing. */
   public ToggleSidebar(): void {
+    if (!this.IsSidebarVisible())
+      this.SetSidebarDeck({ styles: this.sidebarDeck.styles, open: true });
     this.viewOptions.ToggleSidebar();
   }
 

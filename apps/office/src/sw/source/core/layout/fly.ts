@@ -1,4 +1,6 @@
 /** @fileoverview Source-relative size calculation for native Writer fly frames. */
+import { SvxBoxItemLine } from "../../../../editeng/source/items/frmitems";
+import type { SwFlyFrameFormat } from "./atrfrm";
 import { RelOrientation } from "../../../../offapi/com/sun/star/text/RelOrientation";
 import { SwFormatFrameSize } from "../../../inc/fmtfsize";
 import type { WriterPageDescriptorValue } from "./pagedesc";
@@ -40,4 +42,26 @@ export function CalcFlyRelativeSize(
   else if (originalWidth !== 0 && heightPercent === SwFormatFrameSize.SYNCED)
     height = Math.trunc((height * width) / originalWidth);
   return { width, height };
+}
+
+/** Resolves the available table width inside a fly's original print borders. @param format - Fly containing the table. @param page - Physical page geometry. @returns Table print extent in twips. */
+export function CalcFlyTablePrintWidth(
+  format: SwFlyFrameFormat,
+  page: WriterPageDescriptorValue,
+): number {
+  const { width } = CalcFlyRelativeSize(
+    format.GetFrameSize(),
+    {
+      width: page.width - page.leftMargin - page.rightMargin,
+      height: page.height - page.topMargin - page.bottomMargin,
+    },
+    page,
+  );
+  const box = format.GetBox();
+  return Math.max(
+    0,
+    width -
+      box.CalcLineSpace(SvxBoxItemLine.LEFT, true) -
+      box.CalcLineSpace(SvxBoxItemLine.RIGHT, true),
+  );
 }

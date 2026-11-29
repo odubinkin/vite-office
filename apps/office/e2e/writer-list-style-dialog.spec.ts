@@ -173,4 +173,26 @@ test("Writer renames a custom list style and preserves the open Paragraph draft"
   );
   await parent.getByRole("button", { name: "Cancel", exact: true }).click();
   await expect(page.locator("[data-writer-list-marker]")).toHaveText("1.");
+  const editor = page.getByLabel("Writer document body", { exact: true });
+  await editor.press("F11");
+  const sidebar = page.getByRole("complementary", { name: "Writer styles sidebar" });
+  await sidebar.getByRole("button", { name: "List Styles", exact: true }).click();
+  const list = sidebar.getByRole("listbox", { name: "List Styles" });
+  await list.getByRole("option", { name: "No List", exact: true }).dblclick();
+  await expect(page.locator("[data-writer-list-marker]")).toHaveCount(0);
+  await list.getByRole("option", { name: "Renamed list", exact: true }).click();
+  await list.press("Shift+F10");
+  await page
+    .getByRole("menu", { name: "Style context menu" })
+    .getByRole("menuitem", { name: "Edit Style..." })
+    .click();
+  const standalone = page.getByRole("dialog", { name: "List Style: Renamed list", exact: true });
+  await standalone.getByRole("textbox", { name: "Name", exact: true }).fill("Sidebar name");
+  await standalone.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(list).toBeFocused();
+  await expect(list.getByRole("option", { name: "Sidebar name", exact: true })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  await expect(page.locator("[data-writer-list-marker]")).toHaveCount(0);
 });

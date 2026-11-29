@@ -1,11 +1,15 @@
 /** @fileoverview Verifies direct original native format subscriptions, actual cache invalidation and model lifetime without upstream runtime. */
+import { SfxItemSet } from "../../../svl/inc/itemset";
+import { RndStdIds } from "../../../svx/inc/swframetypes";
+import { aFrameFormatSetRange } from "../../source/core/bastyp/init";
+import { MakeFlySection } from "../../source/core/doc/doclay";
 import { expect, it, vi } from "vitest";
 import { createWriterDocumentSession } from "../composition/writer-module";
 import { WriterNativeFormatObserver } from "./writer-native-format-observer";
 import { SwFormatVertOrient } from "../../inc/fmtornt";
 import { SwFormatFrameSize, SwFrameSize } from "../../inc/fmtfsize";
 import { SvxFontHeightItem } from "../../../editeng/source/items/textitem";
-import { RES_CHRATR_FONTSIZE } from "../../inc/hintids";
+import { RES_CHRATR_FONTSIZE, RES_VERT_ORIENT } from "../../inc/hintids";
 import { SwPosition } from "../../source/core/crsr/pam";
 import { SwDoc } from "../../source/core/doc/doc";
 import {
@@ -209,6 +213,37 @@ it("native browser observer ignores intermediate moves while subscribing to exac
   } finally {
     observer.Close();
     vi.restoreAllMocks();
+    session.Close();
+  }
+});
+
+it("native frame style and fly notifications invalidate the browser snapshot without an edit-state signal", /** Verifies ordinary template and live frame subscriptions remain independent of modified state and are released on close. @returns Nothing. */ () => {
+  const session = createWriterDocumentSession();
+  const doc = session.docShell.GetDoc();
+  const shell = session.view.GetWrtShell();
+  const point = new SwPosition(shell.GetActiveParagraph());
+  const items = new SfxItemSet(doc.GetAttrPool(), aFrameFormatSetRange);
+  try {
+    const format = MakeFlySection(doc, RndStdIds.FLY_AT_PARA, point, items);
+    const style = required(format.DerivedFrom());
+    expect(shell.GotoFly(format)).toBe(true);
+    const before = session.viewStore.GetSnapshot();
+    expect(format.GetNotifier().HasListeners()).toBe(true);
+    expect(style.GetNotifier().HasListeners()).toBe(true);
+    const orientation = new SwFormatVertOrient(360, 2, 7);
+    style.SetFormatAttr(orientation);
+    const after = session.viewStore.GetSnapshot();
+    expect(after).not.toBe(before);
+    expect(after.modelRevision).toBe(before.modelRevision);
+    expect(format.GetAttrSet().Get(RES_VERT_ORIENT).equals(orientation)).toBe(true);
+    format.SetFormatAttr(new SwFormatVertOrient(540, 2, 7));
+    expect(session.viewStore.GetSnapshot()).not.toBe(after);
+    session.viewStore.Close();
+    expect(format.GetNotifier().HasListeners()).toBe(false);
+    expect(style.GetNotifier().HasListeners()).toBe(false);
+  } finally {
+    point.Dispose();
+    items.Dispose();
     session.Close();
   }
 });

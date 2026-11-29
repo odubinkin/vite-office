@@ -1,4 +1,5 @@
 /** @fileoverview Projects the live Writer graph to immutable browser presentation values. */
+import type { SwPageDescriptorLayout } from "../../source/core/layout/newfrm";
 import { projectWriterParagraphBorders } from "./writer-paragraph-border-projection";
 import { GetParagraphFrameDirection } from "../../source/core/doc/doclay";
 import { projectWriterFontPaint, type WriterFontPaint } from "../../source/core/txtnode/txatbase";
@@ -126,8 +127,8 @@ import type { SwNumberingTabSettings } from "../../source/core/text/txttab";
 import { getFontFamilyGeneric } from "../../../xmloff/source/style/fonthdl";
 import type { WriterParagraphComputedStyle } from "./writer-view-projection.types";
 import {
-  projectInlineGraphic,
-  type WriterInlineGraphicProjection,
+  projectInlineFly,
+  type WriterInlineFlyProjection,
 } from "./writer-inline-graphic-projection";
 export type { WriterParagraphComputedStyle } from "./writer-view-projection.types";
 export type { WriterInlineGraphicProjection } from "./writer-inline-graphic-projection";
@@ -187,8 +188,7 @@ export interface WriterTextLineProjection {
 }
 
 /** One immutable display portion; no filter or transfer record participates in rendering. */
-export interface WriterTextPortion {
-  readonly inlineGraphic?: WriterInlineGraphicProjection;
+export interface WriterTextPortion extends WriterInlineFlyProjection {
   readonly attributes: Readonly<
     WriterFontPaint & {
       bold: boolean;
@@ -239,10 +239,7 @@ export interface WriterPresentationProjection {
   readonly paragraphStyleNames: readonly string[];
   readonly paragraphStyleOptions: readonly WriterParagraphStyleOption[];
   readonly pageDescriptor: WriterPageDescriptorValue;
-  readonly pageDescriptors: readonly Readonly<{
-    followName: string;
-    value: WriterPageDescriptorValue;
-  }>[];
+  readonly pageDescriptors: SwPageDescriptorLayout["descriptors"];
   readonly paragraphSpacingSettings: Readonly<{
     paraSpaceMax: boolean;
     paraSpaceMaxAtPages: boolean;
@@ -624,6 +621,22 @@ export class WriterViewProjection {
             const descriptor = document.GetPageDesc(index);
             return Object.freeze({
               followName: descriptor.GetFollow().GetName(),
+              useOn: descriptor.GetUseOn(),
+              left: formatPageBodyGeometry(descriptor, document, descriptor.GetLeft()),
+              ...(descriptor.IsFirstShared()
+                ? {}
+                : {
+                    firstRight: formatPageBodyGeometry(
+                      descriptor,
+                      document,
+                      descriptor.GetFirstMaster(),
+                    ),
+                    firstLeft: formatPageBodyGeometry(
+                      descriptor,
+                      document,
+                      descriptor.GetFirstLeft(),
+                    ),
+                  }),
               value: formatPageBodyGeometry(descriptor, document),
             });
           },
@@ -852,8 +865,8 @@ function projectTextPortions(
   let previousBox: SvxBoxItem | undefined;
   for (let start = 0; start < node.Len();) {
     iterator.Seek(start);
-    const inlineGraphic = projectInlineGraphic(node, start);
-    const end = inlineGraphic ? start + 1 : iterator.GetNextAttr(),
+    const inlineFly = projectInlineFly(node, start);
+    const end = inlineFly ? start + 1 : iterator.GetNextAttr(),
       font = handler.ReadItem(RES_CHRATR_FONT) as SvxFontItem;
     const inet = node.GetTextAttrAt(start, RES_TXTATR_INETFMT, GetTextAttrMode.Default)?.GetAttr();
     const link = inet instanceof SwFormatINetFormat ? inet.GetHyperlink() : undefined;
@@ -880,12 +893,12 @@ function projectTextPortions(
         : writerHighlightColorValue(handler.ReadItem(RES_CHRATR_BACKGROUND) as SvxBrushItem);
     const box = handler.ReadItem(RES_CHRATR_BOX);
     const characterBox =
-      inlineGraphic === undefined && box instanceof SvxBoxItem && box.HasBorder() ? box : undefined;
+      inlineFly === undefined && box instanceof SvxBoxItem && box.HasBorder() ? box : undefined;
     portions.push(
       Object.freeze({
         startOffset: start,
         text: node.GetText().slice(start, end),
-        ...(inlineGraphic === undefined ? {} : { inlineGraphic }),
+        ...inlineFly,
         attributes: Object.freeze({
           bold: (handler.ReadItem(RES_CHRATR_WEIGHT) as SvxWeightItem).GetBoolValue(),
           italic: (handler.ReadItem(RES_CHRATR_POSTURE) as SvxPostureItem).GetBoolValue(),
@@ -904,7 +917,7 @@ function projectTextPortions(
           ...((handler.ReadItem(RES_CHRATR_WORDLINEMODE) as SvxWordLineModeItem).GetValue()
             ? { wordLineMode: true }
             : {}),
-          ...(inlineGraphic === undefined &&
+          ...(inlineFly === undefined &&
           (emphasisMark & FontEmphasisMark.Style) !== FontEmphasisMark.NONE
             ? { emphasisMark }
             : {}),

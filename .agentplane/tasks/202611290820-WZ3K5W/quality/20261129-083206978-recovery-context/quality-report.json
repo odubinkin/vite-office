@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202611290820-WZ3K5W",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-11-29T08:32:06.978Z",
+  "verdict": "pass",
+  "summary": "Writer Options preserves the pinned frame name, print and content alignment contracts in document state and the normal UI.",
+  "evaluated_sha": "99e12f8b16568466bfbe9577330ff0afedefdea5",
+  "blueprint_digest": "32a6391a84844b6c191d204d7e5afd0ba8d01221f55121037f602020cc90808b",
+  "findings": [
+    "Authored names and collision fallback use the registered frame; attributes survive history, Worker and ODT.",
+    "The Chromium suite verifies logical content alignment, explicit print visibility and canceled or committed dialog edits."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202611290820-WZ3K5W/README.md",
+    "35 focused Writer cases; 8 Chromium frame-properties cases; TypeScript and production build; static and source provenance checks"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "No compiled native differential was run for the recorded name-based Undo issue. Other Options controls remain outside this task."
+  ]
+}

@@ -96,7 +96,13 @@ export function writerPageBackgroundStyle(
 ): CSSProperties | undefined {
   const descriptor = document.FindPageDesc(page.descriptor.name);
   if (!descriptor) return undefined;
-  const items = ResolvePageFrameFormat(descriptor, page, previous).GetAttrSet();
+  return writerFrameBackgroundStyle(
+    ResolvePageFrameFormat(descriptor, page, previous).GetAttrSet(),
+  );
+}
+
+/** Projects the effective original fill without applying transparency to text or borders. @param items - Native frame attributes. @returns Background-layer CSS. */
+export function writerFrameBackgroundStyle(items: SfxItemSet): CSSProperties | undefined {
   const style = (items.Get(XATTR_FILLSTYLE) as XFillStyleItem).GetValue();
   const color = (items.Get(XATTR_FILLCOLOR) as XFillColorItem).GetColorValue();
   const transparency = (items.Get(XATTR_FILLTRANSPARENCE) as XFillTransparenceItem).GetValue();

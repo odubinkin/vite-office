@@ -1,0 +1,33 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/browser/editor/browser-writer-frame-creation.ts",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "editing-view",
+    "capabilityIds": [
+      "CAP-0112"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sw/browser/editor/browser-writer-frame-creation.ts#BrowserWriterFrameCreation",
+        "apps/office/e2e/writer-frame-properties.spec.ts#Writer draws a text frame by dragging",
+        "apps/office/e2e/writer-frame-properties.spec.ts#Writer shows a page-bound frame on its physical page"
+      ],
+      "justification": "Projects the original Writer frame creation rectangle and paragraph anchor through native browser mouse coordinates and paint.",
+      "knownViolations": [],
+      "localSymbols": [
+        "BrowserWriterFrameCreation"
+      ],
+      "sourceResponsibility": "browser-owned",
+      "upstreamFile": null,
+      "upstreamSymbols": []
+    }
+  }
+}

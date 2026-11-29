@@ -1,6 +1,8 @@
 /** @fileoverview Browser-only transfer of canonical four-page-frame item sets and native usage/default-grid state; core page descriptors never own a parallel JSON geometry catalog. */
 import {
   type SwPageDesc,
+  type SwPageFootnoteInfo,
+  defaultPageFootnoteInfo,
   validateWriterPageDescriptor,
 } from "../../../source/core/layout/pagedesc";
 import { SvxNumType } from "../../../../editeng/inc/svxenum";
@@ -11,8 +13,10 @@ import { encodeSfxPoolItem, decodeSfxItemSet, decodeSfxPoolItem } from "./item-c
 
 /** Page geometry/follow identity stays in its existing record; this record carries canonical item deltas and usage flags. */
 export interface WriterPageFormatRecord {
+  readonly hidden?: boolean;
   readonly useOn: number;
   readonly numberingType?: SvxNumType;
+  readonly footnoteSeparator?: SwPageFootnoteInfo;
   readonly formats: readonly (readonly SfxPoolItemSnapshot[])[];
   readonly names?: readonly string[];
   readonly poolIds?: readonly number[];
@@ -22,7 +26,14 @@ export interface WriterPageFormatRecord {
 export function encodePageFormats(page: SwPageDesc): WriterPageFormatRecord {
   const register = page.GetRegisterFormatColl();
   const numberingType = page.GetNumType().GetNumberingType();
+  const separator = page.GetFootnoteInfo();
+  const separatorChanged =
+    separator.lineWidth !== defaultPageFootnoteInfo.lineWidth ||
+    separator.topDistance !== defaultPageFootnoteInfo.topDistance ||
+    separator.bottomDistance !== defaultPageFootnoteInfo.bottomDistance;
   return {
+    ...(page.IsHidden() ? { hidden: true } : {}),
+    ...(separatorChanged ? { footnoteSeparator: separator } : {}),
     ...(register ? { registerStyleId: register.id } : {}),
     ...(numberingType === SvxNumType.SVX_NUM_ARABIC ? {} : { numberingType }),
     poolIds: [page.GetMaster(), page.GetLeft(), page.GetFirstMaster(), page.GetFirstLeft()].map(
@@ -118,12 +129,37 @@ export function restorePageFormats(page: SwPageDesc, candidate: unknown): void {
     frame.ResetAllFormatAttr();
     decodeSfxItemSet(frame.GetAttrSet(), row as SfxPoolItemSnapshot[]);
   }
+  if ("hidden" in candidate) {
+    if (typeof candidate.hidden !== "boolean")
+      throw new Error("Writer page style visibility is invalid.");
+    page.SetHidden(candidate.hidden);
+  }
   page.WriteUseOn(candidate.useOn);
   if ("numberingType" in candidate) {
     const type = candidate.numberingType;
     if (typeof type !== "number" || !Number.isInteger(type) || type < -32768 || type > 32767)
       throw new Error("Writer page numbering type is invalid.");
     page.SetNumType(type as SvxNumType);
+  }
+  if ("footnoteSeparator" in candidate) {
+    const item = candidate.footnoteSeparator;
+    if (
+      !item ||
+      typeof item !== "object" ||
+      !("lineWidth" in item) ||
+      !("topDistance" in item) ||
+      !("bottomDistance" in item) ||
+      typeof item.lineWidth !== "number" ||
+      typeof item.topDistance !== "number" ||
+      typeof item.bottomDistance !== "number" ||
+      ![item.lineWidth, item.topDistance, item.bottomDistance].every(Number.isSafeInteger)
+    )
+      throw new Error("Writer page footnote separator is invalid.");
+    page.SetFootnoteInfo({
+      lineWidth: item.lineWidth,
+      topDistance: item.topDistance,
+      bottomDistance: item.bottomDistance,
+    });
   }
   validateWriterPageDescriptor(page.GetValue(), true);
 }

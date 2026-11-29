@@ -4,7 +4,7 @@ import type { SwModelHint } from "../../inc/hints";
 import type { SwFormat } from "../../source/core/attr/format";
 import type { SwView } from "../../source/uibase/uiview/view";
 
-/** Browser observer of original style, table, row and cell formats. It owns registrations, never model or layout copies. */
+/** Browser observer of original paragraph, frame, table, row and cell formats. It owns registrations, never model or layout copies. */
 export class WriterNativeFormatObserver extends SvtListener<SwModelHint> {
   private formats = new Set<SwFormat>();
 
@@ -17,7 +17,11 @@ export class WriterNativeFormatObserver extends SvtListener<SwModelHint> {
   /** Reconciles subscriptions with actual document owners after structural, history or replacement invalidation. @returns Nothing. */
   public Sync(): void {
     const doc = this.view.GetDocShell().GetDoc();
-    const formats = new Set<SwFormat>(doc.GetTextFormatColls());
+    const formats = new Set<SwFormat>([
+      ...doc.GetTextFormatColls(),
+      ...doc.GetFrameFormats(),
+      ...doc.GetSpzFrameFormats(),
+    ]);
     for (const table of doc.GetTables()) {
       formats.add(table.GetFrameFormat());
       for (const row of table.GetTabLines()) {

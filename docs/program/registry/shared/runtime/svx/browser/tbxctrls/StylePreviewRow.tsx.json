@@ -19,9 +19,11 @@
       "evidence": [
         "apps/office/src/svx/browser/tbxctrls/StylePreviewRow.tsx#StylePreviewRow",
         "apps/office/src/svx/browser/tbxctrls/StylePreviewRow.test.tsx#@fileoverview",
-        "apps/office/e2e/shared/style-name-preview.spec.ts#@fileoverview"
+        "apps/office/e2e/shared/style-name-preview.spec.ts#@fileoverview",
+        "apps/office/e2e/writer-sidebar-deck.spec.ts#previews Writer style names in flat and hierarchical mode",
+        "vendor/libreoffice-reference/svx/source/styles/CommonStylePreviewRenderer.cxx#CommonStylePreviewRenderer::render"
       ],
-      "justification": "Actual native preview sets feed source optional fonts,InitScriptTypes/CheckScript,bounds,fitting,color decisions and draw positions. Canvas measures actual host fonts;SVG paints source weight/posture/decorations without intercepting row pointer input. Browser shaping,available faces and rasterization remain host-owned;no native pixel parity claim.",
+      "justification": "Actual native preview sets feed source optional fonts,InitScriptTypes/CheckScript,bounds,fitting,color decisions and draw positions. Canvas measures actual host fonts;SVG paints source weight/posture/decorations without intercepting row pointer input. Browser shaping,available faces and rasterization remain host-owned;no native pixel parity claim. The common sidebar preview uses a 32 CSS pixel row, its own foreground and fill precedence, source script fonts and the fitted baseline. Unsupported style families keep the ordinary role label.",
       "knownViolations": [],
       "localSymbols": [
         "StylePreviewRow"

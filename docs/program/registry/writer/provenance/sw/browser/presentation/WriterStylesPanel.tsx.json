@@ -1,0 +1,106 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "status": "local-only",
+    "localPath": "apps/office/src/sw/browser/presentation/WriterStylesPanel.tsx",
+    "rationale": "Projects the native Styles sidebar for Writer paragraph, character, frame, page and list families. Uses original family state and StyleApply dispatch, and exposes the existing paragraph by-example commands.",
+    "responsibilities": [
+      "Projects the native Styles sidebar for Writer paragraph, character, frame, page and list families. Uses original family state and StyleApply dispatch, and exposes the existing paragraph by-example commands.",
+      "The titleless Styles panel uses native deck focus, restores document focus after row activation, and retains the last list mouse modifier.",
+      "Named character styles use native current-attribute state and StyleApply, with document-owned names and paragraph-first family order.",
+      "The Page Styles family shows the current physical page descriptor and applies the native named page item.",
+      "The list and page families open the named Edit Style action on the focused or pointer-selected row, dispatching the original Param and Family without applying the style.",
+      "The sidebar commits All, Hidden, Applied and Custom filter selections per family and dispatches native named Hide and Show requests from the row context menu.",
+      "The Styles settings expose the original paragraph categories and Hierarchical checkbox with a separate accessible derivation tree. Tree rows retain original style application and context dispatch.",
+      "The native Preview checkbox defaults to enabled and shares the same style activation, keyboard and context routes across the painted flat list and hierarchy."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Projects the native Styles sidebar for Writer paragraph, character, frame, page and list families. Uses original family state and StyleApply dispatch, and exposes the existing paragraph by-example commands."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterStylesPanel.tsx",
+          "marker": "WriterStylesPanel"
+        },
+        {
+          "path": "apps/office/e2e/writer-frame-properties.spec.ts",
+          "marker": "Writer applies a named frame style from the Styles deck"
+        },
+        {
+          "path": "apps/office/e2e/writer-sidebar-deck.spec.ts",
+          "marker": "opens the Styles deck from both original menus and applies paragraph and list styles"
+        },
+        {
+          "path": "apps/office/e2e/writer-sidebar-deck.spec.ts",
+          "marker": "opens and traverses the Styles panel by keyboard"
+        },
+        {
+          "path": "apps/office/e2e/writer-sidebar-deck.spec.ts",
+          "marker": "applies and clears a named character style through the Styles deck"
+        },
+        {
+          "path": "apps/office/e2e/writer-sidebar-deck.spec.ts",
+          "marker": "applies the Landscape page style and edits its physical page"
+        },
+        {
+          "path": "apps/office/e2e/writer-sidebar-deck.spec.ts",
+          "marker": "edits named Page Styles with the row context menu"
+        },
+        {
+          "path": "apps/office/e2e/writer-sidebar-deck.spec.ts",
+          "marker": "filters Styles by family and shows hidden styles"
+        },
+        {
+          "path": "apps/office/e2e/writer-sidebar-deck.spec.ts",
+          "marker": "uses category filters and activates inherited styles with the Hierarchical switch"
+        },
+        {
+          "path": "apps/office/e2e/writer-sidebar-deck.spec.ts",
+          "marker": "previews Writer style names in flat and hierarchical mode"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/officecfg/registry/data/org/openoffice/Office/UI/Sidebar.xcu",
+          "marker": "StyleListDeck"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sfx2/uiconfig/ui/templatepanel.ui",
+          "marker": "id=\"flatview\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/app/docst.cxx",
+          "marker": "case SID_STYLE_FAMILY3"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sfx2/source/dialog/StyleList.cxx",
+          "marker": "TreeListApplyHdl"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/app/swmodule.cxx",
+          "marker": "SwModule::CreateStyleFamilies"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sfx2/uiconfig/ui/stylecontextmenu.ui",
+          "marker": "id=\"edit\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sfx2/source/dialog/StyleList.cxx",
+          "marker": "FillFlatTreeView"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sfx2/source/dialog/StyleList.cxx",
+          "marker": "FillHierarchicalTreeView"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sfx2/source/dialog/StyleList.cxx",
+          "marker": "CustomRenderHdl"
+        }
+      ]
+    }
+  }
+}

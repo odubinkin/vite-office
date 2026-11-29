@@ -37,8 +37,20 @@ export enum SwPoolFormatId {
   PAGE_LEFT = 5122,
   /** Original right page pool identity. */
   PAGE_RIGHT = 5123,
+  /** Original C6/5 envelope page. */
+  PAGE_ENVELOPE = 5124,
+  /** Original index page. */
+  PAGE_REGISTER = 5125,
   /** Original HTML page pool identity. */
   PAGE_HTML = 5126,
+  /** Original page for footnotes collected at the end. */
+  PAGE_FOOTNOTE = 5127,
+  /** Original endnote page. */
+  PAGE_ENDNOTE = 5128,
+  /** Original landscape page. */
+  PAGE_LANDSCAPE = 5129,
+  /** Exclusive page pool end. */
+  PAGE_END = 5130,
   /** Original paragraph pool identity consumed by Word style mapping. */
   COLL_BULLET_LEVEL1 = 4118,
   /** Original paragraph pool identity consumed by Word style mapping. */

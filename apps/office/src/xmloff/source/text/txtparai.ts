@@ -60,6 +60,7 @@ export interface OdfStyleDefinition {
   readonly displayName?: string;
   readonly defaultTabDistance?: number;
   readonly family: "paragraph" | "text";
+  readonly hidden?: boolean;
   /** Direct text-left margin imported from paragraph properties, in twips. */
   readonly leftMargin?: number;
   readonly listStyleName?: string;
@@ -109,6 +110,7 @@ export interface XMLListLevelImport {
 
 /** Numbering declarations and native rule capacity used while applying list paragraphs. */
 export interface XMLTextListRule {
+  readonly hidden?: boolean;
   readonly levels: readonly XMLListLevelImport[];
   readonly levelCount: number;
   readonly rules?: XMLNumberingRules;

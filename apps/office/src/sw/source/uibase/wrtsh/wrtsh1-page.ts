@@ -6,6 +6,7 @@ import { SfxStringItem } from "../../../../svl/source/items/stritem";
 import type { SfxItemSet } from "../../../../svl/inc/itemset";
 import {
   equalWriterPageDescriptors,
+  type SwPageDesc,
   type WriterPageDescriptorValue,
 } from "../../core/layout/pagedesc";
 import { SwUndoPageDesc } from "../../core/undo/SwUndoPageDesc";
@@ -13,12 +14,13 @@ import { ItemSetToPageDesc } from "../utlui/uitool";
 import type { SwWrtShell } from "./wrtsh1";
 import { RES_PARATR_REGISTER } from "../../../inc/hintids";
 
-/** Applies the represented ItemSetToPageDesc exchange through a single SwUndoPageDesc. @param shell - Writer editing shell. @param value - Accepted Page geometry. @param name - Target style name. @param items - Accepted fill-page items. @returns Whether a change was applied. */
+/** Applies the represented ItemSetToPageDesc exchange through a single SwUndoPageDesc. @param shell - Writer editing shell. @param value - Accepted Page geometry. @param name - Target style name. @param items - Accepted fill-page items. @param follow - Accepted next descriptor. @returns Whether a change was applied. */
 export function setPageDescriptor(
   shell: SwWrtShell,
   value: WriterPageDescriptorValue,
   name: string,
   items?: SfxItemSet,
+  follow?: SwPageDesc,
 ): boolean {
   const descriptor = shell.GetDoc().FindPageDesc(name);
   if (descriptor === undefined) return false;
@@ -45,7 +47,8 @@ export function setPageDescriptor(
       );
     },
   );
-  if (!items || !fillChanged) {
+  const followChanged = follow !== undefined && descriptor.GetFollow() !== follow;
+  if (!followChanged && !fillChanged) {
     if (!geometryChanged) return false;
     const cursor = shell.CaptureCursorState();
     return shell.ApplyAction(new SwUndoPageDesc(original, value, cursor, cursor, name));
@@ -54,7 +57,8 @@ export function setPageDescriptor(
   let changes;
   try {
     if (geometryChanged) updated.SetValue(value);
-    changes = ItemSetToPageDesc(items, updated);
+    if (items && fillChanged) changes = ItemSetToPageDesc(items, updated);
+    if (followChanged) updated.SetFollow(follow === descriptor ? null : follow);
   } catch (error) {
     updated.DisposeModify();
     throw error;

@@ -8,6 +8,7 @@ import {
   flattenSwFormatForPreview,
   getListStyleItemSet,
   getParagraphStyleItemSetForPreview,
+  getStyleListPreviewItemSet,
   setListStyleItemSet,
 } from "./docstyle";
 import { SvxNumberFormat, SvxNumBulletItem } from "../../../../editeng/inc/numitem";
@@ -17,7 +18,13 @@ import {
   SvxWeightItem,
   SvxFontItem,
 } from "../../../../editeng/source/items/textitem";
-import { RES_CHRATR_FONT, RES_CHRATR_FONTSIZE, RES_CHRATR_WEIGHT } from "../../../inc/hintids";
+import type { SwNumRuleItem } from "../../core/para/paratr";
+import {
+  RES_CHRATR_FONT,
+  RES_CHRATR_FONTSIZE,
+  RES_CHRATR_WEIGHT,
+  RES_PARATR_NUMRULE,
+} from "../../../inc/hintids";
 import { FontWeight } from "../../../../tools/inc/fontenum";
 import { Font } from "../../../../vcl/source/font/font";
 import {
@@ -101,11 +108,15 @@ it("temporarily resolves unused builtin ancestry and follow styles without publi
   const undo = doc.GetUndoManager(),
     undoCount = undo.GetUndoActionCount(),
     redoCount = undo.GetRedoActionCount();
+  const outline = doc.GetOutlineNumRule();
+  const outlineClients = outline.GetParagraphStyleListSize();
   const preview = getParagraphStyleItemSetForPreview(doc, "heading-1");
   expect((preview?.Get(RES_CHRATR_FONTSIZE) as SvxFontHeightItem).GetHeight()).toBe(360);
   expect((preview?.Get(RES_CHRATR_WEIGHT) as SvxWeightItem).GetWeight()).toBe(
     FontWeight.WEIGHT_BOLD,
   );
+  expect((preview?.Get(RES_PARATR_NUMRULE) as SwNumRuleItem).GetValue()).toBe(outline.GetName());
+  expect(outline.GetParagraphStyleListSize()).toBe(outlineClients);
   expect(preview?.GetParent()).toBeUndefined();
   expect(doc.FindTextFormatColl("heading-1")).toBeUndefined();
   expect(doc.GetTextFormatColls()).toEqual(before);
@@ -203,4 +214,36 @@ it("edits a physical numbering style through its template item and keeps cancell
   expect(setListStyleItemSet(document, name, empty)).toBe(true);
   expect(original.GetNumFormat(0)).toBeUndefined();
   expect(original.Get(0).GetStart()).toBe(1);
+});
+
+it("flattens the three supported sidebar preview families without keeping virtual styles", /** Verifies native owner counts, output sets, model revision and history across repeated paints. @returns Nothing. */ () => {
+  const session = createWriterDocumentSession();
+  sessions.push(session);
+  const shell = session.docShell;
+  const doc = shell.GetDoc();
+  const before = {
+    paragraphs: [...doc.GetTextFormatColls()],
+    characters: [...doc.GetCharFormats()],
+    frames: [...doc.GetFrameFormats()],
+    revision: doc.GetDocumentStateManager().GetModelRevision(),
+  };
+  for (const [family, style] of [
+    [2, "Heading 4"],
+    [1, "Emphasis"],
+    [4, "Marginalia"],
+  ] as const) {
+    for (let paint = 0; paint < 2; paint++) {
+      const items = getStyleListPreviewItemSet(doc, family, style);
+      expect(items, style).toBeDefined();
+      items?.Dispose();
+    }
+  }
+  expect(getStyleListPreviewItemSet(doc, 8, "Default Page Style")).toBeUndefined();
+  expect(getStyleListPreviewItemSet(doc, 16, "Numbering 123")).toBeUndefined();
+  expect(doc.GetTextFormatColls()).toEqual(before.paragraphs);
+  expect(doc.GetCharFormats()).toEqual(before.characters);
+  expect([...doc.GetFrameFormats()]).toEqual(before.frames);
+  expect(doc.GetDocumentStateManager().GetModelRevision()).toBe(before.revision);
+  expect(doc.GetUndoManager().GetUndoActionCount()).toBe(0);
+  expect(shell.GetDocumentState().isModified).toBe(false);
 });

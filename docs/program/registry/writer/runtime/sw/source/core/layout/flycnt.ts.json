@@ -20,14 +20,21 @@
         "vendor/libreoffice-reference/sw/source/core/layout/flycnt.cxx#GetAnchorFrameContainingAnchPos",
         "apps/office/src/sw/browser/editor/native-independent-column-render.test.tsx",
         "apps/office/src/sw/source/filter/md/swmd.html-table.test.ts",
-        "apps/office/src/sw/source/filter/ww8/docxexport.drawing.test.ts"
+        "apps/office/src/sw/source/filter/ww8/docxexport.drawing.test.ts",
+        "apps/office/src/sw/source/filter/xml/odt-frame-anchor.test.ts#retains the original Frame2 attached to Frame1",
+        "apps/office/src/sw/source/core/layout/native-table-layout-split.test.ts#places continuation rows and repeated headlines",
+        "apps/office/src/sw/source/uibase/shells/native-insert-frame-dialog.test.ts#retains a physical page anchor through interactive insertion"
       ],
       "justification": "Collects actual native fly sections and resolves paragraph master or character-containing follow ownership. Full fly frame formatting, contact registration and fly layout notification remain outside the represented projection. Floating graphic fly formats expose their real graphic nodes and paragraph owner to the export traversal. V4DQJW as-character graphic checkpoint. Format collection can include as-character fly formats at their existing point attachments for package export.",
       "knownViolations": [],
       "localSymbols": [
         "CollectTextFlyFrames",
         "IsTextFlyAnchorFrame",
-        "CollectGraphicFlyFrames"
+        "CollectGraphicFlyFrames",
+        "CollectFlyAtFlyFrames",
+        "GetFlySingleTable",
+        "CollectSplitFlyTables",
+        "CollectPageTextFlyFrames"
       ],
       "sourceResponsibility": "unverified",
       "upstreamFile": "sw/source/core/layout/flycnt.cxx",

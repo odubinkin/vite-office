@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "task_id": "202611290935-4D31VZ",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-11-29T09:52:06.725Z",
+  "verdict": "pass",
+  "summary": "The original Page Styles state, application and dialog target share the physical page selection and are verified in the represented browser model.",
+  "evaluated_sha": "427f6b1d45d8991595aa3245fab036d28bb3508e",
+  "blueprint_digest": "c773aba8f0320e1bf035edd03229c8cd04e4bf93d3d687224c146e5a27b1d9d6",
+  "findings": [
+    "Verified named paragraph and table page items, backward assignment lookup, preserved offsets, original side geometry, and one-step undo/redo.",
+    "ODT and Worker transfers retain positive table offsets and separator defaults, with legacy zero-as-auto documented."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202611290935-4D31VZ/README.md",
+    "apps/office/src/sw/source/uibase/app/docst.test.ts",
+    "apps/office/src/sw/source/core/layout/newfrm.test.ts",
+    "apps/office/e2e/writer-sidebar-deck.spec.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Unrepresented note collections, merged-redline flow and native non-body layout remain outside the tested contract."
+  ]
+}

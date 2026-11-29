@@ -6,11 +6,9 @@ import { useBrowserSaveShortcut } from "../../../framework/browser/presentation/
 import { SwFormatVertOrient } from "../../inc/fmtornt";
 import { importBoxProperties } from "../../source/filter/xml/xmlimpit";
 import { RES_BOX } from "../../inc/hintids";
-
 import { SwInsertTableFlags } from "../../inc/itabenum";
 /* eslint-disable react-refresh/only-export-components -- Pure presentation helpers are exported for focused behavior verification. */
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-
 import { WriterCommandToolbar } from "./WriterCommandToolbar";
 import { WriterTableObjectBar } from "./WriterTableObjectBar";
 import { WriterFormattingToolbar } from "./WriterFormattingToolbar";
@@ -40,6 +38,7 @@ import {
   resolveSwListFirstLineIndent,
 } from "../../source/core/txtnode/ndtxt-list-indent";
 import { WriterPropertiesPanel } from "./WriterPropertiesPanel";
+import { WriterStylesPanel } from "./WriterStylesPanel";
 import { WriterNavigator } from "./WriterNavigator";
 import { useWriterSearchCursorReveal } from "./writer-cursor-reveal";
 import {
@@ -63,7 +62,11 @@ import {
   WRITER_COMMAND_IDS,
   writerMenuPlacements,
 } from "../../uiconfig/swriter/menubar/menubar-commands";
-import { presentWriterStatus, selectWriterCommandResource } from "./writer-command-presentation";
+import {
+  presentWriterStatus,
+  resolveWriterCommandArguments,
+  selectWriterCommandResource,
+} from "./writer-command-presentation";
 export { presentWriterCommandError, presentWriterStatus } from "./writer-command-presentation";
 import { WriterPlainTextEditor } from "../editor/WriterPlainTextEditor";
 import type { SwView } from "../../source/uibase/uiview/view";
@@ -76,12 +79,10 @@ import { SwLineNumberInfo } from "../../inc/lineinfo";
 import { createSfxShell } from "../../../sfx2/source/control/shell";
 import { createWriterInterface } from "../../sdi/swriter";
 import { getUniqueWriterTitle, overwriteBrowserWriterDocument } from "../workflows/writer-odt-io";
-
 /** Manual title edit paused on an occupied browser title. */
 interface WriterRenameCollision {
   readonly conflicting: BrowserDocumentSummary;
 }
-
 /** Properties selecting a persistent Writer view for projection. */
 export interface WriterWorkbenchProps {
   readonly isActive: boolean;
@@ -91,7 +92,6 @@ export interface WriterWorkbenchProps {
   readonly services?: WriterSessionServices;
   readonly autosave?: WriterAutosaveController;
 }
-
 const subscribeNoDialog =
   /**
    * Handles the Writer browser operation.
@@ -107,7 +107,6 @@ const getNoDialog =
    * Handles the Writer browser operation.
    * @returns Operation result.
    */ (): WriterFileDialogKind | undefined => undefined;
-
 /** Projects one Writer view through browser presenters. @param props - Active view selection. @returns Writer workspace. */
 export function WriterWorkbench({
   isActive,
@@ -477,15 +476,6 @@ export function WriterWorkbench({
     }
   }
 
-  const resolveCommandArguments = useCallback(
-    /** Resolves command arguments without reading the rendered DOM. @param commandId - Stable command identity. @returns No browser-derived arguments. */
-    function resolveWriterCommandArguments(commandId: string): undefined {
-      void commandId;
-      return undefined;
-    },
-    [],
-  );
-
   const commandSource = useMemo<BrowserCommandSource>(
     /** Exposes the active frame without changing dispatch semantics. @returns Bindings-backed command source. */
     () => createBrowserCommandSource(view.GetViewFrame()),
@@ -511,7 +501,7 @@ export function WriterWorkbench({
     dispatcher: view.GetViewFrame().GetDispatcher(),
     executeCommand: commandSource.Execute,
     isActive,
-    resolveArguments: resolveCommandArguments,
+    resolveArguments: resolveWriterCommandArguments,
   });
   const isInputEnabled =
     isActive &&
@@ -523,7 +513,7 @@ export function WriterWorkbench({
   const [onContextPopup, contextMenu] = useWriterContextMenu(
     isInputEnabled,
     commandSource,
-    resolveCommandArguments,
+    resolveWriterCommandArguments,
   );
   useEffect(
     /** Routes the active frame's direct document focus key. @returns Listener cleanup. */
@@ -610,7 +600,7 @@ export function WriterWorkbench({
           (view.GetWrtShell().GetSelectionType() & SelectionType.NumberList) !== 0 ? (
             <WriterNumObjectBar
               commandSource={commandSource}
-              resolveArguments={resolveCommandArguments}
+              resolveArguments={resolveWriterCommandArguments}
             />
           ) : undefined
         }
@@ -618,7 +608,7 @@ export function WriterWorkbench({
           currentTable === undefined ? undefined : (
             <WriterTableObjectBar
               commandSource={commandSource}
-              resolveArguments={resolveCommandArguments}
+              resolveArguments={resolveWriterCommandArguments}
             />
           )
         }
@@ -670,7 +660,7 @@ export function WriterWorkbench({
             commandSource={commandSource}
             paragraphStyleOptions={snapshot.paragraphStyleOptions}
             paragraphStyleNames={snapshot.paragraphStyleNames}
-            resolveArguments={resolveCommandArguments}
+            resolveArguments={resolveWriterCommandArguments}
           />
         }
         isPropertiesSidebarVisible={snapshot.isPropertiesSidebarVisible}
@@ -687,10 +677,20 @@ export function WriterWorkbench({
             idPrefix="writer"
             isInputEnabled={isInputEnabled}
             menus={writerMenuPlacements}
-            resolveArguments={resolveCommandArguments}
+            resolveArguments={resolveWriterCommandArguments}
           />
         }
         onDocumentTitleChange={handleDocumentTitleChange}
+        sidebarActivation={{ state: view.GetSidebarDeck(), change: view.SetSidebarDeck }}
+        stylesSidebar={
+          <WriterStylesPanel
+            view={view}
+            isActive={isActive}
+            paragraphNames={snapshot.paragraphStyleNames}
+            commandSource={commandSource}
+            focusDocument={focusDocument}
+          />
+        }
         propertiesSidebar={
           <WriterPropertiesPanel
             objectShell={view.GetDocShell()}
@@ -707,13 +707,13 @@ export function WriterWorkbench({
             }
             commandSource={commandSource}
             focusDocument={focusDocument}
-            resolveArguments={resolveCommandArguments}
+            resolveArguments={resolveWriterCommandArguments}
           />
         }
         navigator={
           <WriterNavigator
             commandSource={commandSource}
-            resolveArguments={resolveCommandArguments}
+            resolveArguments={resolveWriterCommandArguments}
             view={view}
             visible={snapshot.isNavigatorVisible && isActive}
             editingHost={editingHostRef}
@@ -777,7 +777,7 @@ export function WriterWorkbench({
               onTableMoreOptions={
                 /** Opens full table settings. @returns Nothing. */ () => setTableDialog("insert")
               }
-              resolveArguments={resolveCommandArguments}
+              resolveArguments={resolveWriterCommandArguments}
             />
           </>
         }

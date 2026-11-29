@@ -1,5 +1,6 @@
 /** @fileoverview Browser device port supplying shaped visual lines to Writer text frames. */
 
+import { getWriterParagraphTextNodes } from "./writer-paragraph-text";
 import { measureBrowserTextLines } from "../../../vcl/browser/text-line-measurement";
 import type { SwTextFrameMeasurement, SwTextLine } from "../../source/core/text/txtfrm";
 import type { WriterParagraphProjection } from "../presentation/writer-view-projection";
@@ -27,28 +28,45 @@ export function createWriterLineMeasurements(
 /** Reads line boundaries from the actual browser-shaped text, in Writer twips. @param paragraph - Canonical view paragraph. @param element - Offscreen browser layout paragraph. @returns Visual lines. */
 export function measureWriterTextLines(
   paragraph: WriterParagraphProjection,
-  element: HTMLParagraphElement,
+  element: HTMLElement,
 ): readonly SwTextLine[] {
   const height = paragraph.computedStyle.fontSizePt * paragraph.computedStyle.lineHeight * 20;
-  return measureBrowserTextLines(element, paragraph.text, height, 0, measureDevicePortion);
+  return measureBrowserTextLines(
+    element,
+    paragraph.text,
+    height,
+    0,
+    measureDevicePortion,
+    getWriterParagraphTextNodes(element),
+  );
 }
 
 /** Measures a mounted master/follow paragraph for native cursor movement. @param element - Actual editing projection. @returns UTF16 device lines in source-node coordinates. */
-export function measureWriterCursorTextLines(element: HTMLParagraphElement): readonly SwTextLine[] {
+export function measureWriterCursorTextLines(element: HTMLElement): readonly SwTextLine[] {
   const style = element.ownerDocument.defaultView?.getComputedStyle(element),
     height = (Number.parseFloat(style?.lineHeight ?? "") || 16) * 15;
+  const textNodes = [...getWriterParagraphTextNodes(element)];
   return measureBrowserTextLines(
     element,
-    element.textContent ?? "",
+    textNodes
+      .map(
+        /** Gets owned UTF-16 text. @param text - Actual text node. @returns Native fragment units. */
+        (text) => text.data,
+      )
+      .join(""),
     height,
     Number(element.dataset.writerFragmentStart ?? 0),
     measureDevicePortion,
+    textNodes,
   );
 }
 
 /** Measures one frame-level portion, including the full box shared by the characters of rotated text. @param text - Rendered text node for the source position. @returns Actual inline box, if any. */
 function measureDevicePortion(text: Text): DOMRect | undefined {
-  return text.parentElement
+  const element = text.parentElement;
+  if (element?.hasAttribute("data-writer-inline-fly-marker"))
+    return element.closest("[data-writer-inline-text-frame]")?.getBoundingClientRect();
+  return element
     ?.closest(
       '[data-writer-inline-graphic], [data-writer-character-rotation="900"], [data-writer-character-rotation="2700"]',
     )

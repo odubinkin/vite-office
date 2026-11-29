@@ -1,5 +1,10 @@
 /** @fileoverview Native ODT import integration through the actual shared text/property/style/cursor APIs, including body/cell ownership. */
 import { afterEach, expect, it, vi } from "vitest";
+import { GetNumRuleFromPool } from "../../core/doc/poolfmt-num";
+import {
+  decodeWriterDocument,
+  encodeWriterDocument,
+} from "../../../browser/filter/xml/writer-document-codec";
 import { createWriterDocument } from "../../core/doc/doc";
 import { exportContentXml, exportStylesXml } from "./xmlexp";
 import { importWriterXml } from "./xmlimp";
@@ -226,4 +231,52 @@ it("keeps Writer list-rule overrides and numbered paragraphs in their native lis
   expect(format?.GetBulletChar()).toBe(0xf095);
   expect(format?.GetBulletFont()?.GetFamilyName()).toBe("starbats");
   expect(format?.GetCharFormat()?.GetName()).toBe("Numbering Symbols");
+});
+
+it("retains hidden paragraph, character, frame, page and list styles through ODT and the worker", /** Uses the native named owners and both physical serialization paths. @returns Nothing. */ () => {
+  const source = createWriterDocument();
+  const paragraph = source.GetTextFormatColl("heading-1");
+  const character = source.MakeCharFormat("Hidden Character", source.GetDfltCharFormat());
+  const frame = source
+    .getIDocumentStylePoolAccess()
+    .MakeFrameFormat("Hidden Frame", source.GetDfltFrameFormat());
+  const page = source.MakePageDesc("Hidden Page");
+  const list = GetNumRuleFromPool(source, "Numbering 123");
+  expect(list).toBeDefined();
+  for (const style of [paragraph, character, frame, page, list]) style?.SetHidden(true);
+  const xml = exportStylesXml(source);
+  expect(xml.match(/loext:hidden="true" style:hidden="true"/gu)).toHaveLength(5);
+  const imported = importWriterXml(xml, exportContentXml(source), {
+    title: "Hidden styles",
+  }).document;
+  const worker = decodeWriterDocument(structuredClone(encodeWriterDocument(imported)));
+  try {
+    for (const document of [imported, worker]) {
+      expect(document.FindTextFormatColl("heading-1")?.IsHidden()).toBe(true);
+      expect(document.FindCharFormatByName("Hidden Character")?.IsHidden()).toBe(true);
+      expect(document.FindFrameFormatByName("Hidden Frame")?.IsHidden()).toBe(true);
+      expect(document.FindPageDesc("Hidden Page")?.IsHidden()).toBe(true);
+      expect(document.FindNumRulePtr("Numbering 123")?.IsHidden()).toBe(true);
+      expect(document.GetPageDesc().IsHidden()).toBe(false);
+    }
+  } finally {
+    worker.Dispose();
+    imported.Dispose();
+    source.Dispose();
+  }
+});
+
+it("reads both hidden attribute namespaces in source order", /** Checks the original precedence for declarations carrying compatibility and extension attributes. @returns Nothing. */ () => {
+  const document = open(
+    "<text:p>Style attribute precedence</text:p>",
+    "",
+    '<style:style style:name="Visible" style:family="text" loext:hidden="true" style:hidden="false"/>' +
+      '<style:style style:name="Hidden" style:family="text" style:hidden="false" loext:hidden="TRUE"/>',
+  );
+  try {
+    expect(document.FindCharFormatByName("Visible")?.IsHidden()).toBe(false);
+    expect(document.FindCharFormatByName("Hidden")?.IsHidden()).toBe(true);
+  } finally {
+    document.Dispose();
+  }
 });

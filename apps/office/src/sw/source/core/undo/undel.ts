@@ -2,12 +2,15 @@
 
 import { RndStdIds } from "../../../../svx/inc/swframetypes";
 import { SwFlyFrameFormat } from "../layout/atrfrm";
-import { GetUndoFlySection } from "./undobj1";
+import { GetFlyDeletionSource, GetUndoFlySection, SwUndoDelLayFormat } from "./undobj1";
 import { SwInsertFlags } from "../../../inc/IDocumentContentOperations";
 import { RES_CHRATR_BEGIN, RES_CHRATR_END, RES_BREAK, RES_PAGEDESC } from "../../../inc/hintids";
+import { SwNodeRange } from "../../../inc/ndindex";
+import type { SwNode } from "../docnode/node";
 import { SwPaM, SwPosition } from "../crsr/pam";
 import { SwHistory } from "./rolbck";
 import type { SfxUndoAction } from "../../../../svl/source/undo/undo";
+import { SwNodes } from "../docnode/nodes";
 import { SwTextNode } from "../txtnode/ndtxt";
 import type { SwUndoNodes } from "./docundo";
 import {
@@ -299,5 +302,169 @@ export class SwUndoJoinParagraphs extends SwUndo {
     document
       .GetDocumentContentOperationsManager()
       .JoinTextNodes(preceding, this.undoNodes.GetNode(this.removedNodeId));
+  }
+}
+
+/** Connects the retained SwUndoDelLayFormat payload to ordinary Writer shell history. */
+export class SwUndoDeleteFly extends SwUndo {
+  private removed: SwUndoDelLayFormat | undefined;
+
+  /** Records the original cursor and actual selected frame format. @param format - Document fly. @param before - Native cursor state. @returns Nothing. */
+  public constructor(
+    private readonly format: SwFlyFrameFormat,
+    before: SwUndoCursorState,
+  ) {
+    const start = format.GetContent().GetContentIdx()?.GetNode();
+    const first = start && start.GetNodes().at(start.GetIndex() + 1);
+    super(first?.GetGrfNode() ? "Delete Image" : "Delete Frame", before, {
+      ...before,
+      tableSelection: false,
+    });
+  }
+
+  /** Selects the restored fly after its original cursor boundary has been recovered. @param context - Writer undo context. @returns Nothing. */
+  public override UndoWithContext(context: SwUndoRedoContext): void {
+    super.UndoWithContext(context);
+    context.RestoreFlySelection?.(this.format);
+  }
+
+  /** Leaves ordinary caret mode before the recorded object is removed again. @param context - Writer redo context. @returns Nothing. */
+  public override RedoWithContext(context: SwUndoRedoContext): void {
+    context.RestoreFlySelection?.();
+    super.RedoWithContext(context);
+  }
+
+  /** Reconnects the retained section and format before restoring the original cursor. @param context - Writer history context. @returns Nothing. */
+  protected override UndoImpl(context: SwUndoRedoContext): void {
+    this.removed?.Restore();
+    this.removed = undefined;
+    const node = this.format.GetAnchor().GetAnchorNode();
+    if (node)
+      context
+        .GetDoc()
+        .NotifyModelChange({ kind: "node-content-changed", nodeIndex: node.GetIndex() });
+  }
+
+  /** Removes the native fly and parks the text caret at its surviving anchor. @param context - Writer history context. @returns Nothing. */
+  protected override RedoImpl(context: SwUndoRedoContext): void {
+    const source = GetFlyDeletionSource(this.format);
+    const anchor = this.format.GetAnchor();
+    const target = anchor.GetAnchorNode();
+    if (!source) throw new Error("Writer fly deletion requires a connected layout format.");
+    if (!target) {
+      const before = this.GetBeforeCursorState(context.GetDoc());
+      const inside = before.point.node.GetFlyFormat() === this.format;
+      const node = inside ? context.GetDoc().paragraphs[0] : before.point.node;
+      const point = node && new SwPosition(node, inside ? 0 : before.point.offset);
+      try {
+        this.removed = new SwUndoDelLayFormat(source);
+        if (point) this.SetAfterCursorPosition(point);
+      } finally {
+        before.pendingCharacterItems.Dispose();
+        point?.Dispose();
+      }
+      return;
+    }
+    const offset = anchor.GetAnchorContentOffset();
+    const point = new SwPosition(target, offset);
+    try {
+      this.removed = new SwUndoDelLayFormat(source);
+      if (target.IsStartNode()) {
+        const next = SwNodes.GoNext(point);
+        if (next?.IsTextNode() && next.FindFlyStartNode() === target)
+          this.SetAfterCursorPosition(point);
+      } else this.SetAfterCursorPosition(point);
+      context
+        .GetDoc()
+        .NotifyModelChange({ kind: "node-content-changed", nodeIndex: target.GetIndex() });
+    } finally {
+      point.Dispose();
+    }
+  }
+
+  /** Releases detached format and section ownership if the history entry expires. @returns Nothing. */
+  public override Dispose(): void {
+    super.Dispose();
+    this.removed?.Dispose();
+    this.removed = undefined;
+  }
+}
+
+/** Groups the native node move and fly removal for Unfloat Frame Content. */
+export class SwUndoUnfloatFly extends SwUndo {
+  private removed: SwUndoDelLayFormat | undefined;
+
+  /** Stores the original node range and anchor for one grouped unfloat. @param format - Selected layout format. @param first - First node moved out of the frame. @param destination - Surviving original insertion boundary. @param before - Original shell cursor. @returns Nothing. */
+  public constructor(
+    private readonly format: SwFlyFrameFormat,
+    private readonly first: SwNode,
+    private readonly destination: SwTextNode,
+    before: SwUndoCursorState,
+  ) {
+    super("Unfloat Frame Content", before, { ...before, tableSelection: false });
+  }
+
+  /** Returns to the restored native layout selection after the original content is back. @param context - Writer history context. @returns Nothing. */
+  public override UndoWithContext(context: SwUndoRedoContext): void {
+    super.UndoWithContext(context);
+    context.RestoreFlySelection?.(this.format);
+  }
+
+  /** Leaves frame selection and applies the grouped move and deletion. @param context - Writer history context. @returns Nothing. */
+  public override RedoWithContext(context: SwUndoRedoContext): void {
+    context.RestoreFlySelection?.();
+    super.RedoWithContext(context);
+  }
+
+  /** Restores the fly before moving its original content back from the anchor. @returns Nothing. */
+  protected override UndoImpl(): void {
+    this.removed?.Restore();
+    this.removed = undefined;
+    this.Move(this.destination, this.GetSectionEnd());
+  }
+
+  /** Moves the original nodes before the anchor and retains the empty frame for undo. @returns Nothing. */
+  protected override RedoImpl(): void {
+    const offset = this.format.GetAnchor().GetAnchorContentOffset();
+    this.Move(this.GetSectionEnd(), this.destination);
+    const source = GetFlyDeletionSource(this.format);
+    if (!source) throw new Error("Writer unfloat requires its emptied layout format.");
+    this.removed = new SwUndoDelLayFormat(source);
+    const point = new SwPosition(this.destination, offset);
+    try {
+      this.SetAfterCursorPosition(point);
+    } finally {
+      point.Dispose();
+    }
+  }
+
+  /** Disposes only the detached empty fly when the history entry expires. @returns Nothing. */
+  public override Dispose(): void {
+    this.removed?.Dispose();
+    this.removed = undefined;
+    super.Dispose();
+  }
+
+  /** Resolves the attached original fly's closing boundary. @returns Original fly end node. */
+  private GetSectionEnd(): SwNode {
+    const start = this.format.GetContent().GetContentIdx()?.GetNode();
+    if (!start?.IsStartNode()) throw new Error("Writer unfloat requires its original section.");
+    return start.EndOfSectionNode();
+  }
+
+  /** Moves the retained source range between its two native owners. @param end - Exclusive original boundary. @param destination - Insertion boundary. @returns Nothing. */
+  private Move(end: SwNode, destination: SwNode): void {
+    const range = new SwNodeRange(this.first, end);
+    try {
+      if (
+        !this.format
+          .GetDoc()
+          .GetDocumentContentOperationsManager()
+          .MoveNodeRange(range, destination)
+      )
+        throw new Error("Writer could not move the original frame content.");
+    } finally {
+      range.Dispose();
+    }
   }
 }

@@ -1,0 +1,41 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/uibase/shells/frmsh.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "editing-view",
+    "capabilityIds": [
+      "CAP-0112"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/sw/source/uibase/shells/frmsh.ts#createFrameAlignmentSlots",
+        "apps/office/src/sw/source/uibase/shells/native-frame-alignment.test.ts#writes only the selected axis",
+        "apps/office/src/sw/source/uibase/shells/frmsh.ts#createFrameWrapSlot",
+        "apps/office/src/sw/source/uibase/shells/native-frame-properties-dialog.test.ts#applies geometry, protection, direction, appearance and anchor",
+        "apps/office/src/sw/source/uibase/shells/native-frame-content-history.test.ts#unfloats the original content"
+      ],
+      "justification": "Admits and applies native selected fly alignment slots with orientation-item state, anchor-dependent labels, and frame attribute undo. Opens the original Frame or Image Wrap page and applies accepted native items to the retained fly. Applies an accepted Frame Properties item set and optional native anchor as one selected-format undo action.",
+      "knownViolations": [],
+      "localSymbols": [
+        "createFrameAlignmentSlots",
+        "createFrameWrapSlot",
+        "createFramePropertiesSlot",
+        "createUnfloatFrameSlot"
+      ],
+      "sourceResponsibility": "unverified",
+      "upstreamFile": "sw/source/uibase/shells/frmsh.cxx",
+      "upstreamSymbols": [
+        "SwFrameShell::Execute",
+        "SwFrameShell::GetState"
+      ]
+    }
+  }
+}

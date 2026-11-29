@@ -43,6 +43,8 @@ export interface XMLTableExportSource {
       headerRows?: number | undefined;
       repeatHeaderRows?: boolean | undefined;
       layoutSplit?: boolean | undefined;
+      masterPageName?: string | undefined;
+      pageNumber?: number | undefined;
     }
   >;
   readonly columnName: (index: number) => string;
@@ -91,7 +93,7 @@ function exportTableVisualProperties(
   return output;
 }
 
-/** Renders body and other text sections with shared automatic styles. @param blocks - Primary text blocks. @param renderParagraphs - Shared text exporter. @param isCancelled - Cooperative cancellation. @param exportNumberStyle - Data-style registration. @param sections - Additional text sections. @returns Rendered text and styles. */
+/** Renders body and other text sections with shared automatic styles. @param blocks - Primary text blocks. @param renderParagraphs - Shared text exporter. @param isCancelled - Cooperative cancellation. @param exportNumberStyle - Data-style registration. @param sections - Additional text sections. @param pageFrames - Text frames anchored directly to physical pages. @returns Rendered text and styles. */
 export function exportTableBlocks(
   blocks: Iterable<XMLTextExportBlock>,
   renderParagraphs: (
@@ -101,6 +103,7 @@ export function exportTableBlocks(
   isCancelled: () => boolean,
   sections?: Iterable<Iterable<XMLTextExportBlock>>,
   exportNumberStyle?: (key: number) => string | undefined,
+  pageFrames?: Iterable<XMLTextFrameExportSource>,
 ): {
   readonly body: string;
   readonly automaticStyles: string;
@@ -114,7 +117,11 @@ export function exportTableBlocks(
   function renderFrame(frame: XMLTextFrameExportSource): string {
     const name = `fr${++frameIndex}`;
     automaticStyles += exportTextFrameStyle(frame, name);
-    return exportTextFrameElement(frame, name, renderBlocks(frame.content));
+    return exportTextFrameElement(
+      frame,
+      name,
+      (frame.frames?.map(renderFrame).join("") ?? "") + renderBlocks(frame.content),
+    );
   }
   /** Exports ordered text and nested tables with one shared style identity counter. @param content - Blocks in this text section. @returns Ordered XML for the section. */
   function renderBlocks(content: Iterable<XMLTextExportBlock>): string {
@@ -174,11 +181,18 @@ export function exportTableBlocks(
           table.format.borderModel === undefined
             ? ""
             : ` table:border-model="${escapeXml(table.format.borderModel)}"`,
+          table.format.masterPageName === undefined && table.format.pageNumber === undefined
+            ? ""
+            : ` style:page-number="${table.format.pageNumber || "auto"}"`,
           table.format.layoutSplit === undefined
             ? ""
             : ` style:may-break-between-rows="${table.format.layoutSplit ? "true" : "false"}"`,
         ].join("") + exportTableVisualProperties(table.format);
-      automaticStyles += `<style:style style:name="${prefix}" style:family="table"><style:table-properties${tableProperties}/></style:style>`;
+      const master =
+        table.format.masterPageName === undefined
+          ? ""
+          : ` style:master-page-name="${escapeXml(encodeStyleName(table.format.masterPageName))}"`;
+      automaticStyles += `<style:style style:name="${prefix}" style:family="table"${master}><style:table-properties${tableProperties}/></style:style>`;
       body += `<table:table table:name="${escapeXml(table.name)}" table:style-name="${prefix}">`;
       const columnStyles = new Map<number, string>();
       for (let column = 0; column < table.columnWidths.length;) {
@@ -278,7 +292,7 @@ export function exportTableBlocks(
     flush();
     return body;
   }
-  const body = renderBlocks(blocks);
+  const body = Array.from(pageFrames ?? [], renderFrame).join("") + renderBlocks(blocks);
   const sectionBodies = sections === undefined ? undefined : Array.from(sections, renderBlocks);
   return {
     body,

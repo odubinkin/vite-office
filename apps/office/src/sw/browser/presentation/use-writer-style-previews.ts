@@ -51,3 +51,55 @@ export function useWriterStylePreviews(
         }),
   };
 }
+
+const previewPreferenceKey = "office.stylesAndFormatting.preview";
+const previewListeners = new Set<() => void>();
+let fallbackPreviewPreference = true;
+
+/** Reads the shared Office Styles and Formatting Preview preference. @returns Stored value or the native enabled default. */
+function readPreviewPreference(): boolean {
+  try {
+    const value = globalThis.localStorage?.getItem(previewPreferenceKey);
+    if (value !== undefined && value !== null) return value !== "false";
+  } catch {
+    // A restricted browser window still retains the in-memory preference.
+  }
+  return fallbackPreviewPreference;
+}
+
+/** Updates the shared preference and republishes all mounted style lists. @param enabled - Preview checkbox value. @returns Nothing. */
+export function setStylesPreviewPreference(enabled: boolean): void {
+  fallbackPreviewPreference = enabled;
+  try {
+    globalThis.localStorage?.setItem(previewPreferenceKey, String(enabled));
+  } catch {
+    // Keep the setting available in this window when storage is disabled.
+  }
+  for (const listener of previewListeners) listener();
+}
+
+/** Binds React and browser profile preference changes for the current style list. @param listener - View subscription. @returns Cleanup. */
+function subscribePreviewPreference(listener: () => void): () => void {
+  previewListeners.add(listener);
+  /** Applies a preference change from another workspace tab. @param event - Browser storage event. @returns Nothing. */
+  function changed(event: StorageEvent): void {
+    if (event.key !== previewPreferenceKey && event.key !== null) return;
+    fallbackPreviewPreference = event.newValue !== "false";
+    listener();
+  }
+  globalThis.addEventListener("storage", changed);
+  return /** Releases the subscriptions for the unmounted panel. @returns Nothing. */ () => {
+    previewListeners.delete(listener);
+    globalThis.removeEventListener("storage", changed);
+  };
+}
+
+/** Observes the shared Preview checkbox across Writer views and browser tabs. @returns Whether Styles previews are enabled. */
+export function useStylesPreviewPreference(): boolean {
+  return useSyncExternalStore(
+    subscribePreviewPreference,
+    readPreviewPreference,
+    /** Native fresh-profile setting for server-rendered clients. @returns Enabled default. */ () =>
+      true,
+  );
+}

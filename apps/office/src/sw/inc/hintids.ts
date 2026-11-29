@@ -438,6 +438,12 @@ export const RES_CONDTXTFMTCOLL = RES_FMT_BEGIN + 6;
 /** Original exclusive format identity bound. */
 export const RES_FMT_END = RES_FMT_BEGIN + 7;
 
+/** Original frame print identity, RES_FRMATR_BEGIN +16. */
+export const RES_PRINT = 108 as const;
+
+/** Original fly content alignment identity, RES_FRMATR_BEGIN +49. */
+export const RES_TEXT_VERT_ADJUST = 141 as const;
+
 /** Original frame opacity identity, RES_FRMATR_BEGIN +17. */
 export const RES_OPAQUE = 109 as const;
 
@@ -482,3 +488,12 @@ export const HINT_END = RES_TBX_DUMMY;
 export const INVALID_HINT = HINT_END;
 /** Original pool-translation range bound. */
 export const RES_WHICHHINT_END = HINT_END;
+
+/** Original frame column item identity from hintids.hxx. */
+export const RES_COL = 119 as const;
+
+/** Original edit-in-read-only item identity from hintids.hxx. */
+export const RES_EDIT_IN_READONLY = 122 as const;
+
+/** Original frame-chain item identity from hintids.hxx. */
+export const RES_CHAIN = 124 as const;

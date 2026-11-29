@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202611291044-TG12M1",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-11-29T10:56:49.552Z",
+  "verdict": "pass",
+  "summary": "Writer Styles paints the original named style preview families in both modes without changing style content.",
+  "evaluated_sha": "ccfb62b10b77a0db0dd1942ca2c9e0c76733b759",
+  "blueprint_digest": "f3edf54b3995e5abf25941add62f7709dda5712dcae239832c26f1488f773d31",
+  "findings": [
+    "Native temporary owners, persistent toggle, selected-row paint, keyboard type-ahead and existing style actions are verified by focused core and real Chromium checks."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202611291044-TG12M1/README.md",
+    "102 Writer cases, eight shared preview cases and 14 Chromium scenarios",
+    "docs/program/writer-upstream-suspected-issues.md#writer-811--styles-keyboard-activation-can-reuse-an-earlier-mouse-modifier"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Browser text rasterization and specialized SvxFont decoration parity remain unverified."
+  ]
+}

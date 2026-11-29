@@ -7,12 +7,13 @@ import {
   type CommandMenuBarProps,
   type CommandMenuItemPlacement,
 } from "./CommandMenuBar";
-import type { BrowserCommandSurfaceProps } from "./command-surface";
+import { useBrowserCommandState, type BrowserCommandSurfaceProps } from "./command-surface";
 /** A native popup can invoke either a slot or a local menu handler. */
 export type PopupMenuItemPlacement =
   | Exclude<CommandMenuItemPlacement, { kind: "submenu" }>
   | Readonly<{
       kind: "submenu";
+      commandId?: string;
       id: string;
       label: string;
       items: readonly PopupMenuItemPlacement[];
@@ -168,6 +169,7 @@ export function CommandPopupMenu({
     trigger: HTMLElement,
     keyboard = false,
   ): void {
+    if (trigger.hasAttribute("disabled")) return;
     mark(trigger.closest<HTMLElement>('[role="menu"]') as HTMLElement, trigger);
     if (activePath.current[depth] === item.id) return;
     cancelTimers(depth + 1);
@@ -202,7 +204,7 @@ export function CommandPopupMenu({
           highlightTimers.current.delete(depth);
           const selected = highlighted.current.get(menu);
           if (selected === undefined) return;
-          const id = selected.dataset.popupTrigger;
+          const id = selected.hasAttribute("disabled") ? undefined : selected.dataset.popupTrigger;
           if (id === undefined) {
             cancelTimers(depth + 1);
             setPath(activePath.current.slice(0, depth));
@@ -283,7 +285,7 @@ export function CommandPopupMenu({
       if (depth > 0) closeChild(depth, event.currentTarget.previousElementSibling as HTMLElement);
     } else if (event.key === "ArrowRight" || event.key === "Enter") {
       event.preventDefault();
-      const id = selected?.dataset.popupTrigger;
+      const id = selected?.hasAttribute("disabled") ? undefined : selected?.dataset.popupTrigger;
       if (id !== undefined) {
         const item = childResource(values, id);
         if (item !== undefined)
@@ -412,28 +414,17 @@ export function CommandPopupMenu({
               }
             }
           >
-            <button
-              aria-expanded={expanded}
-              aria-haspopup="menu"
-              className="flex w-full items-center rounded-md py-2 pr-2 pl-5 text-left text-sm hover:bg-slate-100"
-              data-popup-trigger={item.id}
-              role="menuitem"
-              onMouseDown={
-                /** Native direct activation bypasses delay and preselects first child. @param event - Actual button input. @returns Nothing. */ (
-                  event,
-                ) => {
-                  event.preventDefault();
-                  open(item, depth, event.currentTarget, true);
-                }
+            <PopupSubmenuTrigger
+              commandSource={commandSource}
+              commandId={item.commandId}
+              expanded={expanded}
+              id={item.id}
+              label={label}
+              open={
+                /** Bypasses delay and preselects the first native child. @param target - Actual parent button. @returns Nothing. */
+                (target) => open(item, depth, target, true)
               }
-              tabIndex={-1}
-              type="button"
-            >
-              <span>{label}</span>
-              <span aria-hidden="true" className="ml-auto">
-                ›
-              </span>
-            </button>
+            />
             {expanded ? (
               <CommandMenuPopup
                 aria-label={`${label} menu`}
@@ -509,5 +500,66 @@ function childResource(
       value,
     ): value is Extract<PopupMenuItemPlacement, { kind: "submenu" }> =>
       value.kind === "submenu" && value.id === id,
+  );
+}
+
+/** Original submenu geometry, label, and optional command binding. */
+interface PopupSubmenuTriggerProps {
+  readonly commandId?: string | undefined;
+  readonly commandSource: BrowserCommandSurfaceProps["commandSource"];
+  readonly expanded: boolean;
+  readonly id: string;
+  readonly label: string;
+  readonly open: (target: HTMLButtonElement) => void;
+}
+
+/** Connects a native submenu slot when the source menu declares one. @param props - Parent entry and optional owning slot. @returns Parent menu control. */
+function PopupSubmenuTrigger(props: PopupSubmenuTriggerProps): React.JSX.Element {
+  return props.commandId === undefined ? (
+    <SubmenuButton {...props} />
+  ) : (
+    <BoundSubmenuButton {...props} commandId={props.commandId} />
+  );
+}
+
+/** Reads admission from the selected shell through the ordinary binding subscription. @param props - Parent entry with an original slot. @returns Bound menu control. */
+function BoundSubmenuButton(
+  props: PopupSubmenuTriggerProps & { readonly commandId: string },
+): React.JSX.Element {
+  const state = useBrowserCommandState(props.commandSource, props.commandId);
+  return <SubmenuButton {...props} disabled={!state.enabled || state.pending === true} />;
+}
+
+/** Renders a native submenu trigger. @param props - Parent entry and live admission. @returns Parent button. */
+function SubmenuButton({
+  disabled,
+  expanded,
+  id,
+  label,
+  open,
+}: PopupSubmenuTriggerProps & { readonly disabled?: boolean }): React.JSX.Element {
+  return (
+    <button
+      aria-expanded={expanded && !disabled}
+      aria-haspopup="menu"
+      className="flex w-full items-center rounded-md py-2 pr-2 pl-5 text-left text-sm hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-45"
+      data-popup-trigger={id}
+      disabled={disabled}
+      role="menuitem"
+      onMouseDown={
+        /** Opens an admitted submenu through its native parent. @param event - Actual button input. @returns Nothing. */
+        (event) => {
+          event.preventDefault();
+          if (!disabled) open(event.currentTarget);
+        }
+      }
+      tabIndex={-1}
+      type="button"
+    >
+      <span>{label}</span>
+      <span aria-hidden="true" className="ml-auto">
+        ›
+      </span>
+    </button>
   );
 }

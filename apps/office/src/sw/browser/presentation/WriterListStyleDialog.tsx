@@ -74,7 +74,7 @@ function previewListMarker(rule: SvxNumRule, index: number): string {
   );
 }
 
-/** Presents a nested list-style template while the source Paragraph draft remains open. @param props - Style input, focus target and parent bindings. @returns Nested style dialog. */
+/** Presents the shared named list-style template. @param props - Style input, focus target and parent bindings. @returns Nested style dialog. */
 export function WriterListStyleDialog({
   request,
   invoker,
@@ -83,9 +83,9 @@ export function WriterListStyleDialog({
   onRename,
 }: Readonly<{
   request: WriterListStyleTemplateRequest;
-  invoker: HTMLButtonElement;
+  invoker?: HTMLElement;
   unit: FieldUnit;
-  onClose: () => void;
+  onClose: (acceptedName?: string) => void;
   onRename: (previous: string, next: string) => void;
 }>): React.JSX.Element {
   const [page, setPage] = useState<Page>("organizer");
@@ -130,6 +130,7 @@ export function WriterListStyleDialog({
     /** Places focus in this dialog and restores the parent control after it closes. @returns Cleanup. */ () => {
       const modal = dialog.current;
       if (!modal) return;
+      const previous = invoker ?? modal.ownerDocument.activeElement;
       if (typeof modal.showModal === "function") modal.showModal();
       else modal.open = true;
       if (request.nameEditable) nameField.current?.focus();
@@ -137,7 +138,11 @@ export function WriterListStyleDialog({
       return /** Restores focus after the parent leaves its inert state. @returns Nothing. */ () => {
         if (typeof modal.close === "function") modal.close();
         else modal.open = false;
-        queueMicrotask(/** Returns focus to Edit Style. @returns Nothing. */ () => invoker.focus());
+        queueMicrotask(
+          /** Returns focus to the originating style control. @returns Nothing. */ () => {
+            if (previous instanceof HTMLElement && previous.isConnected) previous.focus();
+          },
+        );
       };
     },
     [invoker, request.nameEditable],
@@ -257,7 +262,7 @@ export function WriterListStyleDialog({
       next.SetLevel(index, format);
     }
     setDraft(next);
-    if (accept && apply(next)) onClose();
+    if (accept && apply(next)) onClose(nextName);
   }
   const otherFormats = selectedLevels.slice(1).map(
     /** Reads the remaining selected native formats. @param index - Level. @returns Shared format. */
@@ -322,7 +327,7 @@ export function WriterListStyleDialog({
           /** Applies and closes on native form submission. @param event - Actual submission. @returns Nothing. */
           (event) => {
             event.preventDefault();
-            if (apply()) onClose();
+            if (apply()) onClose(nextName);
           }
         }
         onKeyDown={
@@ -583,7 +588,11 @@ export function WriterListStyleDialog({
           >
             {label("reset", "Reset")}
           </button>
-          <button type="button" className={button} onClick={onClose}>
+          <button
+            type="button"
+            className={button}
+            onClick={/** Cancels editing the current draft. @returns Nothing. */ () => onClose()}
+          >
             {label("cancel", "Cancel")}
           </button>
           <button

@@ -2,7 +2,9 @@
 import { RndStdIds } from "../../../../svx/inc/swframetypes";
 import type { SwDoc } from "../doc/doc";
 import type { SwGrfNode } from "../graphic/ndgrf";
-import type { SwTableNode } from "../docnode/node";
+import { SwTableNode, type SwStartNode } from "../docnode/node";
+import { RelOrientation } from "../../../../offapi/com/sun/star/text/RelOrientation";
+import { VertOrientation } from "../../../../offapi/com/sun/star/text/VertOrientation";
 import type { SwTextFrame } from "../text/txtfrm";
 import type { SwTextNode } from "../txtnode/ndtxt";
 import { SwFlyFrameFormat } from "./atrfrm";
@@ -15,8 +17,8 @@ export type BoundTextFrame = Readonly<{
 /** Native export frame sets indexed by their actual text owner. */
 export type BoundTextFrames = ReadonlyMap<SwTextNode, readonly BoundTextFrame[]>;
 
-/** Collects native text frame formats by their actual anchored Writer paragraph. @param document - Native Writer model. @returns Bound frame sets. */
-export function CollectTextFlyFrames(document: SwDoc): BoundTextFrames {
+/** Collects native text frame formats by their actual anchored Writer paragraph. @param document - Native Writer model. @param includeInline - Includes formats occupying a native text marker. @returns Bound frame sets. */
+export function CollectTextFlyFrames(document: SwDoc, includeInline = false): BoundTextFrames {
   const anchored = new Map<SwTextNode, BoundTextFrame[]>();
   for (const format of document.GetSpzFrameFormats()) {
     if (!(format instanceof SwFlyFrameFormat)) continue;
@@ -28,7 +30,8 @@ export function CollectTextFlyFrames(document: SwDoc): BoundTextFrames {
       !start?.IsStartNode() ||
       document.nodes.at(start.GetIndex() + 1).GetGrfNode() !== null ||
       (anchor.GetAnchorId() !== RndStdIds.FLY_AT_PARA &&
-        anchor.GetAnchorId() !== RndStdIds.FLY_AT_CHAR)
+        anchor.GetAnchorId() !== RndStdIds.FLY_AT_CHAR &&
+        !(includeInline && anchor.GetAnchorId() === RndStdIds.FLY_AS_CHAR))
     )
       continue;
     const frames = anchored.get(owner) ?? [];
@@ -36,6 +39,25 @@ export function CollectTextFlyFrames(document: SwDoc): BoundTextFrames {
     anchored.set(owner, frames);
   }
   return anchored;
+}
+
+/** Collects native text flies by physical page, independently of document text. @param document - Native Writer model. @returns Bound fragments by one-based physical page. */
+export function CollectPageTextFlyFrames(
+  document: SwDoc,
+): ReadonlyMap<number, readonly BoundTextFrame[]> {
+  const framesByPage = new Map<number, BoundTextFrame[]>();
+  for (const format of document.GetSpzFrameFormats()) {
+    if (!(format instanceof SwFlyFrameFormat)) continue;
+    const anchor = format.GetAnchor();
+    const page = anchor.GetPageNum();
+    if (anchor.GetAnchorId() !== RndStdIds.FLY_AT_PAGE || !page) continue;
+    const start = format.GetContent().GetContentIdx()?.GetNode();
+    if (!start?.IsStartNode() || document.nodes.at(start.GetIndex() + 1).GetGrfNode()) continue;
+    const frames = framesByPage.get(page) ?? [];
+    frames.push({ format, content: document.nodes.GetSectionContent(start) });
+    framesByPage.set(page, frames);
+  }
+  return framesByPage;
 }
 
 /** Selects the original fly anchor fragment, with a boundary character belonging to its follow. @param format - Connected native fly. @param frame - Native anchor master or follow. @returns Whether this fragment carries the anchor. */
@@ -80,4 +102,65 @@ export function CollectGraphicFlyFrames(
     anchored.set(node, frames);
   }
   return anchored;
+}
+
+/** Native formats positioned against the parent fly's actual section rather than a text portion. */
+export type BoundFlyAtFly = BoundTextFrame | BoundGraphicFrame;
+
+/** Finds original frame-bound dependants indexed by the parent fly section node. @param document - Native document. @returns Children in native format order. */
+export function CollectFlyAtFlyFrames(
+  document: SwDoc,
+): ReadonlyMap<SwStartNode, readonly BoundFlyAtFly[]> {
+  const children = new Map<SwStartNode, BoundFlyAtFly[]>();
+  const nodes = document.GetNodes();
+  for (const format of document.GetSpzFrameFormats()) {
+    if (!(format instanceof SwFlyFrameFormat)) continue;
+    const anchor = format.GetAnchor();
+    if (anchor.GetAnchorId() !== RndStdIds.FLY_AT_FLY) continue;
+    const parent = anchor.GetAnchorNode();
+    const start = format.GetContent().GetContentIdx()?.GetNode();
+    if (!parent?.IsStartNode() || parent.FindFlyStartNode() !== parent || !start?.IsStartNode())
+      continue;
+    const graphic = nodes.at(start.GetIndex() + 1).GetGrfNode();
+    const siblings = children.get(parent) ?? [];
+    siblings.push(
+      graphic ? { format, graphic } : { format, content: nodes.GetSectionContent(start) },
+    );
+    children.set(parent, siblings);
+  }
+  return children;
+}
+
+/** Finds the single table that starts and ends a fly section. @param format - Connected fly. @returns Original table node. */
+export function GetFlySingleTable(format: SwFlyFrameFormat): SwTableNode | undefined {
+  const start = format.GetContent().GetContentIdx()?.GetNode();
+  if (!start?.IsStartNode()) return undefined;
+  const first = start.GetNodes().at(start.GetIndex() + 1);
+  if (first instanceof SwTableNode && first.EndOfSectionIndex() + 1 === start.EndOfSectionIndex())
+    return first;
+  return undefined;
+}
+
+/** Collects represented body-anchored split flies without changing table owners. @param document - Native model. @param anchored - Connected fly formats optionally borrowed from the rendering pass. @returns Original flies and their body positions. */
+export function CollectSplitFlyTables(document: SwDoc, anchored = CollectTextFlyFrames(document)) {
+  const result: { format: SwFlyFrameFormat; table: SwTableNode; anchorIndex: number }[] = [];
+  for (const [anchorIndex, node] of document.paragraphs.entries()) {
+    for (const { format } of anchored.get(node) ?? []) {
+      const anchor = format.GetAnchor();
+      if (
+        !format.GetFlySplit().GetValue() ||
+        (anchor.GetAnchorId() !== RndStdIds.FLY_AT_PARA && anchor.GetAnchorContentOffset() !== 0)
+      )
+        continue;
+      const vertical = format.GetVertOrient();
+      if (
+        vertical.GetVertOrient() === VertOrientation.BOTTOM &&
+        vertical.GetRelationOrient() === RelOrientation.PAGE_PRINT_AREA
+      )
+        continue;
+      const table = GetFlySingleTable(format);
+      if (table) result.push({ format, table, anchorIndex });
+    }
+  }
+  return result;
 }

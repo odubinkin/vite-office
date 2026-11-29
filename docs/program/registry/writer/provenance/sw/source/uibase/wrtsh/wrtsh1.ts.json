@@ -360,6 +360,30 @@
         {
           "path": "apps/office/src/sw/source/uibase/uiview/view-navigation.test.ts",
           "marker": "deletes and restores the native table section with its cell bookmarks"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/wrtsh/wrtsh1.ts",
+          "marker": "HasReadonlyTableSelection"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/uiview/view-navigation.test.ts",
+          "marker": "projects native table protection and unprotects the named table with undo"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/wrtsh/wrtsh1.ts",
+          "marker": "ClearFlySelection"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/uiview/view-navigation.test.ts",
+          "marker": "tracks native frame identity and selects the next physical frame"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/wrtsh/wrtsh1.ts",
+          "marker": "DeleteSelectedFly"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/uiview/view-navigation.test.ts",
+          "marker": "renames and deletes native frames and images without replacing"
         }
       ],
       "upstream": [
@@ -602,6 +626,18 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/frmedt/fetab.cxx",
           "marker": "SwFEShell::DeleteTable"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/crsr/crsrsh.cxx",
+          "marker": "SwCursorShell::HasReadonlySel"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/wrtsh/move.cxx",
+          "marker": "SwWrtShell::GotoFly"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/wrtsh/delete.cxx",
+          "marker": "DelSelectedObj"
         }
       ]
     },
@@ -659,7 +695,10 @@
       "Task9BAAAC follow-up preserves the original SwCursorShell destructor order directly: dispose the table cursor before ordinary ring members and their head. Close no longer calls the broader ClearTableCursor helper, whose ordinary-ring collapse made the subsequent source-shaped loop redundant. Actual shell failed-find ring ownership tests execute the destructor cleanup; no NDEBUG, physical native lifetime or complete shell certification is claimed.",
       "S3HW1E HTML53: actual DocumentLayoutManager current-view/current-layout queries and SwViewShell view-ring ownership connect SwDoc.GetEditShell and global PaMCorrAbs to persistent editing shells. Source traversal captures original start/end/target values before mutation, visits every actual view stack, ordinary cursor ring and displayed table cursor, then the native weak-owned UNO branch. Source teardown chooses the first other view before unlinking; existing browser persistent-shell New/Open rebinds the same shell to its replacement document. Ring algorithms remain on one actual identity through an erased native template/primary-base constructor type; no surrogate view, copied view list or flat position registry is introduced. Existing portable SwModify event ownership remains on that same cursor-shell identity as the native view-ring facet. Native window/output/paint/print/layouter, ENABLE_YRS peer cursors and whole module/ABI behavior remain unverified or unrepresented; browser save/open/recovery deviations remain unchanged. Native DeleteSection composition, table grammar/materialization/layout, RTF direction export and final format/UI audit remain required.",
       "S3HW1E HTML56: FocusNode now releases its actual temporary SwPosition after SetPaM copies the endpoint, matching native stack lifetime. Original table undo RemoveIdxFromSection/DelNodes must not be replaced by blanket relocation of all unowned content indices; source destruction assertions are preserved. Actual shell/UNO correction and raw SwNodeIndex destruction-correction tests replace the old external raw-content-position lifetime assumption. Whole native module parity remains unverified.",
-      "Executes complete table deletion with native selection and undo storage."
+      "Executes complete table deletion with native selection and undo storage.",
+      "Uses native cell read-only state for clipboard, paragraph and composition ingress.",
+      "Returns to ordinary cursor selection when the Writer PaM changes.",
+      "Routes shell Delete and Backspace to the active object selection."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/uibase/wrtsh/wrtsh1.cxx",

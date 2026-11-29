@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "task_id": "202611281806-MZ1P5E",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-11-28T18:15:37.180Z",
+  "verdict": "pass",
+  "summary": "Native table protection is exposed through the Writer table shell and Navigator.",
+  "evaluated_sha": "49d2b1b58652009fbc89d89b23e0ce86e8b9ac36",
+  "blueprint_digest": "d86f3ffa647875e9d8eaf7b5de01b69ec305952f949a27f8113fd45607dca5bc",
+  "findings": [
+    "Selected and whole-table protection, blocked typing, mixed sensitivity, accessible state, and Undo passed."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202611281806-MZ1P5E/README.md",
+    "output/playwright/writer-protection-vitest.log",
+    "output/playwright/writer-protection-chromium.log"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}

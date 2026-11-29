@@ -23,7 +23,7 @@ export function WriterPageStories({
   document: SwDoc;
   page: SwPageFrame;
   stories: readonly SwPageStory[];
-  retainParagraphElement: (id: string, element: HTMLParagraphElement | null) => void;
+  retainParagraphElement: (id: string, element: HTMLElement | null) => void;
   paragraphs: ReadonlyMap<number, WriterParagraphProjection>;
   graphics: ReadonlyMap<SwTextNode, readonly BoundGraphicFrame[]>;
 }>): ReactNode {
@@ -95,6 +95,7 @@ export function WriterPageStories({
                   <WriterEditableParagraph
                     index={index}
                     isActive={false}
+                    inlineFrameWidth={story.width}
                     listMarker={paragraph.listMarker}
                     paragraph={paragraph}
                     readOnly

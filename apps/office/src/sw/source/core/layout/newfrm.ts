@@ -1,6 +1,10 @@
 /** @fileoverview Creates Writer page frames from measured text-frame lines. */
 
-import type { WriterPageDescriptorValue } from "./pagedesc";
+import { CollectPageTextFlyFrames } from "./flycnt";
+import { UseOnPage, type WriterPageDescriptorValue } from "./pagedesc";
+import type { SwFormatPageDesc } from "../attr/fmtpdsc";
+import type { SfxInt16Item } from "../../../../svl/source/items/intitem";
+import { RES_BREAK, RES_PAGEDESC } from "../../../inc/hintids";
 import type { SwTextNode } from "../txtnode/ndtxt";
 import {
   resolveSwListTextLeftMargin,
@@ -18,7 +22,10 @@ import {
 } from "./tabfrm";
 export type { SwTableFrameMeasurement } from "./tabfrm";
 import { SwFrame, SwFrameType, SwLayoutFrame } from "./wsfrm";
-import { SwFrameFormat } from "./atrfrm";
+import { SwFrameFormat, type SwFlyFrameFormat } from "./atrfrm";
+import { CalcFlyTablePrintWidth } from "./fly";
+import { SvxBoxItemLine } from "../../../../editeng/source/items/frmitems";
+import { VertOrientation } from "../../../../offapi/com/sun/star/text/VertOrientation";
 import {
   createSwTextFrameInputs,
   createSwParaPortion,
@@ -50,7 +57,9 @@ import {
 export interface SwPageFrame {
   readonly descriptor: WriterPageDescriptorValue;
   readonly number: number;
+  readonly physicalNumber?: number;
   readonly numberRestart?: true;
+  readonly empty?: true;
   readonly textFrames: readonly SwTextFrame[];
   readonly tableFrames: readonly SwTableFrame[];
 }
@@ -64,6 +73,8 @@ export interface SwTableFrame {
   readonly lastRow: number;
   readonly afterParagraphIndex: number;
   readonly repeatedHeaderRows?: number;
+  readonly fly?: SwFlyFrameFormat;
+  readonly flyOffset?: number;
 }
 
 /** Writer text-frame print bounds relative to the page body's left edge, in twips. */
@@ -91,6 +102,10 @@ export interface SwPageDescriptorLayout {
   readonly descriptors: readonly Readonly<{
     followName: string;
     value: WriterPageDescriptorValue;
+    useOn?: UseOnPage;
+    left?: WriterPageDescriptorValue;
+    firstRight?: WriterPageDescriptorValue;
+    firstLeft?: WriterPageDescriptorValue;
   }>[];
   readonly initialName: string;
 }
@@ -274,6 +289,19 @@ export class SwRootFrame extends SwLayoutFrame {
       for (const frame of pages[index]?.textFrames ?? [])
         if (frame.GetTextNodeFirst() === node && offset >= frame.start && offset <= frame.end)
           return index;
+    const table = node.FindTableNode()?.GetTable();
+    const line = node.GetTableBox()?.GetUpper();
+    if (table && line && offset >= 0 && offset <= node.Len()) {
+      const row = table.GetTabLines().indexOf(line);
+      return pages.findIndex(
+        /** Finds the source row, excluding repeated header copies. @param page - Physical page. @returns Whether its table fragment owns the row. */
+        (page) =>
+          page.tableFrames.some(
+            /** Matches the original row interval. @param frame - Laid-out table fragment. @returns Whether the row belongs here. */
+            (frame) => frame.table === table && frame.firstRow <= row && row <= frame.lastRow,
+          ),
+      );
+    }
     return -1;
   }
 
@@ -416,7 +444,17 @@ export class SwRootFrame extends SwLayoutFrame {
           ),
       );
       const layoutGeometryUnchanged = sameDescriptor && sameSettings;
-      const created = createSwPageFrames(paragraphs, descriptor, settings, tableInputs, this);
+      let lastFlyPage = 0;
+      for (const page of CollectPageTextFlyFrames(document).keys())
+        lastFlyPage = Math.max(lastFlyPage, page);
+      const created = createSwPageFrames(
+        paragraphs,
+        descriptor,
+        settings,
+        tableInputs,
+        this,
+        lastFlyPage,
+      );
       const pages = Object.freeze(
         created.map(
           /** Retains unchanged frame identities after formatting. @param page - New page. @param index - Page position. @returns Reconciled page. */
@@ -443,6 +481,7 @@ export class SwRootFrame extends SwLayoutFrame {
               oldPage !== undefined &&
               oldPage.number === page.number &&
               oldPage.numberRestart === page.numberRestart &&
+              oldPage.empty === page.empty &&
               pageDescriptorEqual(oldPage.descriptor, page.descriptor) &&
               tableFramesEqual(oldPage.tableFrames, page.tableFrames) &&
               oldPage.textFrames.length === textFrames.length &&
@@ -554,15 +593,16 @@ function linkTextFrameFollows(pages: readonly (readonly SwTextFrame[])[]): void 
     }
 }
 
-/** Creates at least the initial page; splits a text node only at measured line boundaries. @param paragraphs - Ordered text node measurements. @param descriptor - Physical page geometry. @param settings - Paragraph spacing policy. @param tables - Ordered table frames. @param sibling - Existing native frame supplying the original root. @returns Ordered page frames. */
+/** Creates at least the initial page; splits a text node only at measured line boundaries. @param paragraphs - Ordered text node measurements. @param descriptor - Physical page geometry. @param settings - Paragraph spacing policy. @param tables - Ordered table frames. @param sibling - Existing native frame supplying the original root. @param lastFlyPage - Last physical page required by its anchored flies. @returns Ordered page frames. */
 export function createSwPageFrames(
   paragraphs: readonly SwTextFrameInput[],
   descriptor: WriterPageDescriptorValue | SwPageDescriptorLayout,
   settings?: SwTextFrameSettings,
   tables: readonly SwTableFrameInput[] = [],
   sibling?: SwFrame,
+  lastFlyPage = 0,
 ): readonly SwPageFrame[] {
-  const descriptorRecords =
+  const descriptorRecords: SwPageDescriptorLayout["descriptors"] =
     "descriptors" in descriptor
       ? descriptor.descriptors
       : [{ followName: descriptor.name, value: descriptor }];
@@ -582,18 +622,64 @@ export function createSwPageFrames(
   let activeDescriptor: (typeof descriptorRecords)[number] = initialDescriptor;
   const pages: SwTextFrame[][] = [[]];
   const pageTables: SwTableFrame[][] = [[]];
-  const pageDescriptors: WriterPageDescriptorValue[] = [activeDescriptor.value];
+  const pageDescriptors: WriterPageDescriptorValue[] = [
+    activeDescriptor.firstRight ?? activeDescriptor.value,
+  ];
   const pageNumberOverrides = new Map<number, number>();
+  const emptyPages = new Set<number>();
   let used = 0;
+  /** Starts the page at the requested flow assignment or follow style. @param next - Original descriptor. @param replace - Whether the pending page can be reused. @param offset - Original page-number restart. @returns Nothing. */
+  function startPage(
+    next: (typeof descriptorRecords)[number],
+    replace: boolean,
+    offset?: number,
+  ): void {
+    if (!replace) {
+      pages.push([]);
+      pageTables.push([]);
+    }
+    const right = pages.length % 2 === 1;
+    const first = pages.length === 1;
+    const firstVirtual = pageNumberOverrides.get(0) ?? 1;
+    const previousIndex = pages.length - 2;
+    const previous =
+      pageDescriptors[emptyPages.has(previousIndex) ? previousIndex - 1 : previousIndex];
+    const firstOfStyle = previous?.name !== next.value.name;
+    const requestedRight = !first && offset !== undefined ? offset % 2 === firstVirtual % 2 : right;
+    const styleRight =
+      next.useOn === UseOnPage.Right || (next.useOn !== UseOnPage.Left && requestedRight);
+    if (styleRight !== right) {
+      emptyPages.add(pages.length - 1);
+      pageDescriptors[pages.length - 1] = pageDescriptors[pages.length - 2] ?? next.value;
+      pages.push([]);
+      pageTables.push([]);
+    }
+    activeDescriptor = next;
+    pageDescriptors[pages.length - 1] = styleRight
+      ? ((firstOfStyle ? next.firstRight : undefined) ?? next.value)
+      : ((firstOfStyle ? next.firstLeft : undefined) ?? next.left ?? next.value);
+    used = 0;
+    if (offset !== undefined) pageNumberOverrides.set(pages.length - 1, offset);
+  }
   /** Advances to the current descriptor's follow page. @returns Nothing. */
   function startFollowPage(): void {
     const follow = descriptorByName.get(activeDescriptor.followName);
     if (follow === undefined) throw new Error("Writer layout follow page descriptor is missing.");
-    pages.push([]);
-    pageTables.push([]);
-    activeDescriptor = follow;
-    pageDescriptors.push(follow.value);
-    used = 0;
+    startPage(follow, false);
+  }
+  /** Applies the page item of a body flow, keeping an explicit same-style break. @param name - Assigned style, or empty for inherited fragment. @param offset - Restart number. @param breakBefore - Explicit page break item. @returns Nothing. */
+  function applyPageItem(
+    name: string | undefined,
+    offset: number | undefined,
+    breakBefore: boolean | undefined,
+  ): void {
+    if (name || offset !== undefined) {
+      const selected = name ? descriptorByName.get(name) : activeDescriptor;
+      if (!selected) throw new Error(`Writer paragraph page style is missing: ${name}`);
+      startPage(selected, !hasContent(), offset);
+    } else if (breakBefore && hasContent()) startFollowPage();
+    else if (pages.length === 1 && !hasContent() && activeDescriptor.useOn === UseOnPage.Left)
+      startPage(activeDescriptor, true);
   }
   /** Checks whether either kind of content already occupies the page. @returns Whether the current page has content. */
   function hasContent(): boolean {
@@ -604,22 +690,45 @@ export function createSwPageFrames(
       ) || (pageTables[pageTables.length - 1] as SwTableFrame[]).length > 0
     );
   }
-  /** Flows tables immediately after one body paragraph, splitting only between rows. @param afterParagraphIndex - Body paragraph position. @returns Nothing. */
-  function placeTables(afterParagraphIndex: number): void {
+  /** Flows tables immediately after one body paragraph, splitting only between rows. @param afterParagraphIndex - Body paragraph position. @param floating - Whether this is the preceding anchored-fly pass. @returns Nothing. */
+  function placeTables(afterParagraphIndex: number, floating = false): void {
     for (const input of tables) {
-      if (input.afterParagraphIndex !== afterParagraphIndex) continue;
-      const spacingItem = input.table.GetFrameFormat().GetULSpace();
+      if (input.afterParagraphIndex !== afterParagraphIndex || Boolean(input.fly) !== floating)
+        continue;
+      const format = input.table.GetFrameFormat();
+      const spacingItem = format.GetULSpace();
+      const page = format.GetAttrSet().Get(RES_PAGEDESC) as SwFormatPageDesc;
+      const tableBreak = (format.GetAttrSet().Get(RES_BREAK) as SfxInt16Item).GetValue();
+      if (!input.fly)
+        applyPageItem(
+          page.GetPageDescName(),
+          page.GetNumOffset(),
+          tableBreak === 4 || tableBreak === 6,
+        );
       const nativeFrame = input.nativeFrame ?? new SwTabFrame(input.table, sibling);
+      const fly = input.fly;
+      const vertical = fly?.GetVertOrient();
+      const flyOffset =
+        vertical?.GetVertOrient() === VertOrientation.NONE ? Math.max(0, vertical.GetPos()) : 0;
+      const flyTop = fly
+        ? fly.GetULSpace().GetUpper() + fly.GetBox().CalcLineSpace(SvxBoxItemLine.TOP, true)
+        : 0;
+      const flyBottom = fly
+        ? fly.GetULSpace().GetLower() + fly.GetBox().CalcLineSpace(SvxBoxItemLine.BOTTOM, true)
+        : 0;
       try {
-        if (!nativeFrame.IsLayoutSplitAllowed() && input.rowHeights.length > 0 && hasContent()) {
-          const bodyHeight =
-            activeDescriptor.value.height -
-            activeDescriptor.value.topMargin -
-            activeDescriptor.value.bottomMargin;
+        if (
+          !fly &&
+          !nativeFrame.IsLayoutSplitAllowed() &&
+          input.rowHeights.length > 0 &&
+          hasContent()
+        ) {
+          const page = pageDescriptors.at(-1) as WriterPageDescriptorValue;
+          const bodyHeight = page.height - page.topMargin - page.bottomMargin;
           const wholeHeight = input.rowHeights.reduce(
             /** Adds original measured rows to the native upper frame spacing. @param sum - Current height. @param height - Row height. @returns Whole frame height. */
             (sum, height) => sum + height,
-            spacingItem.GetUpper(),
+            spacingItem.GetUpper() + flyTop + flyOffset + flyBottom,
           );
           // CalcHeightOfFirstContentLine takes the whole master when splitting
           // is disabled. On an empty page MakeAll permits the no-predecessor
@@ -645,7 +754,13 @@ export function createSwPageFrames(
         if (
           repeat > 0 &&
           hasContent() &&
-          used + spacingItem.GetUpper() + headlineHeight + (input.rowHeights[repeat] ?? 0) >
+          used +
+            flyTop +
+            flyOffset +
+            flyBottom +
+            spacingItem.GetUpper() +
+            headlineHeight +
+            (input.rowHeights[repeat] ?? 0) >
             initialBodyHeight
         )
           startFollowPage();
@@ -667,10 +782,10 @@ export function createSwPageFrames(
             pageDescriptors.length - 1
           ] as WriterPageDescriptorValue;
           const bodyHeight = descriptor.height - descriptor.topMargin - descriptor.bottomMargin;
-          const spacing = row === 0 ? spacingItem.GetUpper() : 0;
+          const spacing = row === 0 ? spacingItem.GetUpper() + flyTop + flyOffset : 0;
           if (
             hasContent() &&
-            used + spacing + height > bodyHeight &&
+            used + spacing + height + flyBottom > bodyHeight &&
             (repeat === 0 || row > repeat)
           ) {
             startFollowPage();
@@ -683,10 +798,11 @@ export function createSwPageFrames(
               repeat = 0;
               headlineHeight = 0;
             }
-            if (row > 0) used += headlineHeight;
+            if (row > 0) used += flyTop + headlineHeight;
           }
           const frames = pageTables[pageTables.length - 1] as SwTableFrame[];
           const previous = frames[frames.length - 1];
+          const placedPage = pageDescriptors.at(-1) as WriterPageDescriptorValue;
           if (previous?.table === input.table && previous.lastRow === row - 1)
             frames[frames.length - 1] = { ...previous, lastRow: row };
           else
@@ -694,18 +810,25 @@ export function createSwPageFrames(
               table: input.table,
               ...(input.nativeFrame === undefined ? {} : { nativeFrame }),
               printArea: nativeFrame.Format(
-                activeDescriptor.value.width -
-                  activeDescriptor.value.leftMargin -
-                  activeDescriptor.value.rightMargin,
+                fly
+                  ? CalcFlyTablePrintWidth(fly, placedPage)
+                  : placedPage.width - placedPage.leftMargin - placedPage.rightMargin,
               ),
+              ...(fly ? { fly, flyOffset: row === 0 ? flyOffset : 0 } : {}),
               firstRow: row,
               lastRow: row,
               afterParagraphIndex,
               ...(row > 0 && repeat > 0 ? { repeatedHeaderRows: repeat } : {}),
             });
-          used += (row === 0 ? spacingItem.GetUpper() : 0) + height;
+          used += spacing + height;
         }
-        used += spacingItem.GetLower();
+        used += spacingItem.GetLower() + flyBottom;
+        if (
+          !input.fly &&
+          (tableBreak === 5 || tableBreak === 6) &&
+          (afterParagraphIndex + 1 < paragraphs.length || input !== tables.at(-1))
+        )
+          startFollowPage();
       } finally {
         if (input.nativeFrame === undefined) nativeFrame.DestroyImpl();
       }
@@ -715,32 +838,8 @@ export function createSwPageFrames(
     placeTables(-1);
     let previousVisible: SwTextFrameInput | undefined;
     for (const [paragraphIndex, paragraph] of paragraphs.entries()) {
-      const requestedStyle = paragraph.pageStyleName;
-      if (
-        (requestedStyle !== undefined &&
-          requestedStyle !== "" &&
-          requestedStyle !== activeDescriptor.value.name) ||
-        paragraph.pageNumber !== undefined
-      ) {
-        const selected: (typeof descriptorRecords)[number] | undefined =
-          requestedStyle === undefined || requestedStyle === ""
-            ? activeDescriptor
-            : descriptorByName.get(requestedStyle);
-        if (selected === undefined)
-          throw new Error(`Writer paragraph page style is missing: ${requestedStyle}`);
-        if (hasContent()) {
-          pages.push([]);
-          pageTables.push([]);
-          pageDescriptors.push(selected.value);
-        } else pageDescriptors[pageDescriptors.length - 1] = selected.value;
-        activeDescriptor = selected;
-        used = 0;
-        if (paragraph.pageNumber !== undefined)
-          pageNumberOverrides.set(pages.length - 1, paragraph.pageNumber);
-      }
-      if (paragraph.breakBefore && hasContent()) {
-        startFollowPage();
-      }
+      applyPageItem(paragraph.pageStyleName, paragraph.pageNumber, paragraph.breakBefore);
+      placeTables(paragraphIndex - 1, true);
       if (paragraph.hidden) {
         (pages[pages.length - 1] as SwTextFrame[]).push(
           new SwTextFrame(
@@ -862,6 +961,8 @@ export function createSwPageFrames(
       }
       placeTables(paragraphIndex);
     }
+    // AssertFlyPages keeps enough physical pages for explicitly page-bound objects.
+    while (pages.length < lastFlyPage) startFollowPage();
     linkTextFrameFollows(pages);
     let numberedPage = 0;
     return Object.freeze(
@@ -874,6 +975,8 @@ export function createSwPageFrames(
           return Object.freeze({
             descriptor: pageDescriptors[index] as WriterPageDescriptorValue,
             number: numberedPage,
+            physicalNumber: index + 1,
+            ...(emptyPages.has(index) ? { empty: true as const } : {}),
             ...(pageNumberOverrides.has(index) ? { numberRestart: true as const } : {}),
             textFrames: Object.freeze(textFrames),
             tableFrames: Object.freeze(pageTables[index] as SwTableFrame[]),

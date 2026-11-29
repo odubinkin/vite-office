@@ -236,6 +236,22 @@
         {
           "path": "apps/office/src/sw/source/core/layout/newfrm-comparison.ts",
           "marker": "left.lineNumberStart"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/layout/native-table-layout-split.test.ts",
+          "marker": "places continuation rows and repeated headlines"
+        },
+        {
+          "path": "apps/office/e2e/writer-native-table-layout-split.spec.ts",
+          "marker": "Writer continues a floating table on physical pages"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/shells/native-insert-frame-dialog.test.ts",
+          "marker": "retains a physical page anchor through interactive insertion"
+        },
+        {
+          "path": "apps/office/e2e/writer-frame-properties.spec.ts",
+          "marker": "Writer keeps the pinned page-bound frame in place after body relayout"
         }
       ],
       "upstream": [
@@ -410,6 +426,22 @@
         {
           "path": "sw/source/core/text/txtfrm.cxx",
           "marker": "rLineNum.GetStartValue()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/layout/flycnt.cxx",
+          "marker": "SwFrame::GetNextFlyLeaf"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/qa/core/layout/flycnt.cxx",
+          "marker": "testSplitFlyDisable"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/layout/pagechg.cxx",
+          "marker": "SwRootFrame::AssertFlyPages"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/qa/extras/layout/layout4.cxx",
+          "marker": "testStableAtPageAnchoredFlyPosition"
         }
       ]
     },
@@ -459,7 +491,9 @@
       "Task TV1H69 completes represented root layout at Calc from its existing device input tuple, invalidating the root to honor direct native format changes without model revision. Original frame identity, document ownership and destruction remain authoritative. This adapts native action completion to the existing portable formatter; complete PrepareMake/layout action scheduling remains unverified.",
       "TaskPQAY2F replaces the synthetic two-name Writer paper field/table with native physical dimensions and independent orientation. Actual PaperInfo and new SvxPaperInfo supply source integer physical conversion, nonrotating first-match sloppy fit and original dimension snapping. Source Std37/Draw35 paper IDs/order/labels and native USER fallback drive the original list owner. The consumed borderless CUI Page handlers retain automatic versus manual landscape recognition, original1mm body/larger-side margin arithmetic and configured physical bounds, plus one-shot FillItemSet acceptance checks independently from preview and original changed-margin uint16 narrowing; browser static default limits read the actual Common.xcs resource, not a fabricated Components/printer service. Page defaults independently query original country paper and locale measurement fields through existing host preparation. ODT/graph retain physical values without an extra paper identity, and body print width uses the stored integer width, removing the A4-only floor. Current44 related files/494 cases and final6 files/133 cases pass;9 Chromium scenarios include actual UI/history/ODT and DOM-free Worker geometry. The10 executable-owner exact unchanged-span audit is S891/B729/F184/L814 all100 with zero missing; raw partial profiles retain their unchanged100 thresholds. Final local gates are recorded in task evidence; no full-module/native-service certification. Full header/footer/border/printer/config overrides/LanguageTag/page-layout services and extreme invalid native control states remain unverified. No existing classification/status/default or deliberate I/O/recovery policy is promoted.",
       "Checkpoint YQHS8E corrects the existing first-line print-bounds diagnostic projection to native SwRect::Right inclusive arithmetic: nonzero width returns Left+Width-1, zero width returns Left. Real paragraph items and tdf114287 ODT import/export/browser-codec round trips cover represented coordinates; scalar inverted-width tests do not claim ordinary UI layout reachability. This is bounded diagnostic projection evidence, not a complete native SwRect or text-frame formatter implementation. Existing semantic states, defaults, classifications and browser IO deviations are unchanged.",
-      "Includes paragraph restart state in the layout input comparison."
+      "Includes paragraph restart state in the layout input comparison.",
+      "Places physical row intervals of split floating tables with the original fly and table owners, applies the master vertical offset only once, repeats headlines and resolves model row cursors on continuation pages.",
+      "Keeps enough actual follow pages for explicitly page-bound text flies."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/core/layout/newfrm.cxx",

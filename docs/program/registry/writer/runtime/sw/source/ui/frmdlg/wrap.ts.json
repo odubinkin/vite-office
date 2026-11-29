@@ -1,0 +1,40 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/ui/frmdlg/wrap.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "editing-view",
+    "capabilityIds": [
+      "CAP-0112"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/sw/source/ui/frmdlg/wrap.ts#ResetWrapPage",
+        "apps/office/src/sw/source/ui/frmdlg/wrap.ts#FillWrapItemSet",
+        "apps/office/src/sw/source/ui/frmdlg/wrap.ts#ChangeWrapSpacing",
+        "apps/office/src/sw/source/uibase/shells/native-frame-wrap-dialog.test.ts#applies the accepted Wrap items"
+      ],
+      "justification": "Resolves the selected frame Wrap tab controls, spacing coupling and original output item set. Bounds use represented page and frame dimensions.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ResetWrapPage",
+        "FillWrapItemSet",
+        "ChangeWrapSpacing"
+      ],
+      "sourceResponsibility": "unverified",
+      "upstreamFile": "sw/source/ui/frmdlg/wrap.cxx",
+      "upstreamSymbols": [
+        "SwWrapTabPage::Reset",
+        "SwWrapTabPage::FillItemSet",
+        "SwWrapTabPage::ActivatePage"
+      ]
+    }
+  }
+}

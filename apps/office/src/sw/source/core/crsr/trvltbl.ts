@@ -1,7 +1,5 @@
 /** @fileoverview Owns native table-cell shell traversal from LibreOffice trvltbl.cxx. */
 import { SwViewShell } from "../view/viewsh";
-import type { SvxProtectItem } from "../../../../editeng/source/items/frmitems";
-import { RES_PROTECT } from "../../../inc/hintids";
 import type { SwFrameFormat } from "../layout/atrfrm";
 import { SwTableBoxStartNode, SwTableNode, type SwNode, type SwStartNode } from "../docnode/node";
 import { SwCursor, SwTableCursor } from "./swcrsr";
@@ -17,10 +15,7 @@ import type { SwPaM, SwPosition } from "./pam";
 
 /** Reads a represented frame's inherited content-protection bit. @param format - Native layout format. @returns Whether its content is protected. */
 export function isContentProtected(format: SwFrameFormat | undefined): boolean {
-  return (
-    (format?.GetAttrSet().Get(RES_PROTECT) as SvxProtectItem | undefined)?.IsContentProtected() ===
-    true
-  );
+  return format?.GetProtect().IsContentProtected() === true;
 }
 
 /** Follows the native containing table formats up to an enclosing cell or story. @param node - Text or nested table owner. @returns Whether a layout ancestor protects the content. */
@@ -183,6 +178,22 @@ export abstract class SwCursorShell extends SwViewShell {
     this.ClearTableCursor();
     this.cursor.DeleteMark();
     this.UpdateTableCursor();
+  }
+  /** Tests the native current and selected cell content for read-only editing. @returns Whether the cursor touches protected cell content. */
+  public HasReadonlyTableSelection(): boolean {
+    if (this.tableCursor)
+      return this.tableCursor.GetSelectedBoxes().some(
+        /** Checks actual boxes in the rectangular selection. @param box - Selected cell. @returns Whether this cell is protected. */
+        (box) => isInProtectedTable(box.GetStartNode()),
+      );
+    for (const member of this.cursor.GetRingContainer()) {
+      const start = member.Start(),
+        end = member.End();
+      const nodes = start.GetNode().GetNodes();
+      for (let index = start.GetNodeIndex(); index <= end.GetNodeIndex(); index++)
+        if (isInProtectedTable(nodes.at(index))) return true;
+    }
+    return false;
   }
   /** Resolves the current table context from actual cursor owners. @returns Native table node. */
   public abstract IsCursorInTable(): SwTableNode | undefined;

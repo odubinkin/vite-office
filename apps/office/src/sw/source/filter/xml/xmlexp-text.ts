@@ -21,12 +21,18 @@ import type { SvxProtectItem } from "../../../../editeng/source/items/frmitems";
 import * as ParaItems from "../../../../editeng/source/items/paraitem.controls";
 import {
   getTextFrameExportParagraphs,
+  projectFrame,
   sectionParagraphs,
   type XMLBoundWriterFrames,
 } from "./xmltextframe";
 import { projectParagraphMarkers, projectStructuralRedline } from "./xmlexp-markers";
 import type { SvXMLGraphicHelper } from "../../../../xmloff/source/core/xmlgrhlp";
-import { CollectGraphicFlyFrames, CollectTextFlyFrames } from "../../core/layout/flycnt";
+import {
+  CollectFlyAtFlyFrames,
+  CollectGraphicFlyFrames,
+  CollectPageTextFlyFrames,
+  CollectTextFlyFrames,
+} from "../../core/layout/flycnt";
 import type { XMLTextExportBlock } from "../../../../xmloff/source/table/XMLTableExport";
 import { getFillProperties, XMLBitmapStyleExport, XML_FILL_WHICH_IDS } from "./xmlexp-fill";
 import { RES_CHRATR_BOX, RES_CHRATR_ESCAPEMENT, RES_CHRATR_KERNING } from "../../../inc/hintids";
@@ -211,11 +217,13 @@ export function exportWriterText(
     return dataStyles.get(identity)?.name;
   }
   const anchored: XMLBoundWriterFrames = {
-    text: CollectTextFlyFrames(document),
+    text: CollectTextFlyFrames(document, true),
+    flyChildren: CollectFlyAtFlyFrames(document),
     exportNumberStyle,
     ...(bitmapStyles ? { bitmapStyles } : {}),
     ...(graphicHelper ? { graphicHelper, graphics: CollectGraphicFlyFrames(document, true) } : {}),
   };
+  const pageFrames = CollectPageTextFlyFrames(document);
   const sectionDeclarations: string[] = [];
   const exported = exportTextParagraphs(
     {
@@ -224,11 +232,22 @@ export function exportWriterText(
       ...(redlineStyles === undefined ? {} : { redlineStyles }),
       /** Iterates live Writer nodes without retaining a projection. @returns Paragraph source iterator. */
       *paragraphs(): Iterable<XMLTextParagraphSource> {
-        for (const node of getTextFrameExportParagraphs(document, anchored.text))
+        for (const node of getTextFrameExportParagraphs(document, anchored))
           yield projectParagraph(node);
+        for (const page of pageFrames.values())
+          for (const frame of page)
+            for (const node of sectionParagraphs(frame.content)) yield projectParagraph(node);
         for (const section of sections ?? [])
           for (const node of sectionParagraphs(document.nodes.GetSectionContent(section)))
             yield projectParagraph(node);
+      },
+      /** Emits page-bound formats in the body independently of its paragraphs. @returns Physical page text frames. */
+      *pageFrames() {
+        for (const frames of pageFrames.values())
+          for (const child of frames) {
+            const frame = projectFrame(child, anchored, projectBlock);
+            if (frame) yield frame;
+          }
       },
       /** Iterates ordered direct body blocks and projects table cells through the same text exporter. @returns Body blocks. */
       *blocks() {
@@ -328,6 +347,7 @@ function projectBlock(block: SwSectionBlock, anchored: XMLBoundWriterFrames): XM
   const ul = items.GetItemIfSet(RES_UL_SPACE, false) as SvxULSpaceItem | undefined;
   const split = items.GetItemIfSet(RES_LAYOUT_SPLIT, false) as SwFormatLayoutSplit | undefined;
   const borders = items.GetItemIfSet(RES_COLLAPSING_BORDERS, false) as SfxBoolItem | undefined;
+  const page = items.GetItemIfSet(RES_PAGEDESC, false) as SwFormatPageDesc | undefined;
   return {
     kind: "table" as const,
     ...redlines,
@@ -341,6 +361,8 @@ function projectBlock(block: SwSectionBlock, anchored: XMLBoundWriterFrames): XM
         marginTop: ul?.GetUpper(),
         marginBottom: ul?.GetLower(),
         layoutSplit: split?.GetValue(),
+        masterPageName: page?.GetPageDescName(),
+        pageNumber: page?.GetNumOffset(),
         borderModel:
           borders === undefined ? undefined : borders.GetValue() ? "collapsing" : "separating",
         headerRows: table.GetRowsToRepeat(),

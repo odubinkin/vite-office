@@ -142,3 +142,30 @@ export function drawStylePreviewEntry(
     }
   }
 }
+
+/** Paints the common sidebar preview at the fitted native baseline with individual script advances. @param device - Browser text device. @param row - Target row. @param ink - Original unscaled ink bounds. @param name - Style label. @param changes - Measured source script runs. @param fonts - Native font attributes by script. @returns Nothing. */
+export function drawCommonStylePreviewEntry(
+  device: StylePreviewTextDevice,
+  row: Rectangle,
+  ink: Rectangle,
+  name: string,
+  changes: readonly StylePreviewScriptInfo[],
+  fonts: StylePreviewFonts,
+): void {
+  const height = ink.GetHeight();
+  const ratio = height > row.GetHeight() ? row.GetHeight() / height : 1;
+  const position = row.TopLeft();
+  position.AdjustY(Math.trunc((row.GetHeight() - height * ratio) / 2 - ink.Top() * ratio));
+  let start = 0;
+  for (const run of changes) {
+    const saved = new Font(device.GetFont());
+    try {
+      setScaledFont(device, selectFont(fonts, run.scriptType), ratio);
+      device.DrawText(position, name, start, run.changePos - start);
+    } finally {
+      device.SetFont(saved);
+    }
+    position.AdjustX(run.textWidth * ratio);
+    start = run.changePos;
+  }
+}

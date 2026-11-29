@@ -1,0 +1,32 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/browser/presentation/writer-character-dialog-pages.ts",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "browser-presentation",
+    "capabilityIds": [
+      "CAP-0111"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sw/browser/presentation/writer-character-dialog-pages.ts#writerCharacterStylePageItems",
+        "vendor/libreoffice-reference/sw/source/ui/fmtui/tmpdlg.cxx#SwTemplateDlgController::SwTemplateDlgController"
+      ],
+      "justification": "Shares the represented Writer Character tab scopes and item projections between direct formatting and the named template.",
+      "knownViolations": [],
+      "localSymbols": [
+        "writerCharacterStylePageItems"
+      ],
+      "sourceResponsibility": "browser-owned",
+      "upstreamFile": null,
+      "upstreamSymbols": []
+    }
+  }
+}

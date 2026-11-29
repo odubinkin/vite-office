@@ -30,6 +30,10 @@
         {
           "path": "apps/office/src/sw/source/filter/ww8/docxexport.drawing.test.ts",
           "marker": "n783638"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/shells/native-insert-frame-dialog.test.ts",
+          "marker": "retains a physical page anchor through interactive insertion"
         }
       ],
       "upstream": []
@@ -40,7 +44,8 @@
       "Uses the original admitted fly item ranges, including native drawing fill attributes.",
       "Uses the common native section block transfer while preserving the existing text fly record and bookmark/anchor ordering.",
       "The same ordered fly-frame transport restores embedded graphic bytes, dimensions and separate native content items on the original anchor.",
-      "V4DQJW as-character graphic checkpoint. The Worker reattaches an as-character fly to the existing raw text marker only after validating its offset and uniqueness."
+      "V4DQJW as-character graphic checkpoint. The Worker reattaches an as-character fly to the existing raw text marker only after validating its offset and uniqueness.",
+      "Transports a physical page anchor independently of any model paragraph or parent frame."
     ],
     "stackDivergence": {
       "kind": "local-infrastructure",

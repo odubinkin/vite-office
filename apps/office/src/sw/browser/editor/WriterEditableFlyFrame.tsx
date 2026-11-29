@@ -1,19 +1,28 @@
 /** @fileoverview Browser paint boundary for native content-anchored Writer text fly frames. */
+import { SdrTextVertAdjust as A } from "../../../svx/inc/sdtaitm";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { HoriOrientation } from "../../../offapi/com/sun/star/text/HoriOrientation";
 import { WrapTextMode } from "../../../offapi/com/sun/star/text/WrapTextMode";
+import { RndStdIds } from "../../../svx/inc/swframetypes";
 import { SwFrameSize } from "../../inc/fmtfsize";
 import type { BoundTextFrame } from "../../source/core/layout/flycnt";
 import { CalcFlyRelativeSize } from "../../source/core/layout/fly";
 import type { WriterPageDescriptorValue } from "../../source/core/layout/pagedesc";
 import { CalcRelPosX } from "../../source/core/objectpositioning/anchoredobjectposition";
+import { SvxBoxItemLine } from "../../../editeng/source/items/frmitems";
 import { SwTableNode } from "../../source/core/docnode/node";
 import type { WriterParagraphProjection } from "../presentation/writer-view-projection";
+import { graphicVerticalAlign, useFlyVerticalPosition } from "./writer-fly-position";
 import { WriterEditableParagraph } from "./WriterEditableParagraph";
+import { browserFrameWritingMode, writerFlyBorderStyle } from "./frame-decoration";
+import { writerFrameBackgroundStyle } from "./page-background";
+import type { SwTableFrame } from "../../source/core/layout/newfrm";
 import { WriterEditableTable, type RenderAnchoredFrames } from "./WriterEditableTable";
 
 /** Paints one native fly and reuses the ordinary paragraph and table editing surfaces for its text section. @param props - Connected native frame, page and device inputs. @returns Editable browser frame. */
 export function WriterEditableFlyFrame({
   fly,
+  tableFrame,
   page,
   pageNumber,
   availableWidth,
@@ -25,8 +34,13 @@ export function WriterEditableFlyFrame({
   selectedBoxes,
   retainParagraphElement,
   renderAnchoredFrames,
+  renderFlyChildren,
+  inlineMarker,
+  readOnly = false,
+  measure = false,
 }: Readonly<{
   fly: BoundTextFrame;
+  tableFrame?: SwTableFrame | undefined;
   page: WriterPageDescriptorValue;
   pageNumber: number;
   availableWidth: number;
@@ -36,10 +50,16 @@ export function WriterEditableFlyFrame({
   paragraphs: ReadonlyMap<number, WriterParagraphProjection>;
   activeParagraphId: string;
   selectedBoxes?: readonly number[] | undefined;
-  retainParagraphElement: (id: string, element: HTMLParagraphElement | null) => void;
+  retainParagraphElement: (id: string, element: HTMLElement | null) => void;
   renderAnchoredFrames: RenderAnchoredFrames;
+  renderFlyChildren?: (width: number, height: number) => ReactNode;
+  inlineMarker?: string;
+  readOnly?: boolean;
+  measure?: boolean;
 }>): React.JSX.Element {
   const { format, content } = fly;
+  const paint = useRef<HTMLDivElement>(null);
+  const top = useFlyVerticalPosition(paint, format, page, page);
   const size = format.GetFrameSize();
   const { width, height } = CalcFlyRelativeSize(
     size,
@@ -68,55 +88,202 @@ export function WriterEditableFlyFrame({
             ? "right"
             : undefined;
   const heightType = size.GetHeightSizeType();
+  const autoWidth = size.GetWidthSizeType() !== SwFrameSize.Fixed;
+  const box = format.GetBox();
+  const pad = {
+    top: box.CalcLineSpace(SvxBoxItemLine.TOP, true),
+    right: box.CalcLineSpace(SvxBoxItemLine.RIGHT, true),
+    bottom: box.CalcLineSpace(SvxBoxItemLine.BOTTOM, true),
+    left: box.CalcLineSpace(SvxBoxItemLine.LEFT, true),
+  };
+  const contentWidth = Math.max(0, width - pad.left - pad.right);
+  const borders = writerFlyBorderStyle(format);
+  const fill = writerFrameBackgroundStyle(format.GetAttrSet());
+  const writing = browserFrameWritingMode(format);
+  const alignment = format.GetTextVertAdjust().GetValue();
+  const alignContent =
+    alignment === A.CENTER ? "safe center" : alignment === A.BOTTOM ? "safe end" : undefined;
+  const inline = inlineMarker !== undefined;
+  const anchor = format.GetAnchor();
+  const atPage = anchor.GetAnchorId() === RndStdIds.FLY_AT_PAGE;
+  const positioned = atPage || anchor.GetAnchorId() === RndStdIds.FLY_AT_FLY;
+  const verticalOrientation = format.GetVertOrient().GetVertOrient();
+  const protectedContent = format.GetProtect().IsContentProtected();
+  useLayoutEffect(
+    /** Sets the inline baseline from the actual shaped frame height. @returns Geometry observer cleanup. */
+    () => {
+      const element = paint.current;
+      if (!inline || !element) return;
+      /** Resolves native vertical orientation using the current line reservation. @returns Nothing. */
+      function align(): void {
+        if (element)
+          element.style.verticalAlign = graphicVerticalAlign(
+            verticalOrientation,
+            element.getBoundingClientRect().height * 0.75,
+          );
+      }
+      align();
+      const observer = typeof ResizeObserver === "function" ? new ResizeObserver(align) : undefined;
+      observer?.observe(element);
+      return /** Releases the inline frame's device observation. @returns Nothing. */ () =>
+        observer?.disconnect();
+    },
+    [inline, verticalOrientation],
+  );
+  const blocks = content.map(
+    /** Mounts original direct text and tables in native section order. @param node - Actual section child. @param index - Child position. @returns Editable native child. */
+    (node, index) => {
+      if (node instanceof SwTableNode)
+        return (
+          <WriterEditableTable
+            key={node.GetIndex()}
+            table={node.GetTable()}
+            nativeFrame={tableFrame?.nativeFrame}
+            {...(tableFrame
+              ? {
+                  printArea: tableFrame.printArea,
+                  firstRow: tableFrame.firstRow,
+                  lastRow: tableFrame.lastRow,
+                  repeatedHeaderRows: tableFrame.repeatedHeaderRows ?? 0,
+                }
+              : {})}
+            availableWidth={contentWidth}
+            paragraphs={paragraphs}
+            activeParagraphId={activeParagraphId}
+            retainParagraphElement={retainParagraphElement}
+            selectedBoxes={selectedBoxes}
+            renderAnchoredFrames={renderAnchoredFrames}
+            readOnly={readOnly}
+            measureNaturalRows={measure}
+          />
+        );
+      const paragraph = paragraphs.get(node.GetIndex());
+      if (!paragraph) throw new Error("Writer text fly paragraph has no connected projection.");
+      if (paragraph.hiddenByParaField) return null;
+      return (
+        <div key={paragraph.id}>
+          {renderAnchoredFrames(node.GetIndex(), width)}
+          <WriterEditableParagraph
+            index={index}
+            isActive={activeParagraphId === paragraph.id}
+            listMarker={paragraph.listMarker}
+            paragraph={paragraph}
+            retainElement={retainParagraphElement}
+            inlineFrameWidth={contentWidth}
+            readOnly={readOnly}
+            protectedContent={protectedContent}
+          />
+        </div>
+      );
+    },
+  );
   return (
     <div
       aria-label={format.GetName()}
+      ref={paint}
+      contentEditable={inline || protectedContent || readOnly ? false : undefined}
       data-writer-fly-frame={format.GetName()}
-      data-writer-fly-anchor={format.GetAnchor().GetAnchorNode()?.GetIndex()}
-      style={{
-        display: "flow-root",
-        float: side,
-        width: width / 15,
-        height: heightType === SwFrameSize.Fixed ? height / 15 : undefined,
-        minHeight: heightType === SwFrameSize.Minimum ? height / 15 : undefined,
-        marginLeft: (side === "right" ? lr.ResolveLeft() : left) / 15,
-        marginRight: (side === "right" ? availableWidth - left - width : lr.ResolveRight()) / 15,
-        marginTop: ul.GetUpper() / 15,
-        marginBottom: ul.GetLower() / 15,
-      }}
+      data-writer-fly-no-print={format.GetPrint().GetValue() ? undefined : ""}
+      data-writer-fly-follow={tableFrame && tableFrame.firstRow > 0 ? "" : undefined}
+      data-writer-inline-text-frame={inline ? "" : undefined}
+      data-writer-fly-fixed-height={
+        !tableFrame && heightType === SwFrameSize.Fixed ? "" : undefined
+      }
+      data-writer-fly-anchor={anchor.GetAnchorNode()?.GetIndex()}
+      data-writer-fly-anchor-page={atPage ? anchor.GetPageNum() : undefined}
+      style={
+        inline
+          ? {
+              display: "inline-block",
+              position: "relative",
+              boxSizing: "border-box",
+              isolation: "isolate",
+              ...writing,
+              alignContent,
+              whiteSpace: "normal",
+              textIndent: 0,
+              width: autoWidth
+                ? "max-content"
+                : (width + lr.ResolveLeft() + lr.ResolveRight()) / 15,
+              minWidth: autoWidth ? width / 15 : undefined,
+              maxWidth: autoWidth ? Math.max(width, availableWidth) / 15 : undefined,
+              height:
+                heightType === SwFrameSize.Fixed
+                  ? (height + ul.GetUpper() + ul.GetLower()) / 15
+                  : undefined,
+              minHeight:
+                heightType === SwFrameSize.Minimum
+                  ? (height + ul.GetUpper() + ul.GetLower()) / 15
+                  : undefined,
+              padding: `${(ul.GetUpper() + pad.top) / 15}px ${(lr.ResolveRight() + pad.right) / 15}px ${(ul.GetLower() + pad.bottom) / 15}px ${(lr.ResolveLeft() + pad.left) / 15}px`,
+            }
+          : {
+              display: "flow-root",
+              boxSizing: "border-box",
+              isolation: "isolate",
+              ...writing,
+              alignContent,
+              padding: `${pad.top / 15}px ${pad.right / 15}px ${pad.bottom / 15}px ${pad.left / 15}px`,
+              position: positioned ? "absolute" : "relative",
+              top: tableFrame ? undefined : top / 15,
+              left: positioned ? left / 15 : undefined,
+              float: positioned || tableFrame ? undefined : side,
+              width: autoWidth ? "max-content" : width / 15,
+              minWidth: autoWidth ? width / 15 : undefined,
+              maxWidth: autoWidth ? Math.max(width, availableWidth) / 15 : undefined,
+              height: !tableFrame && heightType === SwFrameSize.Fixed ? height / 15 : undefined,
+              minHeight:
+                !tableFrame && heightType === SwFrameSize.Minimum ? height / 15 : undefined,
+              marginLeft: positioned
+                ? undefined
+                : (side === "right" ? lr.ResolveLeft() : left) / 15,
+              marginRight: atPage
+                ? undefined
+                : (side === "right" ? availableWidth - left - width : lr.ResolveRight()) / 15,
+              marginTop: atPage ? undefined : (ul.GetUpper() + (tableFrame?.flyOffset ?? 0)) / 15,
+              marginBottom: ul.GetLower() / 15,
+            }
+      }
     >
-      {content.map(
-        /** Mounts original direct text and tables in native section order. @param node - Actual section child. @param index - Child position. @returns Editable native child. */
-        (node, index) => {
-          if (node instanceof SwTableNode)
-            return (
-              <WriterEditableTable
-                key={node.GetIndex()}
-                table={node.GetTable()}
-                availableWidth={width}
-                paragraphs={paragraphs}
-                activeParagraphId={activeParagraphId}
-                retainParagraphElement={retainParagraphElement}
-                selectedBoxes={selectedBoxes}
-                renderAnchoredFrames={renderAnchoredFrames}
-              />
-            );
-          const paragraph = paragraphs.get(node.GetIndex());
-          if (!paragraph) throw new Error("Writer text fly paragraph has no connected projection.");
-          if (paragraph.hiddenByParaField) return null;
-          return (
-            <div key={paragraph.id}>
-              {renderAnchoredFrames(node.GetIndex(), width)}
-              <WriterEditableParagraph
-                index={index}
-                isActive={activeParagraphId === paragraph.id}
-                listMarker={paragraph.listMarker}
-                paragraph={paragraph}
-                retainElement={retainParagraphElement}
-              />
-            </div>
-          );
-        },
+      <div
+        aria-hidden="true"
+        contentEditable={false}
+        data-writer-fly-decoration=""
+        style={{
+          position: "absolute",
+          inset: inline
+            ? `${ul.GetUpper() / 15}px ${lr.ResolveRight() / 15}px ${ul.GetLower() / 15}px ${lr.ResolveLeft() / 15}px`
+            : 0,
+          zIndex: -1,
+          pointerEvents: "none",
+          ...borders,
+        }}
+      >
+        {fill && <div data-writer-fly-background="" style={{ position: "absolute", ...fill }} />}
+      </div>
+      {inline ? (
+        <>
+          <span
+            aria-hidden="true"
+            data-writer-inline-fly-marker=""
+            style={{ position: "absolute", fontSize: 0 }}
+          >
+            {inlineMarker}
+          </span>
+          <div
+            data-writer-inline-fly-content=""
+            contentEditable={!readOnly && !protectedContent}
+            suppressContentEditableWarning
+          >
+            {renderFlyChildren?.(width, height)}
+            {blocks}
+          </div>
+        </>
+      ) : (
+        <>
+          {renderFlyChildren?.(width, height)}
+          {blocks}
+        </>
       )}
     </div>
   );

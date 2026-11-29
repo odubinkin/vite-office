@@ -1,8 +1,11 @@
 /** @fileoverview Keeps native textsh1 command registration under the mandatory source-size limit. */
+import { createInsertFrameSlot, createInsertFrameInteractSlot } from "../frmdlg/frmmgr";
+import { createWriterHistorySlots } from "./basesh";
 import { SfxBoolItem } from "../../../../svl/inc/eitem";
 import { SwNumRuleItem } from "../../core/para/paratr";
 import { GetNumRuleFromPool, GetParagraphListStyleNames } from "../../core/doc/poolfmt-num";
 import { editListStyle } from "../app/docst";
+import { putParagraphStyleChanges } from "./txtattr-paragraph";
 import { createWriterParagraphDialogInput } from "./textsh1-tabs";
 import { createWriterEscapementCommands } from "./txtattr";
 
@@ -89,10 +92,7 @@ export function createWriterTextCommandRegistry(
   target: SwTextShell,
   dialogController: WriterDialogController,
   annotation: readonly WriterSlotHandler<SwTextShell>[],
-  editShell: Pick<
-    SwTextShellTarget,
-    "GetScalingOfSelectedText" | "SetNumRuleStart" | "SetNodeNumStart" | "DelNumRules"
-  >,
+  editShell: SwTextShellTarget,
 ): SfxInterface<SwTextShell> {
   const active =
     /** Reads the currently targeted paragraph. @returns Active paragraph projection. */ (): ReturnType<
@@ -114,10 +114,11 @@ export function createWriterTextCommandRegistry(
   function openParagraphDialog(commandId: string): Promise<boolean> {
     const active = target.GetActiveParagraph();
     const doc = active.GetDoc();
+    const initial = target.GetParagraphFormat();
     return dialogController
       .RequestParagraphDialog(
         commandId,
-        target.GetParagraphFormat(),
+        initial,
         target.IsPaintLineNumbers(),
         target.GetPageStyleNames(),
         createWriterParagraphDialogInput(target),
@@ -139,6 +140,11 @@ export function createWriterTextCommandRegistry(
           output?.ClearItem(FN_NUMBER_NEWSTART_AT);
           const rule = output?.GetItemIfSet(RES_PARATR_NUMRULE, false);
           const undo = doc.GetUndoManager();
+          const current = target.GetActiveParagraph();
+          const autoStyle = current.GetTextFormatColl();
+          const automatic = autoStyle.IsAutoUpdateOnDirectFormat()
+            ? new SfxItemSet(doc.GetAttrPool(), autoStyle.GetAttrSet().GetRanges())
+            : undefined;
           undo.StartUndo("Paragraph Formatting");
           try {
             let changed = false;
@@ -147,11 +153,21 @@ export function createWriterTextCommandRegistry(
               if (name === "") changed = editShell.DelNumRules();
               else if (!GetNumRuleFromPool(doc, name)) output?.ClearItem(RES_PARATR_NUMRULE);
             }
+            if (automatic) {
+              if (output) automatic.PutSet(output);
+              putParagraphStyleChanges(
+                current.GetSwAttrSet(),
+                initial,
+                result.paragraphFormat,
+                automatic,
+              );
+            }
             const formatted =
               result.paragraphFormatChanged === false
                 ? target.SetParagraphItems(output?.entries() ?? [])
                 : target.ApplyParagraphFormat(result.paragraphFormat, output);
             changed = formatted || changed;
+            if (automatic) changed = target.AutoUpdatePara(automatic) || changed;
             if (!(rule instanceof SwNumRuleItem && rule.GetValue() === "")) {
               if (restart !== undefined) {
                 changed = editShell.SetNumRuleStart(restart) || changed;
@@ -165,6 +181,7 @@ export function createWriterTextCommandRegistry(
           } finally {
             undo.EndUndo();
             output?.Dispose();
+            automatic?.Dispose();
           }
         },
       );
@@ -320,22 +337,7 @@ export function createWriterTextCommandRegistry(
         /** Reads native preceding-list search availability. @returns Whether eligible. */ () =>
           target.CanContinueNumbering(),
     },
-    {
-      capabilityId: "CAP-0102",
-      /** Restores the previous history state. @returns Whether navigation occurred. */
-      execute: (): boolean => target.Undo(),
-      id: WRITER_COMMAND_IDS.undo,
-      /** Reads Undo availability. @returns Whether Undo is enabled. */
-      isEnabled: (): boolean => target.CanUndo(),
-    },
-    {
-      capabilityId: "CAP-0102",
-      /** Restores the following history state. @returns Whether navigation occurred. */
-      execute: (): boolean => target.Redo(),
-      id: WRITER_COMMAND_IDS.redo,
-      /** Reads Redo availability. @returns Whether Redo is enabled. */
-      isEnabled: (): boolean => target.CanRedo(),
-    },
+    ...createWriterHistorySlots(target),
     {
       id: WRITER_COMMAND_IDS.strikeout,
       capabilityId: "CAP-0109",
@@ -462,6 +464,8 @@ export function createWriterTextCommandRegistry(
       },
       id: WRITER_COMMAND_IDS.insertBreak,
     },
+    createInsertFrameSlot(editShell, dialogController),
+    createInsertFrameInteractSlot(editShell),
     {
       capabilityId: "CAP-0112",
       /** Inserts the upstream direct page break without opening the break dialog. @returns Whether inserted. */

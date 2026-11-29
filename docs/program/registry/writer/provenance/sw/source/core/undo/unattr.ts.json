@@ -88,6 +88,18 @@
         {
           "path": "apps/office/src/sw/source/core/undo/native-auto-style-lifetime.test.ts",
           "marker": "it("
+        },
+        {
+          "path": "apps/office/src/sw/source/core/undo/unattr.ts",
+          "marker": "RestoreFlySelection"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/shells/native-frame-wrap.test.ts",
+          "marker": "dispatches native wrap for the selected image"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/undo/unattr.ts",
+          "marker": "SaveFlyAnchor"
         }
       ],
       "upstream": [
@@ -114,6 +126,14 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/undo/rolbck.cxx",
           "marker": "SwHistorySetFormat::SwHistorySetFormat"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/undo/unattr.cxx",
+          "marker": "rContext.SetSelections"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/undo/unattr.cxx",
+          "marker": "SwUndoFormatAttr::RestoreFlyAnchor"
         }
       ]
     },
@@ -142,7 +162,9 @@
       "TaskN700C9 follow-up replaces display-stack state aggregation by consumed native GetParaAttr/GetPaMAttr ring/node traversal: default versus SET/INVALID, source partial-hint adjacency and collapsed DontExpand boundaries, original10000 limits and label skip. Complete-node edits use native direct character values with selective hint reset, registered SwRegHistory old/reset deltas and unchanged action preservation. Empty selected table cells and explicit marked zero-width attributes participate; zero-attribute Undo removes only the changed original family and retains adjacent values. Ordinary browser caret typing continues to use the existing native-item pending owner; full BreakIterator word/URL-expansion, general GetParaAttr character-style/merged/graphic/OLE services and complete document InsertItemSet history remain unverified. No status/default/classification promotion.",
       "V4DQJW document-default prerequisite ports native SetDefault/GetDefault, temporary real default-format listeners, secondary slot-copy admission, original tab-stop traversal/mutation, SetDefaultPageMode master/left conversion, and SwUndoDefaultAttr. ChgFormat now records actual INVALID deltas; SwUndoFormatAttrHelper captures reverse native notification sets, replacing the previous snapshot/reset mask. CopyTextColl moves unchanged to original docfmt responsibility. DefaultPageMode uses its document UNO dispatch identity1069 and original failed-bool-extraction false fallback, separately from pooled WhichIds. Native RAII cleanup binds to finally/actual client detach; Any uses actual typed source addresses. Shell modified state remains the existing browser lifecycle binding. Source-backed targeted tests are not compiled native differential evidence. Anchor/drawing/table format undo, style-pool operation broadcasts, complete default item families, SectionPropertyMap, document/style loading, DOCX export/Open/download and end-to-end parity remain pending. Prior semantic statuses and deliberate file UI/autosave/recovery deviations remain unchanged.",
       "Native lifetime checkpoint: logical history/action destructors release unique item, item-set and automatic-style owners on rollback, discard and replacement; temporary fragment snapshots and reduced reset-style handles are balanced in represented editing paths. Real font collection observes undo-held styles until the final owner is discarded. Browser fragment and disconnected-node ID carriers remain explicit bindings, not native SwNodes undo sections or full C++ ABI. Complete UNO/import/cache/temporary-owner closure and native item-instance interning remain unverified; no whole-filter parity promotion.",
-      "S3HW1E HTML71 generalizes the existing format-attribute action/helper to real SwFormat and captures native Which identity. Represented text/character/default graphic and ordinary/special named frame branches query actual owners. Special type/name lookup uses original composite iterator position and actual dereference, then native ordinary positional fallback. Optional helper old-set transfer now retains the original absent-versus-empty distinction. Actual non-anchor ordinary-frame scalar ChgFormat undo/redo is covered through real manager/session. Full volatile table/section/box node-index capture, fly-anchor save/restore, drawing selection/context and style broadcast remain unported/unverified; this does not certify all frame or generic attribute undo. No replacement format lookup, anchor restoration or selection provider is introduced."
+      "S3HW1E HTML71 generalizes the existing format-attribute action/helper to real SwFormat and captures native Which identity. Represented text/character/default graphic and ordinary/special named frame branches query actual owners. Special type/name lookup uses original composite iterator position and actual dereference, then native ordinary positional fallback. Optional helper old-set transfer now retains the original absent-versus-empty distinction. Actual non-anchor ordinary-frame scalar ChgFormat undo/redo is covered through real manager/session. Full volatile table/section/box node-index capture, fly-anchor save/restore, drawing selection/context and style broadcast remain unported/unverified; this does not certify all frame or generic attribute undo. No replacement format lookup, anchor restoration or selection provider is introduced.",
+      "Restores native fly selection after its original attribute undo or redo.",
+      "Retains native numeric anchor coordinates and applies the original fly marker and changed items on Undo and Redo."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/core/undo/unattr.cxx",

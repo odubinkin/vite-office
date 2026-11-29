@@ -7,13 +7,22 @@
     "localPath": "apps/office/src/sw/browser/editor/page-background.ts",
     "rationale": "Projects the selected physical page frame’s native solid color, opacity and bitmap placement to a noninteractive CSS background.",
     "responsibilities": [
-      "Projects the selected physical page frame’s native solid color, opacity and bitmap placement to a noninteractive CSS background."
+      "Projects the selected physical page frame’s native solid color, opacity and bitmap placement to a noninteractive CSS background.",
+      "Shares the original solid and bitmap fill paint between page backgrounds and floating/inline fly frames."
     ],
     "evidence": {
       "local": [
         {
           "path": "apps/office/src/sw/browser/editor/page-background.ts",
           "marker": "writerPageBackgroundStyle"
+        },
+        {
+          "path": "apps/office/src/sw/browser/editor/page-background.ts",
+          "marker": "writerFrameBackgroundStyle"
+        },
+        {
+          "path": "apps/office/e2e/writer-frame-properties.spec.ts",
+          "marker": "edits a selected frame"
         }
       ]
     },

@@ -18,9 +18,11 @@
       "evidence": [
         "apps/office/src/sw/source/uibase/ribbar/workctrl.ts#SwNavigationElement",
         "apps/office/src/sw/source/uibase/uiview/view-navigation.test.ts#dispatches the source navigation slots",
-        "vendor/libreoffice-reference/sw/source/uibase/ribbar/workctrl.cxx#aNavigationInsertIds"
+        "vendor/libreoffice-reference/sw/source/uibase/ribbar/workctrl.cxx#aNavigationInsertIds",
+        "apps/office/src/sw/source/uibase/ribbar/workctrl.ts#SwNavigationElement.Graphic",
+        "apps/office/e2e/writer-navigator.spec.ts#selects and traverses actual inline images"
       ],
-      "justification": "Uses the source navigation IDs and chooser order for the represented Writer elements.",
+      "justification": "Uses the source navigation IDs and chooser order for the represented Writer elements. Represents original frame and image direction choices.",
       "knownViolations": [],
       "localSymbols": [
         "SwNavigationElement"

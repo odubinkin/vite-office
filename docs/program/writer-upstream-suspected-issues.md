@@ -6640,3 +6640,298 @@ rule even when the label is invisible. Writer preserves this ordering.
 
 - [Original first-line offset for a bound numbering rule](../../vendor/libreoffice-reference/sw/source/core/txtnode/ndtxt.cxx#L3440)
 - [Original automatic first-line layout gate](../../vendor/libreoffice-reference/sw/source/core/text/itrcrsr.cxx#L257)
+
+### WRITER-794 — Mixed table protection can disable Navigator Edit and Delete
+
+`SwDoc::HasTableAnyProtection` traverses the sorted cell boxes in reverse.
+A protected box assigns true to the full-protection result. The first
+unprotected box seen after that sets it to false and ends the search. An
+unprotected box seen earlier is ignored, so a table with a protected
+first cell and an unprotected last cell can be reported as fully protected.
+Navigator uses this result for Edit and Delete sensitivity. Writer retains
+the source ordering and result.
+
+- [Original reverse traversal and output flag](../../vendor/libreoffice-reference/sw/source/core/docnode/ndtbl.cxx#L4854)
+- [Navigator table action sensitivity](../../vendor/libreoffice-reference/sw/source/uibase/utlui/content.cxx#L2277)
+
+### WRITER-795 — Same-height image or frame navigation can select a different object kind
+
+The first scan in `SwFEShell::GetBestObject` filters for the requested
+object kind. A matching candidate at the current vertical position
+triggers a second scan that omits that kind filter. This can select a
+nearer text frame during image navigation, or an image during frame
+navigation, when both lie at the same height. Writer preserves this
+choice for represented fly objects.
+
+- [Original filter and same-height rescan](../../vendor/libreoffice-reference/sw/source/core/frmedt/feshview.cxx#L1671)
+
+### WRITER-796 — In Background can place a fly in front of text on the first click
+
+The checked state requires both Through wrap and false opacity.
+The command sets Through wrap and reverses the existing opacity
+regardless of the previous wrap mode. A fly with another wrap mode
+and false opacity displays an unchecked In Background command.
+Activating it selects Through with true opacity. Writer preserves
+this state transition.
+
+- [Original wrap toggle state and mutation](../../vendor/libreoffice-reference/sw/source/uibase/shells/basesh.cxx#L2358)
+
+### WRITER-797 — Renaming a fly can disconnect earlier format undo from that object
+
+The native format-attribute undo records a fly's name and kind, then
+looks it up under the recorded name during undo. Renaming a fly changes
+the name in the format registry and marks the document modified without
+adding a rename action. Earlier format undo can then miss the renamed
+fly. Writer preserves the native lookup.
+
+- [Original format history lookup](../../vendor/libreoffice-reference/sw/source/core/undo/unattr.cxx#L304)
+- [Original fly rename](../../vendor/libreoffice-reference/sw/source/core/doc/doclay.cxx#L1433)
+
+### WRITER-798 — Wrap Off can save a First paragraph flag that the dialog then hides
+
+The Wrap page disables First paragraph when Wrap Off is selected. The
+toggle handler retains the checkbox value, and the output always writes
+that value to the surround item. Reopening the page with Wrap Off skips
+initializing First paragraph from the item, so the disabled checkbox can
+appear unchecked while the saved flag is true. Writer retains the same
+toggle and item exchange.
+
+- [Original checkbox reset](../../vendor/libreoffice-reference/sw/source/ui/frmdlg/wrap.cxx#L169)
+- [Original item output](../../vendor/libreoffice-reference/sw/source/ui/frmdlg/wrap.cxx#L296)
+- [Original wrap mode handler](../../vendor/libreoffice-reference/sw/source/ui/frmdlg/wrap.cxx#L585)
+
+### WRITER-799 — Undo can move an at-character anchor one character earlier
+
+If conversion to an as-character anchor inserts its marker before the
+old at-character offset in the same paragraph, format undo constructs a
+registered position using the saved offset before removing the marker.
+Removing the marker moves that registered position one character to the
+left. Writer retains the original restoration order and resulting offset.
+
+- [Original stored numeric anchor offset](../../vendor/libreoffice-reference/sw/source/core/undo/unattr.cxx#L423)
+- [Original registration before marker deletion](../../vendor/libreoffice-reference/sw/source/core/undo/unattr.cxx#L464)
+
+### WRITER-800 — To Frame vertical alignment accepts either through wrap or a fixed anchor
+
+The source comment requires through wrap and a fixed-size parent to retain
+center or bottom alignment. The condition switches to top only when both
+properties are absent. A frame with through wrap alone or a fixed-size parent
+alone therefore retains its authored alignment. Writer preserves that branch.
+
+- [Original frame-bound alignment condition](../../vendor/libreoffice-reference/sw/source/core/objectpositioning/tolayoutanchoredobjectposition.cxx#L67)
+
+## WRITER-037: The floating-table overlay clears the entire Undo history after unfloating
+
+Status: source-confirmed difference between the selected-frame menu command and
+the floating-table overlay button. The native crash described by the overlay
+comment was not reproduced independently.
+
+- The frame context menu dispatches `FN_UNFLOAT_FRAME` to
+  `SwFEShell::UnfloatFlyFrame`, which groups the node move and frame removal in
+  `SwUndoId::UNFLOAT_FRAME_CONTENT`. The upstream
+  `SwCoreFrmedtTest::testSplitFlyUnfloat` expects a single undo action and restores
+  the original fly and table on undo.
+- The distinct `UnfloatTableButton::ClickHdl` in
+  `sw/source/uibase/docvw/UnfloatTableButton.cxx` transfers applicable page
+  descriptor attributes and invokes the same shell action. Afterward it calls
+  `DelAllUndoObj()` whenever undo is enabled. The source comment cites crashes
+  when undoing some table node moves. Its scope includes edits that predate the
+  unfloat action.
+- This implementation preserves the context menu's grouped history. The
+  overlay button and its different history handling remain an independent
+  upstream path.
+
+### WRITER-801 — Drawing a frame with selected text can replace the drawn anchor
+
+The drawing path derives the paragraph anchor and its offsets from the top
+right of the rectangle. When text moves into the new frame, `NewFlyFrame`
+resolves the final paragraph anchor at the original cursor's document
+position and reapplies the original manual offsets. A selection in one
+paragraph and a rectangle relative to a different paragraph can therefore
+combine the selection's paragraph with offsets measured from the drawn
+paragraph. The source moves the anchor away from any content that was
+transferred. The resulting displacement has not been verified in native
+LibreOffice. Writer retains the cursor-based anchor and the original offsets
+for its supported single-paragraph transfer.
+
+- [Original drawn anchor and offsets](../../vendor/libreoffice-reference/sw/source/core/frmedt/feshview.cxx#L2032)
+- [Original post-transfer reanchor](../../vendor/libreoffice-reference/sw/source/core/frmedt/fefly1.cxx#L892)
+- [Portable two-paragraph regression](../../apps/office/src/sw/source/uibase/shells/native-insert-frame-dialog.test.ts)
+
+### WRITER-802 — Renaming a frame can leave its earlier formatting Undo without a target
+
+The selected-frame dialog applies the pooled attributes before
+`SwFlyFrameAttrMgr::UpdateFlyFrame_` applies the name. `SwDoc::SetFlyName`
+updates the registry and marks the document modified without adding a name
+Undo action. `SwUndoFormatAttr` resolves a fly by the name captured when its
+format changed. Renaming that fly can therefore leave an existing formatting
+Undo action looking for a name that no longer exists. The portable regression
+exercises this sequence with Print and content alignment and retains the
+original name-based lookup. A compiled native differential remains unverified.
+
+- [Original order of formatting and naming](../../vendor/libreoffice-reference/sw/source/uibase/frmdlg/frmmgr.cxx#L181)
+- [Original fly-name update](../../vendor/libreoffice-reference/sw/source/core/doc/doclay.cxx#L1433)
+- [Original format lookup during Undo](../../vendor/libreoffice-reference/sw/source/core/undo/unattr.cxx#L263)
+- [Portable frame Options regression](../../apps/office/src/sw/source/uibase/shells/native-frame-properties-dialog.test.ts)
+
+### WRITER-803 — Redo can clear frame orientation that the original style application retained
+
+`SwFEShell::SetFrameFormat` forwards the keep-orientation option to
+`SwDoc::SetFrameFormatToFly`. Undo records the previous orientation and
+restores it. Both `SwUndoSetFlyFormat::RedoImpl` branches reapply the style
+without forwarding the original option. The default is false, so a replay
+after an application made with keep-orientation enabled can clear direct
+orientation. The Writer port keeps the same replay contract. The ordinary
+Styles sidebar uses the default option for its initial application as well.
+
+- [Original style application and orientation reset](../../vendor/libreoffice-reference/sw/source/core/doc/docfly.cxx#L643)
+- [Original redo calls](../../vendor/libreoffice-reference/sw/source/core/undo/undobj1.cxx#L624)
+- [Original false default](../../vendor/libreoffice-reference/sw/inc/doc.hxx#L659)
+
+### WRITER-804 — Styles list keyboard activation can reuse an earlier mouse modifier
+
+`StyleList::MousePressHdl` stores the last mouse modifier on the Styles
+list. The keyboard and mouse row activation paths share
+`StyleList::TreeListApplyHdl`, which forwards that stored modifier. The
+list's key handler handles Delete exclusively.
+Consequently, Enter can repeat the Ctrl form of a style application after a
+Ctrl mouse press even if Ctrl is no longer held. Writer's paragraph-style
+application uses that modifier to clear direct character and list formatting.
+
+The browser Styles panel retains the same mouse modifier during the panel's
+lifetime and sends it through the native request property. Chromium verifies
+a later Enter activation after the Ctrl application was undone. A compiled
+LibreOffice differential remains unverified.
+
+- [Native list activation and mouse handler](../../vendor/libreoffice-reference/sfx2/source/dialog/StyleList.cxx#L1784)
+- [Native list key handler](../../vendor/libreoffice-reference/sfx2/source/dialog/StyleList.cxx#L1679)
+- [Modifier-dependent Writer style application](../../vendor/libreoffice-reference/sw/source/uibase/app/docst.cxx#L1377)
+
+### WRITER-805 — Mod1 character-style application skips the point node and its reset can disappear on Redo
+
+The `REMOVE_ALL_ATTR` pre-pass in `InsertPoolItem` traverses from the mark
+node to the point node with an exclusive end. It therefore skips the point
+node in a forward selection and performs no pre-pass for a single-node or
+backward selection. `SwUndoAttr` replays the attribute via `InsertItemSet`,
+whose implementation skips that pre-pass. The Writer port retains this
+scope and replay behavior for the represented character items. The regression
+checks a forward selection with direct underline spanning two paragraphs.
+
+- [Original InsertPoolItem and InsertItemSet](../../vendor/libreoffice-reference/sw/source/core/doc/DocumentContentOperationsManager.cxx#L3721)
+- [Original exclusive node traversal](../../vendor/libreoffice-reference/sw/source/core/docnode/nodes.cxx#L2278)
+- [Original Redo path](../../vendor/libreoffice-reference/sw/source/core/undo/unattr.cxx#L916)
+
+### WRITER-806 — Undo can remove the lower character-style layer after Shift applies another style
+
+Shift applies the character format with `DONTREPLACE`. When two layers
+share a range, `SwHistoryResetText` looks up the new hint by item kind and
+range, without its style identity or sort number. `DeleteAttributes` erases
+the first matching hint and advances the index, skipping the immediately
+following layer. The Writer port retains this behavior. The regression applies
+Strong Emphasis with Shift over Emphasis on the same range and observes
+Strong Emphasis after Undo. A compiled LibreOffice differential remains unverified.
+
+- [Original style application and Shift flag](../../vendor/libreoffice-reference/sw/source/uibase/app/docst.cxx#L1346)
+- [Original history lookup](../../vendor/libreoffice-reference/sw/source/core/undo/rolbck.cxx#L467)
+- [Original attribute deletion loop](../../vendor/libreoffice-reference/sw/source/core/txtnode/thints.cxx#L1823)
+
+### WRITER-807 — ODT table offsets treat explicit page zero as automatic numbering
+
+Writer's table item exporter emits `auto` for both an absent offset and an
+explicit zero. The table item importer also ignores a lexical zero. Upstream
+documents this as compatibility with older OpenOffice versions, which wrote
+zero when they meant `auto`. An explicit zero on a table therefore cannot
+survive an ODT round trip. The Writer port preserves both conversions and
+retains positive table offsets.
+
+- [Original table offset export](../../vendor/libreoffice-reference/sw/source/filter/xml/xmlexpit.cxx#L1017)
+- [Original compatibility rule on import](../../vendor/libreoffice-reference/sw/source/filter/xml/xmlimpit.cxx#L839)
+
+### WRITER-808 — Hiding a named style does not mark an already-owned style as modified
+
+The Writer style-sheet hide/show path updates the physical style and broadcasts
+a style-sheet modification. It creates no undo action and makes no document
+modified-state call for an already-owned style. A document opened clean can
+therefore change an exported visibility flag without a corresponding modified
+indicator. The Writer port retains this behavior. A compiled LibreOffice
+differential remains unverified.
+
+- [Original document-shell hide/show entry point](../../vendor/libreoffice-reference/sw/source/uibase/app/docst.cxx#L1246)
+- [Original style-sheet mutation and notification](../../vendor/libreoffice-reference/sw/source/uibase/app/docstyle.cxx#L705)
+- [Original export of hidden style flags](../../vendor/libreoffice-reference/xmloff/source/style/styleexp.cxx#L201)
+
+### WRITER-809 — No Character Style uses different names for application and visibility
+
+The default character format is owned as `Character style`. The style-sheet
+lookup recognizes its localized sidebar label when applying it, while the
+visibility getter and setter look up the literal style name without that alias.
+A visibility request for the sidebar label can therefore complete without
+changing the default character format. The Writer port retains this lookup.
+A compiled LibreOffice differential remains unverified.
+
+- [Original default format identity](../../vendor/libreoffice-reference/sw/source/core/doc/docnew.cxx#L124)
+- [Original alias-aware character style lookup](../../vendor/libreoffice-reference/sw/source/uibase/app/docstyle.cxx#L285)
+- [Original literal visibility lookup](../../vendor/libreoffice-reference/sw/source/uibase/app/docstyle.cxx#L716)
+
+### WRITER-810 — Writer/Web remaps several paragraph category filters to HTML Styles
+
+The Writer/Web paragraph iterator masks category flags down to Used, Custom,
+Conditional, and HTML. Selecting Text Styles or Document Structure therefore
+clears the selected category bit and falls back to HTML Styles. The same
+fallback applies to List, Index, and Special Styles. The Writer port retains
+this behavior for the represented style pool. A compiled LibreOffice
+differential remains unverified.
+
+- [Original HTML-mode category remapping](../../vendor/libreoffice-reference/sw/source/uibase/app/docstyle.cxx#L3246)
+- [Original toolbar category choices](../../vendor/libreoffice-reference/sw/inc/app.hrc#L30)
+
+### WRITER-811 — Styles keyboard activation can reuse an earlier mouse modifier
+
+The Styles list updates its stored modifier on mouse press. The style
+activation handler passes that value for both mouse and keyboard activation.
+A later Enter can therefore reuse Control from an earlier click and clear
+direct formatting when applying a paragraph style. The Writer port preserves
+this behavior in both list modes.
+
+- [Original style activation and mouse modifier handlers](../../vendor/libreoffice-reference/sfx2/source/dialog/StyleList.cxx#L1795)
+- [Original paragraph style application flags](../../vendor/libreoffice-reference/sw/source/uibase/app/docst.cxx#L1346)
+
+### WRITER-812 — Changing a style parent has no separate undo action
+
+The style sheet's SetParent changes the real format derivation and broadcasts
+a style-sheet modification. Unlike a rename or an attribute reset, that path
+does not append an undo action for the previous parent. Writer's named
+character style editor preserves this behavior when it applies the General
+page.
+
+- [Original style-sheet parent exchange](../../vendor/libreoffice-reference/sw/source/uibase/app/docstyle.cxx#L1601)
+- [Original name undo registration](../../vendor/libreoffice-reference/sw/source/core/doc/docfmt.cxx#L1972)
+- [Original attribute reset history](../../vendor/libreoffice-reference/sw/source/core/doc/docfmt.cxx#L519)
+
+### WRITER-813 — Paragraph style Next style and automatic update have no separate undo action
+
+The Paragraph style organizer sets the next collection directly in
+`SwDocStyleSheet::SetFollow`. The automatic-update flag is set directly inside
+the style item application. Undo records direct formatting changes in this
+path, while these two General-page settings remain applied. The Writer
+paragraph template follows that history behavior.
+
+- [Original follow-style exchange](../../vendor/libreoffice-reference/sw/source/uibase/app/docstyle.cxx#L1652)
+- [Original automatic-update flag assignment](../../vendor/libreoffice-reference/sw/source/uibase/app/docstyle.cxx#L1939)
+
+### WRITER-814 — Changing a frame style's automatic-update flag has no separate undo action
+
+The Frame style branch stores the automatic-update flag directly on the
+ordinary frame format. The formatting item transaction records direct
+attribute changes. Undo restores those attributes while the flag retains its
+accepted value. The named Frame template preserves this history behavior.
+
+- [Original Frame style automatic-update assignment](../../vendor/libreoffice-reference/sw/source/uibase/app/docstyle.cxx#L2062)
+
+Automatic updates themselves also write the template directly. The selected
+fly drops overridden items before the template is changed. These two steps
+append no undo actions. The dialog's final fly-only size, wrap mode and
+anchor path still uses ordinary fly attribute history.
+
+- [Original direct update](../../vendor/libreoffice-reference/sw/source/uibase/wrtsh/wrtsh1.cxx#L2086)
+- [Original fly-only item application after automatic update](../../vendor/libreoffice-reference/sw/source/uibase/shells/frmsh.cxx#L559)

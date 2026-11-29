@@ -115,6 +115,8 @@ export interface WriterViewCommandTarget {
   readonly MoveNavigation: (forward: boolean) => boolean;
   readonly ToggleVerticalRuler: () => void;
   readonly ToggleSidebar: () => void;
+  readonly ShowStylesSidebar: () => void;
+  readonly CanShowStylesSidebar: () => boolean;
   readonly ToggleStatusBar: () => void;
 }
 

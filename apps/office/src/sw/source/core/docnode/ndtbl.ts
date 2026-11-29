@@ -5,6 +5,7 @@ import type { SwTextFormatColl } from "../doc/fmtcol";
 import { SwStartNodeType } from "../../../inc/ndtyp";
 import {
   RES_PARATR_ADJUST,
+  RES_PROTECT,
   RES_CHRATR_FONT,
   RES_CHRATR_FONTSIZE,
   RES_CHRATR_CJK_FONT,
@@ -809,5 +810,61 @@ export function FindTableFormatByName(doc: SwDoc, name: string): SwFrameFormat |
   return GetUsedTableFormats(doc).find(
     /** Matches the original exact native name. @param format - Actual used frame. @returns Name match. */
     (format) => format.GetName() === name,
+  );
+}
+
+/** Reports represented native content protection in reverse sorted-box order. @param table - Native table. @returns Whether any and whether all cells are treated as protected. */
+export function HasSwTableAnyProtection(table: SwTable): {
+  readonly any: boolean;
+  readonly full: boolean;
+} {
+  let any = false;
+  for (const box of [...table.GetTabSortBoxes()].reverse()) {
+    if (box.GetFrameFormat().GetProtect().IsContentProtected()) any = true;
+    else if (any) return { any: true, full: false };
+  }
+  return { any, full: any };
+}
+
+/** Clears complete table protection or the selected boxes through native table attribute history. @param doc - Owning document. @param target - A complete table or the selected native boxes. @param cursor - Current native cursor state. @returns Whether protection changed. */
+export function UnProtectSwTableCells(
+  doc: SwDoc,
+  target: SwTable | readonly SwTableBox[],
+  cursor: SwUndoCursorState,
+): boolean {
+  const boxes = target instanceof SwTable ? [...target.GetTabSortBoxes()] : target;
+  const first = boxes[0];
+  const table = target instanceof SwTable ? target : first?.GetSttNd()?.FindTableNode()?.GetTable();
+  if (!table || doc.nodes.indexOfOrUndefined(table.GetTableNode()) === undefined) return false;
+  const protectedBoxes = [...boxes].reverse().filter(
+    /** Reads the effective box format bit. @param box - Actual cell. @returns Whether its contents are protected. */
+    (box) => box.GetFrameFormat().GetProtect().IsContentProtected(),
+  );
+  if (protectedBoxes.length === 0) return false;
+  return doc.RunModelTransaction(
+    /** Retains the native shared or selectively claimed box formats for Undo. @returns Whether protection changed. */
+    () => {
+      const undo = new SwUndoAttrTable(table, cursor);
+      const formats = new Map<SwTableBoxFormat, SwTableBoxFormat>();
+      for (const box of protectedBoxes) {
+        const old = box.GetFrameFormat();
+        if (target instanceof SwTable) old.ResetFormatAttr(RES_PROTECT);
+        else {
+          const shared = formats.get(old);
+          if (shared) box.ChgFrameFormat(shared);
+          else {
+            const format = box.ClaimFrameFormat();
+            format.ResetFormatAttr(RES_PROTECT);
+            formats.set(old, format);
+          }
+        }
+      }
+      doc.GetUndoManager().AddUndoAction(undo);
+      doc.NotifyModelChange({
+        kind: "node-content-changed",
+        nodeIndex: table.GetTableNode().GetIndex(),
+      });
+      return true;
+    },
   );
 }

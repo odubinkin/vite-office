@@ -58,8 +58,10 @@ import {
   InsertAtCursor,
   DeleteAtCursor,
   DeleteCurrentTable,
+  DeleteSelectedFly,
   SplitAtCursor,
   ReplaceRange,
+  PasteAtCursor,
   PastePlainText,
   SplitParagraph,
   MergeParagraphWithPrevious,
@@ -82,7 +84,6 @@ import type { SelectionType } from "../inc/wrtsh";
 import type { SwRootFrame } from "../../core/layout/newfrm";
 import { SwTextCursor } from "../../core/text/itrtxt";
 import { MoveShellMargin } from "./move";
-import { createWriterReadFragmentAction } from "../../filter/basflt/shellio";
 export type { WriterParagraphIndentValue } from "./wrtsh-editing";
 /** Shell-owned temporary extended-text-input state corresponding to LibreOffice SwExtTextInput. */
 interface WriterCompositionState {
@@ -124,6 +125,12 @@ export class SwWrtShell extends SwFEShell {
         /** Restores one action cursor boundary. @param state - Stored state. @returns Nothing. */ (
           state,
         ) => this.RestoreCursorState(state),
+      RestoreFlySelection:
+        /** Restores original frame mode for Writer undo. @param format - Restored layout object, if any. @returns Nothing. */
+        (format) => {
+          if (format) this.SelectFlyFrame(format);
+          else this.UnselectFrame();
+        },
     };
     this.textShell = new SwTextShell(
       this,
@@ -412,6 +419,7 @@ export class SwWrtShell extends SwFEShell {
         this.pendingCharacterItems = pointNode.GetCharacterItemsAt(point.GetContentIndex());
         SwTextCursor.SetRightMargin(false);
         this.docShell.GetUndoManager().BreakUndoGrouping();
+        this.ClearFlySelection();
         this.ClearTableCursor();
         this.cursor.Assign(point, mark);
         if (inFrontOfLabel || this.IsInFrontOfLabel())
@@ -511,26 +519,15 @@ export class SwWrtShell extends SwFEShell {
   }
   /** Pastes at the current canonical PaM without a projected string selection. @param paste - Parsed clipboard content. @returns Whether content changed. */
   public PasteAtCursor(paste: WriterPasteDocument): boolean {
-    const first = paste.paragraphs[0];
-    if (
-      this.HasBoxSelection() &&
-      !paste.isBlock &&
-      paste.paragraphs.length === 1 &&
-      first?.listKind === "none"
-    ) {
-      const before = this.CaptureCursorState();
-      const action = createWriterReadFragmentAction(this.GetCursor(), first.fragment, before);
-      return action === undefined ? false : this.ApplyAction(action);
-    }
-    return pasteWriterTransfer(paste, this);
+    return PasteAtCursor(this, paste);
   }
   /** Reads plain clipboard text at native selected-cell points. @param text - Plain clipboard text. @returns Whether imported. */
   public PastePlainTextAtCursor(text: string): boolean {
-    return PastePlainText(this, text);
+    return !this.HasReadonlyTableSelection() && PastePlainText(this, text);
   }
   /** Inserts text at the persistent Writer cursor, matching the bounded SwWrtShell insertion boundary. @param text - Text to insert or replace the selection with. @returns Whether the document changed. */
   public Insert(text: string): boolean {
-    if (text.length === 0) return false;
+    if (text.length === 0 || this.GetSelectedFlyFrame()) return false;
     return this.RunNotificationTransaction(
       /** Clears Insert2 label affinity before final publication. @returns Whether text changed. */ () => {
         const changed = InsertAtCursor(this, text, true);
@@ -545,7 +542,7 @@ export class SwWrtShell extends SwFEShell {
   }
   /** Inserts a paragraph break at the persistent Writer cursor. @returns Whether a break was inserted. */
   public SplitNode(): boolean {
-    return SplitAtCursor(this);
+    return !this.HasReadonlyTableSelection() && SplitAtCursor(this);
   }
   /** Changes numbering at an unselected paragraph start. @param numOn - Count the current item when true. @returns Whether numbering changed. */
   public NumOrNoNum(numOn = true): boolean {
@@ -591,17 +588,20 @@ export class SwWrtShell extends SwFEShell {
   }
   /** Deletes the preceding grapheme or the current selection. @returns Whether content changed. */
   public DelLeft(): boolean {
-    return DeleteAtCursor(this, "backspace");
+    return this.GetSelectedFlyFrame()
+      ? DeleteSelectedFly(this)
+      : !this.HasReadonlyTableSelection() && DeleteAtCursor(this, "backspace");
   }
-
   /** Deletes the following grapheme or the current selection. @returns Whether content changed. */
   public DelRight(): boolean {
-    return DeleteAtCursor(this, "delete");
+    return this.GetSelectedFlyFrame()
+      ? DeleteSelectedFly(this)
+      : !this.HasReadonlyTableSelection() && DeleteAtCursor(this, "delete");
   }
 
   /** Begins browser extended text input while retaining the exact Writer selection it may replace. @returns Nothing. */
   public StartComposition(): void {
-    if (this.composition !== undefined) return;
+    if (this.composition !== undefined || this.HasReadonlyTableSelection()) return;
     this.docShell.GetUndoManager().BreakUndoGrouping();
     this.composition = { cursor: this.CaptureCursorState(), text: "" };
   }
@@ -630,7 +630,7 @@ export class SwWrtShell extends SwFEShell {
 
   /** Deletes the canonical visible selection, including ranges spanning text nodes. @returns Whether content changed. */
   public DeleteSelection(): boolean {
-    return this.getShellCursor().HasMark() && DeleteAtCursor(this, "delete");
+    return this.getShellCursor().HasMark() && this.DelRight();
   }
 
   /** Replaces one same-paragraph range with a native Writer text fragment. @param range - Target range. @param replacement - Inserted native fragment. @returns Whether document content changed. */

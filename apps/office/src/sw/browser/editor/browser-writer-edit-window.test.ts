@@ -10,8 +10,12 @@ import { BrowserWriterEditWindow } from "./browser-writer-edit-window";
 
 describe("browser Writer edit window links", /** Groups browser Writer edit window links. @returns Test callback result. */ () => {
   it("prevents link navigation while leaving ordinary paragraph clicks alone", /** Checks prevents link navigation while leaving ordinary paragraph clicks alone. @returns Test callback result. */ () => {
+    const shell = { UnselectFrame: vi.fn() };
+    const editWindow = {
+      GetView: vi.fn().mockReturnValue({ GetWrtShell: vi.fn().mockReturnValue(shell) }),
+    };
     const adapter = new BrowserWriterEditWindow(
-      {} as SwEditWin,
+      editWindow as unknown as SwEditWin,
       {
         document,
         getSelection: /** Runs the test callback. @returns Test callback result. */ () =>
@@ -34,10 +38,13 @@ describe("browser Writer edit window links", /** Groups browser Writer edit wind
       preventDefault,
     } as unknown as React.MouseEvent<HTMLElement>);
     expect(preventDefault).toHaveBeenCalledOnce();
+    expect(shell.UnselectFrame).toHaveBeenCalledTimes(2);
   });
 
   it("routes native editing intents to the platform-neutral edit window", /** Checks routes native editing intents to the platform-neutral edit window. @returns Test callback result. */ () => {
+    const shell = { GetSelectedFlyFrame: vi.fn() };
     const editWindow = {
+      GetView: vi.fn().mockReturnValue({ GetWrtShell: vi.fn().mockReturnValue(shell) }),
       InsertText: vi.fn(),
       ReplaceSelection: vi.fn(),
       InsertParagraph: vi.fn(),

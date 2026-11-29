@@ -58,7 +58,7 @@ import { SwNodes } from "../docnode/nodes";
 import { SwTableNode, type SwNode } from "../docnode/node";
 import { SwTextNode } from "../txtnode/ndtxt";
 import type { SwFormatRefMark } from "../txtnode/atrref";
-import { type SwTable, type SwTableBox } from "../table/swtable";
+import { SwTable, type SwTableBox } from "../table/swtable";
 import { SfxItemSet } from "../../../../svl/source/items/itemset";
 import { SfxGrabBagItem } from "../../../../svl/inc/grabbagitem";
 import type { SwTabCols } from "../bastyp/tabcol";
@@ -71,6 +71,8 @@ import {
   InsertSwTableColumns,
   InsertSwTableRows,
   MergeTable,
+  HasSwTableAnyProtection,
+  UnProtectSwTableCells,
 } from "../docnode/ndtbl";
 import {
   GetSwCursorRowSplit,
@@ -635,8 +637,8 @@ export class SwDoc {
   public GetTextFormatColls(): readonly SwTextFormatColl[] {
     return this.stylePoolManager.GetTextFormatColls();
   }
-  /** Native used-style overloads preserve dependent-node and numbering-client ownership checks. @param format - Paragraph collection or numbering rule. @returns Whether its native owners report use. */
-  public IsUsed(format: SwTextFormatColl | SwNumRule): boolean {
+  /** Native used-style overloads preserve live format and numbering-client ownership checks. @param format - Queried style owner. @returns Whether its native owners report use. */
+  public IsUsed(format: SwTextFormatColl | SwCharFormat | SwFrameFormat | SwNumRule): boolean {
     return IsUsed(this, format);
   }
   /** Finds a supported paragraph collection. @param id - Programmatic identity. @returns Existing collection. */
@@ -707,9 +709,9 @@ export class SwDoc {
   public UpdateNumRule(): void {
     UpdateNumRule(this);
   }
-  /** Transfers a native numbering rule into document ownership without implicit cloning. @param rule - Transferred owner. @returns Borrowed stored identity. */
-  public AddNumRule(rule: SwNumRule): SwNumRule {
-    return this.listsManager.AddNumRule(rule);
+  /** Transfers a native numbering rule into document ownership without implicit cloning. @param rule - Transferred owner. @param poolMaterialization - Whether the native pool is creating a builtin. @returns Borrowed stored identity. */
+  public AddNumRule(rule: SwNumRule, poolMaterialization = false): SwNumRule {
+    return this.listsManager.AddNumRule(rule, poolMaterialization);
   }
   /** Finds a numbering rule. @param name - Rule name. @returns Matching rule. */
   public FindNumRulePtr(name: string): SwNumRule | undefined {
@@ -799,13 +801,29 @@ export class SwDoc {
         ) => (node instanceof SwTableNode ? [node.GetTable()] : []),
       );
   }
-  /** Applies a complete native vertical box item. @param cursor - Actual cursor. @param value - Full item. @param cursorState - Optional live shell history state. @returns Whether admitted. */
+  /** Applies a complete native box format item. @param cursor - Actual cursor. @param value - Full item. @param cursorState - Optional live shell history state. @returns Whether admitted. */
   public SetBoxAttr(
     cursor: SwCursor,
-    value: SwFormatVertOrient,
+    value: SfxPoolItem,
     cursorState?: SwUndoCursorState,
   ): boolean {
     return SetSwBoxAttr(this, cursor, value, cursorState);
+  }
+  /** Reads native box protection for a named table. @param name - Table name. @returns Protection state, or undefined for a missing table. */
+  public HasTableAnyProtection(
+    name: string,
+  ): ReturnType<typeof HasSwTableAnyProtection> | undefined {
+    const table = SwTable.FindTable(this.FindTableFormatByName(name));
+    return table ? HasSwTableAnyProtection(table) : undefined;
+  }
+  /** Clears box protection by table name or selected boxes. @param target - Named table or actual selected cells. @param cursor - Displayed shell cursor. @returns Whether protection was removed. */
+  public UnProtectCells(
+    target: string | readonly SwTableBox[],
+    cursor: SwUndoCursorState,
+  ): boolean {
+    const resolved =
+      typeof target === "string" ? SwTable.FindTable(this.FindTableFormatByName(target)) : target;
+    return resolved !== undefined && UnProtectSwTableCells(this, resolved, cursor);
   }
   /** Reads a cloned complete common box item. @param cursor - Actual cursor. @returns Common item or no item. */
   public static GetBoxAttr(cursor: SwCursor): SwFormatVertOrient | undefined {

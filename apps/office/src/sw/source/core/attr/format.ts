@@ -2,11 +2,15 @@
  * @fileoverview Reimplements bounded SwFormat attribute ownership and derivation from pinned `sw/source/core/attr/format.cxx`.
  */
 
+import type { SvxPrintItem } from "../../../../editeng/inc/prntitem";
+import type { SdrTextVertAdjustItem } from "../../../../svx/inc/sdtaitm";
+import { RES_PRINT, RES_TEXT_VERT_ADJUST } from "../../../inc/hintids";
 import type { SwFormatFlySplit } from "../../../inc/formatflysplit";
 import type { SwFormatFollowTextFlow } from "../../../inc/fmtfollowtextflow";
 import type { SwFormatWrapInfluenceOnObjPos } from "../../../inc/fmtwrapinfluenceonobjpos";
 import {
   RES_FLY_SPLIT,
+  RES_PROTECT,
   RES_FOLLOW_TEXT_FLOW,
   RES_WRAP_INFLUENCE_ON_OBJPOS,
 } from "../../../inc/hintids";
@@ -33,12 +37,21 @@ import {
 } from "../../../inc/hints";
 import type { SwDoc } from "../doc/doc";
 import { SwAttrSet, type SwAttrPool } from "./swatrset";
-import type { SvxULSpaceItem, SvxLRSpaceItem } from "../../../../editeng/source/items/frmitems";
+import type {
+  SvxProtectItem,
+  SvxULSpaceItem,
+  SvxLRSpaceItem,
+} from "../../../../editeng/source/items/frmitems";
 import type { SwFormatHoriOrient } from "../../../inc/fmtornt";
 import { RES_LR_SPACE, RES_HORI_ORIENT, RES_UL_SPACE, RES_PAGEDESC } from "../../../inc/hintids";
 
 /** Base class for identity-bearing Writer styles and formats. */
 export class SwFormat extends BroadcastingModify {
+  /** Reads the effective native frame protection item. @returns Borrowed protection item. */
+  public GetProtect(): SvxProtectItem {
+    return this.attributeSet.Get(RES_PROTECT) as SvxProtectItem;
+  }
+
   /** Original inline fmtfordr.hxx effective item query. @param searchInParent - Native inheritance flag. @returns Borrowed fill-order item. */
   public GetFillOrder(searchInParent = true): SwFormatFillOrder {
     return this.attributeSet.GetFillOrder(searchInParent);
@@ -181,6 +194,16 @@ export class SwFormat extends BroadcastingModify {
   GetOpaque(searchInParent = true): SvxOpaqueItem {
     return this.attributeSet.GetOpaque(searchInParent);
   }
+  /** Reads the original frame Print item. @param searchInParent - Whether inherited attributes participate. @returns Actual native print flag. */
+  GetPrint(searchInParent = true): SvxPrintItem {
+    return this.attributeSet.Get(RES_PRINT, searchInParent) as SvxPrintItem;
+  }
+
+  /** Reads the original fly content alignment. @param searchInParent - Whether inherited attributes participate. @returns Actual native alignment. */
+  GetTextVertAdjust(searchInParent = true): SdrTextVertAdjustItem {
+    return this.attributeSet.Get(RES_TEXT_VERT_ADJUST, searchInParent) as SdrTextVertAdjustItem;
+  }
+
   /** Reads the effective original fly split item. @param searchInParent - Whether inherited attributes participate. @returns Actual native split item. */
   GetFlySplit(searchInParent = true): SwFormatFlySplit {
     return this.attributeSet.Get(RES_FLY_SPLIT, searchInParent) as SwFormatFlySplit;

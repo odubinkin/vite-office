@@ -1,9 +1,13 @@
 /** @fileoverview Owns represented native SwFEShell table attributes, selection and history from fetab.cxx. */
 import { SwEditShell } from "../edit/edtab";
 import { SwTable, type SwTableBox, type SwTableFormat } from "../table/swtable";
-import { SwTableNode, SwTableBoxStartNode } from "../docnode/node";
+import { SwTableNode, SwTableBoxStartNode, type SwStartNode } from "../docnode/node";
+import { SetPageStyle } from "./fedesc";
+import type { SwPageDesc } from "../layout/pagedesc";
 import { CheckSplitCells } from "./tblsel";
 import type { SwTextNode } from "../txtnode/ndtxt";
+import { GetFlyDeletionSource } from "../undo/undobj1";
+import { isInProtectedTable } from "../crsr/trvltbl";
 import { SwUndoAttrTable } from "../undo/untbl";
 import type { SwUndoCursorState } from "../undo/undobj";
 import { SwTab, type SwTableMousePoint } from "../../../inc/fesh";
@@ -18,7 +22,19 @@ import { SwTabCols } from "../bastyp/tabcol";
 import { SwDoc } from "../doc/doc";
 import type { SwFormatFrameSize } from "../../../inc/fmtfsize";
 import type { SwFormatRowSplit } from "../../../inc/fmtrowsplt";
-import type { SwPosition } from "../crsr/pam";
+import { SwPosition } from "../crsr/pam";
+import type { SwFlyFrameFormat, SwFrameFormat } from "../layout/atrfrm";
+import { IsFlyAnchorCycle } from "../doc/docfly-anchor";
+import {
+  GetFlyFrameFormats,
+  SetFlyFrameAttr,
+  SetFrameFormatToFly,
+  type SwNavigatorFlyType,
+} from "../doc/docfly";
+import { SvxProtectItem } from "../../../../editeng/source/items/frmitems";
+import { RES_ANCHOR, RES_PROTECT, RES_VERT_ORIENT } from "../../../inc/hintids";
+import { RndStdIds } from "../../../../svx/inc/swframetypes";
+import { SwFormatAnchor } from "../../../inc/fmtanchr";
 import { SfxItemSet } from "../../../../svl/source/items/itemset";
 
 /** Resolves the original row-frame line identity for the represented horizontal table graph. @param position - Original native endpoint. @returns Native uint16 row or USHRT_MAX when no cell frame is represented. */
@@ -62,8 +78,304 @@ function contains(rect: SwTableMouseRect, point: SwTableMousePoint, fuzzy = 0): 
   );
 }
 
+/** Document-relative position of a painted Writer object. */
+export interface SwFlyNavigationPoint {
+  readonly x: number;
+  readonly y: number;
+}
+
+/** Retains the device queries used by GetBestObject on the actual layout surface. */
+export interface SwFlyNavigationLayout {
+  GetFramePosition(format: SwFlyFrameFormat): SwFlyNavigationPoint | undefined;
+  GetCursorPosition(): SwFlyNavigationPoint | undefined;
+  GetPageNumber?(format: SwFlyFrameFormat | undefined): number | undefined;
+  GetFrameAnchor?(format: SwFlyFrameFormat): SwStartNode | undefined;
+  GetAnchorPosition?(
+    format: SwFlyFrameFormat,
+  ): { readonly node: SwTextNode; readonly offset: number } | undefined;
+}
+
 /** Native frame-editing shell inherits the existing editing shell without an operation adapter. */
 export abstract class SwFEShell extends SwEditShell {
+  private selectedFly: SwFlyFrameFormat | undefined;
+  private flyNavigationLayout: SwFlyNavigationLayout | undefined;
+
+  /** Installs the physical layout queries for fly navigation. @param layout - Current layout device. @returns Cleanup for that device. */
+  public SetFlyNavigationLayout(layout: SwFlyNavigationLayout): () => void {
+    this.flyNavigationLayout = layout;
+    return /** Drops the device when its owner unmounts. @returns Nothing. */ () => {
+      if (this.flyNavigationLayout === layout) this.flyNavigationLayout = undefined;
+    };
+  }
+
+  /** Reads the current attached fly selection. @returns Selected native format. */
+  public GetSelectedFlyFrame(): SwFlyFrameFormat | undefined {
+    return this.selectedFly && this.GetDoc().GetSpzFrameFormats().IsAlive(this.selectedFly)
+      ? this.selectedFly
+      : undefined;
+  }
+
+  /** Applies admitted attributes through the selected fly and publishes its document update. @param items - Set of native frame attributes. @returns Whether the format changed. */
+  public SetFlyFrameAttr(items: SfxItemSet): boolean {
+    const format = this.GetSelectedFlyFrame();
+    if (!format) return false;
+    return this.RunNotificationTransaction(
+      /** Publishes selected-fly changes only after the document transaction. @returns Whether changed. */
+      () =>
+        this.GetDoc().RunModelTransaction(
+          /** Applies the original fly-format items with undo. @returns Whether changed. */
+          () => SetFlyFrameAttr(format, items),
+        ),
+    );
+  }
+
+  /** Applies an actual named frame style to the selected fly. @param style - Ordinary named frame format. @param keepOrient - Whether to retain direct position. @returns Nothing. */
+  public SetFrameFormat(style: SwFrameFormat, keepOrient = false): void {
+    const format = this.GetSelectedFlyFrame();
+    if (!format || this.GetViewOptions().IsReadonly()) return;
+    const item = style.GetAttrSet().GetItemIfSet(RES_ANCHOR, false);
+    const anchor =
+      item instanceof SwFormatAnchor ? this.CreateFlyFrameAnchor(item.GetAnchorId()) : undefined;
+    try {
+      this.RunNotificationTransaction(
+        /** Publishes one model change after applying the pooled style. @returns Whether the anchor changed. */
+        () =>
+          this.GetDoc().RunModelTransaction(
+            /** Applies the format and captures the native style history. @returns Whether the anchor changed. */
+            () => SetFrameFormatToFly(format, style, anchor, keepOrient),
+          ),
+      );
+    } finally {
+      anchor?.Dispose();
+    }
+  }
+
+  /** Locates the enclosing fly section from the painted object or its existing anchor. @returns Writable native parent section, when present. */
+  public IsFlyInFly(): SwStartNode | undefined {
+    const format = this.GetSelectedFlyFrame();
+    if (!format) return undefined;
+    const anchor = format.GetAnchor();
+    const layout = this.flyNavigationLayout;
+    const section =
+      anchor.GetAnchorId() === RndStdIds.FLY_AT_FLY
+        ? anchor.GetAnchorNode()?.FindFlyStartNode()
+        : layout?.GetFrameAnchor
+          ? layout.GetFrameAnchor(format)
+          : anchor.GetAnchorNode()?.FindFlyStartNode();
+    const parent = section?.GetFlyFormat();
+    return section &&
+      parent &&
+      !parent.GetProtect().IsContentProtected() &&
+      !IsFlyAnchorCycle(format, section)
+      ? section
+      : undefined;
+  }
+
+  /** Resolves the physical page of the selection independently of the page's displayed number. @returns One-based physical page or zero before layout. */
+  public GetPhyPageNum(): number {
+    const selected = this.GetSelectedFlyFrame();
+    const layout = this.GetLayout();
+    const mountedPage = this.flyNavigationLayout?.GetPageNumber?.(selected);
+    if (mountedPage) return mountedPage;
+    const cursor = this.GetCursor().GetPoint();
+    const visited = new Set<SwFrameFormat>();
+    for (let owner: SwFrameFormat | undefined = selected; owner && !visited.has(owner);) {
+      visited.add(owner);
+      const anchor = owner.GetAnchor();
+      if (anchor.GetAnchorId() === RndStdIds.FLY_AT_PAGE && anchor.GetPageNum())
+        return anchor.GetPageNum();
+      const node = anchor.GetAnchorNode();
+      const text = node?.GetTextNode();
+      const index = text ? layout.FindPageIndexAt(text, anchor.GetAnchorContentOffset()) : -1;
+      if (index >= 0) return index + 1;
+      owner = node?.GetFlyFormat();
+    }
+    const text = cursor.GetNode().GetTextNode();
+    return text ? layout.FindPageIndexAt(text, cursor.GetContentIndex()) + 1 : 0;
+  }
+
+  /** Returns the descriptor owned by the current physical page. @returns Original document descriptor. */
+  public GetCurPageDesc(): SwPageDesc {
+    const doc = this.GetDoc(),
+      page = this.GetLayout().GetFormattedPages()[this.GetPhyPageNum() - 1];
+    return (page && doc.FindPageDesc(page.descriptor.name)) || doc.GetPageDesc();
+  }
+
+  /** Applies the original page style to the body assignment owning the current page. @param name - Original page style name. @returns Whether the flow assignment changed. */
+  public SetPageStyle(name: string): boolean {
+    return SetPageStyle(
+      this,
+      name,
+      /** Applies the item to the original table frame through native table history. @param table - Owner. @param item - Page item. @returns Whether changed. */
+      (table, item) =>
+        this.ChangeTable(
+          table,
+          /** Mutates the original table format. @returns Nothing. */ () => {
+            table.GetFrameFormat().SetFormatAttr(item);
+          },
+        ),
+    );
+  }
+
+  /** Changes the represented content anchor from the selected fly's actual layout position. @param type - Native target anchor category. @returns Whether the original fly anchor changed. */
+  public SetFlyFrameAnchor(type: RndStdIds): boolean {
+    const format = this.GetSelectedFlyFrame();
+    const anchor = this.CreateFlyFrameAnchor(type);
+    if (!format || !anchor) return false;
+    const items = new SfxItemSet(format.GetDoc().GetAttrPool(), [[RES_VERT_ORIENT, RES_ANCHOR]]);
+    try {
+      items.Put(anchor);
+      return this.SetFlyFrameAttr(items);
+    } finally {
+      anchor.Dispose();
+      items.Dispose();
+    }
+  }
+
+  /** Builds the native replacement anchor so dialog geometry and anchor changes form one edit. @param type - Requested original anchor type. @returns Owned native item for an admitted change. */
+  public CreateFlyFrameAnchor(type: RndStdIds): SwFormatAnchor | undefined {
+    const format = this.GetSelectedFlyFrame();
+    if (!format || format.GetAnchor().GetAnchorId() === type) return undefined;
+    if (type === RndStdIds.FLY_AT_PAGE) {
+      const page = this.GetPhyPageNum();
+      return page ? new SwFormatAnchor(type, page) : undefined;
+    }
+    const section = type === RndStdIds.FLY_AT_FLY ? this.IsFlyInFly() : undefined;
+    const position =
+      type === RndStdIds.FLY_AT_FLY
+        ? section && new SwPosition(section)
+        : this.GetFlyTextAnchorPosition(format);
+    if (!position) return undefined;
+    const anchor = new SwFormatAnchor(type);
+    try {
+      anchor.SetAnchor(position);
+      return anchor;
+    } finally {
+      position.Dispose();
+    }
+  }
+
+  /** Resolves and validates a text anchor using the selected object's physical position. @param format - Moving fly. @returns Owned native position, if admitted. */
+  private GetFlyTextAnchorPosition(format: SwFlyFrameFormat): SwPosition | undefined {
+    const old = format.GetAnchor();
+    const anchorNode = old.GetAnchorNode();
+    const layout = this.flyNavigationLayout;
+    const node =
+      anchorNode?.GetTextNode() ??
+      (old.GetAnchorId() === RndStdIds.FLY_AT_FLY
+        ? anchorNode
+            ?.GetNodes()
+            .at(anchorNode.GetIndex() + 1)
+            .GetTextNode()
+        : undefined);
+    const target = layout?.GetAnchorPosition
+      ? layout.GetAnchorPosition(format)
+      : node && { node, offset: old.GetAnchorContentOffset() };
+    if (
+      !target ||
+      !Number.isInteger(target.offset) ||
+      target.offset < 0 ||
+      target.offset > target.node.Len() ||
+      target.node.GetDoc() !== format.GetDoc() ||
+      IsFlyAnchorCycle(format, target.node) ||
+      isInProtectedTable(target.node) ||
+      target.node.GetFlyFormat()?.GetProtect().IsContentProtected()
+    )
+      return undefined;
+    return new SwPosition(target.node, target.offset);
+  }
+
+  /** Clears the selected object before entering ordinary text selection. @returns Whether selection changed. */
+  protected ClearFlySelection(): boolean {
+    const changed = this.selectedFly !== undefined;
+    this.selectedFly = undefined;
+    return changed;
+  }
+
+  /** Admits a connected, unprotected fly for native layout removal. @param format - Selected object. @returns Whether the deletion is available. */
+  public CanDeleteFly(format: SwFlyFrameFormat): boolean {
+    const anchor = format.GetAnchor().GetAnchorNode();
+    return (
+      !this.GetViewOptions().IsReadonly() &&
+      !format.GetProtect().IsContentProtected() &&
+      (!anchor ||
+        (!isInProtectedTable(anchor) &&
+          !anchor.GetFlyFormat()?.GetProtect().IsContentProtected())) &&
+      GetFlyDeletionSource(format) !== undefined
+    );
+  }
+
+  /** Returns from object selection to the retained Writer text cursor. @returns Whether selection changed. */
+  public UnselectFrame(): boolean {
+    if (!this.ClearFlySelection()) return false;
+    this.UpdateTableCursor(true);
+    return true;
+  }
+
+  /** Selects the connected named fly without moving the text caret. @param format - Native fly owner found by Navigator. @returns Whether the object is selectable. */
+  public GotoFly(format: SwFlyFrameFormat): boolean {
+    return (
+      (!this.flyNavigationLayout || !!this.GetFlyPosition(format)) && this.SelectFlyFrame(format)
+    );
+  }
+
+  /** Selects the original connected fly before its pending layout paint. @param format - Selected native fly. @returns Whether the owner is live. */
+  protected SelectFlyFrame(format: SwFlyFrameFormat): boolean {
+    if (!this.GetDoc().GetSpzFrameFormats().IsAlive(format)) return false;
+    this.ClearMark();
+    this.selectedFly = format;
+    this.UpdateTableCursor(true);
+    return true;
+  }
+
+  /** Reads the actual fly layout origin. @param format - Native fly owner. @returns Painted layout position. */
+  public GetFlyPosition(format: SwFlyFrameFormat): SwFlyNavigationPoint | undefined {
+    return this.flyNavigationLayout?.GetFramePosition(format);
+  }
+
+  /** Selects the preceding or following object by physical Y and X, with native wrap. @param type - Native fly kind. @param forward - True for next. @returns Whether an object was selected. */
+  public GotoObj(type: SwNavigatorFlyType, forward: boolean): boolean {
+    const selected = this.GetSelectedFlyFrame();
+    const start = selected
+      ? this.GetFlyPosition(selected)
+      : this.flyNavigationLayout?.GetCursorPosition();
+    const positioned = GetFlyFrameFormats(this.GetDoc()).flatMap(
+      /** Resolves actual physical position for selectable objects. @param fly - Native connected fly. @returns Positioned fly or empty. */
+      (fly) => {
+        const position = this.GetFlyPosition(fly.format);
+        return position ? [{ ...fly, ...position }] : [];
+      },
+    );
+    const direction = forward ? 1 : -1;
+    positioned.sort(
+      /** Compares in the source physical reading order. @param first - First object. @param second - Second object. @returns Directional comparison. */
+      (first, second) => direction * (first.y - second.y || first.x - second.x),
+    );
+    const eligible = positioned.filter(
+      /** Matches the requested native fly kind. @param fly - Positioned object. @returns Whether eligible. */
+      (fly) => fly.type === type,
+    );
+    const sameRow =
+      start &&
+      eligible.some(
+        /** Detects the native same-height secondary scan. @param fly - Type-matched object. @returns Whether ahead on the same row. */
+        (fly) => fly.y === start.y && direction * (fly.x - start.x) > 0,
+      );
+    const match =
+      start &&
+      (sameRow
+        ? positioned.find(
+            /** Preserves the source scan across frame kinds on the same row. @param fly - Represented object. @returns Whether ahead horizontally. */
+            (fly) => fly.y === start.y && direction * (fly.x - start.x) > 0,
+          )
+        : eligible.find(
+            /** Selects the closest object in the requested vertical direction. @param fly - Type-matched object. @returns Whether ahead vertically. */
+            (fly) => direction * (fly.y - start.y) > 0,
+          ));
+    const target = match || eligible[0];
+    return target ? this.GotoFly(target.format) : false;
+  }
+
   /** Resolves current native cell-frame row geometry without a projected height array. @param result - Output carrier. @returns Whether represented. */
   public GetTabRows(result: SwTabCols): boolean {
     for (const frame of this.tableMouseFrames)
@@ -540,6 +852,95 @@ export abstract class SwFEShell extends SwEditShell {
   /** Reads common alignment through the native document getter. @returns Native orientation or mixed/absent65535. */
   public GetBoxAlign(): number {
     return SwDoc.GetBoxAlign(this.getShellCursor());
+  }
+
+  /** Protects the native current or table-selected cell content. @returns Whether the Writer document accepted the protection item. */
+  public ProtectCells(): boolean {
+    if (this.GetViewOptions().IsReadonly()) return false;
+    const protection = new SvxProtectItem(RES_PROTECT);
+    protection.SetContentProtect(true);
+    const before = this.CaptureCursorState();
+    try {
+      return this.RunNotificationTransaction(
+        /** Applies protection and moves the native editing cursor away from the selection. @returns Whether protection was applied. */
+        () => {
+          if (!this.GetDoc().SetBoxAttr(this.getShellCursor(), protection, before)) return false;
+          this.ParkCursorInTab();
+          return true;
+        },
+      );
+    } finally {
+      before.pendingCharacterItems.Dispose();
+      protection.Dispose();
+    }
+  }
+
+  /** Clears protection from the displayed table selection or from a named table in Navigator. @param name - Whole table name when invoked by Navigator. @returns Whether any cell changed. */
+  public UnProtectCells(name?: string): boolean {
+    if (this.GetViewOptions().IsReadonly()) return false;
+    const before = this.CaptureCursorState();
+    try {
+      return this.RunNotificationTransaction(
+        /** Applies the document operation without changing selection. @returns Whether any cell changed. */
+        () => this.GetDoc().UnProtectCells(name ?? this.GetTableProtectionSelection(), before),
+      );
+    } finally {
+      before.pendingCharacterItems.Dispose();
+    }
+  }
+
+  /** Reads availability for a protected selected cell in an editable table. @returns Whether any selected cell protection can be removed. */
+  public CanUnProtectCells(): boolean {
+    return (
+      !this.GetViewOptions().IsReadonly() &&
+      this.GetTableProtectionSelection().some(
+        /** Reads native content protection on the cell owner. @param box - Selected cell. @returns Whether protected. */
+        (box) => box.GetFrameFormat().GetProtect().IsContentProtected(),
+      )
+    );
+  }
+
+  /** Uses the native selected table boxes or only the current cell without table mode. @returns Source-owned boxes. */
+  private GetTableProtectionSelection(): readonly SwTableBox[] {
+    const table = this.GetTableCrs();
+    if (table) return table.GetSelectedBoxes();
+    const box = this.getShellCursor().GetPoint().GetNode().GetTableBox();
+    return box ? [box] : [];
+  }
+
+  /** Preserves native cellwise movement, with a previous-cell preference at the end of a row. @returns Nothing. */
+  private ParkCursorInTab(): void {
+    const cursor = this.GetCursor();
+    let start = cursor.Start(),
+      end = cursor.End();
+    for (const member of cursor.GetRingContainer()) {
+      if (member.Start().compare(start) < 0) start = member.Start();
+      if (member.End().compare(end) > 0) end = member.End();
+    }
+    const first = new SwPosition(start),
+      last = new SwPosition(end);
+    try {
+      this.ClearMark();
+      const active = this.GetCursor();
+      const box = last.GetNode().GetTableBox();
+      if (box && box.GetUpper()?.GetTabBoxes().at(-1) === box) {
+        active.GetPoint().Assign(first);
+        if (!active.GoPrevCell()) {
+          active.GetPoint().Assign(last);
+          active.GoNextCell();
+        }
+      } else {
+        active.GetPoint().Assign(last);
+        if (!active.GoNextCell()) {
+          active.GetPoint().Assign(first);
+          active.GoPrevCell();
+        }
+      }
+      this.UpdateTableCursor();
+    } finally {
+      first.Dispose();
+      last.Dispose();
+    }
   }
 
   /** Resolves original boxes from native selected-cell rings. @param table - Connected table. @returns Actual boxes. */

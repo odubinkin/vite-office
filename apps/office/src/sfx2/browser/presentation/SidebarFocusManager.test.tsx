@@ -328,3 +328,23 @@ describe("managed Sidebar focus", /** Groups the implemented titled-panel graph.
     expect(fallback).toHaveBeenCalledOnce();
   });
 });
+
+it("focuses titleless content on ShowPanel without reopening the deck", /** Checks original titleless focus and registered lifetime. @returns Nothing. */ () => {
+  const manager = new SidebarFocusManager();
+  const openDeck = vi.fn();
+  const showPanel = vi.fn();
+  const panel = document.createElement("div");
+  const focusContent = vi.fn();
+  manager.SetDeck(vi.fn(), vi.fn(), openDeck, showPanel);
+  const unregister = manager.RegisterPanel({ element: panel, focusContent });
+  manager.GrabFocusPanel();
+  expect(focusContent).toHaveBeenCalledOnce();
+  expect(showPanel).toHaveBeenCalledWith(panel);
+  expect(openDeck).not.toHaveBeenCalled();
+  manager.FocusPanel(0, true);
+  expect(openDeck).toHaveBeenCalledOnce();
+  expect(focusContent).toHaveBeenCalledTimes(2);
+  unregister();
+  manager.GrabFocusPanel();
+  expect(focusContent).toHaveBeenCalledTimes(2);
+});

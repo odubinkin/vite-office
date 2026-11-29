@@ -3,6 +3,7 @@ import { VertOrientation as V } from "../../../../offapi/com/sun/star/text/VertO
 import { HoriOrientation as H } from "../../../../offapi/com/sun/star/text/HoriOrientation";
 import { RelOrientation as R } from "../../../../offapi/com/sun/star/text/RelOrientation";
 import { WrapTextMode } from "../../../../offapi/com/sun/star/text/WrapTextMode";
+import { RndStdIds } from "../../../../svx/inc/swframetypes";
 import type { SwFlyFrameFormat } from "../layout/atrfrm";
 import type { WriterPageDescriptorValue } from "../layout/pagedesc";
 
@@ -27,11 +28,29 @@ export function CalcRelPosX(
   let orientation = item.GetHoriOrient();
   if (toggle && orientation === H.LEFT) orientation = H.RIGHT;
   else if (toggle && orientation === H.RIGHT) orientation = H.LEFT;
-  const relation = item.GetRelationOrient();
+  const originalRelation = item.GetRelationOrient();
+  const anchor = format.GetAnchor();
+  const atPage = anchor.GetAnchorId() === RndStdIds.FLY_AT_PAGE && anchor.GetPageNum() > 0;
+  const relation =
+    atPage && toggle && originalRelation === R.PAGE_LEFT
+      ? R.PAGE_RIGHT
+      : atPage && toggle && originalRelation === R.PAGE_RIGHT
+        ? R.PAGE_LEFT
+        : originalRelation;
   const { page, paragraphLeft, paragraphRight, availableWidth } = environment;
   let offset = 0;
   let alignmentWidth = availableWidth;
-  if (relation === R.PAGE_FRAME) {
+  if (atPage) {
+    alignmentWidth = page.width;
+    if (relation === R.PAGE_LEFT) alignmentWidth = page.leftMargin;
+    else if (relation === R.PAGE_RIGHT) {
+      alignmentWidth = page.rightMargin;
+      offset = page.width - page.rightMargin;
+    } else if (relation === R.PRINT_AREA || relation === R.PAGE_PRINT_AREA) {
+      offset = page.leftMargin;
+      alignmentWidth -= page.leftMargin + page.rightMargin;
+    }
+  } else if (relation === R.PAGE_FRAME) {
     offset = -page.leftMargin;
     alignmentWidth = page.width;
   } else if (relation === R.PAGE_PRINT_AREA)
@@ -59,6 +78,7 @@ export interface SwFlyVertEnvironment {
   readonly body: WriterPageDescriptorValue;
   readonly anchorTop: number;
   readonly anchorHeight: number;
+  readonly anchorFixedSize?: boolean;
 }
 
 /** Resolves the native vertical relation and alignment in the paragraph coordinate system. @param format - Actual fly format. @param height - Graphic height in twips. @param environment - Native page and paragraph bounds. @returns Relative top in twips. */
@@ -70,9 +90,11 @@ export function CalcRelPosY(
   const item = format.GetVertOrient();
   const relation = item.GetRelationOrient();
   const { page, body, anchorTop, anchorHeight } = environment;
+  const anchor = format.GetAnchor();
+  const atPage = anchor.GetAnchorId() === RndStdIds.FLY_AT_PAGE && anchor.GetPageNum() > 0;
   let start = anchorTop;
   let length = anchorHeight;
-  switch (relation) {
+  switch (atPage && relation === R.PRINT_AREA ? R.PAGE_PRINT_AREA : relation) {
     case R.PAGE_FRAME:
     case R.PAGE_PRINT_AREA_TOP:
       start = 0;
@@ -95,7 +117,17 @@ export function CalcRelPosY(
   const upper = spacing.GetUpper();
   const lower = spacing.GetLower();
   const atLine = relation === R.TEXT_LINE;
-  switch (item.GetVertOrient()) {
+  const atFly = format.GetAnchor().GetAnchorId() === RndStdIds.FLY_AT_FLY;
+  const wrap = format.GetSurround().GetSurround();
+  const stored = item.GetVertOrient();
+  const orientation =
+    atFly &&
+    (stored === V.CENTER || stored === V.BOTTOM) &&
+    wrap !== WrapTextMode.THROUGH &&
+    !environment.anchorFixedSize
+      ? V.TOP
+      : stored;
+  switch (orientation) {
     case V.CENTER:
       if (relation === R.PAGE_PRINT_AREA_TOP)
         return (
@@ -111,8 +143,10 @@ export function CalcRelPosY(
       if (relation === R.PAGE_PRINT_AREA_TOP) return offset + body.topMargin - height - lower;
       if (
         atLine ||
-        ((relation === R.FRAME || relation === R.PRINT_AREA) &&
-          format.GetSurround().GetSurround() === WrapTextMode.NONE)
+        (!atFly &&
+          !atPage &&
+          (relation === R.FRAME || relation === R.PRINT_AREA) &&
+          wrap === WrapTextMode.NONE)
       )
         return offset + length + upper;
       return offset + length - height - lower;

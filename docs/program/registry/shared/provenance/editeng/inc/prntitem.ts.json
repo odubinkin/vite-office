@@ -1,0 +1,40 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "status": "mapped",
+    "localPath": "apps/office/src/editeng/inc/prntitem.ts",
+    "localSymbols": [
+      "SvxPrintItem"
+    ],
+    "upstreamPath": "include/editeng/prntitem.hxx",
+    "upstreamSymbols": [
+      "SvxPrintItem"
+    ],
+    "preservedResponsibilities": [
+      "Preserves the true print default and concrete boolean clone used by Writer fly formats."
+    ],
+    "omittedResponsibilities": [
+      "Native localized presentation remains outside this port."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/editeng/inc/prntitem.ts",
+          "marker": "SvxPrintItem"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/shells/native-frame-properties-dialog.test.ts",
+          "marker": "applies the native Print and content-alignment flags"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/include/editeng/prntitem.hxx",
+          "marker": "SvxPrintItem"
+        }
+      ]
+    }
+  }
+}

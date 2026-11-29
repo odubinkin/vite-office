@@ -77,12 +77,57 @@
     "saveOdt": ".uno:SaveAs",
     "selectAll": ".uno:SelectAll",
     "styleApply": ".uno:StyleApply",
+    "editStyle": ".uno:EditStyle",
+    "hideStyle": ".uno:HideStyle",
+    "showStyle": ".uno:ShowStyle",
+    "manageStyles": ".uno:DesignerDialog",
     "styleNewByExample": ".uno:StyleNewByExample",
     "styleUpdateByExample": ".uno:StyleUpdateByExample",
     "formatPaintbrush": ".uno:FormatPaintbrush",
     "clearDirectFormatting": ".uno:ResetAttributes",
     "tableDialog": ".uno:TableDialog",
+    "wrapOff": ".uno:WrapOff",
+    "wrapOn": ".uno:WrapOn",
+    "wrapIdeal": ".uno:WrapIdeal",
+    "wrapLeft": ".uno:WrapLeft",
+    "wrapRight": ".uno:WrapRight",
+    "wrapThrough": ".uno:WrapThrough",
+    "wrapThroughToggle": ".uno:WrapThroughTransparencyToggle",
+    "wrapContour": ".uno:WrapContour",
+    "wrapAnchorOnly": ".uno:WrapAnchorOnly",
+    "textWrap": ".uno:TextWrap",
+    "frameDialog": ".uno:FrameDialog",
+    "unfloatFrame": ".uno:UnfloatFrame",
+    "insertFrame": ".uno:InsertFrame",
+    "insertFrameInteract": ".uno:InsertFrameInteract",
+    "anchorMenu": ".uno:AnchorMenu",
+    "anchorToPage": ".uno:SetAnchorToPage",
+    "anchorToParagraph": ".uno:SetAnchorToPara",
+    "anchorToCharacter": ".uno:SetAnchorAtChar",
+    "anchorAsCharacter": ".uno:SetAnchorToChar",
+    "anchorToFrame": ".uno:SetAnchorToFrame",
+    "objectAlignLeft": ".uno:ObjectAlignLeft",
+    "objectAlignCenter": ".uno:AlignCenter",
+    "objectAlignRight": ".uno:ObjectAlignRight",
+    "objectAlignTop": ".uno:AlignUp",
+    "objectAlignMiddle": ".uno:AlignMiddle",
+    "objectAlignBottom": ".uno:AlignDown",
+    "frameAlignLeft": ".uno:AlignLeft",
+    "frameAlignCenter": ".uno:AlignHorizontalCenter",
+    "frameAlignRight": ".uno:AlignRight",
+    "frameAlignTop": ".uno:AlignTop",
+    "frameAlignMiddle": ".uno:AlignVerticalCenter",
+    "frameAlignBottom": ".uno:AlignBottom",
+    "frameAlignCharTop": ".uno:AlignCharTop",
+    "frameAlignCharCenter": ".uno:AlignVerticalCharCenter",
+    "frameAlignCharBottom": ".uno:AlignCharBottom",
+    "frameAlignRowTop": ".uno:AlignRowTop",
+    "frameAlignRowCenter": ".uno:AlignVerticalRowCenter",
+    "frameAlignRowBottom": ".uno:AlignRowBottom",
+    "objectAlign": ".uno:ObjectAlign",
     "deleteTable": ".uno:DeleteTable",
+    "protectCells": ".uno:Protect",
+    "unprotectCells": ".uno:UnsetCellsReadOnly",
     "tableRowHeight": ".uno:TableRowHeight",
     "tableColumnWidth": ".uno:TableColumWidth",
     "tableAlignment": ".uno:TableAlignment",
@@ -194,6 +239,7 @@
     { "capabilityId": "CAP-0104", "commandUrl": ".uno:Navigator" },
     { "capabilityId": "CAP-0104", "commandUrl": ".uno:VRuler" },
     { "capabilityId": "CAP-0104", "commandUrl": ".uno:Sidebar" },
+    { "capabilityId": "CAP-0112", "commandUrl": ".uno:DesignerDialog" },
     { "capabilityId": "CAP-0104", "commandUrl": ".uno:ShowAnnotations" },
     { "capabilityId": "CAP-0104", "commandUrl": ".uno:ShowResolvedAnnotations" },
     { "capabilityId": "CAP-0104", "commandUrl": ".uno:StatusBarVisible" },
@@ -408,7 +454,9 @@
         "sw/uiconfig/swriter/menubar/menubar.xml",
         "sw/uiconfig/swriter/toolbar/standardbar.xml",
         "sw/uiconfig/swriter/popupmenu/text.xml",
-        "sw/uiconfig/swriter/popupmenu/table.xml"
+        "sw/uiconfig/swriter/popupmenu/table.xml",
+        "sw/uiconfig/swriter/popupmenu/frame.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
       ],
       "semantics": "action",
       "showsDialog": false,
@@ -426,7 +474,9 @@
         "sw/uiconfig/swriter/menubar/menubar.xml",
         "sw/uiconfig/swriter/toolbar/standardbar.xml",
         "sw/uiconfig/swriter/popupmenu/text.xml",
-        "sw/uiconfig/swriter/popupmenu/table.xml"
+        "sw/uiconfig/swriter/popupmenu/table.xml",
+        "sw/uiconfig/swriter/popupmenu/frame.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
       ],
       "semantics": "action",
       "showsDialog": false,
@@ -963,7 +1013,9 @@
         "sw/uiconfig/swriter/menubar/menubar.xml",
         "sw/uiconfig/swriter/toolbar/standardbar.xml",
         "sw/uiconfig/swriter/popupmenu/text.xml",
-        "sw/uiconfig/swriter/popupmenu/table.xml"
+        "sw/uiconfig/swriter/popupmenu/table.xml",
+        "sw/uiconfig/swriter/popupmenu/frame.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
       ],
       "semantics": "action",
       "showsDialog": false,
@@ -1539,6 +1591,23 @@
       "shortcuts": [],
       "slotId": 5552
     },
+    ".uno:DesignerDialog": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Styles",
+      "label": "Styles",
+      "popupLabel": "Manage Styles",
+      "iconName": "lc_designerdialog.svg",
+      "placements": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/toolbar/textobjectbar.xml"
+      ],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": ["F11"],
+      "slotId": 5539
+    },
     ".uno:ResetAttributes": {
       "browserOwned": false,
       "argumentSchema": [],
@@ -1556,6 +1625,46 @@
       "showsDialog": false,
       "shortcuts": ["Ctrl+M", "Meta+M"],
       "slotId": 20469
+    },
+    ".uno:HideStyle": {
+      "browserOwned": false,
+      "argumentSchema": ["Param:SfxStringItem", "Family:SfxUInt16Item"],
+      "controlLabel": "Hide",
+      "label": "Hide",
+      "placements": ["sfx2/sdi/sfx.sdi"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 6603
+    },
+    ".uno:ShowStyle": {
+      "browserOwned": false,
+      "argumentSchema": ["Param:SfxStringItem", "Family:SfxUInt16Item"],
+      "controlLabel": "Show",
+      "label": "Show",
+      "placements": ["sfx2/sdi/sfx.sdi"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 6604
+    },
+    ".uno:EditStyle": {
+      "browserOwned": false,
+      "argumentSchema": ["Param:SfxStringItem", "Family:SfxUInt16Item"],
+      "controlLabel": "Edit",
+      "label": "Edit",
+      "iconName": "lc_editstyle.svg",
+      "placements": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/toolbar/textobjectbar.xml",
+        "sw/uiconfig/swriter/popupmenu/text.xml",
+        "sw/uiconfig/swriter/popupmenu/table.xml",
+        "sfx2/sdi/sfx.sdi"
+      ],
+      "semantics": "action",
+      "showsDialog": true,
+      "shortcuts": ["Alt+P"],
+      "slotId": 5550
     },
     ".uno:StyleNewByExample": {
       "browserOwned": false,
@@ -1622,6 +1731,578 @@
       "shortcuts": [],
       "slotId": 20460
     },
+    ".uno:WrapOff": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "None",
+      "label": "None",
+      "iconName": "lc_wrapoff.svg",
+      "placements": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/frame.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
+      ],
+      "semantics": "check",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 20472
+    },
+    ".uno:WrapOn": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Parallel",
+      "label": "Parallel",
+      "iconName": "lc_wrapon.svg",
+      "placements": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/frame.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
+      ],
+      "semantics": "check",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 20473
+    },
+    ".uno:WrapIdeal": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Optimal",
+      "label": "Optimal",
+      "iconName": "lc_wrapideal.svg",
+      "placements": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/frame.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
+      ],
+      "semantics": "check",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 20562
+    },
+    ".uno:WrapLeft": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Before",
+      "label": "Before",
+      "iconName": "lc_wrapleft.svg",
+      "placements": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/frame.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
+      ],
+      "semantics": "check",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 20572
+    },
+    ".uno:WrapRight": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "After",
+      "label": "After",
+      "iconName": "lc_wrapright.svg",
+      "placements": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/frame.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
+      ],
+      "semantics": "check",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 20573
+    },
+    ".uno:WrapThrough": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Through",
+      "label": "Through",
+      "iconName": "lc_wrapthrough.svg",
+      "placements": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/frame.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
+      ],
+      "semantics": "check",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 20474
+    },
+    ".uno:WrapThroughTransparencyToggle": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "In Background",
+      "label": "In Background",
+      "placements": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/frame.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
+      ],
+      "semantics": "check",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 20563
+    },
+    ".uno:WrapContour": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Wrap Contour On",
+      "label": "Wrap Contour On",
+      "popupLabel": "Contour",
+      "iconName": "lc_wrapcontour.svg",
+      "placements": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/frame.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
+      ],
+      "semantics": "check",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 20584
+    },
+    ".uno:WrapAnchorOnly": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Wrap First Paragraph",
+      "label": "Wrap First Paragraph",
+      "placements": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/frame.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
+      ],
+      "semantics": "check",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 20581
+    },
+    ".uno:TextWrap": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Text Wrap",
+      "label": "Text Wrap",
+      "placements": ["sw/uiconfig/swriter/menubar/menubar.xml"],
+      "semantics": "action",
+      "showsDialog": true,
+      "shortcuts": [],
+      "slotId": 20203
+    },
+    ".uno:InsertFrameInteract": {
+      "browserOwned": false,
+      "argumentSchema": ["Columns:SfxUInt16Item", "Modifier:SfxUInt16Item"],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Insert Frame Interactively",
+      "label": "Insert Frame Interactively",
+      "popupLabel": "Frame Interactively",
+      "placements": ["sw/uiconfig/swriter/menubar/menubar.xml"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 20333
+    },
+    ".uno:InsertFrame": {
+      "browserOwned": false,
+      "argumentSchema": ["AnchorType:SfxUInt16Item", "Pos:SfxPointItem", "Size:SvxSizeItem"],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Frame",
+      "label": "Frame",
+      "iconName": "lc_insertframe.svg",
+      "placements": ["sw/uiconfig/swriter/menubar/menubar.xml"],
+      "semantics": "action",
+      "showsDialog": true,
+      "shortcuts": [],
+      "slotId": 20334
+    },
+    ".uno:UnfloatFrame": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Unfloat Frame Content",
+      "label": "Unfloat Frame Content",
+      "placements": ["sw/uiconfig/swriter/popupmenu/frame.xml"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 20337
+    },
+    ".uno:FrameDialog": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Frame or Object Properties",
+      "label": "Frame or Object Properties",
+      "popupLabel": "Properties",
+      "iconName": "lc_framedialog.svg",
+      "placements": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/frame.xml"
+      ],
+      "semantics": "action",
+      "showsDialog": true,
+      "shortcuts": [],
+      "slotId": 20456
+    },
+    ".uno:AnchorMenu": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Anchor Menu",
+      "label": "Anchor Menu",
+      "placements": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/frame.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
+      ],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 11172
+    },
+    ".uno:SetAnchorToPage": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Anchor To Page",
+      "label": "Anchor To Page",
+      "placements": ["sw/sdi/swriter.sdi"],
+      "semantics": "radio",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 20350
+    },
+    ".uno:SetAnchorToPara": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Anchor To Paragraph",
+      "label": "Anchor To Paragraph",
+      "popupLabel": "To Paragraph",
+      "placements": ["sw/uiconfig/swriter/popupmenu/anchor.xml"],
+      "semantics": "radio",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 20351
+    },
+    ".uno:SetAnchorAtChar": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Anchor to Character",
+      "label": "Anchor to Character",
+      "popupLabel": "To Character",
+      "placements": ["sw/uiconfig/swriter/popupmenu/anchor.xml"],
+      "semantics": "radio",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 21412
+    },
+    ".uno:SetAnchorToChar": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Anchor as Character",
+      "label": "Anchor as Character",
+      "popupLabel": "As Character",
+      "placements": ["sw/uiconfig/swriter/popupmenu/anchor.xml"],
+      "semantics": "radio",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 20382
+    },
+    ".uno:SetAnchorToFrame": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Anchor To Frame",
+      "label": "Anchor To Frame",
+      "popupLabel": "To Frame",
+      "placements": ["sw/uiconfig/swriter/popupmenu/anchor.xml"],
+      "semantics": "radio",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 20366
+    },
+    ".uno:ObjectAlignLeft": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Left",
+      "label": "Left",
+      "iconName": "lc_objectalignleft.svg",
+      "placements": [
+        "sw/uiconfig/swriter/popupmenu/frame.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
+      ],
+      "semantics": "check",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 10131
+    },
+    ".uno:AlignCenter": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Centered",
+      "label": "Centered",
+      "iconName": "lc_aligncenter.svg",
+      "placements": [
+        "sw/uiconfig/swriter/popupmenu/frame.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
+      ],
+      "semantics": "check",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 10132
+    },
+    ".uno:ObjectAlignRight": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Right",
+      "label": "Right",
+      "iconName": "lc_objectalignright.svg",
+      "placements": [
+        "sw/uiconfig/swriter/popupmenu/frame.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
+      ],
+      "semantics": "check",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 10133
+    },
+    ".uno:AlignUp": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Top",
+      "label": "Top",
+      "inlineLabel": "Base line at top",
+      "labelFromState": true,
+      "iconName": "lc_alignup.svg",
+      "placements": [
+        "sw/uiconfig/swriter/popupmenu/frame.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
+      ],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 10134
+    },
+    ".uno:AlignMiddle": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Middle",
+      "label": "Middle",
+      "inlineLabel": "Base line centered",
+      "labelFromState": true,
+      "iconName": "lc_alignmiddle.svg",
+      "placements": [
+        "sw/uiconfig/swriter/popupmenu/frame.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
+      ],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 10135
+    },
+    ".uno:AlignDown": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Bottom",
+      "label": "Bottom",
+      "inlineLabel": "Base line at bottom",
+      "labelFromState": true,
+      "iconName": "lc_aligndown.svg",
+      "placements": [
+        "sw/uiconfig/swriter/popupmenu/frame.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
+      ],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 10136
+    },
+    ".uno:AlignLeft": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Align Left",
+      "label": "Align Left",
+      "iconName": "lc_alignleft.svg",
+      "placements": ["sw/sdi/swriter.sdi"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 20475
+    },
+    ".uno:AlignHorizontalCenter": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Center Horizontal",
+      "label": "Center Horizontal",
+      "iconName": "lc_alignhorizontalcenter.svg",
+      "placements": ["sw/sdi/swriter.sdi"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 20477
+    },
+    ".uno:AlignRight": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Align Right",
+      "label": "Align Right",
+      "iconName": "lc_alignright.svg",
+      "placements": ["sw/sdi/swriter.sdi"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 20476
+    },
+    ".uno:AlignTop": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Align Top to Anchor",
+      "label": "Align Top to Anchor",
+      "inlineLabel": "Base line at top",
+      "labelFromState": true,
+      "iconName": "lc_aligntop.svg",
+      "placements": ["sw/sdi/swriter.sdi"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 20478
+    },
+    ".uno:AlignVerticalCenter": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Align Middle to Anchor",
+      "label": "Align Middle to Anchor",
+      "inlineLabel": "Base line centered",
+      "labelFromState": true,
+      "iconName": "lc_alignverticalcenter.svg",
+      "placements": ["sw/sdi/swriter.sdi"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 20480
+    },
+    ".uno:AlignBottom": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Align Bottom to Anchor",
+      "label": "Align Bottom to Anchor",
+      "inlineLabel": "Base line at bottom",
+      "labelFromState": true,
+      "iconName": "lc_alignbottom.svg",
+      "placements": ["sw/sdi/swriter.sdi"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 20479
+    },
+    ".uno:AlignCharTop": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Align to Top of Character",
+      "label": "Align to Top of Character",
+      "placements": ["sw/sdi/swriter.sdi"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 20568
+    },
+    ".uno:AlignVerticalCharCenter": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Align to Vertical Center of Character",
+      "label": "Align to Vertical Center of Character",
+      "placements": ["sw/sdi/swriter.sdi"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 20570
+    },
+    ".uno:AlignCharBottom": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Align to Bottom of Character",
+      "label": "Align to Bottom of Character",
+      "placements": ["sw/sdi/swriter.sdi"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 20569
+    },
+    ".uno:AlignRowTop": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Align to Top of Line",
+      "label": "Align to Top of Line",
+      "placements": ["sw/sdi/swriter.sdi"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 20565
+    },
+    ".uno:AlignVerticalRowCenter": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Align to Vertical Center of Line",
+      "label": "Align to Vertical Center of Line",
+      "placements": ["sw/sdi/swriter.sdi"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 20567
+    },
+    ".uno:AlignRowBottom": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Align to Bottom of Line",
+      "label": "Align to Bottom of Line",
+      "placements": ["sw/sdi/swriter.sdi"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 20566
+    },
+    ".uno:ObjectAlign": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Align Objects",
+      "label": "Align Objects",
+      "placements": [
+        "sw/uiconfig/swriter/popupmenu/frame.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
+      ],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 10130
+    },
     ".uno:DeleteTable": {
       "browserOwned": false,
       "argumentSchema": [],
@@ -1638,6 +2319,40 @@
       "showsDialog": false,
       "shortcuts": [],
       "slotId": 20529
+    },
+    ".uno:Protect": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0137",
+      "controlLabel": "Protect Cells",
+      "label": "Protect Cells",
+      "iconName": "lc_protect.svg",
+      "placements": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/toolbar/tableobjectbar.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
+      ],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 20517
+    },
+    ".uno:UnsetCellsReadOnly": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0137",
+      "controlLabel": "Unprotect Cells",
+      "label": "Unprotect Cells",
+      "iconName": "lc_unsetcellsreadonly.svg",
+      "placements": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/table.xml",
+        "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
+      ],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 20519
     },
     ".uno:SetRowHeight": {
       "browserOwned": false,
@@ -1991,7 +2706,9 @@
         "sw/uiconfig/swriter/menubar/menubar.xml",
         "sw/uiconfig/swriter/toolbar/standardbar.xml",
         "sw/uiconfig/swriter/popupmenu/text.xml",
-        "sw/uiconfig/swriter/popupmenu/table.xml"
+        "sw/uiconfig/swriter/popupmenu/table.xml",
+        "sw/uiconfig/swriter/popupmenu/frame.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
       ]
     },
     {
@@ -2001,7 +2718,9 @@
         "sw/uiconfig/swriter/menubar/menubar.xml",
         "sw/uiconfig/swriter/toolbar/standardbar.xml",
         "sw/uiconfig/swriter/popupmenu/text.xml",
-        "sw/uiconfig/swriter/popupmenu/table.xml"
+        "sw/uiconfig/swriter/popupmenu/table.xml",
+        "sw/uiconfig/swriter/popupmenu/frame.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
       ]
     },
     {
@@ -2260,7 +2979,9 @@
         "sw/uiconfig/swriter/menubar/menubar.xml",
         "sw/uiconfig/swriter/toolbar/standardbar.xml",
         "sw/uiconfig/swriter/popupmenu/text.xml",
-        "sw/uiconfig/swriter/popupmenu/table.xml"
+        "sw/uiconfig/swriter/popupmenu/table.xml",
+        "sw/uiconfig/swriter/popupmenu/frame.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
       ]
     },
     {
@@ -2506,6 +3227,14 @@
     },
     {
       "classification": "supported-upstream",
+      "commandUrl": ".uno:DesignerDialog",
+      "sources": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/toolbar/textobjectbar.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
       "commandUrl": ".uno:ResetAttributes",
       "sources": [
         "sw/uiconfig/swriter/menubar/menubar.xml",
@@ -2513,6 +3242,27 @@
         "sw/uiconfig/swriter/toolbar/textobjectbar.xml",
         "sw/uiconfig/swriter/popupmenu/text.xml",
         "sw/uiconfig/swriter/popupmenu/table.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:HideStyle",
+      "sources": ["sfx2/sdi/sfx.sdi"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:ShowStyle",
+      "sources": ["sfx2/sdi/sfx.sdi"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:EditStyle",
+      "sources": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/toolbar/textobjectbar.xml",
+        "sw/uiconfig/swriter/popupmenu/text.xml",
+        "sw/uiconfig/swriter/popupmenu/table.xml",
+        "sfx2/sdi/sfx.sdi"
       ]
     },
     {
@@ -2552,7 +3302,284 @@
     },
     {
       "classification": "supported-upstream",
+      "commandUrl": ".uno:WrapOff",
+      "sources": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/frame.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:WrapOn",
+      "sources": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/frame.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:WrapIdeal",
+      "sources": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/frame.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:WrapLeft",
+      "sources": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/frame.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:WrapRight",
+      "sources": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/frame.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:WrapThrough",
+      "sources": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/frame.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:WrapThroughTransparencyToggle",
+      "sources": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/frame.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:WrapContour",
+      "sources": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/frame.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:WrapAnchorOnly",
+      "sources": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/frame.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:TextWrap",
+      "sources": ["sw/uiconfig/swriter/menubar/menubar.xml"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:InsertFrameInteract",
+      "sources": ["sw/uiconfig/swriter/menubar/menubar.xml"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:InsertFrame",
+      "sources": ["sw/uiconfig/swriter/menubar/menubar.xml"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:UnfloatFrame",
+      "sources": ["sw/uiconfig/swriter/popupmenu/frame.xml"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:FrameDialog",
+      "sources": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/frame.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:AnchorMenu",
+      "sources": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/frame.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:SetAnchorToPage",
+      "sources": ["sw/sdi/swriter.sdi"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:SetAnchorToPara",
+      "sources": ["sw/uiconfig/swriter/popupmenu/anchor.xml"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:SetAnchorAtChar",
+      "sources": ["sw/uiconfig/swriter/popupmenu/anchor.xml"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:SetAnchorToChar",
+      "sources": ["sw/uiconfig/swriter/popupmenu/anchor.xml"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:SetAnchorToFrame",
+      "sources": ["sw/uiconfig/swriter/popupmenu/anchor.xml"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:ObjectAlignLeft",
+      "sources": [
+        "sw/uiconfig/swriter/popupmenu/frame.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:AlignCenter",
+      "sources": [
+        "sw/uiconfig/swriter/popupmenu/frame.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:ObjectAlignRight",
+      "sources": [
+        "sw/uiconfig/swriter/popupmenu/frame.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:AlignUp",
+      "sources": [
+        "sw/uiconfig/swriter/popupmenu/frame.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:AlignMiddle",
+      "sources": [
+        "sw/uiconfig/swriter/popupmenu/frame.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:AlignDown",
+      "sources": [
+        "sw/uiconfig/swriter/popupmenu/frame.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:AlignLeft",
+      "sources": ["sw/sdi/swriter.sdi"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:AlignHorizontalCenter",
+      "sources": ["sw/sdi/swriter.sdi"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:AlignRight",
+      "sources": ["sw/sdi/swriter.sdi"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:AlignTop",
+      "sources": ["sw/sdi/swriter.sdi"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:AlignVerticalCenter",
+      "sources": ["sw/sdi/swriter.sdi"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:AlignBottom",
+      "sources": ["sw/sdi/swriter.sdi"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:AlignCharTop",
+      "sources": ["sw/sdi/swriter.sdi"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:AlignVerticalCharCenter",
+      "sources": ["sw/sdi/swriter.sdi"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:AlignCharBottom",
+      "sources": ["sw/sdi/swriter.sdi"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:AlignRowTop",
+      "sources": ["sw/sdi/swriter.sdi"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:AlignVerticalRowCenter",
+      "sources": ["sw/sdi/swriter.sdi"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:AlignRowBottom",
+      "sources": ["sw/sdi/swriter.sdi"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:ObjectAlign",
+      "sources": [
+        "sw/uiconfig/swriter/popupmenu/frame.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
       "commandUrl": ".uno:DeleteTable",
+      "sources": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/table.xml",
+        "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:Protect",
+      "sources": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/toolbar/tableobjectbar.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:UnsetCellsReadOnly",
       "sources": [
         "sw/uiconfig/swriter/menubar/menubar.xml",
         "sw/uiconfig/swriter/popupmenu/table.xml",
@@ -3545,14 +4572,6 @@
       "classification": "X",
       "context": [".uno:ViewMenu"],
       "entryKind": "command",
-      "sourceUrl": ".uno:ViewSidebarStyles",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:ViewMenu"],
-      "entryKind": "command",
       "sourceUrl": ".uno:Gallery",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
@@ -3930,30 +4949,6 @@
       "context": [".uno:InsertMenu"],
       "entryKind": "command",
       "sourceUrl": ".uno:DrawText",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:InsertMenu", ".uno:InsertFrameMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:InsertFrameInteract",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:InsertMenu", ".uno:InsertFrameMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:InsertFrame",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:InsertMenu"],
-      "entryKind": "menu",
-      "sourceUrl": ".uno:InsertFrameMenu",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
     },
@@ -4847,22 +5842,6 @@
     },
     {
       "classification": "X",
-      "context": [".uno:FormatMenu", ".uno:FormatFrameMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:FrameDialog",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:FormatMenu"],
-      "entryKind": "menu",
-      "sourceUrl": ".uno:FormatFrameMenu",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
       "context": [".uno:FormatMenu"],
       "entryKind": "command",
       "sourceUrl": ".uno:NameGroup",
@@ -4879,105 +5858,9 @@
     },
     {
       "classification": "X",
-      "context": [".uno:FormatMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:AnchorMenu",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:FormatMenu", ".uno:WrapMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:WrapOff",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:FormatMenu", ".uno:WrapMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:WrapOn",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:FormatMenu", ".uno:WrapMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:WrapIdeal",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:FormatMenu", ".uno:WrapMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:WrapLeft",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:FormatMenu", ".uno:WrapMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:WrapRight",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:FormatMenu", ".uno:WrapMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:WrapThrough",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:FormatMenu", ".uno:WrapMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:WrapThroughTransparencyToggle",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:FormatMenu", ".uno:WrapMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:WrapContour",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
       "context": [".uno:FormatMenu", ".uno:WrapMenu"],
       "entryKind": "command",
       "sourceUrl": ".uno:ContourDialog",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:FormatMenu", ".uno:WrapMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:WrapAnchorOnly",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:FormatMenu", ".uno:WrapMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:TextWrap",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:FormatMenu"],
-      "entryKind": "menu",
-      "sourceUrl": ".uno:WrapMenu",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
     },
@@ -5319,14 +6202,6 @@
     },
     {
       "classification": "X",
-      "context": [".uno:FormatStylesMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:DesignerDialog",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
       "context": [".uno:TableMenu", ".uno:TableInsertMenu"],
       "entryKind": "command",
       "sourceUrl": ".uno:InsertRowDialog",
@@ -5410,22 +6285,6 @@
       "context": [".uno:TableMenu"],
       "entryKind": "command",
       "sourceUrl": ".uno:SplitTable",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:TableMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:Protect",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:TableMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:UnsetCellsReadOnly",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
     },
@@ -6649,14 +7508,6 @@
       "classification": "X",
       "context": [],
       "entryKind": "command",
-      "sourceUrl": ".uno:DesignerDialog",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/toolbar/textobjectbar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
       "sourceUrl": ".uno:EditStyle",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/toolbar/textobjectbar.xml"
@@ -7337,14 +8188,6 @@
       "classification": "X",
       "context": [],
       "entryKind": "command",
-      "sourceUrl": ".uno:UnsetCellsReadOnly",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/table.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
       "sourceUrl": ".uno:MergeCells",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/popupmenu/table.xml"
@@ -7953,22 +8796,6 @@
       "classification": "X",
       "context": [],
       "entryKind": "command",
-      "sourceUrl": ".uno:Protect",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
-      "sourceUrl": ".uno:UnsetCellsReadOnly",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
       "sourceUrl": ".uno:AutoSum",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
@@ -7980,6 +8807,254 @@
       "sourceUrl": ".uno:InsertFormula",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
+    },
+    {
+      "classification": "X",
+      "context": [".uno:WrapMenu"],
+      "entryKind": "command",
+      "sourceUrl": ".uno:ContourDialog",
+      "reason": "outside-p1-supported-command-slice",
+      "sourcePath": "sw/uiconfig/swriter/popupmenu/frame.xml"
+    },
+    {
+      "classification": "X",
+      "context": [".uno:ArrangeFrameMenu"],
+      "entryKind": "command",
+      "sourceUrl": ".uno:BringToFront",
+      "reason": "outside-p1-supported-command-slice",
+      "sourcePath": "sw/uiconfig/swriter/popupmenu/frame.xml"
+    },
+    {
+      "classification": "X",
+      "context": [".uno:ArrangeFrameMenu"],
+      "entryKind": "command",
+      "sourceUrl": ".uno:ObjectForwardOne",
+      "reason": "outside-p1-supported-command-slice",
+      "sourcePath": "sw/uiconfig/swriter/popupmenu/frame.xml"
+    },
+    {
+      "classification": "X",
+      "context": [".uno:ArrangeFrameMenu"],
+      "entryKind": "command",
+      "sourceUrl": ".uno:ObjectBackOne",
+      "reason": "outside-p1-supported-command-slice",
+      "sourcePath": "sw/uiconfig/swriter/popupmenu/frame.xml"
+    },
+    {
+      "classification": "X",
+      "context": [".uno:ArrangeFrameMenu"],
+      "entryKind": "command",
+      "sourceUrl": ".uno:SendToBack",
+      "reason": "outside-p1-supported-command-slice",
+      "sourcePath": "sw/uiconfig/swriter/popupmenu/frame.xml"
+    },
+    {
+      "classification": "X",
+      "context": [],
+      "entryKind": "menu",
+      "sourceUrl": ".uno:ArrangeFrameMenu",
+      "reason": "outside-p1-supported-command-slice",
+      "sourcePath": "sw/uiconfig/swriter/popupmenu/frame.xml"
+    },
+    {
+      "classification": "X",
+      "context": [],
+      "entryKind": "command",
+      "sourceUrl": ".uno:InsertCaptionDialog",
+      "reason": "outside-p1-supported-command-slice",
+      "sourcePath": "sw/uiconfig/swriter/popupmenu/frame.xml"
+    },
+    {
+      "classification": "X",
+      "context": [],
+      "entryKind": "command",
+      "sourceUrl": ".uno:Crop",
+      "reason": "outside-p1-supported-command-slice",
+      "sourcePath": "sw/uiconfig/swriter/popupmenu/graphic.xml"
+    },
+    {
+      "classification": "X",
+      "context": [],
+      "entryKind": "command",
+      "sourceUrl": ".uno:ExternalEdit",
+      "reason": "outside-p1-supported-command-slice",
+      "sourcePath": "sw/uiconfig/swriter/popupmenu/graphic.xml"
+    },
+    {
+      "classification": "X",
+      "context": [],
+      "entryKind": "command",
+      "sourceUrl": ".uno:ChangePicture",
+      "reason": "outside-p1-supported-command-slice",
+      "sourcePath": "sw/uiconfig/swriter/popupmenu/graphic.xml"
+    },
+    {
+      "classification": "X",
+      "context": [],
+      "entryKind": "command",
+      "sourceUrl": ".uno:CompressGraphic",
+      "reason": "outside-p1-supported-command-slice",
+      "sourcePath": "sw/uiconfig/swriter/popupmenu/graphic.xml"
+    },
+    {
+      "classification": "X",
+      "context": [".uno:ProtectGraphicMenu"],
+      "entryKind": "command",
+      "sourceUrl": ".uno:ProtectPos",
+      "reason": "outside-p1-supported-command-slice",
+      "sourcePath": "sw/uiconfig/swriter/popupmenu/graphic.xml"
+    },
+    {
+      "classification": "X",
+      "context": [".uno:ProtectGraphicMenu"],
+      "entryKind": "command",
+      "sourceUrl": ".uno:ProtectSize",
+      "reason": "outside-p1-supported-command-slice",
+      "sourcePath": "sw/uiconfig/swriter/popupmenu/graphic.xml"
+    },
+    {
+      "classification": "X",
+      "context": [],
+      "entryKind": "menu",
+      "sourceUrl": ".uno:ProtectGraphicMenu",
+      "reason": "outside-p1-supported-command-slice",
+      "sourcePath": "sw/uiconfig/swriter/popupmenu/graphic.xml"
+    },
+    {
+      "classification": "X",
+      "context": [],
+      "entryKind": "command",
+      "sourceUrl": ".uno:SaveGraphic",
+      "reason": "outside-p1-supported-command-slice",
+      "sourcePath": "sw/uiconfig/swriter/popupmenu/graphic.xml"
+    },
+    {
+      "classification": "X",
+      "context": [".uno:WrapMenu"],
+      "entryKind": "command",
+      "sourceUrl": ".uno:ContourDialog",
+      "reason": "outside-p1-supported-command-slice",
+      "sourcePath": "sw/uiconfig/swriter/popupmenu/graphic.xml"
+    },
+    {
+      "classification": "X",
+      "context": [".uno:ArrangeFrameMenu"],
+      "entryKind": "command",
+      "sourceUrl": ".uno:BringToFront",
+      "reason": "outside-p1-supported-command-slice",
+      "sourcePath": "sw/uiconfig/swriter/popupmenu/graphic.xml"
+    },
+    {
+      "classification": "X",
+      "context": [".uno:ArrangeFrameMenu"],
+      "entryKind": "command",
+      "sourceUrl": ".uno:ObjectForwardOne",
+      "reason": "outside-p1-supported-command-slice",
+      "sourcePath": "sw/uiconfig/swriter/popupmenu/graphic.xml"
+    },
+    {
+      "classification": "X",
+      "context": [".uno:ArrangeFrameMenu"],
+      "entryKind": "command",
+      "sourceUrl": ".uno:ObjectBackOne",
+      "reason": "outside-p1-supported-command-slice",
+      "sourcePath": "sw/uiconfig/swriter/popupmenu/graphic.xml"
+    },
+    {
+      "classification": "X",
+      "context": [".uno:ArrangeFrameMenu"],
+      "entryKind": "command",
+      "sourceUrl": ".uno:SendToBack",
+      "reason": "outside-p1-supported-command-slice",
+      "sourcePath": "sw/uiconfig/swriter/popupmenu/graphic.xml"
+    },
+    {
+      "classification": "X",
+      "context": [],
+      "entryKind": "menu",
+      "sourceUrl": ".uno:ArrangeFrameMenu",
+      "reason": "outside-p1-supported-command-slice",
+      "sourcePath": "sw/uiconfig/swriter/popupmenu/graphic.xml"
+    },
+    {
+      "classification": "X",
+      "context": [".uno:RotateFlipMenu"],
+      "entryKind": "command",
+      "sourceUrl": ".uno:ToggleObjectRotateMode",
+      "reason": "outside-p1-supported-command-slice",
+      "sourcePath": "sw/uiconfig/swriter/popupmenu/graphic.xml"
+    },
+    {
+      "classification": "X",
+      "context": [".uno:RotateFlipMenu"],
+      "entryKind": "command",
+      "sourceUrl": ".uno:RotateRight",
+      "reason": "outside-p1-supported-command-slice",
+      "sourcePath": "sw/uiconfig/swriter/popupmenu/graphic.xml"
+    },
+    {
+      "classification": "X",
+      "context": [".uno:RotateFlipMenu"],
+      "entryKind": "command",
+      "sourceUrl": ".uno:RotateLeft",
+      "reason": "outside-p1-supported-command-slice",
+      "sourcePath": "sw/uiconfig/swriter/popupmenu/graphic.xml"
+    },
+    {
+      "classification": "X",
+      "context": [".uno:RotateFlipMenu"],
+      "entryKind": "command",
+      "sourceUrl": ".uno:Rotate180",
+      "reason": "outside-p1-supported-command-slice",
+      "sourcePath": "sw/uiconfig/swriter/popupmenu/graphic.xml"
+    },
+    {
+      "classification": "X",
+      "context": [".uno:RotateFlipMenu"],
+      "entryKind": "command",
+      "sourceUrl": ".uno:RotateReset",
+      "reason": "outside-p1-supported-command-slice",
+      "sourcePath": "sw/uiconfig/swriter/popupmenu/graphic.xml"
+    },
+    {
+      "classification": "X",
+      "context": [".uno:RotateFlipMenu"],
+      "entryKind": "command",
+      "sourceUrl": ".uno:FlipVertical",
+      "reason": "outside-p1-supported-command-slice",
+      "sourcePath": "sw/uiconfig/swriter/popupmenu/graphic.xml"
+    },
+    {
+      "classification": "X",
+      "context": [".uno:RotateFlipMenu"],
+      "entryKind": "command",
+      "sourceUrl": ".uno:FlipHorizontal",
+      "reason": "outside-p1-supported-command-slice",
+      "sourcePath": "sw/uiconfig/swriter/popupmenu/graphic.xml"
+    },
+    {
+      "classification": "X",
+      "context": [],
+      "entryKind": "menu",
+      "sourceUrl": ".uno:RotateFlipMenu",
+      "reason": "outside-p1-supported-command-slice",
+      "sourcePath": "sw/uiconfig/swriter/popupmenu/graphic.xml"
+    },
+    {
+      "classification": "X",
+      "context": [],
+      "entryKind": "command",
+      "sourceUrl": ".uno:InsertCaptionDialog",
+      "reason": "outside-p1-supported-command-slice",
+      "sourcePath": "sw/uiconfig/swriter/popupmenu/graphic.xml"
+    },
+    {
+      "classification": "X",
+      "context": [],
+      "entryKind": "command",
+      "sourceUrl": ".uno:GraphicDialog",
+      "reason": "outside-p1-supported-command-slice",
+      "sourcePath": "sw/uiconfig/swriter/popupmenu/graphic.xml"
     }
   ],
   "locale": "en-US",
@@ -8068,6 +9143,7 @@
           { "commandUrl": ".uno:ShowResolvedAnnotations", "kind": "command", "visible": true },
           { "kind": "separator" },
           { "commandUrl": ".uno:Sidebar", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:DesignerDialog", "kind": "command", "visible": true },
           { "commandUrl": ".uno:Navigator", "kind": "command", "visible": true }
         ],
         "kind": "menu",
@@ -8085,6 +9161,15 @@
           },
           { "kind": "separator" },
           { "commandUrl": ".uno:InsertAnnotation", "kind": "command", "visible": true },
+          {
+            "id": ".uno:InsertFrameMenu",
+            "items": [
+              { "commandUrl": ".uno:InsertFrameInteract", "kind": "command", "visible": true },
+              { "commandUrl": ".uno:InsertFrame", "kind": "command", "visible": true }
+            ],
+            "kind": "menu",
+            "label": "Frame"
+          },
           { "kind": "separator" },
           { "commandUrl": ".uno:HyperlinkDialog", "kind": "command", "visible": true },
           { "commandUrl": ".uno:InsertBookmark", "kind": "command", "visible": true }
@@ -8144,7 +9229,49 @@
           },
           { "kind": "separator" },
           { "commandUrl": ".uno:PageDialog", "kind": "command", "visible": true },
-          { "commandUrl": ".uno:FormatAllNotes", "kind": "command", "visible": true }
+          { "commandUrl": ".uno:FormatAllNotes", "kind": "command", "visible": true },
+          { "kind": "separator" },
+          {
+            "id": ".uno:FormatFrameMenu",
+            "items": [{ "commandUrl": ".uno:FrameDialog", "kind": "command", "visible": true }],
+            "kind": "menu",
+            "label": "Frame and Object"
+          },
+          { "kind": "separator" },
+          {
+            "id": ".uno:AnchorMenu",
+            "kind": "menu",
+            "label": "Anchor",
+            "items": [
+              { "commandUrl": ".uno:SetAnchorToPara", "kind": "command", "visible": true },
+              { "commandUrl": ".uno:SetAnchorAtChar", "kind": "command", "visible": true },
+              { "commandUrl": ".uno:SetAnchorToChar", "kind": "command", "visible": true },
+              { "commandUrl": ".uno:SetAnchorToFrame", "kind": "command", "visible": true }
+            ]
+          },
+          {
+            "id": ".uno:WrapMenu",
+            "items": [
+              { "commandUrl": ".uno:WrapOff", "kind": "command", "visible": true },
+              { "commandUrl": ".uno:WrapOn", "kind": "command", "visible": true },
+              { "commandUrl": ".uno:WrapIdeal", "kind": "command", "visible": true },
+              { "commandUrl": ".uno:WrapLeft", "kind": "command", "visible": true },
+              { "commandUrl": ".uno:WrapRight", "kind": "command", "visible": true },
+              { "commandUrl": ".uno:WrapThrough", "kind": "command", "visible": true },
+              {
+                "commandUrl": ".uno:WrapThroughTransparencyToggle",
+                "kind": "command",
+                "visible": true
+              },
+              { "kind": "separator" },
+              { "commandUrl": ".uno:WrapContour", "kind": "command", "visible": true },
+              { "commandUrl": ".uno:WrapAnchorOnly", "kind": "command", "visible": true },
+              { "kind": "separator" },
+              { "commandUrl": ".uno:TextWrap", "kind": "command", "visible": true }
+            ],
+            "kind": "menu",
+            "label": "Wrap"
+          }
         ],
         "kind": "menu",
         "label": "Format"
@@ -8157,7 +9284,9 @@
           { "commandUrl": ".uno:RemoveBullets", "kind": "command", "visible": true },
           { "kind": "separator" },
           { "commandUrl": ".uno:StyleUpdateByExample", "kind": "command", "visible": true },
-          { "commandUrl": ".uno:StyleNewByExample", "kind": "command", "visible": true }
+          { "commandUrl": ".uno:StyleNewByExample", "kind": "command", "visible": true },
+          { "kind": "separator" },
+          { "commandUrl": ".uno:DesignerDialog", "kind": "command", "visible": true }
         ],
         "kind": "menu",
         "label": "Styles"
@@ -8208,6 +9337,9 @@
             "kind": "menu",
             "label": "Size"
           },
+          { "kind": "separator" },
+          { "commandUrl": ".uno:Protect", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:UnsetCellsReadOnly", "kind": "command", "visible": true },
           { "kind": "separator" },
           { "commandUrl": ".uno:HeadingRowsRepeat", "kind": "command", "visible": true },
           { "commandUrl": ".uno:RowSplit", "kind": "command", "visible": true },
@@ -8282,6 +9414,7 @@
       { "commandUrl": ".uno:Copy", "kind": "command", "visible": true },
       { "commandUrl": ".uno:Paste", "kind": "command", "visible": true },
       { "kind": "separator" },
+      { "commandUrl": ".uno:UnsetCellsReadOnly", "kind": "command", "visible": true },
       {
         "id": ".uno:TableInsertMenu",
         "items": [
@@ -8358,6 +9491,115 @@
       { "kind": "separator" },
       { "commandUrl": ".uno:TableDialog", "kind": "command", "visible": true }
     ],
+    "popupFrame": [
+      { "commandUrl": ".uno:Cut", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:Copy", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:Paste", "kind": "command", "visible": true },
+      { "kind": "separator" },
+      {
+        "id": ".uno:AnchorMenu",
+        "kind": "menu",
+        "label": "Anchor",
+        "items": [
+          { "commandUrl": ".uno:SetAnchorToPara", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:SetAnchorAtChar", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:SetAnchorToChar", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:SetAnchorToFrame", "kind": "command", "visible": true }
+        ]
+      },
+      {
+        "id": ".uno:WrapMenu",
+        "items": [
+          { "commandUrl": ".uno:WrapOff", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:WrapOn", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:WrapIdeal", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:WrapLeft", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:WrapRight", "kind": "command", "visible": true },
+          { "kind": "separator" },
+          { "commandUrl": ".uno:WrapThrough", "kind": "command", "visible": true },
+          {
+            "commandUrl": ".uno:WrapThroughTransparencyToggle",
+            "kind": "command",
+            "visible": true
+          },
+          { "kind": "separator" },
+          { "commandUrl": ".uno:WrapContour", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:WrapAnchorOnly", "kind": "command", "visible": true }
+        ],
+        "kind": "menu",
+        "label": "Wrap"
+      },
+      {
+        "id": ".uno:ObjectAlign",
+        "items": [
+          { "commandUrl": ".uno:ObjectAlignLeft", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:AlignCenter", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:ObjectAlignRight", "kind": "command", "visible": true },
+          { "kind": "separator" },
+          { "commandUrl": ".uno:AlignUp", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:AlignMiddle", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:AlignDown", "kind": "command", "visible": true }
+        ],
+        "kind": "menu",
+        "label": "Align Objects"
+      },
+      { "kind": "separator" },
+      { "commandUrl": ".uno:UnfloatFrame", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:FrameDialog", "kind": "command", "visible": true }
+    ],
+    "popupGraphic": [
+      { "commandUrl": ".uno:Cut", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:Copy", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:Paste", "kind": "command", "visible": true },
+      { "kind": "separator" },
+      {
+        "id": ".uno:AnchorMenu",
+        "kind": "menu",
+        "label": "Anchor",
+        "items": [
+          { "commandUrl": ".uno:SetAnchorToPara", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:SetAnchorAtChar", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:SetAnchorToChar", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:SetAnchorToFrame", "kind": "command", "visible": true }
+        ]
+      },
+      {
+        "id": ".uno:WrapMenu",
+        "items": [
+          { "commandUrl": ".uno:WrapOff", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:WrapOn", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:WrapIdeal", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:WrapLeft", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:WrapRight", "kind": "command", "visible": true },
+          { "kind": "separator" },
+          { "commandUrl": ".uno:WrapThrough", "kind": "command", "visible": true },
+          {
+            "commandUrl": ".uno:WrapThroughTransparencyToggle",
+            "kind": "command",
+            "visible": true
+          },
+          { "kind": "separator" },
+          { "commandUrl": ".uno:WrapContour", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:WrapAnchorOnly", "kind": "command", "visible": true }
+        ],
+        "kind": "menu",
+        "label": "Wrap"
+      },
+      {
+        "id": ".uno:ObjectAlign",
+        "items": [
+          { "commandUrl": ".uno:ObjectAlignLeft", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:AlignCenter", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:ObjectAlignRight", "kind": "command", "visible": true },
+          { "kind": "separator" },
+          { "commandUrl": ".uno:AlignUp", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:AlignMiddle", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:AlignDown", "kind": "command", "visible": true }
+        ],
+        "kind": "menu",
+        "label": "Align Objects"
+      }
+    ],
     "standardbar": [
       { "commandUrl": ".uno:AddDirect", "kind": "command", "visible": true },
       { "commandUrl": ".uno:Open", "kind": "command", "visible": true },
@@ -8388,6 +9630,8 @@
       { "commandUrl": ".uno:InsertAnnotation", "kind": "command", "visible": true }
     ],
     "textobjectbar": [
+      { "commandUrl": ".uno:DesignerDialog", "kind": "command", "visible": false },
+      { "kind": "separator" },
       { "commandUrl": ".uno:StyleApply", "kind": "command", "visible": true },
       { "commandUrl": ".uno:StyleUpdateByExample", "kind": "command", "visible": true },
       { "commandUrl": ".uno:StyleNewByExample", "kind": "command", "visible": true },
@@ -8448,6 +9692,9 @@
       { "commandUrl": ".uno:CellVertTop", "kind": "command", "visible": true },
       { "commandUrl": ".uno:CellVertCenter", "kind": "command", "visible": true },
       { "commandUrl": ".uno:CellVertBottom", "kind": "command", "visible": true },
+      { "kind": "separator" },
+      { "commandUrl": ".uno:Protect", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:UnsetCellsReadOnly", "kind": "command", "visible": true },
       { "kind": "separator" },
       { "commandUrl": ".uno:TableDialog", "kind": "command", "visible": true }
     ]
@@ -9094,12 +10341,6 @@
         "classification": "X",
         "context": [".uno:ViewMenu"],
         "entryKind": "command",
-        "sourceUrl": ".uno:ViewSidebarStyles"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:ViewMenu"],
-        "entryKind": "command",
         "sourceUrl": ".uno:Gallery"
       },
       {
@@ -9383,24 +10624,6 @@
         "context": [".uno:InsertMenu"],
         "entryKind": "command",
         "sourceUrl": ".uno:DrawText"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:InsertMenu", ".uno:InsertFrameMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:InsertFrameInteract"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:InsertMenu", ".uno:InsertFrameMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:InsertFrame"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:InsertMenu"],
-        "entryKind": "menu",
-        "sourceUrl": ".uno:InsertFrameMenu"
       },
       {
         "classification": "X",
@@ -10070,18 +11293,6 @@
       },
       {
         "classification": "X",
-        "context": [".uno:FormatMenu", ".uno:FormatFrameMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:FrameDialog"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:FormatMenu"],
-        "entryKind": "menu",
-        "sourceUrl": ".uno:FormatFrameMenu"
-      },
-      {
-        "classification": "X",
         "context": [".uno:FormatMenu"],
         "entryKind": "command",
         "sourceUrl": ".uno:NameGroup"
@@ -10094,81 +11305,9 @@
       },
       {
         "classification": "X",
-        "context": [".uno:FormatMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:AnchorMenu"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:FormatMenu", ".uno:WrapMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:WrapOff"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:FormatMenu", ".uno:WrapMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:WrapOn"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:FormatMenu", ".uno:WrapMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:WrapIdeal"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:FormatMenu", ".uno:WrapMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:WrapLeft"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:FormatMenu", ".uno:WrapMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:WrapRight"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:FormatMenu", ".uno:WrapMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:WrapThrough"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:FormatMenu", ".uno:WrapMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:WrapThroughTransparencyToggle"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:FormatMenu", ".uno:WrapMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:WrapContour"
-      },
-      {
-        "classification": "X",
         "context": [".uno:FormatMenu", ".uno:WrapMenu"],
         "entryKind": "command",
         "sourceUrl": ".uno:ContourDialog"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:FormatMenu", ".uno:WrapMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:WrapAnchorOnly"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:FormatMenu", ".uno:WrapMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:TextWrap"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:FormatMenu"],
-        "entryKind": "menu",
-        "sourceUrl": ".uno:WrapMenu"
       },
       {
         "classification": "X",
@@ -10424,12 +11563,6 @@
       },
       {
         "classification": "X",
-        "context": [".uno:FormatStylesMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:DesignerDialog"
-      },
-      {
-        "classification": "X",
         "context": [".uno:TableMenu", ".uno:TableInsertMenu"],
         "entryKind": "command",
         "sourceUrl": ".uno:InsertRowDialog"
@@ -10493,18 +11626,6 @@
         "context": [".uno:TableMenu"],
         "entryKind": "command",
         "sourceUrl": ".uno:SplitTable"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:TableMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:Protect"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:TableMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:UnsetCellsReadOnly"
       },
       {
         "classification": "X",
@@ -11386,12 +12507,6 @@
         "classification": "X",
         "context": [],
         "entryKind": "command",
-        "sourceUrl": ".uno:DesignerDialog"
-      },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
         "sourceUrl": ".uno:EditStyle"
       },
       {
@@ -11888,12 +13003,6 @@
         "classification": "X",
         "context": [],
         "entryKind": "command",
-        "sourceUrl": ".uno:UnsetCellsReadOnly"
-      },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
         "sourceUrl": ".uno:MergeCells"
       },
       {
@@ -12348,13 +13457,6 @@
         "entryKind": "command",
         "sourceUrl": ".uno:TableSort"
       },
-      { "classification": "X", "context": [], "entryKind": "command", "sourceUrl": ".uno:Protect" },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
-        "sourceUrl": ".uno:UnsetCellsReadOnly"
-      },
       { "classification": "X", "context": [], "entryKind": "command", "sourceUrl": ".uno:AutoSum" },
       {
         "classification": "X",
@@ -12362,6 +13464,192 @@
         "entryKind": "command",
         "sourceUrl": ".uno:InsertFormula"
       }
-    ]
+    ],
+    "sw/uiconfig/swriter/popupmenu/frame.xml": [
+      {
+        "classification": "X",
+        "context": [".uno:WrapMenu"],
+        "entryKind": "command",
+        "sourceUrl": ".uno:ContourDialog"
+      },
+      {
+        "classification": "X",
+        "context": [".uno:ArrangeFrameMenu"],
+        "entryKind": "command",
+        "sourceUrl": ".uno:BringToFront"
+      },
+      {
+        "classification": "X",
+        "context": [".uno:ArrangeFrameMenu"],
+        "entryKind": "command",
+        "sourceUrl": ".uno:ObjectForwardOne"
+      },
+      {
+        "classification": "X",
+        "context": [".uno:ArrangeFrameMenu"],
+        "entryKind": "command",
+        "sourceUrl": ".uno:ObjectBackOne"
+      },
+      {
+        "classification": "X",
+        "context": [".uno:ArrangeFrameMenu"],
+        "entryKind": "command",
+        "sourceUrl": ".uno:SendToBack"
+      },
+      {
+        "classification": "X",
+        "context": [],
+        "entryKind": "menu",
+        "sourceUrl": ".uno:ArrangeFrameMenu"
+      },
+      {
+        "classification": "X",
+        "context": [],
+        "entryKind": "command",
+        "sourceUrl": ".uno:InsertCaptionDialog"
+      }
+    ],
+    "sw/uiconfig/swriter/popupmenu/graphic.xml": [
+      { "classification": "X", "context": [], "entryKind": "command", "sourceUrl": ".uno:Crop" },
+      {
+        "classification": "X",
+        "context": [],
+        "entryKind": "command",
+        "sourceUrl": ".uno:ExternalEdit"
+      },
+      {
+        "classification": "X",
+        "context": [],
+        "entryKind": "command",
+        "sourceUrl": ".uno:ChangePicture"
+      },
+      {
+        "classification": "X",
+        "context": [],
+        "entryKind": "command",
+        "sourceUrl": ".uno:CompressGraphic"
+      },
+      {
+        "classification": "X",
+        "context": [".uno:ProtectGraphicMenu"],
+        "entryKind": "command",
+        "sourceUrl": ".uno:ProtectPos"
+      },
+      {
+        "classification": "X",
+        "context": [".uno:ProtectGraphicMenu"],
+        "entryKind": "command",
+        "sourceUrl": ".uno:ProtectSize"
+      },
+      {
+        "classification": "X",
+        "context": [],
+        "entryKind": "menu",
+        "sourceUrl": ".uno:ProtectGraphicMenu"
+      },
+      {
+        "classification": "X",
+        "context": [],
+        "entryKind": "command",
+        "sourceUrl": ".uno:SaveGraphic"
+      },
+      {
+        "classification": "X",
+        "context": [".uno:WrapMenu"],
+        "entryKind": "command",
+        "sourceUrl": ".uno:ContourDialog"
+      },
+      {
+        "classification": "X",
+        "context": [".uno:ArrangeFrameMenu"],
+        "entryKind": "command",
+        "sourceUrl": ".uno:BringToFront"
+      },
+      {
+        "classification": "X",
+        "context": [".uno:ArrangeFrameMenu"],
+        "entryKind": "command",
+        "sourceUrl": ".uno:ObjectForwardOne"
+      },
+      {
+        "classification": "X",
+        "context": [".uno:ArrangeFrameMenu"],
+        "entryKind": "command",
+        "sourceUrl": ".uno:ObjectBackOne"
+      },
+      {
+        "classification": "X",
+        "context": [".uno:ArrangeFrameMenu"],
+        "entryKind": "command",
+        "sourceUrl": ".uno:SendToBack"
+      },
+      {
+        "classification": "X",
+        "context": [],
+        "entryKind": "menu",
+        "sourceUrl": ".uno:ArrangeFrameMenu"
+      },
+      {
+        "classification": "X",
+        "context": [".uno:RotateFlipMenu"],
+        "entryKind": "command",
+        "sourceUrl": ".uno:ToggleObjectRotateMode"
+      },
+      {
+        "classification": "X",
+        "context": [".uno:RotateFlipMenu"],
+        "entryKind": "command",
+        "sourceUrl": ".uno:RotateRight"
+      },
+      {
+        "classification": "X",
+        "context": [".uno:RotateFlipMenu"],
+        "entryKind": "command",
+        "sourceUrl": ".uno:RotateLeft"
+      },
+      {
+        "classification": "X",
+        "context": [".uno:RotateFlipMenu"],
+        "entryKind": "command",
+        "sourceUrl": ".uno:Rotate180"
+      },
+      {
+        "classification": "X",
+        "context": [".uno:RotateFlipMenu"],
+        "entryKind": "command",
+        "sourceUrl": ".uno:RotateReset"
+      },
+      {
+        "classification": "X",
+        "context": [".uno:RotateFlipMenu"],
+        "entryKind": "command",
+        "sourceUrl": ".uno:FlipVertical"
+      },
+      {
+        "classification": "X",
+        "context": [".uno:RotateFlipMenu"],
+        "entryKind": "command",
+        "sourceUrl": ".uno:FlipHorizontal"
+      },
+      {
+        "classification": "X",
+        "context": [],
+        "entryKind": "menu",
+        "sourceUrl": ".uno:RotateFlipMenu"
+      },
+      {
+        "classification": "X",
+        "context": [],
+        "entryKind": "command",
+        "sourceUrl": ".uno:InsertCaptionDialog"
+      },
+      {
+        "classification": "X",
+        "context": [],
+        "entryKind": "command",
+        "sourceUrl": ".uno:GraphicDialog"
+      }
+    ],
+    "sw/uiconfig/swriter/popupmenu/anchor.xml": []
   }
 }

@@ -13,10 +13,11 @@ import type {
 
 /** Compares physical page geometry without serializing layout state. @param left - Previous page. @param right - Current page. @returns Whether equal. */
 export function pageDescriptorEqual(
-  left: WriterPageDescriptorValue,
-  right: WriterPageDescriptorValue,
+  left: WriterPageDescriptorValue | undefined,
+  right: WriterPageDescriptorValue | undefined,
 ): boolean {
   if (left === right) return true;
+  if (!left || !right) return false;
   return (
     left.name === right.name &&
     left.width === right.width &&
@@ -46,6 +47,10 @@ export function layoutDescriptorEqual(
           index,
         ) =>
           record.followName === right.descriptors[index]?.followName &&
+          record.useOn === right.descriptors[index]?.useOn &&
+          pageDescriptorEqual(record.left, right.descriptors[index]?.left) &&
+          pageDescriptorEqual(record.firstRight, right.descriptors[index]?.firstRight) &&
+          pageDescriptorEqual(record.firstLeft, right.descriptors[index]?.firstLeft) &&
           pageDescriptorEqual(
             record.value,
             (right.descriptors[index] as (typeof right.descriptors)[number]).value,
@@ -206,6 +211,8 @@ export function tableFramesEqual(
         index,
       ) =>
         frame.table === right[index]?.table &&
+        frame.fly === right[index]?.fly &&
+        frame.flyOffset === right[index]?.flyOffset &&
         frame.nativeFrame === right[index]?.nativeFrame &&
         frame.printArea.left === right[index]?.printArea.left &&
         frame.printArea.right === right[index]?.printArea.right &&

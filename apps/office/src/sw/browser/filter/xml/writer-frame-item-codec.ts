@@ -1,4 +1,6 @@
 /** @fileoverview Browser transport for complete shared native frame-size and LR-space items; table/page owners share these exact encoders. */
+import { SvxPrintItem } from "../../../../editeng/inc/prntitem";
+import { SdrTextVertAdjust, SdrTextVertAdjustItem } from "../../../../svx/inc/sdtaitm";
 import { SvxOpaqueItem } from "../../../../editeng/inc/opaqitem";
 import { SvxShadowItem } from "../../../../editeng/source/items/frmitems.shadow";
 import { SvxShadowLocation as Shadow } from "../../../../editeng/inc/svxenum";
@@ -12,6 +14,8 @@ import {
   RES_HORI_ORIENT,
   RES_VERT_ORIENT,
   RES_OPAQUE,
+  RES_PRINT,
+  RES_TEXT_VERT_ADJUST,
   RES_SURROUND,
   RES_WRAP_INFLUENCE_ON_OBJPOS,
 } from "../../../inc/hintids";
@@ -134,6 +138,21 @@ export function encodeWriterFrameItem(item: SfxPoolItem): SfxPoolItemSnapshot | 
 }
 /** Restores native frame values with exact original measures and percentage fields, including otherwise rejected65535 scale metadata. @param snapshot - Untrusted record. @returns Actual item or null. */
 export function decodeWriterFrameItem(snapshot: SfxPoolItemSnapshot): SfxPoolItem | null {
+  if (snapshot.which === RES_PRINT) {
+    if (typeof snapshot.value !== "boolean")
+      throw new Error("Stored Writer frame Print flag is invalid.");
+    return new SvxPrintItem(RES_PRINT, snapshot.value);
+  }
+  if (snapshot.which === RES_TEXT_VERT_ADJUST) {
+    if (
+      typeof snapshot.value !== "number" ||
+      !Number.isInteger(snapshot.value) ||
+      snapshot.value < -2147483648 ||
+      snapshot.value > 2147483647
+    )
+      throw new Error("Stored Writer frame content alignment is invalid.");
+    return new SdrTextVertAdjustItem(snapshot.value as SdrTextVertAdjust, RES_TEXT_VERT_ADJUST);
+  }
   if (snapshot.which === RES_OPAQUE) {
     if (typeof snapshot.value !== "boolean")
       throw new Error("Stored Writer frame opacity is invalid.");

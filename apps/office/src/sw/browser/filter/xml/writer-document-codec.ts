@@ -114,8 +114,11 @@ import {
 } from "./writer-document-content-codec";
 import {
   encodeTextFrames,
+  encodeFrameStyles,
+  decodeFrameStyles,
   decodeTextFrames,
   type WriterTextFrameRecord,
+  type WriterFrameStyleRecord,
 } from "./writer-text-frame-codec";
 import type { WriterPageDescriptorValue } from "../../../source/core/layout/pagedesc";
 import {
@@ -155,6 +158,7 @@ interface WriterNumberRuleRecord {
 
 /** Primitive graph record for one paragraph-style collection. */
 interface WriterStyleRecord {
+  readonly hidden?: boolean;
   /** Actual collection assignment, distinct from its direct outline-level item; absent only in legacy graph v16 records. */
   readonly outlineAssignment?: boolean;
   readonly followId: WriterParagraphStyle;
@@ -189,6 +193,7 @@ export interface WriterDocumentRecord {
   readonly bodyOrder?: readonly ("text" | "table")[];
   readonly bodyBlocks?: readonly WriterSectionBlock[];
   readonly tables?: readonly WriterTableRecord[];
+  readonly frameStyles?: readonly WriterFrameStyleRecord[];
   readonly textFrames?: readonly WriterTextFrameRecord[];
   readonly annotations?: readonly WriterAnnotationRecord[];
   readonly bookmarks?: readonly Readonly<{
@@ -261,6 +266,7 @@ export function* encodeWriterDocumentSteps(document: SwDoc): Generator<void, Wri
   const textOwners = sectionTextNodes(document.nodes.getBodyContent());
   const pageStories = yield* encodePageStories(document, textOwners);
   const redlineSections = yield* encodeRedlineSections(document, textOwners);
+  const frameStyles = encodeFrameStyles(document);
   const textFrames = yield* encodeTextFrames(document, textOwners);
   const redlines = encodeRedlines(document, textOwners, redlineSections);
   const annotations = encodeAnnotations(document, textOwners);
@@ -297,6 +303,7 @@ export function* encodeWriterDocumentSteps(document: SwDoc): Generator<void, Wri
     ...(pairKerningDefault ? { pairKerningDefault: encodeSfxPoolItem(pairKerningDefault) } : {}),
     ...(tabStopDefault ? { tabStopDefault: encodeSfxPoolItem(tabStopDefault) } : {}),
     ...(hyphenationDefault ? { hyphenationDefault: encodeSfxPoolItem(hyphenationDefault) } : {}),
+    ...(frameStyles.length ? { frameStyles } : {}),
     ...(textFrames.length ? { textFrames } : {}),
     ...(annotations.length ? { annotations } : {}),
     ...(pageStories === undefined ? {} : { pageStories }),
@@ -404,6 +411,7 @@ export function* encodeWriterDocumentSteps(document: SwDoc): Generator<void, Wri
           items: encodeSfxItemSet(collection.GetAttrSet()),
           outlineAssignment: collection.IsAssignedToListLevelOfOutlineStyle(),
           name: collection.GetName(),
+          ...(collection.IsHidden() ? { hidden: true } : {}),
           ...(parent instanceof SwTextFormatColl ? { parentId: parent.id } : {}),
           poolId: collection.poolId,
         };
@@ -813,6 +821,9 @@ export function* decodeWriterDocumentSteps(
       if (!Number.isInteger(style.poolId) || style.poolId < 0 || style.poolId > 65535)
         throw new Error("Stored Writer paragraph style pool identity is invalid.");
       collection.SetPoolFormatId(style.poolId);
+      if (style.hidden !== undefined && typeof style.hidden !== "boolean")
+        throw new Error("Stored Writer paragraph style visibility is invalid.");
+      collection.SetHidden(style.hidden ?? false);
       collection.ResetAllFormatAttr();
       const attributes = collection.GetAttrSet().Clone(false);
       try {
@@ -881,6 +892,7 @@ export function* decodeWriterDocumentSteps(
     const textOwners = sectionTextNodes(document.nodes.getBodyContent());
     yield* decodePageStories(document, record.pageStories, textOwners);
     const redlineSections = yield* decodeRedlineSections(document, textOwners, record.redlines);
+    decodeFrameStyles(document, record.frameStyles);
     yield* decodeTextFrames(document, record.textFrames, textOwners);
     restoreRedlines(document, textOwners, redlineSections, record.redlines);
     restoreAnnotations(document, textOwners, record.annotations);
