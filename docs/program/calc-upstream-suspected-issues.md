@@ -8856,3 +8856,12 @@ window dismissal that delivers a non-Yes result, follows the new overlapping
 format branch. The new rule is still staged in the editor. Calc maps closing
 the question or pressing Escape to that branch.
 [Native overlap response](../../vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx)
+
+## CALC-922: Scenario write-back allocates one column past the source extent
+
+`ScTable::CopyScenarioFrom` asks for the column whose index equals the source
+column count and then copies columns strictly below that count. The extra
+allocation can request a column beyond the sheet limit when the source has
+allocated every column. Calc preserves the extra allocation within the valid
+sheet and the original content copy bound.
+[Native scenario table copy](../../vendor/libreoffice-reference/sc/source/core/data/table2.cxx)

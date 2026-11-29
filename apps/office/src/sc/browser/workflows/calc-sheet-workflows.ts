@@ -1,4 +1,5 @@
 /** @fileoverview Coordinates Calc sheet commands, confirmation dialogs and document-sheet operations. */
+import { createCalcScenarioSlot } from "./calc-scenario-workflow";
 import { CalcCellFormatWorkflow, createCellFormatSlot } from "./calc-cell-format-workflow";
 import { CalcAutoFilterWorkflow, createCalcAutoFilterSlots } from "./calc-autofilter-workflow";
 import { CalcClipboardWorkflow } from "./calc-clipboard-workflow";
@@ -282,6 +283,7 @@ export class CalcSheetWorkflows {
             ) => !request.GetArgs().length && target.CreateNames(),
         },
         ...createCalcDatabaseRangeSlots(),
+        createCalcScenarioSlot(),
         createCalcLabelRangeSlot(),
         ...conditionalFormatCommands.map(
           /** Binds one original conditional-format Sfx command. @param slot - Source command. @returns Slot definition. */ ([

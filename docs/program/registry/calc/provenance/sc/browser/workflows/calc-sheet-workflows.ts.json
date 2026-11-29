@@ -14,7 +14,8 @@
       "Registers both database commands and shares sheet commitment, reference dialog admission and view shutdown with existing commands.",
       "Registers native AutoFilter slot commands with the browser Calc sheet workflow and coordinates dialog admission.",
       "Coordinates native Standard Filter window admission with existing Calc sheet workflow and dialog ownership.",
-      "Delivers optional native Sfx arguments to the applicable conditional-format slot workflow."
+      "Delivers optional native Sfx arguments to the applicable conditional-format slot workflow.",
+      "Registers native scenario selection on the existing sheet shell."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -57,6 +58,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-conditional-format.test.tsx",
           "marker": "applies native signed IconSet arguments for scales, bars and icons"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "dispatches the native scenario name and rejects protected base cells"
         }
       ]
     }

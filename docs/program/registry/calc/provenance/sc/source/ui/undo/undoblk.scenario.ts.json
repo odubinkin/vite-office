@@ -1,0 +1,55 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/undo/undoblk.scenario.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undoblk.scenario.ts",
+          "marker": "ScUndoUseScenario"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undoblk.scenario.ts",
+          "marker": "RestoreView"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "switches saved scenarios in the frame and restores two-way content on Undo and Redo"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undoblk.cxx",
+          "marker": "ScUndoUseScenario::Undo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undoblk.cxx",
+          "marker": "ScUndoUseScenario::Redo"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sc/source/ui/undo/undoblk.cxx",
+    "upstreamSymbols": [
+      "ScUndoUseScenario::Undo",
+      "ScUndoUseScenario::Redo"
+    ],
+    "localSymbols": [
+      "ScUndoUseScenario",
+      "RestoreView"
+    ],
+    "preservedResponsibilities": [
+      "Restores sparse marked cell contents and active descriptors, and replays the native scenario selection on Redo."
+    ],
+    "omittedResponsibilities": [
+      "Other native owners are outside this source partition; browser drawing and original scenario creation are handled separately."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/ui/undo/undoblk.scenario.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Splits the original large native translation unit by responsibility so the TypeScript implementation preserves ownership and stays within independent review and source size limits."
+    }
+  }
+}

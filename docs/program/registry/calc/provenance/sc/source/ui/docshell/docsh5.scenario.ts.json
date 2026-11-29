@@ -1,0 +1,45 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/docshell/docsh5.scenario.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docsh5.scenario.ts",
+          "marker": "UseScenario"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "dispatches the native scenario name and rejects protected base cells"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docsh5.cxx",
+          "marker": "ScDocShell::UseScenario"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sc/source/ui/docshell/docsh5.cxx",
+    "upstreamSymbols": [
+      "ScDocShell::UseScenario"
+    ],
+    "localSymbols": [
+      "UseScenario"
+    ],
+    "preservedResponsibilities": [
+      "Resolves the case-sensitive scenario name, checks cell protection, and owns history and document modification."
+    ],
+    "omittedResponsibilities": [
+      "Other native owners are outside this source partition; browser drawing and original scenario creation are handled separately."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/ui/docshell/docsh5.scenario.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Splits the original large native translation unit by responsibility so the TypeScript implementation preserves ownership and stays within independent review and source size limits."
+    }
+  }
+}

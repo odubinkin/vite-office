@@ -55,6 +55,7 @@ import { ATTR_BORDER, ATTR_PROTECTION, ATTR_WRITINGDIR } from "../../inc/scitems
 import { ScCellCornerMarks, type ScCellCornerMarksProps } from "./ScCellCornerMarks";
 import type { ScNoteEditor } from "../../source/ui/view/viewfun6";
 import { readFormulaHint, useScNoteOverlay } from "./ScNoteOverlay";
+import { ScScenarioFrames } from "./ScScenarioFrames";
 import { ScDetectiveArrows } from "./ScDetectiveArrows";
 import { ScDetectiveCircle } from "./ScDetectiveCircle";
 import { ScValidationOverlay } from "./ScValidationOverlay";
@@ -66,7 +67,6 @@ import { COL_LIGHTGRAY, type Color } from "../../../tools/inc/color";
 import { browserColor } from "../../../vcl/browser/color";
 import { ScAddress, type ScRange } from "../../inc/address";
 import type { ScSplitPos, ScViewData } from "../../source/ui/inc/viewdata";
-export type { CalcGridViewport } from "./calc-grid-axis";
 /** Read-only presentation of one canonical cell, formatted by the controller's display owner. */
 export interface CalcCellPresentation {
   readonly text: string;
@@ -163,9 +163,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
   const showGrid = options.GetOption(ViewOption.GRID) && viewData.GetShowGrid();
   const showFormulaMarks = options.GetOption(ViewOption.FORMULAS_MARKS);
   const showNoteMarks = options.GetOption(ViewOption.NOTES);
-  const showNoteAuthor = props.showNoteAuthor ?? true;
   const syntaxMode = viewData.IsSyntaxMode();
-  const showProtection = syntaxMode && document.IsTabProtected(tab);
   const sheetRtl = document.IsLayoutRTL(tab);
   const headers = viewData.IsHeaderMode();
   const {
@@ -178,9 +176,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
     rowOutline,
     columnOutline,
   } = calcGridInsets(viewData, viewport.rowHeight);
-  // One grid area lets horizontally sticky items share the origin with absolute cells.
   const columnLayout = viewport.frozenColumns ? "grid grid-cols-1 grid-rows-1" : "";
-  const normal = !!(viewport.splitColumns || viewport.splitRows);
   const activePart = viewData.GetActivePart();
   /** Combines left/right and top/bottom view identities. @param x - Horizontal band. @param y - Vertical band. @returns Native pane. */
   function part(x: CalcPaintBand, y: CalcPaintBand): ScSplitPos {
@@ -188,7 +184,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
   }
   /** Produces distinct ARIA IDs when a normal split can show the same cell twice. @param col - Column. @param rowIndex - Row. @param pane - Pane. @param merged - Whether this ID covers a merged range. @returns Cell ID. */
   function idFor(col: number, rowIndex: number, pane: ScSplitPos, merged = false): string {
-    return `${props.idPrefix}-${tab}-${col}-${rowIndex}${normal || (merged && xAxis.bands.length * yAxis.bands.length > 1) ? `-${pane}` : ""}`;
+    return `${props.idPrefix}-${tab}-${col}-${rowIndex}${viewport.splitColumns || viewport.splitRows || (merged && xAxis.bands.length * yAxis.bands.length > 1) ? `-${pane}` : ""}`;
   }
   const cursor = new ScAddress(column, row, tab);
   const activeMerge = getMergedCellRange(
@@ -582,7 +578,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                     const hideValue =
                       dataBar?.mbShowValue === false || iconSet?.mbShowValue === false;
                     let background: Readonly<Color> | undefined;
-                    if (showProtection) {
+                    if (syntaxMode && document.IsTabProtected(tab)) {
                       const protection = pattern.GetItem(ATTR_PROTECTION) as ScProtectionAttr;
                       if (protection.GetProtection() || protection.GetHideCell())
                         background = COL_LIGHTGRAY;
@@ -647,7 +643,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                       note,
                       active ? position : undefined,
                       cellId,
-                      showNoteAuthor,
+                      props.showNoteAuthor ?? true,
                       headerWidth,
                       headerWidth + left + width - clipRight,
                       headerHeight + top + clipTop,
@@ -751,8 +747,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                         {...comment?.attributes}
                         aria-selected={selected}
                         aria-label={`${columnLabel(firstCol)}${firstRow + 1}`}
-                        // Upstream exposes address and text separately. ARIA composes the address
-                        // (self-reference) with the existing displayed text, without a second value owner.
+                        // ARIA combines the cell address with its displayed text.
                         aria-labelledby={editing && active ? cellId : `${cellId} ${cellId}-text`}
                         onPointerDown={
                           /** Focuses the grid and routes selection with button/modifiers intact. @param event - Platform pointer. @returns Nothing. */ (
@@ -855,6 +850,12 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
         </div>
       </div>
       <ScDetectiveArrows table={table} axes={[xAxis, yAxis]} inset={[headerWidth, headerHeight]} />
+      <ScScenarioFrames
+        view={viewData}
+        axes={[xAxis, yAxis]}
+        inset={[headerWidth, headerHeight]}
+        inactive={editing || props.referenceMode === true}
+      />
       {captions}
       {rowGutter > 0 && rowOutline && props.onOutline && (
         <ScOutlineWindow

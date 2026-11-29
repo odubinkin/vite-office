@@ -1,0 +1,33 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/presentation/ScScenarioFrames.tsx",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScScenarioFrames.tsx",
+          "marker": "ScScenarioFrames"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScScenarioFrames.tsx",
+          "marker": "MarkScenarioFrames"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "switches saved scenarios in the frame and restores two-way content on Undo and Redo"
+        }
+      ]
+    },
+    "status": "local-only",
+    "rationale": "Draws correctly clipped scenario frames and exposes the saved alternatives and current scenario in the worksheet.",
+    "responsibilities": [
+      "Draws correctly clipped scenario frames and exposes the saved alternatives and current scenario in the worksheet."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Draws correctly clipped scenario frames and exposes the saved alternatives and current scenario in the worksheet."
+    }
+  }
+}

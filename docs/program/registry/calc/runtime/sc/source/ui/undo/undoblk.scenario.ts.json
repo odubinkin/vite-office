@@ -1,0 +1,36 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/undo/undoblk.scenario.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "saved-scenarios",
+    "capabilityIds": [
+      "CAP-03d4eb10-902f-44e2-9852-de3c313843d1"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/undo/undoblk.scenario.ts",
+        "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx"
+      ],
+      "justification": "Restores sparse marked cell contents and active descriptors, and replays the native scenario selection on Redo.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScUndoUseScenario",
+        "RestoreView"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/ui/undo/undoblk.cxx",
+      "upstreamSymbols": [
+        "ScUndoUseScenario::Undo",
+        "ScUndoUseScenario::Redo"
+      ]
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/workflows/calc-scenario-workflow.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-scenario-workflow.ts",
+          "marker": "createCalcScenarioSlot"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "dispatches the native scenario name and rejects protected base cells"
+        }
+      ]
+    },
+    "status": "local-only",
+    "rationale": "Binds the original typed scenario name request and exposes the native scenario list state.",
+    "responsibilities": [
+      "Binds the original typed scenario name request and exposes the native scenario list state."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Binds the original typed scenario name request and exposes the native scenario list state."
+    }
+  }
+}

@@ -14,7 +14,8 @@
       "IsValueNoError",
       "IsValueNoErrorConst",
       "SetErrCode",
-      "Interpret"
+      "Interpret",
+      "UpdateCompile"
     ],
     "upstreamSymbols": [
       "ScFormulaCell::ScFormulaCell",
@@ -26,7 +27,8 @@
       "ScFormulaCell::GetResult",
       "ScFormulaCell::IsValueNoError",
       "ScFormulaCell::SetErrCode",
-      "ScFormulaCell::UpdateReferenceOnMove"
+      "ScFormulaCell::UpdateReferenceOnMove",
+      "ScFormulaCell::UpdateCompile"
     ],
     "preservedResponsibilities": [
       "Task200 connects numeric ODFF source to real ScTokenArray/shared FormulaCompiler RPN, ScInterpreter and existing ScFormulaResult inside the actual document-sheet-column formula blocks. Native scalar arithmetic precedence, code/runtime error projection, lazy result state, default bracket completion, forced recalc and logical formula-block events are represented. ScSheetLimits, RTL parsing/cancellation, mdds and shared token/result owners are reused. Formula pointers use JS GC; no physical pointer deletion or reference counting is introduced. Source constructor/service subsets are explicit. References/functions, localized formatter/string conversion, groups/listening/recalc dependencies, serialization/ODS/UI, complete contexts/RNG/caches/vector/hash scheduling and broad parity remain unsupported. Native power fenv-only subnormal classifications reject explicitly. Formula block copy/clone is noncopyable and unavailable semantic equality throws instead of substituting identity. Broad parity/verification flags remain false.",
@@ -55,7 +57,8 @@
       "J0Z0KF attribute-import checkpoint: Original mutable and const IsValueNoError queries use the real result owner and code error. The const query preserves lazy interpretation: the current supported noniterative, non-table-operation scalar profile supplies the existing dirty/auto-calc/matrix condition. Iteration-cell/table-operation dirty dependencies and whole-formula parity remain unported. The importer invokes only the const query.",
       "Original tokenless error ownership sets the code and result error. Original multiline classification comes from the cached formula result.",
       "Removes obsolete validation circles when a stored formula is recomputed.",
-      "Updates a moved or stationary formula, snapshots the prior references, and rebinds listeners."
+      "Updates a moved or stationary formula, snapshots the prior references, and rebinds listeners.",
+      "Recompiles original pending conditional or named formulas after the destination column copy."
     ],
     "omittedResponsibilities": [
       "All services outside the explicitly represented numeric formula/arithmetic subset remain unsupported; no broad parity claim.",
@@ -162,6 +165,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-cut.test.tsx",
           "marker": "cuts and moves a formula with a cross-sheet Detective arrow"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/formulacell.ts",
+          "marker": "UpdateCompile"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "switches saved scenarios in the frame and restores two-way content on Undo and Redo"
         }
       ],
       "upstream": [
@@ -220,6 +231,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/formulacell.cxx",
           "marker": "ScFormulaCell::UpdateReferenceOnMove"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/formulacell.cxx",
+          "marker": "ScFormulaCell::UpdateCompile"
         }
       ]
     }

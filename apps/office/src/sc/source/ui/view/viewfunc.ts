@@ -152,6 +152,14 @@ export class ScViewFunc extends ScTabView {
   ) {
     super(data, true, module);
   }
+  /** Applies a saved scenario from the original worksheet cursor and block state. @param name - Selected scenario name. @returns Whether applied. */
+  UseScenario(name: string): boolean {
+    const tab = this.data.CurrentTabForData();
+    this.DoneBlockMode();
+    this.InitOwnBlockMode(new ScRange(this.data.GetCurX(), this.data.GetCurY(), tab));
+    return this.shell.UseScenario(tab, name);
+  }
+
   /** Runs the source view merge against the document shell. @param api - API call mode. @param contents - Move contents. @param center - Center content. @param confirm - Native dialog presenter. @returns Whether applied. */
   MergeCells(
     api: boolean,

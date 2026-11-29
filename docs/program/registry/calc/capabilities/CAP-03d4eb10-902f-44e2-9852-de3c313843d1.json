@@ -1,0 +1,151 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-03d4eb10-902f-44e2-9852-de3c313843d1",
+    "capabilityId": "CAP-03d4eb10-902f-44e2-9852-de3c313843d1",
+    "suite": "calc",
+    "subsystem": "saved-scenarios",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc selects saved scenarios from the grid and the native slot",
+    "assertions": [
+      "Uses the imported scenario marks for contiguous sheet groups, frame display and choices.",
+      "Copies original cell contents with protection, named formula recompilation and two-way write-back.",
+      "Restores previous base contents and active scenario state through Undo and preserves them through ODS."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "HTML scenario frame controls use the existing virtual sheet geometry and a native browser select. Undo captures only contents the scenario operation may change."
+    },
+    "gaps": [
+      "The scenario creation dialog and Navigator scenario editing are separate from saved-scenario selection."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen3.cxx",
+          "marker": "ScDocument::CopyScenario"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/column.cxx",
+          "marker": "ScColumn::CopyScenarioTo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::ExtendTotalMerge"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docsh5.cxx",
+          "marker": "ScDocShell::UseScenario"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/gridwin.cxx",
+          "marker": "ScGridWindow::DoScenarioMenu"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/gridwin4.cxx",
+          "marker": "lcl_DrawScenarioFrames"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/calc_tests6/scenarios.py",
+          "marker": "def test_scenarios"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/scalc.sdi",
+          "marker": "SfxVoidItem SelectScenario SID_SELECT_SCENARIO"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/source/core/data/documen3.scenario.ts",
+          "marker": "CopyScenario"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table2.scenario.ts",
+          "marker": "CopyScenarioContents"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.ts",
+          "marker": "ScDocument"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/formulacell.ts",
+          "marker": "ScFormulaCell"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docsh5.scenario.ts",
+          "marker": "UseScenario"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docsh.ts",
+          "marker": "ScDocShell"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfunc.ts",
+          "marker": "ScViewFunc"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undoblk.scenario.ts",
+          "marker": "ScUndoUseScenario"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScScenarioFrames.tsx",
+          "marker": "ScScenarioFrames"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScGridWindow.tsx",
+          "marker": "ScGridWindow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-history.ts",
+          "marker": "History"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-view-controller.ts",
+          "marker": "CalcViewController"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-scenario-workflow.ts",
+          "marker": "createCalcScenarioSlot"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-workflows.ts",
+          "marker": "CalcSheetWorkflows"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "switches saved scenarios in the frame and restores two-way content on Undo and Redo"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "dispatches the native scenario name and rejects protected base cells"
+        }
+      ],
+      "docs": [
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-922"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-state",
+    "atomicOperation": "calc-saved-scenario-selection",
+    "scopeLimitations": [
+      "Application of already-saved scenario sheets from their native base group. The scenario UI test supplies the original B1:B4 layout and names as a saved fixture."
+    ]
+  }
+}

@@ -49,7 +49,7 @@ import { ScAddress, ScRange } from "../../inc/address";
 import { ScUndoInsertTab } from "../../source/ui/undo/undotab";
 import { cellInputText } from "../editor/cell-input";
 import { CalcViewport } from "./calc-viewport";
-import type { CalcGridViewport } from "../presentation/ScGridWindow";
+import type { CalcGridViewport } from "../presentation/calc-grid-axis";
 /** Transient platform state and input routing;the live workbook is always the shell's real ScDocument. */
 export class CalcViewController {
   /** Queries genuine per-view/per-sheet options for source Sfx state. @param option - Original command group. @returns Native state. */

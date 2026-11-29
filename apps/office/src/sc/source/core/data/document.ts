@@ -1,4 +1,5 @@
 /** @fileoverview Native document modes, consumed pooled resources and scalar/local-reference storage, attributes and formula tracking. Full construction, formatter and shell services remain unported. */
+import { CopyScenario } from "./documen3.scenario";
 import { ScDetectiveRefIter } from "./formulaiter";
 import type { RegexMatcherFactory } from "../../../../unotools/source/i18n/textsearch";
 import {
@@ -25,7 +26,6 @@ import { SetString as setDocumentString } from "./document.cell-input";
 import * as documentNames from "./document.sheet-names";
 import * as documentVisibility from "./document.sheet-visibility";
 import type { EditTextObject } from "../../../../editeng/inc/editobj";
-
 import { FormulaError } from "../../../../formula/inc/errorcodes";
 import { FormulaGrammar, type Grammar } from "../../../../formula/inc/grammar";
 import { MsLangId } from "../../../../i18nlangtag/inc/mslangid";
@@ -152,6 +152,7 @@ export class ScDocument {
   IsScenario = documen3.IsScenario;
   SetScenarioData = documen3.SetScenarioData;
   SetActiveScenario = documen3.SetActiveScenario;
+  CopyScenario = CopyScenario;
   IsDefaultTabBgColor = documen3.IsDefaultTabBgColor;
   GetTabProtection = documen3.GetTabProtection;
   SetTabProtection = documen3.SetTabProtection;

@@ -58,6 +58,7 @@ import {
 import { ODS_MIMETYPE, writeOdsDocument, type OdsImportOptions } from "../../filter/xml/xmlwrap";
 import { ScAsciiOptions } from "../dbgui/asciiopt";
 import { ScImportOptions } from "../dbgui/imoptdlg";
+import { UseScenario } from "./docsh5.scenario";
 import { ScDocFunc } from "./docfunc";
 import { ScImportExport } from "./impex";
 import { ExcelFilter } from "../../filter/oox/excelfilter";
@@ -135,6 +136,7 @@ function getTextSepPos(
 }
 /** Real document shell with canonical model,medium and shared native action history. */
 export class ScDocShell extends SfxObjectShell {
+  UseScenario = UseScenario;
   private readonly docFunc = new ScDocFunc(this);
   private pendingDocumentModification: boolean | undefined;
   private errorMessageHandler: ((message: string) => void) | undefined;

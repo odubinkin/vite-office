@@ -53,7 +53,8 @@
       "Delegates physical scroll track measurement and restoration to CalcViewport and retains ScViewData as the owner of visible sheet positions.",
       "Routes wheel axes to the appropriate normal pane pair and keeps trailing DOM scroll tracks in sync.",
       "Dispatches the native application option and invalidates command bindings.",
-      "Adopts the active mode and projects the native absolute move and protection ordering using the existing cursor and mark owners."
+      "Adopts the active mode and projects the native absolute move and protection ordering using the existing cursor and mark owners.",
+      "Consumes grid viewport geometry directly from its browser pane owner so scenario view rendering stays in the grid."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -160,6 +161,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-detective-fill.test.tsx",
           "marker": "uses typed slot coordinates and the original cursor when protection refuses a move"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "switches saved scenarios in the frame and restores two-way content on Undo and Redo"
         }
       ],
       "upstream": [

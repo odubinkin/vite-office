@@ -9,7 +9,8 @@
     "localSymbols": [
       "ScDocShell",
       "SetDrawModified",
-      "SetDocumentModified"
+      "SetDocumentModified",
+      "UseScenario"
     ],
     "upstreamSymbols": [
       "ScDocShell::ScDocShell",
@@ -41,7 +42,8 @@
       "Passes the captured native view settings to the current workbook XLSX filter.",
       "The existing asynchronous Open boundary rejects cancellation before opening the selected filter and before adopting its candidate, including XLSX. The displaced candidate is disposed on failure.",
       "Task 51SY7G follows the native destruction order and releases cursor-attribute history before the document style pool.",
-      "Replays arrows during modified notifications under the native option and dirty checks."
+      "Replays arrows during modified notifications under the native option and dirty checks.",
+      "Exposes the scenario operation through the existing document-shell owner."
     ],
     "omittedResponsibilities": [
       "The browser handles input identity and primary persistence through its existing file workflows."
@@ -111,6 +113,14 @@
         {
           "path": "apps/office/src/sc/source/ui/docshell/docsh.ts",
           "marker": "SetDocumentModified"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docsh.ts",
+          "marker": "UseScenario"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "dispatches the native scenario name and rejects protected base cells"
         }
       ],
       "upstream": [
@@ -157,6 +167,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docsh.cxx",
           "marker": "ScDocShell::SetDrawModified"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docsh5.cxx",
+          "marker": "ScDocShell::UseScenario"
         }
       ]
     }

@@ -10,7 +10,8 @@
       "Projects native Undo and Redo into the active browser sheet, cursor and mark state after the document action runs.",
       "Refreshes the Calc view after native database undo without restoring a synthetic cell position for the document-level action.",
       "Refreshes the browser worksheet view for native AutoFilter and query history without moving the cursor.",
-      "Restores the source sheet or copied result selection for the native copied query action through existing browser history."
+      "Restores the source sheet or copied result selection for the native copied query action through existing browser history.",
+      "Restores the scenario base tab and native block through existing browser history reconciliation."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -37,6 +38,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-query-copy.test.tsx",
           "marker": "ports the next-sheet named destination, keeps its formatting and persists the source query"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "switches saved scenarios in the frame and restores two-way content on Undo and Redo"
         }
       ]
     }

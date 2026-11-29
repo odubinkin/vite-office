@@ -93,6 +93,12 @@ export class ScFormulaCell extends SvtListener<SfxHint> {
   SetCompile(value: boolean): void {
     this.bCompile = value;
   }
+  /** Compiles pending formulas and optionally names in a copied column. @param forceIfNameInUse - Native force-name option. @returns Nothing. */
+  UpdateCompile(forceIfNameInUse = false): void {
+    if (forceIfNameInUse && !this.bCompile) this.bCompile = this.pCode.HasNameOrColRowName();
+    if (this.bCompile) this.pCode.SetCodeError(FormulaError.NONE);
+    this.CompileTokenArray();
+  }
   /** Original changed flag query. @returns Changed state. */
   IsChanged(): boolean {
     return this.bChanged;

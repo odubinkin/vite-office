@@ -15,7 +15,8 @@
       "EnterAutoSum",
       "InsertPageBreak",
       "DeletePageBreak",
-      "ApplySelectionPattern"
+      "ApplySelectionPattern",
+      "UseScenario"
     ],
     "upstreamSymbols": [
       "GetSelectionPattern",
@@ -40,7 +41,8 @@
       "Uses the original cursor default and explicit optional position for native page break changes.",
       "Applies the validity attribute through the existing marked or cursor operation.",
       "Exposes Cut through the existing native view-function owner.",
-      "Uses native filtered marks and the original cursor or marked-range operation entry point."
+      "Uses native filtered marks and the original cursor or marked-range operation entry point.",
+      "Ends the previous block and switches scenario contents through the original worksheet view."
     ],
     "omittedResponsibilities": [
       "Full native services and device/widget parity remain unported; shared item ownership uses existing JS lifetime rules."
@@ -102,6 +104,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-clear-contents.test.tsx",
           "marker": "keeps filtered cells outside clear and restores only visible marks"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfunc.ts",
+          "marker": "UseScenario"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "switches saved scenarios in the frame and restores two-way content on Undo and Redo"
         }
       ],
       "upstream": [
@@ -128,6 +138,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfunc.cxx",
           "marker": "ScViewFunc::DeleteContents"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx",
+          "marker": "ScViewFunc::UseScenario"
         }
       ]
     }

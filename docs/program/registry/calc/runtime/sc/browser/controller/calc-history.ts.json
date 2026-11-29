@@ -11,7 +11,8 @@
       "CAP-1e59a9cf-0fe6-4a96-acde-b800951b36b6",
       "CAP-5912e34e-3c31-4e59-97ac-8be9d7cf0d56",
       "CAP-9771b324-e4ec-4662-a937-6951667be7e4",
-      "CAP-58495395-9b67-4736-8662-ea348a76560f"
+      "CAP-58495395-9b67-4736-8662-ea348a76560f",
+      "CAP-03d4eb10-902f-44e2-9852-de3c313843d1"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -23,7 +24,8 @@
         "apps/office/src/sc/source/ui/view/cell-merge-history.test.ts",
         "apps/office/src/sc/browser/presentation/calc-database-range.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-query-copy.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-query-copy.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx"
       ],
       "justification": "Projects native Undo and Redo into the active browser sheet, cursor and mark state after the document action runs. Browser viewport and input state remain with the existing Calc view controller.",
       "knownViolations": [],
