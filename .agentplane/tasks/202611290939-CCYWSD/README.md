@@ -1,10 +1,11 @@
 ---
 id: "202611290939-CCYWSD"
 title: "Connect Calc data bar and icon set commands and settings"
-status: "DOING"
+result_summary: "Connected native conditional Data Bar and Icon Set commands and data bar options."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 9
+revision: 10
 origin:
   system: "manual"
 depends_on: []
@@ -40,11 +41,16 @@ quality_review:
     - "63 focused Calc tests passed in 10 files and six runtime owners passed scoped provenance"
   findings:
     - "Pinned tdf105351 and Icon Set UI workflows passed. Original settings validation, cancellation, Undo/Redo, ODS and existing calculation behavior passed; preset galleries and overlap prompts are recorded as separate gaps."
-commit: null
+commit:
+  hash: "355ca89e8c644526a24b576355e3db6630cfe0cf"
+  message: "🧩 CCYWSD code: connect Calc data bar and icon set editors"
 comments:
   -
     author: "CODER"
     body: "Start: continue direct-mode task in current checkout."
+  -
+    author: "CODER"
+    body: "Verified: Calc Data Bar and Icon Set dialogs, subsidiary data bar settings, history and document persistence passed 63 focused tests and static checks."
 events:
   -
     type: "status"
@@ -59,8 +65,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "63 affected Calc tests passed in 10 files with one worker. Office types, scoped lint, formatting, JSDoc, module boundaries, file sizes, routing, Calc inventory and provenance passed. The original Data Bar and Icon Set scenarios and retained options are covered."
+  -
+    type: "status"
+    at: "2026-11-29T09:50:50.519Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Calc Data Bar and Icon Set dialogs, subsidiary data bar settings, history and document persistence passed 63 focused tests and static checks."
 doc_version: 3
-doc_updated_at: "2026-11-29T09:49:21.976Z"
+doc_updated_at: "2026-11-29T09:50:50.519Z"
 doc_updated_by: "CODER"
 description: "Expose the native conditional format slots and data bar options dialog, using existing thresholds and persisted rule owners. Port affected upstream UI tests."
 sections:
