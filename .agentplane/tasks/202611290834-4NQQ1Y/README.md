@@ -1,10 +1,11 @@
 ---
 id: "202611290834-4NQQ1Y"
 title: "Connect Writer frame styles to the Styles sidebar"
-status: "DOING"
+result_summary: "Connected native named frame styles to Writer Styles, including selected style state, frame history and Worker and ODT persistence."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -40,11 +41,16 @@ quality_review:
   findings:
     - "The browser exercises the selected style, visible frame layout, Undo and Redo through ordinary activation."
     - "Native tests verify default and custom styles, inclusive resets, original anchor markers and named style owners across Worker and ODT."
-commit: null
+commit:
+  hash: "f7345e2ccfa29a9e16e2625564c041515468b105"
+  message: "🧩 4NQQ1Y code: Connect Writer frame styles to the Styles sidebar"
 comments:
   -
     author: "CODER"
     body: "Start: connect the existing Writer frame style pool to the pinned Styles sidebar, native dispatch and named-format transport."
+  -
+    author: "CODER"
+    body: "Verified: 37 Writer, 17 shared deck and all 9 Chromium frame tests passed alongside the production build and static checks."
 events:
   -
     type: "status"
@@ -59,8 +65,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "37 targeted Writer tests, 17 shared deck tests and all 9 Chromium frame-properties cases pass. Worker/ODT preserve named frame owners. Production build and static checks pass."
+  -
+    type: "status"
+    at: "2026-11-29T08:58:04.068Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 37 Writer, 17 shared deck and all 9 Chromium frame tests passed alongside the production build and static checks."
 doc_version: 3
-doc_updated_at: "2026-11-29T08:55:30.171Z"
+doc_updated_at: "2026-11-29T08:58:04.069Z"
 doc_updated_by: "CODER"
 description: "Expose the existing document frame-style pool through the native Frame Styles family and normal sidebar selection. Port the native selected-fly style application transaction and preserve named parent identity through history, Worker transport and ODT."
 sections:
