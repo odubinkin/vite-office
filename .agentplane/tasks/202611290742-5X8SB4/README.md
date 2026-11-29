@@ -1,10 +1,11 @@
 ---
 id: "202611290742-5X8SB4"
 title: "Connect Calc AutoFilter headers, value checklist and filter history"
-status: "DOING"
+result_summary: "Connected Calc AutoFilter header controls, checklist, drop-down conditions, query history and ODS persistence"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "85 affected Calc tests in 14 files and completed static checks recorded in the task Findings"
   findings:
     - "Confirmed original header detection and No outcome, protected sheet policy, multi-column filtering, Undo and ODS descriptor persistence."
-commit: null
+commit:
+  hash: "b429d7a9fa7b894ee9adc8ec5ecd0e101a5ffc11"
+  message: "🧩 5X8SB4 code: connect Calc AutoFilter headers and checklist"
 comments:
   -
     author: "CODER"
     body: "Start: project native database AutoFilter flags and in-place value filtering into the Calc grid."
+  -
+    author: "CODER"
+    body: "Verified: native Calc AutoFilter headers, checklist and query history are connected and passed the affected test and provenance checks."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 85 affected Calc tests in 14 files with one worker, Office types, scoped format/lint/JSDoc, routing, dependencies, file size, Calc parity inventory and scoped provenance. Recorded original header outcomes and bounded evaluator coverage in Findings."
+  -
+    type: "status"
+    at: "2026-11-29T08:18:23.319Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: native Calc AutoFilter headers, checklist and query history are connected and passed the affected test and provenance checks."
 doc_version: 3
-doc_updated_at: "2026-11-29T08:16:39.201Z"
+doc_updated_at: "2026-11-29T08:18:23.320Z"
 doc_updated_by: "CODER"
 description: "Wire the existing database descriptors and worksheet AutoFilter flags to native commands, header buttons, value and empty/nonempty selection, in-place filter evaluation, and Undo/Redo. Preserve workbook filter persistence and the distinction between hiding buttons and removing applied filters."
 sections:
