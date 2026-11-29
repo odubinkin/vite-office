@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "task_id": "202611290617-MFY200",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-11-29T06:32:35.380Z",
+  "verdict": "pass",
+  "summary": "The original Detective Fill Mode is connected through the Calc view, typed slots, and audit popup.",
+  "evaluated_sha": "24bea460d2ed3357fae651be38d773d73e53975c",
+  "blueprint_digest": "fc5d44bb2ddb8385157e3ecf496d41d0236575ec851f1e2bfef0f5831cf1a0cb",
+  "findings": [
+    "Mounted coverage verifies checked tool changes, native arrow counts, input admission, protection, cancellation, and mode lifetime."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202611290617-MFY200/README.md",
+    "output/calc-next/MFY200-final-acceptance.log"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "The original popup includes Cut, which remains disabled under existing browser clipboard admission."
+  ]
+}

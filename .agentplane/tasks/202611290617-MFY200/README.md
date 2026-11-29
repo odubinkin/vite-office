@@ -4,7 +4,7 @@ title: "Connect Calc Detective Fill Mode to the auditing shell and sheet"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 6
+revision: 8
 origin:
   system: "manual"
 depends_on: []
@@ -18,11 +18,27 @@ plan_approval:
   updated_by: "ORCHESTRATOR"
   note: null
 verification:
-  state: "pending"
-  updated_at: null
-  updated_by: null
-  note: null
+  state: "ok"
+  updated_at: "2026-11-29T06:32:34.168Z"
+  updated_by: "CODER"
+  note: "Passed 73 tests across 11 affected Calc files and all three final fill-mode tests with one worker. Native popup, tools, selection, protected cursor, exit, redraw undo and typed slot coordinates verified. Calc generated resources, types, scoped static checks, inventory and provenance passed."
   attempts: 0
+quality_review:
+  state: "pass"
+  updated_at: "2026-11-29T06:32:35.380Z"
+  updated_by: "EVALUATOR"
+  note: "The original Detective Fill Mode is connected through the Calc view, typed slots, and audit popup."
+  evaluated_sha: "24bea460d2ed3357fae651be38d773d73e53975c"
+  blueprint_digest: "fc5d44bb2ddb8385157e3ecf496d41d0236575ec851f1e2bfef0f5831cf1a0cb"
+  evidence_refs:
+    - ".agentplane/tasks/202611290617-MFY200/README.md"
+    - ".agentplane/tasks/202611290617-MFY200/quality/20261129-063235380-recovery-context/quality-report.json"
+    - ".agentplane/tasks/202611290617-MFY200/quality/20261129-063235380-recovery-context/evaluator-prompt.md"
+    - ".agentplane/tasks/202611290617-MFY200/quality/20261129-063235380-recovery-context/evaluator-opinion.md"
+    - ".agentplane/tasks/202611290617-MFY200/blueprint/resolved-snapshot.json"
+    - "output/calc-next/MFY200-final-acceptance.log"
+  findings:
+    - "Mounted coverage verifies checked tool changes, native arrow counts, input admission, protection, cancellation, and mode lifetime."
 commit: null
 comments:
   -
@@ -36,8 +52,14 @@ events:
     from: "TODO"
     to: "DOING"
     note: "Start: continue direct-mode task in current checkout."
+  -
+    type: "verify"
+    at: "2026-11-29T06:32:34.168Z"
+    author: "CODER"
+    state: "ok"
+    note: "Passed 73 tests across 11 affected Calc files and all three final fill-mode tests with one worker. Native popup, tools, selection, protected cursor, exit, redraw undo and typed slot coordinates verified. Calc generated resources, types, scoped static checks, inventory and provenance passed."
 doc_version: 3
-doc_updated_at: "2026-11-29T06:32:20.234Z"
+doc_updated_at: "2026-11-29T06:32:34.225Z"
 doc_updated_by: "CODER"
 description: "Port the native active auditing subshell, four selected trace operations, single unmodified pointer dispatch, Fill cursor, Escape and exit, and generated auditing popup. Reuse existing drawing and undo. Preserve existing clipboard admission and fix the Graphify parsing issue in the Detective Worker record using equivalent TypeScript."
 sections:
@@ -52,6 +74,36 @@ sections:
   Verify Steps: "Compare pinned auditsh, tabvwsh, gridwin, SDI and audit.xml. Run affected Calc popup, pointer, command, Detective and pane tests with one worker. Cover default tool, selector state and persistence, signed coordinate argument types, unmodified or modified clicks, no drag/edit on a click, correct marks and arrows, Escape, popup exit, toggle, undo, regular behavior on leaving and document replacement. Check generated Calc resources, Office types, scoped lint, format and JSDoc, file size, dependency boundaries, routing, Calc inventory and affected provenance. Refresh Graphify on close. Do not run a full suite."
   Verification: |-
     <!-- BEGIN VERIFICATION RESULTS -->
+    ### 2026-11-29T06:32:34.168Z — VERIFY — ok
+
+    By: CODER
+
+    Note: Passed 73 tests across 11 affected Calc files and all three final fill-mode tests with one worker. Native popup, tools, selection, protected cursor, exit, redraw undo and typed slot coordinates verified. Calc generated resources, types, scoped static checks, inventory and provenance passed.
+    Attempts: 0
+
+    VerifyStepsRef: doc_version=3, doc_updated_at=2026-11-29T06:32:20.234Z, excerpt_hash=sha256:3888e628ae338e72d5e1fd6cb49ae851716127d25bc9a60da6a643839b1baff1
+
+    Details:
+
+    BlueprintSnapshotRef:
+    - state: current
+    - path: /Users/odubinkin/Projects/vite-office-calc/.agentplane/tasks/202611290617-MFY200/blueprint/resolved-snapshot.json
+    - old_digest: fc5d44bb2ddb8385157e3ecf496d41d0236575ec851f1e2bfef0f5831cf1a0cb
+    - current_digest: fc5d44bb2ddb8385157e3ecf496d41d0236575ec851f1e2bfef0f5831cf1a0cb
+    - route_changed: no
+    - safe_command: agentplane blueprint snapshot 202611290617-MFY200
+
+    DecisionContextRef:
+    - operator_action: run_exact_argv
+    - can_execute_now: true
+    - safe_command: agentplane task verify-show 202611290617-MFY200
+    - diagnostic_command: none
+    - source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+    - freshness: route=computed_local remote=remote_skipped
+    - repeat_allowed: false
+    - repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+    - risks: none
+
     <!-- END VERIFICATION RESULTS -->
   Rollback Plan: |-
     - Revert task-related commit(s).
@@ -101,6 +153,36 @@ Compare pinned auditsh, tabvwsh, gridwin, SDI and audit.xml. Run affected Calc p
 ## Verification
 
 <!-- BEGIN VERIFICATION RESULTS -->
+### 2026-11-29T06:32:34.168Z — VERIFY — ok
+
+By: CODER
+
+Note: Passed 73 tests across 11 affected Calc files and all three final fill-mode tests with one worker. Native popup, tools, selection, protected cursor, exit, redraw undo and typed slot coordinates verified. Calc generated resources, types, scoped static checks, inventory and provenance passed.
+Attempts: 0
+
+VerifyStepsRef: doc_version=3, doc_updated_at=2026-11-29T06:32:20.234Z, excerpt_hash=sha256:3888e628ae338e72d5e1fd6cb49ae851716127d25bc9a60da6a643839b1baff1
+
+Details:
+
+BlueprintSnapshotRef:
+- state: current
+- path: /Users/odubinkin/Projects/vite-office-calc/.agentplane/tasks/202611290617-MFY200/blueprint/resolved-snapshot.json
+- old_digest: fc5d44bb2ddb8385157e3ecf496d41d0236575ec851f1e2bfef0f5831cf1a0cb
+- current_digest: fc5d44bb2ddb8385157e3ecf496d41d0236575ec851f1e2bfef0f5831cf1a0cb
+- route_changed: no
+- safe_command: agentplane blueprint snapshot 202611290617-MFY200
+
+DecisionContextRef:
+- operator_action: run_exact_argv
+- can_execute_now: true
+- safe_command: agentplane task verify-show 202611290617-MFY200
+- diagnostic_command: none
+- source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+- freshness: route=computed_local remote=remote_skipped
+- repeat_allowed: false
+- repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+- risks: none
+
 <!-- END VERIFICATION RESULTS -->
 
 ## Rollback Plan
