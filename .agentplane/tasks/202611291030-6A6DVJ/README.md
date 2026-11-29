@@ -1,10 +1,11 @@
 ---
 id: "202611291030-6A6DVJ"
 title: "Connect the Writer Styles hierarchy and paragraph category filters"
-status: "DOING"
+result_summary: "Native category masks and style parent resolution, per-family tree expansion and shared apply/context dispatch. Passed 120 focused Writer tests, 11 Chromium sidebar scenarios, production build and static checks."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -40,11 +41,16 @@ quality_review:
     - "docs/program/writer-upstream-suspected-issues.md#writer-810--writerweb-remaps-several-paragraph-category-filters-to-html-styles"
   findings:
     - "Flat-list behavior, hierarchy, hidden ancestors, original style activation and per-family expansion are covered by core and Chromium checks."
-commit: null
+commit:
+  hash: "1976d6b9af3c6884f9be8311c0c443247a699468"
+  message: "🧩 6A6DVJ code: Connect Writer style categories and hierarchical list"
 comments:
   -
     author: "CODER"
     body: "Start: continue direct-mode task in current checkout."
+  -
+    author: "CODER"
+    body: "Verified: connected native style hierarchy and paragraph category menus for the represented Writer style pool."
 events:
   -
     type: "status"
@@ -59,8 +65,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "120 focused Writer tests, 11 Chromium sidebar scenarios, production build and touched source checks passed."
+  -
+    type: "status"
+    at: "2026-11-29T10:43:01.984Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: connected native style hierarchy and paragraph category menus for the represented Writer style pool."
 doc_version: 3
-doc_updated_at: "2026-11-29T10:41:12.272Z"
+doc_updated_at: "2026-11-29T10:43:01.985Z"
 doc_updated_by: "CODER"
 description: "Project native paragraph and style-pool categories and style derivation into the existing Styles deck. Add the original Hierarchical switch, retain row expansion per family and reuse native style apply and context requests in both views. Verify the represented style pool, keyboard navigation and hidden-style hierarchy against the pinned sources."
 sections:
