@@ -1,10 +1,11 @@
 ---
 id: "202611290859-R2Q3JH"
 title: "Connect Writer paragraph and list styles to the Styles sidebar"
-status: "DOING"
+result_summary: "Connected Writer paragraph and list styles to the original Styles sidebar, its native menu entry points, and document history and persistence."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -40,11 +41,16 @@ quality_review:
   findings:
     - "Both main menus show the retained Styles deck, and normal activation edits actual Writer styles."
     - "Native evidence verifies starter list identity, history, protected selection and Worker/ODT round-trips."
-commit: null
+commit:
+  hash: "ae6433d55627f8c7a5d162977fe90db97b5be771"
+  message: "🧩 R2Q3JH code: Connect Writer paragraph and list styles"
 comments:
   -
     author: "CODER"
     body: "Start: connect DesignerDialog and original paragraph, frame and list-style family state to the Styles sidebar."
+  -
+    author: "CODER"
+    body: "Verified: 30 Writer, 17 shared sidebar, 2 resource and 6 Chromium tests passed, plus production and static checks."
 events:
   -
     type: "status"
@@ -59,8 +65,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "30 focused Writer, 17 shared sidebar, 2 resource and 6 Chromium tests pass. Named list identity survives Worker and ODT. Production build and static checks pass."
+  -
+    type: "status"
+    at: "2026-11-29T09:09:50.099Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 30 Writer, 17 shared sidebar, 2 resource and 6 Chromium tests passed, plus production and static checks."
 doc_version: 3
-doc_updated_at: "2026-11-29T09:08:31.433Z"
+doc_updated_at: "2026-11-29T09:09:50.100Z"
 doc_updated_by: "CODER"
 description: "Expose original Manage Styles entry points and the existing paragraph and numbering style mechanisms through native style family state, applying list styles on the actual document and preserving the shared sidebar activation behavior."
 sections:
