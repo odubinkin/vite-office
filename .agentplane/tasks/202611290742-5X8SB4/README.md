@@ -4,7 +4,7 @@ title: "Connect Calc AutoFilter headers, value checklist and filter history"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 6
+revision: 8
 origin:
   system: "manual"
 depends_on: []
@@ -18,11 +18,27 @@ plan_approval:
   updated_by: "ORCHESTRATOR"
   note: null
 verification:
-  state: "pending"
-  updated_at: null
-  updated_by: null
-  note: null
+  state: "ok"
+  updated_at: "2026-11-29T08:16:39.143Z"
+  updated_by: "CODER"
+  note: "Passed 85 affected Calc tests in 14 files with one worker, Office types, scoped format/lint/JSDoc, routing, dependencies, file size, Calc parity inventory and scoped provenance. Recorded original header outcomes and bounded evaluator coverage in Findings."
   attempts: 0
+quality_review:
+  state: "pass"
+  updated_at: "2026-11-29T08:16:50.936Z"
+  updated_by: "EVALUATOR"
+  note: "Calc AutoFilter headers, checklist conditions, and query history verified in the represented in-place scope."
+  evaluated_sha: "b429d7a9fa7b894ee9adc8ec5ecd0e101a5ffc11"
+  blueprint_digest: "a941328e88d610ecb0c9d32ee0931092296e5dda61c0aca50785b54ee472dca7"
+  evidence_refs:
+    - ".agentplane/tasks/202611290742-5X8SB4/README.md"
+    - ".agentplane/tasks/202611290742-5X8SB4/quality/20261129-081650936-recovery-context/quality-report.json"
+    - ".agentplane/tasks/202611290742-5X8SB4/quality/20261129-081650936-recovery-context/evaluator-prompt.md"
+    - ".agentplane/tasks/202611290742-5X8SB4/quality/20261129-081650936-recovery-context/evaluator-opinion.md"
+    - ".agentplane/tasks/202611290742-5X8SB4/blueprint/resolved-snapshot.json"
+    - "85 affected Calc tests in 14 files and completed static checks recorded in the task Findings"
+  findings:
+    - "Confirmed original header detection and No outcome, protected sheet policy, multi-column filtering, Undo and ODS descriptor persistence."
 commit: null
 comments:
   -
@@ -36,8 +52,14 @@ events:
     from: "TODO"
     to: "DOING"
     note: "Start: project native database AutoFilter flags and in-place value filtering into the Calc grid."
+  -
+    type: "verify"
+    at: "2026-11-29T08:16:39.143Z"
+    author: "CODER"
+    state: "ok"
+    note: "Passed 85 affected Calc tests in 14 files with one worker, Office types, scoped format/lint/JSDoc, routing, dependencies, file size, Calc parity inventory and scoped provenance. Recorded original header outcomes and bounded evaluator coverage in Findings."
 doc_version: 3
-doc_updated_at: "2026-11-29T08:16:29.358Z"
+doc_updated_at: "2026-11-29T08:16:39.201Z"
 doc_updated_by: "CODER"
 description: "Wire the existing database descriptors and worksheet AutoFilter flags to native commands, header buttons, value and empty/nonempty selection, in-place filter evaluation, and Undo/Redo. Preserve workbook filter persistence and the distinction between hiding buttons and removing applied filters."
 sections:
@@ -52,6 +74,36 @@ sections:
   Verify Steps: "Read pinned dbfunc.cxx, cellsh2.cxx, gridwin.cxx, checklist resources, table2.cxx and table3.cxx, undo owners and AutoFilter UI tests. Verify header detection, native Yes/No behavior, selection with multiple columns and an empty choice, undo, clearing versus hiding, protection, existing persisted header and ODS round-trip and menu/grid rendering. Run affected tests only with one worker plus Office types, scoped lint/format/JSDoc, boundaries, file size, routing, Calc inventory and scoped provenance. Do not run a full test suite."
   Verification: |-
     <!-- BEGIN VERIFICATION RESULTS -->
+    ### 2026-11-29T08:16:39.143Z — VERIFY — ok
+
+    By: CODER
+
+    Note: Passed 85 affected Calc tests in 14 files with one worker, Office types, scoped format/lint/JSDoc, routing, dependencies, file size, Calc parity inventory and scoped provenance. Recorded original header outcomes and bounded evaluator coverage in Findings.
+    Attempts: 0
+
+    VerifyStepsRef: doc_version=3, doc_updated_at=2026-11-29T08:16:29.358Z, excerpt_hash=sha256:5a890337f2d16e0b3542d5d22b771bfd0d0f5b3df2d7da15752ba8c25296f523
+
+    Details:
+
+    BlueprintSnapshotRef:
+    - state: current
+    - path: /Users/odubinkin/Projects/vite-office-calc/.agentplane/tasks/202611290742-5X8SB4/blueprint/resolved-snapshot.json
+    - old_digest: a941328e88d610ecb0c9d32ee0931092296e5dda61c0aca50785b54ee472dca7
+    - current_digest: a941328e88d610ecb0c9d32ee0931092296e5dda61c0aca50785b54ee472dca7
+    - route_changed: no
+    - safe_command: agentplane blueprint snapshot 202611290742-5X8SB4
+
+    DecisionContextRef:
+    - operator_action: run_exact_argv
+    - can_execute_now: true
+    - safe_command: agentplane task verify-show 202611290742-5X8SB4
+    - diagnostic_command: none
+    - source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+    - freshness: route=computed_local remote=remote_skipped
+    - repeat_allowed: false
+    - repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+    - risks: none
+
     <!-- END VERIFICATION RESULTS -->
   Rollback Plan: |-
     - Revert task-related commit(s).
@@ -93,6 +145,36 @@ Read pinned dbfunc.cxx, cellsh2.cxx, gridwin.cxx, checklist resources, table2.cx
 ## Verification
 
 <!-- BEGIN VERIFICATION RESULTS -->
+### 2026-11-29T08:16:39.143Z — VERIFY — ok
+
+By: CODER
+
+Note: Passed 85 affected Calc tests in 14 files with one worker, Office types, scoped format/lint/JSDoc, routing, dependencies, file size, Calc parity inventory and scoped provenance. Recorded original header outcomes and bounded evaluator coverage in Findings.
+Attempts: 0
+
+VerifyStepsRef: doc_version=3, doc_updated_at=2026-11-29T08:16:29.358Z, excerpt_hash=sha256:5a890337f2d16e0b3542d5d22b771bfd0d0f5b3df2d7da15752ba8c25296f523
+
+Details:
+
+BlueprintSnapshotRef:
+- state: current
+- path: /Users/odubinkin/Projects/vite-office-calc/.agentplane/tasks/202611290742-5X8SB4/blueprint/resolved-snapshot.json
+- old_digest: a941328e88d610ecb0c9d32ee0931092296e5dda61c0aca50785b54ee472dca7
+- current_digest: a941328e88d610ecb0c9d32ee0931092296e5dda61c0aca50785b54ee472dca7
+- route_changed: no
+- safe_command: agentplane blueprint snapshot 202611290742-5X8SB4
+
+DecisionContextRef:
+- operator_action: run_exact_argv
+- can_execute_now: true
+- safe_command: agentplane task verify-show 202611290742-5X8SB4
+- diagnostic_command: none
+- source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+- freshness: route=computed_local remote=remote_skipped
+- repeat_allowed: false
+- repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+- risks: none
+
 <!-- END VERIFICATION RESULTS -->
 
 ## Rollback Plan

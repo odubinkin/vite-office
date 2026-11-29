@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202611290742-5X8SB4",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-11-29T08:16:50.936Z",
+  "verdict": "pass",
+  "summary": "Calc AutoFilter headers, checklist conditions, and query history verified in the represented in-place scope.",
+  "evaluated_sha": "b429d7a9fa7b894ee9adc8ec5ecd0e101a5ffc11",
+  "blueprint_digest": "a941328e88d610ecb0c9d32ee0931092296e5dda61c0aca50785b54ee472dca7",
+  "findings": [
+    "Confirmed original header detection and No outcome, protected sheet policy, multi-column filtering, Undo and ODS descriptor persistence."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202611290742-5X8SB4/README.md",
+    "85 affected Calc tests in 14 files and completed static checks recorded in the task Findings"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
