@@ -1,10 +1,10 @@
 ---
 id: "202611281305-FK88QM"
 title: "Integrate November 28 Writer and Calc branch updates"
-status: "DOING"
+status: "BLOCKED"
 priority: "high"
 owner: "CODER"
-revision: 17
+revision: 20
 origin:
   system: "manual"
 depends_on: []
@@ -18,15 +18,18 @@ plan_approval:
   note: null
 verification:
   state: "needs_rework"
-  updated_at: "2026-11-28T17:45:30.650Z"
+  updated_at: "2026-11-29T15:35:17.097Z"
   updated_by: "CODER"
-  note: "Full npm run verify reached Istanbul and exited 1. The run executed 2353 test files, with 34370 passing tests, 17 failures reproduced and repaired in focused suites, and 12 existing skips. Global coverage remained below the unchanged 100 percent gate: statements 94.76, branches 90.94, functions 96.89, lines 95.88. Inventory passed 131 tests and all four 100 percent thresholds. Full Chromium reported 652/654, and both scenarios passed the two-worker rerun after native file wait fixes."
-  attempts: 1
+  note: "Full eight-part Office Istanbul campaign: 2391 files, 34607 tests, all 27 earlier failure cases passed in focused instrumented rechecks. Merged coverage is 94.19 statements, 89.88 branches, 96.16 functions and 95.41 lines against the existing 100 percent requirement. 1133 incomplete source files are unchanged from pre-merge main. Inventory passed 131 tests and 100 percent across all metrics. Full Chromium recorded 682 of 693, with all 11 failures and one additional clipboard case passing on the rebuilt app."
+  attempts: 2
 commit: null
 comments:
   -
     author: "CODER"
     body: "Start: integrate and verify the current Writer and Calc heads, then synchronize the published branches."
+  -
+    author: "CODER"
+    body: "Blocked: Office coverage remains below the required 100 percent across all four metrics. The complete merged report identifies 1133 incompletely covered source files outside the integration diff. Main publication and reverse branch merges require green verification and remain pending."
 events:
   -
     type: "status"
@@ -41,8 +44,21 @@ events:
     author: "CODER"
     state: "needs_rework"
     note: "Full npm run verify reached Istanbul and exited 1. The run executed 2353 test files, with 34370 passing tests, 17 failures reproduced and repaired in focused suites, and 12 existing skips. Global coverage remained below the unchanged 100 percent gate: statements 94.76, branches 90.94, functions 96.89, lines 95.88. Inventory passed 131 tests and all four 100 percent thresholds. Full Chromium reported 652/654, and both scenarios passed the two-worker rerun after native file wait fixes."
+  -
+    type: "verify"
+    at: "2026-11-29T15:35:17.097Z"
+    author: "CODER"
+    state: "needs_rework"
+    note: "Full eight-part Office Istanbul campaign: 2391 files, 34607 tests, all 27 earlier failure cases passed in focused instrumented rechecks. Merged coverage is 94.19 statements, 89.88 branches, 96.16 functions and 95.41 lines against the existing 100 percent requirement. 1133 incomplete source files are unchanged from pre-merge main. Inventory passed 131 tests and 100 percent across all metrics. Full Chromium recorded 682 of 693, with all 11 failures and one additional clipboard case passing on the rebuilt app."
+  -
+    type: "status"
+    at: "2026-11-29T15:35:21.983Z"
+    author: "CODER"
+    from: "DOING"
+    to: "BLOCKED"
+    note: "Blocked: Office coverage remains below the required 100 percent across all four metrics. The complete merged report identifies 1133 incompletely covered source files outside the integration diff. Main publication and reverse branch merges require green verification and remain pending."
 doc_version: 3
-doc_updated_at: "2026-11-29T14:24:47.150Z"
+doc_updated_at: "2026-11-29T15:35:21.983Z"
 doc_updated_by: "CODER"
 description: "Publish current feature heads, merge both into main, resolve conflicts with targeted checks, repair failures found by full verification, document suspected upstream issues and merge verified main back into both published feature branches."
 sections:
@@ -66,6 +82,36 @@ sections:
     Attempts: 1
 
     VerifyStepsRef: doc_version=3, doc_updated_at=2026-11-28T15:37:33.871Z, excerpt_hash=sha256:d13c74ebb52aaafa82c72b89a61bdd149493988a696d5956ec0e37dfd2f8a84c
+
+    Details:
+
+    BlueprintSnapshotRef:
+    - state: current
+    - path: /Users/odubinkin/Projects/vite-office/.agentplane/tasks/202611281305-FK88QM/blueprint/resolved-snapshot.json
+    - old_digest: b2458c17d363e8abaaa7eefa187830624d3e61bee6117ae9c425ea81a6d32e4f
+    - current_digest: b2458c17d363e8abaaa7eefa187830624d3e61bee6117ae9c425ea81a6d32e4f
+    - route_changed: no
+    - safe_command: agentplane blueprint snapshot 202611281305-FK88QM
+
+    DecisionContextRef:
+    - operator_action: run_exact_argv
+    - can_execute_now: true
+    - safe_command: agentplane task verify-show 202611281305-FK88QM
+    - diagnostic_command: none
+    - source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+    - freshness: route=computed_local remote=remote_skipped
+    - repeat_allowed: false
+    - repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+    - risks: none
+
+    ### 2026-11-29T15:35:17.097Z — VERIFY — needs_rework
+
+    By: CODER
+
+    Note: Full eight-part Office Istanbul campaign: 2391 files, 34607 tests, all 27 earlier failure cases passed in focused instrumented rechecks. Merged coverage is 94.19 statements, 89.88 branches, 96.16 functions and 95.41 lines against the existing 100 percent requirement. 1133 incomplete source files are unchanged from pre-merge main. Inventory passed 131 tests and 100 percent across all metrics. Full Chromium recorded 682 of 693, with all 11 failures and one additional clipboard case passing on the rebuilt app.
+    Attempts: 2
+
+    VerifyStepsRef: doc_version=3, doc_updated_at=2026-11-29T15:35:10.001Z, excerpt_hash=sha256:d13c74ebb52aaafa82c72b89a61bdd149493988a696d5956ec0e37dfd2f8a84c
 
     Details:
 
@@ -156,6 +202,18 @@ sections:
     - Observation: The unsharded command would retain more temporary Istanbul data than the available local disk budget.
       Impact: Unsharded strict verify stopped during Office coverage. Subsequent checks were exercised independently.
       Resolution: Collect the same Office Istanbul coverage through Vitest's blob sharding and native merge command. Preserve the configured 100% gates. The final clean-revision unit run is separate from reports for earlier revisions.
+
+    - Observation: The eight-part Istanbul campaign ran 2,391 files and 34,607 tests. Earlier snapshots contributed 27 reported test failures and five DOM errors from a stale edit-window stub. Every failed case passed in later focused Istanbul runs after the fixes. The focused runs passed 11 historical failure cases, all 26 Writer file-dialog tests and 65 layout, toolbar, Tab, shell and table-alignment tests. A fresh Chromium build passed 12 targeted cases, including all 11 previously reported browser failures.
+      Impact: The aggregate retains the earlier test results and provides a breadth check across the integrated tree. A single full verification at one final revision has no passing result.
+      Resolution: Preserve the original reports and focused retries in the run evidence. The latest implementation also prevents Markdown and clipboard boundary lists from inheriting the document outline from the preceding paragraph.
+
+    - Observation: The complete merged Istanbul coverage reached 94.19% statements, 89.88% branches, 96.16% functions and 95.41% lines. The configured 100% global gate exited with code 1. There are 1,431 incompletely covered files, including 1,133 source files unchanged from the pre-merge main. These unchanged files alone contain 10,484 uncovered branches.
+      Impact: Closing the deficit requires repository-wide coverage work beyond the integration fixes. The approved verification condition for publishing main is unsatisfied.
+      Resolution: Preserve all coverage thresholds, keep verified fixes committed on local main, and keep the task blocked pending a separate decision about repository-wide coverage scope. The independently advanced origin/main remains ed398a1c000a. Writer and Calc remain checked out and synchronized with their published feature branches 8ae61248cdb4 and 0f174036787a. No reverse merge has been performed.
+
+    - Observation: Strict npm run verify remains red at Office coverage despite passing rechecks for the integration failures.
+      Impact: Main publication and reverse branch synchronization remain blocked.
+      Resolution: Preserve the integration commits locally and the existing thresholds. Repository-wide coverage repair requires scope re-approval.
 id_source: "generated"
 ---
 ## Summary
@@ -190,6 +248,36 @@ Note: Full npm run verify reached Istanbul and exited 1. The run executed 2353 t
 Attempts: 1
 
 VerifyStepsRef: doc_version=3, doc_updated_at=2026-11-28T15:37:33.871Z, excerpt_hash=sha256:d13c74ebb52aaafa82c72b89a61bdd149493988a696d5956ec0e37dfd2f8a84c
+
+Details:
+
+BlueprintSnapshotRef:
+- state: current
+- path: /Users/odubinkin/Projects/vite-office/.agentplane/tasks/202611281305-FK88QM/blueprint/resolved-snapshot.json
+- old_digest: b2458c17d363e8abaaa7eefa187830624d3e61bee6117ae9c425ea81a6d32e4f
+- current_digest: b2458c17d363e8abaaa7eefa187830624d3e61bee6117ae9c425ea81a6d32e4f
+- route_changed: no
+- safe_command: agentplane blueprint snapshot 202611281305-FK88QM
+
+DecisionContextRef:
+- operator_action: run_exact_argv
+- can_execute_now: true
+- safe_command: agentplane task verify-show 202611281305-FK88QM
+- diagnostic_command: none
+- source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+- freshness: route=computed_local remote=remote_skipped
+- repeat_allowed: false
+- repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+- risks: none
+
+### 2026-11-29T15:35:17.097Z — VERIFY — needs_rework
+
+By: CODER
+
+Note: Full eight-part Office Istanbul campaign: 2391 files, 34607 tests, all 27 earlier failure cases passed in focused instrumented rechecks. Merged coverage is 94.19 statements, 89.88 branches, 96.16 functions and 95.41 lines against the existing 100 percent requirement. 1133 incomplete source files are unchanged from pre-merge main. Inventory passed 131 tests and 100 percent across all metrics. Full Chromium recorded 682 of 693, with all 11 failures and one additional clipboard case passing on the rebuilt app.
+Attempts: 2
+
+VerifyStepsRef: doc_version=3, doc_updated_at=2026-11-29T15:35:10.001Z, excerpt_hash=sha256:d13c74ebb52aaafa82c72b89a61bdd149493988a696d5956ec0e37dfd2f8a84c
 
 Details:
 
@@ -285,3 +373,15 @@ Pending execution.
 - Observation: The unsharded command would retain more temporary Istanbul data than the available local disk budget.
   Impact: Unsharded strict verify stopped during Office coverage. Subsequent checks were exercised independently.
   Resolution: Collect the same Office Istanbul coverage through Vitest's blob sharding and native merge command. Preserve the configured 100% gates. The final clean-revision unit run is separate from reports for earlier revisions.
+
+- Observation: The eight-part Istanbul campaign ran 2,391 files and 34,607 tests. Earlier snapshots contributed 27 reported test failures and five DOM errors from a stale edit-window stub. Every failed case passed in later focused Istanbul runs after the fixes. The focused runs passed 11 historical failure cases, all 26 Writer file-dialog tests and 65 layout, toolbar, Tab, shell and table-alignment tests. A fresh Chromium build passed 12 targeted cases, including all 11 previously reported browser failures.
+  Impact: The aggregate retains the earlier test results and provides a breadth check across the integrated tree. A single full verification at one final revision has no passing result.
+  Resolution: Preserve the original reports and focused retries in the run evidence. The latest implementation also prevents Markdown and clipboard boundary lists from inheriting the document outline from the preceding paragraph.
+
+- Observation: The complete merged Istanbul coverage reached 94.19% statements, 89.88% branches, 96.16% functions and 95.41% lines. The configured 100% global gate exited with code 1. There are 1,431 incompletely covered files, including 1,133 source files unchanged from the pre-merge main. These unchanged files alone contain 10,484 uncovered branches.
+  Impact: Closing the deficit requires repository-wide coverage work beyond the integration fixes. The approved verification condition for publishing main is unsatisfied.
+  Resolution: Preserve all coverage thresholds, keep verified fixes committed on local main, and keep the task blocked pending a separate decision about repository-wide coverage scope. The independently advanced origin/main remains ed398a1c000a. Writer and Calc remain checked out and synchronized with their published feature branches 8ae61248cdb4 and 0f174036787a. No reverse merge has been performed.
+
+- Observation: Strict npm run verify remains red at Office coverage despite passing rechecks for the integration failures.
+  Impact: Main publication and reverse branch synchronization remain blocked.
+  Resolution: Preserve the integration commits locally and the existing thresholds. Repository-wide coverage repair requires scope re-approval.
