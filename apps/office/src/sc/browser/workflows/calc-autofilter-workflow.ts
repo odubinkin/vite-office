@@ -238,9 +238,11 @@ export class CalcAutoFilterWorkflow {
             /** Restores native numeric or text filter items. @param member - Checked value. @returns Query item. */ (
               member,
             ) =>
-              member.value.value === undefined
-                ? { type: "string", value: member.value.text }
-                : { type: "number", value: member.value.value, lexical: member.value.text },
+              member.value.date
+                ? { type: "date", value: member.value.text }
+                : member.value.value === undefined
+                  ? { type: "string", value: member.value.text }
+                  : { type: "number", value: member.value.value, lexical: member.value.text },
           ),
         );
       } else if (!hasCriterion) return false;

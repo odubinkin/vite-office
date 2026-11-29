@@ -12,7 +12,8 @@
       "ValidQuery",
       "GetFilterValue",
       "ScQueryFilterSearch",
-      "ValidQueryValue"
+      "ValidQueryValue",
+      "GetDate"
     ],
     "upstreamSymbols": [
       "ScQueryEvaluator",
@@ -22,14 +23,16 @@
       "ScQueryEvaluator::compareByString",
       "ScQueryEvaluator::isMatchWholeCell",
       "ScQueryEvaluator::compareByTextColor",
-      "ScQueryEvaluator::compareByBackgroundColor"
+      "ScQueryEvaluator::compareByBackgroundColor",
+      "ScQueryEvaluator::compareByValue"
     ],
     "preservedResponsibilities": [
       "Evaluates numeric equality with RTL approximation, compares the original cell input string for exact queries, and applies the configured case-insensitive collator for the ordered string criterion. It preserves numeric and text domains during ordered lookup.",
       "Applies prepared conditional aggregate relational and blank-cell criteria over real worksheet values, preserving the existing direct lookup path.",
       "Evaluates worksheet comparison criteria in addition to the existing lookup relations and combines native AND and OR groups.",
       "Matches native normal and regular expression query operands with edge and whole-cell restrictions, using the workbook text search service.",
-      "Compares the original worksheet font and fill operands before scalar query matching, sharing the criteria with native checklist state."
+      "Compares the original worksheet font and fill operands before scalar query matching, sharing the criteria with native checklist state.",
+      "Keeps the comparison value and actual numeric format class so a date-only filter strips fractional time only for date-only candidate cells."
     ],
     "omittedResponsibilities": [
       "Advanced filter formats, date criteria, multi-entry operators and format-as-shown rounding remain pending."
@@ -71,6 +74,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
           "marker": "selects conditional background and stored font colors in the Standard Filter dialog"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/queryevaluator.ts",
+          "marker": "GetDate"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "groups date-only leaves by year and month and searches the native localized labels"
         }
       ],
       "upstream": [
@@ -97,6 +108,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/queryevaluator.cxx",
           "marker": "ScQueryEvaluator::compareByBackgroundColor"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/queryevaluator.cxx",
+          "marker": "ScQueryEvaluator::compareByValue"
         }
       ]
     }

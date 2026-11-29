@@ -33,6 +33,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
           "marker": "selects conditional background and stored font colors in the Standard Filter dialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "groups date-only leaves by year and month and searches the native localized labels"
         }
       ],
       "upstream": [
@@ -71,7 +75,8 @@
     ],
     "preservedResponsibilities": [
       "Holds the native ordered condition draft and filter options, resolves formatted field members and builds an independent native query parameter.",
-      "Publishes standard filter colors and rank operators, restores native typed criteria and preserves the dialog RGB conversion."
+      "Publishes standard filter colors and rank operators, restores native typed criteria and preserves the dialog RGB conversion.",
+      "Restores the original lexical date operand and supplies date-only and date-time checklist values through the workbook formatter."
     ],
     "omittedResponsibilities": [
       "The represented in-place Standard Filter criteria exclude destination copying and specialized color and ranking queries."

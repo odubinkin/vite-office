@@ -1,6 +1,8 @@
 /** @fileoverview Browser presentation of the native Calc AutoFilter checklist. */
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { FilterMemberMatches, type ScCheckListMember } from "../../source/ui/cctrl/checklistmenu";
+import { ScAutoFilterDates } from "./ScAutoFilterDates";
 import { FilterColorLabel, ScFilterColor } from "./ScFilterColor";
 import type {
   CalcAutoFilterPopupRequest,
@@ -44,7 +46,7 @@ export function ScAutoFilterPopup({
   );
   const [search, setSearch] = useState("");
   const [locked, setLocked] = useState<ReadonlySet<string>>();
-  const [current, setCurrent] = useState("");
+  const [current, setCurrent] = useState<ReadonlySet<string>>();
   const [showColors, setShowColors] = useState(false);
   const [conditions, setConditions] = useState(false);
   const panel = useRef<HTMLFormElement>(null);
@@ -53,10 +55,7 @@ export function ScAutoFilterPopup({
     /** Filters the current checklist without changing the native display string. @param member - Original member. @returns Whether shown. */ (
       member,
     ) => {
-      const name = member.value.empty ? "(empty)" : member.value.text;
-      return (
-        locked?.has(member.id) || name.toLocaleLowerCase().includes(search.toLocaleLowerCase())
-      );
+      return locked?.has(member.id) || FilterMemberMatches(member, search.toLocaleLowerCase());
     },
   );
   const available = visible.filter(
@@ -70,12 +69,12 @@ export function ScAutoFilterPopup({
     ) => chosen.has(member.id),
   ).length;
   const every = checked > 0 && checked === available.length;
-  const currentMember =
-    available.find(
-      /** Borrows the focused member for the single selection controls. @param member - Candidate. @returns Whether focused. */ (
-        member,
-      ) => member.id === current,
-    ) ?? available[0];
+  const focused = available.filter(
+    /** Resolves any available members in the current row or date branch. @param member - Candidate. @returns Whether focused. */ (
+      member,
+    ) => current?.has(member.id),
+  );
+  const currentMembers = focused.length ? focused : available.slice(0, 1);
 
   useEffect(
     /** Sets the platform indeterminate state on the native All checkbox. @returns Nothing. */ () => {
@@ -109,19 +108,59 @@ export function ScAutoFilterPopup({
     const selected = new Set(locked);
     const term = value.toLocaleLowerCase();
     for (const member of entries) {
-      const label = member.value.empty ? "(empty)" : member.value.text;
-      if (member.available && (value ? label.toLocaleLowerCase().includes(term) : member.selected))
+      if (member.available && (value ? FilterMemberMatches(member, term) : member.selected))
         selected.add(member.id);
     }
     setChosen(selected);
   }
 
-  /** Changes one native list value in the draft. @param id - Target key. @returns Nothing. */
-  function change(id: string): void {
+  /** Checks or unchecks an original value or all members under a date branch. @param members - Selectable leaves. @returns Nothing. */
+  function change(members: readonly ScCheckListMember[]): void {
     const next = new Set(chosen);
-    if (next.has(id)) next.delete(id);
-    else next.add(id);
+    const allChosen = members.every(
+      /** Checks the native group status. @param member - Selectable member. @returns Checked state. */ (
+        member,
+      ) => chosen.has(member.id),
+    );
+    for (const member of members) {
+      if (allChosen) next.delete(member.id);
+      else next.add(member.id);
+    }
     setChosen(next);
+  }
+
+  /** Retains the selected value or native date branch for Only and Hide actions. @param members - Focused values. @returns Nothing. */
+  function focusMembers(members: readonly ScCheckListMember[]): void {
+    setCurrent(
+      new Set(
+        members.map(
+          /** Reads the original focused identity. @param member - Leaf. @returns Its stable key. */ (
+            member,
+          ) => member.id,
+        ),
+      ),
+    );
+  }
+
+  /** Renders one checked scalar or date leaf. @param member - Native checklist member. @returns Checkbox. */
+  function renderLeaf(member: ScCheckListMember): React.JSX.Element {
+    const { empty, date, text } = member.value;
+    return (
+      <label key={member.id} className="flex cursor-default gap-2 has-[:disabled]:opacity-40">
+        <input
+          type="checkbox"
+          checked={chosen.has(member.id)}
+          disabled={!member.available}
+          onFocus={
+            /** Retains the focused option. @returns Nothing. */ () => focusMembers([member])
+          }
+          onChange={
+            /** Updates the original list member. @returns Nothing. */ () => change([member])
+          }
+        />
+        {empty ? "(empty)" : date ? String(date.day).padStart(2, "0") : text}
+      </label>
+    );
   }
 
   const rect = anchor.getBoundingClientRect();
@@ -354,11 +393,19 @@ export function ScAutoFilterPopup({
         <button
           type="button"
           className="office-dialog-secondary"
-          disabled={!currentMember}
+          disabled={!currentMembers.length}
           aria-label="Show only the current item"
           onClick={
             /** Selects the current option and no others. @returns Nothing. */ () =>
-              setChosen(currentMember ? new Set([currentMember.id]) : new Set())
+              setChosen(
+                new Set(
+                  currentMembers.map(
+                    /** Selects one source leaf. @param member - Focused leaf. @returns Member key. */ (
+                      member,
+                    ) => member.id,
+                  ),
+                ),
+              )
           }
         >
           Only
@@ -366,12 +413,13 @@ export function ScAutoFilterPopup({
         <button
           type="button"
           className="office-dialog-secondary"
-          disabled={!currentMember}
+          disabled={!currentMembers.length}
           aria-label="Hide only the current item"
           onClick={
             /** Selects all available options except the current one. @returns Nothing. */ () => {
               const next = new Set<string>();
-              for (const member of available) if (member !== currentMember) next.add(member.id);
+              for (const member of available)
+                if (!currentMembers.includes(member)) next.add(member.id);
               setChosen(next);
             }
           }
@@ -383,26 +431,21 @@ export function ScAutoFilterPopup({
         aria-label="Filter values"
         className="max-h-40 min-h-16 overflow-auto rounded border border-slate-200 px-2 py-1"
       >
-        {visible.map(
-          /** Renders one native checked value. @param member - List entry. @returns Checkbox. */ (
-            member,
-          ) => (
-            <label key={member.id} className="flex cursor-default gap-2 has-[:disabled]:opacity-40">
-              <input
-                type="checkbox"
-                checked={chosen.has(member.id)}
-                disabled={!member.available}
-                onFocus={
-                  /** Retains the focused option. @returns Nothing. */ () => setCurrent(member.id)
-                }
-                onChange={
-                  /** Updates the original list member. @returns Nothing. */ () => change(member.id)
-                }
-              />
-              {member.value.empty ? "(empty)" : member.value.text}
-            </label>
-          ),
-        )}
+        <ScAutoFilterDates
+          members={visible}
+          chosen={chosen}
+          searching={search.length > 0}
+          onToggle={change}
+          onFocus={focusMembers}
+          renderLeaf={renderLeaf}
+        />
+        {visible
+          .filter(
+            /** Leaves non-date values in the original flat checklist. @param member - Visible member. @returns Whether flat. */ (
+              member,
+            ) => member.value.date === undefined,
+          )
+          .map(renderLeaf)}
       </fieldset>
       <div className="flex justify-end gap-2">
         <button type="button" className="office-dialog-secondary" onClick={onCancel}>

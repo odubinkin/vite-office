@@ -15,6 +15,7 @@ import type {
   ScQueryParamEntry,
 } from "../tool/queryparam";
 import { OpCode } from "../../../../formula/inc/opcode";
+import { GetFilterDate, PrepareDateQuery, type ScFilterDate } from "./queryevaluator.date";
 import { GetCellFilterColors, type ScFilterCellColors } from "./table5.filtercolors";
 import { isQueryColorItem } from "../tool/queryparam";
 import { SearchParam, TextSearch } from "../../../../unotools/source/i18n/textsearch";
@@ -23,11 +24,16 @@ import { SearchParam, TextSearch } from "../../../../unotools/source/i18n/textse
 export interface ScFilterValue {
   readonly text: string;
   readonly value?: number;
+  readonly date?: ScFilterDate;
   readonly empty: boolean;
 }
 
-/** Reads a native cell's filter comparison value and displayed list text. @param doc - Workbook. @param at - Cell address. @returns Numeric or textual filter value. */
-export function GetFilterValue(doc: ScDocument, at: ScAddress): ScFilterValue {
+/** Reads a native cell's filter comparison value and displayed list text. @param doc - Workbook. @param at - Cell address. @param identifyDates - Whether native date formatting is needed. @returns Numeric or textual filter value. */
+export function GetFilterValue(
+  doc: ScDocument,
+  at: ScAddress,
+  identifyDates = false,
+): ScFilterValue {
   const cell = doc.GetRefCellValue(at);
   if (cell.isEmpty()) return { text: "", empty: true };
   const formula = cell.getFormula();
@@ -37,12 +43,11 @@ export function GetFilterValue(doc: ScDocument, at: ScAddress): ScFilterValue {
     : ScCellFormat.GetOutputString(doc, at, cell);
   try {
     const display = text(output);
-    if (!error && cell.hasNumeric())
-      return {
-        text: display,
-        value: formula ? formula.GetValue() : cell.getDouble(),
-        empty: false,
-      };
+    if (!error && cell.hasNumeric()) {
+      const value = formula ? formula.GetValue() : cell.getDouble();
+      const dateValue = identifyDates ? GetFilterDate(doc, at, value) : undefined;
+      return { text: display, ...dateValue, value, empty: false };
+    }
     return { text: display, empty: cell.hasEmptyValue() };
   } finally {
     output.dispose();
@@ -51,6 +56,7 @@ export function GetFilterValue(doc: ScDocument, at: ScAddress): ScFilterValue {
 
 /** Cached worksheet pattern search scoped to one native query descriptor. */
 export class ScQueryFilterSearch {
+  private readonly dates = new Map<string, ReturnType<typeof PrepareDateQuery>>();
   private readonly searches = new Map<string, TextSearch>();
 
   /** Borrows the workbook search backend. @param doc - Current workbook. @param query - Filter criteria and formatting options. @returns Query search owner. */
@@ -58,6 +64,12 @@ export class ScQueryFilterSearch {
     private readonly doc: ScDocument,
     private readonly query: ScQueryParam,
   ) {}
+
+  /** Reuses original formatted date input during query evaluation. @param pattern - Date operand spelling. @returns Prepared date or undefined. */
+  GetDate(pattern: string): ReturnType<typeof PrepareDateQuery> {
+    if (!this.dates.has(pattern)) this.dates.set(pattern, PrepareDateQuery(this.doc, pattern));
+    return this.dates.get(pattern);
+  }
 
   /** Matches one criterion with its native edge and case restrictions. @param value - Cell text. @param pattern - Search expression. @param op - Comparison operation. @returns Match, or undefined for a scalar comparison. */
   Match(value: string, pattern: string, op: ScQueryOp): boolean | undefined {
@@ -200,6 +212,18 @@ export class ScQueryEvaluator {
         item,
       ) => {
         if (isQueryColorItem(item)) return colors?.[item.type].equals(item.value) ?? false;
+        if (item.type === "date") {
+          const date = search?.GetDate(item.value);
+          if (!date) return false;
+          const candidate =
+            date.dateOnly && cell.date ? { ...cell, value: cell.date.serial } : cell;
+          return ScQueryEvaluator.MatchQueryItem(
+            candidate,
+            { type: "number", value: date.value },
+            op,
+            caseSensitive,
+          );
+        }
         const lexical = item.type === "number" ? item.lexical : undefined;
         const operand: ScDBQueryItem =
           lexical !== undefined &&
@@ -283,7 +307,15 @@ export class ScQueryEvaluator {
       if (group === false) continue;
       const position = new ScAddress(entry.nField, row, query.nTab);
       group = ScQueryEvaluator.ValidQueryValue(
-        GetFilterValue(doc, position),
+        GetFilterValue(
+          doc,
+          position,
+          entry.items.some(
+            /** Checks whether this criterion needs the original cell date class. @param item - Native query operand. @returns Whether date-only metadata is needed. */ (
+              item,
+            ) => item.type === "date",
+          ),
+        ),
         entry,
         query.bCaseSens,
         search,

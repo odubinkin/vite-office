@@ -1,0 +1,35 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/core/data/queryevaluator.date.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "date-filter",
+    "capabilityIds": [
+      "CAP-28c658e1-040a-4446-9fa7-95f542324040"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/core/data/queryevaluator.date.ts",
+        "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx"
+      ],
+      "justification": "Prepares typed date operands using the workbook formatter and projects only date-only format values to a whole calendar day.",
+      "knownViolations": [],
+      "localSymbols": [
+        "GetFilterDate",
+        "PrepareDateQuery"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/core/data/queryevaluator.cxx",
+      "upstreamSymbols": [
+        "ScQueryEvaluator::compareByValue"
+      ]
+    }
+  }
+}

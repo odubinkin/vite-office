@@ -1,10 +1,10 @@
 /** @fileoverview Native Standard Filter criterion and output-query draft. */
-import { unicode } from "../../../../i18nlangtag/source/isolang/isolang.tables";
 import { SearchParam } from "../../../../unotools/source/i18n/textsearch";
 import { Color } from "../../../../tools/inc/color";
 import { ScAddress } from "../../../inc/address";
 import type { ScDocument } from "../../../inc/document";
 import { ScQueryConnect, ScQueryOp } from "../../../inc/global";
+import { PrepareDateQuery } from "../../core/data/queryevaluator.date";
 import { GetFilterValue } from "../../core/data/queryevaluator";
 import { GetCollator } from "../../core/tool/queryentry";
 import { GetFilterColors } from "../../core/data/table5.filtercolors";
@@ -126,7 +126,7 @@ export class ScFilterDlg {
     const position = new ScAddress(field, source.nRow1, source.nTab);
     for (let row = source.nRow1 + Number(options.header); row <= source.nRow2; row++) {
       position.SetRow(row);
-      const { text, empty } = GetFilterValue(doc, position);
+      const { text, empty } = GetFilterValue(doc, position, true);
       if (!empty) {
         const comparison = options.caseSensitive ? text : text.toLocaleUpperCase();
         if (!found.has(comparison)) found.set(comparison, text);
@@ -199,20 +199,16 @@ export class ScFilterDlg {
     }
     if (row.value === FILTER_EMPTY || row.value === FILTER_NOT_EMPTY)
       return { ...base, eOp: ScQueryOp.SC_EQUAL, empty: row.value === FILTER_EMPTY, items: [] };
-    const formatted = unicode(row.value);
-    try {
-      const number: [number] = [0];
-      const numeric = this.doc.GetNonThreadedContext().NFIsNumberFormat(formatted, [0], number);
-      return {
-        ...base,
-        items: [
-          numeric
-            ? { type: "number", value: number[0], lexical: row.value }
+    const formatted = PrepareDateQuery(this.doc, row.value);
+    return {
+      ...base,
+      items: [
+        formatted?.dateOnly
+          ? { type: "date", value: row.value }
+          : formatted
+            ? { type: "number", value: formatted.value, lexical: row.value }
             : { type: "string", value: row.value },
-        ],
-      };
-    } finally {
-      formatted.dispose();
-    }
+      ],
+    };
   }
 }

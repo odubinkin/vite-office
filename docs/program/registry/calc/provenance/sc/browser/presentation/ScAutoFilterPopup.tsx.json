@@ -21,6 +21,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
           "marker": "filters by background color on empty cells and toggles the selected original color"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "groups date-only leaves by year and month and searches the native localized labels"
         }
       ]
     },
@@ -29,7 +33,8 @@
     "responsibilities": [
       "Projects the native value checklist in a browser portal with search, selection lock, focus and confirmation.",
       "Routes the original Filter by Condition submenu entry to the source worksheet filter criterion editor.",
-      "Presents native fill and font submenu sections, swatches, active color state and ranked choices with browser controls."
+      "Presents native fill and font submenu sections, swatches, active color state and ranked choices with browser controls.",
+      "Connects grouped date children to native search and available member selection shared with existing flat checklist modes."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

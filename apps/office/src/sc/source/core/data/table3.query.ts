@@ -22,7 +22,11 @@ export function CanQuery(query: ScQueryParam): boolean {
         entry.items.every(
           /** Admits numeric and text list values. @param item - Query item. @returns Whether supported. */ (
             item,
-          ) => item.type === "number" || item.type === "string" || isQueryColorItem(item),
+          ) =>
+            item.type === "number" ||
+            item.type === "string" ||
+            item.type === "date" ||
+            isQueryColorItem(item),
         ),
     )
   );

@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, screen, within } from "@testing-librar
 import { afterEach, expect, it } from "vitest";
 import { SvxBrushItem } from "../../../editeng/inc/brushitem";
 import { SvxColorItem } from "../../../editeng/source/items/textitem.color";
+import { NfIndexTableOffset } from "../../../svl/inc/zforlist";
 import { COL_AUTO, Color } from "../../../tools/inc/color";
 import { ScAddress, ScRange } from "../../inc/address";
 import { ScColorScaleEntry, ScColorScaleFormat } from "../../inc/colorscale";
@@ -11,6 +12,8 @@ import { ScQueryOp } from "../../inc/global";
 import { ScRangeList } from "../../inc/rangelst";
 import { ATTR_BACKGROUND, ATTR_FONT_COLOR } from "../../inc/scitems";
 import { ScTableProtectionOption } from "../../inc/tabprotection";
+import { GetFilterMonthName } from "../../source/ui/cctrl/checklistmenu";
+import { ScDocOptions } from "../../source/core/tool/docoptio";
 import { ScDBData } from "../../source/core/tool/dbdata";
 import { ScTableProtection } from "../../source/core/data/tabprotection";
 import { readOdsDocument, writeOdsDocument } from "../../source/filter/xml/xmlwrap";
@@ -681,4 +684,136 @@ it("selects conditional background and stored font colors in the Standard Filter
   );
   expect(doc.RowFiltered(1, 0)).toBe(false);
   expect(doc.RowFiltered(2, 0)).toBe(true);
+});
+
+it("groups date-only leaves by year and month and searches the native localized labels", /** Uses actual date and date-time formats in one filter column. @returns Completion. */ async () => {
+  const { controller } = mount([
+    ["Date", "Kind"],
+    ["2024-01-10", "Date"],
+    ["2024-01-10", "Date with hidden time"],
+    ["2024-01-20", "Date"],
+    ["2024-02-01", "Date"],
+    ["2024-01-10 12:00:00", "Timestamp"],
+    ["Text", "Text"],
+    ["2023-12-25", "Older"],
+  ]);
+  const doc = controller.shell.GetDocument();
+  const first = new ScAddress(0, 1, 0);
+  doc.SetValue(new ScAddress(0, 2, 0), doc.GetValue(first) + 0.5);
+  await command(".uno:DataFilterAutoFilter");
+
+  const popup = open("A1");
+  const year = within(popup.getByRole("group", { name: "2024" }));
+  const january = GetFilterMonthName(1);
+  const month = within(year.getByRole("group", { name: january }));
+  const expand = month.getByRole("button", { name: `Expand ${january}` });
+  expect(expand).toHaveAttribute("aria-expanded", "false");
+  fireEvent.click(expand);
+  expect(month.getByRole("checkbox", { name: "10" })).toBeChecked();
+  expect(month.getByRole("checkbox", { name: "20" })).toBeChecked();
+  expect(popup.getByRole("checkbox", { name: "2024-01-10 12:00:00" })).toBeChecked();
+
+  fireEvent.change(popup.getByRole("searchbox", { name: "Search" }), {
+    target: { value: january },
+  });
+  expect(popup.queryByRole("group", { name: "2023" })).not.toBeInTheDocument();
+  expect(popup.queryByRole("checkbox", { name: "2024-01-10 12:00:00" })).not.toBeInTheDocument();
+  const matched = within(popup.getByRole("group", { name: january }));
+  expect(matched.getByRole("checkbox", { name: "20" })).toBeChecked();
+  fireEvent.click(matched.getByRole("checkbox", { name: "20" }));
+  expect(matched.getByRole("checkbox", { name: january })).toBePartiallyChecked();
+  await confirm("A1");
+
+  expect(doc.RowFiltered(1, 0)).toBe(false);
+  expect(doc.RowFiltered(2, 0)).toBe(false);
+  expect(doc.RowFiltered(3, 0)).toBe(true);
+  expect(doc.RowFiltered(5, 0)).toBe(true);
+  expect(doc.GetAnonymousDBData(0)?.GetQueryParam().entries[0]?.items).toEqual([
+    { type: "date", value: "2024-01-10" },
+  ]);
+
+  const reopened = await readOdsDocument(await writeOdsDocument(doc));
+  try {
+    expect(reopened.GetAnonymousDBData(0)?.GetQueryParam().entries[0]?.items).toEqual([
+      { type: "date", value: "2024-01-10" },
+    ]);
+    expect(reopened.RowFiltered(2, 0)).toBe(false);
+    expect(reopened.RowFiltered(5, 0)).toBe(true);
+  } finally {
+    reopened.Dispose();
+  }
+  const standardDialog = await standard();
+  expect(standardDialog.getByRole("combobox", { name: "Value 1" })).toHaveValue("2024-01-10");
+  fireEvent.change(standardDialog.getByRole("combobox", { name: "Value 1" }), {
+    target: { value: "2024-01-20" },
+  });
+  await act(
+    /** Replaces the original condition with another typed date. @returns Click result. */ async () =>
+      fireEvent.click(standardDialog.getByRole("button", { name: "OK" })),
+  );
+  expect(doc.RowFiltered(2, 0)).toBe(true);
+  expect(doc.RowFiltered(3, 0)).toBe(false);
+  expect(doc.GetAnonymousDBData(0)?.GetQueryParam().entries[0]?.items).toEqual([
+    { type: "date", value: "2024-01-20" },
+  ]);
+  act(
+    /** Restores the previous date visibility and descriptor. @returns Nothing. */ () => {
+      expect(controller.Undo()).toBe(true);
+    },
+  );
+  expect(doc.RowFiltered(2, 0)).toBe(false);
+  expect(doc.RowFiltered(3, 0)).toBe(true);
+});
+
+it("uses the workbook null date and a whole month checkbox without matching an equal numeric serial", /** Verifies a custom epoch and mixed typed/date values through the original field filter. @returns Completion. */ async () => {
+  const { controller } = mount([
+    ["Date", "Kind"],
+    ["1.5", "January day"],
+    ["2", "January day"],
+    ["35", "February day"],
+    ["1.5", "Plain number"],
+    ["2.5", "Date-time"],
+  ]);
+  const doc = controller.shell.GetDocument();
+  const options = new ScDocOptions(doc.GetDocOptions());
+  options.SetDate(1, 1, 1904);
+  doc.SetDocOptions(options);
+  const formatter = doc.GetFormatTable();
+  for (const row of [1, 2, 3])
+    doc.SetNumberFormat(
+      new ScAddress(0, row, 0),
+      formatter.GetFormatIndex(NfIndexTableOffset.NF_DATE_DIN_YYYYMMDD),
+    );
+  doc.SetNumberFormat(
+    new ScAddress(0, 5, 0),
+    formatter.GetFormatIndex(NfIndexTableOffset.NF_DATETIME_ISO_YYYYMMDD_HHMMSS),
+  );
+  await command(".uno:DataFilterAutoFilter");
+  const popup = open("A1");
+  const year = within(popup.getByRole("group", { name: "1904" }));
+  const january = GetFilterMonthName(1);
+  const month = within(year.getByRole("group", { name: january }));
+  fireEvent.click(popup.getByRole("checkbox", { name: "All" }));
+  fireEvent.click(month.getByRole("checkbox", { name: january }));
+  expect(year.getByRole("checkbox", { name: "1904" })).toBePartiallyChecked();
+  await confirm("A1");
+  expect(doc.RowFiltered(1, 0)).toBe(false);
+  expect(doc.RowFiltered(2, 0)).toBe(false);
+  expect(doc.RowFiltered(3, 0)).toBe(true);
+  expect(doc.RowFiltered(4, 0)).toBe(true);
+  expect(doc.RowFiltered(5, 0)).toBe(true);
+  expect(doc.GetAnonymousDBData(0)?.GetQueryParam().entries[0]?.items).toEqual([
+    { type: "date", value: "1904-01-02" },
+    { type: "date", value: "1904-01-03" },
+  ]);
+  const timestampPopup = open("A1");
+  const timestamp = timestampPopup.getByRole("checkbox", { name: "1904-01-03 12:00:00" });
+  fireEvent.focus(timestamp);
+  fireEvent.click(timestampPopup.getByRole("button", { name: "Show only the current item" }));
+  await confirm("A1");
+  expect(doc.RowFiltered(2, 0)).toBe(true);
+  expect(doc.RowFiltered(5, 0)).toBe(false);
+  expect(doc.GetAnonymousDBData(0)?.GetQueryParam().entries[0]?.items).toEqual([
+    { type: "number", value: 2.5, lexical: "1904-01-03 12:00:00" },
+  ]);
 });

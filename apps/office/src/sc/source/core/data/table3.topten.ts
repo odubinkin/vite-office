@@ -72,7 +72,7 @@ function TopTenQuery(
 /** Parses the rank with the source formatter, using ten for nonnumeric criteria. @param doc - Workbook. @param item - Query item. @returns Count or percentage. */
 function GetRank(doc: ScDocument, item: ScDBQueryItem): number {
   if (item.type === "number") return item.value;
-  if (item.type !== "string") return 10;
+  if (item.type !== "string" && item.type !== "date") return 10;
   const value = unicode(item.value);
   try {
     const number: [number] = [0];

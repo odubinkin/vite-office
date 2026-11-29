@@ -9,7 +9,8 @@
     "subsystem": "standard-filter",
     "capabilityIds": [
       "CAP-79413b8c-a128-4ff8-a202-6f934f24c3d7",
-      "CAP-60c91580-a035-474f-817a-9d1970b8f2de"
+      "CAP-60c91580-a035-474f-817a-9d1970b8f2de",
+      "CAP-28c658e1-040a-4446-9fa7-95f542324040"
     ],
     "semantic": {
       "behaviorStatus": "unverified",

@@ -17,6 +17,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
           "marker": "ports the native Top 10 threshold and preserves ties, Bottom 10 and rank descriptors"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "uses the workbook null date and a whole month checkbox without matching an equal numeric serial"
         }
       ],
       "upstream": [
@@ -41,7 +45,8 @@
       "TopTenQuery"
     ],
     "preservedResponsibilities": [
-      "Prepares inclusive ranked thresholds on a cloned query with native type and offset rules, without altering worksheet order or stored criteria."
+      "Prepares inclusive ranked thresholds on a cloned query with native type and offset rules, without altering worksheet order or stored criteria.",
+      "Admits formatted date operands when preparing numeric rank thresholds through the existing query formatter."
     ],
     "omittedResponsibilities": [
       "The represented in-place query, worksheet color and ranking responsibilities exclude native widget and destination ownership."

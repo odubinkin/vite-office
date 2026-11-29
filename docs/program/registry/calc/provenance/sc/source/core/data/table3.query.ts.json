@@ -25,6 +25,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
           "marker": "ports the native Top 10 threshold and preserves ties, Bottom 10 and rank descriptors"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "groups date-only leaves by year and month and searches the native localized labels"
         }
       ],
       "upstream": [
@@ -51,7 +55,8 @@
     "preservedResponsibilities": [
       "Evaluates in-place query conditions against worksheet rows and updates row visibility and filtered state in consecutive spans.",
       "Runs the represented regular expression, normal and wildcard descriptors over compressed worksheet visibility spans.",
-      "Prepares ranked thresholds and admits stored typed font and fill criteria for compressed in-place worksheet queries."
+      "Prepares ranked thresholds and admits stored typed font and fill criteria for compressed in-place worksheet queries.",
+      "Admits original typed day operands in existing in-place worksheet query execution without changing persisted descriptors."
     ],
     "omittedResponsibilities": [
       "Limited to in-place AutoFilter and represented checklist query values."
