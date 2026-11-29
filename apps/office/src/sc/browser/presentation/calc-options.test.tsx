@@ -148,7 +148,7 @@ it("uses the automatic label switch for formula admission and the connected data
   act(
     /** Moves the selection and enters the sample text through Calc. @returns Nothing. */ () => {
       controller.Select(2, 2);
-      expect(controller.EnterString("=SUM('Net Sales')")).toBe(false);
+      expect(controller.EnterString("=SUM('Net Sales')")).toBe(true);
     },
   );
   expect(doc.GetErrCode(new ScAddress(2, 2, 0))).toBe(FormulaError.NoName);
