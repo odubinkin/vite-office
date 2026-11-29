@@ -1,10 +1,11 @@
 ---
 id: "202611291148-1HCBQE"
 title: "Connect Calc Insert and Append Sheet workflows"
-status: "DOING"
+result_summary: "Connected native Insert and Add for blank sheets and tab-strip insertion, including native modal settings, typed parameters, grouped reference displacement and history."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 9
+revision: 10
 origin:
   system: "manual"
 depends_on:
@@ -39,11 +40,16 @@ quality_review:
     - "17 affected Vitest files, 105 checks passed, baseline reproduction on 9fa5fb488, Office typing, scoped styling, routing, dependencies, file size and Calc provenance"
   findings:
     - "Final one-worker suites cover both modal and typed paths and grouped history. The distinct old compiler assertion was reproduced on the prior revision. Calc pinned evidence reports zero semantic violations."
-commit: null
+commit:
+  hash: "bf215c15b5b33c17e3e989211b498820642d412b"
+  message: "🧩 1HCBQE code: connect Calc Insert and Append Sheet workflows"
 comments:
   -
     author: "CODER"
     body: "Start: connect native blank insertion and append from Calc sheet menus and tab controls."
+  -
+    author: "CODER"
+    body: "Verified: 105 tests passed in 17 affected files with one worker. The single baseline compiler assertion is recorded in Findings. Office typing, scoped style, policy, dependencies, file size, pinned provenance and inventory also passed."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "105 targeted tests passed in 17 affected files with one worker. The unrelated formula expectation fails identically on 9fa5fb488 and is recorded in Findings. Office types, scoped style, policy, dependencies, file size, pinned provenance and Calc inventory passed."
+  -
+    type: "status"
+    at: "2026-11-29T12:04:23.802Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 105 tests passed in 17 affected files with one worker. The single baseline compiler assertion is recorded in Findings. Office typing, scoped style, policy, dependencies, file size, pinned provenance and inventory also passed."
 doc_version: 3
-doc_updated_at: "2026-11-29T12:02:35.262Z"
+doc_updated_at: "2026-11-29T12:04:23.805Z"
 doc_updated_by: "CODER"
 description: "Route native Insert and Add from Calc menus and the tab strip. Implement blank sheet insertion and append as the native document and view commands, with grouped history, formula reference maintenance, and initial dialog state."
 sections:
