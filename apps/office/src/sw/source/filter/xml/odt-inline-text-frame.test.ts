@@ -25,11 +25,14 @@ it("retains the three textframes.odt frames and their original inline owner on r
     reopened = (await readOdtDocument(await writeOdtDocument(worker, metadata), metadata)).document;
     for (const document of [source, worker, reopened]) {
       const frames = [...CollectTextFlyFrames(document, true).values()].flat();
-      expect(frames.map(({ format }) => format.GetName()).sort()).toEqual([
-        "Frame1",
-        "Frame2",
-        "Frame3",
-      ]);
+      expect(
+        frames
+          .map(
+            /** Reads one imported fly name. @param frame - Bound original text frame. @returns Format name. */
+            ({ format }) => format.GetName(),
+          )
+          .sort(),
+      ).toEqual(["Frame1", "Frame2", "Frame3"]);
       const frame = frames.find(
         /** Finds the fixture's as-character fly. @param candidate - Native frame. @returns Whether it is inline. */
         ({ format }) => format.GetAnchor().GetAnchorId() === RndStdIds.FLY_AS_CHAR,
