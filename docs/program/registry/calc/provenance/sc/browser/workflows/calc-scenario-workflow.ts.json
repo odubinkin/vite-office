@@ -13,13 +13,22 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
           "marker": "dispatches the native scenario name and rejects protected base cells"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-scenario-workflow.ts",
+          "marker": "createCalcScenarioManagerSlot"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "creates a scenario through the native Name and Comment arguments"
         }
       ]
     },
     "status": "local-only",
     "rationale": "Binds the original typed scenario name request and exposes the native scenario list state.",
     "responsibilities": [
-      "Binds the original typed scenario name request and exposes the native scenario list state."
+      "Binds the original typed scenario name request and exposes the native scenario list state.",
+      "Dispatches interactive native scenario creation and extension, and accepts typed Name and Comment arguments."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

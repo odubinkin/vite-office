@@ -15,7 +15,8 @@
       "CAP-7206d1b8-82a8-4f0a-91c5-ae26cb0251d4",
       "CAP-d7aef795-0709-4ea9-9f92-079142960ada",
       "CAP-5a686352-28b1-44f8-8d32-23765199439b",
-      "CAP-03d4eb10-902f-44e2-9852-de3c313843d1"
+      "CAP-03d4eb10-902f-44e2-9852-de3c313843d1",
+      "CAP-57eeb3af-7a38-4cd0-bd2d-f90bc94a6b98"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -50,7 +51,8 @@
         "ScDocShell",
         "SetDrawModified",
         "SetDocumentModified",
-        "UseScenario"
+        "UseScenario",
+        "MakeScenario"
       ],
       "sourceResponsibility": "unverified",
       "upstreamFile": "sc/source/ui/docshell/docsh.cxx",

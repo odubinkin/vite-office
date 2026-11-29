@@ -1,0 +1,35 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/undo/undotab.scenario.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "scenario-creation",
+    "capabilityIds": [
+      "CAP-57eeb3af-7a38-4cd0-bd2d-f90bc94a6b98"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/undo/undotab.scenario.ts",
+        "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx"
+      ],
+      "justification": "Removes and recreates a scenario sheet through the native shell sequence during history operations.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScUndoMakeScenario"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/ui/undo/undotab.cxx",
+      "upstreamSymbols": [
+        "ScUndoMakeScenario::Undo",
+        "ScUndoMakeScenario::Redo"
+      ]
+    }
+  }
+}

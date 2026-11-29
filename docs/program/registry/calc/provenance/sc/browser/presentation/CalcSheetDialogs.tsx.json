@@ -14,7 +14,8 @@
       "Mounts the AutoFilter header prompt in the frame that hosts original Calc sheet dialogs and filters.",
       "Mounts the modeless Standard Filter child in the existing active Calc sheet presentation host.",
       "Passes the shared browser reference selection surface to the modeless Standard Filter child.",
-      "Binds the native overlap request and manager to their independent response views."
+      "Binds the native overlap request and manager to their independent response views.",
+      "Hosts the scenario dialogs in the existing sheet modal boundary."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -61,6 +62,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-conditional-format.test.tsx",
           "marker": "routes overlapping conditional formats to edit, create or manage the live rules"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "copies a visible entire scenario sheet and extends its protected marks"
         }
       ]
     }

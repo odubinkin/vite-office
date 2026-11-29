@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "xlsx-file-filter",
     "capabilityIds": [
-      "CAP-1d1d48a3-5a10-4373-876c-fa5f18a62db9"
+      "CAP-1d1d48a3-5a10-4373-876c-fa5f18a62db9",
+      "CAP-57eeb3af-7a38-4cd0-bd2d-f90bc94a6b98"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -19,21 +20,26 @@
         "apps/office/src/sc/source/core/tool/rangenam.ts",
         "apps/office/src/sc/source/filter/excel/xename.test.ts",
         "vendor/libreoffice-reference/sc/source/core/tool/rangenam.cxx",
-        "apps/office/src/sc/browser/presentation/calc-named-ranges.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-named-ranges.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx"
       ],
       "justification": "Native name storage owns indexed token arrays, validates identifier and reference syntax, and supports admission by scope and stable index.",
       "knownViolations": [],
       "localSymbols": [
         "ScRangeData",
         "ScRangeName",
-        "InsertRangeNames"
+        "InsertRangeNames",
+        "UpdateTabReferences",
+        "CloneForTab"
       ],
       "sourceResponsibility": "unverified",
       "upstreamFile": "sc/source/core/tool/rangenam.cxx",
       "upstreamSymbols": [
         "ScRangeName::insert",
         "ScRangeData::CompileRangeData",
-        "ScRangeData::IsNameValid"
+        "ScRangeData::IsNameValid",
+        "ScRangeData::UpdateInsertTab",
+        "ScRangeName::CopyUsedNames"
       ]
     }
   }

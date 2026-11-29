@@ -63,9 +63,9 @@ export class ScDBData {
     return output.assign(this.area);
   }
 
-  /** Copies the live source descriptors and index into a detached database definition. @returns Owned copy. */
-  Clone(): ScDBData {
-    const result = new ScDBData(this.name, this.area, this.byRow, this.hasHeader, this.hasTotals);
+  /** Copies the live source descriptors and index into a detached database definition. @param name - Optional replacement name for a copied sheet range. @returns Owned copy. */
+  Clone(name = this.name): ScDBData {
+    const result = new ScDBData(name, this.area, this.byRow, this.hasHeader, this.hasTotals);
     result.query = this.query.Clone();
     result.sort.assign(this.sort);
     result.subtotal.assign(this.subtotal);
@@ -362,6 +362,14 @@ class AnonDBs {
   /** Adopts an anonymous definition. @param range - Range data. @returns Nothing. */
   insert(range: ScDBData): void {
     this.ranges.push(range);
+  }
+
+  /** Removes a global anonymous range whose sheet was deleted. @param range - Actual descriptor. @returns Nothing. */
+  erase(range: ScDBData): void {
+    const index = this.ranges.indexOf(range);
+    if (index < 0) return;
+    this.ranges.splice(index, 1);
+    range.Dispose();
   }
 
   /** Borrows the ordered contents. @returns Native iterator. */

@@ -1,4 +1,6 @@
 /** @fileoverview Consumed native ScViewFunc selection formatting,frame operations and explicit sheet geometry;device/rich-edit/alternate-view services remain unported. */
+import type { ScScenarioData } from "../dbgui/scendlg";
+import { CreateScenarioPattern } from "./viewfun2.scenario";
 import * as numberFormat from "./viewfunc.numformat";
 import { CutToClip } from "./viewfun3.cut";
 import { PasteFromClip } from "./viewfun3";
@@ -41,7 +43,7 @@ import {
 import { ScViewUtil } from "./viewutil";
 import { ScTabView } from "./tabview3";
 import type { ScDocShell } from "../docshell/docsh";
-import { HasAttrFlags, InsertDeleteFlags, ScSizeMode } from "../../../inc/global";
+import { HasAttrFlags, InsertDeleteFlags, ScScenarioFlags, ScSizeMode } from "../../../inc/global";
 import { ScPatternAttr, type ScPatternStyleReference } from "../../../inc/patattr";
 import { ScUndoSelectionStyle } from "../undo/undoblk";
 import { createDeleteContentsUndoDoc } from "../docshell/docfuncutil";
@@ -158,6 +160,26 @@ export class ScViewFunc extends ScTabView {
     this.DoneBlockMode();
     this.InitOwnBlockMode(new ScRange(this.data.GetCurX(), this.data.GetCurY(), tab));
     return this.shell.UseScenario(tab, name);
+  }
+
+  /** Creates a scenario from the view selection and displays a whole-sheet copy when selected. @param data - Accepted scenario attributes. @returns Whether created. */
+  MakeScenario(data: ScScenarioData): boolean {
+    const marks = this.data.GetMarkData();
+    const target = this.shell.MakeScenario(this.data.CurrentTabForData(), data, marks);
+    if (target === undefined) return false;
+    this.data.UpdateScenarioTab(target, true);
+    if (data.flags & ScScenarioFlags.CopyAll) this.SetTabNo(target, true);
+    return true;
+  }
+
+  /** Adds the current editable selection to the active scenario membership. @returns Whether extended. */
+  ExtendScenario(): boolean {
+    const pattern = CreateScenarioPattern(this.data.GetDocument());
+    try {
+      return this.ApplySelectionPattern(pattern);
+    } finally {
+      pattern.Dispose();
+    }
   }
 
   /** Runs the source view merge against the document shell. @param api - API call mode. @param contents - Move contents. @param center - Center content. @param confirm - Native dialog presenter. @returns Whether applied. */

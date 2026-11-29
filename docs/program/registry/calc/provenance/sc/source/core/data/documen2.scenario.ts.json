@@ -1,0 +1,55 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/data/documen2.scenario.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/data/documen2.scenario.ts",
+          "marker": "CopyScenarioTab"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen2.scenario.ts",
+          "marker": "RemoveScenarioTab"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen2.scenario.ts",
+          "marker": "UpdateScenarioTabReferences"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "ports the two native Scenario Manager interactions for B1:B4"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen2.cxx",
+          "marker": "ScDocument::CopyTab"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sc/source/core/data/documen2.cxx",
+    "upstreamSymbols": [
+      "ScDocument::CopyTab"
+    ],
+    "localSymbols": [
+      "CopyScenarioTab",
+      "RemoveScenarioTab",
+      "UpdateScenarioTabReferences"
+    ],
+    "preservedResponsibilities": [
+      "Copies a marked or full sheet and reconciles tab, name and database references during structural scenario operations."
+    ],
+    "omittedResponsibilities": [
+      "This source partition covers scenario creation and extension within the existing browser document model."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/core/data/documen2.scenario.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Splits the original large native translation unit by responsibility so the TypeScript implementation preserves ownership and stays within independent review and source size limits."
+    }
+  }
+}

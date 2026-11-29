@@ -13,25 +13,40 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
           "marker": "dispatches the native scenario name and rejects protected base cells"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docsh5.scenario.ts",
+          "marker": "MakeScenario"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "ports the two native Scenario Manager interactions for B1:B4"
         }
       ],
       "upstream": [
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docsh5.cxx",
           "marker": "ScDocShell::UseScenario"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docsh5.cxx",
+          "marker": "ScDocShell::MakeScenario"
         }
       ]
     },
     "status": "mapped",
     "upstreamPath": "sc/source/ui/docshell/docsh5.cxx",
     "upstreamSymbols": [
-      "ScDocShell::UseScenario"
+      "ScDocShell::UseScenario",
+      "ScDocShell::MakeScenario"
     ],
     "localSymbols": [
-      "UseScenario"
+      "UseScenario",
+      "MakeScenario"
     ],
     "preservedResponsibilities": [
-      "Resolves the case-sensitive scenario name, checks cell protection, and owns history and document modification."
+      "Resolves the case-sensitive scenario name, checks cell protection, and owns history and document modification.",
+      "Owns scenario sheet creation, selection scope, flags, initial active state and undo registration."
     ],
     "omittedResponsibilities": [
       "Other native owners are outside this source partition; browser drawing and original scenario creation are handled separately."

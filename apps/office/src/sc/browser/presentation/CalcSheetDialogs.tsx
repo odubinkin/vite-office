@@ -21,6 +21,7 @@ import { ScMetricInputDlg } from "./ScMetricInputDlg";
 import { ScSheetTabDialog } from "./ScSheetTabDialog";
 import { ScHFEditDlg } from "./pagedlg/ScHFEditDlg";
 import { ScPageStyleDlg } from "./pagedlg/ScPageStyleDlg";
+import { ScExtendScenarioDlg, ScNewScenarioDlg } from "./dbgui/ScNewScenarioDlg";
 import { ScGoToTabDlg } from "./ScGoToTabDlg";
 import { ScProtectSheetDialog } from "./ScProtectSheetDialog";
 import { ScDbNameDlg } from "./dbgui/ScDbNameDlg";
@@ -488,7 +489,36 @@ export function CalcSheetDialogs({
           }
         />
       )}
-      {sheetDialog === undefined ? null : (
+      {sheetDialog &&
+        "kind" in sheetDialog.request &&
+        (sheetDialog.request.kind === "new-scenario" ? (
+          <ScNewScenarioDlg
+            key={sheetDialog.id}
+            model={sheetDialog.request.model}
+            onCancel={
+              /** Dismisses the active create scenario request. @returns Nothing. */ () =>
+                sheetWorkflows.dialogs.Cancel(sheetDialog.id)
+            }
+            onAccept={
+              /** Completes the active create scenario command. @param data - Original scenario parameters. @returns Nothing. */ (
+                data,
+              ) => sheetWorkflows.dialogs.Complete(sheetDialog.id, data)
+            }
+          />
+        ) : (
+          <ScExtendScenarioDlg
+            key={sheetDialog.id}
+            onCancel={
+              /** Dismisses the original scenario question. @returns Nothing. */ () =>
+                sheetWorkflows.dialogs.Cancel(sheetDialog.id)
+            }
+            onAccept={
+              /** Accepts extending the original scenario range. @returns Nothing. */ () =>
+                sheetWorkflows.dialogs.Complete(sheetDialog.id, true)
+            }
+          />
+        ))}
+      {sheetDialog && !("kind" in sheetDialog.request) && (
         <ScGoToTabDlg
           key={sheetDialog.id}
           {...sheetDialog.request}

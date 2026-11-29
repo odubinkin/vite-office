@@ -1,5 +1,10 @@
 /** @fileoverview Coordinates Calc sheet commands, confirmation dialogs and document-sheet operations. */
-import { createCalcScenarioSlot } from "./calc-scenario-workflow";
+import {
+  createCalcScenarioSlot,
+  createCalcScenarioManagerSlot,
+  type CalcScenarioDialog,
+  type CalcScenarioDialogResult,
+} from "./calc-scenario-workflow";
 import { CalcCellFormatWorkflow, createCellFormatSlot } from "./calc-cell-format-workflow";
 import { CalcAutoFilterWorkflow, createCalcAutoFilterSlots } from "./calc-autofilter-workflow";
 import { CalcClipboardWorkflow } from "./calc-clipboard-workflow";
@@ -117,7 +122,10 @@ export class CalcSheetWorkflows {
   readonly clearContents: CalcDeleteContentsWorkflow;
   readonly merge: CalcMergeWorkflow;
   readonly protection: CalcSheetProtectionWorkflow;
-  readonly dialogs = new SfxDialogController<CalcGoToSheetRequest, string>();
+  readonly dialogs = new SfxDialogController<
+    CalcGoToSheetRequest | CalcScenarioDialog,
+    string | CalcScenarioDialogResult
+  >();
   readonly tabDialogs = new SfxDialogController<CalcSheetTabDialog, number[] | string>();
   readonly metricDialogs = new SfxDialogController<ScMetricInputDlg, number>();
   readonly pageStyles: CalcPageStyleWorkflow;
@@ -284,6 +292,10 @@ export class CalcSheetWorkflows {
         },
         ...createCalcDatabaseRangeSlots(),
         createCalcScenarioSlot(),
+        createCalcScenarioManagerSlot(
+          /** Reuses the worksheet modal admission. @returns Whether a dialog can open. */ () =>
+            !this.HasSheetDialog(),
+        ),
         createCalcLabelRangeSlot(),
         ...conditionalFormatCommands.map(
           /** Binds one original conditional-format Sfx command. @param slot - Source command. @returns Slot definition. */ ([
@@ -481,7 +493,7 @@ export class CalcSheetWorkflows {
       name.dispose();
     }
     const result = await this.dialogs.Request({ names: this.Names(), selectedName });
-    if (result.kind === "accepted") {
+    if (result.kind === "accepted" && typeof result.result === "string") {
       const target = unicode(result.result);
       const tab: [number] = [0];
       try {

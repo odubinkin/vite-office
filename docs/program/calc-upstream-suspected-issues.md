@@ -8865,3 +8865,27 @@ allocation can request a column beyond the sheet limit when the source has
 allocated every column. Calc preserves the extra allocation within the valid
 sheet and the original content copy bound.
 [Native scenario table copy](../../vendor/libreoffice-reference/sc/source/core/data/table2.cxx)
+
+## CALC-923: Protected base sheets leave the scenario protection checkbox editable
+
+`ScNewScenarioDlg` says in a comment that the control is disabled for a
+protected base sheet, but the constructor only clears its checked state.
+Calc preserves the unchecked, editable control.
+[Native scenario dialog](../../vendor/libreoffice-reference/sc/source/ui/dbgui/scendlg.cxx)
+
+## CALC-924: Undoing scenario creation leaves the previously active scenario inactive
+
+`ScUndoMakeScenario::Undo` deletes the new sheet without restoring the active
+flags or two-way contents changed by `CopyScenario` at creation. Undo can
+therefore leave an existing scenario frame without an active label. Calc
+preserves the original scenario creation history.
+[Native scenario creation undo](../../vendor/libreoffice-reference/sc/source/ui/undo/undotab.cxx)
+
+## CALC-925: Redo of a hidden scenario can select a different visible sheet
+
+`ScUndoMakeScenario::Redo` requests the destination sheet even when ordinary
+creation hid it and left the source sheet selected. `ScTabView::SetTabNo` then
+searches forward before falling back to the previous visible sheet. Calc keeps
+that selection order.
+[Native scenario redo](../../vendor/libreoffice-reference/sc/source/ui/undo/undotab.cxx)
+[Native visible-sheet selection](../../vendor/libreoffice-reference/sc/source/ui/view/tabview3.cxx)

@@ -2,7 +2,10 @@
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, assert, expect, it } from "vitest";
 import { createDocument } from "../../../sfx2/source/doc/objsh";
-import { ScAddress } from "../../inc/address";
+import { text, unicode } from "../../../i18nlangtag/source/isolang/isolang.tables";
+import { ScAddress, ScRange } from "../../inc/address";
+import { ScScenarioFlags } from "../../inc/global";
+import { ScDBData } from "../../source/core/tool/dbdata";
 import { ScTableProtection } from "../../source/core/data/tabprotection";
 import { readOdsDocument, writeOdsDocument } from "../../source/filter/xml/xmlwrap";
 import { createCalcSession } from "../composition/calc-module";
@@ -180,4 +183,200 @@ it("dispatches the native scenario name and rejects protected base cells", /** E
   );
   expect(doc.GetValue(new ScAddress(1, 0, 0))).toBe(4);
   expect(doc.FetchTable(2)?.IsActiveScenario()).toBe(true);
+});
+
+/** Opens the native Scenario Manager slot against the real selection. @param session - Active Calc frame. @returns Modal or question. */
+function openScenarioManager(session: ReturnType<typeof createCalcSession>): void {
+  act(
+    /** Starts the asynchronous slot without awaiting a reply. @returns Nothing. */ () => {
+      session.frame.GetDispatcher().Execute(".uno:ScenarioManager");
+    },
+  );
+}
+
+/** Accepts the requested native dialog response. @param dialog - Original dialog. @param label - Response label. @returns Completion. */
+async function respond(dialog: HTMLElement, label: string): Promise<void> {
+  await act(
+    /** Delivers the modal response to the originating request. @returns Nothing. */ async () => {
+      fireEvent.click(within(dialog).getByRole("button", { name: label }));
+    },
+  );
+}
+
+it("ports the two native Scenario Manager interactions for B1:B4", /** Creates the two saved scenarios from the original marked range. @returns Completion. */ async () => {
+  const session = createCalcSession();
+  active = session;
+  const doc = session.controller.shell.GetDocument();
+  const range = new ScRange(1, 0, 0, 1, 3, 0);
+  const other = unicode("Other");
+  try {
+    expect(doc.InsertTab(1, other)).toBe(true);
+  } finally {
+    other.dispose();
+  }
+  doc.SetValue(new ScAddress(0, 0, 1), 41);
+  const databases = doc.GetDBCollection().getNamedDBs();
+  const otherData = new ScDBData("OtherData", new ScRange(0, 0, 1));
+  databases.insert(otherData);
+  databases.insert(new ScDBData("ScenarioSource", range));
+  const source = new ScAddress(0, 0, 0);
+  const formula = unicode("=$Other.$A$1");
+  try {
+    doc.SetString(source, formula);
+  } finally {
+    formula.dispose();
+  }
+  for (let row = 0; row < 4; row++) doc.SetValue(new ScAddress(1, row, 0), 1);
+  expect(doc.GetValue(source)).toBe(41);
+  render(<CalcWorkbench {...session} />);
+
+  const dispatcher = session.frame.GetDispatcher();
+  expect(dispatcher.QueryState(".uno:ScenarioManager").enabled).toBe(false);
+  act(
+    /** Marks the range from scenarios.py. @returns Nothing. */ () =>
+      session.controller.GetViewShell().MarkRange(range, false),
+  );
+  expect(dispatcher.QueryState(".uno:ScenarioManager").enabled).toBe(true);
+  openScenarioManager(session);
+  const first = screen.getByRole("dialog", { name: "Create Scenario" });
+  const firstFields = within(first);
+  expect(firstFields.getByRole("textbox", { name: "Name of Scenario" })).toHaveValue(
+    "Sheet1_Scenario_1",
+  );
+  expect(firstFields.getByRole("checkbox", { name: "Display border" })).toBeChecked();
+  expect(firstFields.getByRole("checkbox", { name: "Copy back" })).toBeChecked();
+  expect(firstFields.getByRole("checkbox", { name: "Copy entire sheet" })).not.toBeChecked();
+  expect(firstFields.getByRole("checkbox", { name: "Prevent changes" })).toBeChecked();
+  fireEvent.change(firstFields.getByRole("textbox", { name: "Name of Scenario" }), {
+    target: { value: "Other" },
+  });
+  await respond(first, "OK");
+  const warning = screen.getByRole("alertdialog", { name: "Scenario name" });
+  expect(warning).toHaveTextContent("This name already exists.");
+  await respond(warning, "OK");
+  fireEvent.change(firstFields.getByRole("textbox", { name: "Name of Scenario" }), {
+    target: { value: " A1 " },
+  });
+  await respond(first, "OK");
+  const firstScenario = doc.FetchTable(1);
+  assert(firstScenario);
+  expect(text(firstScenario.GetName())).toBe("A1");
+  expect(firstScenario.IsActiveScenario()).toBe(true);
+  expect(firstScenario.IsVisible()).toBe(false);
+  expect(firstScenario.GetScenarioRanges().Combine().aEnd.Row()).toBe(3);
+  expect(doc.GetRefCellValue(new ScAddress(0, 0, 1)).isEmpty()).toBe(true);
+  expect(doc.GetValue(new ScAddress(1, 3, 1))).toBe(1);
+  expect(doc.GetValue(source)).toBe(41);
+
+  expect(otherData.GetArea().aStart.Tab()).toBe(2);
+  expect(databases.findByUpperName("SCENARIOSOURCE_2")?.GetArea().aStart.Tab()).toBe(1);
+  doc.SetValue(new ScAddress(0, 0, 2), 42);
+  expect(doc.GetValue(source)).toBe(42);
+
+  doc.SetValue(new ScAddress(1, 0, 0), 2);
+  openScenarioManager(session);
+  const second = screen.getByRole("dialog", { name: "Create Scenario" });
+  expect(within(second).getByRole("textbox", { name: "Name of Scenario" })).toHaveValue(
+    "Sheet1_Scenario_2",
+  );
+  fireEvent.change(within(second).getByRole("textbox", { name: "Name of Scenario" }), {
+    target: { value: "B1" },
+  });
+  await respond(second, "OK");
+  const secondScenario = doc.FetchTable(2);
+  assert(secondScenario);
+  expect(text(secondScenario.GetName())).toBe("B1");
+  expect(secondScenario.IsActiveScenario()).toBe(true);
+  expect(doc.GetValue(source)).toBe(42);
+  expect(doc.GetValue(new ScAddress(1, 0, 1))).toBe(2);
+  expect(firstScenario.IsActiveScenario()).toBe(false);
+
+  act(
+    /** Undoes native scenario insertion. @returns Nothing. */ () =>
+      expect(session.controller.Undo()).toBe(true),
+  );
+  expect(doc.GetTableCount()).toBe(3);
+  expect(databases.findByUpperName("SCENARIOSOURCE_3")).toBeNull();
+  expect(otherData.GetArea().aStart.Tab()).toBe(2);
+  expect(firstScenario.IsActiveScenario()).toBe(false);
+  expect(doc.GetValue(source)).toBe(42);
+  act(
+    /** Recreates the second scenario as one operation. @returns Nothing. */ () =>
+      expect(session.controller.Redo()).toBe(true),
+  );
+  expect(doc.GetTableCount()).toBe(4);
+  expect(session.controller.viewData.GetTabNumber()).toBe(3);
+  expect(doc.GetValue(source)).toBe(42);
+  const reopened = await readOdsDocument(await writeOdsDocument(doc));
+  try {
+    expect(reopened.IsScenario(1)).toBe(true);
+    expect(reopened.IsScenario(2)).toBe(true);
+    expect(reopened.GetValue(source)).toBe(42);
+    expect(reopened.FetchTable(2)?.IsActiveScenario()).toBe(true);
+  } finally {
+    reopened.Dispose();
+  }
+});
+
+it("copies a visible entire scenario sheet and extends its protected marks", /** Verifies the alternate native copy mode and the same command on a scenario sheet. @returns Completion. */ async () => {
+  const session = createCalcSession();
+  active = session;
+  const doc = session.controller.shell.GetDocument();
+  doc.SetValue(new ScAddress(0, 0, 0), 88);
+  doc.SetValue(new ScAddress(1, 0, 0), 10);
+  render(<CalcWorkbench {...session} />);
+  act(
+    /** Selects only B1 for scenario membership. @returns Nothing. */ () =>
+      session.controller.GetViewShell().MarkRange(new ScRange(1, 0, 0), false),
+  );
+  openScenarioManager(session);
+  const dialog = screen.getByRole("dialog", { name: "Create Scenario" });
+  fireEvent.click(within(dialog).getByRole("checkbox", { name: "Copy entire sheet" }));
+  await respond(dialog, "OK");
+  const scenario = doc.FetchTable(1);
+  assert(scenario);
+  expect(scenario.IsVisible()).toBe(true);
+  expect(scenario.GetScenarioData().flags & ScScenarioFlags.CopyAll).toBeTruthy();
+  expect(session.controller.viewData.GetTabNumber()).toBe(1);
+  expect(doc.GetValue(new ScAddress(0, 0, 1))).toBe(88);
+  act(
+    /** Selects an adjacent cell to extend the original scenario. @returns Nothing. */ () =>
+      session.controller.GetViewShell().MarkRange(new ScRange(1, 1, 1), false),
+  );
+  openScenarioManager(session);
+  await respond(screen.getByRole("alertdialog", { name: "Extend Scenario" }), "Yes");
+  expect(scenario.GetScenarioRanges().Combine().aEnd.Row()).toBe(1);
+  act(
+    /** Restores the original scenario membership via Undo. @returns Nothing. */ () =>
+      expect(session.controller.Undo()).toBe(true),
+  );
+  expect(scenario.GetScenarioRanges().Combine().aEnd.Row()).toBe(0);
+});
+
+it("creates a scenario through the native Name and Comment arguments", /** Verifies the source API uses no interactive copy-back or frame flags. @returns Completion. */ async () => {
+  const session = createCalcSession();
+  active = session;
+  const doc = session.controller.shell.GetDocument();
+  doc.SetValue(new ScAddress(1, 0, 0), 10);
+  render(<CalcWorkbench {...session} />);
+  act(
+    /** Sets the original marked cells before dispatch. @returns Nothing. */ () =>
+      session.controller.GetViewShell().MarkRange(new ScRange(1, 0, 0), false),
+  );
+  await act(
+    /** Waits for the typed Scenario Manager result from the real dispatcher. @returns Completion. */ async () => {
+      const result = session.frame
+        .GetDispatcher()
+        .Execute(".uno:ScenarioManager?Name:string=API&Comment:string=Test");
+      assert(result.status === "executed");
+      expect(await result.value).toBe(true);
+    },
+  );
+  expect(screen.queryByRole("dialog", { name: "Create Scenario" })).toBeNull();
+  const table = doc.FetchTable(1);
+  assert(table);
+  expect(table.IsScenario()).toBe(true);
+  expect(text(table.GetName())).toBe("API");
+  expect(table.GetScenarioData()).toMatchObject({ flags: ScScenarioFlags.NONE, comment: "Test" });
+  expect(table.IsVisible()).toBe(false);
 });

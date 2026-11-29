@@ -4,7 +4,7 @@ title: "Connect Calc scenario creation and range extension"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 6
+revision: 7
 origin:
   system: "manual"
 depends_on: []
@@ -38,7 +38,7 @@ events:
     to: "DOING"
     note: "Start: continue direct-mode task in current checkout."
 doc_version: 3
-doc_updated_at: "2026-11-29T10:25:06.725Z"
+doc_updated_at: "2026-11-29T10:39:33.479Z"
 doc_updated_by: "CODER"
 description: "Port Scenario Manager, copy and insertion lifecycle, scenario options, creation history and native extension through the existing saved-scenario model."
 sections:
@@ -55,7 +55,19 @@ sections:
   Rollback Plan: |-
     - Revert task-related commit(s).
     - Re-run required checks to confirm rollback safety.
-  Findings: ""
+  Findings: |-
+    - Command: From apps/office, `../../node_modules/.bin/vitest run -c ../../output/calc-next/vitest.GE34WV.config.ts --project calc --maxWorkers 1 --testTimeout 120000 --reporter verbose src/sc/browser/presentation/{calc-scenarios,calc-workbench,calc-sheet-protection,calc-database-range}.test.tsx src/sc/source/filter/xml/{ods-what-if,ods-named-expressions,ods-database-ranges}.test.ts src/sc/source/core/data/{reference-protocol,clipboard-attribute-copy}.test.ts src/sc/source/ui/view/tabview3.test.ts`.
+    - Result: pass.
+    - Evidence: 10 files, 46 tests. Both native Scenario Manager interactions using B1:B4 are ported. Coverage includes warning and default options, range extension, whole-sheet visibility, typed arguments, copy-back, ODS roundtrip, Undo and Redo, database owner indices, and formula listeners on surviving sheets.
+    - Scope: scenario UI, sheet state and protocol, and affected document filters. The targeted configuration restricts this run to Calc as requested.
+
+    - Command: `npm run typecheck --workspace @vite-office/office`; `git diff --check`; `xargs node_modules/.bin/prettier --check < output/calc-next/QHS3RF-paths.txt`; `xargs node_modules/.bin/eslint < output/calc-next/QHS3RF-source-paths.txt`; `node output/calc-next/QHS3RF-jsdoc.mjs`; `node .agentplane/policy/check-routing.mjs`; `npm run check:dependencies`; `npm run check:file-size`; `node_modules/.bin/tsx output/calc-next/QHS3RF-provenance.ts`; `node_modules/.bin/tsx output/calc-next/QHS3RF-semantics.ts`; `npm run inventory:parity:calc`.
+    - Result: pass.
+    - Evidence: 17 authored files passed JSDoc, 16 runtime owners have provenance (11 mapped), and Calc inventory reported zero semantic violations.
+    - Scope: source, policy, dependencies, file size, registry and pinned LibreOffice responsibility mappings.
+
+    - CALC-923 through CALC-925 document pinned native behavior retained for the protected option default, scenario balance after Undo, and tab selection after Redo.
+    - Browser profile availability leaves the author blank in default comments. Arbitrary drawing object transfer and Navigator scenario property editing lie beyond this command's implementation scope.
 id_source: "generated"
 ---
 ## Summary
@@ -87,3 +99,16 @@ Port both Scenario Manager calls from native scenarios.py, verify defaults and v
 - Re-run required checks to confirm rollback safety.
 
 ## Findings
+
+- Command: From apps/office, `../../node_modules/.bin/vitest run -c ../../output/calc-next/vitest.GE34WV.config.ts --project calc --maxWorkers 1 --testTimeout 120000 --reporter verbose src/sc/browser/presentation/{calc-scenarios,calc-workbench,calc-sheet-protection,calc-database-range}.test.tsx src/sc/source/filter/xml/{ods-what-if,ods-named-expressions,ods-database-ranges}.test.ts src/sc/source/core/data/{reference-protocol,clipboard-attribute-copy}.test.ts src/sc/source/ui/view/tabview3.test.ts`.
+- Result: pass.
+- Evidence: 10 files, 46 tests. Both native Scenario Manager interactions using B1:B4 are ported. Coverage includes warning and default options, range extension, whole-sheet visibility, typed arguments, copy-back, ODS roundtrip, Undo and Redo, database owner indices, and formula listeners on surviving sheets.
+- Scope: scenario UI, sheet state and protocol, and affected document filters. The targeted configuration restricts this run to Calc as requested.
+
+- Command: `npm run typecheck --workspace @vite-office/office`; `git diff --check`; `xargs node_modules/.bin/prettier --check < output/calc-next/QHS3RF-paths.txt`; `xargs node_modules/.bin/eslint < output/calc-next/QHS3RF-source-paths.txt`; `node output/calc-next/QHS3RF-jsdoc.mjs`; `node .agentplane/policy/check-routing.mjs`; `npm run check:dependencies`; `npm run check:file-size`; `node_modules/.bin/tsx output/calc-next/QHS3RF-provenance.ts`; `node_modules/.bin/tsx output/calc-next/QHS3RF-semantics.ts`; `npm run inventory:parity:calc`.
+- Result: pass.
+- Evidence: 17 authored files passed JSDoc, 16 runtime owners have provenance (11 mapped), and Calc inventory reported zero semantic violations.
+- Scope: source, policy, dependencies, file size, registry and pinned LibreOffice responsibility mappings.
+
+- CALC-923 through CALC-925 document pinned native behavior retained for the protected option default, scenario balance after Undo, and tab selection after Redo.
+- Browser profile availability leaves the author blank in default comments. Arbitrary drawing object transfer and Navigator scenario property editing lie beyond this command's implementation scope.

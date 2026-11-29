@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "saved-scenarios",
     "capabilityIds": [
-      "CAP-03d4eb10-902f-44e2-9852-de3c313843d1"
+      "CAP-03d4eb10-902f-44e2-9852-de3c313843d1",
+      "CAP-57eeb3af-7a38-4cd0-bd2d-f90bc94a6b98"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -22,12 +23,14 @@
       "justification": "Resolves the case-sensitive scenario name, checks cell protection, and owns history and document modification.",
       "knownViolations": [],
       "localSymbols": [
-        "UseScenario"
+        "UseScenario",
+        "MakeScenario"
       ],
       "sourceResponsibility": "divergent",
       "upstreamFile": "sc/source/ui/docshell/docsh5.cxx",
       "upstreamSymbols": [
-        "ScDocShell::UseScenario"
+        "ScDocShell::UseScenario",
+        "ScDocShell::MakeScenario"
       ]
     }
   }

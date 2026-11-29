@@ -1,0 +1,45 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/dbgui/scendlg.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/dbgui/scendlg.ts",
+          "marker": "ScNewScenarioDlg"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "ports the two native Scenario Manager interactions for B1:B4"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/dbgui/scendlg.cxx",
+          "marker": "ScNewScenarioDlg::ScNewScenarioDlg"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/dbgui/scendlg.cxx",
+          "marker": "ScNewScenarioDlg::GetScenarioData"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sc/source/ui/dbgui/scendlg.cxx",
+    "upstreamSymbols": [
+      "ScNewScenarioDlg::ScNewScenarioDlg",
+      "ScNewScenarioDlg::GetScenarioData"
+    ],
+    "localSymbols": [
+      "ScNewScenarioDlg"
+    ],
+    "preservedResponsibilities": [
+      "Supplies native scenario names, comment, color, option defaults and name validation."
+    ],
+    "omittedResponsibilities": [
+      "This source partition covers scenario creation and extension within the existing browser document model."
+    ]
+  }
+}

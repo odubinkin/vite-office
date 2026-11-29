@@ -1,0 +1,35 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/view/viewfun2.scenario.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "scenario-creation",
+    "capabilityIds": [
+      "CAP-57eeb3af-7a38-4cd0-bd2d-f90bc94a6b98"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/view/viewfun2.scenario.ts",
+        "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx"
+      ],
+      "justification": "Creates the native protected scenario membership pattern through the existing Calc item pool.",
+      "knownViolations": [],
+      "localSymbols": [
+        "CreateScenarioPattern"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/ui/view/viewfun2.cxx",
+      "upstreamSymbols": [
+        "ScViewFunc::MakeScenario",
+        "ScViewFunc::ExtendScenario"
+      ]
+    }
+  }
+}

@@ -16,7 +16,9 @@
       "InsertPageBreak",
       "DeletePageBreak",
       "ApplySelectionPattern",
-      "UseScenario"
+      "UseScenario",
+      "MakeScenario",
+      "ExtendScenario"
     ],
     "upstreamSymbols": [
       "GetSelectionPattern",
@@ -42,7 +44,8 @@
       "Applies the validity attribute through the existing marked or cursor operation.",
       "Exposes Cut through the existing native view-function owner.",
       "Uses native filtered marks and the original cursor or marked-range operation entry point.",
-      "Ends the previous block and switches scenario contents through the original worksheet view."
+      "Ends the previous block and switches scenario contents through the original worksheet view.",
+      "Exposes worksheet view entry points for creating scenarios and extending their marked ranges."
     ],
     "omittedResponsibilities": [
       "Full native services and device/widget parity remain unported; shared item ownership uses existing JS lifetime rules."
@@ -112,6 +115,18 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
           "marker": "switches saved scenarios in the frame and restores two-way content on Undo and Redo"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfunc.ts",
+          "marker": "MakeScenario"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfunc.ts",
+          "marker": "ExtendScenario"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+          "marker": "copies a visible entire scenario sheet and extends its protected marks"
         }
       ],
       "upstream": [
@@ -142,6 +157,14 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx",
           "marker": "ScViewFunc::UseScenario"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx",
+          "marker": "ScViewFunc::MakeScenario"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx",
+          "marker": "ScViewFunc::ExtendScenario"
         }
       ]
     }

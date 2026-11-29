@@ -404,6 +404,19 @@ export class ScViewData {
     this.CreateTabData(nNewTab);
     this.pThisTab = this.maTabData[nNewTab] as ScViewDataTable;
   }
+  /** Keeps per-tab cursor and selection slots aligned with a scenario tab insertion or deletion. @param index - Changed tab. @param inserted - Whether the sheet was inserted. @returns Nothing. */
+  UpdateScenarioTab(index: number, inserted: boolean): void {
+    const tab = this.mnTabNumber;
+    if (inserted) {
+      this.maTabData.splice(index, 0, undefined);
+      this.maMarkData.InsertTab(index);
+      if (tab >= index) this.SetTabNo(tab + 1);
+    } else {
+      this.maTabData.splice(index, 1);
+      this.maMarkData.DeleteTab(index);
+      if (tab >= index) this.SetTabNo(tab - 1);
+    }
+  }
   /** Allocates only the requested cursor slot, preserving unvisited holes and prior cursor values. @param nNewTab - Valid tab index, caller precondition. @returns Nothing. */
   private CreateTabData(nNewTab: number): void {
     if (this.maTabData.length <= nNewTab) this.maTabData.length = nNewTab + 1;

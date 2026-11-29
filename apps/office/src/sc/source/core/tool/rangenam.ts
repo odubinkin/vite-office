@@ -11,6 +11,7 @@ import { ScTokenArray } from "../../../inc/tokenarray";
 import { ScDoubleRefToken, ScSingleRefToken } from "../../../inc/token";
 import type { ScSingleRefData } from "../../../inc/refdata";
 import { ScCompiler } from "./compiler";
+import { UpdateTabReferences } from "./token.tab";
 
 /** Original flags of a named expression. */
 export enum RangeDataType {
@@ -91,6 +92,21 @@ export class ScRangeData {
     result.code = this.code.Clone();
     result.index = this.index;
     return result;
+  }
+
+  /** Adjusts name references together with their sheet origin. @param map - Sheet-index update. @returns Nothing. */
+  UpdateTabReferences(map: (tab: number) => number | null): void {
+    const prior = this.pos.Tab();
+    const next = map(prior) ?? prior;
+    UpdateTabReferences(this.code, prior, next, map);
+    this.pos.SetTab(next);
+  }
+
+  /** Reanchors a copied name at the duplicate sheet without changing relative offsets. @param source - Original sheet index. @param target - Copy sheet index. @returns Independent indexed name. */
+  CloneForTab(source: number, target: number): ScRangeData {
+    const copy = this.Clone();
+    if (copy.pos.Tab() === source) copy.pos.SetTab(target);
+    return copy;
   }
 
   /** Converts a cell label using the source all-convention name character rules. @param document - Workbook. @param label - Candidate cell text. @returns Name or empty string. */
