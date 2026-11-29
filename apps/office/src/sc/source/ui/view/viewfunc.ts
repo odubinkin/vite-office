@@ -1,5 +1,6 @@
 /** @fileoverview Consumed native ScViewFunc selection formatting,frame operations and explicit sheet geometry;device/rich-edit/alternate-view services remain unported. */
 import * as numberFormat from "./viewfunc.numformat";
+import { CutToClip } from "./viewfun3.cut";
 import { PasteFromClip } from "./viewfun3";
 import {
   EnterBlock,
@@ -346,6 +347,10 @@ export class ScViewFunc extends ScTabView {
   /** Original aggregate block-input orchestration. @param args - Actual ranges,category,position and opcode. @returns Nothing. */
   EnterAutoSum(...args: Parameters<typeof EnterAutoSum>): void {
     EnterAutoSum.apply(this, args);
+  }
+  /** Commits a prepared clipboard cut through the native view. @param clip - Prepared cut document. @returns Whether the original source was cut. */
+  CutToClip(clip: ScDocument): boolean {
+    return CutToClip.call(this, clip);
   }
   /** Original internal clipboard paste entry. @param args - Native flags,clipboard and original policy defaults. @returns Pasted. */
   PasteFromClip(...args: Parameters<typeof PasteFromClip>): boolean {

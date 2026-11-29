@@ -15,7 +15,8 @@
       "ScViewFunc::CopyToClipSingleRange"
     ],
     "preservedResponsibilities": [
-      "Captures a same-workbook single-range clipboard document and stages the string transfer through Calc string export and native text import."
+      "Captures a same-workbook single-range clipboard document and stages the string transfer through Calc string export and native text import.",
+      "Stores the original cut mode in the clipboard owner while preserving copy defaults."
     ],
     "omittedResponsibilities": [
       "Cut, selected-table copies, multi-range and desktop transferable formats remain outside this transfer path."
@@ -33,6 +34,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-cell-clipboard.test.tsx",
           "marker": "ports tdf119343"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-cut.test.tsx",
+          "marker": "moves a range and updates references from formulas inside and outside the source"
         }
       ],
       "upstream": [

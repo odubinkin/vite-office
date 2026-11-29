@@ -1,4 +1,5 @@
 /** @fileoverview Original ScUndoIndent actual marked attribute snapshot and source redo;represented block history adjusts supported row heights. */
+import type { ScRefUndoData } from "./refundo";
 import { ScSimpleUndo } from "./undobase";
 import type { ScTabViewShell } from "../inc/tabvwsh";
 import type { ScDocShell } from "../docshell/docsh";
@@ -211,13 +212,13 @@ export class ScUndoPasteOptions {
     }
   }
 }
-/** Native default-content ScUndoPaste with optional full attribute undo owns actual Undo/Redo documents and base range/mark value fields. ScMultiBlockUndo drawing/view,change tracking,cut RefUndoData and Repeat services remain unrepresented;no replacement snapshots or fake shell are installed. */
+/** Native default-content ScUndoPaste with optional full attribute undo owns actual Undo/Redo documents and base range/mark value fields. ScMultiBlockUndo drawing/view, change tracking and Repeat services remain unrepresented;no replacement snapshots or fake shell are installed. */
 export class ScUndoPaste extends ScSimpleUndo {
   private readonly maBlockRanges: ScRangeList;
   private readonly aMarkData: ScMarkData;
   /** Native private repeat-option value projects to protected TypeScript state while Repeat dispatch is unrepresented;no public accessor or fake lifecycle hook is added. */
   protected readonly aPasteOptions: ScUndoPasteOptions;
-  /** Original ownership/default fields;only copy-mode null RefUndoData and native default-content/attribute undo flags are admitted. @param shell - Actual owning shell. @param ranges - Actual base range list copied by value. @param marks - Original native marks. @param undo - Owned native Undo document. @param redo - Optional owned Redo document. @param flags - Original content flags. @param _refData - Native null copy-mode reference data. @param redoFilled - Original filled flag. @param options - Original optional repeat options. @returns Action. */
+  /** Original ownership/default fields;native content and attribute undo flags retain their original validation. @param shell - Actual owning shell. @param ranges - Actual base range list copied by value. @param marks - Original native marks. @param undo - Owned native Undo document. @param redo - Optional owned Redo document. @param flags - Original content flags. @param refData - Native move reference history or null for copy. @param redoFilled - Original filled flag. @param options - Original optional repeat options. @returns Action. */
   constructor(
     private readonly shell: ScDocShell,
     ranges: ScRangeList,
@@ -225,12 +226,11 @@ export class ScUndoPaste extends ScSimpleUndo {
     private readonly undo: ScDocument,
     private redo: ScDocument | null,
     private readonly flags: InsertDeleteFlags,
-    _refData: null,
+    private readonly refData: ScRefUndoData | null,
     private redoFilled: boolean,
     options: ScUndoPasteOptions | null = null,
   ) {
     super();
-    void _refData;
     if (
       flags !== InsertDeleteFlags.CONTENTS &&
       flags !== (InsertDeleteFlags.CONTENTS | InsertDeleteFlags.NOCAPTIONS) &&
@@ -241,6 +241,7 @@ export class ScUndoPaste extends ScSimpleUndo {
       // Original unique_ptr parameters/members are destroyed when construction cannot complete.
       undo.Dispose();
       redo?.Dispose();
+      refData?.Dispose();
       throw Error("Nondefault paste undo flags are not implemented");
     }
     this.maBlockRanges = new ScRangeList(ranges);
@@ -306,6 +307,7 @@ export class ScUndoPaste extends ScSimpleUndo {
           range.aEnd.SetTab(tab);
           this.undo.UndoToDocument(range, flags, false, doc);
         }
+    this.refData?.Restore(doc, backward);
   }
   /** Original native Undo data restoration. @returns Nothing. */
   Undo(): void {
@@ -340,6 +342,7 @@ export class ScUndoPaste extends ScSimpleUndo {
     this.undo.Dispose();
     this.redo?.Dispose();
     this.redo = null;
+    this.refData?.Dispose();
   }
 }
 

@@ -17,6 +17,10 @@
         {
           "path": "apps/office/src/sc/source/core/tool/detdata.test.ts",
           "marker": "retains the append-only error flag on removal but clears it in a native copy"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-cut.test.tsx",
+          "marker": "cuts and moves a formula with a cross-sheet Detective arrow"
         }
       ],
       "upstream": [
@@ -27,6 +31,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/tool/detdata.cxx",
           "marker": "ScDetOpList::UpdateReference"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/refundo.cxx",
+          "marker": "ScRefUndoData::DeleteUnchanged"
         }
       ]
     },
@@ -41,7 +49,8 @@
       "ScDetOpList"
     ],
     "preservedResponsibilities": [
-      "Keeps the native operation list, its error flag and structural reference changes."
+      "Keeps the native operation list, its error flag and structural reference changes.",
+      "Compares ordered native Detective operations so unchanged entries do not create a separate history snapshot."
     ],
     "omittedResponsibilities": [
       "Only the represented Detective responsibilities are ported."

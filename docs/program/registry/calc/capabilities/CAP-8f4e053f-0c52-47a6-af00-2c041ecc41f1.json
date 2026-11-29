@@ -1,0 +1,177 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-8f4e053f-0c52-47a6-af00-2c041ecc41f1",
+    "capabilityId": "CAP-8f4e053f-0c52-47a6-af00-2c041ecc41f1",
+    "suite": "calc",
+    "subsystem": "clipboard",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc Cut and default same-workbook move paste",
+    "assertions": [
+      "Cuts an editable rectangle into the native clipboard and records source deletion as Cut.",
+      "Uses move references for a same-workbook default paste and keeps Cut and Move separately reversible.",
+      "Preserves references outside the source range, explicit sheet flags, and the native range containment rule."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "The browser uses the system clipboard API and the existing workbook transfer identity to retain the original Cut clipboard state."
+    },
+    "gaps": [
+      "Text-only system transfers without workbook identity cannot perform a native Move.",
+      "Cut does not support grouped or disjoint selections, merges, matrices, Paste Special, or transpose in the represented workbook model.",
+      "The represented reference update covers cell formulas and Detective anchors. Named, database, validation and drawing references remain incomplete."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx",
+          "marker": "ScViewFunc::CutToClip"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx",
+          "marker": "ScViewFunc::PasteFromClip"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/token.cxx",
+          "marker": "ScTokenArray::AdjustReferenceOnMove"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/uicalc/uicalc.cxx",
+          "marker": "testTdf150219"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/uicalc/uicalc.cxx",
+          "marker": "testTdf153790"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/popupmenu/cell.xml",
+          "marker": ".uno:Cut"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun3.cut.ts",
+          "marker": "CutToClip"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun3.transfer.ts",
+          "marker": "CopyToClipSingleRange"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfunc.ts",
+          "marker": "ScViewFunc"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun3.ts",
+          "marker": "PasteFromClip"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/refundo.ts",
+          "marker": "ScRefUndoData"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undoblk.cut.ts",
+          "marker": "ScUndoCut"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undoblk.ts",
+          "marker": "ScUndoPaste"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen7.ts",
+          "marker": "CopyBlockFromClip"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen3.ts",
+          "marker": "UpdateReference"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table1.ts",
+          "marker": "UpdateReference"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/column.ts",
+          "marker": "ScColumn"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/column3.clip.ts",
+          "marker": "CopyCellNotesToDocument"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/formulacell.ts",
+          "marker": "ScFormulaCell"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/token.ts",
+          "marker": "ScTokenArray"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/token.move.ts",
+          "marker": "AdjustReferenceOnMove"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/detdata.ts",
+          "marker": "ScDetOpList"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-clipboard-workflow.ts",
+          "marker": "CalcClipboardWorkflow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbench-keys.ts",
+          "marker": "HandleWorkspaceShortcut"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-cut.test.tsx",
+          "marker": "moves a range and updates references from formulas inside and outside the source"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-cut.test.tsx",
+          "marker": "cuts and moves a formula with a cross-sheet Detective arrow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-cut.test.tsx",
+          "marker": "keeps the original range and implicit end-sheet syntax when moving a formula"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-cut.test.tsx",
+          "marker": "leaves the source unchanged if the asynchronous Cut no longer owns the selection"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-cut.test.tsx",
+          "marker": "keeps the source when both the platform write or sheet admission refuse Cut"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-cut.test.tsx",
+          "marker": "restores the conditional format list around paste undo and redo"
+        }
+      ],
+      "docs": [
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-909"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-state",
+    "atomicOperation": "calc-cut-move-paste",
+    "scopeLimitations": [
+      "One rectangular source on one selected worksheet and an ordinary paste in the same workbook."
+    ]
+  }
+}

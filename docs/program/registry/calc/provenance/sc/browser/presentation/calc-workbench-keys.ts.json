@@ -8,7 +8,8 @@
     "rationale": "Projects native workspace accelerators through shared browser Sfx dispatch after editor, grid and modal key admission.",
     "responsibilities": [
       "Projects native workspace accelerators through shared browser Sfx dispatch after editor, grid and modal key admission.",
-      "Routes Escape from the grid to the active auditing cancellation slot through the original frame dispatcher."
+      "Routes Escape from the grid to the active auditing cancellation slot through the original frame dispatcher.",
+      "Binds the grid Cut clipboard event while preserving native text editing operations in focused inputs."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -27,6 +28,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-detective-fill.test.tsx",
           "marker": "dispatches unmodified cell presses through the default precedent tool without starting a drag or edit"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-cut.test.tsx",
+          "marker": "moves a range and updates references from formulas inside and outside the source"
         }
       ]
     }

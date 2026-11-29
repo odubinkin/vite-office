@@ -1,4 +1,4 @@
-/** @fileoverview Browser projection of Calc Copy, Paste and Paste Unformatted slots. */
+/** @fileoverview Browser projection of Calc Cut, Copy, Paste and Paste Unformatted slots. */
 import { copyPlainText } from "../../../vcl/browser/browser-clipboard";
 import { SfxDialogController } from "../../../sfx2/source/dialog/basedlgs";
 import { SfxInterface } from "../../../sfx2/source/control/objface";
@@ -25,6 +25,7 @@ import {
   ExportClipboardText,
   ImportClipboardText,
 } from "../../source/ui/view/viewfun3.transfer";
+import { GetCutRange } from "../../source/ui/view/viewfun3.cut";
 import { ScViewUtil } from "../../source/ui/view/viewutil";
 import type { CalcViewController } from "../controller/calc-view-controller";
 
@@ -146,9 +147,19 @@ export class CalcClipboardWorkflow {
   private warnReplace = true;
   private closed = false;
   private reading = false;
+  private writingCut = false;
   private readonly shell = createSfxShell(
     this,
     new SfxInterface<CalcClipboardWorkflow>([
+      {
+        commandUrl: ".uno:Cut",
+        slotId: 5710,
+        label: "Cut",
+        /** Checks native source selection and protection. @param workflow - Active transfer owner. @returns Slot state. */
+        getState: (workflow) => ({ enabled: workflow.CanCut() }),
+        /** Publishes the cut clipboard and then commits the source action. @param workflow - Active transfer owner. @returns Cut completion. */
+        execute: (workflow) => workflow.Cut(),
+      },
       {
         commandUrl: ".uno:Copy",
         slotId: 5711,
@@ -283,6 +294,25 @@ export class CalcClipboardWorkflow {
     }
   }
 
+  /** Writes the browser Cut event before removing the source cells. @param clipboard - Browser transfer. @returns Whether handled. */
+  CutEvent(clipboard: DataTransfer): boolean {
+    let transfer: OwnedTransfer | undefined;
+    let installed = false;
+    try {
+      transfer = this.CaptureCut();
+      if (!transfer) return false;
+      clipboard.setData(plainType, transfer.plainText);
+      clipboard.setData(calcType, transfer.token);
+      installed = this.ApplyCut(transfer);
+      return installed;
+    } catch {
+      if (!this.closed) this.controller.shell.ErrorMessage("The selection could not be cut.");
+      return false;
+    } finally {
+      if (!installed) transfer?.clip.Dispose();
+    }
+  }
+
   /** Consumes a user-initiated grid Paste event with its original browser payload. @param clipboard - Browser transfer data. @returns Whether handled. */
   PasteEvent(clipboard: DataTransfer): boolean {
     if (
@@ -305,7 +335,12 @@ export class CalcClipboardWorkflow {
 
   /** Admits sheet clipboard commands only when the sheet owns the edit context. @returns Native availability. */
   private CanUseCells(): boolean {
-    return !this.closed && this.canOpen() && this.controller.mode === ScInputMode.SC_INPUT_NONE;
+    return (
+      !this.closed &&
+      !this.writingCut &&
+      this.canOpen() &&
+      this.controller.mode === ScInputMode.SC_INPUT_NONE
+    );
   }
 
   /** Checks the source copy selection without allocating a clipboard document. @returns Copy availability. */
@@ -315,6 +350,54 @@ export class CalcClipboardWorkflow {
       !this.reading &&
       this.controller.viewData.GetSimpleArea(new ScRange()) === ScMarkType.SC_MARK_SIMPLE
     );
+  }
+
+  /** Checks that the selected range can be removed by a Cut operation. @returns Clipboard command availability. */
+  private CanCut(): boolean {
+    return !this.reading && this.CanCopy() && Boolean(GetCutRange(this.controller.GetViewShell()));
+  }
+
+  /** Captures a valid cut clipboard without deleting its source. @returns Prepared transfer. */
+  private CaptureCut(): OwnedTransfer | undefined {
+    if (!this.CanUseCells() || this.reading || !GetCutRange(this.controller.GetViewShell(), true))
+      return undefined;
+    return this.CaptureSelection(true);
+  }
+
+  /** Commits the source action and installs the successfully written cut clipboard. @param transfer - Previously prepared cut. @returns Whether it replaced the clipboard. */
+  private ApplyCut(transfer: OwnedTransfer): boolean {
+    if (!this.controller.GetViewShell().CutToClip(transfer.clip)) return false;
+    this.SetOwned(transfer);
+    this.controller.SyncSheetView();
+    return true;
+  }
+
+  /** Publishes Cut through the active clipboard generation before deleting source cells. @returns Whether the source was cut. */
+  private async Cut(): Promise<boolean> {
+    if (this.writingCut) return false;
+    let transfer: OwnedTransfer | undefined;
+    let installed = false;
+    try {
+      transfer = this.CaptureCut();
+      if (!transfer) return false;
+      const revision = this.controller.GetCommandStateRevision();
+      this.writingCut = true;
+      await WriteSystemTransfer(transfer);
+      if (
+        this.closed ||
+        transfer.source !== this.controller.shell.GetDocument() ||
+        revision !== this.controller.GetCommandStateRevision()
+      )
+        return false;
+      installed = this.ApplyCut(transfer);
+      return installed;
+    } catch {
+      if (!this.closed) this.controller.shell.ErrorMessage("The selection could not be cut.");
+      return false;
+    } finally {
+      this.writingCut = false;
+      if (!installed) transfer?.clip.Dispose();
+    }
   }
 
   /** Queries browser Clipboard capability without reading its contents. @returns Menu paste availability. */
@@ -329,6 +412,7 @@ export class CalcClipboardWorkflow {
     const doc = shell.GetDocument();
     return (
       this.owned?.source === doc &&
+      !this.owned.clip.GetClipParam().mbCutMode &&
       doc.IsBlockEditable(
         viewData.CurrentTabForData(),
         viewData.GetCurX(),
@@ -343,16 +427,27 @@ export class CalcClipboardWorkflow {
 
   /** Captures the current selection with a fresh browser-session clipboard identity. @returns Native transfer on success. */
   private CopySelection(): OwnedTransfer | undefined {
+    const transfer = this.CaptureSelection();
+    if (transfer) this.SetOwned(transfer);
+    return transfer;
+  }
+
+  /** Replaces only the clipboard identity owned by the current view. @param transfer - Successfully captured clipboard. @returns Nothing. */
+  private SetOwned(transfer: OwnedTransfer): void {
+    this.owned?.clip.Dispose();
+    this.owned = transfer;
+  }
+
+  /** Captures clipboard data and renders its portable form while the source is live. @param cut - Native cut mode. @returns Source workbook and owned clipboard document. */
+  private CaptureSelection(cut = false): OwnedTransfer | undefined {
     if (!this.CanCopy()) return undefined;
     const source = this.controller.shell.GetDocument();
-    const clip = CopyToClipSingleRange(this.controller.viewData);
+    const clip = CopyToClipSingleRange(this.controller.viewData, cut);
     if (!clip) return undefined;
     try {
       const plainText = ExportClipboardText(clip, source);
       const token = globalThis.crypto.getRandomValues(new Uint32Array(4)).join("-");
-      this.owned?.clip.Dispose();
-      this.owned = { source, clip, plainText, token };
-      return this.owned;
+      return { source, clip, plainText, token };
     } catch (error) {
       clip.Dispose();
       throw error;
@@ -364,21 +459,7 @@ export class CalcClipboardWorkflow {
     try {
       const transfer = this.CopySelection();
       if (!transfer) return false;
-      const clipboard = globalThis.navigator.clipboard;
-      if (clipboard?.write && globalThis.ClipboardItem) {
-        try {
-          await clipboard.write([
-            new ClipboardItem({
-              [plainType]: new Blob([transfer.plainText], { type: plainType }),
-              [webCalcType]: new Blob([transfer.token], { type: calcType }),
-            }),
-          ]);
-          return true;
-        } catch {
-          // Lossless in-workbook transfer uses the browser custom format where available.
-        }
-      }
-      await copyPlainText(transfer.plainText);
+      await WriteSystemTransfer(transfer);
       return true;
     } catch {
       if (!this.closed) this.controller.shell.ErrorMessage("The selection could not be copied.");
@@ -633,6 +714,25 @@ export class CalcClipboardWorkflow {
     if (ok) this.controller.SyncSheetView();
     return ok;
   }
+}
+
+/** Writes the native owned identity when the browser exposes its custom clipboard format. @param transfer - Rendered data and native identity. @returns Completion of the browser write. */
+async function WriteSystemTransfer(transfer: Transfer): Promise<void> {
+  const clipboard = globalThis.navigator.clipboard;
+  if (clipboard?.write && globalThis.ClipboardItem) {
+    try {
+      await clipboard.write([
+        new ClipboardItem({
+          [plainType]: new Blob([transfer.plainText], { type: plainType }),
+          [webCalcType]: new Blob([transfer.token], { type: calcType }),
+        }),
+      ]);
+      return;
+    } catch {
+      // Use the browser portable text lane if custom clipboard MIME is unavailable.
+    }
+  }
+  await copyPlainText(transfer.plainText);
 }
 
 /** Reads clipboard text and, if present, the corresponding custom transfer identity. @returns Browser transfer. */

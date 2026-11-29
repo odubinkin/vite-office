@@ -17,7 +17,8 @@
       "Normal browser Paste also uses CONTENTS and ATTRIB with native document Undo. Text Paste uses CONTENTS and skip-empty with ATTRIB in its Undo snapshot. The browser obtains the source confirmation responses before invoking synchronous PasteFromClip.",
       "Selective content paste follows the native all-content Undo snapshot even when the insertion mask selects one cell type.",
       "Transpose owns a temporary clip for the duration of the regular paste transaction. Geometry, styles, references and history use the normal native owners.",
-      "Paste Special reuses the original attribute-only Undo mask and skip-empty clipboard spans with format and content selections."
+      "Paste Special reuses the original attribute-only Undo mask and skip-empty clipboard spans with format and content selections.",
+      "Admits the ordinary Cut destination and records the native Move history and reference state."
     ],
     "omittedResponsibilities": [
       "Cut, multi-range, filtered, merged-source and positive matrix paste, nondefault Paste Special modes, global undo enablement, alternate views, drawings and desktop OLE/UNO/window services remain unported."
@@ -47,6 +48,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-cell-clipboard.test.tsx",
           "marker": "ports tdf69450"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-cut.test.tsx",
+          "marker": "moves a range and updates references from formulas inside and outside the source"
         }
       ],
       "upstream": [

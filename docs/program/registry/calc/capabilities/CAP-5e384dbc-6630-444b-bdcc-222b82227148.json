@@ -18,9 +18,7 @@
       "kind": "browser-adaptation",
       "rationale": "Browser grid pointer and popup presenters use the existing Sfx frame and projected native auditing state."
     },
-    "gaps": [
-      "Clipboard Cut remains an unregistered command in the browser."
-    ],
+    "gaps": [],
     "upstream": {
       "implementation": [
         {

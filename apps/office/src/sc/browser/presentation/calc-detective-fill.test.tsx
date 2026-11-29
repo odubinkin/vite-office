@@ -102,7 +102,7 @@ it("chooses the active tool through the native popup and retains it for the view
   );
   fireEvent.click(fillMode());
   const popup = auditPopup("A1");
-  expect(popup.getByRole("menuitem", { name: "Cut" })).toBeDisabled();
+  expect(popup.getByRole("menuitem", { name: "Cut" })).toBeEnabled();
   expect(popup.getByRole("menuitemcheckbox", { name: "Trace Precedent" })).toHaveAttribute(
     "aria-checked",
     "true",

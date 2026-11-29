@@ -302,8 +302,8 @@ export class ScDocument {
   RegroupFormulaCells = document10.RegroupFormulaCells;
   DelayFormulaGrouping = document10.DelayFormulaGrouping;
   AddDelayedFormulaGroupingCell = document10.AddDelayedFormulaGroupingCell;
-  private bDetectiveDirty = false;
-  private pDetOpList: documen4.ScDetOpList | undefined;
+  protected bDetectiveDirty = false;
+  protected pDetOpList: documen4.ScDetOpList | undefined;
   IsDetectiveDirty = documen4.IsDetectiveDirty;
   SetDetectiveDirty = documen4.SetDetectiveDirty;
   GetDetOpList = documen4.GetDetOpList;

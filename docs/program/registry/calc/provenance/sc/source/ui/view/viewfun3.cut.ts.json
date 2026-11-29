@@ -1,0 +1,45 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/view/viewfun3.cut.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun3.cut.ts",
+          "marker": "CutToClip"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-cut.test.tsx",
+          "marker": "keeps the source when both the platform write or sheet admission refuse Cut"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx",
+          "marker": "ScViewFunc::CutToClip"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sc/source/ui/view/viewfun3.cxx",
+    "upstreamSymbols": [
+      "ScViewFunc::CutToClip"
+    ],
+    "localSymbols": [
+      "CutToClip"
+    ],
+    "preservedResponsibilities": [
+      "Checks the single editable source and deletes the admitted range through native Cut history."
+    ],
+    "omittedResponsibilities": [
+      "Limited to the represented Calc Cut and same-workbook move owners and supported clipboard selections."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/ui/view/viewfun3.cut.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the ownership and implementation of native Cut or move translation together while respecting the repository limit for independently reviewable TypeScript source files."
+    }
+  }
+}

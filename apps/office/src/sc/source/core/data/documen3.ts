@@ -337,10 +337,24 @@ export function UpdateReference(
   updateNoteCaptionPos = true,
 ): void {
   if (!this.GetSheetLimits().ValidRange(context.maRange)) return;
-  if (context.meMode !== UpdateRefMode.URM_COPY)
-    throw new Error("Non-copy document reference updates are not implemented");
-  const last = Math.min(context.maRange.aEnd.Tab(), this.GetTableCount() - 1);
-  for (let tab = context.maRange.aStart.Tab(); tab <= last; ++tab)
+  const move = context.meMode === UpdateRefMode.URM_MOVE;
+  if (!move && context.meMode !== UpdateRefMode.URM_COPY)
+    throw new Error("Unsupported document reference update mode");
+  const first = move ? 0 : context.maRange.aStart.Tab();
+  const last = Math.min(
+    move ? this.GetTableCount() - 1 : context.maRange.aEnd.Tab(),
+    this.GetTableCount() - 1,
+  );
+  if (move)
+    this.GetDetOpList()?.UpdateReference(
+      this,
+      context.meMode,
+      context.maRange,
+      context.mnColDelta,
+      context.mnRowDelta,
+      context.mnTabDelta,
+    );
+  for (let tab = first; tab <= last; ++tab)
     this.FetchTable(tab)?.UpdateReference(context, undo, includeDraw, updateNoteCaptionPos);
 }
 

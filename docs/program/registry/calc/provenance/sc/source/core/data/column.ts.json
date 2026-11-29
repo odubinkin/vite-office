@@ -69,7 +69,8 @@
       "J0Z0KF native import-transfer checkpoint adds all4setFormulaCell overload paths over actual typed stores: numeric/string caches, owned token arrays and raw cells. Every non-null formula uses real document link inspection; raw overwrite unshares the actual old formula group, preserving the distinct source/token path. Rejected owned arrays release locally while raw cells remain caller-owned; release precedes the storage call. Numeric/string-only fillDown uses native cached column reads and existing vector/mdds range storage, preserving empty string, signed zero and error NaN bits. Raw append/count and direct origin-date options setup retain source editing/formatter boundaries. Actual formula defaults, clean empty construction and hybrid-string forwarding use existing owners. Initial native UI grammar resolves the real document convention as in SetGrammarAndRefConvention; full symbol maps and later unspecified transitions remain unported, and unsupported conventions still reject. Native const-token copy construction, style/Latin hints, matrix/data-table/visibility/merge import, outline/compute-cache finalization, full workbook/filter/UI and physical native ABI/lifetime parity remain unverified. CALC-521 is source-only; no null graph or fake provider/allocator is used.",
       "J0Z0KF attribute-import checkpoint: ScColumnData::SetAttrEntries forwards the actual owned row-run vector to its existing ScAttrArray, as in column.hxx; no parallel import formatting model.",
       "Keeps notes independently of scalar cells and enumerates occupied note blocks, including note-only positions.",
-      "Enumerates the inclusive note row band using the native column note block store."
+      "Enumerates the inclusive note row band using the native column note block store.",
+      "Applies move semantics to stored formulas and regroups and reconnects shared formulas."
     ],
     "omittedResponsibilities": [
       "Task76 document/table paste orchestration,source general sparse-sheet copy,UndoToDocument/paste history and EnterBlock/UI are pending. Rich text,notes,sparklines,drawings,3D/matrix,nondefault paste and complete formatter/layout services remain outside this admitted slice."
@@ -235,6 +236,10 @@
         {
           "path": "apps/office/src/sc/source/ui/view/comment-visibility.test.ts",
           "marker": "preserves the first-range-sheet protection lookup"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-cut.test.tsx",
+          "marker": "moves a range and updates references from formulas inside and outside the source"
         }
       ],
       "upstream": [
@@ -369,6 +374,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/column4.cxx",
           "marker": "ScColumn::GetNotesInRange"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/column.cxx",
+          "marker": "ScColumn::UpdateReference"
         }
       ]
     },

@@ -20,7 +20,8 @@
       "ScDocument::AddUnoObject",
       "ScDocument::RemoveUnoObject",
       "ScDocument::GetLanguage",
-      "ScDocument::GetDataEntries"
+      "ScDocument::GetDataEntries",
+      "ScDocument::UpdateReference"
     ],
     "preservedResponsibilities": [
       "Task76 adds original copy-reference context values, insertion-only global-name normalization, sparse column sets, ScFormulaCell copy-update/compile metadata and actual document/table/column copy traversal with boundary group joins. Compiled references remain owned by the existing token arrays; no formula-source reparse is used to relocate references. Native false returns, oldest on-move undo formula and optional block-position borrowing are retained. Non-copy shift/move engines and absent names/drawing/printing/validation/embedded/UNO/formatter services remain unrepresented. This prerequisite does not complete document CopyFromClip, paste history, EnterBlock or AutoSum acceptance; whole-module behavior/contract/default parity stays unverified.",
@@ -29,7 +30,8 @@
       "AQF9AG adds original document-language field reads over actual owner fields initialized by the represented source constructor state. No language inference from import options or formatter current language is added.",
       "Resolves native sheet protection through ScDocument and delegates to the table.",
       "Dispatches native GetTabBgColor, SetTabBgColor and IsDefaultTabBgColor to the corresponding sheet with the original COL_AUTO fallback.",
-      "Applies the document validation list ordering and duplicate removal rules."
+      "Applies the document validation list ordering and duplicate removal rules.",
+      "Traverses workbook reference owners in move mode and updates stored Detective operation positions."
     ],
     "omittedResponsibilities": [
       "Non-copy reference engines, full document copy/paste undo orchestration and absent native service families remain unported."
@@ -63,6 +65,10 @@
         {
           "path": "apps/office/src/sc/source/core/data/validation-selection.test.ts",
           "marker": "retains native list order, numeric identity, and formula-reference blanks"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-cut.test.tsx",
+          "marker": "cuts and moves a formula with a cross-sheet Detective arrow"
         }
       ],
       "upstream": [
@@ -81,6 +87,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/documen3.cxx",
           "marker": "ScDocument::GetDataEntries"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen3.cxx",
+          "marker": "ScDocument::UpdateReference"
         }
       ]
     }

@@ -102,6 +102,22 @@ export class ScDetOpList {
     }
   }
 
+  /** Compares the original ordered command contents for reference undo. @param other - Replacement operation list. @returns Whether all operations match. */
+  equals(other: ScDetOpList): boolean {
+    return (
+      this.Count() === other.Count() &&
+      this.operations.every(
+        /** Checks the original position and operation, not the cached error flag. @param entry - Original command. @param index - Replay index. @returns Whether the command matches. */
+        (entry, index) => {
+          const next = other.operations[index];
+          return (
+            next?.GetOperation() === entry.GetOperation() && next.GetPos().equals(entry.GetPos())
+          );
+        },
+      )
+    );
+  }
+
   /** Reports whether an error command has been appended. @returns Native cached flag. */
   HasAddError(): boolean {
     return this.hasAddError;

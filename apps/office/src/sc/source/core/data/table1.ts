@@ -295,10 +295,15 @@ export function UpdateReference(
 ): void {
   void includeDraw;
   void updateNoteCaptionPos;
-  if (context.meMode !== UpdateRefMode.URM_COPY)
-    throw new Error("Non-copy table reference updates are not implemented");
-  const last = Math.min(context.maRange.aEnd.Col(), this.GetAllocatedColumnsCount() - 1);
-  for (let col = Math.max(0, context.maRange.aStart.Col()); col <= last; ++col)
+  const move = context.meMode === UpdateRefMode.URM_MOVE;
+  if (!move && context.meMode !== UpdateRefMode.URM_COPY)
+    throw new Error("Unsupported table reference update mode");
+  const first = move ? 0 : Math.max(0, context.maRange.aStart.Col());
+  const last = Math.min(
+    move ? this.GetDoc().MaxCol() : context.maRange.aEnd.Col(),
+    this.GetAllocatedColumnsCount() - 1,
+  );
+  for (let col = first; col <= last; ++col)
     (this["aCol"][col] as ScColumn).UpdateReference(context, undo);
   this["mpCondFormatList"]?.UpdateReference(context);
 }

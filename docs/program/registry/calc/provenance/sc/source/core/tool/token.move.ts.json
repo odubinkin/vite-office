@@ -1,0 +1,45 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/tool/token.move.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/tool/token.move.ts",
+          "marker": "AdjustReferenceOnMove"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-cut.test.tsx",
+          "marker": "keeps the original range and implicit end-sheet syntax when moving a formula"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/token.cxx",
+          "marker": "ScTokenArray::AdjustReferenceOnMove"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sc/source/core/tool/token.cxx",
+    "upstreamSymbols": [
+      "ScTokenArray::AdjustReferenceOnMove"
+    ],
+    "localSymbols": [
+      "AdjustReferenceOnMove"
+    ],
+    "preservedResponsibilities": [
+      "Rebases relative and absolute references for moved formulas and preserves range endpoint flags and containment."
+    ],
+    "omittedResponsibilities": [
+      "Limited to the represented Calc Cut and same-workbook move owners and supported clipboard selections."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/core/tool/token.move.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the ownership and implementation of native Cut or move translation together while respecting the repository limit for independently reviewable TypeScript source files."
+    }
+  }
+}

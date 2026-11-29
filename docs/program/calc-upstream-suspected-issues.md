@@ -8734,3 +8734,12 @@ be refused by protected-cell selection options. The trace then applies
 to the original cursor. Calc preserves that ordering.
 [Auditing command](../../vendor/libreoffice-reference/sc/source/ui/view/auditsh.cxx)
 [Cursor protection](../../vendor/libreoffice-reference/sc/source/ui/view/select.cxx)
+
+## CALC-909: Cut and Paste preserves a partially intersecting reference range
+
+The pinned `ScTokenArray::AdjustReferenceOnMove` relocates a double
+reference only when the original move source contains the whole
+referenced range. Partial intersection leaves the original range
+coordinates intact, including cells that Cut has now emptied. Calc
+preserves the containment rule.
+[Formula reference move](../../vendor/libreoffice-reference/sc/source/core/tool/token.cxx)

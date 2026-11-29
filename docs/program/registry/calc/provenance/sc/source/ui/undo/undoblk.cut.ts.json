@@ -1,0 +1,45 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/undo/undoblk.cut.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undoblk.cut.ts",
+          "marker": "ScUndoCut"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-cut.test.tsx",
+          "marker": "moves a range and updates references from formulas inside and outside the source"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undoblk.cxx",
+          "marker": "ScUndoCut::DoChange"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sc/source/ui/undo/undoblk.cxx",
+    "upstreamSymbols": [
+      "ScUndoCut::DoChange"
+    ],
+    "localSymbols": [
+      "ScUndoCut"
+    ],
+    "preservedResponsibilities": [
+      "Restores deleted source contents and attributes with the original independent Cut action."
+    ],
+    "omittedResponsibilities": [
+      "Limited to the represented Calc Cut and same-workbook move owners and supported clipboard selections."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/ui/undo/undoblk.cut.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the ownership and implementation of native Cut or move translation together while respecting the repository limit for independently reviewable TypeScript source files."
+    }
+  }
+}
