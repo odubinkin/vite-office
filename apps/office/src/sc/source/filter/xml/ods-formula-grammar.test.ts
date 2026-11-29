@@ -69,6 +69,7 @@ it("uses the native version default with explicit per-formula namespace override
          <table:table-cell table:formula="current:=NamedValue+1"/>
          <table:table-cell table:formula="=[.A1]*2" table:number-matrix-columns-spanned="1" table:number-matrix-rows-spanned="1" office:value-type="float" office:value="8"/>
          <table:table-cell table:formula="=SUM(NamedRange)"/>
+         <table:table-cell table:formula="unknown:=1"/>
          </table:table-row></table:table><table:named-expressions>
          <table:named-expression table:name="NamedValue" table:expression="[.$A$1]*3" table:base-cell-address="$Data.$A$1"/>
          <table:named-range table:name="NamedRange" table:cell-range-address="$Data.$A$1" table:base-cell-address="$Data.$A$1"/>
@@ -80,6 +81,7 @@ it("uses the native version default with explicit per-formula namespace override
       expect(document.GetValue(new ScAddress(2, 0, 0))).toBe(13);
       expect(document.GetValue(new ScAddress(3, 0, 0))).toBe(8);
       expect(document.GetValue(new ScAddress(4, 0, 0))).toBe(4);
+      expect(document.GetFormulaCell(new ScAddress(5, 0, 0))).toBeDefined();
       expect(
         importer.ExtractFormulaNamespaceGrammar("unknown:=1", new FastAttributeList([])),
       ).toEqual({
