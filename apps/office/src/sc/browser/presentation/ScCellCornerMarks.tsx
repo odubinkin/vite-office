@@ -1,4 +1,8 @@
 /** @fileoverview DOM corner indicators for Calc comments and formulas. */
+import { ScAutoFilterButton, type ScAutoFilterButtonProps } from "./ScAutoFilterButton";
+import { ScMergeFlagAttr } from "../../inc/attrib";
+import { ATTR_MERGE_FLAG } from "../../inc/scitems";
+import type { ScPatternAttr } from "../../source/core/data/patattr";
 import { COL_LIGHTBLUE } from "../../../tools/inc/color";
 import { browserColor } from "../../../vcl/browser/color";
 
@@ -46,5 +50,33 @@ export function ScFormulaMark({ rtl }: { rtl: boolean }): React.JSX.Element {
         }}
       />
     </span>
+  );
+}
+
+/** Native corner decorations for one visible cell. */
+export interface ScCellCornerMarksProps extends Omit<ScAutoFilterButtonProps, "workflow"> {
+  readonly workflow?: ScAutoFilterButtonProps["workflow"] | undefined;
+  readonly pattern: ScPatternAttr;
+  readonly note: boolean;
+  readonly formula: boolean;
+}
+
+/** Paints the cell's header button and independent native corner markers. @param props - Rendering and worksheet state. @returns Visible corner controls. */
+export function ScCellCornerMarks({
+  note,
+  formula,
+  workflow,
+  pattern,
+  ...filter
+}: ScCellCornerMarksProps): React.JSX.Element | null {
+  const flags = workflow && pattern.GetItem(ATTR_MERGE_FLAG);
+  const autoFilter = flags instanceof ScMergeFlagAttr && flags.HasAutoFilter();
+  if (!autoFilter && !note && !formula) return null;
+  return (
+    <>
+      {workflow && autoFilter && <ScAutoFilterButton {...filter} workflow={workflow} />}
+      {note && <ScNoteMark rtl={filter.rtl} />}
+      {formula && <ScFormulaMark rtl={filter.rtl} />}
+    </>
   );
 }

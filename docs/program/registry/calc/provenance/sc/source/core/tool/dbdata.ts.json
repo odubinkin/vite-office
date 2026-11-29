@@ -9,7 +9,9 @@
     "localSymbols": [
       "ScDBData",
       "ScDBCollection",
-      "NamedDBs"
+      "NamedDBs",
+      "GetDBAtCursor",
+      "GetDBNearCursor"
     ],
     "upstreamSymbols": [
       "ScDBData::ScDBData",
@@ -17,12 +19,16 @@
       "ScDBCollection::AnonDBs::insert",
       "ScDBData::GetQueryParam",
       "ScDBData::MoveTo",
-      "ScDBCollection::ScDBCollection"
+      "ScDBCollection::ScDBCollection",
+      "ScDBData::SetArea",
+      "ScDBCollection::GetDBAtCursor",
+      "ScDBCollection::GetDBNearCursor"
     ],
     "preservedResponsibilities": [
       "Owns the database area, native flags and query, preserving separate named and anonymous storage and the name index counter.",
       "Owns the native sort and subtotal descriptors using the existing range coordinates and exact area lookup precedence.",
-      "Clones represented database and query/sort/subtotal descriptors, retains original allocator state and adjusts absolute fields when the named range moves."
+      "Clones represented database and query/sort/subtotal descriptors, retains original allocator state and adjusts absolute fields when the named range moves.",
+      "Resolves exact, contained and neighboring database ranges and sets bounds on the original database descriptor owner."
     ],
     "omittedResponsibilities": [
       "Reference updates, table column listeners, database source refresh and database formula evaluation remain unported."
@@ -52,6 +58,18 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-database-range.test.tsx",
           "marker": "defines two independent database names and resumes the native tdf119954 formulas"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/dbdata.ts",
+          "marker": "GetDBAtCursor"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/dbdata.ts",
+          "marker": "GetDBNearCursor"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "uses a named database range and honors the sheet protection AutoFilter permission"
         }
       ],
       "upstream": [
@@ -82,6 +100,18 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/tool/dbdata.cxx",
           "marker": "ScDBCollection::ScDBCollection"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/dbdata.cxx",
+          "marker": "ScDBData::SetArea"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/dbdata.cxx",
+          "marker": "ScDBCollection::GetDBAtCursor"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/dbdata.cxx",
+          "marker": "ScDBCollection::GetDBNearCursor"
         }
       ]
     }

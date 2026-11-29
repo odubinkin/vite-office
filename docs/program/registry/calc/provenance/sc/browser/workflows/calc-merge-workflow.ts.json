@@ -7,7 +7,8 @@
     "status": "local-only",
     "rationale": "Routes merge command queries and results through the native cell shell and rejects stale modal results.",
     "responsibilities": [
-      "Routes merge command queries and results through the native cell shell and rejects stale modal results."
+      "Routes merge command queries and results through the native cell shell and rejects stale modal results.",
+      "Keeps the existing merge dispatch slots with their browser workflow owner while adding filter slot registration to the sheet frame."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -22,6 +23,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-merge-cells.test.tsx",
           "marker": "@fileoverview"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-merge-workflow.ts",
+          "marker": "createCalcMergeSlots"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "draws native header buttons and filters several columns with undo and ODS persistence"
         }
       ]
     }

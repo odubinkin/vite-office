@@ -1,0 +1,40 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/cctrl/checklistmenu.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/cctrl/checklistmenu.ts",
+          "marker": "GetFilterEntries"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "draws native header buttons and filters several columns with undo and ODS persistence"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/cctrl/checklistmenu.cxx",
+          "marker": "ScCheckListMenuControl::UpdateVisibleMembers"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sc/source/ui/cctrl/checklistmenu.cxx",
+    "upstreamSymbols": [
+      "ScCheckListMenuControl::UpdateVisibleMembers"
+    ],
+    "localSymbols": [
+      "GetFilterEntries"
+    ],
+    "preservedResponsibilities": [
+      "Builds and sorts original filter members, present choices and entries hidden by conditions from another field."
+    ],
+    "omittedResponsibilities": [
+      "Limited to in-place AutoFilter and represented checklist query values."
+    ]
+  }
+}

@@ -8,16 +8,20 @@
     "upstreamPath": "sc/source/core/data/queryevaluator.cxx",
     "localSymbols": [
       "ScQueryEvaluator",
-      "evaluate"
+      "evaluate",
+      "ValidQuery",
+      "GetFilterValue"
     ],
     "upstreamSymbols": [
       "ScQueryEvaluator",
       "compareByValue",
-      "compareByString"
+      "compareByString",
+      "ScQueryEvaluator::ValidQuery"
     ],
     "preservedResponsibilities": [
       "Evaluates numeric equality with RTL approximation, compares the original cell input string for exact queries, and applies the configured case-insensitive collator for the ordered string criterion. It preserves numeric and text domains during ordered lookup.",
-      "Applies prepared conditional aggregate relational and blank-cell criteria over real worksheet values, preserving the existing direct lookup path."
+      "Applies prepared conditional aggregate relational and blank-cell criteria over real worksheet values, preserving the existing direct lookup path.",
+      "Evaluates worksheet comparison criteria in addition to the existing lookup relations and combines native AND and OR groups."
     ],
     "omittedResponsibilities": [
       "Advanced filter formats, date criteria, multi-entry operators and format-as-shown rounding remain pending."
@@ -31,12 +35,28 @@
         {
           "path": "apps/office/src/sc/source/core/data/queryiter.lookup.test.ts",
           "marker": "LibreOffice testFuncVLOOKUP"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/queryevaluator.ts",
+          "marker": "ValidQuery"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/queryevaluator.ts",
+          "marker": "GetFilterValue"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "draws native header buttons and filters several columns with undo and ODS persistence"
         }
       ],
       "upstream": [
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/queryevaluator.cxx",
           "marker": "compareByValue"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/queryevaluator.cxx",
+          "marker": "ScQueryEvaluator::ValidQuery"
         }
       ]
     }

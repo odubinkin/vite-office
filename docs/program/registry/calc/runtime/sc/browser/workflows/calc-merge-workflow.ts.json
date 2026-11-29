@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "cell-merge",
     "capabilityIds": [
-      "CAP-1e59a9cf-0fe6-4a96-acde-b800951b36b6"
+      "CAP-1e59a9cf-0fe6-4a96-acde-b800951b36b6",
+      "CAP-9771b324-e4ec-4662-a937-6951667be7e4"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -17,12 +18,14 @@
       "divergenceClass": "B",
       "evidence": [
         "apps/office/src/sc/browser/workflows/calc-merge-workflow.ts",
-        "apps/office/src/sc/browser/presentation/calc-merge-cells.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-merge-cells.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx"
       ],
       "justification": "Routes merge command queries and results through the native cell shell and rejects stale modal results. The existing browser Sfx modal lifecycle replaces desktop widget hosting.",
       "knownViolations": [],
       "localSymbols": [
-        "CalcMergeWorkflow"
+        "CalcMergeWorkflow",
+        "createCalcMergeSlots"
       ],
       "sourceResponsibility": "browser-owned",
       "upstreamFile": null,

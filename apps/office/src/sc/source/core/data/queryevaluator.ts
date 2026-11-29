@@ -1,15 +1,50 @@
-/** @fileoverview Native one-entry lookup queries over referenced Calc cells. */
+/** @fileoverview Native Calc query evaluation for worksheet filtering and referenced-cell lookups. */
 import { FormulaError } from "../../../../formula/inc/errorcodes";
 import { text } from "../../../../i18nlangtag/source/isolang/isolang.tables";
 import { approxEqual } from "../../../../sal/inc/rtl/math";
-import type { ScAddress } from "../../../inc/address";
+import { ScAddress } from "../../../inc/address";
 import type { ScRefCellValue } from "../../../inc/cellvalue";
 import type { ScDocument } from "../../../inc/document";
-import { ScGlobal } from "../../../inc/global";
+import { ScGlobal, ScQueryConnect, ScQueryOp } from "../../../inc/global";
 import { ScCellFormat } from "../tool/cellform";
 import { GetCollator, type ScQueryEntry } from "../tool/queryentry";
-import type { ExcelQueryEntry } from "../tool/queryparam";
+import type {
+  ExcelQueryEntry,
+  ScDBQueryItem,
+  ScQueryParam,
+  ScQueryParamEntry,
+} from "../tool/queryparam";
 import { OpCode } from "../../../../formula/inc/opcode";
+
+/** Value and original output text used by the native filter list. */
+export interface ScFilterValue {
+  readonly text: string;
+  readonly value?: number;
+  readonly empty: boolean;
+}
+
+/** Reads a native cell's filter comparison value and displayed list text. @param doc - Workbook. @param at - Cell address. @returns Numeric or textual filter value. */
+export function GetFilterValue(doc: ScDocument, at: ScAddress): ScFilterValue {
+  const cell = doc.GetRefCellValue(at);
+  if (cell.isEmpty()) return { text: "", empty: true };
+  const formula = cell.getFormula();
+  const error = formula?.GetErrCode() ?? FormulaError.NONE;
+  const output = error
+    ? ScGlobal.GetErrorString(error)
+    : ScCellFormat.GetOutputString(doc, at, cell);
+  try {
+    const display = text(output);
+    if (!error && cell.hasNumeric())
+      return {
+        text: display,
+        value: formula ? formula.GetValue() : cell.getDouble(),
+        empty: false,
+      };
+    return { text: display, empty: cell.hasEmptyValue() };
+  } finally {
+    output.dispose();
+  }
+}
 
 /** Original numeric/text comparisons for equality and less-or-equal lookup queries. */
 export class ScQueryEvaluator {
@@ -79,5 +114,93 @@ export class ScQueryEvaluator {
       default:
         return order >= 0;
     }
+  }
+
+  /** Evaluates one native field criterion against the actual cell. @param cell - Candidate cell. @param entry - Native comparison. @param caseSensitive - Whether case participates. @returns Query match. */
+  static ValidQueryValue(
+    cell: ScFilterValue,
+    entry: ScQueryParamEntry,
+    caseSensitive: boolean,
+  ): boolean {
+    if (entry.empty !== undefined) return cell.empty === entry.empty;
+    const op = entry.eOp;
+    return entry.items.some(
+      /** Compares one alternative from the native value list. @param item - Accepted value. @returns Whether matched. */ (
+        item,
+      ) => ScQueryEvaluator.MatchQueryItem(cell, item, op, caseSensitive),
+    );
+  }
+
+  /** Performs a native scalar comparison for normal in-place filtering. @param cell - Candidate. @param item - Native query operand. @param op - Comparison operation. @param caseSensitive - Native case option. @returns Match. */
+  private static MatchQueryItem(
+    cell: ScFilterValue,
+    item: ScDBQueryItem,
+    op: ScQueryOp,
+    caseSensitive: boolean,
+  ): boolean {
+    let order: number;
+    if (item.type === "number") {
+      if (cell.value === undefined) return op === ScQueryOp.SC_NOT_EQUAL;
+      order = approxEqual(cell.value, item.value) ? 0 : cell.value < item.value ? -1 : 1;
+    } else if (item.type === "string") {
+      const lhs = caseSensitive ? cell.text : cell.text.toLocaleUpperCase();
+      const rhs = caseSensitive ? item.value : item.value.toLocaleUpperCase();
+      switch (op) {
+        case ScQueryOp.SC_CONTAINS:
+          return lhs.includes(rhs);
+        case ScQueryOp.SC_DOES_NOT_CONTAIN:
+          return !lhs.includes(rhs);
+        case ScQueryOp.SC_BEGINS_WITH:
+          return lhs.startsWith(rhs);
+        case ScQueryOp.SC_DOES_NOT_BEGIN_WITH:
+          return !lhs.startsWith(rhs);
+        case ScQueryOp.SC_ENDS_WITH:
+          return lhs.endsWith(rhs);
+        case ScQueryOp.SC_DOES_NOT_END_WITH:
+          return !lhs.endsWith(rhs);
+        default:
+          order = GetCollator(!caseSensitive).compare(cell.text, item.value);
+      }
+    } else return false;
+    switch (op) {
+      case ScQueryOp.SC_EQUAL:
+        return order === 0;
+      case ScQueryOp.SC_NOT_EQUAL:
+        return order !== 0;
+      case ScQueryOp.SC_LESS:
+        return order < 0;
+      case ScQueryOp.SC_GREATER:
+        return order > 0;
+      case ScQueryOp.SC_LESS_EQUAL:
+        return order <= 0;
+      case ScQueryOp.SC_GREATER_EQUAL:
+        return order >= 0;
+      default:
+        return false;
+    }
+  }
+
+  /** Combines AND groups separated by OR in the original row query order. @param doc - Workbook. @param query - Source descriptor. @param row - Candidate worksheet row. @param ignoredField - Column whose filter is omitted from popup availability. @returns Whether the row passes. */
+  static ValidQuery(
+    doc: ScDocument,
+    query: ScQueryParam,
+    row: number,
+    ignoredField?: number,
+  ): boolean {
+    let group: boolean | undefined;
+    for (const entry of query.entries) {
+      if (entry.nField === ignoredField) continue;
+      if (group !== undefined && entry.eConnect === ScQueryConnect.SC_OR) {
+        if (group) return true;
+        group = undefined;
+      }
+      if (group === false) continue;
+      group = ScQueryEvaluator.ValidQueryValue(
+        GetFilterValue(doc, new ScAddress(entry.nField, row, query.nTab)),
+        entry,
+        query.bCaseSens,
+      );
+    }
+    return group ?? true;
   }
 }

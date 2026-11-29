@@ -1,0 +1,205 @@
+/** @fileoverview Browser projection of the native AutoFilter slots, popup and header question. */
+import { normalizeCommandShortcut } from "../../../framework/browser/accelerators/keymapping";
+import { SfxDialogController } from "../../../sfx2/source/dialog/basedlgs";
+import type { SfxSlotDefinition } from "../../../sfx2/source/control/msg";
+import { ScAddress } from "../../inc/address";
+import { ScInputMode } from "../../inc/global";
+import { CanQuery } from "../../source/core/data/table3.query";
+import { GetFilterEntries, type ScCheckListMember } from "../../source/ui/cctrl/checklistmenu";
+import {
+  ApplyFilterQuery,
+  CanUseAutoFilter,
+  ExecuteAutoFilter,
+  FilterEntry,
+  GetAutoFilterRange,
+  GetAutoFilterState,
+  HasAutoFilterButton,
+  ToggleAutoFilter,
+  type ScAutoFilterCommand,
+} from "../../source/ui/view/dbfunc.autofilter";
+import { getCalcCommandResource } from "../../uiconfig/scalc/menubar/menubar";
+import type { CalcViewController } from "../controller/calc-view-controller";
+
+/** Active header and native checklist state for the browser anchored popup. */
+export interface CalcAutoFilterPopupRequest {
+  readonly position: ScAddress;
+  readonly entries: readonly ScCheckListMember[];
+  readonly hasCriterion: boolean;
+}
+
+/** Native checklist response and context commands. */
+export type CalcAutoFilterResult =
+  | { readonly kind: "values"; readonly selected: ReadonlySet<string> }
+  | { readonly kind: "clear" }
+  | { readonly kind: "empty" | "nonempty" };
+
+/** Owns browser modal and native AutoFilter operations for a view session. */
+export class CalcAutoFilterWorkflow {
+  readonly dialogs = new SfxDialogController<"header", boolean>();
+  readonly popups = new SfxDialogController<CalcAutoFilterPopupRequest, CalcAutoFilterResult>();
+  private closed = false;
+
+  /** Borrows the native view and sheet modal guard. @param controller - Active Calc view. @param canOpen - Shared modal admission. @returns AutoFilter workflow. */
+  constructor(
+    private readonly controller: CalcViewController,
+    private readonly canOpen: () => boolean,
+  ) {}
+
+  /** Queries one original AutoFilter command. @param command - Native action. @returns Slot state. */
+  GetState(command: ScAutoFilterCommand): { enabled: boolean; checked?: boolean } {
+    return this.CanUseCells()
+      ? GetAutoFilterState(this.controller.GetViewShell(), command)
+      : { enabled: false };
+  }
+
+  /** Runs a native command, applying header choice only to its originating view. @param command - Original slot action. @returns Whether the operation ran. */
+  async Execute(command: ScAutoFilterCommand): Promise<boolean> {
+    if (!this.GetState(command).enabled) return false;
+    const popup = this.popups.GetSnapshot();
+    if (popup) this.popups.Cancel(popup.id);
+    const { controller } = this;
+    const view = controller.GetViewShell();
+    const shell = controller.shell;
+    if (command !== "toggle") {
+      const changed = ExecuteAutoFilter(view, shell, command);
+      if (changed) controller.SyncSheetView();
+      return changed;
+    }
+
+    const range = GetAutoFilterRange(view);
+    if (!range) return false;
+    const doc = shell.GetDocument();
+    const { aStart, aEnd } = range.area;
+    let header = range.header;
+    if (
+      !range.buttons &&
+      !header &&
+      !doc.IsBlockEmpty(aStart.Col(), aStart.Row(), aEnd.Col(), aEnd.Row(), aStart.Tab())
+    ) {
+      const revision = controller.GetCommandStateRevision();
+      const reply = await this.dialogs.Request("header");
+      if (
+        this.closed ||
+        controller.GetCommandStateRevision() !== revision ||
+        doc !== shell.GetDocument() ||
+        view !== controller.GetViewShell()
+      )
+        return false;
+      header = reply.kind === "accepted" && reply.result;
+    }
+    const changed = ToggleAutoFilter(shell, range, header);
+    if (changed) controller.SyncSheetView();
+    return changed;
+  }
+
+  /** Opens the source column checklist and applies its accepted criteria. @param position - Filter header position. @returns Whether filtering was applied. */
+  async OpenPopup(position: ScAddress): Promise<boolean> {
+    const { controller } = this;
+    const doc = controller.shell.GetDocument();
+    if (
+      !this.CanUseCells() ||
+      !CanUseAutoFilter(doc, position.Tab()) ||
+      !HasAutoFilterButton(doc, position)
+    )
+      return false;
+    const database = doc.GetDBCollection().GetDBAtCursor(position);
+    if (!database) return false;
+    const query = database.GetQueryParam();
+    if (!CanQuery(query)) return false;
+    const active = this.popups.GetSnapshot();
+    if (active) this.popups.Cancel(active.id);
+    const column = position.Col();
+    const entries = GetFilterEntries(doc, query, column);
+    const hasCriterion = query.entries.some(
+      /** Queries current field criteria. @param entry - Database criterion. @returns Match. */ (
+        entry,
+      ) => entry.nField === column,
+    );
+    const response = await this.popups.Request({ position, entries, hasCriterion });
+    if (
+      response.kind !== "accepted" ||
+      this.closed ||
+      controller.shell.GetDocument() !== doc ||
+      controller.viewData.GetTabNumber() !== position.Tab() ||
+      doc.GetDBCollection().GetDBAtCursor(position) !== database
+    )
+      return false;
+    const { result } = response;
+    let entry;
+    if (result.kind === "empty" || result.kind === "nonempty")
+      entry = FilterEntry(column, [], result.kind === "empty");
+    if (result.kind === "values") {
+      const selected = entries.filter(
+        /** Chooses checked list members. @param member - Native list value. @returns Whether selected. */ (
+          member,
+        ) => result.selected.has(member.id),
+      );
+      if (selected.length < entries.length) {
+        entry = FilterEntry(
+          column,
+          selected.map(
+            /** Restores native numeric or text filter items. @param member - Checked value. @returns Query item. */ (
+              member,
+            ) =>
+              member.value.value === undefined
+                ? { type: "string", value: member.value.text }
+                : { type: "number", value: member.value.value, lexical: member.value.text },
+          ),
+        );
+      } else if (!hasCriterion) return false;
+    }
+    const changed = ApplyFilterQuery(controller.shell, database, column, entry);
+    if (changed) controller.SyncSheetView();
+    return changed;
+  }
+
+  /** Checks input and the shared dialog before dispatching a worksheet operation. @returns Whether requested input is available. */
+  private CanUseCells(): boolean {
+    return !this.closed && this.canOpen() && this.controller.mode === ScInputMode.SC_INPUT_NONE;
+  }
+
+  /** Releases the view's popup and question on session close. @returns Nothing. */
+  Close(): void {
+    this.closed = true;
+    const popup = this.popups.GetSnapshot();
+    if (popup) this.popups.Cancel(popup.id);
+    const dialog = this.dialogs.GetSnapshot();
+    if (dialog) this.dialogs.Cancel(dialog.id);
+  }
+}
+
+/** Widget adapter's native AutoFilter command target. */
+type Target = { readonly autoFilter: CalcAutoFilterWorkflow };
+
+/** Original AutoFilter command identities in the Calc cell shell. @returns Sfx definitions. */
+export function createCalcAutoFilterSlots(): SfxSlotDefinition<Target>[] {
+  const slots = [
+    [".uno:DataFilterAutoFilter", 26333, "toggle"],
+    [".uno:DataFilterHideAutoFilter", 26349, "hide"],
+    [".uno:DataFilterRemoveFilter", 26334, "remove"],
+    [".uno:ClearAutoFilter", 26689, "clear"],
+  ] as const;
+  return slots.map(
+    /** Binds a pinned slot and original menu shortcuts. @param slot - Slot definition. @returns Native command binding. */ ([
+      commandUrl,
+      slotId,
+      action,
+    ]) => {
+      const resource = getCalcCommandResource(commandUrl);
+      return {
+        commandUrl,
+        slotId,
+        label: resource.label,
+        shortcuts: resource.shortcuts.map(normalizeCommandShortcut),
+        getState:
+          /** Reads original command admission. @param target - Active Calc shell. @returns Native state. */ (
+            target,
+          ) => target.autoFilter.GetState(action),
+        execute:
+          /** Executes the selected AutoFilter action. @param target - Active Calc shell. @returns Completion. */ (
+            target,
+          ) => target.autoFilter.Execute(action),
+      };
+    },
+  );
+}

@@ -6,6 +6,7 @@ import { SfxListUndoAction } from "../../../svl/source/undo/undo";
 import { PositionText } from "./calc-name-box";
 import { ScUndoModifyStyle } from "../../source/ui/undo/undostyl";
 import { UndoFormulaToValue } from "../../source/ui/undo/undoconvert";
+import { ScUndoAutoFilter, ScUndoQuery } from "../../source/ui/undo/undodat.filter";
 import { ScUndoDBData, ScUndoOutline } from "../../source/ui/undo/undodat";
 import {
   ScUndoShowHideTab,
@@ -62,6 +63,8 @@ export function History(this: CalcViewController, redo: boolean): boolean {
     cursorAction instanceof ScUndoAddRangeData ||
     cursorAction instanceof ScUndoAllRangeNames ||
     cursorAction instanceof ScUndoDBData ||
+    cursorAction instanceof ScUndoAutoFilter ||
+    cursorAction instanceof ScUndoQuery ||
     cursorAction instanceof ScUndoOutline ||
     cursorAction instanceof UndoFormulaToValue
   ) {

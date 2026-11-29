@@ -1,6 +1,7 @@
 /** @fileoverview Native Define Database Range child dialog state. */
 import { unicode } from "../../../../i18nlangtag/source/isolang/isolang.tables";
 import { ScAddress, ScRange, ScRefFlags } from "../../../inc/address";
+import { STR_DB_LOCAL_NONAME } from "../../../inc/globalnames";
 import type { ScDocument } from "../../../inc/document";
 import { ScDBData, type ScDBCollection } from "../../core/tool/dbdata";
 import { ScRangeData } from "../../core/tool/rangenam";
@@ -114,10 +115,7 @@ export class ScDbNameDlg {
   Add(): "name" | "assignment" | undefined {
     const name = this.name.replace(/^ +| +$/g, "");
     if (!name || !this.assignment) return;
-    if (
-      ScRangeData.IsNameValid(name, this.document) !== "valid" ||
-      name === "__Anonymous_Sheet_DB__"
-    )
+    if (ScRangeData.IsNameValid(name, this.document) !== "valid" || name === STR_DB_LOCAL_NONAME)
       return "name";
     const range = new ScRange();
     const value = unicode(this.assignment);

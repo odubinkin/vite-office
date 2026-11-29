@@ -11,7 +11,8 @@
       "TaskQMVA57 connects native 200-twip indentation,width caps,alignment coercion,filtered working marks and ScUndoIndent to the existing shared Writer toolbar. Actual row-height/manual flags and independent hidden/filtered segments drive native height/hide/show requests,geometry documents,keyboard skipping,compressed grid projection and ODS. The common ScMetricInputDlg accepts original dialog/current/default/unit/digits/range inputs for both axes. Shared XMLMeasurePropHdl preserves original signed scalar saturation,Any assignment and typed extraction;Calc indentation uses original signed16 HMM and UInt16 twip boundaries. Default-view unprotected/unmerged scalar cells only;optimal/device sizing,global undo enablement,UNO service/argument transform graphs,protection,drawing,outline,alternate views and complete native parity remain unverified. Existing primary save/open/no-recovery policies remain. Only related module tests run between all-app checkpoint40 and planned checkpoint50.",
       "Shares active validity requests with the existing sheet workflow lifecycle.",
       "Shares modal admission and disposal with the existing Calc sheet workflow after registering the native deletion slots.",
-      "Registers both database commands and shares sheet commitment, reference dialog admission and view shutdown with existing commands."
+      "Registers both database commands and shares sheet commitment, reference dialog admission and view shutdown with existing commands.",
+      "Registers native AutoFilter slot commands with the browser Calc sheet workflow and coordinates dialog admission."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -38,6 +39,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-database-range.test.tsx",
           "marker": "selects the original range in another sheet from the modal or named DbName request"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "keeps the native non-Yes header outcome on an all-text range"
         }
       ]
     }

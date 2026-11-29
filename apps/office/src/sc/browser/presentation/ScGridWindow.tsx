@@ -52,7 +52,7 @@ import { FontLineStyle } from "../../../tools/inc/fontenum";
 import { SvxFrameDirection as D } from "../../../editeng/inc/frmdir";
 import type { SvxFrameDirectionItem } from "../../../editeng/source/items/frmitems.direction";
 import { ATTR_BORDER, ATTR_PROTECTION, ATTR_WRITINGDIR } from "../../inc/scitems";
-import { ScFormulaMark, ScNoteMark } from "./ScCellCornerMarks";
+import { ScCellCornerMarks, type ScCellCornerMarksProps } from "./ScCellCornerMarks";
 import type { ScNoteEditor } from "../../source/ui/view/viewfun6";
 import { readFormulaHint, useScNoteOverlay } from "./ScNoteOverlay";
 import { ScDetectiveArrows } from "./ScDetectiveArrows";
@@ -75,6 +75,7 @@ export interface CalcCellPresentation {
 }
 /** Controller contracts corresponding to native grid painting and input routing. */
 export interface ScGridWindowProps {
+  readonly autoFilter?: ScCellCornerMarksProps["workflow"];
   readonly showNoteAuthor?: boolean;
   readonly noteEditor?: ScNoteEditor;
   readonly referenceMode?: boolean;
@@ -573,9 +574,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                       return null;
                     const cell = props.getCell(position);
                     const note = document.GetNote(position);
-                    const pattern = merge
-                      ? (document.GetPattern(position) as ScPatternAttr)
-                      : visiblePattern;
+                    const pattern = (merge && document.GetPattern(position)) || visiblePattern;
                     const conditionalInfo = handleConditionalFormat(document, position);
                     const conditional = conditionalInfo?.pConditionSet;
                     const dataBar = conditionalInfo?.pDataBar;
@@ -774,12 +773,14 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                         {dataBar && <ScCellDataBar info={dataBar} width={width} height={height} />}
                         {iconSet && <ScCellIconSet info={iconSet} />}
                         <ScCellDiagonalBorders pattern={pattern} width={width} height={height} />
-                        {showNoteMarks && note && firstCol === col && firstRow === r && (
-                          <ScNoteMark rtl={sheetRtl} />
-                        )}
-                        {formulaHint && !document.ColHidden(firstCol, tab) && (
-                          <ScFormulaMark rtl={sheetRtl} />
-                        )}
+                        <ScCellCornerMarks
+                          workflow={props.autoFilter}
+                          pattern={pattern}
+                          position={position}
+                          rtl={sheetRtl}
+                          note={showNoteMarks && !!note && firstCol === col && firstRow === r}
+                          formula={Boolean(formulaHint && !document.ColHidden(firstCol, tab))}
+                        />
                         {props.referenceRange?.Contains(position) && (
                           <div
                             aria-hidden="true"

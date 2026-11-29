@@ -13,6 +13,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-database-range.test.tsx",
           "marker": "picks a range in the modeless dialog and rejects invalid input without committing"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "uses a named database range and honors the sheet protection AutoFilter permission"
         }
       ],
       "upstream": [
@@ -41,7 +45,8 @@
       "ScDbNameDlg"
     ],
     "preservedResponsibilities": [
-      "Holds an independent dialog collection, explicit Add, Modify and Remove actions, and pinned reference and option state."
+      "Holds an independent dialog collection, explicit Add, Modify and Remove actions, and pinned reference and option state.",
+      "Uses the existing native reserved anonymous database name while validating the named database draft."
     ],
     "omittedResponsibilities": [
       "Limited to represented named database definitions and their associated workbook descriptors."

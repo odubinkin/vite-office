@@ -8762,3 +8762,20 @@ empty individual range names, so it skips the branch that can reinstall the
 header buttons. Calc preserves this behavior.
 [Database dialog commit](../../vendor/libreoffice-reference/sc/source/ui/docshell/dbdocfun.cxx)
 [Database undo](../../vendor/libreoffice-reference/sc/source/ui/undo/undodat.cxx)
+
+## CALC-912: AutoFilter can infer a retained header using the wrong axis
+
+When replacing an anonymous database range, the pinned document shell's
+header-preservation branch compares the new range's columns with the old
+range's rows. This can retain or lose a header flag for unrelated rectangle
+coordinates. Calc preserves the native comparisons.
+[Database range discovery](../../vendor/libreoffice-reference/sc/source/ui/docshell/docsh5.cxx)
+
+## CALC-913: Declining the header still creates AutoFilter buttons
+
+The pinned AutoFilter header question invokes ApplyAutoFilter after both
+answers. A non-Yes response leaves the range without a header, even though
+the buttons are installed in the first row. The checked command state
+requires a header. Calc preserves these outcomes.
+[AutoFilter toggle](../../vendor/libreoffice-reference/sc/source/ui/view/dbfunc.cxx)
+[AutoFilter command state](../../vendor/libreoffice-reference/sc/source/core/data/documen3.cxx)

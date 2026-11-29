@@ -8,7 +8,8 @@
     "rationale": "Projects native Undo and Redo into the active browser sheet, cursor and mark state after the document action runs.",
     "responsibilities": [
       "Projects native Undo and Redo into the active browser sheet, cursor and mark state after the document action runs.",
-      "Refreshes the Calc view after native database undo without restoring a synthetic cell position for the document-level action."
+      "Refreshes the Calc view after native database undo without restoring a synthetic cell position for the document-level action.",
+      "Refreshes the browser worksheet view for native AutoFilter and query history without moving the cursor."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -27,6 +28,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-database-range.test.tsx",
           "marker": "edits and removes the database draft transactionally and rebinds formula listeners"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "hides buttons independently of filter criteria and preserves distinct clear commands"
         }
       ]
     }

@@ -1,0 +1,55 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/undo/undodat.filter.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undodat.filter.ts",
+          "marker": "ScUndoAutoFilter"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undodat.filter.ts",
+          "marker": "ScUndoQuery"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "hides buttons independently of filter criteria and preserves distinct clear commands"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undodat.cxx",
+          "marker": "ScUndoAutoFilter::DoChange"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undodat.cxx",
+          "marker": "ScUndoQuery::Undo"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sc/source/ui/undo/undodat.cxx",
+    "upstreamSymbols": [
+      "ScUndoAutoFilter::DoChange",
+      "ScUndoQuery::Undo"
+    ],
+    "localSymbols": [
+      "ScUndoAutoFilter",
+      "ScUndoQuery"
+    ],
+    "preservedResponsibilities": [
+      "Restores worksheet filter header flags, row visibility and query parameters with native AutoFilter and query history actions."
+    ],
+    "omittedResponsibilities": [
+      "Limited to in-place AutoFilter and represented checklist query values."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/ui/undo/undodat.filter.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Splits the original large native translation unit by responsibility so the TypeScript implementation preserves ownership and stays within independent review and source size limits."
+    }
+  }
+}

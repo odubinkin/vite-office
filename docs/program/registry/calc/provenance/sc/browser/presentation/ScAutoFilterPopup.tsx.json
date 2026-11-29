@@ -1,0 +1,29 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/presentation/ScAutoFilterPopup.tsx",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScAutoFilterPopup.tsx",
+          "marker": "ScAutoFilterPopup"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "draws native header buttons and filters several columns with undo and ODS persistence"
+        }
+      ]
+    },
+    "status": "local-only",
+    "rationale": "Projects the native value checklist in a browser portal with search, selection lock, focus and confirmation.",
+    "responsibilities": [
+      "Projects the native value checklist in a browser portal with search, selection lock, focus and confirmation."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Projects the native value checklist in a browser portal with search, selection lock, focus and confirmation."
+    }
+  }
+}

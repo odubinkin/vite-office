@@ -1,0 +1,33 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/workflows/calc-autofilter-workflow.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-autofilter-workflow.ts",
+          "marker": "CalcAutoFilterWorkflow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-autofilter-workflow.ts",
+          "marker": "createCalcAutoFilterSlots"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "hides buttons independently of filter criteria and preserves distinct clear commands"
+        }
+      ]
+    },
+    "status": "local-only",
+    "rationale": "Registers the original filter slots with the browser frame and guards deferred confirmation against document or view changes.",
+    "responsibilities": [
+      "Registers the original filter slots with the browser frame and guards deferred confirmation against document or view changes."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Registers the original filter slots with the browser frame and guards deferred confirmation against document or view changes."
+    }
+  }
+}

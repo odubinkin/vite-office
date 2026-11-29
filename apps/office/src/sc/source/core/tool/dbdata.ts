@@ -1,5 +1,5 @@
 /** @fileoverview Native named and anonymous Calc database range data and ownership. */
-import { ScRange } from "../../../inc/address";
+import { ScRange, type ScAddress } from "../../../inc/address";
 import type { ScDocument } from "../../../inc/document";
 import { GetCollator } from "./queryentry";
 import { ScQueryParam } from "./queryparam";
@@ -101,6 +101,11 @@ export class ScDBData {
         group.bActive = false;
       }
     }
+    this.SetArea(range);
+  }
+
+  /** Replaces database bounds without moving the stored query fields. @param range - New worksheet rectangle. @returns Nothing. */
+  SetArea(range: ScRange): void {
     this.area.assign(range);
     this.area.SetTab(range.aStart.Tab());
   }
@@ -364,6 +369,35 @@ export class ScDBCollection {
     if (local?.GetArea().equals(area)) return local;
     for (const entry of this.maAnonDBs) if (entry.GetArea().equals(area)) return entry;
     return null;
+  }
+
+  /** Looks up the original database range containing the cursor, in native owner order. @param cursor - Document address. @returns Borrowed range or null. */
+  GetDBAtCursor(cursor: ScAddress): ScDBData | null {
+    for (const entry of this.maNamedDBs) if (entry.GetArea().Contains(cursor)) return entry;
+    const local = this.document.GetAnonymousDBData(cursor.Tab());
+    if (local?.GetArea().Contains(cursor)) return local;
+    for (const entry of this.maAnonDBs) if (entry.GetArea().Contains(cursor)) return entry;
+    return null;
+  }
+
+  /** Finds the first adjacent named area when the cursor lies outside all named ranges. @param cursor - Anchor for database discovery. @returns Borrowed range. */
+  GetDBNearCursor(cursor: ScAddress): ScDBData | null {
+    let adjacent: ScDBData | null = null;
+    for (const entry of this.maNamedDBs) {
+      const area = entry.GetArea();
+      if (area.Contains(cursor)) return entry;
+      const { aStart, aEnd } = area;
+      if (
+        !adjacent &&
+        aStart.Tab() === cursor.Tab() &&
+        cursor.Col() + 1 >= aStart.Col() &&
+        cursor.Col() <= aEnd.Col() + 1 &&
+        cursor.Row() + 1 >= aStart.Row() &&
+        cursor.Row() <= aEnd.Row() + 1
+      )
+        adjacent = entry;
+    }
+    return adjacent ?? this.document.GetAnonymousDBData(cursor.Tab());
   }
 
   /** Borrows globally named ranges. @returns Native named container. */

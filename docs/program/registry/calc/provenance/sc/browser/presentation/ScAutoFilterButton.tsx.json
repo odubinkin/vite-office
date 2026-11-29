@@ -1,0 +1,29 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/presentation/ScAutoFilterButton.tsx",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScAutoFilterButton.tsx",
+          "marker": "ScAutoFilterButton"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "draws native header buttons and filters several columns with undo and ODS persistence"
+        }
+      ]
+    },
+    "status": "local-only",
+    "rationale": "Projects an actual Calc filter flag as a focusable header button anchored to its browser grid cell and pane.",
+    "responsibilities": [
+      "Projects an actual Calc filter flag as a focusable header button anchored to its browser grid cell and pane."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Projects an actual Calc filter flag as a focusable header button anchored to its browser grid cell and pane."
+    }
+  }
+}

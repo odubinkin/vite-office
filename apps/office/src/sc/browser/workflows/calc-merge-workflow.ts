@@ -1,4 +1,6 @@
 /** @fileoverview Adapts native Calc merge requests to the browser modal lifecycle. */
+import { calcMergeCommands } from "../../sdi/cellsh";
+import type { SfxSlotDefinition } from "../../../sfx2/source/control/msg";
 import { SfxDialogController } from "../../../sfx2/source/dialog/basedlgs";
 import type { SfxRequest } from "../../../sfx2/source/control/request";
 import { ScInputMode } from "../../inc/global";
@@ -60,4 +62,32 @@ export class CalcMergeWorkflow {
     const active = this.dialogs.GetSnapshot();
     if (active) this.dialogs.Cancel(active.id);
   }
+}
+
+/** Active Calc merge workflow on the cell shell. */
+type MergeTarget = { readonly merge: CalcMergeWorkflow };
+
+/** Supplies the original merge and split cell slots. @returns Native slot definitions. */
+export function createCalcMergeSlots(): SfxSlotDefinition<MergeTarget>[] {
+  return calcMergeCommands.map(
+    /** Binds one original slot to its workflow. @param command - Native slot. @returns Slot definition. */ ({
+      id,
+      slotId,
+      label,
+      kind,
+    }) => ({
+      commandUrl: id,
+      slotId,
+      label,
+      getState:
+        /** Reads merge availability. @param target - Active shell. @returns Command state. */ (
+          target,
+        ) => target.merge.GetState(kind),
+      execute:
+        /** Runs the merge with the original request. @param target - Active shell. @param request - Dispatcher request. @returns Completion. */ (
+          target,
+          request,
+        ) => target.merge.Execute(kind, request),
+    }),
+  );
 }

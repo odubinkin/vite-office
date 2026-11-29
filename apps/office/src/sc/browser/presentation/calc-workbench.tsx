@@ -13,9 +13,8 @@ import {
   useMemo,
   useRef,
   useSyncExternalStore,
-  type KeyboardEvent,
-  type SyntheticEvent,
 } from "react";
+import type { KeyboardEvent, SyntheticEvent } from "react";
 import { officeCommandIcons } from "../../../framework/browser/presentation/office-command-icons";
 import { CalcViewController } from "../controller/calc-view-controller";
 import { ViewOption } from "../../inc/viewopti";
@@ -128,6 +127,7 @@ export function CalcWorkbench({
     [],
   );
   const modal =
+    useCalcDialog(sheetWorkflows.autoFilter.dialogs) !== undefined ||
     dialog !== undefined ||
     sheetDialog !== undefined ||
     widthDialog !== undefined ||
@@ -686,6 +686,7 @@ export function CalcWorkbench({
         </div>
         <CalcSheetDock commandSource={source} controller={controller} focusDocument={focusGrid}>
           <ScGridWindow
+            autoFilter={sheetWorkflows.autoFilter}
             noteEditor={controller.GetViewShell().noteEditor}
             showNoteAuthor={controller.scModule.GetViewOptions().GetOption(ViewOption.NOTEAUTHOR)}
             onOutline={

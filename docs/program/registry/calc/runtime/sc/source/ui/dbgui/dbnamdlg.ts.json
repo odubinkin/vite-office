@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "database-ranges",
     "capabilityIds": [
-      "CAP-5912e34e-3c31-4e59-97ac-8be9d7cf0d56"
+      "CAP-5912e34e-3c31-4e59-97ac-8be9d7cf0d56",
+      "CAP-9771b324-e4ec-4662-a937-6951667be7e4"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -17,7 +18,8 @@
       "divergenceClass": "B",
       "evidence": [
         "apps/office/src/sc/source/ui/dbgui/dbnamdlg.ts",
-        "apps/office/src/sc/browser/presentation/calc-database-range.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-database-range.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx"
       ],
       "justification": "Holds an independent dialog collection, explicit Add, Modify and Remove actions, and pinned reference and option state.",
       "knownViolations": [],

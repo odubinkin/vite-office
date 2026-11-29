@@ -1,0 +1,34 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/cctrl/checklistmenu.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "autofilter",
+    "capabilityIds": [
+      "CAP-9771b324-e4ec-4662-a937-6951667be7e4"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/cctrl/checklistmenu.ts",
+        "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx"
+      ],
+      "justification": "Builds and sorts original filter members, present choices and entries hidden by conditions from another field.",
+      "knownViolations": [],
+      "localSymbols": [
+        "GetFilterEntries"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/ui/cctrl/checklistmenu.cxx",
+      "upstreamSymbols": [
+        "ScCheckListMenuControl::UpdateVisibleMembers"
+      ]
+    }
+  }
+}

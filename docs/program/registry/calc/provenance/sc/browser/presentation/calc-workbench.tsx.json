@@ -38,7 +38,8 @@
       "Routes the grid and formula line through native input completion and defers keyboard navigation until the alert resolves.",
       "Binds the audited pointer route and active frame to the shared sheet grid and context popup.",
       "Routes pinned Delete and Backspace accelerators through native dispatch and gives focus and input ownership to the active Calc modal.",
-      "Routes sheet reference picking to the database definition dialog and shared focus restoration to the selection modal."
+      "Routes sheet reference picking to the database definition dialog and shared focus restoration to the selection modal.",
+      "Shares the sheet dialog host, modal keyboard routing and worksheet grid with the AutoFilter browser workflow."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -109,6 +110,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-database-range.test.tsx",
           "marker": "picks a range in the modeless dialog and rejects invalid input without committing"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "keeps the native non-Yes header outcome on an all-text range"
         }
       ]
     }

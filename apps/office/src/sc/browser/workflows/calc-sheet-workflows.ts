@@ -1,5 +1,6 @@
 /** @fileoverview Coordinates Calc sheet commands, confirmation dialogs and document-sheet operations. */
 import { CalcCellFormatWorkflow, createCellFormatSlot } from "./calc-cell-format-workflow";
+import { CalcAutoFilterWorkflow, createCalcAutoFilterSlots } from "./calc-autofilter-workflow";
 import { CalcClipboardWorkflow } from "./calc-clipboard-workflow";
 import { CalcOptionsWorkflow } from "./calc-options-workflow";
 import {
@@ -11,7 +12,7 @@ import {
   CalcDeleteContentsWorkflow,
   createCalcDeleteContentsSlots,
 } from "./calc-delete-contents-workflow";
-import { CalcMergeWorkflow } from "./calc-merge-workflow";
+import { CalcMergeWorkflow, createCalcMergeSlots } from "./calc-merge-workflow";
 import { STD_COL_WIDTH, MAX_COL_WIDTH, MAX_ROW_HEIGHT, ScInputMode } from "../../inc/global";
 import { ScMetricInputDlg } from "../../source/ui/miscdlgs/mtrindlg";
 import { ScOptionsUtil } from "../../source/core/tool/optutil";
@@ -54,7 +55,6 @@ import {
   calcSheetCommands,
   FID_TAB_SET_TAB_BG_COLOR,
 } from "../../sdi/scalc";
-import { calcMergeCommands } from "../../sdi/cellsh";
 import { CalcPageStyleWorkflow, calcPageStyleSlots } from "./calc-page-style-workflow";
 import { CalcValidationWorkflow, createValidationSlots } from "./calc-validation-workflow";
 import { CalcConditionalWorkflows, conditionalFormatCommands } from "./calc-conditional-workflows";
@@ -108,6 +108,7 @@ export type CreateNamesResult = CreateNameFlags | Exclude<CreateNameAnswer, "can
 /** Session-owned native Go to Sheet request and asynchronous result application. */
 export class CalcSheetWorkflows {
   readonly options: CalcOptionsWorkflow;
+  readonly autoFilter: CalcAutoFilterWorkflow;
   readonly clipboard: CalcClipboardWorkflow;
   readonly databaseRanges: CalcDatabaseRangeWorkflow;
   readonly labelRanges: CalcLabelRangeWorkflow;
@@ -168,6 +169,11 @@ export class CalcSheetWorkflows {
       controller,
       /** Shares sheet dialogs. @returns Availability. */ () => !this.HasSheetDialog(),
     );
+    this.autoFilter = new CalcAutoFilterWorkflow(
+      controller,
+      /** Uses the shared sheet modal admission. @returns Whether AutoFilter can open. */ () =>
+        !this.HasSheetDialog(),
+    );
     this.clipboard = new CalcClipboardWorkflow(
       controller,
       /** Checks whether the sheet workflow currently permits opening a page style dialog. @returns Whether the dialog can open. */ () =>
@@ -196,27 +202,8 @@ export class CalcSheetWorkflows {
         createCellFormatSlot(),
         ...createValidationSlots(),
         ...createCalcDeleteContentsSlots(),
-        ...calcMergeCommands.map(
-          /** Registers one original merge or split cell command. @param entry - Merge command metadata and operation. @returns Browser slot definition. */ ({
-            id,
-            slotId,
-            label,
-            kind,
-          }) => ({
-            commandUrl: id,
-            slotId,
-            label,
-            getState:
-              /** Queries the availability of the registered cell merge operation. @param target - Active Calc slot target. @returns Merge command state. */ (
-                target: CalcSheetWorkflows,
-              ) => target.merge.GetState(kind),
-            execute:
-              /** Executes the registered cell merge operation from the slot. @param target - Active Calc slot target. @param request - Original Sfx slot request. @returns Merge completion. */ (
-                target: CalcSheetWorkflows,
-                request: SfxRequest,
-              ) => target.merge.Execute(kind, request),
-          }),
-        ),
+        ...createCalcMergeSlots(),
+        ...createCalcAutoFilterSlots(),
         {
           commandUrl: ".uno:TextToColumns",
           slotId: 26347,
@@ -741,6 +728,7 @@ export class CalcSheetWorkflows {
       this.databaseRanges.dialogs.GetSnapshot() ||
       this.labelRanges.dialogs.GetSnapshot() ||
       this.validation.dialogs.GetSnapshot() ||
+      this.autoFilter.dialogs.GetSnapshot() ||
       this.clipboard.dialogs.GetSnapshot() ||
       this.merge.dialogs.GetSnapshot() ||
       this.clearContents.dialogs.GetSnapshot() ||
@@ -964,6 +952,7 @@ export class CalcSheetWorkflows {
   /** Cancels the native async request before the session destroys its document. @returns Nothing. */
   Close(): void {
     this.options.Close();
+    this.autoFilter.Close();
     this.clipboard.Close();
     this.merge.Close();
     this.clearContents.Close();

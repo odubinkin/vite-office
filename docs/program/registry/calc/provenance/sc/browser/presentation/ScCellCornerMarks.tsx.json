@@ -7,7 +7,8 @@
     "localPath": "apps/office/src/sc/browser/presentation/ScCellCornerMarks.tsx",
     "rationale": "Paints separate native-positioned comment and formula corner indicators in CSS pixels.",
     "responsibilities": [
-      "Paints separate native-positioned comment and formula corner indicators in CSS pixels."
+      "Paints separate native-positioned comment and formula corner indicators in CSS pixels.",
+      "Renders the new filter button alongside established worksheet cell note and formula corner indicators."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -22,6 +23,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-options.test.tsx",
           "marker": "independently controls Calc comment markers"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScCellCornerMarks.tsx",
+          "marker": "ScCellCornerMarks"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "draws native header buttons and filters several columns with undo and ODS persistence"
         }
       ]
     }

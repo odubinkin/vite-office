@@ -42,7 +42,8 @@
       "Projects active-cell validation against the visible pane geometry.",
       "Projects visible validation circles through merged and ordinary cell geometry.",
       "Draws native arrows separately under each visible pane clip.",
-      "Projects the original fill pointer and executes unmodified cell presses without starting ordinary drag or inline editing."
+      "Projects the original fill pointer and executes unmodified cell presses without starting ordinary drag or inline editing.",
+      "Places AutoFilter header controls inside existing grid cells and their browser hit-testing and focus model."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -133,6 +134,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-detective-fill.test.tsx",
           "marker": "dispatches unmodified cell presses through the default precedent tool without starting a drag or edit"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "draws native header buttons and filters several columns with undo and ODS persistence"
         }
       ],
       "upstream": [

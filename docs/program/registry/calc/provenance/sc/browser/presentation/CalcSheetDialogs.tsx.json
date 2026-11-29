@@ -10,7 +10,8 @@
       "Mounts existing Calc sheet modal presenters for active Sfx dialog requests.",
       "Connects validity to the active dialog and worksheet reference owner.",
       "Routes the active clear request to the shared Calc sheet modal host and completes the corresponding native dialog controller.",
-      "Mounts the modeless Define child and Select modal at the active Calc sheet frame and reference gesture owner."
+      "Mounts the modeless Define child and Select modal at the active Calc sheet frame and reference gesture owner.",
+      "Mounts the AutoFilter header prompt in the frame that hosts original Calc sheet dialogs and filters."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -37,6 +38,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-database-range.test.tsx",
           "marker": "picks a range in the modeless dialog and rejects invalid input without committing"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
+          "marker": "keeps the native non-Yes header outcome on an all-text range"
         }
       ]
     }
