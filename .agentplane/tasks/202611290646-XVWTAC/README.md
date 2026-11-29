@@ -1,10 +1,11 @@
 ---
 id: "202611290646-XVWTAC"
 title: "Convert selected Writer tables into native floating frames"
-status: "DOING"
+result_summary: "Connected native whole-table floating frame insertion and the Frame split setting."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on:
@@ -42,11 +43,16 @@ quality_review:
     - "22 Writer cases, 3 Chromium cases, successful build and static checks."
   findings:
     - "The pinned floating-table settings regression passes through a real Chromium menu workflow and focused native history tests."
-commit: null
+commit:
+  hash: "98809d08eef1d5f2aacd2f444ac6380048b81a80"
+  message: "🧩 XVWTAC code: Move selected Writer tables into native floating frames"
 comments:
   -
     author: "CODER"
     body: "Start: continue direct-mode task in current checkout."
+  -
+    author: "CODER"
+    body: "Verified: Writer converts the complete selected table, retains its original owners across Undo/Redo, and persists the native split item. 22 Writer and 3 Chromium cases passed."
 events:
   -
     type: "status"
@@ -61,8 +67,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "22 targeted Writer cases and 3 Chromium cases passed. Production build, lint, formatting, provenance, boundary, file size, documentation, and routing checks passed."
+  -
+    type: "status"
+    at: "2026-11-29T06:55:22.309Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Writer converts the complete selected table, retains its original owners across Undo/Redo, and persists the native split item. 22 Writer and 3 Chromium cases passed."
 doc_version: 3
-doc_updated_at: "2026-11-29T06:53:56.132Z"
+doc_updated_at: "2026-11-29T06:55:22.310Z"
 doc_updated_by: "CODER"
 description: "Connect the whole-table InsertFrame branch to the shared Frame dialog. Preserve original table and cell ownership through the native node move and one undo action. Expose source-backed frame split item admission, width, and border defaults and port the upstream floating-table dialog regression."
 sections:
