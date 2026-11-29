@@ -4,7 +4,7 @@ title: "Connect Calc Define and Select Database Range dialogs"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 6
+revision: 8
 origin:
   system: "manual"
 depends_on: []
@@ -18,11 +18,28 @@ plan_approval:
   updated_by: "ORCHESTRATOR"
   note: null
 verification:
-  state: "pending"
-  updated_at: null
-  updated_by: null
-  note: null
+  state: "ok"
+  updated_at: "2026-11-29T07:38:06.032Z"
+  updated_by: "CODER"
+  note: "63 tests in 11 affected Calc files passed with one worker, followed by 8 database and compiler tests on the final files. LibreOffice tdf119954, formula listeners, named DbName selection, draft and Undo/Redo, and ODS round-trip passed. Office types and scoped static, routing, inventory and provenance checks passed. No full test run."
   attempts: 0
+quality_review:
+  state: "pass"
+  updated_at: "2026-11-29T07:38:14.963Z"
+  updated_by: "EVALUATOR"
+  note: "The original Define and Select database range slots and dialogs are connected to the named collection, compiler and history."
+  evaluated_sha: "2787c5443c99df2289f2a59d1dc78bd7f6e1c514"
+  blueprint_digest: "3a1eda4ddccc4da3e961109c848ce1f7503cd9b7dfe34b302caa64a51f1b992c"
+  evidence_refs:
+    - ".agentplane/tasks/202611290721-9MNN55/README.md"
+    - ".agentplane/tasks/202611290721-9MNN55/quality/20261129-073814963-recovery-context/quality-report.json"
+    - ".agentplane/tasks/202611290721-9MNN55/quality/20261129-073814963-recovery-context/evaluator-prompt.md"
+    - ".agentplane/tasks/202611290721-9MNN55/quality/20261129-073814963-recovery-context/evaluator-opinion.md"
+    - ".agentplane/tasks/202611290721-9MNN55/blueprint/resolved-snapshot.json"
+    - "output/calc-next/9MNN55-final-tests.log"
+    - "output/calc-next/9MNN55-repeat.log"
+  findings:
+    - "Two separately indexed names, ODS persistence, private drafts, range picking, named DbName dispatch and removal formula errors recover correctly through Undo/Redo. Existing outline and range name checks pass. Native AutoFilter history caveat CALC-911 is documented."
 commit: null
 comments:
   -
@@ -36,8 +53,14 @@ events:
     from: "TODO"
     to: "DOING"
     note: "Start: connect native named database ranges and their selection and definition dialogs."
+  -
+    type: "verify"
+    at: "2026-11-29T07:38:06.032Z"
+    author: "CODER"
+    state: "ok"
+    note: "63 tests in 11 affected Calc files passed with one worker, followed by 8 database and compiler tests on the final files. LibreOffice tdf119954, formula listeners, named DbName selection, draft and Undo/Redo, and ODS round-trip passed. Office types and scoped static, routing, inventory and provenance checks passed. No full test run."
 doc_version: 3
-doc_updated_at: "2026-11-29T07:37:40.219Z"
+doc_updated_at: "2026-11-29T07:38:06.255Z"
 doc_updated_by: "CODER"
 description: "Expose the existing Calc named database collection and formula binding through the pinned Define Database Range and Select Database Range commands. Add native dialog-local staging, modeless range selection, descriptors, index-preserving commit and database definition Undo/Redo."
 sections:
@@ -52,6 +75,36 @@ sections:
   Verify Steps: "Read pinned dbnamdlg.cxx, definedatabaserangedialog.ui, selectrange.ui, dbdocfun.cxx, undodat.cxx, cellsh2.cxx, dbfunc.cxx, preprocessing in column4.cxx and tdf119954.py. Verify both menus, defaults, range picking, draft isolation/confirmation/Cancel, case-insensitive names, re-edit and removal, formula indexes and dependency rebind, Undo/Redo, descriptor and ODS persistence, typed SelectDB and selection across sheets. Run only relevant Calc dialog, named database/formula and persistence cases with one worker. Run Office types, scoped lint/format/JSDoc, module boundaries, authored file sizes, policy routing, Calc inventory, and scoped source provenance/semantics. Do not run the full suite."
   Verification: |-
     <!-- BEGIN VERIFICATION RESULTS -->
+    ### 2026-11-29T07:38:06.032Z — VERIFY — ok
+
+    By: CODER
+
+    Note: 63 tests in 11 affected Calc files passed with one worker, followed by 8 database and compiler tests on the final files. LibreOffice tdf119954, formula listeners, named DbName selection, draft and Undo/Redo, and ODS round-trip passed. Office types and scoped static, routing, inventory and provenance checks passed. No full test run.
+    Attempts: 0
+
+    VerifyStepsRef: doc_version=3, doc_updated_at=2026-11-29T07:37:40.219Z, excerpt_hash=sha256:a981be14331cdc36f7a6919d8840611be13db683fad036ff18d51d4a6a18868f
+
+    Details:
+
+    BlueprintSnapshotRef:
+    - state: current
+    - path: /Users/odubinkin/Projects/vite-office-calc/.agentplane/tasks/202611290721-9MNN55/blueprint/resolved-snapshot.json
+    - old_digest: 3a1eda4ddccc4da3e961109c848ce1f7503cd9b7dfe34b302caa64a51f1b992c
+    - current_digest: 3a1eda4ddccc4da3e961109c848ce1f7503cd9b7dfe34b302caa64a51f1b992c
+    - route_changed: no
+    - safe_command: agentplane blueprint snapshot 202611290721-9MNN55
+
+    DecisionContextRef:
+    - operator_action: run_exact_argv
+    - can_execute_now: true
+    - safe_command: agentplane task verify-show 202611290721-9MNN55
+    - diagnostic_command: none
+    - source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+    - freshness: route=computed_local remote=remote_skipped
+    - repeat_allowed: false
+    - repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+    - risks: none
+
     <!-- END VERIFICATION RESULTS -->
   Rollback Plan: |-
     - Revert task-related commit(s).
@@ -91,6 +144,36 @@ Read pinned dbnamdlg.cxx, definedatabaserangedialog.ui, selectrange.ui, dbdocfun
 ## Verification
 
 <!-- BEGIN VERIFICATION RESULTS -->
+### 2026-11-29T07:38:06.032Z — VERIFY — ok
+
+By: CODER
+
+Note: 63 tests in 11 affected Calc files passed with one worker, followed by 8 database and compiler tests on the final files. LibreOffice tdf119954, formula listeners, named DbName selection, draft and Undo/Redo, and ODS round-trip passed. Office types and scoped static, routing, inventory and provenance checks passed. No full test run.
+Attempts: 0
+
+VerifyStepsRef: doc_version=3, doc_updated_at=2026-11-29T07:37:40.219Z, excerpt_hash=sha256:a981be14331cdc36f7a6919d8840611be13db683fad036ff18d51d4a6a18868f
+
+Details:
+
+BlueprintSnapshotRef:
+- state: current
+- path: /Users/odubinkin/Projects/vite-office-calc/.agentplane/tasks/202611290721-9MNN55/blueprint/resolved-snapshot.json
+- old_digest: 3a1eda4ddccc4da3e961109c848ce1f7503cd9b7dfe34b302caa64a51f1b992c
+- current_digest: 3a1eda4ddccc4da3e961109c848ce1f7503cd9b7dfe34b302caa64a51f1b992c
+- route_changed: no
+- safe_command: agentplane blueprint snapshot 202611290721-9MNN55
+
+DecisionContextRef:
+- operator_action: run_exact_argv
+- can_execute_now: true
+- safe_command: agentplane task verify-show 202611290721-9MNN55
+- diagnostic_command: none
+- source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+- freshness: route=computed_local remote=remote_skipped
+- repeat_allowed: false
+- repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+- risks: none
+
 <!-- END VERIFICATION RESULTS -->
 
 ## Rollback Plan
