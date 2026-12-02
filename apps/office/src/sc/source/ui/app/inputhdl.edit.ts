@@ -150,14 +150,9 @@ export class ScInputEditEngine {
     return [this.ExpandedText(), [this.ExpandedOffset(before), this.ExpandedOffset(after)]];
   }
 
-  /** Captures the original edit selection in its own EditEngine pool. @param start - First browser offset. @param end - Last browser offset. @returns Owned text object and portable text. */
-  CreateTransferable(
-    start: number,
-    end: number,
-  ): { rich: EditTextObject | null; plainText: string } {
-    const impl = this.engine.getImpl();
-    const selected = this.Selection(start, end);
-    const doc = impl.GetEditDoc();
+  /** Reads an expanded native selection with the original EditView paragraph separators. @param selected - Normalized native selection. @returns Selected display text. */
+  private GetSelected(selected: ESelection): string {
+    const doc = this.engine.getImpl().GetEditDoc();
     const lines: string[] = [];
     for (let para = selected.start.nPara; para <= selected.end.nPara; para++) {
       const node = doc.GetObject(para);
@@ -172,7 +167,43 @@ export class ScInputEditEngine {
         value.dispose();
       }
     }
-    if (start < this.prefix) return { rich: null, plainText: "'" + lines.join("\n") };
+    return lines.join("\n");
+  }
+
+  /** Applies the original EditShell replacement and retains the inserted text selection. @param start - First browser offset. @param end - Last browser offset. @param toggle - Source replacement selector. @returns New browser draft and result range, or null without replacement. */
+  ReplaceWithUnicodeNotation(
+    start: number,
+    end: number,
+    toggle: (input: string, selection: ESelection) => string,
+  ): readonly [string, readonly [number, number]] | null {
+    const selection = this.Selection(start, end);
+    const input = selection.HasRange()
+      ? this.GetSelected(selection)
+      : this.ExpandedText().slice(this.prefix);
+    const replacement = toggle(input, selection);
+    if (!replacement) return null;
+    const impl = this.engine.getImpl();
+    const range = impl.CreateNormalizedSel(selection);
+    range.Adjust(impl.GetEditDoc());
+    const first = this.ExpandedOffset(range.Min());
+    const value = unicode(replacement);
+    try {
+      const position = this.engine.InsertText(range, value);
+      return [this.ExpandedText(), [first, this.ExpandedOffset(position)]];
+    } finally {
+      value.dispose();
+    }
+  }
+
+  /** Captures the original edit selection in its own EditEngine pool. @param start - First browser offset. @param end - Last browser offset. @returns Owned text object and portable text. */
+  CreateTransferable(
+    start: number,
+    end: number,
+  ): { rich: EditTextObject | null; plainText: string } {
+    const impl = this.engine.getImpl();
+    const selected = this.Selection(start, end);
+    const plainText = this.GetSelected(selected);
+    if (start < this.prefix) return { rich: null, plainText: "'" + plainText };
     const rich = CreateTextObjectSelection(impl, impl.CreateNormalizedSel(selected), null);
     const sections: Section[] = [];
     try {
@@ -201,7 +232,7 @@ export class ScInputEditEngine {
           /** Keeps the original EditTextObject attribute list ordered by start. @param left - Native character attribute. @param right - Native character attribute. @returns Native order. */
           (left, right) => left.GetStart() - right.GetStart(),
         );
-      return { rich, plainText: lines.join("\n") };
+      return { rich, plainText };
     } catch (error) {
       rich.dispose();
       throw error;

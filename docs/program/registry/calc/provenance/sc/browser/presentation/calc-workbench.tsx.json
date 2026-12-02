@@ -60,7 +60,8 @@
       "Shares modal ownership with Character and restores focus to the actual active document editor after the modal closes.",
       "Routes edit selection clipboard shortcuts through the active cell input and native frame.",
       "Provides the grid hyperlink handler and includes the hyperlink dialog in native modal focus routing.",
-      "Uses the source standard toolbar character presenter in the Calc frame."
+      "Uses the source standard toolbar character presenter in the Calc frame.",
+      "Captures the actual caret or selection before dispatching the source Unicode slot from either input surface."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -231,6 +232,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-character-map.test.tsx",
           "marker": "inserts a toolbar favorite into the active rich selection"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbench.tsx",
+          "marker": "FindCalcEditShortcut(event, frame)"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-unicode-notation.test.tsx",
+          "marker": "converts at the in-cell caret"
         }
       ],
       "upstream": [
@@ -241,6 +250,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/toolbar/standardbar.xml",
           "marker": ".uno:CharmapControl"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/editsh.cxx",
+          "marker": "pActiveView->GetSelection()"
         }
       ]
     }

@@ -16,7 +16,8 @@
       "The native Reset Attributes accelerator snapshots the live DOM edit selection before dispatch.",
       "Snapshots the true edit selection before dispatching Paste Special and Paste Unformatted and routes user clipboard events to the active editor.",
       "Captures the live browser edit selection before dispatching the native hyperlink shortcut.",
-      "Reads live edit selection before dispatching date and time accelerators."
+      "Reads live edit selection before dispatching date and time accelerators.",
+      "Resolves the English Windows, Linux and macOS accelerators at the edit view without intercepting the inactive worksheet."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -75,6 +76,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-insert-field.test.tsx",
           "marker": "uses the native date and time shortcuts"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbench-keys.ts",
+          "marker": "FindCalcEditShortcut"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-unicode-notation.test.tsx",
+          "marker": "converts at the in-cell caret"
         }
       ],
       "upstream": [
@@ -85,6 +94,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun6.cxx",
           "marker": "pTopView->InsertText"
+        },
+        {
+          "path": "vendor/libreoffice-reference/officecfg/registry/data/org/openoffice/Office/Accelerators.xcu",
+          "marker": "X_MOD1_MOD2"
         }
       ]
     }

@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "cell-edit-escapement",
     "capabilityIds": [
-      "CAP-4258e5a9-8bc1-427d-8117-4c43eaab805e"
+      "CAP-4258e5a9-8bc1-427d-8117-4c43eaab805e",
+      "CAP-e3360478-919c-47ea-a6db-654a3b99900b"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -17,9 +18,10 @@
       "divergenceClass": "B",
       "evidence": [
         "apps/office/src/sc/sdi/editsh.ts",
-        "apps/office/src/sc/browser/presentation/calc-escapement.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-escapement.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-unicode-notation.test.tsx"
       ],
-      "justification": "Binds original Calc cell edit-shell slots to the active edit selection and Sfx request lifecycle.",
+      "justification": "Binds original Calc cell edit-shell slots to the active edit selection and Sfx request lifecycle. Registers the original slot 5792 with active EditShell state and native label and English platform shortcut metadata.",
       "knownViolations": [],
       "localSymbols": [
         "createCalcEditShellSlots"

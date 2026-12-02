@@ -12,6 +12,7 @@ import type { CalcViewController } from "../controller/calc-view-controller";
 import { readSelection } from "./cell-input-selection";
 
 const editControls = '[aria-label^="Edit cell "], input[aria-label="Input line"]';
+const unicodeNotationCommand = ".uno:UnicodeNotationToggle";
 const nativeClipboardKeys = new Set([".uno:Cut", ".uno:Copy", ".uno:Paste"]);
 
 /** Routes a shared accelerator after native grid, edit and modal owners have had first refusal. @param event - Workspace key. @param frame - Native dispatch frame. @param source - Browser command projection. @param modal - Whether a dialog owns keys. @returns Nothing. */
@@ -46,7 +47,7 @@ export function HandleWorkspaceShortcut(
   )
     return;
   const command = shortcut === undefined ? undefined : dispatcher.FindCommandByShortcut(shortcut);
-  if (!command) return;
+  if (!command || command.command.id === unicodeNotationCommand) return;
   if (
     nativeClipboardKeys.has(command.command.id) &&
     (event.target as HTMLElement).closest(editControls)
@@ -133,6 +134,30 @@ export function useCalcCommandSource(
   );
 }
 
+/** Resolves native edit accelerators, including the platform's Unicode notation key. @param event - A key from the cell editor or input line. @param frame - Active frame. @returns The matching edit command, when one owns the key. */
+export function FindCalcEditShortcut(
+  event: KeyboardEvent<HTMLElement>,
+  frame: SfxViewFrame<CalcViewController>,
+): string | undefined {
+  const shortcut =
+    event.altKey && event.code === "KeyX" && !/^[a-z]$/i.test(event.key)
+      ? getBrowserShortcut({
+          altKey: event.altKey,
+          ctrlKey: event.ctrlKey,
+          key: "x",
+          metaKey: event.metaKey,
+          shiftKey: event.shiftKey,
+        })
+      : getBrowserShortcut(event);
+  if (shortcut === undefined) return undefined;
+  const command = frame.GetDispatcher().FindCommandByShortcut(shortcut)?.command.id;
+  if (command === unicodeNotationCommand) {
+    const mac = /Mac/.test(event.currentTarget.ownerDocument.defaultView?.navigator.platform ?? "");
+    if (shortcut !== (mac ? "Alt+Meta+X" : "Alt+X")) return undefined;
+  }
+  return command && editSelectionShortcuts.has(command) ? command : undefined;
+}
+
 const editSelectionShortcuts = new Set([
   ".uno:Bold",
   ".uno:Italic",
@@ -147,9 +172,5 @@ const editSelectionShortcuts = new Set([
   ".uno:HyperlinkDialog",
   ".uno:InsertCurrentDate",
   ".uno:InsertCurrentTime",
+  unicodeNotationCommand,
 ]);
-
-/** Identifies shortcuts that must read the current DOM edit selection before dispatch. @param command - Resolved native command. @returns Whether the current text edit owns its target. */
-export function isCalcEditSelectionShortcut(command: string): boolean {
-  return editSelectionShortcuts.has(command);
-}

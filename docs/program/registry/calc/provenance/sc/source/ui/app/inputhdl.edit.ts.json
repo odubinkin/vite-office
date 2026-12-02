@@ -57,6 +57,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-insert-field.test.tsx",
           "marker": "uses the original Insert Field popup"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/app/inputhdl.edit.ts",
+          "marker": "ReplaceWithUnicodeNotation"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-unicode-notation.test.tsx",
+          "marker": "converts at the in-cell caret"
         }
       ],
       "upstream": [
@@ -79,6 +87,10 @@
         {
           "path": "vendor/libreoffice-reference/editeng/source/editeng/editview.cxx",
           "marker": "EditView::InsertField"
+        },
+        {
+          "path": "vendor/libreoffice-reference/editeng/source/editeng/editview.cxx",
+          "marker": "EditView::InsertText"
         }
       ]
     },
@@ -100,7 +112,8 @@
       "Format width and optical sizing remain native rich character items when they cannot be promoted to a cell pattern.",
       "Captures detached native formatted selections and replaces an exact EditEngine range with original plain text or a rich edit fragment.",
       "Keeps a URL field atomic while mapping Calc expanded browser ranges to and from native EditEngine selections.",
-      "Inserts all native EditEngine field types through one expanded-offset boundary while preserving hyperlink range selection."
+      "Inserts all native EditEngine field types through one expanded-offset boundary while preserving hyperlink range selection.",
+      "Replaces the source selection through EditEngine while synchronizing expanded ranges and retaining adjacent native fields."
     ],
     "omittedResponsibilities": [
       "Native interactive undo and device-dependent layout are outside this document edit binding."

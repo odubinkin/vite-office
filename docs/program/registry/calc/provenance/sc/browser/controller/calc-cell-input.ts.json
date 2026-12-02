@@ -11,7 +11,8 @@
       "Rechecks editability before preparing or committing changes to the selected sheets.",
       "Resumes or discards the original draft after the validation callback, preserving direct entry behavior.",
       "Publishes one native edit selection replacement without reconstructing the native text object from the DOM.",
-      "Publishes the native expanded draft when a platform text edit touches a URL field atomically."
+      "Publishes the native expanded draft when a platform text edit touches a URL field atomically.",
+      "Publishes one native edit selection and draft through the common worksheet and input-line browser input owner."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -46,12 +47,24 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-hyperlink.test.tsx",
           "marker": "inserts from the edit popup, copies and opens from the caret"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-cell-input.ts",
+          "marker": "function ToggleUnicodeNotation"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-unicode-notation.test.tsx",
+          "marker": "converts at the in-cell caret"
         }
       ],
       "upstream": [
         {
           "path": "vendor/libreoffice-reference/editeng/source/editeng/editview.cxx",
           "marker": "EditView::GetFieldAtSelection"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/editsh.cxx",
+          "marker": "pTopView->InsertText(sReplacement, true)"
         }
       ]
     }

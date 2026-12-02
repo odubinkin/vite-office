@@ -1,16 +1,19 @@
-/** @fileoverview Calc edit-shell superscript and subscript bindings from editsh.sdi and svx.sdi. */
+/** @fileoverview Calc edit-shell formatting and Unicode notation bindings from editsh.sdi. */
 import { SvxEscapement } from "../../editeng/inc/svxenum";
+import type { ScEditSelection } from "../source/ui/view/editsh";
 import type { SfxSlotDefinition } from "../../sfx2/source/control/msg";
 
 /** Active Calc edit-shell command target. */
 export interface CalcEditShellCommandTarget {
   GetEscapementState(mode: SvxEscapement): boolean | undefined;
   SetEscapement(mode: SvxEscapement): boolean;
+  GetEditSelection(): ScEditSelection | null;
+  ToggleUnicodeNotation(): boolean;
 }
 
 /** Original edit-shell slots, dispatched only while the cell has an edit view. @returns Source slots. */
 export function createCalcEditShellSlots(): SfxSlotDefinition<CalcEditShellCommandTarget>[] {
-  return [
+  const escapementSlots: SfxSlotDefinition<CalcEditShellCommandTarget>[] = [
     {
       commandUrl: ".uno:SuperScript",
       slotId: 10294,
@@ -43,4 +46,23 @@ export function createCalcEditShellSlots(): SfxSlotDefinition<CalcEditShellComma
         },
     }),
   );
+  return [
+    ...escapementSlots,
+    {
+      commandUrl: ".uno:UnicodeNotationToggle",
+      slotId: 5792,
+      label: "Toggle Unicode Notation",
+      capabilityId: "CAP-e3360478-919c-47ea-a6db-654a3b99900b",
+      shortcuts: ["Alt+X", "Alt+Meta+X"],
+      getState:
+        /** Restricts the slot to a live cell edit. @param target - Calc target. @returns Binding state. */
+        (target) => {
+          const edit = target.GetEditSelection();
+          return { enabled: !!edit && !edit.input.validityAlerts.GetSnapshot() };
+        },
+      execute:
+        /** Executes the original no-argument editing command. @param target - Calc target. @returns Whether text was replaced. */
+        (target) => target.ToggleUnicodeNotation(),
+    },
+  ];
 }

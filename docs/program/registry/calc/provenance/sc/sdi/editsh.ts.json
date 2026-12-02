@@ -13,6 +13,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-escapement.test.tsx",
           "marker": "binds the original menu commands to the current edit selection"
+        },
+        {
+          "path": "apps/office/src/sc/sdi/editsh.ts",
+          "marker": "commandUrl: \".uno:UnicodeNotationToggle\""
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-unicode-notation.test.tsx",
+          "marker": "converts at the in-cell caret"
         }
       ],
       "upstream": [
@@ -23,6 +31,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/sdi/editsh.sdi",
           "marker": "SID_SET_SUB_SCRIPT"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/editsh.sdi",
+          "marker": "SID_UNICODE_NOTATION_TOGGLE"
         }
       ]
     },
@@ -36,7 +48,8 @@
       "createCalcEditShellSlots"
     ],
     "preservedResponsibilities": [
-      "Binds original Calc cell edit-shell slots to the active edit selection and Sfx request lifecycle."
+      "Binds original Calc cell edit-shell slots to the active edit selection and Sfx request lifecycle.",
+      "Registers the original slot 5792 with active EditShell state and native label and English platform shortcut metadata."
     ],
     "omittedResponsibilities": [
       "Operations and device services outside native cell escapement are handled by their own slices."

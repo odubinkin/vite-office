@@ -9247,3 +9247,24 @@ has a date to combine with the current time. A stored date equal to the
 workbook's null date has the same numeric value, zero, as a blank cell.
 Both take the time-only branch and receive the standard time format.
 Calc preserves the zero-value test.
+
+## CALC-960: Unicode notation uses whole draft text at a later paragraph's caret
+
+[ScEditShell::Execute](../../vendor/libreoffice-reference/sc/source/ui/view/editsh.cxx#L345)
+reads the entire EditEngine text when the edit caret has no selected
+range, then scans from the caret's paragraph-relative index in that
+text. The replacement range stays in the caret's paragraph. For
+example, with `U+0041` in the first paragraph and `second` in the
+second, toggling at the end of `second` replaces it with `A`. With
+an explicit selection of `second`, the command reads the selected text
+instead. Calc preserves the original text source and position rule.
+
+## CALC-961: Unicode notation accepts isolated surrogate code units
+
+[ToggleUnicodeCodepoint::StringToReplace](../../vendor/libreoffice-reference/i18nutil/source/utility/unicode.cxx#L1235)
+uses the Unicode code-point range predicate, which includes surrogate
+values. [The RTL insertion helper](../../vendor/libreoffice-reference/include/rtl/character.hxx#L493)
+writes those values as single UTF-16 units even though the string-buffer
+API documents scalar values. The input `U+d800` can therefore produce a
+lone high surrogate in the edit draft. The browser port preserves this
+round trip in the shared converter.

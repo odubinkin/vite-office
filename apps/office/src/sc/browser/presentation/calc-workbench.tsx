@@ -50,7 +50,7 @@ import { CalcCellContextMenu } from "./CalcCellContextMenu";
 import { ScInputValidationAlert } from "./ScInputValidationAlert";
 import { CalcSheetDialogs } from "./CalcSheetDialogs";
 import {
-  isCalcEditSelectionShortcut,
+  FindCalcEditShortcut,
   getCalcWorkspaceEventHandlers,
   resolveCalcCommandArguments,
   useCalcCommandSource,
@@ -369,8 +369,8 @@ export function CalcWorkbench({
   /** Routes one input key while retaining IME ownership until composition completes. @param event - Input key. @returns Nothing. */
   function inputKey(event: KeyboardEvent<HTMLElement>): void {
     if (event.nativeEvent.isComposing) return;
-    const shortcut = gridCommand(event);
-    if (shortcut && isCalcEditSelectionShortcut(shortcut)) {
+    const shortcut = FindCalcEditShortcut(event, frame);
+    if (shortcut) {
       event.preventDefault();
       const selection = readSelection(event.currentTarget);
       if (selection) controller.SetInputSelection(...selection);

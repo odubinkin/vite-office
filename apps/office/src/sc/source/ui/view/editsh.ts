@@ -1,4 +1,6 @@
 /** @fileoverview Calc edit shell character formatting state and attribute dispatch. */
+import type { ESelection } from "../../../../editeng/inc/ESelection";
+import { ToggleUnicodeCodepoint } from "../../../../i18nutil/source/utility/unicode";
 import * as EE from "../../../../editeng/inc/eeitem";
 import { SvxCrossedOutItem } from "../../../../editeng/inc/crossedoutitem";
 import { SvxContourItem } from "../../../../editeng/inc/contouritem";
@@ -241,4 +243,29 @@ export function ExecuteEditEmphasis(
     old.Dispose();
     items.Dispose();
   }
+}
+
+/** Applies SID_UNICODE_NOTATION_TOGGLE to both projections of the native edit draft. @param view - Active cell editor. @returns New draft and selected replacement. */
+export function ExecuteUnicodeNotationToggle(
+  view: ScEditSelection,
+): readonly [string, readonly [number, number]] | null {
+  if (view.input.validityAlerts.GetSnapshot()) return null;
+  return view.input
+    .EnsureEditEngine(view.doc, view.position, view.draft)
+    .ReplaceWithUnicodeNotation(...view.selection, SelectUnicodeNotationReplacement);
+}
+
+/** Scans backward from the original paragraph-relative endpoint in the expanded text. @param input - Selected or complete edit text. @param selection - Native replacement selection, updated in place. @returns Glyphs or Unicode notation. */
+function SelectUnicodeNotationReplacement(input: string, selection: ESelection): string {
+  selection.end.nIndex = Math.max(selection.start.nIndex, selection.end.nIndex);
+  let position = 0;
+  while (position < input.length && position < selection.end.nIndex) {
+    position += (input.codePointAt(position) ?? 0) > 0xffff ? 2 : 1;
+    selection.end.nIndex = Math.max(position, selection.end.nIndex);
+  }
+  const toggle = new ToggleUnicodeCodepoint();
+  while (position && toggle.AllowMoreInput(input.charCodeAt(position - 1))) position--;
+  const replacement = toggle.ReplacementString();
+  if (replacement) selection.start.nIndex = selection.end.nIndex - toggle.StringToReplace().length;
+  return replacement;
 }

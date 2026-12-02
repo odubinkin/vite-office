@@ -720,6 +720,8 @@ export class CalcViewController {
   ChangeInput = cellInput.ChangeInput;
   GetEscapementState = cellInput.GetEscapementState;
   SetEscapement = cellInput.SetEscapement;
+  GetEditSelection = cellInput.GetEditSelection;
+  ToggleUnicodeNotation = cellInput.ToggleUnicodeNotation;
   FormulaPreview = referenceInput.FormulaPreview;
   /** Cancels without changing cells/history. @returns Nothing. */
   Cancel(): void {

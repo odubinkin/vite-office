@@ -10,7 +10,8 @@
     "capabilityIds": [
       "CAP-4258e5a9-8bc1-427d-8117-4c43eaab805e",
       "CAP-5ca390f7-542e-4825-828f-c959f46767ea",
-      "CAP-4da88084-33e3-4fb2-8c9c-0cb19dcafe55"
+      "CAP-4da88084-33e3-4fb2-8c9c-0cb19dcafe55",
+      "CAP-e3360478-919c-47ea-a6db-654a3b99900b"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -22,9 +23,10 @@
         "apps/office/src/sc/browser/presentation/calc-escapement.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-edit-emphasis.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-edit-font.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-edit-effects.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-edit-effects.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-unicode-notation.test.tsx"
       ],
-      "justification": "Applies native cell edit formatting on actual EditEngine items, including script-sensitive weight and posture, exact line variants, and position toggles. EditShell reads mixed boolean effect state, toggles the original pooled character values and resets selection formatting with inherited defaults.",
+      "justification": "Applies native cell edit formatting on actual EditEngine items, including script-sensitive weight and posture, exact line variants, and position toggles. EditShell reads mixed boolean effect state, toggles the original pooled character values and resets selection formatting with inherited defaults. Preserves the source EditShell's text source, paragraph-relative cursor scan and replacement selection.",
       "knownViolations": [],
       "localSymbols": [
         "ExecuteAttr",

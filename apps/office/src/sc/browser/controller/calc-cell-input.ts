@@ -5,7 +5,12 @@ import type { CalcViewController } from "./calc-view-controller";
 import { ScInputMode } from "../../inc/global";
 import { unicode } from "../../../i18nlangtag/source/isolang/isolang.tables";
 import type { SvxEscapement } from "../../../editeng/inc/svxenum";
-import { ExecuteAttr, GetAttrState, type ScEditSelection } from "../../source/ui/view/editsh";
+import {
+  ExecuteAttr,
+  ExecuteUnicodeNotationToggle,
+  GetAttrState,
+  type ScEditSelection,
+} from "../../source/ui/view/editsh";
 import { BindReferenceInput } from "./calc-reference-input";
 import { AdjustBlockHeight } from "../../source/ui/view/viewfun2";
 import { CheckInputValidation } from "../../source/ui/app/inputhdl.validation";
@@ -235,4 +240,14 @@ export function GetEditSelection(this: CalcViewController): ScEditSelection | nu
     draft: this.inputText,
     selection: this.inputSelection,
   };
+}
+
+/** Dispatches Unicode notation conversion against either active edit surface. @param this - Controller. @returns Whether text was replaced. */
+export function ToggleUnicodeNotation(this: CalcViewController): boolean {
+  const view = this.GetEditSelection();
+  if (!view) return false;
+  const result = ExecuteUnicodeNotationToggle(view);
+  if (!result) return false;
+  SetEditedInput.call(this, ...result);
+  return true;
 }
