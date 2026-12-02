@@ -10,6 +10,7 @@ import type {
   WriterDialogSnapshot,
 } from "../../source/uibase/dialog/writer-dialog-controller";
 import type { FieldUnit } from "../../../tools/inc/fldunit";
+import { WriterRedlineCommentDialog } from "./WriterRedlineCommentDialog";
 import { WriterHyperlinkDialog } from "./WriterHyperlinkDialog";
 import { WriterBookmarkDialog } from "./WriterBookmarkDialog";
 import { WriterInsertBreakDialog } from "./WriterInsertBreakDialog";
@@ -87,6 +88,26 @@ export function WriterDialogPresenter({
         />
       )}
 
+      {request?.request.kind === "redline-comment" && (
+        <WriterRedlineCommentDialog
+          key={request.id}
+          initial={request.request.initial}
+          travel={request.request.travel}
+          onCancel={
+            /** Cancels the current note and returns document focus. @returns Nothing. */ () => {
+              controller.Cancel(request.id);
+              focusDocument();
+            }
+          }
+          onSubmit={
+            /** Accepts the current note and returns document focus. @param text - Native dialog text. @returns Nothing. */
+            (text) => {
+              controller.Complete(request.id, { text });
+              focusDocument();
+            }
+          }
+        />
+      )}
       {request?.request.kind !== "hyperlink" ? null : (
         <WriterHyperlinkDialog
           key={request.id}

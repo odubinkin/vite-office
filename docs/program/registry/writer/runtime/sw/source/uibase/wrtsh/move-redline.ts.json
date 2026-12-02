@@ -1,0 +1,40 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/uibase/wrtsh/move-redline.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "command-shell",
+    "capabilityIds": [
+      "CAP-0104"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/sw/source/uibase/wrtsh/move-redline.ts#GetCurrRedline",
+        "apps/office/src/sw/source/uibase/wrtsh/move-redline.ts#MoveRedline",
+        "vendor/libreoffice-reference/sw/source/uibase/wrtsh/move.cxx#SwWrtShell::GotoRedline",
+        "vendor/libreoffice-reference/sw/source/core/crsr/crstrvl.cxx#SwCursorShell::SelNextRedline",
+        "vendor/libreoffice-reference/sw/source/core/crsr/crstrvl.cxx#SwCursorShell::SelPrevRedline",
+        "vendor/libreoffice-reference/sw/source/core/edit/edredln.cxx#SwEditShell::GetCurrRedline",
+        "apps/office/src/sw/browser/presentation/WriterTrackedChangeNavigation.test.tsx"
+      ],
+      "justification": "Publishes the canonical shell cursor for tracked-change travel, including the current section wrap and direct ID navigation.",
+      "knownViolations": [],
+      "localSymbols": [
+        "GetCurrRedline",
+        "MoveRedline"
+      ],
+      "upstreamSymbols": [
+        "SwWrtShell::GotoRedline"
+      ],
+      "upstreamFile": "sw/source/uibase/wrtsh/move.cxx",
+      "sourceResponsibility": "unverified"
+    }
+  }
+}

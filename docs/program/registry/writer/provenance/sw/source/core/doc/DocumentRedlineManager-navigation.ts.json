@@ -1,0 +1,60 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "localPath": "apps/office/src/sw/source/core/doc/DocumentRedlineManager-navigation.ts",
+    "upstreamPath": "sw/source/core/doc/DocumentRedlineManager.cxx",
+    "classification": "upstream-mechanism",
+    "status": "mapped",
+    "localSymbols": [
+      "FindAtPosition",
+      "SelectRedline",
+      "GotoRedline"
+    ],
+    "upstreamSymbols": [
+      "DocumentRedlineManager::SelNextRedline",
+      "DocumentRedlineManager::SelPrevRedline"
+    ],
+    "preservedResponsibilities": [
+      "Selects native tracked ranges by direction, joining adjacent records and projecting endpoints onto text."
+    ],
+    "omittedResponsibilities": [
+      "LibreOfficeKit notifications and unrelated redline commands."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sw/source/core/doc/DocumentRedlineManager-navigation.ts",
+      "rationale": "Separates cursor selection from the document manager so navigation can consume native positions without importing recording or document lifecycle services.",
+      "stackNecessity": "responsibility-split"
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/core/doc/DocumentRedlineManager-navigation.ts",
+          "marker": "FindAtPosition"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/doc/DocumentRedlineManager-navigation.ts",
+          "marker": "SelectRedline"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/doc/DocumentRedlineManager-navigation.ts",
+          "marker": "GotoRedline"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/DocumentRedlineManager.cxx",
+          "marker": "DocumentRedlineManager::SelNextRedline"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/DocumentRedlineManager.cxx",
+          "marker": "DocumentRedlineManager::SelPrevRedline"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/crsr/crstrvl.cxx",
+          "marker": "SwCursorShell::GotoRedline_"
+        }
+      ]
+    }
+  }
+}

@@ -2,7 +2,9 @@
 import { RedlineType } from "../../../../svx/inc/ctredlin";
 import type { SwNode } from "../docnode/node";
 import { RedlineFlags } from "../../../inc/IDocumentRedlineAccess";
-import { SwRedlineTable } from "./docredln";
+import { FindAtPosition, SelectRedline } from "./DocumentRedlineManager-navigation";
+import type { SwPaM, SwPosition } from "../crsr/pam";
+import { SwRedlineTable, type SwRangeRedline } from "./docredln";
 import type { SwDoc } from "./doc";
 
 /** Document-owned redline table and tracking flags. */
@@ -41,6 +43,43 @@ export class DocumentRedlineManager {
         return position;
     }
     return undefined;
+  }
+
+  /** Finds the original range at the native leading-inclusive cursor boundary. @param position - Current model position. @returns First matching range. */
+  GetRedline(position: SwPosition): SwRangeRedline | undefined {
+    return this.redlines.entries().find(
+      /** Includes exact positions for collapsed structural changes. @param range - Original redline. @returns Whether the position lies in it. */
+      (range) =>
+        range.HasMark()
+          ? range.Start().compare(position) <= 0 && position.compare(range.End()) < 0
+          : range.Start().compare(position) === 0,
+    );
+  }
+
+  /** Selects the next visible model range before the shell applies wrap. @param cursor - Working native cursor. @returns Leading range of the selected run. */
+  SelNextRedline(cursor: SwPaM): SwRangeRedline | undefined {
+    return SelectRedline(this.redlines.entries(), cursor, true);
+  }
+
+  /** Selects the previous visible model range before the shell applies wrap. @param cursor - Working native cursor. @returns Trailing range of the selected run. */
+  SelPrevRedline(cursor: SwPaM): SwRangeRedline | undefined {
+    return SelectRedline(this.redlines.entries(), cursor, false);
+  }
+
+  /** Writes a comment to the original redline run covered by the selection. @param selection - Native cursor. @param text - Comment text. @returns Whether a change accepted the comment. */
+  SetRedlineComment(selection: SwPaM, text: string): boolean {
+    const start = selection.Start(),
+      end = selection.End(),
+      ranges = this.redlines.entries();
+    const first = FindAtPosition(ranges, start);
+    if (first < 0) return false;
+    for (const range of ranges.slice(first)) {
+      if (start !== end && range.Start().compare(end) > 0) break;
+      range.GetRedlineData().SetComment(text);
+      if (range.End().compare(end) >= 0) break;
+    }
+    start.GetNode().GetDoc().GetDocumentStateManager().SetModified();
+    return true;
   }
 
   /** Reads native recording and visibility flags. @returns Current flag mask. */

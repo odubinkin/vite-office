@@ -75,7 +75,7 @@ export class SwRedlineData {
     private readonly m_nAuthor: number,
     stamp: DateTime,
     private readonly m_nMovedID: number,
-    private readonly m_sComment: string,
+    private m_sComment: string,
     private readonly m_pNext: SwRedlineData | undefined = undefined,
   ) {
     this.m_aStamp = new DateTime(stamp);
@@ -99,6 +99,11 @@ export class SwRedlineData {
   /** Reads the retained comment. @returns Comment. */
   GetComment(): string {
     return this.m_sComment;
+  }
+
+  /** Replaces the comment stored on this native change layer. @param value - Edited comment. @returns Nothing. */
+  SetComment(value: string): void {
+    this.m_sComment = value;
   }
 
   /** Reads the source move identity. @returns Native move ID. */

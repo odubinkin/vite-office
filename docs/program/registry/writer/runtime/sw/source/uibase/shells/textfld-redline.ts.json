@@ -1,0 +1,41 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/uibase/shells/textfld-redline.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "command-shell",
+    "capabilityIds": [
+      "CAP-0104"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/sw/source/uibase/shells/textfld-redline.ts#EditRedlineComment",
+        "apps/office/src/sw/source/uibase/shells/textfld-redline.ts#GetRedlineCommentTitle",
+        "vendor/libreoffice-reference/sw/source/uibase/shells/textfld.cxx#FN_REDLINE_COMMENT",
+        "vendor/libreoffice-reference/sw/source/uibase/shells/textfld.cxx#RedlineNextHdl",
+        "vendor/libreoffice-reference/sw/source/uibase/shells/textfld.cxx#lcl_BuildTitleWithRedline",
+        "apps/office/src/sw/browser/presentation/WriterTrackedChangeNavigation.test.tsx"
+      ],
+      "justification": "Opens the tracked-change comment request and commits the preceding note on travel through the native shell cursor.",
+      "knownViolations": [],
+      "localSymbols": [
+        "EditRedlineComment",
+        "GetRedlineCommentTitle"
+      ],
+      "upstreamSymbols": [
+        "FN_REDLINE_COMMENT",
+        "RedlineNextHdl",
+        "lcl_BuildTitleWithRedline"
+      ],
+      "upstreamFile": "sw/source/uibase/shells/textfld.cxx",
+      "sourceResponsibility": "unverified"
+    }
+  }
+}

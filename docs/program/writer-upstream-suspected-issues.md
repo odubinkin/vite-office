@@ -7056,3 +7056,17 @@ allows the same scan to inspect the remaining cells and can change whether
 the row is considered deleted. Writer preserves this scan boundary.
 
 - [Original row redline scan and structural deletion test](../../vendor/libreoffice-reference/sw/source/core/table/swtable.cxx#L1773)
+
+### WRITER-825 — Reopening an ODF redline comment can append a trailing line break
+
+`XMLRedlineExport::WriteComment` exports each token from a newline-delimited
+note as one `text:p`. The token enumerator also emits an empty token after a
+trailing separator. On import, `XMLStringBufferImportContext::endFastElement`
+appends a newline after every comment paragraph, including the last. Saving
+and reopening the same note can therefore add another trailing newline.
+Writer preserves these paragraph rules. The imported tdf126226 fixture expects
+the trailing newline even though the saved comment contains one paragraph.
+
+- [Original comment export](../../vendor/libreoffice-reference/xmloff/source/text/XMLRedlineExport.cxx#L701)
+- [Original token enumerator](../../vendor/libreoffice-reference/xmloff/source/core/xmluconv.cxx#L526)
+- [Original comment paragraph import](../../vendor/libreoffice-reference/xmloff/source/text/XMLStringBufferImportContext.cxx#L51)

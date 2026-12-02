@@ -152,6 +152,9 @@
     "toggleVerticalRuler": ".uno:VRuler",
     "toggleSidebar": ".uno:Sidebar",
     "showTrackedChanges": ".uno:ShowTrackedChanges",
+    "nextTrackedChange": ".uno:NextTrackedChange",
+    "previousTrackedChange": ".uno:PreviousTrackedChange",
+    "commentChangeTracking": ".uno:CommentChangeTracking",
     "showAnnotations": ".uno:ShowAnnotations",
     "showResolvedAnnotations": ".uno:ShowResolvedAnnotations",
     "toggleStatusBar": ".uno:StatusBarVisible",
@@ -242,6 +245,9 @@
     { "capabilityId": "CAP-0104", "commandUrl": ".uno:Sidebar" },
     { "capabilityId": "CAP-0112", "commandUrl": ".uno:DesignerDialog" },
     { "capabilityId": "CAP-0104", "commandUrl": ".uno:ShowTrackedChanges" },
+    { "capabilityId": "CAP-0104", "commandUrl": ".uno:NextTrackedChange" },
+    { "capabilityId": "CAP-0104", "commandUrl": ".uno:PreviousTrackedChange" },
+    { "capabilityId": "CAP-0104", "commandUrl": ".uno:CommentChangeTracking" },
     { "capabilityId": "CAP-0104", "commandUrl": ".uno:ShowAnnotations" },
     { "capabilityId": "CAP-0104", "commandUrl": ".uno:ShowResolvedAnnotations" },
     { "capabilityId": "CAP-0104", "commandUrl": ".uno:StatusBarVisible" },
@@ -1399,6 +1405,53 @@
       "showsDialog": false,
       "shortcuts": [],
       "slotId": 21826
+    },
+    ".uno:NextTrackedChange": {
+      "browserOwned": false,
+      "argumentSchema": ["NextTrackedChange:SfxUInt32Item"],
+      "capabilityId": "CAP-0104",
+      "controlLabel": "Next",
+      "label": "Next",
+      "iconName": "lc_nexttrackedchange.svg",
+      "placements": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/text.xml",
+        "sw/uiconfig/swriter/popupmenu/table.xml"
+      ],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 21841
+    },
+    ".uno:PreviousTrackedChange": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0104",
+      "controlLabel": "Previous",
+      "label": "Previous",
+      "iconName": "lc_previoustrackedchange.svg",
+      "placements": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/text.xml",
+        "sw/uiconfig/swriter/popupmenu/table.xml"
+      ],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 21842
+    },
+    ".uno:CommentChangeTracking": {
+      "browserOwned": false,
+      "argumentSchema": ["ChangeTrackingId:SfxUInt32Item", "Text:SvxPostItTextItem"],
+      "capabilityId": "CAP-0104",
+      "controlLabel": "Comment",
+      "label": "Comment",
+      "iconName": "lc_commentchangetracking.svg",
+      "placements": ["sw/uiconfig/swriter/menubar/menubar.xml"],
+      "semantics": "action",
+      "showsDialog": true,
+      "shortcuts": [],
+      "slotId": 21827
     },
     ".uno:ShowAnnotations": {
       "browserOwned": false,
@@ -3165,6 +3218,29 @@
     },
     {
       "classification": "supported-upstream",
+      "commandUrl": ".uno:NextTrackedChange",
+      "sources": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/text.xml",
+        "sw/uiconfig/swriter/popupmenu/table.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:PreviousTrackedChange",
+      "sources": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/text.xml",
+        "sw/uiconfig/swriter/popupmenu/table.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:CommentChangeTracking",
+      "sources": ["sw/uiconfig/swriter/menubar/menubar.xml"]
+    },
+    {
+      "classification": "supported-upstream",
       "commandUrl": ".uno:ShowAnnotations",
       "sources": ["sw/uiconfig/swriter/menubar/menubar.xml"]
     },
@@ -4214,22 +4290,6 @@
       "classification": "X",
       "context": [".uno:EditMenu", ".uno:ChangesMenu"],
       "entryKind": "command",
-      "sourceUrl": ".uno:PreviousTrackedChange",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:EditMenu", ".uno:ChangesMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:NextTrackedChange",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:EditMenu", ".uno:ChangesMenu"],
-      "entryKind": "command",
       "sourceUrl": ".uno:AcceptTrackedChange",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
@@ -4295,14 +4355,6 @@
       "context": [".uno:EditMenu", ".uno:ChangesMenu"],
       "entryKind": "command",
       "sourceUrl": ".uno:ReinstateAllTrackedChanges",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:EditMenu", ".uno:ChangesMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:CommentChangeTracking",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
     },
@@ -8030,22 +8082,6 @@
       "classification": "X",
       "context": [],
       "entryKind": "command",
-      "sourceUrl": ".uno:NextTrackedChange",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/text.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
-      "sourceUrl": ".uno:PreviousTrackedChange",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/text.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
       "sourceUrl": ".uno:InsertHyperlink",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/popupmenu/text.xml"
@@ -8535,22 +8571,6 @@
       "context": [],
       "entryKind": "command",
       "sourceUrl": ".uno:RejectTrackedChange",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/table.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
-      "sourceUrl": ".uno:NextTrackedChange",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/table.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
-      "sourceUrl": ".uno:PreviousTrackedChange",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/popupmenu/table.xml"
     },
@@ -9100,7 +9120,12 @@
           {
             "id": ".uno:ChangesMenu",
             "items": [
-              { "commandUrl": ".uno:ShowTrackedChanges", "kind": "command", "visible": true }
+              { "commandUrl": ".uno:ShowTrackedChanges", "kind": "command", "visible": true },
+              { "kind": "separator" },
+              { "commandUrl": ".uno:PreviousTrackedChange", "kind": "command", "visible": true },
+              { "commandUrl": ".uno:NextTrackedChange", "kind": "command", "visible": true },
+              { "kind": "separator" },
+              { "commandUrl": ".uno:CommentChangeTracking", "kind": "command", "visible": true }
             ],
             "kind": "menu",
             "label": "Track Changes"
@@ -9413,6 +9438,8 @@
       },
       { "kind": "separator" },
       { "commandUrl": ".uno:InsertAnnotation", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:NextTrackedChange", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:PreviousTrackedChange", "kind": "command", "visible": true },
       { "kind": "separator" },
       { "commandUrl": ".uno:EditHyperlink", "kind": "command", "visible": true },
       { "commandUrl": ".uno:RemoveHyperlink", "kind": "command", "visible": true },
@@ -9495,6 +9522,8 @@
       },
       { "kind": "separator" },
       { "commandUrl": ".uno:InsertAnnotation", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:NextTrackedChange", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:PreviousTrackedChange", "kind": "command", "visible": true },
       { "kind": "separator" },
       { "commandUrl": ".uno:EditHyperlink", "kind": "command", "visible": true },
       { "commandUrl": ".uno:RemoveHyperlink", "kind": "command", "visible": true },
@@ -10064,18 +10093,6 @@
         "classification": "X",
         "context": [".uno:EditMenu", ".uno:ChangesMenu"],
         "entryKind": "command",
-        "sourceUrl": ".uno:PreviousTrackedChange"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:EditMenu", ".uno:ChangesMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:NextTrackedChange"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:EditMenu", ".uno:ChangesMenu"],
-        "entryKind": "command",
         "sourceUrl": ".uno:AcceptTrackedChange"
       },
       {
@@ -10125,12 +10142,6 @@
         "context": [".uno:EditMenu", ".uno:ChangesMenu"],
         "entryKind": "command",
         "sourceUrl": ".uno:ReinstateAllTrackedChanges"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:EditMenu", ".uno:ChangesMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:CommentChangeTracking"
       },
       {
         "classification": "X",
@@ -12879,18 +12890,6 @@
         "classification": "X",
         "context": [],
         "entryKind": "command",
-        "sourceUrl": ".uno:NextTrackedChange"
-      },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
-        "sourceUrl": ".uno:PreviousTrackedChange"
-      },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
         "sourceUrl": ".uno:InsertHyperlink"
       },
       {
@@ -13255,18 +13254,6 @@
         "context": [],
         "entryKind": "command",
         "sourceUrl": ".uno:RejectTrackedChange"
-      },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
-        "sourceUrl": ".uno:NextTrackedChange"
-      },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
-        "sourceUrl": ".uno:PreviousTrackedChange"
       },
       {
         "classification": "X",

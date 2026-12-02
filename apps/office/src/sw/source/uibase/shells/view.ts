@@ -1,5 +1,7 @@
 /** @fileoverview Owns the supported Writer view-shell execute/state handlers. */
 
+import { GetCurrRedline, MoveRedline } from "../wrtsh/move-redline";
+import { EditRedlineComment } from "./textfld-redline";
 import type { SfxInterface } from "../../../../sfx2/source/control/objface";
 import { createSfxShell, type SfxShell } from "../../../../sfx2/source/control/shell";
 import { WRITER_COMMAND_IDS } from "../../../uiconfig/swriter/menubar/menubar-commands";
@@ -22,6 +24,17 @@ import type { WriterExecuteSearchArguments, WriterSearchSlotItem } from "../uivi
 import { SvxULSpaceItem } from "../../../../editeng/inc/ulspitem";
 import { IsNavigationElement } from "../ribbar/workctrl";
 import { SID_ATTR_PARA_ULSPACE } from "../../../../editeng/inc/editids";
+
+/** Reads the original ChangeTrackingId slot argument. @param command - Request slot. @param args - Native request items. @returns Explicit tracked-change ID. */
+function GetChangeTrackingId(command: string, args: readonly unknown[]): number | undefined {
+  const slot = getWriterSlotId(command);
+  const item = args.find(
+    /** Admits the original unsigned item by its slot identity. @param candidate - Request item. @returns Whether it carries the source ID. */
+    (candidate): candidate is SfxUInt32Item =>
+      candidate instanceof SfxUInt32Item && candidate.Which() === slot,
+  );
+  return item?.GetValue();
+}
 
 /** Dedicated view command shell owning Writer view and chrome registration. */
 export class SwViewCommandShell {
@@ -274,6 +287,39 @@ export function createWriterViewCommandRegistry(
           getWriterSlotId(WRITER_COMMAND_IDS.showTrackedChanges),
           !context.GetLayout().IsHideRedlines(),
         ),
+    },
+    ...([false, true] as const).map<WriterSlotHandler<WriterViewCommandTarget>>(
+      /** Creates both native tracked-change travel slots. @param forward - Navigation direction. @returns Slot handler. */
+      (forward) => ({
+        id: forward
+          ? WRITER_COMMAND_IDS.nextTrackedChange
+          : WRITER_COMMAND_IDS.previousTrackedChange,
+        capabilityId: "CAP-0104",
+        /** Selects tracked text via the native current cursor. @param context - Current Writer view. @param args - Possible direct ID slot item. @returns Whether travel succeeded. */
+        execute(context, args) {
+          const id = forward
+            ? GetChangeTrackingId(WRITER_COMMAND_IDS.nextTrackedChange, args)
+            : undefined;
+          return MoveRedline(context.GetWrtShell(), forward, id) !== undefined;
+        },
+        /** Native navigation availability depends on the range table rather than current cursor direction. @param context - Current Writer view. @returns Whether the document has a change. */
+        isEnabled: (context) =>
+          context.GetWrtShell().GetDoc().GetIDocumentRedlineAccess().GetRedlineTable().entries()
+            .length > 0,
+      }),
+    ),
+    {
+      id: WRITER_COMMAND_IDS.commentChangeTracking,
+      capabilityId: "CAP-0104",
+      /** Opens the original dialog for the current native change. @param context - Current Writer view. @param args - Possible direct ID request. @returns Whether accepted. */
+      execute: (context, args) =>
+        EditRedlineComment(
+          context.GetWrtShell(),
+          context.GetDialogController(),
+          GetChangeTrackingId(WRITER_COMMAND_IDS.commentChangeTracking, args),
+        ),
+      /** Checks the same source cursor lookup as the native comment slot. @param context - Current Writer view. @returns Whether a change is selected. */
+      isEnabled: (context) => GetCurrRedline(context.GetWrtShell()) !== undefined,
     },
     ...([false, true] as const).map<WriterSlotHandler<WriterViewCommandTarget>>(
       /** Binds the two native comment visibility options. @param resolved - Whether this slot filters resolved comments. @returns Slot handler. */

@@ -1,0 +1,25 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterRedlineCommentDialog.tsx",
+          "marker": "WriterRedlineCommentDialog"
+        }
+      ]
+    },
+    "localPath": "apps/office/src/sw/browser/presentation/WriterRedlineCommentDialog.tsx",
+    "rationale": "Displays the contents, author, edit date and travel controls of the tracked-change variant of cui/uiconfig/ui/comment.ui.",
+    "responsibilities": [
+      "Displays the contents, author, edit date and travel controls of the tracked-change variant of cui/uiconfig/ui/comment.ui."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Browser form controls and React present the native request in place of the LibreOffice VCL widget."
+    },
+    "status": "local-only"
+  }
+}

@@ -1,5 +1,7 @@
 /** @fileoverview Typed Writer dialog requests completed by an external presentation adapter. */
 
+import type { DateTime } from "../../../../offapi/com/sun/star/util/DateTime";
+import type { RedlineType } from "../../../../svx/inc/ctredlin";
 import { SfxDialogController } from "../../../../sfx2/source/dialog/basedlgs";
 import { WRITER_COMMAND_IDS } from "../../../uiconfig/swriter/menubar/menubar-commands";
 import type { SfxItemSet } from "../../../../svl/inc/itemset";
@@ -65,6 +67,24 @@ export interface WriterPageDialogResult {
   readonly pageDescriptor: WriterPageDescriptorValue;
   readonly followName?: string;
   readonly pageItems?: SfxItemSet;
+}
+
+/** Native comment items and current travel admission for the tracked-change dialog. */
+export interface WriterRedlineCommentState {
+  readonly type: RedlineType;
+  readonly text: string;
+  readonly author: string;
+  readonly stamp: DateTime;
+  readonly previous: boolean;
+  readonly next: boolean;
+}
+
+/** A tracked-change comment request owned by the original Writer text shell. */
+interface WriterRedlineCommentRequest {
+  readonly kind: "redline-comment";
+  readonly commandUrl: string;
+  readonly initial: WriterRedlineCommentState;
+  readonly travel: (text: string, forward: boolean) => WriterRedlineCommentState | undefined;
 }
 
 /** Every Writer child-window request supported by the browser presenter. */
@@ -199,6 +219,7 @@ export type WriterDialogRequest =
   | WriterHyperlinkDialogRequest
   | WriterBookmarkDialogRequest
   | WriterBreakDialogRequest
+  | WriterRedlineCommentRequest
   | Readonly<{ kind: "frame-wrap"; commandUrl: string; input: SwWrapPageInput }>
   | Readonly<{ kind: "frame-properties"; commandUrl: string; input: SwFramePageInput }>
   | Readonly<{ kind: "frame-style"; commandUrl: string; template: WriterFrameStyleTemplateRequest }>
@@ -230,6 +251,11 @@ export interface WriterFramePropertiesResult {
   readonly anchor: RndStdIds;
 }
 
+/** Text item accepted by the tracked-change comment dialog. */
+export interface WriterRedlineCommentResult {
+  readonly text: string;
+}
+
 /** Every accepted result supported by the Writer dialog presenter. */
 export type WriterDialogResult =
   | Readonly<{ name: string }>
@@ -239,6 +265,7 @@ export type WriterDialogResult =
   | WriterPageDialogResult
   | WriterParagraphDialogResult
   | WriterCommentDeleteResult
+  | WriterRedlineCommentResult
   | WriterFramePropertiesResult
   | Readonly<{ attributes: SfxItemSet }>;
 /** Observable snapshot published by the Writer dialog controller. */
@@ -435,6 +462,22 @@ export class WriterDialogController {
     });
     return completion.kind === "accepted"
       ? (completion.result as Readonly<{ attributes: SfxItemSet }>).attributes
+      : undefined;
+  }
+
+  /** Presents the original tracked-change comment dialog. @param initial - Native author, time and comment. @param travel - Native shell's travel handler. @returns Accepted comment including an empty value, or absence on cancellation. */
+  public async RequestRedlineComment(
+    initial: WriterRedlineCommentState,
+    travel: WriterRedlineCommentRequest["travel"],
+  ): Promise<string | undefined> {
+    const completion = await this.controller.Request({
+      kind: "redline-comment",
+      commandUrl: WRITER_COMMAND_IDS.commentChangeTracking,
+      initial,
+      travel,
+    });
+    return completion.kind === "accepted"
+      ? (completion.result as WriterRedlineCommentResult).text
       : undefined;
   }
 

@@ -102,6 +102,8 @@ export interface WriterViewCommandTarget {
   readonly SetPostIts: (value: boolean) => void;
   readonly SetResolvedPostIts: (value: boolean) => void;
   readonly NewDocument: () => void;
+  readonly GetWrtShell: () => import("../source/uibase/wrtsh/wrtsh1").SwWrtShell;
+  readonly GetDialogController: () => import("../source/uibase/dialog/writer-dialog-controller").WriterDialogController;
   readonly OpenPageDialog: () => Promise<boolean>;
   readonly GetSearch: () => import("../source/uibase/uiview/viewsrch").SwViewSearch;
   readonly RepeatSearch: () => boolean;
