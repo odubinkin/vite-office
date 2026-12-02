@@ -1,10 +1,11 @@
 ---
 id: "202612021149-B2ZR4R"
 title: "Connect Calc arrow, Tab and Enter cursor commands"
-status: "DOING"
+result_summary: "Connected native Calc Arrow Tab and Enter movement and protected input traversal"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on:
@@ -40,11 +41,16 @@ quality_review:
     - "49 targeted scenarios and zero Calc inventory semantic violations"
   findings:
     - "Pinned protected and marked traversal positions, typed arrows, edit validation and the original adding-mode hiding regression pass."
-commit: null
+commit:
+  hash: "771fe1a7c83bb5737ca019449af83ddbd630fe55"
+  message: "🧩 B2ZR4R code: connect Calc arrow and input traversal commands"
 comments:
   -
     author: "CODER"
     body: "Start: bind relative cursor slots and source traversal for Enter and Tab."
+  -
+    author: "CODER"
+    body: "Verified: connected original relative, protected Tab and Enter traversal commands through Calc Sfx and the browser grid. Passed 49 targeted Calc scenarios."
 events:
   -
     type: "status"
@@ -59,8 +65,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "49 focused scenarios across ten Calc files passed. Native traversal fixtures, typed Sfx movement, edit validation, protection, static checks, and Calc inventory verified."
+  -
+    type: "status"
+    at: "2026-12-02T12:02:05.144Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: connected original relative, protected Tab and Enter traversal commands through Calc Sfx and the browser grid. Passed 49 targeted Calc scenarios."
 doc_version: 3
-doc_updated_at: "2026-12-02T12:00:54.067Z"
+doc_updated_at: "2026-12-02T12:02:05.144Z"
 doc_updated_by: "CODER"
 description: "Expose native relative cursor and selected slots through Sfx. Port Calc cell traversal for Tab and Enter, marked and protected ranges, directional wrapping and the Tab start column. Preserve edit commits, typed repetition, fixed pane and RTL behavior; port applicable native regressions and document suspicious source edge conditions."
 sections:
