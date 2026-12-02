@@ -81,6 +81,8 @@ import { isContentProtected, isInProtectedTable } from "../../core/crsr/trvltbl"
 import { findParagraphStyle } from "../app/docstyle";
 import type { SwWrtShell } from "../wrtsh/wrtsh1";
 import type { SwPostItMgr } from "../docvw/PostItMgr";
+import { SvxSetItem } from "../../../../svx/source/items/pageitem";
+import { SID_SEARCH_SEARCHSET, SID_SEARCH_REPLACESET } from "../../../../svx/inc/svxids";
 import { SwASCWriter } from "../../filter/ascii/wrtasc";
 
 import type { WriterSearchItem, WriterSearchSlotItem } from "./search-dispatch";
@@ -92,7 +94,7 @@ export type {
 } from "./search-dispatch";
 
 /** FID_SEARCH_SEARCHSET and FID_SEARCH_REPLACESET ranges with the pinned CJK and CTL options enabled. */
-export const WRITER_SEARCH_DIALOG_WHICH_RANGES: WhichRangesContainer = [
+const WRITER_SEARCH_DIALOG_WHICH_RANGES: WhichRangesContainer = [
   [RES_CHRATR_CASEMAP, RES_CHRATR_CASEMAP],
   [RES_CHRATR_COLOR, RES_CHRATR_POSTURE],
   [RES_CHRATR_SHADOWED, RES_CHRATR_WORDLINEMODE],
@@ -396,6 +398,22 @@ export class SwViewSearch {
   /** Shares the read-only decision with the search dispatcher. @returns Whether replacing is allowed. */
   private CanReplace(): boolean {
     return !this.shell.GetViewOptions().IsReadonly();
+  }
+
+  /** Returns and consumes one saved native attribute list. @param replace - Whether this is the replacement list. @returns Owned SvxSetItem with the dialog ranges. */
+  public TakeSearchAttributeSet(replace: boolean): SvxSetItem {
+    const key = replace ? "replaceAttributes" : "searchAttributes";
+    const set = new SfxItemSet(
+      this.shell.GetDoc().GetAttrPool(),
+      WRITER_SEARCH_DIALOG_WHICH_RANGES,
+    );
+    try {
+      this.item[key]?.Get(set);
+      this.item = { ...this.item, [key]: undefined };
+      return new SvxSetItem(replace ? SID_SEARCH_REPLACESET : SID_SEARCH_SEARCHSET, set);
+    } finally {
+      set.Dispose();
+    }
   }
 
   /** Marks the next SID_SEARCH_ITEM state query as initialization of the new dialog. @returns Nothing. */

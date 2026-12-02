@@ -5,6 +5,7 @@ import {
   useBrowserCommandState,
   type BrowserCommandSource,
 } from "../../../framework/browser/presentation/command-surface";
+import type { WhichRangesContainer } from "../../../svl/source/items/itemset";
 import { SearchOptionFlags } from "../../../svl/inc/srchdefs";
 import { SfxUInt16Item } from "../../../svl/source/items/intitem";
 import { useBrowserLocalization } from "../../../framework/browser/localization/browser-localization-context";
@@ -50,6 +51,7 @@ export type SearchSurfaces = Partial<
 /** Search state queried when a surface is opened or refocused. */
 export interface SearchFocusRequest {
   readonly revision: number;
+  readonly attributeRanges: WhichRangesContainer | undefined;
   readonly search: string | undefined;
   readonly initial: WriterSearchItem | WriterSearchSlotItem;
   readonly feedback: WriterSearchFeedback | undefined;
@@ -58,7 +60,7 @@ export interface SearchFocusRequest {
 /** Displays the search controls for one active Writer surface. @param props - Mode, owner and focus callbacks. @returns Search UI. */
 export function WriterSearch({
   dialog,
-  request: { initial, revision: focusRequest, search: focusSearch },
+  request: { initial, attributeRanges, revision: focusRequest, search: focusSearch },
   commandSource,
   view,
   canSearchSelection: hasDocumentSelection,
@@ -152,7 +154,8 @@ export function WriterSearch({
       ? searchOptionsState.value.GetValue()
       : SearchOptionFlags.NONE;
   const canReplace = hasOption(SearchOptionFlags.REPLACE);
-  const canFormat = !item.similaritySearch && hasOption(SearchOptionFlags.FORMAT);
+  const canFormat =
+    attributeRanges !== undefined && !item.similaritySearch && hasOption(SearchOptionFlags.FORMAT);
   const canReplaceAll = !item.searchInNotes && hasOption(SearchOptionFlags.REPLACE_ALL);
 
   /** Reads the view shell's option mask. @param option - Native search capability. @returns Whether the control is available. */
@@ -887,8 +890,9 @@ export function WriterSearch({
           </button>
         </footer>
       </section>
-      {formatDialog === "attributes" && (
+      {formatDialog === "attributes" && attributeRanges !== undefined && (
         <WriterSearchAttributesDialog
+          ranges={attributeRanges}
           pool={pool}
           initial={item.searchAttributes}
           restoreFocus={searchField}
@@ -902,8 +906,9 @@ export function WriterSearch({
           }
         />
       )}
-      {formatDialog === "format" && (
+      {formatDialog === "format" && attributeRanges !== undefined && (
         <WriterSearchFormatDialog
+          ranges={attributeRanges}
           pool={pool}
           unit={view.GetMetric()}
           target={formatTarget}

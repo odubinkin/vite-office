@@ -24,7 +24,7 @@ import { ComplexColor } from "../../../docmodel/inc/color/ComplexColor";
 import { SvxTwoLinesItem } from "../../../editeng/inc/twolinesitem";
 import { SvxCharRotateItem } from "../../../editeng/source/items/textitem.layout";
 import type { SfxItemPool } from "../../../svl/source/items/itempool";
-import { SfxItemSet } from "../../../svl/source/items/itemset";
+import { SfxItemSet, type WhichRangesContainer } from "../../../svl/source/items/itemset";
 import { SfxPoolItem } from "../../../svl/source/items/poolitem";
 import { SearchAttrItemList } from "../../../svx/source/dialog/srchdlg";
 import {
@@ -70,7 +70,6 @@ import {
   RES_PARATR_VERTALIGN,
   RES_UL_SPACE,
 } from "../../inc/hintids";
-import { WRITER_SEARCH_DIALOG_WHICH_RANGES } from "../../source/uibase/uiview/viewsrch";
 import { tabControlDirection } from "../../../vcl/source/control/tabctrl";
 import { WriterSearchModal } from "./WriterSearchModal";
 import { WriterSearchFontPage, type WriterSearchFontPageHandle } from "./WriterSearchFontPage";
@@ -94,6 +93,7 @@ const formatTabIds = Object.keys(formatPages) as FormatPage[];
 export function WriterSearchFormatDialog(
   props: Readonly<{
     pool: SfxItemPool;
+    ranges: WhichRangesContainer;
     unit?: FieldUnit;
     initial: SearchAttrItemList | undefined;
     target: "search" | "replace";
@@ -202,7 +202,7 @@ export function WriterSearchFormatDialog(
     for (const [which, value] of draft) output.set(which, value);
     const twoLines = twoLinesPage.current?.GetItem();
     if (twoLines !== undefined) output.set(twoLines.Which(), twoLines);
-    const set = new SfxItemSet(props.pool, WRITER_SEARCH_DIALOG_WHICH_RANGES);
+    const set = new SfxItemSet(props.pool, props.ranges);
     try {
       const brush = props.pool.GetWhichIDFromSlotID(SID_ATTR_BRUSH);
       set.MergeRange(brush, brush);

@@ -71,7 +71,9 @@ it("keeps accepted and cleared search formatting private until the next dialog r
   const workbench = render(<WriterWorkbench isActive view={session.view} />);
   try {
     fireEvent.keyDown(window, { key: "h", ctrlKey: true });
-    const dialog = within(screen.getByRole("dialog", { name: "Find and Replace" }));
+    let dialog = within(screen.getByRole("dialog", { name: "Find and Replace" }));
+    expect(dispatch).toHaveBeenCalledWith(WRITER_COMMAND_IDS.searchSet);
+    expect(dispatch).toHaveBeenCalledWith(WRITER_COMMAND_IDS.replaceSet);
     fireEvent.click(dialog.getByText("Other options"));
     fireEvent.click(dialog.getByRole("button", { name: "Attributes…" }));
     const attributes = within(screen.getByRole("dialog", { name: "Attributes" }));
@@ -91,6 +93,20 @@ it("keeps accepted and cleared search formatting private until the next dialog r
     fireEvent.click(format.getByRole("button", { name: "OK" }));
     expect(dispatch).not.toHaveBeenCalled();
     expect(dialog.getByText("Alignment Centered", { exact: true })).toBeVisible();
+
+    fireEvent.click(dialog.getByRole("button", { name: "Close" }));
+    dispatch.mockClear();
+    fireEvent.keyDown(window, { key: "h", ctrlKey: true });
+    dialog = within(screen.getByRole("dialog", { name: "Find and Replace" }));
+    expect(dispatch).toHaveBeenCalledWith(WRITER_COMMAND_IDS.searchSet);
+    expect(dispatch).toHaveBeenCalledWith(WRITER_COMMAND_IDS.replaceSet);
+    expect(dialog.getByText("Underline", { exact: true })).toBeVisible();
+    expect(dialog.getByText("Alignment Centered", { exact: true })).toBeVisible();
+    act(
+      /** Focuses the reopened replacement entry before clearing its formatting. @returns Nothing. */ () =>
+        dialog.getByLabelText("Replace with").focus(),
+    );
+    dispatch.mockClear();
 
     fireEvent.click(dialog.getByRole("button", { name: "No Format" }));
     expect(dispatch).not.toHaveBeenCalled();

@@ -43,11 +43,8 @@ import { WriterPageStatus } from "./WriterPageStatus";
 import { useWriterPageViewport } from "./use-writer-page-viewport";
 import { WriterNavigator } from "./WriterNavigator";
 import { useWriterSearchCursorReveal } from "./writer-cursor-reveal";
-import {
-  WriterSearch,
-  type SearchFocusRequest as SearchFocus,
-  type SearchSurfaces,
-} from "./WriterSearch";
+import { WriterSearch, type SearchFocusRequest, type SearchSurfaces } from "./WriterSearch";
+import { initializeWriterSearchDialog } from "./writer-search-format-values";
 import { WriterCommentsSidebar } from "./WriterCommentsSidebar";
 import { SwPostItFieldType } from "../../source/core/fields/docufld";
 import { WriterWorkspaceChrome } from "./WriterWorkspaceChrome";
@@ -165,11 +162,10 @@ export function WriterWorkbench({
       search?: string,
     ) => {
       const text = surface === "findbar" ? searchOwner.GetFindBarSeed() || undefined : search;
-      if (surface === "searchDialog" && !searchDialog) view.Execute(WRITER_COMMAND_IDS.searchOn);
-      const initial =
+      const draft =
         surface === "searchDialog"
-          ? (view.QueryState(WRITER_COMMAND_IDS.searchProperties).value as SearchFocus["initial"])
-          : searchOwner.GetSearchItem();
+          ? (searchDialog ?? initializeWriterSearchDialog(view))
+          : { initial: searchOwner.GetSearchItem(), attributeRanges: undefined };
       const feedback = searchOwner.GetFeedback();
       setSearchSurfaces(
         /** Requests focus for one surface. @param previous - Open surfaces. @returns Updated focus requests. */ (
@@ -178,7 +174,7 @@ export function WriterWorkbench({
           ...previous,
           [surface]: {
             search: text,
-            initial,
+            ...draft,
             revision: (previous[surface]?.revision ?? 0) + 1,
             feedback: previous[surface] ? previous[surface]?.feedback : feedback,
           },
@@ -564,7 +560,7 @@ export function WriterWorkbench({
   };
   useWriterSearchCursorReveal(searchFeedback, editingHostRef);
   /** Projects the requested surface over the shared view owner. @param dialog - Whether to render Find and Replace. @param request - Surface-specific focus request. @returns Mounted search controls. */
-  function renderSearch(dialog: boolean, request: SearchFocus): React.JSX.Element {
+  function renderSearch(dialog: boolean, request: SearchFocusRequest): React.JSX.Element {
     const barStatus = findbar?.feedback === searchFeedback ? undefined : findbar && searchFeedback;
     return (
       <WriterSearch

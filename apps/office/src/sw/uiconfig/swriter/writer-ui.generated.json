@@ -51,6 +51,8 @@
     "searchOptions": ".uno:SearchOptions",
     "searchOn": ".uno:SearchOn",
     "searchOff": ".uno:SearchOff",
+    "searchSet": ".uno:SearchSet",
+    "replaceSet": ".uno:ReplaceSet",
     "repeatSearch": ".uno:RepeatSearch",
     "insertTable": ".uno:InsertTable",
     "insertRowsBefore": ".uno:InsertRowsBefore",
@@ -1286,6 +1288,30 @@
       "showsDialog": false,
       "shortcuts": [],
       "slotId": 10501
+    },
+    ".uno:SearchSet": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0111",
+      "controlLabel": "Search Attribute Set",
+      "label": "Search Attribute Set",
+      "placements": ["svx/sdi/svx.sdi"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 10504
+    },
+    ".uno:ReplaceSet": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0111",
+      "controlLabel": "Replacement Attribute Set",
+      "label": "Replacement Attribute Set",
+      "placements": ["svx/sdi/svx.sdi"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 10505
     },
     ".uno:RepeatSearch": {
       "browserOwned": false,
@@ -3244,6 +3270,16 @@
     {
       "classification": "supported-upstream",
       "commandUrl": ".uno:SearchOff",
+      "sources": ["svx/sdi/svx.sdi"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:SearchSet",
+      "sources": ["svx/sdi/svx.sdi"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:ReplaceSet",
       "sources": ["svx/sdi/svx.sdi"]
     },
     {

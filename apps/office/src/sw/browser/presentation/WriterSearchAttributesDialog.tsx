@@ -1,4 +1,5 @@
 /** @fileoverview Writer's search-attribute picker from cui/uiconfig/ui/searchattrdialog.ui. */
+import type { WhichRangesContainer } from "../../../svl/source/items/itemset";
 import { useState, type RefObject } from "react";
 import type { SfxItemPool } from "../../../svl/source/items/itempool";
 import type { SearchAttrItemList } from "../../../svx/source/dialog/srchdlg";
@@ -7,13 +8,13 @@ import {
   GetSearchAttributeRows,
 } from "../../../cui/source/dialogs/srchxtra";
 import { useBrowserLocalization } from "../../../framework/browser/localization/browser-localization-context";
-import { WRITER_SEARCH_DIALOG_WHICH_RANGES } from "../../source/uibase/uiview/viewsrch";
 import { WriterSearchModal } from "./WriterSearchModal";
 
 /** Edits the search side's attribute names in a modal checklist. @param props - Pool, attributes and result handler. @returns Attribute checklist. */
 export function WriterSearchAttributesDialog(
   props: Readonly<{
     pool: SfxItemPool;
+    ranges: WhichRangesContainer;
     initial: SearchAttrItemList | undefined;
     restoreFocus: RefObject<HTMLInputElement | null>;
     onClose: (result?: SearchAttrItemList) => void;
@@ -21,7 +22,7 @@ export function WriterSearchAttributesDialog(
 ): React.JSX.Element {
   const localization = useBrowserLocalization();
   const collator = new Intl.Collator(localization.locale);
-  const rows = GetSearchAttributeRows(props.pool, WRITER_SEARCH_DIALOG_WHICH_RANGES, props.initial)
+  const rows = GetSearchAttributeRows(props.pool, props.ranges, props.initial)
     .map(
       /** Resolves the native label for the application's locale. @param row - Native attribute. @returns Localized row. */
       (row) => ({

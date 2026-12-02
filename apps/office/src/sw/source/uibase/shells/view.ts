@@ -98,6 +98,18 @@ export function createWriterViewCommandRegistry(
       },
     },
     {
+      id: WRITER_COMMAND_IDS.searchSet,
+      capabilityId: "CAP-0111",
+      /** Retrieves the saved search attribute set. @param context - Active view. @returns Native set item. */
+      execute: (context) => context.GetSearch().TakeSearchAttributeSet(false),
+    },
+    {
+      id: WRITER_COMMAND_IDS.replaceSet,
+      capabilityId: "CAP-0111",
+      /** Retrieves the saved replacement attribute set. @param context - Active view. @returns Native set item. */
+      execute: (context) => context.GetSearch().TakeSearchAttributeSet(true),
+    },
+    {
       id: WRITER_COMMAND_IDS.executeSearch,
       capabilityId: "CAP-0111",
       /** Dispatches the native SearchItem request. @param context - Active view. @param args - Request items. @returns Whether the search matched. */
