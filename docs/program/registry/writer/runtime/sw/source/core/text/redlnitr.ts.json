@@ -18,9 +18,10 @@
       "evidence": [
         "apps/office/src/sw/source/core/text/redlnitr.ts#CheckParaRedlineMerge",
         "apps/office/src/sw/source/core/crsr/findtxt.test.ts#searches merged layout text",
-        "vendor/libreoffice-reference/sw/source/core/text/redlnitr.cxx#CheckParaRedlineMerge"
+        "vendor/libreoffice-reference/sw/source/core/text/redlnitr.cxx#CheckParaRedlineMerge",
+        "apps/office/src/sw/browser/presentation/WriterSearchPreferences.test.tsx"
       ],
-      "justification": "Represents visible paragraph extents across tracked text and paragraph deletions. Full frame painting, structural sections and replacement history remain separate work."
+      "justification": "Represents visible paragraph extents across tracked text and paragraph deletions for search and adjacent body text frames. Structural frames and replacement history remain separate work."
     }
   }
 }

@@ -117,6 +117,8 @@ import { SfxBoolItem } from "../../../svl/source/items/cenumitm";
 import { WRITER_AVAILABLE_PARAGRAPH_STYLE_POOL } from "../../inc/poolfmt";
 import type { WriterPageDescriptorValue } from "../../source/core/layout/pagedesc";
 import { projectWriterParagraphLineLayout } from "../../source/core/text/itrform2";
+import { GetBodyRedlineMerges } from "../../source/core/text/redlnitr";
+import { projectMergedParagraph, projectWriterSelection } from "./writer-redline-projection";
 import { FindHiddenBodyFallback } from "../../source/core/text/txtfrm";
 import type { SwViewOption } from "../../inc/viewopt";
 import {
@@ -541,36 +543,27 @@ export class WriterViewProjection {
         });
       },
     );
+    const merges = GetBodyRedlineMerges(document, bodyNodes);
+    const projected = new Map(
+      nodes.map(
+        /** Indexes original paragraphs by source text owner. @param node - Original source. @param index - Text node order. @returns Projection entry. */
+        (node, index) => [node, textNodes[index] as WriterParagraphProjection] as const,
+      ),
+    );
     const paragraphs = bodyNodes.map(
-      /** Keeps body layout separate from cell text owners. @param node - Body node. @returns Immutable display paragraph. */
-      (node) => textNodes[nodes.indexOf(node)] as WriterParagraphProjection,
+      /** Projects a visible master paragraph or retains the original body slot. @param node - Original owner. @returns Display paragraph. */
+      (node) => {
+        const merge = merges.get(node);
+        return merge?.first === node
+          ? projectMergedParagraph(merge, projected)
+          : (projected.get(node) as WriterParagraphProjection);
+      },
     );
     const activeParagraphIndex = bodyNodes.indexOf(activeParagraph);
     const projectSelection =
-      /** Projects one registered Writer selection. @param range - Model PaM. @param label - Whether the caret precedes a label. @returns Browser coordinates. */ (
-        range: SwPaM,
-        label = false,
-      ): WriterCursorSelection => {
-        const point = range.GetPoint();
-        const mark = range.HasMark() ? range.GetMark() : undefined;
-        return Object.freeze({
-          ...(mark === undefined
-            ? {}
-            : {
-                mark: {
-                  nodeIndex: mark.GetNodeIndex(),
-                  offset: mark.GetContentIndex(),
-                  paragraphId: this.GetNodeId(mark.GetNode() as SwTextNode),
-                },
-              }),
-          point: {
-            ...(label ? { inFrontOfLabel: true } : {}),
-            nodeIndex: point.GetNodeIndex(),
-            offset: point.GetContentIndex(),
-            paragraphId: this.GetNodeId(point.GetNode() as SwTextNode),
-          },
-        });
-      };
+      /** Projects one registered Writer selection. @param range - Model PaM. @param label - Whether the caret precedes a label. @returns Browser coordinates. */
+      (range: SwPaM, label = false): WriterCursorSelection =>
+        projectWriterSelection(range, label, merges, this.GetNodeId.bind(this));
     const additionalSelections: WriterCursorSelection[] = [];
     if (!(cursor instanceof SwTableCursor))
       for (let range = cursor.GetNext(); range !== cursor; range = range.GetNext())

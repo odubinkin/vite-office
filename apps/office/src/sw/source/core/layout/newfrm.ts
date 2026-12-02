@@ -30,6 +30,9 @@ import {
   createSwTextFrameInputs,
   createSwParaPortion,
   getSwTextFrameGap,
+  getSwTextFrameAnchor,
+  isMergedContinuation,
+  linkTextFrameFollows,
   makeSwTextFrame,
   projectSwLineNumbers,
   type SwLineNumberMark,
@@ -584,20 +587,6 @@ export class SwRootFrame extends SwLayoutFrame {
     }
   }
 }
-
-/** Links original node fragments after pagination or native identity reconciliation. @param pages - Ordered original physical fragments. @returns Nothing. */
-function linkTextFrameFollows(pages: readonly (readonly SwTextFrame[])[]): void {
-  for (const page of pages) for (const frame of page) frame.SetFollow(undefined);
-  const previous = new Map<SwTextNode, SwTextFrame>();
-  for (const page of pages)
-    for (const frame of page) {
-      const node = frame.GetTextNodeFirst(),
-        predecessor = previous.get(node);
-      if (predecessor !== undefined) predecessor.SetFollow(frame);
-      previous.set(node, frame);
-    }
-}
-
 /** Creates at least the initial page; splits a text node only at measured line boundaries. @param paragraphs - Ordered text node measurements. @param descriptor - Physical page geometry. @param settings - Paragraph spacing policy. @param tables - Ordered table frames. @param sibling - Existing native frame supplying the original root. @param lastFlyPage - Last physical page required by its anchored flies. @returns Ordered page frames. */
 export function createSwPageFrames(
   paragraphs: readonly SwTextFrameInput[],
@@ -700,6 +689,7 @@ export function createSwPageFrames(
     for (const input of tables) {
       if (input.afterParagraphIndex !== afterParagraphIndex || Boolean(input.fly) !== floating)
         continue;
+      const frameAnchor = getSwTextFrameAnchor(paragraphs, afterParagraphIndex);
       const format = input.table.GetFrameFormat();
       const spacingItem = format.GetULSpace();
       const page = format.GetAttrSet().Get(RES_PAGEDESC) as SwFormatPageDesc;
@@ -822,7 +812,7 @@ export function createSwPageFrames(
               ...(fly ? { fly, flyOffset: row === 0 ? flyOffset : 0 } : {}),
               firstRow: row,
               lastRow: row,
-              afterParagraphIndex,
+              afterParagraphIndex: frameAnchor,
               ...(row > 0 && repeat > 0 ? { repeatedHeaderRows: repeat } : {}),
             });
           used += spacing + height;
@@ -843,6 +833,11 @@ export function createSwPageFrames(
     placeTables(-1);
     let previousVisible: SwTextFrameInput | undefined;
     for (const [paragraphIndex, paragraph] of paragraphs.entries()) {
+      if (isMergedContinuation(paragraph)) {
+        placeTables(paragraphIndex - 1, true);
+        placeTables(paragraphIndex);
+        continue;
+      }
       applyPageItem(paragraph.pageStyleName, paragraph.pageNumber, paragraph.breakBefore);
       placeTables(paragraphIndex - 1, true);
       if (paragraph.hidden) {
@@ -851,11 +846,12 @@ export function createSwPageFrames(
             paragraph.node,
             paragraph.id,
             0,
-            paragraph.node.Len(),
+            paragraph.merged?.text.length ?? paragraph.node.Len(),
             0,
             [],
             sibling,
             true,
+            paragraph.merged,
           ),
         );
         if (paragraph.breakAfter && paragraphIndex + 1 < paragraphs.length) startFollowPage();
@@ -865,7 +861,8 @@ export function createSwPageFrames(
       const gap = getSwTextFrameGap(previousVisible, paragraph, settings);
       previousVisible = paragraph;
       let nextIndex = paragraphIndex + 1;
-      while (paragraphs[nextIndex]?.hidden) nextIndex++;
+      while (paragraphs[nextIndex]?.hidden || isMergedContinuation(paragraphs[nextIndex]))
+        nextIndex++;
       const nextParagraph = paragraphs[nextIndex];
       const currentDescriptor = pageDescriptors[pages.length - 1] as WriterPageDescriptorValue;
       const availableHeight =

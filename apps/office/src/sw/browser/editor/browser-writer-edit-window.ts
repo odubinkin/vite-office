@@ -1,5 +1,6 @@
 /** @fileoverview Implements the single browser/DOM adapter for Writer's platform-neutral SwEditWin. */
 
+import { GetBodyRedlineMerge } from "../../source/core/text/redlnitr";
 import { BrowserWriterFrameCreation } from "./browser-writer-frame-creation";
 import type React from "react";
 
@@ -824,18 +825,20 @@ export class BrowserWriterEditWindow {
   private ToEditPosition(
     position: WriterCursorSelection["point"],
   ): SwEditWindowSelection["point"] | undefined {
-    return position.nodeIndex === undefined
-      ? undefined
-      : {
-          contentIndex: position.offset,
-          nodeIndex: position.nodeIndex,
-          ...(position.inFrontOfLabel === undefined
-            ? {}
-            : { inFrontOfLabel: position.inFrontOfLabel }),
-          ...(position.inRepeatedHeadline === undefined
-            ? {}
-            : { inRepeatedHeadline: position.inRepeatedHeadline }),
-        };
+    if (position.nodeIndex === undefined) return undefined;
+    const document = this.editWindow.GetDoc();
+    const node = document.GetNodes().entries()[position.nodeIndex]?.GetTextNode();
+    const merge = node ? GetBodyRedlineMerge(node) : undefined;
+    const mapped =
+      merge && merge.first === node ? merge.MapViewToModel(position.offset) : undefined;
+    return {
+      contentIndex: mapped?.[1] ?? position.offset,
+      nodeIndex: mapped?.[0].GetIndex() ?? position.nodeIndex,
+      ...(position.inFrontOfLabel === undefined ? {} : { inFrontOfLabel: position.inFrontOfLabel }),
+      ...(position.inRepeatedHeadline === undefined
+        ? {}
+        : { inRepeatedHeadline: position.inRepeatedHeadline }),
+    };
   }
 
   /** Writes a Writer selection into a clipboard event. @param event - React clipboard event. @param cut - Whether to remove the selection after writing. @returns Nothing. */

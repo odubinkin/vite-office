@@ -4,7 +4,7 @@ title: "Implement Writer search and replace core and browser UI"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 141
+revision: 142
 origin:
   system: "manual"
 depends_on:
@@ -623,6 +623,9 @@ comments:
   -
     author: "CODER"
     body: "Verified checkpoint: Find and Find All now pass Writer layout visibility to the native text strategy. The hidden-redline paragraph retains original extents, merges across deleted paragraph boundaries in the same node section, maps matches back to model UTF-16 endpoints, and filters soft hyphens and annotation markers in the visible coordinate space. WRITER-821 describes the pinned right-side mapping at a hidden deletion boundary. Verified 123 targeted Writer tests across seven suites (six optional ICU probe cases skipped), production build, installed Chrome opening both visibility modes of the pinned tdf158277 fixture and running Find All, resource, boundary, provenance, tree, JSDoc, size, format, lint and AgentPlane checks. Structural deletion endpoints, merged editor painting and native redline-aware replacement/history remain open. Full suite omitted per the active instruction."
+  -
+    author: "CODER"
+    body: "Verified checkpoint: the existing hidden-redline extents paint adjacent body text as one native frame. Model and browser selection round-trip across the join, and typing in the visible suffix edits the correct native node. The pinned tdf158277 ODT case and the cross-paragraph route passed. Focused Writer: 84 passed, six optional cases skipped; Writer search UI rerun after the typing assertion: eight passed. Build, resource checks, module boundaries, source tree, provenance, JSDoc, file-size, formatting, ESLint and policy routing passed. Structural/non-body frames and native redline-aware replacement remain open."
 events:
   -
     type: "status"
@@ -1466,8 +1469,13 @@ events:
     at: "2026-12-02T14:08:27.291Z"
     author: "CODER"
     body: "Verified checkpoint: Find and Find All now pass Writer layout visibility to the native text strategy. The hidden-redline paragraph retains original extents, merges across deleted paragraph boundaries in the same node section, maps matches back to model UTF-16 endpoints, and filters soft hyphens and annotation markers in the visible coordinate space. WRITER-821 describes the pinned right-side mapping at a hidden deletion boundary. Verified 123 targeted Writer tests across seven suites (six optional ICU probe cases skipped), production build, installed Chrome opening both visibility modes of the pinned tdf158277 fixture and running Find All, resource, boundary, provenance, tree, JSDoc, size, format, lint and AgentPlane checks. Structural deletion endpoints, merged editor painting and native redline-aware replacement/history remain open. Full suite omitted per the active instruction."
+  -
+    type: "comment"
+    at: "2026-12-02T14:20:58.080Z"
+    author: "CODER"
+    body: "Verified checkpoint: the existing hidden-redline extents paint adjacent body text as one native frame. Model and browser selection round-trip across the join, and typing in the visible suffix edits the correct native node. The pinned tdf158277 ODT case and the cross-paragraph route passed. Focused Writer: 84 passed, six optional cases skipped; Writer search UI rerun after the typing assertion: eight passed. Build, resource checks, module boundaries, source tree, provenance, JSDoc, file-size, formatting, ESLint and policy routing passed. Structural/non-body frames and native redline-aware replacement remain open."
 doc_version: 3
-doc_updated_at: "2026-12-02T14:08:27.291Z"
+doc_updated_at: "2026-12-02T14:20:58.080Z"
 doc_updated_by: "CODER"
 description: "Implement the approved coherent Writer search-and-replace feature from pinned LibreOffice sources: real shared search engine and options, native paragraph/cursor traversal and replacement/history contracts, view-owned search state and dispatch, Find toolbar and Find and Replace dialog with generated upstream command placement and shortcuts. Preserve source semantics and explicit unsupported boundaries; never substitute DOM text search or browser RegExp for ICU contracts. Work only on writer in vite-office-writer; local upstream reading approved, no network or merges. Keep active until approved scope is verified."
 sections:

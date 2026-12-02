@@ -810,7 +810,7 @@ export function WriterWorkbench({
               );
             }
           }
-          activeParagraphId={snapshot.activeParagraph.id}
+          activeParagraphId={snapshot.cursorSelection.point.paragraphId}
           cursorSelection={snapshot.cursorSelection}
           additionalSelections={snapshot.additionalSelections}
           editWindow={view.GetEditWin()}

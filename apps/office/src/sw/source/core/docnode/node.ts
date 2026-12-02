@@ -2,6 +2,7 @@
  * @fileoverview Implements Writer document model nodes and structural transitions from the pinned LibreOffice `sw/source/core/docnode/node.cxx` boundary.
  */
 
+import { GetBodyRedlineMerge } from "../text/redlnitr";
 import { unicode } from "../../../../i18nlangtag/source/isolang/isolang.tables";
 import type { SwContentIndex } from "../bastyp/index";
 import { WRITER_MAX_LIST_LEVEL } from "../doc/list";
@@ -357,7 +358,10 @@ export abstract class SwContentNode extends SwNode {
   }
   /** Borrows a registered content frame through the native no-view-position query. Only text content frames are represented; native geometry/Calc and non-text content remain unported. @param layout - Optional original layout filter. @param position - Optional original model position. @returns Original text content frame or no registered match. */
   public getLayoutFrame(layout?: SwRootFrame, position?: SwPosition): SwContentFrame | undefined {
-    return GetFrameOfModify(layout, this, SwFrameType.Txt, position) as SwContentFrame | undefined;
+    const node = this.GetTextNode();
+    const owner = node && GetBodyRedlineMerge(node)?.first;
+    return GetFrameOfModify(layout, owner ?? this, SwFrameType.Txt, position) as
+      SwContentFrame | undefined;
   }
 
   /** Original physical direction query uses the current registered frame without invoking formatting. @param position - Actual model position. @returns Physical direction or Unknown when there is no frame. */

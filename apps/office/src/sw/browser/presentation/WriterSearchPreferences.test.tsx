@@ -2,6 +2,9 @@
 import { readFileSync } from "node:fs";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { assert, expect, it } from "vitest";
+import { RedlineType } from "../../../svx/inc/ctredlin";
+import { DateTime } from "../../../tools/source/datetime/datetime";
+import { SwRangeRedline, SwRedlineData } from "../../source/core/doc/docredln";
 import { SwFormatField } from "../../inc/fmtfld";
 import { CH_TXT_ATR_FIELDSTART, CH_TXT_ATR_FIELDEND, RES_TXTATR_FIELD } from "../../inc/hintids";
 import { SwTextField } from "../../inc/txtfld";
@@ -293,6 +296,8 @@ it("opens the Find Bar with the visible selection from the pinned tdf158277 docu
         session.view.GetWrtShell().SelectAll();
       },
     );
+    const editor = screen.getByRole("textbox", { name: "Writer document text" });
+    expect(editor).toHaveTextContent(/^This is visible$/u);
     fireEvent.keyDown(window, { key: "f", ctrlKey: true });
     const toolbar = within(screen.getByRole("toolbar", { name: "Find" }));
     const search = toolbar.getByRole("combobox", { name: "Find" });
@@ -306,5 +311,72 @@ it("opens the Find Bar with the visible selection from the pinned tdf158277 docu
     workbench.unmount();
     session.Close();
     document.Dispose();
+  }
+});
+
+it("selects across a tracked deletion joining body paragraphs", /** Exercises both directions of the browser coordinate adapter. @returns Nothing. */ () => {
+  const session = createWriterDocumentSession();
+  const doc = session.docShell.GetDoc();
+  const first = doc.paragraphs[0];
+  assert(first);
+  first.SetText("A😀foo hidden");
+  doc.nodes.MakeTextNode("hidden middle");
+  const last = doc.nodes.MakeTextNode("hidden bar Z");
+  const start = new SwPosition(first, 6);
+  const end = new SwPosition(last, 7);
+  const data = new SwRedlineData(RedlineType.Delete, 0, new DateTime(DateTime.EMPTY), 0, "");
+  const access = doc.GetIDocumentRedlineAccess();
+  access.GetRedlineTable().Insert(new SwRangeRedline(data, end, start));
+  start.Dispose();
+  end.Dispose();
+  access.SetHideRedlines(true);
+  const workbench = render(<WriterWorkbench isActive view={session.view} />);
+  try {
+    const editor = screen.getByRole("textbox", { name: "Writer document text" });
+    expect(editor).toHaveTextContent(/^A😀foobar Z$/u);
+    expect(screen.queryByRole("textbox", { name: "Writer paragraph 2" })).toBeNull();
+    fireEvent.keyDown(window, { key: "f", ctrlKey: true });
+    const toolbar = within(screen.getByRole("toolbar", { name: "Find" }));
+    fireEvent.change(toolbar.getByRole("combobox", { name: "Find" }), {
+      target: { value: "foobar" },
+    });
+    fireEvent.click(toolbar.getByRole("button", { name: "Find All" }));
+    expect(toolbar.getByRole("status")).toHaveTextContent("One match found.");
+    expect(window.getSelection()?.toString()).toBe("foobar");
+
+    const host = editor.closest<HTMLElement>("[data-writer-editing-host]");
+    assert(host);
+    host.focus();
+    const walker = document.createTreeWalker(editor, NodeFilter.SHOW_TEXT);
+    const prefix = walker.nextNode();
+    const suffix = walker.nextNode();
+    assert(prefix && suffix);
+    window.getSelection()?.setBaseAndExtent(suffix, 4, prefix, 3);
+    fireEvent(document, new Event("selectionchange"));
+    const cursor = session.view.GetWrtShell().GetCursor();
+    expect(cursor.GetPoint().GetNodeIndex()).toBe(first.GetIndex());
+    expect(cursor.GetPoint().GetContentIndex()).toBe(3);
+    expect(cursor.GetMark().GetNodeIndex()).toBe(last.GetIndex());
+    expect(cursor.GetMark().GetContentIndex()).toBe(11);
+
+    act(
+      /** Types in the visible suffix of the original last paragraph. @returns Nothing. */ () => {
+        window.getSelection()?.setBaseAndExtent(suffix, 2, suffix, 2);
+        host.dispatchEvent(
+          new InputEvent("beforeinput", {
+            inputType: "insertText",
+            data: "!",
+            bubbles: true,
+            cancelable: true,
+          }),
+        );
+      },
+    );
+    expect(first.GetText()).toBe("A😀foo hidden");
+    expect(last.GetText()).toBe("hidden ba!r Z");
+    expect(editor).toHaveTextContent(/^A😀fooba!r Z$/u);
+  } finally {
+    workbench.unmount();
+    session.Close();
   }
 });

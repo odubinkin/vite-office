@@ -1,5 +1,6 @@
 /** @fileoverview Visible Writer paragraph extents from native redlnitr.cxx and txtfrm.cxx. */
 import { RedlineType } from "../../../../svx/inc/ctredlin";
+import type { SwDoc } from "../doc/doc";
 import type { SwNode } from "../docnode/node";
 import type { SwTextNode } from "../txtnode/ndtxt";
 
@@ -13,6 +14,7 @@ export interface Extent {
 /** Native hidden-redline paragraph and its original UTF-16 coordinates. */
 export class MergedPara {
   public readonly text: string;
+  public readonly paragraphProperties: SwTextNode;
 
   /** Joins visible extents without inserting a deleted paragraph separator. @param first - First model paragraph. @param last - Last model paragraph. @param extents - Visible spans in document order. @returns Merged paragraph. */
   constructor(
@@ -20,6 +22,7 @@ export class MergedPara {
     public readonly last: SwTextNode,
     public readonly extents: readonly Extent[],
   ) {
+    this.paragraphProperties = extents[0]?.node ?? last;
     this.text = extents
       .map(
         /** Reads the original text in one extent. @param extent - Visible span. @returns Model text. */
@@ -105,4 +108,43 @@ export function CheckParaRedlineMerge(node: SwTextNode): MergedPara | undefined 
   if (!merged) return undefined;
   if (offset < current.Len()) extents.push({ node: current, start: offset, end: current.Len() });
   return new MergedPara(first, current, extents);
+}
+
+/** Collects merged body text for the paragraph formatter. @param document - Native document. @param nodes - Ordered body text owners. @returns Merge by original member node. */
+export function GetBodyRedlineMerges(
+  document: SwDoc,
+  nodes: readonly SwTextNode[],
+): ReadonlyMap<SwTextNode, MergedPara> {
+  const result = new Map<SwTextNode, MergedPara>();
+  if (!document.GetIDocumentRedlineAccess().IsHideRedlines()) return result;
+  for (const node of nodes) {
+    if (result.has(node)) continue;
+    const merge = CheckParaRedlineMerge(node);
+    if (!merge || merge.first !== node) continue;
+    const members = GetMergedTextNodes(merge);
+    if (members) for (const member of members) result.set(member, merge);
+  }
+  return result;
+}
+
+/** Resolves one node's active body frame merge. @param node - Original text node. @returns Visible text merge, when its frame is represented. */
+export function GetBodyRedlineMerge(node: SwTextNode): MergedPara | undefined {
+  const document = node.GetDoc();
+  if (!document.GetIDocumentRedlineAccess().IsHideRedlines()) return undefined;
+  const merge = CheckParaRedlineMerge(node);
+  return merge && document.paragraphs.includes(merge.first) && GetMergedTextNodes(merge)
+    ? merge
+    : undefined;
+}
+
+/** Reads adjacent text members of one body frame. @param merge - Merged paragraph. @returns Members or absence when structural frames intervene. */
+function GetMergedTextNodes(merge: MergedPara): readonly SwTextNode[] | undefined {
+  const members: SwTextNode[] = [];
+  const entries = merge.first.GetNodes().entries();
+  for (let index = merge.first.GetIndex(); index <= merge.last.GetIndex(); index++) {
+    const member = entries[index]?.GetTextNode();
+    if (!member) return undefined;
+    members.push(member);
+  }
+  return members;
 }
