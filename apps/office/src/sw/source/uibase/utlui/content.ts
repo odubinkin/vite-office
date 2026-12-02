@@ -504,6 +504,20 @@ export class SwContentTree {
     this.config.SetContentTypeTrack(type, track);
   }
 
+  /** Resolves the outlines belonging to marked search cursors. @returns Outline identities, or undefined when no cursor has a mark. */
+  public GetOutlinesWithSelection(): ReadonlySet<string> | undefined {
+    const headings = this.shell.GetDoc().GetNodes().GetOutLineNds().entries();
+    let selected: Set<string> | undefined;
+    for (const cursor of this.shell.GetCursor().GetRingContainer()) {
+      if (!cursor.HasMark()) continue;
+      selected ??= new Set();
+      const position = this.shell.GetOutlinePos(0xff, cursor);
+      const heading = position === undefined ? undefined : headings[position];
+      if (heading) selected.add(this.GetIdentity(heading));
+    }
+    return selected;
+  }
+
   /** Resolves the native cursor tracking priority in the current tree scope. @param root - Optional original content category root. @returns Tracked identity, undefined to clear, or null when tracking stops without changing selection. */
   public UpdateTracking(root?: SwNavigatorContentType): string | null | undefined {
     const selectedFly = this.shell.GetSelectedFlyFrame();

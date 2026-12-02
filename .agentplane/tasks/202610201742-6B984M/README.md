@@ -4,7 +4,7 @@ title: "Implement Writer search and replace core and browser UI"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 135
+revision: 136
 origin:
   system: "manual"
 depends_on:
@@ -605,6 +605,9 @@ comments:
   -
     author: "CODER"
     body: "Verified checkpoint: SwPostItMgr owns the Writer anchor cursor update on activation and collapses the previous editor selection on deactivation. The Writer single Replace command reaches an active comment editor before body search continues, independently of the Notes setting, as in pinned SwView::Replace. WRITER-817 documents this behavior. Mounted tests cover the active replacement with both Notes states, Writer undo/redo, release of the note selection, and preservation of the inactive caret after a missed probe. Chromium verified selecting a note match, unchecking Comments and replacing it through the existing dialog. All 62 tests in six focused suites, Office build, final typecheck, Writer resources, dependency/tree/provenance/JSDoc/size checks, scoped lint and format, and AgentPlane routing passed. The broader Search task remains open."
+  -
+    author: "CODER"
+    body: "Verified checkpoint: Writer Find and Find All now notify Navigator using the committed shell cursor and marked range ring. Outline root selection expands ancestors and retains every affected heading while native DOM selection projection temporarily moves focus. Navigator search direction mirrors the pinned cursor endpoint handling and preserves matching comment editor focus. Native references: sw/source/uibase/uiview/viewsrch.cxx, viewmdi.cxx and sw/source/uibase/utlui/content.cxx. Five focused Vitest files (56 tests), production build, scoped ESLint and Prettier, file-size, resource, module boundary, source tree, provenance, JSDoc and routing checks passed. Chromium checked first Find All with three matches across two headings, normal Find tracking, dialog focus and all-category selection clearing. Full suite was skipped per the active instruction."
 events:
   -
     type: "status"
@@ -1418,8 +1421,13 @@ events:
     at: "2026-12-02T12:44:04.542Z"
     author: "CODER"
     body: "Verified checkpoint: SwPostItMgr owns the Writer anchor cursor update on activation and collapses the previous editor selection on deactivation. The Writer single Replace command reaches an active comment editor before body search continues, independently of the Notes setting, as in pinned SwView::Replace. WRITER-817 documents this behavior. Mounted tests cover the active replacement with both Notes states, Writer undo/redo, release of the note selection, and preservation of the inactive caret after a missed probe. Chromium verified selecting a note match, unchecking Comments and replacing it through the existing dialog. All 62 tests in six focused suites, Office build, final typecheck, Writer resources, dependency/tree/provenance/JSDoc/size checks, scoped lint and format, and AgentPlane routing passed. The broader Search task remains open."
+  -
+    type: "comment"
+    at: "2026-12-02T13:05:07.634Z"
+    author: "CODER"
+    body: "Verified checkpoint: Writer Find and Find All now notify Navigator using the committed shell cursor and marked range ring. Outline root selection expands ancestors and retains every affected heading while native DOM selection projection temporarily moves focus. Navigator search direction mirrors the pinned cursor endpoint handling and preserves matching comment editor focus. Native references: sw/source/uibase/uiview/viewsrch.cxx, viewmdi.cxx and sw/source/uibase/utlui/content.cxx. Five focused Vitest files (56 tests), production build, scoped ESLint and Prettier, file-size, resource, module boundary, source tree, provenance, JSDoc and routing checks passed. Chromium checked first Find All with three matches across two headings, normal Find tracking, dialog focus and all-category selection clearing. Full suite was skipped per the active instruction."
 doc_version: 3
-doc_updated_at: "2026-12-02T12:44:04.542Z"
+doc_updated_at: "2026-12-02T13:05:07.634Z"
 doc_updated_by: "CODER"
 description: "Implement the approved coherent Writer search-and-replace feature from pinned LibreOffice sources: real shared search engine and options, native paragraph/cursor traversal and replacement/history contracts, view-owned search state and dispatch, Find toolbar and Find and Replace dialog with generated upstream command placement and shortcuts. Preserve source semantics and explicit unsupported boundaries; never substitute DOM text search or browser RegExp for ICU contracts. Work only on writer in vite-office-writer; local upstream reading approved, no network or merges. Keep active until approved scope is verified."
 sections:

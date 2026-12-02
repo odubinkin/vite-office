@@ -1,5 +1,6 @@
 /** @fileoverview Verifies the native Writer view slots for directional navigation. */
 import { assert, expect, it, vi } from "vitest";
+import { SvxSearchCmd } from "../../../../svl/inc/srchitem";
 import { SvxProtectItem } from "../../../../editeng/source/items/frmitems";
 import { Size } from "../../../../tools/inc/gen";
 import { Graphic } from "../../../../vcl/source/gdi/graph";
@@ -439,3 +440,38 @@ it("renames and deletes native frames and images without replacing their model i
     session.Close();
   }
 });
+
+it.each([false, true])(
+  "repeats the only match at the selection boundary backward=%s",
+  /** Checks native Navigator cursor orientation before wrap detection. @param backward - Requested direction. @returns Nothing. */ (
+    backward,
+  ) => {
+    const session = createWriterDocumentSession();
+    const { view } = session;
+    const shell = view.GetWrtShell();
+    shell.Insert("hit");
+    const node = shell.GetActiveParagraph();
+    const position = new SwPosition(node, backward ? node.Len() : 0);
+    try {
+      shell.SetCursor(position);
+      const search = view.GetSearch();
+      const request = { ...search.GetSearchItem(), search: "hit" };
+      expect(search.ExecSearch(request, SvxSearchCmd.FIND, backward).matches).toBe(1);
+      view.SetMoveType(SwNavigationElement.RepeatSearch);
+      const command = backward
+        ? WRITER_COMMAND_IDS.scrollToPrevious
+        : WRITER_COMMAND_IDS.scrollToNext;
+      expect(view.Execute(command)).toMatchObject({ status: "executed", value: true });
+      expect(search.GetFeedback()).toMatchObject({
+        kind: "result",
+        backward,
+        result: { matches: 1, wrapped: true },
+      });
+      expect(shell.GetSelText()).toBe("hit");
+    } finally {
+      position.Dispose();
+      view.SetMoveType(SwNavigationElement.Page);
+      session.Close();
+    }
+  },
+);

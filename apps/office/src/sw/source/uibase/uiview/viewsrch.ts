@@ -292,6 +292,7 @@ export class SwViewSearch {
   private pageStories: ReadonlySet<SwStartNode> = new Set();
   private feedback: WriterSearchFeedback | undefined;
   private readonly feedbackListeners = new Set<() => void>();
+  private readonly navigatorListeners = new Set<(findAll: boolean) => void>();
   private lastCommand: SvxSearchCmd | undefined;
   private searchInOther = false;
   private searchDialogJustOpened = false;
@@ -349,6 +350,14 @@ export class SwViewSearch {
         this.feedbackListeners.delete(listener);
       };
     };
+
+  /** Observes the native tracking and selected-outlines hints after Find. @param listener - Navigator callback. @returns Unsubscribe callback. */
+  public SubscribeNavigator(listener: (findAll: boolean) => void): () => void {
+    this.navigatorListeners.add(listener);
+    return /** Releases the Navigator callback. @returns Nothing. */ () => {
+      this.navigatorListeners.delete(listener);
+    };
+  }
 
   /** Clears the shared search label when the query changes. @returns Nothing. */
   public ClearFeedback(): void {
@@ -514,6 +523,9 @@ export class SwViewSearch {
     if (request === undefined) return false;
     if (backwards === undefined)
       return this.DispatchSearch(request.item, request.command, request.backward).matches > 0;
+    const cursor = this.shell.getShellCursor();
+    const order = cursor.GetPoint().compare(cursor.GetMark());
+    if (order !== 0 && order < 0 !== backwards) cursor.Exchange();
     try {
       return this.DispatchSearch(request.item, request.command, backwards).matches > 0;
     } finally {
@@ -583,6 +595,8 @@ export class SwViewSearch {
       });
       throw error;
     }
+    if (command === SvxSearchCmd.FIND || command === SvxSearchCmd.FIND_ALL)
+      for (const listener of this.navigatorListeners) listener(command === SvxSearchCmd.FIND_ALL);
     if (
       quiet &&
       (result.matches === 0 ||

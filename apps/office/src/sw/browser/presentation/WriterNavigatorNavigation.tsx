@@ -104,7 +104,12 @@ export function WriterNavigatorNavigation({
     const result = view.Execute(
       forward ? WRITER_COMMAND_IDS.scrollToNext : WRITER_COMMAND_IDS.scrollToPrevious,
     );
-    if (type === SwNavigationElement.Comment || type === SwNavigationElement.Page) return;
+    if (
+      type === SwNavigationElement.Comment ||
+      type === SwNavigationElement.Page ||
+      (type === SwNavigationElement.RepeatSearch && view.GetPostItMgr().GetActiveField())
+    )
+      return;
     editingHost.current?.focus({ preventScroll: true });
     if (result.status === "executed" && result.value === true) queueWriterCursorReveal(editingHost);
   }
