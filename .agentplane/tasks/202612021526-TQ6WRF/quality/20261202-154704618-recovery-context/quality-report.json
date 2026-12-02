@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612021526-TQ6WRF",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-02T15:47:04.618Z",
+  "verdict": "pass",
+  "summary": "The native Character notebook and Font Effects slot now act on the live Calc selection through the original edit and worksheet routes.",
+  "evaluated_sha": "55240124f3e636a8bd85635bade5372e95d6d8a7",
+  "blueprint_digest": "dcb5e11de6f42bb993caa245b91443c079dd3376068cc68d5fe6dbf7faa79268",
+  "findings": [
+    "Validated source popup and notebook order, mixed items and stale edits, rich ODS transport, pinned narrowing and optical-sizing omission, and Chromium edit/commit paint."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612021526-TQ6WRF/README.md",
+    "output/calc-next/TQ6WRF-calc-final.log",
+    "output/calc-next/TQ6WRF-shared.log",
+    "output/calc-next/TQ6WRF-browser-final.json",
+    "output/calc-next/TQ6WRF-tools-test.log"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
