@@ -9,7 +9,8 @@
     "subsystem": "cell-edit-emphasis",
     "capabilityIds": [
       "CAP-5ca390f7-542e-4825-828f-c959f46767ea",
-      "CAP-4da88084-33e3-4fb2-8c9c-0cb19dcafe55"
+      "CAP-4da88084-33e3-4fb2-8c9c-0cb19dcafe55",
+      "CAP-d36e0609-b862-4e4b-a12e-388d6070f7af"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -21,9 +22,10 @@
         "apps/office/src/sc/browser/presentation/calc-edit-emphasis.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-edit-font.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-edit-effects.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-character-dialog.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-character-dialog.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-hyperlink.test.tsx"
       ],
-      "justification": "Projects native EditTextObject sections, fields, script-specific emphasis and line values to browser text offsets. Text runs retain explicit off and on values for character shadow and contour and the native foreground value. Projects native character spacing, pair kerning, width scaling, relief, emphasis, word mode and optical sizing for edited runs.",
+      "justification": "Projects native EditTextObject sections, fields, script-specific emphasis and line values to browser text offsets. Text runs retain explicit off and on values for character shadow and contour and the native foreground value. Projects native character spacing, pair kerning, width scaling, relief, emphasis, word mode and optical sizing for edited runs. Projects native URL fields in rich text runs together with their expanded display offsets.",
       "knownViolations": [],
       "localSymbols": [
         "cellTextRuns"

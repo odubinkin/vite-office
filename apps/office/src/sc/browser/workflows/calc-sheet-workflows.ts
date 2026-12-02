@@ -5,6 +5,7 @@ import {
   type CalcSheetActionDialogResult,
 } from "./calc-delete-sheets-workflow";
 import { confirmCalcScenarioDeletion } from "./calc-scenario-workflow";
+import { CalcHyperlinkWorkflow, createCalcHyperlinkSlots } from "./calc-hyperlink-workflow";
 import { CalcCellFormatWorkflow, createCellFormatSlots } from "./calc-cell-format-workflow";
 import { CalcAutoFilterWorkflow, createCalcAutoFilterSlots } from "./calc-autofilter-workflow";
 import { CalcClipboardWorkflow } from "./calc-clipboard-workflow";
@@ -95,7 +96,6 @@ export type CalcSheetTabDialog =
   | { readonly kind: "color" }
   | { readonly kind: "group" }
   | { readonly kind: "ungroup" };
-
 /** Source sheet workflow identities. */
 type SheetCommand = keyof typeof calcSheetCommands;
 /** Native manual outline operation identifiers. */
@@ -103,7 +103,6 @@ type OutlineCommand = (typeof calcOutlineCommands)[number]["kind"];
 /** Source name-paste modal result. */
 export type NamePasteResult =
   { readonly kind: "names"; readonly rows: readonly ScRangeNameLine[] } | { readonly kind: "list" };
-
 /** Source Create Names dialog and its follow-up native prompts. */
 export type CreateNamesRequest =
   | { readonly kind: "options"; readonly flags: CreateNameFlags }
@@ -111,7 +110,6 @@ export type CreateNamesRequest =
   | { readonly kind: "invalid" };
 /** Source response to orientation or replacement. */
 export type CreateNamesResult = CreateNameFlags | Exclude<CreateNameAnswer, "cancel">;
-
 /** Session-owned native Go to Sheet request and asynchronous result application. */
 export class CalcSheetWorkflows {
   readonly options: CalcOptionsWorkflow;
@@ -131,6 +129,7 @@ export class CalcSheetWorkflows {
   readonly tabDialogs = new SfxDialogController<CalcSheetTabDialog, number[] | string>();
   readonly metricDialogs = new SfxDialogController<ScMetricInputDlg, number>();
   readonly pageStyles: CalcPageStyleWorkflow;
+  readonly hyperlinks: CalcHyperlinkWorkflow;
   readonly cellFormat: CalcCellFormatWorkflow;
   /** Borrows the print-area dialog owner for sheet workflow rendering. @returns Current dialog controller. */
   get printDialogs() {
@@ -152,6 +151,11 @@ export class CalcSheetWorkflows {
     readonly controller: CalcViewController,
     private readonly dispatcher: SfxDispatcher,
   ) {
+    this.hyperlinks = new CalcHyperlinkWorkflow(
+      controller,
+      /** Admits one native dialog at a time. @returns Availability. */ () =>
+        !this.HasSheetDialog(),
+    );
     this.cellFormat = new CalcCellFormatWorkflow(
       controller,
       /** Checks modal admission. @returns Availability. */ () => !this.HasSheetDialog(),
@@ -216,6 +220,7 @@ export class CalcSheetWorkflows {
       this,
       new SfxInterface<CalcSheetWorkflows>([
         ...createCellFormatSlots(),
+        ...createCalcHyperlinkSlots(),
         createCalcShowChangesSlot(),
         ...createValidationSlots(),
         ...createCalcDeleteContentsSlots(),
@@ -717,12 +722,10 @@ export class CalcSheetWorkflows {
     controller.SyncSheetView();
     return true;
   }
-
   /** Opens the original scenario deletion question. @param name - Selected scenario. @returns Completion. */
   ConfirmScenarioDeletion(name: string): void {
     if (!this.HasSheetDialog()) void confirmCalcScenarioDeletion(this, this.dispatcher, name);
   }
-
   /** Checks whether the sheet workflows already own a modal. @returns Active modal state. */
   private HasSheetDialog(): boolean {
     return Boolean(
@@ -732,6 +735,7 @@ export class CalcSheetWorkflows {
       this.metricDialogs.GetSnapshot() ||
       this.printDialogs.GetSnapshot() ||
       this.cellFormat.IsOpenDialog() ||
+      this.hyperlinks.dialogs.GetSnapshot() ||
       this.pageStyles.pageStyleDialogs.GetSnapshot() ||
       this.pageStyles.headerFooterDialogs.GetSnapshot() ||
       this.managing ||
@@ -762,7 +766,6 @@ export class CalcSheetWorkflows {
       : undefined;
     applyOutlineControl(controller.shell, view.GetTabNumber(), control, editing);
   }
-
   /** Uses the native FID break state for the active axis. @param columns - Column axis. @param insert - Insert or remove. @returns Enabled. */
   private CanChangePageBreak(columns: boolean, insert: boolean): boolean {
     if (this.HasSheetDialog()) return false;
@@ -773,7 +776,6 @@ export class CalcSheetWorkflows {
     if (!sheet || !index || sheet.IsProtected()) return false;
     return (columns ? sheet.HasColManualBreak(index) : sheet.HasRowManualBreak(index)) !== insert;
   }
-
   /** Calculates source state for the outline commands. @param kind - Source slot. @returns Whether enabled. */
   private CanExecuteOutline(kind: OutlineCommand): boolean {
     if (this.HasSheetDialog()) return false;
@@ -787,7 +789,6 @@ export class CalcSheetWorkflows {
       ? TestRemoveOutline(view, range).some(Boolean)
       : OutlinePossible(view, range, kind);
   }
-
   /** Runs the source outline slot and opens an axis choice only when needed. @param kind - Outline command. @param request - Typed value or no-argument command. @returns Completion. */
   private async ExecuteOutline(kind: OutlineCommand, request: SfxRequest): Promise<void> {
     if (!this.controller.Commit()) return;
@@ -838,7 +839,6 @@ export class CalcSheetWorkflows {
       request.Done();
     }
   }
-
   /** Queries original view rules and prevents overlapping sheet dialogs. @param kind - Slot identity. @returns Availability. */
   private CanExecuteTab(kind: SheetCommand): boolean {
     if (this.HasSheetDialog()) return false;
@@ -848,7 +848,6 @@ export class CalcSheetWorkflows {
     if (kind === "color") return view.CanSetTabBgColor();
     return true;
   }
-
   /** Runs original typed sheet commands and supplies the async browser dialog when needed. @param kind - Source command. @param request - Actual Sfx slot request. @returns Completion. */
   private async ExecuteTab(kind: SheetCommand, request: SfxRequest): Promise<void> {
     if (!this.controller.Commit()) {
@@ -951,7 +950,6 @@ export class CalcSheetWorkflows {
     }
     this.controller.SyncSheetView();
   }
-
   /** Supplies source OUString values and releases them after the view operation. @param names - Target sheet names. @returns Nothing. */
   private ShowNamedTables(names: readonly string[]): void {
     const values = names.map(unicode);
@@ -985,6 +983,7 @@ export class CalcSheetWorkflows {
     const name = this.nameDialogs.GetSnapshot();
     if (name) this.nameDialogs.Cancel(name.id);
     this.cellFormat.Close();
+    this.hyperlinks.Close();
     this.pageStyles.Close();
     const print = this.printDialogs.GetSnapshot();
     if (print) this.printDialogs.Cancel(print.id);

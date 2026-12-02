@@ -23,7 +23,8 @@
       "Registers native sheet deletion and hosts the original question alongside the other active sheet commands.",
       "Shares the original modal admission and result ownership with the new native insertion and append dialogs.",
       "Registers Show Changes with the existing sheet modal lifecycle, command admission and closure.",
-      "Formats text using the shared modal command slots and the native active worksheet or edit view owner."
+      "Formats text using the shared modal command slots and the native active worksheet or edit view owner.",
+      "Registers native worksheet and edit hyperlink commands with the Calc dispatcher and modal lifecycle."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -106,6 +107,20 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-character-dialog.test.tsx",
           "marker": "opens Character from the cell-edit popup"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-workflows.ts",
+          "marker": "createCalcHyperlinkSlots"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-hyperlink.test.tsx",
+          "marker": "inserts from the edit popup, copies and opens from the caret"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/editsh.cxx",
+          "marker": "SID_INSERT_HYPERLINK"
         }
       ]
     }

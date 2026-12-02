@@ -144,6 +144,7 @@ const editSelectionShortcuts = new Set([
   ".uno:ResetAttributes",
   ".uno:PasteSpecial",
   ".uno:PasteUnformatted",
+  ".uno:HyperlinkDialog",
 ]);
 
 /** Identifies shortcuts that must read the current DOM edit selection before dispatch. @param command - Resolved native command. @returns Whether the current text edit owns its target. */

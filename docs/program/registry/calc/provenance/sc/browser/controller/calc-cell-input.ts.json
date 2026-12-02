@@ -10,7 +10,8 @@
       "Task77 adds normal unmerged local-reference mouse input using actual ScInputHandler selected UTF16 text,ScModule ordered dispatch,ScViewData reference start/end and ScTabView block/function-set owners. Browser formula pointing precedes Commit and preserves the edit origin;ordinary cell dragging retains the active anchor while headers move their native cursor endpoint. Shift extends;Ctrl adds/subtracts native ScMarkData/ScMultiSel selections. This is bounded source-backed foundation work,not full Calc parity. Merged cells,fill/transfer/move,protected/alternate/split views,reference dialogs,external/3D/matrix calculation,EditEngine and complete VCL painting remain unported. React binds the sole controller draft and DOM caret,uses shared Writer/VCL pointer capture and styling,and paints reference rectangles separately from ordinary native marks. Browser viewport/physical scroll mapping and repeat capture are platform adaptations;desktop scroll acceleration and complete range-finder parsing remain unported.",
       "Rechecks editability before preparing or committing changes to the selected sheets.",
       "Resumes or discards the original draft after the validation callback, preserving direct entry behavior.",
-      "Publishes one native edit selection replacement without reconstructing the native text object from the DOM."
+      "Publishes one native edit selection replacement without reconstructing the native text object from the DOM.",
+      "Publishes the native expanded draft when a platform text edit touches a URL field atomically."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -37,6 +38,20 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-edit-clipboard.test.tsx",
           "marker": "copies and pastes the native formatted substring"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-cell-input.ts",
+          "marker": "corrected"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-hyperlink.test.tsx",
+          "marker": "inserts from the edit popup, copies and opens from the caret"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/editeng/source/editeng/editview.cxx",
+          "marker": "EditView::GetFieldAtSelection"
         }
       ]
     }

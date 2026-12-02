@@ -14,7 +14,8 @@
       "Dispatches the source F8 and Shift+F8 shortcuts through the current Calc frame.",
       "Respects caret ownership for registered boundary keys originating from a text field.",
       "The native Reset Attributes accelerator snapshots the live DOM edit selection before dispatch.",
-      "Snapshots the true edit selection before dispatching Paste Special and Paste Unformatted and routes user clipboard events to the active editor."
+      "Snapshots the true edit selection before dispatching Paste Special and Paste Unformatted and routes user clipboard events to the active editor.",
+      "Captures the live browser edit selection before dispatching the native hyperlink shortcut."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -57,6 +58,20 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-edit-clipboard.test.tsx",
           "marker": "copies and pastes the native formatted substring"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbench-keys.ts",
+          "marker": ".uno:HyperlinkDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-hyperlink.test.tsx",
+          "marker": "inserts from the edit popup, copies and opens from the caret"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/editsh.cxx",
+          "marker": "SID_INSERT_HYPERLINK"
         }
       ]
     }

@@ -1,4 +1,5 @@
 /** @fileoverview Browser hosts for sheet-workflow modal requests. */
+import { ScHyperlinkDialog } from "./ScHyperlinkDialog";
 import { ScHighlightChgDlg } from "./miscdlgs/ScHighlightChgDlg";
 import { ScValidationDlg } from "./dbgui/ScValidationDlg";
 import { ScAttrDlg } from "./attrdlg/ScAttrDlg";
@@ -104,6 +105,8 @@ export function CalcSheetDialogs({
   referenceInput,
   onReference,
 }: CalcSheetDialogsProps): React.JSX.Element {
+  const hyperlinkDialogs = sheetWorkflows.hyperlinks.dialogs;
+  const hyperlink = useCalcDialog(hyperlinkDialogs);
   const characterDialogs = sheetWorkflows.cellFormat.characterDialog.dialogs;
   const character = useCalcDialog(characterDialogs);
   return (
@@ -467,6 +470,21 @@ export function CalcSheetDialogs({
           onSubmit={
             /** Completes the active Format Cells request. @param result - Staged native items. @returns Nothing. */
             (result) => sheetWorkflows.cellFormat.dialogs.Complete(cellFormat.id, result)
+          }
+        />
+      )}
+      {hyperlink && (
+        <ScHyperlinkDialog
+          key={hyperlink.id}
+          initial={hyperlink.request}
+          onCancel={
+            /** Dismisses the current hyperlink request. @returns Nothing. */ () =>
+              hyperlinkDialogs.Cancel(hyperlink.id)
+          }
+          onAccept={
+            /** Submits native hyperlink values. @param result - Completed link. @returns Nothing. */ (
+              result,
+            ) => hyperlinkDialogs.Complete(hyperlink.id, result)
           }
         />
       )}

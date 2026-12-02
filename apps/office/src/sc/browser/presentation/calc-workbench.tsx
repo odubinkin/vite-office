@@ -57,7 +57,7 @@ import {
   resolveCalcCommandArguments,
   useCalcCommandSource,
 } from "./calc-workbench-keys";
-import { useCalcDialog } from "./use-calc-dialog";
+import { useCalcDialog, useCalcSecondaryDialogs } from "./use-calc-dialog";
 import type { ScPrintReferenceInput, ScReferenceSelection } from "./ScPrintAreasDlg";
 import type { CalcSheetWorkflows } from "../workflows/calc-sheet-workflows";
 import { CalcDocumentPropertiesDialog } from "./CalcDocumentPropertiesDialog";
@@ -89,7 +89,7 @@ export function CalcWorkbench({
   const widthDialog = useCalcDialog(sheetWorkflows.metricDialogs);
   const headerFooterDialog = useCalcDialog(sheetWorkflows.pageStyles.headerFooterDialogs);
   const cellFormat = useCalcDialog(sheetWorkflows.cellFormat.dialogs);
-  const character = useCalcDialog(sheetWorkflows.cellFormat.characterDialog.dialogs);
+  const secondaryModal = useCalcSecondaryDialogs(sheetWorkflows);
   const pageStyleDialog = useCalcDialog(sheetWorkflows.pageStyles.pageStyleDialogs);
   const clearContentsDialog = useCalcDialog(sheetWorkflows.clearContents.dialogs);
   const mergeDialog = useCalcDialog(sheetWorkflows.merge.dialogs);
@@ -136,7 +136,6 @@ export function CalcWorkbench({
           error instanceof Error ? error.message : String(error),
         ),
   });
-
   const [sheetPopup, setSheetPopup] = useState<CommandPopupMenuProps["position"]>();
   const closeSheetPopup = useCallback(
     /** Releases the shared popup owner. @returns Nothing. */ () => setSheetPopup(undefined),
@@ -149,7 +148,7 @@ export function CalcWorkbench({
     sheetDialog !== undefined ||
     widthDialog !== undefined ||
     tabDialog !== undefined ||
-    Boolean(cellFormat ?? character) ||
+    Boolean(cellFormat ?? secondaryModal) ||
     pageStyleDialog !== undefined ||
     headerFooterDialog !== undefined ||
     conditionalModal !== undefined ||
@@ -729,6 +728,7 @@ export function CalcWorkbench({
                       ) => controller.HideHeaderEntries(width, first, last),
                   },
                 })}
+            onOpenHyperlink={sheetWorkflows.hyperlinks.OpenFromGrid}
             auditCell={getCalcAuditCell(controller, frame)}
             idPrefix="calc"
             viewData={view}

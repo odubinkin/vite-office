@@ -62,6 +62,11 @@ import { ScDetectiveCircle } from "./ScDetectiveCircle";
 import { ScValidationOverlay } from "./ScValidationOverlay";
 import type { CalcCellPresentation } from "../editor/cell-input";
 import { hasCellRunEffects, type ScCellTextRun } from "../editor/cell-text-runs";
+import {
+  calcGridHyperlinkClick,
+  hitCalcGridHyperlink,
+  type CalcGridHyperlinkProps,
+} from "./calc-grid-hyperlink";
 import { ScCellText } from "./ScCellText";
 import { ScCellInput } from "./ScCellInput";
 import { getCellTextLayout, setSyntaxColor } from "../../source/ui/view/output2";
@@ -72,16 +77,14 @@ import { browserColor } from "../../../vcl/browser/color";
 import { ScAddress, type ScRange } from "../../inc/address";
 import type { ScSplitPos, ScViewData } from "../../source/ui/inc/viewdata";
 /** Controller contracts corresponding to native grid painting and input routing. */
-export interface ScGridWindowProps {
+export interface ScGridWindowProps extends CalcGridHyperlinkProps {
   readonly autoFilter?: ScCellCornerMarksProps["workflow"];
   readonly showNoteAuthor?: boolean;
   readonly highlightHeaders?: boolean;
   readonly noteEditor?: ScNoteEditor;
-  readonly referenceMode?: boolean;
   readonly referenceRange?: ScRange | null;
   readonly copySource?: Iterable<ScRange> | undefined;
   readonly visualAids?: ScWorksheetVisualAids;
-  readonly auditCell?: ((position: ScAddress) => void) | undefined;
   readonly onPointerEnd?: () => void;
   readonly onActivatePane?: (part: ScSplitPos) => void;
   readonly onReveal?: (position: ScAddress, kind: "cell" | "column" | "row") => void;
@@ -115,6 +118,7 @@ export interface ScGridWindowProps {
 /** Paints a bounded window of actual view-owned cells and emits platform input intents. @param props - Read-only view and controller bindings. @returns Accessible Calc grid. */
 export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
   const { viewData, viewport, inputMode } = props;
+  const hyperlinkClick = calcGridHyperlinkClick(props);
   const headerMark = getGridHeaderMark(viewData, props.highlightHeaders ?? true);
   const tracking = useWindowTracking(true, viewData);
   const currentViewport = useRef(viewport);
@@ -789,9 +793,11 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                             event,
                           ) => {
                             noteOverlay.finish();
+                            if (hitCalcGridHyperlink(props, event)) return;
                             point(position, pane, event);
                           }
                         }
+                        onClick={hyperlinkClick}
                         onDoubleClick={
                           /** Starts cell editing;the independent editor owns its own word selection. @returns Nothing. */ () => {
                             if (!props.auditCell) props.onEdit(position);

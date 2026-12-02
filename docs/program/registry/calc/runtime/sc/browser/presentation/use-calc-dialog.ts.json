@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "editable-workspace",
     "capabilityIds": [
-      "CAP-52bb76b0-ff2d-4a8c-86df-79f033c21d86"
+      "CAP-52bb76b0-ff2d-4a8c-86df-79f033c21d86",
+      "CAP-d36e0609-b862-4e4b-a12e-388d6070f7af"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -17,9 +18,10 @@
       "divergenceClass": "B",
       "evidence": [
         "apps/office/src/sc/browser/presentation/use-calc-dialog.ts",
-        "apps/office/src/sc/browser/presentation/calc-conditional-format.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-conditional-format.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-hyperlink.test.tsx"
       ],
-      "justification": "The browser workbench subscribes to existing Sfx and browser file dialog stores through React, reusing their immutable request snapshots for modal inertness, focus routing, and active grid reference selection.",
+      "justification": "The browser workbench subscribes to existing Sfx and browser file dialog stores through React, reusing their immutable request snapshots for modal inertness, focus routing, and active grid reference selection. Subscribes the workbench to the active cell-edit formatting and hyperlink dialogs.",
       "knownViolations": [],
       "localSymbols": [
         "useCalcDialog"

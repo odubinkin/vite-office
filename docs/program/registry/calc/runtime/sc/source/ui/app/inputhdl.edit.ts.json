@@ -10,7 +10,8 @@
     "capabilityIds": [
       "CAP-4258e5a9-8bc1-427d-8117-4c43eaab805e",
       "CAP-5ca390f7-542e-4825-828f-c959f46767ea",
-      "CAP-4da88084-33e3-4fb2-8c9c-0cb19dcafe55"
+      "CAP-4da88084-33e3-4fb2-8c9c-0cb19dcafe55",
+      "CAP-d36e0609-b862-4e4b-a12e-388d6070f7af"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -24,9 +25,10 @@
         "apps/office/src/sc/browser/presentation/calc-edit-font.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-edit-effects.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-character-dialog.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-edit-clipboard.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-edit-clipboard.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-hyperlink.test.tsx"
       ],
-      "justification": "Keeps the actual EditEngine draft, tracks effective cell edit defaults and creates the original rich object and common cursor-pattern input payloads. The browser cell edit binding invokes EditEngine selection removal followed by Calc default replay. Format width and optical sizing remain native rich character items when they cannot be promoted to a cell pattern. Captures detached native formatted selections and replaces an exact EditEngine range with original plain text or a rich edit fragment.",
+      "justification": "Keeps the actual EditEngine draft, tracks effective cell edit defaults and creates the original rich object and common cursor-pattern input payloads. The browser cell edit binding invokes EditEngine selection removal followed by Calc default replay. Format width and optical sizing remain native rich character items when they cannot be promoted to a cell pattern. Captures detached native formatted selections and replaces an exact EditEngine range with original plain text or a rich edit fragment. Keeps a URL field atomic while mapping Calc expanded browser ranges to and from native EditEngine selections.",
       "knownViolations": [],
       "localSymbols": [
         "ScInputEditEngine",

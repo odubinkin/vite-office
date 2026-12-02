@@ -16,7 +16,7 @@ import { LogicToLogic } from "../../../vcl/source/outdev/map";
 import { browserFontFamily } from "../../../vcl/browser/font-family";
 import { getFontFamilyGeneric } from "../../../xmloff/source/style/fonthdl";
 import type { EditTextObject } from "../../../editeng/inc/editobj";
-import type { SvxFieldItem } from "../../../editeng/inc/flditem";
+import { SvxURLField, type SvxFieldItem } from "../../../editeng/inc/flditem";
 import { SvxEscapementItem } from "../../../editeng/inc/escapementitem";
 import { SvxCrossedOutItem } from "../../../editeng/inc/crossedoutitem";
 import {
@@ -63,6 +63,7 @@ import {
   ATTR_FONT_EMPHASISMARK,
   ATTR_FONT_WORDLINE,
 } from "../../inc/scitems";
+import { ReadCalcHyperlink, type CalcHyperlink } from "../controller/calc-hyperlink";
 import { GetCellFieldValue } from "../../source/core/tool/editutil";
 import { cellEscapement, type ScCellEscapement } from "./cell-escapement";
 
@@ -74,6 +75,7 @@ export interface ScCellTextLine {
 
 /** Browser values borrowed from an original native section. */
 export interface ScCellRunAttributes {
+  hyperlink?: CalcHyperlink;
   escapement?: ScCellEscapement;
   family?: Partial<Record<number, string | undefined>>;
   points?: Partial<Record<number, number>>;
@@ -192,6 +194,7 @@ export function cellTextRuns(source: EditTextObject, doc: ScDocument, prefix = 0
       }
     }
     const formats = runAttributes(section.maAttributes, spacingMetric);
+    if (data instanceof SvxURLField) formats.hyperlink = ReadCalcHyperlink(data);
     if (Object.keys(formats).length && section.mnStart < section.mnEnd)
       portions.push({
         start: base + section.mnStart,

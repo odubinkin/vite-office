@@ -1,0 +1,33 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/browser/presentation/calc-grid-hyperlink.ts",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "cell-hyperlinks",
+    "capabilityIds": [
+      "CAP-d36e0609-b862-4e4b-a12e-388d6070f7af"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/browser/presentation/calc-grid-hyperlink.ts",
+        "apps/office/src/sc/browser/presentation/calc-hyperlink.test.tsx",
+        "sc/source/ui/view/gridwin.cxx"
+      ],
+      "justification": "Maps modified primary pointer input to the URL field under the worksheet pointer.",
+      "knownViolations": [],
+      "localSymbols": [
+        "hitCalcGridHyperlink"
+      ],
+      "sourceResponsibility": "browser-owned",
+      "upstreamFile": null,
+      "upstreamSymbols": []
+    }
+  }
+}

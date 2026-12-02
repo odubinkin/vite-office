@@ -13,7 +13,8 @@
       "Task5474K9 implements native Strikeout10013/Which106 using actual SvxCrossedOutItem and the existing shared Sfx attribute-toggle preparation,with source bool projection,mixed/default factory and complete enum requests. Actual selection patterns,grouped/disjoint marks and attribute history own all state. Shared Writer menu controls publish checked/mixed state. Original shared cdouthdl type/style/width/text handlers and FontStrikeout IDL constants preserve Any extraction,ordered maps,SAX merge precedence and native text first-codeunit behavior in real ODS automatic styles. Plain-cell strikeout decoration is independent of underline/overline;script font glyph spans retain source values. Full native dash/slash/X/thickness device painting,rich edit,line modes,UNO services and broad parity remain unverified;Writer primary-save/open/no-recovery deviations remain.",
       "TaskKFJKEQ consumes native Calc Shadowed10010/Which108 and parameterized CharacterRelief10920/Which124 with actual source attribute operations,default/mixed state,complete typed items and real selection history. Shadow uses the existing shared Writer Format/Text menu placement;native nonconfigurable CharacterRelief receives no invented menu/toolbar placement. Common XMLShadowedPropHdl and XMLConstantsPropertyHandler preserve actual Any,exact lexical matching,original failure/output branches and ODS text properties(CALC235/236). Shared browser VCL special text composition preserves relief-before-shadow/outline selection,black-to-white relief foreground,native luminance tint,signed integer offset and original shadow/eight-outline/white-center draw order over one accessible text raster. Actual browser text bounds and CSS96dpi are browser paint inputs,not simulated native device/font metrics. Full Sfx/UNO/widget/device/font services,rich edit,mixed-script per-device drawing,printer DPI and complete native parity remain unverified. Production browser/Worker and ODS acceptance pass with inspected raster screenshots;Writer saving/open/no-recovery policies remain.",
       "Worksheet text runs project direct character shadow and contour over inherited cell values.",
-      "Projects the applied character dialogue output into the stored rich text run's browser glyph and advance."
+      "Projects the applied character dialogue output into the stored rich text run's browser glyph and advance.",
+      "Paints native hyperlink text and exposes the hit-tested URL field to the worksheet grid."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -44,6 +45,20 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-character-dialog.test.tsx",
           "marker": "opens Character from the cell-edit popup"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScCellText.tsx",
+          "marker": "data-calc-hyperlink"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-hyperlink.test.tsx",
+          "marker": "inserts from the edit popup, copies and opens from the caret"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/gridwin.cxx",
+          "marker": "ScGridWindow::GetEditUrl"
         }
       ]
     }

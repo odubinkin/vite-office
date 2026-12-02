@@ -1,0 +1,35 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/workflows/calc-hyperlink-workflow.ts",
+    "status": "local-only",
+    "rationale": "Connects source worksheet and edit-shell hyperlink slots to native URL fields, the current dialog request and platform clipboard.",
+    "responsibilities": [
+      "Connects source worksheet and edit-shell hyperlink slots to native URL fields, the current dialog request and platform clipboard."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Browser controls, URL activation and clipboard use platform APIs over the actual Calc EditEngine URL field."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-hyperlink-workflow.ts",
+          "marker": "CalcHyperlinkWorkflow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-hyperlink.test.tsx",
+          "marker": "inserts from the edit popup, copies and opens from the caret"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/editsh.cxx",
+          "marker": "SID_COPY_HYPERLINK_LOCATION"
+        }
+      ]
+    }
+  }
+}

@@ -21,6 +21,20 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-character-dialog.test.tsx",
           "marker": "opens Character from the cell-edit popup"
+        },
+        {
+          "path": "apps/office/src/sc/browser/editor/cell-text-runs.ts",
+          "marker": "ReadCalcHyperlink"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-hyperlink.test.tsx",
+          "marker": "inserts from the edit popup, copies and opens from the caret"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/gridwin.cxx",
+          "marker": "extractURLInfo"
         }
       ]
     },
@@ -29,7 +43,8 @@
     "responsibilities": [
       "Projects native EditTextObject sections, fields, script-specific emphasis and line values to browser text offsets.",
       "Text runs retain explicit off and on values for character shadow and contour and the native foreground value.",
-      "Projects native character spacing, pair kerning, width scaling, relief, emphasis, word mode and optical sizing for edited runs."
+      "Projects native character spacing, pair kerning, width scaling, relief, emphasis, word mode and optical sizing for edited runs.",
+      "Projects native URL fields in rich text runs together with their expanded display offsets."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

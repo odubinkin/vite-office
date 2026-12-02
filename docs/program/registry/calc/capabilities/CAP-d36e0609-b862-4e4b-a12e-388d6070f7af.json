@@ -1,0 +1,164 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-d36e0609-b862-4e4b-a12e-388d6070f7af",
+    "capabilityId": "CAP-d36e0609-b862-4e4b-a12e-388d6070f7af",
+    "suite": "calc",
+    "subsystem": "cell-hyperlinks",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc cell hyperlinks use the native EditEngine URL feature across the dialog, edit popup and worksheet",
+    "assertions": [
+      "A URL field in the edit draft occupies one native character regardless of the length of the URL or visible text.",
+      "The worksheet uses the cursor cell representation for a new link and recalls a single URL field for editing.",
+      "The original edit popup opens the field under the caret, copies its URL, or removes the field while retaining its representation.",
+      "Worksheet activation follows the hit URL field or all URL fields on the cursor cell when invoked by command."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Browser controls, URL activation and clipboard use platform APIs over the actual Calc EditEngine URL field."
+    },
+    "gaps": [
+      "Formula HYPERLINK evaluation, drawing buttons, new-document links and desktop URL file opening remain outside the implemented text field surface.",
+      "Complete CUI hyperlink dialog, desktop target picker and URL service parity remain unverified."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwshe.cxx",
+          "marker": "ScTabViewShell::InsertURLField"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun4.cxx",
+          "marker": "ScViewFunc::HasBookmarkAtCursor"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/editsh.cxx",
+          "marker": "SID_REMOVE_HYPERLINK"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docsh4.cxx",
+          "marker": "SID_OPEN_HYPERLINK"
+        },
+        {
+          "path": "vendor/libreoffice-reference/editeng/source/misc/urlfieldhelper.cxx",
+          "marker": "URLFieldHelper::RemoveURLField"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/calc_tests9/tdf80043_use_text_in_cell_as_hyperlink_text.py",
+          "marker": "test_tdf80043_link_link_cell"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/calc_tests9/tdf148437_insert_hyperlink_to_cell_with_formula.py",
+          "marker": "test_tdf148437_formula_cell"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/popupmenu/celledit.xml",
+          "marker": ".uno:CopyHyperlinkLocation"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-cell-input.ts",
+          "marker": "corrected"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-hyperlink.ts",
+          "marker": "OpenCalcHyperlink"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScHyperlinkDialog.tsx",
+          "marker": "ScHyperlinkDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-grid-hyperlink.ts",
+          "marker": "hitCalcGridHyperlink"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-hyperlink-workflow.ts",
+          "marker": "CalcHyperlinkWorkflow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/editor/cell-text-runs.ts",
+          "marker": "ReadCalcHyperlink"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcSheetDialogs.tsx",
+          "marker": "ScHyperlinkDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScCellText.tsx",
+          "marker": "data-calc-hyperlink"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScGridWindow.tsx",
+          "marker": "hitCalcGridHyperlink"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbench-keys.ts",
+          "marker": ".uno:HyperlinkDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbench.tsx",
+          "marker": "OpenFromGrid"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/use-calc-dialog.ts",
+          "marker": "useCalcSecondaryDialogs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-workflows.ts",
+          "marker": "createCalcHyperlinkSlots"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/app/inputhdl.edit.ts",
+          "marker": "GetURLFieldAtSelection"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-hyperlink.test.tsx",
+          "marker": "replaces the selected cell content"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-hyperlink.test.tsx",
+          "marker": "inserts two independent fields"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-hyperlink.test.tsx",
+          "marker": "inserts from the edit popup, copies and opens from the caret"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-hyperlink.test.tsx",
+          "marker": "follows the clicked worksheet field"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-hyperlink.test.tsx",
+          "marker": "keeps the displayed draft in sync"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-hyperlink.test.tsx",
+          "marker": "creates a Mail destination"
+        }
+      ],
+      "docs": []
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-state",
+    "atomicOperation": "calc-cell-url-field-hyperlinks",
+    "scopeLimitations": [
+      "Worksheet and active Calc cell editor links stored as native URL fields."
+    ]
+  }
+}

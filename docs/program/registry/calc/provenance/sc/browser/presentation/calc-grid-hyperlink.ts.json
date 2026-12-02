@@ -1,0 +1,35 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/presentation/calc-grid-hyperlink.ts",
+    "status": "local-only",
+    "rationale": "Maps modified primary pointer input to the URL field under the worksheet pointer.",
+    "responsibilities": [
+      "Maps modified primary pointer input to the URL field under the worksheet pointer."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Browser controls, URL activation and clipboard use platform APIs over the actual Calc EditEngine URL field."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-grid-hyperlink.ts",
+          "marker": "hitCalcGridHyperlink"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-hyperlink.test.tsx",
+          "marker": "inserts from the edit popup, copies and opens from the caret"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/gridwin.cxx",
+          "marker": "SC_GM_URLDOWN"
+        }
+      ]
+    }
+  }
+}

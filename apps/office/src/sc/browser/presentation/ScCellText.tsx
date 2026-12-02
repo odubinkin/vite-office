@@ -124,9 +124,18 @@ export function ScCellText({
         runs.push(
           <span
             key={start}
+            className={rich?.hyperlink ? "cursor-pointer" : undefined}
+            data-calc-hyperlink={rich?.hyperlink?.url}
+            data-calc-hyperlink-target={rich?.hyperlink?.target}
             style={{
+              color: rich?.hyperlink ? "var(--calc-link-color, #0563c1)" : undefined,
               textDecorationLine:
-                decorated && strikeStyle !== FontStrikeout.STRIKEOUT_NONE ? "line-through" : "none",
+                [
+                  rich?.hyperlink ? "underline" : "",
+                  decorated && strikeStyle !== FontStrikeout.STRIKEOUT_NONE ? "line-through" : "",
+                ]
+                  .join(" ")
+                  .trim() || "none",
               textDecorationStyle:
                 strikeStyle === FontStrikeout.STRIKEOUT_DOUBLE ? "double" : "solid",
             }}

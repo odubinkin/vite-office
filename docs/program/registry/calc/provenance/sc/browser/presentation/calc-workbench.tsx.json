@@ -58,7 +58,8 @@
       "Supplies the Name Box with the active command frame, native controller, and its document focus client.",
       "Publishes live application display options to the worksheet renderer.",
       "Shares modal ownership with Character and restores focus to the actual active document editor after the modal closes.",
-      "Routes edit selection clipboard shortcuts through the active cell input and native frame."
+      "Routes edit selection clipboard shortcuts through the active cell input and native frame.",
+      "Provides the grid hyperlink handler and includes the hyperlink dialog in native modal focus routing."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -213,6 +214,20 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-edit-clipboard.test.tsx",
           "marker": "copies and pastes the native formatted substring"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbench.tsx",
+          "marker": "OpenFromGrid"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-hyperlink.test.tsx",
+          "marker": "inserts from the edit popup, copies and opens from the caret"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/gridwin.cxx",
+          "marker": "SC_GM_URLDOWN"
         }
       ]
     }

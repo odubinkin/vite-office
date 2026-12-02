@@ -7,7 +7,8 @@
     "localPath": "apps/office/src/sc/browser/presentation/use-calc-dialog.ts",
     "rationale": "The browser workbench subscribes to existing Sfx and browser file dialog stores through React, reusing their immutable request snapshots for modal inertness, focus routing, and active grid reference selection.",
     "responsibilities": [
-      "The browser workbench subscribes to existing Sfx and browser file dialog stores through React, reusing their immutable request snapshots for modal inertness, focus routing, and active grid reference selection."
+      "The browser workbench subscribes to existing Sfx and browser file dialog stores through React, reusing their immutable request snapshots for modal inertness, focus routing, and active grid reference selection.",
+      "Subscribes the workbench to the active cell-edit formatting and hyperlink dialogs."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -18,6 +19,20 @@
         {
           "path": "apps/office/src/sc/browser/presentation/use-calc-dialog.ts",
           "marker": "useCalcDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/use-calc-dialog.ts",
+          "marker": "useCalcSecondaryDialogs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-hyperlink.test.tsx",
+          "marker": "inserts from the edit popup, copies and opens from the caret"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/editsh.cxx",
+          "marker": "SID_HYPERLINK_DIALOG"
         }
       ]
     }

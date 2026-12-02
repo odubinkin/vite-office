@@ -2,7 +2,13 @@
 import { ChangeFontSize } from "../../../../editeng/source/editeng/editview.fontsize";
 import * as EE from "../../../../editeng/inc/eeitem";
 import { EPaM } from "../../../../editeng/inc/EPaM";
+import { EditPaM } from "../../../../editeng/inc/EditPaM";
 import { ESelection } from "../../../../editeng/inc/ESelection";
+import {
+  SvxFieldItem,
+  SvxURLField,
+  type SvxURLFieldConstReference,
+} from "../../../../editeng/source/items/flditem";
 import type { EditTextObject } from "../../../../editeng/inc/editobj";
 import type { Section } from "../../../../editeng/inc/section";
 import { SvxEscapementItem } from "../../../../editeng/inc/escapementitem";
@@ -89,6 +95,60 @@ export class ScInputEditEngine {
     return selection;
   }
 
+  /** Finds a URL field selected, at the caret or immediately before it, in original EditView order. @param start - First browser offset. @param end - Last browser offset. @param alsoBefore - Whether a collapsed cursor admits the previous field. @returns Borrowed field and complete expanded selection. */
+  GetURLFieldAtSelection(
+    start: number,
+    end: number,
+    alsoBefore = false,
+  ): {
+    field: SvxURLFieldConstReference;
+    range: readonly [number, number];
+  } | null {
+    const impl = this.engine.getImpl();
+    const selection = impl.CreateNormalizedSel(this.Selection(start, end));
+    const first = selection.Min(),
+      last = selection.Max(),
+      node = first.GetNode();
+    if (!node || node !== last.GetNode() || last.GetIndex() > first.GetIndex() + 1) return null;
+    const index = first.GetIndex();
+    const attributes = node.GetCharAttribs().GetAttribs();
+    const attribute =
+      attributes.find(
+        /** Finds a native field at the leading edge. @param item - Character attribute. @returns Match. */
+        (item) => item.Which() === EE.EE_FEATURE_FIELD && item.GetStart() === index,
+      ) ??
+      (alsoBefore && !selection.HasRange()
+        ? attributes.find(
+            /** Checks immediately before a collapsed cursor. @param item - Character attribute. @returns Match. */
+            (item) => item.Which() === EE.EE_FEATURE_FIELD && item.GetStart() === index - 1,
+          )
+        : undefined);
+    const item = attribute?.GetItem();
+    const field = item instanceof SvxFieldItem ? item.GetField() : null;
+    if (!(field instanceof SvxURLField) || !attribute) return null;
+    return {
+      field,
+      range: [
+        this.ExpandedOffset(new EditPaM(node, attribute.GetStart())),
+        this.ExpandedOffset(new EditPaM(node, attribute.GetEnd())),
+      ],
+    };
+  }
+
+  /** Inserts a native single-character URL field and selects its displayed text. @param start - First browser offset. @param end - Last browser offset. @param field - Original URL field. @returns New draft and expanded selection. */
+  InsertURLField(
+    start: number,
+    end: number,
+    field: SvxURLField,
+  ): readonly [string, readonly [number, number]] {
+    const impl = this.engine.getImpl();
+    const range = impl.CreateNormalizedSel(this.Selection(start, end));
+    if (start < this.prefix && end > start) this.prefix = 0;
+    const after = impl.ImpInsertFeature(range, new SvxFieldItem(field, EE.EE_FEATURE_FIELD));
+    const before = new EditPaM(after.GetNode(), after.GetIndex() - 1);
+    return [this.ExpandedText(), [this.ExpandedOffset(before), this.ExpandedOffset(after)]];
+  }
+
   /** Captures the original edit selection in its own EditEngine pool. @param start - First browser offset. @param end - Last browser offset. @returns Owned text object and portable text. */
   CreateTransferable(
     start: number,
@@ -168,23 +228,42 @@ export class ScInputEditEngine {
       const insertion = range.HasRange() ? this.engine.DeleteSelection(range) : range.Min();
       position = InsertTextObject(impl, source, insertion).Max();
     }
-    const doc = impl.GetEditDoc();
-    const paragraph = doc.GetPos(position.GetNode());
+    return [this.ExpandedText(), this.ExpandedOffset(position)];
+  }
+
+  /** Maps a native position back to an expanded UTF-16 offset. @param position - Native node and index. @returns Browser offset. */
+  private ExpandedOffset(position: EditPaM): number {
+    const doc = this.engine.getImpl().GetEditDoc();
+    const node = position.GetNode();
+    const paragraph = doc.GetPos(node);
     let caret = this.prefix;
     for (let para = 0; para < paragraph; para++)
       caret += (doc.GetObject(para)?.GetExpandedLen() ?? 0) + 1;
-    const prefix = position.GetNode()?.GetExpandedText(0, position.GetIndex());
-    const value = this.engine.GetText();
+    const prefix = node?.GetExpandedText(0, position.GetIndex());
     try {
-      return [(this.prefix ? "'" : "") + text(value), caret + (prefix?.getLength() ?? 0)];
+      return caret + (prefix?.getLength() ?? 0);
     } finally {
-      value.dispose();
       prefix?.dispose();
     }
   }
 
-  /** Updates the covered text through EditEngine, so untouched runs and fields retain their original items. @param previous - Prior DOM text. @param value - New DOM text. @param caret - Post-edit UTF-16 insertion endpoint. @returns Nothing. */
-  ReplaceText(previous: string, value: string, caret = value.length): void {
+  /** Expands the edit document including the original input prefix. @returns Browser draft. */
+  private ExpandedText(): string {
+    const value = this.engine.GetText();
+    try {
+      return (this.prefix ? "'" : "") + text(value);
+    } finally {
+      value.dispose();
+    }
+  }
+
+  /** Updates the covered text through EditEngine, so untouched runs and fields retain their original items. @param previous - Prior DOM text. @param value - New DOM text. @param caret - Post-edit UTF-16 insertion endpoint. @returns The corrected draft and caret when a native field expands the browser operation. */
+  ReplaceText(
+    previous: string,
+    value: string,
+    caret = value.length,
+  ): readonly [string, number] | undefined {
+    const browserValue = value;
     const previousPrefix = this.prefix;
     const nextPrefix = value.startsWith("'") ? previousPrefix : 0;
     previous = previous.slice(previousPrefix);
@@ -210,8 +289,10 @@ export class ScInputEditEngine {
     );
     const inserted = unicode(value.slice(start, end));
     try {
-      this.engine.InsertText(selection, inserted);
+      const position = this.engine.InsertText(selection, inserted);
       this.prefix = nextPrefix;
+      const expanded = this.ExpandedText();
+      if (expanded !== browserValue) return [expanded, this.ExpandedOffset(position)];
     } finally {
       inserted.dispose();
     }
