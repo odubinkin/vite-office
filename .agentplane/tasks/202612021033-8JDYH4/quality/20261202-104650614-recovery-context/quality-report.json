@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "task_id": "202612021033-8JDYH4",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-02T10:46:50.614Z",
+  "verdict": "pass",
+  "summary": "Calc File Properties reaches the live shared metadata owner and current workbook settings.",
+  "evaluated_sha": "d7d999aff71227cfdae6733993427a3d83f63d11",
+  "blueprint_digest": "275968455aca1179d49095920cff67088c6a83d80230c688065baa6de3a110b2",
+  "findings": [
+    "Mounted File menu behavior, cancellation, UNO prefix replacement, and typed ODS persistence match the represented source responsibilities. Task Findings records the remaining native desktop dependencies and selected test scope."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612021033-8JDYH4/README.md",
+    "output/calc-next/8JDYH4-final-calc.log",
+    "output/calc-next/8JDYH4-final-shared.log",
+    "output/calc-next/8JDYH4-inventory.log"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}

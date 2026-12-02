@@ -4,7 +4,7 @@ title: "Connect Calc document properties to the native metadata owner"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 6
+revision: 8
 origin:
   system: "manual"
 depends_on:
@@ -18,11 +18,29 @@ plan_approval:
   updated_by: "ORCHESTRATOR"
   note: null
 verification:
-  state: "pending"
-  updated_at: null
-  updated_by: null
-  note: null
+  state: "ok"
+  updated_at: "2026-12-02T10:46:49.901Z"
+  updated_by: "CODER"
+  note: "30 targeted Calc and 38 shared scenarios passed, including the native SID_DOCINFO prefix regression and worker-exported ODS reopen. Office typecheck, formatting, lint, JSDoc, routing, dependency and file-size gates, scoped provenance, and Calc registry passed."
   attempts: 0
+quality_review:
+  state: "pass"
+  updated_at: "2026-12-02T10:46:50.614Z"
+  updated_by: "EVALUATOR"
+  note: "Calc File Properties reaches the live shared metadata owner and current workbook settings."
+  evaluated_sha: "d7d999aff71227cfdae6733993427a3d83f63d11"
+  blueprint_digest: "275968455aca1179d49095920cff67088c6a83d80230c688065baa6de3a110b2"
+  evidence_refs:
+    - ".agentplane/tasks/202612021033-8JDYH4/README.md"
+    - ".agentplane/tasks/202612021033-8JDYH4/quality/20261202-104650614-recovery-context/quality-report.json"
+    - ".agentplane/tasks/202612021033-8JDYH4/quality/20261202-104650614-recovery-context/evaluator-prompt.md"
+    - ".agentplane/tasks/202612021033-8JDYH4/quality/20261202-104650614-recovery-context/evaluator-opinion.md"
+    - ".agentplane/tasks/202612021033-8JDYH4/blueprint/resolved-snapshot.json"
+    - "output/calc-next/8JDYH4-final-calc.log"
+    - "output/calc-next/8JDYH4-final-shared.log"
+    - "output/calc-next/8JDYH4-inventory.log"
+  findings:
+    - "Mounted File menu behavior, cancellation, UNO prefix replacement, and typed ODS persistence match the represented source responsibilities. Task Findings records the remaining native desktop dependencies and selected test scope."
 commit: null
 comments:
   -
@@ -36,8 +54,14 @@ events:
     from: "TODO"
     to: "DOING"
     note: "Start: wire the native Calc document properties dialog and metadata updates."
+  -
+    type: "verify"
+    at: "2026-12-02T10:46:49.901Z"
+    author: "CODER"
+    state: "ok"
+    note: "30 targeted Calc and 38 shared scenarios passed, including the native SID_DOCINFO prefix regression and worker-exported ODS reopen. Office typecheck, formatting, lint, JSDoc, routing, dependency and file-size gates, scoped provenance, and Calc registry passed."
 doc_version: 3
-doc_updated_at: "2026-12-02T10:46:33.137Z"
+doc_updated_at: "2026-12-02T10:46:49.956Z"
 doc_updated_by: "CODER"
 description: "Wire File Properties through SID_DOCINFO and the native document properties owner. Implement General, Description, Custom Properties, Font and Calc Statistics pages, native UpdatedProperties prefix updates, and targeted ODS and UI verification. Keep existing browser file lifecycle and online tab availability."
 sections:
@@ -52,6 +76,36 @@ sections:
   Verify Steps: "Compare SID_DOCINFO, notebook order and source fields to pinned sfx2 and sc. Exercise actual File Properties dispatch, cancellation, document dirty state, Calc statistics, custom property replacement and selected font settings. Round-trip properties through the Calc ODS Worker. Run only affected Calc and shared tests, office typecheck and applicable scoped registry and repository checks."
   Verification: |-
     <!-- BEGIN VERIFICATION RESULTS -->
+    ### 2026-12-02T10:46:49.901Z — VERIFY — ok
+
+    By: CODER
+
+    Note: 30 targeted Calc and 38 shared scenarios passed, including the native SID_DOCINFO prefix regression and worker-exported ODS reopen. Office typecheck, formatting, lint, JSDoc, routing, dependency and file-size gates, scoped provenance, and Calc registry passed.
+    Attempts: 0
+
+    VerifyStepsRef: doc_version=3, doc_updated_at=2026-12-02T10:46:33.137Z, excerpt_hash=sha256:01bccecb35695321215686ff1918976a910f7945fe7e007c90065fa1ffccf165
+
+    Details:
+
+    BlueprintSnapshotRef:
+    - state: current
+    - path: /Users/odubinkin/Projects/vite-office-calc/.agentplane/tasks/202612021033-8JDYH4/blueprint/resolved-snapshot.json
+    - old_digest: 275968455aca1179d49095920cff67088c6a83d80230c688065baa6de3a110b2
+    - current_digest: 275968455aca1179d49095920cff67088c6a83d80230c688065baa6de3a110b2
+    - route_changed: no
+    - safe_command: agentplane blueprint snapshot 202612021033-8JDYH4
+
+    DecisionContextRef:
+    - operator_action: run_exact_argv
+    - can_execute_now: true
+    - safe_command: agentplane task verify-show 202612021033-8JDYH4
+    - diagnostic_command: none
+    - source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+    - freshness: route=computed_local remote=remote_skipped
+    - repeat_allowed: false
+    - repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+    - risks: none
+
     <!-- END VERIFICATION RESULTS -->
   Rollback Plan: |-
     - Revert task-related commit(s).
@@ -104,6 +158,36 @@ Compare SID_DOCINFO, notebook order and source fields to pinned sfx2 and sc. Exe
 ## Verification
 
 <!-- BEGIN VERIFICATION RESULTS -->
+### 2026-12-02T10:46:49.901Z — VERIFY — ok
+
+By: CODER
+
+Note: 30 targeted Calc and 38 shared scenarios passed, including the native SID_DOCINFO prefix regression and worker-exported ODS reopen. Office typecheck, formatting, lint, JSDoc, routing, dependency and file-size gates, scoped provenance, and Calc registry passed.
+Attempts: 0
+
+VerifyStepsRef: doc_version=3, doc_updated_at=2026-12-02T10:46:33.137Z, excerpt_hash=sha256:01bccecb35695321215686ff1918976a910f7945fe7e007c90065fa1ffccf165
+
+Details:
+
+BlueprintSnapshotRef:
+- state: current
+- path: /Users/odubinkin/Projects/vite-office-calc/.agentplane/tasks/202612021033-8JDYH4/blueprint/resolved-snapshot.json
+- old_digest: 275968455aca1179d49095920cff67088c6a83d80230c688065baa6de3a110b2
+- current_digest: 275968455aca1179d49095920cff67088c6a83d80230c688065baa6de3a110b2
+- route_changed: no
+- safe_command: agentplane blueprint snapshot 202612021033-8JDYH4
+
+DecisionContextRef:
+- operator_action: run_exact_argv
+- can_execute_now: true
+- safe_command: agentplane task verify-show 202612021033-8JDYH4
+- diagnostic_command: none
+- source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+- freshness: route=computed_local remote=remote_skipped
+- repeat_allowed: false
+- repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+- risks: none
+
 <!-- END VERIFICATION RESULTS -->
 
 ## Rollback Plan
