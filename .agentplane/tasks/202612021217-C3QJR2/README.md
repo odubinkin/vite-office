@@ -1,10 +1,11 @@
 ---
 id: "202612021217-C3QJR2"
 title: "Connect Calc paste preferences and source range overlay"
-status: "DOING"
+result_summary: "Connected Calc paste warning and Enter mode preferences, clipboard state, and frozen-pane source outlines."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on:
@@ -39,11 +40,16 @@ quality_review:
     - "57 tests across 8 Calc suites; typecheck, scoped provenance and semantics, Calc parity, dependencies, resources, size, and routing"
   findings:
     - "Four mounted regressions cover freeze-pane source decoration, overwrite rejection and persistence, mode dismissal, and external replacement. Browser clipboard clearing follows current browser permissions and is best effort."
-commit: null
+commit:
+  hash: "7a9aa7362106940ab3e93c8ffba5278b3f255872"
+  message: "🧩 C3QJR2 code: connect Calc paste mode and warning preferences"
 comments:
   -
     author: "CODER"
     body: "Start: connect native paste preferences and copy source view state."
+  -
+    author: "CODER"
+    body: "Verified: 57 focused Calc tests and code, provenance, parity, resource, and routing checks passed."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "57 tests in 8 focused Calc suites plus typecheck, scoped lint/format/JSDoc/provenance/runtime semantics, parity/resources, dependency, size, and routing. Retained pinned Enter/refusal cleanup and verified browser guard against replaced clipboard content."
+  -
+    type: "status"
+    at: "2026-12-02T12:29:14.742Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 57 focused Calc tests and code, provenance, parity, resource, and routing checks passed."
 doc_version: 3
-doc_updated_at: "2026-12-02T12:26:59.977Z"
+doc_updated_at: "2026-12-02T12:29:14.743Z"
 doc_updated_by: "CODER"
 description: "Connect native ReplaceCellsWarning and EnterPasteMode in the represented General page. Share warning state across paste and text import, including the warning dialog checkbox. Port Calc paste flags, Enter/Escape lifecycle, and the clipped per-pane source border through the existing clipboard transfer and browser capabilities. Preserve current file and export workflows."
 sections:
