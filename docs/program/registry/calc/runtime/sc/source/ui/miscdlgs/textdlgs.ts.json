@@ -1,0 +1,35 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/miscdlgs/textdlgs.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "cell-formatting",
+    "capabilityIds": [
+      "CAP-d618abf2-35e0-42c3-acf1-88c8a5f16811"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/miscdlgs/textdlgs.ts",
+        "apps/office/src/sc/browser/presentation/calc-character-dialog.test.tsx",
+        "sc/source/ui/miscdlgs/textdlgs.cxx"
+      ],
+      "justification": "Retains the native non-drawing Character pages, edit input and sparse typed item exchange.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScCharDlg"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/ui/miscdlgs/textdlgs.cxx",
+      "upstreamSymbols": [
+        "ScCharDlg::ScCharDlg"
+      ]
+    }
+  }
+}

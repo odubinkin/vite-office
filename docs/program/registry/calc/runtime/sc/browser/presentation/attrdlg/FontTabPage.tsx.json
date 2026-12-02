@@ -17,9 +17,10 @@
       "divergenceClass": "B",
       "evidence": [
         "apps/office/src/sc/browser/presentation/attrdlg/FontTabPage.tsx",
-        "apps/office/src/sc/browser/presentation/calc-format-cells.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-format-cells.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-character-dialog.test.tsx"
       ],
-      "justification": "Projects the three script groups in the original character-name notebook using the browser device font inventory and real script items.",
+      "justification": "Projects the three script groups in the original character-name notebook using the browser device font inventory and real script items. Shares the native three-script Font page with direct EditEngine item identifiers and converts point height in the actual native input pool.",
       "knownViolations": [],
       "localSymbols": [
         "FontTabPage"

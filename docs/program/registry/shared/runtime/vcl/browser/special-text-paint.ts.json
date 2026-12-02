@@ -20,9 +20,10 @@
         "apps/office/src/vcl/browser/special-text-paint.ts",
         "apps/office/src/vcl/browser/special-text.tsx",
         "apps/office/src/vcl/browser/special-text.test.tsx",
-        "vcl/source/outdev/text.cxx"
+        "vcl/source/outdev/text.cxx",
+        "apps/office/src/sc/browser/presentation/calc-character-dialog.test.tsx"
       ],
-      "justification": "A browser-only paint module shares native shadow ink, integer offset and contour geometry between the inline CSS glyph runs and the full single-layer raster.",
+      "justification": "A browser-only paint module shares native shadow ink, integer offset and contour geometry between the inline CSS glyph runs and the full single-layer raster. Uses the original relief-first branch and palette over a single selectable browser glyph run.",
       "knownViolations": [],
       "localSymbols": [
         "outlineTextOffsets",

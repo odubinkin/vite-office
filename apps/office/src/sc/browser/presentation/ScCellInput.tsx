@@ -10,6 +10,7 @@ import {
 import { getCalcEditPaintScript } from "../controller/calc-selection-script";
 import { unicode } from "../../../i18nlangtag/source/isolang/isolang.tables";
 import {
+  cellEmphasisStyle,
   cellEditTextDefaults,
   type ScCellRunAttributes,
   type ScCellTextRun,
@@ -17,6 +18,7 @@ import {
 import { COL_BLACK, type Color } from "../../../tools/inc/color";
 import { browserColor } from "../../../vcl/browser/color";
 import { specialTextInlineStyle } from "../../../vcl/browser/special-text-paint";
+import { bindCharacterWidth } from "../../../vcl/browser/character-width";
 import type { ScPatternAttr } from "../../inc/patattr";
 import { ScAutoFontColorMode } from "../../source/core/data/patattr";
 import { cellFontColor } from "./calc-cell-text-layout";
@@ -45,13 +47,13 @@ interface ScCellInputDefaults extends ScCellRunAttributes {
   readonly automaticColor?: Readonly<Color>;
 }
 
-/** Paints the owned editor text and sets native DOM selection after a model edit. @param editor - Editable surface. @param value - Actual draft. @param portions - Character portions. @param defaults - Inherited cell formatting. @returns Nothing. */
+/** Paints the owned editor text and sets native DOM selection after a model edit. @param editor - Editable surface. @param value - Actual draft. @param portions - Character portions. @param defaults - Inherited cell formatting. @returns Retained measurements. */
 function paintText(
   editor: HTMLElement,
   value: string,
   portions: readonly ScCellTextRun[],
   defaults: ScCellInputDefaults,
-): void {
+): (() => void)[] {
   const doc = editor.ownerDocument;
   const content = doc.createDocumentFragment();
   const points = Number.parseFloat(editor.style.fontSize) || 10;
@@ -65,10 +67,21 @@ function paintText(
       const portion = next && next.start <= pos ? next : undefined;
       const [script, scriptEnd] = getCalcEditPaintScript(units, pos);
       const end = Math.min(scriptEnd, portion?.end ?? next?.start ?? scriptEnd);
-      content.append(paintRun(doc, value.slice(pos, end), points, script, defaults, portion));
+      const text = value.slice(pos, end);
+      const words = portion?.wordMode ?? defaults.wordMode;
+      const segments =
+        words || portion?.width ? (text.match(/\r\n|\r|\n|[^\S\r\n]+|\S+/gu) ?? []) : [text];
+      for (const segment of segments)
+        content.append(paintRun(doc, segment, points, script, defaults, portion));
       pos = end;
     }
     editor.replaceChildren(content);
+    const subscriptions: (() => void)[] = [];
+    for (const run of editor.querySelectorAll<HTMLElement>("[data-font-width]")) {
+      const unbind = bindCharacterWidth(run, Number(run.dataset.fontWidth));
+      if (unbind) subscriptions.push(unbind);
+    }
+    return subscriptions;
   } finally {
     native.dispose();
   }
@@ -99,10 +112,19 @@ function paintRun(
     (glyphSize * 4) / 3,
     portion?.contour ?? defaults.contour ?? false,
     portion?.shadow ?? defaults.shadow ?? false,
+    portion?.relief ?? defaults.relief,
   );
   if (effects.textShadow) span.style.textShadow = effects.textShadow;
   if (effects.WebkitTextFillColor)
     span.style.setProperty("-webkit-text-fill-color", effects.WebkitTextFillColor);
+  if (portion?.spacing !== undefined) span.style.letterSpacing = `${portion.spacing}pt`;
+  if (portion?.pairKerning !== undefined)
+    span.style.fontKerning = portion.pairKerning ? "normal" : "none";
+  if (portion?.opticalSizing !== undefined)
+    span.style.fontOpticalSizing = portion.opticalSizing ? "auto" : "none";
+  if (portion?.width && portion.width !== 100 && !/[\r\n]/u.test(value))
+    span.dataset.fontWidth = String(portion.width);
+  Object.assign(span.style, cellEmphasisStyle(portion?.emphasis ?? defaults.emphasis));
   const weight = portion?.weight?.[script] ?? defaults.weight?.[script];
   if (weight !== undefined)
     span.style.fontWeight = String([400, 100, 200, 300, 350, 400, 500, 600, 700, 800, 900][weight]);
@@ -112,6 +134,7 @@ function paintRun(
   const underline = portion?.underline ?? defaults.underline;
   const overline = portion?.overline ?? defaults.overline;
   const strikeout = portion?.strikeout ?? defaults.strikeout;
+  if ((portion?.wordMode ?? defaults.wordMode) && !/\S/u.test(value)) return span;
   let result = span;
   if (underline?.line) result = paintLine(result, "underline", underline.line, underline.color);
   if (overline?.line) result = paintLine(result, "overline", overline.line, overline.color);
@@ -168,7 +191,16 @@ export function ScCellInput(props: ScCellInputProps): React.JSX.Element {
   const rich = useRef<HTMLDivElement>(null);
   const composing = useRef(false);
   const lastPaint = useRef("");
+  const widthBindings = useRef<(() => void)[]>([]);
   const formatted = props.runs !== undefined;
+  useLayoutEffect(
+    /** Releases bindings when the rich edit surface is removed. @returns Cleanup. */ () =>
+      /** Disconnects measurements for removed runs. @returns Nothing. */ () => {
+        for (const unbind of widthBindings.current) unbind();
+        widthBindings.current = [];
+      },
+    [formatted],
+  );
   useLayoutEffect(
     /** Gives the new edit surface focus when the edit view switches. @returns Nothing. */ () => {
       const editor = formatted ? rich.current : plain.current;
@@ -188,7 +220,8 @@ export function ScCellInput(props: ScCellInputProps): React.JSX.Element {
       const state = JSON.stringify([props.value, props.runs, props.style?.fontSize, defaults]);
       if (lastPaint.current === state) return;
       lastPaint.current = state;
-      paintText(editor, props.value, props.runs, defaults ?? {});
+      for (const unbind of widthBindings.current) unbind();
+      widthBindings.current = paintText(editor, props.value, props.runs, defaults ?? {});
       if (editor.ownerDocument.activeElement === editor && props.selection)
         setCellInputSelection(editor, props.selection);
     },
@@ -288,6 +321,7 @@ export function ScCellInput(props: ScCellInputProps): React.JSX.Element {
           ((defaults?.points?.[1] ?? 10) * 4) / 3,
           defaults?.contour ?? false,
           defaults?.shadow ?? false,
+          defaults?.relief,
         ),
       }}
       className={props.className}

@@ -22,9 +22,10 @@
         "apps/office/src/sc/browser/presentation/calc-escapement.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-edit-emphasis.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-edit-font.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-edit-effects.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-edit-effects.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-character-dialog.test.tsx"
       ],
-      "justification": "Projects the worksheet edit view through the browser's native input, editable region, selection and composition APIs. The worksheet edit surface paints the native special text values on individual selectable spans.",
+      "justification": "Projects the worksheet edit view through the browser's native input, editable region, selection and composition APIs. The worksheet edit surface paints the native special text values on individual selectable spans. Paints native selection positioning and glyph effects and retains DOM text and caret with browser-measured width.",
       "knownViolations": [],
       "localSymbols": [
         "ScCellInput",

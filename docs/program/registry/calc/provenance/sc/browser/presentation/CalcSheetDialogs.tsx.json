@@ -20,7 +20,8 @@
       "Hosts native rename input and warning in the current sheet modal region.",
       "Presents the native sheet deletion confirmation in the existing worksheet modal owner.",
       "Presents native new-sheet settings and the append string request under the existing worksheet modal owner.",
-      "Hosts the original modeless filter dialog within the active Calc worksheet reference request owner."
+      "Hosts the original modeless filter dialog within the active Calc worksheet reference request owner.",
+      "Mounts the native Character dialog for the active Calc selection request."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -91,6 +92,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-show-changes.test.tsx",
           "marker": "keeps the original author, date, comment and selected range filters through ODS and worker transfer"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-character-dialog.test.tsx",
+          "marker": "opens Character from the cell-edit popup"
         }
       ]
     }

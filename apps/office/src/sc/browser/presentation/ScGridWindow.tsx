@@ -61,7 +61,7 @@ import type { ScWorksheetVisualAids } from "./ScGridVisualAids";
 import { ScDetectiveCircle } from "./ScDetectiveCircle";
 import { ScValidationOverlay } from "./ScValidationOverlay";
 import type { CalcCellPresentation } from "../editor/cell-input";
-import type { ScCellTextRun } from "../editor/cell-text-runs";
+import { hasCellRunEffects, type ScCellTextRun } from "../editor/cell-text-runs";
 import { ScCellText } from "./ScCellText";
 import { ScCellInput } from "./ScCellInput";
 import { getCellTextLayout, setSyntaxColor } from "../../source/ui/view/output2";
@@ -708,14 +708,9 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                     const showCellGrid = showGrid && (gridOnTop || backgroundColor === undefined);
                     const runUnderline = cell.textRuns?.some(
                       /** Checks whether an explicit run can replace the cell underline. @param run - Source text portion. @returns Whether to paint underline per run. */
-                      (run) => run.underline !== undefined,
+                      (run) => run.underline !== undefined || run.wordMode !== undefined,
                     );
-                    const runEffects =
-                      relief === 0 &&
-                      cell.textRuns?.some(
-                        /** Detects an override of the cell's glyph effects. @param run - Source text portion. @returns Whether effects must be drawn per run. */
-                        (run) => run.contour !== undefined || run.shadow !== undefined,
-                      );
+                    const runEffects = cell.textRuns?.some(hasCellRunEffects);
                     const cellStyle: CSSProperties = {
                       ...fontStyle,
                       ...(runUnderline || runEffects ? { textDecorationLine: "none" } : {}),
@@ -857,7 +852,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                             <SpecialText
                               enabled={outlined && !runEffects}
                               shadow={shadowed && !runEffects}
-                              relief={relief}
+                              relief={runEffects ? 0 : relief}
                               color={color}
                               lineColor={lineColor}
                               paintStyle={{
@@ -880,7 +875,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                                 paintUnderline={runUnderline || runEffects}
                                 paintEffects={
                                   runEffects
-                                    ? { color, contour: outlined, shadow: shadowed }
+                                    ? { color, contour: outlined, shadow: shadowed, relief }
                                     : undefined
                                 }
                                 pattern={pattern}

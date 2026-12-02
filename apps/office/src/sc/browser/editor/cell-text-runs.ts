@@ -5,6 +5,14 @@ import { SvxFontHeightItem } from "../../../editeng/inc/fhgtitem";
 import { SvxFontItem } from "../../../editeng/inc/fontitem";
 import { COL_AUTO, type Color } from "../../../tools/inc/color";
 import { SvxContourItem } from "../../../editeng/inc/contouritem";
+import { SvxAutoKernItem } from "../../../editeng/inc/autokernitem";
+import { SvxKerningItem } from "../../../editeng/inc/kernitem";
+import { SvxCharScaleWidthItem } from "../../../editeng/inc/charscaleitem";
+import { SvxEmphasisMarkItem } from "../../../editeng/inc/emphasismarkitem";
+import { SvxOpticalSizingItem } from "../../../editeng/inc/opticalsizingitem";
+import type { FontRelief } from "../../../vcl/inc/fntstyle";
+import { MapUnit } from "../../../tools/inc/mapunit";
+import { LogicToLogic } from "../../../vcl/source/outdev/map";
 import { browserFontFamily } from "../../../vcl/browser/font-family";
 import { getFontFamilyGeneric } from "../../../xmloff/source/style/fonthdl";
 import type { EditTextObject } from "../../../editeng/inc/editobj";
@@ -15,16 +23,19 @@ import {
   SvxOverlineItem,
   SvxPostureItem,
   SvxShadowedItem,
+  SvxCharReliefItem,
   SvxUnderlineItem,
   SvxWeightItem,
+  SvxWordLineModeItem,
 } from "../../../editeng/source/items/textitem";
 import type { Section } from "../../../editeng/inc/section";
 import type { SfxPoolItem } from "../../../svl/source/items/poolitem";
-import type {
-  FontItalic,
-  FontLineStyle,
-  FontStrikeout,
-  FontWeight,
+import {
+  type FontItalic,
+  FontEmphasisMark,
+  type FontLineStyle,
+  type FontStrikeout,
+  type FontWeight,
 } from "../../../tools/inc/fontenum";
 import { browserColor } from "../../../vcl/browser/color";
 import type { ScInputEditEngine } from "../../source/ui/app/inputhdl.edit";
@@ -48,6 +59,9 @@ import {
   ATTR_CTL_FONT_POSTURE,
   ATTR_FONT_CONTOUR,
   ATTR_FONT_SHADOWED,
+  ATTR_FONT_RELIEF,
+  ATTR_FONT_EMPHASISMARK,
+  ATTR_FONT_WORDLINE,
 } from "../../inc/scitems";
 import { GetCellFieldValue } from "../../source/core/tool/editutil";
 import { cellEscapement, type ScCellEscapement } from "./cell-escapement";
@@ -66,6 +80,13 @@ export interface ScCellRunAttributes {
   color?: Readonly<Color> | null;
   contour?: boolean;
   shadow?: boolean;
+  relief?: FontRelief;
+  emphasis?: FontEmphasisMark;
+  wordMode?: boolean;
+  spacing?: number;
+  pairKerning?: boolean;
+  width?: number;
+  opticalSizing?: boolean;
   weight?: Partial<Record<number, FontWeight>>;
   italic?: Partial<Record<number, FontItalic>>;
   underline?: ScCellTextLine;
@@ -84,8 +105,24 @@ const heights = [EE.EE_CHAR_FONTHEIGHT, EE.EE_CHAR_FONTHEIGHT_CJK, EE.EE_CHAR_FO
 const weights = [EE.EE_CHAR_WEIGHT, EE.EE_CHAR_WEIGHT_CJK, EE.EE_CHAR_WEIGHT_CTL];
 const postures = [EE.EE_CHAR_ITALIC, EE.EE_CHAR_ITALIC_CJK, EE.EE_CHAR_ITALIC_CTL];
 
-/** Projects explicit values while allowing absent properties to inherit from the cell. @param items - Source EditTextObject character items. @returns Browser values. */
-function runAttributes(items: readonly SfxPoolItem[]): ScCellRunAttributes {
+/** Maps a pooled emphasis mark to browser glyph and position values. @param mark - Original style and position bits. @returns Inline CSS emphasis values. */
+export function cellEmphasisStyle(mark: FontEmphasisMark | undefined) {
+  const style = ["none", "filled dot", "open circle", "filled circle", "filled sesame"][
+    (mark ?? FontEmphasisMark.NONE) & FontEmphasisMark.Style
+  ];
+  return {
+    textEmphasisStyle: style,
+    textEmphasisPosition: mark && mark & FontEmphasisMark.PosBelow ? "under right" : "over right",
+  };
+}
+
+/** Tests whether a direct rich-text run needs separate special text paint. @param run - Original character run. @returns Whether it overrides a cell glyph effect. */
+export function hasCellRunEffects(run: ScCellTextRun): boolean {
+  return run.contour !== undefined || run.shadow !== undefined || run.relief !== undefined;
+}
+
+/** Projects explicit values while allowing absent properties to inherit from the cell. @param items - Source EditTextObject character items. @param spacingMetric - Edit pool spacing unit. @returns Browser values. */
+function runAttributes(items: readonly SfxPoolItem[], spacingMetric: MapUnit): ScCellRunAttributes {
   const formats: ScCellRunAttributes = {};
   for (const item of items) {
     if (item instanceof SvxEscapementItem) {
@@ -117,6 +154,15 @@ function runAttributes(items: readonly SfxPoolItem[]): ScCellRunAttributes {
     } else if (item instanceof SvxCrossedOutItem) formats.strikeout = item.GetStrikeout();
     else if (item instanceof SvxShadowedItem) formats.shadow = item.GetValue();
     else if (item instanceof SvxContourItem) formats.contour = item.GetValue();
+    else if (item instanceof SvxCharReliefItem) formats.relief = item.GetValue();
+    else if (item instanceof SvxEmphasisMarkItem) formats.emphasis = item.GetEmphasisMark();
+    else if (item instanceof SvxWordLineModeItem) formats.wordMode = item.GetValue();
+    else if (item instanceof SvxAutoKernItem) formats.pairKerning = item.GetValue();
+    else if (item instanceof SvxKerningItem)
+      formats.spacing =
+        Number(LogicToLogic(BigInt(item.GetValue()), spacingMetric, MapUnit.MapTwip)) / 20;
+    else if (item instanceof SvxCharScaleWidthItem) formats.width = item.GetValue();
+    else if (item instanceof SvxOpticalSizingItem) formats.opticalSizing = item.GetValue();
   }
   return formats;
 }
@@ -125,6 +171,7 @@ function runAttributes(items: readonly SfxPoolItem[]): ScCellRunAttributes {
 export function cellTextRuns(source: EditTextObject, doc: ScDocument, prefix = 0): ScCellTextRun[] {
   const sections: Section[] = [];
   source.GetAllSections(sections);
+  const spacingMetric = source.GetPool().GetMetric(EE.EE_CHAR_KERNING);
   const portions: ScCellTextRun[] = [];
   let paragraph = 0;
   let base = prefix;
@@ -144,7 +191,7 @@ export function cellTextRuns(source: EditTextObject, doc: ScDocument, prefix = 0
         value.dispose();
       }
     }
-    const formats = runAttributes(section.maAttributes);
+    const formats = runAttributes(section.maAttributes, spacingMetric);
     if (Object.keys(formats).length && section.mnStart < section.mnEnd)
       portions.push({
         start: base + section.mnStart,
@@ -183,6 +230,9 @@ export function cellEditTextDefaults(pattern: ScPatternAttr): ScCellRunAttribute
   return {
     contour: (pattern.GetItem(ATTR_FONT_CONTOUR) as SvxContourItem).GetValue(),
     shadow: (pattern.GetItem(ATTR_FONT_SHADOWED) as SvxShadowedItem).GetValue(),
+    relief: (pattern.GetItem(ATTR_FONT_RELIEF) as SvxCharReliefItem).GetValue(),
+    emphasis: (pattern.GetItem(ATTR_FONT_EMPHASISMARK) as SvxEmphasisMarkItem).GetEmphasisMark(),
+    wordMode: (pattern.GetItem(ATTR_FONT_WORDLINE) as SvxWordLineModeItem).GetValue(),
     family: {
       1: fontFamily(pattern.GetItem(ATTR_FONT) as SvxFontItem),
       2: fontFamily(pattern.GetItem(ATTR_CJK_FONT) as SvxFontItem),

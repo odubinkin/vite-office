@@ -1,0 +1,33 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/browser/workflows/calc-character-dialog-workflow.ts",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "cell-formatting",
+    "capabilityIds": [
+      "CAP-d618abf2-35e0-42c3-acf1-88c8a5f16811"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/browser/workflows/calc-character-dialog-workflow.ts",
+        "apps/office/src/sc/browser/presentation/calc-character-dialog.test.tsx",
+        "sc/source/ui/view/editsh.cxx"
+      ],
+      "justification": "Bridges the original edit shell and worksheet commands to modal presentation and checks the live input before applying accepted items.",
+      "knownViolations": [],
+      "localSymbols": [
+        "CalcCharacterDialogWorkflow"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": null,
+      "upstreamSymbols": []
+    }
+  }
+}

@@ -3,6 +3,9 @@
 export const SID_ATTR_BORDER_INNER = 10023 as const;
 /** Original SID_SVX_START +86 carrying the formatter and removed format keys. */
 export const SID_ATTR_NUMBERFORMAT_INFO = 10086 as const;
+/** Original Character and Font Effects dialog slot identities. */
+export const SID_CHAR_DLG = 10296 as const;
+export const SID_CHAR_DLG_EFFECT = 11133 as const;
 /** Native table-column ruler item slot. */
 export const SID_RULER_BORDERS = 10080 as const;
 /** Native horizontal ruler row item slot. */

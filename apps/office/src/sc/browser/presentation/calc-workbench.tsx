@@ -89,6 +89,7 @@ export function CalcWorkbench({
   const widthDialog = useCalcDialog(sheetWorkflows.metricDialogs);
   const headerFooterDialog = useCalcDialog(sheetWorkflows.pageStyles.headerFooterDialogs);
   const cellFormat = useCalcDialog(sheetWorkflows.cellFormat.dialogs);
+  const character = useCalcDialog(sheetWorkflows.cellFormat.characterDialog.dialogs);
   const pageStyleDialog = useCalcDialog(sheetWorkflows.pageStyles.pageStyleDialogs);
   const clearContentsDialog = useCalcDialog(sheetWorkflows.clearContents.dialogs);
   const mergeDialog = useCalcDialog(sheetWorkflows.merge.dialogs);
@@ -148,7 +149,7 @@ export function CalcWorkbench({
     sheetDialog !== undefined ||
     widthDialog !== undefined ||
     tabDialog !== undefined ||
-    cellFormat !== undefined ||
+    Boolean(cellFormat ?? character) ||
     pageStyleDialog !== undefined ||
     headerFooterDialog !== undefined ||
     conditionalModal !== undefined ||
@@ -212,9 +213,10 @@ export function CalcWorkbench({
     /** Restores the document client only after React removes the modal and its background inert attribute. @returns Nothing. */ () => {
       const restore = previousModal.current && !modal && !referenceOpen;
       previousModal.current = modal || referenceOpen;
-      if (restore) grid().focus();
+      if (restore)
+        focusCellFormattingTarget(root.current, controller.mode, controller.inputSelection);
     },
-    [modal, referenceOpen],
+    [controller, modal, referenceOpen],
   );
   useLayoutEffect(
     /** Projects native selection requests after controlled text renders. Actual browser focus owns its initial caret/selection,as ScTextWnd GetFocus delegates to the edit view without moving it. @returns Nothing. */ () => {

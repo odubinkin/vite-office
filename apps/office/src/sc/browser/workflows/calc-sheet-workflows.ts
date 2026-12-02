@@ -5,7 +5,7 @@ import {
   type CalcSheetActionDialogResult,
 } from "./calc-delete-sheets-workflow";
 import { confirmCalcScenarioDeletion } from "./calc-scenario-workflow";
-import { CalcCellFormatWorkflow, createCellFormatSlot } from "./calc-cell-format-workflow";
+import { CalcCellFormatWorkflow, createCellFormatSlots } from "./calc-cell-format-workflow";
 import { CalcAutoFilterWorkflow, createCalcAutoFilterSlots } from "./calc-autofilter-workflow";
 import { CalcClipboardWorkflow } from "./calc-clipboard-workflow";
 import { CalcOptionsWorkflow } from "./calc-options-workflow";
@@ -215,7 +215,7 @@ export class CalcSheetWorkflows {
     this.shell = createSfxShell(
       this,
       new SfxInterface<CalcSheetWorkflows>([
-        createCellFormatSlot(),
+        ...createCellFormatSlots(),
         createCalcShowChangesSlot(),
         ...createValidationSlots(),
         ...createCalcDeleteContentsSlots(),
@@ -731,7 +731,7 @@ export class CalcSheetWorkflows {
       this.dialogs.GetSnapshot() ||
       this.metricDialogs.GetSnapshot() ||
       this.printDialogs.GetSnapshot() ||
-      this.cellFormat.dialogs.GetSnapshot() ||
+      this.cellFormat.IsOpenDialog() ||
       this.pageStyles.pageStyleDialogs.GetSnapshot() ||
       this.pageStyles.headerFooterDialogs.GetSnapshot() ||
       this.managing ||

@@ -17,6 +17,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-edit-effects.test.tsx",
           "marker": "resets pending caret attributes"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-character-dialog.test.tsx",
+          "marker": "opens Character from the cell-edit popup"
         }
       ]
     },
@@ -24,7 +28,8 @@
     "rationale": "Projects the worksheet edit view through the browser's native input, editable region, selection and composition APIs.",
     "responsibilities": [
       "Projects the worksheet edit view through the browser's native input, editable region, selection and composition APIs.",
-      "The worksheet edit surface paints the native special text values on individual selectable spans."
+      "The worksheet edit surface paints the native special text values on individual selectable spans.",
+      "Paints native selection positioning and glyph effects and retains DOM text and caret with browser-measured width."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

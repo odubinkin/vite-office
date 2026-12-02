@@ -131,8 +131,11 @@ export class ScAttrDlg {
   readonly asianTypography: SvxAsianTabPage;
   readonly output: SfxItemSet;
 
-  /** Captures the native selection format and original numeric preview sample. @param view - Actual view data. @returns Dialog input. */
-  constructor(view: ScViewData) {
+  /** Captures the native selection format and preview sample. @param view - Actual view data. @param initialPage - Original requested notebook page. @returns Dialog input. */
+  constructor(
+    view: ScViewData,
+    readonly initialPage?: "fonteffects",
+  ) {
     const document = view.GetDocument();
     this.formatter = document.GetFormatTable();
     const pattern = GetSelectionPattern(view);

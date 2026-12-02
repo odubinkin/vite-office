@@ -17,9 +17,10 @@
       "divergenceClass": "B",
       "evidence": [
         "apps/office/src/sc/browser/presentation/attrdlg/FontEffectsTabPage.tsx",
-        "apps/office/src/sc/browser/presentation/calc-format-cells.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-format-cells.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-character-dialog.test.tsx"
       ],
-      "justification": "Connects character color, relief, emphasis and the original text decoration families to native items.",
+      "justification": "Connects character color, relief, emphasis and the original text decoration families to native items. Shares the native effect controls between Calc worksheet and EditEngine item identifiers.",
       "knownViolations": [],
       "localSymbols": [
         "FontEffectsTabPage"

@@ -13,7 +13,8 @@
       "ScAttrDlg::ScAttrDlg"
     ],
     "preservedResponsibilities": [
-      "Captures native selection inputs and projects original cell attribute tabs through one item-set response."
+      "Captures native selection inputs and projects original cell attribute tabs through one item-set response.",
+      "Retains the originally requested Font Effects opening page."
     ],
     "omittedResponsibilities": [
       "This slice exposes Numbers, Alignment, Background and Cell Protection."
@@ -27,6 +28,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-format-cells.test.tsx",
           "marker": "@fileoverview"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-character-dialog.test.tsx",
+          "marker": "opens Character from the cell-edit popup"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/attrdlg/attrdlg.ts",
+          "marker": "ScAttrDlg"
         }
       ],
       "upstream": [

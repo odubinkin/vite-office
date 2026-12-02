@@ -65,7 +65,8 @@
       "Binds the active worksheet before the F2 input transition.",
       "Forwards the chosen native opcode and preserves the original caret selection rules.",
       "Publishes paint and command state invalidation without resetting the current worksheet selection anchor.",
-      "Reset Attributes, Shadow and Outline Font select the active native edit or worksheet command owner."
+      "Reset Attributes, Shadow and Outline Font select the active native edit or worksheet command owner.",
+      "Select All routes to the edit-text selection when the Calc edit shell owns input."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -256,6 +257,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-edit-effects.test.tsx",
           "marker": "resets pending caret attributes"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-character-dialog.test.tsx",
+          "marker": "opens Character from the cell-edit popup"
         }
       ],
       "upstream": [

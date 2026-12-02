@@ -2,6 +2,7 @@
 import type { CSSProperties } from "react";
 import { COL_BLACK, COL_LIGHTGRAY, COL_WHITE, type Color } from "../../tools/inc/color";
 import { browserColor } from "./color";
+import { FontRelief } from "../inc/fntstyle";
 
 /** Original ordered one-device-pixel offsets in browser CSS pixel coordinates. */
 export const outlineTextOffsets = [
@@ -25,13 +26,23 @@ export function shadowOffset(height: number, contour: boolean): number {
   return 1 + Math.trunc((height - 24) / 24) + Number(contour);
 }
 
-/** Paints native special text on an inline browser run without changing selection or geometry. @param color - Resolved foreground. @param height - CSS font height in pixels. @param contour - Native contour flag. @param shadow - Native shadow flag. @returns Inline glyph paint. */
+/** Paints native special text on an inline browser run without changing selection or geometry. @param color - Resolved foreground. @param height - CSS font height in pixels. @param contour - Native contour flag. @param shadow - Native shadow flag. @param relief - Native relief, taking precedence. @returns Inline glyph paint. */
 export function specialTextInlineStyle(
   color: Readonly<Color>,
   height: number,
   contour: boolean,
   shadow: boolean,
+  relief = FontRelief.NONE,
 ): CSSProperties {
+  if (relief !== FontRelief.NONE) {
+    const foreground = color.equals(COL_BLACK) ? COL_WHITE : color;
+    const tint = foreground.equals(COL_WHITE) ? COL_BLACK : COL_LIGHTGRAY;
+    const offset = relief === FontRelief.Engraved ? -1 : 1;
+    return {
+      textShadow: `${offset}px ${offset}px ${browserColor(tint)}`,
+      WebkitTextFillColor: browserColor(foreground),
+    };
+  }
   if (!contour && !shadow) return {};
   const ink = browserColor(color);
   const layers = contour

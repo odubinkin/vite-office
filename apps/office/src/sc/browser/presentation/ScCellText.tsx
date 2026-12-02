@@ -1,6 +1,8 @@
 /** @fileoverview Worksheet text painting from cell patterns, native three-script items and EditEngine portions. */
 import { COL_BLACK, type Color } from "../../../tools/inc/color";
 import { specialTextInlineStyle } from "../../../vcl/browser/special-text-paint";
+import { bindCharacterWidth } from "../../../vcl/browser/character-width";
+import type { FontRelief } from "../../../vcl/inc/fntstyle";
 import { SvxCharReliefItem } from "../../../editeng/source/items/textitem";
 
 import { SvxCrossedOutItem } from "../../../editeng/inc/crossedoutitem";
@@ -9,7 +11,7 @@ import { cellFontColor } from "./calc-cell-text-layout";
 import { ScAutoFontColorMode } from "../../source/core/data/patattr";
 import type { ScPatternAttr } from "../../inc/patattr";
 import { SvxOverlineItem } from "../../../editeng/source/items/textitem";
-import { FontEmphasisMark, FontLineStyle, FontStrikeout } from "../../../tools/inc/fontenum";
+import { FontLineStyle, FontStrikeout } from "../../../tools/inc/fontenum";
 import {
   SvxWeightItem,
   SvxPostureItem,
@@ -27,7 +29,7 @@ import { browserFontFamily } from "../../../vcl/browser/font-family";
 import { getFontFamilyGeneric } from "../../../xmloff/source/style/fonthdl";
 import type { SvxFontHeightItem } from "../../../editeng/inc/fhgtitem";
 import type { ScCellTextLayout } from "../../source/ui/view/output2";
-import type { ScCellTextRun } from "../editor/cell-text-runs";
+import { cellEmphasisStyle, type ScCellTextRun } from "../editor/cell-text-runs";
 import { browserColor } from "../../../vcl/browser/color";
 import { ScCellTextFit } from "./ScCellTextFit";
 const breakIterator = new BreakIteratorImpl();
@@ -47,7 +49,14 @@ export function ScCellText({
   readonly layout?: ScCellTextLayout;
   readonly textRuns?: readonly ScCellTextRun[] | undefined;
   readonly paintUnderline?: boolean | undefined;
-  readonly paintEffects?: { color: Readonly<Color>; contour: boolean; shadow: boolean } | undefined;
+  readonly paintEffects?:
+    | {
+        color: Readonly<Color>;
+        contour: boolean;
+        shadow: boolean;
+        relief: FontRelief;
+      }
+    | undefined;
 }): React.JSX.Element {
   const strikeout = pattern.GetItem(106, conditional) as SvxCrossedOutItem,
     overline = pattern.GetItem(105, conditional) as SvxOverlineItem,
@@ -57,9 +66,6 @@ export function ScCellText({
     mark = (
       pattern.GetItem(ATTR_FONT_EMPHASISMARK, conditional) as SvxEmphasisMarkItem
     ).GetEmphasisMark(),
-    markStyle = [undefined, "filled dot", "open circle", "filled circle", "filled sesame"][
-      mark & FontEmphasisMark.Style
-    ],
     string = unicode(text),
     runs: React.JSX.Element[] = [];
   try {
@@ -87,6 +93,7 @@ export function ScCellText({
       const strikeStyle = rich?.strikeout ?? strikeout.GetStrikeout();
       const lineStyle = rich?.overline?.line ?? overline.GetLineStyle();
       const underlineStyle = rich?.underline?.line ?? underline.GetLineStyle();
+      const wordLines = rich?.wordMode ?? wordMode;
       const fontHeight = pattern.GetItem(
         effective === ScriptType.ASIAN ? 112 : effective === ScriptType.COMPLEX ? 117 : 101,
         conditional,
@@ -104,13 +111,16 @@ export function ScCellText({
             (glyphSize * 4) / 3,
             rich?.contour ?? paintEffects.contour,
             rich?.shadow ?? paintEffects.shadow,
+            rich?.relief ?? paintEffects.relief,
           )
         : undefined;
       const source = text.slice(pos, end);
-      const segments = wordMode ? (source.match(/\s+|\S+/gu) ?? []) : [source];
+      const width = rich?.width ?? 100;
+      const segments =
+        wordLines || width !== 100 ? (source.match(/\r\n|\r|\n|[^\S\r\n]+|\S+/gu) ?? []) : [source];
       let start = pos;
       for (const segment of segments) {
-        const decorated = !wordMode || /\S/u.test(segment);
+        const decorated = !wordLines || /\S/u.test(segment);
         runs.push(
           <span
             key={start}
@@ -122,6 +132,15 @@ export function ScCellText({
             }}
           >
             <span
+              ref={
+                width === 100 || /[\r\n]/u.test(segment)
+                  ? undefined
+                  : /** Rebalances the inline advance after scaling actual browser glyphs. @param run - Text layer. @returns Measurement cleanup. */ (
+                      run,
+                    ) => {
+                      if (run) return bindCharacterWidth(run, width);
+                    }
+              }
               style={{
                 textDecorationLine:
                   !decorated || lineStyle === FontLineStyle.LINESTYLE_NONE ? "none" : "overline",
@@ -137,12 +156,20 @@ export function ScCellText({
                       : "currentColor"),
                 fontWeight: [400, 100, 200, 300, 350, 400, 500, 600, 700, 800, 900][weight],
                 fontStyle: ["normal", "oblique", "italic"][posture],
-                textEmphasisStyle: markStyle,
-                textEmphasisPosition: markStyle
-                  ? mark & FontEmphasisMark.PosBelow
-                    ? "under right"
-                    : "over right"
-                  : undefined,
+                ...cellEmphasisStyle(rich?.emphasis ?? mark),
+                letterSpacing: rich?.spacing === undefined ? undefined : `${rich.spacing}pt`,
+                fontKerning:
+                  rich?.pairKerning === undefined
+                    ? undefined
+                    : rich.pairKerning
+                      ? "normal"
+                      : "none",
+                fontOpticalSizing:
+                  rich?.opticalSizing === undefined
+                    ? undefined
+                    : rich.opticalSizing
+                      ? "auto"
+                      : "none",
                 color: color ? browserColor(color) : undefined,
                 ...effects,
                 fontFamily:
@@ -158,7 +185,7 @@ export function ScCellText({
                   : fontSize,
               }}
             >
-              {(wordMode || paintUnderline) &&
+              {(wordLines || paintUnderline) &&
               decorated &&
               underlineStyle !== FontLineStyle.LINESTYLE_NONE ? (
                 <span

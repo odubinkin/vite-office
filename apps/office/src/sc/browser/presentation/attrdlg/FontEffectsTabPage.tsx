@@ -46,32 +46,60 @@ const lineStyles: readonly Choice[] = [
   [11, "Double Wave"],
 ];
 
+/** Original item IDs for the consumed effects controls. */
+export interface FontEffectsItems {
+  readonly underline: number;
+  readonly overline: number;
+  readonly strikeout: number;
+  readonly relief: number;
+  readonly emphasis: number;
+  readonly color: number;
+  readonly outline: number;
+  readonly shadow: number;
+  readonly words: number;
+}
+
+const cellItems: FontEffectsItems = {
+  underline: attr.ATTR_FONT_UNDERLINE,
+  overline: attr.ATTR_FONT_OVERLINE,
+  strikeout: attr.ATTR_FONT_CROSSEDOUT,
+  relief: attr.ATTR_FONT_RELIEF,
+  emphasis: attr.ATTR_FONT_EMPHASISMARK,
+  color: attr.ATTR_FONT_COLOR,
+  outline: attr.ATTR_FONT_CONTOUR,
+  shadow: attr.ATTR_FONT_SHADOWED,
+  words: attr.ATTR_FONT_WORDLINE,
+};
+
 /** Original dialog exchange. */
 interface Props {
-  readonly model: ScAttrDlg;
+  readonly model: Pick<ScAttrDlg, "GetItem" | "sample">;
+  readonly items?: FontEffectsItems;
   readonly onChange: (items: readonly SfxPoolItem[]) => void;
 }
 
 /** Binds the available character effects to their concrete item owners. @param props - Native input and output. @returns Font Effects page. */
-export function FontEffectsTabPage({ model, onChange }: Props): React.JSX.Element {
-  const underline = model.GetItem<SvxUnderlineItem>(attr.ATTR_FONT_UNDERLINE);
-  const overline = model.GetItem<SvxOverlineItem>(attr.ATTR_FONT_OVERLINE);
-  const strikeout = model.GetItem<SvxCrossedOutItem>(attr.ATTR_FONT_CROSSEDOUT)?.GetStrikeout();
-  const relief = model.GetItem<SvxCharReliefItem>(attr.ATTR_FONT_RELIEF)?.GetValue();
-  const emphasis = model
-    .GetItem<SvxEmphasisMarkItem>(attr.ATTR_FONT_EMPHASISMARK)
-    ?.GetEmphasisMark();
-  const fontColor = model.GetItem<SvxColorItem>(attr.ATTR_FONT_COLOR)?.GetValue();
+export function FontEffectsTabPage({
+  model,
+  onChange,
+  items = cellItems,
+}: Props): React.JSX.Element {
+  const underline = model.GetItem<SvxUnderlineItem>(items.underline);
+  const overline = model.GetItem<SvxOverlineItem>(items.overline);
+  const strikeout = model.GetItem<SvxCrossedOutItem>(items.strikeout)?.GetStrikeout();
+  const relief = model.GetItem<SvxCharReliefItem>(items.relief)?.GetValue();
+  const emphasis = model.GetItem<SvxEmphasisMarkItem>(items.emphasis)?.GetEmphasisMark();
+  const fontColor = model.GetItem<SvxColorItem>(items.color)?.GetValue();
   const emphasisStyle = emphasis === undefined ? undefined : emphasis & Emphasis.Style;
   const emphasisPosition =
     emphasis && emphasis & Emphasis.PosBelow ? Emphasis.PosBelow : Emphasis.PosAbove;
 
   /** Stages one line edit while preserving the other part of the line item. @param which - Line item. @param value - New style or color. @returns Nothing. */
   function changeLine(which: number, value: Line | Color): void {
-    const current = which === attr.ATTR_FONT_UNDERLINE ? underline : overline;
+    const current = which === items.underline ? underline : overline;
     const item =
       current?.Clone() ??
-      (which === attr.ATTR_FONT_UNDERLINE
+      (which === items.underline
         ? new SvxUnderlineItem(Line.LINESTYLE_NONE, which)
         : new SvxOverlineItem(Line.LINESTYLE_NONE, which));
     if (typeof value === "number") item.SetLineStyle(value);
@@ -90,7 +118,7 @@ export function FontEffectsTabPage({ model, onChange }: Props): React.JSX.Elemen
           change={
             /** Stages the selected font color. @param color - New control value. @returns Nothing. */ (
               color,
-            ) => onChange([new SvxColorItem(color, attr.ATTR_FONT_COLOR)])
+            ) => onChange([new SvxColorItem(color, items.color)])
           }
         />
         <Select
@@ -104,27 +132,27 @@ export function FontEffectsTabPage({ model, onChange }: Props): React.JSX.Elemen
           change={
             /** Stages the selected relief. @param value - New control value. @returns Nothing. */ (
               value,
-            ) => onChange([new SvxCharReliefItem(value as FontRelief, attr.ATTR_FONT_RELIEF)])
+            ) => onChange([new SvxCharReliefItem(value as FontRelief, items.relief)])
           }
         />
         <Flag
           label="Outline"
-          value={model.GetItem<SvxContourItem>(attr.ATTR_FONT_CONTOUR)?.GetValue()}
+          value={model.GetItem<SvxContourItem>(items.outline)?.GetValue()}
           disabled={Boolean(relief)}
           change={
             /** Stages the native character outline flag. @param checked - New control value. @returns Nothing. */ (
               checked,
-            ) => onChange([new SvxContourItem(checked, attr.ATTR_FONT_CONTOUR)])
+            ) => onChange([new SvxContourItem(checked, items.outline)])
           }
         />
         <Flag
           label="Shadow"
-          value={model.GetItem<SvxShadowedItem>(attr.ATTR_FONT_SHADOWED)?.GetValue()}
+          value={model.GetItem<SvxShadowedItem>(items.shadow)?.GetValue()}
           disabled={Boolean(relief)}
           change={
             /** Stages the character shadow flag. @param checked - New control value. @returns Nothing. */ (
               checked,
-            ) => onChange([new SvxShadowedItem(checked, attr.ATTR_FONT_SHADOWED)])
+            ) => onChange([new SvxShadowedItem(checked, items.shadow)])
           }
         />
         <Select
@@ -144,7 +172,7 @@ export function FontEffectsTabPage({ model, onChange }: Props): React.JSX.Elemen
               onChange([
                 new SvxEmphasisMarkItem(
                   value ? value | emphasisPosition : Emphasis.NONE,
-                  attr.ATTR_FONT_EMPHASISMARK,
+                  items.emphasis,
                 ),
               ])
           }
@@ -160,10 +188,7 @@ export function FontEffectsTabPage({ model, onChange }: Props): React.JSX.Elemen
           change={
             /** Updates the original position of the emphasis mark. @param value - New control value. @returns Nothing. */ (
               value,
-            ) =>
-              onChange([
-                new SvxEmphasisMarkItem((emphasisStyle ?? 0) | value, attr.ATTR_FONT_EMPHASISMARK),
-              ])
+            ) => onChange([new SvxEmphasisMarkItem((emphasisStyle ?? 0) | value, items.emphasis)])
           }
         />
       </fieldset>
@@ -176,7 +201,7 @@ export function FontEffectsTabPage({ model, onChange }: Props): React.JSX.Elemen
           change={
             /** Updates the overline style. @param value - New control value. @returns Nothing. */ (
               value,
-            ) => changeLine(attr.ATTR_FONT_OVERLINE, value)
+            ) => changeLine(items.overline, value)
           }
         />
         <ColorField
@@ -187,7 +212,7 @@ export function FontEffectsTabPage({ model, onChange }: Props): React.JSX.Elemen
           change={
             /** Updates the overline color. @param color - New control value. @returns Nothing. */ (
               color,
-            ) => changeLine(attr.ATTR_FONT_OVERLINE, color)
+            ) => changeLine(items.overline, color)
           }
         />
         <Select
@@ -204,7 +229,7 @@ export function FontEffectsTabPage({ model, onChange }: Props): React.JSX.Elemen
           change={
             /** Updates the original strikeout style. @param value - New control value. @returns Nothing. */ (
               value,
-            ) => onChange([new SvxCrossedOutItem(value as Strikeout, attr.ATTR_FONT_CROSSEDOUT)])
+            ) => onChange([new SvxCrossedOutItem(value as Strikeout, items.strikeout)])
           }
         />
         <Select
@@ -214,7 +239,7 @@ export function FontEffectsTabPage({ model, onChange }: Props): React.JSX.Elemen
           change={
             /** Updates the underline style. @param value - New control value. @returns Nothing. */ (
               value,
-            ) => changeLine(attr.ATTR_FONT_UNDERLINE, value)
+            ) => changeLine(items.underline, value)
           }
         />
         <ColorField
@@ -225,17 +250,17 @@ export function FontEffectsTabPage({ model, onChange }: Props): React.JSX.Elemen
           change={
             /** Updates the underline color. @param color - New control value. @returns Nothing. */ (
               color,
-            ) => changeLine(attr.ATTR_FONT_UNDERLINE, color)
+            ) => changeLine(items.underline, color)
           }
         />
         <Flag
           label="Individual words"
-          value={model.GetItem<SvxWordLineModeItem>(attr.ATTR_FONT_WORDLINE)?.GetValue()}
+          value={model.GetItem<SvxWordLineModeItem>(items.words)?.GetValue()}
           disabled={!underline?.GetLineStyle() && !overline?.GetLineStyle() && !strikeout}
           change={
             /** Stages the individual-words flag. @param checked - New control value. @returns Nothing. */ (
               checked,
-            ) => onChange([new SvxWordLineModeItem(checked, attr.ATTR_FONT_WORDLINE)])
+            ) => onChange([new SvxWordLineModeItem(checked, items.words)])
           }
         />
       </fieldset>

@@ -7,7 +7,8 @@
     "localPath": "apps/office/src/vcl/browser/special-text-paint.ts",
     "rationale": "A browser-only paint module shares native shadow ink, integer offset and contour geometry between the inline CSS glyph runs and the full single-layer raster.",
     "responsibilities": [
-      "A browser-only paint module shares native shadow ink, integer offset and contour geometry between the inline CSS glyph runs and the full single-layer raster."
+      "A browser-only paint module shares native shadow ink, integer offset and contour geometry between the inline CSS glyph runs and the full single-layer raster.",
+      "Uses the original relief-first branch and palette over a single selectable browser glyph run."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -22,6 +23,10 @@
         {
           "path": "apps/office/src/vcl/browser/special-text.test.tsx",
           "marker": "keeps the native offsets"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-character-dialog.test.tsx",
+          "marker": "opens Character from the cell-edit popup"
         }
       ]
     }

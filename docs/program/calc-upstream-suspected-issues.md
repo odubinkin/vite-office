@@ -9210,3 +9210,24 @@ For example, if only `ab` in `abcd` has text shadow, placing the caret
 after `b`, invoking Reset Attributes and typing `!` leaves shadow on
 `ab!`. Calc preserves the distinction between clearing a pending caret
 attribute and continuing the preceding hard attribute.
+
+## CALC-957: Maximum positive character spacing can wrap to a negative value
+
+The [Position page](../../vendor/libreoffice-reference/cui/uiconfig/ui/positionpage.ui#L20)
+accepts spacing from −1000 pt to 1000 pt.
+[SvxCharPositionPage::FillItemSet](../../vendor/libreoffice-reference/cui/source/tabpages/chardlg.cxx#L3015)
+converts that input to the edit pool metric and narrows it to a signed
+16-bit value. Calc's [edit pool](../../vendor/libreoffice-reference/sc/source/core/data/poolhelp.cxx#L45)
+uses hundredths of a millimeter. In that pool, entering 1000 pt produces
+35278 before narrowing and −30258 in the stored item. Calc preserves
+this narrowing in the browser Position page.
+
+## CALC-958: Optical sizing in a cell edit is omitted from its ODS text run
+
+The [EditEngine pool](../../vendor/libreoffice-reference/editeng/source/editeng/eerdll.cxx#L165)
+registers optical sizing, and the [Position page](../../vendor/libreoffice-reference/cui/source/tabpages/chardlg.cxx#L3063)
+can put it into the selection. The Calc-specific
+[ODS edit attribute table](../../vendor/libreoffice-reference/sc/source/filter/xml/editattributemap.cxx#L16)
+has no entry for that item. Calc retains it in the active document and
+uses it for browser glyph paint. ODS serialization follows the pinned
+attribute table, so reopening an ODS file loses that setting.

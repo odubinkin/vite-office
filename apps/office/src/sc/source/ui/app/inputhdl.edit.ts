@@ -218,6 +218,8 @@ export class ScInputEditEngine {
           which === EE.EE_CHAR_ESCAPEMENT ||
           which === EE.EE_CHAR_PAIRKERNING ||
           which === EE.EE_CHAR_KERNING ||
+          which === EE.EE_CHAR_FONTWIDTH ||
+          which === EE.EE_CHAR_OPTICALSIZING ||
           which === EE.EE_CHAR_XMLATTRIBS
         )
           needsObject = true;

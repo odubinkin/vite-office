@@ -2,6 +2,8 @@
 import { ScHighlightChgDlg } from "./miscdlgs/ScHighlightChgDlg";
 import { ScValidationDlg } from "./dbgui/ScValidationDlg";
 import { ScAttrDlg } from "./attrdlg/ScAttrDlg";
+import { ScCharDlg } from "./miscdlgs/ScCharDlg";
+import { useCalcDialog } from "./use-calc-dialog";
 import { ScImportAsciiDlg } from "./ScImportAsciiDlg";
 import { ScPasteConfirmationDlg } from "./ScPasteConfirmationDlg";
 import { ScInsertContentsDlg } from "./ScInsertContentsDlg";
@@ -102,6 +104,8 @@ export function CalcSheetDialogs({
   referenceInput,
   onReference,
 }: CalcSheetDialogsProps): React.JSX.Element {
+  const characterDialogs = sheetWorkflows.cellFormat.characterDialog.dialogs;
+  const character = useCalcDialog(characterDialogs);
   return (
     <>
       <ScAutoFilterHeaderDlg workflow={sheetWorkflows.autoFilter} />
@@ -462,6 +466,20 @@ export function CalcSheetDialogs({
           onSubmit={
             /** Completes the active Format Cells request. @param result - Staged native items. @returns Nothing. */
             (result) => sheetWorkflows.cellFormat.dialogs.Complete(cellFormat.id, result)
+          }
+        />
+      )}
+      {character && (
+        <ScCharDlg
+          key={character.id}
+          model={character.request}
+          onCancel={
+            /** Cancels the active character request. @returns Nothing. */ () =>
+              characterDialogs.Cancel(character.id)
+          }
+          onSubmit={
+            /** Accepts the active character request. @returns Nothing. */ () =>
+              characterDialogs.Complete(character.id, true)
           }
         />
       )}

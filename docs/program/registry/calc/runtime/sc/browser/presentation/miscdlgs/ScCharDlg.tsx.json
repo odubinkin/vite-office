@@ -1,0 +1,33 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/browser/presentation/miscdlgs/ScCharDlg.tsx",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "cell-formatting",
+    "capabilityIds": [
+      "CAP-d618abf2-35e0-42c3-acf1-88c8a5f16811"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/browser/presentation/miscdlgs/ScCharDlg.tsx",
+        "apps/office/src/sc/browser/presentation/calc-character-dialog.test.tsx",
+        "sc/uiconfig/scalc/ui/chardialog.ui"
+      ],
+      "justification": "Presents the original three native Character tabs with platform modal controls and native item-set changes.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScCharDlg"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": null,
+      "upstreamSymbols": []
+    }
+  }
+}

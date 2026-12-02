@@ -1,0 +1,33 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/browser/presentation/miscdlgs/CharacterPositionTabPage.tsx",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "cell-formatting",
+    "capabilityIds": [
+      "CAP-7184dae1-ae57-4a58-9c22-166e2c27d66a"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/browser/presentation/miscdlgs/CharacterPositionTabPage.tsx",
+        "apps/office/src/sc/browser/presentation/calc-character-dialog.test.tsx",
+        "cui/source/tabpages/chardlg.cxx"
+      ],
+      "justification": "Presents the native position, width scale, metric kerning and optical sizing items over browser form controls.",
+      "knownViolations": [],
+      "localSymbols": [
+        "CharacterPositionTabPage"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": null,
+      "upstreamSymbols": []
+    }
+  }
+}

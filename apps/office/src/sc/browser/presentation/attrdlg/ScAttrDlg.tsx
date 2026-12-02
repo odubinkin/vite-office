@@ -37,7 +37,17 @@ interface Props {
  * @returns Format Cells dialog.
  */
 export function ScAttrDlg({ model, onCancel, onSubmit }: Props): React.JSX.Element {
-  const [tab, setTab] = useState(0);
+  const [tab, setTab] = useState(
+    /** Resolves the original starting notebook page. @returns Page index. */
+    () =>
+      Math.max(
+        0,
+        cellFormatPages.findIndex(
+          /** Matches the requested source page. @param page - Source notebook entry. @returns Match. */
+          ([id]) => id === model.initialPage,
+        ),
+      ),
+  );
   const [numbers, setNumbers] = useState<NumberFormatChange>();
   const [revision, setRevision] = useState(0);
   const [resetNumber, setResetNumber] = useState(0);

@@ -25,6 +25,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-edit-effects.test.tsx",
           "marker": "resets pending caret attributes"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-character-dialog.test.tsx",
+          "marker": "opens Character from the cell-edit popup"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/app/inputhdl.edit.ts",
+          "marker": "ScInputEditEngine"
         }
       ],
       "upstream": [
@@ -50,7 +58,8 @@
     ],
     "preservedResponsibilities": [
       "Keeps the actual EditEngine draft, tracks effective cell edit defaults and creates the original rich object and common cursor-pattern input payloads.",
-      "The browser cell edit binding invokes EditEngine selection removal followed by Calc default replay."
+      "The browser cell edit binding invokes EditEngine selection removal followed by Calc default replay.",
+      "Format width and optical sizing remain native rich character items when they cannot be promoted to a cell pattern."
     ],
     "omittedResponsibilities": [
       "Native interactive undo and device-dependent layout are outside this document edit binding."

@@ -56,7 +56,8 @@
       "Routes grid Enter and Escape to the view clipboard lifecycle.",
       "Invokes the aggregate through the existing worksheet and input-line focus transition.",
       "Supplies the Name Box with the active command frame, native controller, and its document focus client.",
-      "Publishes live application display options to the worksheet renderer."
+      "Publishes live application display options to the worksheet renderer.",
+      "Shares modal ownership with Character and restores focus to the actual active document editor after the modal closes."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -203,6 +204,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-worksheet-aids.test.tsx",
           "marker": "tracks the cursor through the native axis highlight command without changing the document"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-character-dialog.test.tsx",
+          "marker": "opens Character from the cell-edit popup"
         }
       ]
     }

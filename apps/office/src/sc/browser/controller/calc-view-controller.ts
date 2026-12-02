@@ -521,8 +521,12 @@ export class CalcViewController {
     this.Changed();
     return true;
   }
-  /** Accepts current input before source connected-area/whole-sheet selection. @param request - Source SelectAll request;omitted for SelectData. @returns Accepted. */
+  /** Selects text in the edit shell or connected cells in the worksheet shell. @param request - Source SelectAll request; omitted for SelectData. @returns Accepted. */
   SelectCells(request?: SfxRequest): boolean {
+    if (request && this.inputHandler.IsInputMode()) {
+      this.SetInputSelection(0, this.inputText.length);
+      return true;
+    }
     if (!this.Commit()) return false;
     if (request) new ScCellShell(this.viewShell).ExecuteSelectAll(request, this.viewData);
     else this.viewShell.MarkDataArea();

@@ -1,0 +1,40 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/miscdlgs/textdlgs.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/miscdlgs/textdlgs.ts",
+          "marker": "ScCharDlg"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-character-dialog.test.tsx",
+          "marker": "opens Character from the cell-edit popup"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/miscdlgs/textdlgs.cxx",
+          "marker": "ScCharDlg::ScCharDlg"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sc/source/ui/miscdlgs/textdlgs.cxx",
+    "upstreamSymbols": [
+      "ScCharDlg::ScCharDlg"
+    ],
+    "localSymbols": [
+      "ScCharDlg"
+    ],
+    "preservedResponsibilities": [
+      "Retains the native non-drawing Character pages, edit input and sparse typed item exchange."
+    ],
+    "omittedResponsibilities": [
+      "Native drawing-text highlighting and general VCL widget services are outside this cell edit slice."
+    ]
+  }
+}

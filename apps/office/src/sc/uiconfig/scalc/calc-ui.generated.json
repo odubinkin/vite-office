@@ -8,6 +8,10 @@
       "sha256": "06ec4d72473721b77e637ad66687169dc52a8dd52f25be15e81fd05c3893decf"
     },
     {
+      "path": "sc/uiconfig/scalc/popupmenu/celledit.xml",
+      "sha256": "38df763dae0c505844727eb39a7234f63f614d3a98492a5a3265838c9f607607"
+    },
+    {
       "path": "sc/uiconfig/scalc/popupmenu/audit.xml",
       "sha256": "644283bbaecdd426c9dc42c44ed817099b9d167f8e3f9a835667bc71984d0956"
     },
@@ -679,6 +683,12 @@
       "shortcuts": ["Ctrl+C", "Meta+C", "COPY", "Ctrl+INSERT", "Meta+INSERT"],
       "semantics": "action"
     },
+    ".uno:CopyHyperlinkLocation": {
+      "label": "Copy Hyperlink Location",
+      "showsDialog": false,
+      "shortcuts": [],
+      "semantics": "action"
+    },
     ".uno:CreateNames": {
       "label": "Create Names",
       "showsDialog": true,
@@ -993,6 +1003,14 @@
       "shortcuts": [],
       "semantics": "action"
     },
+    ".uno:EditHyperlink": {
+      "label": "Hyperlink",
+      "showsDialog": false,
+      "popupLabel": "Edit Hyperlink",
+      "popupShowsDialog": true,
+      "shortcuts": [],
+      "semantics": "action"
+    },
     ".uno:EditLinks": {
       "label": "Links to External Files",
       "showsDialog": true,
@@ -1154,6 +1172,12 @@
       "label": "Character",
       "showsDialog": true,
       "shortcuts": ["Alt+C"],
+      "semantics": "action"
+    },
+    ".uno:FontEffectsDialog": {
+      "label": "Character Font Effects",
+      "showsDialog": true,
+      "shortcuts": [],
       "semantics": "action"
     },
     ".uno:FontHeight": {
@@ -1578,6 +1602,14 @@
       "shortcuts": [],
       "semantics": "action"
     },
+    ".uno:InsertHyperlink": {
+      "label": "Hyperlink",
+      "showsDialog": false,
+      "popupLabel": "Insert Hyperlink",
+      "popupShowsDialog": true,
+      "shortcuts": [],
+      "semantics": "action"
+    },
     ".uno:InsertLRM": {
       "label": "Insert Left-to-Right Mark",
       "showsDialog": false,
@@ -1970,6 +2002,12 @@
       "shortcuts": ["Ctrl+O", "Meta+O"],
       "semantics": "action"
     },
+    ".uno:OpenHyperlinkOnCursor": {
+      "label": "Open Hyperlink",
+      "showsDialog": false,
+      "shortcuts": [],
+      "semantics": "action"
+    },
     ".uno:OpenReadOnly": {
       "label": "Open in Design Mode",
       "showsDialog": false,
@@ -2233,6 +2271,12 @@
     ".uno:Remove": {
       "label": "Delete Sheet",
       "showsDialog": true,
+      "shortcuts": [],
+      "semantics": "action"
+    },
+    ".uno:RemoveHyperlink": {
+      "label": "Remove Hyperlink",
+      "showsDialog": false,
       "shortcuts": [],
       "semantics": "action"
     },
@@ -2813,6 +2857,12 @@
       "shortcuts": ["Ctrl+F7", "Meta+F7"],
       "semantics": "action"
     },
+    ".uno:ThesaurusFromContext": {
+      "label": "Synonyms",
+      "showsDialog": false,
+      "shortcuts": [],
+      "semantics": "action"
+    },
     ".uno:TimeField": {
       "label": "Time Field",
       "showsDialog": false,
@@ -3114,6 +3164,37 @@
         "visible": true
       },
       { "commandUrl": ".uno:FormatCellDialog", "kind": "command", "visible": true }
+    ],
+    "celledit": [
+      { "commandUrl": ".uno:Cut", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:Copy", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:Paste", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:SelectAll", "kind": "command", "visible": true },
+      { "kind": "separator" },
+      { "commandUrl": ".uno:InsertSymbol", "kind": "command", "visible": true },
+      {
+        "id": ".uno:InsertFieldMenu",
+        "items": [
+          { "commandUrl": ".uno:InsertCurrentDate", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:InsertCurrentTime", "kind": "command", "visible": true },
+          { "kind": "separator" },
+          { "commandUrl": ".uno:InsertFieldDateVariable", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:InsertFieldSheet", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:InsertFieldDocTitle", "kind": "command", "visible": true }
+        ],
+        "kind": "menu",
+        "label": "Insert Field"
+      },
+      { "kind": "separator" },
+      { "commandUrl": ".uno:InsertHyperlink", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:OpenHyperlinkOnCursor", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:EditHyperlink", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:CopyHyperlinkLocation", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:RemoveHyperlink", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:ThesaurusFromContext", "kind": "command", "visible": true },
+      { "kind": "separator" },
+      { "commandUrl": ".uno:ResetAttributes", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:FontDialog", "kind": "command", "visible": true }
     ],
     "audit": [
       { "commandUrl": ".uno:Cut", "kind": "command", "visible": true },

@@ -18,9 +18,10 @@
       "evidence": [
         "apps/office/src/sc/source/ui/attrdlg/attrdlg.ts",
         "apps/office/src/sc/browser/presentation/calc-format-cells.test.tsx",
-        "vendor/libreoffice-reference/sc/source/ui/attrdlg/attrdlg.cxx"
+        "vendor/libreoffice-reference/sc/source/ui/attrdlg/attrdlg.cxx",
+        "apps/office/src/sc/browser/presentation/calc-character-dialog.test.tsx"
       ],
-      "justification": "Captures native selection inputs and projects original cell attribute tabs through one item-set response.",
+      "justification": "Captures native selection inputs and projects original cell attribute tabs through one item-set response. Retains the originally requested Font Effects opening page.",
       "knownViolations": [],
       "localSymbols": [
         "ScAttrDlg"
