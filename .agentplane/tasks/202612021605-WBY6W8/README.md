@@ -4,7 +4,7 @@ title: "Connect native Calc URL fields to hyperlink commands and dialog"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 6
+revision: 8
 origin:
   system: "manual"
 depends_on: []
@@ -22,11 +22,28 @@ plan_approval:
   updated_by: "ORCHESTRATOR"
   note: null
 verification:
-  state: "pending"
-  updated_at: null
-  updated_by: null
-  note: null
+  state: "ok"
+  updated_at: "2026-12-02T16:23:06.203Z"
+  updated_by: "CODER"
+  note: "46 focused Calc scenarios and 9 shared scenarios passed, with a 13-scenario final replay. Chromium verified native edit-popup insertion, clipboard URL transfer and worksheet jump to C3. TypeScript, scoped source checks, module boundaries and 14 registry records passed."
   attempts: 0
+quality_review:
+  state: "pass"
+  updated_at: "2026-12-02T16:23:06.787Z"
+  updated_by: "EVALUATOR"
+  note: "Calc cell hyperlinks retain native EditEngine URL fields through dialog, edit clipboard, worksheet activation and ODS."
+  evaluated_sha: "06e498a7d28e7e589349cbb3861dff5cdbe6ffd5"
+  blueprint_digest: "e370926afbbc8cc89987532779123f6456bd4e08bfe1466e2e7040713af0ef31"
+  evidence_refs:
+    - ".agentplane/tasks/202612021605-WBY6W8/README.md"
+    - ".agentplane/tasks/202612021605-WBY6W8/quality/20261202-162306787-recovery-context/quality-report.json"
+    - ".agentplane/tasks/202612021605-WBY6W8/quality/20261202-162306787-recovery-context/evaluator-prompt.md"
+    - ".agentplane/tasks/202612021605-WBY6W8/quality/20261202-162306787-recovery-context/evaluator-opinion.md"
+    - ".agentplane/tasks/202612021605-WBY6W8/blueprint/resolved-snapshot.json"
+    - "apps/office/src/sc/browser/presentation/calc-hyperlink.test.tsx"
+    - "output/calc-next/WBY6W8-browser.log"
+  findings:
+    - "Pinned edit and worksheet link cases have focused evidence, including two native fields in one cell and replacement from worksheet selection."
 commit: null
 comments:
   -
@@ -40,8 +57,14 @@ events:
     from: "TODO"
     to: "DOING"
     note: "Start: Connect native Calc URL field actions and hyperlink dialog."
+  -
+    type: "verify"
+    at: "2026-12-02T16:23:06.203Z"
+    author: "CODER"
+    state: "ok"
+    note: "46 focused Calc scenarios and 9 shared scenarios passed, with a 13-scenario final replay. Chromium verified native edit-popup insertion, clipboard URL transfer and worksheet jump to C3. TypeScript, scoped source checks, module boundaries and 14 registry records passed."
 doc_version: 3
-doc_updated_at: "2026-12-02T16:22:42.109Z"
+doc_updated_at: "2026-12-02T16:23:06.258Z"
 doc_updated_by: "CODER"
 description: "Route Calc hyperlink insertion, opening, editing, copying and removal through native EditEngine fields in cell editing and worksheet views. Project the pinned hyperlink commands and dialog into the browser UI and verify rich field persistence, text projection and command state with focused tests."
 sections:
@@ -59,6 +82,36 @@ sections:
     3. In Chromium, insert a link into selected cell text, copy its URL from the edit popup, commit the field and reach its document destination with the hyperlink modifier.
   Verification: |-
     <!-- BEGIN VERIFICATION RESULTS -->
+    ### 2026-12-02T16:23:06.203Z — VERIFY — ok
+
+    By: CODER
+
+    Note: 46 focused Calc scenarios and 9 shared scenarios passed, with a 13-scenario final replay. Chromium verified native edit-popup insertion, clipboard URL transfer and worksheet jump to C3. TypeScript, scoped source checks, module boundaries and 14 registry records passed.
+    Attempts: 0
+
+    VerifyStepsRef: doc_version=3, doc_updated_at=2026-12-02T16:22:42.109Z, excerpt_hash=sha256:54681f4cf333444526529b1c2d40f110eb9bcac72fb865f08d96cdbc90ac0e47
+
+    Details:
+
+    BlueprintSnapshotRef:
+    - state: current
+    - path: /Users/odubinkin/Projects/vite-office-calc/.agentplane/tasks/202612021605-WBY6W8/blueprint/resolved-snapshot.json
+    - old_digest: e370926afbbc8cc89987532779123f6456bd4e08bfe1466e2e7040713af0ef31
+    - current_digest: e370926afbbc8cc89987532779123f6456bd4e08bfe1466e2e7040713af0ef31
+    - route_changed: no
+    - safe_command: agentplane blueprint snapshot 202612021605-WBY6W8
+
+    DecisionContextRef:
+    - operator_action: run_exact_argv
+    - can_execute_now: true
+    - safe_command: agentplane task verify-show 202612021605-WBY6W8
+    - diagnostic_command: none
+    - source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+    - freshness: route=computed_local remote=remote_skipped
+    - repeat_allowed: false
+    - repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+    - risks: none
+
     <!-- END VERIFICATION RESULTS -->
   Rollback Plan: |-
     - Revert task-related commit(s).
@@ -100,6 +153,36 @@ Port native EditView field selection and Sheet/Edit Shell hyperlink command beha
 ## Verification
 
 <!-- BEGIN VERIFICATION RESULTS -->
+### 2026-12-02T16:23:06.203Z — VERIFY — ok
+
+By: CODER
+
+Note: 46 focused Calc scenarios and 9 shared scenarios passed, with a 13-scenario final replay. Chromium verified native edit-popup insertion, clipboard URL transfer and worksheet jump to C3. TypeScript, scoped source checks, module boundaries and 14 registry records passed.
+Attempts: 0
+
+VerifyStepsRef: doc_version=3, doc_updated_at=2026-12-02T16:22:42.109Z, excerpt_hash=sha256:54681f4cf333444526529b1c2d40f110eb9bcac72fb865f08d96cdbc90ac0e47
+
+Details:
+
+BlueprintSnapshotRef:
+- state: current
+- path: /Users/odubinkin/Projects/vite-office-calc/.agentplane/tasks/202612021605-WBY6W8/blueprint/resolved-snapshot.json
+- old_digest: e370926afbbc8cc89987532779123f6456bd4e08bfe1466e2e7040713af0ef31
+- current_digest: e370926afbbc8cc89987532779123f6456bd4e08bfe1466e2e7040713af0ef31
+- route_changed: no
+- safe_command: agentplane blueprint snapshot 202612021605-WBY6W8
+
+DecisionContextRef:
+- operator_action: run_exact_argv
+- can_execute_now: true
+- safe_command: agentplane task verify-show 202612021605-WBY6W8
+- diagnostic_command: none
+- source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+- freshness: route=computed_local remote=remote_skipped
+- repeat_allowed: false
+- repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+- risks: none
+
 <!-- END VERIFICATION RESULTS -->
 
 ## Rollback Plan
