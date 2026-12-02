@@ -1,10 +1,11 @@
 ---
 id: "202612020950-EBW40F"
 title: "Preserve Writer style automatic update across document transport"
-status: "DOING"
+result_summary: "Writer persists paragraph and frame style automatic update through the ODT filter and worker graph, and restores paragraph style automatic update from DOCX."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 12
+revision: 13
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "52 scoped Writer tests, Office build, TypeScript, ESLint, JSDoc, source tree, dependencies, provenance, file-size and diff checks."
   findings:
     - "Values live on the actual format owners; ODF omission, DOCX paragraph-only import, and old worker records keep their source defaults."
-commit: null
+commit:
+  hash: "1d067c683ad2ac7f02fbb03bf29669dc928b8094"
+  message: "🧩 EBW40F code: Preserve Writer style automatic update on reopening"
 comments:
   -
     author: "CODER"
     body: "Start: continue direct-mode task in current checkout."
+  -
+    author: "CODER"
+    body: "Verified: 52 focused Writer tests, Office build, static checks, and Chromium save and reopen through browser storage and ODT."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 52 focused Writer tests in six suites covering UNO, named styles, ODT/DOCX, worker snapshot boundaries and Frame style application. Office build, JSDoc, changed-source ESLint, source layout, module boundaries, provenance, size and git diff checks passed."
+  -
+    type: "status"
+    at: "2026-12-02T12:13:59.630Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 52 focused Writer tests, Office build, static checks, and Chromium save and reopen through browser storage and ODT."
 doc_version: 3
-doc_updated_at: "2026-12-02T10:20:22.365Z"
+doc_updated_at: "2026-12-02T12:13:59.630Z"
 doc_updated_by: "CODER"
 description: "Connect the existing Paragraph and Frame template flag to native UNO properties, ODF import/export, DOCX paragraph style import, and the Writer worker codec. Preserve native defaults and validate reopening without changing save policy."
 sections:
