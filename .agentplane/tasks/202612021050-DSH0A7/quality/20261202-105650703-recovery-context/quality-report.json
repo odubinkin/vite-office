@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "task_id": "202612021050-DSH0A7",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-02T10:56:50.703Z",
+  "verdict": "pass",
+  "summary": "Calc worksheet options reach actual view behavior and the owning document or profile.",
+  "evaluated_sha": "7337e288d9b8d2386443ae45bf9623b8cfaaab10",
+  "blueprint_digest": "99f70d4759d209151e7b8080a7c990ae9e6162ee638f88928a5fff04a53d4fa4",
+  "findings": [
+    "Native grid mode switching and window flags apply through the real options workflow. Mounted and persistence tests passed. Evidence records the CSS scrollbar and pointer bounds."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612021050-DSH0A7/README.md",
+    "output/calc-next/DSH0A7-final-tests.log",
+    "output/calc-next/DSH0A7-upstream.log",
+    "output/calc-next/DSH0A7-final-inventory.log"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
