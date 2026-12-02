@@ -60,23 +60,18 @@ import { ScGridOverlays } from "./ScGridOverlays";
 import type { ScWorksheetVisualAids } from "./ScGridVisualAids";
 import { ScDetectiveCircle } from "./ScDetectiveCircle";
 import { ScValidationOverlay } from "./ScValidationOverlay";
+import type { CalcCellPresentation } from "../editor/cell-input";
 import { cellEditTextDefaults, type ScCellTextRun } from "../editor/cell-text-runs";
 import { ScCellText } from "./ScCellText";
 import { ScCellInput } from "./ScCellInput";
 import { getCellTextLayout, setSyntaxColor } from "../../source/ui/view/output2";
-import { calcCellTextLayoutStyle, cellTypography } from "./calc-cell-text-layout";
+import { ScAutoFontColorMode } from "../../source/core/data/patattr";
+import { calcCellTextLayoutStyle, cellFontColor, cellTypography } from "./calc-cell-text-layout";
 import type { SvxBrushItem } from "../../../editeng/inc/brushitem";
 import { COL_LIGHTGRAY, type Color } from "../../../tools/inc/color";
 import { browserColor } from "../../../vcl/browser/color";
 import { ScAddress, type ScRange } from "../../inc/address";
 import type { ScSplitPos, ScViewData } from "../../source/ui/inc/viewdata";
-/** Read-only presentation of one canonical cell, formatted by the controller's display owner. */
-export interface CalcCellPresentation {
-  readonly text: string;
-  readonly alignment: "left" | "right";
-  readonly color?: Color | null;
-  readonly textRuns?: readonly ScCellTextRun[];
-}
 /** Controller contracts corresponding to native grid painting and input routing. */
 export interface ScGridWindowProps {
   readonly autoFilter?: ScCellCornerMarksProps["workflow"];
@@ -965,7 +960,20 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
           value={props.inputText}
           selection={props.inputSelection}
           runs={props.inputRuns}
-          defaults={editorPattern ? cellEditTextDefaults(editorPattern) : undefined}
+          defaults={
+            editorPattern
+              ? {
+                  ...cellEditTextDefaults(editorPattern),
+                  color: browserColor(
+                    cellFontColor(
+                      editorPattern,
+                      undefined,
+                      ScAutoFontColorMode.IgnoreFont,
+                    ).getFinalColor(),
+                  ),
+                }
+              : undefined
+          }
           onInput={props.onInput}
           onInputPointerDown={props.onInputPointerDown}
           onInputCommand={props.onInputCommand}

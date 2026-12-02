@@ -9187,3 +9187,13 @@ finished by then, so one Undo can restore the cell format while leaving
 the newly entered value in place. The next Undo restores the prior value.
 Calc keeps that ordering. Mixed character formatting remains part of the
 input object.
+
+## CALC-955: Shrink can produce a smaller font from a larger starting height
+
+[EditView::ChangeFontSize](../../vendor/libreoffice-reference/editeng/source/editeng/editview.cxx#L1632)
+uses the previous standard size at or below the maximum entry in the
+font size table. Above the last entry, the scan reaches the terminator
+and falls back to a ten-percent reduction. At the upper end, 96 pt
+therefore becomes 88 pt while 97 pt becomes 87.3 pt. Calc preserves the
+native choice of branch when the worksheet cell edit view owns the
+command.

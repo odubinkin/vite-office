@@ -67,7 +67,7 @@ const allScripts = SvtScriptType.LATIN | SvtScriptType.ASIAN | SvtScriptType.COM
 const slots = { bold: 10009, italic: 10008 } as const;
 
 /** Reads effective edit attributes without changing the active text view. @param view - Active edit selection. @returns Owned attributes. */
-function getEditAttribs(view: ScEditSelection): SfxItemSet {
+export function GetEditAttribs(view: ScEditSelection): SfxItemSet {
   const existing = view.input.GetEditEngine();
   if (existing) return existing.GetAttribs(...view.selection);
   const items = new SfxItemSet(view.doc.GetEditEnginePool(), [[EE.EE_ITEMS_START, EE.EE_CHAR_END]]);
@@ -113,7 +113,7 @@ export function GetEditEmphasis(
   script?: SvtScriptType,
 ): boolean | undefined {
   if (type === "bold" && view.input.IsFormulaMode()) return undefined;
-  const items = getEditAttribs(view);
+  const items = GetEditAttribs(view);
   try {
     if (type === "bold" || type === "italic") {
       const flags = view.input.GetEditEngine()?.GetItemScriptType(...view.selection) ?? script;
@@ -128,7 +128,7 @@ export function GetEditEmphasis(
 
 /** Reads the native edit underline variant command group state. @param view - Active edit selection. @returns Style or mixed state. */
 export function GetEditUnderline(view: ScEditSelection): FontLineStyle | undefined {
-  const items = getEditAttribs(view);
+  const items = GetEditAttribs(view);
   try {
     return lineEmphasis(items, "underline") as FontLineStyle | undefined;
   } finally {

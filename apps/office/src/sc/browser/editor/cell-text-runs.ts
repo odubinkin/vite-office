@@ -1,5 +1,11 @@
 /** @fileoverview Browser text runs from actual Calc EditEngine portions. */
 import * as EE from "../../../editeng/inc/eeitem";
+import { SvxColorItem } from "../../../editeng/inc/colritem";
+import { SvxFontHeightItem } from "../../../editeng/inc/fhgtitem";
+import { SvxFontItem } from "../../../editeng/inc/fontitem";
+import { COL_AUTO } from "../../../tools/inc/color";
+import { browserFontFamily } from "../../../vcl/browser/font-family";
+import { getFontFamilyGeneric } from "../../../xmloff/source/style/fonthdl";
 import type { EditTextObject } from "../../../editeng/inc/editobj";
 import type { SvxFieldItem } from "../../../editeng/inc/flditem";
 import { SvxEscapementItem } from "../../../editeng/inc/escapementitem";
@@ -23,6 +29,12 @@ import type { ScInputEditEngine } from "../../source/ui/app/inputhdl.edit";
 import type { ScPatternAttr } from "../../inc/patattr";
 import type { ScDocument } from "../../inc/document";
 import {
+  ATTR_FONT,
+  ATTR_CJK_FONT,
+  ATTR_CTL_FONT,
+  ATTR_FONT_HEIGHT,
+  ATTR_CJK_FONT_HEIGHT,
+  ATTR_CTL_FONT_HEIGHT,
   ATTR_FONT_UNDERLINE,
   ATTR_FONT_OVERLINE,
   ATTR_FONT_CROSSEDOUT,
@@ -45,6 +57,9 @@ export interface ScCellTextLine {
 /** Browser values borrowed from an original native section. */
 export interface ScCellRunAttributes {
   escapement?: ScCellEscapement;
+  family?: Partial<Record<number, string | undefined>>;
+  points?: Partial<Record<number, number>>;
+  color?: string | null;
   weight?: Partial<Record<number, FontWeight>>;
   italic?: Partial<Record<number, FontItalic>>;
   underline?: ScCellTextLine;
@@ -58,6 +73,8 @@ export interface ScCellTextRun extends Readonly<ScCellRunAttributes> {
   readonly end: number;
 }
 
+const families = [EE.EE_CHAR_FONTINFO, EE.EE_CHAR_FONTINFO_CJK, EE.EE_CHAR_FONTINFO_CTL];
+const heights = [EE.EE_CHAR_FONTHEIGHT, EE.EE_CHAR_FONTHEIGHT_CJK, EE.EE_CHAR_FONTHEIGHT_CTL];
 const weights = [EE.EE_CHAR_WEIGHT, EE.EE_CHAR_WEIGHT_CJK, EE.EE_CHAR_WEIGHT_CTL];
 const postures = [EE.EE_CHAR_ITALIC, EE.EE_CHAR_ITALIC_CJK, EE.EE_CHAR_ITALIC_CTL];
 
@@ -68,6 +85,17 @@ function runAttributes(items: readonly SfxPoolItem[]): ScCellRunAttributes {
     if (item instanceof SvxEscapementItem) {
       const value = cellEscapement(item);
       if (value.offset !== 0 || value.size !== 100) formats.escapement = value;
+    } else if (item instanceof SvxFontItem) {
+      const script = families.indexOf(item.Which()) + 1;
+      const family = fontFamily(item);
+      if (script && family !== undefined) (formats.family ??= {})[script] = family;
+    } else if (item instanceof SvxFontHeightItem) {
+      const script = heights.indexOf(item.Which()) + 1;
+      if (script) (formats.points ??= {})[script] = (item.GetHeight() * 72) / 2540;
+    } else if (item instanceof SvxColorItem && item.Which() === EE.EE_CHAR_COLOR) {
+      formats.color = item.GetValue().equals(COL_AUTO)
+        ? "CanvasText"
+        : browserColor(item.GetValue());
     } else if (item instanceof SvxWeightItem) {
       const script = weights.indexOf(item.Which()) + 1;
       if (script) (formats.weight ??= {})[script] = item.GetWeight();
@@ -136,12 +164,27 @@ export function inputTextRuns(
   }
 }
 
+/** Resolves a native font item against the browser font catalog. @param item - Actual EditEngine or cell font. @returns CSS font-family value. */
+function fontFamily(item: SvxFontItem): string | undefined {
+  return browserFontFamily(item.GetFamilyName(), getFontFamilyGeneric(item.GetFamily()));
+}
+
 /** Reads the active cell's inherited properties for native edit preview. @param pattern - Cell format at the edit origin. @returns Inherited run properties. */
 export function cellEditTextDefaults(pattern: ScPatternAttr): ScCellRunAttributes {
   const underline = pattern.GetItem(ATTR_FONT_UNDERLINE) as SvxUnderlineItem;
   const overline = pattern.GetItem(ATTR_FONT_OVERLINE) as SvxOverlineItem;
   const strikeout = pattern.GetItem(ATTR_FONT_CROSSEDOUT) as SvxCrossedOutItem;
   return {
+    family: {
+      1: fontFamily(pattern.GetItem(ATTR_FONT) as SvxFontItem),
+      2: fontFamily(pattern.GetItem(ATTR_CJK_FONT) as SvxFontItem),
+      3: fontFamily(pattern.GetItem(ATTR_CTL_FONT) as SvxFontItem),
+    },
+    points: {
+      1: (pattern.GetItem(ATTR_FONT_HEIGHT) as SvxFontHeightItem).GetHeight() / 20,
+      2: (pattern.GetItem(ATTR_CJK_FONT_HEIGHT) as SvxFontHeightItem).GetHeight() / 20,
+      3: (pattern.GetItem(ATTR_CTL_FONT_HEIGHT) as SvxFontHeightItem).GetHeight() / 20,
+    },
     underline: {
       line: underline.GetLineStyle(),
       color:

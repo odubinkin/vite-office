@@ -1,0 +1,35 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/editeng/source/editeng/editview.fontsize.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "shared",
+    "subsystem": "cell-edit-font",
+    "capabilityIds": [
+      "CAP-4da88084-33e3-4fb2-8c9c-0cb19dcafe55"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/editeng/source/editeng/editview.fontsize.ts",
+        "apps/office/src/sc/browser/presentation/calc-edit-font.test.tsx"
+      ],
+      "justification": "Steps the native script font items with the shared font size table, original metric rounding and the caret word or selected edit portions.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ChangeFontSize"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "editeng/source/editeng/editview.cxx",
+      "upstreamSymbols": [
+        "EditView::ChangeFontSize",
+        "ChangeFontSizeImpl"
+      ]
+    }
+  }
+}

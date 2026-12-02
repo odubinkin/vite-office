@@ -1,0 +1,157 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-4da88084-33e3-4fb2-8c9c-0cb19dcafe55",
+    "capabilityId": "CAP-4da88084-33e3-4fb2-8c9c-0cb19dcafe55",
+    "suite": "calc",
+    "subsystem": "cell-edit-font",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc applies font family, size, size steps and foreground to active cell text",
+    "assertions": [
+      "Existing font selectors dispatch to the cell EditView while editing.",
+      "Family uses selected script flags and explicit height assigns all three scripts in the edit pool metric.",
+      "Grow and Shrink use native word selection and the standard size table across differently formatted portions.",
+      "Foreground uses original typed or recent color, and native run values feed both the worksheet and active editor."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "The browser edit and worksheet resolve native font runs with CSS font family, size and native automatic-color contrast."
+    },
+    "gaps": [
+      "Browser run painting and keyboard input use browser fonts and input-language availability.",
+      "Unformatted EditEngine text uses hard-attribute boundaries for sizing."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/editsh.cxx",
+          "marker": "ScEditShell::ExecuteAttr"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/editsh.cxx",
+          "marker": "ScEditShell::GetAttrState"
+        },
+        {
+          "path": "vendor/libreoffice-reference/editeng/source/editeng/editview.cxx",
+          "marker": "EditView::ChangeFontSize"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/subsequent_export_test.cxx",
+          "marker": "testRichTextExportODS"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/toolbar/formatobjectbar.xml",
+          "marker": ".uno:CharFontName"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/source/ui/view/editsh.font.ts",
+          "marker": "SetEditFont"
+        },
+        {
+          "path": "apps/office/src/editeng/source/editeng/editview.fontsize.ts",
+          "marker": "ChangeFontSize"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-character-format.ts",
+          "marker": "SetFontFamily"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-view-controller.ts",
+          "marker": "SetFontHeight"
+        },
+        {
+          "path": "apps/office/src/sc/browser/editor/cell-input.ts",
+          "marker": "cellPresentation"
+        },
+        {
+          "path": "apps/office/src/sc/browser/editor/cell-text-runs.ts",
+          "marker": "cellTextRuns"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcFormattingToolbar.tsx",
+          "marker": "CalcFormattingToolbar"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScCellInput.tsx",
+          "marker": "paintRun"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScCellText.tsx",
+          "marker": "ScCellText"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScGridWindow.tsx",
+          "marker": "ScGridWindow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-cell-text-layout.ts",
+          "marker": "cellFontColor"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbench.tsx",
+          "marker": "CalcWorkbench"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/cell-input-selection.ts",
+          "marker": "focusCellFormattingTarget"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/app/inputhdl.edit.ts",
+          "marker": "ChangeFontSize"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/editsh.ts",
+          "marker": "GetEditAttribs"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-edit-font.test.tsx",
+          "marker": "applies font controls to a selected script"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-edit-font.test.tsx",
+          "marker": "steps mixed font portions independently"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-edit-font.test.tsx",
+          "marker": "uses recent foreground in the edit view"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-edit-font.test.tsx",
+          "marker": "ports the original B7 font runs from testRichTextExportODS"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-edit-font.test.tsx",
+          "marker": "preserves the pinned shrink discontinuity"
+        }
+      ],
+      "docs": [
+        {
+          "path": "docs/program/calc-ui-readiness.md",
+          "marker": "Font controls during cell entry"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-state",
+    "atomicOperation": "calc-cell-edit-font-family-size-foreground",
+    "scopeLimitations": [
+      "Character font and text foreground for Calc worksheet input."
+    ]
+  }
+}

@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "cell-edit-escapement",
     "capabilityIds": [
-      "CAP-4258e5a9-8bc1-427d-8117-4c43eaab805e"
+      "CAP-4258e5a9-8bc1-427d-8117-4c43eaab805e",
+      "CAP-4da88084-33e3-4fb2-8c9c-0cb19dcafe55"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -17,7 +18,8 @@
       "divergenceClass": "B",
       "evidence": [
         "apps/office/src/sc/browser/presentation/cell-input-selection.ts",
-        "apps/office/src/sc/browser/presentation/calc-escapement.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-escapement.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-edit-font.test.tsx"
       ],
       "justification": "Maps browser selection ranges to Calc UTF-16 edit coordinates for both input types.",
       "knownViolations": [],

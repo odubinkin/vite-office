@@ -138,7 +138,7 @@ it("uses the office script for weak/empty cells and source range scripts for gro
     c.StartInput(ScInputMode.SC_INPUT_TABLE, "漢");
     expect(c.SetFontFamily(font)).toBe(true);
     c.StartInput(ScInputMode.SC_INPUT_TOP, "=UNPORTED(A1)");
-    expect(c.SetFontFamily(font)).toBe(false);
+    expect(c.SetFontFamily(font)).toBe(true);
     c.Cancel();
     expect(
       /** Exercises the invalid request boundary. @returns Operation result. */ () =>

@@ -25,16 +25,8 @@ import { ScColBar, ScRowBar } from "../../source/ui/inc/colrowba";
 import { ScTabViewShell } from "../../source/ui/inc/tabvwsh";
 import type { SvxContourItem } from "../../../editeng/inc/contouritem";
 import type { SvxCellHorJustify, SvxCellVerJustify } from "../../../editeng/inc/svxenum";
-import { SvxFontItem } from "../../../editeng/inc/fontitem";
-import { SvxColorItem } from "../../../editeng/inc/colritem";
 import * as character from "./calc-character-format";
-import { getCalcSelectionScriptType } from "./calc-selection-script";
-import { SvxFontHeightItem } from "../../../editeng/inc/fhgtitem";
-import {
-  ScFormatShell,
-  type CalcAlignmentAxis,
-  type CalcColorKind,
-} from "../../source/ui/view/formatsh";
+import { ScFormatShell, type CalcAlignmentAxis } from "../../source/ui/view/formatsh";
 import { OpCode } from "../../../formula/inc/opcode";
 import { text } from "../../../i18nlangtag/source/isolang/isolang.tables";
 import { ScInputMode, CellType } from "../../inc/global";
@@ -265,36 +257,10 @@ export class CalcViewController {
     this.Changed();
     return result;
   }
-  /** Reads genuine source color state. @param kind - Native slot kind. @returns Native item or mixed. */
-  GetColor(kind: CalcColorKind): SvxColorItem | undefined {
-    return new ScFormatShell(this.viewData, this.shell).GetColor(kind);
-  }
-  /** Commits input before source color execution. @param kind - Native slot kind. @param color - Full optional toolbox item. @returns Changed. */
-  SetColor(kind: CalcColorKind, color?: SvxColorItem): boolean {
-    if (color !== undefined && !(color instanceof SvxColorItem))
-      throw new TypeError("Color requires SvxColorItem");
-    if (!this.Commit()) return false;
-    const changed = new ScFormatShell(this.viewData, this.shell).SetColor(kind, color);
-    this.Changed();
-    return changed;
-  }
-  /** Reads the effective native font for source-selected scripts. @returns Uniform family or mixed. */
-  GetFontFamily(): string | undefined {
-    return new ScFormatShell(this.viewData, this.shell).GetFontFamily(
-      getCalcSelectionScriptType(this.viewData),
-    );
-  }
-  /** Commits pending input before applying a complete native font value. @param font - Toolbox item. @returns Changed. */
-  SetFontFamily(font: SvxFontItem): boolean {
-    if (!(font instanceof SvxFontItem)) throw new TypeError("CharFontName requires SvxFontItem");
-    if (!this.Commit()) return false;
-    const changed = new ScFormatShell(this.viewData, this.shell).SetFontFamily(
-      font,
-      getCalcSelectionScriptType(this.viewData),
-    );
-    this.Changed();
-    return changed;
-  }
+  GetColor = character.GetColor;
+  SetColor = character.SetColor;
+  GetFontFamily = character.GetFontFamily;
+  SetFontFamily = character.SetFontFamily;
   viewData: ScViewData;
   private viewShell: ScTabViewShell;
   private readonly detachShell: () => void;
@@ -571,39 +537,10 @@ export class CalcViewController {
     this.Changed();
     return true;
   }
-  /** Queries actual selected font-height state through the native format owner. @returns Uniform points or mixed state. */
-  GetFontSize(): number | undefined {
-    return new ScFormatShell(this.viewData, this.shell).GetFontSize(
-      getCalcSelectionScriptType(this.viewData),
-    );
-  }
-  /** Commits actual input before the native selected-script grow/shrink operation. @param grow - Source grow slot flag. @returns Changed. */
-  ChangeFontSize(grow: boolean): boolean {
-    if (!this.Commit()) return false;
-    const changed = new ScFormatShell(this.viewData, this.shell).ChangeFontSize(
-      grow,
-      getCalcSelectionScriptType(this.viewData),
-    );
-    this.Changed();
-    return changed;
-  }
-  /** Commits input before the native attribute operation and publishes resulting bindings. @param points - Point height. @returns Whether changed. */
-  SetFontSize(points: number): boolean {
-    ScFormatShell.ValidateFontSize(points);
-    if (!this.Commit()) return false;
-    const changed = new ScFormatShell(this.viewData, this.shell).SetFontSize(points);
-    this.Changed();
-    return changed;
-  }
-  /** Accepts a complete native height item without flattening relative/absolute property metadata. @param height - Source item. @returns Changed. */
-  SetFontHeight(height: SvxFontHeightItem): boolean {
-    if (!(height instanceof SvxFontHeightItem))
-      throw new TypeError("FontHeight requires SvxFontHeightItem");
-    if (!this.Commit()) return false;
-    const changed = new ScFormatShell(this.viewData, this.shell).SetFontHeight(height);
-    this.Changed();
-    return changed;
-  }
+  GetFontSize = character.GetFontSize;
+  ChangeFontSize = character.ChangeFontSize;
+  SetFontSize = character.SetFontSize;
+  SetFontHeight = character.SetFontHeight;
   GetCharacterState = character.GetCharacterState;
   GetOverlineState = character.GetOverlineState;
   SetOverline = character.SetOverline;

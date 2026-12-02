@@ -179,7 +179,11 @@ export function CalcFormattingToolbar({
                       label={item.label}
                     />
                   ) : (
-                    <FontSizeSelect {...binding} label={item.label} />
+                    <FontSizeSelect
+                      {...binding}
+                      {...(focusDocument ? { focusDocument } : {})}
+                      label={item.label}
+                    />
                   )
               }
             </CommandSelectControl>

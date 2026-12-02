@@ -70,10 +70,13 @@ function paintRun(
   const span = doc.createElement("span");
   span.textContent = value;
   const position = portion?.escapement;
-  if (position) {
-    span.style.fontSize = `${(points * position.size) / 100}pt`;
-    span.style.verticalAlign = `${(points * position.offset) / 100}pt`;
-  }
+  const size = portion?.points?.[script] ?? defaults.points?.[script] ?? points;
+  span.style.fontSize = `${(size * (position?.size ?? 100)) / 100}pt`;
+  if (position) span.style.verticalAlign = `${(size * position.offset) / 100}pt`;
+  const family = portion?.family?.[script] ?? defaults.family?.[script];
+  if (family) span.style.fontFamily = family;
+  const color = portion?.color === null ? defaults.color : portion?.color;
+  if (color) span.style.color = color;
   const weight = portion?.weight?.[script] ?? defaults.weight?.[script];
   if (weight !== undefined)
     span.style.fontWeight = String([400, 100, 200, 300, 350, 400, 500, 600, 700, 800, 900][weight]);

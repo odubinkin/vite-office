@@ -72,18 +72,21 @@ export function cellInputText(doc: ScDocument, pos: ScAddress): string {
     input.dispose();
   }
 }
+/** Read-only presentation of one canonical worksheet cell. */
+export interface CalcCellPresentation {
+  readonly text: string;
+  readonly alignment: "left" | "right";
+  readonly color?: Color | null;
+  readonly textRuns?: readonly ScCellTextRun[];
+}
+
 /** Projects grid display text through the native cell formatter. @param doc - Model. @param pos - Cell. @param showFormulas - Original formula-output mode. @param showZeros - Original display-zero mode. @returns Display value. */
 export function cellPresentation(
   doc: ScDocument,
   pos: ScAddress,
   showFormulas = false,
   showZeros = true,
-): Readonly<{
-  text: string;
-  alignment: "left" | "right";
-  color?: Color | null;
-  textRuns?: readonly ScCellTextRun[];
-}> {
+): CalcCellPresentation {
   const protection = sheetCellProtection(doc, pos, true);
   if (protection?.GetHideCell()) return { text: "", alignment: "left" };
   if (showFormulas) {

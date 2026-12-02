@@ -21,7 +21,12 @@ import { officeCommandIcons } from "../../../framework/browser/presentation/offi
 import { CalcViewController } from "../controller/calc-view-controller";
 import { ViewOption } from "../../inc/viewopti";
 import { inputTextRuns } from "../editor/cell-text-runs";
-import { readSelection, setCellInputSelection } from "./cell-input-selection";
+import {
+  focusCellInput,
+  focusCellFormattingTarget,
+  readSelection,
+  setCellInputSelection,
+} from "./cell-input-selection";
 import { cellPresentation } from "../editor/cell-input";
 import {
   CommandPopupMenu,
@@ -216,15 +221,11 @@ export function CalcWorkbench({
       const preserveBrowserSelection = browserTopFocus.current;
       browserTopFocus.current = false;
       if (controller.mode !== ScInputMode.SC_INPUT_NONE && !preserveBrowserSelection) {
-        const input = (root.current as HTMLElement).querySelector(
-          controller.mode === ScInputMode.SC_INPUT_TOP
-            ? '[aria-label="Input line"]'
-            : '[aria-label^="Edit cell "]',
-        ) as HTMLElement | null;
-        if (input) {
-          input.focus({ preventScroll: true });
-          setCellInputSelection(input, controller.inputSelection);
-        }
+        focusCellInput(
+          root.current,
+          controller.mode === ScInputMode.SC_INPUT_TOP,
+          controller.inputSelection,
+        );
       }
     },
     [controller, selectionStart, selectionEnd, controller.inputText, inputMode],
@@ -401,16 +402,8 @@ export function CalcWorkbench({
       );
       return;
     }
-    if (
-      controller.inputHandler.IsReferenceSelection() &&
-      event.key !== "Escape" &&
-      !event.ctrlKey &&
-      !event.metaKey &&
-      !event.altKey
-    ) {
-      controller.inputHandler.PrepareReferenceInput();
-      setCellInputSelection(event.currentTarget, controller.inputSelection);
-    }
+    if (event.key !== "Escape" && !event.ctrlKey && !event.metaKey && !event.altKey)
+      inputCommand(event);
     if (
       controller.mode === ScInputMode.SC_INPUT_TYPE &&
       !event.ctrlKey &&
@@ -589,7 +582,15 @@ export function CalcWorkbench({
             }
             formattingToolbar={
               <CalcFormattingToolbar
-                focusDocument={focusGrid}
+                focusDocument={
+                  /** Returns font controls to the owning document editor. @returns Nothing. */
+                  () =>
+                    focusCellFormattingTarget(
+                      root.current,
+                      controller.mode,
+                      controller.inputSelection,
+                    )
+                }
                 objectShell={controller.shell}
                 commandSource={source}
                 resolveArguments={resolveCalcCommandArguments}

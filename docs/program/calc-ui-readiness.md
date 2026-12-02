@@ -1,5 +1,14 @@
 # Calc UI and ODS implementation critical path
 
+## Font controls during cell entry
+
+Font name, font size, Grow, Shrink and text color use the active cell edit
+selection. A font name targets the selected scripts, and an explicit
+height supplies all three script heights. The size steps use the shared
+font size table and operate on the selected portions or the caret word.
+Color can reuse the recent foreground. The editor and worksheet draw the
+stored family, size and foreground alongside existing rich attributes.
+
 ## Character emphasis during cell entry
 
 Bold, Italic, Underline, Single Underline, Double Underline, Overline and

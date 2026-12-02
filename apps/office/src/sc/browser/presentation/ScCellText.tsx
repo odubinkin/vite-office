@@ -4,6 +4,8 @@ import { SvxCharReliefItem } from "../../../editeng/source/items/textitem";
 
 import { SvxCrossedOutItem } from "../../../editeng/inc/crossedoutitem";
 import type { SfxItemSet } from "../../../svl/source/items/itemset";
+import { cellFontColor } from "./calc-cell-text-layout";
+import { ScAutoFontColorMode } from "../../source/core/data/patattr";
 import type { ScPatternAttr } from "../../inc/patattr";
 import { SvxOverlineItem } from "../../../editeng/source/items/textitem";
 import { FontEmphasisMark, FontLineStyle, FontStrikeout } from "../../../tools/inc/fontenum";
@@ -86,7 +88,7 @@ export function ScCellText({
         effective === ScriptType.ASIAN ? 112 : effective === ScriptType.COMPLEX ? 117 : 101,
         conditional,
       ) as SvxFontHeightItem;
-      const points = fontHeight.GetHeight() / 20;
+      const points = rich?.points?.[effective] ?? fontHeight.GetHeight() / 20;
       const fontSize = `${(points * (escape?.size ?? 100)) / 100}pt`;
       const source = text.slice(pos, end);
       const segments = wordMode ? (source.match(/\s+|\S+/gu) ?? []) : [source];
@@ -125,10 +127,19 @@ export function ScCellText({
                     ? "under right"
                     : "over right"
                   : undefined,
-                fontFamily: browserFontFamily(
-                  font.GetFamilyName(),
-                  getFontFamilyGeneric(font.GetFamily()),
-                ),
+                color:
+                  rich?.color === null
+                    ? browserColor(
+                        cellFontColor(
+                          pattern,
+                          conditional,
+                          ScAutoFontColorMode.IgnoreFont,
+                        ).getFinalColor(),
+                      )
+                    : rich?.color,
+                fontFamily:
+                  rich?.family?.[effective] ??
+                  browserFontFamily(font.GetFamilyName(), getFontFamilyGeneric(font.GetFamily())),
                 verticalAlign: escape
                   ? layout?.shrink
                     ? `calc(${(points * escape.offset) / 100}pt * var(--calc-cell-text-scale, 1))`

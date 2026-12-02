@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "cell-edit-emphasis",
     "capabilityIds": [
-      "CAP-5ca390f7-542e-4825-828f-c959f46767ea"
+      "CAP-5ca390f7-542e-4825-828f-c959f46767ea",
+      "CAP-4da88084-33e3-4fb2-8c9c-0cb19dcafe55"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -17,7 +18,8 @@
       "divergenceClass": "B",
       "evidence": [
         "apps/office/src/sc/browser/editor/cell-text-runs.ts",
-        "apps/office/src/sc/browser/presentation/calc-edit-emphasis.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-edit-emphasis.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-edit-font.test.tsx"
       ],
       "justification": "Projects native EditTextObject sections, fields, script-specific emphasis and line values to browser text offsets.",
       "knownViolations": [],

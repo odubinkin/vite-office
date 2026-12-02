@@ -1,4 +1,5 @@
 /** @fileoverview Calc input-handler EditEngine binding for browser cell text and native character attributes. */
+import { ChangeFontSize } from "../../../../editeng/source/editeng/editview.fontsize";
 import * as EE from "../../../../editeng/inc/eeitem";
 import { EPaM } from "../../../../editeng/inc/EPaM";
 import { ESelection } from "../../../../editeng/inc/ESelection";
@@ -137,6 +138,12 @@ export class ScInputEditEngine {
   /** Applies the native edit items on the selection or insertion caret. @param start - First offset. @param end - Last offset. @param items - Borrowed native attributes. @returns Nothing. */
   SetAttribs(start: number, end: number, items: SfxItemSet): void {
     this.engine.QuickSetAttribs(items, this.Selection(start, end));
+  }
+
+  /** Steps each selected EditEngine font portion without moving the browser selection. @param start - First offset. @param end - Last offset. @param grow - Step direction. @returns Whether the font changed. */
+  ChangeFontSize(start: number, end: number, grow: boolean): boolean {
+    const impl = this.engine.getImpl();
+    return ChangeFontSize(impl, impl.CreateNormalizedSel(this.Selection(start, end)), grow);
   }
 
   /** Reads the effective or default selection position. @param start - First offset. @param end - Last offset. @returns Writing position. */

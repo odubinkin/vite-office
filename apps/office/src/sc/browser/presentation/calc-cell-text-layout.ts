@@ -61,24 +61,17 @@ export function calcCellTextLayoutStyle(
   return style;
 }
 
-/** Projects one actual source cell's typography identically for paint and the independent edit view. @param pattern - Actual native cell attributes. @param conditional - Matching conditional style. @returns Read-only render projection. */
-export function cellTypography(pattern: ScPatternAttr, conditional?: SfxItemSet) {
-  const weight = (pattern.GetItem(102, conditional) as SvxWeightItem).GetWeight();
-  const posture = (pattern.GetItem(103, conditional) as SvxPostureItem).GetPosture();
-  const outlined = (pattern.GetItem(107, conditional) as SvxContourItem).GetValue(),
-    shadowed = (pattern.GetItem(108, conditional) as SvxShadowedItem).GetValue(),
-    relief = (pattern.GetItem(124, conditional) as SvxCharReliefItem).GetValue(),
-    special = outlined || shadowed || relief !== 0;
-  const lineItem = pattern.GetItem(104, conditional) as SvxUnderlineItem;
-  const underline = (pattern.GetItem(123, conditional) as SvxWordLineModeItem).GetValue()
-      ? FontLineStyle.LINESTYLE_NONE
-      : lineItem.GetLineStyle(),
-    lineColor = lineItem.GetColor();
+/** Resolves native text contrast for a cell and its optional conditional color. @param pattern - Effective cell. @param conditional - Conditional override. @param mode - Native automatic-color mode. @returns Resolved text color. */
+export function cellFontColor(
+  pattern: ScPatternAttr,
+  conditional?: SfxItemSet,
+  mode = ScAutoFontColorMode.Display,
+): ComplexColor {
   const fontColor = new ComplexColor();
   ScPatternAttr.fillColor(
     fontColor,
     pattern.GetItemSet(),
-    ScAutoFontColorMode.Display,
+    mode,
     conditional,
     undefined,
     COL_WHITE,
@@ -92,6 +85,23 @@ export function cellTypography(pattern: ScPatternAttr, conditional?: SfxItemSet)
       rawSystemTextColor: COL_AUTO,
     },
   );
+  return fontColor;
+}
+
+/** Projects one actual source cell's typography identically for paint and the independent edit view. @param pattern - Actual native cell attributes. @param conditional - Matching conditional style. @returns Read-only render projection. */
+export function cellTypography(pattern: ScPatternAttr, conditional?: SfxItemSet) {
+  const weight = (pattern.GetItem(102, conditional) as SvxWeightItem).GetWeight();
+  const posture = (pattern.GetItem(103, conditional) as SvxPostureItem).GetPosture();
+  const outlined = (pattern.GetItem(107, conditional) as SvxContourItem).GetValue(),
+    shadowed = (pattern.GetItem(108, conditional) as SvxShadowedItem).GetValue(),
+    relief = (pattern.GetItem(124, conditional) as SvxCharReliefItem).GetValue(),
+    special = outlined || shadowed || relief !== 0;
+  const lineItem = pattern.GetItem(104, conditional) as SvxUnderlineItem;
+  const underline = (pattern.GetItem(123, conditional) as SvxWordLineModeItem).GetValue()
+      ? FontLineStyle.LINESTYLE_NONE
+      : lineItem.GetLineStyle(),
+    lineColor = lineItem.GetColor();
+  const fontColor = cellFontColor(pattern, conditional);
   const style: CSSProperties = {
     color: browserColor(fontColor.getFinalColor()),
     fontFamily: (pattern.GetItem(100, conditional) as SvxFontItem).GetFamilyName(),
