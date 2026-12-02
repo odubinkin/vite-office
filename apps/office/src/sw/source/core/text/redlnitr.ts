@@ -1,7 +1,8 @@
 /** @fileoverview Visible Writer paragraph extents from native redlnitr.cxx and txtfrm.cxx. */
 import { RedlineType } from "../../../../svx/inc/ctredlin";
 import type { SwDoc } from "../doc/doc";
-import type { SwNode } from "../docnode/node";
+import { SwTableNode, type SwNode } from "../docnode/node";
+import { IsTableHiddenByRedlines } from "../table/swtable-redline";
 import type { SwTextNode } from "../txtnode/ndtxt";
 
 /** One visible span of the original text node. */
@@ -135,17 +136,26 @@ export function GetRedlineMerge(node: SwTextNode): MergedPara | undefined {
   const document = node.GetDoc();
   if (!document.GetIDocumentRedlineAccess().IsHideRedlines()) return undefined;
   const merge = CheckParaRedlineMerge(node);
-  return merge && GetMergedTextNodes(merge) ? merge : undefined;
+  return merge && GetMergedTextNodes(merge)?.includes(node) ? merge : undefined;
 }
 
-/** Reads adjacent text members of one frame. @param merge - Merged paragraph. @returns Members or absence when structural frames intervene. */
+/** Reads the text members and skips complete tables deleted within the merged range. @param merge - Merged paragraph. @returns Members or absence when visible structural frames intervene. */
 function GetMergedTextNodes(merge: MergedPara): readonly SwTextNode[] | undefined {
   const members: SwTextNode[] = [];
   const entries = merge.first.GetNodes().entries();
   for (let index = merge.first.GetIndex(); index <= merge.last.GetIndex(); index++) {
-    const member = entries[index]?.GetTextNode();
-    if (!member) return undefined;
-    members.push(member);
+    const entry = entries[index];
+    const member = entry?.GetTextNode();
+    if (member) members.push(member);
+    else {
+      if (
+        !(entry instanceof SwTableNode) ||
+        entry.EndOfSectionIndex() >= merge.last.GetIndex() ||
+        !IsTableHiddenByRedlines(entry.GetTable())
+      )
+        return undefined;
+      index = entry.EndOfSectionIndex();
+    }
   }
   return members;
 }

@@ -1,0 +1,90 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "status": "mapped",
+    "localPath": "apps/office/src/sw/source/core/table/swtable-redline.ts",
+    "upstreamPath": "sw/source/core/table/swtable.cxx",
+    "localSymbols": [
+      "GetTextChangesOnly",
+      "GetTableBoxRedlineType",
+      "GetTableLineRedlineType",
+      "IsDeletedTableLine",
+      "IsTableHiddenByRedlines",
+      "IsTableTextHiddenByRedlines"
+    ],
+    "upstreamSymbols": [
+      "SwTableLine::UpdateTextChangesOnly",
+      "SwTableLine::IsDeleted",
+      "SwTableLine::GetRedlineType",
+      "SwTableBox::GetRedline",
+      "SwTable::IsDeleted"
+    ],
+    "preservedResponsibilities": [
+      "Classifies visible structural table changes from the native RES_PRINT item and the original text redline ranges. Layout pagination, table paint, and search use the same admission rules."
+    ],
+    "omittedResponsibilities": [
+      "Structural change recording and acceptance/rejection, mutation of stale row tracking attributes during the read-only layout pass, and complex nested-cell change handling."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sw/source/core/table/swtable-redline.ts",
+      "rationale": "Keeps redline classification with the native table owner while respecting the authored-file limit of the SwTable implementation.",
+      "stackNecessity": "responsibility-split"
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/core/table/swtable-redline.ts",
+          "marker": "GetTextChangesOnly"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/table/swtable-redline.ts",
+          "marker": "GetTableBoxRedlineType"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/table/swtable-redline.ts",
+          "marker": "GetTableLineRedlineType"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/table/swtable-redline.ts",
+          "marker": "IsDeletedTableLine"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/table/swtable-redline.ts",
+          "marker": "IsTableHiddenByRedlines"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/table/swtable-redline.ts",
+          "marker": "IsTableTextHiddenByRedlines"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx",
+          "marker": "hides tracked tables and rows"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/table/swtable.cxx",
+          "marker": "SwTableLine::UpdateTextChangesOnly"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/table/swtable.cxx",
+          "marker": "SwTableLine::IsDeleted"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/table/swtable.cxx",
+          "marker": "SwTableLine::GetRedlineType"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/table/swtable.cxx",
+          "marker": "SwTableBox::GetRedline"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/table/swtable.cxx",
+          "marker": "SwTable::IsDeleted"
+        }
+      ]
+    }
+  }
+}

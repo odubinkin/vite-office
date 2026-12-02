@@ -7045,3 +7045,14 @@ preserves the first-paragraph decision for the represented text layout.
 
 - [Original iterator address check](../../vendor/libreoffice-reference/sw/source/core/layout/frmtool.cxx#L1113)
 - [Original first paragraph and skipped endpoint traversal](../../vendor/libreoffice-reference/sw/source/core/layout/frmtool.cxx#L1300)
+
+### WRITER-824 — A row deletion can depend on an unrelated later redline
+
+`SwTableLine::UpdateTextChangesOnly` stops visiting cells as soon as its scan
+reaches the end of the sorted redline table. If the final redline deletes all
+text in an early cell of a structurally marked row, subsequent cells may
+contain plain text that is never examined. Adding an unrelated later redline
+allows the same scan to inspect the remaining cells and can change whether
+the row is considered deleted. Writer preserves this scan boundary.
+
+- [Original row redline scan and structural deletion test](../../vendor/libreoffice-reference/sw/source/core/table/swtable.cxx#L1773)

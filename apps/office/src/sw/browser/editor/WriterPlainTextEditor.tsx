@@ -468,14 +468,14 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
           next.set(paragraph.id, measureWriterTextLines(paragraph, element));
       }
       const nextTableRows = new Map<string, readonly number[]>();
-      for (const [name, element] of tableMeasurementElements)
-        nextTableRows.set(
-          name,
-          [...element.rows].map(
-            /** Reads the actual browser row height. @param row - Device table row. @returns Native twip height. */
-            (row) => Math.round(row.getBoundingClientRect().height * 15),
-          ),
-        );
+      for (const [name, element] of tableMeasurementElements) {
+        const heights: number[] = [];
+        for (const row of element.rows)
+          heights[Number(row.dataset.writerTableRow)] = Math.round(
+            row.getBoundingClientRect().height * 15,
+          );
+        nextTableRows.set(name, heights);
+      }
       if (
         next.size !== measuredLines.size ||
         [...next].some(

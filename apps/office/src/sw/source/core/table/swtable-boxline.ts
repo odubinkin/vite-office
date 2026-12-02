@@ -1,4 +1,12 @@
 /** @fileoverview Owns original SwTableBox and SwTableLine classes from swtable.cxx, physically separated for the authored-file size limit. */
+import { SvxPrintItem } from "../../../../editeng/inc/prntitem";
+import { RedlineType } from "../../../../svx/inc/ctredlin";
+import {
+  GetTableBoxRedlineType,
+  GetTableLineRedlineType,
+  GetTextChangesOnly,
+  IsDeletedTableLine,
+} from "./swtable-redline";
 import { FindPreviousBoxInLine, FindPreviousBoxInBox } from "../doc/tblrwcl";
 import type { SwTableBoxStartNode, SwTableNode } from "../docnode/node";
 import { SwRowFrame, SwCellFrame } from "../layout/tabfrm";
@@ -13,6 +21,7 @@ import {
 } from "../../../inc/swtblfmt";
 import { SfxItemState } from "../../../../svl/source/items/itemset";
 import {
+  RES_PRINT,
   RES_BOXATR_FORMAT,
   RES_BOXATR_FORMULA,
   RES_BOXATR_VALUE,
@@ -284,13 +293,19 @@ export class SwTableBox extends SwClient {
     if (!this.startNode) throw new Error("assert(content box has a start node)");
     return this.startNode;
   }
+  /** Reads the native structural cell change. @returns Associated redline type. */
+  public GetRedlineType(): RedlineType {
+    return GetTableBoxRedlineType(this);
+  }
   /** Copies direct items only for construction/transport. @returns Independent boundary values. */
   public GetFormat(): SwTableBoxFormat {
     const items = this.GetFrameFormat().GetAttrSet(),
       box = items.GetItemIfSet(RES_BOX, false) as SvxBoxItem | undefined,
       frameSize = items.GetItemIfSet(RES_FRM_SIZE, false) as SwFormatFrameSize | undefined,
       vertOrient = items.GetItemIfSet(RES_VERT_ORIENT, false) as SwFormatVertOrient | undefined;
+    const hasTextChangesOnly = GetTextChangesOnly(this.GetFrameFormat(), false);
     return {
+      ...(hasTextChangesOnly === undefined ? {} : { hasTextChangesOnly }),
       ...(box === undefined ? {} : { box: box.Clone() }),
       ...(frameSize === undefined ? {} : { frameSize: frameSize.Clone() }),
       ...(vertOrient === undefined ? {} : { vertOrient: vertOrient.Clone() }),
@@ -301,6 +316,8 @@ export class SwTableBox extends SwClient {
     const format = this.ClaimFrameFormat();
     format.ResetFormatAttr(RES_BOX);
     format.ResetFormatAttr(RES_VERT_ORIENT);
+    if (value.hasTextChangesOnly !== undefined)
+      format.SetFormatAttr(new SvxPrintItem(RES_PRINT, value.hasTextChangesOnly));
     if (value.box !== undefined) format.SetFormatAttr(value.box);
     if (value.frameSize !== undefined) format.SetFormatAttr(value.frameSize);
     if (value.vertOrient !== undefined) format.SetFormatAttr(value.vertOrient);
@@ -432,12 +449,22 @@ export class SwTableLine extends SwClient {
     super.Dispose();
     if (format !== undefined && !format.HasWriterListeners()) format.DisposeModify();
   }
+  /** Reads the original row change used by background painting. @returns Associated redline type. */
+  public GetRedlineType(): RedlineType {
+    return GetTableLineRedlineType(this);
+  }
+  /** Tests structural row or full-width cell deletion. @param position - Optional forward scan borrowed from the layout. @returns Whether omitted when deletions are hidden. */
+  public IsDeleted(position?: { value: number }): boolean {
+    return IsDeletedTableLine(this, position);
+  }
   /** Exposes authored row values only at explicit construction and transport boundaries. @returns Independent direct values. */
   public GetFormat(): SwTableLineFormatValue {
     const items = this.GetFrameFormat().GetAttrSet(),
       size = items.GetItemIfSet(RES_FRM_SIZE, false) as SwFormatFrameSize | undefined,
       split = items.GetItemIfSet(RES_ROW_SPLIT, false) as SwFormatRowSplit | undefined;
+    const hasTextChangesOnly = GetTextChangesOnly(this.GetFrameFormat(), false);
     return {
+      ...(hasTextChangesOnly === undefined ? {} : { hasTextChangesOnly }),
       ...(size === undefined ? {} : { frameSize: size.Clone() }),
       ...(split === undefined ? {} : { rowSplit: split.Clone() }),
     };
@@ -448,6 +475,8 @@ export class SwTableLine extends SwClient {
     format.ResetAllFormatAttr();
     if (value.frameSize !== undefined) format.SetFormatAttr(value.frameSize);
     if (value.rowSplit !== undefined) format.SetFormatAttr(value.rowSplit);
+    if (value.hasTextChangesOnly !== undefined)
+      format.SetFormatAttr(new SvxPrintItem(RES_PRINT, value.hasTextChangesOnly));
   }
   /** Reads an independent effective native row split, including the inherited true default. @returns Concrete item. */
   public GetRowSplit(): SwFormatRowSplit {

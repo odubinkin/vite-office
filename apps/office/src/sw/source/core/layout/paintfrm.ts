@@ -37,14 +37,13 @@ export class SwTabFramePainter {
   private readonly maHoriLines = new Map<number, SwLineEntry[]>();
   /** Borrows the original source table frame and its linked cell formats; grid coordinates adapt represented flat frames. @param mrTabFrame - Original native table layout owner. @returns Nothing. */
   public constructor(private readonly mrTabFrame: SwTabFrame) {
-    const table = this.mrTabFrame.GetTable();
+    let r = 0;
     for (
       let rowFrame = this.mrTabFrame.Lower();
       rowFrame !== undefined;
-      rowFrame = rowFrame.GetNext()
+      rowFrame = rowFrame.GetNext(), r++
     ) {
       const row = rowFrame as SwRowFrame;
-      const r = table.GetTabLines().indexOf(row.GetTabLine());
       let c = 0;
       for (
         let cellFrame = row.Lower();

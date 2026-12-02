@@ -765,6 +765,7 @@ const entries: readonly (readonly [string, string, XMLToken])[] = [
   [ODF_NAMESPACES.style, "punctuation-wrap", XMLToken.STYLE_PUNCTUATION_WRAP],
   [ODF_NAMESPACES.style, "line-break", XMLToken.STYLE_LINE_BREAK],
   [ODF_NAMESPACES.loext, "writing-mode", XMLToken.LOEXT_WRITING_MODE],
+  [ODF_NAMESPACES.loext, "text-changes-only", XMLToken.LOEXT_TEXT_CHANGES_ONLY],
   [ODF_NAMESPACES.style, "text-align-source", XMLToken.STYLE_TEXT_ALIGN_SOURCE],
   [ODF_NAMESPACES.style, "repeat-content", XMLToken.STYLE_REPEAT_CONTENT],
   [ODF_NAMESPACES.table, "align", XMLToken.TABLE_ALIGN],

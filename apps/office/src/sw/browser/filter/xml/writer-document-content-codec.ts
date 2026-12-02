@@ -230,6 +230,7 @@ export function* decodeSectionBlocks(
 /** Primitive complete box item; legacy scalar alignment is accepted only at storage ingress. */
 type WriterBoxFormatRecord = WriterBoxValueRecord & {
   readonly interop?: readonly WriterInteropProperty[];
+  readonly hasTextChangesOnly?: boolean | undefined;
   readonly frameDirection?: SfxPoolItemSnapshot | undefined;
   readonly background?: SfxPoolItemSnapshot | undefined;
   readonly frameSize?: WriterFrameSizeRecord | undefined;
@@ -249,11 +250,12 @@ type WriterBoxFormatRecord = WriterBoxValueRecord & {
 };
 /** Encodes the original cell format items at the browser boundary. @param cell - Actual cell. @returns Primitive format. */
 function encodeBoxFormat(cell: SwTableBox): WriterBoxFormatRecord {
-  const { vertOrient, box, frameSize } = cell.GetFormat();
+  const { vertOrient, box, frameSize, hasTextChangesOnly } = cell.GetFormat();
   const interop = encodeCellInterop(cell.GetFrameFormat());
   return {
     ...(interop === undefined ? {} : { interop }),
     ...encodeBoxValue(cell),
+    ...(hasTextChangesOnly === undefined ? {} : { hasTextChangesOnly }),
     frameSize: encodeFrameSize(frameSize),
     frameDirection: encodeFrameDirection(cell.GetFrameFormat()),
     background: encodeFrameBackground(cell.GetFrameFormat()),
@@ -270,9 +272,12 @@ function encodeBoxFormat(cell: SwTableBox): WriterBoxFormatRecord {
 }
 /** Restores native item ownership from primitive or prior scalar storage. @param value - Primitive box record. @returns Native box format. */
 function decodeBoxFormat(value: WriterBoxFormatRecord): SwTableBoxFormat {
-  const { vertOrient, verticalAlign } = value;
+  const { vertOrient, verticalAlign, hasTextChangesOnly } = value;
+  if (hasTextChangesOnly !== undefined && typeof hasTextChangesOnly !== "boolean")
+    throw new Error("Stored Writer cell text-changes-only item is invalid.");
   const format: SwTableBoxFormat = {
     box: decodeBoxItem(value),
+    ...(hasTextChangesOnly === undefined ? {} : { hasTextChangesOnly }),
     ...(value.frameSize === undefined ? {} : { frameSize: decodeFrameSize(value.frameSize) }),
   };
   if (vertOrient === undefined)

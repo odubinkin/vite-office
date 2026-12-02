@@ -1,5 +1,6 @@
 /** @fileoverview Creates Writer page frames from measured text-frame lines. */
 
+import { IsTableTextHiddenByRedlines } from "../table/swtable-redline";
 import { CollectPageTextFlyFrames } from "./flycnt";
 import { UseOnPage, type WriterPageDescriptorValue } from "./pagedesc";
 import type { SwFormatPageDesc } from "../attr/fmtpdsc";
@@ -262,6 +263,7 @@ export class SwRootFrame extends SwLayoutFrame {
       for (const frame of pages[index]?.textFrames ?? [])
         if (frame.GetTextNodeFirst() === node && offset >= frame.start && offset <= frame.end)
           return index;
+    if (IsTableTextHiddenByRedlines(node)) return -1;
     const table = node.FindTableNode()?.GetTable();
     const line = node.GetTableBox()?.GetUpper();
     if (table && line && offset >= 0 && offset <= node.Len()) {
@@ -652,6 +654,7 @@ export function createSwPageFrames(
     for (const input of tables) {
       if (input.afterParagraphIndex !== afterParagraphIndex || Boolean(input.fly) !== floating)
         continue;
+      const firstRow = input.visibleRows?.values().next().value ?? 0;
       const frameAnchor = getSwTextFrameAnchor(paragraphs, afterParagraphIndex);
       const format = input.table.GetFrameFormat();
       const spacingItem = format.GetULSpace();
@@ -735,12 +738,13 @@ export function createSwPageFrames(
           headlineHeight = 0;
         }
         for (let row = 0; row < input.rowHeights.length; row += 1) {
+          if (input.visibleRows && !input.visibleRows.has(row)) continue;
           const height = input.rowHeights[row] as number;
           const descriptor = pageDescriptors[
             pageDescriptors.length - 1
           ] as WriterPageDescriptorValue;
           const bodyHeight = descriptor.height - descriptor.topMargin - descriptor.bottomMargin;
-          const spacing = row === 0 ? spacingItem.GetUpper() + flyTop + flyOffset : 0;
+          const spacing = row === firstRow ? spacingItem.GetUpper() + flyTop + flyOffset : 0;
           if (
             hasContent() &&
             used + spacing + height + flyBottom > bodyHeight &&
@@ -756,12 +760,12 @@ export function createSwPageFrames(
               repeat = 0;
               headlineHeight = 0;
             }
-            if (row > 0) used += flyTop + headlineHeight;
+            if (row > firstRow) used += flyTop + headlineHeight;
           }
           const frames = pageTables[pageTables.length - 1] as SwTableFrame[];
           const previous = frames[frames.length - 1];
           const placedPage = pageDescriptors.at(-1) as WriterPageDescriptorValue;
-          if (previous?.table === input.table && previous.lastRow === row - 1)
+          if (previous?.table === input.table)
             frames[frames.length - 1] = { ...previous, lastRow: row };
           else
             frames.push({
@@ -772,11 +776,11 @@ export function createSwPageFrames(
                   ? CalcFlyTablePrintWidth(fly, placedPage)
                   : placedPage.width - placedPage.leftMargin - placedPage.rightMargin,
               ),
-              ...(fly ? { fly, flyOffset: row === 0 ? flyOffset : 0 } : {}),
+              ...(fly ? { fly, flyOffset: row === firstRow ? flyOffset : 0 } : {}),
               firstRow: row,
               lastRow: row,
               afterParagraphIndex: frameAnchor,
-              ...(row > 0 && repeat > 0 ? { repeatedHeaderRows: repeat } : {}),
+              ...(row > firstRow && repeat > 0 ? { repeatedHeaderRows: repeat } : {}),
             });
           used += spacing + height;
         }

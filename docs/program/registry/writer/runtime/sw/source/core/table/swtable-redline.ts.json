@@ -1,0 +1,45 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/core/table/swtable-redline.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "document-model",
+    "capabilityIds": [
+      "CAP-0111",
+      "CAP-0123"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx",
+        "apps/office/src/sw/source/core/table/swtable-redline.ts#GetTableLineRedlineType",
+        "vendor/libreoffice-reference/sw/source/core/table/swtable.cxx#SwTableLine::UpdateTextChangesOnly"
+      ],
+      "justification": "Classifies visible structural table changes from the native RES_PRINT item and the original text redline ranges. Layout pagination, table paint, and search use the same admission rules.",
+      "knownViolations": [],
+      "localSymbols": [
+        "GetTextChangesOnly",
+        "GetTableBoxRedlineType",
+        "GetTableLineRedlineType",
+        "IsDeletedTableLine",
+        "IsTableHiddenByRedlines",
+        "IsTableTextHiddenByRedlines"
+      ],
+      "upstreamSymbols": [
+        "SwTableLine::UpdateTextChangesOnly",
+        "SwTableLine::IsDeleted",
+        "SwTableLine::GetRedlineType",
+        "SwTableBox::GetRedline",
+        "SwTable::IsDeleted"
+      ],
+      "upstreamFile": "sw/source/core/table/swtable.cxx",
+      "sourceResponsibility": "unverified"
+    }
+  }
+}

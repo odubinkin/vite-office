@@ -1,4 +1,5 @@
 /** @fileoverview Writer view search dispatch over the native model cursor and replacement history. */
+import { IsTableTextHiddenByRedlines } from "../../core/table/swtable-redline";
 import { GetLayoutFlyAnchor } from "../../core/layout/frmtool";
 import { SID_ATTR_PARA_KEEP, SID_ATTR_PARA_MODEL } from "../../../../editeng/inc/editids";
 import {
@@ -218,6 +219,7 @@ function createSearchNodeFilter(
     const visited = new Set<SwStartNode>();
     let visible = false;
     for (let owner: SwNode | undefined = node; owner;) {
+      if (IsTableTextHiddenByRedlines(owner)) break;
       if (owner.GetIndex() > bodyStart.GetIndex()) {
         visible = true;
         break;

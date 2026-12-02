@@ -1,4 +1,6 @@
 /** @fileoverview Formats represented horizontal table print areas from native SwTabFrame::Format. */
+import { RedlineType } from "../../../../svx/inc/ctredlin";
+import { IsTableHiddenByRedlines } from "../table/swtable-redline";
 import { SwFrameAreaDefinition } from "../inc/frame";
 import type { SwDoc } from "../doc/doc";
 import type { SwFlyFrameFormat } from "./atrfrm";
@@ -94,7 +96,9 @@ export class SwRowFrame extends SwLayoutFrame {
     super(line.GetFrameFormat(), sibling);
     this.mnFrameType = SwFrameType.Row;
     let previous: SwCellFrame | undefined;
+    const hidden = line.GetFrameFormat().GetDoc().GetIDocumentRedlineAccess().IsHideRedlines();
     for (const box of line.GetTabBoxes()) {
+      if (hidden && box.GetRedlineType() === RedlineType.Delete) continue;
       const frame = new SwCellFrame(box, this);
       frame.InsertBehind(this, previous);
       previous = frame;
@@ -316,7 +320,11 @@ export class SwTabFrame extends SwLayoutFrame {
       table.SetFollow(this);
     } else {
       let previous: SwRowFrame | undefined;
+      const hidden = table.GetFrameFormat().GetDoc().GetIDocumentRedlineAccess().IsHideRedlines();
+      const redlinePos = { value: 0 };
+      if (IsTableHiddenByRedlines(table)) return;
       for (const line of table.GetTabLines()) {
+        if (hidden && line.IsDeleted(redlinePos)) continue;
         const row = new SwRowFrame(line, this);
         if (row.Lower()) {
           row.InsertBehind(this, previous);
@@ -564,9 +572,11 @@ export function isSwTableFrameModelCurrent(frame: SwTabFrame, table: SwTable): b
     frame.GetRegisteredIn() !== table.GetFrameFormat()
   )
     return false;
+  const hidden = table.GetFrameFormat().GetDoc().GetIDocumentRedlineAccess().IsHideRedlines();
+  const redlinePos = { value: 0 };
   let row = frame.Lower();
   for (const line of table.GetTabLines()) {
-    if (line.GetTabBoxes().length === 0) continue;
+    if (line.GetTabBoxes().length === 0 || (hidden && line.IsDeleted(redlinePos))) continue;
     if (
       !(row instanceof SwRowFrame) ||
       row.GetTabLine() !== line ||
@@ -575,6 +585,7 @@ export function isSwTableFrameModelCurrent(frame: SwTabFrame, table: SwTable): b
       return false;
     let cell = row.Lower();
     for (const box of line.GetTabBoxes()) {
+      if (hidden && box.GetRedlineType() === RedlineType.Delete) continue;
       if (
         !(cell instanceof SwCellFrame) ||
         cell.GetTabBox() !== box ||
@@ -598,6 +609,7 @@ export interface SwTableFrameMeasurement {
 /** Canonical table and its position relative to body text nodes. */
 export interface SwTableFrameInput extends SwTableFrameMeasurement {
   readonly nativeFrame?: SwTabFrame;
+  readonly visibleRows?: ReadonlySet<number>;
   readonly table: SwTable;
   readonly afterParagraphIndex: number;
   readonly fly?: SwFlyFrameFormat;
@@ -618,23 +630,29 @@ export function createSwTableFrameInputs(
   const tables: SwTableFrameInput[] = [];
   /** Pairs one original table with its device-measured rows. @param table - Actual table. @param afterParagraphIndex - Position in body flow. @param fly - Optional outer fly. @returns Nothing. */
   function addTable(table: SwTable, afterParagraphIndex: number, fly?: SwFlyFrameFormat): void {
+    if (IsTableHiddenByRedlines(table)) return;
     const measured = byName.get(table.GetName());
     const nativeFrame = takeFrame(table);
+    const visibleRows = new Set<number>();
+    const rowHeights = table.GetTabLines().map(
+      /** Resolves height through the persistent native row client. @param row - Original row. @param index - Device row index. @returns Native row height. */
+      (row, index) => {
+        let frame = nativeFrame.Lower() as SwRowFrame | undefined;
+        while (frame !== undefined && frame.GetTabLine() !== row)
+          frame = frame.GetNext() as SwRowFrame | undefined;
+        if (!frame) return 0;
+        visibleRows.add(index);
+        return frame.Format(measured?.rowHeights[index] ?? 240);
+      },
+    );
     tables.push({
       nativeFrame,
       table,
       tableName: table.GetName(),
       afterParagraphIndex,
       ...(fly ? { fly } : {}),
-      rowHeights: table.GetTabLines().map(
-        /** Resolves height through the persistent native row client. @param row - Original row. @param index - Device row index. @returns Native row height. */
-        (row, index) => {
-          let frame = nativeFrame.Lower() as SwRowFrame | undefined;
-          while (frame !== undefined && frame.GetTabLine() !== row)
-            frame = frame.GetNext() as SwRowFrame | undefined;
-          return frame?.Format(measured?.rowHeights[index] ?? 240) ?? 0;
-        },
-      ),
+      rowHeights,
+      ...(visibleRows.size === rowHeights.length ? {} : { visibleRows }),
     });
   }
   let paragraphIndex = -1;
