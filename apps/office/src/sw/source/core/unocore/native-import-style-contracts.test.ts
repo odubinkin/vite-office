@@ -114,6 +114,34 @@ it("attaches pending paragraph properties to the actual format and retains defau
   }
 });
 
+it("attaches automatic update as a format flag outside the paragraph item set", /** Exercises the native UNO slot and format identity. @returns Nothing. */ () => {
+  const f = fixture();
+  const style = new SwXStyle(f.document, "ParagraphStyles");
+  const family = f.families.getByName(f.key("ParagraphStyles"));
+  const property = f.key("IsAutoUpdate");
+  const enabled = new Any([true], "bool");
+  try {
+    expect(metadata(style.getPropertySetInfo()).hasPropertyByName(property)).toBe(true);
+    const character = new SwXStyle(f.document, "CharacterStyles");
+    expect(metadata(character.getPropertySetInfo()).hasPropertyByName(property)).toBe(false);
+    style.setPropertyValue(property, enabled);
+    family.insertByName(f.key("Automatic Update"), style);
+    expect(style.getPropertyState(property)).toBe(PropertyState.AMBIGUOUS_VALUE);
+    style.setPropertyToDefault(property);
+    const value = style.getPropertyValue(property);
+    const actual: [boolean] = [false];
+    try {
+      expect(value.extract(actual, "bool")).toBe(true);
+      expect(actual[0]).toBe(true);
+    } finally {
+      value.dispose();
+    }
+  } finally {
+    enabled.dispose();
+    f.close();
+  }
+});
+
 it("maps native paragraph pool IDs without replacing custom or internet identities", /** Checks source-owned UI versus programmatic names at the existing mapper. @returns Nothing. */ () => {
   const standard = WRITER_PARAGRAPH_STYLE_POOL.find(
     /** Selects the native standard paragraph pool entry. @param style - Pool metadata. @returns Match. */

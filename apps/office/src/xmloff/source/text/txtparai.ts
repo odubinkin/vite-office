@@ -56,6 +56,7 @@ export interface XMLParagraphImportProperties extends Omit<
 
 /** Parsed style state retained only as a reference table, never as document content. */
 export interface OdfStyleDefinition {
+  readonly autoUpdate?: boolean;
   readonly alignment?: OdfParagraphAlignment;
   readonly displayName?: string;
   readonly defaultTabDistance?: number;

@@ -155,9 +155,9 @@ interface WriterNumberRuleRecord {
   readonly listId: string;
   readonly name: string;
 }
-
 /** Primitive graph record for one paragraph-style collection. */
 interface WriterStyleRecord {
+  readonly autoUpdate?: boolean;
   readonly hidden?: boolean;
   /** Actual collection assignment, distinct from its direct outline-level item; absent only in legacy graph v16 records. */
   readonly outlineAssignment?: boolean;
@@ -405,6 +405,7 @@ export function* encodeWriterDocumentSteps(document: SwDoc): Generator<void, Wri
       ) => {
         const parent = collection.DerivedFrom();
         return {
+          autoUpdate: collection.IsAutoUpdateOnDirectFormat(),
           followId: collection.GetNextTextFormatColl().id,
           group: collection.group,
           id: collection.id,
@@ -824,6 +825,9 @@ export function* decodeWriterDocumentSteps(
       if (style.hidden !== undefined && typeof style.hidden !== "boolean")
         throw new Error("Stored Writer paragraph style visibility is invalid.");
       collection.SetHidden(style.hidden ?? false);
+      if (style.autoUpdate !== undefined && typeof style.autoUpdate !== "boolean")
+        throw new Error("Invalid style automatic-update flag.");
+      collection.SetAutoUpdateOnDirectFormat(style.autoUpdate ?? false);
       collection.ResetAllFormatAttr();
       const attributes = collection.GetAttrSet().Clone(false);
       try {
@@ -950,7 +954,6 @@ export function* decodeWriterDocumentSteps(
     if (!complete) document.Dispose();
   }
 }
-
 /** Rebinds a bookmark endpoint to its actual restored text owner. @param owners - Text nodes in transfer order. @param endpoint - Encoded node and offset. @returns Registered Writer position. */
 function decodeBookmarkPosition(
   owners: readonly SwTextNode[],
@@ -966,12 +969,10 @@ function decodeBookmarkPosition(
     throw new Error("Stored Writer bookmark position is invalid.");
   return new SwPosition(node, endpoint.offset);
 }
-
 /** Checks for a non-array object. @param value - Candidate. @returns Whether a record. */
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
-
 /** Encodes canonical graph synchronously for worker/inline callers. @param document - Model. @returns Graph. */
 export function encodeWriterDocument(document: SwDoc): WriterDocumentRecord {
   return runSynchronously(encodeWriterDocumentSteps(document));

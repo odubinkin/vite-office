@@ -36,6 +36,7 @@ import {
   exportParagraphStyleNumberingAttributes,
   exportStyleNameAttributes,
   exportStyleHidden,
+  exportStyleAutoUpdate,
 } from "../../../../xmloff/source/style/styleexp";
 import { encodeStyleName } from "../../../../xmloff/source/core/xmluconv";
 import {
@@ -222,7 +223,7 @@ export function exportStylesXml(
             );
       const nextName = getParagraphOdfStyleName(document, collection.GetNextTextFormatColl().id);
       const next = nextName === name ? "" : ` style:next-style-name="${escapeXml(nextName)}"`;
-      return `<style:style${exportParagraphStyleNameAttributes(collection)} style:family="paragraph"${exportStyleHidden(collection.IsHidden())}${next}${parent}${masterPage}${numberingAttributes}>${paragraphProperties}${textProperties}</style:style>`;
+      return `<style:style${exportParagraphStyleNameAttributes(collection)} style:family="paragraph"${exportStyleHidden(collection.IsHidden())}${exportStyleAutoUpdate(collection.IsAutoUpdateOnDirectFormat())}${next}${parent}${masterPage}${numberingAttributes}>${paragraphProperties}${textProperties}</style:style>`;
     },
   );
   const characterStyles = document

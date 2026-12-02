@@ -460,6 +460,7 @@ class XMLStyleContext extends SvXMLImportContext {
         XMLToken.STYLE_LIST_STYLE_NAME,
         XMLToken.STYLE_DEFAULT_OUTLINE_LEVEL,
         XMLToken.STYLE_MASTER_PAGE_NAME,
+        XMLToken.STYLE_AUTO_UPDATE,
         XMLToken.STYLE_HIDDEN,
         XMLToken.LOEXT_HIDDEN,
       ],
@@ -479,6 +480,11 @@ class XMLStyleContext extends SvXMLImportContext {
       ...(displayName === undefined ? {} : { displayName }),
       family: this.supported ? (family as "paragraph" | "text") : "text",
       ...(importStyleHidden(attributes) ? { hidden: true } : {}),
+      ...(!isDefault &&
+      family === "paragraph" &&
+      attributes.get(XMLToken.STYLE_AUTO_UPDATE) === "true"
+        ? { autoUpdate: true }
+        : {}),
       ...(nextStyleName === undefined ? {} : { nextStyleName }),
       ...(parentStyleName === undefined ? {} : { parentStyleName }),
       ...(listStyleName === undefined ? {} : { listStyleName }),

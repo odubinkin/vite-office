@@ -6935,3 +6935,14 @@ anchor path still uses ordinary fly attribute history.
 
 - [Original direct update](../../vendor/libreoffice-reference/sw/source/uibase/wrtsh/wrtsh1.cxx#L2086)
 - [Original fly-only item application after automatic update](../../vendor/libreoffice-reference/sw/source/uibase/shells/frmsh.cxx#L559)
+
+### WRITER-815 — UNO style property reset leaves automatic update enabled
+
+`IsAutoUpdate` reads and writes a field directly on the format. The generic
+`setPropertiesToDefault` implementation sends its UNO slot to the format's
+item reset, so the flag retains its explicit value. The paragraph style
+property preserves this behavior. ODF style import assigns the attribute
+value independently of that generic reset.
+
+- [Original style property setter](../../vendor/libreoffice-reference/sw/source/core/unocore/unostyle.cxx#L1862)
+- [Original item reset](../../vendor/libreoffice-reference/sw/source/core/unocore/unostyle.cxx#L2752)

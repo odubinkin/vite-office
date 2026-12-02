@@ -4,7 +4,7 @@ title: "Preserve Writer style automatic update across document transport"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 10
 origin:
   system: "manual"
 depends_on: []
@@ -17,10 +17,10 @@ plan_approval:
   updated_by: "ORCHESTRATOR"
   note: null
 verification:
-  state: "pending"
-  updated_at: null
-  updated_by: null
-  note: null
+  state: "ok"
+  updated_at: "2026-12-02T10:05:26.038Z"
+  updated_by: "CODER"
+  note: "Passed 52 focused Writer tests in six suites covering UNO, named styles, ODT/DOCX, worker snapshot boundaries and Frame style application. Office build, JSDoc, changed-source ESLint, source layout, module boundaries, provenance, size and git diff checks passed."
   attempts: 0
 commit: null
 comments:
@@ -35,8 +35,14 @@ events:
     from: "TODO"
     to: "DOING"
     note: "Start: continue direct-mode task in current checkout."
+  -
+    type: "verify"
+    at: "2026-12-02T10:05:26.038Z"
+    author: "CODER"
+    state: "ok"
+    note: "Passed 52 focused Writer tests in six suites covering UNO, named styles, ODT/DOCX, worker snapshot boundaries and Frame style application. Office build, JSDoc, changed-source ESLint, source layout, module boundaries, provenance, size and git diff checks passed."
 doc_version: 3
-doc_updated_at: "2026-12-02T09:51:11.312Z"
+doc_updated_at: "2026-12-02T10:05:26.134Z"
 doc_updated_by: "CODER"
 description: "Connect the existing Paragraph and Frame template flag to native UNO properties, ODF import/export, DOCX paragraph style import, and the Writer worker codec. Preserve native defaults and validate reopening without changing save policy."
 sections:
@@ -46,9 +52,39 @@ sections:
   Verify Steps: "Run focused Writer UNO style, ODF/DOCX and worker codec tests and Office type/build checks. Exercise false and true, default values, legacy records, family admission and roundtrips from accepted style organizers. Run changed-source and registry checks."
   Verification: |-
     <!-- BEGIN VERIFICATION RESULTS -->
+    ### 2026-12-02T10:05:26.038Z — VERIFY — ok
+
+    By: CODER
+
+    Note: Passed 52 focused Writer tests in six suites covering UNO, named styles, ODT/DOCX, worker snapshot boundaries and Frame style application. Office build, JSDoc, changed-source ESLint, source layout, module boundaries, provenance, size and git diff checks passed.
+    Attempts: 0
+
+    VerifyStepsRef: doc_version=3, doc_updated_at=2026-12-02T10:05:04.772Z, excerpt_hash=sha256:27562f778a044e272fae9228c86dd5a8fae473d58f274192125a62153d7fe663
+
+    Details:
+
+    BlueprintSnapshotRef:
+    - state: current
+    - path: /Users/odubinkin/Projects/vite-office-writer/.agentplane/tasks/202612020950-EBW40F/blueprint/resolved-snapshot.json
+    - old_digest: 2fae5f08806934c5df936c54adcd44d0891b29f991540941af0d5214973c4a9f
+    - current_digest: 2fae5f08806934c5df936c54adcd44d0891b29f991540941af0d5214973c4a9f
+    - route_changed: no
+    - safe_command: agentplane blueprint snapshot 202612020950-EBW40F
+
+    DecisionContextRef:
+    - operator_action: run_exact_argv
+    - can_execute_now: true
+    - safe_command: agentplane task verify-show 202612020950-EBW40F
+    - diagnostic_command: none
+    - source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+    - freshness: route=computed_local remote=remote_skipped
+    - repeat_allowed: false
+    - repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+    - risks: none
+
     <!-- END VERIFICATION RESULTS -->
   Rollback Plan: "Revert the style transport and property changes without touching the style editors or file operations."
-  Findings: ""
+  Findings: "Named paragraph and Frame style dialogs already update their native format owners. The missing ODF style header and worker transport mappings lost those values when reopening. DOCX export already emitted autoRedefine and the style importer now restores it for paragraph styles. The pinned generic UNO reset leaves the format flag intact, as documented in WRITER-815. Scoped coverage includes native style property admission, ODT reopen, DOCX roundtrip, explicit false on the built-in Labels frame style and legacy worker records. The equivalent DOCX styles.xml assertion is present in sw/qa/extras/ooxmlexport/ooxmlexport3.cxx. Browser dialog interaction and RTF are outside this verification scope."
 id_source: "generated"
 ---
 ## Summary
@@ -70,6 +106,36 @@ Run focused Writer UNO style, ODF/DOCX and worker codec tests and Office type/bu
 ## Verification
 
 <!-- BEGIN VERIFICATION RESULTS -->
+### 2026-12-02T10:05:26.038Z — VERIFY — ok
+
+By: CODER
+
+Note: Passed 52 focused Writer tests in six suites covering UNO, named styles, ODT/DOCX, worker snapshot boundaries and Frame style application. Office build, JSDoc, changed-source ESLint, source layout, module boundaries, provenance, size and git diff checks passed.
+Attempts: 0
+
+VerifyStepsRef: doc_version=3, doc_updated_at=2026-12-02T10:05:04.772Z, excerpt_hash=sha256:27562f778a044e272fae9228c86dd5a8fae473d58f274192125a62153d7fe663
+
+Details:
+
+BlueprintSnapshotRef:
+- state: current
+- path: /Users/odubinkin/Projects/vite-office-writer/.agentplane/tasks/202612020950-EBW40F/blueprint/resolved-snapshot.json
+- old_digest: 2fae5f08806934c5df936c54adcd44d0891b29f991540941af0d5214973c4a9f
+- current_digest: 2fae5f08806934c5df936c54adcd44d0891b29f991540941af0d5214973c4a9f
+- route_changed: no
+- safe_command: agentplane blueprint snapshot 202612020950-EBW40F
+
+DecisionContextRef:
+- operator_action: run_exact_argv
+- can_execute_now: true
+- safe_command: agentplane task verify-show 202612020950-EBW40F
+- diagnostic_command: none
+- source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+- freshness: route=computed_local remote=remote_skipped
+- repeat_allowed: false
+- repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+- risks: none
+
 <!-- END VERIFICATION RESULTS -->
 
 ## Rollback Plan
@@ -77,3 +143,5 @@ Run focused Writer UNO style, ODF/DOCX and worker codec tests and Office type/bu
 Revert the style transport and property changes without touching the style editors or file operations.
 
 ## Findings
+
+Named paragraph and Frame style dialogs already update their native format owners. The missing ODF style header and worker transport mappings lost those values when reopening. DOCX export already emitted autoRedefine and the style importer now restores it for paragraph styles. The pinned generic UNO reset leaves the format flag intact, as documented in WRITER-815. Scoped coverage includes native style property admission, ODT reopen, DOCX roundtrip, explicit false on the built-in Labels frame style and legacy worker records. The equivalent DOCX styles.xml assertion is present in sw/qa/extras/ooxmlexport/ooxmlexport3.cxx. Browser dialog interaction and RTF are outside this verification scope.

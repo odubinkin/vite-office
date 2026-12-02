@@ -360,6 +360,7 @@ function insertGraphic(
 
 /** Named frame style record independent of live fly selection or anchor positions. */
 export interface WriterFrameStyleRecord {
+  readonly autoUpdate?: boolean;
   readonly hidden?: boolean;
   readonly name: string;
   readonly parent?: string;
@@ -384,6 +385,7 @@ export function encodeFrameStyles(document: SwDoc): WriterFrameStyleRecord[] {
       name: format.GetName(),
       ...(parent && parent !== root ? { parent: parent.GetName() } : {}),
       poolId: format.GetPoolFormatId(),
+      autoUpdate: format.IsAutoUpdateOnDirectFormat(),
       ...(format.IsHidden() ? { hidden: true } : {}),
       ...(anchor instanceof SwFormatAnchor ? { anchorType: anchor.GetAnchorId() } : {}),
       items,
@@ -413,6 +415,7 @@ export function decodeFrameStyles(
       record.poolId < 0 ||
       record.poolId > 65535 ||
       (record.parent !== undefined && typeof record.parent !== "string") ||
+      (record.autoUpdate !== undefined && typeof record.autoUpdate !== "boolean") ||
       (record.hidden !== undefined && typeof record.hidden !== "boolean") ||
       (record.anchorType !== undefined &&
         !isTextFlyAnchor(record.anchorType) &&
@@ -430,6 +433,7 @@ export function decodeFrameStyles(
     format.SetFormatName(record.name);
     format.SetPoolFormatId(record.poolId);
     format.SetHidden(record.hidden ?? false);
+    if (record.autoUpdate !== undefined) format.SetAutoUpdateOnDirectFormat(record.autoUpdate);
     formats.set(record.name, format);
   }
   for (const record of records as readonly WriterFrameStyleRecord[]) {

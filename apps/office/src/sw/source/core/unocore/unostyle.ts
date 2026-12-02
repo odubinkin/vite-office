@@ -116,6 +116,7 @@ export class SwXStyle {
     if (!this.owner)
       return this.pending.has(n) ? PropertyState.DIRECT_VALUE : PropertyState.DEFAULT_VALUE;
     if (n === "Hidden") return PropertyState.DEFAULT_VALUE;
+    if (n === "IsAutoUpdate") return PropertyState.AMBIGUOUS_VALUE;
     if (this.family === "PageStyles") {
       const items = (this.owner as SwPageDesc).GetMaster().GetAttrSet();
       if (n === "FillBitmapName" || n === "FillBitmapMode") {
@@ -174,7 +175,7 @@ export class SwXStyle {
       this.pending.delete(n);
       return;
     }
-    if (n === "Hidden") return;
+    if (n === "Hidden" || n === "IsAutoUpdate") return;
     if (this.family === "PageStyles") {
       if (writePageStoryProperty(this.owner as SwPageDesc, n, undefined)) return;
       const geometry = SwUnoPageStylePropertyMap.get(n);
@@ -413,6 +414,8 @@ export class SwXStyle {
     if (!this.owner)
       return this.pending.has(n) ? new UnoAny(this.pending.get(n) as Any) : this.defaultValue(n);
     if (n === "Hidden") return new UnoAny([this.owner.IsHidden()], "bool");
+    if (n === "IsAutoUpdate")
+      return new UnoAny([(this.owner as SwTextFormatColl).IsAutoUpdateOnDirectFormat()], "bool");
     if (n === "NumberingRules" && this.family === "NumberingStyles")
       return new UnoAny(
         [new SwXNumberingRules(new SwNumRule(this.owner as SwNumRule), this.doc)],
@@ -448,7 +451,7 @@ export class SwXStyle {
       else if (entry && this.family !== "CharacterStyles")
         putItem(this.doc.GetAttrPool().GetUserOrPoolDefaultItem(entry.which), entry, value);
       else if (n === "FollowStyle") stringValue(value);
-      else if (n === "IsLandscape" || n === "Hidden") scalar(value, "bool");
+      else if (n === "IsLandscape" || n === "Hidden" || n === "IsAutoUpdate") scalar(value, "bool");
       else if (n === "NumberingType") scalar(value, "sal_Int16");
       else if (n === "FillBitmapName") stringValue(value);
       else if (n === "FillBitmapMode") readBitmapMode(value);
@@ -459,6 +462,12 @@ export class SwXStyle {
       }
       this.pending.get(n)?.dispose();
       this.pending.set(n, new UnoAny(value));
+      return;
+    }
+    if (n === "IsAutoUpdate") {
+      (this.owner as SwTextFormatColl).SetAutoUpdateOnDirectFormat(
+        scalar(value, "bool") as boolean,
+      );
       return;
     }
     if (n === "Hidden") {
@@ -599,7 +608,7 @@ export class SwXStyle {
   }
   /** Implements the represented native defaultValue operation. @param n - Original n input. @returns The represented native operation result. */
   private defaultValue(n: string): Any {
-    if (n === "Hidden") return new UnoAny([false], "bool");
+    if (n === "Hidden" || n === "IsAutoUpdate") return new UnoAny([false], "bool");
     if (this.family === "PageStyles") return this.pageValue(n);
     const e = SwUnoPropertyMap.get(n);
     if (!e) unknown("Unknown property: " + n);

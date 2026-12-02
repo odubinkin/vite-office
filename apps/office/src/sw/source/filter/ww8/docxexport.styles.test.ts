@@ -77,6 +77,10 @@ it("keeps named style properties and native inheritance through DOCX", /** Exerc
     const style = node.GetTextFormatColl();
     expect(node.GetText()).toBe("สวัสดี World");
     expect(style.GetName()).toBe("Body Child");
+    expect(style.IsAutoUpdateOnDirectFormat()).toBe(true);
+    expect(reopened.FindTextFormatCollByName("Body Parent")?.IsAutoUpdateOnDirectFormat()).toBe(
+      false,
+    );
     expect(style.DerivedFrom()?.GetName()).toBe("Body Parent");
     expect(style.GetNextTextFormatColl()).toBe(reopened.GetDfltTextFormatColl());
     expect((node.GetAttr(RES_PARATR_ADJUST) as SvxAdjustItem).GetAdjust()).toBe(SvxAdjust.Center);

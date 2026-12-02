@@ -414,6 +414,7 @@ const entries: readonly (readonly [string, string, XMLToken])[] = [
   [ODF_NAMESPACES.style, "name", XMLToken.STYLE_NAME],
   [ODF_NAMESPACES.style, "display-name", XMLToken.STYLE_DISPLAY_NAME],
   [ODF_NAMESPACES.style, "hidden", XMLToken.STYLE_HIDDEN],
+  [ODF_NAMESPACES.style, "auto-update", XMLToken.STYLE_AUTO_UPDATE],
   [ODF_NAMESPACES.style, "family", XMLToken.STYLE_FAMILY],
   [ODF_NAMESPACES.style, "class", XMLToken.STYLE_CLASS],
   [ODF_NAMESPACES.style, "default-outline-level", XMLToken.STYLE_DEFAULT_OUTLINE_LEVEL],

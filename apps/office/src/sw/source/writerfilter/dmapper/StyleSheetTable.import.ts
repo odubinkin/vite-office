@@ -165,6 +165,7 @@ export class StyleSheetTableImport implements Table, Properties {
       this.appendTableStyleProperty("unhideWhenUsed", new Any());
     else if (id === N.LN_CT_Style_qFormat)
       this.appendTableStyleProperty("qFormat", new Any([value.getInt()], "sal_Int32"));
+    else if (id === N.LN_CT_Style_autoRedefine) this.current.m_bAutoRedefine = value.getInt() !== 0;
     else if (id === N.LN_CT_Style_next) this.current.m_sNextStyleIdentifier = styleString(value);
     else if (id === N.LN_CT_Style_link) this.current.m_sLinkStyleIdentifier = styleString(value);
   }
@@ -310,6 +311,16 @@ export class StyleSheetTableImport implements Table, Properties {
         const style = existing ? family.getStyleByName(name) : new SwXStyle(document, familyName);
         try {
           if (!existing) family.insertStyleByName(name, style);
+          if (entry.m_bAutoRedefine && type === StyleType.Paragraph) {
+            const key = unicode("IsAutoUpdate");
+            const value = new Any([true], "bool");
+            try {
+              style.setPropertyValue(key, value);
+            } finally {
+              value.dispose();
+              key.dispose();
+            }
+          }
           for (const property of entry.m_pProperties.GetPropertyValues()) {
             try {
               style.setPropertyValueIgnoreUnknown(property.Name, property.Value);
