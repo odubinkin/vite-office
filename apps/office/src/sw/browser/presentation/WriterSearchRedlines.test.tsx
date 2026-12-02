@@ -219,3 +219,79 @@ it("applies replacement paragraph formatting to the merged paragraph property ow
     session.Close();
   }
 });
+
+it.each(["Replace", "Replace All"])(
+  "searches the visible paragraph style and preserves native style redo with %s",
+  /** Exercises both style commands and the source redo behavior recorded in WRITER-822. @param command - Native dialog command. @returns Nothing. */ (
+    command,
+  ) => {
+    localStorage.removeItem(SEARCH_OPTIONS_KEY);
+    const session = createWriterDocumentSession();
+    const document = session.docShell.GetDoc();
+    const shell = session.view.GetWrtShell();
+    const first = shell.GetActiveParagraph();
+    const firstOwnsStyle = command === "Replace All";
+    first.SetText(firstOwnsStyle ? "foo hidden" : "hidden first");
+    const middle = document.nodes.MakeTextNode("hidden middle");
+    const last = document.nodes.MakeTextNode("hidden bar");
+    const other = document.nodes.MakeTextNode("Another heading");
+    const owner = firstOwnsStyle ? first : last;
+    const fallback = document.GetTextFormatColl("heading-2");
+    for (const node of [first, middle, last, other]) node.ChgFormatColl(fallback);
+    owner.ChgFormatColl(document.GetTextFormatColl("heading-1"));
+    const change = deletion(first, firstOwnsStyle ? 3 : 0, last, 7);
+    document.GetUndoManager().Clear();
+    const workbench = render(<WriterWorkbench isActive view={session.view} />);
+    try {
+      const dialog = openSearch();
+      fireEvent.click(dialog.getByRole("checkbox", { name: "Search for styles" }));
+      const find = dialog.getByRole("combobox", { name: "Find" });
+      fireEvent.change(find, { target: { value: "heading-2" } });
+      fireEvent.click(dialog.getByRole("button", { name: "Find All" }));
+      expect(dialog.getByRole("status")).toHaveTextContent("One match found.");
+      expect(shell.GetCursor().Start().GetNodeIndex()).toBe(other.GetIndex());
+
+      fireEvent.change(find, { target: { value: "heading-1" } });
+      fireEvent.click(dialog.getByRole("button", { name: "Find All" }));
+      expect(dialog.getByRole("status")).toHaveTextContent("One match found.");
+      for (const box of screen.getAllByRole("combobox", { name: "Paragraph style" }))
+        expect(box).toHaveValue("Heading 1");
+      const matching = shell.GetCursor();
+      expect(matching.Start().GetNodeIndex()).toBe(first.GetIndex());
+      expect(matching.End().GetNodeIndex()).toBe(last.GetIndex());
+      expect(matching.End().GetContentIndex()).toBe(last.Len());
+      expect(window.getSelection()?.toString()).toBe(firstOwnsStyle ? "foobar" : "bar");
+
+      fireEvent.change(dialog.getByRole("combobox", { name: "Replace with" }), {
+        target: { value: "heading-3" },
+      });
+      fireEvent.click(dialog.getByRole("button", { name: command }));
+      expect(owner.GetParagraphStyle()).toBe("heading-3");
+      expect(middle.GetParagraphStyle()).toBe("heading-2");
+      expect((firstOwnsStyle ? last : first).GetParagraphStyle()).toBe("heading-2");
+      expect(other.GetParagraphStyle()).toBe("heading-2");
+      expect(document.GetUndoManager().GetUndoActionCount()).toBe(1);
+      expect(document.GetIDocumentRedlineAccess().GetRedlineTable().entries()).toEqual([change]);
+
+      act(
+        /** Restores the initial style owner. @returns Nothing. */ () => {
+          expect(shell.Undo()).toBe(true);
+        },
+      );
+      expect(owner.GetParagraphStyle()).toBe("heading-1");
+      expect(middle.GetParagraphStyle()).toBe("heading-2");
+      act(
+        /** Reapplies the saved model range without a layout, as in native SwUndoFormatColl. @returns Nothing. */ () => {
+          expect(shell.Redo()).toBe(true);
+        },
+      );
+      expect(first.GetParagraphStyle()).toBe("heading-3");
+      expect(middle.GetParagraphStyle()).toBe("heading-3");
+      expect(last.GetParagraphStyle()).toBe("heading-3");
+      expect(other.GetParagraphStyle()).toBe("heading-2");
+    } finally {
+      workbench.unmount();
+      session.Close();
+    }
+  },
+);

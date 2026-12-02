@@ -259,7 +259,7 @@ export function createWriterDocStyleInterface(): SfxInterface<SwDocShell> {
       /** Returns the actual current paragraph's style name. @param owner - Document shell. @returns Paragraph style state. */
       getState: (owner: SwDocShell) => ({
         enabled: true,
-        value: owner.GetWrtShell()?.GetActiveParagraph().GetTextFormatColl().GetName(),
+        value: owner.GetWrtShell()?.GetCurTextFormatColl()?.GetName(),
       }),
     },
     {
@@ -346,10 +346,10 @@ export function createWriterDocStyleInterface(): SfxInterface<SwDocShell> {
       commandUrl: WRITER_COMMAND_IDS.styleApply,
       /** Executes at the native document owner. @param owner - Owning shell. @param request - Request. @returns Applied family. */
       execute: (owner, request) => owner.ExecStyleSheet(request),
-      /** Preserves the existing active-style ID binding and view eligibility. @param owner - Owning shell. @returns Existing binding state. */
+      /** Reports the current native selection style as a browser style identity. @param owner - Owning shell. @returns Binding state. */
       getState: (owner) => ({
         enabled: owner.GetWrtShell() !== undefined,
-        value: owner.GetWrtShell()?.GetActiveParagraph().GetParagraphStyle(),
+        value: owner.GetWrtShell()?.GetCurTextFormatColl()?.id,
       }),
       label: resource.label,
       shortcuts: resource.shortcuts,
@@ -366,7 +366,7 @@ function execEditStyle(owner: SwDocShell, request: SfxRequest): Promise<void> | 
   const requested = readArgument(request, SID_STYLE_EDIT, "Param");
   const name =
     request.GetArgs().length === 0 && !view.GetPostItMgr().GetActiveField()
-      ? shell.GetActiveParagraph().GetTextFormatColl().GetName()
+      ? shell.GetCurTextFormatColl()?.GetName()
       : requested;
   if (typeof name !== "string" || !name) return;
   if (requested === undefined) request.AppendItem(new SfxStringItem(SID_STYLE_EDIT, name));

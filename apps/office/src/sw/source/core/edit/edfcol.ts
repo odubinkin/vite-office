@@ -1,6 +1,7 @@
 /** @fileoverview Ports SwEditShell::SetTextFormatColl's ordered collection/reset history from pinned sw/source/core/edit/edfcol.cxx. */
 import type { SwDoc } from "../doc/doc";
 import type { SwPaM } from "../crsr/pam";
+import type { SwRootFrame } from "../layout/newfrm";
 import type { SwTextNode } from "../txtnode/ndtxt";
 import type { SwTextFormatColl } from "../doc/fmtcol";
 import { SfxItemState } from "../../../../svl/source/items/itemset";
@@ -20,15 +21,16 @@ export interface TextFormatCollOperation {
   readonly execute: () => void;
 }
 
-/** Creates one source-owned range operation with two native history owners. @param document - Active model. @param range - Current point/mark. @param collection - Owned requested collection. @param state - Cursor and pending items. @param resetAllCharAttrs - Initial native full-character reset eligibility. @returns Prepared operation. */
+/** Creates one source-owned range operation with two native history owners. @param document - Active model. @param range - Current point/mark. @param collection - Owned requested collection. @param state - Cursor and pending items. @param resetAllCharAttrs - Initial native full-character reset eligibility. @param layout - Editor layout. @returns Prepared operation. */
 export function createTextFormatCollAction(
   document: SwDoc,
   range: SwPaM,
   collection: SwTextFormatColl,
   state: SwUndoCursorState,
   resetAllCharAttrs = false,
+  layout?: SwRootFrame,
 ): TextFormatCollOperation {
-  const nodes = getTextFormatCollNodes(document, range);
+  const nodes = getTextFormatCollNodes(document, range, layout);
   if (collection.GetAttrSet().GetDoc() !== document)
     throw new Error("Writer paragraph style collection belongs to another document.");
   const start = range.Start(),
@@ -55,9 +57,17 @@ export function createTextFormatCollAction(
     collection.GetAttrSet().GetItemState(RES_PARATR_NUMRULE) === SfxItemState.SET;
   const action = new SfxListUndoAction<SwUndoRedoContext>("Paragraph Style");
   action.AddAction(
-    new SwUndoFormatColl(range, collection, ordered, ordered, resetListAttrs, resetAllCharAttrs),
+    new SwUndoFormatColl(
+      range,
+      collection,
+      ordered,
+      ordered,
+      resetListAttrs,
+      resetAllCharAttrs,
+      layout,
+    ),
   );
-  const reset = new SwUndoResetAttr(range, expanded);
+  const reset = new SwUndoResetAttr(range, expanded, layout);
   action.AddAction(reset);
   return {
     action,
@@ -97,6 +107,7 @@ export function fillParagraphStyleByExample(
 interface TextFormatCollShell {
   GetDoc(): SwDoc;
   GetCursor(): SwPaM;
+  GetLayout(): SwRootFrame;
   CaptureCursorState(): SwUndoCursorState;
   ApplyAction(
     action: SfxUndoAction<SwUndoRedoContext>,
@@ -112,6 +123,7 @@ export function setTextFormatCollAtShell(
   acceptsRange?: (range: SwPaM) => boolean,
 ): boolean {
   const document = target.GetDoc(),
+    layout = target.GetLayout(),
     cursor = target.GetCursor(),
     ranges = [...cursor.GetRingContainer()].filter(
       /** Skips protected cursor ranges when the caller supplies native admission. @param range - Cursor-ring member. @returns Whether the edit can proceed. */ (
@@ -133,6 +145,7 @@ export function setTextFormatCollAtShell(
             collection,
             target.CaptureCursorState(),
             resetAllCharAttrs,
+            layout,
           );
           group.AddAction(operation.action);
           operation.execute();
@@ -146,6 +159,7 @@ export function setTextFormatCollAtShell(
     collection,
     target.CaptureCursorState(),
     resetAllCharAttrs,
+    layout,
   );
   return target.ApplyAction(operation.action, false, operation.execute);
 }

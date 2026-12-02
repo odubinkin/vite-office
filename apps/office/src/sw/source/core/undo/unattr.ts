@@ -1,4 +1,6 @@
 /** @fileoverview Implements direct character and paragraph attribute undo from pinned LibreOffice unattr.cxx. */
+import type { SwRootFrame } from "../layout/newfrm";
+import { CheckParaRedlineMerge } from "../text/redlnitr";
 import { ApplyFlyFrameAnchor } from "../doc/docfly-anchor";
 import { SwFormatAnchor } from "../../../inc/fmtanchr";
 import { RndStdIds as AnchorId } from "../../../../svx/inc/swframetypes";
@@ -63,18 +65,27 @@ export class SwUndoResetAttr extends SwUndo {
   private readonly range: SwUndRng;
   private history: readonly Readonly<{ index: number; hints: SwpHints }>[];
 
-  /** Captures the expanded range before initial exact text reset. @param range - Original inclusive paragraph range. @param state - Expanded full-node cursor state. @returns Nothing. */
-  public constructor(range: SwPaM, state: SwUndoCursorState) {
+  /** Captures the expanded range before initial exact text reset. @param range - Original inclusive paragraph range. @param state - Expanded full-node cursor state. @param layout - Original editor layout. @returns Nothing. */
+  public constructor(range: SwPaM, state: SwUndoCursorState, layout?: SwRootFrame) {
     super("Reset Attributes", state, state);
     this.m_rDoc = state.point.node.GetDoc();
     this.range = new SwUndRng(range);
-    this.history = getTextFormatCollNodes(state.point.node.GetDoc(), range).map(
-      /** Captures independent native hint payload. @param node - Owned text node. @returns Hint history. */
-      (node) => ({
-        index: node.GetIndex(),
-        hints: node.GetpSwpHints()?.clone() ?? new SwpHints(node.GetDoc().GetAttrPool()),
-      }),
-    );
+    const hideRedlines = layout?.IsHideRedlines();
+    this.history = getTextFormatCollNodes(this.m_rDoc, range)
+      .filter(
+        /** Skips fully hidden continuation nodes during the original exact reset. @param node - Original model node. @returns Whether its text attributes participate. */
+        (node) => {
+          const merge = hideRedlines ? CheckParaRedlineMerge(node) : undefined;
+          return !merge || node === merge.first || node === merge.last;
+        },
+      )
+      .map(
+        /** Captures independent native hint payload. @param node - Owned text node. @returns Hint history. */
+        (node) => ({
+          index: node.GetIndex(),
+          hints: node.GetpSwpHints()?.clone() ?? new SwpHints(node.GetDoc().GetAttrPool()),
+        }),
+      );
   }
 
   /** Performs the initial exact reset without restoring a history cursor. @returns Nothing. */

@@ -940,6 +940,7 @@ export class SwViewSearch {
                             ranges,
                             this.shell.CaptureCursorState(),
                             acceptsResult,
+                            layout,
                           );
                     // Native InOther keeps its saved point in the working ring (WRITER-024).
                     // The view publishes only the match for this single-result pass.

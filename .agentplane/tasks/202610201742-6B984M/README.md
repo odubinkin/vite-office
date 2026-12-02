@@ -4,7 +4,7 @@ title: "Implement Writer search and replace core and browser UI"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 144
+revision: 145
 origin:
   system: "manual"
 depends_on:
@@ -632,6 +632,9 @@ comments:
   -
     author: "CODER"
     body: "Verified checkpoint: the modeless attribute search uses the actual Writer layout. FindAttrsImpl searches native visible character extents individually in both directions, obtains OtherSet from the merged paragraph properties owner, and uses the shared hidden-layout text and replacement operations. InsertItemSet resolves paragraph targets independently of the matched text node. UI coverage checks Find All, Find Previous, extent-limited formatting replacement and undo, visible paragraph property search, and mixed text/paragraph replacement redo. Documented the source-only WRITER-822 distinction for paragraph style redo; name-based paragraph style search integration remains open. Focused Writer: 1,113 passed, six skipped across 20 files; final new-file rerun three passed. Build, resources, dependency/source/provenance/JSDoc/size, scoped lint and formatting, routing and diff checks passed. No full run."
+  -
+    author: "CODER"
+    body: "Verified checkpoint: the Writer modeless style search uses the native layout paragraph properties owner and reports a single visible match across merged nodes. Replace and Replace All use the layout for the original collection assignment. The same effective style supplies the formatting toolbar, sidebar, and default style-edit target. Tests cover a visible owner at either end of the redline range and preserve the pinned WRITER-822 redo omission of the layout. Targeted Writer search, style UI and history: 170 passed in 19 files. Build, Writer resources, module boundaries, source tree/provenance, JSDoc, file size, scoped lint/format, routing and diff checks passed. No full run."
 events:
   -
     type: "status"
@@ -1490,8 +1493,13 @@ events:
     at: "2026-12-02T14:41:17.167Z"
     author: "CODER"
     body: "Verified checkpoint: the modeless attribute search uses the actual Writer layout. FindAttrsImpl searches native visible character extents individually in both directions, obtains OtherSet from the merged paragraph properties owner, and uses the shared hidden-layout text and replacement operations. InsertItemSet resolves paragraph targets independently of the matched text node. UI coverage checks Find All, Find Previous, extent-limited formatting replacement and undo, visible paragraph property search, and mixed text/paragraph replacement redo. Documented the source-only WRITER-822 distinction for paragraph style redo; name-based paragraph style search integration remains open. Focused Writer: 1,113 passed, six skipped across 20 files; final new-file rerun three passed. Build, resources, dependency/source/provenance/JSDoc/size, scoped lint and formatting, routing and diff checks passed. No full run."
+  -
+    type: "comment"
+    at: "2026-12-02T14:49:48.676Z"
+    author: "CODER"
+    body: "Verified checkpoint: the Writer modeless style search uses the native layout paragraph properties owner and reports a single visible match across merged nodes. Replace and Replace All use the layout for the original collection assignment. The same effective style supplies the formatting toolbar, sidebar, and default style-edit target. Tests cover a visible owner at either end of the redline range and preserve the pinned WRITER-822 redo omission of the layout. Targeted Writer search, style UI and history: 170 passed in 19 files. Build, Writer resources, module boundaries, source tree/provenance, JSDoc, file size, scoped lint/format, routing and diff checks passed. No full run."
 doc_version: 3
-doc_updated_at: "2026-12-02T14:41:17.167Z"
+doc_updated_at: "2026-12-02T14:49:48.676Z"
 doc_updated_by: "CODER"
 description: "Implement the approved coherent Writer search-and-replace feature from pinned LibreOffice sources: real shared search engine and options, native paragraph/cursor traversal and replacement/history contracts, view-owned search state and dispatch, Find toolbar and Find and Replace dialog with generated upstream command placement and shortcuts. Preserve source semantics and explicit unsupported boundaries; never substitute DOM text search or browser RegExp for ICU contracts. Work only on writer in vite-office-writer; local upstream reading approved, no network or merges. Keep active until approved scope is verified."
 sections:

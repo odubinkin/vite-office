@@ -1,6 +1,7 @@
 /** @fileoverview Implements paragraph style collection undo from pinned LibreOffice unfmco.cxx. */
 
 import type { SwTextFormatColl, WriterParagraphStyle } from "../doc/fmtcol";
+import type { SwRootFrame } from "../layout/newfrm";
 import type { SwTextNode } from "../txtnode/ndtxt";
 import { SwPaM, SwPosition } from "../crsr/pam";
 import type { SwDoc } from "../doc/doc";
@@ -31,7 +32,7 @@ export class SwUndoFormatColl extends SwUndo {
   private readonly range: SwUndRng;
   private readonly history: readonly FormatCollHistory[];
   private readonly formatName: string;
-  /** Captures one native range and requested collection display name. @param range - Target point/mark. @param collection - Requested collection. @param before - Cursor before formatting. @param after - Cursor after formatting. @param resetListAttrs - Native list-reset eligibility retained for redo. @param resetAllCharAttrs - Whether initial collection processing owns original hints; the flag is not retained for redo. @returns Nothing. */
+  /** Captures one native range and requested collection display name. @param range - Target point/mark. @param collection - Requested collection. @param before - Cursor before formatting. @param after - Cursor after formatting. @param resetListAttrs - Native list-reset eligibility retained for redo. @param resetAllCharAttrs - Whether initial collection processing owns original hints; the flag is not retained for redo. @param layout - Layout used for the initial style targets. @returns Nothing. */
   public constructor(
     range: SwPaM,
     collection: SwTextFormatColl,
@@ -39,12 +40,13 @@ export class SwUndoFormatColl extends SwUndo {
     after: SwUndoCursorState,
     private readonly resetListAttrs = false,
     resetAllCharAttrs = false,
+    layout?: SwRootFrame,
   ) {
     super("Paragraph Style", before, after);
     this.m_rDoc = collection.GetAttrSet().GetDoc();
     this.range = new SwUndRng(range);
     this.formatName = collection.GetName();
-    this.history = getTextFormatCollNodes(collection.GetAttrSet().GetDoc(), range).map(
+    this.history = getTextFormatCollNodes(this.m_rDoc, range, layout).map(
       /** Captures actual per-node style/list ownership before application. @param paragraph - Selected node. @returns Original history. */
       (paragraph) => ({
         index: paragraph.GetIndex(),
@@ -97,6 +99,7 @@ export class SwUndoFormatColl extends SwUndo {
     try {
       this.range.SetPaM(range);
       const collection = document.FindTextFormatCollByName(this.formatName);
+      // SwUndoFormatColl::DoSetFormatColl omits the initial layout (WRITER-822).
       if (collection !== undefined)
         for (const paragraph of getTextFormatCollNodes(document, range))
           setTextFormatCollAtNode(paragraph, collection, this.resetListAttrs);

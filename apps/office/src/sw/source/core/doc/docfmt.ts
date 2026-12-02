@@ -70,11 +70,17 @@ import { SwTextFormatColl, isWriterParagraphStyle } from "./fmtcol";
 import { SwNumRule } from "./number";
 import type { SwDoc } from "./doc";
 import type { SwTextNode } from "../txtnode/ndtxt";
+import type { SwRootFrame } from "../layout/newfrm";
+import { CheckParaRedlineMerge } from "../text/redlnitr";
 import type { SwPaM } from "../crsr/pam";
 import { resetParagraphTextAttributes } from "../txtnode/txtedt";
 
-/** Visits every text node in SwDoc::SetTextFormatColl's inclusive ordered span, retaining zero-width paragraph boundaries. @param document - Active model. @param range - Canonical point/mark. @returns Selected text nodes in native node order. */
-export function getTextFormatCollNodes(document: SwDoc, range: SwPaM): readonly SwTextNode[] {
+/** Visits every text node in SwDoc::SetTextFormatColl's inclusive ordered span, retaining zero-width paragraph boundaries. @param document - Active model. @param range - Canonical point/mark. @param layout - Optional layout providing merged paragraph property owners. @returns Selected text nodes in native node order. */
+export function getTextFormatCollNodes(
+  document: SwDoc,
+  range: SwPaM,
+  layout?: SwRootFrame,
+): readonly SwTextNode[] {
   const point = range.GetPoint().GetNode();
   const mark = range.GetMark().GetNode();
   const nodes = document.GetNodes();
@@ -85,11 +91,19 @@ export function getTextFormatCollNodes(document: SwDoc, range: SwPaM): readonly 
     throw new Error("Writer paragraph style range is detached.");
   const start = range.Start().GetNodeIndex();
   const end = range.End().GetNodeIndex();
-  return ordered.filter(
+  const selected = ordered.filter(
     /** Skips native non-text nodes while including both range endpoints. @param node - Candidate node. @returns Whether selected text. */
     (node): node is SwTextNode =>
       node.IsTextNode() && node.GetIndex() >= start && node.GetIndex() <= end,
   );
+  if (!layout?.IsHideRedlines()) return selected;
+  const properties = new Set<SwTextNode>();
+  for (const node of selected) {
+    const merge = CheckParaRedlineMerge(node);
+    if (!merge || node === merge.first || node === merge.last)
+      properties.add(merge?.paragraphProperties ?? node);
+  }
+  return [...properties];
 }
 
 /** Ports lcl_RstAttr saved-item ordering and optional native deletion-set reset for the registered node profile. @param node - Target text node. @param resetSet - Full-character deletion set when requested. @returns Nothing. */

@@ -7026,7 +7026,8 @@ Style replacement passes the current layout to `SwDoc::SetTextFormatColl`. The
 layout lets it skip hidden nodes and resolve a merged paragraph's properties
 owner. `SwUndoFormatColl::RedoImpl` reapplies the saved range without passing
 a layout. The two paths can therefore target different model nodes while
-tracked deletions are hidden. This is a source observation.
+tracked deletions are hidden. Writer preserves both call paths. The dialog
+regression verifies the original replacement and the broader redo range.
 
 - [Original style replacement](../../vendor/libreoffice-reference/sw/source/core/crsr/findcoll.cxx#L58)
 - [Original layout-dependent target selection](../../vendor/libreoffice-reference/sw/source/core/doc/docfmt.cxx#L996)

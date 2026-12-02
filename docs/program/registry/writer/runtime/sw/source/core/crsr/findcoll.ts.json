@@ -18,9 +18,10 @@
       "evidence": [
         "apps/office/src/sw/source/core/crsr/findcoll.ts#FindFormat",
         "sw/source/core/crsr/findcoll.cxx#FindFormat",
-        "apps/office/src/sw/browser/presentation/WriterSearch.test.tsx"
+        "apps/office/src/sw/browser/presentation/WriterSearch.test.tsx",
+        "apps/office/src/sw/browser/presentation/WriterSearchRedlines.test.tsx"
       ],
-      "justification": "Paragraph-style find and replace uses the registered cursor ring, whole-paragraph ranges, paragraph collection identity, and grouped format undo for Replace All. Covers document model text.",
+      "justification": "Paragraph-style find and replace uses the registered cursor ring, whole-paragraph ranges, paragraph collection identity, and grouped format undo for Replace All. Covers document model text. The active hidden-redline layout selects the merged paragraph properties owner and a directional range in the original model. Replacement initially changes that owner. SwUndoFormatColl replays the saved raw range on redo, matching WRITER-822.",
       "knownViolations": [],
       "localSymbols": [
         "SwFindParaFormatColl",
