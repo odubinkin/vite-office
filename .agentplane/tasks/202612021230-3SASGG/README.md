@@ -1,10 +1,11 @@
 ---
 id: "202612021230-3SASGG"
 title: "Connect the Calc formula bar AutoSum menu"
-status: "DOING"
+result_summary: "Connected all native Calc formula bar AutoSum menu entries and their statistical and subtotal execution."
+status: "DONE"
 priority: "high"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "105 unique focused scenarios across 15 suites; final 6/6 mounted and statistical regressions, office typecheck, scoped provenance and semantics, and Calc/shared parity inventory."
   findings:
     - "Mounted tests exercise the popup and caret, the pinned workbook covers ordinary and filtered AutoSum, and the final rerun verifies the native matrix argument order. Reference-list array behavior and statistical result format propagation remain outside this slice."
-commit: null
+commit:
+  hash: "8d868fb94768219d0eee60c82a723f0c3d4a5219"
+  message: "🧩 3SASGG code: connect the Calc formula bar AutoSum menu"
 comments:
   -
     author: "CODER"
     body: "Start: connect all native formula bar AutoSum actions and their required aggregate interpreter paths."
+  -
+    author: "CODER"
+    body: "Verified: 105 unique focused tests plus static, resource, provenance, and Calc/shared inventory checks."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "105 unique focused Calc/shared scenarios across 15 files pass across complementary runs; the final rerun covers both affected suites after fixing native matrix error order. Code, provenance, inventory, resources, size, and routing checks passed."
+  -
+    type: "status"
+    at: "2026-12-02T12:56:24.448Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 105 unique focused tests plus static, resource, provenance, and Calc/shared inventory checks."
 doc_version: 3
-doc_updated_at: "2026-12-02T12:54:55.725Z"
+doc_updated_at: "2026-12-02T12:56:24.449Z"
 doc_updated_by: "CODER"
 description: "Expose every native formula bar aggregate through the existing AutoSum view path, including regular and filtered subtotal selections, and port the missing aggregate interpreter owners."
 sections:
