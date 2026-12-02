@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "task_id": "202612021659-BTX0AT",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-02T17:07:58.610Z",
+  "verdict": "pass",
+  "summary": "Native Unicode notation slot and shared reverse scanner complete for both English Calc cell edit surfaces.",
+  "evaluated_sha": "93fa1c706aa071faf0366ecd0729e6de2ae8e0bf",
+  "blueprint_digest": "11425fcc8d22d87f209bcf02cbc4470383f792f5aabc4cddf7f07e7fb978e5b8",
+  "findings": [
+    "Targeted tests, Chromium and module/registry checks confirm the approved source behavior. Scope retains original upstream quirks and English shortcut profile."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612021659-BTX0AT/README.md",
+    "apps/office/src/sc/browser/presentation/calc-unicode-notation.test.tsx",
+    "apps/office/src/i18nutil/source/utility/unicode-notation.test.ts",
+    "docs/program/calc-upstream-suspected-issues.md"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}

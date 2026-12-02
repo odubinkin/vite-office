@@ -4,7 +4,7 @@ title: "Wire native Calc Unicode notation in cell editing"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 6
+revision: 8
 origin:
   system: "manual"
 depends_on: []
@@ -22,11 +22,29 @@ plan_approval:
   updated_by: "ORCHESTRATOR"
   note: null
 verification:
-  state: "pending"
-  updated_at: null
-  updated_by: null
-  note: null
+  state: "ok"
+  updated_at: "2026-12-02T17:07:57.783Z"
+  updated_by: "CODER"
+  note: "82 focused scenarios across 10 files passed. Chromium verified reversible conversion and selected results on both edit surfaces, with A1 commit. Typecheck, scoped lint and formatting, module boundaries, file sizes, JSDoc, provenance and semantic inventory passed."
   attempts: 0
+quality_review:
+  state: "pass"
+  updated_at: "2026-12-02T17:07:58.610Z"
+  updated_by: "EVALUATOR"
+  note: "Native Unicode notation slot and shared reverse scanner complete for both English Calc cell edit surfaces."
+  evaluated_sha: "93fa1c706aa071faf0366ecd0729e6de2ae8e0bf"
+  blueprint_digest: "11425fcc8d22d87f209bcf02cbc4470383f792f5aabc4cddf7f07e7fb978e5b8"
+  evidence_refs:
+    - ".agentplane/tasks/202612021659-BTX0AT/README.md"
+    - ".agentplane/tasks/202612021659-BTX0AT/quality/20261202-170758610-recovery-context/quality-report.json"
+    - ".agentplane/tasks/202612021659-BTX0AT/quality/20261202-170758610-recovery-context/evaluator-prompt.md"
+    - ".agentplane/tasks/202612021659-BTX0AT/quality/20261202-170758610-recovery-context/evaluator-opinion.md"
+    - ".agentplane/tasks/202612021659-BTX0AT/blueprint/resolved-snapshot.json"
+    - "apps/office/src/sc/browser/presentation/calc-unicode-notation.test.tsx"
+    - "apps/office/src/i18nutil/source/utility/unicode-notation.test.ts"
+    - "docs/program/calc-upstream-suspected-issues.md"
+  findings:
+    - "Targeted tests, Chromium and module/registry checks confirm the approved source behavior. Scope retains original upstream quirks and English shortcut profile."
 commit: null
 comments:
   -
@@ -40,8 +58,14 @@ events:
     from: "TODO"
     to: "DOING"
     note: "Start: Port source Unicode notation, connect the active edit shell and verify both edit surfaces."
+  -
+    type: "verify"
+    at: "2026-12-02T17:07:57.783Z"
+    author: "CODER"
+    state: "ok"
+    note: "82 focused scenarios across 10 files passed. Chromium verified reversible conversion and selected results on both edit surfaces, with A1 commit. Typecheck, scoped lint and formatting, module boundaries, file sizes, JSDoc, provenance and semantic inventory passed."
 doc_version: 3
-doc_updated_at: "2026-12-02T17:07:30.893Z"
+doc_updated_at: "2026-12-02T17:07:57.881Z"
 doc_updated_by: "CODER"
 description: "Port the pinned LibreOffice Unicode notation state machine and connect the original Calc edit-shell slot, keyboard accelerators, shared edit selection and rich-text replacement across the cell editor and input line. Transfer pinned regressions and document observed upstream selection behavior."
 sections:
@@ -59,6 +83,36 @@ sections:
     3. Verify the platform shortcut in Chromium and record the source paths, checks and any retained upstream quirks.
   Verification: |-
     <!-- BEGIN VERIFICATION RESULTS -->
+    ### 2026-12-02T17:07:57.783Z — VERIFY — ok
+
+    By: CODER
+
+    Note: 82 focused scenarios across 10 files passed. Chromium verified reversible conversion and selected results on both edit surfaces, with A1 commit. Typecheck, scoped lint and formatting, module boundaries, file sizes, JSDoc, provenance and semantic inventory passed.
+    Attempts: 0
+
+    VerifyStepsRef: doc_version=3, doc_updated_at=2026-12-02T17:07:30.893Z, excerpt_hash=sha256:b048861b29645fdd99e8c296698602fc032c6deb3363f72eaaeee6840e39c9bf
+
+    Details:
+
+    BlueprintSnapshotRef:
+    - state: current
+    - path: /Users/odubinkin/Projects/vite-office-calc/.agentplane/tasks/202612021659-BTX0AT/blueprint/resolved-snapshot.json
+    - old_digest: 11425fcc8d22d87f209bcf02cbc4470383f792f5aabc4cddf7f07e7fb978e5b8
+    - current_digest: 11425fcc8d22d87f209bcf02cbc4470383f792f5aabc4cddf7f07e7fb978e5b8
+    - route_changed: no
+    - safe_command: agentplane blueprint snapshot 202612021659-BTX0AT
+
+    DecisionContextRef:
+    - operator_action: run_exact_argv
+    - can_execute_now: true
+    - safe_command: agentplane task verify-show 202612021659-BTX0AT
+    - diagnostic_command: none
+    - source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+    - freshness: route=computed_local remote=remote_skipped
+    - repeat_allowed: false
+    - repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+    - risks: none
+
     <!-- END VERIFICATION RESULTS -->
   Rollback Plan: |-
     - Revert task-related commit(s).
@@ -75,6 +129,10 @@ sections:
     - Command: `npm run dev --workspace @vite-office/office -- --host 127.0.0.1 --port 4178 --strictPort` plus Playwright Chromium at `/calc`, double-clicking A1, pressing `Meta+Alt+x` twice after selecting the notation, then toggling in the input line and committing with Enter.
       Result: pass. Evidence: `left U+1f600 right` and `left 😀 right` tracked the selected replacement on both surfaces. Selecting A1 after commit reads `left 😀 right` in the input line. Scope: actual macOS accelerator in Chromium. Linux/Windows Alt+X is covered in the mounted tests.
     - Pinned source behavior preserved and documented under CALC-960 and CALC-961. The implementation follows the current English UI accelerator resources.
+
+    - Observation: Pinned Calc and RTL quirks are tracked in CALC-960 and CALC-961.
+      Impact: Paragraph-relative scanning can use the first paragraph at a later caret, and the converter accepts isolated UTF-16 surrogates.
+      Resolution: Preserved the source behavior and added regression coverage.
 id_source: "generated"
 ---
 ## Summary
@@ -101,6 +159,36 @@ Port ToggleUnicodeCodepoint from i18nutil including backward UTF-16 parsing and 
 ## Verification
 
 <!-- BEGIN VERIFICATION RESULTS -->
+### 2026-12-02T17:07:57.783Z — VERIFY — ok
+
+By: CODER
+
+Note: 82 focused scenarios across 10 files passed. Chromium verified reversible conversion and selected results on both edit surfaces, with A1 commit. Typecheck, scoped lint and formatting, module boundaries, file sizes, JSDoc, provenance and semantic inventory passed.
+Attempts: 0
+
+VerifyStepsRef: doc_version=3, doc_updated_at=2026-12-02T17:07:30.893Z, excerpt_hash=sha256:b048861b29645fdd99e8c296698602fc032c6deb3363f72eaaeee6840e39c9bf
+
+Details:
+
+BlueprintSnapshotRef:
+- state: current
+- path: /Users/odubinkin/Projects/vite-office-calc/.agentplane/tasks/202612021659-BTX0AT/blueprint/resolved-snapshot.json
+- old_digest: 11425fcc8d22d87f209bcf02cbc4470383f792f5aabc4cddf7f07e7fb978e5b8
+- current_digest: 11425fcc8d22d87f209bcf02cbc4470383f792f5aabc4cddf7f07e7fb978e5b8
+- route_changed: no
+- safe_command: agentplane blueprint snapshot 202612021659-BTX0AT
+
+DecisionContextRef:
+- operator_action: run_exact_argv
+- can_execute_now: true
+- safe_command: agentplane task verify-show 202612021659-BTX0AT
+- diagnostic_command: none
+- source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+- freshness: route=computed_local remote=remote_skipped
+- repeat_allowed: false
+- repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+- risks: none
+
 <!-- END VERIFICATION RESULTS -->
 
 ## Rollback Plan
@@ -121,3 +209,7 @@ Port ToggleUnicodeCodepoint from i18nutil including backward UTF-16 parsing and 
 - Command: `npm run dev --workspace @vite-office/office -- --host 127.0.0.1 --port 4178 --strictPort` plus Playwright Chromium at `/calc`, double-clicking A1, pressing `Meta+Alt+x` twice after selecting the notation, then toggling in the input line and committing with Enter.
   Result: pass. Evidence: `left U+1f600 right` and `left 😀 right` tracked the selected replacement on both surfaces. Selecting A1 after commit reads `left 😀 right` in the input line. Scope: actual macOS accelerator in Chromium. Linux/Windows Alt+X is covered in the mounted tests.
 - Pinned source behavior preserved and documented under CALC-960 and CALC-961. The implementation follows the current English UI accelerator resources.
+
+- Observation: Pinned Calc and RTL quirks are tracked in CALC-960 and CALC-961.
+  Impact: Paragraph-relative scanning can use the first paragraph at a later caret, and the converter accepts isolated UTF-16 surrogates.
+  Resolution: Preserved the source behavior and added regression coverage.
