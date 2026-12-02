@@ -4,7 +4,7 @@ title: "Implement Writer search and replace core and browser UI"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 131
+revision: 132
 origin:
   system: "manual"
 depends_on:
@@ -593,7 +593,9 @@ comments:
       - The initial focused run passed 72 cases in ten files. A final targeted run passed 46 cases across the paragraph dialog, layout, model and UNO in five files. The final ODF run passed 18 cases in two files, including inheritance. The production build and all three Chromium line-numbering scenarios passed.
       - Writer resources, boundaries, source tree and provenance, parity inventory, scoped ESLint and Prettier, AgentPlane doctor and routing, and git diff --check passed. Repository-wide JSDoc and file-size checks still report existing findings outside the checkpoint.
       - Editing a list-style definition through the Outline & List page remains pending. No AgentPlane task closure or full test run occurred. The updated cadence is one full run after ten closed tasks, with the goal remaining active after the run.
-
+  -
+    author: "CODER"
+    body: "Verified checkpoint: Writer Search Format and Attributes use the browser modal top layer and return focus to the active Find or Replace field. The format notebook uses the shared VCL TabControl keys, wraps between pages, and connects each tab with its mounted panel. WRITER-816 records the pinned output range restriction for grid and text-direction criteria. The existing tdf119462 equivalent still checks that a Bold choice alone produces only the bold criterion. 39 tests in six focused Writer suites passed. Chromium verified the real modal, initial focus, wrap from Font to Highlighting, and return to Find on Escape. Office build, Writer resources, dependency boundaries, source layout and provenance, Writer registry, JSDoc and size checks passed. Scoped formatting/lint, AgentPlane doctor and routing checks passed. This is a Search UI checkpoint; whole-task verification remains pending."
 events:
   -
     type: "status"
@@ -1387,9 +1389,13 @@ events:
       - The initial focused run passed 72 cases in ten files. A final targeted run passed 46 cases across the paragraph dialog, layout, model and UNO in five files. The final ODF run passed 18 cases in two files, including inheritance. The production build and all three Chromium line-numbering scenarios passed.
       - Writer resources, boundaries, source tree and provenance, parity inventory, scoped ESLint and Prettier, AgentPlane doctor and routing, and git diff --check passed. Repository-wide JSDoc and file-size checks still report existing findings outside the checkpoint.
       - Editing a list-style definition through the Outline & List page remains pending. No AgentPlane task closure or full test run occurred. The updated cadence is one full run after ten closed tasks, with the goal remaining active after the run.
-
+  -
+    type: "comment"
+    at: "2026-12-02T12:23:15.977Z"
+    author: "CODER"
+    body: "Verified checkpoint: Writer Search Format and Attributes use the browser modal top layer and return focus to the active Find or Replace field. The format notebook uses the shared VCL TabControl keys, wraps between pages, and connects each tab with its mounted panel. WRITER-816 records the pinned output range restriction for grid and text-direction criteria. The existing tdf119462 equivalent still checks that a Bold choice alone produces only the bold criterion. 39 tests in six focused Writer suites passed. Chromium verified the real modal, initial focus, wrap from Font to Highlighting, and return to Find on Escape. Office build, Writer resources, dependency boundaries, source layout and provenance, Writer registry, JSDoc and size checks passed. Scoped formatting/lint, AgentPlane doctor and routing checks passed. This is a Search UI checkpoint; whole-task verification remains pending."
 doc_version: 3
-doc_updated_at: "2026-11-22T01:20:35.316Z"
+doc_updated_at: "2026-12-02T12:23:15.977Z"
 doc_updated_by: "CODER"
 description: "Implement the approved coherent Writer search-and-replace feature from pinned LibreOffice sources: real shared search engine and options, native paragraph/cursor traversal and replacement/history contracts, view-owned search state and dispatch, Find toolbar and Find and Replace dialog with generated upstream command placement and shortcuts. Preserve source semantics and explicit unsupported boundaries; never substitute DOM text search or browser RegExp for ICU contracts. Work only on writer in vite-office-writer; local upstream reading approved, no network or merges. Keep active until approved scope is verified."
 sections:

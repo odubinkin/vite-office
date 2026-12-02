@@ -6946,3 +6946,17 @@ value independently of that generic reset.
 
 - [Original style property setter](../../vendor/libreoffice-reference/sw/source/core/unocore/unostyle.cxx#L1862)
 - [Original item reset](../../vendor/libreoffice-reference/sw/source/core/unocore/unostyle.cxx#L2752)
+
+### WRITER-816 — Search Format Alignment exposes items outside the Writer search set
+
+The Search Format dialog enables the extended Alignment page. The page can
+produce snap-to-grid, frame direction and automatic frame direction items.
+Writer's Search Format and Replace Format input ranges omit all three. The
+tab dialog also uses those ranges for its output item set, so the controls
+cannot establish criteria through this request. Writer retains the pinned
+search ranges.
+
+- [Original search format Alignment page setup](../../vendor/libreoffice-reference/cui/source/dialogs/srchxtra.cxx#L88)
+- [Original Alignment output](../../vendor/libreoffice-reference/cui/source/tabpages/paragrph.cxx#L1445)
+- [Original search format ranges](../../vendor/libreoffice-reference/sw/source/uibase/uiview/viewsrch.cxx#L415)
+- [Original output item set ranges](../../vendor/libreoffice-reference/sfx2/source/dialog/tabdlg.cxx#L160)

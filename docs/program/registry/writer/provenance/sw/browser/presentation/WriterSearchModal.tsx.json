@@ -1,0 +1,28 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sw/browser/presentation/WriterSearchModal.tsx",
+    "localSymbols": [
+      "WriterSearchModal"
+    ],
+    "status": "local-only",
+    "rationale": "Hosts Writer Search Format and Attributes as platform modal dialogs and restores the active search or replacement field after dismissal.",
+    "responsibilities": [
+      "Hosts Writer Search Format and Attributes as platform modal dialogs and restores the active search or replacement field after dismissal."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "The browser dialog top layer supplies the modal focus boundary."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSearchModal.tsx",
+          "marker": "WriterSearchModal"
+        }
+      ]
+    }
+  }
+}
