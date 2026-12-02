@@ -16,11 +16,12 @@ export class MergedPara {
   public readonly text: string;
   public readonly paragraphProperties: SwTextNode;
 
-  /** Joins visible extents without inserting a deleted paragraph separator. @param first - First model paragraph. @param last - Last model paragraph. @param extents - Visible spans in document order. @returns Merged paragraph. */
+  /** Joins visible extents without inserting a deleted paragraph separator. @param first - First model paragraph. @param last - Last model paragraph. @param extents - Visible spans in document order. @param nonFirstNodes - Non-first participants at deletion endpoints. @returns Merged paragraph. */
   constructor(
     public readonly first: SwTextNode,
     public readonly last: SwTextNode,
     public readonly extents: readonly Extent[],
+    public readonly nonFirstNodes: ReadonlySet<SwTextNode>,
   ) {
     this.paragraphProperties = extents[0]?.node ?? last;
     this.text = extents
@@ -93,6 +94,7 @@ export function CheckParaRedlineMerge(node: SwTextNode): MergedPara | undefined 
   let offset = 0;
   let merged = false;
   const extents: Extent[] = [];
+  const nonFirstNodes = new Set<SwTextNode>();
   for (const deletion of deletions) {
     if (deletion.first.GetIndex() > current.GetIndex()) break;
     const lastIndex = deletion.last.GetIndex();
@@ -101,13 +103,14 @@ export function CheckParaRedlineMerge(node: SwTextNode): MergedPara | undefined 
     if (deletion.last === current && end <= offset) continue;
     const start = deletion.first === current ? deletion.start.GetContentIndex() : 0;
     if (offset < start) extents.push({ node: current, start: offset, end: start });
+    if (current !== deletion.last) nonFirstNodes.add(deletion.last);
     current = deletion.last;
     offset = end;
     merged = true;
   }
   if (!merged) return undefined;
   if (offset < current.Len()) extents.push({ node: current, start: offset, end: current.Len() });
-  return new MergedPara(first, current, extents);
+  return new MergedPara(first, current, extents, nonFirstNodes);
 }
 
 /** Collects merged text for the paragraph formatter. @param document - Native document. @param nodes - Ordered text owners. @returns Merge by original member node. */

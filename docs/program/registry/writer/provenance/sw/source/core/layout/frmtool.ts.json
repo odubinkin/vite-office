@@ -7,13 +7,17 @@
     "localPath": "apps/office/src/sw/source/core/layout/frmtool.ts",
     "upstreamPath": "sw/source/core/layout/frmtool.cxx",
     "localSymbols": [
-      "GetFrameOfModify"
+      "GetFrameOfModify",
+      "GetLayoutFlyAnchor"
     ],
     "upstreamSymbols": [
-      "GetFrameOfModify"
+      "GetFrameOfModify",
+      "AppendObjs",
+      "IsShown"
     ],
     "preservedResponsibilities": [
-      "Task202610111710-QJTZN0 restores the original no-view-position SwContentNode::getLayoutFrame/GetFrameOfModify query over actual registered frame clients. Native type masks, optional root identity, exclusion of actual content follows as first candidates, first qualifying master and optional original GetFrameAtPos routing are represented; no node/position/frame copy or detached query index. Literal body/cell/root/follow/tie/registration/destruction and actual retained/reflowed pagination owners are checked. Existing listener slot order remains the represented broadcaster boundary; full native SwIterator/UnwrapMulti/client-change restart, view-position rectangle/distance/page selection, Calc/fly formatting and protection are unported. Existing measured cursor registry and duplicate formatter/cursor clients remain explicit next integration work; current Home/End is not redirected to an incomplete geometric query. Non-text content frames/full root/page/body hierarchy remain unrepresented. Historical statuses/defaults/classifications/evidence and registered recovery/open/save/settings boundaries retained; no whole-module or goal promotion."
+      "Task202610111710-QJTZN0 restores the original no-view-position SwContentNode::getLayoutFrame/GetFrameOfModify query over actual registered frame clients. Native type masks, optional root identity, exclusion of actual content follows as first candidates, first qualifying master and optional original GetFrameAtPos routing are represented; no node/position/frame copy or detached query index. Literal body/cell/root/follow/tie/registration/destruction and actual retained/reflowed pagination owners are checked. Existing listener slot order remains the represented broadcaster boundary; full native SwIterator/UnwrapMulti/client-change restart, view-position rectangle/distance/page selection, Calc/fly formatting and protection are unported. Existing measured cursor registry and duplicate formatter/cursor clients remain explicit next integration work; current Home/End is not redirected to an incomplete geometric query. Non-text content frames/full root/page/body hierarchy remain unrepresented. Historical statuses/defaults/classifications/evidence and registered recovery/open/save/settings boundaries retained; no whole-module or goal promotion.",
+      "AppendObjs applies IsShown to floating anchors in the represented merged text range while retaining the registered model owner."
     ],
     "omittedResponsibilities": [
       "Native SwIterator ordering and UnwrapMulti, view-position geometry/distance/page selection, Calc/fly formatting, client-change restarts/holder death, complete frame hierarchy and non-text content remain unported; cursor-map integration is pending."
@@ -27,12 +31,28 @@
         {
           "path": "apps/office/src/sw/source/core/layout/native-content-frame-query.test.ts",
           "marker": "@fileoverview"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/layout/frmtool.ts",
+          "marker": "GetLayoutFlyAnchor"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterRedlineAnchors.test.tsx",
+          "marker": "keeps exactly one native frame"
         }
       ],
       "upstream": [
         {
           "path": "vendor/libreoffice-reference/sw/source/core/layout/frmtool.cxx",
           "marker": "GetFrameOfModify"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/layout/frmtool.cxx",
+          "marker": "AppendObjs"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/layout/frmtool.cxx",
+          "marker": "IsShown"
         }
       ]
     }

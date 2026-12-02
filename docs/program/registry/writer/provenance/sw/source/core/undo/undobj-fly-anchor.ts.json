@@ -1,0 +1,51 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "localPath": "apps/office/src/sw/source/core/undo/undobj-fly-anchor.ts",
+    "upstreamPath": "sw/source/core/undo/undobj.cxx",
+    "classification": "upstream-mechanism",
+    "status": "mapped",
+    "localSymbols": [
+      "IsDestroyFrameAnchoredAtChar",
+      "IsSelectFrameAnchoredAtPara"
+    ],
+    "upstreamSymbols": [
+      "IsDestroyFrameAnchoredAtChar",
+      "IsSelectFrameAnchoredAtPara"
+    ],
+    "preservedResponsibilities": [
+      "Preserves the default floating-object selection boundary rules used by frmtool.cxx when attaching original anchors to visible tracked-change extents."
+    ],
+    "omittedResponsibilities": [
+      "Deletion-flag variants outside the layout caller's default anchor predicates."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sw/source/core/undo/undobj-fly-anchor.ts",
+      "rationale": "Separates the anchor predicates from undo action classes so layout and the native node classes can initialize without a cyclic class dependency.",
+      "stackNecessity": "responsibility-split"
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/core/undo/undobj-fly-anchor.ts",
+          "marker": "IsDestroyFrameAnchoredAtChar"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/undo/undobj-fly-anchor.ts",
+          "marker": "IsSelectFrameAnchoredAtPara"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/undo/undobj.cxx",
+          "marker": "IsDestroyFrameAnchoredAtChar"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/undo/undobj.cxx",
+          "marker": "IsSelectFrameAnchoredAtPara"
+        }
+      ]
+    }
+  }
+}

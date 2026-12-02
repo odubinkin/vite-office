@@ -174,6 +174,11 @@ export function mergedParaEqual(
       left.first === right.first &&
       left.last === right.last &&
       left.text === right.text &&
+      left.nonFirstNodes.size === right.nonFirstNodes.size &&
+      [...left.nonFirstNodes].every(
+        /** Compares non-first endpoints retained for object attachment. @param node - Original participant. @returns Whether the retained merge includes it. */
+        (node) => right.nonFirstNodes.has(node),
+      ) &&
       left.extents.length === right.extents.length &&
       left.extents.every(
         /** Compares one ordered extent. @param extent - Current visible span. @param index - Extent index. @returns Whether the model span is unchanged. */

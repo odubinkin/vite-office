@@ -1,4 +1,5 @@
 /** @fileoverview Writer view search dispatch over the native model cursor and replacement history. */
+import { GetLayoutFlyAnchor } from "../../core/layout/frmtool";
 import { SID_ATTR_PARA_KEEP, SID_ATTR_PARA_MODEL } from "../../../../editeng/inc/editids";
 import {
   SvtSearchOptions,
@@ -189,11 +190,13 @@ function getSearchFlyAnchor(section: SwStartNode): SwNode | undefined {
   switch (anchor.GetAnchorId()) {
     case RndStdIds.FLY_AT_PARA:
     case RndStdIds.FLY_AT_CHAR:
-      return target?.GetTextNode() ?? undefined;
+      return GetLayoutFlyAnchor(anchor)?.node;
     case RndStdIds.FLY_AS_CHAR: {
       const text = target?.GetTextNode();
       const marker = text?.GetpSwpHints()?.GetTextAttrForCharAt(anchor.GetAnchorContentOffset());
-      return marker?.GetAttr().GetFrameFormat() === fly ? (text ?? undefined) : undefined;
+      return marker?.GetAttr().GetFrameFormat() === fly
+        ? GetLayoutFlyAnchor(anchor)?.node
+        : undefined;
     }
     case RndStdIds.FLY_AT_FLY:
       return target?.FindFlyStartNode() === target ? (target ?? undefined) : undefined;

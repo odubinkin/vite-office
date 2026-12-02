@@ -3,6 +3,7 @@ import { RndStdIds } from "../../../svx/inc/swframetypes";
 import { VertOrientation } from "../../../offapi/com/sun/star/text/VertOrientation";
 import { useLayoutEffect, useState, type RefObject } from "react";
 import { CalcRelPosY } from "../../source/core/objectpositioning/anchoredobjectposition";
+import { GetLayoutFlyAnchor } from "../../source/core/layout/frmtool";
 import type { SwFlyFrameFormat } from "../../source/core/layout/atrfrm";
 import type { WriterPageDescriptorValue } from "../../source/core/layout/pagedesc";
 
@@ -15,6 +16,7 @@ export function useFlyVerticalPosition(
   graphicHeight?: number,
 ): number {
   const [top, setTop] = useState(0);
+  const anchorIndex = GetLayoutFlyAnchor(format.GetAnchor())?.node.GetIndex();
   const vertical = format.GetVertOrient();
   const surround = format.GetSurround();
   const spacing = format.GetULSpace();
@@ -30,7 +32,7 @@ export function useFlyVerticalPosition(
         sibling?.hasAttribute("data-writer-fly-frame")
       )
         sibling = sibling.nextElementSibling;
-      const selector = `[data-writer-node-index="${format.GetAnchor().GetAnchorNode()?.GetIndex()}"]`;
+      const selector = `[data-writer-node-index="${anchorIndex}"]`;
       const atFly = format.GetAnchor().GetAnchorId() === RndStdIds.FLY_AT_FLY;
       const atPage = format.GetAnchor().GetAnchorId() === RndStdIds.FLY_AT_PAGE;
       const anchor = atFly
@@ -82,7 +84,7 @@ export function useFlyVerticalPosition(
       return /** Removes the native paint geometry observer. @returns Nothing. */ () =>
         observer?.disconnect();
     },
-    [body, element, format, graphicHeight, page, spacing, surround, vertical],
+    [anchorIndex, body, element, format, graphicHeight, page, spacing, surround, vertical],
   );
   return top;
 }

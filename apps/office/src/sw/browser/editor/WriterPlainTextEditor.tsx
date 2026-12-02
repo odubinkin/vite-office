@@ -1,5 +1,4 @@
 /** @fileoverview Projects Writer paragraphs through one browser implementation of SwEditWin. */
-
 import { findWriterFlyAnchorPosition, findWriterFlyFrameAnchor } from "./writer-fly-anchor";
 import { writerPageBorderStyle } from "./frame-decoration";
 import { writerPageBackgroundStyle } from "./page-background";
@@ -24,18 +23,18 @@ import { WriterFloatingGraphic } from "./WriterFloatingGraphic";
 import { WriterEditableTable } from "./WriterEditableTable";
 import type { WriterCursorSelection } from "./writer-selection-types";
 import type { WriterPageDescriptorValue } from "../../source/core/layout/pagedesc";
-import {
-  type SwPageDescriptorLayout,
-  type SwPageFrame,
-  type SwTableFrame,
+import type {
+  SwPageDescriptorLayout,
+  SwPageFrame,
+  SwTableFrame,
 } from "../../source/core/layout/newfrm";
 import { SwLineNumberInfo, type SwLineNumberInfoValue } from "../../inc/lineinfo";
 import {
   CollectFlyAtFlyFrames,
-  CollectGraphicFlyFrames,
+  CollectGraphicLayoutFlyFrames,
   CollectPageTextFlyFrames,
   CollectSplitFlyTables,
-  CollectTextFlyFrames,
+  CollectTextLayoutFlyFrames,
   IsTextFlyAnchorFrame,
 } from "../../source/core/layout/flycnt";
 import { SvxFrameDirection } from "../../../editeng/inc/frmdir";
@@ -214,9 +213,9 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
   );
   const measurements = createWriterLineMeasurements(props.paragraphs, measuredLines);
   const document = props.editWindow.GetDoc();
-  const anchored = CollectTextFlyFrames(document);
+  const anchored = CollectTextLayoutFlyFrames(document);
   const pageAnchored = CollectPageTextFlyFrames(document);
-  const graphics = CollectGraphicFlyFrames(document);
+  const graphics = CollectGraphicLayoutFlyFrames(document);
   const flyChildren = CollectFlyAtFlyFrames(document);
   const modelRevision = document.GetDocumentStateManager().GetModelRevision();
   const tableWidths = new Map(
@@ -249,16 +248,9 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
       tableMeasurements,
     );
   const pages = layout.pages;
-  const placedFlies = new Set(
-    pages.flatMap(
-      /** Reads the prepared fly occurrences painted with their table fragments. @param page - Physical page. @returns Placed fly formats. */
-      (page) =>
-        page.tableFrames.map(
-          /** Keeps the original fly format identity. @param frame - Native table occurrence. @returns Its fly format, if anchored. */
-          (frame) => frame.fly,
-        ),
-    ),
-  );
+  const placedFlies = new Set<BoundTextFrame["format"]>();
+  for (const page of pages)
+    for (const frame of page.tableFrames) if (frame.fly) placedFlies.add(frame.fly);
   const pageStories = pages.map(
     /** Prepares the selected variants for paint and search admission. @param page - Actual page. @param index - Physical page index. @returns Connected stories. */ (
       page,
@@ -861,6 +853,12 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
                     }
                     paragraphs={paragraphByNodeIndex}
                     graphics={graphics}
+                    anchored={anchored}
+                    renderTextFrame={
+                      /** Paints a visible read-only story fly. @param fly - Connected fly. @param node - Layout anchor. @param width - Story print width. @returns Text fly occurrence. */
+                      (fly, node, width) =>
+                        renderTextFly(page, fly, width, { node, readOnly: true })
+                    }
                   />
                   {pageAnchored.get(pageIndex + 1)?.map(
                     /** Paints the text frame on its actual physical page. @param frame - Page-bound frame. @returns Browser frame. */

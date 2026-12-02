@@ -1,5 +1,6 @@
 /** @fileoverview Native Writer redline data, range and ordered table from docredln.cxx. */
 import { RedlineType } from "../../../../svx/inc/ctredlin";
+import { SwMoveFlags } from "../../../inc/IDocumentContentOperations";
 import { SwStartNodeType } from "../../../inc/ndtyp";
 import { DateTime } from "../../../../tools/source/datetime/datetime";
 import { SwNodeIndex, SwPaM, SwPosition } from "../crsr/pam";
@@ -289,23 +290,26 @@ export class SwRangeRedline extends SwPaM {
     section.GetNodes().GetDoc().GetDocumentContentOperationsManager().DeleteSection(section);
   }
 
-  /** Restores a saved single-paragraph deletion through the document's range move. @param ranges - Ordered redline table. @param index - This redline's table position. @returns Nothing. */
+  /** Restores a saved text deletion through the document's range move. @param ranges - Ordered redline table. @param index - This redline's table position. @returns Nothing. */
   MoveFromSection(ranges: readonly SwRangeRedline[], index: number): void {
     const section = this.GetContentStart();
     const point = this.GetPoint();
     const target = point.GetNode().GetTextNode();
     if (!section || !target || this.HasMark() || this.deleteLastPara) return;
     const nodes = section.GetNodes();
-    if (section.EndOfSectionIndex() !== section.GetIndex() + 2) return;
-    const source = nodes.at(section.GetIndex() + 1).GetTextNode();
-    if (!source?.Len()) return;
-    const document = nodes.GetDoc();
-    for (const frame of document.GetSpzFrameFormats())
-      if (
-        frame.GetAnchor().GetAnchorNode() === source &&
-        frame.GetAnchor().GetContentAnchor()?.nContent.GetContentNode() !== source
+    const content = nodes.entries().slice(section.GetIndex() + 1, section.EndOfSectionIndex());
+    const source = content[0]?.GetTextNode();
+    const last = content.at(-1)?.GetTextNode();
+    if (
+      !source ||
+      !last ||
+      content.some(
+        /** Structural redline restoration requires the corresponding node moves. @param node - Saved section child. @returns Whether text-only movement cannot consume it. */
+        (node) => !node.IsTextNode() || node.StartOfSectionNode() !== section,
       )
-        return;
+    )
+      return;
+    const document = nodes.GetDoc();
     const before: SwPosition[] = [];
     const behind: SwPosition[] = [];
     for (const step of [-1, 1]) {
@@ -321,16 +325,15 @@ export class SwRangeRedline extends SwPaM {
         positions.push(...ends);
       }
     }
-    const start = point.clone();
-    const restoreOwners = source.SaveRedlineContentIndices(0, source.Len(), true);
+    const offset = point.GetContentIndex();
+    const start = new SwPosition(target, offset, "redline", "before");
     const sourceStart = new SwPosition(source);
-    const sourceEnd = new SwPosition(source, source.Len());
+    const sourceEnd = new SwPosition(last, last.Len());
     const move = new SwPaM(sourceEnd, sourceStart);
     const operations = document.GetDocumentContentOperationsManager();
     try {
-      const end = operations.MoveRange(move, point);
+      const end = operations.MoveRange(move, point, SwMoveFlags.ALLFLYS);
       try {
-        restoreOwners(target, start.GetContentIndex());
         end.nContent.SetAffinity("before");
         this.Assign(end, start);
         this.GetPoint().SetOwnerKind("redline");

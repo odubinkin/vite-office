@@ -7,6 +7,7 @@ import { RelOrientation } from "../../../../offapi/com/sun/star/text/RelOrientat
 import { VertOrientation } from "../../../../offapi/com/sun/star/text/VertOrientation";
 import type { SwTextFrame } from "../text/txtfrm";
 import type { SwTextNode } from "../txtnode/ndtxt";
+import { GetLayoutFlyAnchor } from "./frmtool";
 import { SwFlyFrameFormat } from "./atrfrm";
 
 /** Actual text frame content bound to its native anchor. */
@@ -60,11 +61,36 @@ export function CollectPageTextFlyFrames(
   return framesByPage;
 }
 
+/** Rebinds painted flies to the native visible text frame without changing any original anchor. @param model - Formats grouped by original text owner. @returns Visible formats grouped by layout owner. */
+function AppendObjs<T extends { readonly format: SwFlyFrameFormat }>(
+  model: ReadonlyMap<SwTextNode, readonly T[]>,
+): ReadonlyMap<SwTextNode, readonly T[]> {
+  const visible = new Map<SwTextNode, T[]>();
+  for (const frames of model.values()) {
+    for (const frame of frames) {
+      const anchor = GetLayoutFlyAnchor(frame.format.GetAnchor());
+      if (!anchor) continue;
+      const occurrences = visible.get(anchor.node);
+      if (occurrences) occurrences.push(frame);
+      else visible.set(anchor.node, [frame]);
+    }
+  }
+  return visible;
+}
+
+/** Collects floating text frames admitted by the current document layout. @param document - Native Writer model. @returns Text flies by visible text owner. */
+export function CollectTextLayoutFlyFrames(document: SwDoc): BoundTextFrames {
+  const frames = CollectTextFlyFrames(document);
+  return document.GetIDocumentRedlineAccess().IsHideRedlines() ? AppendObjs(frames) : frames;
+}
+
 /** Selects the original fly anchor fragment, with a boundary character belonging to its follow. @param format - Connected native fly. @param frame - Native anchor master or follow. @returns Whether this fragment carries the anchor. */
 export function IsTextFlyAnchorFrame(format: SwFlyFrameFormat, frame: SwTextFrame): boolean {
   const anchor = format.GetAnchor();
+  const layout = GetLayoutFlyAnchor(anchor);
+  if (layout?.node !== frame.GetTextNodeFirst()) return false;
   if (anchor.GetAnchorId() === RndStdIds.FLY_AT_PARA) return !frame.IsFollow();
-  const offset = anchor.GetAnchorContentOffset();
+  const { offset } = layout;
   return (
     offset >= frame.start && (offset < frame.end || (offset === frame.end && !frame.GetFollow()))
   );
@@ -102,6 +128,14 @@ export function CollectGraphicFlyFrames(
     anchored.set(node, frames);
   }
   return anchored;
+}
+
+/** Collects floating graphics admitted by the current document layout. @param document - Native Writer model. @returns Graphics by visible text owner. */
+export function CollectGraphicLayoutFlyFrames(
+  document: SwDoc,
+): ReadonlyMap<SwTextNode, readonly BoundGraphicFrame[]> {
+  const frames = CollectGraphicFlyFrames(document);
+  return document.GetIDocumentRedlineAccess().IsHideRedlines() ? AppendObjs(frames) : frames;
 }
 
 /** Native formats positioned against the parent fly's actual section rather than a text portion. */
@@ -142,14 +176,17 @@ export function GetFlySingleTable(format: SwFlyFrameFormat): SwTableNode | undef
 }
 
 /** Collects represented body-anchored split flies without changing table owners. @param document - Native model. @param anchored - Connected fly formats optionally borrowed from the rendering pass. @returns Original flies and their body positions. */
-export function CollectSplitFlyTables(document: SwDoc, anchored = CollectTextFlyFrames(document)) {
+export function CollectSplitFlyTables(
+  document: SwDoc,
+  anchored = CollectTextLayoutFlyFrames(document),
+) {
   const result: { format: SwFlyFrameFormat; table: SwTableNode; anchorIndex: number }[] = [];
   for (const [anchorIndex, node] of document.paragraphs.entries()) {
     for (const { format } of anchored.get(node) ?? []) {
       const anchor = format.GetAnchor();
       if (
         !format.GetFlySplit().GetValue() ||
-        (anchor.GetAnchorId() !== RndStdIds.FLY_AT_PARA && anchor.GetAnchorContentOffset() !== 0)
+        (anchor.GetAnchorId() !== RndStdIds.FLY_AT_PARA && GetLayoutFlyAnchor(anchor)?.offset !== 0)
       )
         continue;
       const vertical = format.GetVertOrient();

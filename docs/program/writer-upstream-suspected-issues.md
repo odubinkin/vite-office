@@ -7032,3 +7032,16 @@ regression verifies the original replacement and the broader redo range.
 - [Original style replacement](../../vendor/libreoffice-reference/sw/source/core/crsr/findcoll.cxx#L58)
 - [Original layout-dependent target selection](../../vendor/libreoffice-reference/sw/source/core/doc/docfmt.cxx#L996)
 - [Original redo without a layout](../../vendor/libreoffice-reference/sw/source/core/undo/unfmco.cxx#L55)
+
+### WRITER-823 — The first merged paragraph can retain a paragraph anchor with no visible text
+
+For paragraph anchors, `IsShown` compares the addresses of two iterators to
+determine whether the range contains visible text. `AppendObjs` passes distinct
+iterator objects for the first paragraph even when their values are equal. It
+passes the same iterator object for skipped endpoint paragraphs. The first
+paragraph can therefore retain an at-paragraph anchor when its extent range is
+empty and the ordinary deletion predicate would select the anchor. Writer
+preserves the first-paragraph decision for the represented text layout.
+
+- [Original iterator address check](../../vendor/libreoffice-reference/sw/source/core/layout/frmtool.cxx#L1113)
+- [Original first paragraph and skipped endpoint traversal](../../vendor/libreoffice-reference/sw/source/core/layout/frmtool.cxx#L1300)
