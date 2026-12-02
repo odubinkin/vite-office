@@ -1,10 +1,11 @@
 ---
 id: "202612021659-BTX0AT"
 title: "Wire native Calc Unicode notation in cell editing"
-status: "DOING"
+result_summary: "Connected the native Calc Unicode notation shortcut and shared scanner to both cell edit surfaces. Preserved pinned range and UTF-16 behavior and recorded CALC-960 and CALC-961."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -45,11 +46,16 @@ quality_review:
     - "docs/program/calc-upstream-suspected-issues.md"
   findings:
     - "Targeted tests, Chromium and module/registry checks confirm the approved source behavior. Scope retains original upstream quirks and English shortcut profile."
-commit: null
+commit:
+  hash: "93fa1c706aa071faf0366ecd0729e6de2ae8e0bf"
+  message: "✨ BTX0AT calc: connect the native Unicode notation command"
 comments:
   -
     author: "CODER"
     body: "Start: Port source Unicode notation, connect the active edit shell and verify both edit surfaces."
+  -
+    author: "CODER"
+    body: "Verified: 82 focused Calc and Unicode cases, Chromium edit and commit, and repository checks."
 events:
   -
     type: "status"
@@ -64,8 +70,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "82 focused scenarios across 10 files passed. Chromium verified reversible conversion and selected results on both edit surfaces, with A1 commit. Typecheck, scoped lint and formatting, module boundaries, file sizes, JSDoc, provenance and semantic inventory passed."
+  -
+    type: "status"
+    at: "2026-12-02T17:09:14.595Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 82 focused Calc and Unicode cases, Chromium edit and commit, and repository checks."
 doc_version: 3
-doc_updated_at: "2026-12-02T17:07:57.881Z"
+doc_updated_at: "2026-12-02T17:09:14.596Z"
 doc_updated_by: "CODER"
 description: "Port the pinned LibreOffice Unicode notation state machine and connect the original Calc edit-shell slot, keyboard accelerators, shared edit selection and rich-text replacement across the cell editor and input line. Transfer pinned regressions and document observed upstream selection behavior."
 sections:
