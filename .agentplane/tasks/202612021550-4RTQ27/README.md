@@ -1,10 +1,11 @@
 ---
 id: "202612021550-4RTQ27"
 title: "Navigate and comment on Writer tracked changes"
-status: "DOING"
+result_summary: "Connected wrapped native tracked-change navigation and the comment dialog. Preserved ODF comment paragraph import and documented WRITER-825."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 7
+revision: 8
 origin:
   system: "manual"
 depends_on: []
@@ -42,11 +43,16 @@ quality_review:
   findings:
     - "The pinned navigation wrap and comment-after-Select-All regressions pass. Tests cover typed direct IDs, adjacency, hidden view projection, save-on-travel, cancel, the dirty generation, and the ODT/Worker metadata paths."
     - "ODF import follows native paragraph termination. WRITER-825 records the trailing-line-break behavior."
-commit: null
+commit:
+  hash: "6c01c53b256548ad79dc67d14596b956d49f895d"
+  message: "🧩 4RTQ27 code: Navigate and comment on Writer tracked changes"
 comments:
   -
     author: "CODER"
     body: "Start: Navigate and comment on Writer tracked changes. Guided shortcut created the task, approved the plan, and entered execution."
+  -
+    author: "CODER"
+    body: "Verified: 68 focused Writer tests, two resource tests, the production build, and source gates passed."
 events:
   -
     type: "status"
@@ -61,8 +67,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "68 focused Writer tests across seven files and two Writer resource checks passed. Production build, dependency and JSDoc checks, file limits, tree and source provenance, policy routing, scoped ESLint and Prettier, and git diff checks passed. AgentPlane doctor returned OK with an existing hook-readiness warning. No full test suite was run."
+  -
+    type: "status"
+    at: "2026-12-02T16:08:05.443Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 68 focused Writer tests, two resource tests, the production build, and source gates passed."
 doc_version: 3
-doc_updated_at: "2026-12-02T16:07:01.049Z"
+doc_updated_at: "2026-12-02T16:08:05.444Z"
 doc_updated_by: "CODER"
 description: "Connect canonical text and structural redline ranges and author/comment metadata to the existing menu, native Next and Previous slots and tracked-change comment dialog. Preserve wrapped traversal, author/type adjacency, native direction and document state, including editing and travel in the dialog."
 sections:
