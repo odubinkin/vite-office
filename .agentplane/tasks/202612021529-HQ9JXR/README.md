@@ -1,10 +1,11 @@
 ---
 id: "202612021529-HQ9JXR"
 title: "Display tracked Writer table rows and cells in their native layout"
-status: "DOING"
+result_summary: "Writer formats and paints tracked table rows and cells, hides deleted table content from layout and search, and round-trips the native tracking item."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -41,11 +42,16 @@ quality_review:
     - "207 Writer tests, 7 shared XML tests, production build and structural checks passed"
   findings:
     - "Tests verify three pinned LibreOffice fixtures and table rows, cells, merged text, search and ODT ingress through normal entry points."
-commit: null
+commit:
+  hash: "b61070188064efd811a2a16d30bb8e21179908e5"
+  message: "🧩 HQ9JXR code: Display tracked Writer table rows and cells"
 comments:
   -
     author: "CODER"
     body: "Start: Display tracked Writer table rows and cells in their native layout. Guided shortcut created the task, approved the plan, and entered execution."
+  -
+    author: "CODER"
+    body: "Verified: 207 targeted Writer tests and seven shared parser tests passed, including the pinned table visibility, color and whole-table fixtures. Build and source checks passed."
 events:
   -
     type: "status"
@@ -60,8 +66,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "207 targeted Writer tests in 28 files and seven shared XML parser tests passed. Pinned table pagination, author backgrounds, whole table deletion and joined text, cell search exclusion, and ODT/Worker round trips passed. Build, Writer resources, dependencies, source tree and provenance, JSDoc, file size, scoped ESLint and Prettier, routing, doctor and diff checks passed."
+  -
+    type: "status"
+    at: "2026-12-02T15:47:42.557Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 207 targeted Writer tests and seven shared parser tests passed, including the pinned table visibility, color and whole-table fixtures. Build and source checks passed."
 doc_version: 3
-doc_updated_at: "2026-12-02T15:46:07.735Z"
+doc_updated_at: "2026-12-02T15:47:42.558Z"
 doc_updated_by: "CODER"
 description: "Connect tracked table row and cell changes already represented by model redlines to Writer view geometry, author backgrounds and searchable text. Port the native HasTextChangesOnly row and cell attribute classification with ODF and document Worker transfer. Include native full-table hiding when all rows are deleted and the pinned table layout and paint fixtures."
 sections:
