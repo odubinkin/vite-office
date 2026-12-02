@@ -1,10 +1,11 @@
 ---
 id: "202612021011-XTXE47"
 title: "Connect Calc tracked-change highlighting and filters"
-status: "DOING"
+result_summary: "Connected native Show Changes, filter criteria and mirrored worksheet marks. Preserved the native ODS and document worker view settings."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on:
@@ -39,11 +40,16 @@ quality_review:
     - "25 Calc plus 3 shared tests, 4 final focused retests, Office types, style, routing, dependencies, file size, and 19 pinned module records"
   findings:
     - "Pinned fixture evidence covers native initial visibility, selection filters and accepted or rejecting action display. ODS and worker roundtrips preserve the settings, and the documented native date bound is exercised."
-commit: null
+commit:
+  hash: "736621554809fb4bc069378b2e03016183c35df9"
+  message: "🧩 XTXE47 code: connect Calc change highlights and view settings"
 comments:
   -
     author: "CODER"
     body: "Start: connect the original imported tracked-change display and filters."
+  -
+    author: "CODER"
+    body: "Verified: 25 Calc checks, 3 shared ODF checks and the final 4-case dialog rerun passed. Office static checks and pinned Calc provenance also passed."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "25 Calc checks in 7 affected files, the final 4-case Show Changes rerun and 3 shared ODF settings checks passed. Office types, scoped style and JSDoc, routing, dependencies, file size, pinned provenance and inventory passed."
+  -
+    type: "status"
+    at: "2026-12-02T10:30:22.458Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 25 Calc checks, 3 shared ODF checks and the final 4-case dialog rerun passed. Office static checks and pinned Calc provenance also passed."
 doc_version: 3
-doc_updated_at: "2026-12-02T10:29:08.035Z"
+doc_updated_at: "2026-12-02T10:30:22.459Z"
 doc_updated_by: "CODER"
 description: "Expose imported tracked changes in the native Show Changes dialog and worksheet. Add document-owned change-view settings, source filter semantics, and mirrored overlays for represented actions and move ranges."
 sections:
