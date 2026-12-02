@@ -226,6 +226,7 @@ export function CalcSheetDialogs({
       {pasteText?.request.kind === "format" && (
         <ScClipboardFormatDlg
           key={pasteText.id}
+          formats={pasteText.request.formats}
           onAccept={
             /** Completes the current clipboard dialog. @param value - Accepted dialog values. @returns Whether the request was still active. */ (
               value,

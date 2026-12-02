@@ -10,7 +10,8 @@
       "Routes real browser clipboard and menu events to source slots, native clipboard documents and paste confirmations.",
       "Paste Only uses the original Text, Number and Formula slots and requires a current in-workbook clipboard identity.",
       "Dispatches the original Cut command and transfers system clipboard ownership before replacing the workbook source.",
-      "Uses the existing clipboard and dialog owners to terminate Enter and share overwrite settings without clearing a stale browser clipboard."
+      "Uses the existing clipboard and dialog owners to terminate Enter and share overwrite settings without clearing a stale browser clipboard.",
+      "Dispatches Cut, Copy, Paste and Paste Special to the active edit or worksheet command owner."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -53,6 +54,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-paste-options.test.tsx",
           "marker": "does not clear a different clipboard payload that arrives during an Enter paste"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-edit-clipboard.test.tsx",
+          "marker": "copies and pastes the native formatted substring"
         }
       ]
     }

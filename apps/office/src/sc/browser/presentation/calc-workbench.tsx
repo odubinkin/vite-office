@@ -52,7 +52,7 @@ import { CalcCellContextMenu } from "./CalcCellContextMenu";
 import { ScInputValidationAlert } from "./ScInputValidationAlert";
 import { CalcSheetDialogs } from "./CalcSheetDialogs";
 import {
-  isCalcEditAttributeShortcut,
+  isCalcEditSelectionShortcut,
   getCalcWorkspaceEventHandlers,
   resolveCalcCommandArguments,
   useCalcCommandSource,
@@ -373,7 +373,7 @@ export function CalcWorkbench({
   function inputKey(event: KeyboardEvent<HTMLElement>): void {
     if (event.nativeEvent.isComposing) return;
     const shortcut = gridCommand(event);
-    if (shortcut && isCalcEditAttributeShortcut(shortcut)) {
+    if (shortcut && isCalcEditSelectionShortcut(shortcut)) {
       event.preventDefault();
       const selection = readSelection(event.currentTarget);
       if (selection) controller.SetInputSelection(...selection);

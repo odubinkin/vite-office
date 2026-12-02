@@ -1,0 +1,35 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/workflows/calc-system-transfer.ts",
+    "status": "local-only",
+    "rationale": "Shares native browser Clipboard read and write, ordered portable text fallback and local Calc transfer identity between cell and edit workflows.",
+    "responsibilities": [
+      "Shares native browser Clipboard read and write, ordered portable text fallback and local Calc transfer identity between cell and edit workflows."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Uses the browser Clipboard instead of the desktop UNO transferable while the formatting state remains in EditEngine."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-system-transfer.ts",
+          "marker": "ReadSystemTransfer"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-edit-clipboard.test.tsx",
+          "marker": "copies and pastes the native formatted substring"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/editeng/source/editeng/impedit2.cxx",
+          "marker": "ImpEditEngine::CreateTransferable"
+        }
+      ]
+    }
+  }
+}

@@ -1,7 +1,6 @@
 /** @fileoverview Browser projection of Calc Cut, Copy, Paste and Paste Unformatted slots. */
 import { SfxBoolItem } from "../../../svl/source/items/cenumitm";
 import { SID_SC_INPUT_REPLCELLSWARN } from "../../source/ui/optdlg/tplayout";
-import { copyPlainText } from "../../../vcl/browser/browser-clipboard";
 import { SfxDialogController } from "../../../sfx2/source/dialog/basedlgs";
 import { SfxInterface } from "../../../sfx2/source/control/objface";
 import { createSfxShell, type SfxShell } from "../../../sfx2/source/control/shell";
@@ -30,14 +29,19 @@ import {
 import { GetCutRange } from "../../source/ui/view/viewfun3.cut";
 import { ScViewUtil } from "../../source/ui/view/viewutil";
 import type { CalcViewController } from "../controller/calc-view-controller";
+import { CalcEditClipboard, editRichFormat, type EditClipboardFormat } from "./calc-edit-clipboard";
+import {
+  calcType,
+  plainType,
+  ReadSystemTransfer,
+  WriteSystemTransfer,
+  type Transfer,
+} from "./calc-system-transfer";
 
-const calcType = "application/x-vite-office-calc-clipboard";
-const webCalcType = "web " + calcType;
-const plainType = "text/plain";
 export const pasteTextImportCommand = ".uno:PasteTextImportDialog";
 
 /** The portable text format and the separate native command offered by Paste Special. */
-export type ClipboardFormatChoice = typeof plainType | typeof pasteTextImportCommand;
+export type ClipboardFormatChoice = EditClipboardFormat | typeof pasteTextImportCommand;
 
 const pasteOnlySlots = [
   {
@@ -59,12 +63,6 @@ const pasteOnlySlots = [
     flags: InsertDeleteFlags.VALUE,
   },
 ] as const;
-
-/** Portable clipboard text with an optional browser-owned native transfer identity. */
-interface Transfer {
-  readonly plainText: string;
-  readonly token: string;
-}
 
 /** Owns one clipboard document for the native source workbook during the Calc session. */
 interface OwnedTransfer extends Transfer {
@@ -122,7 +120,7 @@ type PasteDialogRequest =
   | ({ readonly kind: "text" } & PasteTextRequest)
   | { readonly kind: PasteConfirmation }
   | { readonly kind: "special"; readonly initial: ScInsertContentsState }
-  | { readonly kind: "format" };
+  | { readonly kind: "format"; readonly formats?: readonly EditClipboardFormat[] };
 
 /** The warning checkbox applies independently of the Yes or No response. */
 export interface PasteConfirmationResult {
@@ -132,6 +130,7 @@ export interface PasteConfirmationResult {
 
 /** Routes native commands through real browser Clipboard actions and source document owners. */
 export class CalcClipboardWorkflow {
+  readonly edit: CalcEditClipboard;
   readonly dialogs = new SfxDialogController<
     PasteDialogRequest,
     PasteTextResult | PasteConfirmationResult | ScInsertContentsResponse | ClipboardFormatChoice
@@ -157,9 +156,12 @@ export class CalcClipboardWorkflow {
         slotId: 5710,
         label: "Cut",
         /** Checks native source selection and protection. @param workflow - Active transfer owner. @returns Slot state. */
-        getState: (workflow) => ({ enabled: workflow.CanCut() }),
+        getState: (workflow) => ({ enabled: workflow.edit.CanExecute(true) || workflow.CanCut() }),
         /** Publishes the cut clipboard and then commits the source action. @param workflow - Active transfer owner. @returns Cut completion. */
-        execute: (workflow) => workflow.Cut(),
+        execute: (workflow) =>
+          workflow.controller.inputHandler.IsInputMode()
+            ? workflow.edit.Copy(true)
+            : workflow.Cut(),
       },
       {
         commandUrl: ".uno:Copy",
@@ -168,11 +170,14 @@ export class CalcClipboardWorkflow {
         getState:
           /** Queries whether the clipboard command can copy the current cell selection. @param workflow - Active Calc clipboard workflow. @returns Copy command state. */ (
             workflow,
-          ) => ({ enabled: workflow.CanCopy() }),
+          ) => ({ enabled: workflow.edit.CanExecute(true) || workflow.CanCopy() }),
         execute:
           /** Copies the selection through the original Calc clipboard owner. @param workflow - Active Calc clipboard workflow. @returns Clipboard completion. */ (
             workflow,
-          ) => workflow.Copy(),
+          ) =>
+            workflow.controller.inputHandler.IsInputMode()
+              ? workflow.edit.Copy(false)
+              : workflow.Copy(),
       },
       {
         commandUrl: ".uno:Paste",
@@ -181,11 +186,14 @@ export class CalcClipboardWorkflow {
         getState:
           /** Queries whether the system clipboard can be read for ordinary paste. @param workflow - Active Calc clipboard workflow. @returns Paste command state. */ (
             workflow,
-          ) => ({ enabled: workflow.CanRead() }),
+          ) => ({ enabled: workflow.edit.CanRead() || workflow.CanRead() }),
         execute:
           /** Pastes the clipboard data with its normal formats. @param workflow - Active Calc clipboard workflow. @returns Clipboard completion. */ (
             workflow,
-          ) => workflow.Paste({ kind: "normal" }),
+          ) =>
+            workflow.controller.inputHandler.IsInputMode()
+              ? workflow.edit.Paste("normal")
+              : workflow.Paste({ kind: "normal" }),
       },
       {
         commandUrl: ".uno:PasteUnformatted",
@@ -195,11 +203,14 @@ export class CalcClipboardWorkflow {
         getState:
           /** Queries whether unformatted paste can read the system clipboard. @param workflow - Active Calc clipboard workflow. @returns Command state. */ (
             workflow,
-          ) => ({ enabled: workflow.CanRead() }),
+          ) => ({ enabled: workflow.edit.CanRead() || workflow.CanRead() }),
         execute:
           /** Pastes the clipboard content without formatting. @param workflow - Active Calc clipboard workflow. @returns Clipboard completion. */ (
             workflow,
-          ) => workflow.Paste({ kind: "unformatted" }),
+          ) =>
+            workflow.controller.inputHandler.IsInputMode()
+              ? workflow.edit.Paste("unformatted")
+              : workflow.Paste({ kind: "unformatted" }),
       },
       {
         commandUrl: pasteTextImportCommand,
@@ -251,11 +262,14 @@ export class CalcClipboardWorkflow {
         getState:
           /** Queries whether Paste Special can read the system clipboard. @param workflow - Active Calc clipboard workflow. @returns Paste Special state. */ (
             workflow,
-          ) => ({ enabled: workflow.CanRead() }),
+          ) => ({ enabled: workflow.edit.CanRead() || workflow.CanRead() }),
         execute:
           /** Opens the active clipboard formats and delegates the selection to Paste Special. @param workflow - Active Calc clipboard workflow. @returns Clipboard completion. */ (
             workflow,
-          ) => workflow.PasteSpecial(),
+          ) =>
+            workflow.controller.inputHandler.IsInputMode()
+              ? workflow.edit.Paste("special")
+              : workflow.PasteSpecial(),
       },
     ]),
   );
@@ -265,16 +279,35 @@ export class CalcClipboardWorkflow {
     private readonly controller: CalcViewController,
     private readonly canOpen: () => boolean,
     private readonly dispatcher: SfxDispatcher,
-  ) {}
+  ) {
+    this.edit = new CalcEditClipboard(
+      controller,
+      canOpen,
+      /** Runs the format chooser with the actual native edit transfer formats. @param formats - Available browser formats. @returns Selected original format. */
+      async (formats) => {
+        const answer = await this.dialogs.Request({ kind: "format", formats });
+        return answer.kind === "accepted" &&
+          (answer.result === plainType || answer.result === editRichFormat)
+          ? answer.result
+          : undefined;
+      },
+    );
+  }
 
   /** Returns the source slot shell. @returns Shell. */
   GetShell(): SfxShell {
     return this.shell;
   }
 
+  /** Mirrors the live browser selection into the active edit handler before a clipboard event. @param start - First UTF-16 offset. @param end - Last UTF-16 offset. @returns Nothing. */
+  SetEditClipboardSelection(start: number, end: number): void {
+    this.controller.SetInputSelection(start, end);
+  }
+
   /** Releases the transferred document and cancels any asynchronous import on close. @returns Nothing. */
   Close(): void {
     this.closed = true;
+    this.edit.Close();
     this.owned?.clip.Dispose();
     this.owned = undefined;
     const request = this.dialogs.GetSnapshot();
@@ -803,43 +836,4 @@ export class CalcClipboardWorkflow {
     if (ok) this.controller.SyncSheetView();
     return ok;
   }
-}
-
-/** Writes the native owned identity when the browser exposes its custom clipboard format. @param transfer - Rendered data and native identity. @returns Completion of the browser write. */
-async function WriteSystemTransfer(transfer: Transfer): Promise<void> {
-  const clipboard = globalThis.navigator.clipboard;
-  if (clipboard?.write && globalThis.ClipboardItem) {
-    try {
-      await clipboard.write([
-        new ClipboardItem({
-          [plainType]: new Blob([transfer.plainText], { type: plainType }),
-          [webCalcType]: new Blob([transfer.token], { type: calcType }),
-        }),
-      ]);
-      return;
-    } catch {
-      // Use the browser portable text lane if custom clipboard MIME is unavailable.
-    }
-  }
-  await copyPlainText(transfer.plainText);
-}
-
-/** Reads clipboard text and, if present, the corresponding custom transfer identity. @returns Browser transfer. */
-async function ReadSystemTransfer(): Promise<Transfer> {
-  const clipboard = globalThis.navigator.clipboard;
-  if (clipboard?.read) {
-    try {
-      for (const entry of await clipboard.read()) {
-        if (!entry.types.includes(plainType)) continue;
-        const plainText = await (await entry.getType(plainType)).text();
-        const token = entry.types.includes(webCalcType)
-          ? await (await entry.getType(webCalcType)).text()
-          : "";
-        return { plainText, token };
-      }
-    } catch {
-      // The browser can permit readText even when item access is unavailable.
-    }
-  }
-  return { plainText: await clipboard.readText(), token: "" };
 }

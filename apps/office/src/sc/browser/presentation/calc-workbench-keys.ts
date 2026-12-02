@@ -9,6 +9,10 @@ import type { SfxViewFrame } from "../../../sfx2/source/view/viewfrm";
 import type { CalcClipboardWorkflow } from "../workflows/calc-clipboard-workflow";
 import { IsCalcCursorSlot } from "../../sdi/cellsh.cursor";
 import type { CalcViewController } from "../controller/calc-view-controller";
+import { readSelection } from "./cell-input-selection";
+
+const editControls = '[aria-label^="Edit cell "], input[aria-label="Input line"]';
+const nativeClipboardKeys = new Set([".uno:Cut", ".uno:Copy", ".uno:Paste"]);
 
 /** Routes a shared accelerator after native grid, edit and modal owners have had first refusal. @param event - Workspace key. @param frame - Native dispatch frame. @param source - Browser command projection. @param modal - Whether a dialog owns keys. @returns Nothing. */
 export function HandleWorkspaceShortcut(
@@ -44,6 +48,11 @@ export function HandleWorkspaceShortcut(
   const command = shortcut === undefined ? undefined : dispatcher.FindCommandByShortcut(shortcut);
   if (!command) return;
   if (
+    nativeClipboardKeys.has(command.command.id) &&
+    (event.target as HTMLElement).closest(editControls)
+  )
+    return;
+  if (
     (command.command.id === ".uno:SelectAll" || IsCalcCursorSlot(command.slot.slotId)) &&
     (event.target as HTMLElement).closest(
       'input, textarea, [contenteditable="true"], [contenteditable="plaintext-only"]',
@@ -61,9 +70,19 @@ export function HandleCellClipboard(
   modal: boolean,
 ): void {
   const target = event.target as HTMLElement;
+  if (modal || event.defaultPrevented) return;
+  const editor = target.closest<HTMLElement>(editControls);
+  if (editor && workflow.edit.CanExecute()) {
+    const selection = readSelection(editor);
+    if (selection) workflow.SetEditClipboardSelection(...selection);
+    const handled =
+      event.type === "paste"
+        ? workflow.edit.PasteEvent(event.clipboardData)
+        : workflow.edit.CopyEvent(event.clipboardData, event.type === "cut");
+    if (handled) event.preventDefault();
+    return;
+  }
   if (
-    modal ||
-    event.defaultPrevented ||
     !target.closest('[role="grid"]') ||
     target.closest('input, textarea, [contenteditable="true"], [contenteditable="plaintext-only"]')
   )
@@ -114,7 +133,7 @@ export function useCalcCommandSource(
   );
 }
 
-const editAttributeShortcuts = new Set([
+const editSelectionShortcuts = new Set([
   ".uno:Bold",
   ".uno:Italic",
   ".uno:Underline",
@@ -123,9 +142,11 @@ const editAttributeShortcuts = new Set([
   ".uno:SuperScript",
   ".uno:SubScript",
   ".uno:ResetAttributes",
+  ".uno:PasteSpecial",
+  ".uno:PasteUnformatted",
 ]);
 
 /** Identifies shortcuts that must read the current DOM edit selection before dispatch. @param command - Resolved native command. @returns Whether the current text edit owns its target. */
-export function isCalcEditAttributeShortcut(command: string): boolean {
-  return editAttributeShortcuts.has(command);
+export function isCalcEditSelectionShortcut(command: string): boolean {
+  return editSelectionShortcuts.has(command);
 }

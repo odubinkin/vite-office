@@ -42,9 +42,10 @@
         "apps/office/src/sc/browser/presentation/calc-sheet-delete.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-show-changes.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-character-dialog.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-character-dialog.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-edit-clipboard.test.tsx"
       ],
-      "justification": "Mounts existing Calc sheet modal presenters for active Sfx dialog requests. Mounts the native Character dialog for the active Calc selection request.",
+      "justification": "Mounts existing Calc sheet modal presenters for active Sfx dialog requests. Mounts the native Character dialog for the active Calc selection request. Passes the actual selected edit transfer formats to the Calc Paste Special dialog.",
       "knownViolations": [],
       "localSymbols": [
         "CalcSheetDialogs"

@@ -4,6 +4,7 @@ import * as EE from "../../../../editeng/inc/eeitem";
 import { EPaM } from "../../../../editeng/inc/EPaM";
 import { ESelection } from "../../../../editeng/inc/ESelection";
 import type { EditTextObject } from "../../../../editeng/inc/editobj";
+import type { Section } from "../../../../editeng/inc/section";
 import { SvxEscapementItem } from "../../../../editeng/inc/escapementitem";
 import { SvxEscapement } from "../../../../editeng/inc/svxenum";
 import { text, unicode } from "../../../../i18nlangtag/source/isolang/isolang.tables";
@@ -13,6 +14,10 @@ import type { ScAddress } from "../../../inc/address";
 import { ScPatternAttr } from "../../../inc/patattr";
 import type { ScDocument } from "../../../inc/document";
 import { ScFieldEditEngine } from "../../core/tool/editutil";
+import {
+  CreateTextObject as CreateTextObjectSelection,
+  InsertTextObject,
+} from "../../../../editeng/source/editeng/impedit4.textobject";
 
 /** Retains the native input engine during a cell edit that has rich text. */
 export class ScInputEditEngine {
@@ -82,6 +87,100 @@ export class ScInputEditEngine {
     const selection = new ESelection(first);
     if (start !== end) selection.end = this.Position(end, true);
     return selection;
+  }
+
+  /** Captures the original edit selection in its own EditEngine pool. @param start - First browser offset. @param end - Last browser offset. @returns Owned text object and portable text. */
+  CreateTransferable(
+    start: number,
+    end: number,
+  ): { rich: EditTextObject | null; plainText: string } {
+    const impl = this.engine.getImpl();
+    const selected = this.Selection(start, end);
+    const doc = impl.GetEditDoc();
+    const lines: string[] = [];
+    for (let para = selected.start.nPara; para <= selected.end.nPara; para++) {
+      const node = doc.GetObject(para);
+      if (!node) continue;
+      const value = node.GetExpandedText(
+        para === selected.start.nPara ? selected.start.nIndex : 0,
+        para === selected.end.nPara ? selected.end.nIndex : node.Len(),
+      );
+      try {
+        lines.push(text(value));
+      } finally {
+        value.dispose();
+      }
+    }
+    if (start < this.prefix) return { rich: null, plainText: "'" + lines.join("\n") };
+    const rich = CreateTextObjectSelection(impl, impl.CreateNormalizedSel(selected), null);
+    const sections: Section[] = [];
+    try {
+      rich.GetAllSections(sections);
+      for (const section of sections) {
+        if (section.mnStart === section.mnEnd) continue;
+        const paragraph = rich.GetContents()[section.mnParagraph];
+        if (!paragraph) continue;
+        const defaults = paragraph.GetParaAttribs();
+        for (const item of defaults.entries()) {
+          const which = item.Which();
+          if (
+            which < EE.EE_CHAR_START ||
+            which > EE.EE_CHAR_END ||
+            section.maAttributes.some(
+              /** Checks whether a direct run overrides this paragraph item. @param direct - Selected character item. @returns Match. */
+              (direct) => direct.Which() === which,
+            )
+          )
+            continue;
+          paragraph.GetCharAttribs().push(rich.CreateAttrib(item, section.mnStart, section.mnEnd));
+        }
+      }
+      for (const paragraph of rich.GetContents())
+        paragraph.GetCharAttribs().sort(
+          /** Keeps the original EditTextObject attribute list ordered by start. @param left - Native character attribute. @param right - Native character attribute. @returns Native order. */
+          (left, right) => left.GetStart() - right.GetStart(),
+        );
+      return { rich, plainText: lines.join("\n") };
+    } catch (error) {
+      rich.dispose();
+      throw error;
+    }
+  }
+
+  /** Replaces the actual range, keeping features and formatting in the native edit document. @param start - First browser offset. @param end - Last browser offset. @param source - Browser text or isolated native text object. @returns New browser draft and inserted selection end. */
+  PasteText(
+    start: number,
+    end: number,
+    source: string | EditTextObject,
+  ): readonly [string, number] {
+    const impl = this.engine.getImpl();
+    const range = impl.CreateNormalizedSel(this.Selection(start, end));
+    if (start < this.prefix && end > start) this.prefix = 0;
+    let position;
+    if (typeof source === "string") {
+      const value = unicode(source);
+      try {
+        position = this.engine.InsertText(range, value);
+      } finally {
+        value.dispose();
+      }
+    } else {
+      const insertion = range.HasRange() ? this.engine.DeleteSelection(range) : range.Min();
+      position = InsertTextObject(impl, source, insertion).Max();
+    }
+    const doc = impl.GetEditDoc();
+    const paragraph = doc.GetPos(position.GetNode());
+    let caret = this.prefix;
+    for (let para = 0; para < paragraph; para++)
+      caret += (doc.GetObject(para)?.GetExpandedLen() ?? 0) + 1;
+    const prefix = position.GetNode()?.GetExpandedText(0, position.GetIndex());
+    const value = this.engine.GetText();
+    try {
+      return [(this.prefix ? "'" : "") + text(value), caret + (prefix?.getLength() ?? 0)];
+    } finally {
+      value.dispose();
+      prefix?.dispose();
+    }
   }
 
   /** Updates the covered text through EditEngine, so untouched runs and fields retain their original items. @param previous - Prior DOM text. @param value - New DOM text. @param caret - Post-edit UTF-16 insertion endpoint. @returns Nothing. */

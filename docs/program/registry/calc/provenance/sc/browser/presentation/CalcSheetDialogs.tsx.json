@@ -21,7 +21,8 @@
       "Presents the native sheet deletion confirmation in the existing worksheet modal owner.",
       "Presents native new-sheet settings and the append string request under the existing worksheet modal owner.",
       "Hosts the original modeless filter dialog within the active Calc worksheet reference request owner.",
-      "Mounts the native Character dialog for the active Calc selection request."
+      "Mounts the native Character dialog for the active Calc selection request.",
+      "Passes the actual selected edit transfer formats to the Calc Paste Special dialog."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -96,6 +97,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-character-dialog.test.tsx",
           "marker": "opens Character from the cell-edit popup"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-edit-clipboard.test.tsx",
+          "marker": "copies and pastes the native formatted substring"
         }
       ]
     }

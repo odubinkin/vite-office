@@ -27,12 +27,14 @@
         "apps/office/src/sc/source/filter/oox/excelfilter.enhanced-protection.test.ts",
         "apps/office/src/sc/browser/presentation/calc-validation-input.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-escapement.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-edit-emphasis.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-edit-emphasis.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-edit-clipboard.test.tsx"
       ],
-      "justification": "Task77 adds normal unmerged local-reference mouse input using actual ScInputHandler selected UTF16 text,ScModule ordered dispatch,ScViewData reference start/end and ScTabView block/function-set owners. Browser formula pointing precedes Commit and preserves the edit origin;ordinary cell dragging retains the active anchor while headers move their native cursor endpoint. Shift extends;Ctrl adds/subtracts native ScMarkData/ScMultiSel selections. This is bounded source-backed foundation work,not full Calc parity. Merged cells,fill/transfer/move,protected/alternate/split views,reference dialogs,external/3D/matrix calculation,EditEngine and complete VCL painting remain unported. React binds the sole controller draft and DOM caret,uses shared Writer/VCL pointer capture and styling,and paints reference rectangles separately from ordinary native marks. Browser viewport/physical scroll mapping and repeat capture are platform adaptations;desktop scroll acceleration and complete range-finder parsing remain unported. Rechecks editability before preparing or committing changes to the selected sheets.",
+      "justification": "Task77 adds normal unmerged local-reference mouse input using actual ScInputHandler selected UTF16 text,ScModule ordered dispatch,ScViewData reference start/end and ScTabView block/function-set owners. Browser formula pointing precedes Commit and preserves the edit origin;ordinary cell dragging retains the active anchor while headers move their native cursor endpoint. Shift extends;Ctrl adds/subtracts native ScMarkData/ScMultiSel selections. This is bounded source-backed foundation work,not full Calc parity. Merged cells,fill/transfer/move,protected/alternate/split views,reference dialogs,external/3D/matrix calculation,EditEngine and complete VCL painting remain unported. React binds the sole controller draft and DOM caret,uses shared Writer/VCL pointer capture and styling,and paints reference rectangles separately from ordinary native marks. Browser viewport/physical scroll mapping and repeat capture are platform adaptations;desktop scroll acceleration and complete range-finder parsing remain unported. Rechecks editability before preparing or committing changes to the selected sheets. Publishes one native edit selection replacement without reconstructing the native text object from the DOM.",
       "knownViolations": [],
       "localSymbols": [
-        "Commit"
+        "Commit",
+        "SetEditedInput"
       ],
       "sourceResponsibility": "browser-owned",
       "upstreamFile": null,

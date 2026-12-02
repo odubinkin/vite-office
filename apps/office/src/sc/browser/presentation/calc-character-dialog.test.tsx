@@ -48,7 +48,7 @@ it("opens Character from the cell-edit popup and applies font, effects and Posit
     setCellInputSelection(editor, [1, 4]);
     fireEvent.contextMenu(editor);
     const menu = screen.getByRole("menu", { name: "Calc cell edit context menu" });
-    expect(within(menu).getByRole("menuitem", { name: "Cut" })).toBeDisabled();
+    expect(within(menu).getByRole("menuitem", { name: "Cut" })).toBeEnabled();
     fireEvent.click(within(menu).getByRole("menuitem", { name: /^Character/ }));
     expect(frame.GetDispatcher().QueryDispatch(".uno:FontDialog")?.slot.slotId).toBe(SID_CHAR_DLG);
     expect(

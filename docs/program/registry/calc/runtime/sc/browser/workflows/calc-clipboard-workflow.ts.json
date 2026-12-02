@@ -22,9 +22,10 @@
         "apps/office/src/sc/browser/workflows/calc-clipboard-workflow.ts#CalcClipboardWorkflow",
         "apps/office/src/sc/browser/presentation/calc-cell-clipboard.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-cut.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-paste-options.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-paste-options.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-edit-clipboard.test.tsx"
       ],
-      "justification": "Routes real browser clipboard and menu events to source slots, native clipboard documents and paste confirmations. Paste Only uses the original Text, Number and Formula slots and requires a current in-workbook clipboard identity.",
+      "justification": "Routes real browser clipboard and menu events to source slots, native clipboard documents and paste confirmations. Paste Only uses the original Text, Number and Formula slots and requires a current in-workbook clipboard identity. Dispatches Cut, Copy, Paste and Paste Special to the active edit or worksheet command owner.",
       "knownViolations": [],
       "localSymbols": [
         "CalcClipboardWorkflow",

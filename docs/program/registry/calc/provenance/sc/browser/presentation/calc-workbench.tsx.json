@@ -57,7 +57,8 @@
       "Invokes the aggregate through the existing worksheet and input-line focus transition.",
       "Supplies the Name Box with the active command frame, native controller, and its document focus client.",
       "Publishes live application display options to the worksheet renderer.",
-      "Shares modal ownership with Character and restores focus to the actual active document editor after the modal closes."
+      "Shares modal ownership with Character and restores focus to the actual active document editor after the modal closes.",
+      "Routes edit selection clipboard shortcuts through the active cell input and native frame."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -208,6 +209,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-character-dialog.test.tsx",
           "marker": "opens Character from the cell-edit popup"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-edit-clipboard.test.tsx",
+          "marker": "copies and pastes the native formatted substring"
         }
       ]
     }

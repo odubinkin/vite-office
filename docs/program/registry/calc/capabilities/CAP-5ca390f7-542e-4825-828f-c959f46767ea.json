@@ -102,7 +102,7 @@
         },
         {
           "path": "apps/office/src/sc/browser/presentation/calc-workbench-keys.ts",
-          "marker": "isCalcEditAttributeShortcut"
+          "marker": "isCalcEditSelectionShortcut"
         },
         {
           "path": "apps/office/src/sc/browser/presentation/calc-workbench.tsx",

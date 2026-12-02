@@ -180,6 +180,15 @@ export function ChangeInput(
   selection: readonly [number, number] = [value.length, value.length],
 ): void {
   this.inputHandler.GetEditEngine()?.ReplaceText(this.inputText, value, selection[1]);
+  SetEditedInput.call(this, value, selection);
+}
+
+/** Publishes a draft already updated by the native engine. @param this - Controller. @param value - Expanded text. @param selection - Browser UTF-16 selection. @returns Nothing. */
+export function SetEditedInput(
+  this: CalcViewController,
+  value: string,
+  selection: readonly [number, number],
+): void {
   this.inputText = value;
   this.inputSelection = selection;
   this.inputHandler.SetModified();

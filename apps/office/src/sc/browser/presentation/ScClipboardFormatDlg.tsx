@@ -5,15 +5,17 @@ import {
   pasteTextImportCommand,
   type ClipboardFormatChoice,
 } from "../workflows/calc-clipboard-workflow";
+import { editRichFormat, type EditClipboardFormat } from "../workflows/calc-edit-clipboard";
 
 /** Selection and cancellation callbacks for the browser's represented clipboard format. */
 interface Props {
   readonly onAccept: (choice: ClipboardFormatChoice) => void;
   readonly onCancel: () => void;
+  readonly formats?: readonly EditClipboardFormat[] | undefined;
 }
 
 /** Shows the available portable clipboard format before opening text import. @param props - Native dialog response. @returns Clipboard format dialog. */
-export function ScClipboardFormatDlg({ onAccept, onCancel }: Props): React.JSX.Element {
+export function ScClipboardFormatDlg({ onAccept, onCancel, formats }: Props): React.JSX.Element {
   const title = "Paste Special";
   const [choice, setChoice] = useState<ClipboardFormatChoice>("text/plain");
   return (
@@ -51,12 +53,7 @@ export function ScClipboardFormatDlg({ onAccept, onCancel }: Props): React.JSX.E
           onChange={
             /** Updates the choice. @param event - Control change event. @returns Nothing. */ (
               event,
-            ) =>
-              setChoice(
-                event.currentTarget.value === pasteTextImportCommand
-                  ? pasteTextImportCommand
-                  : "text/plain",
-              )
+            ) => setChoice(event.currentTarget.value as ClipboardFormatChoice)
           }
           onDoubleClick={
             /** Accepts the clipboard format on a double click. @returns Nothing. */ () =>
@@ -65,8 +62,13 @@ export function ScClipboardFormatDlg({ onAccept, onCancel }: Props): React.JSX.E
           autoFocus
           className="block w-full rounded border border-slate-300"
         >
-          <option value="text/plain">Unformatted text</option>
-          <option value={pasteTextImportCommand}>Use text import dialog</option>
+          {(!formats || formats.includes("text/plain")) && (
+            <option value="text/plain">Unformatted text</option>
+          )}
+          {formats?.includes(editRichFormat) && (
+            <option value={editRichFormat}>Formatted Text</option>
+          )}
+          {!formats && <option value={pasteTextImportCommand}>Use text import dialog</option>}
         </select>
       </label>
       <div className="office-dialog-actions">
