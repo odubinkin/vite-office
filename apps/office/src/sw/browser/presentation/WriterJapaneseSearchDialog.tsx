@@ -1,8 +1,8 @@
 /** @fileoverview Writer Sounds dialog for the pinned cui/ui/optjsearchpage.ui options. */
-import { useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { useState, type RefObject } from "react";
 import { useBrowserLocalization } from "../../../framework/browser/localization/browser-localization-context";
 import { TransliterationFlags as Flags } from "../../../i18nutil/inc/transliteration";
-import { WriterDialogHeader } from "./WriterDialogHeader";
+import { WriterSearchModal } from "./WriterSearchModal";
 
 const equivalences = [
   [Flags.IGNORE_CASE, "uppercase/lowercase"],
@@ -37,25 +37,8 @@ export function WriterJapaneseSearchDialog(
   }>,
 ): React.JSX.Element {
   const [flags, setFlags] = useState(props.initialFlags);
-  const root = useRef<HTMLFormElement>(null);
   const localization = useBrowserLocalization();
   const title = localization.GetText("writer.search.japanese.title", "Japanese Search Options");
-  const restoreFocus = props.restoreFocus;
-
-  useLayoutEffect(
-    /** Focuses the modal on entry and returns to its invoker on exit. @returns Modal cleanup. */ () => {
-      const invoker = restoreFocus.current;
-      root.current?.focus();
-      return /** Returns focus to the parent search control. @returns Nothing. */ () => {
-        // The parent's inert attribute is removed when this commit finishes.
-        queueMicrotask(
-          /** Focuses the re-enabled parent. @returns Nothing. */ () => invoker?.focus(),
-        );
-      };
-    },
-    [restoreFocus],
-  );
-
   /** Cancels the draft without applying any flags. @returns Nothing. */
   function cancel(): void {
     props.onClose();
@@ -93,53 +76,31 @@ export function WriterJapaneseSearchDialog(
   }
 
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-slate-950/40 p-4">
-      <form
-        ref={root}
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
-        tabIndex={-1}
-        className="grid max-h-[90dvh] w-full max-w-2xl gap-3 overflow-auto rounded-lg border border-slate-300 bg-white p-4 shadow-xl"
-        onSubmit={
-          /** Accepts the complete source flag set. @param event - Form submission. @returns Nothing. */ (
-            event,
-          ) => {
-            event.preventDefault();
-            props.onClose(flags);
-          }
-        }
-        onKeyDown={
-          /** Closes only this modal on Escape. @param event - Browser key. @returns Nothing. */ (
-            event,
-          ) => {
-            if (event.key === "Escape") {
-              event.preventDefault();
-              event.stopPropagation();
-              cancel();
-            }
-          }
-        }
-      >
-        <WriterDialogHeader title={title} onClose={cancel} />
-        {group(
-          localization.GetText("writer.search.japanese.equal", "Treat as Equal"),
-          equivalences,
-        )}
-        {group(localization.GetText("writer.search.japanese.ignore", "Ignore"), ignored)}
-        <div className="flex justify-end gap-2">
-          <button
-            type="button"
-            className="rounded border border-slate-300 px-3 py-1"
-            onClick={cancel}
-          >
-            {localization.GetText("writer.search.japanese.cancel", "Cancel")}
-          </button>
-          <button type="submit" className="rounded bg-indigo-700 px-3 py-1 text-white">
-            {localization.GetText("writer.search.japanese.ok", "OK")}
-          </button>
-        </div>
-      </form>
-    </div>
+    <WriterSearchModal
+      title={title}
+      width="max-w-2xl"
+      initialFocus='input[type="checkbox"]'
+      restoreFocus={props.restoreFocus}
+      onCancel={cancel}
+      onAccept={
+        /** The native single-tab dialog returns no accepted flags when the page is unchanged. @returns Nothing. */ () =>
+          props.onClose(flags === props.initialFlags ? undefined : flags)
+      }
+    >
+      {group(localization.GetText("writer.search.japanese.equal", "Treat as Equal"), equivalences)}
+      {group(localization.GetText("writer.search.japanese.ignore", "Ignore"), ignored)}
+      <div className="flex justify-end gap-2">
+        <button
+          type="button"
+          className="rounded border border-slate-300 px-3 py-1"
+          onClick={cancel}
+        >
+          {localization.GetText("writer.search.japanese.cancel", "Cancel")}
+        </button>
+        <button type="submit" className="rounded bg-indigo-700 px-3 py-1 text-white">
+          {localization.GetText("writer.search.japanese.ok", "OK")}
+        </button>
+      </div>
+    </WriterSearchModal>
   );
 }

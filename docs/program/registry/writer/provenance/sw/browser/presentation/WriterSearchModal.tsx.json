@@ -8,9 +8,9 @@
       "WriterSearchModal"
     ],
     "status": "local-only",
-    "rationale": "Hosts Writer Search Format and Attributes as platform modal dialogs and restores the active search or replacement field after dismissal.",
+    "rationale": "Hosts Writer Search Format, Attributes, Similarity and Japanese Search Options as platform modal dialogs and restores the parent search control after dismissal.",
     "responsibilities": [
-      "Hosts Writer Search Format and Attributes as platform modal dialogs and restores the active search or replacement field after dismissal."
+      "Hosts Writer Search Format, Attributes, Similarity and Japanese Search Options as platform modal dialogs and restores the parent search control after dismissal."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

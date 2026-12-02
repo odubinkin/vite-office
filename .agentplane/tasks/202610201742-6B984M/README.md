@@ -4,7 +4,7 @@ title: "Implement Writer search and replace core and browser UI"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 132
+revision: 133
 origin:
   system: "manual"
 depends_on:
@@ -596,6 +596,9 @@ comments:
   -
     author: "CODER"
     body: "Verified checkpoint: Writer Search Format and Attributes use the browser modal top layer and return focus to the active Find or Replace field. The format notebook uses the shared VCL TabControl keys, wraps between pages, and connects each tab with its mounted panel. WRITER-816 records the pinned output range restriction for grid and text-direction criteria. The existing tdf119462 equivalent still checks that a Bold choice alone produces only the bold criterion. 39 tests in six focused Writer suites passed. Chromium verified the real modal, initial focus, wrap from Font to Highlighting, and return to Find on Escape. Office build, Writer resources, dependency boundaries, source layout and provenance, Writer registry, JSDoc and size checks passed. Scoped formatting/lint, AgentPlane doctor and routing checks passed. This is a Search UI checkpoint; whole-task verification remains pending."
+  -
+    author: "CODER"
+    body: "Verified checkpoint: Similarity Search and Japanese Search Options use the shared platform-modal surface and restore the invoking search button. Similarity acceptance immediately saves the three limits and relaxed flag through SearchProperties. Sounds keeps changed transliteration flags on the modeless dialog until the existing save points, and accepting an unchanged page returns no accepted draft, following the pinned SvxJSearchOptionsPage::FillItemSet and single-tab dialog result. The reopened-limits assertion from findSimilarity.py is represented and existing Writer search and replacement tests remain green. 24 focused tests in three suites, the Office build, Writer resource and registry checks, dependency/source/provenance gates, JSDoc, size, scoped lint and formatting, and AgentPlane routing passed. Chromium showed initial focus on the first spin field or checkbox and return to Similarities or Sounds after OK or Escape. This is a Search UI checkpoint; whole-task verification remains pending."
 events:
   -
     type: "status"
@@ -1394,8 +1397,13 @@ events:
     at: "2026-12-02T12:23:15.977Z"
     author: "CODER"
     body: "Verified checkpoint: Writer Search Format and Attributes use the browser modal top layer and return focus to the active Find or Replace field. The format notebook uses the shared VCL TabControl keys, wraps between pages, and connects each tab with its mounted panel. WRITER-816 records the pinned output range restriction for grid and text-direction criteria. The existing tdf119462 equivalent still checks that a Bold choice alone produces only the bold criterion. 39 tests in six focused Writer suites passed. Chromium verified the real modal, initial focus, wrap from Font to Highlighting, and return to Find on Escape. Office build, Writer resources, dependency boundaries, source layout and provenance, Writer registry, JSDoc and size checks passed. Scoped formatting/lint, AgentPlane doctor and routing checks passed. This is a Search UI checkpoint; whole-task verification remains pending."
+  -
+    type: "comment"
+    at: "2026-12-02T12:28:31.297Z"
+    author: "CODER"
+    body: "Verified checkpoint: Similarity Search and Japanese Search Options use the shared platform-modal surface and restore the invoking search button. Similarity acceptance immediately saves the three limits and relaxed flag through SearchProperties. Sounds keeps changed transliteration flags on the modeless dialog until the existing save points, and accepting an unchanged page returns no accepted draft, following the pinned SvxJSearchOptionsPage::FillItemSet and single-tab dialog result. The reopened-limits assertion from findSimilarity.py is represented and existing Writer search and replacement tests remain green. 24 focused tests in three suites, the Office build, Writer resource and registry checks, dependency/source/provenance gates, JSDoc, size, scoped lint and formatting, and AgentPlane routing passed. Chromium showed initial focus on the first spin field or checkbox and return to Similarities or Sounds after OK or Escape. This is a Search UI checkpoint; whole-task verification remains pending."
 doc_version: 3
-doc_updated_at: "2026-12-02T12:23:15.977Z"
+doc_updated_at: "2026-12-02T12:28:31.297Z"
 doc_updated_by: "CODER"
 description: "Implement the approved coherent Writer search-and-replace feature from pinned LibreOffice sources: real shared search engine and options, native paragraph/cursor traversal and replacement/history contracts, view-owned search state and dispatch, Find toolbar and Find and Replace dialog with generated upstream command placement and shortcuts. Preserve source semantics and explicit unsupported boundaries; never substitute DOM text search or browser RegExp for ICU contracts. Work only on writer in vite-office-writer; local upstream reading approved, no network or merges. Keep active until approved scope is verified."
 sections:

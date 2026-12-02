@@ -1,4 +1,4 @@
-/** @fileoverview Native modal surface for Writer's Search Format and Attributes dialogs. */
+/** @fileoverview Native modal surface for Writer's modeless-search subdialogs. */
 import {
   useLayoutEffect,
   useRef,
@@ -14,7 +14,7 @@ export function WriterSearchModal(
     title: string;
     width: string;
     initialFocus: string;
-    restoreFocus: RefObject<HTMLInputElement | null>;
+    restoreFocus: RefObject<HTMLElement | null>;
     onCancel: () => void;
     onAccept: () => void;
     onKeyDownCapture?: KeyboardEventHandler<HTMLFormElement>;
@@ -34,8 +34,9 @@ export function WriterSearchModal(
       }
       return /** Defers focus until the parent's inert state is cleared. @returns Nothing. */ () =>
         queueMicrotask(
-          /** Focuses the active field on the modeless parent. @returns Nothing. */ () =>
-            invoker?.focus(),
+          /** Focuses the active control on the modeless parent after unmount. @returns Nothing. */ () => {
+            if (!element?.isConnected) invoker?.focus();
+          },
         );
     },
     [initialFocus, restoreFocus],

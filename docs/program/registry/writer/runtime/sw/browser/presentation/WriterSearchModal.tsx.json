@@ -19,7 +19,7 @@
         "apps/office/src/sw/browser/presentation/WriterSearchModal.tsx#WriterSearchModal",
         "apps/office/src/sw/browser/presentation/WriterSearchModal.test.tsx"
       ],
-      "justification": "Hosts Writer Search Format and Attributes as platform modal dialogs and restores the active search or replacement field after dismissal.",
+      "justification": "Hosts Writer Search Format, Attributes, Similarity and Japanese Search Options as platform modal dialogs and restores the parent search control after dismissal.",
       "knownViolations": [],
       "localSymbols": [
         "WriterSearchModal"

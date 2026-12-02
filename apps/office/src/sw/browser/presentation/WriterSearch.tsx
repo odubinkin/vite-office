@@ -968,11 +968,15 @@ export function WriterSearch({
               if (flags !== undefined) {
                 const ordinary =
                   TransliterationFlags.IGNORE_CASE | TransliterationFlags.IGNORE_WIDTH;
-                update({
-                  japaneseFlags: flags & ~ordinary,
-                  matchCase: (flags & TransliterationFlags.IGNORE_CASE) === 0,
-                  matchCharacterWidth: (flags & TransliterationFlags.IGNORE_WIDTH) === 0,
-                });
+                // The Sounds handler applies flags to the dialog. Search dispatch or Close saves them.
+                update(
+                  {
+                    japaneseFlags: flags & ~ordinary,
+                    matchCase: (flags & TransliterationFlags.IGNORE_CASE) === 0,
+                    matchCharacterWidth: (flags & TransliterationFlags.IGNORE_WIDTH) === 0,
+                  },
+                  false,
+                );
               }
               setJapaneseOptionsOpen(false);
             }
