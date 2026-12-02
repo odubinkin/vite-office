@@ -1,0 +1,147 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-c627495a-2eb1-4af2-996e-984c72937989",
+    "capabilityId": "CAP-c627495a-2eb1-4af2-996e-984c72937989",
+    "suite": "calc",
+    "subsystem": "position-box",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "The Calc position box lists and navigates live worksheet names",
+    "assertions": [
+      "The editable position box shows the existing Manage Names command followed by sorted valid global and sheet-local names.",
+      "Directly picking a name follows the native scope and cursor-relative lookup path with the current workbook and marks.",
+      "Typed database areas, references, rows, sheets and name definition use the native classification order and original status tips."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "The browser uses the shared popup as the position entry drop-down and the shared dispatcher and dialog hooks for Manage Names."
+    },
+    "gaps": [
+      "The separate native recent-functions list and function insertion mode require the application function history and catalogue owners."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/inputwin.cxx",
+          "marker": "ScPosWnd::FillRangeNames"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/inputwin.cxx",
+          "marker": "ScPosWnd::DoEnter"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/rangeutl.cxx",
+          "marker": "ScRangeUtil::MakeRangeFromName"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/namedlg/namedlg.cxx",
+          "marker": "ScNameDlg::SetActive"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/range_name/tdf145077.py",
+          "marker": "test_tdf145077"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/range_name/create_range_name.py",
+          "marker": "test_create_range_name_from_ui"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/posbox.ui",
+          "marker": "pos_window"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScPosWnd.tsx",
+          "marker": "ScPosWnd"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScInputWindow.tsx",
+          "marker": "ScInputWindow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbench.tsx",
+          "marker": "CalcWorkbench"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/namedlg/ScNameDialogs.tsx",
+          "marker": "ScNameManagerDlg"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-name-box.ts",
+          "marker": "GoToAddress"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/app/inputwin.poswnd.ts",
+          "marker": "GetNameInputType"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/rangeutl.ts",
+          "marker": "ScRangeUtil"
+        },
+        {
+          "path": "apps/office/src/sc/inc/rangeutl.ts",
+          "marker": "ScRangeUtil"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-name-box.test.tsx",
+          "marker": "ports tdf145077 by picking absolute, relative, and mixed names from the native fixture"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-name-box.test.tsx",
+          "marker": "lists reference-only choices in native order and preserves global, local, and database precedence"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-name-box.test.tsx",
+          "marker": "opens the existing Manage Names dialog and cancels its additions through the picker"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-name-box.test.tsx",
+          "marker": "uses keyboard access, native position hints, and two-stage Escape"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/rangeutl.test.ts",
+          "marker": "reduces a multi-sheet named area to its first sheet as in native MakeRangeFromName"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-named-ranges.test.tsx",
+          "marker": "ports tdf87474 with manager rename"
+        }
+      ],
+      "docs": [
+        {
+          "path": "docs/program/calc-ui-readiness.md",
+          "marker": "Formula bar Name Box"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-951:"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-952:"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-state",
+    "atomicOperation": "calc-position-box-range-picker",
+    "scopeLimitations": [
+      "The Name Box range-selection mode, active worksheet, and existing name management dialog."
+    ]
+  }
+}

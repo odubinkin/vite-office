@@ -7,7 +7,9 @@
     "status": "mapped",
     "upstreamPath": "sc/inc/rangeutl.hxx",
     "upstreamSymbols": [
-      "ScRangeStringConverter"
+      "ScRangeStringConverter",
+      "class SAL_DLLPUBLIC_RTTI ScRangeUtil",
+      "enum RutlNameScope"
     ],
     "evidence": {
       "local": [
@@ -18,12 +20,32 @@
         {
           "path": "apps/office/src/sc/source/core/tool/rangeutl.test.ts",
           "marker": "@fileoverview"
+        },
+        {
+          "path": "apps/office/src/sc/inc/rangeutl.ts",
+          "marker": "ScRangeUtil"
+        },
+        {
+          "path": "apps/office/src/sc/inc/rangeutl.ts",
+          "marker": "RutlNameScope"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-name-box.test.tsx",
+          "marker": "lists reference-only choices in native order and preserves global, local, and database precedence"
         }
       ],
       "upstream": [
         {
           "path": "vendor/libreoffice-reference/sc/inc/rangeutl.hxx",
           "marker": "ScRangeStringConverter"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/rangeutl.hxx",
+          "marker": "class SAL_DLLPUBLIC_RTTI ScRangeUtil"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/rangeutl.hxx",
+          "marker": "enum RutlNameScope"
         }
       ]
     },
@@ -31,10 +53,13 @@
       "Full name/API/formatting/converter/workbook/filter/UI and compiled-native parity remain unverified."
     ],
     "preservedResponsibilities": [
-      "J0Z0KF restores original ScRangeStringConverter quote searches, token/offset iteration, original GetTokenCount swapped arguments, address/range conversion and append-only range-list conversion. Actual SAL Unicode outputs, ScAddress/ScRange/ScRangeList, ScDocument grammar and FormulaGrammar extraction are reused. Partial endpoint mutation, end-offset length then -1, leading-dot removal, range-before-two-address fallback, requested-before-document grammar, short-circuit parsing and retaining valid list tokens after failures are preserved. UTF16 string views and number tuples bind native view/scalar references. Native sheet/external/R1C1 parsers remain incomplete in existing address owners and can throw; no dummy parser, catch-all repair, fallback grammar provider or whole-format claim is introduced. Independent compiled-native differential, full AddressConverter/WorkbookHelper/filter/model/UI acceptance and remaining converter/name/API/formatting members remain pending."
+      "J0Z0KF restores original ScRangeStringConverter quote searches, token/offset iteration, original GetTokenCount swapped arguments, address/range conversion and append-only range-list conversion. Actual SAL Unicode outputs, ScAddress/ScRange/ScRangeList, ScDocument grammar and FormulaGrammar extraction are reused. Partial endpoint mutation, end-offset length then -1, leading-dot removal, range-before-two-address fallback, requested-before-document grammar, short-circuit parsing and retaining valid list tokens after failures are preserved. UTF16 string views and number tuples bind native view/scalar references. Native sheet/external/R1C1 parsers remain incomplete in existing address owners and can throw; no dummy parser, catch-all repair, fallback grammar provider or whole-format claim is introduced. Independent compiled-native differential, full AddressConverter/WorkbookHelper/filter/model/UI acceptance and remaining converter/name/API/formatting members remain pending.",
+      "Exports native scope and named-area utility contracts through the Calc header boundary."
     ],
     "localSymbols": [
-      "ScRangeStringConverter"
+      "ScRangeStringConverter",
+      "ScRangeUtil",
+      "RutlNameScope"
     ]
   }
 }

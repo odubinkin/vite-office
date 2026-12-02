@@ -1,5 +1,18 @@
 # Calc UI and ODS implementation critical path
 
+## Formula bar Name Box
+
+The editable ScPosWnd range picker lists Manage Names first and shows sorted
+global and sheet-local names from the live workbook. The Navigator and position
+box share valid-reference filtering and the original scope captions. Selection
+uses the normal worksheet navigation path, including relative formulas resolved
+from the current cursor and local names selected on another sheet. Typing can
+also select database ranges, rows, sheets or an explicit address, or define a
+new name from a simple selection. The position text reflects selection bounds
+and the workbook's address convention. The source help tips and focus transfer
+to Manage Names are represented. The original formula-mode recent-functions list
+requires the separate native application function history and catalogue owners.
+
 ## Formula bar AutoSum menu
 
 The split Sum control uses the eleven native autosum.ui entries in source order.

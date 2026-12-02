@@ -1,5 +1,5 @@
 /** @fileoverview Browser views for native name management and name insertion. */
-import { useImperativeHandle, useRef, useState, type Ref } from "react";
+import { useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from "react";
 import { DialogHeader } from "../../../../framework/browser/presentation/DialogHeader";
 import { ScRange, type ScAddress } from "../../../inc/address";
 import { FormatNameReference } from "../../../source/ui/namedlg/namedefdlg";
@@ -126,7 +126,16 @@ export function ScNameManagerDlg({
   >(initial);
   const [error, setError] = useState("");
   const [collapsed, setCollapsed] = useState(false);
+  const panel = useRef<HTMLFormElement>(null);
   const rangeEdit = useRef<HTMLInputElement>(null);
+  useLayoutEffect(
+    /** Activates the original assignment field when the name manager is shown. @returns Nothing. */ () => {
+      const entry = rangeEdit.current;
+      if (entry && !entry.disabled) entry.focus();
+      else panel.current?.focus();
+    },
+    [],
+  );
   const rangeActive = useRef(false);
   const anchor = useRef<{ point: ScAddress; kind: Parameters<ScPrintReferenceInput["Start"]>[1] }>(
     undefined,
@@ -213,6 +222,8 @@ export function ScNameManagerDlg({
   return (
     <form
       role="dialog"
+      ref={panel}
+      tabIndex={-1}
       aria-label="Manage Names"
       className={dialogClass}
       onSubmit={

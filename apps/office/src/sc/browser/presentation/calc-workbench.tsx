@@ -32,6 +32,7 @@ import { ScGridWindow } from "./ScGridWindow";
 import { CALC_SPLIT_HANDLE_SIZE, calcGridInsets, calcGridScrollX } from "./calc-grid-axis";
 import type { ScSplitPos } from "../../source/ui/inc/viewdata";
 import { ScInputWindow, type CalcInputAction } from "./ScInputWindow";
+import { ScPosWnd } from "./ScPosWnd";
 import { ScTabControl } from "./ScTabControl";
 import type { SfxViewFrame } from "../../../sfx2/source/view/viewfrm";
 import { CommandToolbarItems } from "../../../framework/browser/presentation/CommandToolbar";
@@ -595,7 +596,7 @@ export function CalcWorkbench({
           />
           <ScInputWindow
             commandSource={source}
-            addressText={controller.addressText}
+            positionBox={<ScPosWnd {...{ controller, commandSource: source, focusGrid }} />}
             inputText={controller.Input()}
             preview={
               inputMode === ScInputMode.SC_INPUT_TOP
@@ -609,25 +610,6 @@ export function CalcWorkbench({
                   ? [...(controller.CanAutoSum() ? ["sum" as const] : []), "equals"]
                   : ["cancel", "accept"],
               )
-            }
-            onAddressChange={
-              /** Updates transient position text. @param value - Draft. @returns Nothing. */ (
-                value,
-              ) => controller.ChangeAddress(value)
-            }
-            onAddressKeyDown={
-              /** Accepts/cancels the name box through actual A1 parsing. @param event - Key. @returns Nothing. */ (
-                event,
-              ) => {
-                if (event.key === "Enter") {
-                  event.preventDefault();
-                  if (controller.GoToAddress()) focusGrid();
-                }
-                if (event.key === "Escape") {
-                  controller.ChangeAddress(controller.Address());
-                  focusGrid();
-                }
-              }
             }
             onInput={
               /** Changes the input owner's sole draft. @param value - Draft. @param selection - Actual DOM UTF16 selection. @returns Nothing. */ (

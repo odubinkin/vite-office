@@ -1,0 +1,29 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/presentation/ScPosWnd.tsx",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScPosWnd.tsx",
+          "marker": "ScPosWnd"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-name-box.test.tsx",
+          "marker": "ports tdf145077 by picking absolute, relative, and mixed names from the native fixture"
+        }
+      ]
+    },
+    "status": "local-only",
+    "rationale": "Projects the original editable position combo, range choices and help into the browser with shared popup navigation and retained document-focus routing.",
+    "responsibilities": [
+      "Projects the original editable position combo, range choices and help into the browser with shared popup navigation and retained document-focus routing."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Projects the original editable position combo, range choices and help into the browser with shared popup navigation and retained document-focus routing."
+    }
+  }
+}

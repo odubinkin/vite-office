@@ -213,22 +213,17 @@ it("paints a merged range from its source cell even when its origin is hidden or
 it("keeps formula-line state controlled and shows connected actions in each mode", /** Covers input events, available actions and absence of placeholders. @returns Nothing. */ () => {
   const actions = new Set<CalcInputAction>(["sum", "equals", "cancel", "accept"]);
   const props: ScInputWindowProps = {
-    addressText: "A1",
+    positionBox: <input aria-label="Name Box" defaultValue="A1" />,
     inputText: "=1+2",
     editing: false,
     enabledActions: actions,
-    onAddressChange: vi.fn(),
-    onAddressKeyDown: vi.fn(),
     onInput: vi.fn(),
     onInputFocus: vi.fn(),
     onInputKeyDown: vi.fn(),
     onAction: vi.fn(),
   };
   const { rerender } = render(<ScInputWindow {...props} />);
-  fireEvent.change(screen.getByRole("textbox", { name: "Name Box" }), { target: { value: "B2" } });
-  expect(props.onAddressChange).toHaveBeenCalledWith("B2");
-  fireEvent.keyDown(screen.getByRole("textbox", { name: "Name Box" }), { key: "Enter" });
-  expect(props.onAddressKeyDown).toHaveBeenCalledOnce();
+  expect(screen.getByRole("textbox", { name: "Name Box" })).toHaveValue("A1");
   const line = screen.getByRole("textbox", { name: "Input line" });
   fireEvent.focus(line);
   expect(props.onInputFocus).toHaveBeenCalledOnce();

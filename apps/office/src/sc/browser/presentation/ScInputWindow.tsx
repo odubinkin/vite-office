@@ -14,13 +14,11 @@ export type CalcInputAction = "sum" | "equals" | "cancel" | "accept";
 /** Controller-owned input and command state. */
 export interface ScInputWindowProps {
   readonly commandSource?: BrowserCommandSource;
-  readonly addressText: string;
+  readonly positionBox: React.ReactNode;
   readonly inputText: string;
   readonly preview?: string | undefined;
   readonly editing: boolean;
   readonly enabledActions: ReadonlySet<CalcInputAction>;
-  readonly onAddressChange: (value: string) => void;
-  readonly onAddressKeyDown: (event: KeyboardEvent<HTMLInputElement>) => void;
   readonly onInput: (value: string, selection: readonly [number, number]) => void;
   readonly onInputCommand?: (event: SyntheticEvent<HTMLInputElement>) => void;
   readonly onInputSelection?: (start: number, end: number, text: string) => void;
@@ -45,17 +43,7 @@ export function ScInputWindow(props: ScInputWindowProps): React.JSX.Element {
       aria-label="Formula bar"
       className="relative flex min-h-9 shrink-0 items-center gap-1 border-b border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-700"
     >
-      <input
-        aria-label="Name Box"
-        value={props.addressText}
-        onChange={
-          /** Sends position text to its owner. @param event - DOM input. @returns Nothing. */ (
-            event,
-          ) => props.onAddressChange(event.target.value)
-        }
-        onKeyDown={props.onAddressKeyDown}
-        className={`${officeTextInputClassName} w-28`}
-      />
+      {props.positionBox}
       {controls.map(
         /** Renders one source-mode action. @param control - Action identity, accessible label and glyph. @returns Button. */ ([
           action,

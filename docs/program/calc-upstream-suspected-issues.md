@@ -9142,3 +9142,22 @@ argument popped next can overwrite that value before the final error check.
 For the matrix `[1, #VALUE!, 1]` and the scalar `2`, MIN reports the error
 when the matrix is the first argument, and returns 2 when the matrix is last.
 The statistical interpreter retains this reverse-stack behavior.
+
+
+## CALC-951: The Name Box can suggest defining an existing named formula
+
+[ScPosWnd input classification](../../vendor/libreoffice-reference/sc/source/ui/app/inputwin.cxx#L2454)
+looks for names that resolve to a range. A document-scoped named formula that
+returns a scalar fails this lookup. If its name has valid syntax and the current
+selection is rectangular, the Name Box suggests defining a new range for the
+same name. The [Enter handler](../../vendor/libreoffice-reference/sc/source/ui/app/inputwin.cxx#L2573)
+then sees the existing definition and leaves the workbook unchanged. Calc retains
+that classification and the duplicate-name guard.
+
+## CALC-952: A multi-sheet named area selects only its first sheet
+
+[ScRangeUtil::MakeRangeFromName](../../vendor/libreoffice-reference/sc/source/core/tool/rangeutl.cxx#L346)
+uses the start sheet for both endpoints of the returned range. A named reference
+from `First.C4` to `Second.E6` therefore resolves to `First.C4:E6` in the Name Box.
+Calc keeps the original column and row endpoints and uses the first sheet for
+the selection. The named expression itself still refers to both sheets.

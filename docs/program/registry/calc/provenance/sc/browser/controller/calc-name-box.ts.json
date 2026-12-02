@@ -7,7 +7,8 @@
     "localPath": "apps/office/src/sc/browser/controller/calc-name-box.ts",
     "rationale": "Binds entered addresses and names to the original selection and definition owners.",
     "responsibilities": [
-      "Binds entered addresses and names to the original selection and definition owners."
+      "Binds entered addresses and names to the original selection and definition owners.",
+      "Dispatches resolved worksheet, named, database and typed positions while keeping native mark and definition behavior."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -22,6 +23,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-named-ranges.test.tsx",
           "marker": "ports create_range_name.py"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-name-box.ts",
+          "marker": "PositionText"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-name-box.test.tsx",
+          "marker": "lists reference-only choices in native order and preserves global, local, and database precedence"
         }
       ]
     }

@@ -1,4 +1,4 @@
-/** @fileoverview Original ScRangeStringConverter token/address/range parsing used by OOXML AddressConverter. UTF16 views use the existing host string boundary; original offsets, partial mutations and document-convention fallback remain intact. Full sheet/external parsing depends on the still-partial ScAddress/ScRange owners. */
+/** @fileoverview Native Calc range string conversion and named-area lookup over the document reference owners. */
 import { OUString } from "../../../../sal/inc/rtl/ustring";
 import { text, unicode } from "../../../../i18nlangtag/source/isolang/isolang.tables";
 import { ScAddress, ScRange, ScRefFlags } from "../../../inc/address";
@@ -276,5 +276,65 @@ export const ScRangeStringConverter = {
     } finally {
       token.dispose();
     }
+  },
+};
+
+/** Named range scopes used by the native range utility. */
+export enum RutlNameScope {
+  None,
+  Names,
+  NamesLocal,
+  NamesGlobal,
+  Database,
+}
+
+/** Native named-reference lookup for the current sheet and position. */
+export const ScRangeUtil = {
+  /** Resolves a named or database area, retaining the output on failure. @param name - Name box spelling. @param doc - Workbook. @param current - Current cell. @param range - Output range. @param scope - Native lookup scope. @param useCurrent - Resolve relative coordinates from the cursor. @returns Whether the name is a valid reference. */
+  MakeRangeFromName(
+    name: string,
+    doc: ScDocument,
+    current: ScAddress,
+    range: ScRange,
+    scope: RutlNameScope,
+    useCurrent = false,
+  ): boolean {
+    if (!name || scope === RutlNameScope.None) return false;
+    if (scope === RutlNameScope.Database) {
+      const data = doc.GetDBCollection().getNamedDBs().findByUpperName(name.toUpperCase());
+      if (!data) return false;
+      data.GetArea(range);
+      return true;
+    }
+
+    const tab: [number] = [current.Tab()];
+    if (scope !== RutlNameScope.NamesGlobal && name.endsWith(")")) {
+      const split = name.indexOf(" (");
+      if (split !== -1) {
+        const sheet = unicode(name.slice(split + 2, -1));
+        try {
+          if (doc.GetTable(sheet, tab)) {
+            name = name.slice(0, split);
+            scope = RutlNameScope.NamesLocal;
+          } else tab[0] = current.Tab();
+        } finally {
+          sheet.dispose();
+        }
+      }
+    }
+    const upper = name.toUpperCase();
+    const local =
+      scope === RutlNameScope.NamesGlobal
+        ? undefined
+        : doc.GetRangeName(tab[0])?.findByUpperName(upper);
+    const data =
+      local ??
+      (scope === RutlNameScope.NamesLocal ? undefined : doc.GetRangeName()?.findByUpperName(upper));
+    const resolved = new ScRange();
+    if (!data?.IsReference(resolved, useCurrent ? current : data.pos) || !resolved.IsValid())
+      return false;
+    resolved.SetTab(resolved.aStart.Tab());
+    range.assign(resolved);
+    return true;
   },
 };

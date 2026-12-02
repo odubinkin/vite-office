@@ -40,6 +40,12 @@ it("ports create_range_name.py by naming a selection in the position box and usi
   const { controller } = mount();
   const doc = controller.shell.GetDocument();
   for (let column = 0; column < 3; column++) doc.SetValue(new ScAddress(column, 0, 0), 1);
+  act(
+    /** Extends the original cell selection before defining its name. @returns Nothing. */ () => {
+      expect(controller.Select(2, 0, true)).toBe(true);
+    },
+  );
+  expect(screen.getByRole("textbox", { name: "Name Box" })).toHaveValue("A1:C1");
   enterNameBox("A1:C1");
   expect(screen.getByRole("textbox", { name: "Name Box" })).toHaveValue("A1:C1");
   expect(controller.viewData.GetMarkData().IsCellMarked(2, 0)).toBe(true);

@@ -1,0 +1,60 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/app/inputwin.poswnd.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/app/inputwin.poswnd.ts",
+          "marker": "GetNameInputType"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/app/inputwin.poswnd.ts",
+          "marker": "GetNameInputTip"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/app/inputwin.poswnd.ts",
+          "marker": "ManageNamesLabel"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-name-box.test.tsx",
+          "marker": "uses keyboard access, native position hints, and two-stage Escape"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/inputwin.cxx",
+          "marker": "lcl_GetInputType"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/inputwin.cxx",
+          "marker": "ModifyHdl"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sc/source/ui/app/inputwin.cxx",
+    "upstreamSymbols": [
+      "lcl_GetInputType",
+      "ModifyHdl"
+    ],
+    "localSymbols": [
+      "GetNameInputType",
+      "GetNameInputTip",
+      "ManageNamesLabel"
+    ],
+    "preservedResponsibilities": [
+      "Classifies current text in source order and returns the original quick help when the position box owns focus."
+    ],
+    "omittedResponsibilities": [
+      "Recent-function catalogue management and the separate formula-mode function picker remain outside this position-box range slice."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/ui/app/inputwin.poswnd.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Splits the original large native translation unit by responsibility so the TypeScript implementation preserves ownership and stays within independent review and source size limits."
+    }
+  }
+}
