@@ -4,9 +4,12 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { assert, expect, it, vi } from "vitest";
 import { WRITER_COMMAND_IDS } from "../../uiconfig/swriter/menubar/menubar-commands";
 import { SfxBoolItem } from "../../../svl/source/items/cenumitm";
-import { RES_KEEP } from "../../inc/hintids";
+import { RES_KEEP, RES_PARATR_ADJUST } from "../../inc/hintids";
+import { SvxAdjust, SvxAdjustItem } from "../../../editeng/inc/adjustitem";
+import { SearchAttrItemList } from "../../../svx/source/dialog/srchdlg";
 import { SvxSearchCmd } from "../../../svl/inc/srchitem";
 import { SwPosition } from "../../source/core/crsr/pam";
+import { importWriterXml } from "../../source/filter/xml/xmlimp";
 import { readOdtDocument } from "../../source/filter/xml/swxml";
 import { SwFormatPageDesc } from "../../source/core/attr/fmtpdsc";
 import { createWriterDocumentSession } from "../composition/writer-module";
@@ -258,6 +261,99 @@ it("searches from a displayed page even when the Writer cursor is on another pag
     if (originalHitTest) Object.defineProperty(document, "caretRangeFromPoint", originalHitTest);
     else Reflect.deleteProperty(document, "caretRangeFromPoint");
     workbench.unmount();
+    session.Close();
+  }
+});
+
+it("keeps formatting available while a protected section blocks retrieval of the saved replacement set", /** Exercises native section protection through the view slots and mounted dialog. @returns Nothing. */ () => {
+  const metadata = { title: "Protected search formatting" };
+  const { document } = importWriterXml(
+    undefined,
+    `<office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
+      xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0">
+      <office:body><office:text><text:p>needle first</text:p>
+      <text:section text:name="Locked" text:protected="true"><text:p>needle protected</text:p></text:section>
+      <text:p>needle last</text:p></office:text></office:body></office:document-content>`,
+    metadata,
+  );
+  const [first, locked, last] = document.paragraphs;
+  assert(first && locked && last);
+  assert(locked.FindSectionNode()?.GetSection().IsProtect());
+  const lockedAlignment = (locked.GetAttr(RES_PARATR_ADJUST) as SvxAdjustItem).GetAdjust();
+  const session = createWriterDocumentSession();
+  const view = session.view;
+  session.docShell.ReplaceDocument(document, session.docShell.GetDocumentState(), {
+    kind: "untitled",
+    name: metadata.title,
+  });
+  const shell = view.GetWrtShell();
+  const firstStart = new SwPosition(first, 0);
+  const lockedStart = new SwPosition(locked, 0);
+  const lastEnd = new SwPosition(last, last.Len());
+  shell.SetPaM(lastEnd, firstStart);
+  expect(view.QueryState(WRITER_COMMAND_IDS.replaceSet).enabled).toBe(false);
+  const saved = new SearchAttrItemList();
+  saved.Insert({
+    slot: document.GetAttrPool().GetSlotId(RES_PARATR_ADJUST),
+    item: new SvxAdjustItem(SvxAdjust.Right, RES_PARATR_ADJUST),
+  });
+  view
+    .GetSearch()
+    .SetSearchProperties({ ...view.GetSearch().StateSearch(), replaceAttributes: saved }, true);
+  shell.SetCursor(lockedStart);
+  const workbench = render(<WriterWorkbench isActive view={view} />);
+  try {
+    expect(view.Execute(WRITER_COMMAND_IDS.replaceSet).status).toBe("disabled");
+    fireEvent.keyDown(window, { key: "h", ctrlKey: true });
+    let dialog = within(screen.getByRole("dialog", { name: "Find and Replace" }));
+    expect(dialog.queryByText("Alignment Right", { exact: true })).toBeNull();
+    fireEvent.click(dialog.getByRole("button", { name: "Close" }));
+    expect(view.GetSearch().GetSearchItem().replaceAttributes).toBeUndefined();
+    fireEvent.keyDown(window, { key: "h", ctrlKey: true });
+    dialog = within(screen.getByRole("dialog", { name: "Find and Replace" }));
+    fireEvent.click(dialog.getByText("Other options"));
+    const formatButton = dialog.getByRole("button", { name: "Format…" });
+    expect(formatButton).toBeEnabled();
+    fireEvent.focus(dialog.getByLabelText("Replace with"));
+    expect(formatButton).toBeEnabled();
+    fireEvent.click(formatButton);
+    const format = within(screen.getByRole("dialog", { name: "Replace" }));
+    fireEvent.click(format.getByRole("tab", { name: "Alignment" }));
+    fireEvent.click(format.getByRole("radio", { name: "Centered" }));
+    fireEvent.click(format.getByRole("button", { name: "OK" }));
+    expect(dialog.getByText("Alignment Centered", { exact: true })).toBeVisible();
+    fireEvent.change(dialog.getByLabelText("Find"), { target: { value: "needle" } });
+    fireEvent.change(dialog.getByLabelText("Replace with"), { target: { value: "changed" } });
+    fireEvent.click(dialog.getByRole("button", { name: "Replace All" }));
+    expect(dialog.getByRole("status")).toHaveTextContent("Search key replaced 2 times.");
+    expect(locked.GetText()).toBe("needle protected");
+    expect(first.GetText()).toBe("changed first");
+    expect(last.GetText()).toBe("changed last");
+    expect((locked.GetAttr(RES_PARATR_ADJUST) as SvxAdjustItem).GetAdjust()).toBe(lockedAlignment);
+    expect((first.GetAttr(RES_PARATR_ADJUST) as SvxAdjustItem).GetAdjust()).toBe(SvxAdjust.Center);
+    expect((last.GetAttr(RES_PARATR_ADJUST) as SvxAdjustItem).GetAdjust()).toBe(SvxAdjust.Center);
+
+    fireEvent.click(dialog.getByRole("button", { name: "Close" }));
+    act(
+      /** Navigates back to ordinary text and restores the original text by Undo. @returns Nothing. */ () => {
+        expect(shell.Undo()).toBe(true);
+        shell.SetCursor(firstStart);
+      },
+    );
+    expect(locked.GetText()).toBe("needle protected");
+    expect(first.GetText()).toBe("needle first");
+    expect(last.GetText()).toBe("needle last");
+    expect(view.QueryState(WRITER_COMMAND_IDS.replaceSet).enabled).toBe(true);
+    fireEvent.keyDown(window, { key: "h", ctrlKey: true });
+    dialog = within(screen.getByRole("dialog", { name: "Find and Replace" }));
+    fireEvent.click(dialog.getByText("Other options"));
+    fireEvent.focus(dialog.getByLabelText("Replace with"));
+    expect(dialog.getByRole("button", { name: "Format…" })).toBeEnabled();
+  } finally {
+    workbench.unmount();
+    lastEnd.Dispose();
+    lockedStart.Dispose();
+    firstStart.Dispose();
     session.Close();
   }
 });

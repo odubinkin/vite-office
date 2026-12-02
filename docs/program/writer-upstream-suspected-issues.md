@@ -7117,3 +7117,17 @@ order and checks it with the pinned `search.odt` fixture.
 
 - [Original wrap decision and view start point](../../vendor/libreoffice-reference/sw/source/uibase/uiview/viewsrch.cxx#L474)
 - [Original direction flags](../../vendor/libreoffice-reference/sw/source/uibase/uiview/viewsrch.cxx#L742)
+
+### WRITER-830 — Opening Find and Replace in protected text can discard saved replacement formatting
+
+`FID_SEARCH_REPLACESET` is disabled for the protected text cursor. The dialog
+opens with its own empty replacement list when that request returns no item.
+On Close, `FID_SEARCH_OFF` discards the view's previously saved list and
+copies the current dialog list only when it contains criteria. Opening and
+closing the dialog in protected text can therefore remove earlier replacement
+formatting. Writer preserves the slot admission and dialog ownership order.
+
+- [Original protected-cursor slot flag](../../vendor/libreoffice-reference/sw/sdi/_viewsh.sdi#L721)
+- [Original replacement list initialization](../../vendor/libreoffice-reference/svx/source/dialog/srchdlg.cxx#L250)
+- [Original dialog set retrieval](../../vendor/libreoffice-reference/svx/source/dialog/srchdlg.cxx#L400)
+- [Original close-time attribute transfer](../../vendor/libreoffice-reference/sw/source/uibase/uiview/viewsrch.cxx#L172)

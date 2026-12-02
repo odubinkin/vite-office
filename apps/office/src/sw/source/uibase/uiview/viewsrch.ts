@@ -77,7 +77,7 @@ import { setTextFormatCollAtShell } from "../../core/edit/edfcol";
 import { SwStartNodeType } from "../../../inc/ndtyp";
 import { RndStdIds } from "../../../../svx/inc/swframetypes";
 import { SwFlyFrameFormat } from "../../core/layout/atrfrm";
-import { isContentProtected, isInProtectedTable } from "../../core/crsr/trvltbl";
+import { IsProtectedContent, IsProtectedRange } from "../../core/crsr/trvltbl";
 import { findParagraphStyle } from "../app/docstyle";
 import type { SwWrtShell } from "../wrtsh/wrtsh1";
 import type { SwPostItMgr } from "../docvw/PostItMgr";
@@ -208,19 +208,6 @@ function createSearchNodeFilter(
     for (const section of visited) visibility.set(section, visible);
     return visible;
   };
-}
-
-/** Applies the represented SwFrame::IsProtected owners to an editable search result. @param node - Result endpoint. @returns Whether the content admits replacement. */
-function canReplaceAtNode(node: SwNode): boolean {
-  const seen = new Set<SwNode>();
-  for (let owner: SwNode | undefined = node; owner !== undefined;) {
-    if (seen.has(owner)) return false;
-    seen.add(owner);
-    const fly = owner.GetFlyFormat();
-    if (isInProtectedTable(owner) || isContentProtected(fly)) return false;
-    owner = fly?.GetAnchor().GetAnchorNode() ?? undefined;
-  }
-  return true;
 }
 
 /** Drops temporary cursor owners left by a non-selection search. @param cursor - Working search ring. @returns Nothing. */
@@ -623,7 +610,7 @@ export class SwViewSearch {
         ) > 0
       ) {
         const document = this.shell.GetDoc();
-        if (canReplaceAtNode(match.GetPoint().GetNode())) {
+        if (!IsProtectedRange(match)) {
           const undo = document.GetUndoManager(),
             record = undo.DoesUndo();
           if (record) undo.StartUndo("Replace");
@@ -832,7 +819,7 @@ export class SwViewSearch {
                           this.createRegex,
                           layout,
                         ) > 0 &&
-                        canReplaceAtNode(match.GetPoint().GetNode())
+                        !IsProtectedRange(match)
                       ) {
                         const undo = document.GetUndoManager();
                         const record = undo.DoesUndo();
@@ -857,11 +844,8 @@ export class SwViewSearch {
                       this.shell,
                       replacement ?? document.GetDfltTextFormatColl(),
                       false,
-                      /** Rejects a style replacement with a protected selection endpoint. @param range - Shell selection. @returns Whether it admits editing. */ (
-                        range,
-                      ) =>
-                        canReplaceAtNode(range.GetPoint().GetNode()) &&
-                        canReplaceAtNode(range.GetMark().GetNode()),
+                      /** Applies native range protection before style replacement. @param range - Shell selection. @returns Whether the range admits editing. */
+                      (range) => !IsProtectedRange(range),
                     );
                   }
                 } finally {
@@ -892,7 +876,7 @@ export class SwViewSearch {
                 const acceptsResult: SwSearchNodeFilter = replacesMatches
                   ? /** Skips protected results when the model strategy can edit them. @param node - Candidate. @returns Whether the candidate is editable and visible. */ (
                       node,
-                    ) => acceptsNode(node) && canReplaceAtNode(node)
+                    ) => acceptsNode(node) && !IsProtectedContent(node)
                   : acceptsNode;
                 const find =
                   /** Dispatches to the native model strategy in the given area. @param from - Start boundary. @param ranges - Search scope. @returns Match count. */ (

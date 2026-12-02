@@ -2,6 +2,7 @@
 import { SwViewShell } from "../view/viewsh";
 import type { SwFrameFormat } from "../layout/atrfrm";
 import { SwTableBoxStartNode, SwTableNode, type SwNode, type SwStartNode } from "../docnode/node";
+import { SectionType } from "../docnode/section";
 import { SwCursor, SwTableCursor } from "./swcrsr";
 import { SwTable, type SwTableBox } from "../table/swtable";
 import { SwTextNode } from "../txtnode/ndtxt";
@@ -31,6 +32,40 @@ export function isInProtectedTable(node: SwNode): boolean {
       parent = line?.GetUpper() ?? null;
     }
     box = table.GetTableBox();
+  }
+  return false;
+}
+
+/** Tests the represented frame and section protection of a text position. @param node - Document node. @returns Whether an owning format protects its text. */
+export function IsProtectedContent(node: SwNode): boolean {
+  const visited = new Set<SwNode>();
+  for (let owner: SwNode | undefined = node; owner !== undefined;) {
+    if (visited.has(owner)) return true;
+    visited.add(owner);
+    const fly = owner.GetFlyFormat();
+    if (
+      isInProtectedTable(owner) ||
+      isContentProtected(fly) ||
+      owner.FindSectionNode()?.GetSection().IsProtect()
+    )
+      return true;
+    owner = fly?.GetAnchor().GetAnchorNode() ?? undefined;
+  }
+  return false;
+}
+
+/** Reads the represented protection checks of a native range. @param range - Point and optional mark. @returns Whether the range intersects protected content. */
+export function IsProtectedRange(range: SwPaM): boolean {
+  const start = range.Start(),
+    end = range.End();
+  if (IsProtectedContent(start.GetNode()) || IsProtectedContent(end.GetNode())) return true;
+  const nodes = start.GetNode().GetNodes();
+  if (start.GetNodeIndex() + 3 >= end.GetNodeIndex()) return false;
+  for (let index = start.GetNodeIndex() + 1; index < end.GetNodeIndex(); ++index) {
+    const section = nodes.at(index).GetSectionNode()?.GetSection();
+    const type = section?.GetSectionData().type;
+    if (type !== SectionType.ToxHeader && type !== SectionType.ToxContent && section?.IsProtect())
+      return true;
   }
   return false;
 }
@@ -195,6 +230,14 @@ export abstract class SwCursorShell extends SwViewShell {
     }
     return false;
   }
+  /** Tests the represented native protection of the table or text cursor. @returns Whether editing is disallowed by its active range. */
+  public HasReadonlySel(): boolean {
+    if (this.HasReadonlyTableSelection()) return true;
+    for (const range of (this.tableCursor ?? this.cursor).GetRingContainer())
+      if (IsProtectedRange(range)) return true;
+    return false;
+  }
+
   /** Resolves the current table context from actual cursor owners. @returns Native table node. */
   public abstract IsCursorInTable(): SwTableNode | undefined;
   /** Expands actual selected boxes by native row or column search. @param search - Native selection search. @returns Original boxes. */

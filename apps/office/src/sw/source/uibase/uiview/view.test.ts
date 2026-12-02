@@ -191,6 +191,7 @@ it("finds protected cell text but skips it in text and style replacement", /** U
   try {
     expect(search.ExecSearch(item, SvxSearchCmd.FIND_ALL).matches).toBe(3);
     shell.SetPaM(end, start);
+    expect(shell.HasReadonlySel()).toBe(true);
     search.ExecSearch(item, SvxSearchCmd.REPLACE);
     expect(protectedText.GetText()).toBe("needle protected");
     expect(search.ExecSearch(item, SvxSearchCmd.REPLACE_ALL).matches).toBe(2);
@@ -242,6 +243,13 @@ it("finds anchored text in a protected fly and leaves it intact during Replace A
   text.SetText("needle frame");
   const search = view.GetSearch();
   const item = { ...search.GetSearchItem(), search: "needle", replacement: "edited" };
+  const caret = new SwPosition(text, 0);
+  try {
+    view.GetWrtShell().SetCursor(caret);
+    expect(view.GetWrtShell().HasReadonlySel()).toBe(true);
+  } finally {
+    caret.Dispose();
+  }
   expect(search.ExecSearch(item, SvxSearchCmd.FIND_ALL).matches).toBe(2);
   expect(search.ExecSearch(item, SvxSearchCmd.REPLACE_ALL).matches).toBe(1);
   expect(text.GetText()).toBe("needle frame");

@@ -106,6 +106,11 @@ export function createWriterViewCommandRegistry(
     {
       id: WRITER_COMMAND_IDS.replaceSet,
       capabilityId: "CAP-0111",
+      /** Mirrors SwOnProtectedCursor for the supported text selection, with the native object-selection exception. @param context - Active Writer view. @returns Whether the slot admits the cursor. */
+      isEnabled(context) {
+        const shell = context.GetWrtShell();
+        return Boolean(shell.GetSelectedFlyFrame()) || !shell.HasReadonlySel();
+      },
       /** Retrieves the saved replacement attribute set. @param context - Active view. @returns Native set item. */
       execute: (context) => context.GetSearch().TakeSearchAttributeSet(true),
     },
