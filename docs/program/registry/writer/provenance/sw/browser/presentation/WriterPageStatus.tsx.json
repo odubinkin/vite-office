@@ -1,0 +1,25 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterPageStatus.tsx",
+          "marker": "WriterPageStatus"
+        }
+      ]
+    },
+    "localPath": "apps/office/src/sw/browser/presentation/WriterPageStatus.tsx",
+    "rationale": "Projects the original Writer page status string-list state and the document-ordered bookmark popup.",
+    "responsibilities": [
+      "Projects the original Writer page status string-list state and the document-ordered bookmark popup."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Browser form controls and React present the native request in place of the LibreOffice VCL widget."
+    },
+    "status": "local-only"
+  }
+}

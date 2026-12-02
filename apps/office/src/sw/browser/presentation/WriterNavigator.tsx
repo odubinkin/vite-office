@@ -731,7 +731,6 @@ export function WriterNavigator({
         <WriterNavigatorNavigation
           view={view}
           editingHost={editingHost}
-          visible={visible}
           label={label}
           selectType={
             /** Selects the matching native category without altering document selection. @param type - Navigation element. @returns Nothing. */

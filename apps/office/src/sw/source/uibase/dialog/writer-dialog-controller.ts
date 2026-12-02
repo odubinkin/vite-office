@@ -224,6 +224,7 @@ export type WriterDialogRequest =
   | Readonly<{ kind: "frame-properties"; commandUrl: string; input: SwFramePageInput }>
   | Readonly<{ kind: "frame-style"; commandUrl: string; template: WriterFrameStyleTemplateRequest }>
   | Readonly<{ kind: "list-style"; commandUrl: string; template: WriterListStyleTemplateRequest }>
+  | Readonly<{ kind: "go-to-page"; commandUrl: string; current: number; count: number }>
   | WriterPageDialogRequest
   | WriterParagraphDialogRequest
   | Readonly<{
@@ -262,6 +263,7 @@ export type WriterDialogResult =
   | WriterHyperlinkDialogResult
   | WriterBookmarkDialogResult
   | WriterBreakDialogResult
+  | Readonly<{ page: number }>
   | WriterPageDialogResult
   | WriterParagraphDialogResult
   | WriterCommentDeleteResult
@@ -478,6 +480,19 @@ export class WriterDialogController {
     });
     return completion.kind === "accepted"
       ? (completion.result as WriterRedlineCommentResult).text
+      : undefined;
+  }
+
+  /** Opens the native Go to Page input with the cursor's physical page. @param current - Physical page at the cursor. @param count - Number of physical pages. @returns Requested page or absence on cancellation. */
+  public async RequestGotoPage(current: number, count: number): Promise<number | undefined> {
+    const completion = await this.controller.Request({
+      kind: "go-to-page",
+      commandUrl: WRITER_COMMAND_IDS.gotoPage,
+      current,
+      count,
+    });
+    return completion.kind === "accepted"
+      ? (completion.result as Readonly<{ page: number }>).page
       : undefined;
   }
 

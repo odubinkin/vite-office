@@ -31,7 +31,7 @@ import { SwAnnotationShell } from "../shells/annotsh";
 import { SwFlyCommandShell } from "../shells/basesh";
 import { SwTableShell } from "../shells/tabsh";
 import { SwNavigationElement } from "../ribbar/workctrl";
-import { GetNavigationPage, type SwNavigationViewport } from "./viewmdi";
+import { FormatPageStatus, GetNavigationPage, type SwNavigationViewport } from "./viewmdi";
 import { SwViewCommandShell } from "../shells/view";
 import { SwWrtShell } from "../wrtsh/wrtsh1";
 import { WRITER_COMMAND_IDS } from "../../../uiconfig/swriter/menubar/menubar-commands";
@@ -262,6 +262,66 @@ export class SwView {
   /** Binds the browser implementation of native viewport navigation. @param viewport - The mounted editing view or undefined when unmounted. @returns Nothing. */
   public SetNavigationViewport(viewport?: SwNavigationViewport): void {
     this.navigationViewport = viewport;
+  }
+
+  /** Returns the viewport's current physical page span. @returns Range when mounted and measurable. */
+  public GetVisiblePageNumbers(): import("./viewmdi").SwVisiblePageNumbers | undefined {
+    return this.navigationViewport?.GetVisiblePageNumbers();
+  }
+
+  /** Invalidates the live page status after a change in the visible interval. @returns Nothing. */
+  public UpdatePageViewport(): void {
+    this.Invalidate("view");
+  }
+
+  /** Moves the model cursor to a requested page and scrolls its physical frame into view. @param page - Physical page number. @returns Whether the page was reached. */
+  public MoveToPhysicalPage(page: number): boolean {
+    if (!this.navigator.GotoPage(page)) return false;
+    this.navigationViewport?.GoToPage(page);
+    return true;
+  }
+
+  /** Moves without wrapping from the visible cursor or first visible page. @param forward - Advance direction. @returns Whether a page was reached. */
+  public MoveToAdjacentPage(forward: boolean): boolean {
+    if (this.dialogController.GetSnapshot()) return false;
+    const { current, count } = this.navigator.GetPageState();
+    const viewport = this.navigationViewport;
+    const range = viewport?.GetVisiblePageNumbers();
+    const visible =
+      viewport?.IsCursorVisible?.() ??
+      (!range || (current >= range.first && current <= range.last));
+    const start = !visible && range ? range.first : current;
+    const page = start + (forward ? 1 : -1);
+    return page >= 1 && page <= count && this.MoveToPhysicalPage(page);
+  }
+
+  /** Retrieves the visible-page status for the original status-line slot. @returns Label and tooltip. */
+  public GetPageStatus(): readonly [string, string] {
+    const { current, count } = this.navigator.GetPageState();
+    const span = this.navigationViewport?.GetVisiblePageNumbers() ?? {
+      first: current,
+      last: current,
+    };
+    return FormatPageStatus(
+      this.wrtShell.GetDoc(),
+      this.GetLayout().GetFormattedPages(),
+      span,
+      count,
+    );
+  }
+
+  /** Opens the page-number input on the actual cursor's physical page and applies its accepted target. @returns Whether a destination was reached. */
+  public async OpenGotoPage(): Promise<boolean> {
+    if (this.dialogController.GetSnapshot()) return false;
+    const document = this.wrtShell.GetDoc();
+    const { current, count } = this.navigator.GetPageState();
+    const requested = await this.dialogController.RequestGotoPage(current, count);
+    return (
+      requested !== undefined &&
+      this.wrtShell.GetDoc() === document &&
+      this.docShell.GetDocumentState().lifecycle !== "closed" &&
+      this.MoveToPhysicalPage(requested)
+    );
   }
 
   /** Dispatches the original view movement by its active element. @param forward - True for next. @returns Whether the requested destination was reached. */
@@ -667,6 +727,7 @@ export class SwView {
     if (
       dialog?.request.kind === "delete-comments" ||
       dialog?.request.kind === "character" ||
+      dialog?.request.kind === "go-to-page" ||
       dialog?.request.kind === "page-style"
     )
       this.dialogController.Cancel(dialog.id);

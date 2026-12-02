@@ -146,6 +146,10 @@
     "toggleHorizontalRuler": ".uno:Ruler",
     "toggleBaselineGrid": ".uno:BaselineGridVisible",
     "toggleNavigator": ".uno:Navigator",
+    "gotoPage": ".uno:GotoPage",
+    "goToPrevPage": ".uno:GoToPrevPage",
+    "goToNextPage": ".uno:GoToNextPage",
+    "statePageNumber": ".uno:StatePageNumber",
     "navElement": ".uno:NavElement",
     "scrollToPrevious": ".uno:ScrollToPrevious",
     "scrollToNext": ".uno:ScrollToNext",
@@ -225,6 +229,10 @@
       "commandUrl": ".uno:OptionsTreeDialog"
     },
     { "capabilityId": "CAP-0136", "commandUrl": ".uno:PageDialog" },
+    { "capabilityId": "CAP-0104", "commandUrl": ".uno:GotoPage" },
+    { "capabilityId": "CAP-0104", "commandUrl": ".uno:GoToPrevPage" },
+    { "capabilityId": "CAP-0104", "commandUrl": ".uno:GoToNextPage" },
+    { "capabilityId": "CAP-0104", "commandUrl": ".uno:StatePageNumber" },
     { "capabilityId": "CAP-0125", "commandUrl": ".uno:ParagraphDialog" },
     { "capabilityId": "CAP-0125", "commandUrl": ".uno:LeftRightParaMargin" },
     { "capabilityId": "CAP-0125", "commandUrl": ".uno:ULSpacing" },
@@ -1327,6 +1335,55 @@
       "showsDialog": false,
       "shortcuts": ["F5"],
       "slotId": 10366
+    },
+    ".uno:GotoPage": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0104",
+      "controlLabel": "Go to Page",
+      "label": "Go to Page",
+      "iconName": "lc_gotopage.svg",
+      "placements": ["sw/uiconfig/swriter/menubar/menubar.xml"],
+      "semantics": "action",
+      "showsDialog": true,
+      "shortcuts": ["Ctrl+Shift+F5", "Meta+Shift+F5", "Ctrl+G", "Meta+G"],
+      "slotId": 6665
+    },
+    ".uno:GoToPrevPage": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0104",
+      "controlLabel": "To Previous Page",
+      "label": "To Previous Page",
+      "placements": ["officecfg/registry/data/org/openoffice/Office/Accelerators.xcu"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": ["Alt+PAGEUP"],
+      "slotId": 20996
+    },
+    ".uno:GoToNextPage": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0104",
+      "controlLabel": "To Next Page",
+      "label": "To Next Page",
+      "placements": ["officecfg/registry/data/org/openoffice/Office/Accelerators.xcu"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": ["Alt+PAGEDOWN"],
+      "slotId": 20995
+    },
+    ".uno:StatePageNumber": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0104",
+      "controlLabel": "Page Number",
+      "label": "Page Number",
+      "placements": ["sw/uiconfig/swriter/statusbar/statusbar.xml"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 21181
     },
     ".uno:NavElement": {
       "browserOwned": false,
@@ -3185,6 +3242,26 @@
     },
     {
       "classification": "supported-upstream",
+      "commandUrl": ".uno:GotoPage",
+      "sources": ["sw/uiconfig/swriter/menubar/menubar.xml"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:GoToPrevPage",
+      "sources": ["officecfg/registry/data/org/openoffice/Office/Accelerators.xcu"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:GoToNextPage",
+      "sources": ["officecfg/registry/data/org/openoffice/Office/Accelerators.xcu"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:StatePageNumber",
+      "sources": ["sw/uiconfig/swriter/statusbar/statusbar.xml"]
+    },
+    {
+      "classification": "supported-upstream",
       "commandUrl": ".uno:NavElement",
       "sources": ["sw/sdi/swriter.sdi"]
     },
@@ -4259,14 +4336,6 @@
       "context": [".uno:EditMenu"],
       "entryKind": "command",
       "sourceUrl": ".uno:SelectTextMode",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:EditMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:GotoPage",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
     },
@@ -9077,6 +9146,102 @@
       "sourceUrl": ".uno:GraphicDialog",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/popupmenu/graphic.xml"
+    },
+    {
+      "classification": "X",
+      "context": [],
+      "entryKind": "command",
+      "sourceUrl": ".uno:ModifiedStatus",
+      "reason": "outside-p1-supported-command-slice",
+      "sourcePath": "sw/uiconfig/swriter/statusbar/statusbar.xml"
+    },
+    {
+      "classification": "X",
+      "context": [],
+      "entryKind": "command",
+      "sourceUrl": ".uno:StateWordCount",
+      "reason": "outside-p1-supported-command-slice",
+      "sourcePath": "sw/uiconfig/swriter/statusbar/statusbar.xml"
+    },
+    {
+      "classification": "X",
+      "context": [],
+      "entryKind": "command",
+      "sourceUrl": ".uno:StateAccessibilityCheck",
+      "reason": "outside-p1-supported-command-slice",
+      "sourcePath": "sw/uiconfig/swriter/statusbar/statusbar.xml"
+    },
+    {
+      "classification": "X",
+      "context": [],
+      "entryKind": "command",
+      "sourceUrl": ".uno:PageStyleName",
+      "reason": "outside-p1-supported-command-slice",
+      "sourcePath": "sw/uiconfig/swriter/statusbar/statusbar.xml"
+    },
+    {
+      "classification": "X",
+      "context": [],
+      "entryKind": "command",
+      "sourceUrl": ".uno:LanguageStatus",
+      "reason": "outside-p1-supported-command-slice",
+      "sourcePath": "sw/uiconfig/swriter/statusbar/statusbar.xml"
+    },
+    {
+      "classification": "X",
+      "context": [],
+      "entryKind": "command",
+      "sourceUrl": ".uno:InsertMode",
+      "reason": "outside-p1-supported-command-slice",
+      "sourcePath": "sw/uiconfig/swriter/statusbar/statusbar.xml"
+    },
+    {
+      "classification": "X",
+      "context": [],
+      "entryKind": "command",
+      "sourceUrl": ".uno:SelectionMode",
+      "reason": "outside-p1-supported-command-slice",
+      "sourcePath": "sw/uiconfig/swriter/statusbar/statusbar.xml"
+    },
+    {
+      "classification": "X",
+      "context": [],
+      "entryKind": "command",
+      "sourceUrl": ".uno:Signature",
+      "reason": "outside-p1-supported-command-slice",
+      "sourcePath": "sw/uiconfig/swriter/statusbar/statusbar.xml"
+    },
+    {
+      "classification": "X",
+      "context": [],
+      "entryKind": "command",
+      "sourceUrl": ".uno:Size",
+      "reason": "outside-p1-supported-command-slice",
+      "sourcePath": "sw/uiconfig/swriter/statusbar/statusbar.xml"
+    },
+    {
+      "classification": "X",
+      "context": [],
+      "entryKind": "command",
+      "sourceUrl": ".uno:ViewLayout",
+      "reason": "outside-p1-supported-command-slice",
+      "sourcePath": "sw/uiconfig/swriter/statusbar/statusbar.xml"
+    },
+    {
+      "classification": "X",
+      "context": [],
+      "entryKind": "command",
+      "sourceUrl": ".uno:ZoomSlider",
+      "reason": "outside-p1-supported-command-slice",
+      "sourcePath": "sw/uiconfig/swriter/statusbar/statusbar.xml"
+    },
+    {
+      "classification": "X",
+      "context": [],
+      "entryKind": "command",
+      "sourceUrl": ".uno:Zoom",
+      "reason": "outside-p1-supported-command-slice",
+      "sourcePath": "sw/uiconfig/swriter/statusbar/statusbar.xml"
     }
   ],
   "locale": "en-US",
@@ -9116,6 +9281,7 @@
             "visible": true
           },
           { "commandUrl": ".uno:SearchDialog", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:GotoPage", "kind": "command", "visible": true },
           { "kind": "separator" },
           {
             "id": ".uno:ChangesMenu",
@@ -9669,6 +9835,7 @@
       { "commandUrl": ".uno:InsertAnnotation", "kind": "command", "visible": true },
       { "commandUrl": ".uno:ShowTrackedChanges", "kind": "command", "visible": false }
     ],
+    "statusbar": [{ "commandUrl": ".uno:StatePageNumber", "kind": "command", "visible": true }],
     "textobjectbar": [
       { "commandUrl": ".uno:DesignerDialog", "kind": "command", "visible": false },
       { "kind": "separator" },
@@ -10070,12 +10237,6 @@
         "context": [".uno:EditMenu"],
         "entryKind": "command",
         "sourceUrl": ".uno:SelectTextMode"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:EditMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:GotoPage"
       },
       {
         "classification": "X",
@@ -13630,6 +13791,70 @@
         "sourceUrl": ".uno:GraphicDialog"
       }
     ],
-    "sw/uiconfig/swriter/popupmenu/anchor.xml": []
+    "sw/uiconfig/swriter/popupmenu/anchor.xml": [],
+    "sw/uiconfig/swriter/statusbar/statusbar.xml": [
+      {
+        "classification": "X",
+        "context": [],
+        "entryKind": "command",
+        "sourceUrl": ".uno:ModifiedStatus"
+      },
+      {
+        "classification": "X",
+        "context": [],
+        "entryKind": "command",
+        "sourceUrl": ".uno:StateWordCount"
+      },
+      {
+        "classification": "X",
+        "context": [],
+        "entryKind": "command",
+        "sourceUrl": ".uno:StateAccessibilityCheck"
+      },
+      {
+        "classification": "X",
+        "context": [],
+        "entryKind": "command",
+        "sourceUrl": ".uno:PageStyleName"
+      },
+      {
+        "classification": "X",
+        "context": [],
+        "entryKind": "command",
+        "sourceUrl": ".uno:LanguageStatus"
+      },
+      {
+        "classification": "X",
+        "context": [],
+        "entryKind": "command",
+        "sourceUrl": ".uno:InsertMode"
+      },
+      {
+        "classification": "X",
+        "context": [],
+        "entryKind": "command",
+        "sourceUrl": ".uno:SelectionMode"
+      },
+      {
+        "classification": "X",
+        "context": [],
+        "entryKind": "command",
+        "sourceUrl": ".uno:Signature"
+      },
+      { "classification": "X", "context": [], "entryKind": "command", "sourceUrl": ".uno:Size" },
+      {
+        "classification": "X",
+        "context": [],
+        "entryKind": "command",
+        "sourceUrl": ".uno:ViewLayout"
+      },
+      {
+        "classification": "X",
+        "context": [],
+        "entryKind": "command",
+        "sourceUrl": ".uno:ZoomSlider"
+      },
+      { "classification": "X", "context": [], "entryKind": "command", "sourceUrl": ".uno:Zoom" }
+    ]
   }
 }

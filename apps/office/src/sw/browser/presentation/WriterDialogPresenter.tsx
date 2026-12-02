@@ -10,6 +10,7 @@ import type {
   WriterDialogSnapshot,
 } from "../../source/uibase/dialog/writer-dialog-controller";
 import type { FieldUnit } from "../../../tools/inc/fldunit";
+import { WriterGotoPageDialog } from "./WriterGotoPageDialog";
 import { WriterRedlineCommentDialog } from "./WriterRedlineCommentDialog";
 import { WriterHyperlinkDialog } from "./WriterHyperlinkDialog";
 import { WriterBookmarkDialog } from "./WriterBookmarkDialog";
@@ -88,6 +89,27 @@ export function WriterDialogPresenter({
         />
       )}
 
+      {request?.request.kind === "go-to-page" && (
+        <WriterGotoPageDialog
+          key={request.id}
+          current={request.request.current}
+          count={request.request.count}
+          onSubmit={
+            /** Completes the physical page request with its native value. @param page - Page number. @returns Nothing. */ (
+              page,
+            ) => {
+              controller.Complete(request.id, { page });
+              focusDocument();
+            }
+          }
+          onCancel={
+            /** Cancels the physical page dialog. @returns Nothing. */ () => {
+              controller.Cancel(request.id);
+              focusDocument();
+            }
+          }
+        />
+      )}
       {request?.request.kind === "redline-comment" && (
         <WriterRedlineCommentDialog
           key={request.id}

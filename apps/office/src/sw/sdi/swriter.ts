@@ -104,6 +104,9 @@ export interface WriterViewCommandTarget {
   readonly NewDocument: () => void;
   readonly GetWrtShell: () => import("../source/uibase/wrtsh/wrtsh1").SwWrtShell;
   readonly GetDialogController: () => import("../source/uibase/dialog/writer-dialog-controller").WriterDialogController;
+  readonly OpenGotoPage: () => Promise<boolean>;
+  readonly MoveToAdjacentPage: (forward: boolean) => boolean;
+  readonly GetPageStatus: () => readonly [label: string, tooltip: string];
   readonly OpenPageDialog: () => Promise<boolean>;
   readonly GetSearch: () => import("../source/uibase/uiview/viewsrch").SwViewSearch;
   readonly RepeatSearch: () => boolean;

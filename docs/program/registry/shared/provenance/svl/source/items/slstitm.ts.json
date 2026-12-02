@@ -1,0 +1,46 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/svl/source/items/slstitm.ts",
+          "marker": "SfxStringListItem"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/svl/source/items/slstitm.cxx",
+          "marker": "SfxStringListItem::GetList"
+        },
+        {
+          "path": "vendor/libreoffice-reference/svl/source/items/slstitm.cxx",
+          "marker": "SfxStringListItem::Clone"
+        },
+        {
+          "path": "vendor/libreoffice-reference/svl/source/items/slstitm.cxx",
+          "marker": "SfxStringListItem::QueryValue"
+        }
+      ]
+    },
+    "localPath": "apps/office/src/svl/source/items/slstitm.ts",
+    "localSymbols": [
+      "SfxStringListItem"
+    ],
+    "omittedResponsibilities": [
+      "Native string editing and presentation methods outside the page-status binding."
+    ],
+    "preservedResponsibilities": [
+      "Preserves native string-list construction, lazy list access, shared clone identity, pointer equality and sequence output for Writer page status."
+    ],
+    "status": "mapped",
+    "upstreamPath": "svl/source/items/slstitm.cxx",
+    "upstreamSymbols": [
+      "SfxStringListItem::GetList",
+      "SfxStringListItem::Clone",
+      "SfxStringListItem::QueryValue"
+    ]
+  }
+}

@@ -863,7 +863,7 @@ describe("WriterMenuBar" /** Groups Writer menu and clipboard integration tests.
     );
     expect(editMenu).toHaveFocus();
     fireEvent.keyDown(editMenu, { key: "ArrowUp" });
-    for (const name of ["Comment", "Track Changes", "Find and Replace…", "Find"]) {
+    for (const name of ["Comment", "Track Changes", "Go to Page…", "Find and Replace…", "Find"]) {
       const item = screen.getByRole("menuitem", { name });
       expect(item).toHaveFocus();
       fireEvent.keyDown(item, { key: "ArrowUp" });

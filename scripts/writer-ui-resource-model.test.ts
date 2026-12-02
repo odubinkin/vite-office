@@ -51,6 +51,25 @@ describe("Writer UI resource model", /** Defines generator contract tests. @retu
     ).toBe(true);
   });
 
+  it("retains supported status placements and classifies the other fields", /** Exercises the source statusbar XLink shape. @returns Nothing. */ () => {
+    const graph = buildResourceGraph(
+      '<statusbar:statusbar><statusbar:statusbaritem xlink:href=".uno:StatePageNumber"/><statusbar:statusbaritem xlink:href=".uno:StateWordCount"/></statusbar:statusbar>',
+      new Map([[".uno:StatePageNumber", ".uno:StatePageNumber"]]),
+      /** Returns the original identity for this unlabelled control. @param url - Resource URL. @returns Label. */ (
+        url,
+      ) => url,
+    );
+    expect(collectResourceCommands(graph.nodes)).toEqual([".uno:StatePageNumber"]);
+    expect(graph.exclusions).toEqual([
+      {
+        classification: "X",
+        context: [],
+        entryKind: "command",
+        sourceUrl: ".uno:StateWordCount",
+      },
+    ]);
+  });
+
   it("rejects stale output, manifest mismatches, and incomplete displayed metadata", /** Verifies all failure gates. @returns Nothing. */ () => {
     expect(
       /** Checks the stale-output gate. @returns Nothing. */ () =>

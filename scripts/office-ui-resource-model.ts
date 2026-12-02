@@ -38,7 +38,7 @@ interface XmlNode {
   readonly name: string;
 }
 
-/** Parses the small element/attribute subset used by LibreOffice menu and toolbar resources. @param xml - Pinned resource text. @returns Parsed root element. */
+/** Parses the small element/attribute subset used by LibreOffice menu, toolbar and status bar resources. @param xml - Pinned resource text. @returns Parsed root element. */
 export function parseResourceXml(xml: string): XmlNode {
   const root: XmlNode = { attributes: {}, children: [], name: "root" };
   const stack = [root];
@@ -92,7 +92,11 @@ export function buildResourceGraph(
   function visit(node: XmlNode, context: readonly string[]): ResourceNode | undefined {
     if (node.name.endsWith("separator")) return { kind: "separator" };
     const sourceUrl = node.attributes["menu:id"] ?? node.attributes["xlink:href"];
-    if (node.name.endsWith("menuitem") || node.name.endsWith("toolbaritem")) {
+    if (
+      node.name.endsWith("menuitem") ||
+      node.name.endsWith("toolbaritem") ||
+      node.name.endsWith("statusbaritem")
+    ) {
       if (sourceUrl === undefined) return undefined;
       const commandUrl = sourceToCommand.get(sourceUrl);
       if (commandUrl !== undefined)

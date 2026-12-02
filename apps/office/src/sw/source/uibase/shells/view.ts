@@ -12,6 +12,7 @@ import {
   type WriterSlotHandler,
   type WriterViewCommandTarget,
 } from "../../../sdi/swriter";
+import { SfxStringListItem } from "../../../../svl/source/items/slstitm";
 import { SfxUInt16Item, SfxUInt32Item } from "../../../../svl/source/items/intitem";
 import { SvxSearchItem } from "../../../../svl/source/items/srchitem";
 import { SfxBoolItem } from "../../../../svl/source/items/cenumitm";
@@ -243,6 +244,36 @@ export function createWriterViewCommandRegistry(
       id: WRITER_COMMAND_IDS.toggleVerticalRuler,
       /** Reads vertical-ruler visibility. @returns Checked state. */
       isChecked: (): boolean => target.IsVerticalRulerVisible(),
+    },
+    {
+      id: WRITER_COMMAND_IDS.gotoPage,
+      capabilityId: "CAP-0104",
+      /** Opens the native physical page input. @param context - Current view. @returns Whether the page was reached. */
+      execute: (context) => context.OpenGotoPage(),
+    },
+    {
+      id: WRITER_COMMAND_IDS.statePageNumber,
+      capabilityId: "CAP-0104",
+      /** Executes the Go to Page slot from the native status control. @param context - Current view. @returns Whether the page was reached. */
+      execute: (context) => context.OpenGotoPage(),
+      /** Publishes the native status text and its tooltip as an Sfx string list. @param context - Current view. @returns Live page status item. */
+      getStateValue: (context) =>
+        new SfxStringListItem(
+          getWriterSlotId(WRITER_COMMAND_IDS.statePageNumber),
+          context.GetPageStatus(),
+        ),
+    },
+    {
+      id: WRITER_COMMAND_IDS.goToPrevPage,
+      capabilityId: "CAP-0104",
+      /** Moves to the preceding physical page. @param context - Current view. @returns Whether it was reached. */
+      execute: (context) => context.MoveToAdjacentPage(false),
+    },
+    {
+      id: WRITER_COMMAND_IDS.goToNextPage,
+      capabilityId: "CAP-0104",
+      /** Moves to the following physical page. @param context - Current view. @returns Whether it was reached. */
+      execute: (context) => context.MoveToAdjacentPage(true),
     },
     {
       capabilityId: "CAP-0136",

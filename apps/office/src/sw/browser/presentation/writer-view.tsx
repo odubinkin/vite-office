@@ -39,6 +39,8 @@ import {
 } from "../../source/core/txtnode/ndtxt-list-indent";
 import { WriterPropertiesPanel } from "./WriterPropertiesPanel";
 import { WriterStylesPanel } from "./WriterStylesPanel";
+import { WriterPageStatus } from "./WriterPageStatus";
+import { useWriterPageViewport } from "./use-writer-page-viewport";
 import { WriterNavigator } from "./WriterNavigator";
 import { useWriterSearchCursorReveal } from "./writer-cursor-reveal";
 import {
@@ -117,6 +119,7 @@ export function WriterWorkbench({
 }: WriterWorkbenchProps): React.JSX.Element {
   const localization = useBrowserLocalization();
   const editingHostRef = useRef<HTMLElement | null>(null);
+  useWriterPageViewport(view, editingHostRef);
   const documentRuler = useRef<WriterRulerDocumentDrag | null>(null);
   const presentationStore = useMemo(
     /** Borrows the current session store or owns a store for this exact native view. @returns Current presentation store. */ () =>
@@ -761,18 +764,23 @@ export function WriterWorkbench({
             paragraph={snapshot.activeParagraph}
           />
         }
+        pageStatus={
+          <WriterPageStatus
+            view={view}
+            editingHost={editingHostRef}
+            commandSource={commandSource}
+          />
+        }
         status={presentWriterStatus(view, snapshot, localization.GetText.bind(localization))}
         toolbar={
-          <>
-            <WriterCommandToolbar
-              commandSource={commandSource}
-              onInsertTable={insertTableFromGrid}
-              onTableMoreOptions={
-                /** Opens full table settings. @returns Nothing. */ () => setTableDialog("insert")
-              }
-              resolveArguments={resolveWriterCommandArguments}
-            />
-          </>
+          <WriterCommandToolbar
+            commandSource={commandSource}
+            onInsertTable={insertTableFromGrid}
+            onTableMoreOptions={
+              /** Opens full table settings. @returns Nothing. */ () => setTableDialog("insert")
+            }
+            resolveArguments={resolveWriterCommandArguments}
+          />
         }
       >
         <WriterPlainTextEditor

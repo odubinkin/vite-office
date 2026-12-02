@@ -1,0 +1,39 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/svl/source/items/slstitm.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "shared",
+    "subsystem": "formatting-model",
+    "capabilityIds": [
+      "CAP-0104"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/svl/source/items/slstitm.ts#SfxStringListItem",
+        "apps/office/src/sw/browser/presentation/WriterGotoPage.test.tsx",
+        "vendor/libreoffice-reference/svl/source/items/slstitm.cxx#SfxStringListItem::GetList",
+        "vendor/libreoffice-reference/svl/source/items/slstitm.cxx#SfxStringListItem::Clone",
+        "vendor/libreoffice-reference/svl/source/items/slstitm.cxx#SfxStringListItem::QueryValue"
+      ],
+      "justification": "Preserves native string-list construction, lazy list access, shared clone identity, pointer equality and sequence output for Writer page status.",
+      "knownViolations": [],
+      "localSymbols": [
+        "SfxStringListItem"
+      ],
+      "sourceResponsibility": "unverified",
+      "upstreamFile": "svl/source/items/slstitm.cxx",
+      "upstreamSymbols": [
+        "SfxStringListItem::GetList",
+        "SfxStringListItem::Clone",
+        "SfxStringListItem::QueryValue"
+      ]
+    }
+  }
+}

@@ -7093,3 +7093,14 @@ preserves the original narrowing and property admission.
 
 - [Original ODF percent import](../../vendor/libreoffice-reference/xmloff/source/style/XMLFootnoteSeparatorImport.cxx#L116)
 - [Original signed property assignment](../../vendor/libreoffice-reference/sw/source/uibase/utlui/uiitems.cxx#L149)
+
+### WRITER-828 — Independently created page-status lists compare unequal with identical text
+
+`SfxStringListItem::operator==` compares the identity of the backing vector.
+The status-line state code creates a new two-element list for each query.
+Identical page text and tooltip can therefore produce unequal items, while
+a clone compares equal because it shares the original vector. Writer keeps
+the source equality contract.
+
+- [Original list equality and clone](../../vendor/libreoffice-reference/svl/source/items/slstitm.cxx#L68)
+- [Original page-status item construction](../../vendor/libreoffice-reference/sw/source/uibase/uiview/view2.cxx#L1907)

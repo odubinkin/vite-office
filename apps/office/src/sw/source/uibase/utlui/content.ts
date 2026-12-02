@@ -806,7 +806,16 @@ export class SwContentTree {
       const node = this.GetTableStart(table.table, table.firstRow);
       if (node) return this.SetCursor(node, 0);
     }
-    if (text) this.SetCursor(text.GetTextNodeFirst(), text.start);
+    if (text) {
+      const point = text.MapViewToModelPos(text.GetOffset());
+      try {
+        return (
+          this.shell.SetCursor(point) || this.shell.GetCursor().GetPoint().compare(point) === 0
+        );
+      } finally {
+        point.Dispose();
+      }
+    }
     return true;
   }
 
