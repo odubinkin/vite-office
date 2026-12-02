@@ -16,7 +16,8 @@
       "Restores native tab selection and per-sheet view state during history reconciliation.",
       "Refreshes Navigator and tab presentation without moving the browser worksheet cursor after rename history.",
       "Reconciles the browser command state through the native tab history view before broadcasting structural changes.",
-      "Restores the valid active worksheet position before the browser observes the history notification."
+      "Restores the valid active worksheet position before the browser observes the history notification.",
+      "Reconciles the native active sheet and repeat target with browser command history and selection."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -67,6 +68,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
           "marker": "inserts a marked group in one action and preserves inter-sheet references in both history directions"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-history.ts",
+          "marker": "RepeatSheetLayout"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-direction.test.tsx",
+          "marker": "uses one grouped Flip sheet action and respects original typed and protected behavior"
         }
       ]
     }

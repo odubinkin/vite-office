@@ -13,13 +13,18 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-detective-traces.test.tsx",
           "marker": "adds and removes one drawn precedent or dependent level at a time with undo"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-direction.test.tsx",
+          "marker": "binds the same sheet direction checkbox to Sheet and tab menus and mirrors grid navigation"
         }
       ]
     },
     "status": "local-only",
     "rationale": "Projects original dependency arrows, edge markers and range frames in each physical pane.",
     "responsibilities": [
-      "Projects original dependency arrows, edge markers and range frames in each physical pane."
+      "Projects original dependency arrows, edge markers and range frames in each physical pane.",
+      "Mirrors the page containing native cell-anchored Detective arrows and related connector frame shapes."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

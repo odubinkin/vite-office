@@ -33,7 +33,8 @@
       "Binds the original Detective menu slots to the active sheet.",
       "Exposes four original trace slots and their configured accelerators.",
       "Binds the original error, refresh and checked automatic option commands.",
-      "Toggles the checked native mode from the original Tools Detective menu."
+      "Toggles the checked native mode from the original Tools Detective menu.",
+      "Exposes the pinned CTL-enabled direction state and executes the native active sheet toggle for marked tabs."
     ],
     "omittedResponsibilities": [
       "Object modes,color,drawing-grid aggregation,configuration,window services,view-settings XML persistence and complete parity remain unported."
@@ -87,6 +88,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-detective-fill.test.tsx",
           "marker": "chooses the active tool through the native popup and retains it for the view lifetime"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-direction.test.tsx",
+          "marker": "binds the same sheet direction checkbox to Sheet and tab menus and mirrors grid navigation"
         }
       ],
       "upstream": [
@@ -137,6 +142,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/sdi/scalc.sdi",
           "marker": "AuditingFillMode SID_DETECTIVE_FILLMODE"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwshf.cxx",
+          "marker": "case FID_TAB_RTL"
         }
       ]
     },

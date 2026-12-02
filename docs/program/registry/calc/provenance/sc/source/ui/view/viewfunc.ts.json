@@ -24,7 +24,8 @@
       "DeleteTables",
       "InsertTable",
       "InsertTables",
-      "AppendTable"
+      "AppendTable",
+      "ToggleSheetRTL"
     ],
     "upstreamSymbols": [
       "GetSelectionPattern",
@@ -55,7 +56,8 @@
       "Coordinates deletion with shared worksheet selection and the active view.",
       "Forwards the original tab-view operation through the document function.",
       "Coordinates native ordered sheet deletion, view batch and one Undo operation.",
-      "Coordinates the original single and grouped native insertion and append operations in the worksheet view."
+      "Coordinates the original single and grouped native insertion and append operations in the worksheet view.",
+      "Uses the opposite active direction for every selected worksheet and one native Undo list action."
     ],
     "omittedResponsibilities": [
       "Full native services and device/widget parity remain unported; shared item ownership uses existing JS lifetime rules."
@@ -177,6 +179,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
           "marker": "opens the native Append Sheet name, retries a duplicate and adds a default sheet with the plus button"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfunc.ts",
+          "marker": "ToggleSheetRTL"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-direction.test.tsx",
+          "marker": "uses one grouped Flip sheet action and respects original typed and protected behavior"
         }
       ],
       "upstream": [
@@ -239,6 +249,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx",
           "marker": "ScViewFunc::AppendTable"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwshf.cxx",
+          "marker": "case FID_TAB_RTL"
         }
       ]
     }

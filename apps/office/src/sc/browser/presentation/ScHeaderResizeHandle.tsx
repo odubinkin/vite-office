@@ -66,10 +66,12 @@ export function ScHeaderResizeHandle({
           grid.focus();
           if (cancelled || !moved) return;
           const entry = (target.parentElement as HTMLElement).getBoundingClientRect();
+          const edge = pointer === undefined ? position : coordinate(pointer);
+          const rtl = width && grid.dir === "rtl";
           let size =
-              (pointer === undefined ? position : coordinate(pointer)) +
-              2 -
-              Math.trunc(width ? entry.left : entry.top),
+              (rtl
+                ? Math.trunc(entry.right) - edge
+                : edge - Math.trunc(width ? entry.left : entry.top)) + 2,
             current = index;
           if (size < 0) {
             let first = 0;
@@ -94,7 +96,7 @@ export function ScHeaderResizeHandle({
         tabIndex={-1}
         className={
           width
-            ? "absolute -right-[5px] top-0 z-[5] h-full w-[11px] touch-none disabled:pointer-events-none"
+            ? "absolute -end-[5px] top-0 z-[5] h-full w-[11px] touch-none disabled:pointer-events-none"
             : "absolute -bottom-[5px] left-0 z-[5] h-[11px] w-full touch-none disabled:pointer-events-none"
         }
         style={{

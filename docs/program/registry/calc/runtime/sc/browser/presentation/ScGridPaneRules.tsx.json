@@ -1,0 +1,32 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/browser/presentation/ScGridPaneRules.tsx",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "sheet-direction",
+    "capabilityIds": [
+      "CAP-31b110a4-2370-4a32-81b4-8cca762ac892"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/browser/presentation/ScGridPaneRules.tsx",
+        "apps/office/src/sc/browser/presentation/calc-sheet-direction.test.tsx"
+      ],
+      "justification": "Paints the native break and split boundaries on the correct physical side of the worksheet client.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScGridPaneRules"
+      ],
+      "sourceResponsibility": "browser-owned",
+      "upstreamFile": null,
+      "upstreamSymbols": []
+    }
+  }
+}

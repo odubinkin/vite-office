@@ -231,3 +231,39 @@ export class ScUndoRenameTab extends ScSimpleUndo {
     return "Rename Sheet";
   }
 }
+
+/** Owns the source worksheet direction change for one sheet. */
+export class ScUndoLayoutRTL extends ScSimpleUndo {
+  /** Records the native sheet and new layout. @param tab - Affected sheet. @param rtl - Applied direction. @returns History action. */
+  constructor(
+    private readonly tab: number,
+    private readonly rtl: boolean,
+  ) {
+    super();
+  }
+
+  /** Restores the opposite layout on the same sheet. @param shell - Document shell. @returns Nothing. */
+  protected override UndoAction(shell: ScDocShell): void {
+    shell.GetDocument().SetLayoutRTL(this.tab, !this.rtl);
+  }
+
+  /** Applies the recorded layout again. @param shell - Document shell. @returns Nothing. */
+  protected override RedoAction(shell: ScDocShell): void {
+    shell.GetDocument().SetLayoutRTL(this.tab, this.rtl);
+  }
+
+  /** Focuses the affected native sheet during history. @param view - Active worksheet view. @returns Nothing. */
+  RestoreView(view: ScViewFunc): void {
+    view.SetTabNo(this.tab, true);
+  }
+
+  /** Reexecutes the sheet-direction toggle for the currently selected sheets. @param view - Current worksheet target. @returns Whether applied. */
+  Repeat(view: ScViewFunc): boolean {
+    return view.ToggleSheetRTL();
+  }
+
+  /** Returns the original sheet-direction history caption. @returns Caption. */
+  override GetComment(): string {
+    return "Flip sheet";
+  }
+}

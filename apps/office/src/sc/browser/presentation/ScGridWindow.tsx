@@ -3,7 +3,6 @@ import { useWindowTracking } from "../../../vcl/browser/use-window-tracking";
 import {
   createCalcGridFrames,
   calcGridBorderStyle,
-  calcGridPageBreaks,
   calcCellEdgeStyle,
   calcMergedBorderStyle,
 } from "./calc-grid-borders";
@@ -23,8 +22,8 @@ import type { SvxShadowItem } from "../../../editeng/source/items/frmitems.shado
 import type { SvxHorJustifyItem } from "../../../editeng/inc/justifyitem";
 import type { ScTable } from "../../inc/table";
 import {
-  CALC_SPLIT_HANDLE_SIZE,
   calcGridInsets,
+  calcGridInlineOffset,
   columnLabel,
   cellInsets,
   firstVisible,
@@ -55,6 +54,7 @@ import { ATTR_BORDER, ATTR_PROTECTION, ATTR_WRITINGDIR } from "../../inc/scitems
 import { ScCellCornerMarks, type ScCellCornerMarksProps } from "./ScCellCornerMarks";
 import type { ScNoteEditor } from "../../source/ui/view/viewfun6";
 import { readFormulaHint, useScNoteOverlay } from "./ScNoteOverlay";
+import { ScGridPaneRules } from "./ScGridPaneRules";
 import { ScScenarioFrames } from "./ScScenarioFrames";
 import { ScDetectiveArrows } from "./ScDetectiveArrows";
 import { ScDetectiveCircle } from "./ScDetectiveCircle";
@@ -165,6 +165,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
   const showNoteMarks = options.GetOption(ViewOption.NOTES);
   const syntaxMode = viewData.IsSyntaxMode();
   const sheetRtl = document.IsLayoutRTL(tab);
+  const inline = sheetRtl ? "right" : "left";
   const headers = viewData.IsHeaderMode();
   const {
     left: headerWidth,
@@ -228,9 +229,9 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
       ...cellTypography(
         document.GetPattern(new ScAddress(startColumn, startRow, tab)) as ScPatternAttr,
       ).style,
-      left: headerWidth + x,
+      [inline]: headerWidth + x,
       top: headerHeight + y,
-      clipPath: paneClip(top, right, bottom, left),
+      clipPath: paneClip(top, right, bottom, left, sheetRtl),
       width,
       height,
     };
@@ -260,7 +261,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
     const bounds = (grid.current as HTMLElement).getBoundingClientRect();
     return new ScAddress(
       new CalcGridAxis(table, current, true, document.MaxCol()).Hit(
-        pointer.clientX - bounds.left - headerWidth,
+        calcGridInlineOffset(grid.current as HTMLElement, pointer.clientX) - headerWidth,
       ),
       new CalcGridAxis(table, current, false, document.MaxRow()).Hit(
         pointer.clientY - bounds.top - headerHeight,
@@ -288,12 +289,12 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
       props.onReveal?.(position, kind);
       const client = grid.current as HTMLDivElement,
         bounds = client.getBoundingClientRect();
+      const inlinePosition = calcGridInlineOffset(client, pointer.clientX);
       const outside =
         client.clientHeight > 0 &&
         client.clientWidth > 0 &&
         ((kind !== "row" &&
-          (pointer.clientX <= bounds.left + headerWidth ||
-            pointer.clientX >= bounds.left + client.clientWidth)) ||
+          (inlinePosition <= headerWidth || inlinePosition >= client.clientWidth)) ||
           (kind !== "column" &&
             (pointer.clientY <= bounds.top + headerHeight ||
               pointer.clientY >= bounds.top + client.clientHeight)));
@@ -367,15 +368,19 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
       axis.Position(band, index),
       NativeViewData.ToPixel(size, 1 / 15),
     );
-    return column ? paneClip(0, end, 0, start) : paneClip(start, 0, end, 0);
+    return column ? paneClip(0, end, 0, start, sheetRtl) : paneClip(start, 0, end, 0);
   }
   const formats = table.GetCondFormList();
   formats.startRendering();
   const captions: React.JSX.Element[] = [];
   const content = (
-    <div className="relative flex min-h-0 flex-1 overflow-hidden text-[13px] text-slate-900">
+    <div
+      dir={sheetRtl ? "rtl" : "ltr"}
+      className="relative flex min-h-0 flex-1 overflow-hidden text-[13px] text-slate-900"
+    >
       <div
         ref={grid}
+        dir={sheetRtl ? "rtl" : "ltr"}
         role="grid"
         aria-label="Spreadsheet"
         aria-rowcount={document.MaxRow() + 1 + Number(headers)}
@@ -418,8 +423,8 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
               <div
                 role="columnheader"
                 aria-label="Select all cells"
-                className="sticky left-0 z-[11] col-start-1 row-start-1 border-b border-r border-slate-300 bg-slate-50"
-                style={{ left: rowGutter, width: rowHeader, height: columnHeader }}
+                className="sticky z-[11] col-start-1 row-start-1 border-b border-e border-slate-300 bg-slate-50"
+                style={{ [inline]: rowGutter, width: rowHeader, height: columnHeader }}
               >
                 <button
                   type="button"
@@ -445,7 +450,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                       aria-colindex={col + 1 + Number(headers)}
                       aria-label={`Column ${columnLabel(col)}`}
                       style={{
-                        left:
+                        [inline]:
                           headerWidth +
                           (fixedColumn ? 0 : viewport.scrollLeft) +
                           xAxis.Position(band, col),
@@ -453,7 +458,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                         width: NativeViewData.ToPixel(table.GetColWidth(col), 1 / 15),
                         height: viewport.rowHeight,
                       }}
-                      className={`${fixedColumn ? "sticky z-[1] col-start-1 row-start-1 self-start" : "absolute top-0"} border-b border-r border-slate-300 bg-slate-50 text-center font-normal`}
+                      className={`${fixedColumn ? "sticky z-[1] col-start-1 row-start-1 self-start" : "absolute top-0"} border-b border-e border-slate-300 bg-slate-50 text-center font-normal`}
                     >
                       <button
                         type="button"
@@ -497,7 +502,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                 key={`${r}:${band.leading}`}
                 role="row"
                 aria-rowindex={r + 1 + Number(headers)}
-                className={`${viewport.frozenRows && band.leading ? "sticky z-[4] bg-white" : "absolute left-0"} w-full ${columnLayout}`}
+                className={`${viewport.frozenRows && band.leading ? "sticky z-[4] bg-white" : "absolute start-0"} w-full ${columnLayout}`}
                 style={{
                   top:
                     (viewport.frozenRows && band.leading ? 0 : viewport.scrollTop) +
@@ -512,12 +517,12 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                     aria-colindex={1}
                     aria-label={`Row ${r + 1}`}
                     style={{
-                      left: rowGutter,
+                      [inline]: rowGutter,
                       clipPath: headerClip(yAxis, band, r),
                       width: rowHeader,
                       height: NativeViewData.ToPixel(table.GetRowHeight(r), 1 / 15),
                     }}
-                    className="sticky left-0 z-[3] col-start-1 row-start-1 border-b border-r border-slate-300 bg-slate-50 text-center font-normal"
+                    className="sticky z-[3] col-start-1 row-start-1 border-b border-e border-slate-300 bg-slate-50 text-center font-normal"
                   >
                     <button
                       type="button"
@@ -647,6 +652,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                       headerWidth,
                       headerWidth + left + width - clipRight,
                       headerHeight + top + clipTop,
+                      sheetRtl,
                     );
                     if (comment?.caption) captions.push(comment.caption);
                     if (table.drawPage.HasValidationCircle(position.Col(), position.Row()))
@@ -655,6 +661,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                           key={`invalid-${cellId}`}
                           rect={[headerWidth + left, headerHeight + top, width, height]}
                           clip={[clipTop, clipRight, clipBottom, clipLeft]}
+                          rtl={sheetRtl}
                         />,
                       );
                     if (active && !editing && !props.referenceMode)
@@ -685,6 +692,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                         ? calcMergedBorderStyle(
                             pattern.GetItem(ATTR_BORDER, conditional) as SvxBoxItem,
                             showGrid,
+                            sheetRtl,
                           )
                         : calcGridBorderStyle(
                             frames,
@@ -693,6 +701,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                             col === x.cells.at(-1),
                             r === band.cells.at(-1),
                             showGrid,
+                            sheetRtl,
                           )),
                       ...calcCellEdgeStyle(
                         pattern.GetItem(143, conditional) as SvxMarginItem,
@@ -720,14 +729,15 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                         "flex-end",
                         "flex-start",
                       ][textLayout.vertical],
-                      left:
+                      [inline]:
                         headerWidth +
                         (fixedColumn ? Math.max(0, left) : viewport.scrollLeft + left),
                       // A merged cell can start before the first frozen column.
-                      translate: fixedColumn && left < 0 ? `${left}px` : undefined,
+                      translate:
+                        fixedColumn && left < 0 ? `${sheetRtl ? -left : left}px` : undefined,
                       top: fixedColumn ? undefined : mergeOffset,
                       marginTop: fixedColumn ? mergeOffset : undefined,
-                      clipPath: paneClip(clipTop, clipRight, clipBottom, clipLeft),
+                      clipPath: paneClip(clipTop, clipRight, clipBottom, clipLeft, sheetRtl),
                       width,
                       height,
                     };
@@ -762,7 +772,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                             if (!props.auditCell) props.onEdit(position);
                           }
                         }
-                        className={`${fixedColumn ? "sticky z-[2] col-start-1 row-start-1 self-start" : "absolute"} min-w-0 overflow-hidden whitespace-nowrap border-b border-r border-slate-200 ${active ? "outline outline-2 -outline-offset-2 outline-indigo-700" : ""} ${active && !fixedColumn ? "z-[1]" : ""} ${selected ? "bg-indigo-50" : "bg-white"}`}
+                        className={`${fixedColumn ? "sticky z-[2] col-start-1 row-start-1 self-start" : "absolute"} min-w-0 overflow-hidden whitespace-nowrap border-b border-e border-slate-200 ${active ? "outline outline-2 -outline-offset-2 outline-indigo-700" : ""} ${active && !fixedColumn ? "z-[1]" : ""} ${selected ? "bg-indigo-50" : "bg-white"}`}
                         style={cellStyle}
                       >
                         {dataBar && <ScCellDataBar info={dataBar} width={width} height={height} />}
@@ -790,11 +800,11 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                                 lastRow === props.referenceRange.aEnd.Row()
                                   ? "2px solid #ef0fff"
                                   : undefined,
-                              borderLeft:
+                              [sheetRtl ? "borderRight" : "borderLeft"]:
                                 firstCol === props.referenceRange.aStart.Col()
                                   ? "2px solid #ef0fff"
                                   : undefined,
-                              borderRight:
+                              [sheetRtl ? "borderLeft" : "borderRight"]:
                                 lastCol === props.referenceRange.aEnd.Col()
                                   ? "2px solid #ef0fff"
                                   : undefined,
@@ -890,68 +900,25 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
       {rowGutter > 0 && columnGutter > 0 && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute left-0 top-0 z-20 bg-slate-100"
+          className="pointer-events-none absolute start-0 top-0 z-20 bg-slate-100"
           style={{ width: rowGutter, height: columnGutter }}
         />
       )}
-      {viewData.GetOptions().GetOption(ViewOption.PAGEBREAKS) &&
-        [false, true].flatMap(
-          /** Paints native break rules on each visible axis and pane. @param columns - Axis. @returns Visible rules. */
-          (columns) =>
-            calcGridPageBreaks(table, columns ? xAxis : yAxis, columns).map(
-              /** Paints a single dashed native break boundary. @param rule - Measured rule. @returns Break line. */
-              ({ index, pixel, leading, manual }) => (
-                <div
-                  key={`${columns}:${leading}:${index}`}
-                  aria-hidden="true"
-                  data-calc-break={columns ? "column" : "row"}
-                  data-calc-break-index={index}
-                  data-calc-break-kind={manual ? "manual" : "computed"}
-                  className={`pointer-events-none absolute z-[4] border-dashed ${columns ? "bottom-0 border-l" : "right-0 border-t"} ${manual ? "border-indigo-600" : "border-slate-500"}`}
-                  style={{
-                    left: headerWidth + (columns ? pixel : 0),
-                    top: headerHeight + (columns ? 0 : pixel),
-                  }}
-                />
-              ),
-            ),
-        )}
-      {viewport.frozenColumns && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 z-[10] w-px bg-slate-500"
-          style={{ left: headerWidth + viewport.frozenColumns.pixels - 1 }}
-        />
-      )}
-      {viewport.frozenRows && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 z-[10] h-px bg-slate-500"
-          style={{ top: headerHeight + viewport.frozenRows.pixels - 1 }}
-        />
-      )}
-      {viewport.splitColumns && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 z-[10] bg-slate-400"
-          style={{
-            left: headerWidth + viewport.splitColumns.pixels,
-            width: CALC_SPLIT_HANDLE_SIZE,
-          }}
-        />
-      )}
-      {viewport.splitRows && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 z-[10] bg-slate-400"
-          style={{ top: headerHeight + viewport.splitRows.pixels, height: CALC_SPLIT_HANDLE_SIZE }}
-        />
-      )}
+      <ScGridPaneRules
+        table={table}
+        xAxis={xAxis}
+        yAxis={yAxis}
+        viewport={viewport}
+        headerWidth={headerWidth}
+        headerHeight={headerHeight}
+        rtl={sheetRtl}
+        showBreaks={viewData.GetOptions().GetOption(ViewOption.PAGEBREAKS)}
+      />
       {editing && editorStyle && props.preview && (
         <span
           role="tooltip"
           className="pointer-events-none absolute z-30 translate-y-full rounded border border-slate-300 bg-white px-2 py-1 shadow"
-          style={{ left: editorStyle.left, top: editorStyle.top }}
+          style={{ [inline]: editorStyle[inline], top: editorStyle.top }}
         >
           {props.preview}
         </span>

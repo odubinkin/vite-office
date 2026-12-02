@@ -8989,3 +8989,14 @@ therefore closes the dialog and reports a document error after completing
 the request. Calc preserves this order.
 [Native dialog and tab-view insertion](../../vendor/libreoffice-reference/sc/source/ui/view/tabvwshf.cxx)
 [Native document insertion error](../../vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx)
+
+## CALC-937: The sheet direction setter toggles and does not check sheet protection
+
+The SheetRightToLeft slot declares a RightToLeft boolean argument. The
+handler sets the selected tabs to the opposite of the active sheet's current
+direction without reading this argument. The document function also contains
+an unresolved protection comment and applies the direction to protected
+sheets. Calc preserves both paths.
+[Native direction slot](../../vendor/libreoffice-reference/sc/sdi/scalc.sdi)
+[Native toggle execution](../../vendor/libreoffice-reference/sc/source/ui/view/tabvwshf.cxx)
+[Native sheet layout operation](../../vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx)

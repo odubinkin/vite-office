@@ -8,7 +8,7 @@ import * as referenceInput from "./calc-reference-input";
 import { GoToAddress, PositionText } from "./calc-name-box";
 import * as cellInput from "./calc-cell-input";
 import { ScUndoSelectionStyle } from "../../source/ui/undo/undoblk";
-import { History } from "./calc-history";
+import { History, RepeatSheetLayout } from "./calc-history";
 import type { ScAppOptions } from "../../inc/appoptio";
 import { ScModule } from "../../inc/scmod";
 import { ScRefType } from "../../source/ui/inc/viewdata";
@@ -112,13 +112,18 @@ export class CalcViewController {
   CanRepeat(): boolean {
     return (
       this.mode === ScInputMode.SC_INPUT_NONE &&
-      this.shell.GetUndoManager().GetRepeatAction() instanceof ScUndoSelectionStyle
+      (this.shell.GetUndoManager().GetRepeatAction() instanceof ScUndoSelectionStyle ||
+        RepeatSheetLayout(this))
     );
   }
   /** Repeats the retained action against the current selection. @returns Whether applied. */
   Repeat(): boolean {
     const action = this.shell.GetUndoManager().GetRepeatAction();
-    if (!(action instanceof ScUndoSelectionStyle) || !action.Repeat(this.viewShell)) return false;
+    const repeated =
+      action instanceof ScUndoSelectionStyle
+        ? action.Repeat(this.viewShell)
+        : RepeatSheetLayout(this, true);
+    if (!repeated) return false;
     this.SyncSheetView();
     return true;
   }

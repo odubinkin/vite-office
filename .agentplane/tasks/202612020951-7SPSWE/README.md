@@ -4,7 +4,7 @@ title: "Connect Calc sheet direction to menus, grid and history"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 5
+revision: 6
 origin:
   system: "manual"
 depends_on:
@@ -37,7 +37,7 @@ events:
     to: "DOING"
     note: "Start: bind sheet direction, layout and selected-sheet history."
 doc_version: 3
-doc_updated_at: "2026-12-02T09:51:28.912Z"
+doc_updated_at: "2026-12-02T10:07:03.998Z"
 doc_updated_by: "CODER"
 description: "Bind native SheetRightToLeft to selected sheets and their layout. Mirror the browser worksheet grid including headers, horizontal navigation and panes. Keep sheet-level layout in the existing document and ODS owners and retain original grouped undo."
 sections:
@@ -56,7 +56,39 @@ sections:
   Rollback Plan: |-
     - Revert task-related commit(s).
     - Re-run required checks to confirm rollback safety.
-  Findings: ""
+  Findings: |-
+    - Command: `cd apps/office && ../../node_modules/.bin/vitest run -c ../../output/calc-next/vitest.GE34WV.config.ts --project calc --maxWorkers 1 --testTimeout 120000 --reporter verbose src/sc/browser/presentation/{calc-sheet-direction,calc-sheet-popup,calc-pane-commands,calc-workbench,calc-boundary-controls,calc-column-width,calc-sheet-outline,calc-outline-window,calc-scenarios,calc-detective,calc-detective-traces,calc-validation-input,calc-validation,calc-presenters}.test.tsx src/sc/browser/controller/calc-view-controller.test.ts src/sc/source/ui/view/{viewdata.settings,tabview3}.test.ts src/sc/source/filter/xml/ods-what-if.test.ts`
+      Result: initial run with one test fixture failure.
+      Evidence: 92 passed and one fixture assertion failed in 18 affected files. The grouped selection fixture was corrected and the whole changed suite was rerun below.
+      Scope: Sheet menus, grid geometry, scrolling, overlays, keyboard and sheet history and ODS.
+    - Command: `npm run typecheck --workspace @vite-office/office`
+      Result: pass.
+      Evidence: Office TypeScript passed.
+      Scope: Office workspace.
+    - Command: `git diff --check && xargs node_modules/.bin/prettier --check < output/calc-next/7SPSWE-paths.txt && xargs node_modules/.bin/eslint < output/calc-next/7SPSWE-source-paths.txt && node output/calc-next/7SPSWE-jsdoc.mjs`
+      Result: pass.
+      Evidence: Diff check, formatting, lint and scoped JSDoc passed.
+      Scope: Changed runtime, tests and Calc registry.
+    - Command: `node .agentplane/policy/check-routing.mjs && npm run check:dependencies && npm run check:file-size`
+      Result: pass.
+      Evidence: Routing, package dependencies and source file-size checks passed.
+      Scope: Repository policies and module boundaries.
+    - Command: `node_modules/.bin/tsx output/calc-next/7SPSWE-provenance.ts && node_modules/.bin/tsx output/calc-next/7SPSWE-semantics.ts && npm run inventory:parity:calc`
+      Result: pass.
+      Evidence: Pinned provenance checked 20 modules, semantic inventory reported zero violations.
+      Scope: Calc runtime and source registry.
+
+    - Command: `cd apps/office && ../../node_modules/.bin/vitest run -c ../../output/calc-next/vitest.GE34WV.config.ts --project calc --maxWorkers 1 --testTimeout 120000 --reporter verbose src/sc/browser/presentation/calc-sheet-direction.test.tsx`
+      Result: pass.
+      Evidence: All 3 cases passed after establishing the exact marked worksheet set in the grouped fixture. Selecting an already marked tab after marking all sheets changes the marks with the existing view behavior.
+      Scope: Final menu state, mirrored draw and pane geometry, typed/protected grouped history and ODS.
+
+    - Command: `npm run dev --workspace @vite-office/office -- --host 127.0.0.1 --port 4174 --strictPort` with the Playwright CLI on `http://127.0.0.1:4174/calc`.
+      Result: pass.
+      Evidence: Chromium placed A at x=1111, B at x=1026 and the row header at x=1196. A stayed at x=1111 across a -230-pixel RTL scroll after freezing the first column.
+      Scope: Actual rendered RTL direction and frozen pane geometry, captured in `output/playwright/7SPSWE/cli-geometry.log` and `cli-frozen-geometry.log`.
+
+    CALC-937 records the source's declared bool and protection behavior. The live sheet flag and the represented cell-anchored drawing layers use the existing browser geometry instead of introducing a second document direction state. Additional native shape classes and object anchors are outside the verified browser model. The Graphify executable was restored locally with the pinned package release and an installed compatible Python 3.11 interpreter.
 id_source: "generated"
 ---
 ## Summary
@@ -89,3 +121,36 @@ Verify the live menu and tab popup checkbox, differing selected sheet directions
 - Re-run required checks to confirm rollback safety.
 
 ## Findings
+
+- Command: `cd apps/office && ../../node_modules/.bin/vitest run -c ../../output/calc-next/vitest.GE34WV.config.ts --project calc --maxWorkers 1 --testTimeout 120000 --reporter verbose src/sc/browser/presentation/{calc-sheet-direction,calc-sheet-popup,calc-pane-commands,calc-workbench,calc-boundary-controls,calc-column-width,calc-sheet-outline,calc-outline-window,calc-scenarios,calc-detective,calc-detective-traces,calc-validation-input,calc-validation,calc-presenters}.test.tsx src/sc/browser/controller/calc-view-controller.test.ts src/sc/source/ui/view/{viewdata.settings,tabview3}.test.ts src/sc/source/filter/xml/ods-what-if.test.ts`
+  Result: initial run with one test fixture failure.
+  Evidence: 92 passed and one fixture assertion failed in 18 affected files. The grouped selection fixture was corrected and the whole changed suite was rerun below.
+  Scope: Sheet menus, grid geometry, scrolling, overlays, keyboard and sheet history and ODS.
+- Command: `npm run typecheck --workspace @vite-office/office`
+  Result: pass.
+  Evidence: Office TypeScript passed.
+  Scope: Office workspace.
+- Command: `git diff --check && xargs node_modules/.bin/prettier --check < output/calc-next/7SPSWE-paths.txt && xargs node_modules/.bin/eslint < output/calc-next/7SPSWE-source-paths.txt && node output/calc-next/7SPSWE-jsdoc.mjs`
+  Result: pass.
+  Evidence: Diff check, formatting, lint and scoped JSDoc passed.
+  Scope: Changed runtime, tests and Calc registry.
+- Command: `node .agentplane/policy/check-routing.mjs && npm run check:dependencies && npm run check:file-size`
+  Result: pass.
+  Evidence: Routing, package dependencies and source file-size checks passed.
+  Scope: Repository policies and module boundaries.
+- Command: `node_modules/.bin/tsx output/calc-next/7SPSWE-provenance.ts && node_modules/.bin/tsx output/calc-next/7SPSWE-semantics.ts && npm run inventory:parity:calc`
+  Result: pass.
+  Evidence: Pinned provenance checked 20 modules, semantic inventory reported zero violations.
+  Scope: Calc runtime and source registry.
+
+- Command: `cd apps/office && ../../node_modules/.bin/vitest run -c ../../output/calc-next/vitest.GE34WV.config.ts --project calc --maxWorkers 1 --testTimeout 120000 --reporter verbose src/sc/browser/presentation/calc-sheet-direction.test.tsx`
+  Result: pass.
+  Evidence: All 3 cases passed after establishing the exact marked worksheet set in the grouped fixture. Selecting an already marked tab after marking all sheets changes the marks with the existing view behavior.
+  Scope: Final menu state, mirrored draw and pane geometry, typed/protected grouped history and ODS.
+
+- Command: `npm run dev --workspace @vite-office/office -- --host 127.0.0.1 --port 4174 --strictPort` with the Playwright CLI on `http://127.0.0.1:4174/calc`.
+  Result: pass.
+  Evidence: Chromium placed A at x=1111, B at x=1026 and the row header at x=1196. A stayed at x=1111 across a -230-pixel RTL scroll after freezing the first column.
+  Scope: Actual rendered RTL direction and frozen pane geometry, captured in `output/playwright/7SPSWE/cli-geometry.log` and `cli-frozen-geometry.log`.
+
+CALC-937 records the source's declared bool and protection behavior. The live sheet flag and the represented cell-anchored drawing layers use the existing browser geometry instead of introducing a second document direction state. Additional native shape classes and object anchors are outside the verified browser model. The Graphify executable was restored locally with the pinned package release and an installed compatible Python 3.11 interpreter.

@@ -15,6 +15,7 @@ import { ScUndoDBData, ScUndoOutline } from "../../source/ui/undo/undodat";
 import {
   ScUndoShowHideTab,
   ScUndoInsertTables,
+  ScUndoLayoutRTL,
   ScUndoRenameTab,
   ScUndoTabColor,
   ScUndoPrintRange,
@@ -55,6 +56,7 @@ export function History(this: CalcViewController, redo: boolean): boolean {
   if (!(redo ? this.shell.Redo(restoreView) : this.shell.Undo(restoreView))) return false;
   this.inputHandler.SetMode(ScInputMode.SC_INPUT_NONE);
   this.inputHandler.ResetInputState();
+  if (cursorAction instanceof ScUndoLayoutRTL) cursorAction.RestoreView(this.GetViewShell());
   if (cursorAction instanceof ScUndoUseScenario) cursorAction.RestoreView(this.GetViewShell());
   if (cursorAction instanceof ScUndoCopyQuery) cursorAction.RestoreView(this.GetViewShell(), redo);
   if (cursorAction instanceof ScUndoOutline) cursorAction.RestoreView(this.GetViewShell(), redo);
@@ -89,6 +91,7 @@ export function History(this: CalcViewController, redo: boolean): boolean {
     cursorAction instanceof ScUndoMakeScenario ||
     cursorAction instanceof ScUndoDeleteTab ||
     cursorAction instanceof ScUndoInsertTables ||
+    cursorAction instanceof ScUndoLayoutRTL ||
     cursorAction instanceof ScUndoOutline ||
     cursorAction instanceof UndoFormulaToValue
   ) {
@@ -124,5 +127,29 @@ export function History(this: CalcViewController, redo: boolean): boolean {
     this.viewData.GetMarkData().assign(cursorAction.GetMarkData());
     this["Changed"]();
   }
+  return true;
+}
+
+/** Queries or repeats the original individual or grouped sheet flip. @param controller - Active workbook. @param execute - Runs the stored actions if true. @returns Whether this action can repeat. */
+export function RepeatSheetLayout(controller: CalcViewController, execute = false): boolean {
+  const action = controller.shell.GetUndoManager().GetRepeatAction();
+  const entries =
+    action instanceof SfxListUndoAction
+      ? Array.from(
+          { length: action.GetActionCount() },
+          /** Reads the original action order. @param _entry - List position. @param index - Source action index. @returns Stored action. */
+          (_entry, index) => action.GetUndoAction(index),
+        )
+      : [action];
+  if (
+    !entries.length ||
+    !entries.every(
+      /** Admits only the sheet flip action. @param entry - Stored action. @returns Whether repeatable. */ (
+        entry,
+      ) => entry instanceof ScUndoLayoutRTL,
+    )
+  )
+    return false;
+  if (execute) for (const entry of entries) entry.Repeat(controller.GetViewShell());
   return true;
 }

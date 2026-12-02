@@ -1,4 +1,5 @@
 /** @fileoverview Production Calc workbench over canonical model/view/input owners,shared Sfx controls and Writer visual resources. */
+import { useCalcGridTracking } from "./use-calc-grid-tracking";
 import { useBrowserSaveShortcut } from "../../../framework/browser/presentation/use-command-shortcuts";
 import { getBrowserShortcut } from "../../../framework/browser/accelerators/keymapping";
 import type { ScTable } from "../../inc/table";
@@ -6,7 +7,6 @@ import { columnAtPixel, columnPixels } from "./column-geometry";
 import { rowAtPixel, rowPixels } from "./row-geometry";
 import { ScInputMode } from "../../inc/global";
 import {
-  useEffect,
   useState,
   useCallback,
   useLayoutEffect,
@@ -28,7 +28,7 @@ import { getCalcPopupCommandResource } from "../../uiconfig/scalc/menubar/menuba
 import { CalcSheetDock } from "./CalcSheetDock";
 import { CalcFormattingToolbar } from "./CalcFormattingToolbar";
 import { ScGridWindow } from "./ScGridWindow";
-import { CALC_SPLIT_HANDLE_SIZE, calcGridInsets } from "./calc-grid-axis";
+import { CALC_SPLIT_HANDLE_SIZE, calcGridInsets, calcGridScrollX } from "./calc-grid-axis";
 import type { ScSplitPos } from "../../source/ui/inc/viewdata";
 import { ScInputWindow, type CalcInputAction } from "./ScInputWindow";
 import { ScTabControl } from "./ScTabControl";
@@ -159,6 +159,8 @@ export function CalcWorkbench({
     activeTab = view.GetTabNumber(),
     inputMode = controller.mode;
   const [selectionStart, selectionEnd] = controller.inputSelection;
+  const sheetRtl = doc.IsLayoutRTL(activeTab);
+  const arrowStep = sheetRtl ? -1 : 1;
   const cursorRowHeight = (doc.FetchTable(activeTab) as ScTable).GetRowHeight(cursorRow);
   const source = useCalcCommandSource(frame);
   const menus = useMemo(
@@ -215,72 +217,19 @@ export function CalcWorkbench({
       const client = grid();
       const saved = controller.RestoreScrollPosition(client.clientWidth, client.clientHeight);
       restoredViewport.current = saved.stored;
-      client.scrollLeft = saved.left;
+      client.scrollLeft = calcGridScrollX(client, saved.left);
       client.scrollTop = saved.top;
       if (client.clientHeight > 0)
         controller.MeasureViewport(
-          client.scrollLeft,
+          calcGridScrollX(client, client.scrollLeft),
           client.scrollTop,
           client.clientWidth,
           client.clientHeight,
         );
     },
-    [controller, doc, activeTab, paneLayoutRevision],
+    [controller, doc, activeTab, paneLayoutRevision, sheetRtl],
   );
-  useEffect(
-    /** Tracks concrete browser viewport changes separately from logical sheet rows. @returns Cleanup. */ () => {
-      /** Measures the actual grid client before projecting visible cells. @returns Nothing. */
-      function measure(): void {
-        const client = grid();
-        if (client.clientHeight > 0)
-          controller.MeasureViewport(
-            client.scrollLeft,
-            client.scrollTop,
-            client.clientWidth,
-            client.clientHeight,
-          );
-      }
-      measure();
-      const client = grid(),
-        wheelTarget = client.parentElement ?? client;
-      /** Routes wheel deltas according to the pointer's left/right and top/bottom pair. @param event - Browser wheel event. @returns Nothing. */
-      function wheel(event: WheelEvent): void {
-        const viewport = controller.viewport;
-        const outline = (event.target as Element).closest("[data-calc-outline]");
-        if ((!viewport.splitColumns && !viewport.splitRows && !outline) || event.ctrlKey) return;
-        const bounds = client.getBoundingClientRect();
-        const inset = calcGridInsets(controller.viewData, viewport.rowHeight);
-        const x = event.clientX - bounds.left - inset.left;
-        const y = event.clientY - bounds.top - inset.top;
-        const leadingX = !!viewport.splitColumns && x < viewport.splitColumns.pixels;
-        const leadingY = !!viewport.splitRows && y < viewport.splitRows.pixels;
-        const modeX = event.deltaMode === 2 ? client.clientWidth : event.deltaMode === 1 ? 16 : 1;
-        const modeY = event.deltaMode === 2 ? client.clientHeight : event.deltaMode === 1 ? 16 : 1;
-        const dx = (event.shiftKey && !event.deltaX ? event.deltaY : event.deltaX) * modeX;
-        const dy = event.shiftKey ? 0 : event.deltaY * modeY;
-        const offsets = controller.ScrollPaneWheel(
-          client.scrollLeft,
-          client.scrollTop,
-          client.clientWidth,
-          client.clientHeight,
-          dx,
-          dy,
-          leadingX,
-          leadingY,
-        );
-        client.scrollLeft = offsets.left;
-        client.scrollTop = offsets.top;
-        event.preventDefault();
-      }
-      wheelTarget.addEventListener("wheel", wheel, { passive: false });
-      window.addEventListener("resize", measure);
-      return /** Removes the browser viewport listeners. @returns Nothing. */ () => {
-        wheelTarget.removeEventListener("wheel", wheel);
-        window.removeEventListener("resize", measure);
-      };
-    },
-    [controller],
-  );
+  useCalcGridTracking(root, controller);
   const revealCell = useCallback(
     /** Scrolls only the movable axes needed to reveal a cursor or selection endpoint. @param column - Native column. @param row - Native row. @param kind - Hit surface. @returns Nothing. */
     (column: number, row: number, kind: "cell" | "column" | "row"): void => {
@@ -327,14 +276,17 @@ export function CalcWorkbench({
         splitY && scrollY ? (y < top ? y : bottom - bodyHeight) - top : 0,
       );
       if (scrollX && !splitX)
-        client.scrollLeft = controller.ScrollLeftForColumn(
-          x < left
-            ? column
-            : Math.min(
-                column,
-                columnAtPixel(table, Math.max(0, right - bodyWidth), doc.MaxCol()) + 1,
-              ),
-          client.clientWidth,
+        client.scrollLeft = calcGridScrollX(
+          client,
+          controller.ScrollLeftForColumn(
+            x < left
+              ? column
+              : Math.min(
+                  column,
+                  columnAtPixel(table, Math.max(0, right - bodyWidth), doc.MaxCol()) + 1,
+                ),
+            client.clientWidth,
+          ),
         );
       if (scrollY && !splitY)
         client.scrollTop = controller.ScrollTopForRow(
@@ -345,7 +297,7 @@ export function CalcWorkbench({
         );
       if ((scrollX && !splitX) || (scrollY && !splitY))
         controller.Scroll(
-          client.scrollLeft,
+          calcGridScrollX(client, client.scrollLeft),
           client.scrollTop,
           client.clientWidth,
           client.clientHeight,
@@ -406,7 +358,15 @@ export function CalcWorkbench({
     ) {
       event.preventDefault();
       controller.NavigateReference(
-        event.key === "ArrowLeft" ? -1 : event.key === "ArrowRight" ? 1 : 0,
+        event.key === "ArrowLeft"
+          ? sheetRtl
+            ? 1
+            : -1
+          : event.key === "ArrowRight"
+            ? sheetRtl
+              ? -1
+              : 1
+            : 0,
         event.key === "ArrowUp" ? -1 : event.key === "ArrowDown" ? 1 : 0,
         event.shiftKey,
       );
@@ -433,7 +393,16 @@ export function CalcWorkbench({
       event.key.startsWith("Arrow")
     ) {
       event.preventDefault();
-      const dx = event.key === "ArrowLeft" ? -1 : event.key === "ArrowRight" ? 1 : 0;
+      const dx =
+        event.key === "ArrowLeft"
+          ? sheetRtl
+            ? 1
+            : -1
+          : event.key === "ArrowRight"
+            ? sheetRtl
+              ? -1
+              : 1
+            : 0;
       const dy = event.key === "ArrowUp" ? -1 : event.key === "ArrowDown" ? 1 : 0;
       controller.Commit(
         /** Continues the original direction after completing input. @returns Nothing. */ () => {
@@ -519,8 +488,8 @@ export function CalcWorkbench({
       }
     }
     const moves: Readonly<Record<string, readonly [number, number]>> = {
-      ArrowLeft: [-1, 0],
-      ArrowRight: [1, 0],
+      ArrowLeft: [-arrowStep, 0],
+      ArrowRight: [arrowStep, 0],
       ArrowUp: [0, -1],
       ArrowDown: [0, 1],
       Tab: [event.shiftKey ? -1 : 1, 0],
@@ -833,7 +802,7 @@ export function CalcWorkbench({
               ) => {
                 const client = event.currentTarget;
                 controller.Scroll(
-                  client.scrollLeft,
+                  calcGridScrollX(client, client.scrollLeft),
                   client.scrollTop,
                   client.clientWidth,
                   client.clientHeight,
@@ -912,7 +881,7 @@ export function CalcWorkbench({
                     frame
                       .GetDispatcher()
                       .Execute(
-                        event.key === "ArrowRight"
+                        event.key === (sheetRtl ? "ArrowLeft" : "ArrowRight")
                           ? ".uno:JumpToNextTable"
                           : ".uno:JumpToPrevTable",
                       );

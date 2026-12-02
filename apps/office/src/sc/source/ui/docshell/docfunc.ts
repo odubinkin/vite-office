@@ -47,7 +47,12 @@ import {
   InsertTabsWithReferences,
 } from "../../core/data/documen2.scenario";
 import { ScUndoDeleteTab } from "../undo/undotab.delete";
-import { ScUndoInsertTab, ScUndoRenameTab, ScUndoTabProtect } from "../undo/undotab";
+import {
+  ScUndoInsertTab,
+  ScUndoLayoutRTL,
+  ScUndoRenameTab,
+  ScUndoTabProtect,
+} from "../undo/undotab";
 import type { ScDocShell } from "./docsh";
 import type { ScMarkData } from "../../../inc/markdata";
 import { HasAttrFlags, InsertDeleteFlags } from "../../../inc/global";
@@ -256,6 +261,18 @@ export class ScDocFunc {
     const history = this.shell.GetUndoManager();
     if (record && history.GetMaxUndoActionCount() > 0)
       history.AddUndoAction(new ScUndoInsertTab(tab, name));
+    this.shell.SetDocumentModified();
+    return true;
+  }
+
+  /** Applies the layout direction to the represented sheet and records its native undo. @param tab - Sheet index. @param rtl - New direction. @returns Whether the sheet is valid. */
+  SetLayoutRTL(tab: number, rtl: boolean): boolean {
+    const doc = this.shell.GetDocument();
+    if (!doc.FetchTable(tab)) return false;
+    if (doc.IsLayoutRTL(tab) === rtl) return true;
+    doc.SetLayoutRTL(tab, rtl);
+    const history = this.shell.GetUndoManager();
+    if (history.GetMaxUndoActionCount() > 0) history.AddUndoAction(new ScUndoLayoutRTL(tab, rtl));
     this.shell.SetDocumentModified();
     return true;
   }

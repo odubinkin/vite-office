@@ -12,7 +12,7 @@ import {
   ScenarioSheets,
 } from "../../source/core/data/documen3.scenario";
 import type { ScViewData } from "../../source/ui/inc/viewdata";
-import { columnLabel, firstVisible, type CalcGridAxis, type CalcPaintBand } from "./calc-grid-axis";
+import { calcGridPaneClip, columnLabel, firstVisible, type CalcGridAxis } from "./calc-grid-axis";
 
 /** Scenario overlay uses the grid's actual pane positions and origin. */
 interface Props {
@@ -39,11 +39,6 @@ function MarkScenarioFrames(view: ScViewData): ScRangeList {
   const ranges = new ScRangeList();
   marks.FillRangeListWithMarks(ranges, false);
   return ranges;
-}
-
-/** Clips the scenario controls to one original physical pane. @param inset - Grid header offsets. @param x - Horizontal pane. @param y - Vertical pane. @returns CSS pane clip. */
-function clipPane([left, top]: Props["inset"], x: CalcPaintBand, y: CalcPaintBand): string {
-  return `inset(${top + y.clipStart}px ${x.clipEnd === undefined ? 0 : `max(0px, 100% - ${left + x.clipEnd}px)`} ${y.clipEnd === undefined ? 0 : `max(0px, 100% - ${top + y.clipEnd}px)`} ${left + x.clipStart}px)`;
 }
 
 /** Shows the original range frame, active title and selectable scenario list. @param props - View and pane geometry. @returns Grid scenario overlay. */
@@ -73,7 +68,7 @@ export function ScScenarioFrames({
               <div
                 key={`${x.leading}:${y.leading}`}
                 className="absolute inset-0"
-                style={{ clipPath: clipPane(inset, x, y) }}
+                style={{ clipPath: calcGridPaneClip(inset, x, y, rtl) }}
               >
                 {Array.from(
                   ranges,
@@ -125,7 +120,7 @@ export function ScScenarioFrames({
                         data-calc-scenario-frame={address}
                         className="absolute border-2"
                         style={{
-                          left: left + horizontal.Position(x, x1),
+                          [rtl ? "right" : "left"]: left + horizontal.Position(x, x1),
                           top: top + vertical.Position(y, y1),
                           width,
                           height,

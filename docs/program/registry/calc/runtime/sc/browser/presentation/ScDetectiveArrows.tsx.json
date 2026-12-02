@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "detective",
     "capabilityIds": [
-      "CAP-5ea6a577-35c1-44b0-a754-ecf52a03abce"
+      "CAP-5ea6a577-35c1-44b0-a754-ecf52a03abce",
+      "CAP-31b110a4-2370-4a32-81b4-8cca762ac892"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -17,7 +18,8 @@
       "divergenceClass": "B",
       "evidence": [
         "apps/office/src/sc/browser/presentation/ScDetectiveArrows.tsx",
-        "apps/office/src/sc/browser/presentation/calc-detective-traces.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-detective-traces.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-sheet-direction.test.tsx"
       ],
       "justification": "Projects original dependency arrows, edge markers and range frames in each physical pane.",
       "knownViolations": [],

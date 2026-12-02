@@ -47,7 +47,7 @@ export function createCalcGridFrames(
   }
   return { array, firstColumn, rowIndexes };
 }
-/** Assigns each interior seam to the following cell's top/left paint edge as native frame primitive traversal does,avoiding doubled CSS widths. @param frames - Actual frame array. @param col - Native column. @param row - Native row. @param lastColumn - Last visible column. @param lastRow - Last visible row. @param showGrid - Native combined global/sheet grid visibility. @returns Shared Writer CSS line values. */
+/** Assigns each interior seam to the following cell's top/left paint edge as native frame primitive traversal does,avoiding doubled CSS widths. @param frames - Actual frame array. @param col - Native column. @param row - Native row. @param lastColumn - Last visible column. @param lastRow - Last visible row. @param showGrid - Native combined global/sheet grid visibility. @param rtl - Sheet direction. @returns Shared Writer CSS line values. */
 export function calcGridBorderStyle(
   frames: CalcGridFrames,
   col: number,
@@ -55,6 +55,7 @@ export function calcGridBorderStyle(
   lastColumn: boolean,
   lastRow: boolean,
   showGrid = true,
+  rtl = false,
 ): CSSProperties {
   const x = col - frames.firstColumn,
     y = frames.rowIndexes.get(row) as number,
@@ -65,8 +66,10 @@ export function calcGridBorderStyle(
     bottom = a.GetCellStyleTop(x, y + 1);
   return {
     borderTop: top.GetWidth() ? browserBorderLine(top, false) : undefined,
-    borderLeft: left.GetWidth() ? browserBorderLine(left, false) : undefined,
-    borderRight: right.GetWidth()
+    [rtl ? "borderRight" : "borderLeft"]: left.GetWidth()
+      ? browserBorderLine(left, false)
+      : undefined,
+    [rtl ? "borderLeft" : "borderRight"]: right.GetWidth()
       ? lastColumn
         ? browserBorderLine(right, false)
         : "none"
@@ -83,8 +86,12 @@ export function calcGridBorderStyle(
   };
 }
 
-/** Projects the original merge anchor's box around the complete merged cell. @param box - Effective box item. @param showGrid - Combined grid visibility. @returns CSS for the four perimeter edges. */
-export function calcMergedBorderStyle(box: SvxBoxItem, showGrid: boolean): CSSProperties {
+/** Projects the original merge anchor's box around the complete merged cell. @param box - Effective box item. @param showGrid - Combined grid visibility. @param rtl - Sheet direction. @returns CSS for the four perimeter edges. */
+export function calcMergedBorderStyle(
+  box: SvxBoxItem,
+  showGrid: boolean,
+  rtl = false,
+): CSSProperties {
   const top = new Style(box.GetTop()),
     right = new Style(box.GetRight()),
     bottom = new Style(box.GetBottom()),
@@ -92,9 +99,13 @@ export function calcMergedBorderStyle(box: SvxBoxItem, showGrid: boolean): CSSPr
   const gridEdge = showGrid ? undefined : "1px solid transparent";
   return {
     borderTop: top.GetWidth() ? browserBorderLine(top, false) : undefined,
-    borderRight: right.GetWidth() ? browserBorderLine(right, false) : gridEdge,
+    [rtl ? "borderLeft" : "borderRight"]: right.GetWidth()
+      ? browserBorderLine(right, false)
+      : gridEdge,
     borderBottom: bottom.GetWidth() ? browserBorderLine(bottom, false) : gridEdge,
-    borderLeft: left.GetWidth() ? browserBorderLine(left, false) : undefined,
+    [rtl ? "borderRight" : "borderLeft"]: left.GetWidth()
+      ? browserBorderLine(left, false)
+      : undefined,
   };
 }
 

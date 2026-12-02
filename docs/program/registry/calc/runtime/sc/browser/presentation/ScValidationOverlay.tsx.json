@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "cell-validation",
     "capabilityIds": [
-      "CAP-83295757-d1f5-4a82-b53c-408e68681fab"
+      "CAP-83295757-d1f5-4a82-b53c-408e68681fab",
+      "CAP-31b110a4-2370-4a32-81b4-8cca762ac892"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -17,7 +18,8 @@
       "divergenceClass": "B",
       "evidence": [
         "apps/office/src/sc/browser/presentation/ScValidationOverlay.tsx",
-        "apps/office/src/sc/browser/presentation/calc-validation.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-validation.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-sheet-direction.test.tsx"
       ],
       "justification": "Projects active-cell help and the selection list through accessible HTML controls.",
       "knownViolations": [],

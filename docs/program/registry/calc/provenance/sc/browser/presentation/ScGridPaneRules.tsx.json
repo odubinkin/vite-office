@@ -1,0 +1,29 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/presentation/ScGridPaneRules.tsx",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScGridPaneRules.tsx",
+          "marker": "ScGridPaneRules"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-direction.test.tsx",
+          "marker": "preserves the frozen inline start when scrolling an RTL worksheet"
+        }
+      ]
+    },
+    "status": "local-only",
+    "rationale": "Paints the native break and split boundaries on the correct physical side of the worksheet client.",
+    "responsibilities": [
+      "Paints the native break and split boundaries on the correct physical side of the worksheet client."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Paints the native break and split boundaries on the correct physical side of the worksheet client."
+    }
+  }
+}

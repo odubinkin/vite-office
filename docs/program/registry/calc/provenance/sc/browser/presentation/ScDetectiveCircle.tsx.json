@@ -13,13 +13,18 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-detective.test.tsx",
           "marker": "marks invalid cells on the active sheet and clears a corrected formula circle"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-direction.test.tsx",
+          "marker": "binds the same sheet direction checkbox to Sheet and tab menus and mirrors grid navigation"
         }
       ]
     },
     "status": "local-only",
     "rationale": "Projects the anchored decorative ellipse in the painted pane using source dimensions.",
     "responsibilities": [
-      "Projects the anchored decorative ellipse in the painted pane using source dimensions."
+      "Projects the anchored decorative ellipse in the painted pane using source dimensions.",
+      "Positions represented validation circle drawings in the mirrored cell and physically clipped grid pane."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

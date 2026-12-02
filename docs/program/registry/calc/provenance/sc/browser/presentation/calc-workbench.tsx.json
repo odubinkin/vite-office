@@ -43,7 +43,8 @@
       "Coordinates the active reference selection owner and enables sheet switching for Standard Filter destinations.",
       "Includes the conditional-format question in the existing workbench modal focus ownership.",
       "Supplies the current workbook dialog and view ownership to the Navigator dock.",
-      "Binds the original tab gesture to the registered Rename Sheet command."
+      "Binds the original tab gesture to the registered Rename Sheet command.",
+      "Preserves logical cell and pane positions when the worksheet flips while interpreting horizontal arrows physically."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -138,6 +139,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-sheet-rename.test.tsx",
           "marker": "ports native Rename Sheet, input warning and retry interactions"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-direction.test.tsx",
+          "marker": "preserves the frozen inline start when scrolling an RTL worksheet"
         }
       ]
     }

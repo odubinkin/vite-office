@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "saved-scenarios",
     "capabilityIds": [
-      "CAP-03d4eb10-902f-44e2-9852-de3c313843d1"
+      "CAP-03d4eb10-902f-44e2-9852-de3c313843d1",
+      "CAP-31b110a4-2370-4a32-81b4-8cca762ac892"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -17,7 +18,8 @@
       "divergenceClass": "B",
       "evidence": [
         "apps/office/src/sc/browser/presentation/ScScenarioFrames.tsx",
-        "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-sheet-direction.test.tsx"
       ],
       "justification": "Draws correctly clipped scenario frames and exposes the saved alternatives and current scenario in the worksheet.",
       "knownViolations": [],

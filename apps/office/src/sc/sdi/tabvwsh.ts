@@ -160,6 +160,22 @@ export function createCalcViewSlots(): SfxSlotDefinition<CalcViewCommandTarget>[
   return [
     ...viewOptions,
     {
+      commandUrl: ".uno:SheetRightToLeft",
+      slotId: 26364,
+      label: "Sheet Right-To-Left",
+      /** Reads the sheet direction under the pinned always-enabled CTL policy. @param target - Active source view. @returns Checked command state. */
+      getState: ({ viewData }) => ({
+        enabled: true,
+        checked: viewData.GetDocument().IsLayoutRTL(viewData.GetTabNumber()),
+      }),
+      /** Flips the original selected tabs using the active direction. @param target - Active source view. @returns Whether applied. */
+      execute: (target) => {
+        if (!target.Commit() || !target.GetViewShell().ToggleSheetRTL()) return false;
+        target.SyncSheetView();
+        return true;
+      },
+    },
+    {
       commandUrl: calcToggleNotesCommand.id,
       slotId: calcToggleNotesCommand.slotId,
       label: calcToggleNotesCommand.label,

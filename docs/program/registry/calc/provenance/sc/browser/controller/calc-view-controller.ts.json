@@ -55,7 +55,8 @@
       "Dispatches the native application option and invalidates command bindings.",
       "Adopts the active mode and projects the native absolute move and protection ordering using the existing cursor and mark owners.",
       "Consumes grid viewport geometry directly from its browser pane owner so scenario view rendering stays in the grid.",
-      "Routes the tab bar plus button to native default-name insertion at the last position."
+      "Routes the tab bar plus button to native default-name insertion at the last position.",
+      "Makes the real grouped worksheet direction action available through the existing Repeat command."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -174,6 +175,18 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
           "marker": "opens the native Append Sheet name, retries a duplicate and adds a default sheet with the plus button"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-view-controller.ts",
+          "marker": "CanRepeat"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-view-controller.ts",
+          "marker": "Repeat"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-direction.test.tsx",
+          "marker": "uses one grouped Flip sheet action and respects original typed and protected behavior"
         }
       ],
       "upstream": [

@@ -25,6 +25,8 @@ export interface ScTabControlProps {
 /** Renders the native tab strip, navigation and insert-sheet control. @param props - Canonical sheet/view owner and action bindings. @returns Sheet tab bar. */
 export function ScTabControl(props: ScTabControlProps): React.JSX.Element {
   const strip = useRef<HTMLDivElement>(null);
+  const rtl = props.viewData.GetDocument().IsLayoutRTL(props.viewData.GetTabNumber());
+  const directionScale = rtl ? -1 : 1;
   /** Scrolls the tab bar independently of the workbook cursor. @param direction - Native left or right scroll control. @returns Nothing. */
   function scroll(direction: "first" | "previous" | "next" | "last"): void {
     props.onScroll?.(direction);
@@ -34,8 +36,8 @@ export function ScTabControl(props: ScTabControlProps): React.JSX.Element {
       direction === "first"
         ? 0
         : direction === "last"
-          ? list.scrollWidth
-          : list.scrollLeft + (direction === "next" ? 120 : -120);
+          ? directionScale * list.scrollWidth
+          : list.scrollLeft + directionScale * (direction === "next" ? 120 : -120);
   }
   const document = props.viewData.GetDocument(),
     name = new OUString();
@@ -85,6 +87,7 @@ export function ScTabControl(props: ScTabControlProps): React.JSX.Element {
   return (
     <div
       role="group"
+      dir={rtl ? "rtl" : "ltr"}
       aria-label="Sheet controls"
       onContextMenu={
         /** Native page-id zero keeps selection when the pointer is over the strip rather than a tab. @param event - Background context request. @returns Nothing. */ (
@@ -123,7 +126,7 @@ export function ScTabControl(props: ScTabControlProps): React.JSX.Element {
             }
             className={officeToolbarButtonClassName}
           >
-            <Icon aria-hidden="true" size={16} />
+            <Icon aria-hidden="true" size={16} className={rtl ? "-scale-x-100" : undefined} />
           </button>
         ),
       )}

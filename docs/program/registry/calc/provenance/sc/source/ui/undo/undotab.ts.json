@@ -11,7 +11,8 @@
       "ScUndoTabColor",
       "ScUndoInsertTab",
       "ScUndoRenameTab",
-      "ScUndoInsertTables"
+      "ScUndoInsertTables",
+      "ScUndoLayoutRTL"
     ],
     "upstreamSymbols": [
       "ScUndoShowHideTab::DoChange",
@@ -23,13 +24,16 @@
       "ScUndoRenameTab::Redo",
       "ScUndoInsertTables::Undo",
       "ScUndoInsertTables::Redo",
-      "ScUndoInsertTab::Redo"
+      "ScUndoInsertTab::Redo",
+      "ScUndoLayoutRTL::Undo",
+      "ScUndoLayoutRTL::Redo"
     ],
     "preservedResponsibilities": [
       "Visibility history replays actual ordered sheet activation and color history replays independent per-sheet values.",
       "Retains the original Calc undo base for represented sheet actions.",
       "Retains both table names and replays rename history without changing sheet identities.",
-      "Reconciles sheet ranges, reference owners and active view selection during Undo and Redo."
+      "Reconciles sheet ranges, reference owners and active view selection during Undo and Redo.",
+      "Restores the affected worksheet direction and activates the original sheet during history."
     ],
     "omittedResponsibilities": [
       "The session supplies the live view instead of global VCL view lookup. Native Repeat and application broadcast services are unported."
@@ -67,6 +71,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
           "marker": "inserts a marked group in one action and preserves inter-sheet references in both history directions"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undotab.ts",
+          "marker": "ScUndoLayoutRTL"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-direction.test.tsx",
+          "marker": "uses one grouped Flip sheet action and respects original typed and protected behavior"
         }
       ],
       "upstream": [
@@ -105,6 +117,14 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/undo/undotab.cxx",
           "marker": "ScUndoInsertTab::Redo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undotab.cxx",
+          "marker": "ScUndoLayoutRTL::Undo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undotab.cxx",
+          "marker": "ScUndoLayoutRTL::Redo"
         }
       ]
     }

@@ -17,13 +17,18 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
           "marker": "switches saved scenarios in the frame and restores two-way content on Undo and Redo"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-direction.test.tsx",
+          "marker": "preserves the frozen inline start when scrolling an RTL worksheet"
         }
       ]
     },
     "status": "local-only",
     "rationale": "Draws correctly clipped scenario frames and exposes the saved alternatives and current scenario in the worksheet.",
     "responsibilities": [
-      "Draws correctly clipped scenario frames and exposes the saved alternatives and current scenario in the worksheet."
+      "Draws correctly clipped scenario frames and exposes the saved alternatives and current scenario in the worksheet.",
+      "Places selectable worksheet scenario frames in the corresponding mirrored grid pane and clipping region."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

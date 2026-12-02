@@ -38,6 +38,9 @@ export function ScOutlineWindow({
   formatEntry,
   activate,
 }: ScOutlineWindowProps): React.JSX.Element {
+  const rtl = table.IsLayoutRTL();
+  const inline = rtl ? "right" : "left";
+  const inlineEnd = rtl ? "left" : "right";
   const label = columns ? "Column outline" : "Row outline";
   const depth = tree.GetDepth();
   const levels = Array.from(
@@ -57,8 +60,8 @@ export function ScOutlineWindow({
     length = thickness,
   ): CSSProperties {
     return columns
-      ? { top: across, left: along, height: thickness, width: length }
-      : { left: across, top: along, width: thickness, height: length };
+      ? { top: across, [inline]: along, height: thickness, width: length }
+      : { [inline]: across, top: along, width: thickness, height: length };
   }
 
   /** Checks whether the entire row group is excluded by filters. @param first - Group start. @param last - Group end. @returns Whether all rows are filtered. */
@@ -89,7 +92,8 @@ export function ScOutlineWindow({
         ...event.currentTarget.querySelectorAll<HTMLButtonElement>("button[data-level]"),
       ];
       const along = columns === (event.key === "ArrowLeft" || event.key === "ArrowRight");
-      const step = event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 1;
+      const negative = event.key === (rtl ? "ArrowRight" : "ArrowLeft") || event.key === "ArrowUp";
+      const step = negative ? -1 : 1;
       if (along) {
         const siblings = buttons.filter(
           /** Finds buttons within the same level. @param item - Button. @returns Whether in current level. */ (
@@ -201,8 +205,10 @@ export function ScOutlineWindow({
       role="group"
       data-calc-outline=""
       aria-label={label}
-      className={`pointer-events-none absolute z-20 bg-slate-100 ${columns ? "right-0 top-0 border-b" : "bottom-0 left-0 border-r"} border-slate-300`}
-      style={columns ? { left: crossInset, height: extent } : { top: crossInset, width: extent }}
+      className={`pointer-events-none absolute z-20 bg-slate-100 ${columns ? "end-0 top-0 border-b" : "bottom-0 start-0 border-e"} border-slate-300`}
+      style={
+        columns ? { [inline]: crossInset, height: extent } : { top: crossInset, width: extent }
+      }
       onKeyDown={keys}
     >
       {levels.map(
@@ -240,9 +246,9 @@ export function ScOutlineWindow({
                     style={
                       columns
                         ? {
-                            left: offset,
+                            [inline]: offset,
                             width: limit,
-                            right: limit === undefined ? 0 : undefined,
+                            [inlineEnd]: limit === undefined ? 0 : undefined,
                             top: 0,
                             bottom: 0,
                           }

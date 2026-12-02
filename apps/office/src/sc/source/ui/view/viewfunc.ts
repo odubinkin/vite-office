@@ -268,6 +268,28 @@ export class ScViewFunc extends ScTabView {
     return RemoveMerge(this, this.shell);
   }
 
+  /** Flips selected worksheets to the opposite direction of the active sheet. @returns Whether applied. */
+  ToggleSheetRTL(): boolean {
+    const doc = this.data.GetDocument();
+    const active = this.data.GetTabNumber();
+    const marks = this.data.GetMarkData();
+    const rtl = !doc.IsLayoutRTL(active);
+    const func = this.shell.GetDocFunc();
+    return this.shell.RunDocumentEditGroup(
+      /** Updates all marked sheets before publishing their common layout. @returns Whether applied. */ () => {
+        if (!marks.GetSelectCount()) return func.SetLayoutRTL(active, rtl);
+        const history = this.shell.GetUndoManager();
+        history.EnterListAction("Flip sheet", "Flip sheet");
+        try {
+          for (const tab of marks) func.SetLayoutRTL(tab, rtl);
+        } finally {
+          history.LeaveListAction();
+        }
+        return true;
+      },
+    );
+  }
+
   /** Applies one native protection configuration to all selected sheets. @param protection - Accepted dialog values. @returns Whether a sheet changed. */
   ProtectSheet(protection: ScTableProtection): boolean {
     const undo = this.shell.GetUndoManager();
