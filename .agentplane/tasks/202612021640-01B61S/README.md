@@ -1,10 +1,11 @@
 ---
 id: "202612021640-01B61S"
 title: "Connect Calc Insert Field and current date and time commands"
-status: "DOING"
+result_summary: "Connected five Calc insertion commands and native document metadata adoption. Passed 62 distinct focused scenarios, Chromium and scoped static checks. Preserved and recorded the upstream date-field and zero-serial behavior."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -45,11 +46,16 @@ quality_review:
   findings:
     - "Workbook null date, existing date-time branches and current-number-format paths are covered by deterministic local-clock tests."
     - "Native sheet, document title and variable-date fields persist in ODS. Worker metadata is restored before view adoption."
-commit: null
+commit:
+  hash: "b0bdf1c0dd5d4e3077318f7d58d41804297e82b9"
+  message: "✨ 01B61S calc: connect field and current clock insertion"
 comments:
   -
     author: "CODER"
     body: "Start: Connect the original Calc date, time and dynamic field commands."
+  -
+    author: "CODER"
+    body: "Verified: original Calc current date, time and dynamic field insertion, native ODS and grouped undo."
 events:
   -
     type: "status"
@@ -64,8 +70,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 50 focused Calc and Worker scenarios and 12 shared scenarios. Chromium verified worksheet date shortcut and genuine Insert Field popup. ODS fields, grouped undo and 14 semantic/provenance records passed."
+  -
+    type: "status"
+    at: "2026-12-02T16:55:27.271Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: original Calc current date, time and dynamic field insertion, native ODS and grouped undo."
 doc_version: 3
-doc_updated_at: "2026-12-02T16:53:58.697Z"
+doc_updated_at: "2026-12-02T16:55:27.272Z"
 doc_updated_by: "CODER"
 description: "Bind the five native Calc field and date-time insertions to the existing menu and edit selection. Preserve the source numeric date/time state machine, locale formats, protection, paste-mode reset and grouped history. Insert actual sheet-name, document-title and variable-date EditEngine fields and verify their display and ODS persistence."
 sections:
