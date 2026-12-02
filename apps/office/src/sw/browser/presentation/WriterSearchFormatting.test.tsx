@@ -774,7 +774,7 @@ it("finds language and the native Not Bold font criterion, then replaces languag
     expect(language).toHaveValue("French (France)");
     fireEvent.click(searchFormat.getByRole("button", { name: "OK" }));
     expect(dialog.getByText("regular, French (France)")).toBeVisible();
-    fireEvent.click(dialog.getByRole("checkbox", { name: "Search for styles" }));
+    fireEvent.click(dialog.getByRole("checkbox", { name: "Including Styles" }));
     fireEvent.click(dialog.getByRole("button", { name: "Find All" }));
     const matches = [...shell.GetCursor().GetRingContainer()];
     expect(matches).toHaveLength(1);

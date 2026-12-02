@@ -456,7 +456,9 @@ export function WriterSearch({
         checked={dialog ? item.matchCase : findbarMatchCase}
         disabled={
           dialog &&
-          (!hasOption(SearchOptionFlags.EXACT) || item.styleSearch || item.useAsianOptions)
+          (!hasOption(SearchOptionFlags.EXACT) ||
+            styleOptions !== undefined ||
+            item.useAsianOptions)
         }
         onChange={
           /** Stores the case option. @param event - Updated control. @returns Nothing. */ (
@@ -753,7 +755,6 @@ export function WriterSearch({
                 type="checkbox"
                 checked={item.styleSearch}
                 disabled={
-                  item.regularExpression ||
                   item.similaritySearch ||
                   item.searchInNotes ||
                   !hasOption(SearchOptionFlags.FAMILIES)
@@ -765,12 +766,12 @@ export function WriterSearch({
                     update({
                       styleSearch: event.currentTarget.checked,
                       ...(event.currentTarget.checked && !hasAttributes
-                        ? { wholeWords: false, matchCase: false }
+                        ? { wholeWords: false, matchCase: false, regularExpression: false }
                         : {}),
                     })
                 }
               />
-              {hasAttributes && item.search.length > 0
+              {hasSearchAttributes
                 ? text("including-styles", "Including Styles")
                 : text("search-for-styles", "Search for styles")}
             </label>
@@ -884,10 +885,10 @@ export function WriterSearch({
               onClick={
                 /** Clears formatting for the focused entry. @returns Nothing. */ () => {
                   if (formatTarget === "search") {
-                    update({ searchAttributes: undefined, styleSearch: false });
+                    update({ searchAttributes: undefined, styleSearch: false }, false);
                     searchField.current?.focus();
                   } else {
-                    update({ replaceAttributes: undefined, styleSearch: false });
+                    update({ replaceAttributes: undefined, styleSearch: false }, false);
                     replaceField.current?.focus();
                   }
                 }
@@ -912,7 +913,7 @@ export function WriterSearch({
             /** Applies accepted criteria and closes the checklist. @param searchAttributes - Accepted criteria. @returns Nothing. */ (
               searchAttributes,
             ) => {
-              if (searchAttributes !== undefined) update({ searchAttributes });
+              if (searchAttributes !== undefined) update({ searchAttributes }, false);
               setFormatDialog(undefined);
             }
           }
@@ -934,6 +935,7 @@ export function WriterSearch({
                   formatTarget === "search"
                     ? { searchAttributes: criteria }
                     : { replaceAttributes: criteria },
+                  false,
                 );
               setFormatDialog(undefined);
             }
