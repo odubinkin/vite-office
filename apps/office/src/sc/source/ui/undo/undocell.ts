@@ -68,6 +68,9 @@ export class ScUndoSetCell extends ScSimpleUndo {
       case CellType.CELLTYPE_STRING:
         doc.SetTextCell(this.maPos, rVal.getSharedString().getString());
         break;
+      case CellType.CELLTYPE_EDIT:
+        doc.SetEditText(this.maPos, rVal.getEditText()?.Clone() ?? null);
+        break;
       case CellType.CELLTYPE_FORMULA:
         doc.SetFormulaCell(this.maPos, (rVal.getFormula() as ScFormulaCell).Clone());
         break;

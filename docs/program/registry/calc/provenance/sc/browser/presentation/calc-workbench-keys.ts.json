@@ -15,7 +15,8 @@
       "Respects caret ownership for registered boundary keys originating from a text field.",
       "The native Reset Attributes accelerator snapshots the live DOM edit selection before dispatch.",
       "Snapshots the true edit selection before dispatching Paste Special and Paste Unformatted and routes user clipboard events to the active editor.",
-      "Captures the live browser edit selection before dispatching the native hyperlink shortcut."
+      "Captures the live browser edit selection before dispatching the native hyperlink shortcut.",
+      "Reads live edit selection before dispatching date and time accelerators."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -66,12 +67,24 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-hyperlink.test.tsx",
           "marker": "inserts from the edit popup, copies and opens from the caret"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbench-keys.ts",
+          "marker": ".uno:InsertCurrentDate"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-insert-field.test.tsx",
+          "marker": "uses the native date and time shortcuts"
         }
       ],
       "upstream": [
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/view/editsh.cxx",
           "marker": "SID_INSERT_HYPERLINK"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun6.cxx",
+          "marker": "pTopView->InsertText"
         }
       ]
     }

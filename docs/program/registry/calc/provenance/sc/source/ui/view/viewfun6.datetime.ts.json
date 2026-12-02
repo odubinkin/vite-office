@@ -1,0 +1,45 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/view/viewfun6.datetime.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "InsertCurrentTime"
+    ],
+    "upstreamPath": "sc/source/ui/view/viewfun6.cxx",
+    "upstreamSymbols": [
+      "ScViewFunc::InsertCurrentTime"
+    ],
+    "preservedResponsibilities": [
+      "Preserves source date/time combinations, cursor format, workbook null date, clear-paste state and grouped value and format undo."
+    ],
+    "omittedResponsibilities": [
+      "Represented for the existing document undo and default sheet-view profile, using platform clock and rendering. Desktop UNO notification, alternate sheet views and drawing services remain unverified."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun6.datetime.ts",
+          "marker": "InsertCurrentTime"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-insert-field.test.tsx",
+          "marker": "uses the native date and time shortcuts"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun6.cxx",
+          "marker": "ScViewFunc::InsertCurrentTime"
+        }
+      ]
+    },
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/ui/view/viewfun6.datetime.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Separates the current date and time insertion paths from unrelated viewfun6 operations while retaining the original ScViewFunc, document, formatter and undo boundaries."
+    }
+  }
+}

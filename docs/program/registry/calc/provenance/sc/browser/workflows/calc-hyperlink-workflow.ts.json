@@ -8,7 +8,8 @@
     "rationale": "Connects source worksheet and edit-shell hyperlink slots to native URL fields, the current dialog request and platform clipboard.",
     "responsibilities": [
       "Connects source worksheet and edit-shell hyperlink slots to native URL fields, the current dialog request and platform clipboard.",
-      "Retains native hyperlink routing within the shared text-insertion dispatcher group."
+      "Retains native hyperlink routing within the shared text-insertion dispatcher group.",
+      "Shares the original native field insertion path with the dynamic Calc editor field slots."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -31,6 +32,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-character-map.test.tsx",
           "marker": "inserts a toolbar favorite into the active rich selection"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-hyperlink-workflow.ts",
+          "marker": ".InsertField("
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-insert-field.test.tsx",
+          "marker": "uses the native date and time shortcuts"
         }
       ],
       "upstream": [
@@ -41,6 +50,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/view/editsh.cxx",
           "marker": "SID_INSERT_HYPERLINK"
+        },
+        {
+          "path": "vendor/libreoffice-reference/editeng/source/editeng/editview.cxx",
+          "marker": "EditView::InsertField"
         }
       ]
     }

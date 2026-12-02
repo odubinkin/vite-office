@@ -190,9 +190,15 @@ export function GetCellFieldValue(
       }
       break;
     }
-    case FieldType.DOCINFO_TITLE:
-      result = unicode(GetDocumentShell.call(doc)?.GetTitle() || "?");
+    case FieldType.DOCINFO_TITLE: {
+      const title = doc.documentProperties.GetExistingDocumentProperties()?.getTitle();
+      if (title && !title.isEmpty()) result = title;
+      else {
+        title?.dispose();
+        result = unicode(GetDocumentShell.call(doc)?.GetTitle() || "?");
+      }
       break;
+    }
     case FieldType.TABLE:
       result = new OUString();
       if (!doc.GetName((field as SvxTableField).GetTab(), result)) {

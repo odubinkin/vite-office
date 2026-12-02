@@ -36,6 +36,7 @@ import { ScUndoTabColor, type ScUndoTabColorInfo } from "../undo/undotab";
 import type { OUStringConstReference } from "../../../../sal/inc/rtl/ustring";
 import { ReplaceNoteTextOperation } from "../operation/ReplaceNoteTextOperation";
 import { SetNormalStringOperation } from "../operation/SetNormalStringOperation";
+import { SetValueOperation } from "../operation/SetValueOperation";
 import { SetFormulaOperation } from "../operation/SetFormulaOperation";
 import type { ScFormulaCell } from "../../../inc/formulacell";
 import { RowHeightContext } from "../../../inc/rowheightcontext";
@@ -592,6 +593,10 @@ export class ScDocFunc {
     const accepted = operation.run();
     if (accepted) formatSet[0] = operation.isNumberFormatSet();
     return accepted;
+  }
+  /** Dispatches the original numeric value operation. @param position - Cell position. @param value - Numeric cell value. @param interaction - User interaction. @returns Success. */
+  SetValueCell(position: ScAddress, value: number, interaction: boolean): boolean {
+    return new SetValueOperation(this, this.shell, position, value, !interaction).run();
   }
   /** Original formula dispatch consumes the prepared cell through its concrete operation. @param position - Cell position. @param cell - Transferred formula. @param interaction - User interaction. @returns Success. */
   SetFormulaCell(position: ScAddress, cell: ScFormulaCell, interaction: boolean): boolean {

@@ -7508,6 +7508,12 @@ the dynamic field and the original attribute behavior.
 - [Original date field import](../../vendor/libreoffice-reference/sc/source/filter/xml/celltextparacontext.cxx)
 - [Original edit-field export](../../vendor/libreoffice-reference/sc/source/filter/xml/xmlexprt.cxx)
 
+The [Calc field API](../../vendor/libreoffice-reference/sc/source/ui/unoobj/fielduno.cxx#L819)
+also stores a fixed-date flag and a date value. The
+[cell field evaluator](../../vendor/libreoffice-reference/sc/source/core/tool/editutil.cxx#L260)
+uses the system date for every date field, including fields whose API
+reports that they are fixed. Calc preserves this evaluation.
+
 ### CALC-788 — Signed ODS first page numbers narrow into an unsigned Calc item
 
 The ODF handler accepts a signed 16-bit value after saturation. Calc's page
@@ -9231,3 +9237,13 @@ can put it into the selection. The Calc-specific
 has no entry for that item. Calc retains it in the active document and
 uses it for browser glyph paint. ODS serialization follows the pinned
 attribute table, so reopening an ODS file loses that setting.
+
+
+## CALC-959: Insert Current Time treats an actual null-date value as blank
+
+[ScViewFunc::InsertCurrentTime](../../vendor/libreoffice-reference/sc/source/ui/view/viewfun6.cxx#L404)
+uses the cell's numeric value to decide whether a date-formatted cell
+has a date to combine with the current time. A stored date equal to the
+workbook's null date has the same numeric value, zero, as a blank cell.
+Both take the time-only branch and receive the standard time format.
+Calc preserves the zero-value test.

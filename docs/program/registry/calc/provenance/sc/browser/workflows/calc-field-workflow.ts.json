@@ -1,0 +1,35 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/workflows/calc-field-workflow.ts",
+    "status": "local-only",
+    "rationale": "Dispatches the original CellShell clock and EditShell field slots with appropriate active input admission.",
+    "responsibilities": [
+      "Dispatches the original CellShell clock and EditShell field slots with appropriate active input admission."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "The browser projects native field and clock slots through platform key events, caret selection, controlled text and bounded ODS Worker adoption."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-field-workflow.ts",
+          "marker": "createCalcFieldSlots"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-insert-field.test.tsx",
+          "marker": "uses the original Insert Field popup"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/editsh.cxx",
+          "marker": "SID_INSERT_FIELD_SHEET"
+        }
+      ]
+    }
+  }
+}

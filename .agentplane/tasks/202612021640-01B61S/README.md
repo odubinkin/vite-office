@@ -4,7 +4,7 @@ title: "Connect Calc Insert Field and current date and time commands"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 5
+revision: 6
 origin:
   system: "manual"
 depends_on: []
@@ -41,7 +41,7 @@ events:
     to: "DOING"
     note: "Start: Connect the original Calc date, time and dynamic field commands."
 doc_version: 3
-doc_updated_at: "2026-12-02T16:40:57.568Z"
+doc_updated_at: "2026-12-02T16:53:42.245Z"
 doc_updated_by: "CODER"
 description: "Bind the five native Calc field and date-time insertions to the existing menu and edit selection. Preserve the source numeric date/time state machine, locale formats, protection, paste-mode reset and grouped history. Insert actual sheet-name, document-title and variable-date EditEngine fields and verify their display and ODS persistence."
 sections:
@@ -63,7 +63,18 @@ sections:
   Rollback Plan: |-
     - Revert task-related commit(s).
     - Re-run required checks to confirm rollback safety.
-  Findings: ""
+  Findings: |-
+    - Command: From apps/office, `../../node_modules/.bin/vitest run --config ../../output/calc-next/XDPBX1-vitest.config.ts src/sc/browser/presentation/calc-insert-field.test.tsx src/sc/browser/presentation/calc-hyperlink.test.tsx src/sc/browser/presentation/calc-edit-clipboard.test.tsx src/sc/browser/presentation/calc-document-properties.test.tsx src/sc/source/filter/xml/ods-rich-text-fields.test.ts src/sc/browser/presentation/calc-input-traversal.test.tsx --maxWorkers=2`.
+      Result: pass. Evidence: 37 scenarios in 6 files. Scope: all five native insertion slots, distinct numeric and editor paths, grouped undo, protection, popup dispatch, ODS dynamic pages and title preference.
+    - Command: From apps/office, `../../node_modules/.bin/vitest run --config ../../output/calc-next/XDPBX1-vitest.config.ts src/sc/browser/filter/xml/ods-worker-client.test.ts src/sc/browser/filter/xml/ods-worker-runtime.test.ts src/sc/browser/filter/xml/ods-worker-boundaries.test.ts src/sc/browser/presentation/calc-insert-field.test.tsx --maxWorkers=2`.
+      Result: pass. Evidence: 19 scenarios in 4 files, including 13 additional Worker scenarios. Scope: native metadata adoption before title-field evaluation and title persistence after Worker transfer.
+    - Command: From apps/office, `../../node_modules/.bin/vitest run --config vitest.shared.config.ts src/framework/browser/accelerators/keymapping.test.ts src/svl/source/numbers/zforfind.locale-clock.test.ts src/sfx2/source/doc/SfxDocumentMetaData.owner.test.ts --maxWorkers=2`.
+      Result: pass. Evidence: 12 shared scenarios in 3 files. Scope: semicolon controls, native clock formats and metadata ownership.
+    - Command: `npm run typecheck --workspace @vite-office/office`, `node_modules/.bin/prettier --check $(cat output/calc-next/01B61S-paths.txt)`, `node_modules/.bin/eslint $(cat output/calc-next/01B61S-paths.txt) --max-warnings 0`, `node output/calc-next/01B61S-jsdoc.mjs`, `node scripts/check-file-size.mjs`, `node scripts/check-module-boundaries.mjs`, `node_modules/.bin/tsx output/calc-next/01B61S-provenance.ts`, `node_modules/.bin/tsx output/calc-next/01B61S-semantics.ts`, and `git diff --check`.
+      Result: pass. Evidence: 17 changed authored files and 14 production provenance/semantic records verified.
+    - Command: Chromium against `npm run dev --workspace @vite-office/office -- --host 127.0.0.1 --port 4178 --strictPort`.
+      Result: pass. Evidence: platform semicolon shortcut wrote the worksheet date and native edit popup inserted and committed “Sheet: Sheet1”.
+    - Scope: The existing platform-clock and default sheet-view profile is represented. Desktop LibreOfficeKit timezone overlay and native automation services remain separate. The original actual-zero clock branch and fixed cell-date field behavior are documented in CALC-959 and CALC-787 and retained.
 id_source: "generated"
 ---
 ## Summary
@@ -98,3 +109,15 @@ Connect the five original Calc slots with source shell state and edit selection.
 - Re-run required checks to confirm rollback safety.
 
 ## Findings
+
+- Command: From apps/office, `../../node_modules/.bin/vitest run --config ../../output/calc-next/XDPBX1-vitest.config.ts src/sc/browser/presentation/calc-insert-field.test.tsx src/sc/browser/presentation/calc-hyperlink.test.tsx src/sc/browser/presentation/calc-edit-clipboard.test.tsx src/sc/browser/presentation/calc-document-properties.test.tsx src/sc/source/filter/xml/ods-rich-text-fields.test.ts src/sc/browser/presentation/calc-input-traversal.test.tsx --maxWorkers=2`.
+  Result: pass. Evidence: 37 scenarios in 6 files. Scope: all five native insertion slots, distinct numeric and editor paths, grouped undo, protection, popup dispatch, ODS dynamic pages and title preference.
+- Command: From apps/office, `../../node_modules/.bin/vitest run --config ../../output/calc-next/XDPBX1-vitest.config.ts src/sc/browser/filter/xml/ods-worker-client.test.ts src/sc/browser/filter/xml/ods-worker-runtime.test.ts src/sc/browser/filter/xml/ods-worker-boundaries.test.ts src/sc/browser/presentation/calc-insert-field.test.tsx --maxWorkers=2`.
+  Result: pass. Evidence: 19 scenarios in 4 files, including 13 additional Worker scenarios. Scope: native metadata adoption before title-field evaluation and title persistence after Worker transfer.
+- Command: From apps/office, `../../node_modules/.bin/vitest run --config vitest.shared.config.ts src/framework/browser/accelerators/keymapping.test.ts src/svl/source/numbers/zforfind.locale-clock.test.ts src/sfx2/source/doc/SfxDocumentMetaData.owner.test.ts --maxWorkers=2`.
+  Result: pass. Evidence: 12 shared scenarios in 3 files. Scope: semicolon controls, native clock formats and metadata ownership.
+- Command: `npm run typecheck --workspace @vite-office/office`, `node_modules/.bin/prettier --check $(cat output/calc-next/01B61S-paths.txt)`, `node_modules/.bin/eslint $(cat output/calc-next/01B61S-paths.txt) --max-warnings 0`, `node output/calc-next/01B61S-jsdoc.mjs`, `node scripts/check-file-size.mjs`, `node scripts/check-module-boundaries.mjs`, `node_modules/.bin/tsx output/calc-next/01B61S-provenance.ts`, `node_modules/.bin/tsx output/calc-next/01B61S-semantics.ts`, and `git diff --check`.
+  Result: pass. Evidence: 17 changed authored files and 14 production provenance/semantic records verified.
+- Command: Chromium against `npm run dev --workspace @vite-office/office -- --host 127.0.0.1 --port 4178 --strictPort`.
+  Result: pass. Evidence: platform semicolon shortcut wrote the worksheet date and native edit popup inserted and committed “Sheet: Sheet1”.
+- Scope: The existing platform-clock and default sheet-view profile is represented. Desktop LibreOfficeKit timezone overlay and native automation services remain separate. The original actual-zero clock branch and fixed cell-date field behavior are documented in CALC-959 and CALC-787 and retained.

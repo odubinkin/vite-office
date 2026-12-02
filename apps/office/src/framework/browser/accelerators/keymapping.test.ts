@@ -26,6 +26,10 @@ describe("browser shortcuts" /** Groups browser keyboard shortcut adaptation cas
     expect(getBrowserShortcut(createEvent({ key: "*", ctrlKey: true }))).toBe("Ctrl+MULTIPLY");
     expect(getBrowserShortcut(createEvent({ key: "`", ctrlKey: true }))).toBe("Ctrl+QUOTELEFT");
     expect(getBrowserShortcut(createEvent({ key: "Control" }))).toBeUndefined();
+    expect(getBrowserShortcut(createEvent({ key: ";", ctrlKey: true }))).toBe("Ctrl+SEMICOLON");
+    expect(getBrowserShortcut(createEvent({ key: ":", ctrlKey: true, shiftKey: true }))).toBe(
+      "Ctrl+Shift+SEMICOLON",
+    );
     expect(normalizeCommandShortcut("Ctrl+`")).toBe("Ctrl+QUOTELEFT");
     expect(normalizeCommandShortcut("Ctrl+QUOTELEFT")).toBe("Ctrl+QUOTELEFT");
     expect(normalizeCommandShortcut("option + Enter")).toBe("Alt+ENTER");

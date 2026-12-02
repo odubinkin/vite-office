@@ -25,7 +25,8 @@
       "The Calc document editor expands rich text through the original owner and resolves supported field classes using native URL, date, sheet and shell values.",
       "Document-owned font conversion exposes its actual empty item set and the native QuickSetAttribs method; import runs on the no-view document engine with undo disabled.",
       "Extracts multiline text and resolves fields through the document's existing field edit engine.",
-      "RepeatDefaults restores inherited cell attributes to all paragraphs after clearing direct paragraph formatting."
+      "RepeatDefaults restores inherited cell attributes to all paragraphs after clearing direct paragraph formatting.",
+      "Evaluates the native document title field from document properties with shell title fallback."
     ],
     "omittedResponsibilities": [
       "Extended-time field producers, document metadata outside the existing shell title and field colors remain outside this working slice."
@@ -59,6 +60,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-edit-effects.test.tsx",
           "marker": "resets pending caret attributes"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/editutil.ts",
+          "marker": "GetExistingDocumentProperties"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-insert-field.test.tsx",
+          "marker": "uses the original Insert Field popup"
         }
       ],
       "upstream": [
@@ -85,6 +94,10 @@
         {
           "path": "sc/source/core/tool/editutil.cxx",
           "marker": "ScEditEngineDefaulter::RepeatDefaults"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/editutil.cxx",
+          "marker": "getDocProperties()->getTitle()"
         }
       ]
     }

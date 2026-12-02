@@ -17,7 +17,8 @@
       "CAP-79d5b0e7-589c-4d2e-95de-1a290e3db312",
       "CAP-4258e5a9-8bc1-427d-8117-4c43eaab805e",
       "CAP-5ca390f7-542e-4825-828f-c959f46767ea",
-      "CAP-d36e0609-b862-4e4b-a12e-388d6070f7af"
+      "CAP-d36e0609-b862-4e4b-a12e-388d6070f7af",
+      "CAP-475f4ca0-d865-4492-9a89-4fe4c36b9a0e"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -36,9 +37,10 @@
         "apps/office/src/sc/browser/presentation/calc-edit-emphasis.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-edit-effects.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-edit-clipboard.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-hyperlink.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-hyperlink.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-insert-field.test.tsx"
       ],
-      "justification": "Projects native workspace accelerators through shared browser Sfx dispatch after editor, grid and modal key admission. The native Reset Attributes accelerator snapshots the live DOM edit selection before dispatch. Snapshots the true edit selection before dispatching Paste Special and Paste Unformatted and routes user clipboard events to the active editor. Captures the live browser edit selection before dispatching the native hyperlink shortcut.",
+      "justification": "Projects native workspace accelerators through shared browser Sfx dispatch after editor, grid and modal key admission. The native Reset Attributes accelerator snapshots the live DOM edit selection before dispatch. Snapshots the true edit selection before dispatching Paste Special and Paste Unformatted and routes user clipboard events to the active editor. Captures the live browser edit selection before dispatching the native hyperlink shortcut. Reads live edit selection before dispatching date and time accelerators.",
       "knownViolations": [],
       "localSymbols": [
         "HandleWorkspaceShortcut",

@@ -7,7 +7,8 @@
     "status": "local-only",
     "rationale": "Hosts Calc typed link and special-character request owners and closes them with the active worksheet frame.",
     "responsibilities": [
-      "Hosts Calc typed link and special-character request owners and closes them with the active worksheet frame."
+      "Hosts Calc typed link and special-character request owners and closes them with the active worksheet frame.",
+      "Includes the native date and field slots in the active text workflow owner."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -22,12 +23,24 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-character-map.test.tsx",
           "marker": "inserts a toolbar favorite into the active rich selection"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-text-workflows.ts",
+          "marker": "createCalcFieldSlots"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-insert-field.test.tsx",
+          "marker": "uses the native date and time shortcuts"
         }
       ],
       "upstream": [
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/view/viewutil.cxx",
           "marker": "ScViewUtil::ExecuteCharMap"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/editsh.sdi",
+          "marker": "SID_INSERT_FIELD_DATE_VAR"
         }
       ]
     }

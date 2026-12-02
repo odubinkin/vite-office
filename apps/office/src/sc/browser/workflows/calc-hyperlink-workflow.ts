@@ -204,7 +204,7 @@ export class CalcHyperlinkWorkflow {
             : active.selection);
       const [draft, selection] = active.input
         .EnsureEditEngine(doc, position, active.draft)
-        .InsertURLField(...range, field);
+        .InsertField(...range, field);
       SetEditedInput.call(this.controller, draft, selection);
       return true;
     } finally {

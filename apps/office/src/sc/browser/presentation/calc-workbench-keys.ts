@@ -145,6 +145,8 @@ const editSelectionShortcuts = new Set([
   ".uno:PasteSpecial",
   ".uno:PasteUnformatted",
   ".uno:HyperlinkDialog",
+  ".uno:InsertCurrentDate",
+  ".uno:InsertCurrentTime",
 ]);
 
 /** Identifies shortcuts that must read the current DOM edit selection before dispatch. @param command - Resolved native command. @returns Whether the current text edit owns its target. */

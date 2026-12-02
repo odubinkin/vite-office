@@ -2,7 +2,7 @@
 import { expect, it } from "vitest";
 import { OdsWorkerClient } from "./ods-worker-client";
 import { ScDocument } from "../../../inc/document";
-import { unicode } from "../../../../i18nlangtag/source/isolang/isolang.tables";
+import { text, unicode } from "../../../../i18nlangtag/source/isolang/isolang.tables";
 import { encodeCalcDocument } from "./calc-document-codec";
 import type { OdsWorkerRequest } from "./ods-worker-runtime";
 /** Minimal deterministic Dedicated Worker transport. */
@@ -77,5 +77,35 @@ it("terminates superseded work and ignores its late response", /** Keeps only th
   } finally {
     client.Close();
     doc.DisposeAttributes();
+  }
+});
+
+it("adopts the native document title metadata before returning a worker-loaded workbook", /** Verifies the live metadata owner used by the Calc title field. @returns Completion. */ async () => {
+  const worker = new Transport();
+  const client = new OdsWorkerClient(
+    /** Provides the native-shaped graph response transport. @returns Fake worker. */ () =>
+      worker as unknown as Worker,
+  );
+  const doc = new ScDocument();
+  doc.InsertTab(0, unicode("Data"));
+  doc.documentProperties.SetTransferXml(
+    '<office:document-meta xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:dc="http://purl.org/dc/elements/1.1/"><office:meta><dc:title>Worker title</dc:title></office:meta></office:document-meta>',
+  );
+  let imported: ScDocument | undefined;
+  try {
+    const result = client.Import(new Uint8Array([1]));
+    worker.respond(encodeCalcDocument(doc));
+    imported = await result;
+    expect(imported.documentProperties.GetPendingXml()).toBeUndefined();
+    const title = imported.documentProperties.GetExistingDocumentProperties()?.getTitle();
+    try {
+      expect(title && text(title)).toBe("Worker title");
+    } finally {
+      title?.dispose();
+    }
+  } finally {
+    imported?.Dispose();
+    client.Close();
+    doc.Dispose();
   }
 });

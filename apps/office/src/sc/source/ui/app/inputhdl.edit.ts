@@ -8,6 +8,7 @@ import {
   SvxFieldItem,
   SvxURLField,
   type SvxURLFieldConstReference,
+  type SvxFieldDataConstReference,
 } from "../../../../editeng/source/items/flditem";
 import type { EditTextObject } from "../../../../editeng/inc/editobj";
 import type { Section } from "../../../../editeng/inc/section";
@@ -135,11 +136,11 @@ export class ScInputEditEngine {
     };
   }
 
-  /** Inserts a native single-character URL field and selects its displayed text. @param start - First browser offset. @param end - Last browser offset. @param field - Original URL field. @returns New draft and expanded selection. */
-  InsertURLField(
+  /** Inserts a native single-character field and returns its expanded extent. @param start - First browser offset. @param end - Last browser offset. @param field - Original field data. @returns New draft and expanded field range. */
+  InsertField(
     start: number,
     end: number,
-    field: SvxURLField,
+    field: SvxFieldDataConstReference,
   ): readonly [string, readonly [number, number]] {
     const impl = this.engine.getImpl();
     const range = impl.CreateNormalizedSel(this.Selection(start, end));

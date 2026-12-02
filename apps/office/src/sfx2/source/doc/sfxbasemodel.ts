@@ -290,6 +290,11 @@ export class SfxDocumentProperties {
     this.serialized = source.serialized;
   }
 
+  /** Borrows materialized metadata for reads that can run before the DOM is initialized. @returns Existing metadata or absence. */
+  GetExistingDocumentProperties(): SfxDocumentMetaData | undefined {
+    return this.properties.get() ?? undefined;
+  }
+
   /** Borrows the native metadata owner, constructing it on the first property access. @returns Actual SfxDocumentMetaData. */
   GetDocumentProperties(): SfxDocumentMetaData {
     if (this.serialized !== undefined)

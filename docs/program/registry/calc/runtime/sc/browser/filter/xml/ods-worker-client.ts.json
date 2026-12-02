@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "ods-content-filter",
     "capabilityIds": [
-      "CAP-52899cc6-d061-4979-a569-681a6b9e15e0"
+      "CAP-52899cc6-d061-4979-a569-681a6b9e15e0",
+      "CAP-475f4ca0-d865-4492-9a89-4fe4c36b9a0e"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -16,9 +17,11 @@
       "defaultStatus": "not-applicable",
       "divergenceClass": "B",
       "evidence": [
-        "apps/office/src/sc/browser/filter/xml/ods-worker-client.ts#OdsWorkerClient"
+        "apps/office/src/sc/browser/filter/xml/ods-worker-client.ts#OdsWorkerClient",
+        "apps/office/src/sc/browser/presentation/calc-insert-field.test.tsx",
+        "apps/office/src/sc/browser/filter/xml/ods-worker-client.test.ts"
       ],
-      "justification": "Coordinates a reusable Calc Dedicated Worker with bounded graph transfer, stale-result rejection, cancellation and explicit teardown. This is local browser integration infrastructure; no native LibreOffice file ownership or semantic parity is claimed.",
+      "justification": "Coordinates a reusable Calc Dedicated Worker with bounded graph transfer, stale-result rejection, cancellation and explicit teardown. This is local browser integration infrastructure; no native LibreOffice file ownership or semantic parity is claimed. Restores transferred native document metadata before publishing the imported Calc document so its fields stay dynamic.",
       "knownViolations": [],
       "localSymbols": [
         "OdsWorkerClient"

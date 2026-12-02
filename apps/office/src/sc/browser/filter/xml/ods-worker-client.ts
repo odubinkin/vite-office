@@ -1,4 +1,6 @@
 /** @fileoverview Calc worker filtering with bounded main-thread graph transfer, stale-result rejection and explicit worker teardown. */
+import { initializeLibXml2 } from "../../../../external/libxml2/libxml2";
+import { importDocumentMetaXml } from "../../../../xmloff/source/meta/xmlmetai";
 import { captureSecurityOptions } from "../../../../unotools/source/config/securityoptions";
 import type { OdsFilterService } from "../../../source/filter/xml/ods-filter-service";
 import type { OdsImportOptions } from "../../../source/filter/xml/xmlwrap";
@@ -68,11 +70,26 @@ export class OdsWorkerClient implements OdsFilterService {
       },
       data instanceof ArrayBuffer ? [data] : [],
     );
-    return decodeCalcDocumentAsync(
-      result as CalcDocumentRecord,
-      /** Coordinates the exact active Calc worker request.  @returns Operation result. */ () =>
-        this.closed || generation !== this.generation || options.isCancelled?.() === true,
-    );
+    const cancelled =
+      /** Tracks the same generation during cooperative decoding and metadata adoption. @returns Whether this result is stale. */ () =>
+        this.closed || generation !== this.generation || options.isCancelled?.() === true;
+    const document = await decodeCalcDocumentAsync(result as CalcDocumentRecord, cancelled);
+    try {
+      const properties = document.documentProperties;
+      const metadata = properties.GetPendingXml();
+      if (metadata !== undefined) {
+        await initializeLibXml2();
+        if (cancelled()) throw new Error("ODS operation was cancelled.");
+        importDocumentMetaXml(metadata, properties.LoadFromDocument.bind(properties), {
+          ...options,
+          isCancelled: cancelled,
+        });
+      }
+      return document;
+    } catch (error) {
+      document.Dispose();
+      throw error;
+    }
   }
   /** Exports primary XML. @param document - Model. @param xml - XML selection. @param isCurrent - Generation guard. @returns Streams. */
   Export(document: ScDocument, xml: true, isCurrent?: () => boolean): Promise<XmlPackage>;

@@ -51,7 +51,8 @@
       "Renames the original document table, marks the workbook as modified and attaches native undo.",
       "Uses the same generalized undo action with the original single-sheet snapshot profile.",
       "Routes the native document insertion and original single-sheet history.",
-      "Applies the actual direction on each sheet and records the native operation without changing sheet protection."
+      "Applies the actual direction on each sheet and records the native operation without changing sheet protection.",
+      "Dispatches source typed numeric cell writes through SetValueOperation."
     ],
     "omittedResponsibilities": [
       "Full native services and device/widget parity remain unported; shared item ownership uses existing JS lifetime rules."
@@ -149,6 +150,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-sheet-direction.test.tsx",
           "marker": "uses one grouped Flip sheet action and respects original typed and protected behavior"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docfunc.ts",
+          "marker": "SetValueCell"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-insert-field.test.tsx",
+          "marker": "uses the native date and time shortcuts"
         }
       ],
       "upstream": [
@@ -199,6 +208,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx",
           "marker": "ScDocFunc::SetLayoutRTL"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx",
+          "marker": "ScDocFunc::SetValueCell"
         }
       ]
     }
