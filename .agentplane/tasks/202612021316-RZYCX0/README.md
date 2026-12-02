@@ -1,10 +1,11 @@
 ---
 id: "202612021316-RZYCX0"
 title: "Connect Calc active-axis highlighting and hidden-axis markers"
-status: "DOING"
+result_summary: "Connected Calc row/column highlighting and hidden-axis markers to their View commands, application profiles and pane geometry."
+status: "DONE"
 priority: "high"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "67 focused scenarios in 10 suites; Office typecheck, scoped JSDoc/provenance, Calc/shared inventories, module boundaries, resources and routing."
   findings:
     - "Mounted scenarios cover defaults, adjacent hidden cells, split and frozen panes, RTL, resize and profile persistence. The final one-worker targeted run agrees with existing view and ODF tests. Browser accent color is the platform presentation adapter."
-commit: null
+commit:
+  hash: "8fa699d4b07bfc6670fbf13415bc4f633928c11c"
+  message: "🧩 RZYCX0 code: connect Calc worksheet axis visual aids"
 comments:
   -
     author: "CODER"
     body: "Start: connect Calc active row and column highlighting and hidden-axis markers to their source commands and profile."
+  -
+    author: "CODER"
+    body: "Verified: 67 Calc tests across 10 focused suites plus office, provenance, inventory and resource checks."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "67 tests in 10 focused Calc suites, including View state and profile, worksheet geometry, frozen/split/RTL behavior and persisted view-state regressions. Office, registry, Calc resources and source gates passed."
+  -
+    type: "status"
+    at: "2026-12-02T13:45:51.071Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 67 Calc tests across 10 focused suites plus office, provenance, inventory and resource checks."
 doc_version: 3
-doc_updated_at: "2026-12-02T13:43:50.757Z"
+doc_updated_at: "2026-12-02T13:45:51.073Z"
 doc_updated_by: "CODER"
 description: "Connect the native View commands and View options control to the real worksheet geometry and application profiles. Render highlight and hidden-axis indicators across normal, split and frozen panes."
 sections:
