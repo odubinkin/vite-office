@@ -13,6 +13,7 @@ export class SwASCWriter {
   public m_bExportParagraphNumbering = true;
   public m_bWriteClipboardDoc = false;
   public m_bASCII_NoLastLineEnd = false;
+  public m_bHideDeleteRedlines = false;
   private lineEnd = "\n";
 
   /** Returns the existing browser UTF8 clipboard paragraph separator. @returns Native LF separator. */

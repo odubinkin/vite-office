@@ -1,5 +1,8 @@
 /** @fileoverview Verifies Writer ASCII list output over actual native PaMs without synthetic marker metadata. */
 import { assert, describe, expect, it } from "vitest";
+import { RedlineType } from "../../../../svx/inc/ctredlin";
+import { DateTime } from "../../../../tools/source/datetime/datetime";
+import { SwRangeRedline, SwRedlineData } from "../../core/doc/docredln";
 import { SwFormatField } from "../../../inc/fmtfld";
 import { CH_TXT_ATR_FORMELEMENT, RES_TXTATR_FIELD } from "../../../inc/hintids";
 import { SwTextField } from "../../../inc/txtfld";
@@ -78,6 +81,97 @@ it("writes the current native field value only when its point lies in the ASCII 
     } finally {
       range.Dispose();
     }
+  } finally {
+    doc.Dispose();
+  }
+});
+
+/** Inserts a model redline using the original ordered table. @param type - Change family. @param first - Start paragraph. @param start - Start offset. @param last - End paragraph. @param end - End offset. @returns Nothing. */
+function insertChange(
+  type: RedlineType,
+  first: SwTextNode,
+  start: number,
+  last: SwTextNode,
+  end: number,
+): void {
+  const mark = new SwPosition(first, start);
+  const point = new SwPosition(last, end);
+  try {
+    first
+      .GetDoc()
+      .GetIDocumentRedlineAccess()
+      .GetRedlineTable()
+      .Insert(
+        new SwRangeRedline(
+          new SwRedlineData(type, 0, new DateTime(DateTime.EMPTY), 0, ""),
+          point,
+          mark,
+        ),
+      );
+  } finally {
+    point.Dispose();
+    mark.Dispose();
+  }
+}
+
+/** Writes a real model range in hidden-deletion mode. @param first - First paragraph. @param start - First selected UTF16 offset. @param last - Last paragraph. @param end - Last selected UTF16 offset. @returns ASCII text from the selected range. */
+function withoutDeletions(first: SwTextNode, start: number, last: SwTextNode, end: number): string {
+  const mark = new SwPosition(first, start);
+  const point = new SwPosition(last, end);
+  const range = new SwPaM(point, mark);
+  mark.Dispose();
+  point.Dispose();
+  const writer = new SwASCWriter();
+  writer.m_bHideDeleteRedlines = true;
+  writer.m_bASCII_NoLastLineEnd = true;
+  try {
+    return writer.Write(range);
+  } finally {
+    range.Dispose();
+  }
+}
+
+it("hides adjacent removals and deleted fields while preserving tracked insertions", /** Checks model clipping and field visibility in the ASCII writer. @returns Nothing. */ () => {
+  const doc = createWriterDocument();
+  try {
+    const node = doc.paragraphs[0];
+    assert(node);
+    node.SetText("A😀okZ");
+    const field = new SwDropDownField(doc.getIDocumentFieldsAccess().GetDropDownFieldType(), {
+      items: ["hidden choice"],
+      selectedItem: "hidden choice",
+      name: "",
+      help: "",
+      toolTip: "",
+    });
+    assert(node.InsertHint(new SwTextField(new SwFormatField(field, RES_TXTATR_FIELD), 3)));
+    insertChange(RedlineType.Delete, node, 1, node, 3);
+    insertChange(RedlineType.Delete, node, 3, node, 4);
+    insertChange(RedlineType.Insert, node, 4, node, 6);
+
+    expect(copied(node)).toBe("A😀hidden choiceokZ");
+    expect(withoutDeletions(node, 0, node, node.Len())).toBe("AokZ");
+    expect(withoutDeletions(node, 1, node, 5)).toBe("o");
+    expect(withoutDeletions(node, 1, node, 4)).toBe("");
+    expect(node.GetText()).toHaveLength(7);
+  } finally {
+    doc.Dispose();
+  }
+});
+
+it("suppresses interior paragraphs of a deletion while keeping the selected endpoint text", /** Exercises the native CheckNodeDeleted fast path. @returns Nothing. */ () => {
+  const doc = createWriterDocument();
+  try {
+    const first = doc.paragraphs[0];
+    assert(first);
+    first.SetText("left tail");
+    const middle = doc.nodes.MakeTextNode("interior");
+    const last = doc.nodes.MakeTextNode("head right");
+    insertChange(RedlineType.Delete, first, 4, last, 5);
+
+    expect(copied(first, last)).toBe("left tail\ninterior\nhead right");
+    expect(withoutDeletions(first, 0, last, last.Len())).toBe("left\nright");
+    expect(withoutDeletions(middle, 0, middle, middle.Len())).toBe("");
   } finally {
     doc.Dispose();
   }

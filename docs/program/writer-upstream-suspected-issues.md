@@ -6994,3 +6994,14 @@ preserves these distinct history-loading paths.
 - [Original Find Bar history loading](../../vendor/libreoffice-reference/svx/source/tbxctrls/tbunosearchcontrollers.cxx#L575)
 - [Original Find Bar history update](../../vendor/libreoffice-reference/svx/source/tbxctrls/tbunosearchcontrollers.cxx#L247)
 - [Original dialog history loading](../../vendor/libreoffice-reference/svx/source/dialog/srchdlg.cxx#L151)
+
+### WRITER-820 — ASCII output can keep a paragraph break covered by a hidden deletion
+
+ASCII output skips paragraphs strictly inside a deletion and clips deleted
+characters from the endpoint paragraphs. The endpoint before the original
+end of the selection still emits its paragraph separator. As a result, the
+ASCII selection can contain a newline where the hidden-redline layout has
+merged the two endpoint paragraphs. Writer preserves the exporter behavior.
+
+- [Original suppression of interior paragraphs](../../vendor/libreoffice-reference/sw/source/filter/ascii/ascatr.cxx#L187)
+- [Original paragraph separator emission](../../vendor/libreoffice-reference/sw/source/filter/ascii/ascatr.cxx#L373)

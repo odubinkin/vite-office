@@ -1,4 +1,5 @@
 /** @fileoverview Outputs native text-node ASCII numbering and selected text from sw/source/filter/ascii/ascatr.cxx. */
+import { RedlineType } from "../../../../svx/inc/ctredlin";
 import {
   CH_TXT_ATR_FIELDEND,
   CH_TXT_ATR_FIELDSEP,
@@ -25,6 +26,58 @@ function OutASCLiteral(text: string): string {
     .replaceAll(CH_TXTATR_BREAKWORD, "");
 }
 
+/** Iterates the deleted spans over the original text-node coordinates. */
+class SwASCRedlineIter {
+  private readonly table;
+  private next: number | undefined;
+  private readonly index: number;
+
+  /** Starts at the first deletion on the native node if deletion hiding is enabled. @param writer - ASCII writer. @param node - Original model node. @returns Iterator. */
+  constructor(writer: SwASCWriter, node: SwTextNode) {
+    const access = node.GetDoc().GetIDocumentRedlineAccess();
+    this.table = access.GetRedlineTable().entries();
+    this.index = node.GetIndex();
+    this.next = writer.m_bHideDeleteRedlines
+      ? access.GetRedlinePos(node, RedlineType.Delete)
+      : undefined;
+  }
+
+  /** Detects an interior paragraph completely covered by a multi-node deletion. @returns Whether the whole paragraph is suppressed. */
+  CheckNodeDeleted(): boolean {
+    const range = this.next === undefined ? undefined : this.table[this.next];
+    return (
+      range !== undefined &&
+      range.Start().GetNodeIndex() < this.index &&
+      this.index < range.End().GetNodeIndex()
+    );
+  }
+
+  /** Yields the selected portions that survive the ordered deletions. @param start - First selected offset. @param end - Last selected offset. @returns Undeleted model ranges. */
+  *VisibleRanges(start: number, end: number): IterableIterator<readonly [number, number]> {
+    for (let next = this.next; next !== undefined && next < this.table.length; next++) {
+      const range = this.table[next];
+      if (!range) break;
+      const first = range.Start();
+      const last = range.End();
+      if (first.GetNodeIndex() > this.index) break;
+      if (
+        range.GetRedlineData().GetType() !== RedlineType.Delete ||
+        !range.HasMark() ||
+        last.GetNodeIndex() < this.index
+      )
+        continue;
+      const deletionStart = first.GetNodeIndex() < this.index ? 0 : first.GetContentIndex();
+      const deletionEnd = last.GetNodeIndex() > this.index ? end : last.GetContentIndex();
+      if (deletionStart >= end) break;
+      if (deletionEnd <= start) continue;
+      if (start < deletionStart) yield [start, deletionStart];
+      start = deletionEnd;
+      if (start >= end) return;
+    }
+    if (start < end) yield [start, end];
+  }
+}
+
 /** Writes one native text-node range and its source numbering prefix. @param writer - Native ASCII owner. @param node - Source text node. @param start - Selected UTF16 start. @param end - Selected UTF16 end. @param lastNode - Whether the original native endpoint is this node. @param singleParagraph - Whether the original selection is confined to one node. @returns Native paragraph output. */
 export function OutASC_SwTextNode(
   writer: SwASCWriter,
@@ -34,6 +87,8 @@ export function OutASC_SwTextNode(
   lastNode: boolean,
   singleParagraph: boolean,
 ): string {
+  const redlines = new SwASCRedlineIter(writer, node);
+  if (redlines.CheckNodeDeleted()) return "";
   let result = "";
   const rule = node.GetNumRule();
   if (rule !== undefined && start === 0 && writer.m_bExportParagraphNumbering && !singleParagraph) {
@@ -58,20 +113,23 @@ export function OutASC_SwTextNode(
   }
   const text = node.GetText();
   const hints = node.GetpSwpHints();
-  let textStart = start;
-  for (let index = 0; hints !== undefined && index < hints.Count(); ++index) {
-    const hint = hints.Get(index);
-    const offset = hint.GetStart();
-    if (offset >= end) break;
-    if (offset < textStart || !hint.HasDummyChar()) continue;
-    result += OutASCLiteral(text.slice(textStart, offset));
-    if (hint.Which() === RES_TXTATR_FIELD) {
-      const field = hints.GetTextAttrForCharAt(offset, RES_TXTATR_FIELD);
-      result += field?.GetAttr().GetField().Expand() ?? "";
+  let index = 0;
+  for (const [visibleStart, visibleEnd] of redlines.VisibleRanges(start, end)) {
+    let textStart = visibleStart;
+    for (; hints !== undefined && index < hints.Count(); ++index) {
+      const hint = hints.Get(index);
+      const offset = hint.GetStart();
+      if (offset >= visibleEnd) break;
+      if (offset < textStart || !hint.HasDummyChar()) continue;
+      result += OutASCLiteral(text.slice(textStart, offset));
+      if (hint.Which() === RES_TXTATR_FIELD) {
+        const field = hints.GetTextAttrForCharAt(offset, RES_TXTATR_FIELD);
+        result += field?.GetAttr().GetField().Expand() ?? "";
+      }
+      textStart = offset + 1;
     }
-    textStart = offset + 1;
+    result += OutASCLiteral(text.slice(textStart, visibleEnd));
   }
-  result += OutASCLiteral(text.slice(textStart, end));
   if (
     !lastNode ||
     (!writer.m_bWriteClipboardDoc &&

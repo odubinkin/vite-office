@@ -1,4 +1,6 @@
 /** @fileoverview Native Writer redline table and document settings owner. */
+import { RedlineType } from "../../../../svx/inc/ctredlin";
+import type { SwNode } from "../docnode/node";
 import { RedlineFlags } from "../../../inc/IDocumentRedlineAccess";
 import { SwRedlineTable } from "./docredln";
 import type { SwDoc } from "./doc";
@@ -11,6 +13,21 @@ export class DocumentRedlineManager {
   /** Borrows the established document-local redline table. @returns Current table. */
   GetRedlineTable(): SwRedlineTable {
     return this.redlines;
+  }
+
+  /** Finds the first ordered change of the requested type intersecting the node. @param node - Original document node. @param type - Redline family or Any. @returns Table index when found. */
+  GetRedlinePos(node: SwNode, type: RedlineType): number | undefined {
+    const index = node.GetIndex();
+    const ranges = this.redlines.entries();
+    for (const [position, range] of ranges.entries()) {
+      if (range.Start().GetNodeIndex() > index) break;
+      if (
+        range.End().GetNodeIndex() >= index &&
+        (type === RedlineType.Any || range.GetRedlineData().GetType() === type)
+      )
+        return position;
+    }
+    return undefined;
   }
 
   /** Reads native recording and visibility flags. @returns Current flag mask. */

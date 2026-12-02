@@ -11,10 +11,11 @@ import {
   encodeWriterDocument,
 } from "../../../browser/filter/xml/writer-document-codec";
 import type { SwDoc } from "../../core/doc/doc";
-import { SwPosition } from "../../core/crsr/pam";
+import { SwPaM, SwPosition } from "../../core/crsr/pam";
 import { SwTableNode } from "../../core/docnode/node";
 import { SwFormatCharFormat } from "../../core/txtnode/fmtatr2";
 import { effectiveItem } from "../../core/unocore/unocrsrhelper";
+import { SwASCWriter } from "../ascii/wrtasc";
 import { readOdtDocument } from "./swxml";
 import { importWriterXml } from "./xmlimp";
 import { writeOdtDocument, writeOdtXml } from "./wrtxml";
@@ -283,6 +284,39 @@ it("restores the original visible deletion when ODT export is cancelled", /** Ve
     expect(access.GetRedlineTable().entries()[0]?.GetContentStart()).toBeUndefined();
   } finally {
     position.Dispose();
+    document.Dispose();
+  }
+});
+
+it("extracts the visible selection text from the pinned tdf158277 redline", /** Ports the fixture and assertion at the ASCII selection boundary. @returns Nothing. */ () => {
+  const fixture = readFileSync(
+    "../../vendor/libreoffice-reference/sw/qa/uitest/data/tdf158277.fodt",
+    "utf8",
+  );
+  const { document } = importWriterXml(
+    undefined,
+    fixture.replaceAll("office:document", "office:document-content"),
+    metadata,
+  );
+  try {
+    const node = document.paragraphs[0];
+    assert(node);
+    const start = new SwPosition(node, 0);
+    const end = new SwPosition(node, node.Len());
+    const range = new SwPaM(end, start);
+    start.Dispose();
+    end.Dispose();
+    const writer = new SwASCWriter();
+    writer.m_bASCII_NoLastLineEnd = true;
+    writer.m_bExportParagraphNumbering = false;
+    try {
+      expect(writer.Write(range)).toBe("This is not visible");
+      writer.m_bHideDeleteRedlines = true;
+      expect(writer.Write(range)).toBe("This is visible");
+    } finally {
+      range.Dispose();
+    }
+  } finally {
     document.Dispose();
   }
 });

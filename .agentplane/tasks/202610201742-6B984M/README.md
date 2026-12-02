@@ -4,7 +4,7 @@ title: "Implement Writer search and replace core and browser UI"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 138
+revision: 139
 origin:
   system: "manual"
 depends_on:
@@ -614,6 +614,9 @@ comments:
   -
     author: "CODER"
     body: "Verified checkpoint: the Writer ASCII selection writer now expands represented ordinary fields and filters the native raw field markers, as in sw/source/filter/ascii/ascatr.cxx. Dialog selection expansion resolves field hints at original UTF16 offsets before stripping delimiters. Find Bar preserves the native text-only view cursor contract when a fly is selected. Evidence: 67 focused Writer tests in eight suites, production build, one installed-Chrome smoke through opening an ODT with a selected drop-down value and seeding both search surfaces, Writer resources, dependency bounds, source tree/provenance, JSDoc, size, formatting/lint, AgentPlane doctor and policy routing. The pinned tdf158277 hidden-deletion selection requires redline visibility in the Writer layout and remains outstanding. Full suite omitted per the active instruction."
+  -
+    author: "CODER"
+    body: "Verified checkpoint: SwASCWriter now supports the native m_bHideDeleteRedlines flag. DocumentRedlineManager supplies the first intersecting native range and the ASCII text-node iterator clips deletions at selected UTF16 endpoints, suppresses interior paragraphs and fields covered by a deletion, and preserves insertions. The pinned tdf158277 fixture now yields This is visible in hidden mode and This is not visible in shown mode at the ASCII selection boundary. WRITER-820 records the pinned separator behavior across a hidden paragraph break. Loading ShowRedlineChanges from ODF and applying the resulting mode to the browser layout and its Find Bar caller remain open; this checkpoint makes no UI parity claim. Five focused Writer suites (49 tests), production build, Writer resources, boundaries, source tree and provenance, JSDoc, file size, scoped lint and formatting, routing, and doctor passed. The full suite remains omitted by user instruction."
 events:
   -
     type: "status"
@@ -1442,8 +1445,13 @@ events:
     at: "2026-12-02T13:33:16.545Z"
     author: "CODER"
     body: "Verified checkpoint: the Writer ASCII selection writer now expands represented ordinary fields and filters the native raw field markers, as in sw/source/filter/ascii/ascatr.cxx. Dialog selection expansion resolves field hints at original UTF16 offsets before stripping delimiters. Find Bar preserves the native text-only view cursor contract when a fly is selected. Evidence: 67 focused Writer tests in eight suites, production build, one installed-Chrome smoke through opening an ODT with a selected drop-down value and seeding both search surfaces, Writer resources, dependency bounds, source tree/provenance, JSDoc, size, formatting/lint, AgentPlane doctor and policy routing. The pinned tdf158277 hidden-deletion selection requires redline visibility in the Writer layout and remains outstanding. Full suite omitted per the active instruction."
+  -
+    type: "comment"
+    at: "2026-12-02T13:46:34.048Z"
+    author: "CODER"
+    body: "Verified checkpoint: SwASCWriter now supports the native m_bHideDeleteRedlines flag. DocumentRedlineManager supplies the first intersecting native range and the ASCII text-node iterator clips deletions at selected UTF16 endpoints, suppresses interior paragraphs and fields covered by a deletion, and preserves insertions. The pinned tdf158277 fixture now yields This is visible in hidden mode and This is not visible in shown mode at the ASCII selection boundary. WRITER-820 records the pinned separator behavior across a hidden paragraph break. Loading ShowRedlineChanges from ODF and applying the resulting mode to the browser layout and its Find Bar caller remain open; this checkpoint makes no UI parity claim. Five focused Writer suites (49 tests), production build, Writer resources, boundaries, source tree and provenance, JSDoc, file size, scoped lint and formatting, routing, and doctor passed. The full suite remains omitted by user instruction."
 doc_version: 3
-doc_updated_at: "2026-12-02T13:33:16.545Z"
+doc_updated_at: "2026-12-02T13:46:34.048Z"
 doc_updated_by: "CODER"
 description: "Implement the approved coherent Writer search-and-replace feature from pinned LibreOffice sources: real shared search engine and options, native paragraph/cursor traversal and replacement/history contracts, view-owned search state and dispatch, Find toolbar and Find and Replace dialog with generated upstream command placement and shortcuts. Preserve source semantics and explicit unsupported boundaries; never substitute DOM text search or browser RegExp for ICU contracts. Work only on writer in vite-office-writer; local upstream reading approved, no network or merges. Keep active until approved scope is verified."
 sections:
