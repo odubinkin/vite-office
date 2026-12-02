@@ -4,7 +4,7 @@ title: "Connect Calc Insert Field and current date and time commands"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 6
+revision: 8
 origin:
   system: "manual"
 depends_on: []
@@ -22,11 +22,29 @@ plan_approval:
   updated_by: "ORCHESTRATOR"
   note: null
 verification:
-  state: "pending"
-  updated_at: null
-  updated_by: null
-  note: null
+  state: "ok"
+  updated_at: "2026-12-02T16:53:58.633Z"
+  updated_by: "CODER"
+  note: "Passed 50 focused Calc and Worker scenarios and 12 shared scenarios. Chromium verified worksheet date shortcut and genuine Insert Field popup. ODS fields, grouped undo and 14 semantic/provenance records passed."
   attempts: 0
+quality_review:
+  state: "pass"
+  updated_at: "2026-12-02T16:53:59.254Z"
+  updated_by: "EVALUATOR"
+  note: "Calc source date and time commands, dynamic EditEngine fields, native metadata adoption and grouped history are verified."
+  evaluated_sha: "b0bdf1c0dd5d4e3077318f7d58d41804297e82b9"
+  blueprint_digest: "b6de83d4960000caa7ca72dc600daefc793e52a51ce142f8c0fefcaf03f3fd67"
+  evidence_refs:
+    - ".agentplane/tasks/202612021640-01B61S/README.md"
+    - ".agentplane/tasks/202612021640-01B61S/quality/20261202-165359254-recovery-context/quality-report.json"
+    - ".agentplane/tasks/202612021640-01B61S/quality/20261202-165359254-recovery-context/evaluator-prompt.md"
+    - ".agentplane/tasks/202612021640-01B61S/quality/20261202-165359254-recovery-context/evaluator-opinion.md"
+    - ".agentplane/tasks/202612021640-01B61S/blueprint/resolved-snapshot.json"
+    - "apps/office/src/sc/browser/presentation/calc-insert-field.test.tsx"
+    - "output/calc-next/01B61S-browser.log"
+  findings:
+    - "Workbook null date, existing date-time branches and current-number-format paths are covered by deterministic local-clock tests."
+    - "Native sheet, document title and variable-date fields persist in ODS. Worker metadata is restored before view adoption."
 commit: null
 comments:
   -
@@ -40,8 +58,14 @@ events:
     from: "TODO"
     to: "DOING"
     note: "Start: Connect the original Calc date, time and dynamic field commands."
+  -
+    type: "verify"
+    at: "2026-12-02T16:53:58.633Z"
+    author: "CODER"
+    state: "ok"
+    note: "Passed 50 focused Calc and Worker scenarios and 12 shared scenarios. Chromium verified worksheet date shortcut and genuine Insert Field popup. ODS fields, grouped undo and 14 semantic/provenance records passed."
 doc_version: 3
-doc_updated_at: "2026-12-02T16:53:42.245Z"
+doc_updated_at: "2026-12-02T16:53:58.697Z"
 doc_updated_by: "CODER"
 description: "Bind the five native Calc field and date-time insertions to the existing menu and edit selection. Preserve the source numeric date/time state machine, locale formats, protection, paste-mode reset and grouped history. Insert actual sheet-name, document-title and variable-date EditEngine fields and verify their display and ODS persistence."
 sections:
@@ -59,6 +83,36 @@ sections:
     3. Verify source menu placement, worksheet date shortcut and actual dynamic-field insertion in Chromium.
   Verification: |-
     <!-- BEGIN VERIFICATION RESULTS -->
+    ### 2026-12-02T16:53:58.633Z — VERIFY — ok
+
+    By: CODER
+
+    Note: Passed 50 focused Calc and Worker scenarios and 12 shared scenarios. Chromium verified worksheet date shortcut and genuine Insert Field popup. ODS fields, grouped undo and 14 semantic/provenance records passed.
+    Attempts: 0
+
+    VerifyStepsRef: doc_version=3, doc_updated_at=2026-12-02T16:53:42.245Z, excerpt_hash=sha256:1cc9a9e4e0850949b6cb171a649486fa74f62b53993a1c6c903aa19b93962fee
+
+    Details:
+
+    BlueprintSnapshotRef:
+    - state: current
+    - path: /Users/odubinkin/Projects/vite-office-calc/.agentplane/tasks/202612021640-01B61S/blueprint/resolved-snapshot.json
+    - old_digest: b6de83d4960000caa7ca72dc600daefc793e52a51ce142f8c0fefcaf03f3fd67
+    - current_digest: b6de83d4960000caa7ca72dc600daefc793e52a51ce142f8c0fefcaf03f3fd67
+    - route_changed: no
+    - safe_command: agentplane blueprint snapshot 202612021640-01B61S
+
+    DecisionContextRef:
+    - operator_action: run_exact_argv
+    - can_execute_now: true
+    - safe_command: agentplane task verify-show 202612021640-01B61S
+    - diagnostic_command: none
+    - source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+    - freshness: route=computed_local remote=remote_skipped
+    - repeat_allowed: false
+    - repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+    - risks: none
+
     <!-- END VERIFICATION RESULTS -->
   Rollback Plan: |-
     - Revert task-related commit(s).
@@ -101,6 +155,36 @@ Connect the five original Calc slots with source shell state and edit selection.
 ## Verification
 
 <!-- BEGIN VERIFICATION RESULTS -->
+### 2026-12-02T16:53:58.633Z — VERIFY — ok
+
+By: CODER
+
+Note: Passed 50 focused Calc and Worker scenarios and 12 shared scenarios. Chromium verified worksheet date shortcut and genuine Insert Field popup. ODS fields, grouped undo and 14 semantic/provenance records passed.
+Attempts: 0
+
+VerifyStepsRef: doc_version=3, doc_updated_at=2026-12-02T16:53:42.245Z, excerpt_hash=sha256:1cc9a9e4e0850949b6cb171a649486fa74f62b53993a1c6c903aa19b93962fee
+
+Details:
+
+BlueprintSnapshotRef:
+- state: current
+- path: /Users/odubinkin/Projects/vite-office-calc/.agentplane/tasks/202612021640-01B61S/blueprint/resolved-snapshot.json
+- old_digest: b6de83d4960000caa7ca72dc600daefc793e52a51ce142f8c0fefcaf03f3fd67
+- current_digest: b6de83d4960000caa7ca72dc600daefc793e52a51ce142f8c0fefcaf03f3fd67
+- route_changed: no
+- safe_command: agentplane blueprint snapshot 202612021640-01B61S
+
+DecisionContextRef:
+- operator_action: run_exact_argv
+- can_execute_now: true
+- safe_command: agentplane task verify-show 202612021640-01B61S
+- diagnostic_command: none
+- source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+- freshness: route=computed_local remote=remote_skipped
+- repeat_allowed: false
+- repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+- risks: none
+
 <!-- END VERIFICATION RESULTS -->
 
 ## Rollback Plan
