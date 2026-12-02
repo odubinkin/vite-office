@@ -4,7 +4,7 @@ title: "Preserve Writer style automatic update across document transport"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 11
+revision: 12
 origin:
   system: "manual"
 depends_on: []
@@ -58,7 +58,7 @@ events:
     state: "ok"
     note: "Passed 52 focused Writer tests in six suites covering UNO, named styles, ODT/DOCX, worker snapshot boundaries and Frame style application. Office build, JSDoc, changed-source ESLint, source layout, module boundaries, provenance, size and git diff checks passed."
 doc_version: 3
-doc_updated_at: "2026-12-02T10:05:26.134Z"
+doc_updated_at: "2026-12-02T10:20:22.365Z"
 doc_updated_by: "CODER"
 description: "Connect the existing Paragraph and Frame template flag to native UNO properties, ODF import/export, DOCX paragraph style import, and the Writer worker codec. Preserve native defaults and validate reopening without changing save policy."
 sections:
@@ -100,7 +100,7 @@ sections:
 
     <!-- END VERIFICATION RESULTS -->
   Rollback Plan: "Revert the style transport and property changes without touching the style editors or file operations."
-  Findings: "Named paragraph and Frame style dialogs already update their native format owners. The missing ODF style header and worker transport mappings lost those values when reopening. DOCX export already emitted autoRedefine and the style importer now restores it for paragraph styles. The pinned generic UNO reset leaves the format flag intact, as documented in WRITER-815. Scoped coverage includes native style property admission, ODT reopen, DOCX roundtrip, explicit false on the built-in Labels frame style and legacy worker records. The equivalent DOCX styles.xml assertion is present in sw/qa/extras/ooxmlexport/ooxmlexport3.cxx. Browser dialog interaction and RTF are outside this verification scope."
+  Findings: "The named paragraph and Frame style dialogs update native format owners. The missing ODF style header and worker transport mappings lost those values when reopening. DOCX export already emitted autoRedefine and the import now restores it for paragraph styles. The pinned generic UNO reset retains the flag, as documented in WRITER-815. Scoped tests cover native style admission, ODT reopen, DOCX roundtrip, explicit false on the built-in Labels frame style and legacy worker records. The equivalent DOCX styles.xml assertion is present in sw/qa/extras/ooxmlexport/ooxmlexport3.cxx. Additional Chromium verification on the built Office app enabled automatic update through the Styles sidebar for Heading 1 and Frame, then reopened a locally saved copy after reload, and imported the exported ODT in a fresh browser session. Both dialogs showed the flag still checked on each reopen. The ODT styles.xml contained style:auto-update=true for Heading 1 and Frame. RTF is outside this verification scope."
 id_source: "generated"
 ---
 ## Summary
@@ -160,4 +160,4 @@ Revert the style transport and property changes without touching the style edito
 
 ## Findings
 
-Named paragraph and Frame style dialogs already update their native format owners. The missing ODF style header and worker transport mappings lost those values when reopening. DOCX export already emitted autoRedefine and the style importer now restores it for paragraph styles. The pinned generic UNO reset leaves the format flag intact, as documented in WRITER-815. Scoped coverage includes native style property admission, ODT reopen, DOCX roundtrip, explicit false on the built-in Labels frame style and legacy worker records. The equivalent DOCX styles.xml assertion is present in sw/qa/extras/ooxmlexport/ooxmlexport3.cxx. Browser dialog interaction and RTF are outside this verification scope.
+The named paragraph and Frame style dialogs update native format owners. The missing ODF style header and worker transport mappings lost those values when reopening. DOCX export already emitted autoRedefine and the import now restores it for paragraph styles. The pinned generic UNO reset retains the flag, as documented in WRITER-815. Scoped tests cover native style admission, ODT reopen, DOCX roundtrip, explicit false on the built-in Labels frame style and legacy worker records. The equivalent DOCX styles.xml assertion is present in sw/qa/extras/ooxmlexport/ooxmlexport3.cxx. Additional Chromium verification on the built Office app enabled automatic update through the Styles sidebar for Heading 1 and Frame, then reopened a locally saved copy after reload, and imported the exported ODT in a fresh browser session. Both dialogs showed the flag still checked on each reopen. The ODT styles.xml contained style:auto-update=true for Heading 1 and Frame. RTF is outside this verification scope.
