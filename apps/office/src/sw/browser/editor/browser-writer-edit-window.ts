@@ -97,6 +97,17 @@ export class BrowserWriterEditWindow {
     const frameCreation = new BrowserWriterFrameCreation(root, this.editWindow);
     this.frameCreation = frameCreation;
     const detachFrameCreation = this.editWindow.BindFrameCreationDevice(frameCreation);
+    const detachDocumentPoint = this.editWindow.BindDocumentPointDevice(
+      /** Maps Writer document twips to the browser's client coordinate space. @param point - Layout position. @returns Model position under the point. */ (
+        point,
+      ) => {
+        const bounds = root.getBoundingClientRect();
+        return this.GetEditPositionAtPoint(
+          bounds.left + point.X() / 15,
+          bounds.top + point.Y() / 15,
+        );
+      },
+    );
     const handleBeforeInput =
       /** Routes one cancelable pre-mutation input event. @param event - Native input event. @returns Nothing. */ (
         event: Event,
@@ -180,6 +191,7 @@ export class BrowserWriterEditWindow {
       cancel();
       this.suppressBorderClick = false;
       detachFrameCreation();
+      detachDocumentPoint();
       this.frameCreation = undefined;
       this.root = undefined;
       this.editWindow.SetTableMouseFrames([]);
@@ -450,22 +462,7 @@ export class BrowserWriterEditWindow {
       if (handled) event.preventDefault();
       return handled;
     }
-    const doc = this.environment.document;
-    const caret = getBrowserWriterCaretFromPoint(
-      {
-        ...(doc.caretRangeFromPoint === undefined
-          ? {}
-          : { caretRangeFromPoint: doc.caretRangeFromPoint.bind(doc) }),
-        ...(doc.elementFromPoint === undefined
-          ? {}
-          : { elementFromPoint: doc.elementFromPoint.bind(doc) }),
-      },
-      event.clientX,
-      event.clientY,
-    );
-    if (caret === undefined) return false;
-    const point = getWriterDomPosition(caret.node, caret.offset);
-    const hit = point === undefined ? undefined : this.ToEditPosition(point);
+    const hit = this.GetEditPositionAtPoint(event.clientX, event.clientY);
     if (hit === undefined) return false;
     this.SynchronizeSelection();
     const handled = this.editWindow.ContextMenu(
@@ -819,6 +816,26 @@ export class BrowserWriterEditWindow {
     const mark = selection.mark === undefined ? undefined : this.ToEditPosition(selection.mark);
     if (point === undefined || (selection.mark !== undefined && mark === undefined)) return false;
     return this.editWindow.SetSelection({ ...(mark === undefined ? {} : { mark }), point });
+  }
+
+  /** Uses the active device's caret hit testing for document positions. @param x - Client x. @param y - Client y. @returns Current Writer model endpoint. */
+  private GetEditPositionAtPoint(x: number, y: number): SwEditWindowSelection["point"] | undefined {
+    const doc = this.environment.document;
+    const caret = getBrowserWriterCaretFromPoint(
+      {
+        ...(doc.caretRangeFromPoint === undefined
+          ? {}
+          : { caretRangeFromPoint: doc.caretRangeFromPoint.bind(doc) }),
+        ...(doc.elementFromPoint === undefined
+          ? {}
+          : { elementFromPoint: doc.elementFromPoint.bind(doc) }),
+      },
+      x,
+      y,
+    );
+    if (!caret || !this.root?.contains(caret.paragraph)) return undefined;
+    const point = getWriterDomPosition(caret.node, caret.offset);
+    return point === undefined ? undefined : this.ToEditPosition(point);
   }
 
   /** Converts one DOM endpoint to current SwNodes coordinates. @param position - Browser endpoint. @returns Edit-window endpoint or undefined. */

@@ -60,7 +60,6 @@ import {
   RES_UL_SPACE,
 } from "../../../inc/hintids";
 import { SfxItemSet, type WhichRangesContainer } from "../../../../svl/source/items/itemset";
-import type { SearchAttrItemList } from "../../../../svx/source/dialog/srchdlg";
 import { FindAttrs, ReplaceAttrs } from "../../core/crsr/findattr";
 import { ReplaceImpl, ResolveSearchReplacement } from "../../core/crsr/findtxt";
 import { FindFormat } from "../../core/crsr/findcoll";
@@ -83,6 +82,14 @@ import { findParagraphStyle } from "../app/docstyle";
 import type { SwWrtShell } from "../wrtsh/wrtsh1";
 import type { SwPostItMgr } from "../docvw/PostItMgr";
 import { SwASCWriter } from "../../filter/ascii/wrtasc";
+
+import type { WriterSearchItem, WriterSearchSlotItem } from "./search-dispatch";
+export type {
+  WriterExecuteSearchArguments,
+  WriterSearchItem,
+  WriterSearchSlotItem,
+  WriterSimilarityOptions,
+} from "./search-dispatch";
 
 /** FID_SEARCH_SEARCHSET and FID_SEARCH_REPLACESET ranges with the pinned CJK and CTL options enabled. */
 export const WRITER_SEARCH_DIALOG_WHICH_RANGES: WhichRangesContainer = [
@@ -113,51 +120,6 @@ const WRITER_SEARCH_ATTR_WHICH_RANGES: WhichRangesContainer = [
   [RES_FRMATR_BEGIN, RES_FRMATR_END - 1],
   [SID_ATTR_PARA_MODEL, SID_ATTR_PARA_KEEP],
 ];
-
-/** Native options accepted by the Similarity Search dialog. */
-export interface WriterSimilarityOptions {
-  readonly changedChars: number;
-  readonly insertedChars: number;
-  readonly deletedChars: number;
-  readonly relaxed: boolean;
-}
-
-/** The browser-supported values carried by the native search item. */
-export interface WriterSearchItem {
-  readonly search: string;
-  readonly replacement: string;
-  readonly matchCase: boolean;
-  readonly matchDiacritics: boolean;
-  readonly matchKashida: boolean;
-  readonly matchCharacterWidth: boolean;
-  readonly useAsianOptions: boolean;
-  readonly japaneseFlags: number;
-  readonly wholeWords: boolean;
-  readonly regularExpression: boolean;
-  readonly similaritySearch: boolean;
-  readonly styleSearch: boolean;
-  readonly searchStyle: string;
-  readonly replaceStyle: string;
-  readonly similarity: WriterSimilarityOptions;
-  readonly selection: boolean;
-  readonly searchOptions?: SearchOptions2;
-  readonly searchInNotes?: boolean;
-  readonly searchAttributes?: SearchAttrItemList | undefined;
-  readonly replaceAttributes?: SearchAttrItemList | undefined;
-}
-
-/** The represented SvxSearchItem value exchanged by Writer search slots. */
-export interface WriterSearchSlotItem extends WriterSearchItem {
-  readonly command: SvxSearchCmd;
-  readonly backward: boolean;
-}
-
-/** Arguments of FID_SEARCH_NOW. */
-export interface WriterExecuteSearchArguments {
-  readonly SearchItem: WriterSearchSlotItem;
-  readonly Quiet?: boolean;
-  readonly UseAttrItemList?: boolean;
-}
 
 /** Search label state returned by SwView search commands. */
 export interface WriterSearchResult {
@@ -666,13 +628,14 @@ export class SwViewSearch {
     }
   }
 
-  /** Runs the current-area and wrap passes of the native view search. @param cursor - Working cursor. @param first - Directional beginning of the document. @param inSelection - Whether the live selection ring bounds both passes. @param find - Model search strategy. @returns Match count and wrap state. */
+  /** Runs the current-area and wrap passes of the native view search. @param cursor - Working cursor. @param first - Directional beginning of the document. @param item - Native selection scope and optional layout origin. @param find - Model search strategy. @returns Match count and wrap state. */
   private SearchAndWrap(
     cursor: SwCursor,
     first: SwDocPositions,
-    inSelection: boolean,
+    item: WriterSearchItem,
     find: (from: SwDocPositions, ranges: FindRanges) => number,
   ): WriterSearchResult {
+    const { selection: inSelection, startPoint } = item;
     const saved = this.shell.getShellCursor();
     const origin = saved.GetPoint();
     const boundary = origin.clone();
@@ -686,6 +649,16 @@ export class SwViewSearch {
         cursor.MoveSection(forward);
       }
       cursor.Normalize(!forward);
+      if (
+        startPoint !== undefined &&
+        (this.lastCommand === SvxSearchCmd.FIND_ALL || !this.HasSelection())
+      ) {
+        const start = this.shell.GetView().GetEditWin().ResolveDocumentPoint(startPoint);
+        if (start !== undefined) {
+          cursor.GetPoint().Assign(start.GetNode(), start.GetContentIndex());
+          start.Dispose();
+        }
+      }
       if (!inSelection) cursor.DeleteMark();
 
       const startedInOther = this.searchInOther;
@@ -960,7 +933,7 @@ export class SwViewSearch {
                       ),
                       wrapped: false,
                     }
-                  : this.SearchAndWrap(search, first, inSelection, find);
+                  : this.SearchAndWrap(search, first, item, find);
                 const { matches } = result;
                 if (replaceAll) {
                   if (matches > 0 && !this.shell.IsTableMode()) disposeSearchRing(cursor);

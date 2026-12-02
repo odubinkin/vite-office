@@ -1,9 +1,13 @@
 /** @fileoverview Pinned Writer dialog ranges and synthetic page-model criteria. */
-import { fireEvent, render, screen, within } from "@testing-library/react";
-import { expect, it, vi } from "vitest";
+import { readFileSync } from "node:fs";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { assert, expect, it, vi } from "vitest";
 import { WRITER_COMMAND_IDS } from "../../uiconfig/swriter/menubar/menubar-commands";
 import { SfxBoolItem } from "../../../svl/source/items/cenumitm";
 import { RES_KEEP } from "../../inc/hintids";
+import { SvxSearchCmd } from "../../../svl/inc/srchitem";
+import { SwPosition } from "../../source/core/crsr/pam";
+import { readOdtDocument } from "../../source/filter/xml/swxml";
 import { SwFormatPageDesc } from "../../source/core/attr/fmtpdsc";
 import { createWriterDocumentSession } from "../composition/writer-module";
 import { SEARCH_OPTIONS_KEY } from "../storage/writer-search-options-store";
@@ -132,5 +136,112 @@ it("clears regexp when the text search switches to the paragraph style lists", /
   } finally {
     workbench.unmount();
     session.view.Close();
+  }
+});
+
+it("searches from a displayed page even when the Writer cursor is on another page", /** Ports testSearchViewArea with the pinned search.odt and the browser caret device. @returns Completion. */ async () => {
+  const fixture = readFileSync(
+    "../../vendor/libreoffice-reference/sw/qa/extras/tiledrendering/data/search.odt",
+  );
+  const metadata = { title: "Writer search view area" };
+  const { document: model } = await readOdtDocument(new Uint8Array(fixture), metadata);
+  const session = createWriterDocumentSession();
+  session.docShell.ReplaceDocument(model, session.docShell.GetDocumentState(), {
+    kind: "untitled",
+    name: metadata.title,
+  });
+  const workbench = render(<WriterWorkbench isActive view={session.view} />);
+  const originalHitTest = Object.getOwnPropertyDescriptor(document, "caretRangeFromPoint");
+  try {
+    const secondPage = await screen.findByRole("document", { name: "Page 2" });
+    const heading = within(secondPage).getByText("Heading on second page");
+    const root = heading.closest<HTMLElement>("[data-writer-editing-host]");
+    const first = model.paragraphs.find(
+      /** Finds the first page heading. @param node - Model paragraph. @returns Whether the first page owns the heading. */
+      (node) => node.GetText() === "Heading",
+    );
+    assert(first && heading.firstChild && root);
+    expect(heading.closest("[data-writer-page]")).toHaveAttribute("data-writer-page", "2");
+
+    const range = document.createRange();
+    range.setStart(heading.firstChild, 0);
+    range.collapse(true);
+    const hitTest = vi.fn(
+      /** Returns the actual heading's DOM position, since jsdom has no caret hit tester. @returns Rendered range. */ () =>
+        range,
+    );
+    Object.defineProperty(document, "caretRangeFromPoint", { configurable: true, value: hitTest });
+    const rootBounds = vi
+      .spyOn(root, "getBoundingClientRect")
+      .mockReturnValue(new DOMRect(40, -600, 800, 2400));
+    const request = {
+      "SearchItem.SearchString": "Heading",
+      "SearchItem.Backward": false,
+      "SearchItem.SearchStartPointX": 1500,
+      "SearchItem.SearchStartPointY": 10500,
+    };
+    const shell = session.view.GetWrtShell();
+    const firstStart = new SwPosition(first, 0);
+    const firstEnd = new SwPosition(first, first.Len());
+    try {
+      act(
+        /** Leaves the model cursor on the first page and searches from the visible second page. @returns Nothing. */ () => {
+          shell.SetCursor(firstStart);
+          session.view.Execute(WRITER_COMMAND_IDS.executeSearch, request);
+        },
+      );
+      expect(hitTest).toHaveBeenCalledWith(140, 100);
+      expect(shell.GetActiveParagraph().GetText()).toBe("Heading on second page");
+      expect(shell.GetCursor().Start().GetContentIndex()).toBe(0);
+      expect(shell.GetCursor().End().GetContentIndex()).toBe(7);
+
+      act(
+        /** Exercises the native pre-hit-test no-wrap decision from the document start. @returns Nothing. */ () => {
+          shell.SetCursor(firstStart);
+          session.view.Execute(WRITER_COMMAND_IDS.executeSearch, {
+            ...request,
+            "SearchItem.SearchString": "individual",
+          });
+        },
+      );
+      expect(session.view.GetSearch().GetFeedback()).toMatchObject({
+        kind: "result",
+        result: { matches: 0, wrapped: false },
+      });
+
+      hitTest.mockClear();
+      act(
+        /** Leaves an existing document selection in charge of the search origin. @returns Nothing. */ () => {
+          shell.SetPaM(firstEnd, firstStart);
+          session.view.Execute(WRITER_COMMAND_IDS.executeSearch, {
+            ...request,
+            "SearchItem.Backward": true,
+          });
+        },
+      );
+      expect(hitTest).not.toHaveBeenCalled();
+      expect(shell.GetActiveParagraph().GetText()).toBe("Heading on second page");
+
+      act(
+        /** A bulk search keeps its native whole-document range. @returns Nothing. */ () => {
+          shell.SetCursor(firstStart);
+          session.view.Execute(WRITER_COMMAND_IDS.executeSearch, {
+            ...request,
+            "SearchItem.Command": SvxSearchCmd.FIND_ALL,
+          });
+        },
+      );
+      expect(hitTest).not.toHaveBeenCalled();
+      expect(shell.GetCursor().IsMultiSelection()).toBe(true);
+    } finally {
+      firstEnd.Dispose();
+      firstStart.Dispose();
+      rootBounds.mockRestore();
+    }
+  } finally {
+    if (originalHitTest) Object.defineProperty(document, "caretRangeFromPoint", originalHitTest);
+    else Reflect.deleteProperty(document, "caretRangeFromPoint");
+    workbench.unmount();
+    session.Close();
   }
 });

@@ -7104,3 +7104,16 @@ the source equality contract.
 
 - [Original list equality and clone](../../vendor/libreoffice-reference/svl/source/items/slstitm.cxx#L68)
 - [Original page-status item construction](../../vendor/libreoffice-reference/sw/source/uibase/uiview/view2.cxx#L1907)
+
+### WRITER-829 — A view-area search can skip wrapping despite starting later in the document
+
+`SwView::SearchAndWrap` constructs `SwSearchOptions` with the original shell
+cursor before using `SearchItem.SearchStartPointX` and
+`SearchItem.SearchStartPointY` to position the cursor. A forward search with
+the model caret at the document start therefore keeps `bDontWrap` set even
+when the view coordinates move the actual search start to a later page.
+A match on a preceding page can be missed. The browser port preserves this
+order and checks it with the pinned `search.odt` fixture.
+
+- [Original wrap decision and view start point](../../vendor/libreoffice-reference/sw/source/uibase/uiview/viewsrch.cxx#L474)
+- [Original direction flags](../../vendor/libreoffice-reference/sw/source/uibase/uiview/viewsrch.cxx#L742)
