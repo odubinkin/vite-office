@@ -4,7 +4,7 @@ title: "Implement Writer search and replace core and browser UI"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 142
+revision: 143
 origin:
   system: "manual"
 depends_on:
@@ -626,6 +626,9 @@ comments:
   -
     author: "CODER"
     body: "Verified checkpoint: the existing hidden-redline extents paint adjacent body text as one native frame. Model and browser selection round-trip across the join, and typing in the visible suffix edits the correct native node. The pinned tdf158277 ODT case and the cross-paragraph route passed. Focused Writer: 84 passed, six optional cases skipped; Writer search UI rerun after the typing assertion: eight passed. Build, resource checks, module boundaries, source tree, provenance, JSDoc, file-size, formatting, ESLint and policy routing passed. Structural/non-body frames and native redline-aware replacement remain open."
+  -
+    author: "CODER"
+    body: "Verified checkpoint: Writer Replace and Replace All now use the hidden layout for text matches and regex captures. Pinned sw::ReplaceImpl removes complete covered Delete ranges before ReplaceRange; SwUndoDelete retains change data and a structural undo transfers surviving suffix indices back to the original node. WRITER-821 records the replacement consequence of the existing match-end affinity. Dialog tests cover a match spanning both a three-paragraph deletion and another inline deletion, with two Undo/Redo cycles. Native tests verify the match-end affinity, excluded hidden-only text and optional history. Focused Writer: 1,110 tests passed, six optional cases skipped in 19 files. Build, resources, dependency and source checks, provenance, JSDoc, file size, scoped lint/format, policy routing and diff checks passed. Change-recording replacement, structural deletion and attribute-mode layout integration remain outside this checkpoint."
 events:
   -
     type: "status"
@@ -1474,8 +1477,13 @@ events:
     at: "2026-12-02T14:20:58.080Z"
     author: "CODER"
     body: "Verified checkpoint: the existing hidden-redline extents paint adjacent body text as one native frame. Model and browser selection round-trip across the join, and typing in the visible suffix edits the correct native node. The pinned tdf158277 ODT case and the cross-paragraph route passed. Focused Writer: 84 passed, six optional cases skipped; Writer search UI rerun after the typing assertion: eight passed. Build, resource checks, module boundaries, source tree, provenance, JSDoc, file-size, formatting, ESLint and policy routing passed. Structural/non-body frames and native redline-aware replacement remain open."
+  -
+    type: "comment"
+    at: "2026-12-02T14:31:31.599Z"
+    author: "CODER"
+    body: "Verified checkpoint: Writer Replace and Replace All now use the hidden layout for text matches and regex captures. Pinned sw::ReplaceImpl removes complete covered Delete ranges before ReplaceRange; SwUndoDelete retains change data and a structural undo transfers surviving suffix indices back to the original node. WRITER-821 records the replacement consequence of the existing match-end affinity. Dialog tests cover a match spanning both a three-paragraph deletion and another inline deletion, with two Undo/Redo cycles. Native tests verify the match-end affinity, excluded hidden-only text and optional history. Focused Writer: 1,110 tests passed, six optional cases skipped in 19 files. Build, resources, dependency and source checks, provenance, JSDoc, file size, scoped lint/format, policy routing and diff checks passed. Change-recording replacement, structural deletion and attribute-mode layout integration remain outside this checkpoint."
 doc_version: 3
-doc_updated_at: "2026-12-02T14:20:58.080Z"
+doc_updated_at: "2026-12-02T14:31:31.599Z"
 doc_updated_by: "CODER"
 description: "Implement the approved coherent Writer search-and-replace feature from pinned LibreOffice sources: real shared search engine and options, native paragraph/cursor traversal and replacement/history contracts, view-owned search state and dispatch, Find toolbar and Find and Replace dialog with generated upstream command placement and shortcuts. Preserve source semantics and explicit unsupported boundaries; never substitute DOM text search or browser RegExp for ICU contracts. Work only on writer in vite-office-writer; local upstream reading approved, no network or merges. Keep active until approved scope is verified."
 sections:

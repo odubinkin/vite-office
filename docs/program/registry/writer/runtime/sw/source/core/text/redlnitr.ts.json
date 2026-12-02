@@ -21,7 +21,7 @@
         "vendor/libreoffice-reference/sw/source/core/text/redlnitr.cxx#CheckParaRedlineMerge",
         "apps/office/src/sw/browser/presentation/WriterSearchPreferences.test.tsx"
       ],
-      "justification": "Represents visible paragraph extents across tracked text and paragraph deletions for search and adjacent body text frames. Structural frames and replacement history remain separate work."
+      "justification": "Represents visible paragraph extents across tracked text and paragraph deletions for search, regex replacement captures and adjacent body text frames. Structural frames and change-recording replacements remain separate work."
     }
   }
 }

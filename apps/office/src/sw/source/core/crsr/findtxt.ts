@@ -1,7 +1,10 @@
 /** @fileoverview Writer FindTextImpl over model text and hidden-redline paragraph extents. */
+import { RedlineFlags } from "../../../inc/IDocumentRedlineAccess";
+import { RedlineType } from "../../../../svx/inc/ctredlin";
+import { SwUndoDelete } from "../undo/undel";
 import { isAnnotationTextField, type SwTextField } from "../../../inc/txtfld";
 import type { SwFormatField } from "../../../inc/fmtfld";
-import { fnMoveBackward, fnMoveForward, SwPaM } from "./pam";
+import { fnMoveBackward, fnMoveForward, GoNextPara, GoPrevPara, SwPaM } from "./pam";
 import {
   FIND_FOUND,
   FIND_NOT_FOUND,
@@ -442,11 +445,12 @@ export function FindTextImpl(
   return false;
 }
 
-/** Resolves native Writer replacement references using the forward search of the selected model span. @param options - Source regex and replacement. @param cursor - Marked model selection. @param prepared - Already resolved search service. @returns Expanded replacement or no match. */
+/** Resolves native Writer replacement references using the forward search of the selected model span. @param options - Source regex and replacement. @param cursor - Marked model selection. @param prepared - Already resolved search service. @param layout - Native view layout. @returns Expanded replacement or no match. */
 export function ReplaceBackReferences(
   options: SearchOptions2,
   cursor: SwPaM,
   prepared?: TextSearch,
+  layout?: SwRootFrame,
 ): OUString | undefined {
   if (options.AlgorithmType2 !== REGEXP || !cursor.HasMark()) return undefined;
   const first = cursor.Start();
@@ -457,7 +461,14 @@ export function ReplaceBackReferences(
   const paragraphEnd =
     (pattern[0] === 36 && (pattern.length === 1 || (pattern.length === 2 && pattern[1] === 94))) ||
     (pattern.length === 2 && pattern[0] === 94 && pattern[1] === 36);
-  if (!paragraphEnd && node !== last.GetNode()) return undefined;
+  const merged =
+    !paragraphEnd && layout?.IsHideRedlines() ? CheckParaRedlineMerge(node) : undefined;
+  if (
+    !paragraphEnd &&
+    node !== last.GetNode() &&
+    (!merged || last.GetNodeIndex() > merged.last.GetIndex())
+  )
+    return undefined;
 
   const replacement = options.replaceString;
   const value = processUnicodeEscapes(replacement.getStr().subarray(0, replacement.getLength()));
@@ -472,8 +483,10 @@ export function ReplaceBackReferences(
       result.value.endOffset.operatorIndex(0)[0] = 1;
       TextSearch.ReplaceBackReferences(value, Uint16Array.of(10), result.value);
     } else {
-      const low = first.GetContentIndex();
-      const clean = lcl_CleanStr(node, low, last.GetContentIndex(), false, false);
+      const low = merged?.MapModelToView(node, first.GetContentIndex()) ?? first.GetContentIndex();
+      const end =
+        merged?.MapModelToView(last.GetNode(), last.GetContentIndex()) ?? last.GetContentIndex();
+      const clean = lcl_CleanStr(node, low, end, false, false, merged);
       try {
         if (
           !(prepared ?? new TextSearch(options)).SearchForward(
@@ -510,18 +523,63 @@ export function DecodeSearchText(value: OUString): string {
   return replacement;
 }
 
-/** Resolves captures, preserving the original replacement when the selected span cannot be matched. @param options - Native search and replacement. @param cursor - Selected span. @param engine - Search without attribute region flags. @returns Model replacement text. */
+/** Resolves captures, preserving the original replacement when the selected span cannot be matched. @param options - Native search and replacement. @param cursor - Selected span. @param engine - Search without attribute region flags. @param layout - Native view layout. @returns Model replacement text. */
 export function ResolveSearchReplacement(
   options: SearchOptions2,
   cursor: SwPaM,
   engine: TextSearch,
+  layout?: SwRootFrame,
 ): string {
-  const expanded = ReplaceBackReferences(options, cursor, engine);
+  const expanded = ReplaceBackReferences(options, cursor, engine, layout);
   try {
     return DecodeSearchText(expanded ?? options.replaceString);
   } finally {
     expanded?.dispose();
   }
+}
+
+/** Replaces the model selection after removing deletions fully covered by the hidden-layout match. @param cursor - Registered match. @param replacement - Expanded replacement. @param regex - Whether native replacement parses paragraph escapes. @param layout - Search layout. @returns Whether text was replaced. */
+export function ReplaceImpl(
+  cursor: SwPaM,
+  replacement: string,
+  regex: boolean,
+  layout?: SwRootFrame,
+): boolean {
+  const doc = cursor.GetPoint().GetNode().GetDoc();
+  const access = doc.GetIDocumentRedlineAccess();
+  const flags = access.GetRedlineFlags();
+  if (layout?.IsHideRedlines()) {
+    if ((flags & (RedlineFlags.On | RedlineFlags.Ignore)) === RedlineFlags.On)
+      throw new Error("Writer replacement with hidden tracked changes requires change recording.");
+    if ((flags & RedlineFlags.ShowDelete) !== 0) {
+      const covered = access
+        .GetRedlineTable()
+        .entries()
+        .filter(
+          /** Selects tracked deletions strictly intersecting the native match. @param range - Existing change. @returns Whether to delete the saved change. */
+          (range) =>
+            range.GetRedlineData().GetType() === RedlineType.Delete &&
+            range.HasMark() &&
+            range.Start().compare(range.End()) < 0 &&
+            cursor.Start().compare(range.End()) < 0 &&
+            range.Start().compare(cursor.End()) < 0,
+        );
+      const entries = doc.GetNodes().entries();
+      for (const range of covered) {
+        if (
+          cursor.Start().compare(range.Start()) > 0 ||
+          range.End().compare(cursor.End()) > 0 ||
+          entries.slice(range.Start().GetNodeIndex(), range.End().GetNodeIndex() + 1).some(
+            /** Detects a boundary outside the represented text deletion. @param node - Selected model node. @returns Whether it is structural. */
+            (node) => !(node instanceof SwTextNode),
+          )
+        )
+          throw new Error("Writer replacement crosses an unsupported tracked deletion.");
+      }
+      for (const range of covered) if (!SwUndoDelete.DeleteRedline(range)) return false;
+    }
+  }
+  return doc.GetDocumentContentOperationsManager().ReplaceRange(cursor, replacement, regex);
 }
 
 /** Native SwFindParaText normal strategy over the actual shared TextSearch owner. Replacement uses the native document and history owners. */
@@ -558,7 +616,7 @@ export class SwFindParaText implements SwFindParas {
     const regex = this.m_rSearchOpt.AlgorithmType2 === REGEXP;
     const original = this.m_rSearchOpt.replaceString;
     const expanded = regex
-      ? (ReplaceBackReferences(this.m_rSearchOpt, cursor, this.m_aSText) ??
+      ? (ReplaceBackReferences(this.m_rSearchOpt, cursor, this.m_aSText, this.layout) ??
         processUnicodeEscapes(original.getStr().subarray(0, original.getLength())))
       : undefined;
     let replacement: string;
@@ -567,13 +625,11 @@ export class SwFindParaText implements SwFindParas {
     } finally {
       expanded?.dispose();
     }
-    cursor
-      .GetPoint()
-      .GetNode()
-      .GetDoc()
-      .GetDocumentContentOperationsManager()
-      .ReplaceRange(cursor, replacement, regex);
-    cursor.Start().SetContent(start);
+    const replaced = ReplaceImpl(cursor, replacement, regex, this.layout);
+    if (regex && !replaced) {
+      if (backward) GoPrevPara(cursor, fnMoveBackward);
+      else GoNextPara(cursor, fnMoveForward);
+    } else cursor.Start().SetContent(start);
     return FIND_NO_RING;
   }
   /** Reports the supported strategy's actual mode. @returns Whether replacement is enabled. */
@@ -595,8 +651,6 @@ export function FindText(
   notes?: SwNoteSearch,
   layout?: SwRootFrame,
 ): number {
-  if (replace && layout?.IsHideRedlines())
-    throw new Error("Writer replacement in merged redline text requires redline-aware history.");
   if ((options.searchFlag & REG_NOT_BEGINOFLINE) !== 0) ranges |= FindRanges.InSel;
   const doc = cursor.GetPoint().GetNode().GetDoc(),
     undo = doc.GetUndoManager();

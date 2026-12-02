@@ -60,7 +60,7 @@ import {
 import { SfxItemSet, type WhichRangesContainer } from "../../../../svl/source/items/itemset";
 import type { SearchAttrItemList } from "../../../../svx/source/dialog/srchdlg";
 import { FindAttrs, ReplaceAttrs } from "../../core/crsr/findattr";
-import { ResolveSearchReplacement } from "../../core/crsr/findtxt";
+import { ReplaceImpl, ResolveSearchReplacement } from "../../core/crsr/findtxt";
 import { FindFormat } from "../../core/crsr/findcoll";
 import {
   getWriterMaterializedParagraphStyleDefinition,
@@ -632,16 +632,27 @@ export class SwViewSearch {
           [false],
           FindRanges.InSel,
           false,
-          undefined,
+          this.shell.GetLayout(),
           acceptsNode,
           this.createRegex,
         ) > 0
       ) {
         const document = this.shell.GetDoc();
-        if (canReplaceAtNode(match.GetPoint().GetNode()))
-          document
-            .GetDocumentContentOperationsManager()
-            .ReplaceRange(match, replacement, options.AlgorithmType2 === REGEXP);
+        if (canReplaceAtNode(match.GetPoint().GetNode())) {
+          const undo = document.GetUndoManager(),
+            record = undo.DoesUndo();
+          if (record) undo.StartUndo("Replace");
+          try {
+            ReplaceImpl(
+              match,
+              replacement,
+              options.AlgorithmType2 === REGEXP,
+              this.shell.GetLayout(),
+            );
+          } finally {
+            if (record) undo.EndUndo();
+          }
+        }
         this.shell.SetPaM(match.GetPoint(), match.GetMark());
       }
     } finally {
@@ -800,6 +811,7 @@ export class SwViewSearch {
                         source,
                         cursor,
                         new TextSearch(source, this.createRegex),
+                        this.shell.GetLayout(),
                       );
                     } finally {
                       template.dispose();
@@ -911,7 +923,7 @@ export class SwViewSearch {
                             [false],
                             ranges,
                             replaceAll,
-                            replaceAll ? undefined : this.shell.GetLayout(),
+                            this.shell.GetLayout(),
                             acceptsResult,
                             this.createRegex,
                             this.postItMgr,

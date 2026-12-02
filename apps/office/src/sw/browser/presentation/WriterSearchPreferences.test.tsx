@@ -380,3 +380,91 @@ it("selects across a tracked deletion joining body paragraphs", /** Exercises bo
     session.Close();
   }
 });
+
+it.each(["Replace", "Replace All"])(
+  "uses visible regex groups and restores covered tracked deletions with %s",
+  /** Exercises the native modeless command and undo history. @param command - Replacement button. @returns Nothing. */ (
+    command,
+  ) => {
+    const session = createWriterDocumentSession();
+    const doc = session.docShell.GetDoc();
+    const first = doc.paragraphs[0];
+    assert(first);
+    first.SetText("Afoo hidden");
+    const middle = doc.nodes.MakeTextNode("hidden middle");
+    const last = doc.nodes.MakeTextNode("hidden bXXar Z");
+    const access = doc.GetIDocumentRedlineAccess();
+    const table = access.GetRedlineTable();
+    const start = new SwPosition(first, 4);
+    const end = new SwPosition(last, 7);
+    const inlineStart = new SwPosition(last, 8);
+    const inlineEnd = new SwPosition(last, 10);
+    const cross = new SwRangeRedline(
+      new SwRedlineData(RedlineType.Delete, 0, new DateTime(DateTime.EMPTY), 0, "Join"),
+      end,
+      start,
+    );
+    const inline = new SwRangeRedline(
+      new SwRedlineData(RedlineType.Delete, 0, new DateTime(DateTime.EMPTY), 0, "Inline"),
+      inlineEnd,
+      inlineStart,
+    );
+    table.Insert(cross);
+    table.Insert(inline);
+    for (const position of [start, end, inlineStart, inlineEnd]) position.Dispose();
+    access.SetHideRedlines(true);
+    doc.GetUndoManager().Clear();
+    const workbench = render(<WriterWorkbench isActive view={session.view} />);
+    try {
+      const editor = screen.getByRole("textbox", { name: "Writer document text" });
+      expect(editor).toHaveTextContent(/^Afoobar Z$/u);
+      fireEvent.keyDown(window, { key: "h", ctrlKey: true });
+      const dialog = within(screen.getByRole("dialog", { name: "Find and Replace" }));
+      fireEvent.click(dialog.getByRole("checkbox", { name: "Regular expressions" }));
+      fireEvent.change(dialog.getByLabelText("Find", { exact: true }), {
+        target: { value: "(foo)(bar)" },
+      });
+      fireEvent.change(dialog.getByLabelText("Replace with", { exact: true }), {
+        target: { value: "$2-$1" },
+      });
+      if (command === "Replace") fireEvent.click(dialog.getByRole("button", { name: "Find Next" }));
+      fireEvent.click(dialog.getByRole("button", { name: command }));
+      expect(editor).toHaveTextContent(/^Abar-foo Z$/u);
+      expect(table.entries()).toHaveLength(0);
+      expect(doc.GetUndoManager().GetUndoActionCount()).toBe(1);
+      const shell = session.view.GetWrtShell();
+      for (let cycle = 0; cycle < 2; cycle++) {
+        act(
+          /** Restores accepted changes and their original contents. @returns Nothing. */ () => {
+            expect(shell.Undo()).toBe(true);
+          },
+        );
+        expect(
+          doc.paragraphs.map(
+            /** Reads underlying saved strings. @param node - Original paragraph. @returns Model text. */ (
+              node,
+            ) => node.GetText(),
+          ),
+        ).toEqual(["Afoo hidden", "hidden middle", "hidden bXXar Z"]);
+        expect(table.entries()).toEqual([cross, inline]);
+        expect(cross.Start().GetNodeIndex()).toBe(first.GetIndex());
+        expect(cross.End().GetNodeIndex()).toBe(last.GetIndex());
+        expect(inline.Start().GetNodeIndex()).toBe(last.GetIndex());
+        expect(inline.Start().GetContentIndex()).toBe(8);
+        expect(inline.End().GetContentIndex()).toBe(10);
+        expect(middle.GetText()).toBe("hidden middle");
+        expect(editor).toHaveTextContent(/^Afoobar Z$/u);
+        act(
+          /** Reapplies the complete replacement. @returns Nothing. */ () => {
+            expect(shell.Redo()).toBe(true);
+          },
+        );
+        expect(table.entries()).toHaveLength(0);
+        expect(editor).toHaveTextContent(/^Abar-foo Z$/u);
+      }
+    } finally {
+      workbench.unmount();
+      session.Close();
+    }
+  },
+);

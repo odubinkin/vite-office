@@ -362,6 +362,14 @@ export class SwRedlineTable {
     else this.maVector.splice(position, 0, range);
   }
 
+  /** Removes a change and transfers its ownership to the caller. @param range - Live table entry. @returns Whether the table owned it. */
+  Remove(range: SwRangeRedline): boolean {
+    const index = this.maVector.indexOf(range);
+    if (index < 0) return false;
+    this.maVector.splice(index, 1);
+    return true;
+  }
+
   /** Borrows the ordered collection for filtering and export. @returns Actual redlines. */
   entries(): readonly SwRangeRedline[] {
     return this.maVector;

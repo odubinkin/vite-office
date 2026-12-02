@@ -7012,7 +7012,10 @@ The visible index at the join maps to the beginning of the next extent.
 This mapping applies to both match boundaries. A match whose text ends
 immediately before the hidden deletion can therefore have a model end at
 the far side of the deletion. Writer preserves the native range mapping
-for hidden-redline searches.
+for hidden-redline searches. The replacement path consequently removes a
+tracked deletion fully covered by this mapped range, including one at the
+visible match end. Undo restores the text and tracked deletion.
 
 - [Original boundary mapping to the next extent](../../vendor/libreoffice-reference/sw/source/core/text/txtfrm.cxx#L1290)
 - [Original mapping of both match boundaries](../../vendor/libreoffice-reference/sw/source/core/crsr/findtxt.cxx#L860)
+- [Original removal of covered tracked deletions](../../vendor/libreoffice-reference/sw/source/core/crsr/findtxt.cxx#L1098)
