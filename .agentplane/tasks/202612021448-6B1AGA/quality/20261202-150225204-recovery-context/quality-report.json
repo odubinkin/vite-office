@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612021448-6B1AGA",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-02T15:02:25.204Z",
+  "verdict": "pass",
+  "summary": "The Calc EditView consumes the native script and color items and preserves the original font step arithmetic and input lifecycle.",
+  "evaluated_sha": "8a937505a433276a72dacbd00e3e35918ee7f22a",
+  "blueprint_digest": "8d7d5dbb13fea1fa4a86e8ea8f4725ed289b12315c56ba57cbe818506f78868a",
+  "findings": [
+    "Chromium and targeted suites verify selected and caret effects, mixed font steps, background slot routing, ODS/XLSX serialization and actual worksheet painting."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612021448-6B1AGA/README.md",
+    "60 Calc tests, 51 shared tests, real Chromium font palette, pinned B7 font run roundtrip and static gates."
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
