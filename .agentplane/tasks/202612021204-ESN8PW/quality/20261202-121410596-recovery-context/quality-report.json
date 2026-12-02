@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612021204-ESN8PW",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-02T12:14:10.596Z",
+  "verdict": "pass",
+  "summary": "The represented General settings use native typed profile items and are connected to Calc keyboard, selection and reference behavior.",
+  "evaluated_sha": "f81919af3ed70e796a02fcac43eabe3cf3a0bb1a",
+  "blueprint_digest": "f5767061fda5209b53b0d508837cbb1e773164b503816b792317db09bea0b3f1",
+  "findings": [
+    "Mounted General page tests exercise controlled transactions, persisted profile and active worksheet consumers. Focused option, cursor and reference regressions passed."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612021204-ESN8PW/README.md",
+    "apps/office/src/sc/browser/presentation/calc-general-options.test.tsx",
+    "80 focused scenarios and zero Calc semantic violations"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "General controls outside the represented Input settings, host Scroll Lock, administrative policies and structural insertion commands remain outside this slice."
+  ]
+}
