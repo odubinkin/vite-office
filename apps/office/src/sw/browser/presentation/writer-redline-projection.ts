@@ -1,9 +1,121 @@
 /** @fileoverview Adapts native merged paragraph extents to browser text and selection coordinates. */
+import { RedlineType } from "../../../svx/inc/ctredlin";
+import { FontLineStyle, FontStrikeout } from "../../../tools/inc/fontenum";
+import { RedlineFlags } from "../../inc/IDocumentRedlineAccess";
+import type { SwRedlineData } from "../../source/core/doc/docredln";
 import type { SwPaM, SwPosition } from "../../source/core/crsr/pam";
 import type { WriterCursorPosition, WriterCursorSelection } from "../editor/writer-selection-types";
 import type { MergedPara } from "../../source/core/text/redlnitr";
 import type { SwTextNode } from "../../source/core/txtnode/ndtxt";
 import type { WriterParagraphProjection, WriterTextPortion } from "./writer-view-projection";
+
+/** Default light-scheme author colors from the native ColorConfig. */
+const authorColors = [
+  "#c69200",
+  "#0646a2",
+  "#579d1c",
+  "#692b9d",
+  "#c5000b",
+  "#008080",
+  "#8c8400",
+  "#35556b",
+  "#d17600",
+] as const;
+
+/** Projects the native standard redline author attributes. @param change - Original tracked change. @returns Display formatting overrides. */
+function authorAttributes(change: SwRedlineData): Partial<WriterTextPortion["attributes"]> {
+  const color = authorColors[change.GetAuthor() % authorColors.length] as string;
+  switch (change.GetType()) {
+    case RedlineType.Insert:
+      return {
+        color,
+        underline: true,
+        underlineLine: {
+          style: FontLineStyle.LINESTYLE_SINGLE,
+        },
+      };
+    case RedlineType.Delete:
+      return {
+        color,
+        strikeout: FontStrikeout.STRIKEOUT_SINGLE,
+      };
+    case RedlineType.Format:
+    case RedlineType.FmtColl:
+    case RedlineType.ParagraphFormat:
+      return { bold: true, color: "#000000" };
+    default:
+      return {};
+  }
+}
+
+/** Overlays shown redlines at original text boundaries without changing the model's character items. @param node - Original text owner. @param portions - Normal projected portions. @returns Projected display portions. */
+export function projectShownRedlines(
+  node: SwTextNode,
+  portions: readonly WriterTextPortion[],
+): readonly WriterTextPortion[] {
+  const access = node.GetDoc().GetIDocumentRedlineAccess();
+  if (
+    access.IsHideRedlines() ||
+    (access.GetRedlineFlags() & RedlineFlags.ShowMask) !== RedlineFlags.ShowMask
+  )
+    return portions;
+  const spans = [];
+  for (const change of access.GetRedlineTable().entries()) {
+    if (change.Start().GetNodeIndex() > node.GetIndex()) break;
+    const bounds = change.CalcStartEnd(node);
+    if (!bounds) continue;
+    const data = change.GetRedlineData();
+    const secondary = data.GetNext();
+    const attributes = {
+      ...(secondary ? authorAttributes(secondary) : {}),
+      ...authorAttributes(data),
+    };
+    if (data.GetMovedID() !== 0) {
+      attributes.color = "#008000";
+      if (attributes.strikeout) attributes.strikeout = FontStrikeout.STRIKEOUT_DOUBLE;
+      else {
+        attributes.underline = true;
+        attributes.underlineLine = { style: FontLineStyle.LINESTYLE_DOUBLE };
+      }
+    }
+    spans.push({ bounds, attributes });
+  }
+  if (spans.length === 0) return portions;
+
+  const result: WriterTextPortion[] = [];
+  for (const portion of portions) {
+    const start = portion.startOffset,
+      end = start + portion.text.length;
+    const boundaries = new Set<number>([start, end]);
+    for (const {
+      bounds: [low, high],
+    } of spans) {
+      if (start < low && low < end) boundaries.add(low);
+      if (start < high && high < end) boundaries.add(high);
+    }
+    const offsets = [...boundaries].sort(
+      /** Orders model offsets. @param left - First candidate. @param right - Second candidate. @returns Numeric order. */
+      (left, right) => left - right,
+    );
+    for (let index = 1; index < offsets.length; index++) {
+      const low = offsets[index - 1] as number,
+        high = offsets[index] as number;
+      const attributes = { ...portion.attributes };
+      for (const { bounds, attributes: override } of spans)
+        if (bounds[0] <= low && low < bounds[1]) Object.assign(attributes, override);
+      if (low !== start && attributes.characterBox) attributes.joinsPreviousCharacterBox = true;
+      result.push(
+        Object.freeze({
+          ...portion,
+          attributes: Object.freeze(attributes),
+          startOffset: low,
+          text: portion.text.slice(low - start, high - start),
+        }),
+      );
+    }
+  }
+  return Object.freeze(result);
+}
 
 /** Projects the visible portions and uses the native paragraph-properties owner. @param merge - Native merged paragraph. @param paragraphs - Original paragraph projections. @returns Display paragraph with the first node's frame identity. */
 export function projectMergedParagraph(

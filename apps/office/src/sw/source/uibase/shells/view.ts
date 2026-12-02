@@ -253,6 +253,28 @@ export function createWriterViewCommandRegistry(
       /** Reflects the original command's read-only admission. @returns Whether enabled. */
       isEnabled: (): boolean => target.CanShowStylesSidebar(),
     },
+    {
+      id: WRITER_COMMAND_IDS.showTrackedChanges,
+      capabilityId: "CAP-0104",
+      /** Applies the native FN_REDLINE_SHOW argument, with the generated toggle as the default. @param context - Active view. @param args - Original slot items. @returns Nothing. */
+      execute(context, args): void {
+        const slot = getWriterSlotId(WRITER_COMMAND_IDS.showTrackedChanges);
+        const state = args.find(
+          /** Finds the explicit native visibility item. @param item - Request item. @returns Whether it belongs to the slot. */
+          (item): item is SfxBoolItem => item instanceof SfxBoolItem && item.Which() === slot,
+        );
+        const layout = context.GetLayout();
+        layout.SetHideRedlines(state ? !state.GetValue() : !layout.IsHideRedlines());
+      },
+      /** Reads whether tracked changes are shown in the native layout. @param context - Active view. @returns Checked state. */
+      isChecked: (context) => !context.GetLayout().IsHideRedlines(),
+      /** Supplies the native visibility item for direct binding consumers. @param context - Active view. @returns Slot state item. */
+      getStateValue: (context) =>
+        new SfxBoolItem(
+          getWriterSlotId(WRITER_COMMAND_IDS.showTrackedChanges),
+          !context.GetLayout().IsHideRedlines(),
+        ),
+    },
     ...([false, true] as const).map<WriterSlotHandler<WriterViewCommandTarget>>(
       /** Binds the two native comment visibility options. @param resolved - Whether this slot filters resolved comments. @returns Slot handler. */
       (resolved) => {

@@ -7,7 +7,7 @@ import {
   SvxWeightItem,
 } from "../../../editeng/source/items/textitem";
 import { RedlineType } from "../../../svx/inc/ctredlin";
-import { FontWeight } from "../../../tools/inc/fontenum";
+import { FontStrikeout, FontWeight } from "../../../tools/inc/fontenum";
 import { DateTime } from "../../../tools/source/datetime/datetime";
 import { RES_CHRATR_UNDERLINE, RES_CHRATR_WEIGHT, RES_PARATR_REGISTER } from "../../inc/hintids";
 import { SwPosition } from "../../source/core/crsr/pam";
@@ -18,6 +18,8 @@ import type { SwTextNode } from "../../source/core/txtnode/ndtxt";
 import { createWriterDocumentSession } from "../composition/writer-module";
 import { SEARCH_OPTIONS_KEY } from "../storage/writer-search-options-store";
 import { WriterWorkbench } from "./writer-view";
+import { WRITER_COMMAND_IDS } from "../../uiconfig/swriter/menubar/menubar-commands";
+import { WriterViewStore } from "./writer-view-projection";
 
 /** Adds a deletion with real registered endpoints. @param first - First text node. @param low - Initial model offset. @param last - Last text node. @param high - Final model offset. @returns Native tracked change. */
 function deletion(first: SwTextNode, low: number, last: SwTextNode, high: number): SwRangeRedline {
@@ -295,3 +297,74 @@ it.each(["Replace", "Replace All"])(
     }
   },
 );
+
+it("paints the native standard insertion, moved deletion and formatting marks while shown", /** Verifies display attributes without mutating the original hint store. @returns Nothing. */ () => {
+  const session = createWriterDocumentSession();
+  const node = session.view.GetWrtShell().GetActiveParagraph();
+  const changes = node.GetDoc().GetIDocumentRedlineAccess();
+  node.SetText("new gone style tail");
+  const redlines = changes.GetRedlineTable();
+  for (const [type, low, high, moved] of [
+    [RedlineType.Insert, 0, 3, 0],
+    [RedlineType.Delete, 4, 9, 1],
+    [RedlineType.Format, 9, 14, 0],
+  ] as const) {
+    const start = new SwPosition(node, low),
+      end = new SwPosition(node, high);
+    try {
+      redlines.Insert(
+        new SwRangeRedline(
+          new SwRedlineData(type, 1, new DateTime(DateTime.EMPTY), moved, ""),
+          end,
+          start,
+        ),
+      );
+    } finally {
+      start.Dispose();
+      end.Dispose();
+    }
+  }
+  const store = new WriterViewStore(session.view);
+  try {
+    const shown = store.GetSnapshot().paragraphs[0];
+    expect(shown?.text).toBe("new gone style tail");
+    expect(
+      shown?.runs.map(
+        /** Reads text ranges and their native drawing attributes. @param run - Displayed portion. @returns Model text and decoration. */
+        ({ text, attributes }) => [text, attributes],
+      ),
+    ).toEqual([
+      [
+        "new",
+        expect.objectContaining({
+          color: "#0646a2",
+          underlineLine: { style: FontLineStyle.LINESTYLE_SINGLE },
+        }),
+      ],
+      [" ", expect.objectContaining({ bold: false, underline: false })],
+      [
+        "gone ",
+        expect.objectContaining({ color: "#008000", strikeout: FontStrikeout.STRIKEOUT_DOUBLE }),
+      ],
+      ["style", expect.objectContaining({ color: "#000000", bold: true })],
+      [" tail", expect.objectContaining({ bold: false, underline: false })],
+    ]);
+    expect(session.view.Execute(WRITER_COMMAND_IDS.showTrackedChanges).status).toBe("executed");
+    const hidden = store.GetSnapshot().paragraphs[0];
+    expect(hidden?.text).toBe("new style tail");
+    expect(
+      hidden?.runs.every(
+        /** Reads the base display after removing revision paint. @param run - Displayed text. @returns Whether the current glyphs have no revision styling. */
+        (run) =>
+          !run.attributes.bold &&
+          !run.attributes.underline &&
+          run.attributes.strikeout === undefined,
+      ),
+    ).toBe(true);
+    expect(node.GetpSwpHints()).toBeUndefined();
+    expect(redlines.entries()).toHaveLength(3);
+  } finally {
+    store.Close();
+    session.Close();
+  }
+});

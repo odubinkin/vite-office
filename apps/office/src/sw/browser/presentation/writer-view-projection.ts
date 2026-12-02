@@ -118,7 +118,11 @@ import { WRITER_AVAILABLE_PARAGRAPH_STYLE_POOL } from "../../inc/poolfmt";
 import type { WriterPageDescriptorValue } from "../../source/core/layout/pagedesc";
 import { projectWriterParagraphLineLayout } from "../../source/core/text/itrform2";
 import { GetBodyRedlineMerges } from "../../source/core/text/redlnitr";
-import { projectMergedParagraph, projectWriterSelection } from "./writer-redline-projection";
+import {
+  projectMergedParagraph,
+  projectShownRedlines,
+  projectWriterSelection,
+} from "./writer-redline-projection";
 import { FindHiddenBodyFallback } from "../../source/core/text/txtfrm";
 import type { SwViewOption } from "../../inc/viewopt";
 import {
@@ -532,7 +536,7 @@ export class WriterViewProjection {
           node.IsHiddenByParaField()
             ? { hiddenByParaField: true }
             : {}),
-          runs: projectTextPortions(node, hyphenation.hyphen),
+          runs: projectShownRedlines(node, projectTextPortions(node, hyphenation.hyphen)),
           style: node.GetParagraphStyle(),
           styleDisplayName: node.GetTextFormatColl().GetName(),
           text: node.GetText(),

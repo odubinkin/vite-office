@@ -268,12 +268,18 @@ export class SwRootFrame extends SwLayoutFrame {
     this.mnFrameType = SwFrameType.Root;
     this.setRootFrame(this);
   }
-
-  /** Reads initial redline visibility from the document bound to this browser layout. @returns Whether deleted text is hidden. */
+  /** Reads redline visibility from the document bound to this browser layout. @returns Whether deleted text is hidden. */
   public IsHideRedlines(): boolean {
     return this.getDocument().GetIDocumentRedlineAccess().IsHideRedlines();
   }
 
+  /** Switches the shared layout visibility of tracked changes. @param hide - Whether to hide deleted text. @returns Nothing. */
+  public SetHideRedlines(hide: boolean): void {
+    const document = this.getDocument();
+    if (!document.GetIDocumentRedlineAccess().SetHideRedlines(hide)) return;
+    this.Invalidate();
+    document.NotifyModelChange({ kind: "redline-show-changed" });
+  }
   /** Preserves the existing browser document-shell replacement boundary with an original derived root format. @param document - Current native document. @returns Nothing. */
   private BindRootFormat(document: SwDoc): void {
     const format = this.GetFormat();
@@ -341,7 +347,6 @@ export class SwRootFrame extends SwLayoutFrame {
     while (end < pages.length && !pages[end]?.numberRestart) ++end;
     return end - start;
   }
-
   /** Invalidates the formatted graph from a changed Writer node onward. @param nodeIndex - Optional SwNodes index; absent means all frames. @returns Nothing. */
   public Invalidate(nodeIndex?: number): void {
     this.dirty = true;
@@ -356,7 +361,6 @@ export class SwRootFrame extends SwLayoutFrame {
           );
     this.dirtyFrom = Math.min(this.dirtyFrom, affected < 0 ? paragraphs.length : affected);
   }
-
   /** Completes the represented root layout at a native shell action boundary using the existing device inputs. @returns Nothing. */
   public Calc(): void {
     if (this.deviceInputs !== undefined && this.lastDocument === this.getDocument()) {

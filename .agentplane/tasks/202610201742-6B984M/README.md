@@ -4,7 +4,7 @@ title: "Implement Writer search and replace core and browser UI"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 145
+revision: 146
 origin:
   system: "manual"
 depends_on:
@@ -635,6 +635,9 @@ comments:
   -
     author: "CODER"
     body: "Verified checkpoint: the Writer modeless style search uses the native layout paragraph properties owner and reports a single visible match across merged nodes. Replace and Replace All use the layout for the original collection assignment. The same effective style supplies the formatting toolbar, sidebar, and default style-edit target. Tests cover a visible owner at either end of the redline range and preserve the pinned WRITER-822 redo omission of the layout. Targeted Writer search, style UI and history: 170 passed in 19 files. Build, Writer resources, module boundaries, source tree/provenance, JSDoc, file size, scoped lint/format, routing and diff checks passed. No full run."
+  -
+    author: "CODER"
+    body: "Verified checkpoint: registered the pinned ShowTrackedChanges slot and checked Edit / Track Changes menu item. The shared layout owns visibility, publishes the redline show hint and rebuilds text frames. Browser paint uses the standard author decorations, with original model attributes unchanged. Stale device line lengths are rejected across visibility changes. The pinned tdf158277 fixture verifies hidden and shown search results, marked text, explicit boolean slot execution and ODT save/reopen. A three-paragraph case verifies frame recreation in both directions. View toggling leaves content generation and undo history unchanged. Focused Writer: 175 passed and six skipped across 21 files, plus the final menu rerun with 16 passed. Build, generated resources, module boundaries, source tree/provenance, JSDoc, file size, lint/format, routing and diff checks passed. Structural redline visibility and change-recording commands remain open."
 events:
   -
     type: "status"
@@ -1498,8 +1501,13 @@ events:
     at: "2026-12-02T14:49:48.676Z"
     author: "CODER"
     body: "Verified checkpoint: the Writer modeless style search uses the native layout paragraph properties owner and reports a single visible match across merged nodes. Replace and Replace All use the layout for the original collection assignment. The same effective style supplies the formatting toolbar, sidebar, and default style-edit target. Tests cover a visible owner at either end of the redline range and preserve the pinned WRITER-822 redo omission of the layout. Targeted Writer search, style UI and history: 170 passed in 19 files. Build, Writer resources, module boundaries, source tree/provenance, JSDoc, file size, scoped lint/format, routing and diff checks passed. No full run."
+  -
+    type: "comment"
+    at: "2026-12-02T15:01:27.613Z"
+    author: "CODER"
+    body: "Verified checkpoint: registered the pinned ShowTrackedChanges slot and checked Edit / Track Changes menu item. The shared layout owns visibility, publishes the redline show hint and rebuilds text frames. Browser paint uses the standard author decorations, with original model attributes unchanged. Stale device line lengths are rejected across visibility changes. The pinned tdf158277 fixture verifies hidden and shown search results, marked text, explicit boolean slot execution and ODT save/reopen. A three-paragraph case verifies frame recreation in both directions. View toggling leaves content generation and undo history unchanged. Focused Writer: 175 passed and six skipped across 21 files, plus the final menu rerun with 16 passed. Build, generated resources, module boundaries, source tree/provenance, JSDoc, file size, lint/format, routing and diff checks passed. Structural redline visibility and change-recording commands remain open."
 doc_version: 3
-doc_updated_at: "2026-12-02T14:49:48.676Z"
+doc_updated_at: "2026-12-02T15:01:27.613Z"
 doc_updated_by: "CODER"
 description: "Implement the approved coherent Writer search-and-replace feature from pinned LibreOffice sources: real shared search engine and options, native paragraph/cursor traversal and replacement/history contracts, view-owned search state and dispatch, Find toolbar and Find and Replace dialog with generated upstream command placement and shortcuts. Preserve source semantics and explicit unsupported boundaries; never substitute DOM text search or browser RegExp for ICU contracts. Work only on writer in vite-office-writer; local upstream reading approved, no network or merges. Keep active until approved scope is verified."
 sections:

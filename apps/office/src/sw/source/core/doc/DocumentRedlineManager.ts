@@ -11,14 +11,16 @@ export class DocumentRedlineManager {
   private meRedlineFlags = RedlineFlags.ShowMask;
   private m_bHideRedlines = false;
 
-  /** Returns the document's initial layout visibility for redlines. @returns Whether deleted text is hidden. */
+  /** Returns the document's layout visibility for redlines. @returns Whether deleted text is hidden. */
   IsHideRedlines(): boolean {
     return this.m_bHideRedlines;
   }
 
-  /** Stores the imported layout visibility independently of redline table flags. @param hide - Whether deleted text is hidden. @returns Nothing. */
-  SetHideRedlines(hide: boolean): void {
+  /** Stores layout visibility independently of redline table flags. @param hide - Whether deleted text is hidden. @returns Whether visibility changed. */
+  SetHideRedlines(hide: boolean): boolean {
+    if (this.m_bHideRedlines === hide) return false;
     this.m_bHideRedlines = hide;
+    return true;
   }
 
   /** Borrows the established document-local redline table. @returns Current table. */

@@ -715,6 +715,10 @@ function getWriterHintDependencies(hint: SwModelHint): readonly string[] {
       dependencies.add("document");
       dependencies.add("history");
       dependencies.add("selection");
+    } else if (nested.kind === "redline-show-changed") {
+      dependencies.add("document");
+      dependencies.add("view");
+      dependencies.add("selection");
     } else {
       dependencies.add("document");
       dependencies.add("history");

@@ -863,15 +863,14 @@ describe("WriterMenuBar" /** Groups Writer menu and clipboard integration tests.
     );
     expect(editMenu).toHaveFocus();
     fireEvent.keyDown(editMenu, { key: "ArrowUp" });
-    fireEvent.keyDown(screen.getByRole("menuitem", { name: "Comment" }), { key: "ArrowUp" });
-    const findAndReplace = screen.getByRole("menuitem", { name: "Find and Replace…" });
-    expect(findAndReplace).toHaveFocus();
-    fireEvent.keyDown(findAndReplace, { key: "ArrowUp" });
-    const find = screen.getByRole("menuitem", { name: "Find" });
-    expect(find).toHaveFocus();
-    fireEvent.keyDown(find, { key: "ArrowUp" });
-    expect(screen.getByRole("menuitem", { name: "Select All" })).toHaveFocus();
-    fireEvent.keyDown(screen.getByRole("menuitem", { name: "Select All" }), { key: "p" });
+    for (const name of ["Comment", "Track Changes", "Find and Replace…", "Find"]) {
+      const item = screen.getByRole("menuitem", { name });
+      expect(item).toHaveFocus();
+      fireEvent.keyDown(item, { key: "ArrowUp" });
+    }
+    const selectAll = screen.getByRole("menuitem", { name: "Select All" });
+    expect(selectAll).toHaveFocus();
+    fireEvent.keyDown(selectAll, { key: "p" });
     expect(screen.getByRole("menuitem", { name: "Paste" })).toHaveFocus();
     fireEvent.keyDown(screen.getByRole("menuitem", { name: "Paste" }), { key: "Escape" });
     expect(screen.getByRole("textbox", { name: "Writer document text" })).toHaveFocus();

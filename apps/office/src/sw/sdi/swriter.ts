@@ -97,6 +97,7 @@ export interface WriterViewCommandTarget {
   readonly IsStoragePending: () => boolean;
   readonly HasNotes: () => boolean;
   readonly IsPostIts: () => boolean;
+  readonly GetLayout: () => import("../source/core/layout/newfrm").SwRootFrame;
   readonly IsResolvedPostIts: () => boolean;
   readonly SetPostIts: (value: boolean) => void;
   readonly SetResolvedPostIts: (value: boolean) => void;

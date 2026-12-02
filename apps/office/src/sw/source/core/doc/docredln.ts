@@ -3,6 +3,7 @@ import { RedlineType } from "../../../../svx/inc/ctredlin";
 import { SwStartNodeType } from "../../../inc/ndtyp";
 import { DateTime } from "../../../../tools/source/datetime/datetime";
 import { SwNodeIndex, SwPaM, SwPosition } from "../crsr/pam";
+import type { SwTextNode } from "../txtnode/ndtxt";
 import type { SwStartNode } from "../docnode/node";
 import type { SfxItemSet } from "../../../../svl/source/items/itemset";
 import { acquireStyleHandle, releaseStyleHandle } from "../../../../svl/source/items/stylepool";
@@ -150,6 +151,18 @@ export class SwRangeRedline extends SwPaM {
   /** Borrows the original change metadata. @returns Native metadata. */
   GetRedlineData(): SwRedlineData {
     return this.data;
+  }
+
+  /** Intersects the tracked range with one native text node. @param node - Candidate text node. @returns Start and end offsets, if present. */
+  CalcStartEnd(node: SwTextNode): readonly [number, number] | undefined {
+    if (!this.HasMark()) return undefined;
+    const start = this.Start(),
+      end = this.End(),
+      index = node.GetIndex();
+    if (index < start.GetNodeIndex() || end.GetNodeIndex() < index) return undefined;
+    const low = node === start.GetNode() ? start.GetContentIndex() : 0;
+    const high = node === end.GetNode() ? end.GetContentIndex() : node.Len();
+    return low < high ? [low, high] : undefined;
   }
 
   /** Borrows the leading change's original extra data. @returns Previous format if present. */

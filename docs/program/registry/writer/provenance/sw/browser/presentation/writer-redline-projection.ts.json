@@ -7,7 +7,8 @@
     "localPath": "apps/office/src/sw/browser/presentation/writer-redline-projection.ts",
     "rationale": "Projects native merged text extents and original SwPaM endpoints into the browser-visible paragraph and DOM selection.",
     "responsibilities": [
-      "Projects native merged text extents and original SwPaM endpoints into the browser-visible paragraph and DOM selection."
+      "Projects native merged text extents and original SwPaM endpoints into the browser-visible paragraph and DOM selection.",
+      "Applies standard revision decorations to browser display portions at tracked model boundaries."
     ],
     "evidence": {
       "local": [
@@ -18,6 +19,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/writer-redline-projection.ts",
           "marker": "projectWriterSelection"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/writer-redline-projection.ts",
+          "marker": "projectShownRedlines"
         }
       ]
     },

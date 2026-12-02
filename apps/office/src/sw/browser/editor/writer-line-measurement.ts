@@ -12,16 +12,23 @@ export function createWriterLineMeasurements(
 ): readonly SwTextFrameMeasurement[] {
   return paragraphs.map(
     /** Converts one measured paragraph to device twips. @param paragraph - View paragraph. @returns Line measurement. */
-    (paragraph) => ({
-      id: paragraph.id,
-      lines: measuredLines.get(paragraph.id) ?? [
-        {
-          start: 0,
-          end: paragraph.text.length,
-          height: paragraph.computedStyle.fontSizePt * paragraph.computedStyle.lineHeight * 20,
-        },
-      ],
-    }),
+    (paragraph) => {
+      const lines = measuredLines.get(paragraph.id);
+      return {
+        id: paragraph.id,
+        lines:
+          lines?.at(-1)?.end === paragraph.text.length
+            ? lines
+            : [
+                {
+                  start: 0,
+                  end: paragraph.text.length,
+                  height:
+                    paragraph.computedStyle.fontSizePt * paragraph.computedStyle.lineHeight * 20,
+                },
+              ],
+      };
+    },
   );
 }
 

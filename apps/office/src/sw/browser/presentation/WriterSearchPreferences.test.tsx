@@ -5,6 +5,11 @@ import { assert, expect, it } from "vitest";
 import { RedlineType } from "../../../svx/inc/ctredlin";
 import { DateTime } from "../../../tools/source/datetime/datetime";
 import { SwRangeRedline, SwRedlineData } from "../../source/core/doc/docredln";
+import { SfxRequest } from "../../../sfx2/source/control/request";
+import { SfxBoolItem } from "../../../svl/source/items/cenumitm";
+import { FontStrikeout } from "../../../tools/inc/fontenum";
+import { getWriterSlotId } from "../../sdi/swriter";
+import { WRITER_COMMAND_IDS } from "../../uiconfig/swriter/menubar/menubar-commands";
 import { SwFormatField } from "../../inc/fmtfld";
 import { CH_TXT_ATR_FIELDSTART, CH_TXT_ATR_FIELDEND, RES_TXTATR_FIELD } from "../../inc/hintids";
 import { SwTextField } from "../../inc/txtfld";
@@ -307,6 +312,52 @@ it("opens the Find Bar with the visible selection from the pinned tdf158277 docu
     fireEvent.change(search, { target: { value: "not" } });
     fireEvent.click(toolbar.getByRole("button", { name: "Find All" }));
     expect(toolbar.getByRole("status")).toHaveTextContent("Search key not found");
+
+    const opened = session.docShell.GetDoc();
+    const generation = session.docShell.GetContentGeneration();
+    const history = opened.GetUndoManager().GetUndoActionCount();
+    const command = WRITER_COMMAND_IDS.showTrackedChanges;
+    fireEvent.click(screen.getByRole("menuitem", { name: "Edit" }));
+    const changes = screen.getByRole("menuitem", { name: "Track Changes" });
+    changes.focus();
+    fireEvent.keyDown(changes, { key: "ArrowRight" });
+    const show = screen.getByRole("menuitemcheckbox", { name: "Show Tracked Changes" });
+    expect(show).toHaveAttribute("aria-checked", "false");
+    fireEvent.click(show);
+    expect(session.view.QueryState(command)).toMatchObject({ checked: true, enabled: true });
+    expect(editor).toHaveTextContent(/^This is not visible$/u);
+    expect(
+      editor.querySelector(`[data-native-strikeout="${FontStrikeout.STRIKEOUT_SINGLE}"]`),
+    ).toHaveTextContent("not");
+    fireEvent.click(toolbar.getByRole("button", { name: "Find All" }));
+    expect(toolbar.getByRole("status")).toHaveTextContent("One match found.");
+    expect(window.getSelection()?.toString()).toBe("not");
+
+    expect(session.docShell.GetContentGeneration()).toBe(generation);
+    expect(opened.GetUndoManager().GetUndoActionCount()).toBe(history);
+    const metadata = session.docShell.GetDocumentState();
+    const shown = await writeOdtDocument(opened, metadata);
+    const generationAfterExport = session.docShell.GetContentGeneration();
+    const slot = getWriterSlotId(command);
+    act(
+      /** Dispatches the explicit native bool instead of the menu toggle. @returns Nothing. */ () => {
+        const request = new SfxRequest(slot, [new SfxBoolItem(slot, false)]);
+        session.view.GetViewFrame().GetDispatcher().ExecuteRequest(request);
+      },
+    );
+    expect(editor).toHaveTextContent(/^This is visible$/u);
+    expect(session.view.QueryState(command).checked).toBe(false);
+    expect(session.docShell.GetContentGeneration()).toBe(generationAfterExport);
+    expect(opened.GetUndoManager().GetUndoActionCount()).toBe(history);
+    await act(
+      /** Checks the visible option on the normal Writer open route. @returns Completion. */ async () => {
+        await session.docShell.Open(shown, metadata);
+      },
+    );
+    expect(session.view.QueryState(command).checked).toBe(true);
+    expect(screen.getByRole("textbox", { name: "Writer document text" })).toHaveTextContent(
+      /^This is not visible$/u,
+    );
   } finally {
     workbench.unmount();
     session.Close();
@@ -375,6 +426,27 @@ it("selects across a tracked deletion joining body paragraphs", /** Exercises bo
     expect(first.GetText()).toBe("A😀foo hidden");
     expect(last.GetText()).toBe("hidden ba!r Z");
     expect(editor).toHaveTextContent(/^A😀fooba!r Z$/u);
+
+    const show = WRITER_COMMAND_IDS.showTrackedChanges;
+    act(
+      /** Reveals the three original model paragraphs again. @returns Nothing. */ () => {
+        expect(session.view.Execute(show).status).toBe("executed");
+      },
+    );
+    expect(editor).toHaveTextContent(/^A😀foo hidden$/u);
+    expect(screen.getByRole("textbox", { name: "Writer paragraph 2" })).toHaveTextContent(
+      "hidden middle",
+    );
+    expect(screen.getByRole("textbox", { name: "Writer paragraph 3" })).toHaveTextContent(
+      "hidden ba!r Z",
+    );
+    act(
+      /** Rebuilds the merged frame from the untouched native redline ranges. @returns Nothing. */ () => {
+        expect(session.view.Execute(show).status).toBe("executed");
+      },
+    );
+    expect(editor).toHaveTextContent(/^A😀fooba!r Z$/u);
+    expect(screen.queryByRole("textbox", { name: "Writer paragraph 2" })).toBeNull();
   } finally {
     workbench.unmount();
     session.Close();
