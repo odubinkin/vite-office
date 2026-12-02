@@ -1,6 +1,9 @@
 /** @fileoverview Browser persistence of the native Calc input configuration property. */
 import { ScViewCfg } from "../../source/core/tool/viewopti.layout";
 import { ScAppCfg } from "../../source/core/tool/appoptio";
+import { ScDisplayCfg } from "../../source/core/tool/viewopti.display";
+import type { ScWorksheetDisplayProfiles } from "../../source/ui/app/scmod";
+import { EditableColorConfig } from "../../../svtools/source/config/colorcfg";
 import { ScInputCfg } from "../../source/core/tool/inputopt";
 
 const statusBarFunc = "org.openoffice.Office.Calc/Layout/Other/StatusbarMultiFunction";
@@ -98,4 +101,59 @@ export function createCalcInputConfig(): ScInputCfg {
       }
     },
   });
+}
+
+const columnRowHighlighting = "org.openoffice.Office.Calc/Content/Display/ColumnRowHighlighting";
+const hiddenAxis =
+  "org.openoffice.Office.UI/ColorScheme/ColorSchemes/COLOR_SCHEME_LIBREOFFICE_AUTOMATIC/CalcHiddenColRow";
+
+/** Reads one application setting even on hosts without storage permission. @param name - Native configuration path. @returns Stored value or absence. */
+function getPreference(name: string): string | null {
+  try {
+    return globalThis.localStorage?.getItem(name) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** Writes an application flag without involving workbook persistence. @param name - Native configuration path. @param value - New visibility. @returns Nothing. */
+function setPreference(name: string, value: boolean): void {
+  try {
+    globalThis.localStorage?.setItem(name, String(value));
+  } catch {
+    // The application owner still retains the active preference.
+  }
+}
+
+/** Opens the Calc and svtools profiles consumed by worksheet paint. @returns Display and color configuration. */
+export function createCalcDisplayProfiles(): ScWorksheetDisplayProfiles {
+  return {
+    display: new ScDisplayCfg({
+      /** Reads the current profile flag. @returns Saved setting or absence. */
+      GetColumnRowHighlighting() {
+        const value = getPreference(columnRowHighlighting);
+        return value === "true" ? true : value === "false" ? false : undefined;
+      },
+      /** Stores the app-wide flag. @param value - New setting. @returns Nothing. */
+      SetColumnRowHighlighting(value) {
+        setPreference(columnRowHighlighting, value);
+      },
+    }),
+    colors: new EditableColorConfig({
+      /** Reads the current automatic scheme entry. @returns Color configuration overrides. */
+      GetColorValue() {
+        const color = getPreference(hiddenAxis + "/Color");
+        return {
+          visible: getPreference(hiddenAxis + "/IsVisible") === "true",
+          ...(color && /^\d+$/u.test(color) && Number(color) <= 0xffffff
+            ? { color: Number(color) }
+            : {}),
+        };
+      },
+      /** Updates only the original visibility flag. @param value - New setting. @returns Nothing. */
+      SetColorVisibility(value) {
+        setPreference(hiddenAxis + "/IsVisible", value);
+      },
+    }),
+  };
 }

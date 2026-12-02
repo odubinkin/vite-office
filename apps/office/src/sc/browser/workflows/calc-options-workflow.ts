@@ -63,7 +63,11 @@ export class CalcOptionsWorkflow {
     const { shell } = this.controller;
     const doc = shell.GetDocument();
     const layout = new ScTpLayoutOptions(this.controller.scModule.GetInputOptions());
-    const view = new ScTpContentOptions(this.controller.viewData.GetOptions());
+    const display = this.controller.scModule.GetDisplayConfig();
+    const view = new ScTpContentOptions(
+      this.controller.viewData.GetOptions(),
+      display.GetColumnRowHighlighting(),
+    );
     const calculate = new ScTpCalcOptions(doc.GetDocOptions());
     const formula = new ScTpFormulaOptions(
       doc.GetGrammar(),
@@ -87,7 +91,11 @@ export class CalcOptionsWorkflow {
         formula.GetChangedWriteConfig(),
       );
       const inputChanged = this.controller.scModule.ModifyInputOptions(doc, layout.FillItemSet());
+      const highlighting = view.GetChangedColumnRowHighlighting();
+      const displayChanged =
+        highlighting !== undefined && display.SetColumnRowHighlighting(highlighting);
       if (inputChanged || viewChanged || calculationChanged) this.controller.SyncSheetView();
+      else if (displayChanged) this.controller.Changed();
       return true;
     } finally {
       formula.Dispose();

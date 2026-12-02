@@ -49,7 +49,8 @@
       "Paints the source tracked-change display in the active worksheet with its existing real grid geometry.",
       "Projects the native implicit grid layer, grid color, cursor and scrollbar flags onto the actual sheet pane.",
       "Applies the Native Calc header mark to the corresponding row and column labels without changing cell marks.",
-      "Supplies real view, sheet, and pane geometry to the copy-source overlay."
+      "Supplies real view, sheet, and pane geometry to the copy-source overlay.",
+      "Supplies the live active view and sheet to the native-style paint overlays."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -168,6 +169,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-paste-options.test.tsx",
           "marker": "pastes the native copy range on Enter and clears the copy border in both frozen panes"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-worksheet-aids.test.tsx",
+          "marker": "renders one boundary per hidden run across frozen and split panes and mirrors RTL"
         }
       ],
       "upstream": [

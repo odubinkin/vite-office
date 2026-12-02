@@ -57,6 +57,7 @@ import type { ScNoteEditor } from "../../source/ui/view/viewfun6";
 import { readFormulaHint, useScNoteOverlay } from "./ScNoteOverlay";
 import { ScGridPaneRules } from "./ScGridPaneRules";
 import { ScGridOverlays } from "./ScGridOverlays";
+import type { ScWorksheetVisualAids } from "./ScGridVisualAids";
 import { ScDetectiveCircle } from "./ScDetectiveCircle";
 import { ScValidationOverlay } from "./ScValidationOverlay";
 import { ScCellText } from "./ScCellText";
@@ -82,6 +83,7 @@ export interface ScGridWindowProps {
   readonly referenceMode?: boolean;
   readonly referenceRange?: ScRange | null;
   readonly copySource?: Iterable<ScRange> | undefined;
+  readonly visualAids?: ScWorksheetVisualAids;
   readonly auditCell?: ((position: ScAddress) => void) | undefined;
   readonly onPointerEnd?: () => void;
   readonly onActivatePane?: (part: ScSplitPos) => void;
@@ -889,6 +891,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
         inset={[headerWidth, headerHeight]}
         inactive={editing || props.referenceMode === true}
         copySource={props.copySource}
+        visualAids={props.visualAids}
       />
       {captions}
       {rowGutter > 0 && rowOutline && props.onOutline && (

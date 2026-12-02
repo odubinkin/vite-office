@@ -6,6 +6,7 @@ import type { ScTable } from "../../inc/table";
 import { columnAtPixel, columnPixels } from "./column-geometry";
 import { rowAtPixel, rowPixels } from "./row-geometry";
 import type { OpCode } from "../../../formula/inc/opcode";
+import { ColorConfigEntry } from "../../../svtools/source/config/colorcfg";
 import { ScInputMode } from "../../inc/global";
 import {
   useState,
@@ -650,6 +651,12 @@ export function CalcWorkbench({
             autoFilter={sheetWorkflows.autoFilter}
             noteEditor={controller.GetViewShell().noteEditor}
             copySource={sheetWorkflows.clipboard.GetCopySource()}
+            visualAids={{
+              highlightAxes: controller.scModule.GetDisplayConfig().GetColumnRowHighlighting(),
+              hiddenAxes: controller.scModule
+                .GetColorConfig()
+                .GetColorValue(ColorConfigEntry.CALCHIDDENROWCOL),
+            }}
             highlightHeaders={controller.scModule.GetInputOptions().GetMarkHeader()}
             showNoteAuthor={controller.scModule.GetViewOptions().GetOption(ViewOption.NOTEAUTHOR)}
             onOutline={

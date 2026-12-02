@@ -18,7 +18,8 @@
       "Cancels the active file properties notebook when its Calc workspace closes.",
       "Initializes the Calc workspace with the native layout preference profile.",
       "Registers the original worksheet status fields on the active Calc frame.",
-      "Opens application profiles as part of the actual Calc session composition."
+      "Opens application profiles as part of the actual Calc session composition.",
+      "Installs both worksheet display slots and opens the persisted application profiles."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -73,6 +74,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-general-options.test.tsx",
           "marker": "applies only accepted General changes and reloads the application profile in a fresh session"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-worksheet-aids.test.tsx",
+          "marker": "tracks the cursor through the native axis highlight command without changing the document"
         }
       ]
     }

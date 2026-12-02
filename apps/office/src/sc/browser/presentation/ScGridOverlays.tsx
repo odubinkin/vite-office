@@ -5,6 +5,7 @@ import type { ScViewData } from "../../source/ui/inc/viewdata";
 import { ScChangeTrackMarks } from "./ScChangeTrackMarks";
 import { ScCopySourceOverlay } from "./ScCopySourceOverlay";
 import { ScDetectiveArrows } from "./ScDetectiveArrows";
+import { ScGridVisualAids, type ScWorksheetVisualAids } from "./ScGridVisualAids";
 import { ScScenarioFrames } from "./ScScenarioFrames";
 import type { CalcGridAxis } from "./calc-grid-axis";
 
@@ -16,6 +17,7 @@ interface Props {
   readonly inset: readonly [number, number];
   readonly inactive: boolean;
   readonly copySource: Iterable<ScRange> | undefined;
+  readonly visualAids: ScWorksheetVisualAids | undefined;
 }
 
 /** Composes the grid's original independent paint overlays. @param props - Native view, ranges and measured axes. @returns Worksheet overlays. */
@@ -26,11 +28,13 @@ export function ScGridOverlays({
   inset,
   inactive,
   copySource,
+  visualAids,
 }: Props): React.JSX.Element {
   const tab = view.GetTabNumber();
   const doc = view.GetDocument();
   return (
     <>
+      {visualAids && <ScGridVisualAids {...{ view, table, axes, inset, visualAids }} />}
       <ScChangeTrackMarks doc={doc} tab={tab} axes={axes} inset={inset} />
       <ScDetectiveArrows table={table} axes={axes} inset={inset} />
       <ScScenarioFrames view={view} axes={axes} inset={inset} inactive={inactive} />

@@ -11,6 +11,7 @@ import type { BrowserDocumentStore } from "../../../framework/browser/storage/do
 import {
   createCalcAppConfig,
   createCalcInputConfig,
+  createCalcDisplayProfiles,
   createCalcViewConfig,
 } from "../storage/calc-app-options";
 import { createCalcDocumentStore, createCalcAutosave } from "../workflows/calc-ods-io";
@@ -21,6 +22,7 @@ import { BrowserSfxDispatcher } from "../../../framework/browser/dispatch/browse
 import { connectCalcAuditingShell } from "../controller/calc-audit-mode";
 import { CalcViewController } from "../controller/calc-view-controller";
 import { createCalcCalculationInterface } from "../../sdi/docsh";
+import { createCalcWorksheetAidInterface } from "../../sdi/tabvwsh.visual-aids";
 import { createCalcInterface } from "../../sdi/scalc";
 import {
   createCalcSidebarShell,
@@ -58,6 +60,7 @@ export function createCalcSession(
       createCalcAppConfig(),
       createCalcViewConfig(),
       createCalcInputConfig(),
+      createCalcDisplayProfiles(),
     ),
     frame = new SfxViewFrame<CalcViewController>(new BrowserSfxDispatcher());
   const autosave = store === undefined ? undefined : createCalcAutosave(controller.shell, store),
@@ -75,6 +78,7 @@ export function createCalcSession(
       ),
     ),
     createSfxShell(controller, createCalcCalculationInterface()),
+    createSfxShell(controller, createCalcWorksheetAidInterface()),
     createCalcSidebarShell(
       /** Refreshes the active Sidebar child and View menu state. @returns Nothing. */
       () => frame.GetDispatcher().Invalidate("calc-sidebar"),

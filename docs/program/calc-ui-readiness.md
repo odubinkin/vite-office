@@ -1,5 +1,20 @@
 # Calc UI and ODS implementation critical path
 
+## Active-axis highlighting and hidden-axis markers
+
+The View menu exposes the native Column/Row Highlighting and Show Hidden
+Row/Column Indicator commands. Column/row highlighting uses the same
+application preference as the Calc View settings page. The hidden-axis
+indicator reads the application color scheme's visibility and color settings.
+Neither preference becomes part of the workbook's ODF view options or undo
+history.
+
+Worksheet rendering paints the cursor-axis union once in each visible pane and
+one dotted line per hidden run where it meets the following visible cell.
+Frozen and movable split panes use the same clipped axis geometry as cells.
+Sheet RTL reverses the horizontal projection. The browser accent color supplies
+the transparent cursor-axis tint.
+
 ## Formula bar Name Box
 
 The editable ScPosWnd range picker lists Manage Names first and shows sorted

@@ -55,7 +55,8 @@
       "Routes idle Enter to the in-cell editor when requested and passes live header highlighting to the real grid.",
       "Routes grid Enter and Escape to the view clipboard lifecycle.",
       "Invokes the aggregate through the existing worksheet and input-line focus transition.",
-      "Supplies the Name Box with the active command frame, native controller, and its document focus client."
+      "Supplies the Name Box with the active command frame, native controller, and its document focus client.",
+      "Publishes live application display options to the worksheet renderer."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -198,6 +199,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-name-box.test.tsx",
           "marker": "opens the existing Manage Names dialog and cancels its additions through the picker"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-worksheet-aids.test.tsx",
+          "marker": "tracks the cursor through the native axis highlight command without changing the document"
         }
       ]
     }

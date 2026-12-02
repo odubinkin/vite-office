@@ -13,13 +13,18 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-paste-options.test.tsx",
           "marker": "pastes the native copy range on Enter and clears the copy border in both frozen panes"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-worksheet-aids.test.tsx",
+          "marker": "renders one boundary per hidden run across frozen and split panes and mirrors RTL"
         }
       ]
     },
     "status": "local-only",
     "rationale": "Composes the independent native worksheet overlays at the browser grid boundary so each consumes the same measured split-pane geometry.",
     "responsibilities": [
-      "Composes the independent native worksheet overlays at the browser grid boundary so each consumes the same measured split-pane geometry."
+      "Composes the independent native worksheet overlays at the browser grid boundary so each consumes the same measured split-pane geometry.",
+      "Passes the real pane geometry and display preferences to the grid visual aid surface."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

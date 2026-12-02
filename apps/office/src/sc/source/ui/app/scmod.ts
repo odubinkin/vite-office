@@ -13,6 +13,8 @@ import type { SfxRequest } from "../../../../sfx2/source/control/request";
 import { ScAppOptions } from "../../../inc/appoptio";
 import { type ScViewOptions, type ScTpViewItem } from "../../../inc/viewopti";
 import { ScViewCfg } from "../../core/tool/viewopti.layout";
+import { ScDisplayCfg } from "../../core/tool/viewopti.display";
+import { EditableColorConfig } from "../../../../svtools/source/config/colorcfg";
 import type { ScViewData } from "../inc/viewdata";
 import type { Grammar } from "../../../../formula/inc/grammar";
 import type { ScCalcConfig } from "../../../inc/calcconfig";
@@ -22,16 +24,35 @@ import type { ScDocShell } from "../docshell/docsh";
 import { ScRange } from "../../../inc/address";
 import type { ScDocument } from "../../../inc/document";
 import type { ScInputHandler } from "../inc/inputhdl";
+/** Application profile owners used by the native worksheet display slots. */
+export interface ScWorksheetDisplayProfiles {
+  readonly display?: ScDisplayCfg;
+  readonly colors?: EditableColorConfig;
+}
 /** Actual module-owned reference-input receiver,scoped to one browser Calc host rather than a process-global window singleton. */
 export class ScModule {
   private m_pRefInputHandler: ScInputHandler | null = null;
-  /** Borrows the actual active-view lookup. @param activeInput - Active native input handler. @param appOptions - Platform-backed application defaults. @param viewOptions - Layout profile defaults. @param inputOptions - Calc input configuration. @returns Module. */
+  private readonly displayConfig: ScDisplayCfg;
+  private readonly colorConfig: EditableColorConfig;
+  /** Borrows the actual active-view lookup. @param activeInput - Active native input handler. @param appOptions - Platform-backed application defaults. @param viewOptions - Layout profile defaults. @param inputOptions - Calc input configuration. @param displayProfiles - Application display and color profiles. @returns Module. */
   constructor(
     private readonly activeInput: () => ScInputHandler | null,
     private readonly appOptions = new ScAppOptions(),
     private readonly viewOptions = new ScViewCfg(),
     private readonly inputOptions = new ScInputCfg(),
-  ) {}
+    displayProfiles: ScWorksheetDisplayProfiles = {},
+  ) {
+    this.displayConfig = displayProfiles.display ?? new ScDisplayCfg();
+    this.colorConfig = displayProfiles.colors ?? new EditableColorConfig();
+  }
+  /** Borrows the worksheet display preference owner. @returns Application display settings. */
+  GetDisplayConfig(): ScDisplayCfg {
+    return this.displayConfig;
+  }
+  /** Borrows the application color configuration. @returns Selected color scheme. */
+  GetColorConfig(): EditableColorConfig {
+    return this.colorConfig;
+  }
   /** Original reference receiver takes precedence over the active view when requested. @param useRef - Consult reference handler. @returns Receiver. */
   GetInputHdl(useRef = true): ScInputHandler | null {
     return useRef && this.m_pRefInputHandler ? this.m_pRefInputHandler : this.activeInput();

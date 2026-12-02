@@ -13,7 +13,7 @@ import { History, RepeatSheetLayout } from "./calc-history";
 import type { ScInputCfg } from "../../source/core/tool/inputopt";
 import type { ScAppOptions } from "../../inc/appoptio";
 import type { ScViewCfg } from "../../source/core/tool/viewopti.layout";
-import { ScModule } from "../../inc/scmod";
+import { ScModule, type ScWorksheetDisplayProfiles } from "../../inc/scmod";
 import { ScRefType } from "../../source/ui/inc/viewdata";
 import type { CalcViewOption } from "../../sdi/tabvwsh";
 import { SID_NUMBER_TIME } from "../../sdi/formatsh.numformat";
@@ -363,18 +363,20 @@ export class CalcViewController {
   }
   private readonly listeners = new Set<() => void>();
   private anchor: ScAddress;
-  /** Binds canonical model/view owners. @param shell - Active shell. @param appOptions - Host application preferences. @param viewOptions - Host layout profile. @param inputOptions - Host input profile. @returns Controller. */
+  /** Binds canonical model/view owners. @param shell - Active shell. @param appOptions - Host application preferences. @param viewOptions - Host layout profile. @param inputOptions - Host input profile. @param displayProfiles - Host display and color profiles. @returns Controller. */
   constructor(
     readonly shell: ScDocShell = new ScDocShell(),
     appOptions?: ScAppOptions,
     viewOptions?: ScViewCfg,
     inputOptions?: ScInputCfg,
+    displayProfiles?: ScWorksheetDisplayProfiles,
   ) {
     this.scModule = new ScModule(
       /** Borrows input. @returns Handler. */ () => this.inputHandler,
       appOptions,
       viewOptions,
       inputOptions,
+      displayProfiles,
     );
     shell.SetAppOptions(this.scModule.GetAppOptions());
     this.viewShell = new ScTabViewShell(shell, this.scModule);
@@ -427,7 +429,7 @@ export class CalcViewController {
         this.listeners.delete(listener);
     };
   /** Publishes source/controller changes once per input operation. @param publishOrigin - Whether a scroll changed the view origin. @returns Nothing. */
-  private Changed(publishOrigin = false): void {
+  Changed(publishOrigin = false): void {
     this.commandStateRevision++;
     this.PublishView(publishOrigin);
   }
@@ -933,7 +935,6 @@ export class CalcViewController {
     );
     this.Changed();
   }
-
   /** Repositions the DOM track from the adopted native sheet. @param width - Client width. @param height - Client height. @returns Browser scroll position and whether an origin was stored. */
   RestoreScrollPosition(width: number, height: number) {
     return this.gridViewport.Restore(this.viewData, width, height);

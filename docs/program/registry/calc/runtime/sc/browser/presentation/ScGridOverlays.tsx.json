@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "paste-mode",
     "capabilityIds": [
-      "CAP-4dbcbe69-7b44-4cd1-be31-29058ed6b5f2"
+      "CAP-4dbcbe69-7b44-4cd1-be31-29058ed6b5f2",
+      "CAP-97570cbe-54cb-46f0-8de7-07422800593f"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -17,7 +18,8 @@
       "divergenceClass": "B",
       "evidence": [
         "apps/office/src/sc/browser/presentation/ScGridOverlays.tsx",
-        "apps/office/src/sc/browser/presentation/calc-paste-options.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-paste-options.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-worksheet-aids.test.tsx"
       ],
       "justification": "Composes the independent native worksheet overlays at the browser grid boundary so each consumes the same measured split-pane geometry.",
       "knownViolations": [],

@@ -10,7 +10,8 @@
     "capabilityIds": [
       "CAP-ba65d1e2-0718-4c50-a1ab-31be6773a0b2",
       "CAP-6edf8b17-739a-4a36-8429-4560dc10f34c",
-      "CAP-463b5faa-fd4b-4363-928a-a38258a080be"
+      "CAP-463b5faa-fd4b-4363-928a-a38258a080be",
+      "CAP-97570cbe-54cb-46f0-8de7-07422800593f"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -20,7 +21,8 @@
       "evidence": [
         "apps/office/src/sc/browser/workflows/calc-options-workflow.ts",
         "apps/office/src/sc/browser/presentation/calc-options.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-general-options.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-general-options.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-worksheet-aids.test.tsx"
       ],
       "justification": "Adapts the original asynchronous OptionsTreeDialog slot to the shared browser dialog service and calls ScModule for the current document.",
       "knownViolations": [],

@@ -63,7 +63,8 @@
       "Binds the native traversal to the live input and worksheet controller.",
       "Binds the real module to the host input option owner.",
       "Binds the active worksheet before the F2 input transition.",
-      "Forwards the chosen native opcode and preserves the original caret selection rules."
+      "Forwards the chosen native opcode and preserves the original caret selection rules.",
+      "Publishes paint and command state invalidation without resetting the current worksheet selection anchor."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -242,6 +243,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-autosum-menu.test.tsx",
           "marker": "uses the source menu order and executes all aggregate choices through native selected-range AutoSum"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-view-controller.ts",
+          "marker": "Changed"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-worksheet-aids.test.tsx",
+          "marker": "tracks the cursor through the native axis highlight command without changing the document"
         }
       ],
       "upstream": [

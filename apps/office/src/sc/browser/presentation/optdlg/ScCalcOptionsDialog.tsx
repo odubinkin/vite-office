@@ -293,6 +293,19 @@ function ViewPage({ model, refresh }: { model: ScTpContentOptions; refresh: () =
       <fieldset className={groupClass}>
         <legend className="font-medium">Display</legend>
         {viewDisplayOptions.map(checkbox)}
+        <Check
+          checked={model.GetColumnRowHighlighting()}
+          set={
+            /** Stages the cursor-axis preference on this page. @param checked - New preference. @returns Nothing. */ (
+              checked,
+            ) => {
+              model.SetColumnRowHighlighting(checked);
+              refresh();
+            }
+          }
+        >
+          Column/Row highlighting
+        </Check>
       </fieldset>
       <fieldset className={groupClass}>
         <legend className="font-medium">Window</legend>
