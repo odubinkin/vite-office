@@ -1,10 +1,11 @@
 ---
 id: "202612021549-3RA04V"
 title: "Connect Calc cell-edit clipboard commands and Paste Special to EditEngine selections"
-status: "DOING"
+result_summary: "Connected native Calc cell edit clipboard commands, formatted selection transfer and Paste Special without changing worksheet command routing."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -41,11 +42,16 @@ quality_review:
     - "output/calc-next/3RA04V-browser-final.json"
   findings:
     - "Real edit popup and Paste Special validated; native rich item ownership, URL fields, formula-line handling, write refusal, cancellation and stale reads were exercised."
-commit: null
+commit:
+  hash: "fb85fb1e9e7b4428b050d7daf1f03b184de0d43e"
+  message: "🧩 3RA04V code: connect Calc edit selection clipboard and Paste Special"
 comments:
   -
     author: "CODER"
     body: "Start: bind the native Calc edit selection to clipboard commands and browser events."
+  -
+    author: "CODER"
+    body: "Verified: 50 Calc and 36 EditEngine tests and actual Chromium system clipboard with the native Cut and Paste Special actions."
 events:
   -
     type: "status"
@@ -60,8 +66,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified: 50 Calc and 36 shared native EditEngine tests, actual Chromium system clipboard Cut and Paste Special, and scoped static gates."
+  -
+    type: "status"
+    at: "2026-12-02T16:02:50.124Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 50 Calc and 36 EditEngine tests and actual Chromium system clipboard with the native Cut and Paste Special actions."
 doc_version: 3
-doc_updated_at: "2026-12-02T16:01:37.533Z"
+doc_updated_at: "2026-12-02T16:02:50.124Z"
 doc_updated_by: "CODER"
 description: "Route original Cut, Copy, Paste, Paste Unformatted and Paste Special commands from menu, keyboard and native clipboard events to the active Calc edit selection. Retain independently owned formatted Calc fragments, use the browser text fallback and native formula-line projection, and protect the pending draft from cancelled or stale clipboard actions. Preserve worksheet clipboard behavior."
 sections:
