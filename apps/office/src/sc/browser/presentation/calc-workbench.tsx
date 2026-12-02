@@ -49,6 +49,7 @@ import {
 import { useCalcDialog } from "./use-calc-dialog";
 import type { ScPrintReferenceInput, ScReferenceSelection } from "./ScPrintAreasDlg";
 import type { CalcSheetWorkflows } from "../workflows/calc-sheet-workflows";
+import { CalcDocumentPropertiesDialog } from "./CalcDocumentPropertiesDialog";
 import { CalcFileDialog } from "./CalcFileDialog";
 import { CommandMenuBar } from "../../../framework/browser/presentation/CommandMenuBar";
 import { selectAvailableMenuItems } from "../../../framework/browser/presentation/available-menu-items";
@@ -70,6 +71,7 @@ export function CalcWorkbench({
 }: CalcWorkbenchProps): React.JSX.Element {
   useSyncExternalStore(controller.Subscribe, controller.GetSnapshot, controller.GetSnapshot);
   const dialog = useCalcDialog(fileWorkflows.dialogs);
+  const documentProperties = useCalcDialog(fileWorkflows.documentProperties.dialogs);
   const sheetDialog = useCalcDialog(sheetWorkflows.dialogs);
   const tabDialog = useCalcDialog(sheetWorkflows.tabDialogs);
   const widthDialog = useCalcDialog(sheetWorkflows.metricDialogs);
@@ -130,6 +132,7 @@ export function CalcWorkbench({
   const modal =
     useCalcDialog(sheetWorkflows.autoFilter.dialogs) !== undefined ||
     dialog !== undefined ||
+    documentProperties !== undefined ||
     sheetDialog !== undefined ||
     widthDialog !== undefined ||
     tabDialog !== undefined ||
@@ -913,6 +916,22 @@ export function CalcWorkbench({
           onClose={
             /** Closes the dialog and restores the actual grid focus. @returns Nothing. */ () => {
               fileWorkflows.dialogs.Close();
+            }
+          }
+        />
+      )}
+      {documentProperties && (
+        <CalcDocumentPropertiesDialog
+          key={documentProperties.id}
+          model={documentProperties.request}
+          onAccept={
+            /** Completes the active document information request. @returns Nothing. */ () => {
+              fileWorkflows.documentProperties.dialogs.Complete(documentProperties.id, true);
+            }
+          }
+          onCancel={
+            /** Cancels the document information request. @returns Nothing. */ () => {
+              fileWorkflows.documentProperties.dialogs.Cancel(documentProperties.id);
             }
           }
         />

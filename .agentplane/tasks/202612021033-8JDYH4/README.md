@@ -4,7 +4,7 @@ title: "Connect Calc document properties to the native metadata owner"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 5
+revision: 6
 origin:
   system: "manual"
 depends_on:
@@ -37,7 +37,7 @@ events:
     to: "DOING"
     note: "Start: wire the native Calc document properties dialog and metadata updates."
 doc_version: 3
-doc_updated_at: "2026-12-02T10:33:33.085Z"
+doc_updated_at: "2026-12-02T10:46:33.137Z"
 doc_updated_by: "CODER"
 description: "Wire File Properties through SID_DOCINFO and the native document properties owner. Implement General, Description, Custom Properties, Font and Calc Statistics pages, native UpdatedProperties prefix updates, and targeted ODS and UI verification. Keep existing browser file lifecycle and online tab availability."
 sections:
@@ -56,7 +56,30 @@ sections:
   Rollback Plan: |-
     - Revert task-related commit(s).
     - Re-run required checks to confirm rollback safety.
-  Findings: ""
+  Findings: |-
+    - Command: `cd apps/office && ../../node_modules/.bin/vitest run -c ../../output/calc-next/vitest.GE34WV.config.ts --project calc --maxWorkers 1 src/sc/browser/presentation/calc-{document-properties,files,workbench}.test.tsx src/sc/browser/filter/xml/ods-worker-boundaries.test.ts src/sc/source/filter/xml/ods-{native-fonts,embedded-fonts}.test.ts`
+    - Result: pass.
+    - Evidence: 30 passed in 6 files. The new acceptance opens the real File menu, verifies keyboard tab and cancel behavior, commits once, and reads native title, boolean and embedding options from a Worker-exported ODS. The typed prefix update ports `testSetDocumentPropertiesUpdate` and also checks a nonremovable entry.
+    - Scope: Calc File Properties, workbook/workbench lifecycle, font and Worker boundaries.
+
+    - Command: `cd apps/office && ../../node_modules/.bin/vitest run -c vitest.shared.config.ts --maxWorkers 1 src/sfx2/source/doc/SfxDocumentMetaData.{dom,owner,roundtrip,qa,values,services}.test.ts src/comphelper/source/property/opropertybag.test.ts`
+    - Result: pass.
+    - Evidence: 38 passed in 7 files.
+    - Scope: Native metadata owner, XML converters and typed property bag.
+
+    - Command: `npm run typecheck --workspace @vite-office/office`, `node .agentplane/policy/check-routing.mjs`, `npm run check:dependencies`, `npm run check:file-size`, `git diff --check`, scoped Prettier, ESLint, and JSDoc, `npm run inventory:parity:calc`, and scoped source provenance and semantics validation.
+    - Result: pass.
+    - Evidence: Calc inventory reports zero semantic violations. Eleven source provenance owners validate, including six pinned mappings. Twelve authored source files pass JSDoc.
+    - Scope: Approved implementation and runtime registry records.
+
+    The mounted fixture initially omitted the production libxml2 bootstrap and reopened while the preceding async cancel was settling. The fixture now runs the existing bootstrap and waits for completion. The registry initially lacked documentation evidence. The Calc readiness entry supplies the source marker.
+
+    Calc uses its existing native metadata owner and the online Sfx notebook's page order. Native CMIS, signature and password controls, general-page author settings, preview thumbnail and image-resolution options require additional owners. The browser presents ODF lexical fields for custom numbers, dates and durations. Statistics uses the native no-printer page count.
+
+    - Skipped: Full workspace test suite.
+    - Reason: User directs affected test suites only because the full run overloads the workstation.
+    - Risk: Unrelated modules do not get full execution coverage in this task.
+    - Approval: User's active goal instructions.
 id_source: "generated"
 ---
 ## Summary
@@ -89,3 +112,27 @@ Compare SID_DOCINFO, notebook order and source fields to pinned sfx2 and sc. Exe
 - Re-run required checks to confirm rollback safety.
 
 ## Findings
+
+- Command: `cd apps/office && ../../node_modules/.bin/vitest run -c ../../output/calc-next/vitest.GE34WV.config.ts --project calc --maxWorkers 1 src/sc/browser/presentation/calc-{document-properties,files,workbench}.test.tsx src/sc/browser/filter/xml/ods-worker-boundaries.test.ts src/sc/source/filter/xml/ods-{native-fonts,embedded-fonts}.test.ts`
+- Result: pass.
+- Evidence: 30 passed in 6 files. The new acceptance opens the real File menu, verifies keyboard tab and cancel behavior, commits once, and reads native title, boolean and embedding options from a Worker-exported ODS. The typed prefix update ports `testSetDocumentPropertiesUpdate` and also checks a nonremovable entry.
+- Scope: Calc File Properties, workbook/workbench lifecycle, font and Worker boundaries.
+
+- Command: `cd apps/office && ../../node_modules/.bin/vitest run -c vitest.shared.config.ts --maxWorkers 1 src/sfx2/source/doc/SfxDocumentMetaData.{dom,owner,roundtrip,qa,values,services}.test.ts src/comphelper/source/property/opropertybag.test.ts`
+- Result: pass.
+- Evidence: 38 passed in 7 files.
+- Scope: Native metadata owner, XML converters and typed property bag.
+
+- Command: `npm run typecheck --workspace @vite-office/office`, `node .agentplane/policy/check-routing.mjs`, `npm run check:dependencies`, `npm run check:file-size`, `git diff --check`, scoped Prettier, ESLint, and JSDoc, `npm run inventory:parity:calc`, and scoped source provenance and semantics validation.
+- Result: pass.
+- Evidence: Calc inventory reports zero semantic violations. Eleven source provenance owners validate, including six pinned mappings. Twelve authored source files pass JSDoc.
+- Scope: Approved implementation and runtime registry records.
+
+The mounted fixture initially omitted the production libxml2 bootstrap and reopened while the preceding async cancel was settling. The fixture now runs the existing bootstrap and waits for completion. The registry initially lacked documentation evidence. The Calc readiness entry supplies the source marker.
+
+Calc uses its existing native metadata owner and the online Sfx notebook's page order. Native CMIS, signature and password controls, general-page author settings, preview thumbnail and image-resolution options require additional owners. The browser presents ODF lexical fields for custom numbers, dates and durations. Statistics uses the native no-printer page count.
+
+- Skipped: Full workspace test suite.
+- Reason: User directs affected test suites only because the full run overloads the workstation.
+- Risk: Unrelated modules do not get full execution coverage in this task.
+- Approval: User's active goal instructions.

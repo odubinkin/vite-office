@@ -45,7 +45,8 @@
       "Supplies the current workbook dialog and view ownership to the Navigator dock.",
       "Binds the original tab gesture to the registered Rename Sheet command.",
       "Preserves logical cell and pane positions when the worksheet flips while interpreting horizontal arrows physically.",
-      "Relays original range references from the active worksheet grid to the Show Changes child dialog."
+      "Relays original range references from the active worksheet grid to the Show Changes child dialog.",
+      "Hosts the file properties notebook under the existing Calc modal lifecycle."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -148,6 +149,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-show-changes.test.tsx",
           "marker": "keeps the original author, date, comment and selected range filters through ODS and worker transfer"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-document-properties.test.tsx",
+          "marker": "wires the File Properties notebook and preserves accepted native values through the ODS worker"
         }
       ]
     }

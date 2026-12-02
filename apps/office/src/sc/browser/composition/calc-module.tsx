@@ -93,6 +93,7 @@ export function createCalcSession(
     controller,
     frame,
     /** Closes this session's shared frame and semantic model resources. @returns Nothing. */ Close(): void {
+      fileWorkflows.documentProperties.Close();
       sheetWorkflows.Close();
       autosave?.Close();
       detachAudit();

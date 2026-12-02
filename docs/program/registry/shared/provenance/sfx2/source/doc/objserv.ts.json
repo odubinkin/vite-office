@@ -1,0 +1,45 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sfx2/source/doc/objserv.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sfx2/source/doc/objserv.ts",
+          "marker": "SetDocProperties"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-document-properties.test.tsx",
+          "marker": "updates only prefixed removable user-defined properties through SID_DOCINFO"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sfx2/source/doc/objserv.cxx",
+          "marker": "void SetDocProperties"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sfx2/source/doc/objserv.cxx",
+          "marker": "case SID_DOCINFO"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sfx2/source/doc/objserv.cxx",
+    "upstreamSymbols": [
+      "void SetDocProperties",
+      "case SID_DOCINFO"
+    ],
+    "localSymbols": [
+      "SetDocProperties"
+    ],
+    "preservedResponsibilities": [
+      "Applies the native UpdatedProperties sequence using prefix removal and typed native property additions."
+    ],
+    "omittedResponsibilities": [
+      "This source partition covers tracked change display within the existing browser document model."
+    ]
+  }
+}

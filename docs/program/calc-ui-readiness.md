@@ -1,5 +1,21 @@
 # Calc UI and ODS implementation critical path
 
+## File Properties notebook
+
+Task `202612021033-8JDYH4` connects Calc's File Properties command to SID_DOCINFO.
+The notebook has General, Description, Custom Properties, Font, and Statistics
+pages. The original metadata owner handles accepted description edits, personal
+data reset, and typed custom property changes. The Calc ODS Worker carries the
+metadata and font embedding settings through export and reopen. The
+`UpdatedProperties` argument accepts the original UNO property sequence and
+replaces removable custom properties under its name prefix.
+
+Statistics counts occupied cells and formula groups in the current workbook.
+The page count uses LibreOffice's no-printer branch. The browser notebook
+exposes the available document information and uses ODF lexical input for
+custom numbers, dates, and durations. Native CMIS and desktop-only security
+controls depend on services outside this browser metadata slice.
+
 ## User priority — ordinary ODS, existing-core UI and formula execution
 
 Task `202610210524-5678C0` adds mouse sizing of column and row header boundaries.

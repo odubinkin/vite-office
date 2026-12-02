@@ -19,10 +19,15 @@ import { ScDocShell } from "../../source/ui/docshell/docsh";
 import { normalizeCommandShortcut } from "../../../framework/browser/accelerators/keymapping";
 import { getCalcCommandResource } from "../../uiconfig/scalc/menubar/menubar";
 import type { CalcViewController } from "../controller/calc-view-controller";
+import {
+  CalcDocumentPropertiesWorkflow,
+  calcDocumentPropertiesSlot,
+} from "./calc-document-properties-workflow";
 import { calcFileCommands } from "../../sdi/scalc";
 import { autosaveCalc, openBrowserCalcDocument, saveCalcAsBrowserCopy } from "./calc-ods-io";
 /** Browser file operations retain suite model/filter ownership and share all dialog presentation. */
 export class CalcFileWorkflows {
+  readonly documentProperties = new CalcDocumentPropertiesWorkflow();
   readonly dialogs = new BrowserFileDialogController();
   private readonly shell: SfxShell;
   /** Binds actual controller,primary store and platform download port. @param controller - Canonical session. @param store - Primary storage. @param autosave - Session scheduler. @param documentExport - Download port. @returns Workflows. */
@@ -34,8 +39,8 @@ export class CalcFileWorkflows {
   ) {
     this.shell = createSfxShell(
       this,
-      new SfxInterface<CalcFileWorkflows>(
-        calcFileCommands.map(
+      new SfxInterface<CalcFileWorkflows>([
+        ...calcFileCommands.map(
           /** Binds original numeric file slots to this browser shell. @param item - Source resource. @returns Slot. */ (
             item,
           ) => ({
@@ -55,7 +60,8 @@ export class CalcFileWorkflows {
               ) => target.Show(item.kind),
           }),
         ),
-      ),
+        calcDocumentPropertiesSlot(),
+      ]),
     );
   }
   /** Borrows the dispatcher-facing source shell. @returns Shell. */
@@ -64,7 +70,7 @@ export class CalcFileWorkflows {
   }
   /** Commits current input before changing file focus. @param kind - Dialog intent. @returns Whether shown. */
   Show(kind: BrowserFileDialogKind): boolean {
-    if (!this.controller.Commit()) return false;
+    if (this.documentProperties.dialogs.GetSnapshot() || !this.controller.Commit()) return false;
     this.dialogs.Show(kind);
     return true;
   }

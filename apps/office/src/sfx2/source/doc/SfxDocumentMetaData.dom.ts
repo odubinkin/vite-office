@@ -187,34 +187,7 @@ export function readUserDefinedProperties(
         name = element.operatorStar().getAttributeNS(s_nsODFMeta, nameKey);
         kind = element.operatorStar().getAttributeNS(s_nsODFMeta, typeKey);
         text = getNodeText(node);
-        if (kind.equals(typeFloat)) {
-          const value: [number] = [0];
-          if (!Converter.convertDouble(value, text)) continue;
-          any.insert(value, "double");
-        } else if (kind.equals(typeDate)) {
-          const date = new UnoDate(),
-            datetime = new DateTime(),
-            isDateTime: [boolean] = [false],
-            timezone: [number | undefined] = [undefined];
-          if (!textToDateOrDateTime(date, datetime, isDateTime, timezone, text)) continue;
-          if (isDateTime[0]) {
-            if (timezone[0] !== undefined)
-              any.insert(new DateTimeWithTimezone(datetime, timezone[0]), dateTimeTZType);
-            else any.insert(datetime, dateTimeType);
-          } else {
-            if (timezone[0] !== undefined)
-              any.insert(new DateWithTimezone(date, timezone[0]), dateTZType);
-            else any.insert(date, dateType);
-          }
-        } else if (kind.equals(typeTime)) {
-          const duration = new Duration();
-          if (!textToDuration(duration, text)) continue;
-          any.insert(duration, durationType);
-        } else if (kind.equals(typeBoolean)) {
-          const value: [boolean] = [false];
-          if (!Converter.convertBool(value, text)) continue;
-          any.insert(value, "bool");
-        } else any.insert(text.getDataAddress(), "OUString");
+        if (!parseUserDefinedProperty(any, kind, text)) continue;
         try {
           properties.operatorStar().addProperty(name, REMOVABLE, any);
         } catch (error) {
@@ -238,4 +211,41 @@ export function readUserDefinedProperties(
     typeKey.dispose();
     nameKey.dispose();
   }
+}
+
+/** Converts an ODF metadata value to its actual UNO type. @param any - Output value. @param kind - ODF type. @param text - Lexical value. @returns Whether the source conversion succeeded. */
+export function parseUserDefinedProperty(
+  any: Any,
+  kind: OUStringConstReference,
+  text: OUString,
+): boolean {
+  if (kind.equals(typeFloat)) {
+    const value: [number] = [0];
+    if (!Converter.convertDouble(value, text)) return false;
+    any.insert(value, "double");
+  } else if (kind.equals(typeDate)) {
+    const date = new UnoDate(),
+      datetime = new DateTime(),
+      isDateTime: [boolean] = [false],
+      timezone: [number | undefined] = [undefined];
+    if (!textToDateOrDateTime(date, datetime, isDateTime, timezone, text)) return false;
+    if (isDateTime[0]) {
+      if (timezone[0] !== undefined)
+        any.insert(new DateTimeWithTimezone(datetime, timezone[0]), dateTimeTZType);
+      else any.insert(datetime, dateTimeType);
+    } else {
+      if (timezone[0] !== undefined)
+        any.insert(new DateWithTimezone(date, timezone[0]), dateTZType);
+      else any.insert(date, dateType);
+    }
+  } else if (kind.equals(typeTime)) {
+    const duration = new Duration();
+    if (!textToDuration(duration, text)) return false;
+    any.insert(duration, durationType);
+  } else if (kind.equals(typeBoolean)) {
+    const value: [boolean] = [false];
+    if (!Converter.convertBool(value, text)) return false;
+    any.insert(value, "bool");
+  } else any.insert(text.getDataAddress(), "OUString");
+  return true;
 }

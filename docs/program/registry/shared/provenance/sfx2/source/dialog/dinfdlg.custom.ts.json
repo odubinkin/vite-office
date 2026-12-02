@@ -1,0 +1,55 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sfx2/source/dialog/dinfdlg.custom.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sfx2/source/dialog/dinfdlg.custom.ts",
+          "marker": "SfxCustomPropertiesPage"
+        },
+        {
+          "path": "apps/office/src/sfx2/source/dialog/dinfdlg.custom.ts",
+          "marker": "customPropertyTypes"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-document-properties.test.tsx",
+          "marker": "wires the File Properties notebook and preserves accepted native values through the ODS worker"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sfx2/source/dialog/dinfdlg.cxx",
+          "marker": "SfxCustomPropertiesPage::Reset"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sfx2/source/dialog/dinfdlg.cxx",
+          "marker": "SfxCustomPropertiesPage::FillItemSet"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sfx2/source/dialog/dinfdlg.cxx",
+    "upstreamSymbols": [
+      "SfxCustomPropertiesPage::Reset",
+      "SfxCustomPropertiesPage::FillItemSet"
+    ],
+    "localSymbols": [
+      "SfxCustomPropertiesPage",
+      "customPropertyTypes"
+    ],
+    "preservedResponsibilities": [
+      "Projects removable typed custom metadata to the notebook and applies accepted property edits to the native container."
+    ],
+    "omittedResponsibilities": [
+      "This source partition covers tracked change display within the existing browser document model."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sfx2/source/dialog/dinfdlg.custom.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Splits the original large native translation unit by responsibility so the TypeScript implementation preserves ownership and stays within independent review and source size limits."
+    }
+  }
+}
