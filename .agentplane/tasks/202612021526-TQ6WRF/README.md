@@ -1,10 +1,11 @@
 ---
 id: "202612021526-TQ6WRF"
 title: "Connect the native Calc Character and Font Effects dialogs to active cell editing"
-status: "DOING"
+result_summary: "Connected native Calc Character and Font Effects dialogs to the active cell edit selection and original worksheet page."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -42,11 +43,16 @@ quality_review:
     - "output/calc-next/TQ6WRF-tools-test.log"
   findings:
     - "Validated source popup and notebook order, mixed items and stale edits, rich ODS transport, pinned narrowing and optical-sizing omission, and Chromium edit/commit paint."
-commit: null
+commit:
+  hash: "55240124f3e636a8bd85635bade5372e95d6d8a7"
+  message: "🧩 TQ6WRF code: connect Calc Character and Font Effects dialogs to cell editing"
 comments:
   -
     author: "CODER"
     body: "Start: implement the source character dialog and bind the Calc edit shell selection."
+  -
+    author: "CODER"
+    body: "Verified: 48 Calc, 37 shared and 12 source tool cases, native dialog commands in Chromium and scoped static gates."
 events:
   -
     type: "status"
@@ -61,8 +67,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified: 48 Calc cases, 37 shared suites cases, 12 resource checks, actual Chromium keyboard and pointer workflows, original ODS behavior and required static gates."
+  -
+    type: "status"
+    at: "2026-12-02T15:48:19.811Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 48 Calc, 37 shared and 12 source tool cases, native dialog commands in Chromium and scoped static gates."
 doc_version: 3
-doc_updated_at: "2026-12-02T15:47:03.241Z"
+doc_updated_at: "2026-12-02T15:48:19.812Z"
 doc_updated_by: "CODER"
 description: "Expose the original menu and cell-edit context actions, native three-page Character dialog, scoped EditEngine item-set exchange with stale input protection and selected range preservation, plus the worksheet Font Effects entry into Format Cells. Reuse the existing Calc native font and effects pages and retain edited character positioning items in the underlying model and browser paint."
 sections:
