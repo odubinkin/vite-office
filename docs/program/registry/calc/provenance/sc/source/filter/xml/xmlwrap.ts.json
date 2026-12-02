@@ -22,7 +22,8 @@
       "Original ZipFile Checks modes retain exact duplicate rejection, ASCII-only case collisions and the first retained entry decision for TryCheckInsensitive, including empty mimetype AutoCorrect behavior after FAT-directory filtering. OOXML ZipStorage selects CheckInsensitive; Writer/Calc ODF byte entry points select TryCheckInsensitive, matching ZipPackage StorageFormat routing. The actual OUString lowercase path delegates to rtl_uString_newToAsciiLowerCase and original newReplaceChars allocation/assign/release logic with reused native CaseReplace and SAL character helpers. Unchanged strings alias data; conversions preserve UTF16/embedded-zero/non-ASCII units and release old destination after copying. No Unicode locale folding, path normalization or fake model/storage/service owner is introduced. Flat transport/resource/error boundaries and incomplete native package/storage/output/model/filter/Worker/UI acceptance remain explicit; physical pointer/ABI/allocator/thread guarantees remain unverified.",
       "A serialized native named or document default now travels as its own ODS styles stream.",
       "Prepares the native digest before traversing sheet XML, with cancellation boundaries.",
-      "Applies original package metadata to ordinary ODS loading, including the manifest type of valid packages with a compressed or absent MIME stream."
+      "Applies original package metadata to ordinary ODS loading, including the manifest type of valid packages with a compressed or absent MIME stream.",
+      "Connects actual ODS document and view settings streams to the native tracked range criteria."
     ],
     "omittedResponsibilities": [
       "Supported content only:full style/number-format/layout/font metadata,objects,rich/multiline text,merged/matrix/group/external/legacy formulas,repeated formula services,full cache/version/recalc policies and complete document/shell/import constructors remain unported. Unsupported metadata emits concrete diagnostics;unsupported cell semantics reject. This is not lossless full-ODF or UI parity. Browser ceilings and explicit grammar/byte transport are documented adaptations. No native C++/binary QA execution or physical memory management is claimed."
@@ -48,6 +49,14 @@
         {
           "path": "apps/office/src/sc/source/filter/xml/ods.test.ts",
           "marker": "tdf103829"
+        },
+        {
+          "path": "apps/office/src/sc/source/filter/xml/xmlwrap.ts",
+          "marker": "ScXMLImportWrapper"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-show-changes.test.tsx",
+          "marker": "keeps the original author, date, comment and selected range filters through ODS and worker transfer"
         }
       ],
       "upstream": [

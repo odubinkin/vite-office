@@ -30,7 +30,14 @@ import { prepareDocProtection, prepareTableProtection } from "./xmlexprt.protect
 import {
   XMLDocumentSettingsContext,
   type ViewSettings,
+  type ViewSettingSet,
+  type ViewItem,
 } from "../../../../xmloff/source/core/DocumentSettingsContext";
+import {
+  ReadChangeViewSettings,
+  WriteChangeViewSettings,
+  TRACKED_CHANGES_VIEW_SETTINGS,
+} from "./XMLChangeViewSettings";
 import { exportDocumentSettings } from "../../../../xmloff/source/core/SettingsExportHelper";
 import {
   parseOdfXmlStream,
@@ -43,17 +50,18 @@ import { ReadUserDataSequence, WriteUserDataSequence } from "../../ui/view/viewd
 
 /** Accepts the original settings element in the settings stream. */
 class ScXMLDocumentSettingsContext extends SvXMLImportContext {
-  /** Binds the loaded properties before the content stream is read. @param apply - Consumes configuration properties. @param applyViews - Receives the loaded view records. @returns Context. */
+  /** Binds the loaded properties before the content stream is read. @param apply - Consumes configuration properties. @param applyViews - Receives the loaded view records. @param applyViewSets - Receives native scalar property sets. @returns Context. */
   constructor(
     private readonly apply: (properties: ConfigurationProperties) => void,
     private readonly applyViews: (views: ViewSettings) => void,
+    private readonly applyViewSets: (sets: readonly ViewSettingSet[]) => void,
   ) {
     super();
   }
   /** Dispatches the settings group using the shared xmloff owner. @param element - Child token. @returns Context. */
   override createFastChildContext(element: XMLToken): SvXMLImportContext {
     if (element !== XMLToken.OFFICE_SETTINGS) return new SvXMLIgnoreContext(true);
-    return new XMLDocumentSettingsContext(this.apply, this.applyViews);
+    return new XMLDocumentSettingsContext(this.apply, this.applyViews, this.applyViewSets);
   }
   /** Ignores unrelated children of the settings stream. @returns Ignore context. */
   override createUnknownChildContext(): SvXMLImportContext {
@@ -121,6 +129,7 @@ export class ScXMLImportWrapper {
         resolveDocumentMetaLinks(properties.GetDocumentProperties(), options.baseUrl);
     }
     let views: ViewSettings | undefined;
+    let changeViewSettings: readonly ViewItem[] | undefined;
     if (names.includes("settings.xml")) {
       parseOdfXmlStream(
         await zip.readTextEntry("settings.xml"),
@@ -133,6 +142,13 @@ export class ScXMLImportWrapper {
                   (properties) => importer.SetConfigurationSettings(properties),
                   /** Retains parsed settings until the sheet names are available. @param records - Parsed views. @returns Nothing. */
                   (records) => (views = records),
+                  /** Retains the original tracked-change viewing properties. @param sets - Parsed view property sets. @returns Nothing. */ (
+                    sets,
+                  ) => {
+                    changeViewSettings = undefined;
+                    for (const [name, items] of sets)
+                      if (name === TRACKED_CHANGES_VIEW_SETTINGS) changeViewSettings = items;
+                  },
                 )
               : new SvXMLIgnoreContext(true),
           /** Ignores a settings stream with an unrelated root. @returns Ignore context. */
@@ -165,6 +181,7 @@ export class ScXMLImportWrapper {
       importer.NotifyContainsEmbeddedFont();
     }
     if (views !== undefined) ReadUserDataSequence(this.document, views);
+    if (changeViewSettings) ReadChangeViewSettings(this.document, changeViewSettings);
     this.document.Broadcast(new ScHint(SfxHintId.ScDataChanged, BCA_BRDCST_ALWAYS()));
     this.document.CalcFormulaTree(false);
   }
@@ -256,10 +273,15 @@ export class ScXMLImportWrapper {
       zip.putNextEntry(font.path, font.bytes);
     }
     const configuration = exporter.GetConfigurationSettings();
+    const changeViewSettings = WriteChangeViewSettings(this.document);
     try {
       zip.putNextEntry(
         "settings.xml",
-        exportDocumentSettings(views.length ? views : undefined, configuration),
+        exportDocumentSettings(
+          views.length ? views : undefined,
+          configuration,
+          changeViewSettings ? [[TRACKED_CHANGES_VIEW_SETTINGS, changeViewSettings]] : [],
+        ),
       );
     } finally {
       for (const property of configuration) property.dispose();

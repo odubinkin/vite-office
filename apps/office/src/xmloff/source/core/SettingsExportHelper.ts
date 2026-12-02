@@ -5,20 +5,27 @@ import { OUString } from "../../../sal/inc/rtl/ustring";
 import { text } from "../../../i18nlangtag/source/isolang/isolang.tables";
 import { escapeXml } from "../text/txtparae";
 import { ODF_NAMESPACES } from "./xmltoken";
-import type { ViewItem, ViewSettings } from "./DocumentSettingsContext";
+import type { ViewItem, ViewSettings, ViewSettingSet } from "./DocumentSettingsContext";
 
-/** Encodes a typed scalar view property. @param name - Native name. @param value - Native scalar value. @param numericType - Explicit native short type. @returns XML. */
-function exportViewItem(name: string, value: ViewItem[1], numericType?: ViewItem[2]): string {
-  const type = typeof value === "number" ? (numericType ?? "int") : typeof value;
+/** Encodes a typed scalar view property. @param name - Native name. @param value - Native scalar value. @param scalarType - Explicit native scalar type. @returns XML. */
+function exportViewItem(name: string, value: ViewItem[1], scalarType?: ViewItem[2]): string {
+  const type = scalarType ?? (typeof value === "number" ? "int" : typeof value);
   return `<config:config-item config:name="${escapeXml(name)}" config:type="${type}">${escapeXml(String(value))}</config:config-item>`;
 }
 
-/** Writes the view group into the existing settings stream. @param views - Ordered view records. @param output - XML writer. @returns Nothing. */
-function exportViewGroup(views: ViewSettings, output: string[]): void {
-  output.push(
-    '<config:config-item-set config:name="ooo:view-settings">',
-    '<config:config-item-map-indexed config:name="Views">',
-  );
+/** Writes the view group into the existing settings stream. @param views - Ordered view records. @param output - XML writer. @param sets - Other native view settings. @returns Nothing. */
+function exportViewGroup(
+  views: ViewSettings,
+  output: string[],
+  sets: readonly ViewSettingSet[],
+): void {
+  output.push('<config:config-item-set config:name="ooo:view-settings">');
+  for (const [name, properties] of sets) {
+    output.push(`<config:config-item-set config:name="${escapeXml(name)}">`);
+    for (const [key, value, type] of properties) output.push(exportViewItem(key, value, type));
+    output.push("</config:config-item-set>");
+  }
+  output.push('<config:config-item-map-indexed config:name="Views">');
   for (const view of views) {
     output.push("<config:config-item-map-entry>");
     for (const [name, value, numericType] of view) {
@@ -68,10 +75,11 @@ function exportConfigurationGroup(properties: readonly PropertyValue[], output: 
   output.push("</config:config-item-set>");
 }
 
-/** Writes supported groups into one original settings stream. @param views - Optional native view group. @param properties - Optional configuration group. @returns Complete settings XML. */
+/** Writes supported groups into one original settings stream. @param views - Optional native view group. @param properties - Optional configuration group. @param viewSets - Additional scalar sets in the native view group. @returns Complete settings XML. */
 export function exportDocumentSettings(
   views?: ViewSettings,
   properties?: readonly PropertyValue[],
+  viewSets: readonly ViewSettingSet[] = [],
 ): string {
   const { office, config, ooo } = ODF_NAMESPACES;
   const output = [
@@ -79,7 +87,7 @@ export function exportDocumentSettings(
     `<office:document-settings xmlns:office="${office}" xmlns:config="${config}" xmlns:ooo="${ooo}" office:version="1.3">`,
     "<office:settings>",
   ];
-  if (views !== undefined) exportViewGroup(views, output);
+  if (views !== undefined || viewSets.length) exportViewGroup(views ?? [], output, viewSets);
   if (properties !== undefined) exportConfigurationGroup(properties, output);
   output.push("</office:settings></office:document-settings>");
   return output.join("");

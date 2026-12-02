@@ -6,6 +6,8 @@ import {
   type OdfFontResource,
 } from "../../../../package/source/zippackage/odf-font-resources";
 import { createBrowserRegexMatcher } from "../../../../i18npool/browser/regex-matcher";
+import { ReadChangeViewSettings } from "../../../source/filter/xml/XMLChangeViewSettings";
+import type { ViewItem } from "../../../../xmloff/source/core/DocumentSettingsContext";
 import { decodeCalcChangeTrack, type CalcChangeTrackRecord } from "./calc-change-track-codec";
 import { decodeCalcAreaLink, type CalcAreaLinkRecord } from "./calc-area-link-codec";
 import { SetDatabaseRangeAutoFilterFlags } from "../../../source/filter/xml/xmldrani";
@@ -337,6 +339,7 @@ export interface CalcDocumentRecord {
   readonly documentMetaXml?: string;
   readonly docProtection?: ProtectionRecord;
   readonly changeTrack?: CalcChangeTrackRecord;
+  readonly changeViewSettings?: readonly ViewItem[];
   readonly detective?: CalcDetectiveRecord;
   readonly version: 1;
   readonly storageGrammar?: typeof FormulaGrammar.Grammar.GRAM_PODF;
@@ -949,6 +952,7 @@ function* decodeSteps(record: CalcDocumentRecord): Generator<void, ScDocument> {
       document.SetDocProtection(protection);
     }
     if (record.changeTrack !== undefined) decodeCalcChangeTrack(importer, record.changeTrack);
+    if (record.changeViewSettings) ReadChangeViewSettings(document, record.changeViewSettings);
     if (record.detective !== undefined) DecodeDetectiveOperations(document, record.detective);
     document.SetAutoCalc(record.autoCalculate ?? true);
     complete = true;

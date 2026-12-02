@@ -1,4 +1,6 @@
 /** @fileoverview Native document modes, consumed pooled resources and scalar/local-reference storage, attributes and formula tracking. Full construction, formatter and shell services remain unported. */
+import * as changeTrack from "./document.chgtrack";
+import type { ScChangeViewSettings } from "../tool/chgviset";
 import { CopyScenario } from "./documen3.scenario";
 import { ScDetectiveRefIter } from "./formulaiter";
 import type { RegexMatcherFactory } from "../../../../unotools/source/i18n/textsearch";
@@ -159,17 +161,14 @@ export class ScDocument {
   private pDocProtection: ScDocProtection | undefined;
   private pChangeTrack: ScChangeTrack | undefined;
 
-  /** Borrows the native change track for this workbook. @returns Current change track. */
-  GetChangeTrack(): ScChangeTrack | undefined {
-    return this.pChangeTrack;
+  private pChangeViewSettings: ScChangeViewSettings | undefined;
+  GetChangeTrack = changeTrack.GetChangeTrack;
+  SetChangeTrack = changeTrack.SetChangeTrack;
+  /** Borrows the original document-level change view configuration. @returns Current criteria. */
+  GetChangeViewSettings(): ScChangeViewSettings | undefined {
+    return this.pChangeViewSettings;
   }
-
-  /** Adopts a track owned by this workbook. @param track - Candidate owner. @returns Nothing. */
-  SetChangeTrack(track: ScChangeTrack): void {
-    if (track === this.pChangeTrack || track.GetDocument() !== this) return;
-    this.pChangeTrack?.Dispose();
-    this.pChangeTrack = track;
-  }
+  SetChangeViewSettings = changeTrack.SetChangeViewSettings;
 
   /** Borrows the native workbook protection owner. @returns Workbook protection if present. */
   GetDocProtection(): ScDocProtection | undefined {

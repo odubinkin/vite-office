@@ -10,7 +10,8 @@
       "Encodes native Calc workbook state for ODF worker transfer without changing the existing snapshot format.",
       "Transfers the sparse Detective drawing anchors alongside sheet data.",
       "Copies native arrow anchors through the Worker transport.",
-      "Transfers the ordered operation list with the workbook."
+      "Transfers the ordered operation list with the workbook.",
+      "Transfers native viewing properties with the loaded workbook over the existing document Worker boundary."
     ],
     "stackDivergence": {
       "kind": "local-infrastructure",
@@ -45,6 +46,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-detective-refresh.test.tsx",
           "marker": "preserves operation order through Worker and ODS, including an empty recorded cell"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-show-changes.test.tsx",
+          "marker": "keeps the original author, date, comment and selected range filters through ODS and worker transfer"
         }
       ]
     }

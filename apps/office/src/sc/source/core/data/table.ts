@@ -602,7 +602,7 @@ export class ScTable {
   declare private readonly mpColFlags: ScBitMaskCompressedArray | null;
   private readonly maFilterData: FilterData;
   private readonly mpRowHeights: ScFlatUInt16RowSegments | null;
-  private readonly pRowFlags: ScBitMaskCompressedArray | null;
+  declare private readonly pRowFlags: ScBitMaskCompressedArray | null;
   private mnOptimalMinRowHeight = 0;
   /** Stores the native sheet identity without constructing unrelated services. @param rDocument - Owner. @param nTab - Sheet position. @param name - Sheet name. @param colInfo - Native width/column-flag allocation default true. @param rowInfo - Native height/row-flag allocation default true. @returns Sheet. */
   constructor(

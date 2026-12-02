@@ -18,6 +18,7 @@ import {
   CalcDeleteContentsWorkflow,
   createCalcDeleteContentsSlots,
 } from "./calc-delete-contents-workflow";
+import { CalcShowChangesWorkflow, createCalcShowChangesSlot } from "./calc-show-changes-workflow";
 import { CalcMergeWorkflow, createCalcMergeSlots } from "./calc-merge-workflow";
 import { STD_COL_WIDTH, MAX_COL_WIDTH, MAX_ROW_HEIGHT, ScInputMode } from "../../inc/global";
 import { ScMetricInputDlg } from "../../source/ui/miscdlgs/mtrindlg";
@@ -122,6 +123,7 @@ export class CalcSheetWorkflows {
   readonly clearContents: CalcDeleteContentsWorkflow;
   readonly merge: CalcMergeWorkflow;
   readonly protection: CalcSheetProtectionWorkflow;
+  readonly showChanges: CalcShowChangesWorkflow;
   readonly dialogs = new SfxDialogController<
     CalcGoToSheetRequest | CalcSheetActionDialog,
     CalcSheetActionDialogResult
@@ -205,10 +207,16 @@ export class CalcSheetWorkflows {
       /** Shares validity dialog admission with the other sheet dialogs. @returns Availability. */ () =>
         !this.HasSheetDialog(),
     );
+    this.showChanges = new CalcShowChangesWorkflow(
+      controller,
+      /** Admits only one source reference child. @returns Whether available. */ () =>
+        !this.HasSheetDialog(),
+    );
     this.shell = createSfxShell(
       this,
       new SfxInterface<CalcSheetWorkflows>([
         createCellFormatSlot(),
+        createCalcShowChangesSlot(),
         ...createValidationSlots(),
         ...createCalcDeleteContentsSlots(),
         ...createCalcMergeSlots(),
@@ -718,6 +726,7 @@ export class CalcSheetWorkflows {
   /** Checks whether the sheet workflows already own a modal. @returns Active modal state. */
   private HasSheetDialog(): boolean {
     return Boolean(
+      this.showChanges.IsOpen() ||
       this.tabDialogs.GetSnapshot() ||
       this.dialogs.GetSnapshot() ||
       this.metricDialogs.GetSnapshot() ||
@@ -742,7 +751,6 @@ export class CalcSheetWorkflows {
       this.conditionals.IsOpen(),
     );
   }
-
   /** Applies a level or group button through the active Calc shell. @param control - Native outline window action. @returns Nothing. */
   OutlineControl(control: ScOutlineControl): void {
     const { controller } = this;
@@ -953,7 +961,6 @@ export class CalcSheetWorkflows {
       for (const value of values) value.dispose();
     }
   }
-
   /** Cancels the native async request before the session destroys its document. @returns Nothing. */
   Close(): void {
     this.options.Close();
@@ -966,6 +973,7 @@ export class CalcSheetWorkflows {
     this.databaseRanges.Close();
     this.labelRanges.Close();
     this.validation.Close();
+    this.showChanges.Close();
     this.managing = undefined;
     this.creatingNames?.abort();
     const createNames = this.createNamesDialogs.GetSnapshot();

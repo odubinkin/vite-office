@@ -90,6 +90,7 @@ export function CalcWorkbench({
   const pasteText = useCalcDialog(sheetWorkflows.clipboard.dialogs);
   const databaseDialog = useCalcDialog(sheetWorkflows.databaseRanges.dialogs);
   const labelRanges = useCalcDialog(sheetWorkflows.labelRanges.dialogs);
+  const changeDialog = useCalcDialog(sheetWorkflows.showChanges.dialogs);
   const validity = useCalcDialog(sheetWorkflows.validation.dialogs);
   const validityAlert = useCalcDialog(controller.inputHandler.validityAlerts);
   const filterDialog = useCalcDialog(sheetWorkflows.autoFilter.standard);
@@ -101,6 +102,7 @@ export function CalcWorkbench({
     nameManager ??
     labelRanges ??
     validity ??
+    changeDialog ??
     (databaseDialog?.request.kind === "define" ? databaseDialog : undefined);
   const printInput = useRef<ScPrintReferenceInput>(null);
   const [referenceSelection, setReferenceSelection] = useState<ScReferenceSelection>();
@@ -944,6 +946,7 @@ export function CalcWorkbench({
           pasteText,
           printDialog,
         }}
+        changeDialog={changeDialog}
         referenceInput={printInput}
         onReference={
           /** Stores the current native reference owner and highlighted cell range. @param owner - Active reference owner. @param range - Picked range. @returns Nothing. */ (

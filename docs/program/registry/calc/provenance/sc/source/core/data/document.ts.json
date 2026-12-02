@@ -59,7 +59,9 @@
       "AddDetectiveOperation",
       "SetAnonymousDBData",
       "CopyScenario",
-      "InsertTabs"
+      "InsertTabs",
+      "GetChangeViewSettings",
+      "SetChangeViewSettings"
     ],
     "upstreamSymbols": [
       "ScDocument::SetValue",
@@ -139,7 +141,8 @@
       "Keeps the native replay list on each workbook.",
       "Publishes the original nullable sheet-local database owner for copied query history restoration.",
       "Publishes the original workbook scenario-copy boundary on the existing document.",
-      "Publishes both single and contiguous sheet insertion on the actual workbook."
+      "Publishes both single and contiguous sheet insertion on the actual workbook.",
+      "Stores the original per-document change display options and existing imported change history."
     ],
     "omittedResponsibilities": [
       "The browser document text-object slice only admits the consumed operations."
@@ -405,6 +408,18 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
           "marker": "inserts a marked group in one action and preserves inter-sheet references in both history directions"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.ts",
+          "marker": "GetChangeViewSettings"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.ts",
+          "marker": "SetChangeViewSettings"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-show-changes.test.tsx",
+          "marker": "opens imported change display and reflects the native enabled default and latest content marker"
         }
       ],
       "upstream": [
@@ -699,6 +714,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
           "marker": "ScDocument::InsertTabs"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen2.cxx",
+          "marker": "ScDocument::SetChangeViewSettings"
         }
       ]
     }

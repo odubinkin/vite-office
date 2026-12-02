@@ -44,7 +44,8 @@
       "Includes the conditional-format question in the existing workbench modal focus ownership.",
       "Supplies the current workbook dialog and view ownership to the Navigator dock.",
       "Binds the original tab gesture to the registered Rename Sheet command.",
-      "Preserves logical cell and pane positions when the worksheet flips while interpreting horizontal arrows physically."
+      "Preserves logical cell and pane positions when the worksheet flips while interpreting horizontal arrows physically.",
+      "Relays original range references from the active worksheet grid to the Show Changes child dialog."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -143,6 +144,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-sheet-direction.test.tsx",
           "marker": "preserves the frozen inline start when scrolling an RTL worksheet"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-show-changes.test.tsx",
+          "marker": "keeps the original author, date, comment and selected range filters through ODS and worker transfer"
         }
       ]
     }

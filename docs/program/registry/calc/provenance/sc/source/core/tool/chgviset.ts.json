@@ -1,0 +1,55 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/tool/chgviset.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/tool/chgviset.ts",
+          "marker": "ScChangeViewSettings"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/chgviset.ts",
+          "marker": "IsChangeDateShown"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/chgviset.ts",
+          "marker": "ChangeCommentFilter"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-show-changes.test.tsx",
+          "marker": "retains the native encoded single-day bound and saved-action filter"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/chgviset.cxx",
+          "marker": "ScChangeViewSettings::AdjustDateMode"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/chgviset.cxx",
+          "marker": "ScChangeViewSettings::SetTheComment"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sc/source/core/tool/chgviset.cxx",
+    "upstreamSymbols": [
+      "ScChangeViewSettings::AdjustDateMode",
+      "ScChangeViewSettings::SetTheComment"
+    ],
+    "localSymbols": [
+      "ScChangeViewSettings",
+      "IsChangeDateShown",
+      "ChangeCommentFilter"
+    ],
+    "preservedResponsibilities": [
+      "Applies the original mode order, regular expression filtering, reference lists and historical encoded date bounds."
+    ],
+    "omittedResponsibilities": [
+      "This source partition covers tracked change display within the existing browser document model."
+    ]
+  }
+}

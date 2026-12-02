@@ -9,7 +9,11 @@ import { Converter } from "../../../sax/source/tools/converter";
 import { unicode } from "../../../i18nlangtag/source/isolang/isolang.tables";
 
 /** Represented scalar properties of one native view record. */
-export type ViewItem = readonly [name: string, value: string | boolean | number, type?: "short"];
+export type ViewItem = readonly [
+  name: string,
+  value: string | boolean | number,
+  type?: "short" | "datetime",
+];
 /** Original named map of property sequences, in XML order. */
 export type NamedViewSettings = readonly (readonly [name: string, items: readonly ViewItem[]])[];
 /** Properties of one indexed view record. */
@@ -20,6 +24,9 @@ type ViewProperty = readonly [
 ];
 /** Represented indexed view records, in source order. */
 export type ViewSettings = readonly (readonly ViewProperty[])[];
+
+/** Original named scalar property set inside the ODF view settings group. */
+export type ViewSettingSet = readonly [name: string, items: readonly ViewItem[]];
 
 /** A configuration scalar retains the original UNO width. */
 type ConfigItem =
@@ -32,10 +39,11 @@ export class XMLDocumentSettingsContext extends SvXMLImportContext {
   private configuration: readonly ConfigItem[] = [];
   private views: ViewSettings | undefined;
 
-  /** Binds the configuration and indexed view consumers. @param apply - Borrows the native configuration vector. @param applyViews - Receives the indexed view records. @returns Context. */
+  /** Binds configuration and view consumers. @param apply - Native configuration vector. @param applyViews - Indexed view records. @param applyViewSets - Named view property sets. @returns Context. */
   constructor(
     private readonly apply?: (properties: readonly PropertyValue[]) => void,
     private readonly applyViews?: (views: ViewSettings) => void,
+    private readonly applyViewSets?: (sets: readonly ViewSettingSet[]) => void,
   ) {
     super();
   }
@@ -54,10 +62,11 @@ export class XMLDocumentSettingsContext extends SvXMLImportContext {
     )
       return new SvXMLIgnoreContext(true);
     const group = name.slice(separator + 1);
-    if (group === "view-settings" && this.applyViews)
+    if (group === "view-settings" && (this.applyViews || this.applyViewSets))
       return new XMLViewSettingsContext(
         /** Publishes the completed view map. @param views - Indexed view records. @returns Nothing. */
         (views) => (this.views = views),
+        this.applyViewSets,
       );
     if (group !== "configuration-settings" || !this.apply) return new SvXMLIgnoreContext(true);
     return new XMLConfigItemSetContext(
@@ -111,18 +120,27 @@ export class XMLDocumentSettingsContext extends SvXMLImportContext {
 /** Selects the indexed Views property of the native view-settings group. */
 class XMLViewSettingsContext extends SvXMLImportContext {
   private views: ViewSettings | undefined;
+  private readonly sets: ViewSettingSet[] = [];
 
-  /** Binds the indexed view property receiver. @param finish - Receives a complete indexed map. @returns Context. */
-  constructor(private readonly finish: (views: ViewSettings | undefined) => void) {
+  /** Binds the view group receivers. @param finish - Complete indexed map. @param finishSets - Named view sets. @returns Context. */
+  constructor(
+    private readonly finish: (views: ViewSettings | undefined) => void,
+    private readonly finishSets?: (sets: readonly ViewSettingSet[]) => void,
+  ) {
     super();
   }
-  /** Consumes only the direct indexed Views map. @param element - Child token. @param attributes - Source attributes. @returns Child context. */
+  /** Consumes the indexed Views map and represented named scalar sets. @param element - Child token. @param attributes - Source attributes. @returns Child context. */
   override createFastChildContext(
     element: XMLToken,
     attributes: FastAttributeList,
   ): SvXMLImportContext {
-    return element === XMLToken.CONFIG_ITEM_MAP_INDEXED &&
-      attributes.get(XMLToken.CONFIG_NAME) === "Views"
+    const name = attributes.get(XMLToken.CONFIG_NAME);
+    if (element === XMLToken.CONFIG_ITEM_SET && name && this.finishSets) {
+      const items: ViewItem[] = [];
+      this.sets.push([name, items]);
+      return new XMLNamedViewEntryContext(items);
+    }
+    return element === XMLToken.CONFIG_ITEM_MAP_INDEXED && name === "Views"
       ? new XMLConfigItemMapIndexedContext(
           /** Retains the final indexed Views property in this group. @param views - Indexed view records. @returns Nothing. */
           (views) => (this.views = views),
@@ -137,6 +155,7 @@ class XMLViewSettingsContext extends SvXMLImportContext {
   /** Publishes the last complete view group, including one without a Views property. @returns Nothing. */
   override endFastElement(): void {
     this.finish(this.views);
+    this.finishSets?.(this.sets);
   }
 }
 
@@ -248,13 +267,18 @@ function createViewItem(
   if (
     element !== XMLToken.CONFIG_ITEM ||
     !name ||
-    (type !== "string" && type !== "boolean" && type !== "int" && type !== "short")
+    (type !== "string" &&
+      type !== "boolean" &&
+      type !== "int" &&
+      type !== "short" &&
+      type !== "datetime")
   )
     return new SvXMLIgnoreContext(true);
   return new XMLConfigItemContext(
     /** Stores the typed scalar in native property order. @param value - XML text. @returns Nothing. */
     (value) => {
-      if (type === "string") output.push([name, value]);
+      if (type === "datetime") output.push([name, value, "datetime"]);
+      else if (type === "string") output.push([name, value]);
       else if (type === "int" || type === "short") {
         const number: [number] = [0];
         Converter.convertNumber(number, value);

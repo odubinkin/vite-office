@@ -12,13 +12,15 @@
     "upstreamSymbols": [
       "XMLDocumentSettingsContext::createFastChildContext",
       "XMLDocumentSettingsContext::endFastElement",
-      "XMLConfigItemContext::endFastElement"
+      "XMLConfigItemContext::endFastElement",
+      "XMLDocumentSettingsContext"
     ],
     "preservedResponsibilities": [
       "Resolves the original namespace-qualified configuration and view groups. The indexed Views property retains typed string entries in order, independently of boolean configuration properties.",
       "Reads typed boolean view properties and the original named maps of scalar property sequences.",
       "Reads typed signed integer view properties, preserving the converter’s zero output when conversion fails.",
-      "J0Z0KF worksheet pane checkpoint. The view sequences retain the original config short's signed narrowing and type independently of the existing integer scalar."
+      "J0Z0KF worksheet pane checkpoint. The view sequences retain the original config short's signed narrowing and type independently of the existing integer scalar.",
+      "Reads native named property sets and datetime scalars in the original ODF view settings group."
     ],
     "omittedResponsibilities": [
       "Document-specific settings and additional property types remain outside the represented groups."
@@ -40,6 +42,10 @@
         {
           "path": "apps/office/src/xmloff/source/core/DocumentSettingsContext.test.ts",
           "marker": "ShortValue"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-show-changes.test.tsx",
+          "marker": "keeps the original author, date, comment and selected range filters through ODS and worker transfer"
         }
       ],
       "upstream": [
@@ -54,6 +60,10 @@
         {
           "path": "vendor/libreoffice-reference/xmloff/source/core/DocumentSettingsContext.cxx",
           "marker": "XMLConfigItemContext::endFastElement"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/core/DocumentSettingsContext.cxx",
+          "marker": "XMLDocumentSettingsContext"
         }
       ]
     }

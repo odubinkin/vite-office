@@ -109,7 +109,8 @@
       "Limits note range enumeration to allocated columns.",
       "Removes the conditional format ranges in the native sheet paths when clearing cell attributes.",
       "Restores the sheet-local database identity or its absence while replacing the source native owned descriptor.",
-      "Retains lazy worksheet outline ownership without eager allocation."
+      "Retains lazy worksheet outline ownership without eager allocation.",
+      "Retains the constructor-owned native row flags while the change view module resolves worksheet geometry."
     ],
     "omittedResponsibilities": [
       "Task76 document/table paste orchestration,source general sparse-sheet copy,UndoToDocument/paste history and EnterBlock/UI are pending. Rich text,notes,sparklines,drawings,3D/matrix,nondefault paste and complete formatter/layout services remain outside this admitted slice."
@@ -315,6 +316,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
           "marker": "deletes a hidden scenario from Navigator and restores its cells and references on Undo"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-show-changes.test.tsx",
+          "marker": "paints mirrored structural edges and exposes move origins only under the original reviewed status"
         }
       ],
       "upstream": [
@@ -505,6 +510,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/table2.cxx",
           "marker": "ScTable::CopyToTable"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table1.cxx",
+          "marker": "ScTable::ScTable"
         }
       ]
     },

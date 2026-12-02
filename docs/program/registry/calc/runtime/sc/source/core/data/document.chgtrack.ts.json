@@ -1,0 +1,35 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/core/data/document.chgtrack.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "change-view",
+    "capabilityIds": [
+      "CAP-b1e59d6e-84e7-411a-87e8-510506f580d6"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/core/data/document.chgtrack.ts",
+        "apps/office/src/sc/browser/presentation/calc-show-changes.test.tsx"
+      ],
+      "justification": "Owns the document track and the original copy-on-assignment view criteria.",
+      "knownViolations": [],
+      "localSymbols": [
+        "GetChangeTrack",
+        "SetChangeViewSettings"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/core/data/documen2.cxx",
+      "upstreamSymbols": [
+        "ScDocument::SetChangeViewSettings"
+      ]
+    }
+  }
+}

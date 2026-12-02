@@ -1,0 +1,32 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/browser/presentation/ScChangeTrackMarks.tsx",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "change-view",
+    "capabilityIds": [
+      "CAP-b1e59d6e-84e7-411a-87e8-510506f580d6"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/browser/presentation/ScChangeTrackMarks.tsx",
+        "apps/office/src/sc/browser/presentation/calc-show-changes.test.tsx"
+      ],
+      "justification": "Clips represented original tracked change marks and move origins while mirroring each worksheet pane.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScChangeTrackMarks"
+      ],
+      "sourceResponsibility": "browser-owned",
+      "upstreamFile": null,
+      "upstreamSymbols": []
+    }
+  }
+}

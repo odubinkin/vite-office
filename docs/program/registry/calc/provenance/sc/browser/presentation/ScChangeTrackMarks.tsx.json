@@ -1,0 +1,29 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/presentation/ScChangeTrackMarks.tsx",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScChangeTrackMarks.tsx",
+          "marker": "ScChangeTrackMarks"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-show-changes.test.tsx",
+          "marker": "paints mirrored structural edges and exposes move origins only under the original reviewed status"
+        }
+      ]
+    },
+    "status": "local-only",
+    "rationale": "Clips represented original tracked change marks and move origins while mirroring each worksheet pane.",
+    "responsibilities": [
+      "Clips represented original tracked change marks and move origins while mirroring each worksheet pane."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Clips represented original tracked change marks and move origins while mirroring each worksheet pane."
+    }
+  }
+}

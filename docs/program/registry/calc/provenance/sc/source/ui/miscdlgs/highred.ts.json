@@ -1,0 +1,45 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/miscdlgs/highred.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/miscdlgs/highred.ts",
+          "marker": "ScHighlightChgDlg"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-show-changes.test.tsx",
+          "marker": "keeps the original author, date, comment and selected range filters through ODS and worker transfer"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/miscdlgs/highred.cxx",
+          "marker": "ScHighlightChgDlg::Init"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/miscdlgs/highred.cxx",
+          "marker": "ScHighlightChgDlg, OKBtnHdl"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sc/source/ui/miscdlgs/highred.cxx",
+    "upstreamSymbols": [
+      "ScHighlightChgDlg::Init",
+      "ScHighlightChgDlg, OKBtnHdl"
+    ],
+    "localSymbols": [
+      "ScHighlightChgDlg"
+    ],
+    "preservedResponsibilities": [
+      "Initializes the source reference dialog from the real change track and updates accepted viewing criteria."
+    ],
+    "omittedResponsibilities": [
+      "This source partition covers tracked change display within the existing browser document model."
+    ]
+  }
+}

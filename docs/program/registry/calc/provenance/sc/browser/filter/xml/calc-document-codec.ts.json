@@ -104,6 +104,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-detective-refresh.test.tsx",
           "marker": "preserves operation order through Worker and ODS, including an empty recorded cell"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-show-changes.test.tsx",
+          "marker": "keeps the original author, date, comment and selected range filters through ODS and worker transfer"
         }
       ]
     },
@@ -134,7 +138,8 @@
       "The Worker keeps the original storage grammar while serializing the existing formula-token projection as OpenFormula.",
       "Restores validated Detective anchors on the correct transferred sheet drawing page.",
       "Restores validated native arrow pairs on their owning sheets.",
-      "Restores the workbook command list from validated Worker data."
+      "Restores the workbook command list from validated Worker data.",
+      "Restores the original document view state after the worksheet and tracked actions have been decoded."
     ],
     "stackDivergence": {
       "kind": "local-infrastructure",

@@ -4,7 +4,7 @@ title: "Connect Calc tracked-change highlighting and filters"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 5
+revision: 6
 origin:
   system: "manual"
 depends_on:
@@ -37,7 +37,7 @@ events:
     to: "DOING"
     note: "Start: connect the original imported tracked-change display and filters."
 doc_version: 3
-doc_updated_at: "2026-12-02T10:12:10.148Z"
+doc_updated_at: "2026-12-02T10:28:52.479Z"
 doc_updated_by: "CODER"
 description: "Expose imported tracked changes in the native Show Changes dialog and worksheet. Add document-owned change-view settings, source filter semantics, and mirrored overlays for represented actions and move ranges."
 sections:
@@ -56,7 +56,37 @@ sections:
   Rollback Plan: |-
     - Revert task-related commit(s).
     - Re-run required checks to confirm rollback safety.
-  Findings: ""
+  Findings: |-
+    - Command: `cd apps/office && ../../node_modules/.bin/vitest run -c ../../output/calc-next/vitest.GE34WV.config.ts --project calc --maxWorkers 1 --testTimeout 120000 --reporter verbose src/sc/browser/presentation/{calc-show-changes,calc-sheet-direction,calc-advanced-filter,calc-label-ranges,calc-sheet-popup}.test.tsx src/sc/source/filter/xml/{ods-tracked-cell-content,ods-what-if}.test.ts src/xmloff/source/core/DocumentSettingsContext.test.ts`
+      Result: pass.
+      Evidence: 25 checks passed in 7 Calc files with one worker.
+      Scope: Loaded source changes, date, author, comment and range semantics, reviewed forms, mirrored markers, scoped worksheet UI and ODS.
+    - Command: `npm run typecheck --workspace @vite-office/office`
+      Result: pass.
+      Evidence: Office TypeScript completed cleanly.
+      Scope: Office workspace.
+    - Command: `git diff --check && xargs node_modules/.bin/prettier --check < output/calc-next/XTXE47-paths.txt && xargs node_modules/.bin/eslint < output/calc-next/XTXE47-source-paths.txt && node output/calc-next/XTXE47-jsdoc.mjs`
+      Result: pass.
+      Evidence: Diff, Prettier, ESLint and scoped JSDoc passed for 20 source files.
+      Scope: Changed source, test and registry paths.
+    - Command: `node .agentplane/policy/check-routing.mjs && npm run check:dependencies && npm run check:file-size`
+      Result: pass.
+      Evidence: Routing, dependencies and file size passed.
+      Scope: Repository enforcement and source module boundaries.
+    - Command: `node_modules/.bin/tsx output/calc-next/XTXE47-provenance.ts && node_modules/.bin/tsx output/calc-next/XTXE47-semantics.ts && npm run inventory:parity:calc`
+      Result: pass.
+      Evidence: Pinned provenance passed for 19 modules and the Calc inventory reported zero semantic violations.
+      Scope: Calc change view and shared ODF settings.
+    - Command: `cd apps/office && ../../node_modules/.bin/vitest run -c ../../output/calc-next/vitest.GE34WV.config.ts --project calc --maxWorkers 1 --testTimeout 120000 --reporter verbose src/sc/browser/presentation/calc-show-changes.test.tsx`
+      Result: pass.
+      Evidence: 4 focus checks passed after aligning the date defaults and Since Saving normalization with the native shared filter.
+      Scope: Final Show Changes implementation and the pinned ODS fixture.
+    - Command: `cd apps/office && ../../node_modules/.bin/vitest run -c vitest.shared.config.ts --maxWorkers 1 --testTimeout 120000 --reporter verbose src/xmloff/source/core/DocumentSettingsContext.test.ts`
+      Result: pass.
+      Evidence: 3 shared configuration and view contexts tests passed.
+      Scope: Existing shared settings types and previously supported view shapes.
+
+    The pinned change-tracking.ods contains the TrackedChangesViewSettings item set in settings.xml. Display changes preserve native file and worker view properties while leaving the document content generation alone, as the pinned dialog does. The source also normalizes the Equal day to an encoded endpoint of 23,595,999 nanoseconds and restores only the first of multiple saved references in the dialog. CALC-938 and CALC-939 preserve those observations. Recording or applying revisions is separate from viewing imported history. Other native drawings, configurable track colors, and the full review descriptions and tooltips are outside the represented view path.
 id_source: "generated"
 ---
 ## Summary
@@ -89,3 +119,34 @@ Run scoped one-worker Calc tests for loaded ODS change history, source visibilit
 - Re-run required checks to confirm rollback safety.
 
 ## Findings
+
+- Command: `cd apps/office && ../../node_modules/.bin/vitest run -c ../../output/calc-next/vitest.GE34WV.config.ts --project calc --maxWorkers 1 --testTimeout 120000 --reporter verbose src/sc/browser/presentation/{calc-show-changes,calc-sheet-direction,calc-advanced-filter,calc-label-ranges,calc-sheet-popup}.test.tsx src/sc/source/filter/xml/{ods-tracked-cell-content,ods-what-if}.test.ts src/xmloff/source/core/DocumentSettingsContext.test.ts`
+  Result: pass.
+  Evidence: 25 checks passed in 7 Calc files with one worker.
+  Scope: Loaded source changes, date, author, comment and range semantics, reviewed forms, mirrored markers, scoped worksheet UI and ODS.
+- Command: `npm run typecheck --workspace @vite-office/office`
+  Result: pass.
+  Evidence: Office TypeScript completed cleanly.
+  Scope: Office workspace.
+- Command: `git diff --check && xargs node_modules/.bin/prettier --check < output/calc-next/XTXE47-paths.txt && xargs node_modules/.bin/eslint < output/calc-next/XTXE47-source-paths.txt && node output/calc-next/XTXE47-jsdoc.mjs`
+  Result: pass.
+  Evidence: Diff, Prettier, ESLint and scoped JSDoc passed for 20 source files.
+  Scope: Changed source, test and registry paths.
+- Command: `node .agentplane/policy/check-routing.mjs && npm run check:dependencies && npm run check:file-size`
+  Result: pass.
+  Evidence: Routing, dependencies and file size passed.
+  Scope: Repository enforcement and source module boundaries.
+- Command: `node_modules/.bin/tsx output/calc-next/XTXE47-provenance.ts && node_modules/.bin/tsx output/calc-next/XTXE47-semantics.ts && npm run inventory:parity:calc`
+  Result: pass.
+  Evidence: Pinned provenance passed for 19 modules and the Calc inventory reported zero semantic violations.
+  Scope: Calc change view and shared ODF settings.
+- Command: `cd apps/office && ../../node_modules/.bin/vitest run -c ../../output/calc-next/vitest.GE34WV.config.ts --project calc --maxWorkers 1 --testTimeout 120000 --reporter verbose src/sc/browser/presentation/calc-show-changes.test.tsx`
+  Result: pass.
+  Evidence: 4 focus checks passed after aligning the date defaults and Since Saving normalization with the native shared filter.
+  Scope: Final Show Changes implementation and the pinned ODS fixture.
+- Command: `cd apps/office && ../../node_modules/.bin/vitest run -c vitest.shared.config.ts --maxWorkers 1 --testTimeout 120000 --reporter verbose src/xmloff/source/core/DocumentSettingsContext.test.ts`
+  Result: pass.
+  Evidence: 3 shared configuration and view contexts tests passed.
+  Scope: Existing shared settings types and previously supported view shapes.
+
+The pinned change-tracking.ods contains the TrackedChangesViewSettings item set in settings.xml. Display changes preserve native file and worker view properties while leaving the document content generation alone, as the pinned dialog does. The source also normalizes the Equal day to an encoded endpoint of 23,595,999 nanoseconds and restores only the first of multiple saved references in the dialog. CALC-938 and CALC-939 preserve those observations. Recording or applying revisions is separate from viewing imported history. Other native drawings, configurable track colors, and the full review descriptions and tooltips are outside the represented view path.

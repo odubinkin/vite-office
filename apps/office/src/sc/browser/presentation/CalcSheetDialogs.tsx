@@ -1,4 +1,5 @@
 /** @fileoverview Browser hosts for sheet-workflow modal requests. */
+import { ScHighlightChgDlg } from "./miscdlgs/ScHighlightChgDlg";
 import { ScValidationDlg } from "./dbgui/ScValidationDlg";
 import { ScAttrDlg } from "./attrdlg/ScAttrDlg";
 import { ScImportAsciiDlg } from "./ScImportAsciiDlg";
@@ -67,6 +68,7 @@ interface CalcSheetDialogsProps {
   readonly printDialog: ReturnType<CalcSheetWorkflows["printDialogs"]["GetSnapshot"]>;
   readonly pasteText: ReturnType<CalcSheetWorkflows["clipboard"]["dialogs"]["GetSnapshot"]>;
   readonly optionsDialog: ReturnType<CalcSheetWorkflows["options"]["dialogs"]["GetSnapshot"]>;
+  readonly changeDialog: ReturnType<CalcSheetWorkflows["showChanges"]["dialogs"]["GetSnapshot"]>;
   readonly referenceInput: Ref<ScPrintReferenceInput>;
   readonly onReference: (owner: object, range: ScRange | undefined) => void;
   readonly sheetDialog: ReturnType<CalcSheetWorkflows["dialogs"]["GetSnapshot"]>;
@@ -96,6 +98,7 @@ export function CalcSheetDialogs({
   optionsDialog,
   pasteText,
   printDialog,
+  changeDialog,
   referenceInput,
   onReference,
 }: CalcSheetDialogsProps): React.JSX.Element {
@@ -107,6 +110,27 @@ export function CalcSheetDialogs({
         referenceInput={referenceInput}
         onReference={onReference}
       />
+      {changeDialog && (
+        <ScHighlightChgDlg
+          key={changeDialog.id}
+          model={changeDialog.request}
+          referenceInput={referenceInput}
+          onReference={
+            /** Updates the native reference selection. @param range - Chosen range. @returns Nothing. */ (
+              range,
+            ) => onReference(changeDialog, range)
+          }
+          onCancel={
+            /** Dismisses the native child window. @returns Nothing. */ () =>
+              sheetWorkflows.showChanges.Close()
+          }
+          onAccept={
+            /** Applies the retained display criteria. @param result - Accepted settings. @returns Nothing. */ (
+              result,
+            ) => sheetWorkflows.showChanges.dialogs.Complete(changeDialog.id, result)
+          }
+        />
+      )}
       {validity && (
         <ScValidationDlg
           key={validity.id}

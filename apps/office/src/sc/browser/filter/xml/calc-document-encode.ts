@@ -1,5 +1,6 @@
 /** @fileoverview Captures Calc workbook state for transfer to the ODF worker. */
 import { EncodeDetectiveOperations } from "./calc-detective-codec";
+import { WriteChangeViewSettings } from "../../../source/filter/xml/XMLChangeViewSettings";
 import { encodeCalcChangeTrack } from "./calc-change-track-codec";
 import { ScAreaLink } from "../../../source/ui/docshell/arealink";
 import { encodeCalcAreaLink, type CalcAreaLinkRecord } from "./calc-area-link-codec";
@@ -467,6 +468,7 @@ export function* encodeSteps(document: ScDocument): Generator<void, CalcDocument
   const documentMetaXml = document.documentProperties.GetTransferXml();
   const docProtection = document.GetDocProtection();
   const changeTrack = encodeCalcChangeTrack(document, textStyles);
+  const changeViewSettings = WriteChangeViewSettings(document);
   const consolidation = document.GetConsolidateDlgData();
   const embeddedFonts = document.GetEmbeddedFonts();
   const fontEmbedding = [
@@ -501,6 +503,7 @@ export function* encodeSteps(document: ScDocument): Generator<void, CalcDocument
       ? { docProtection: encodeProtection(docProtection, ScDocProtectionOption.NONE) }
       : {}),
     ...(changeTrack ? { changeTrack } : {}),
+    ...(changeViewSettings ? { changeViewSettings } : {}),
     ...(detective ? { detective } : {}),
     ...(FormulaGrammar.isPODF(document.GetStorageGrammar())
       ? { storageGrammar: FormulaGrammar.Grammar.GRAM_PODF }

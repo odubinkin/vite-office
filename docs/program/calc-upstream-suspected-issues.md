@@ -9000,3 +9000,21 @@ sheets. Calc preserves both paths.
 [Native direction slot](../../vendor/libreoffice-reference/sc/sdi/scalc.sdi)
 [Native toggle execution](../../vendor/libreoffice-reference/sc/source/ui/view/tabvwshf.cxx)
 [Native sheet layout operation](../../vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx)
+
+## CALC-938: The equal-day change filter ends just after midnight
+
+The Equal and Not Equal date modes set the end time with the encoded value
+23595999. The current native time format reads that value as 23,595,999
+nanoseconds rather than the end of the day. The Equal mode therefore accepts
+only the first 23.595999 milliseconds of the selected day. Calc preserves
+that boundary.
+[Native date filter normalization](../../vendor/libreoffice-reference/sc/source/core/tool/chgviset.cxx)
+[Native encoded time accessors](../../vendor/libreoffice-reference/include/tools/time.hxx)
+
+## CALC-939: The Show Changes dialog displays only the first saved range
+
+The format persists a range list and filtering tests each stored range.
+The modeless dialog initializes its range edit from the list's first entry.
+Accepting the untouched dialog therefore replaces a multi-range filter with
+the first range. Calc preserves this round trip.
+[Native Show Changes dialog initialization and acceptance](../../vendor/libreoffice-reference/sc/source/ui/miscdlgs/highred.cxx)

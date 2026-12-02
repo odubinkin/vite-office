@@ -1,0 +1,33 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/workflows/calc-show-changes-workflow.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-show-changes-workflow.ts",
+          "marker": "CalcShowChangesWorkflow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-show-changes-workflow.ts",
+          "marker": "createCalcShowChangesSlot"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-show-changes.test.tsx",
+          "marker": "opens imported change display and reflects the native enabled default and latest content marker"
+        }
+      ]
+    },
+    "status": "local-only",
+    "rationale": "Routes the source Show Changes slot and accepted native settings through the existing sheet reference owner.",
+    "responsibilities": [
+      "Routes the source Show Changes slot and accepted native settings through the existing sheet reference owner."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Routes the source Show Changes slot and accepted native settings through the existing sheet reference owner."
+    }
+  }
+}
