@@ -1,4 +1,4 @@
-/** @fileoverview Writer model-text FindTextImpl and inline fly/soft-hyphen cleanup from native findtxt.cxx; layout-merged text and fields/notes remain unported. */
+/** @fileoverview Writer FindTextImpl over model text and hidden-redline paragraph extents. */
 import { isAnnotationTextField, type SwTextField } from "../../../inc/txtfld";
 import type { SwFormatField } from "../../../inc/fmtfld";
 import { fnMoveBackward, fnMoveForward, SwPaM } from "./pam";
@@ -18,6 +18,9 @@ import {
   RES_TXTATR_TOXMARK,
 } from "../../../inc/hintids";
 import { REG_NOT_BEGINOFLINE } from "../../../../offapi/com/sun/star/util/SearchFlags";
+import type { SwRootFrame } from "../layout/newfrm";
+import { CheckParaRedlineMerge, type MergedPara } from "../text/redlnitr";
+import type { TextNodeAttribute } from "../txtnode/ndhints";
 import { SwTextNode } from "../txtnode/ndtxt";
 import type { SearchOptions2 } from "../../../../i18nutil/inc/searchopt";
 import { TextSearch, type RegexMatcherFactory } from "../../../../unotools/inc/textsearch";
@@ -36,20 +39,36 @@ export interface SwNoteSearch {
   SearchReplace(field: SwFormatField, options: SearchOptions2, backward: boolean): boolean;
 }
 
-/** Native model-text lcl_CleanStr, retaining removal offsets in cleaned coordinates. @param node - Model text. @param start - Lower range bound. @param end - Upper range bound. @param removeSoftHyphens - Source DoSearch policy. @param removeCommentAnchors - Whether the marker is part of the search. @returns Clean text, adjusted end and removal offsets. */
+/** Yields model hints that survive in the searched paragraph. @param node - Original first paragraph. @param merged - Optional visible extents. @returns Text hints in search coordinate order. */
+function* searchHints(
+  node: SwTextNode,
+  merged?: MergedPara,
+): IterableIterator<readonly [TextNodeAttribute, number]> {
+  let viewOffset = 0;
+  for (const extent of merged?.extents ?? [{ node, start: 0, end: node.Len() }]) {
+    const hints = extent.node.GetpSwpHints();
+    for (let index = 0; hints && index < hints.Count(); index++) {
+      const hint = hints.Get(index);
+      const offset = hint.GetStart();
+      if (offset >= extent.end) break;
+      if (offset >= extent.start) yield [hint, viewOffset + offset - extent.start];
+    }
+    viewOffset += extent.end - extent.start;
+  }
+}
+
+/** Native model-text lcl_CleanStr, retaining removal offsets in cleaned coordinates. @param node - Model text. @param start - Lower range bound. @param end - Upper range bound. @param removeSoftHyphens - Source DoSearch policy. @param removeCommentAnchors - Whether the marker is part of the search. @param merged - Optional layout paragraph. @returns Clean text, adjusted end and removal offsets. */
 function lcl_CleanStr(
   node: SwTextNode,
   start: number,
   end: number,
   removeSoftHyphens: boolean,
   removeCommentAnchors: boolean,
+  merged?: MergedPara,
 ): { text: OUString; end: number; removed: readonly number[] } {
-  const hints = node.GetpSwpHints(),
-    emptyAnchors = new Set<number>(),
+  const emptyAnchors = new Set<number>(),
     commentAnchors = new Set<number>();
-  for (let i = 0; hints !== undefined && i < hints.Count(); i++) {
-    const hint = hints.Get(i);
-    const offset = hint.GetStart();
+  for (const [hint, offset] of searchHints(node, merged)) {
     if (offset >= end) break;
     if (offset < start || !hint.HasDummyChar()) continue;
     if (hint.Which() === RES_TXTATR_FLYCNT || hint.Which() === RES_TXTATR_TOXMARK)
@@ -58,7 +77,7 @@ function lcl_CleanStr(
       if (removeCommentAnchors) commentAnchors.add(offset);
     } else throw new Error("Writer field/dummy-character search is not implemented.");
   }
-  const original = node.GetText(),
+  const original = merged?.text ?? node.GetText(),
     units: number[] = [],
     removed: number[] = [],
     replaced: number[] = [];
@@ -94,7 +113,7 @@ function lcl_CleanStr(
     removed,
   };
 }
-/** Searches a prepared paragraph in the native direction and chooses its locale per script run. @param node - Language-bearing text node. @param options - Native search options. @param engine - Shared wrapper. @param text - Cleaned text. @param start - Directional start and match output. @param end - Directional end and match output. @param backward - Direction. @returns Whether a nonempty match was found. */
+/** Searches a prepared paragraph in the native direction and chooses its locale per script run. @param node - Language-bearing text node. @param options - Native search options. @param engine - Shared wrapper. @param text - Cleaned text. @param start - Directional start and match output. @param end - Directional end and match output. @param backward - Direction. @param merged - Optional layout paragraph. @returns Whether a nonempty match was found. */
 function searchText(
   node: SwTextNode,
   options: SearchOptions2,
@@ -103,6 +122,7 @@ function searchText(
   start: [number],
   end: [number],
   backward: boolean,
+  merged?: MergedPara,
 ): boolean {
   /** Searches one prepared span. @returns Whether the native wrapper provided a nonempty match. */
   function find(): boolean {
@@ -125,7 +145,9 @@ function searchText(
     end[0] = scripts.GetScriptChgPos();
     const runEnd = end[0];
     if (script === scripts.GetCurrScript()) {
-      engine.SetLocale(options, g_pBreakIt.GetLocale(node.GetLang(backward ? runEnd : start[0])));
+      const index = backward ? runEnd : start[0];
+      const [owner, offset] = merged?.MapViewToModel(index) ?? [node, index];
+      engine.SetLocale(options, g_pBreakIt.GetLocale(owner.GetLang(offset)));
       if (find()) return true;
     }
     scripts.Next();
@@ -134,7 +156,7 @@ function searchText(
   return false;
 }
 
-/** Native DoSearch model-text branch recovers point/mark using its directional removal predicates. @param target - Result PaM. @param node - Current node. @param options - Original options. @param engine - Shared wrapper. @param low - Lower content bound. @param high - Upper content bound. @param backward - Search direction. @param pattern - Decoded regex pattern when applicable. @param textLength - Source paragraph or annotation span length. @returns Whether a nonempty match was selected. */
+/** Native DoSearch model-text branch recovers point/mark using its directional removal predicates. @param target - Result PaM. @param node - Current node. @param options - Original options. @param engine - Shared wrapper. @param low - Lower content bound. @param high - Upper content bound. @param backward - Search direction. @param pattern - Decoded regex pattern when applicable. @param textLength - Source paragraph or annotation span length. @param merged - Optional layout paragraph. @returns Whether a nonempty match was selected. */
 function DoSearch(
   target: SwPaM,
   node: SwTextNode,
@@ -145,6 +167,7 @@ function DoSearch(
   backward: boolean,
   pattern: string | undefined,
   textLength = node.Len(),
+  merged?: MergedPara,
 ): boolean {
   if (high !== textLength && pattern?.endsWith("$")) {
     let alternative = pattern.indexOf("|");
@@ -164,11 +187,15 @@ function DoSearch(
     high,
     !keepSoftHyphens,
     !key.includes(CH_TXTATR_INWORD.charCodeAt(0)),
+    merged,
   );
   const start: [number] = [backward ? clean.end : low],
     end: [number] = [backward ? low : clean.end];
   try {
-    if (low >= clean.end || !searchText(node, options, engine, clean.text, start, end, backward))
+    if (
+      low >= clean.end ||
+      !searchText(node, options, engine, clean.text, start, end, backward, merged)
+    )
       return false;
   } finally {
     clean.text.dispose();
@@ -191,14 +218,17 @@ function DoSearch(
         index,
       ) => index < endLimit,
     ).length;
-  target.GetPoint().Assign(node, backward ? high : low);
+  const mark = backward ? restoredEnd : restoredStart;
+  const point = backward ? restoredStart : restoredEnd;
+  const [markNode, markOffset] = merged?.MapViewToModel(mark) ?? [node, mark];
+  const [pointNode, pointOffset] = merged?.MapViewToModel(point) ?? [node, point];
+  target.GetPoint().Assign(markNode, markOffset);
   target.SetMark();
-  target.GetMark().SetContent(backward ? restoredEnd : restoredStart);
-  target.GetPoint().SetContent(backward ? restoredStart : restoredEnd);
+  target.GetPoint().Assign(pointNode, pointOffset);
   if (backward) target.Exchange();
   return true;
 }
-/** Selects a native paragraph break as a range between consecutive text nodes. @param target - Result cursor. @param node - Current text node. @param backward - Search direction. @param empty - Whether the paragraph before the break must be empty. @param region - Registered search bounds. @param acceptsNode - Represented layout admission. @returns Whether the break was selected. */
+/** Selects a native paragraph break as a range between consecutive text nodes. @param target - Result cursor. @param node - Current text node. @param backward - Search direction. @param empty - Whether the paragraph before the break must be empty. @param region - Registered search bounds. @param acceptsNode - Represented layout admission. @param layout - Layout for a preceding merged paragraph. @returns Whether the break was selected. */
 function FindParagraphBreak(
   target: SwPaM,
   node: SwTextNode,
@@ -206,8 +236,8 @@ function FindParagraphBreak(
   empty: boolean,
   region: SwPaM,
   acceptsNode?: SwSearchNodeFilter,
+  layout?: SwRootFrame,
 ): boolean {
-  if (empty && !backward && node.Len() !== 0) return false;
   const edge = new SwPaM(region.GetPoint());
   try {
     edge.GetPoint().Assign(node, backward ? 0 : node.Len());
@@ -218,7 +248,11 @@ function FindParagraphBreak(
     if (
       !(nextNode instanceof SwTextNode) ||
       Math.abs(next.GetNodeIndex() - node.GetIndex()) !== 1 ||
-      (empty && backward && next.GetContentIndex() !== 0) ||
+      (empty &&
+        backward &&
+        (layout?.IsHideRedlines()
+          ? (CheckParaRedlineMerge(nextNode)?.text.length ?? next.GetContentIndex())
+          : next.GetContentIndex()) !== 0) ||
       next.compare(region.Start()) < 0 ||
       next.compare(region.End()) > 0 ||
       acceptsNode?.(nextNode) === false
@@ -233,7 +267,7 @@ function FindParagraphBreak(
   }
 }
 
-/** Searches annotation-separated model spans and the associated editor windows in document order. @param target - Result range. @param node - Model paragraph. @param options - Search options. @param engine - Model text matcher. @param low - Lower bound. @param high - Upper bound. @param backward - Direction. @param pattern - Decoded regex. @param notes - Active comment manager. @returns Whether model or annotation text matched. */
+/** Searches annotation-separated model spans and the associated editor windows in document order. @param target - Result range. @param node - Model paragraph. @param options - Search options. @param engine - Model text matcher. @param low - Lower bound. @param high - Upper bound. @param backward - Direction. @param pattern - Decoded regex. @param notes - Active comment manager. @param merged - Optional layout paragraph. @returns Whether model or annotation text matched. */
 function FindTextWithNotes(
   target: SwPaM,
   node: SwTextNode,
@@ -244,42 +278,53 @@ function FindTextWithNotes(
   backward: boolean,
   pattern: string | undefined,
   notes: SwNoteSearch,
+  merged?: MergedPara,
 ): boolean {
-  const anchors: SwTextField[] = [];
-  const hints = node.GetpSwpHints();
-  for (let index = 0; hints && index < hints.Count(); index++) {
-    const hint = hints.Get(index);
-    const position = hint.GetStart();
+  const anchors: { field: SwTextField; position: number }[] = [];
+  for (const [hint, position] of searchHints(node, merged)) {
     if (position > high) break;
-    if (position >= low && isAnnotationTextField(hint)) anchors.push(hint);
+    if (position >= low && isAnnotationTextField(hint)) anchors.push({ field: hint, position });
   }
   const active = notes.GetActiveField()?.GetTextField();
-  if (active?.GetTextNode() === node) {
+  const activeNode = active?.GetTextNode();
+  if (
+    active &&
+    activeNode &&
+    (activeNode === node ||
+      (merged &&
+        merged.first.GetIndex() <= activeNode.GetIndex() &&
+        activeNode.GetIndex() <= merged.last.GetIndex()))
+  ) {
     if (notes.FinishSearchReplace(options, backward)) {
-      target.GetPoint().Assign(node, active.GetStart());
+      target.GetPoint().Assign(activeNode, active.GetStart());
       target.SetMark();
       return true;
     }
-    const index = anchors.indexOf(active);
+    const index = anchors.findIndex(
+      /** Locates the existing annotation among visible anchors. @param anchor - Candidate. @returns Whether this is the active comment. */ (
+        anchor,
+      ) => anchor.field === active,
+    );
     if (index >= 0) {
-      if (backward) high = active.GetStart();
-      else low = active.GetStart() + 1;
+      const position = anchors[index]?.position ?? 0;
+      if (backward) high = position;
+      else low = position + 1;
       anchors.splice(index, 1);
     }
   }
 
   if (backward) anchors.reverse();
-  for (const anchor of anchors) {
-    const position = anchor.GetStart();
+  for (const { field, position } of anchors) {
     const start = backward ? position + 1 : low;
     const end = backward ? high : position;
     if (
       start < end &&
-      DoSearch(target, node, options, engine, start, end, backward, pattern, end - start)
+      DoSearch(target, node, options, engine, start, end, backward, pattern, end - start, merged)
     )
       return true;
-    if (notes.SearchReplace(anchor.GetAttr(), options, backward)) {
-      target.GetPoint().Assign(node, position);
+    const owner = field.GetTextNode();
+    if (owner && notes.SearchReplace(field.GetAttr(), options, backward)) {
+      target.GetPoint().Assign(owner, field.GetStart());
       target.SetMark();
       return true;
     }
@@ -297,12 +342,13 @@ function FindTextWithNotes(
       high,
       backward,
       pattern,
-      anchors.length === 0 ? node.Len() : high - low,
+      anchors.length === 0 ? (merged?.text.length ?? node.Len()) : high - low,
+      merged,
     )
   );
 }
 
-/** Native represented model-text traversal through actual SwNodes, including table content. No projection IDs or concatenated document string are used. @param searchPam - Result cursor; the region owns traversal bounds. @param options - Native search options. @param engine - Prepared shared engine. @param backward - Direction. @param region - Registered model bounds. @param acceptsNode - Represented layout admission. @param notes - Annotation search owner. @returns Whether one match was found; failure preserves the caller cursor. */
+/** Native represented model-text traversal through actual SwNodes, including table content. No projection IDs or concatenated document string are used. @param searchPam - Result cursor; the region owns traversal bounds. @param options - Native search options. @param engine - Prepared shared engine. @param backward - Direction. @param region - Registered model bounds. @param acceptsNode - Represented layout admission. @param notes - Annotation search owner. @param layout - Layout owning hidden-redline visibility. @returns Whether one match was found; failure preserves the caller cursor. */
 export function FindTextImpl(
   searchPam: SwPaM,
   options: SearchOptions2,
@@ -311,6 +357,7 @@ export function FindTextImpl(
   region: SwPaM,
   acceptsNode?: SwSearchNodeFilter,
   notes?: SwNoteSearch,
+  layout?: SwRootFrame,
 ): boolean {
   if (options.searchString.getLength() === 0) return false;
   const first = region.Start(),
@@ -331,18 +378,64 @@ export function FindTextImpl(
   ) {
     const node = nodes.at(index);
     if (!(node instanceof SwTextNode) || acceptsNode?.(node) === false) continue;
-    const low = node === first.GetNode() ? first.GetContentIndex() : 0;
-    const high = node === last.GetNode() ? last.GetContentIndex() : node.Len();
+    const merged = layout?.IsHideRedlines() ? CheckParaRedlineMerge(node) : undefined;
+    const firstNode = merged?.first ?? node;
+    const lastNode = merged?.last ?? node;
+    const firstIndex = firstNode.GetIndex();
+    const lastIndex = lastNode.GetIndex();
+    const textLength = merged?.text.length ?? node.Len();
+    index = backward ? firstIndex : lastIndex;
+    const low =
+      first.GetNodeIndex() >= firstIndex
+        ? (merged?.MapModelToView(first.GetNode(), first.GetContentIndex()) ??
+          first.GetContentIndex())
+        : 0;
+    const high =
+      last.GetNodeIndex() <= lastIndex
+        ? (merged?.MapModelToView(last.GetNode(), last.GetContentIndex()) ?? last.GetContentIndex())
+        : textLength;
     if (
       notes
-        ? FindTextWithNotes(searchPam, node, options, engine, low, high, backward, pattern, notes)
-        : low < high && DoSearch(searchPam, node, options, engine, low, high, backward, pattern)
+        ? FindTextWithNotes(
+            searchPam,
+            firstNode,
+            options,
+            engine,
+            low,
+            high,
+            backward,
+            pattern,
+            notes,
+            merged,
+          )
+        : low < high &&
+          DoSearch(
+            searchPam,
+            firstNode,
+            options,
+            engine,
+            low,
+            high,
+            backward,
+            pattern,
+            textLength,
+            merged,
+          )
     )
       return true;
     if (
       paragraphBreak &&
-      (!pattern?.endsWith("$") || high === node.Len()) &&
-      FindParagraphBreak(searchPam, node, backward, emptyParagraph, region, acceptsNode)
+      (!pattern?.endsWith("$") || high === textLength) &&
+      (!emptyParagraph || backward || textLength === 0) &&
+      FindParagraphBreak(
+        searchPam,
+        backward ? firstNode : lastNode,
+        backward,
+        emptyParagraph,
+        region,
+        acceptsNode,
+        layout,
+      )
     )
       return true;
   }
@@ -434,13 +527,14 @@ export function ResolveSearchReplacement(
 /** Native SwFindParaText normal strategy over the actual shared TextSearch owner. Replacement uses the native document and history owners. */
 export class SwFindParaText implements SwFindParas {
   private readonly m_aSText: TextSearch;
-  /** Initializes actual search state, once for all visited ranges. @param m_rSearchOpt - Native options. @param m_bReplace - Native replacement mode. @param acceptsNode - Represented layout admission. @param createRegex - Platform regex compiler. @param notes - Annotation search owner. @returns Search strategy. */
+  /** Initializes actual search state, once for all visited ranges. @param m_rSearchOpt - Native options. @param m_bReplace - Native replacement mode. @param acceptsNode - Represented layout admission. @param createRegex - Platform regex compiler. @param notes - Annotation search owner. @param layout - Root for visible paragraph search. @returns Search strategy. */
   public constructor(
     private readonly m_rSearchOpt: SearchOptions2,
     private readonly m_bReplace: boolean,
     private readonly acceptsNode?: SwSearchNodeFilter,
     createRegex?: RegexMatcherFactory,
     private readonly notes?: SwNoteSearch,
+    private readonly layout?: SwRootFrame,
   ) {
     this.m_aSText = new TextSearch(m_rSearchOpt, createRegex);
   }
@@ -455,6 +549,7 @@ export class SwFindParaText implements SwFindParas {
         region,
         this.acceptsNode,
         this.notes,
+        this.layout,
       )
     )
       return FIND_NOT_FOUND;
@@ -486,7 +581,7 @@ export class SwFindParaText implements SwFindParas {
     return this.m_bReplace;
   }
 }
-/** Native Find_Text prepares the strategy and applies the selection flag before generic cursor traversal. @param cursor - Actual cursor. @param options - Search value. @param start - First boundary. @param end - Last boundary. @param cancel - Cancellation output. @param ranges - Scope flags. @param replace - Native replacement mode. @param acceptsNode - Represented layout admission. @param createRegex - Platform regex compiler. @param notes - Annotation search owner. @returns Match count. */
+/** Native Find_Text prepares the strategy and applies the selection flag before generic cursor traversal. @param cursor - Actual cursor. @param options - Search value. @param start - First boundary. @param end - Last boundary. @param cancel - Cancellation output. @param ranges - Scope flags. @param replace - Native replacement mode. @param acceptsNode - Represented layout admission. @param createRegex - Platform regex compiler. @param notes - Annotation search owner. @param layout - Root for visible paragraph search. @returns Match count. */
 export function FindText(
   cursor: SwCursor,
   options: SearchOptions2,
@@ -498,12 +593,15 @@ export function FindText(
   acceptsNode?: SwSearchNodeFilter,
   createRegex?: RegexMatcherFactory,
   notes?: SwNoteSearch,
+  layout?: SwRootFrame,
 ): number {
+  if (replace && layout?.IsHideRedlines())
+    throw new Error("Writer replacement in merged redline text requires redline-aware history.");
   if ((options.searchFlag & REG_NOT_BEGINOFLINE) !== 0) ranges |= FindRanges.InSel;
   const doc = cursor.GetPoint().GetNode().GetDoc(),
     undo = doc.GetUndoManager();
   // Prepare the actual backend before opening history, so unported engine modes do not mutate undo state.
-  const strategy = new SwFindParaText(options, replace, acceptsNode, createRegex, notes);
+  const strategy = new SwFindParaText(options, replace, acceptsNode, createRegex, notes, layout);
   return doc.RunModelTransaction(
     /** Completes native replacement history before publishing the model. @returns Match count. */ () => {
       const record = replace && undo.DoesUndo();

@@ -295,7 +295,13 @@ it("opens the Find Bar with the visible selection from the pinned tdf158277 docu
     );
     fireEvent.keyDown(window, { key: "f", ctrlKey: true });
     const toolbar = within(screen.getByRole("toolbar", { name: "Find" }));
-    expect(toolbar.getByRole("combobox", { name: "Find" })).toHaveValue("This is visible");
+    const search = toolbar.getByRole("combobox", { name: "Find" });
+    expect(search).toHaveValue("This is visible");
+    fireEvent.click(toolbar.getByRole("button", { name: "Find All" }));
+    expect(toolbar.getByRole("status")).toHaveTextContent("One match found.");
+    fireEvent.change(search, { target: { value: "not" } });
+    fireEvent.click(toolbar.getByRole("button", { name: "Find All" }));
+    expect(toolbar.getByRole("status")).toHaveTextContent("Search key not found");
   } finally {
     workbench.unmount();
     session.Close();

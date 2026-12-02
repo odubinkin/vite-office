@@ -911,7 +911,7 @@ export class SwViewSearch {
                             [false],
                             ranges,
                             replaceAll,
-                            undefined,
+                            replaceAll ? undefined : this.shell.GetLayout(),
                             acceptsResult,
                             this.createRegex,
                             this.postItMgr,

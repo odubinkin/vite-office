@@ -7005,3 +7005,14 @@ merged the two endpoint paragraphs. Writer preserves the exporter behavior.
 
 - [Original suppression of interior paragraphs](../../vendor/libreoffice-reference/sw/source/filter/ascii/ascatr.cxx#L187)
 - [Original paragraph separator emission](../../vendor/libreoffice-reference/sw/source/filter/ascii/ascatr.cxx#L373)
+
+### WRITER-821 — A match ending at a hidden deletion can select through that deletion
+
+The visible index at the join maps to the beginning of the next extent.
+This mapping applies to both match boundaries. A match whose text ends
+immediately before the hidden deletion can therefore have a model end at
+the far side of the deletion. Writer preserves the native range mapping
+for hidden-redline searches.
+
+- [Original boundary mapping to the next extent](../../vendor/libreoffice-reference/sw/source/core/text/txtfrm.cxx#L1290)
+- [Original mapping of both match boundaries](../../vendor/libreoffice-reference/sw/source/core/crsr/findtxt.cxx#L860)
