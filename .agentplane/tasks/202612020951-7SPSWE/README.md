@@ -1,10 +1,11 @@
 ---
 id: "202612020951-7SPSWE"
 title: "Connect Calc sheet direction to menus, grid and history"
-status: "DOING"
+result_summary: "Connected native grouped sheet direction, mirrored the worksheet grid, tab strip and known overlays, and validated history, browser scrolling and ODS persistence."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on:
@@ -39,11 +40,16 @@ quality_review:
     - "18 affected Vitest files, final targeted run and fixture rerun; Chromium geometry; Office types, style, routing, dependencies, file size, pinned provenance and inventory"
   findings:
     - "The full affected selection passed after the grouped fixture was isolated and rerun. The Chromium smoke confirmed both the rendered direction and fixed column behavior. ODS and adjacent scenarios passed."
-commit: null
+commit:
+  hash: "6e808b63005351773f7c00b8f1e90fa69b2516b3"
+  message: "🧩 7SPSWE code: connect Calc sheet direction and mirrored grid"
 comments:
   -
     author: "CODER"
     body: "Start: bind sheet direction, layout and selected-sheet history."
+  -
+    author: "CODER"
+    body: "Verified: 18 affected suites across the scoped run and corrected fixture rerun. Chromium confirmed right-to-left cell layout and the stationary frozen column. Static checks and pinned Calc inventory passed."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "17 affected files passed on the full scoped run and the final corrected sheet-direction suite passed all three cases. Chromium verified mirrored layout and a stationary frozen column. Office types, scope style, routing, dependencies, file size and pinned Calc registry passed."
+  -
+    type: "status"
+    at: "2026-12-02T10:08:53.081Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 18 affected suites across the scoped run and corrected fixture rerun. Chromium confirmed right-to-left cell layout and the stationary frozen column. Static checks and pinned Calc inventory passed."
 doc_version: 3
-doc_updated_at: "2026-12-02T10:07:21.764Z"
+doc_updated_at: "2026-12-02T10:08:53.082Z"
 doc_updated_by: "CODER"
 description: "Bind native SheetRightToLeft to selected sheets and their layout. Mirror the browser worksheet grid including headers, horizontal navigation and panes. Keep sheet-level layout in the existing document and ODS owners and retain original grouped undo."
 sections:
