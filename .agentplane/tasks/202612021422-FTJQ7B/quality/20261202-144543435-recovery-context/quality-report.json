@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612021422-FTJQ7B",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-02T14:45:43.435Z",
+  "verdict": "pass",
+  "summary": "Calc text emphasis commands preserve the active cell edit and use original EditEngine item and cursor pattern owners.",
+  "evaluated_sha": "16b860630e45318a09ddfcd5f2aa1d6aec13c0c0",
+  "blueprint_digest": "d5a2a4fdf0e4435437b3932efae974ac804ba8ff58af8195ac20d275327df22e",
+  "findings": [
+    "Native effect precedence, selected and insertion attributes, separate uniform promotion Undo, worksheet and edit painting, and ODS/XLSX upstream witnesses passed."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612021422-FTJQ7B/README.md",
+    "55 Calc tests in 10 suites, 26 EditEngine tests in two suites, and Chromium combined underline and overline smoke."
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
