@@ -1,10 +1,11 @@
 ---
 id: "202612021050-DSH0A7"
 title: "Connect Calc View options for worksheet window and visual aids"
-status: "DOING"
+result_summary: "Connected worksheet window controls, grid modes and application layout preferences"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 9
+revision: 10
 origin:
   system: "manual"
 depends_on:
@@ -41,11 +42,16 @@ quality_review:
     - "output/calc-next/DSH0A7-final-inventory.log"
   findings:
     - "Native grid mode switching and window flags apply through the real options workflow. Mounted and persistence tests passed. Evidence records the CSS scrollbar and pointer bounds."
-commit: null
+commit:
+  hash: "7337e288d9b8d2386443ae45bf9623b8cfaaab10"
+  message: "🧩 DSH0A7 code: connect worksheet window and visual aids options"
 comments:
   -
     author: "CODER"
     body: "Start: connect the worksheet window and visual aids groups to existing Calc options."
+  -
+    author: "CODER"
+    body: "Verified: connected the Calc View window and visual aid controls with 52 passing targeted scenarios."
 events:
   -
     type: "status"
@@ -60,8 +66,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "52 targeted scenarios passed, including the mounted Options workflow, ODS/profile/Worker checks and the existing native grid import test port. Typecheck, scoped formatting and lint, JSDoc, inventory, module, size and routing gates passed."
+  -
+    type: "status"
+    at: "2026-12-02T10:57:58.163Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: connected the Calc View window and visual aid controls with 52 passing targeted scenarios."
 doc_version: 3
-doc_updated_at: "2026-12-02T10:56:50.016Z"
+doc_updated_at: "2026-12-02T10:57:58.164Z"
 doc_updated_by: "CODER"
 description: "Extend the native Calc View page with existing sheet window and visual aide owners. Wire header, sheet tabs, outline, scrollbars, page breaks, pointer and grid modes to actual worksheet rendering, with native draft and persistence ownership."
 sections:
