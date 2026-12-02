@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612021217-C3QJR2",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-02T12:27:10.637Z",
+  "verdict": "pass",
+  "summary": "Verified native paste preference defaults, per-view paste mode and browser clipboard safety across the affected Calc flows.",
+  "evaluated_sha": "7a9aa7362106940ab3e93c8ffba5278b3f255872",
+  "blueprint_digest": "ab6e85ffba6591a6c0c50c940fd7d41977e55a7cabf31ec4b339b6218f4acf32",
+  "findings": [
+    "Four mounted regressions cover freeze-pane source decoration, overwrite rejection and persistence, mode dismissal, and external replacement. Browser clipboard clearing follows current browser permissions and is best effort."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612021217-C3QJR2/README.md",
+    "57 tests across 8 Calc suites; typecheck, scoped provenance and semantics, Calc parity, dependencies, resources, size, and routing"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
