@@ -1,10 +1,11 @@
 ---
 id: "202612021505-XDPBX1"
 title: "Route Calc character shadow, contour and direct format reset through cell editing"
-status: "DOING"
+result_summary: "Connected Calc shadow, contour and Reset Attributes to edit selection, native stored formatting and worksheet paint."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -42,11 +43,16 @@ quality_review:
     - "output/calc-next/XDPBX1-browser-final.json"
   findings:
     - "Selection and caret semantics, overlapping and cross-paragraph reset, inline fields, explicit off values, current CSS paint and native ODS roundtrip were exercised."
-commit: null
+commit:
+  hash: "ab47b1e7c098066dab66370d1adcded595162d6c"
+  message: "🧩 XDPBX1 code: connect Calc text effects and reset to cell editing"
 comments:
   -
     author: "CODER"
     body: "Start: connect shadow, contour and reset to the native active cell edit selection."
+  -
+    author: "CODER"
+    body: "Verified: focused Calc, shared EditEngine/VCL, native ODS roundtrip and actual Chromium menu and keyboard interactions passed."
 events:
   -
     type: "status"
@@ -61,8 +67,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified: 49 focused Calc tests, 49 shared tests, 17 edit-surface replay tests, live Chromium menu and Ctrl+M, ODS reopening, and required static checks."
+  -
+    type: "status"
+    at: "2026-12-02T15:24:08.188Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: focused Calc, shared EditEngine/VCL, native ODS roundtrip and actual Chromium menu and keyboard interactions passed."
 doc_version: 3
-doc_updated_at: "2026-12-02T15:21:31.223Z"
+doc_updated_at: "2026-12-02T15:24:08.188Z"
 doc_updated_by: "CODER"
 description: "Use the original edit-shell attribute state and selection behavior for the existing Shadow, Outline Font Effect and Reset Attributes actions. Preserve worksheet command behavior, cell defaults and features, and paint native character runs in the active editor and worksheet."
 sections:
