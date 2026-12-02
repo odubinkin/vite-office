@@ -52,7 +52,8 @@
       "Dispatches browser grid boundary keys through the active Calc frame.",
       "Routes original page keys to Calc slots and retains existing Ctrl+Page worksheet navigation.",
       "Routes keyboard movement through the active Calc Sfx slots from the grid and after editing.",
-      "Routes idle Enter to the in-cell editor when requested and passes live header highlighting to the real grid."
+      "Routes idle Enter to the in-cell editor when requested and passes live header highlighting to the real grid.",
+      "Routes grid Enter and Escape to the view clipboard lifecycle."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -183,6 +184,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-general-options.test.tsx",
           "marker": "applies native keyboard movement and idle Enter edit mode from the General page"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-paste-options.test.tsx",
+          "marker": "pastes the native copy range on Enter and clears the copy border in both frozen panes"
         }
       ]
     }

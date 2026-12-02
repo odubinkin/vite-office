@@ -56,9 +56,7 @@ import { ScCellCornerMarks, type ScCellCornerMarksProps } from "./ScCellCornerMa
 import type { ScNoteEditor } from "../../source/ui/view/viewfun6";
 import { readFormulaHint, useScNoteOverlay } from "./ScNoteOverlay";
 import { ScGridPaneRules } from "./ScGridPaneRules";
-import { ScScenarioFrames } from "./ScScenarioFrames";
-import { ScChangeTrackMarks } from "./ScChangeTrackMarks";
-import { ScDetectiveArrows } from "./ScDetectiveArrows";
+import { ScGridOverlays } from "./ScGridOverlays";
 import { ScDetectiveCircle } from "./ScDetectiveCircle";
 import { ScValidationOverlay } from "./ScValidationOverlay";
 import { ScCellText } from "./ScCellText";
@@ -83,6 +81,7 @@ export interface ScGridWindowProps {
   readonly noteEditor?: ScNoteEditor;
   readonly referenceMode?: boolean;
   readonly referenceRange?: ScRange | null;
+  readonly copySource?: Iterable<ScRange> | undefined;
   readonly auditCell?: ((position: ScAddress) => void) | undefined;
   readonly onPointerEnd?: () => void;
   readonly onActivatePane?: (part: ScSplitPos) => void;
@@ -883,18 +882,13 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
           )}
         </div>
       </div>
-      <ScChangeTrackMarks
-        doc={document}
-        tab={tab}
-        axes={[xAxis, yAxis]}
-        inset={[headerWidth, headerHeight]}
-      />
-      <ScDetectiveArrows table={table} axes={[xAxis, yAxis]} inset={[headerWidth, headerHeight]} />
-      <ScScenarioFrames
+      <ScGridOverlays
         view={viewData}
+        table={table}
         axes={[xAxis, yAxis]}
         inset={[headerWidth, headerHeight]}
         inactive={editing || props.referenceMode === true}
+        copySource={props.copySource}
       />
       {captions}
       {rowGutter > 0 && rowOutline && props.onOutline && (

@@ -1,0 +1,29 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/presentation/ScGridOverlays.tsx",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScGridOverlays.tsx",
+          "marker": "ScGridOverlays"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-paste-options.test.tsx",
+          "marker": "pastes the native copy range on Enter and clears the copy border in both frozen panes"
+        }
+      ]
+    },
+    "status": "local-only",
+    "rationale": "Composes the independent native worksheet overlays at the browser grid boundary so each consumes the same measured split-pane geometry.",
+    "responsibilities": [
+      "Composes the independent native worksheet overlays at the browser grid boundary so each consumes the same measured split-pane geometry."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Composes the independent native worksheet overlays at the browser grid boundary so each consumes the same measured split-pane geometry."
+    }
+  }
+}

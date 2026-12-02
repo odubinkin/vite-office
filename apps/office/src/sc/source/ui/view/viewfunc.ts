@@ -1,4 +1,5 @@
 /** @fileoverview Consumed native ScViewFunc selection formatting,frame operations and explicit sheet geometry;device/rich-edit/alternate-view services remain unported. */
+import { ScPasteFlags } from "../inc/viewdata";
 import { CreateValidTabNames } from "../../core/data/document.sheet-names";
 import { ScUndoInsertTables } from "../undo/undotab";
 import {
@@ -897,6 +898,7 @@ export class ScViewFunc extends ScTabView {
   }
   /** Original DeleteContents clears only unfiltered marks and chooses the cursor or marked-range operation. @param flags - Native deletion categories. @returns Operation result. */
   DeleteContents(flags: InsertDeleteFlags): boolean {
+    this.GetViewData().SetPasteMode(ScPasteFlags.NONE);
     const doc = this.data.GetDocument();
     const marks = new ScMarkData(this.data.GetMarkData()),
       docFunc = this.shell.GetDocFunc();

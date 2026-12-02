@@ -1,4 +1,6 @@
 /** @fileoverview Browser projection of Calc Cut, Copy, Paste and Paste Unformatted slots. */
+import { SfxBoolItem } from "../../../svl/source/items/cenumitm";
+import { SID_SC_INPUT_REPLCELLSWARN } from "../../source/ui/optdlg/tplayout";
 import { copyPlainText } from "../../../vcl/browser/browser-clipboard";
 import { SfxDialogController } from "../../../sfx2/source/dialog/basedlgs";
 import { SfxInterface } from "../../../sfx2/source/control/objface";
@@ -10,7 +12,7 @@ import { scPasteResourcesEnglish } from "../../inc/globstr";
 import { ScMarkData } from "../../inc/markdata";
 import { InsertDeleteFlags, InsCellCmd, ScInputMode, ScPasteFunc } from "../../inc/global";
 import type { ScAsciiOptions } from "../../source/ui/dbgui/asciiopt";
-import { ScMarkType } from "../../source/ui/inc/viewdata";
+import { ScMarkType, ScPasteFlags, type ScViewData } from "../../source/ui/inc/viewdata";
 import {
   defaultPasteSpecial,
   GetInsContentsCmdBits,
@@ -79,7 +81,7 @@ interface OwnedPasteOptions {
 
 /** The source paste slots share the clipboard read and selection validation. */
 type PasteRequest =
-  | { readonly kind: "normal"; readonly transfer?: Transfer }
+  | { readonly kind: "normal"; readonly transfer?: Transfer; readonly enter?: boolean }
   | { readonly kind: "unformatted" | "special" | "textImport" }
   | ({ readonly kind: "owned" } & OwnedPasteOptions);
 
@@ -144,7 +146,6 @@ export class CalcClipboardWorkflow {
   };
   private fixedSplits: readonly number[] = [];
   private special = defaultPasteSpecial;
-  private warnReplace = true;
   private closed = false;
   private reading = false;
   private writingCut = false;
@@ -282,13 +283,16 @@ export class CalcClipboardWorkflow {
 
   /** Writes a synchronous grid Copy event with both the native identity and plain text. @param clipboard - Browser transfer data. @returns Whether handled. */
   CopyEvent(clipboard: DataTransfer): boolean {
+    let transfer: OwnedTransfer | undefined;
     try {
-      const transfer = this.CopySelection();
+      transfer = this.CaptureSelection();
       if (!transfer) return false;
       clipboard.setData(plainType, transfer.plainText);
       clipboard.setData(calcType, transfer.token);
+      this.SetOwned(transfer);
       return true;
     } catch {
+      transfer?.clip.Dispose();
       if (!this.closed) this.controller.shell.ErrorMessage("The selection could not be copied.");
       return false;
     }
@@ -368,7 +372,6 @@ export class CalcClipboardWorkflow {
   private ApplyCut(transfer: OwnedTransfer): boolean {
     if (!this.controller.GetViewShell().CutToClip(transfer.clip)) return false;
     this.SetOwned(transfer);
-    this.controller.SyncSheetView();
     return true;
   }
 
@@ -425,17 +428,43 @@ export class CalcClipboardWorkflow {
     );
   }
 
-  /** Captures the current selection with a fresh browser-session clipboard identity. @returns Native transfer on success. */
-  private CopySelection(): OwnedTransfer | undefined {
-    const transfer = this.CaptureSelection();
-    if (transfer) this.SetOwned(transfer);
-    return transfer;
-  }
-
-  /** Replaces only the clipboard identity owned by the current view. @param transfer - Successfully captured clipboard. @returns Nothing. */
+  /** Replaces the successfully published clipboard identity and enables copy-source painting. @param transfer - Current transfer. @returns Nothing. */
   private SetOwned(transfer: OwnedTransfer): void {
     this.owned?.clip.Dispose();
     this.owned = transfer;
+    this.controller.viewData.SetPasteMode(ScPasteFlags.Mode | ScPasteFlags.Border);
+    this.controller.SyncSheetView();
+  }
+
+  /** Borrows the local source range list while the view is showing its native paste border. @returns Source ranges or absence. */
+  GetCopySource(): Iterable<ScRange> | undefined {
+    const { viewData, scModule } = this.controller;
+    if (!viewData.ShowPasteSource() || !scModule.GetInputOptions().GetEnterPasteMode())
+      return undefined;
+    return this.owned?.source === viewData.GetDocument()
+      ? this.owned.clip.GetClipParam().maRanges
+      : undefined;
+  }
+
+  /** Clears the visible paste mode while retaining clipboard cells for ordinary Paste. @returns Nothing. */
+  CancelPasteMode(): void {
+    const view = this.controller.viewData;
+    if (!view.IsPasteMode() && !view.ShowPasteSource()) return;
+    view.SetPasteMode(ScPasteFlags.NONE);
+    this.controller.SyncSheetView();
+  }
+
+  /** Handles native Enter when copy or cut has activated the worksheet paste mode. @returns Whether the key was consumed. */
+  TryPasteOnEnter(): boolean {
+    const { viewData, scModule } = this.controller;
+    if (
+      !viewData.IsPasteMode() ||
+      !scModule.GetInputOptions().GetEnterPasteMode() ||
+      !this.CanRead()
+    )
+      return false;
+    void this.Paste({ kind: "normal", enter: true });
+    return true;
   }
 
   /** Captures clipboard data and renders its portable form while the source is live. @param cut - Native cut mode. @returns Source workbook and owned clipboard document. */
@@ -456,14 +485,27 @@ export class CalcClipboardWorkflow {
 
   /** Writes the actual sheet selection to a browser clipboard action. @returns Whether copied. */
   private async Copy(): Promise<boolean> {
+    let transfer: OwnedTransfer | undefined;
+    let installed = false;
     try {
-      const transfer = this.CopySelection();
+      const previous = this.owned;
+      transfer = this.CaptureSelection();
       if (!transfer) return false;
       await WriteSystemTransfer(transfer);
+      if (
+        this.closed ||
+        previous !== this.owned ||
+        transfer.source !== this.controller.viewData.GetDocument()
+      )
+        return false;
+      this.SetOwned(transfer);
+      installed = true;
       return true;
     } catch {
       if (!this.closed) this.controller.shell.ErrorMessage("The selection could not be copied.");
       return false;
+    } finally {
+      if (!installed) transfer?.clip.Dispose();
     }
   }
 
@@ -484,9 +526,13 @@ export class CalcClipboardWorkflow {
     const { controller } = this;
     const doc = controller.shell.GetDocument();
     const revision = controller.GetCommandStateRevision();
+    const enter = request.kind === "normal" && request.enter;
+    const viewBefore = controller.viewData,
+      ownedBefore = this.owned;
+    let readTransfer: Transfer | undefined;
     try {
-      const transfer =
-        (request.kind === "normal" ? request.transfer : undefined) ?? (await ReadSystemTransfer());
+      const transfer = (readTransfer =
+        (request.kind === "normal" ? request.transfer : undefined) ?? (await ReadSystemTransfer()));
       /** Checks that the browser response still targets the initiating selection. @returns Whether current. */
       const current =
         /** Rejects stale asynchronous paste work after a document swap or a clipboard generation change. @returns Whether the request still belongs to the live session. */ (): boolean =>
@@ -499,7 +545,8 @@ export class CalcClipboardWorkflow {
         kind !== "unformatted" &&
         kind !== "textImport" &&
         owned?.source === doc &&
-        owned.token === transfer.token
+        (owned.token === transfer.token ||
+          (enter && !transfer.token && owned.plainText === transfer.plainText))
       ) {
         const chosen =
           kind === "special"
@@ -565,6 +612,15 @@ export class CalcClipboardWorkflow {
       if (!this.closed) controller.shell.ErrorMessage(scPasteResourcesEnglish.STR_PASTE_ERROR);
       return false;
     } finally {
+      if (
+        enter &&
+        this.owned === ownedBefore &&
+        controller.viewData === viewBefore &&
+        !this.closed
+      ) {
+        this.CancelPasteMode();
+        if (readTransfer) await this.ClearEnteredClipboard(readTransfer, ownedBefore, viewBefore);
+      }
       this.reading = false;
     }
   }
@@ -595,9 +651,39 @@ export class CalcClipboardWorkflow {
     return response.result.options;
   }
 
+  /** Clears the paste payload only if the browser still reports that clipboard content. @param original - Payload used by Enter. @param owned - Original local clipboard identity. @param view - Original sheet view. @returns Completion. */
+  private async ClearEnteredClipboard(
+    original: Transfer,
+    owned: OwnedTransfer | undefined,
+    view: ScViewData,
+  ): Promise<void> {
+    try {
+      const current = await ReadSystemTransfer();
+      if (
+        this.closed ||
+        this.owned !== owned ||
+        this.controller.viewData !== view ||
+        view.IsPasteMode() ||
+        current.token !== original.token ||
+        current.plainText !== original.plainText
+      )
+        return;
+      await globalThis.navigator.clipboard.writeText("");
+      if (this.owned === owned) {
+        owned?.clip.Dispose();
+        this.owned = undefined;
+      }
+    } catch {
+      // Browser clipboard permissions do not affect the view's finished paste mode.
+    }
+  }
+
   /** Uses the same source ScReplaceWarnBox input preference for paste and text overwrite. @returns Whether to proceed. */
   async ConfirmReplacement(): Promise<boolean> {
-    return !this.warnReplace || (await this.Confirm("replace"));
+    return (
+      !this.controller.scModule.GetInputOptions().GetReplaceCellsWarn() ||
+      (await this.Confirm("replace"))
+    );
   }
 
   /** Collects source choices and retains the original dialog options between requests. @returns Confirmed native options. */
@@ -666,7 +752,7 @@ export class CalcClipboardWorkflow {
     if (ScViewUtil.HasFiltered(range, doc)) return false;
     if (
       flags & InsertDeleteFlags.CONTENTS &&
-      this.warnReplace &&
+      this.controller.scModule.GetInputOptions().GetReplaceCellsWarn() &&
       [...marks].some(
         /** Checks for occupied cells before paste can overwrite a destination sheet. @param tab - Destination sheet index. @returns Whether the destination block contains data. */ (
           tab,
@@ -697,7 +783,10 @@ export class CalcClipboardWorkflow {
       !("warnAgain" in response.result)
     )
       return false;
-    if (kind === "replace") this.warnReplace = response.result.warnAgain;
+    if (kind === "replace" && !response.result.warnAgain)
+      this.controller.scModule.ModifyInputOptions(this.controller.viewData.GetDocument(), [
+        new SfxBoolItem(SID_SC_INPUT_REPLCELLSWARN, false),
+      ]);
     return response.result.accepted;
   }
 

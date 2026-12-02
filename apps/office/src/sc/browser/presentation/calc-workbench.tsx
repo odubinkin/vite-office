@@ -443,6 +443,11 @@ export function CalcWorkbench({
   function key(event: KeyboardEvent<HTMLDivElement>): void {
     if (referenceOpen) return;
     if (event.defaultPrevented || event.nativeEvent.isComposing) return;
+    if (event.key === "Escape") sheetWorkflows.clipboard.CancelPasteMode();
+    if (event.key === "Enter" && sheetWorkflows.clipboard.TryPasteOnEnter()) {
+      event.preventDefault();
+      return;
+    }
     if (
       event.key === "Enter" &&
       !event.ctrlKey &&
@@ -660,6 +665,7 @@ export function CalcWorkbench({
           <ScGridWindow
             autoFilter={sheetWorkflows.autoFilter}
             noteEditor={controller.GetViewShell().noteEditor}
+            copySource={sheetWorkflows.clipboard.GetCopySource()}
             highlightHeaders={controller.scModule.GetInputOptions().GetMarkHeader()}
             showNoteAuthor={controller.scModule.GetViewOptions().GetOption(ViewOption.NOTEAUTHOR)}
             onOutline={

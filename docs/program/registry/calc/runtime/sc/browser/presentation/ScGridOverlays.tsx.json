@@ -1,0 +1,32 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/browser/presentation/ScGridOverlays.tsx",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "paste-mode",
+    "capabilityIds": [
+      "CAP-4dbcbe69-7b44-4cd1-be31-29058ed6b5f2"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/browser/presentation/ScGridOverlays.tsx",
+        "apps/office/src/sc/browser/presentation/calc-paste-options.test.tsx"
+      ],
+      "justification": "Composes the independent native worksheet overlays at the browser grid boundary so each consumes the same measured split-pane geometry.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScGridOverlays"
+      ],
+      "sourceResponsibility": "browser-owned",
+      "upstreamFile": null,
+      "upstreamSymbols": []
+    }
+  }
+}

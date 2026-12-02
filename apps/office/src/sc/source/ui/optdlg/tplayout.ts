@@ -12,13 +12,18 @@ import {
 /** SID_SC_INPUT_SELECTIONPOS from sc.hrc. */
 export const SID_SC_INPUT_SELECTIONPOS = 26074;
 
+/** SID_SC_INPUT_REPLCELLSWARN from sc.hrc. */
+export const SID_SC_INPUT_REPLCELLSWARN = 26092;
+
 /** Source input boolean item mappings in the represented layout page. */
 export const inputBooleanItems = [
   ["MoveSelection", 26073],
   ["SwitchToEditMode", 26075],
   ["ExpandReference", 26078],
   ["HighlightSelection", 26079],
+  ["ReplaceCellsWarning", SID_SC_INPUT_REPLCELLSWARN],
   ["LegacyCellSelection", 26015],
+  ["EnterPasteMode", 26064],
 ] as const;
 
 /** Bindable boolean properties of the General input group. */

@@ -25,7 +25,8 @@
       "InsertTable",
       "InsertTables",
       "AppendTable",
-      "ToggleSheetRTL"
+      "ToggleSheetRTL",
+      "DeleteContents"
     ],
     "upstreamSymbols": [
       "GetSelectionPattern",
@@ -57,7 +58,8 @@
       "Forwards the original tab-view operation through the document function.",
       "Coordinates native ordered sheet deletion, view batch and one Undo operation.",
       "Coordinates the original single and grouped native insertion and append operations in the worksheet view.",
-      "Uses the opposite active direction for every selected worksheet and one native Undo list action."
+      "Uses the opposite active direction for every selected worksheet and one native Undo list action.",
+      "Clears view paste flags through the existing native Delete Contents owner."
     ],
     "omittedResponsibilities": [
       "Full native services and device/widget parity remain unported; shared item ownership uses existing JS lifetime rules."
@@ -187,6 +189,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-sheet-direction.test.tsx",
           "marker": "uses one grouped Flip sheet action and respects original typed and protected behavior"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfunc.ts",
+          "marker": "DeleteContents"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-paste-options.test.tsx",
+          "marker": "clears paste mode on Escape and edit without consuming the clipboard"
         }
       ],
       "upstream": [

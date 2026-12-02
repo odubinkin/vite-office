@@ -15,6 +15,8 @@ export function createCalcClipboardFixture() {
       active = undefined;
       restoreClipboard?.();
       restoreClipboard = undefined;
+      localStorage.removeItem("org.openoffice.Office.Calc/Input/ReplaceCellsWarning");
+      localStorage.removeItem("org.openoffice.Office.Calc/Input/EnterPasteMode");
     },
   );
 

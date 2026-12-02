@@ -41,6 +41,13 @@ export enum ScVSplitPos {
   SC_SPLIT_TOP,
   SC_SPLIT_BOTTOM,
 }
+/** Original copy and cut state on the Calc view. */
+export enum ScPasteFlags {
+  NONE = 0,
+  Mode = 1,
+  Border = 2,
+}
+
 /** Original viewdata.hxx mark-type bit values;NONE is internal only. */
 export enum ScMarkType {
   SC_MARK_NONE = 0,
@@ -69,6 +76,23 @@ class ScViewDataTable {
 }
 /** Native document-bound cursor/selection ownership, shared by browser view consumers. Only the declared cursor operations are ported. */
 export class ScViewData {
+  private pasteFlags = ScPasteFlags.NONE;
+
+  /** Reads the source paste mode bit. @returns Whether sheet input may paste the clipboard. */
+  IsPasteMode(): boolean {
+    return Boolean(this.pasteFlags & ScPasteFlags.Mode);
+  }
+
+  /** Reads the source border visibility bit. @returns Whether to draw the copy-source range. */
+  ShowPasteSource(): boolean {
+    return Boolean(this.pasteFlags & ScPasteFlags.Border);
+  }
+
+  /** Updates the original view-local flags. @param flags - Clipboard view state. @returns Nothing. */
+  SetPasteMode(flags: ScPasteFlags): void {
+    this.pasteFlags = flags;
+  }
+
   private bSelCtrlMouseClick = false;
   /** Original current data sheet query. @returns Actual tab. */
   CurrentTabForData(): number {

@@ -9,6 +9,8 @@ export interface ScInputValues {
   ExpandReference: boolean;
   HighlightSelection: boolean;
   LegacyCellSelection: boolean;
+  ReplaceCellsWarning: boolean;
+  EnterPasteMode: boolean;
 }
 
 /** Native configuration property names and their constructor defaults. */
@@ -19,6 +21,8 @@ const defaults: Readonly<ScInputValues> = {
   ExpandReference: false,
   HighlightSelection: true,
   LegacyCellSelection: false,
+  ReplaceCellsWarning: true,
+  EnterPasteMode: false,
 };
 
 /** Original Calc direction values, shared by source UI items and config. @param value - Value read from the input item or profile. @returns Whether this is a native movement direction. */
@@ -64,6 +68,15 @@ export class ScInputOptions {
   /** Returns the source cell-selection positioning preference. @returns Whether to use the moving selection corner. */
   GetLegacyCellSelection(): boolean {
     return this.values.LegacyCellSelection;
+  }
+  /** Returns whether paste and text conversion warn before replacing data. @returns Whether to warn. */
+  GetReplaceCellsWarn(): boolean {
+    return this.values.ReplaceCellsWarning;
+  }
+
+  /** Returns the source setting that consumes the clipboard on Enter in paste mode. @returns Whether Enter pastes. */
+  GetEnterPasteMode(): boolean {
+    return this.values.EnterPasteMode;
   }
 }
 

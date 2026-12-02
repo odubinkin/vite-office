@@ -802,8 +802,8 @@ export class CalcViewController {
     )
       return false;
     this.inputText = this.Input();
-    this.inputHandler.StartOrToggleEditMode();
     if (starting) referenceInput.BindReferenceInput.call(this);
+    this.inputHandler.StartOrToggleEditMode();
     if (this.mode === ScInputMode.SC_INPUT_TABLE)
       this.inputSelection = [this.inputText.length, this.inputText.length];
     this.inputHandler.UpdateInputState(

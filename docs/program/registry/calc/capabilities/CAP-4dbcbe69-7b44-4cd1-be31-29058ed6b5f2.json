@@ -1,0 +1,163 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-4dbcbe69-7b44-4cd1-be31-29058ed6b5f2",
+    "capabilityId": "CAP-4dbcbe69-7b44-4cd1-be31-29058ed6b5f2",
+    "suite": "calc",
+    "subsystem": "paste-mode",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc exposes active copy ranges and applies Enter paste and overwrite profile settings",
+    "assertions": [
+      "Copy and Cut activate source paste-mode flags, with a dashed border when the application setting enables Enter paste.",
+      "Enter pastes through the existing clipboard owner and concludes the operation, including when overwrite is refused.",
+      "The warning checkbox shares a persistent profile with General, and Escape and edit startup remove the copy-source border."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "The browser clipboard is cleared through an asynchronous, permission-dependent text API after checking the same payload still owns it."
+    },
+    "gaps": [
+      "Clipboard compare and clear are separate browser actions. Native platform clipboard ownership notifications are not available to this slice."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/gridwin.cxx",
+          "marker": "GetEnterPasteMode()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/gridwin.cxx",
+          "marker": "UpdateCopySourceOverlay"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "ScPasteFlags::Mode | ScPasteFlags::Border"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/miscdlgs/warnbox.cxx",
+          "marker": "ScReplaceWarnBox::run"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/calc_tests8/tdf119343_calculate_pasted_formula.py",
+          "marker": "test_tdf119343_copy_paste_formula"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/scgeneralpage.ui",
+          "marker": "Press Enter to paste and clear clipboard"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/checkwarningdialog.ui",
+          "marker": "Warn me about this in the future."
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/source/core/tool/inputopt.ts",
+          "marker": "ScInputOptions"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/optdlg/tplayout.ts",
+          "marker": "ScTpLayoutOptions"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewdata.ts",
+          "marker": "ScPasteFlags"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/inc/viewdata.ts",
+          "marker": "ScPasteFlags"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/app/inputhdl.ts",
+          "marker": "SetMode"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfunc.ts",
+          "marker": "DeleteContents"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-view-controller.ts",
+          "marker": "SetInputMode"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-delete-contents-workflow.ts",
+          "marker": "CalcDeleteContentsWorkflow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-clipboard-workflow.ts",
+          "marker": "TryPasteOnEnter"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/optdlg/ScGeneralPage.tsx",
+          "marker": "ScGeneralPage"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScCopySourceOverlay.tsx",
+          "marker": "ScCopySourceOverlay"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScGridOverlays.tsx",
+          "marker": "ScGridOverlays"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScGridWindow.tsx",
+          "marker": "ScGridWindow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbench.tsx",
+          "marker": "CalcWorkbench"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-paste-options.test.tsx",
+          "marker": "pastes the native copy range on Enter and clears the copy border in both frozen panes"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-paste-options.test.tsx",
+          "marker": "saves a declined overwrite's checkbox to General and clears the Enter paste transfer"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-paste-options.test.tsx",
+          "marker": "clears paste mode on Escape and edit without consuming the clipboard"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-paste-options.test.tsx",
+          "marker": "does not clear a different clipboard payload that arrives during an Enter paste"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-cell-clipboard.test.tsx",
+          "marker": "ports tdf119343 by recalculating the pasted reference against the next row"
+        }
+      ],
+      "docs": [
+        {
+          "path": "docs/program/calc-ui-readiness.md",
+          "marker": "Calc paste options and copy source"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-947:"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-state",
+    "atomicOperation": "calc-paste-mode",
+    "scopeLimitations": [
+      "Calc clipboard commands and represented paste options in the active browser worksheet."
+    ]
+  }
+}

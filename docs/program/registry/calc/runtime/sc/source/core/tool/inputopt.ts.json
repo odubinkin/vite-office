@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "general-input-options",
     "capabilityIds": [
-      "CAP-463b5faa-fd4b-4363-928a-a38258a080be"
+      "CAP-463b5faa-fd4b-4363-928a-a38258a080be",
+      "CAP-4dbcbe69-7b44-4cd1-be31-29058ed6b5f2"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -17,20 +18,25 @@
       "divergenceClass": "B",
       "evidence": [
         "apps/office/src/sc/source/core/tool/inputopt.ts",
-        "apps/office/src/sc/browser/presentation/calc-general-options.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-general-options.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-paste-options.test.tsx"
       ],
       "justification": "Owns native constructor defaults and the application profile keys for represented worksheet input properties.",
       "knownViolations": [],
       "localSymbols": [
         "ScInputOptions",
         "ScInputCfg",
-        "IsInputMoveDirection"
+        "IsInputMoveDirection",
+        "GetReplaceCellsWarn",
+        "GetEnterPasteMode"
       ],
       "sourceResponsibility": "divergent",
       "upstreamFile": "sc/source/core/tool/inputopt.cxx",
       "upstreamSymbols": [
         "ScInputOptions::ScInputOptions",
-        "ScInputCfg::GetPropertyNames"
+        "ScInputCfg::GetPropertyNames",
+        "ReplaceCellsWarning",
+        "EnterPasteMode"
       ]
     }
   }

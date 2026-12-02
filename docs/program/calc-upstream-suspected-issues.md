@@ -9102,3 +9102,14 @@ direction is read-only. The source direction control also has a separate
 sensitivity rule in AlignHdl. The represented browser profile has no
 administrative read-only settings, so this condition is dormant in its
 General page.
+
+## CALC-947: Enter clears the clipboard even when paste does not change the sheet
+
+[ScGridWindow::KeyInput](../../vendor/libreoffice-reference/sc/source/ui/view/gridwin.cxx#L3852)
+calls the clipboard paste operation and then clears the clipboard and the copy
+border unconditionally. The paste operation can return without changing the
+sheet after the user declines the overwrite warning. With Enter Paste Mode
+active, refusing that warning can therefore consume the copied cells. Calc
+preserves the terminal paste-mode behavior. Its asynchronous browser clipboard
+adapter checks that the payload has not been replaced before attempting to
+clear it.

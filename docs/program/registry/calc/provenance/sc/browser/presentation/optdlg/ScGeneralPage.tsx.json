@@ -13,13 +13,18 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-general-options.test.tsx",
           "marker": "emits the original typed input items in page order and restores the source draft"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-paste-options.test.tsx",
+          "marker": "saves a declined overwrite's checkbox to General and clears the Enter paste transfer"
         }
       ]
     },
     "status": "local-only",
     "rationale": "Presents the native General Input Settings controls through the existing HTML dialog style.",
     "responsibilities": [
-      "Presents the native General Input Settings controls through the existing HTML dialog style."
+      "Presents the native General Input Settings controls through the existing HTML dialog style.",
+      "Presents original native paste input captions in the General page."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

@@ -61,7 +61,8 @@
       "Delegates normal relative navigation to the active worksheet cursor and real selection owners.",
       "Binds measured window dimensions and projects pending page scroll positions to the browser grid.",
       "Binds the native traversal to the live input and worksheet controller.",
-      "Binds the real module to the host input option owner."
+      "Binds the real module to the host input option owner.",
+      "Binds the active worksheet before the F2 input transition."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -224,6 +225,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-general-options.test.tsx",
           "marker": "applies only accepted General changes and reloads the application profile in a fresh session"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-view-controller.ts",
+          "marker": "SetInputMode"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-paste-options.test.tsx",
+          "marker": "clears paste mode on Escape and edit without consuming the clipboard"
         }
       ],
       "upstream": [

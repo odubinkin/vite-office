@@ -1,5 +1,20 @@
 # Calc UI and ODS implementation critical path
 
+## Calc paste options and copy source
+
+Task `202612021217-C3QJR2` connects the General input settings for overwrite
+warnings and Enter paste mode. Paste and Text to Columns read the same
+application warning preference. Turning off the warning in its confirmation
+updates General and persists across sessions, including when the overwrite
+itself is declined.
+
+Copy and Cut set the view's paste flags. When Enter Paste Mode is enabled,
+the grid paints the native dashed source border using the worksheet panes.
+Enter uses the existing clipboard paste path and closes the mode afterward,
+including on a refused overwrite. Escape and editing clear the border while
+the ordinary Paste command remains available. The browser adapter checks the
+current payload before requesting a system clipboard clear.
+
 ## Calc General input settings
 
 Task `202612021204-ESN8PW` adds the represented Input Settings group to the

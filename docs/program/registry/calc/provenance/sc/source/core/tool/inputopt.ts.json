@@ -21,6 +21,18 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-general-options.test.tsx",
           "marker": "applies only accepted General changes and reloads the application profile in a fresh session"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/inputopt.ts",
+          "marker": "GetReplaceCellsWarn"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/inputopt.ts",
+          "marker": "GetEnterPasteMode"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-paste-options.test.tsx",
+          "marker": "saves a declined overwrite's checkbox to General and clears the Enter paste transfer"
         }
       ],
       "upstream": [
@@ -31,6 +43,14 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/tool/inputopt.cxx",
           "marker": "ScInputCfg::GetPropertyNames"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/inputopt.cxx",
+          "marker": "ReplaceCellsWarning"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/inputopt.cxx",
+          "marker": "EnterPasteMode"
         }
       ]
     },
@@ -38,15 +58,20 @@
     "upstreamPath": "sc/source/core/tool/inputopt.cxx",
     "upstreamSymbols": [
       "ScInputOptions::ScInputOptions",
-      "ScInputCfg::GetPropertyNames"
+      "ScInputCfg::GetPropertyNames",
+      "ReplaceCellsWarning",
+      "EnterPasteMode"
     ],
     "localSymbols": [
       "ScInputOptions",
       "ScInputCfg",
-      "IsInputMoveDirection"
+      "IsInputMoveDirection",
+      "GetReplaceCellsWarn",
+      "GetEnterPasteMode"
     ],
     "preservedResponsibilities": [
-      "Owns native constructor defaults and the application profile keys for represented worksheet input properties."
+      "Owns native constructor defaults and the application profile keys for represented worksheet input properties.",
+      "Owns application settings and defaults for the paste warning and Enter paste mode."
     ],
     "omittedResponsibilities": [
       "This source partition covers represented Calc General input preferences and their worksheet consumers."

@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "cell-edit",
     "capabilityIds": [
-      "CAP-8d625630-bc6b-43c1-81b2-e4c58e969c94"
+      "CAP-8d625630-bc6b-43c1-81b2-e4c58e969c94",
+      "CAP-4dbcbe69-7b44-4cd1-be31-29058ed6b5f2"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -17,7 +18,8 @@
       "divergenceClass": "B",
       "evidence": [
         "apps/office/src/sc/browser/workflows/calc-delete-contents-workflow.ts",
-        "apps/office/src/sc/browser/presentation/calc-clear-contents.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-clear-contents.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-paste-options.test.tsx"
       ],
       "justification": "Registers the original cell deletion slots and opens the Calc modal while accepting a response only for the still owning view and selection.",
       "knownViolations": [],

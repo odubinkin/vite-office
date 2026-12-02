@@ -17,6 +17,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-general-options.test.tsx",
           "marker": "emits the original typed input items in page order and restores the source draft"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/optdlg/tplayout.ts",
+          "marker": "SID_SC_INPUT_REPLCELLSWARN"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-paste-options.test.tsx",
+          "marker": "saves a declined overwrite's checkbox to General and clears the Enter paste transfer"
         }
       ],
       "upstream": [
@@ -27,6 +35,14 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/optdlg/tpview.cxx",
           "marker": "ScTpLayoutOptions::Reset"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/optdlg/tpview.cxx",
+          "marker": "SID_SC_INPUT_REPLCELLSWARN"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/optdlg/tpview.cxx",
+          "marker": "SID_SC_INPUT_ENTER_PASTE_MODE"
         }
       ]
     },
@@ -34,14 +50,18 @@
     "upstreamPath": "sc/source/ui/optdlg/tpview.cxx",
     "upstreamSymbols": [
       "ScTpLayoutOptions::FillItemSet",
-      "ScTpLayoutOptions::Reset"
+      "ScTpLayoutOptions::Reset",
+      "SID_SC_INPUT_REPLCELLSWARN",
+      "SID_SC_INPUT_ENTER_PASTE_MODE"
     ],
     "localSymbols": [
       "ScTpLayoutOptions",
-      "FillItemSet"
+      "FillItemSet",
+      "SID_SC_INPUT_REPLCELLSWARN"
     ],
     "preservedResponsibilities": [
-      "Stages the represented General controls and emits changed native boolean or UInt16 items."
+      "Stages the represented General controls and emits changed native boolean or UInt16 items.",
+      "Transfers native boolean items for both paste preferences."
     ],
     "omittedResponsibilities": [
       "This source partition covers represented Calc General input preferences and their worksheet consumers."

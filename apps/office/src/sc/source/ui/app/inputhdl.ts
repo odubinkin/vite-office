@@ -1,4 +1,5 @@
 /** @fileoverview ScInputHandler input-mode subset from inputhdl.cxx/inputhdl.hxx. Local reference selection uses the actual borrowed browser draft/caret;complete EditEngine,protection,reference dialogs and VCL view synchronization remain unported. */
+import { ScPasteFlags } from "../inc/viewdata";
 import { ScAddress, ScRange, ScRefFlags } from "../../../inc/address";
 import type { ScDocument } from "../../../inc/document";
 import type { ScTabViewShell } from "../inc/tabvwsh";
@@ -187,6 +188,8 @@ export class ScInputHandler {
   }
   /** Changes the mode;native EditEngine/view side effects are outside this bounded mode subset. @param eNewMode - Native input mode. @returns Nothing. */
   SetMode(eNewMode: ScInputMode): void {
+    if (eNewMode !== ScInputMode.SC_INPUT_NONE)
+      this.pActiveViewSh?.GetViewData().SetPasteMode(ScPasteFlags.NONE);
     this.eMode = eNewMode;
   }
   /** Toggles TABLE to TYPE and all other modes to TABLE,as inputhdl.cxx. @returns Nothing. */

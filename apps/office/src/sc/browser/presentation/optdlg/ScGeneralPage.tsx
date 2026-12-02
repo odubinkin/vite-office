@@ -3,8 +3,10 @@ import type { ScInputBoolean, ScTpLayoutOptions } from "../../../source/ui/optdl
 
 const inputSettings = [
   ["SwitchToEditMode", "Press Enter to switch to edit mode"],
+  ["EnterPasteMode", "Press Enter to paste and clear clipboard"],
   ["ExpandReference", "Expand references when new columns/rows are inserted"],
   ["HighlightSelection", "Highlight selection in column/row headers"],
+  ["ReplaceCellsWarning", "Show overwrite warning when pasting data"],
   ["LegacyCellSelection", "Position cell reference with selection"],
 ] as const;
 
