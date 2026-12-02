@@ -1,0 +1,46 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "status": "mapped",
+    "localPath": "apps/office/src/sw/source/ui/misc/pgfnote.ts",
+    "upstreamPath": "sw/source/ui/misc/pgfnote.cxx",
+    "localSymbols": [
+      "SwFootNotePage"
+    ],
+    "upstreamSymbols": [
+      "SwFootNotePage::Reset",
+      "SwFootNotePage::ActivatePage",
+      "SwFootNotePage::FillItemSet"
+    ],
+    "preservedResponsibilities": [
+      "Maintains the original Footnote tab draft, automatic-height mode, shared metric limits and FN_PARAM_FTN_INFO exchange."
+    ],
+    "omittedResponsibilities": [
+      "ContinuousEndnotes view filtering depends on the unrepresented endnote layout mode."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/ui/misc/pgfnote.ts",
+          "marker": "SwFootNotePage"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sw/source/ui/misc/pgfnote.cxx",
+          "marker": "SwFootNotePage::Reset"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/ui/misc/pgfnote.cxx",
+          "marker": "SwFootNotePage::ActivatePage"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/ui/misc/pgfnote.cxx",
+          "marker": "SwFootNotePage::FillItemSet"
+        }
+      ]
+    }
+  }
+}

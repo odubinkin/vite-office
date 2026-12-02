@@ -5,6 +5,8 @@ export const FN_TABLE_REP = 20499 as const;
 export const FN_TABLE_SET_VERT_ALIGN = 20588 as const;
 /** Original Character dialog Page argument, FN_PARAM +60. */
 export const FN_PARAM_1 = 21160 as const;
+/** Page Style footnote area item, FN_PARAM +23. */
+export const FN_PARAM_FTN_INFO = 21123 as const;
 /** Changed table name, FN_PARAM +44. */
 export const FN_PARAM_TABLE_NAME = 21144 as const;
 /** Changed repeated headline count, FN_PARAM +50. */

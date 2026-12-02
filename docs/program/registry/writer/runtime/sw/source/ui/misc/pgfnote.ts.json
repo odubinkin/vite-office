@@ -1,0 +1,40 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/ui/misc/pgfnote.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "page-formatting",
+    "capabilityIds": [
+      "CAP-0101",
+      "CAP-0104"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/sw/source/ui/misc/pgfnote.ts#SwFootNotePage",
+        "apps/office/src/sw/browser/presentation/WriterPageFootnote.test.tsx",
+        "vendor/libreoffice-reference/sw/source/ui/misc/pgfnote.cxx#SwFootNotePage::Reset",
+        "vendor/libreoffice-reference/sw/source/ui/misc/pgfnote.cxx#SwFootNotePage::ActivatePage",
+        "vendor/libreoffice-reference/sw/source/ui/misc/pgfnote.cxx#SwFootNotePage::FillItemSet"
+      ],
+      "justification": "Maintains the original Footnote tab draft, automatic-height mode, shared metric limits and FN_PARAM_FTN_INFO exchange.",
+      "knownViolations": [],
+      "localSymbols": [
+        "SwFootNotePage"
+      ],
+      "sourceResponsibility": "unverified",
+      "upstreamFile": "sw/source/ui/misc/pgfnote.cxx",
+      "upstreamSymbols": [
+        "SwFootNotePage::Reset",
+        "SwFootNotePage::ActivatePage",
+        "SwFootNotePage::FillItemSet"
+      ]
+    }
+  }
+}

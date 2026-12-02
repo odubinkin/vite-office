@@ -32,6 +32,8 @@ import type { SwDoc } from "../../core/doc/doc";
 import { SwStyleNameMapper } from "../../core/doc/SwStyleNameMapper";
 import { SwRegisterItem } from "../../core/para/paratr";
 import { headerFooterSetSlot } from "../../../../svx/source/dialog/hdft";
+import { FN_PARAM_FTN_INFO } from "../../../inc/cmdid";
+import { SwPageFootnoteInfoItem } from "./uiitems";
 import { ItemSetToPageStories, PageDescToStoryItemSet } from "./uitool.hdft";
 import type { SwPageStoryFormatChange } from "../../core/layout/pagedesc.hdft";
 import { applyPageRegisterReference, type SwPageDesc } from "../../core/layout/pagedesc";
@@ -135,6 +137,8 @@ export function PageDescToItemSet(descriptor: SwPageDesc): SfxItemSet {
   const reference = descriptor.GetRegisterFormatColl();
   items.Put(new SwRegisterItem(reference !== undefined, SID_SWREGISTER_MODE), true);
   if (reference) items.Put(new SfxStringItem(SID_SWREGISTER_COLLECTION, reference.GetName()), true);
+  items.MergeRange(FN_PARAM_FTN_INFO, FN_PARAM_FTN_INFO);
+  items.Put(new SwPageFootnoteInfoItem(descriptor.GetFootnoteInfo()), true);
   PageDescToStoryItemSet(descriptor, items);
   return items;
 }
@@ -150,10 +154,14 @@ export function ItemSetToPageDesc(
     frames.ClearItem(headerFooterSetSlot(false));
     frames.ClearItem(SID_SWREGISTER_MODE);
     frames.ClearItem(SID_SWREGISTER_COLLECTION);
+    frames.ClearItem(FN_PARAM_FTN_INFO);
     descriptor.GetMaster().SetFormatAttrSet(frames);
   } finally {
     frames.Dispose();
   }
+  const footnote = items.GetItemIfSet(FN_PARAM_FTN_INFO, false);
+  if (footnote instanceof SwPageFootnoteInfoItem)
+    descriptor.SetFootnoteInfo(footnote.GetPageFootnoteInfo());
   applyPageRegisterItems(items, descriptor);
   return ItemSetToPageStories(items, descriptor);
 }

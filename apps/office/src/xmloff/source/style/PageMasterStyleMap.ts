@@ -1,7 +1,9 @@
 /** @fileoverview Consumed page and story properties from the ODF page master style map. */
 import { SvXMLIgnoreContext, SvXMLImportContext, type FastAttributeList } from "../core/xmlimp";
 import { XMLToken } from "../core/xmltoken";
-import { importOdfLength, SvXMLUnitConverter } from "../core/xmluconv";
+import { Length, toTwips } from "../../../o3tl/inc/unit_conversion";
+import { BorderLineStyle } from "../../../offapi/com/sun/star/table/BorderLineStyle";
+import { exportOdfLength, SvXMLUnitConverter } from "../core/xmluconv";
 import { Converter } from "../../../sax/source/tools/converter";
 import * as NumberingType from "../../../offapi/com/sun/star/style/NumberingType";
 import { PageStyleLayout } from "../../../offapi/com/sun/star/style/PageStyleLayout";
@@ -160,11 +162,69 @@ export interface OdfPageBackground
   readonly image?: OdfBackgroundImage;
 }
 
-/** Footnote separator geometry supplied in the ODF page layout. */
+/** Values supplied by the individual footnote-sep element, independent of page max height. */
 export interface OdfFootnoteSeparator {
-  lineWidth?: number;
-  topDistance?: number;
-  bottomDistance?: number;
+  readonly lineWidth: number;
+  readonly topDistance: number;
+  readonly bottomDistance: number;
+  readonly adjustment: 0 | 1 | 2;
+  readonly lineStyle: BorderLineStyle;
+  readonly lineColor: number;
+  readonly relativeWidth: number;
+}
+
+const footnotePositions = ["left", "center", "right"] as const;
+const footnoteStyles = new Map([
+  ["none", BorderLineStyle.NONE],
+  ["solid", BorderLineStyle.SOLID],
+  ["dotted", BorderLineStyle.DOTTED],
+  ["dash", BorderLineStyle.DASHED],
+]);
+
+/** Reads the source XMLFootnoteSeparatorImport members and absent-attribute defaults. @param attributes - Source separator attributes. @returns Original separator settings. */
+function importFootnoteSeparator(attributes: FastAttributeList): Partial<OdfFootnoteSeparator> {
+  const measure = new SvXMLUnitConverter("mm100");
+  /** Converts one separator distance through the native UNO measure. @param token - Source measure attribute. @param short - Width uses native signed short. @returns Nonnegative twips or a rejected native assignment. */
+  function distance(token: XMLToken, short = false): number | undefined {
+    const value = measure.convertMeasureToCore(attributes.get(token) ?? "") ?? 0;
+    const native = short ? (value << 16) >> 16 : value;
+    return native < 0 ? undefined : Number(toTwips(BigInt(native), Length.mm100));
+  }
+  const adjustment = footnotePositions.findIndex(
+    /** Maps the source horizontal alignment. @param position - ODF enum value. @returns Whether it matches. */
+    (position) => position === attributes.get(XMLToken.STYLE_ADJUSTMENT),
+  );
+  const color: [number] = [0];
+  Converter.convertColor(color, attributes.get(XMLToken.STYLE_COLOR) ?? "");
+  const percent: [number] = [0];
+  Converter.convertPercent(percent, attributes.get(XMLToken.STYLE_REL_WIDTH) ?? "");
+  const lineWidth = distance(XMLToken.STYLE_WIDTH, true);
+  const topDistance = distance(XMLToken.STYLE_DISTANCE_BEFORE_SEP);
+  const bottomDistance = distance(XMLToken.STYLE_DISTANCE_AFTER_SEP);
+  const width = (percent[0] << 24) >> 24; // The native page property receives a signed byte.
+  return {
+    ...(lineWidth === undefined ? {} : { lineWidth }),
+    ...(topDistance === undefined ? {} : { topDistance }),
+    ...(bottomDistance === undefined ? {} : { bottomDistance }),
+    adjustment: adjustment === 1 || adjustment === 2 ? adjustment : 0,
+    lineStyle:
+      footnoteStyles.get(attributes.get(XMLToken.STYLE_LINE_STYLE) ?? "") ?? BorderLineStyle.SOLID,
+    lineColor: color[0],
+    ...(width < 0 ? {} : { relativeWidth: width / 100 }),
+  };
+}
+
+/** Writes the native separator element including line presentation and placement. @param info - Page-owned separator. @returns ODF footnote-sep markup. */
+export function exportFootnoteSeparator(info: OdfFootnoteSeparator): string {
+  /** Emits an optional native positive twip distance. @param name - ODF attribute name. @param value - Distance. @returns Attribute markup. */
+  function distance(name: string, value: number): string {
+    return value > 0 ? ` style:${name}="${exportOdfLength(value)}"` : "";
+  }
+  let style = "none";
+  for (const [name, value] of footnoteStyles) if (value === info.lineStyle) style = name;
+  const color: [string] = [""];
+  Converter.convertColor(color, info.lineColor);
+  return `<style:footnote-sep${distance("width", info.lineWidth)}${distance("distance-before-sep", info.topDistance)}${distance("distance-after-sep", info.bottomDistance)} style:line-style="${style}" style:adjustment="${footnotePositions[info.adjustment]}" style:rel-width="${Math.round(info.relativeWidth * 100)}%" style:color="${color[0]}"/>`;
 }
 
 /** Imports the modern and legacy page fills while preserving which fields were supplied. */
@@ -176,7 +236,7 @@ export class XMLPagePropertySetContext extends SvXMLImportContext {
   constructor(
     attributes: FastAttributeList,
     private readonly collect: (fill: OdfPageBackground) => void,
-    private readonly collectFootnoteSeparator?: (separator: OdfFootnoteSeparator) => void,
+    private readonly collectFootnoteSeparator?: (separator: Partial<OdfFootnoteSeparator>) => void,
   ) {
     super();
     this.background = {
@@ -191,18 +251,8 @@ export class XMLPagePropertySetContext extends SvXMLImportContext {
     token: XMLToken,
     attributes: FastAttributeList,
   ): SvXMLImportContext {
-    if (token === XMLToken.STYLE_FOOTNOTE_SEP && this.collectFootnoteSeparator) {
-      const separator: OdfFootnoteSeparator = {};
-      for (const [attribute, member] of [
-        [XMLToken.STYLE_WIDTH, "lineWidth"],
-        [XMLToken.STYLE_DISTANCE_BEFORE_SEP, "topDistance"],
-        [XMLToken.STYLE_DISTANCE_AFTER_SEP, "bottomDistance"],
-      ] as const) {
-        const value = attributes.get(attribute);
-        if (value !== null) separator[member] = importOdfLength(value, true, "footnote separator");
-      }
-      this.collectFootnoteSeparator(separator);
-    }
+    if (token === XMLToken.STYLE_FOOTNOTE_SEP)
+      this.collectFootnoteSeparator?.(importFootnoteSeparator(attributes));
     if (token === XMLToken.STYLE_BACKGROUND_IMAGE)
       return new XMLBackgroundImageContext(
         attributes,

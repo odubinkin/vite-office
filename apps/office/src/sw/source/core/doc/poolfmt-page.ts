@@ -98,7 +98,12 @@ export function GetPageDescFromPool(doc: SwDoc, id: number, regardLanguage = tru
         ul.SetLower(0);
       } else if (id === P.PAGE_LANDSCAPE) page.SetLandscape(true);
       else if (id === P.PAGE_FOOTNOTE || id === P.PAGE_ENDNOTE)
-        page.SetFootnoteInfo({ lineWidth: 0, topDistance: 0, bottomDistance: 0 });
+        page.SetFootnoteInfo({
+          ...page.GetFootnoteInfo(),
+          lineWidth: 0,
+          topDistance: 0,
+          bottomDistance: 0,
+        });
     }
     items.Put(lr);
     items.Put(ul);

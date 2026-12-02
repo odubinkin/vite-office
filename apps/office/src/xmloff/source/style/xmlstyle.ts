@@ -98,7 +98,8 @@ export interface OdfPageLayout {
   readonly explicitMargins: ReadonlySet<string>;
   readonly usage?: PageStyleLayout;
   readonly numberingType?: number;
-  readonly footnoteSeparator?: OdfFootnoteSeparator;
+  readonly footnoteSeparator?: Partial<OdfFootnoteSeparator>;
+  readonly footnoteMaxHeight?: number;
   readonly direction?: number;
   readonly rtlGutter?: boolean;
   readonly registerParagraphStyle?: string;
@@ -316,12 +317,18 @@ class XMLPageLayoutContext extends SvXMLImportContext {
     const direction = writing === null ? undefined : importWritingDirection(writing);
     const { margins, explicit: explicitMargins } = importPageMargins(attributes);
     const numberingType = importPageNumbering(attributes);
+    const footnoteMaxHeight = Converter.convertMeasure(
+      attributes.get(XMLToken.STYLE_FOOTNOTE_MAX_HEIGHT) ?? "",
+      "twip",
+      0,
+    );
     this.layout = {
       ...(Object.keys(box).length ? { box } : {}),
       ...(shadow === undefined ? {} : { shadow }),
       ...(gutter === null ? {} : { gutter }),
       ...(this.usage === undefined ? {} : { usage: this.usage }),
       ...(numberingType === undefined ? {} : { numberingType }),
+      ...(footnoteMaxHeight === null ? {} : { footnoteMaxHeight }),
       ...(direction === undefined ? {} : { direction }),
       ...(writing === null ? {} : { rtlGutter: ["rl-tb", "tb-rl", "rl", "tb"].includes(writing) }),
       ...(register ? { registerParagraphStyle: register } : {}),

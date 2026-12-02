@@ -5,11 +5,13 @@ import { SfxBoolItem } from "../../../../svl/inc/eitem";
 import { SfxStringItem } from "../../../../svl/source/items/stritem";
 import type { SfxItemSet } from "../../../../svl/inc/itemset";
 import {
+  equalPageFootnoteInfo,
   equalWriterPageDescriptors,
   type SwPageDesc,
   type WriterPageDescriptorValue,
 } from "../../core/layout/pagedesc";
 import { SwUndoPageDesc } from "../../core/undo/SwUndoPageDesc";
+import { SwPageFootnoteInfoItem } from "../utlui/uiitems";
 import { ItemSetToPageDesc } from "../utlui/uitool";
 import type { SwWrtShell } from "./wrtsh1";
 import { RES_PARATR_REGISTER } from "../../../inc/hintids";
@@ -32,6 +34,8 @@ export function setPageDescriptor(
     /** Compares the native dialog item with the current effective value. @param item - Page delta. @returns Whether it differs. */
     (item) => {
       const which = item.Which();
+      if (item instanceof SwPageFootnoteInfoItem)
+        return !equalPageFootnoteInfo(descriptor.GetFootnoteInfo(), item.GetPageFootnoteInfo());
       if (which === SID_SWREGISTER_MODE && item instanceof SfxBoolItem)
         return item.GetValue() !== (reference !== undefined);
       if (which === SID_SWREGISTER_COLLECTION && item instanceof SfxStringItem)

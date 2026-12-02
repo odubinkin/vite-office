@@ -2,9 +2,9 @@
 import {
   type SwPageDesc,
   type SwPageFootnoteInfo,
-  defaultPageFootnoteInfo,
   validateWriterPageDescriptor,
 } from "../../../source/core/layout/pagedesc";
+import { BorderLineStyle } from "../../../../offapi/com/sun/star/table/BorderLineStyle";
 import { SvxNumType } from "../../../../editeng/inc/svxenum";
 import type { SwDoc } from "../../../source/core/doc/doc";
 import { RES_FOOTER, RES_HEADER, RES_TEXTGRID } from "../../../inc/hintids";
@@ -27,13 +27,9 @@ export function encodePageFormats(page: SwPageDesc): WriterPageFormatRecord {
   const register = page.GetRegisterFormatColl();
   const numberingType = page.GetNumType().GetNumberingType();
   const separator = page.GetFootnoteInfo();
-  const separatorChanged =
-    separator.lineWidth !== defaultPageFootnoteInfo.lineWidth ||
-    separator.topDistance !== defaultPageFootnoteInfo.topDistance ||
-    separator.bottomDistance !== defaultPageFootnoteInfo.bottomDistance;
   return {
     ...(page.IsHidden() ? { hidden: true } : {}),
-    ...(separatorChanged ? { footnoteSeparator: separator } : {}),
+    footnoteSeparator: separator,
     ...(register ? { registerStyleId: register.id } : {}),
     ...(numberingType === SvxNumType.SVX_NUM_ARABIC ? {} : { numberingType }),
     poolIds: [page.GetMaster(), page.GetLeft(), page.GetFirstMaster(), page.GetFirstLeft()].map(
@@ -155,7 +151,38 @@ export function restorePageFormats(page: SwPageDesc, candidate: unknown): void {
       ![item.lineWidth, item.topDistance, item.bottomDistance].every(Number.isSafeInteger)
     )
       throw new Error("Writer page footnote separator is invalid.");
+    const defaults = page.GetFootnoteInfo();
+    const {
+      maxHeight = defaults.maxHeight,
+      lineStyle = defaults.lineStyle,
+      lineColor = defaults.lineColor,
+      adjustment = defaults.adjustment,
+      relativeWidth = defaults.relativeWidth,
+    } = item as Partial<SwPageFootnoteInfo>;
+    if (
+      !Number.isSafeInteger(maxHeight) ||
+      maxHeight < 0 ||
+      ![
+        BorderLineStyle.NONE,
+        BorderLineStyle.SOLID,
+        BorderLineStyle.DOTTED,
+        BorderLineStyle.DASHED,
+      ].includes(lineStyle) ||
+      !Number.isSafeInteger(lineColor) ||
+      lineColor < 0 ||
+      lineColor > 0xffffff ||
+      (adjustment !== 0 && adjustment !== 1 && adjustment !== 2) ||
+      !Number.isFinite(relativeWidth) ||
+      relativeWidth < 0 ||
+      relativeWidth > 1.27
+    )
+      throw new Error("Writer page footnote settings are invalid.");
     page.SetFootnoteInfo({
+      maxHeight,
+      lineStyle,
+      lineColor,
+      adjustment,
+      relativeWidth,
       lineWidth: item.lineWidth,
       topDistance: item.topDistance,
       bottomDistance: item.bottomDistance,

@@ -20,6 +20,11 @@ import {
   RES_FRAMEDIR,
   RES_SHADOW,
 } from "../../../inc/hintids";
+import { BorderLineStyle } from "../../../../offapi/com/sun/star/table/BorderLineStyle";
+import {
+  getConfiguredSystemUILanguage,
+  isRightToLeft,
+} from "../../../../i18nlangtag/source/isolang/mslangid";
 import type { SwDoc } from "../doc/doc";
 import { BroadcastingModify, SwClient } from "../../../inc/calbck";
 import type { SwTextFormatColl } from "../doc/fmtcol";
@@ -62,19 +67,53 @@ export enum UseOnPage {
   NoFirstShare = 0xfeff,
 }
 
-/** Retains the represented native footnote-separator width and distances in twips. */
+/** Native page-owned footnote geometry and separator attributes. Physical distances use twips. */
 export interface SwPageFootnoteInfo {
+  readonly maxHeight: number;
+  readonly lineStyle: BorderLineStyle;
+  readonly lineColor: number;
+  readonly relativeWidth: number;
+  readonly adjustment: 0 | 1 | 2;
   readonly lineWidth: number;
   readonly topDistance: number;
   readonly bottomDistance: number;
 }
 
 /** Original separator geometry defaults used by page styles and transport. */
-export const defaultPageFootnoteInfo: SwPageFootnoteInfo = Object.freeze({
+const defaultPageFootnoteInfo: SwPageFootnoteInfo = Object.freeze({
+  maxHeight: 0,
+  lineStyle: BorderLineStyle.SOLID,
+  lineColor: 0,
+  relativeWidth: 0.25,
+  adjustment: 0,
   lineWidth: 10,
   topDistance: 57,
   bottomDistance: 57,
 });
+
+/** Constructs the original footnote defaults for the current application writing direction. @returns Native defaults. */
+export function getDefaultPageFootnoteInfo(): SwPageFootnoteInfo {
+  return isRightToLeft(getConfiguredSystemUILanguage())
+    ? Object.freeze({ ...defaultPageFootnoteInfo, adjustment: 2 })
+    : defaultPageFootnoteInfo;
+}
+
+/** Compares all native footnote settings, including geometry and separator attributes. @param left - Current settings. @param right - Candidate settings. @returns Whether equal. */
+export function equalPageFootnoteInfo(
+  left: SwPageFootnoteInfo,
+  right: SwPageFootnoteInfo,
+): boolean {
+  return (
+    left.maxHeight === right.maxHeight &&
+    left.lineWidth === right.lineWidth &&
+    left.lineStyle === right.lineStyle &&
+    left.lineColor === right.lineColor &&
+    left.relativeWidth === right.relativeWidth &&
+    left.adjustment === right.adjustment &&
+    left.topDistance === right.topDistance &&
+    left.bottomDistance === right.bottomDistance
+  );
+}
 
 /** Native page descriptor owns four independent frame formats in the document pool. */
 export class SwPageDesc extends BroadcastingModify {
@@ -104,7 +143,7 @@ export class SwPageDesc extends BroadcastingModify {
   private readonly m_NumType = new SvxNumberType();
   private m_IsLandscape = false;
   private m_IsHidden = false;
-  private m_FootnoteInfo = defaultPageFootnoteInfo;
+  private m_FootnoteInfo = getDefaultPageFootnoteInfo();
 
   /** Reads the page-owned native footnote separator geometry. @returns Separator geometry. */
   public GetFootnoteInfo(): SwPageFootnoteInfo {

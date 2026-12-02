@@ -18,13 +18,18 @@
       "evidence": [
         "apps/office/src/xmloff/source/style/PageMasterStyleMap.ts",
         "apps/office/src/sw/source/filter/ww8/docxexport.page-stories.test.ts",
-        "vendor/libreoffice-reference/xmloff/source/style/PageMasterStyleMap.cxx"
+        "vendor/libreoffice-reference/xmloff/source/style/PageMasterStyleMap.cxx",
+        "apps/office/src/sw/browser/presentation/WriterPageFootnote.test.tsx",
+        "vendor/libreoffice-reference/xmloff/source/style/XMLFootnoteSeparatorImport.cxx#XMLFootnoteSeparatorImport::startFastElement",
+        "vendor/libreoffice-reference/xmloff/source/style/XMLFootnoteSeparatorExport.cxx#XMLFootnoteSeparatorExport::exportXML"
       ],
-      "justification": "Reads the original header/footer ODF height, body margin and dynamic-spacing declarations. The map uses the native fixed/minimum height choice from PageMasterImportPropMapper.",
+      "justification": "Reads the original header/footer ODF height, body margin and dynamic-spacing declarations. The map uses the native fixed/minimum height choice from PageMasterImportPropMapper. Imports native footnote separator values and exports geometry, position, length, line style and color through the shared page style element.",
       "knownViolations": [],
       "localSymbols": [
         "OdfPageStoryGeometry",
-        "XMLPageHeaderFooterStyleContext"
+        "XMLPageHeaderFooterStyleContext",
+        "importFootnoteSeparator",
+        "exportFootnoteSeparator"
       ],
       "sourceResponsibility": "unverified",
       "upstreamFile": "xmloff/source/style/PageMasterStyleMap.cxx",

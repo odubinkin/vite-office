@@ -7070,3 +7070,26 @@ the trailing newline even though the saved comment contains one paragraph.
 - [Original comment export](../../vendor/libreoffice-reference/xmloff/source/text/XMLRedlineExport.cxx#L701)
 - [Original token enumerator](../../vendor/libreoffice-reference/xmloff/source/core/xmluconv.cxx#L526)
 - [Original comment paragraph import](../../vendor/libreoffice-reference/xmloff/source/text/XMLStringBufferImportContext.cxx#L51)
+
+### WRITER-826 — Automatic footnote height reserves the disabled maximum in the dialog
+
+`SwFootNotePage::HeightPage` disables the maximum-height spin field while
+retaining its value. `HeightModify` still subtracts that value when computing
+the maximum available space above and below the separator. The saved maximum
+height is zero in automatic mode. The dialog can therefore limit these two
+spaces even though the retained value has no effect on the saved maximum.
+Writer preserves the source bounds and tests the disabled-field case.
+
+- [Original height radio, bounds and default](../../vendor/libreoffice-reference/sw/source/ui/misc/pgfnote.cxx#L48)
+- [Original automatic-height item exchange](../../vendor/libreoffice-reference/sw/source/ui/misc/pgfnote.cxx#L242)
+
+### WRITER-827 — An ODF footnote separator length crosses a signed-byte boundary
+
+The ODF importer reads the relative line length as a number, then places it
+in a signed 8-bit page property. The assignment rejects negative property
+values. An authored `128%` is therefore rejected and leaves the existing
+length in place, while the largest positive signed byte passes. Writer
+preserves the original narrowing and property admission.
+
+- [Original ODF percent import](../../vendor/libreoffice-reference/xmloff/source/style/XMLFootnoteSeparatorImport.cxx#L116)
+- [Original signed property assignment](../../vendor/libreoffice-reference/sw/source/uibase/utlui/uiitems.cxx#L149)

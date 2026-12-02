@@ -8,6 +8,9 @@ import { SvxBoxItemLine, type SvxBoxItem } from "../../../editeng/source/items/f
 import { SvxFrameDirection } from "../../../editeng/inc/frmdir";
 import type { SvxFrameDirectionItem } from "../../../editeng/inc/frmdiritem";
 import { WriterFrameBorderPage } from "./WriterFrameBorderPage";
+import { WriterPageFootnote } from "./WriterPageFootnote";
+import { FN_PARAM_FTN_INFO } from "../../inc/cmdid";
+import { SwFootNotePage } from "../../source/ui/misc/pgfnote";
 import { WriterTextGridPage } from "./WriterTextGridPage";
 import type { WriterPageStyleOrganizer } from "../../source/uibase/dialog/writer-dialog-controller";
 import { WriterDialogHeader } from "./WriterDialogHeader";
@@ -194,6 +197,7 @@ export function WriterPageStyleDialog({
     ...(!htmlMode && pageInput
       ? ([
           ["borders", pageLabel("borders", "Borders")],
+          ["footnotes", pageLabel("footnote-tab", "Footnote")],
           ["textgrid", pageLabel("text-grid", "Text Grid")],
         ] as const)
       : []),
@@ -249,9 +253,15 @@ export function WriterPageStyleDialog({
     },
     [textGrid],
   );
+  const [footnote] = useState(
+    /** Retains the page-owned footnote settings across tab visits. @returns Native Footnote tab owner. */
+    () => (!htmlMode && pageInput ? new SwFootNotePage(pageInput) : undefined),
+  );
   /** Activates the original notebook page and exchanges the current geometry. @param tab - Native tab identity. @returns Nothing. */
   function activate(tab: string): void {
     if (tab === "textgrid") textGrid?.UpdatePageSize(gridSize);
+    if (tab === "footnotes")
+      footnote?.ActivatePage(gridPreview.height - gridPreview.topMargin - gridPreview.bottomMargin);
     setActive(tab);
   }
   const [paper, setPaper] = useState(page.GetPaperSizeBox().get_active_id());
@@ -338,6 +348,7 @@ export function WriterPageStyleDialog({
                 [headerFooterSetSlot(true), headerFooterSetSlot(false)],
                 [SID_SWREGISTER_COLLECTION, SID_SWREGISTER_COLLECTION],
                 [SID_SWREGISTER_MODE, SID_SWREGISTER_MODE],
+                [FN_PARAM_FTN_INFO, FN_PARAM_FTN_INFO],
               ]);
               area?.FillItemSet(output);
               transparency?.FillItemSet(output);
@@ -345,6 +356,7 @@ export function WriterPageStyleDialog({
               footer?.FillItemSet(footerState, output);
               if (borderOutput) output.PutSet(borderOutput);
               textGrid?.FillItemSet(output);
+              footnote?.FillItemSet(output);
               if (hasRegister && (registerMode || registerMode !== initialRegister)) {
                 output.Put(new SwRegisterItem(registerMode, SID_SWREGISTER_MODE), true);
                 if (registerMode)
@@ -703,6 +715,16 @@ export function WriterPageStyleDialog({
                 output={borderOutput}
                 unit={unit}
                 label={pageLabel}
+              />
+            </div>
+          )}
+          {active === "footnotes" && footnote && (
+            <div role="tabpanel" id={`${id}-panel-footnotes`} aria-labelledby={`${id}-footnotes`}>
+              <WriterPageFootnote
+                page={footnote}
+                unit={unit}
+                label={pageLabel}
+                onChange={onFillChange}
               />
             </div>
           )}
