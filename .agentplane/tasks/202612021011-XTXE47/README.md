@@ -4,7 +4,7 @@ title: "Connect Calc tracked-change highlighting and filters"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 6
+revision: 8
 origin:
   system: "manual"
 depends_on:
@@ -18,11 +18,27 @@ plan_approval:
   updated_by: "ORCHESTRATOR"
   note: null
 verification:
-  state: "pending"
-  updated_at: null
-  updated_by: null
-  note: null
+  state: "ok"
+  updated_at: "2026-12-02T10:29:07.979Z"
+  updated_by: "CODER"
+  note: "25 Calc checks in 7 affected files, the final 4-case Show Changes rerun and 3 shared ODF settings checks passed. Office types, scoped style and JSDoc, routing, dependencies, file size, pinned provenance and inventory passed."
   attempts: 0
+quality_review:
+  state: "pass"
+  updated_at: "2026-12-02T10:29:09.166Z"
+  updated_by: "EVALUATOR"
+  note: "Native imported tracked-change viewing works through Calc Show Changes, mirrored worksheet marks and ODS settings."
+  evaluated_sha: "736621554809fb4bc069378b2e03016183c35df9"
+  blueprint_digest: "e941b485a37212da7afbeba994ad8e5ded6926e0355eba970d273209fefe32f9"
+  evidence_refs:
+    - ".agentplane/tasks/202612021011-XTXE47/README.md"
+    - ".agentplane/tasks/202612021011-XTXE47/quality/20261202-102909166-recovery-context/quality-report.json"
+    - ".agentplane/tasks/202612021011-XTXE47/quality/20261202-102909166-recovery-context/evaluator-prompt.md"
+    - ".agentplane/tasks/202612021011-XTXE47/quality/20261202-102909166-recovery-context/evaluator-opinion.md"
+    - ".agentplane/tasks/202612021011-XTXE47/blueprint/resolved-snapshot.json"
+    - "25 Calc plus 3 shared tests, 4 final focused retests, Office types, style, routing, dependencies, file size, and 19 pinned module records"
+  findings:
+    - "Pinned fixture evidence covers native initial visibility, selection filters and accepted or rejecting action display. ODS and worker roundtrips preserve the settings, and the documented native date bound is exercised."
 commit: null
 comments:
   -
@@ -36,8 +52,14 @@ events:
     from: "TODO"
     to: "DOING"
     note: "Start: connect the original imported tracked-change display and filters."
+  -
+    type: "verify"
+    at: "2026-12-02T10:29:07.979Z"
+    author: "CODER"
+    state: "ok"
+    note: "25 Calc checks in 7 affected files, the final 4-case Show Changes rerun and 3 shared ODF settings checks passed. Office types, scoped style and JSDoc, routing, dependencies, file size, pinned provenance and inventory passed."
 doc_version: 3
-doc_updated_at: "2026-12-02T10:28:52.479Z"
+doc_updated_at: "2026-12-02T10:29:08.035Z"
 doc_updated_by: "CODER"
 description: "Expose imported tracked changes in the native Show Changes dialog and worksheet. Add document-owned change-view settings, source filter semantics, and mirrored overlays for represented actions and move ranges."
 sections:
@@ -52,6 +74,36 @@ sections:
   Verify Steps: "Run scoped one-worker Calc tests for loaded ODS change history, source visibility and date, author, comment, range and reviewed-status filters, modeless Show Changes and range selection, mirrored cell and structural markers and the neighboring grid and import modules. Run Office types, scoped style, lint and JSDoc, routing, dependencies, file size, Calc inventory and pinned provenance."
   Verification: |-
     <!-- BEGIN VERIFICATION RESULTS -->
+    ### 2026-12-02T10:29:07.979Z — VERIFY — ok
+
+    By: CODER
+
+    Note: 25 Calc checks in 7 affected files, the final 4-case Show Changes rerun and 3 shared ODF settings checks passed. Office types, scoped style and JSDoc, routing, dependencies, file size, pinned provenance and inventory passed.
+    Attempts: 0
+
+    VerifyStepsRef: doc_version=3, doc_updated_at=2026-12-02T10:28:52.479Z, excerpt_hash=sha256:b36751a02c17382eb256e3dfc29073e17c66e0523b743bbe89e177ee35515983
+
+    Details:
+
+    BlueprintSnapshotRef:
+    - state: current
+    - path: /Users/odubinkin/Projects/vite-office-calc/.agentplane/tasks/202612021011-XTXE47/blueprint/resolved-snapshot.json
+    - old_digest: e941b485a37212da7afbeba994ad8e5ded6926e0355eba970d273209fefe32f9
+    - current_digest: e941b485a37212da7afbeba994ad8e5ded6926e0355eba970d273209fefe32f9
+    - route_changed: no
+    - safe_command: agentplane blueprint snapshot 202612021011-XTXE47
+
+    DecisionContextRef:
+    - operator_action: run_exact_argv
+    - can_execute_now: true
+    - safe_command: agentplane task verify-show 202612021011-XTXE47
+    - diagnostic_command: none
+    - source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+    - freshness: route=computed_local remote=remote_skipped
+    - repeat_allowed: false
+    - repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+    - risks: none
+
     <!-- END VERIFICATION RESULTS -->
   Rollback Plan: |-
     - Revert task-related commit(s).
@@ -111,6 +163,36 @@ Run scoped one-worker Calc tests for loaded ODS change history, source visibilit
 ## Verification
 
 <!-- BEGIN VERIFICATION RESULTS -->
+### 2026-12-02T10:29:07.979Z — VERIFY — ok
+
+By: CODER
+
+Note: 25 Calc checks in 7 affected files, the final 4-case Show Changes rerun and 3 shared ODF settings checks passed. Office types, scoped style and JSDoc, routing, dependencies, file size, pinned provenance and inventory passed.
+Attempts: 0
+
+VerifyStepsRef: doc_version=3, doc_updated_at=2026-12-02T10:28:52.479Z, excerpt_hash=sha256:b36751a02c17382eb256e3dfc29073e17c66e0523b743bbe89e177ee35515983
+
+Details:
+
+BlueprintSnapshotRef:
+- state: current
+- path: /Users/odubinkin/Projects/vite-office-calc/.agentplane/tasks/202612021011-XTXE47/blueprint/resolved-snapshot.json
+- old_digest: e941b485a37212da7afbeba994ad8e5ded6926e0355eba970d273209fefe32f9
+- current_digest: e941b485a37212da7afbeba994ad8e5ded6926e0355eba970d273209fefe32f9
+- route_changed: no
+- safe_command: agentplane blueprint snapshot 202612021011-XTXE47
+
+DecisionContextRef:
+- operator_action: run_exact_argv
+- can_execute_now: true
+- safe_command: agentplane task verify-show 202612021011-XTXE47
+- diagnostic_command: none
+- source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+- freshness: route=computed_local remote=remote_skipped
+- repeat_allowed: false
+- repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+- risks: none
+
 <!-- END VERIFICATION RESULTS -->
 
 ## Rollback Plan
