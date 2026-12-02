@@ -1,10 +1,11 @@
 ---
 id: "202612021624-G76QWR"
 title: "Connect Writer physical page navigation and status"
-status: "DOING"
+result_summary: "Connected the native Go to Page dialog, status and bookmark control, adjacent-page slots and shared physical viewport navigation."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 7
+revision: 8
 origin:
   system: "manual"
 depends_on: []
@@ -43,11 +44,16 @@ quality_review:
   findings:
     - "Edit menu and status control open the same bounded dialog. Native accelerators, view-only wrapping, physical versus printed status and the status bookmark popup have focused evidence."
     - "The three pinned page fixtures verify the page-jump assertions, including the last page, cancellation, and stable page count. WRITER-828 records native backing-vector equality."
-commit: null
+commit:
+  hash: "ebdb5f228aac807db9bf566c21657092c3ed7b69"
+  message: "🧩 G76QWR code: Connect Writer physical page navigation and status"
 comments:
   -
     author: "CODER"
     body: "Start: attach the native physical page dialog, slot, existing Navigator navigation, status and viewport."
+  -
+    author: "CODER"
+    body: "Verified: 65 targeted Writer tests, three resource tests, the production build and source checks passed."
 events:
   -
     type: "status"
@@ -62,8 +68,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "The final Writer target passed 65 tests across seven files, including the affected native assertions from three pinned ODT fixtures. Writer resource checks passed three tests. The production build, tree and provenance, dependencies, JSDoc, file size, scoped ESLint and Prettier, diff, policy routing and AgentPlane doctor passed. No full test suite was run."
+  -
+    type: "status"
+    at: "2026-12-02T16:37:19.566Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 65 targeted Writer tests, three resource tests, the production build and source checks passed."
 doc_version: 3
-doc_updated_at: "2026-12-02T16:35:31.514Z"
+doc_updated_at: "2026-12-02T16:37:19.567Z"
 doc_updated_by: "CODER"
 description: "Connect the native Go to Page command and dialog, the status bar page control, Navigator page entry and native adjacent-page shortcuts to the existing Writer page layout and cursor. Preserve viewport-only navigation as a separate path and use focused tests including the original LibreOffice cases."
 sections:
