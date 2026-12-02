@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612020951-7SPSWE",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-02T10:07:22.999Z",
+  "verdict": "pass",
+  "summary": "Native sheet direction works through Calc menus, grouped history and mirrored browser geometry.",
+  "evaluated_sha": "6e808b63005351773f7c00b8f1e90fa69b2516b3",
+  "blueprint_digest": "bc9c1da1edc364cd0f1608994a163c7edde598086c8c32aa304a741247b7211b",
+  "findings": [
+    "The full affected selection passed after the grouped fixture was isolated and rerun. The Chromium smoke confirmed both the rendered direction and fixed column behavior. ODS and adjacent scenarios passed."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612020951-7SPSWE/README.md",
+    "18 affected Vitest files, final targeted run and fixture rerun; Chromium geometry; Office types, style, routing, dependencies, file size, pinned provenance and inventory"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}

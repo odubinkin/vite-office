@@ -4,7 +4,7 @@ title: "Connect Calc sheet direction to menus, grid and history"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 6
+revision: 8
 origin:
   system: "manual"
 depends_on:
@@ -18,11 +18,27 @@ plan_approval:
   updated_by: "ORCHESTRATOR"
   note: null
 verification:
-  state: "pending"
-  updated_at: null
-  updated_by: null
-  note: null
+  state: "ok"
+  updated_at: "2026-12-02T10:07:21.709Z"
+  updated_by: "CODER"
+  note: "17 affected files passed on the full scoped run and the final corrected sheet-direction suite passed all three cases. Chromium verified mirrored layout and a stationary frozen column. Office types, scope style, routing, dependencies, file size and pinned Calc registry passed."
   attempts: 0
+quality_review:
+  state: "pass"
+  updated_at: "2026-12-02T10:07:22.999Z"
+  updated_by: "EVALUATOR"
+  note: "Native sheet direction works through Calc menus, grouped history and mirrored browser geometry."
+  evaluated_sha: "6e808b63005351773f7c00b8f1e90fa69b2516b3"
+  blueprint_digest: "bc9c1da1edc364cd0f1608994a163c7edde598086c8c32aa304a741247b7211b"
+  evidence_refs:
+    - ".agentplane/tasks/202612020951-7SPSWE/README.md"
+    - ".agentplane/tasks/202612020951-7SPSWE/quality/20261202-100722999-recovery-context/quality-report.json"
+    - ".agentplane/tasks/202612020951-7SPSWE/quality/20261202-100722999-recovery-context/evaluator-prompt.md"
+    - ".agentplane/tasks/202612020951-7SPSWE/quality/20261202-100722999-recovery-context/evaluator-opinion.md"
+    - ".agentplane/tasks/202612020951-7SPSWE/blueprint/resolved-snapshot.json"
+    - "18 affected Vitest files, final targeted run and fixture rerun; Chromium geometry; Office types, style, routing, dependencies, file size, pinned provenance and inventory"
+  findings:
+    - "The full affected selection passed after the grouped fixture was isolated and rerun. The Chromium smoke confirmed both the rendered direction and fixed column behavior. ODS and adjacent scenarios passed."
 commit: null
 comments:
   -
@@ -36,8 +52,14 @@ events:
     from: "TODO"
     to: "DOING"
     note: "Start: bind sheet direction, layout and selected-sheet history."
+  -
+    type: "verify"
+    at: "2026-12-02T10:07:21.709Z"
+    author: "CODER"
+    state: "ok"
+    note: "17 affected files passed on the full scoped run and the final corrected sheet-direction suite passed all three cases. Chromium verified mirrored layout and a stationary frozen column. Office types, scope style, routing, dependencies, file size and pinned Calc registry passed."
 doc_version: 3
-doc_updated_at: "2026-12-02T10:07:03.998Z"
+doc_updated_at: "2026-12-02T10:07:21.764Z"
 doc_updated_by: "CODER"
 description: "Bind native SheetRightToLeft to selected sheets and their layout. Mirror the browser worksheet grid including headers, horizontal navigation and panes. Keep sheet-level layout in the existing document and ODS owners and retain original grouped undo."
 sections:
@@ -52,6 +74,36 @@ sections:
   Verify Steps: "Verify the live menu and tab popup checkbox, differing selected sheet directions and one Flip sheet history entry, mirrored headers and cells, hit testing, horizontal key direction, scrolling and pane geometries, and ODS persistence with one-worker Calc tests. Run Office types, scoped formatting, lint and JSDoc, routing, dependencies, file size, Calc inventory and pinned provenance."
   Verification: |-
     <!-- BEGIN VERIFICATION RESULTS -->
+    ### 2026-12-02T10:07:21.709Z — VERIFY — ok
+
+    By: CODER
+
+    Note: 17 affected files passed on the full scoped run and the final corrected sheet-direction suite passed all three cases. Chromium verified mirrored layout and a stationary frozen column. Office types, scope style, routing, dependencies, file size and pinned Calc registry passed.
+    Attempts: 0
+
+    VerifyStepsRef: doc_version=3, doc_updated_at=2026-12-02T10:07:03.998Z, excerpt_hash=sha256:747c0f22aa37834e0295e3a718af5005203ae55623464ab92dfb2911a7a8261e
+
+    Details:
+
+    BlueprintSnapshotRef:
+    - state: current
+    - path: /Users/odubinkin/Projects/vite-office-calc/.agentplane/tasks/202612020951-7SPSWE/blueprint/resolved-snapshot.json
+    - old_digest: bc9c1da1edc364cd0f1608994a163c7edde598086c8c32aa304a741247b7211b
+    - current_digest: bc9c1da1edc364cd0f1608994a163c7edde598086c8c32aa304a741247b7211b
+    - route_changed: no
+    - safe_command: agentplane blueprint snapshot 202612020951-7SPSWE
+
+    DecisionContextRef:
+    - operator_action: run_exact_argv
+    - can_execute_now: true
+    - safe_command: agentplane task verify-show 202612020951-7SPSWE
+    - diagnostic_command: none
+    - source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+    - freshness: route=computed_local remote=remote_skipped
+    - repeat_allowed: false
+    - repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+    - risks: none
+
     <!-- END VERIFICATION RESULTS -->
   Rollback Plan: |-
     - Revert task-related commit(s).
@@ -113,6 +165,36 @@ Verify the live menu and tab popup checkbox, differing selected sheet directions
 ## Verification
 
 <!-- BEGIN VERIFICATION RESULTS -->
+### 2026-12-02T10:07:21.709Z — VERIFY — ok
+
+By: CODER
+
+Note: 17 affected files passed on the full scoped run and the final corrected sheet-direction suite passed all three cases. Chromium verified mirrored layout and a stationary frozen column. Office types, scope style, routing, dependencies, file size and pinned Calc registry passed.
+Attempts: 0
+
+VerifyStepsRef: doc_version=3, doc_updated_at=2026-12-02T10:07:03.998Z, excerpt_hash=sha256:747c0f22aa37834e0295e3a718af5005203ae55623464ab92dfb2911a7a8261e
+
+Details:
+
+BlueprintSnapshotRef:
+- state: current
+- path: /Users/odubinkin/Projects/vite-office-calc/.agentplane/tasks/202612020951-7SPSWE/blueprint/resolved-snapshot.json
+- old_digest: bc9c1da1edc364cd0f1608994a163c7edde598086c8c32aa304a741247b7211b
+- current_digest: bc9c1da1edc364cd0f1608994a163c7edde598086c8c32aa304a741247b7211b
+- route_changed: no
+- safe_command: agentplane blueprint snapshot 202612020951-7SPSWE
+
+DecisionContextRef:
+- operator_action: run_exact_argv
+- can_execute_now: true
+- safe_command: agentplane task verify-show 202612020951-7SPSWE
+- diagnostic_command: none
+- source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+- freshness: route=computed_local remote=remote_skipped
+- repeat_allowed: false
+- repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+- risks: none
+
 <!-- END VERIFICATION RESULTS -->
 
 ## Rollback Plan
