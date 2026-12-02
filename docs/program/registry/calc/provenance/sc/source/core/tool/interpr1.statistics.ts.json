@@ -1,0 +1,70 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/tool/interpr1.statistics.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr1.statistics.ts",
+          "marker": "ScSubTotal"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr1.statistics.ts",
+          "marker": "InterpretStatistics"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr1.statistics.ts",
+          "marker": "GetStVarParams"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/statistical-aggregate-formula.test.ts",
+          "marker": "dispatches all native filtered and hidden-row SUBTOTAL selectors"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr1.cxx",
+          "marker": "ScInterpreter::ScSubTotal"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr1.cxx",
+          "marker": "ScInterpreter::GetStVarParams"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr1.cxx",
+          "marker": "ScInterpreter::ScMin"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr1.cxx",
+          "marker": "ScInterpreter::ScMax"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sc/source/core/tool/interpr1.cxx",
+    "upstreamSymbols": [
+      "ScInterpreter::ScSubTotal",
+      "ScInterpreter::GetStVarParams",
+      "ScInterpreter::ScMin",
+      "ScInterpreter::ScMax"
+    ],
+    "localSymbols": [
+      "ScSubTotal",
+      "InterpretStatistics",
+      "GetStVarParams"
+    ],
+    "preservedResponsibilities": [
+      "Interprets native SUBTOTAL selectors and statistical aggregates across scalar, range and matrix inputs, keeping the original two-pass variance."
+    ],
+    "omittedResponsibilities": [
+      "Text-as-zero variants, unrelated statistics, reference-list array results and formatter metadata remain outside this slice."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/core/tool/interpr1.statistics.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Splits the original large native translation unit by responsibility so the TypeScript implementation preserves ownership and stays within independent review and source size limits."
+    }
+  }
+}

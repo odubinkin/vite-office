@@ -56,7 +56,8 @@
       "extendRangeReference",
       "ScTokenArray::ScTokenArray",
       "ScTokenArray::AddOpCode",
-      "ScTokenArray::AdjustReferenceOnMove"
+      "ScTokenArray::AdjustReferenceOnMove",
+      "ScTokenArray"
     ],
     "preservedResponsibilities": [
       "Original Calc header/core tool responsibility and genuine empty/hybrid result token classes.",
@@ -81,7 +82,8 @@
       "Constructs ordinary opcode tokens for AVERAGEIF, MINIFS and MAXIFS.",
       "Identifies a sole internal reference token and resolves both endpoints without imposing the separate valid-reference predicate.",
       "Admits native DCOUNT and DCOUNTA function tokens.",
-      "Invokes reference movement on the actual compiled token pointers."
+      "Invokes reference movement on the actual compiled token pointers.",
+      "Admits the original aggregate opcodes through the Calc token array."
     ],
     "omittedResponsibilities": [
       "Task82 user-authorized GC adaptation removes inherited FormulaToken ownership counters/policies/delete hooks and Boost runtime. Semantic fields/value cleanup remain unchanged; native tests explicitly omit only removed base count/policy columns. Direct JS token references retain identity and no FAP cascading deletion or GC finalizer is introduced. Original C++ memory bookkeeping is intentionally outside parity claims; existing shared string owners remain a separate unchanged boundary.",
@@ -221,6 +223,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-cut.test.tsx",
           "marker": "keeps the original range and implicit end-sheet syntax when moving a formula"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/statistical-aggregate-formula.test.ts",
+          "marker": "ports native MIN range and inline array behavior"
         }
       ],
       "upstream": [
@@ -287,6 +293,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/tool/token.cxx",
           "marker": "ScTokenArray::AdjustReferenceOnMove"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/token.cxx",
+          "marker": "ScTokenArray"
         }
       ]
     }

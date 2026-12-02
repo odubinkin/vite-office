@@ -9113,3 +9113,32 @@ active, refusing that warning can therefore consume the copied cells. Calc
 preserves the terminal paste-mode behavior. Its asynchronous browser clipboard
 adapter checks that the payload has not been replaced before attempting to
 clear it.
+## CALC-948: Two-digit AutoSum subtotal selectors enter the range selection
+
+[ScInputWindow::AutoSum](../../vendor/libreoffice-reference/sc/source/ui/app/inputwin.cxx#L814)
+sets the range selection start to the opening parenthesis plus three for every
+subtotal. This selects the separator as well as the range with the two-digit
+VAR and VARP selectors `10` and `11`. For example, the selection in
+`=SUBTOTAL(10;A1:A3)` starts at `;A1:A3`. Replacing it can consume the separator.
+The formula bar retains the original selection endpoints.
+
+## CALC-949: Subtotal extrema and variance handle single references differently from ranges
+
+[ScInterpreter::ScMin](../../vendor/libreoffice-reference/sc/source/core/tool/interpr1.cxx#L3740),
+[ScMax](../../vendor/libreoffice-reference/sc/source/core/tool/interpr1.cxx#L3897),
+and [GetStVarParams](../../vendor/libreoffice-reference/sc/source/core/tool/interpr1.cxx#L4055)
+read a single referenced cell directly. Their double-reference branches instead
+construct ScValueIterator with the subtotal flags. A hidden cell can contribute
+through a single reference even when selector `101` through `111` excludes it
+from a range. The interpreter retains the source distinction in these
+statistical operations.
+
+## CALC-950: The position of a matrix argument can change an extrema error
+
+[ScInterpreter::ScMin](../../vendor/libreoffice-reference/sc/source/core/tool/interpr1.cxx#L3740)
+and [ScMax](../../vendor/libreoffice-reference/sc/source/core/tool/interpr1.cxx#L3897)
+store a matrix's encoded error in the last-read value. An ordinary scalar
+argument popped next can overwrite that value before the final error check.
+For the matrix `[1, #VALUE!, 1]` and the scalar `2`, MIN reports the error
+when the matrix is the first argument, and returns 2 when the matrix is last.
+The statistical interpreter retains this reverse-stack behavior.

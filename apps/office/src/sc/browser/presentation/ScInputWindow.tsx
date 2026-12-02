@@ -1,6 +1,9 @@
 /** @fileoverview Controlled browser composition of ScPosWnd and the ScInputWindow formula/OK-cancel input line. Draft and address transitions belong to the input/view controllers. */
 import type { SyntheticEvent, FocusEvent } from "react";
 import type { KeyboardEvent } from "react";
+import type { OpCode } from "../../../formula/inc/opcode";
+import type { BrowserCommandSource } from "../../../framework/browser/presentation/command-surface";
+import { ScAutoSumMenu } from "./ScAutoSumMenu";
 import { Sigma, Equal, X, Check, type LucideIcon } from "lucide-react";
 import {
   officeToolbarButtonClassName,
@@ -10,6 +13,7 @@ import {
 export type CalcInputAction = "sum" | "equals" | "cancel" | "accept";
 /** Controller-owned input and command state. */
 export interface ScInputWindowProps {
+  readonly commandSource?: BrowserCommandSource;
   readonly addressText: string;
   readonly inputText: string;
   readonly preview?: string | undefined;
@@ -22,7 +26,7 @@ export interface ScInputWindowProps {
   readonly onInputSelection?: (start: number, end: number, text: string) => void;
   readonly onInputFocus: (event: FocusEvent<HTMLInputElement>) => void;
   readonly onInputKeyDown: (event: KeyboardEvent<HTMLInputElement>) => void;
-  readonly onAction: (action: CalcInputAction) => void;
+  readonly onAction: (action: CalcInputAction, code?: OpCode) => void;
 }
 /** Renders source input-window controls, replacing sum/equals with cancel/accept in native editing mode. @param props - Controlled input-line bindings. @returns Calc formula bar. */
 export function ScInputWindow(props: ScInputWindowProps): React.JSX.Element {
@@ -58,24 +62,36 @@ export function ScInputWindow(props: ScInputWindowProps): React.JSX.Element {
           label,
           Icon,
         ]) => (
-          <button
-            key={action}
-            type="button"
-            aria-label={label}
-            disabled={!props.enabledActions.has(action)}
-            onMouseDown={
-              /** Keeps the current edit selection until the command decides focus. @param event - Platform pointer. @returns Nothing. */ (
-                event,
-              ) => event.preventDefault()
-            }
-            onClick={
-              /** Routes the controller-owned action. @returns Nothing. */ () =>
-                props.onAction(action)
-            }
-            className={officeToolbarButtonClassName}
-          >
-            <Icon aria-hidden="true" size={16} />
-          </button>
+          <div key={action} className="flex items-center">
+            <button
+              type="button"
+              aria-label={label}
+              disabled={!props.enabledActions.has(action)}
+              onMouseDown={
+                /** Keeps the current edit selection until the command decides focus. @param event - Platform pointer. @returns Nothing. */ (
+                  event,
+                ) => event.preventDefault()
+              }
+              onClick={
+                /** Routes the controller-owned action. @returns Nothing. */ () =>
+                  props.onAction(action)
+              }
+              className={officeToolbarButtonClassName}
+            >
+              <Icon aria-hidden="true" size={16} />
+            </button>
+            {action === "sum" && props.commandSource && (
+              <ScAutoSumMenu
+                commandSource={props.commandSource}
+                disabled={!props.enabledActions.has(action)}
+                onSelect={
+                  /** Sends the selection through the input-window AutoSum handler. @param code - Native aggregate. @returns Nothing. */ (
+                    code,
+                  ) => props.onAction("sum", code)
+                }
+              />
+            )}
+          </div>
         ),
       )}
       <input

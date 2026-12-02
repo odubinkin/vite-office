@@ -91,6 +91,14 @@ const arithmetic = new Set<OpCode>([
   OpCode.ocSumSQ,
   OpCode.ocProduct,
   OpCode.ocAverage,
+  OpCode.ocMin,
+  OpCode.ocMax,
+  OpCode.ocCount,
+  OpCode.ocCount2,
+  OpCode.ocStDev,
+  OpCode.ocStDevP,
+  OpCode.ocVar,
+  OpCode.ocVarP,
   OpCode.ocAverageIf,
   OpCode.ocMinIfs_MS,
   OpCode.ocMaxIfs_MS,
@@ -587,6 +595,14 @@ export class FormulaCompiler {
       op === OpCode.ocSumSQ ||
       op === OpCode.ocProduct ||
       op === OpCode.ocAverage ||
+      op === OpCode.ocMin ||
+      op === OpCode.ocMax ||
+      op === OpCode.ocCount ||
+      op === OpCode.ocCount2 ||
+      op === OpCode.ocStDev ||
+      op === OpCode.ocStDevP ||
+      op === OpCode.ocVar ||
+      op === OpCode.ocVarP ||
       op === OpCode.ocAverageIf ||
       op === OpCode.ocMinIfs_MS ||
       op === OpCode.ocMaxIfs_MS ||

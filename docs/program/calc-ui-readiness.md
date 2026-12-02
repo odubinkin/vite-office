@@ -1,5 +1,17 @@
 # Calc UI and ODS implementation critical path
 
+## Formula bar AutoSum menu
+
+The split Sum control uses the eleven native autosum.ui entries in source order.
+The left segment keeps direct Sum. Popup selection enters the same view and
+input-handler path with the selected opcode, including the source range selection
+and SUBTOTAL formula generation for filtered rows. The formula compiler admits
+the same aggregate names in native, ODF and OOXML grammars. The interpreter
+executes those opcodes over scalar, worksheet-range and matrix operands,
+including SUBTOTAL selectors 1–11 and 101–111. The two-digit subtotal selection
+and single-reference visibility differences are tracked in CALC-948 and CALC-949.
+Matrix argument order can affect an extrema error as described in CALC-950.
+
 ## Calc paste options and copy source
 
 Task `202612021217-C3QJR2` connects the General input settings for overwrite

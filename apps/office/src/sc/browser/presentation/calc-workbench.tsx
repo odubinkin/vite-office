@@ -5,6 +5,7 @@ import { getBrowserShortcut } from "../../../framework/browser/accelerators/keym
 import type { ScTable } from "../../inc/table";
 import { columnAtPixel, columnPixels } from "./column-geometry";
 import { rowAtPixel, rowPixels } from "./row-geometry";
+import type { OpCode } from "../../../formula/inc/opcode";
 import { ScInputMode } from "../../inc/global";
 import {
   useState,
@@ -510,15 +511,15 @@ export function CalcWorkbench({
       controller.StartInput(ScInputMode.SC_INPUT_TYPE, event.key);
     }
   }
-  /** Handles the native input-line action composition. @param action - Available action. @returns Nothing. */
-  function inputAction(action: CalcInputAction): void {
+  /** Handles the native input-line action composition. @param action - Available action. @param code - Chosen AutoSum function. @returns Nothing. */
+  function inputAction(action: CalcInputAction, code?: OpCode): void {
     if (action === "cancel") {
       controller.Cancel();
       focusGrid();
     }
     if (action === "accept") controller.Commit(focusGrid);
     if (action === "sum") {
-      const selection = controller.AutoSum();
+      const selection = controller.AutoSum(code);
       if (selection) controller.SetInputSelection(selection[0], selection[1]);
       else focusGrid();
     }
@@ -593,6 +594,7 @@ export function CalcWorkbench({
             }
           />
           <ScInputWindow
+            commandSource={source}
             addressText={controller.addressText}
             inputText={controller.Input()}
             preview={

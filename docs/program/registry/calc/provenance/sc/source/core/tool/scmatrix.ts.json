@@ -57,7 +57,10 @@
       "GetValueWithCount",
       "Sum",
       "SumSquare",
-      "Product"
+      "Product",
+      "Count",
+      "GetMinValue",
+      "GetMaxValue"
     ],
     "upstreamSymbols": [
       "ScMatrixValue",
@@ -69,7 +72,10 @@
       "GetValueWithCount",
       "ScMatrix::Sum",
       "ScMatrix::SumSquare",
-      "ScMatrix::Product"
+      "ScMatrix::Product",
+      "ScMatrix::Count",
+      "ScMatrix::GetMinValue",
+      "ScMatrix::GetMaxValue"
     ],
     "preservedResponsibilities": [
       "Original inline matrix value owner/header boundary and genuine shared value/error reuse.",
@@ -78,7 +84,8 @@
       "Original public matrix constructors/resize/geometry/type classifier boundary delegates to actual shared storage.",
       "Original coordinate value/flag/type responsibilities and public delegates reuse genuine shared stores and values.",
       "Actual range-matrix/cell-state value ownership and matrix-range sharing/copy semantics, genuine matrix peer evidence with full original declarations.",
-      "Native matrix SUM, SUMSQ and PRODUCT reduce actual mdds data blocks in storage order, with compensated sums, boolean values, and original text counting and non-finite policies."
+      "Native matrix SUM, SUMSQ and PRODUCT reduce actual mdds data blocks in storage order, with compensated sums, boolean values, and original text counting and non-finite policies.",
+      "Provides the source matrix count and extrema queries over native typed blocks, including encoded errors and logical values."
     ],
     "omittedResponsibilities": [
       "Iteration85 implements original coordinate scalar number/string/boolean/error/empty/path writes, empty-result vector, owned Get value extraction and all coordinate type/empty predicates with actual public ScMatrix delegates. Existing mdds and SharedString are reused, const string input remains borrowed and returned values copy actual shared data. Original flags persist across scalar writes; Empty clears both stores, Get hides the empty-result distinction and predicates retain it. Invalid IsEmptyPath is true, other predicates false; invalid writes are no-ops except unguarded PutError, including in-storage row spill (CALC-073). Ordinary production assertion-mode source-excerpt stream37464bytes over genuine original dependencies compares five shapes, transition histories, UTF16 embedded NUL/non-ASCII, retained returned strings, errors, replication, invalid coordinates and actual internal block/flag witnesses. Internal unsupported flag witness follows release no-op assertions only, with no public reachability/debug-assertion subsystem claim. Existing GC per-matrix limit/refcount adaptation remains; no interpreter substitute or numeric wrapper. Index/transposed/bulk operation families, interpreter-specific queries/Clone/results/document/UI and native exception/ABI/full QA remain incomplete; broad parity flags false. Original QA anchors are unexecuted context, next full91.",
@@ -133,6 +140,22 @@
         {
           "path": "apps/office/src/sc/source/core/tool/scmatrix.test.ts",
           "marker": "reduces typed blocks with the native text and non-finite operand policies"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/scmatrix.ts",
+          "marker": "Count"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/scmatrix.ts",
+          "marker": "GetMinValue"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/scmatrix.ts",
+          "marker": "GetMaxValue"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/statistical-aggregate-formula.test.ts",
+          "marker": "ports native MIN range and inline array behavior"
         }
       ],
       "upstream": [
@@ -171,6 +194,18 @@
         {
           "path": "vendor/libreoffice-reference/sc/qa/unit/ucalc_formula.cxx",
           "marker": "testFuncPRODUCT"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/scmatrix.cxx",
+          "marker": "ScMatrix::Count"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/scmatrix.cxx",
+          "marker": "ScMatrix::GetMinValue"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/scmatrix.cxx",
+          "marker": "ScMatrix::GetMaxValue"
         }
       ]
     }

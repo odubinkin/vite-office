@@ -713,13 +713,13 @@ export class CalcViewController {
     }
     return true;
   }
-  /** Runs original AutoSum and SetFuncString caret selection through real view/input owners. @returns Native selection when an input-line draft was created. */
-  AutoSum(): readonly [number, number] | undefined {
+  /** Runs original AutoSum and SetFuncString caret selection through real view/input owners. @param code - Selected aggregate opcode. @returns Native selection when an input-line draft was created. */
+  AutoSum(code: OpCode = OpCode.ocSum): readonly [number, number] | undefined {
     this.error = "";
     try {
       const rangeFinder: [boolean] = [false],
         subtotal: [boolean] = [false],
-        formula = this.viewShell.DoAutoSum(rangeFinder, subtotal, OpCode.ocSum);
+        formula = this.viewShell.DoAutoSum(rangeFinder, subtotal, code);
       try {
         if (formula.isEmpty()) {
           this.addressText = PositionText.call(this);

@@ -53,7 +53,8 @@
       "Routes original page keys to Calc slots and retains existing Ctrl+Page worksheet navigation.",
       "Routes keyboard movement through the active Calc Sfx slots from the grid and after editing.",
       "Routes idle Enter to the in-cell editor when requested and passes live header highlighting to the real grid.",
-      "Routes grid Enter and Escape to the view clipboard lifecycle."
+      "Routes grid Enter and Escape to the view clipboard lifecycle.",
+      "Invokes the aggregate through the existing worksheet and input-line focus transition."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -188,6 +189,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-paste-options.test.tsx",
           "marker": "pastes the native copy range on Enter and clears the copy border in both frozen panes"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autosum-menu.test.tsx",
+          "marker": "opens a filtered SUBTOTAL draft through keyboard navigation and focuses its range selection"
         }
       ]
     }

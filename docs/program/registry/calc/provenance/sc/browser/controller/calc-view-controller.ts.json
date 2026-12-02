@@ -62,7 +62,8 @@
       "Binds measured window dimensions and projects pending page scroll positions to the browser grid.",
       "Binds the native traversal to the live input and worksheet controller.",
       "Binds the real module to the host input option owner.",
-      "Binds the active worksheet before the F2 input transition."
+      "Binds the active worksheet before the F2 input transition.",
+      "Forwards the chosen native opcode and preserves the original caret selection rules."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -233,6 +234,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-paste-options.test.tsx",
           "marker": "clears paste mode on Escape and edit without consuming the clipboard"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-view-controller.ts",
+          "marker": "AutoSum"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autosum-menu.test.tsx",
+          "marker": "uses the source menu order and executes all aggregate choices through native selected-range AutoSum"
         }
       ],
       "upstream": [
