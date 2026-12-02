@@ -1,10 +1,11 @@
 ---
 id: "202612021512-PVV2YX"
 title: "Resolve Writer anchored objects across hidden tracked deletions"
-status: "DOING"
+result_summary: "Writer attaches visible objects to the merged text layout and restores original anchors from saved ODF text deletions."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -42,11 +43,16 @@ quality_review:
     - "Production build, provenance, resource, routing and scoped source checks passed"
   findings:
     - "Original format identities remain registered across toggles and save/reopen; search and paint consume the same layout anchor admission."
-commit: null
+commit:
+  hash: "ebbc1d56138a363c362d56ad8bb29d80d26c98f6"
+  message: "🧩 PVV2YX code: Attach Writer objects to visible tracked text"
 comments:
   -
     author: "CODER"
     body: "Start: Resolve Writer anchored objects across hidden tracked deletions. Guided shortcut created the task, approved the plan, and entered execution."
+  -
+    author: "CODER"
+    body: "Verified: 182 targeted Writer tests, seven pinned redline frame scenarios, ODT round-trip, and all required build and source checks passed."
 events:
   -
     type: "status"
@@ -61,8 +67,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Targeted Writer Vitest per Verify Steps passed, 182 tests in 16 files. Seven pinned redlineFrame cases, visible and hidden anchors, preserved native format identity, page story paint and ODT round trip passed. Production build, Writer resources (2 tests), boundaries, source tree and provenance, JSDoc, file size, scoped ESLint and Prettier, policy routing, doctor and diff checks passed. No full suite."
+  -
+    type: "status"
+    at: "2026-12-02T15:27:52.802Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 182 targeted Writer tests, seven pinned redline frame scenarios, ODT round-trip, and all required build and source checks passed."
 doc_version: 3
-doc_updated_at: "2026-12-02T15:26:14.614Z"
+doc_updated_at: "2026-12-02T15:27:52.803Z"
 doc_updated_by: "CODER"
 description: "Display text and graphic flies on their native merged text frames when their model anchors remain visible. Keep document anchors and exports intact. Align split fly layout and searchable frame admission. Preserve pinned LibreOffice anchor boundary decisions and report suspected defects."
 sections:
