@@ -117,9 +117,9 @@ import { SfxBoolItem } from "../../../svl/source/items/cenumitm";
 import { WRITER_AVAILABLE_PARAGRAPH_STYLE_POOL } from "../../inc/poolfmt";
 import type { WriterPageDescriptorValue } from "../../source/core/layout/pagedesc";
 import { projectWriterParagraphLineLayout } from "../../source/core/text/itrform2";
-import { GetBodyRedlineMerges } from "../../source/core/text/redlnitr";
+import { GetRedlineMerges } from "../../source/core/text/redlnitr";
 import {
-  projectMergedParagraph,
+  projectRedlineParagraphs,
   projectShownRedlines,
   projectWriterSelection,
 } from "./writer-redline-projection";
@@ -144,6 +144,7 @@ export type WriterParagraphStyleOption = StyleToolboxEntry;
 /** Primitive/resource-ID projection of one text node, owned only by the browser presenter. */
 export interface WriterParagraphProjection extends WriterListMarkerProjection {
   readonly hiddenByParaField?: boolean;
+  readonly mergedContinuation?: boolean;
   /** Device caret painting follows the current native cursor's before-label state. */
   readonly inFrontOfLabel?: boolean;
   /** Minimum occupied label gap, separate from authored list indentation. */
@@ -547,21 +548,11 @@ export class WriterViewProjection {
         });
       },
     );
-    const merges = GetBodyRedlineMerges(document, bodyNodes);
-    const projected = new Map(
-      nodes.map(
-        /** Indexes original paragraphs by source text owner. @param node - Original source. @param index - Text node order. @returns Projection entry. */
-        (node, index) => [node, textNodes[index] as WriterParagraphProjection] as const,
-      ),
-    );
+    const merges = GetRedlineMerges(document, nodes);
+    const projected = projectRedlineParagraphs(nodes, textNodes, merges);
     const paragraphs = bodyNodes.map(
-      /** Projects a visible master paragraph or retains the original body slot. @param node - Original owner. @returns Display paragraph. */
-      (node) => {
-        const merge = merges.get(node);
-        return merge?.first === node
-          ? projectMergedParagraph(merge, projected)
-          : (projected.get(node) as WriterParagraphProjection);
-      },
+      /** Looks up body slots for the native formatter. @param node - Original owner. @returns Display paragraph. */
+      (node) => projected.get(node) as WriterParagraphProjection,
     );
     const activeParagraphIndex = bodyNodes.indexOf(activeParagraph);
     const projectSelection =
@@ -592,7 +583,7 @@ export class WriterViewProjection {
       lineNumberInfo: Object.freeze(document.GetLineNumberInfo().QueryValue()),
       modelRevision: document.GetDocumentStateManager().GetModelRevision(),
       paragraphs: Object.freeze(paragraphs),
-      textNodes: Object.freeze(textNodes),
+      textNodes: Object.freeze([...projected.values()]),
       paragraphStyleOptions: this.GetStyleOptions(document),
       paragraphStyleNames: [
         ...document.GetTextFormatColls().map(

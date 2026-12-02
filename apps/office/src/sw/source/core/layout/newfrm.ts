@@ -28,7 +28,8 @@ import { SvxBoxItemLine } from "../../../../editeng/source/items/frmitems";
 import { VertOrientation } from "../../../../offapi/com/sun/star/text/VertOrientation";
 import {
   createSwTextFrameInputs,
-  createSwParaPortion,
+  createSwCursorTextFrames,
+  type SwCursorTextFrameMeasurement,
   getSwTextFrameGap,
   getSwTextFrameAnchor,
   isMergedContinuation,
@@ -43,6 +44,7 @@ import {
   type SwTextLine,
 } from "../text/txtfrm";
 import type { SwLineNumberInfoValue } from "../../../inc/lineinfo";
+import { GetRedlineMerge, type MergedPara } from "../text/redlnitr";
 import { GetRegisterLineOffset } from "../text/itrform2";
 import {
   pageDescriptorEqual,
@@ -50,6 +52,7 @@ import {
   textFrameSettingsEqual,
   lineNumberInfoEqual,
   measurementsMatchInputs,
+  mergedParaEqual,
   textFrameInputEqual,
   textFrameEqual,
   tableMeasurementsEqual,
@@ -121,24 +124,25 @@ export interface SwRootFrameSnapshot {
   readonly lineNumbers: readonly (readonly (readonly SwLineNumberMark[])[])[];
 }
 
-/** One actual device-measured master or follow fragment of the same original text owner. */
-export interface SwCursorTextFrameMeasurement {
-  readonly start: number;
-  readonly end: number;
-  readonly lines: readonly SwTextLine[];
-}
+export type { SwCursorTextFrameMeasurement } from "../text/txtfrm";
 
 /** Persistent Writer layout root owning page and text-frame identity over device measurements. */
 export class SwRootFrame extends SwLayoutFrame {
   private readonly cursorFrames = new Map<
     SwTextNode,
-    { readonly text: string; readonly frames: readonly SwTextFrame[] }
+    {
+      readonly text: string;
+      readonly merge: MergedPara | undefined;
+      readonly frames: readonly SwTextFrame[];
+    }
   >();
   /** Installs the complete measured chain of one native text occurrence. @param node - Original text owner. @param fragments - Actual ordered master/follow device fragments. @returns Nothing. */
   public SetCursorTextFrames(
     node: SwTextNode,
     fragments: readonly SwCursorTextFrameMeasurement[],
   ): void {
+    const merge = GetRedlineMerge(node);
+    const owner = merge?.first ?? node;
     this.BindRootFormat(this.getDocument());
     const formatted =
       this.snapshot?.pages.flatMap(
@@ -146,81 +150,36 @@ export class SwRootFrame extends SwLayoutFrame {
         (page) => page.textFrames,
       ) ?? [];
     const borrowed = new Set(formatted);
-    const previous = this.cursorFrames.get(node);
+    const previous = this.cursorFrames.get(owner);
     for (const frame of previous?.frames ?? [])
       if (!borrowed.has(frame) && !frame.IsInDtor()) SwFrame.DestroyFrame(frame);
-    const body = formatted.filter(
-      /** Selects the current node's actual live formatted occurrences. @param frame - Native formatter client. @returns Whether owned. */
-      (frame) => frame.GetTextNodeFirst() === node && !frame.IsInDtor(),
-    );
-    let frames: readonly SwTextFrame[];
-    if (body.length > 0) {
-      const claimed = new Set<SwTextFrame>();
-      const matches = fragments.map(
-        /** Resolves each original occurrence once, including equal native source spans. @param fragment - Current device fragment. @returns Borrowed original frame or stale projection. */
-        (fragment) => {
-          const frame = body.find(
-            /** Matches one unclaimed original source fragment. @param candidate - Original formatter client. @returns Whether it represents this occurrence. */
-            (candidate) =>
-              !claimed.has(candidate) &&
-              candidate.start === fragment.start &&
-              candidate.end === fragment.end,
-          );
-          if (frame !== undefined) claimed.add(frame);
-          return frame;
-        },
-      );
-      if (
-        matches.every(
-          /** Rejects stale mounted spans without registering duplicate body clients. @param frame - Original match. @returns Whether current. */
-          (frame) => frame !== undefined,
-        )
-      ) {
-        frames = matches as readonly SwTextFrame[];
-        for (let index = 0; index < frames.length; index++)
-          (frames[index] as SwTextFrame).SetPara(
-            createSwParaPortion((fragments[index] as SwCursorTextFrameMeasurement).lines),
-          );
-      } else frames = [];
-    } else {
-      frames = fragments.map(
-        /** Creates native clients only for genuinely unformatted content. @param fragment - Actual device geometry. @returns Original frame. */
-        (fragment) =>
-          new SwTextFrame(
-            node,
-            String(node.GetIndex()),
-            fragment.start,
-            fragment.end,
-            0,
-            fragment.lines,
-            this,
-          ),
-      );
-      for (let index = 1; index < frames.length; index++)
-        (frames[index - 1] as SwTextFrame).SetFollow(frames[index]);
-    }
-    this.cursorFrames.set(node, {
-      text: node.GetText(),
-      frames,
+    this.cursorFrames.set(owner, {
+      merge,
+      text: merge?.text ?? owner.GetText(),
+      frames: createSwCursorTextFrames(owner, fragments, formatted, this, merge),
     });
   }
   /** Temporary browser-device freshness admission while native Calc/text invalidation is unported; this never selects a frame and needs no published lease. @param node - Original content owner. @returns Whether original native query may proceed. */
   public IsCursorTextGeometryCurrent(node: SwTextNode): boolean {
     const document = this.getDocument(),
-      measured = this.cursorFrames.get(node);
+      merge = GetRedlineMerge(node),
+      measured = this.cursorFrames.get(merge?.first ?? node);
     return (
       node.GetDoc() === document &&
       (measured === undefined
         ? this.snapshot === undefined ||
           this.lastModelRevision === document.GetDocumentStateManager().GetModelRevision()
-        : measured.text === node.GetText())
+        : measured.text === (merge?.text ?? node.GetText()) &&
+          mergedParaEqual(merge, measured.merge))
     );
   }
   /** Resolves the current native cursor's measured frame without stale text geometry. @param node - Existing model text owner. @returns Current frame, or no valid measurement. */
   public GetCursorTextFrame(node: SwTextNode): SwTextFrame | undefined {
-    const measured = this.cursorFrames.get(node);
+    const merge = GetRedlineMerge(node);
+    const measured = this.cursorFrames.get(merge?.first ?? node);
     return node.GetDoc() === this.getDocument() &&
-      measured?.text === node.GetText() &&
+      measured?.text === (merge?.text ?? node.GetText()) &&
+      mergedParaEqual(merge, measured.merge) &&
       measured.frames[0]?.IsInDtor() !== true
       ? measured.frames[0]
       : undefined;

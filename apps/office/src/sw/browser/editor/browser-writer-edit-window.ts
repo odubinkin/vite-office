@@ -1,6 +1,6 @@
 /** @fileoverview Implements the single browser/DOM adapter for Writer's platform-neutral SwEditWin. */
 
-import { GetBodyRedlineMerge } from "../../source/core/text/redlnitr";
+import { GetRedlineMerge } from "../../source/core/text/redlnitr";
 import { BrowserWriterFrameCreation } from "./browser-writer-frame-creation";
 import type React from "react";
 
@@ -828,7 +828,7 @@ export class BrowserWriterEditWindow {
     if (position.nodeIndex === undefined) return undefined;
     const document = this.editWindow.GetDoc();
     const node = document.GetNodes().entries()[position.nodeIndex]?.GetTextNode();
-    const merge = node ? GetBodyRedlineMerge(node) : undefined;
+    const merge = node ? GetRedlineMerge(node) : undefined;
     const mapped =
       merge && merge.first === node ? merge.MapViewToModel(position.offset) : undefined;
     return {

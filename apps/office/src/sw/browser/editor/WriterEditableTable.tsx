@@ -270,12 +270,13 @@ export type RenderAnchoredFrames = (nodeIndex: number, availableWidth: number) =
                                 />
                               );
                             }
-                            const index = paragraphIndex++;
                             const projection = paragraphs.get(paragraph.GetIndex());
                             if (projection === undefined)
                               throw new Error(
                                 "Writer table cell has no connected paragraph projection.",
                               );
+                            if (projection.mergedContinuation) return null;
+                            const index = paragraphIndex++;
                             if (projection.hiddenByParaField) return null;
                             const paragraphElement = (
                               <WriterEditableParagraph

@@ -8,7 +8,8 @@
     "rationale": "Projects native merged text extents and original SwPaM endpoints into the browser-visible paragraph and DOM selection.",
     "responsibilities": [
       "Projects native merged text extents and original SwPaM endpoints into the browser-visible paragraph and DOM selection.",
-      "Applies standard revision decorations to browser display portions at tracked model boundaries."
+      "Applies standard revision decorations to browser display portions at tracked model boundaries.",
+      "Suppresses continuation paragraphs of a native merge within the same connected text section."
     ],
     "evidence": {
       "local": [
@@ -23,6 +24,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/writer-redline-projection.ts",
           "marker": "projectShownRedlines"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/writer-redline-projection.ts",
+          "marker": "projectRedlineParagraphs"
         }
       ]
     },

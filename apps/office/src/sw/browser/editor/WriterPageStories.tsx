@@ -88,7 +88,7 @@ export function WriterPageStories({
                   />
                 );
               const paragraph = paragraphs.get(block.GetIndex());
-              if (!paragraph) return null;
+              if (!paragraph || paragraph.mergedContinuation) return null;
               return (
                 <div key={paragraph.id}>
                   {pictures(block, story, story.width)}

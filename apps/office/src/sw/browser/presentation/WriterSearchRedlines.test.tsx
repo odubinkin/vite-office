@@ -1,15 +1,21 @@
 /** @fileoverview Exercises native formatting search and replacement in the hidden redline layout. */
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
-import { expect, it } from "vitest";
+import { assert, expect, it } from "vitest";
 import {
   FontLineStyle,
   SvxUnderlineItem,
   SvxWeightItem,
 } from "../../../editeng/source/items/textitem";
+import { SfxItemSet } from "../../../svl/source/items/itemset";
+import { RndStdIds } from "../../../svx/inc/swframetypes";
 import { RedlineType } from "../../../svx/inc/ctredlin";
 import { FontStrikeout, FontWeight } from "../../../tools/inc/fontenum";
 import { DateTime } from "../../../tools/source/datetime/datetime";
 import { RES_CHRATR_UNDERLINE, RES_CHRATR_WEIGHT, RES_PARATR_REGISTER } from "../../inc/hintids";
+import { SwFormatAnchor } from "../../inc/fmtanchr";
+import { SwFormatFooter, SwFormatHeader } from "../../inc/fmthdft";
+import { aFrameFormatSetRange } from "../../source/core/bastyp/init";
+import { MakeFlySection } from "../../source/core/doc/doclay";
 import { SwPosition } from "../../source/core/crsr/pam";
 import { SwRangeRedline, SwRedlineData } from "../../source/core/doc/docredln";
 import { SwRegisterItem } from "../../source/core/para/paratr";
@@ -368,3 +374,132 @@ it("paints the native standard insertion, moved deletion and formatting marks wh
     session.Close();
   }
 });
+
+it.each(["cell", "header", "footer", "frame"] as const)(
+  "renders and selects merged tracked deletions in a %s",
+  /** Retains native search endpoints and reopens the original paragraphs when changes are shown. @param story - Original section owner. @returns Nothing. */
+  (story) => {
+    localStorage.removeItem(SEARCH_OPTIONS_KEY);
+    const session = createWriterDocumentSession();
+    const doc = session.docShell.GetDoc();
+    const shell = session.view.GetWrtShell();
+    let first: SwTextNode | null | undefined;
+    let selector: string;
+    if (story === "cell") {
+      const table = doc.nodes.MakeTableNode("Tracked changes");
+      table.AddColumnWidth(3000);
+      const [box] = doc.nodes.AppendTableRow(table, 1).GetTabBoxes();
+      first = box?.GetParagraphs()[0];
+      selector = "[data-writer-table-box]";
+    } else if (story === "frame") {
+      const position = new SwPosition(shell.GetActiveParagraph());
+      const items = new SfxItemSet(doc.GetAttrPool(), aFrameFormatSetRange);
+      const anchor = new SwFormatAnchor(RndStdIds.FLY_AT_PARA);
+      try {
+        anchor.SetAnchor(position);
+        items.Put(anchor);
+        const frame = MakeFlySection(doc, RndStdIds.FLY_AT_PARA, position, items);
+        const section = frame.GetContent().GetContentIdx()?.GetNode();
+        assert(section);
+        first = doc.nodes.at(section.GetIndex() + 1).GetTextNode();
+      } finally {
+        anchor.Dispose();
+        items.Dispose();
+        position.Dispose();
+      }
+      selector = "[data-writer-fly-frame]";
+    } else {
+      const master = doc.GetPageDesc().GetMaster();
+      const format = story === "header" ? new SwFormatHeader(true) : new SwFormatFooter(true);
+      master.SetFormatAttr(format);
+      const owner =
+        story === "header"
+          ? master.GetHeader().GetHeaderFormat()
+          : master.GetFooter().GetFooterFormat();
+      const section = owner?.GetContent().GetContentIdx()?.GetNode();
+      assert(section);
+      first = doc.nodes.at(section.GetIndex() + 1).GetTextNode();
+      selector = `[data-writer-page-story="${story}"]`;
+    }
+    assert(first);
+    first.SetText("Afoo hidden");
+    const sectionEnd = first.EndOfSectionNode();
+    const middle = doc.nodes.MakeTextNode(sectionEnd, first.GetTextFormatColl());
+    middle.SetText("hidden middle");
+    const last = doc.nodes.MakeTextNode(sectionEnd, first.GetTextFormatColl());
+    last.SetText("hidden bar Z");
+    deletion(first, 4, last, 7);
+
+    const workbench = render(<WriterWorkbench isActive view={session.view} />);
+    try {
+      const editor = workbench.container.querySelector(selector);
+      expect(editor).toHaveTextContent(/^Afoobar Z$/u);
+      fireEvent.keyDown(window, { key: "f", ctrlKey: true });
+      const toolbar = within(screen.getByRole("toolbar", { name: "Find" }));
+      fireEvent.change(toolbar.getByRole("combobox", { name: "Find" }), {
+        target: { value: "foobar" },
+      });
+      fireEvent.click(toolbar.getByRole("button", { name: "Find All" }));
+      expect(toolbar.getByRole("status")).toHaveTextContent("One match found.");
+      expect(window.getSelection()?.toString()).toBe("foobar");
+      expect(editor?.contains(window.getSelection()?.focusNode ?? null)).toBe(true);
+      const cursor = shell.GetCursor();
+      expect(cursor.Start().GetNodeIndex()).toBe(first.GetIndex());
+      expect(cursor.Start().GetContentIndex()).toBe(1);
+      expect(cursor.End().GetNodeIndex()).toBe(last.GetIndex());
+      expect(cursor.End().GetContentIndex()).toBe(10);
+
+      if (story === "cell") {
+        const paragraph = screen.getByRole("textbox", { name: "Row 1 column 1 paragraph 1" });
+        expect(screen.queryByRole("textbox", { name: "Row 1 column 1 paragraph 2" })).toBeNull();
+        const host = paragraph.closest<HTMLElement>("[data-writer-editing-host]");
+        assert(host);
+        host.focus();
+        const walker = document.createTreeWalker(paragraph, NodeFilter.SHOW_TEXT);
+        walker.nextNode();
+        const suffix = walker.nextNode();
+        assert(suffix);
+        window.getSelection()?.setBaseAndExtent(suffix, 2, suffix, 2);
+        expect(fireEvent.keyDown(paragraph, { key: "Home" })).toBe(false);
+        expect(cursor.GetPoint().GetNodeIndex()).toBe(first.GetIndex());
+        expect(cursor.GetPoint().GetContentIndex()).toBe(0);
+        const layout = session.view.GetLayout();
+        const frame = layout.GetCursorTextFrame(first);
+        expect(frame?.GetTextNodeFirst()).toBe(first);
+        expect(layout.GetCursorTextFrame(last)).toBe(frame);
+        window.getSelection()?.setBaseAndExtent(suffix, 2, suffix, 2);
+        act(
+          /** Types at a DOM offset whose characters belong to the last model paragraph. @returns Nothing. */ () => {
+            host.dispatchEvent(
+              new InputEvent("beforeinput", {
+                inputType: "insertText",
+                data: "!",
+                bubbles: true,
+                cancelable: true,
+              }),
+            );
+          },
+        );
+        expect(first.GetText()).toBe("Afoo hidden");
+        expect(last.GetText()).toBe("hidden ba!r Z");
+        expect(paragraph).toHaveTextContent(/^Afooba!r Z$/u);
+      }
+
+      act(
+        /** Shows the original model paragraphs again. @returns Nothing. */ () => {
+          expect(session.view.Execute(WRITER_COMMAND_IDS.showTrackedChanges).status).toBe(
+            "executed",
+          );
+        },
+      );
+      const expanded = workbench.container.querySelector(selector);
+      expect(expanded).toHaveTextContent("Afoo hidden");
+      expect(expanded).toHaveTextContent("hidden middle");
+      expect(expanded).toHaveTextContent(last.GetText());
+    } finally {
+      workbench.unmount();
+      session.Close();
+      doc.Dispose();
+    }
+  },
+);

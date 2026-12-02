@@ -163,7 +163,10 @@ export function textFrameInputEqual(
 }
 
 /** Checks that a retained frame still maps the same visible text to the same model coordinates. @param left - Current merge. @param right - Previous merge. @returns Whether the original frame can be reused. */
-function mergedParaEqual(left: MergedPara | undefined, right: MergedPara | undefined): boolean {
+export function mergedParaEqual(
+  left: MergedPara | undefined,
+  right: MergedPara | undefined,
+): boolean {
   return (
     left === right ||
     (left !== undefined &&

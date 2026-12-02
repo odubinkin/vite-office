@@ -4,7 +4,7 @@ title: "Implement Writer search and replace core and browser UI"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 146
+revision: 147
 origin:
   system: "manual"
 depends_on:
@@ -638,6 +638,9 @@ comments:
   -
     author: "CODER"
     body: "Verified checkpoint: registered the pinned ShowTrackedChanges slot and checked Edit / Track Changes menu item. The shared layout owns visibility, publishes the redline show hint and rebuilds text frames. Browser paint uses the standard author decorations, with original model attributes unchanged. Stale device line lengths are rejected across visibility changes. The pinned tdf158277 fixture verifies hidden and shown search results, marked text, explicit boolean slot execution and ODT save/reopen. A three-paragraph case verifies frame recreation in both directions. View toggling leaves content generation and undo history unchanged. Focused Writer: 175 passed and six skipped across 21 files, plus the final menu rerun with 16 passed. Build, generated resources, module boundaries, source tree/provenance, JSDoc, file size, lint/format, routing and diff checks passed. Structural redline visibility and change-recording commands remain open."
+  -
+    author: "CODER"
+    body: "Verified checkpoint. Native hidden-redline text extents now drive browser painting and selection in table cells, headers, footers and text frames. Measured cell cursor movement and edits retain native endpoints. npm run test:writer -- --maxWorkers 2 WriterSearchRedlines.test.tsx WriterSearchPreferences.test.tsx WriterSearch.test.tsx native-formatted-cursor-frame-reuse native-paragraph-lines native-margin-frame-query native-cursor-frame-chain native-text-frame-owner native-table-headline WriterPageLayout.test.tsx cell-paragraph-rendering.test.tsx odt-redlines.test.ts passed 173 tests across 24 files. Build, Writer resources, checked source policies, scoped ESLint and Prettier, routing and doctor passed. Structural deletions and reassignment of anchored objects across merged paragraphs remain open."
 events:
   -
     type: "status"
@@ -1506,8 +1509,13 @@ events:
     at: "2026-12-02T15:01:27.613Z"
     author: "CODER"
     body: "Verified checkpoint: registered the pinned ShowTrackedChanges slot and checked Edit / Track Changes menu item. The shared layout owns visibility, publishes the redline show hint and rebuilds text frames. Browser paint uses the standard author decorations, with original model attributes unchanged. Stale device line lengths are rejected across visibility changes. The pinned tdf158277 fixture verifies hidden and shown search results, marked text, explicit boolean slot execution and ODT save/reopen. A three-paragraph case verifies frame recreation in both directions. View toggling leaves content generation and undo history unchanged. Focused Writer: 175 passed and six skipped across 21 files, plus the final menu rerun with 16 passed. Build, generated resources, module boundaries, source tree/provenance, JSDoc, file size, lint/format, routing and diff checks passed. Structural redline visibility and change-recording commands remain open."
+  -
+    type: "comment"
+    at: "2026-12-02T15:10:26.369Z"
+    author: "CODER"
+    body: "Verified checkpoint. Native hidden-redline text extents now drive browser painting and selection in table cells, headers, footers and text frames. Measured cell cursor movement and edits retain native endpoints. npm run test:writer -- --maxWorkers 2 WriterSearchRedlines.test.tsx WriterSearchPreferences.test.tsx WriterSearch.test.tsx native-formatted-cursor-frame-reuse native-paragraph-lines native-margin-frame-query native-cursor-frame-chain native-text-frame-owner native-table-headline WriterPageLayout.test.tsx cell-paragraph-rendering.test.tsx odt-redlines.test.ts passed 173 tests across 24 files. Build, Writer resources, checked source policies, scoped ESLint and Prettier, routing and doctor passed. Structural deletions and reassignment of anchored objects across merged paragraphs remain open."
 doc_version: 3
-doc_updated_at: "2026-12-02T15:01:27.613Z"
+doc_updated_at: "2026-12-02T15:10:26.369Z"
 doc_updated_by: "CODER"
 description: "Implement the approved coherent Writer search-and-replace feature from pinned LibreOffice sources: real shared search engine and options, native paragraph/cursor traversal and replacement/history contracts, view-owned search state and dispatch, Find toolbar and Find and Replace dialog with generated upstream command placement and shortcuts. Preserve source semantics and explicit unsupported boundaries; never substitute DOM text search or browser RegExp for ICU contracts. Work only on writer in vite-office-writer; local upstream reading approved, no network or merges. Keep active until approved scope is verified."
 sections:

@@ -117,8 +117,36 @@ export function projectShownRedlines(
   return Object.freeze(result);
 }
 
+/** Projects the native owner and continuation slots for each connected text frame. @param nodes - Original text owners. @param paragraphs - Original display paragraphs in model order. @param merges - Visible merges indexed by their model members. @returns Text projections in model order. */
+export function projectRedlineParagraphs(
+  nodes: readonly SwTextNode[],
+  paragraphs: readonly WriterParagraphProjection[],
+  merges: ReadonlyMap<SwTextNode, MergedPara>,
+): ReadonlyMap<SwTextNode, WriterParagraphProjection> {
+  const original = new Map(
+    nodes.map(
+      /** Indexes the original portions by model owner. @param node - Model owner. @param index - Text node order. @returns Original projection entry. */
+      (node, index) => [node, paragraphs[index] as WriterParagraphProjection] as const,
+    ),
+  );
+  if (merges.size === 0) return original;
+  const visible = new Map(original);
+  for (const [node, merge] of merges) {
+    visible.set(
+      node,
+      merge.first === node
+        ? projectMergedParagraph(merge, original)
+        : Object.freeze({
+            ...(original.get(node) as WriterParagraphProjection),
+            mergedContinuation: true,
+          }),
+    );
+  }
+  return visible;
+}
+
 /** Projects the visible portions and uses the native paragraph-properties owner. @param merge - Native merged paragraph. @param paragraphs - Original paragraph projections. @returns Display paragraph with the first node's frame identity. */
-export function projectMergedParagraph(
+function projectMergedParagraph(
   merge: MergedPara,
   paragraphs: ReadonlyMap<SwTextNode, WriterParagraphProjection>,
 ): WriterParagraphProjection {

@@ -22,9 +22,10 @@
         "apps/office/src/sw/browser/presentation/WriterSearchRedlines.test.tsx",
         "vendor/libreoffice-reference/sw/source/core/text/redlnitr.cxx#SwRedlineItr::FillHints"
       ],
-      "justification": "Projects native merged text extents and original SwPaM endpoints into the browser-visible paragraph and DOM selection. Standard shown redlines split browser portions at tracked model bounds and apply the default author decorations without modifying native hints.",
+      "justification": "Projects native merged text extents and original SwPaM endpoints into the browser-visible paragraph and DOM selection in body text, table cells, page stories and text frames. Standard shown redlines split browser portions at tracked model bounds and apply the default author decorations without modifying native hints.",
       "knownViolations": [],
       "localSymbols": [
+        "projectRedlineParagraphs",
         "projectMergedParagraph",
         "projectWriterSelection",
         "projectShownRedlines"

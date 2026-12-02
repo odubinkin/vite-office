@@ -1,6 +1,6 @@
-/** @fileoverview Writer text-frame fragments over one unchanged text node, after browser line layout. */
+/** @fileoverview Writer text-frame fragments over visible Writer paragraphs, after browser line layout. */
 
-import { GetBodyRedlineMerges, type MergedPara } from "./redlnitr";
+import { GetRedlineMerges, type MergedPara } from "./redlnitr";
 import type { SwModify } from "../../../inc/calbck";
 import type { SwModelHint } from "../../../inc/hints";
 import { SwFormatLineNumber } from "../../../inc/fmtline";
@@ -152,7 +152,7 @@ export function createSwTextFrameInputs(
     throw new Error("Writer layout measurements must match the current text nodes.");
   const hideParagraphs = !settings?.showHiddenPara && !settings?.fieldName;
   const fallback = hideParagraphs ? FindHiddenBodyFallback(document) : undefined;
-  const merges = GetBodyRedlineMerges(document, nodes);
+  const merges = GetRedlineMerges(document, nodes);
   return nodes.map(
     /** Pairs one node's pooled values with its device lines. @param node - Canonical node. @param index - Document order. @returns Core frame input. */ (
       node,
@@ -382,6 +382,76 @@ export function makeSwTextFrame(
     false,
     input.merged,
   );
+}
+
+/** One actual device-measured master or follow fragment of the same original text owner. */
+export interface SwCursorTextFrameMeasurement {
+  readonly start: number;
+  readonly end: number;
+  readonly lines: readonly SwTextLine[];
+}
+
+/** Borrows native layout clients or creates a device-measured master and follows for a text occurrence. @param node - Original first model node. @param fragments - Mounted visual fragments. @param formatted - Current page-formatted clients. @param sibling - Frame providing the owning root. @param merge - Merged visible paragraph, if any. @returns Original or newly registered frames. */
+export function createSwCursorTextFrames(
+  node: SwTextNode,
+  fragments: readonly SwCursorTextFrameMeasurement[],
+  formatted: readonly SwTextFrame[],
+  sibling: SwFrame,
+  merge?: MergedPara,
+): readonly SwTextFrame[] {
+  const body = formatted.filter(
+    /** Selects the current node's actual live formatted occurrences. @param frame - Native formatter client. @returns Whether owned. */
+    (frame) => frame.GetTextNodeFirst() === node && !frame.IsInDtor(),
+  );
+  let frames: readonly SwTextFrame[];
+  if (body.length > 0) {
+    const claimed = new Set<SwTextFrame>();
+    const matches = fragments.map(
+      /** Resolves each original occurrence once, including equal native source spans. @param fragment - Current device fragment. @returns Borrowed original frame or stale projection. */
+      (fragment) => {
+        const frame = body.find(
+          /** Matches one unclaimed original source fragment. @param candidate - Original formatter client. @returns Whether it represents this occurrence. */
+          (candidate) =>
+            !claimed.has(candidate) &&
+            candidate.start === fragment.start &&
+            candidate.end === fragment.end,
+        );
+        if (frame !== undefined) claimed.add(frame);
+        return frame;
+      },
+    );
+    if (
+      matches.every(
+        /** Rejects stale mounted spans without registering duplicate body clients. @param frame - Original match. @returns Whether current. */
+        (frame) => frame !== undefined,
+      )
+    ) {
+      frames = matches as readonly SwTextFrame[];
+      for (let index = 0; index < frames.length; index++)
+        (frames[index] as SwTextFrame).SetPara(
+          createSwParaPortion((fragments[index] as SwCursorTextFrameMeasurement).lines),
+        );
+    } else frames = [];
+  } else {
+    frames = fragments.map(
+      /** Creates native clients only for genuinely unformatted content. @param fragment - Actual device geometry. @returns Original frame. */
+      (fragment) =>
+        new SwTextFrame(
+          node,
+          String(node.GetIndex()),
+          fragment.start,
+          fragment.end,
+          0,
+          fragment.lines,
+          sibling,
+          false,
+          merge,
+        ),
+    );
+    for (let index = 1; index < frames.length; index++)
+      (frames[index - 1] as SwTextFrame).SetFollow(frames[index]);
+  }
+  return frames;
 }
 
 /** Links original node fragments after pagination or native identity reconciliation. @param pages - Ordered original physical fragments. @returns Nothing. */
