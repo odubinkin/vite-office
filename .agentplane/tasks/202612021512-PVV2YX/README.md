@@ -4,7 +4,7 @@ title: "Resolve Writer anchored objects across hidden tracked deletions"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 6
+revision: 8
 origin:
   system: "manual"
 depends_on: []
@@ -19,11 +19,29 @@ plan_approval:
   updated_by: "ORCHESTRATOR"
   note: null
 verification:
-  state: "pending"
-  updated_at: null
-  updated_by: null
-  note: null
+  state: "ok"
+  updated_at: "2026-12-02T15:26:14.559Z"
+  updated_by: "CODER"
+  note: "Targeted Writer Vitest per Verify Steps passed, 182 tests in 16 files. Seven pinned redlineFrame cases, visible and hidden anchors, preserved native format identity, page story paint and ODT round trip passed. Production build, Writer resources (2 tests), boundaries, source tree and provenance, JSDoc, file size, scoped ESLint and Prettier, policy routing, doctor and diff checks passed. No full suite."
   attempts: 0
+quality_review:
+  state: "pass"
+  updated_at: "2026-12-02T15:26:15.034Z"
+  updated_by: "EVALUATOR"
+  note: "Native anchor visibility, source coordinate mapping, and saved deletion restoration match the covered LibreOffice text cases."
+  evaluated_sha: "ebbc1d56138a363c362d56ad8bb29d80d26c98f6"
+  blueprint_digest: "c4c4029863ca4b942ad73ba408b492f92046f3b11b9cb42ba8ba092c63af6976"
+  evidence_refs:
+    - ".agentplane/tasks/202612021512-PVV2YX/README.md"
+    - ".agentplane/tasks/202612021512-PVV2YX/quality/20261202-152615034-recovery-context/quality-report.json"
+    - ".agentplane/tasks/202612021512-PVV2YX/quality/20261202-152615034-recovery-context/evaluator-prompt.md"
+    - ".agentplane/tasks/202612021512-PVV2YX/quality/20261202-152615034-recovery-context/evaluator-opinion.md"
+    - ".agentplane/tasks/202612021512-PVV2YX/blueprint/resolved-snapshot.json"
+    - "apps/office/src/sw/browser/presentation/WriterRedlineAnchors.test.tsx"
+    - "Writer targeted Vitest: 182 passed across 16 files"
+    - "Production build, provenance, resource, routing and scoped source checks passed"
+  findings:
+    - "Original format identities remain registered across toggles and save/reopen; search and paint consume the same layout anchor admission."
 commit: null
 comments:
   -
@@ -37,8 +55,14 @@ events:
     from: "TODO"
     to: "DOING"
     note: "Start: Resolve Writer anchored objects across hidden tracked deletions. Guided shortcut created the task, approved the plan, and entered execution."
+  -
+    type: "verify"
+    at: "2026-12-02T15:26:14.559Z"
+    author: "CODER"
+    state: "ok"
+    note: "Targeted Writer Vitest per Verify Steps passed, 182 tests in 16 files. Seven pinned redlineFrame cases, visible and hidden anchors, preserved native format identity, page story paint and ODT round trip passed. Production build, Writer resources (2 tests), boundaries, source tree and provenance, JSDoc, file size, scoped ESLint and Prettier, policy routing, doctor and diff checks passed. No full suite."
 doc_version: 3
-doc_updated_at: "2026-12-02T15:25:50.142Z"
+doc_updated_at: "2026-12-02T15:26:14.614Z"
 doc_updated_by: "CODER"
 description: "Display text and graphic flies on their native merged text frames when their model anchors remain visible. Keep document anchors and exports intact. Align split fly layout and searchable frame admission. Preserve pinned LibreOffice anchor boundary decisions and report suspected defects."
 sections:
@@ -58,6 +82,36 @@ sections:
     Confirm all seven pinned anchor toggle cases retain the native shape and use the current visibility. Confirm deleted-frame search exclusion, merged page-story placement, native anchor preservation, and ODT round-trip. No full test suite.
   Verification: |-
     <!-- BEGIN VERIFICATION RESULTS -->
+    ### 2026-12-02T15:26:14.559Z — VERIFY — ok
+
+    By: CODER
+
+    Note: Targeted Writer Vitest per Verify Steps passed, 182 tests in 16 files. Seven pinned redlineFrame cases, visible and hidden anchors, preserved native format identity, page story paint and ODT round trip passed. Production build, Writer resources (2 tests), boundaries, source tree and provenance, JSDoc, file size, scoped ESLint and Prettier, policy routing, doctor and diff checks passed. No full suite.
+    Attempts: 0
+
+    VerifyStepsRef: doc_version=3, doc_updated_at=2026-12-02T15:25:50.142Z, excerpt_hash=sha256:cf1f5ba5478ed61c6a56ce7a0794aec91b16f566476e29bda334e8aba6e94ab9
+
+    Details:
+
+    BlueprintSnapshotRef:
+    - state: current
+    - path: /Users/odubinkin/Projects/vite-office-writer/.agentplane/tasks/202612021512-PVV2YX/blueprint/resolved-snapshot.json
+    - old_digest: c4c4029863ca4b942ad73ba408b492f92046f3b11b9cb42ba8ba092c63af6976
+    - current_digest: c4c4029863ca4b942ad73ba408b492f92046f3b11b9cb42ba8ba092c63af6976
+    - route_changed: no
+    - safe_command: agentplane blueprint snapshot 202612021512-PVV2YX
+
+    DecisionContextRef:
+    - operator_action: run_exact_argv
+    - can_execute_now: true
+    - safe_command: agentplane task verify-show 202612021512-PVV2YX
+    - diagnostic_command: none
+    - source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+    - freshness: route=computed_local remote=remote_skipped
+    - repeat_allowed: false
+    - repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+    - risks: none
+
     <!-- END VERIFICATION RESULTS -->
   Rollback Plan: |-
     - Revert task-related commit(s).
@@ -91,6 +145,36 @@ Confirm all seven pinned anchor toggle cases retain the native shape and use the
 ## Verification
 
 <!-- BEGIN VERIFICATION RESULTS -->
+### 2026-12-02T15:26:14.559Z — VERIFY — ok
+
+By: CODER
+
+Note: Targeted Writer Vitest per Verify Steps passed, 182 tests in 16 files. Seven pinned redlineFrame cases, visible and hidden anchors, preserved native format identity, page story paint and ODT round trip passed. Production build, Writer resources (2 tests), boundaries, source tree and provenance, JSDoc, file size, scoped ESLint and Prettier, policy routing, doctor and diff checks passed. No full suite.
+Attempts: 0
+
+VerifyStepsRef: doc_version=3, doc_updated_at=2026-12-02T15:25:50.142Z, excerpt_hash=sha256:cf1f5ba5478ed61c6a56ce7a0794aec91b16f566476e29bda334e8aba6e94ab9
+
+Details:
+
+BlueprintSnapshotRef:
+- state: current
+- path: /Users/odubinkin/Projects/vite-office-writer/.agentplane/tasks/202612021512-PVV2YX/blueprint/resolved-snapshot.json
+- old_digest: c4c4029863ca4b942ad73ba408b492f92046f3b11b9cb42ba8ba092c63af6976
+- current_digest: c4c4029863ca4b942ad73ba408b492f92046f3b11b9cb42ba8ba092c63af6976
+- route_changed: no
+- safe_command: agentplane blueprint snapshot 202612021512-PVV2YX
+
+DecisionContextRef:
+- operator_action: run_exact_argv
+- can_execute_now: true
+- safe_command: agentplane task verify-show 202612021512-PVV2YX
+- diagnostic_command: none
+- source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+- freshness: route=computed_local remote=remote_skipped
+- repeat_allowed: false
+- repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+- risks: none
+
 <!-- END VERIFICATION RESULTS -->
 
 ## Rollback Plan

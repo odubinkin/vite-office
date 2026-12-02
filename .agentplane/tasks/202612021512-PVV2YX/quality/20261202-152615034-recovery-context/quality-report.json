@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "task_id": "202612021512-PVV2YX",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-02T15:26:15.034Z",
+  "verdict": "pass",
+  "summary": "Native anchor visibility, source coordinate mapping, and saved deletion restoration match the covered LibreOffice text cases.",
+  "evaluated_sha": "ebbc1d56138a363c362d56ad8bb29d80d26c98f6",
+  "blueprint_digest": "c4c4029863ca4b942ad73ba408b492f92046f3b11b9cb42ba8ba092c63af6976",
+  "findings": [
+    "Original format identities remain registered across toggles and save/reopen; search and paint consume the same layout anchor admission."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612021512-PVV2YX/README.md",
+    "apps/office/src/sw/browser/presentation/WriterRedlineAnchors.test.tsx",
+    "Writer targeted Vitest: 182 passed across 16 files",
+    "Production build, provenance, resource, routing and scoped source checks passed"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Structural tracked deletions and the delete-last-paragraph restoration branch are not part of the verified text pass."
+  ]
+}
