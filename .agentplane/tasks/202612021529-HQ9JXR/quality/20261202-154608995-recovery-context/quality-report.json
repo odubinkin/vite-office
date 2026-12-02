@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612021529-HQ9JXR",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-02T15:46:08.995Z",
+  "verdict": "pass",
+  "summary": "Writer applies the pinned structural redline rules to table frames, paints native row or cell fills and keeps the original table model.",
+  "evaluated_sha": "b61070188064efd811a2a16d30bb8e21179908e5",
+  "blueprint_digest": "eb74480220b6ff9907de59cd8959b747eb2b831b353fe82cd87ac3f59b7f349c",
+  "findings": [
+    "Tests verify three pinned LibreOffice fixtures and table rows, cells, merged text, search and ODT ingress through normal entry points."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612021529-HQ9JXR/README.md",
+    "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx",
+    "207 Writer tests, 7 shared XML tests, production build and structural checks passed"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Complex nested tracked cells and recording or accepting structural changes use document operations outside this display checkpoint."
+  ]
+}
