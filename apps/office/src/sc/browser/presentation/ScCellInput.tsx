@@ -1,6 +1,7 @@
 /** @fileoverview Browser edit controls for the worksheet's active Calc EditView. */
 import {
   useLayoutEffect,
+  useMemo,
   useRef,
   type CSSProperties,
   type KeyboardEvent,
@@ -8,7 +9,17 @@ import {
 } from "react";
 import { getCalcEditPaintScript } from "../controller/calc-selection-script";
 import { unicode } from "../../../i18nlangtag/source/isolang/isolang.tables";
-import type { ScCellRunAttributes, ScCellTextRun } from "../editor/cell-text-runs";
+import {
+  cellEditTextDefaults,
+  type ScCellRunAttributes,
+  type ScCellTextRun,
+} from "../editor/cell-text-runs";
+import { COL_BLACK, type Color } from "../../../tools/inc/color";
+import { browserColor } from "../../../vcl/browser/color";
+import { specialTextInlineStyle } from "../../../vcl/browser/special-text-paint";
+import type { ScPatternAttr } from "../../inc/patattr";
+import { ScAutoFontColorMode } from "../../source/core/data/patattr";
+import { cellFontColor } from "./calc-cell-text-layout";
 
 import { FontLineStyle, FontStrikeout } from "../../../tools/inc/fontenum";
 import { readSelection, setCellInputSelection } from "./cell-input-selection";
@@ -21,7 +32,7 @@ interface ScCellInputProps {
   readonly className: string;
   readonly selection: readonly [number, number] | undefined;
   readonly runs: readonly ScCellTextRun[] | undefined;
-  readonly defaults: ScCellRunAttributes | undefined;
+  readonly pattern: ScPatternAttr | undefined;
   readonly onInput: (value: string, selection: readonly [number, number]) => void;
   readonly onInputPointerDown?: (() => void) | undefined;
   readonly onInputCommand?: ((event: SyntheticEvent<HTMLElement>) => void) | undefined;
@@ -29,12 +40,17 @@ interface ScCellInputProps {
   readonly onInputKeyDown: (event: KeyboardEvent<HTMLElement>) => void;
 }
 
+/** Source cell typography and resolved automatic foreground for the edit surface. */
+interface ScCellInputDefaults extends ScCellRunAttributes {
+  readonly automaticColor?: Readonly<Color>;
+}
+
 /** Paints the owned editor text and sets native DOM selection after a model edit. @param editor - Editable surface. @param value - Actual draft. @param portions - Character portions. @param defaults - Inherited cell formatting. @returns Nothing. */
 function paintText(
   editor: HTMLElement,
   value: string,
   portions: readonly ScCellTextRun[],
-  defaults: ScCellRunAttributes,
+  defaults: ScCellInputDefaults,
 ): void {
   const doc = editor.ownerDocument;
   const content = doc.createDocumentFragment();
@@ -64,19 +80,29 @@ function paintRun(
   value: string,
   points: number,
   script: number,
-  defaults: ScCellRunAttributes,
+  defaults: ScCellInputDefaults,
   portion?: ScCellTextRun,
 ): Node {
   const span = doc.createElement("span");
   span.textContent = value;
   const position = portion?.escapement;
   const size = portion?.points?.[script] ?? defaults.points?.[script] ?? points;
-  span.style.fontSize = `${(size * (position?.size ?? 100)) / 100}pt`;
+  const glyphSize = (size * (position?.size ?? 100)) / 100;
+  span.style.fontSize = `${glyphSize}pt`;
   if (position) span.style.verticalAlign = `${(size * position.offset) / 100}pt`;
   const family = portion?.family?.[script] ?? defaults.family?.[script];
   if (family) span.style.fontFamily = family;
-  const color = portion?.color === null ? defaults.color : portion?.color;
-  if (color) span.style.color = color;
+  const color = portion?.color === null ? defaults.automaticColor : portion?.color;
+  if (color) span.style.color = browserColor(color);
+  const effects = specialTextInlineStyle(
+    color ?? defaults.color ?? COL_BLACK,
+    (glyphSize * 4) / 3,
+    portion?.contour ?? defaults.contour ?? false,
+    portion?.shadow ?? defaults.shadow ?? false,
+  );
+  if (effects.textShadow) span.style.textShadow = effects.textShadow;
+  if (effects.WebkitTextFillColor)
+    span.style.setProperty("-webkit-text-fill-color", effects.WebkitTextFillColor);
   const weight = portion?.weight?.[script] ?? defaults.weight?.[script];
   if (weight !== undefined)
     span.style.fontWeight = String([400, 100, 200, 300, 350, 400, 500, 600, 700, 800, 900][weight]);
@@ -122,7 +148,22 @@ function paintLine(
 
 /** Native DOM control for either the scalar cell draft or the formatted edit-engine view. @param props - Editor bindings. @returns Active cell textbox. */
 export function ScCellInput(props: ScCellInputProps): React.JSX.Element {
-  const { onInputSelection, value: draft, label } = props;
+  const { onInputSelection, value: draft, label, pattern } = props;
+  const defaults = useMemo<ScCellInputDefaults | undefined>(
+    /** Reads browser paint defaults from the active cell pattern. @returns Resolved cell defaults. */ () =>
+      pattern
+        ? {
+            ...cellEditTextDefaults(pattern),
+            color: cellFontColor(pattern).getFinalColor(),
+            automaticColor: cellFontColor(
+              pattern,
+              undefined,
+              ScAutoFontColorMode.IgnoreFont,
+            ).getFinalColor(),
+          }
+        : undefined,
+    [pattern],
+  );
   const plain = useRef<HTMLInputElement>(null);
   const rich = useRef<HTMLDivElement>(null);
   const composing = useRef(false);
@@ -144,19 +185,14 @@ export function ScCellInput(props: ScCellInputProps): React.JSX.Element {
         lastPaint.current = "";
         return;
       }
-      const state = JSON.stringify([
-        props.value,
-        props.runs,
-        props.style?.fontSize,
-        props.defaults,
-      ]);
+      const state = JSON.stringify([props.value, props.runs, props.style?.fontSize, defaults]);
       if (lastPaint.current === state) return;
       lastPaint.current = state;
-      paintText(editor, props.value, props.runs, props.defaults ?? {});
+      paintText(editor, props.value, props.runs, defaults ?? {});
       if (editor.ownerDocument.activeElement === editor && props.selection)
         setCellInputSelection(editor, props.selection);
     },
-    [props.runs, props.selection, props.value, props.style?.fontSize, props.defaults],
+    [props.runs, props.selection, props.value, props.style?.fontSize, defaults],
   );
   useLayoutEffect(
     /** Tracks changes in the browser selection while the editable owns focus. @returns Listener cleanup. */ () => {
@@ -245,7 +281,15 @@ export function ScCellInput(props: ScCellInputProps): React.JSX.Element {
         }
       }
       onKeyDown={props.onInputKeyDown}
-      style={props.style}
+      style={{
+        ...props.style,
+        ...specialTextInlineStyle(
+          defaults?.color ?? COL_BLACK,
+          ((defaults?.points?.[1] ?? 10) * 4) / 3,
+          defaults?.contour ?? false,
+          defaults?.shadow ?? false,
+        ),
+      }}
       className={props.className}
     />
   );

@@ -12,7 +12,8 @@
       "Binds the grid Cut clipboard event while preserving native text editing operations in focused inputs.",
       "Routes browser F5 to the original active frame command.",
       "Dispatches the source F8 and Shift+F8 shortcuts through the current Calc frame.",
-      "Respects caret ownership for registered boundary keys originating from a text field."
+      "Respects caret ownership for registered boundary keys originating from a text field.",
+      "The native Reset Attributes accelerator snapshots the live DOM edit selection before dispatch."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -47,6 +48,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-cursor-commands.test.tsx",
           "marker": "routes row and document endpoints through the grid and fixed splitters"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-edit-effects.test.tsx",
+          "marker": "resets pending caret attributes"
         }
       ]
     }

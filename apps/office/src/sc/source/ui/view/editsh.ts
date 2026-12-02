@@ -1,9 +1,11 @@
 /** @fileoverview Calc edit shell character formatting state and attribute dispatch. */
 import * as EE from "../../../../editeng/inc/eeitem";
 import { SvxCrossedOutItem } from "../../../../editeng/inc/crossedoutitem";
+import { SvxContourItem } from "../../../../editeng/inc/contouritem";
 import {
   SvxOverlineItem,
   SvxPostureItem,
+  SvxShadowedItem,
   SvxUnderlineItem,
   SvxWeightItem,
   type SvxTextLineItem,
@@ -73,6 +75,54 @@ export function GetEditAttribs(view: ScEditSelection): SfxItemSet {
   const items = new SfxItemSet(view.doc.GetEditEnginePool(), [[EE.EE_ITEMS_START, EE.EE_CHAR_END]]);
   view.doc.GetPattern(view.position)?.FillEditItemSet(items);
   return items;
+}
+
+/** Native EditEngine slots for character shadow and contour. */
+export type ScEditTextEffect = typeof EE.EE_CHAR_SHADOW | typeof EE.EE_CHAR_OUTLINE;
+
+/** Reads the original uniform or mixed boolean item for an active selection. @param view - Live edit selection. @param which - Original character Which ID. @returns Uniform value or mixed. */
+export function GetEditTextEffect(
+  view: ScEditSelection,
+  which: ScEditTextEffect,
+): boolean | undefined {
+  const items = GetEditAttribs(view);
+  try {
+    if (items.GetItemState(which) === SfxItemState.INVALID) return undefined;
+    return (items.Get(which) as SvxShadowedItem | SvxContourItem).GetValue();
+  } finally {
+    items.Dispose();
+  }
+}
+
+/** Executes the original argument-free edit-shell toggle using the current or edit-pool default value. @param view - Live edit selection. @param which - Original character Which ID. @returns Whether the edit accepted the command. */
+export function ToggleEditTextEffect(view: ScEditSelection, which: ScEditTextEffect): boolean {
+  if (view.input.validityAlerts.GetSnapshot()) return false;
+  const edit = view.input.EnsureEditEngine(view.doc, view.position, view.draft);
+  const old = edit.GetAttribs(...view.selection);
+  const items = edit.CreateItemSet();
+  try {
+    const enabled = !(old.Get(which) as SvxShadowedItem | SvxContourItem).GetValue();
+    items.Put(
+      which === EE.EE_CHAR_SHADOW
+        ? new SvxShadowedItem(enabled, which)
+        : new SvxContourItem(enabled, which),
+      true,
+    );
+    edit.SetAttribs(...view.selection, items);
+    view.input.SetModified();
+    return true;
+  } finally {
+    old.Dispose();
+    items.Dispose();
+  }
+}
+
+/** Resets direct text formatting through the active EditEngine selection. @param view - Live edit selection. @returns Whether the edit accepted the command. */
+export function ResetEditAttributes(view: ScEditSelection): boolean {
+  if (view.input.validityAlerts.GetSnapshot()) return false;
+  view.input.EnsureEditEngine(view.doc, view.position, view.draft).RemoveAttribs(...view.selection);
+  view.input.SetModified();
+  return true;
 }
 
 /** Resolves the original script-sensitive weight or posture toggle. @param items - Effective edit attributes. @param type - Original emphasis. @param script - Selected scripts. @returns Whether the formatting is on or mixed. */

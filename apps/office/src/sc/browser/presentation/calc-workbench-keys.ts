@@ -122,6 +122,7 @@ const editAttributeShortcuts = new Set([
   ".uno:Strikeout",
   ".uno:SuperScript",
   ".uno:SubScript",
+  ".uno:ResetAttributes",
 ]);
 
 /** Identifies shortcuts that must read the current DOM edit selection before dispatch. @param command - Resolved native command. @returns Whether the current text edit owns its target. */

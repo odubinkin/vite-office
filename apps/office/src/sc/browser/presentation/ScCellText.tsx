@@ -1,5 +1,6 @@
 /** @fileoverview Worksheet text painting from cell patterns, native three-script items and EditEngine portions. */
-import { COL_BLACK } from "../../../tools/inc/color";
+import { COL_BLACK, type Color } from "../../../tools/inc/color";
+import { specialTextInlineStyle } from "../../../vcl/browser/special-text-paint";
 import { SvxCharReliefItem } from "../../../editeng/source/items/textitem";
 
 import { SvxCrossedOutItem } from "../../../editeng/inc/crossedoutitem";
@@ -38,6 +39,7 @@ export function ScCellText({
   layout,
   textRuns,
   paintUnderline,
+  paintEffects,
 }: {
   readonly text: string;
   readonly pattern: ScPatternAttr;
@@ -45,6 +47,7 @@ export function ScCellText({
   readonly layout?: ScCellTextLayout;
   readonly textRuns?: readonly ScCellTextRun[] | undefined;
   readonly paintUnderline?: boolean | undefined;
+  readonly paintEffects?: { color: Readonly<Color>; contour: boolean; shadow: boolean } | undefined;
 }): React.JSX.Element {
   const strikeout = pattern.GetItem(106, conditional) as SvxCrossedOutItem,
     overline = pattern.GetItem(105, conditional) as SvxOverlineItem,
@@ -89,7 +92,20 @@ export function ScCellText({
         conditional,
       ) as SvxFontHeightItem;
       const points = rich?.points?.[effective] ?? fontHeight.GetHeight() / 20;
-      const fontSize = `${(points * (escape?.size ?? 100)) / 100}pt`;
+      const glyphSize = (points * (escape?.size ?? 100)) / 100;
+      const fontSize = `${glyphSize}pt`;
+      const color =
+        rich?.color === null
+          ? cellFontColor(pattern, conditional, ScAutoFontColorMode.IgnoreFont).getFinalColor()
+          : rich?.color;
+      const effects = paintEffects
+        ? specialTextInlineStyle(
+            color ?? paintEffects.color,
+            (glyphSize * 4) / 3,
+            rich?.contour ?? paintEffects.contour,
+            rich?.shadow ?? paintEffects.shadow,
+          )
+        : undefined;
       const source = text.slice(pos, end);
       const segments = wordMode ? (source.match(/\s+|\S+/gu) ?? []) : [source];
       let start = pos;
@@ -127,16 +143,8 @@ export function ScCellText({
                     ? "under right"
                     : "over right"
                   : undefined,
-                color:
-                  rich?.color === null
-                    ? browserColor(
-                        cellFontColor(
-                          pattern,
-                          conditional,
-                          ScAutoFontColorMode.IgnoreFont,
-                        ).getFinalColor(),
-                      )
-                    : rich?.color,
+                color: color ? browserColor(color) : undefined,
+                ...effects,
                 fontFamily:
                   rich?.family?.[effective] ??
                   browserFontFamily(font.GetFamilyName(), getFontFamilyGeneric(font.GetFamily())),

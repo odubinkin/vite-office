@@ -588,6 +588,7 @@ export function createCalcInterface(
       commandUrl: ".uno:ResetAttributes",
       slotId: 26067,
       label: "Clear",
+      shortcuts: ["Control+m"],
       execute:
         /** Delegates original Clear command to actual cell-shell operation. @param target - Active controller. @returns Admission result. */ (
           target,

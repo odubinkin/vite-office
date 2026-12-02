@@ -138,6 +138,12 @@ export abstract class EditEngine {
   SetParaAttribsOnly(paragraph: number, items: SfxItemSet): void {
     this.getImpl().SetParaAttribs(paragraph, items);
   }
+  /** Removes hard formatting and updates the enabled layout. @param selection - Original selection. @param removePara - Clear paragraph formatting as well. @param which - One Which ID or zero. @returns Nothing. */
+  RemoveAttribs(selection: ESelection, removePara: boolean, which = 0): void {
+    const impl = this.getImpl();
+    impl.RemoveCharAttribs(impl.CreateNormalizedSel(selection), removePara, which);
+    if (impl.IsUpdateLayout()) impl.FormatAndLayout();
+  }
   /** Original plain-text setter delegates to the actual internal engine. @param text - Counted original text. @returns Nothing. */
   SetText(text: OUStringConstReference): void {
     const impl = this.getImpl();

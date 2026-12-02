@@ -5,14 +5,57 @@ import {
   EE_CHAR_LANGUAGE,
   EE_CHAR_LANGUAGE_CJK,
   EE_CHAR_LANGUAGE_CTL,
+  EE_CHAR_START,
   EE_ITEMS_START,
   EE_PARA_END,
 } from "../../inc/eeitem";
 import { SfxPoolItem } from "../../../svl/source/items/poolitem";
 import { EditSelection } from "../../inc/EditSelection";
-import { FindAttribs } from "./editdoc.attributes";
+import { FindAttribs, RemoveAttribs as RemoveDocAttribs } from "./editdoc.attributes";
 import { EditUndoSetParaAttribs } from "./editundo";
 import type { ImpEditEngine } from "./impedit.lifecycle";
+
+/** Original selection attribute reset for the non-undo engine. @param engine - Actual engine. @param selection - Native selection. @param removePara - Clear the paragraph set as well. @param which - Native Which ID, or zero for all. @returns Whether layout was invalidated. */
+export function RemoveCharAttribs(
+  engine: ImpEditEngine,
+  selection: EditSelection,
+  removePara: boolean,
+  which: number,
+): boolean {
+  const doc = engine.GetEditDoc();
+  selection.Adjust(doc);
+  if (engine.IsUndoEnabled() && !engine.IsInUndo() && engine.GetStatus().DoUndoAttribs())
+    throw new Error("EditEngine selection attribute undo is not implemented");
+
+  const first = doc.GetPos(selection.Min().GetNode());
+  const last = doc.GetPos(selection.Max().GetNode());
+  let invalidated = false;
+  for (let paragraph = first; paragraph <= last; paragraph++) {
+    const node = doc.GetObject(paragraph);
+    const portion = engine.GetParaPortions().SafeGetObject(paragraph);
+    if (!node || !portion) continue;
+    const start = paragraph === first ? selection.Min().GetIndex() : 0;
+    const end = paragraph === last ? selection.Max().GetIndex() : node.Len();
+    const [, , changed] = RemoveDocAttribs(doc, node, start, end, which);
+    if (removePara) engine.SetParaAttribs(paragraph, engine.GetEmptyItemSet());
+    else {
+      if (!which) {
+        const items = new SfxItemSet(node.GetContentAttribs().GetItems());
+        try {
+          for (let id = EE_CHAR_START; id <= EE_CHAR_END; id++) items.ClearItem(id);
+          engine.SetParaAttribs(paragraph, items);
+        } finally {
+          items.Dispose();
+        }
+      }
+      if (changed) {
+        portion.MarkSelectionInvalid(start);
+        invalidated = true;
+      }
+    }
+  }
+  return invalidated;
+}
 
 /** Original paragraph assignment, retaining source item-pool normalization and notification order. @param engine - Actual engine. @param paragraph - Native paragraph index. @param source - Native item set. @returns Nothing. */
 export function SetParaAttribs(engine: ImpEditEngine, paragraph: number, source: SfxItemSet): void {

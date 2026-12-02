@@ -75,7 +75,7 @@ import {
   ANYWORD_IGNOREWHITESPACES,
   DICTIONARY_WORD,
 } from "../../../offapi/com/sun/star/i18n/WordType";
-import { GetAttribs, SetParaAttribs } from "./impedit5.attributes";
+import { GetAttribs, RemoveCharAttribs, SetParaAttribs } from "./impedit5.attributes";
 import { CalcHeight } from "./impedit2.height";
 import { PrepareInsertTextLine } from "./impedit2.text";
 import { LINE_SEP } from "./impedit.constants";
@@ -888,6 +888,10 @@ export abstract class ImpEditEngine extends SfxListener implements StyleSheetUse
   /** Original paragraph-attribute mutation. @param paragraph - Native paragraph. @param items - Actual item set. @returns Nothing. */
   SetParaAttribs(paragraph: number, items: SfxItemSet): void {
     SetParaAttribs(this, paragraph, items);
+  }
+  /** Removes direct attributes through the original selection owner. @param selection - Native selection. @param removePara - Also clear paragraph items. @param which - Specific Which ID or zero. @returns Nothing. */
+  RemoveCharAttribs(selection: EditSelection, removePara: boolean, which = 0): void {
+    if (RemoveCharAttribs(this, selection, removePara, which)) this.mbFormatted = false;
   }
   /** Original default attribute assignment for the document import path, including language-range invalidation. @param selection - Internal selection. @param items - Native attributes. @returns Nothing. */
   SetAttribs(selection: EditSelection, items: SfxItemSet): void {

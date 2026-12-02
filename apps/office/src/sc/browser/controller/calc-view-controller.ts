@@ -24,8 +24,14 @@ import { ScCellShell } from "../../source/ui/view/cellsh3";
 import { ScColBar, ScRowBar } from "../../source/ui/inc/colrowba";
 import { ScTabViewShell } from "../../source/ui/inc/tabvwsh";
 import type { SvxContourItem } from "../../../editeng/inc/contouritem";
+import { EE_CHAR_OUTLINE, EE_CHAR_SHADOW } from "../../../editeng/inc/eeitem";
 import type { SvxCellHorJustify, SvxCellVerJustify } from "../../../editeng/inc/svxenum";
 import * as character from "./calc-character-format";
+import {
+  GetEditTextEffect,
+  ResetEditAttributes,
+  ToggleEditTextEffect,
+} from "../../source/ui/view/editsh";
 import { ScFormatShell, type CalcAlignmentAxis } from "../../source/ui/view/formatsh";
 import { OpCode } from "../../../formula/inc/opcode";
 import { text } from "../../../i18nlangtag/source/isolang/isolang.tables";
@@ -191,8 +197,14 @@ export class CalcViewController {
     this.addressText = PositionText.call(this);
     this.Changed();
   }
-  /** Admits pending input then delegates native Clear through cell/view/document operation owners. @returns Whether admitted. */
+  /** Delegates native Clear to the active edit or worksheet shell. @returns Whether admitted. */
   ResetAttributes(): boolean {
+    const edit = cellInput.GetEditSelection.call(this);
+    if (edit) {
+      if (!ResetEditAttributes(edit)) return false;
+      this.Changed();
+      return true;
+    }
     if (!this.Commit()) return false;
     const changed = new ScCellShell(this.viewShell).ResetAttributes();
     this.Changed();
@@ -548,23 +560,35 @@ export class CalcViewController {
   SetStrikeout = character.SetStrikeout;
   /** Reads native contour state. @returns Enabled or mixed. */
   GetOutlineState(): boolean | undefined {
-    return new ScFormatShell(this.viewData, this.shell).GetOutlineState();
+    const edit = cellInput.GetEditSelection.call(this);
+    return edit
+      ? GetEditTextEffect(edit, EE_CHAR_OUTLINE)
+      : new ScFormatShell(this.viewData, this.shell).GetOutlineState();
   }
-  /** Commits pending input before the original contour attribute operation. @param item - Complete native item. @returns Whether changed. */
+  /** Routes the native contour action to the active shell. @param item - Worksheet native item. @returns Whether changed. */
   SetOutlineFont(item?: SvxContourItem): boolean {
-    if (!this.Commit()) return false;
-    const changed = new ScFormatShell(this.viewData, this.shell).SetOutlineFont(item);
+    const edit = cellInput.GetEditSelection.call(this);
+    if (!edit && !this.Commit()) return false;
+    const changed = edit
+      ? ToggleEditTextEffect(edit, EE_CHAR_OUTLINE)
+      : new ScFormatShell(this.viewData, this.shell).SetOutlineFont(item);
     this.Changed();
     return changed;
   }
   /** Original shadow selection state. @returns Shadow or mixed. */
   GetShadowState(): boolean | undefined {
-    return new ScFormatShell(this.viewData, this.shell).GetShadowState();
+    const edit = cellInput.GetEditSelection.call(this);
+    return edit
+      ? GetEditTextEffect(edit, EE_CHAR_SHADOW)
+      : new ScFormatShell(this.viewData, this.shell).GetShadowState();
   }
-  /** Commits input before original shadow mutation. @param item - Optional native item. @returns Admitted success. */
+  /** Routes the native character shadow action to the active shell. @param item - Worksheet native item. @returns Admitted success. */
   SetShadowed(item?: SvxShadowedItem): boolean {
-    if (!this.Commit()) return false;
-    const changed = new ScFormatShell(this.viewData, this.shell).SetShadowed(item);
+    const edit = cellInput.GetEditSelection.call(this);
+    if (!edit && !this.Commit()) return false;
+    const changed = edit
+      ? ToggleEditTextEffect(edit, EE_CHAR_SHADOW)
+      : new ScFormatShell(this.viewData, this.shell).SetShadowed(item);
     this.Changed();
     return changed;
   }

@@ -9197,3 +9197,16 @@ and falls back to a ten-percent reduction. At the upper end, 96 pt
 therefore becomes 88 pt while 97 pt becomes 87.3 pt. Calc preserves the
 native choice of branch when the worksheet cell edit view owns the
 command.
+
+## CALC-956: Reset Attributes at the caret can leave the next character formatted
+
+[ScEditShell](../../vendor/libreoffice-reference/sc/source/ui/view/editsh.cxx#L135)
+passes the collapsed edit selection through to
+[EditDoc::RemoveAttribs](../../vendor/libreoffice-reference/editeng/source/editeng/editdoc.cxx#L3800).
+An existing hard attribute that ends at the caret keeps its endpoint.
+[ContentNode::ExpandAttribs](../../vendor/libreoffice-reference/editeng/source/editeng/ContentNode.cxx#L87)
+can then expand that attribute across characters inserted at the caret.
+For example, if only `ab` in `abcd` has text shadow, placing the caret
+after `b`, invoking Reset Attributes and typing `!` leaves shadow on
+`ab!`. Calc preserves the distinction between clearing a pending caret
+attribute and continuing the preceding hard attribute.

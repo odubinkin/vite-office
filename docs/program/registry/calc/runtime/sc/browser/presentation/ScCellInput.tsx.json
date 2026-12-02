@@ -21,12 +21,14 @@
         "apps/office/src/sc/browser/presentation/ScCellInput.tsx",
         "apps/office/src/sc/browser/presentation/calc-escapement.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-edit-emphasis.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-edit-font.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-edit-font.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-edit-effects.test.tsx"
       ],
-      "justification": "Projects the worksheet edit view through the browser's native input, editable region, selection and composition APIs.",
+      "justification": "Projects the worksheet edit view through the browser's native input, editable region, selection and composition APIs. The worksheet edit surface paints the native special text values on individual selectable spans.",
       "knownViolations": [],
       "localSymbols": [
-        "ScCellInput"
+        "ScCellInput",
+        "paintRun"
       ],
       "sourceResponsibility": "browser-owned",
       "upstreamFile": null,

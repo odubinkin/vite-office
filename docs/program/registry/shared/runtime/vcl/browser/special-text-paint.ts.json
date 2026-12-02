@@ -1,0 +1,38 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/vcl/browser/special-text-paint.ts",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "shared",
+    "subsystem": "browser-special-text",
+    "capabilityIds": [
+      "CAP-1e53ab36-5de3-4eae-9a9a-ec1202144448",
+      "CAP-96c5bd1b-d2c3-4c5b-b842-f12bb3bed875"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/vcl/browser/special-text-paint.ts",
+        "apps/office/src/vcl/browser/special-text.tsx",
+        "apps/office/src/vcl/browser/special-text.test.tsx",
+        "vcl/source/outdev/text.cxx"
+      ],
+      "justification": "A browser-only paint module shares native shadow ink, integer offset and contour geometry between the inline CSS glyph runs and the full single-layer raster.",
+      "knownViolations": [],
+      "localSymbols": [
+        "outlineTextOffsets",
+        "shadowColor",
+        "shadowOffset",
+        "specialTextInlineStyle"
+      ],
+      "sourceResponsibility": "browser-owned",
+      "upstreamFile": null,
+      "upstreamSymbols": []
+    }
+  }
+}

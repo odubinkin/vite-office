@@ -1,0 +1,29 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "status": "local-only",
+    "localPath": "apps/office/src/vcl/browser/special-text-paint.ts",
+    "rationale": "A browser-only paint module shares native shadow ink, integer offset and contour geometry between the inline CSS glyph runs and the full single-layer raster.",
+    "responsibilities": [
+      "A browser-only paint module shares native shadow ink, integer offset and contour geometry between the inline CSS glyph runs and the full single-layer raster."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Browser inline paint keeps the selectable glyph text in a single DOM layer and uses CSS pixel geometry."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/vcl/browser/special-text-paint.ts",
+          "marker": "specialTextInlineStyle"
+        },
+        {
+          "path": "apps/office/src/vcl/browser/special-text.test.tsx",
+          "marker": "keeps the native offsets"
+        }
+      ]
+    }
+  }
+}

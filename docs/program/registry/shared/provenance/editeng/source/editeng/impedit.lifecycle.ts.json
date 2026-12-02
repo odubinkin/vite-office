@@ -10,7 +10,8 @@
       "ImpEditEngine",
       "UpdatePosInsert",
       "ImpEditView",
-      "EditView"
+      "EditView",
+      "RemoveCharAttribs"
     ],
     "upstreamSymbols": [
       "ImpEditEngine::InitDoc",
@@ -41,10 +42,11 @@
       "Original complete InitWritingDirections now replaces the prior mandatory abstract declaration. It clears the same actual paragraph vector, reads raw actual node text, uses real ICU openSized/setPara/countRuns/getLogicalRun/close and exact source 0/1 direction. Both original error resets, count-driven logical traversal, missing-portion return, fuzzing skip and final LTR fallback remain unchanged. The test fixture observes then calls this actual method instead of preparing direction output. No reuse of the direction scanner with its extra control-boundary behavior, direction heuristic or fixed LTR provider is introduced. The class remains abstract: constructor, process BreakIterator factory, full undo/layout/view/application services and ScFieldEditEngine/DocImport admission are still pending.",
       "The source owner now includes actual UNO BreakIterator acquisition, word selection with its original cursor locale, source paragraph height and the lazy edit undo recording/reset group. EditDoc's actual SetText remains the plain-text path.",
       "Source layout switch and paragraph-attribute member dispatch now support the actual no-layout Calc document editor.",
-      "The document import SetAttribs branch writes paragraph items or character ranges through the actual EditDoc, retains invalidation and the original online-spelling language-range condition. Undo setup and nondefault SetAttribs modes remain unqualified."
+      "The document import SetAttribs branch writes paragraph items or character ranges through the actual EditDoc, retains invalidation and the original online-spelling language-range condition. Undo setup and nondefault SetAttribs modes remain unqualified.",
+      "The native lifecycle owner invalidates formatted state after hard attribute removal."
     ],
     "omittedResponsibilities": [
-      "Full layout, interactive selection-range editing and native device integration remain outside the document text-object slice."
+      "Full layout, interactive selection undo and native device integration remain outside the document text-object slice."
     ],
     "evidence": {
       "local": [
@@ -79,6 +81,14 @@
         {
           "path": "apps/office/src/sc/source/filter/oox/excelfilter.test.ts",
           "marker": "@fileoverview"
+        },
+        {
+          "path": "apps/office/src/editeng/source/editeng/impedit.lifecycle.ts",
+          "marker": "RemoveCharAttribs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-edit-effects.test.tsx",
+          "marker": "resets pending caret attributes"
         }
       ],
       "upstream": [

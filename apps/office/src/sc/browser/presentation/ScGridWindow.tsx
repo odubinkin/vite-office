@@ -61,12 +61,11 @@ import type { ScWorksheetVisualAids } from "./ScGridVisualAids";
 import { ScDetectiveCircle } from "./ScDetectiveCircle";
 import { ScValidationOverlay } from "./ScValidationOverlay";
 import type { CalcCellPresentation } from "../editor/cell-input";
-import { cellEditTextDefaults, type ScCellTextRun } from "../editor/cell-text-runs";
+import type { ScCellTextRun } from "../editor/cell-text-runs";
 import { ScCellText } from "./ScCellText";
 import { ScCellInput } from "./ScCellInput";
 import { getCellTextLayout, setSyntaxColor } from "../../source/ui/view/output2";
-import { ScAutoFontColorMode } from "../../source/core/data/patattr";
-import { calcCellTextLayoutStyle, cellFontColor, cellTypography } from "./calc-cell-text-layout";
+import { calcCellTextLayoutStyle, cellTypography } from "./calc-cell-text-layout";
 import type { SvxBrushItem } from "../../../editeng/inc/brushitem";
 import { COL_LIGHTGRAY, type Color } from "../../../tools/inc/color";
 import { browserColor } from "../../../vcl/browser/color";
@@ -711,9 +710,15 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                       /** Checks whether an explicit run can replace the cell underline. @param run - Source text portion. @returns Whether to paint underline per run. */
                       (run) => run.underline !== undefined,
                     );
+                    const runEffects =
+                      relief === 0 &&
+                      cell.textRuns?.some(
+                        /** Detects an override of the cell's glyph effects. @param run - Source text portion. @returns Whether effects must be drawn per run. */
+                        (run) => run.contour !== undefined || run.shadow !== undefined,
+                      );
                     const cellStyle: CSSProperties = {
                       ...fontStyle,
-                      ...(runUnderline ? { textDecorationLine: "none" } : {}),
+                      ...(runUnderline || runEffects ? { textDecorationLine: "none" } : {}),
                       color: browserColor(color),
                       whiteSpace: textLayout.lineBreak ? "pre-wrap" : "nowrap",
                       ...(merge
@@ -850,8 +855,8 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                             style={calcCellTextLayoutStyle(textLayout, textAlign)}
                           >
                             <SpecialText
-                              enabled={outlined}
-                              shadow={shadowed}
+                              enabled={outlined && !runEffects}
+                              shadow={shadowed && !runEffects}
                               relief={relief}
                               color={color}
                               lineColor={lineColor}
@@ -872,7 +877,12 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                                 layout={textLayout}
                                 text={cell.text}
                                 textRuns={cell.textRuns}
-                                paintUnderline={runUnderline}
+                                paintUnderline={runUnderline || runEffects}
+                                paintEffects={
+                                  runEffects
+                                    ? { color, contour: outlined, shadow: shadowed }
+                                    : undefined
+                                }
                                 pattern={pattern}
                                 conditional={conditional}
                               />
@@ -960,20 +970,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
           value={props.inputText}
           selection={props.inputSelection}
           runs={props.inputRuns}
-          defaults={
-            editorPattern
-              ? {
-                  ...cellEditTextDefaults(editorPattern),
-                  color: browserColor(
-                    cellFontColor(
-                      editorPattern,
-                      undefined,
-                      ScAutoFontColorMode.IgnoreFont,
-                    ).getFinalColor(),
-                  ),
-                }
-              : undefined
-          }
+          pattern={editorPattern ?? undefined}
           onInput={props.onInput}
           onInputPointerDown={props.onInputPointerDown}
           onInputCommand={props.onInputCommand}

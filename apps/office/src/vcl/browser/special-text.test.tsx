@@ -2,6 +2,7 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import { SpecialText } from "./special-text";
+import { specialTextInlineStyle } from "./special-text-paint";
 import { Color } from "../../tools/inc/color";
 import { FontRelief } from "../inc/fntstyle";
 afterEach(
@@ -59,6 +60,24 @@ it("adds original outline shadow offset and preserves tint-first/eight-outline/w
   expect(container.querySelectorAll("feOffset")).toHaveLength(9);
   expect(container.querySelector("feMergeNode")).toHaveAttribute("in", "special-offset");
   expect(container.querySelector("feMerge")?.lastElementChild).toHaveAttribute("in", "center");
+});
+it("keeps the native offsets and shadow ink in an inline editable glyph run", /** Checks the layout-preserving CSS representation of the native raster. @returns Nothing. */ () => {
+  const style = specialTextInlineStyle(new Color(0x070707), 48, true, true);
+  expect(style.WebkitTextFillColor).toBe("#ffffff");
+  expect(style.textShadow?.split(", ")).toEqual([
+    "-1px -1px #070707",
+    "1px 1px #070707",
+    "-1px 0px #070707",
+    "-1px 1px #070707",
+    "0px 1px #070707",
+    "0px -1px #070707",
+    "1px -1px #070707",
+    "1px 0px #070707",
+    "3px 3px #c0c0c0",
+  ]);
+  expect(specialTextInlineStyle(new Color(0x080808), 48, false, true).textShadow).toBe(
+    "2px 2px #000000",
+  );
 });
 it.each([
   [FontRelief.Embossed, 1],

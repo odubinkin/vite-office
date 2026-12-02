@@ -13,13 +13,18 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-escapement.test.tsx",
           "marker": "binds the original menu commands to the current edit selection"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-edit-effects.test.tsx",
+          "marker": "resets pending caret attributes"
         }
       ]
     },
     "status": "local-only",
     "rationale": "Projects the worksheet edit view through the browser's native input, editable region, selection and composition APIs.",
     "responsibilities": [
-      "Projects the worksheet edit view through the browser's native input, editable region, selection and composition APIs."
+      "Projects the worksheet edit view through the browser's native input, editable region, selection and composition APIs.",
+      "The worksheet edit surface paints the native special text values on individual selectable spans."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

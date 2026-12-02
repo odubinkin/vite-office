@@ -17,6 +17,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-edit-emphasis.test.tsx",
           "marker": "formats the live edit selection with inherited and direct emphasis"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/app/inputhdl.edit.ts",
+          "marker": "RemoveAttribs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-edit-effects.test.tsx",
+          "marker": "resets pending caret attributes"
         }
       ],
       "upstream": [
@@ -37,13 +45,15 @@
       "mpEditEngine->CreateTextObject"
     ],
     "localSymbols": [
-      "ScInputEditEngine"
+      "ScInputEditEngine",
+      "RemoveAttribs"
     ],
     "preservedResponsibilities": [
-      "Keeps the actual EditEngine draft, tracks effective cell edit defaults and creates the original rich object and common cursor-pattern input payloads."
+      "Keeps the actual EditEngine draft, tracks effective cell edit defaults and creates the original rich object and common cursor-pattern input payloads.",
+      "The browser cell edit binding invokes EditEngine selection removal followed by Calc default replay."
     ],
     "omittedResponsibilities": [
-      "Operations and device services outside native cell escapement are handled by their own slices."
+      "Native interactive undo and device-dependent layout are outside this document edit binding."
     ],
     "filenameDivergence": {
       "localPath": "apps/office/src/sc/source/ui/app/inputhdl.edit.ts",

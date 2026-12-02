@@ -19,9 +19,10 @@
       "evidence": [
         "apps/office/src/sc/browser/editor/cell-text-runs.ts",
         "apps/office/src/sc/browser/presentation/calc-edit-emphasis.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-edit-font.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-edit-font.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-edit-effects.test.tsx"
       ],
-      "justification": "Projects native EditTextObject sections, fields, script-specific emphasis and line values to browser text offsets.",
+      "justification": "Projects native EditTextObject sections, fields, script-specific emphasis and line values to browser text offsets. Text runs retain explicit off and on values for character shadow and contour and the native foreground value.",
       "knownViolations": [],
       "localSymbols": [
         "cellTextRuns"

@@ -3,7 +3,8 @@ import * as EE from "../../../editeng/inc/eeitem";
 import { SvxColorItem } from "../../../editeng/inc/colritem";
 import { SvxFontHeightItem } from "../../../editeng/inc/fhgtitem";
 import { SvxFontItem } from "../../../editeng/inc/fontitem";
-import { COL_AUTO } from "../../../tools/inc/color";
+import { COL_AUTO, type Color } from "../../../tools/inc/color";
+import { SvxContourItem } from "../../../editeng/inc/contouritem";
 import { browserFontFamily } from "../../../vcl/browser/font-family";
 import { getFontFamilyGeneric } from "../../../xmloff/source/style/fonthdl";
 import type { EditTextObject } from "../../../editeng/inc/editobj";
@@ -13,6 +14,7 @@ import { SvxCrossedOutItem } from "../../../editeng/inc/crossedoutitem";
 import {
   SvxOverlineItem,
   SvxPostureItem,
+  SvxShadowedItem,
   SvxUnderlineItem,
   SvxWeightItem,
 } from "../../../editeng/source/items/textitem";
@@ -44,6 +46,8 @@ import {
   ATTR_FONT_POSTURE,
   ATTR_CJK_FONT_POSTURE,
   ATTR_CTL_FONT_POSTURE,
+  ATTR_FONT_CONTOUR,
+  ATTR_FONT_SHADOWED,
 } from "../../inc/scitems";
 import { GetCellFieldValue } from "../../source/core/tool/editutil";
 import { cellEscapement, type ScCellEscapement } from "./cell-escapement";
@@ -59,7 +63,9 @@ export interface ScCellRunAttributes {
   escapement?: ScCellEscapement;
   family?: Partial<Record<number, string | undefined>>;
   points?: Partial<Record<number, number>>;
-  color?: string | null;
+  color?: Readonly<Color> | null;
+  contour?: boolean;
+  shadow?: boolean;
   weight?: Partial<Record<number, FontWeight>>;
   italic?: Partial<Record<number, FontItalic>>;
   underline?: ScCellTextLine;
@@ -93,9 +99,7 @@ function runAttributes(items: readonly SfxPoolItem[]): ScCellRunAttributes {
       const script = heights.indexOf(item.Which()) + 1;
       if (script) (formats.points ??= {})[script] = (item.GetHeight() * 72) / 2540;
     } else if (item instanceof SvxColorItem && item.Which() === EE.EE_CHAR_COLOR) {
-      formats.color = item.GetValue().equals(COL_AUTO)
-        ? "CanvasText"
-        : browserColor(item.GetValue());
+      formats.color = item.GetValue().equals(COL_AUTO) ? null : item.GetValue();
     } else if (item instanceof SvxWeightItem) {
       const script = weights.indexOf(item.Which()) + 1;
       if (script) (formats.weight ??= {})[script] = item.GetWeight();
@@ -111,6 +115,8 @@ function runAttributes(items: readonly SfxPoolItem[]): ScCellRunAttributes {
       if (item instanceof SvxUnderlineItem) formats.underline = line;
       else formats.overline = line;
     } else if (item instanceof SvxCrossedOutItem) formats.strikeout = item.GetStrikeout();
+    else if (item instanceof SvxShadowedItem) formats.shadow = item.GetValue();
+    else if (item instanceof SvxContourItem) formats.contour = item.GetValue();
   }
   return formats;
 }
@@ -175,6 +181,8 @@ export function cellEditTextDefaults(pattern: ScPatternAttr): ScCellRunAttribute
   const overline = pattern.GetItem(ATTR_FONT_OVERLINE) as SvxOverlineItem;
   const strikeout = pattern.GetItem(ATTR_FONT_CROSSEDOUT) as SvxCrossedOutItem;
   return {
+    contour: (pattern.GetItem(ATTR_FONT_CONTOUR) as SvxContourItem).GetValue(),
+    shadow: (pattern.GetItem(ATTR_FONT_SHADOWED) as SvxShadowedItem).GetValue(),
     family: {
       1: fontFamily(pattern.GetItem(ATTR_FONT) as SvxFontItem),
       2: fontFamily(pattern.GetItem(ATTR_CJK_FONT) as SvxFontItem),

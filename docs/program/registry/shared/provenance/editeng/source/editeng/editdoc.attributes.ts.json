@@ -8,19 +8,22 @@
     "upstreamPath": "editeng/source/editeng/editdoc.cxx",
     "localSymbols": [
       "InsertAttrib",
-      "FindAttribs"
+      "FindAttribs",
+      "RemoveAttribs"
     ],
     "upstreamSymbols": [
       "EditDoc::InsertAttrib",
       "EditDoc::InsertAttribInSelection",
-      "EditDoc::FindAttribs"
+      "EditDoc::FindAttribs",
+      "EditDoc::RemoveAttribs"
     ],
     "preservedResponsibilities": [
       "The native non-YRS insertion retains empty-range precedence, source-range trimming, splits and adjacent equivalent item expansion.",
-      "Selection aggregation preserves hard-attribute boundary handling, empty-range precedence and invalidation of partial spans."
+      "Selection aggregation preserves hard-attribute boundary handling, empty-range precedence and invalidation of partial spans.",
+      "Selection removal trims or splits hard attribute ranges for all Which IDs while retaining inline features and untouched text."
     ],
     "omittedResponsibilities": [
-      "YRS synchronization, interactive spell-check disablement and general selection attribute removal remain outside the document text slice."
+      "YRS synchronization and interactive spell-check disablement remain outside the document text slice."
     ],
     "evidence": {
       "local": [
@@ -35,6 +38,14 @@
         {
           "path": "apps/office/src/editeng/source/editeng/native-engine-object.test.ts",
           "marker": "keeps the first paragraph character default"
+        },
+        {
+          "path": "apps/office/src/editeng/source/editeng/editdoc.attributes.ts",
+          "marker": "RemoveAttribs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-edit-effects.test.tsx",
+          "marker": "resets pending caret attributes"
         }
       ],
       "upstream": [
@@ -49,6 +60,10 @@
         {
           "path": "editeng/source/editeng/editdoc.cxx",
           "marker": "FindAttribs"
+        },
+        {
+          "path": "editeng/source/editeng/editdoc.cxx",
+          "marker": "EditDoc::RemoveAttribs"
         }
       ]
     },

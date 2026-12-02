@@ -111,11 +111,16 @@ export class ScEditEngineDefaulter extends EditEngine {
     this.ApplyDefaults(defaults);
   }
 
+  /** Restores the active cell defaults to all paragraphs. @returns Nothing. */
+  RepeatDefaults(): void {
+    if (this.m_oDefaults !== null) this.ApplyDefaults(this.m_oDefaults);
+  }
+
   /** Original text overloads set literal or rich text with the current optional defaults. @param input - Original text. @returns Nothing. */
   SetTextCurrentDefaults(input: OUStringConstReference | EditTextObject): void {
     const layout = this.SetUpdateLayout(false);
     this.SetText(input);
-    if (this.m_oDefaults !== null) this.ApplyDefaults(this.m_oDefaults);
+    this.RepeatDefaults();
     if (layout) this.SetUpdateLayout(true);
   }
 

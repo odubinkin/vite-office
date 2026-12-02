@@ -32,12 +32,14 @@
         "apps/office/src/sc/browser/presentation/calc-selection-mode.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-cursor-commands.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-escapement.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-edit-emphasis.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-edit-emphasis.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-edit-effects.test.tsx"
       ],
-      "justification": "Projects native workspace accelerators through shared browser Sfx dispatch after editor, grid and modal key admission.",
+      "justification": "Projects native workspace accelerators through shared browser Sfx dispatch after editor, grid and modal key admission. The native Reset Attributes accelerator snapshots the live DOM edit selection before dispatch.",
       "knownViolations": [],
       "localSymbols": [
-        "HandleWorkspaceShortcut"
+        "HandleWorkspaceShortcut",
+        "isCalcEditAttributeShortcut"
       ],
       "sourceResponsibility": "browser-owned",
       "upstreamFile": null,

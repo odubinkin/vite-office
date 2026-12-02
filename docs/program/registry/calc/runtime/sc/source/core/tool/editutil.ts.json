@@ -25,14 +25,16 @@
         "apps/office/src/sc/source/ui/docshell/docsh.csv-export.test.ts",
         "sc/source/ui/docshell/docsh.cxx",
         "apps/office/src/sc/source/filter/oox/excelfilter.test.ts",
-        "apps/office/src/sc/source/core/tool/text-formula.test.ts"
+        "apps/office/src/sc/source/core/tool/text-formula.test.ts",
+        "apps/office/src/sc/browser/presentation/calc-edit-effects.test.tsx"
       ],
-      "justification": "The Calc document editor applies the actual edit language, field-marking control flags and original default-item and literal-text operations. The Calc document editor expands rich text through the original owner and resolves supported field classes using native URL, date, sheet and shell values. Extended-time field producers, document metadata outside the existing shell title and field colors remain outside this working slice. Document-owned font conversion exposes its actual empty item set and the native QuickSetAttribs method; import runs on the no-view document engine with undo disabled. Extracts multiline text and resolves fields through the document's existing field edit engine.",
+      "justification": "The Calc document editor applies the actual edit language, field-marking control flags and original default-item and literal-text operations. The Calc document editor expands rich text through the original owner and resolves supported field classes using native URL, date, sheet and shell values. Extended-time field producers, document metadata outside the existing shell title and field colors remain outside this working slice. Document-owned font conversion exposes its actual empty item set and the native QuickSetAttribs method; import runs on the no-view document engine with undo disabled. Extracts multiline text and resolves fields through the document's existing field edit engine. RepeatDefaults restores inherited cell attributes to all paragraphs after clearing direct paragraph formatting.",
       "knownViolations": [],
       "localSymbols": [
         "ScEditEngineDefaulter",
         "ScFieldEditEngine",
-        "GetCellFieldValue"
+        "GetCellFieldValue",
+        "RepeatDefaults"
       ],
       "sourceResponsibility": "divergent",
       "upstreamFile": "sc/source/core/tool/editutil.cxx",
@@ -41,7 +43,8 @@
         "ScEditEngineDefaulter::ApplyDefaults",
         "ScFieldEditEngine::ScFieldEditEngine",
         "ScEditUtil::GetCellFieldValue",
-        "ScFieldEditEngine::CalcFieldValue"
+        "ScFieldEditEngine::CalcFieldValue",
+        "ScEditEngineDefaulter::RepeatDefaults"
       ]
     }
   }

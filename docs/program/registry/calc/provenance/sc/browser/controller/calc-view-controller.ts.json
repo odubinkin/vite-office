@@ -64,7 +64,8 @@
       "Binds the real module to the host input option owner.",
       "Binds the active worksheet before the F2 input transition.",
       "Forwards the chosen native opcode and preserves the original caret selection rules.",
-      "Publishes paint and command state invalidation without resetting the current worksheet selection anchor."
+      "Publishes paint and command state invalidation without resetting the current worksheet selection anchor.",
+      "Reset Attributes, Shadow and Outline Font select the active native edit or worksheet command owner."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -251,6 +252,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-worksheet-aids.test.tsx",
           "marker": "tracks the cursor through the native axis highlight command without changing the document"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-edit-effects.test.tsx",
+          "marker": "resets pending caret attributes"
         }
       ],
       "upstream": [

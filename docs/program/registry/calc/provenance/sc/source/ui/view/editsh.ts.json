@@ -17,6 +17,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-edit-emphasis.test.tsx",
           "marker": "formats the live edit selection with inherited and direct emphasis"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/editsh.ts",
+          "marker": "GetEditTextEffect"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-edit-effects.test.tsx",
+          "marker": "resets pending caret attributes"
         }
       ],
       "upstream": [
@@ -27,6 +35,18 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/view/editsh.cxx",
           "marker": "ScEditShell::GetAttrState"
+        },
+        {
+          "path": "sc/source/ui/view/editsh.cxx",
+          "marker": "ScEditShell::GetAttrState"
+        },
+        {
+          "path": "sc/source/ui/view/editsh.cxx",
+          "marker": "ScEditShell::ExecuteAttr"
+        },
+        {
+          "path": "sc/source/ui/view/editsh.cxx",
+          "marker": "lcl_RemoveAttribs"
         }
       ]
     },
@@ -34,16 +54,21 @@
     "upstreamPath": "sc/source/ui/view/editsh.cxx",
     "upstreamSymbols": [
       "ScEditShell::ExecuteAttr",
-      "ScEditShell::GetAttrState"
+      "ScEditShell::GetAttrState",
+      "lcl_RemoveAttribs"
     ],
     "localSymbols": [
-      "ExecuteAttr"
+      "ExecuteAttr",
+      "GetEditTextEffect",
+      "ToggleEditTextEffect",
+      "ResetEditAttributes"
     ],
     "preservedResponsibilities": [
-      "Applies native cell edit formatting on actual EditEngine items, including script-sensitive weight and posture, exact line variants, and position toggles."
+      "Applies native cell edit formatting on actual EditEngine items, including script-sensitive weight and posture, exact line variants, and position toggles.",
+      "EditShell reads mixed boolean effect state, toggles the original pooled character values and resets selection formatting with inherited defaults."
     ],
     "omittedResponsibilities": [
-      "Operations and device services outside native cell escapement are handled by their own slices."
+      "Native VCL layout, active EditView undo and other edit-shell slots are handled by separate slices."
     ]
   }
 }

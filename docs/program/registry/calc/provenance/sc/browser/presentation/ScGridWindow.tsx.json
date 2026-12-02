@@ -50,7 +50,8 @@
       "Projects the native implicit grid layer, grid color, cursor and scrollbar flags onto the actual sheet pane.",
       "Applies the Native Calc header mark to the corresponding row and column labels without changing cell marks.",
       "Supplies real view, sheet, and pane geometry to the copy-source overlay.",
-      "Supplies the live active view and sheet to the native-style paint overlays."
+      "Supplies the live active view and sheet to the native-style paint overlays.",
+      "Cells with explicit run effects paint them inline and preserve inherited text decoration. Ordinary cell paint keeps the existing VCL browser raster."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -173,6 +174,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-worksheet-aids.test.tsx",
           "marker": "renders one boundary per hidden run across frozen and split panes and mirrors RTL"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-edit-effects.test.tsx",
+          "marker": "resets pending caret attributes"
         }
       ],
       "upstream": [

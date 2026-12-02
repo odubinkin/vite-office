@@ -140,6 +140,12 @@ export class ScInputEditEngine {
     this.engine.QuickSetAttribs(items, this.Selection(start, end));
   }
 
+  /** Implements the edit shell's RemoveAttribs/RepeatDefaults sequence. @param start - First browser offset. @param end - Last browser offset. @returns Nothing. */
+  RemoveAttribs(start: number, end: number): void {
+    this.engine.RemoveAttribs(this.Selection(start, end), true);
+    this.engine.RepeatDefaults();
+  }
+
   /** Steps each selected EditEngine font portion without moving the browser selection. @param start - First offset. @param end - Last offset. @param grow - Step direction. @returns Whether the font changed. */
   ChangeFontSize(start: number, end: number, grow: boolean): boolean {
     const impl = this.engine.getImpl();

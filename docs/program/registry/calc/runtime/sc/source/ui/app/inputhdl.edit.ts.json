@@ -21,12 +21,14 @@
         "apps/office/src/sc/source/ui/app/inputhdl.edit.ts",
         "apps/office/src/sc/browser/presentation/calc-escapement.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-edit-emphasis.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-edit-font.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-edit-font.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-edit-effects.test.tsx"
       ],
-      "justification": "Keeps the actual EditEngine draft, tracks effective cell edit defaults and creates the original rich object and common cursor-pattern input payloads.",
+      "justification": "Keeps the actual EditEngine draft, tracks effective cell edit defaults and creates the original rich object and common cursor-pattern input payloads. The browser cell edit binding invokes EditEngine selection removal followed by Calc default replay.",
       "knownViolations": [],
       "localSymbols": [
-        "ScInputEditEngine"
+        "ScInputEditEngine",
+        "RemoveAttribs"
       ],
       "sourceResponsibility": "divergent",
       "upstreamFile": "sc/source/ui/app/inputhdl.cxx",

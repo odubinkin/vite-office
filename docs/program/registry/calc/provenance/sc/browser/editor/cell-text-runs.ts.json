@@ -13,13 +13,18 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-edit-emphasis.test.tsx",
           "marker": "formats the live edit selection with inherited and direct emphasis"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-edit-effects.test.tsx",
+          "marker": "resets pending caret attributes"
         }
       ]
     },
     "status": "local-only",
     "rationale": "Projects native EditTextObject sections, fields, script-specific emphasis and line values to browser text offsets.",
     "responsibilities": [
-      "Projects native EditTextObject sections, fields, script-specific emphasis and line values to browser text offsets."
+      "Projects native EditTextObject sections, fields, script-specific emphasis and line values to browser text offsets.",
+      "Text runs retain explicit off and on values for character shadow and contour and the native foreground value."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

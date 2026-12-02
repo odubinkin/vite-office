@@ -21,20 +21,23 @@
         "editeng/source/editeng/editdoc.cxx",
         "editeng/source/editeng/ContentNode.cxx",
         "apps/office/src/editeng/source/editeng/editdoc.attributes.ts#FindAttribs",
-        "apps/office/src/editeng/source/editeng/native-engine-object.test.ts"
+        "apps/office/src/editeng/source/editeng/native-engine-object.test.ts",
+        "apps/office/src/sc/browser/presentation/calc-edit-effects.test.tsx"
       ],
-      "justification": "The native non-YRS insertion retains empty-range precedence, source-range trimming, splits and adjacent equivalent item expansion. YRS synchronization, interactive spell-check disablement and general selection attribute removal remain outside the document text slice. Selection aggregation preserves hard-attribute boundary handling, empty-range precedence and invalidation of partial spans.",
+      "justification": "The native non-YRS insertion retains empty-range precedence, source-range trimming, splits and adjacent equivalent item expansion. YRS synchronization and interactive spell-check disablement remain outside the document text slice. Selection aggregation preserves hard-attribute boundary handling, empty-range precedence and invalidation of partial spans. Selection removal trims or splits hard attribute ranges for all Which IDs while retaining inline features and untouched text.",
       "knownViolations": [],
       "localSymbols": [
         "InsertAttrib",
-        "FindAttribs"
+        "FindAttribs",
+        "RemoveAttribs"
       ],
       "sourceResponsibility": "aligned",
       "upstreamFile": "editeng/source/editeng/editdoc.cxx",
       "upstreamSymbols": [
         "EditDoc::InsertAttrib",
         "EditDoc::InsertAttribInSelection",
-        "EditDoc::FindAttribs"
+        "EditDoc::FindAttribs",
+        "EditDoc::RemoveAttribs"
       ]
     }
   }
