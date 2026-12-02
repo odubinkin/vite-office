@@ -58,11 +58,34 @@ it("formats the live edit selection with inherited and direct emphasis, then ren
     );
     expect(dispatch.QueryState(".uno:Underline").checked).toBe(false);
     expect(dispatch.QueryState(".uno:Bold").checked).toBe(true);
+    act(
+      /** Toggles a distinct underline style alongside the other line effects. @returns Nothing. */ () => {
+        controller.SetUnderlineStyle(FontLineStyle.LINESTYLE_DOUBLE);
+      },
+    );
+    const doubled = within(screen.getByRole("textbox", { name: "Edit cell A1" })).getByText("bc");
+    expect(doubled.parentElement).toHaveStyle({
+      textDecorationLine: "underline",
+      textDecorationStyle: "double",
+    });
+    expect(doubled.parentElement?.parentElement).toHaveStyle({
+      textDecorationLine: "overline",
+      textDecorationStyle: "solid",
+    });
+    act(
+      /** Leaves an explicit no-underline run over the inherited cell style. @returns Nothing. */ () => {
+        controller.SetUnderlineStyle(FontLineStyle.LINESTYLE_DOUBLE);
+      },
+    );
     expect(doc.GetCellType(pos)).toBe(CellType.CELLTYPE_STRING);
     const editor = screen.getByRole("textbox", { name: "Edit cell A1" });
     const live = within(editor).getByText("bc");
     expect(live).toHaveStyle({ fontWeight: "700", fontStyle: "italic" });
-    expect(live.style.textDecorationLine.split(" ").sort()).toEqual(["line-through", "overline"]);
+    expect(live.parentElement).toHaveStyle({
+      textDecorationLine: "overline",
+      textDecorationStyle: "solid",
+    });
+    expect(live.parentElement?.parentElement).toHaveStyle({ textDecorationLine: "line-through" });
     act(
       /** Expands into unformatted text, then commits the draft. @returns Nothing. */ () => {
         controller.SetInputSelection(0, 3);

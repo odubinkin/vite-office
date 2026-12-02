@@ -90,22 +90,37 @@ function paintRun(
   const underline = portion?.underline ?? defaults.underline;
   const overline = portion?.overline ?? defaults.overline;
   const strikeout = portion?.strikeout ?? defaults.strikeout;
-  const lines: string[] = [];
-  if (underline?.line) lines.push("underline");
-  if (overline?.line) lines.push("overline");
-  if (strikeout) lines.push("line-through");
-  if (lines.length) {
-    span.style.textDecorationLine = lines.join(" ");
-    const lineStyle = underline?.line || overline?.line;
-    span.style.textDecorationStyle =
-      lineStyle === FontLineStyle.LINESTYLE_DOUBLE || strikeout === FontStrikeout.STRIKEOUT_DOUBLE
-        ? "double"
-        : lineStyle === FontLineStyle.LINESTYLE_DOTTED
-          ? "dotted"
-          : "solid";
-    if (underline?.line) span.style.textDecorationColor = underline.color;
-    else if (overline?.line) span.style.textDecorationColor = overline.color;
-  }
+  let result = span;
+  if (underline?.line) result = paintLine(result, "underline", underline.line, underline.color);
+  if (overline?.line) result = paintLine(result, "overline", overline.line, overline.color);
+  if (strikeout)
+    result = paintLine(
+      result,
+      "line-through",
+      strikeout === FontStrikeout.STRIKEOUT_DOUBLE
+        ? FontLineStyle.LINESTYLE_DOUBLE
+        : FontLineStyle.LINESTYLE_SINGLE,
+    );
+  return result;
+}
+
+/** Places each decoration on its own inline box so line styles and colors compose. @param child - Existing glyph or decoration. @param type - CSS line position. @param line - Native line style. @param color - Resolved line color. @returns Decorated inline box. */
+function paintLine(
+  child: HTMLSpanElement,
+  type: "underline" | "overline" | "line-through",
+  line: FontLineStyle,
+  color?: string,
+): HTMLSpanElement {
+  const span = child.ownerDocument.createElement("span");
+  span.style.textDecorationLine = type;
+  span.style.textDecorationStyle =
+    line === FontLineStyle.LINESTYLE_DOUBLE
+      ? "double"
+      : line === FontLineStyle.LINESTYLE_DOTTED
+        ? "dotted"
+        : "solid";
+  if (color) span.style.textDecorationColor = color;
+  span.append(child);
   return span;
 }
 
