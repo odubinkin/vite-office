@@ -1,10 +1,11 @@
 ---
 id: "202612021125-CCTTZT"
 title: "Connect Calc cursor boundary commands to the cell shell and grid"
-status: "DOING"
+result_summary: "Connected Calc native cursor boundary commands, hidden data spans and fixed origins"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on:
@@ -41,11 +42,16 @@ quality_review:
     - "38 focused scenarios; five final focus scenarios; zero Calc registry semantic violations"
   findings:
     - "Three pinned source fixtures and mounted dispatcher checks cover hidden dimensions, notes, fixed origins, typed locks, and active selection edges."
-commit: null
+commit:
+  hash: "09172a701c0f51e9157e27f94ebab3632b6f534b"
+  message: "🧩 CCTTZT code: connect Calc cursor boundary commands"
 comments:
   -
     author: "CODER"
     body: "Start: connect native row, document and contiguous-data cursor boundaries."
+  -
+    author: "CODER"
+    body: "Verified: connected Calc row, document, and data-edge cursor shortcuts with their selection variants. Passed 38 focused scenarios and five final focus checks."
 events:
   -
     type: "status"
@@ -60,8 +66,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "38 focused scenarios passed; five direct scenarios passed after the final Shift+End behavior change. Office typecheck, scoped static checks, pinned provenance and Calc inventory passed."
+  -
+    type: "status"
+    at: "2026-12-02T11:36:41.937Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: connected Calc row, document, and data-edge cursor shortcuts with their selection variants. Passed 38 focused scenarios and five final focus checks."
 doc_version: 3
-doc_updated_at: "2026-12-02T11:35:31.678Z"
+doc_updated_at: "2026-12-02T11:36:41.938Z"
 doc_updated_by: "CODER"
 description: "Expose upstream row and document endpoints and sparse data-area cursor movement with Shift variants, split origins, hidden axes and selection locks. Port the represented printable bounds and verify cursor, selection and pane behavior."
 sections:
