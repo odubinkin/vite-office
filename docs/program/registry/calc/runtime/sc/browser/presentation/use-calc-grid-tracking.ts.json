@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "sheet-direction",
     "capabilityIds": [
-      "CAP-31b110a4-2370-4a32-81b4-8cca762ac892"
+      "CAP-31b110a4-2370-4a32-81b4-8cca762ac892",
+      "CAP-3cbac797-04eb-4913-9e8e-399955420584"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -17,7 +18,8 @@
       "divergenceClass": "B",
       "evidence": [
         "apps/office/src/sc/browser/presentation/use-calc-grid-tracking.ts",
-        "apps/office/src/sc/browser/presentation/calc-sheet-direction.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-sheet-direction.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-page-cursor.test.tsx"
       ],
       "justification": "Adapts signed RTL browser scrolling and physical pointer coordinates to the active logical grid pane.",
       "knownViolations": [],

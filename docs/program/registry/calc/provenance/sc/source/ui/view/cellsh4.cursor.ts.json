@@ -13,6 +13,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-cursor-commands.test.tsx",
           "marker": "continues the live selection edge across data and honors typed cursor arguments"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/cellsh4.cursor.ts",
+          "marker": "ExecuteCursorScreen"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-page-cursor.test.tsx",
+          "marker": "dispatches selected pages and preserves the native horizontal RTL direction difference"
         }
       ],
       "upstream": [
@@ -31,6 +39,14 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh4.cxx",
           "marker": "ScCellShell::ExecutePageSel"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh4.cxx",
+          "marker": "case SID_CURSORENDOFSCREEN:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh4.cxx",
+          "marker": "nMovX = -nRepeat"
         }
       ]
     },
@@ -40,13 +56,17 @@
       "ScCellShell::ExecuteCursor",
       "ScCellShell::ExecuteCursorSel",
       "ScCellShell::ExecutePage",
-      "ScCellShell::ExecutePageSel"
+      "ScCellShell::ExecutePageSel",
+      "case SID_CURSORENDOFSCREEN:",
+      "nMovX = -nRepeat"
     ],
     "localSymbols": [
-      "ExecuteCursorBoundary"
+      "ExecuteCursorBoundary",
+      "ExecuteCursorScreen"
     ],
     "preservedResponsibilities": [
-      "Consumes original typed repetition and selection, with omitted arguments using the existing lock. Endpoint execution uses the same input commit and selection owners."
+      "Consumes original typed repetition and selection, with omitted arguments using the existing lock. Endpoint execution uses the same input commit and selection owners.",
+      "Dispatches page and screen movement, preserving typed repetition and lock rules and the selected horizontal RTL direction."
     ],
     "omittedResponsibilities": [
       "This source partition covers represented row, document and contiguous-data cursor commands and storage."

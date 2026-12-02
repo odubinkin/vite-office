@@ -13,13 +13,18 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-sheet-direction.test.tsx",
           "marker": "preserves the frozen inline start when scrolling an RTL worksheet"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-page-cursor.test.tsx",
+          "marker": "repaints the new page and preserves the source cursor offset across variable hidden rows"
         }
       ]
     },
     "status": "local-only",
     "rationale": "Adapts signed RTL browser scrolling and physical pointer coordinates to the active logical grid pane.",
     "responsibilities": [
-      "Adapts signed RTL browser scrolling and physical pointer coordinates to the active logical grid pane."
+      "Adapts signed RTL browser scrolling and physical pointer coordinates to the active logical grid pane.",
+      "Applies queued native page-follow scroll positions to the actual DOM track before cursor reveal."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

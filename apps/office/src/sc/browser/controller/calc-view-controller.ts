@@ -2,7 +2,7 @@
 import type { ScPaneCommand } from "../../source/ui/view/tabview";
 import { ScMarkData } from "../../inc/markdata";
 import { ScViewUtil } from "../../source/ui/view/viewutil";
-import { Navigate } from "./calc-cursor-selection";
+import { Navigate, NavigatePage } from "./calc-cursor-selection";
 import * as pointerInput from "./calc-pointer-selection";
 import type { CalcPointerKind } from "./calc-pointer-selection";
 import * as referenceInput from "./calc-reference-input";
@@ -490,6 +490,15 @@ export class CalcViewController {
   /** Routes cursor requests to native selection and relative motion. @param columns - Horizontal delta. @param rows - Vertical delta. @param extend - Physical Shift extension. @param applyLock - Apply the view's selection lock. @returns Whether accepted. */
   Navigate(columns: number, rows: number, extend = false, applyLock = true): boolean {
     return Navigate.call(this, columns, rows, extend, applyLock);
+  }
+  NavigatePage = NavigatePage;
+  /** Measures the active native grid window. @returns Width and height in pixels. */
+  GetCursorPaneSize(): ReturnType<CalcViewport["GetCursorPaneSize"]> {
+    return this.gridViewport.GetCursorPaneSize(this.viewData);
+  }
+  /** Takes the physical scroll position requested by a native page move. @returns Pending scroll offsets. */
+  TakePageScrollPosition(): ReturnType<CalcViewport["TakePageScrollPosition"]> {
+    return this.gridViewport.TakePageScrollPosition();
   }
   /** Sends one row/column/all selection to the actual mark owner. @param kind - Header identity. @param index - Coordinate. @returns Nothing. */
   Header(kind: "all" | "column" | "row", index: number): void {

@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "cursor-navigation",
     "capabilityIds": [
-      "CAP-79d5b0e7-589c-4d2e-95de-1a290e3db312"
+      "CAP-79d5b0e7-589c-4d2e-95de-1a290e3db312",
+      "CAP-3cbac797-04eb-4913-9e8e-399955420584"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -17,12 +18,14 @@
       "divergenceClass": "B",
       "evidence": [
         "apps/office/src/sc/source/ui/view/cellsh4.cursor.ts",
-        "apps/office/src/sc/browser/presentation/calc-cursor-commands.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-cursor-commands.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-page-cursor.test.tsx"
       ],
       "justification": "Consumes original typed repetition and selection, with omitted arguments using the existing lock. Endpoint execution uses the same input commit and selection owners.",
       "knownViolations": [],
       "localSymbols": [
-        "ExecuteCursorBoundary"
+        "ExecuteCursorBoundary",
+        "ExecuteCursorScreen"
       ],
       "sourceResponsibility": "divergent",
       "upstreamFile": "sc/source/ui/view/cellsh4.cxx",
@@ -30,7 +33,9 @@
         "ScCellShell::ExecuteCursor",
         "ScCellShell::ExecuteCursorSel",
         "ScCellShell::ExecutePage",
-        "ScCellShell::ExecutePageSel"
+        "ScCellShell::ExecutePageSel",
+        "case SID_CURSORENDOFSCREEN:",
+        "nMovX = -nRepeat"
       ]
     }
   }

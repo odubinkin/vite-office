@@ -17,6 +17,18 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-cursor-commands.test.tsx",
           "marker": "continues the live selection edge across data and honors typed cursor arguments"
+        },
+        {
+          "path": "apps/office/src/sc/sdi/cellsh.cursor.ts",
+          "marker": "GoDownBlock"
+        },
+        {
+          "path": "apps/office/src/sc/sdi/cellsh.cursor.ts",
+          "marker": "CursorEndOfScreen"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-page-cursor.test.tsx",
+          "marker": "repaints the new page and preserves the source cursor offset across variable hidden rows"
         }
       ],
       "upstream": [
@@ -27,6 +39,18 @@
         {
           "path": "vendor/libreoffice-reference/sc/sdi/cellsh.sdi",
           "marker": "SID_CURSORBLKDOWN_SEL"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/cellsh.sdi",
+          "marker": "SID_CURSORPAGELEFT_"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/cellsh.sdi",
+          "marker": "SID_CURSORTOPOFSCREEN"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/cellsh.sdi",
+          "marker": "SID_CURSORENDOFSCREEN"
         }
       ]
     },
@@ -34,14 +58,18 @@
     "upstreamPath": "sc/sdi/cellsh.sdi",
     "upstreamSymbols": [
       "SID_CURSORHOME_SEL",
-      "SID_CURSORBLKDOWN_SEL"
+      "SID_CURSORBLKDOWN_SEL",
+      "SID_CURSORPAGELEFT_",
+      "SID_CURSORTOPOFSCREEN",
+      "SID_CURSORENDOFSCREEN"
     ],
     "localSymbols": [
       "createCalcCursorSlots",
       "IsCalcCursorSlot"
     ],
     "preservedResponsibilities": [
-      "Registers native cell shell boundary slots with the standard and selected command IDs and remaps the keyboard modifiers to browser keys."
+      "Registers native cell shell boundary slots with the standard and selected command IDs and remaps the keyboard modifiers to browser keys.",
+      "Binds the native page, selection and screen slots to the current cell shell."
     ],
     "omittedResponsibilities": [
       "This source partition covers represented row, document and contiguous-data cursor commands and storage."

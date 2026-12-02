@@ -2,6 +2,7 @@
 import type { SfxSlotDefinition } from "../../sfx2/source/control/msg";
 import {
   ExecuteCursorBoundary,
+  ExecuteCursorScreen,
   type CalcCursorCommandTarget,
 } from "../source/ui/view/cellsh4.cursor";
 
@@ -51,7 +52,7 @@ const commands = [
     keys: ["Ctrl+ARROWUP", "Meta+ARROWUP"],
     dx: 0,
     dy: -1,
-    area: true,
+    kind: "area",
   },
   {
     name: "GoDownToEndOfData",
@@ -61,7 +62,7 @@ const commands = [
     keys: ["Ctrl+DOWN", "Meta+DOWN"],
     dx: 0,
     dy: 1,
-    area: true,
+    kind: "area",
   },
   {
     name: "GoLeftToStartOfData",
@@ -71,7 +72,7 @@ const commands = [
     keys: ["Ctrl+ARROWLEFT", "Meta+ARROWLEFT"],
     dx: -1,
     dy: 0,
-    area: true,
+    kind: "area",
   },
   {
     name: "GoRightToEndOfData",
@@ -81,13 +82,53 @@ const commands = [
     keys: ["Ctrl+ARROWRIGHT", "Meta+ARROWRIGHT"],
     dx: 1,
     dy: 0,
-    area: true,
+    kind: "area",
+  },
+  {
+    name: "GoDownBlock",
+    label: "Page Down",
+    id: 5735,
+    selected: 26525,
+    keys: ["PAGEDOWN"],
+    dx: 0,
+    dy: 1,
+    kind: "page",
+  },
+  {
+    name: "GoUpBlock",
+    label: "Page Up",
+    id: 5736,
+    selected: 26526,
+    keys: ["PAGEUP"],
+    dx: 0,
+    dy: -1,
+    kind: "page",
+  },
+  {
+    name: "GoLeftBlock",
+    label: "Page Left",
+    id: 26527,
+    selected: 26528,
+    keys: ["Alt+PAGEUP"],
+    dx: -1,
+    dy: 0,
+    kind: "page",
+  },
+  {
+    name: "GoRightBlock",
+    label: "Page Right",
+    id: 26529,
+    selected: 26530,
+    keys: ["Alt+PAGEDOWN"],
+    dx: 1,
+    dy: 0,
+    kind: "page",
   },
 ] as const;
 
 /** Creates paired native slot registrations on the active Calc shell. @returns Boundary navigation slots. */
 export function createCalcCursorSlots(): SfxSlotDefinition<CalcCursorCommandTarget>[] {
-  return commands.flatMap(
+  const paired = commands.flatMap(
     /** Binds ordinary and selected slot records. @param command - Source command and selection pair. @returns Two registrations. */ (
       command,
     ) =>
@@ -97,12 +138,16 @@ export function createCalcCursorSlots(): SfxSlotDefinition<CalcCursorCommandTarg
         ): SfxSlotDefinition<CalcCursorCommandTarget> => ({
           commandUrl: `.uno:${command.name}${selected ? "Sel" : ""}`,
           slotId: selected ? command.selected : command.id,
-          label: selected ? command.label.replace(/^To /, "Select to ") : command.label,
+          label: selected
+            ? command.label.startsWith("Page")
+              ? `${command.name === "GoRightBlock" ? "Select to" : "Select"} ${command.label}`
+              : command.label.replace(/^To /, "Select to ")
+            : command.label,
           shortcuts: selected
             ? command.keys.map(
                 /** Adds the selection modifier. @param key - Base shortcut. @returns Shift shortcut. */ (
                   key,
-                ) => key.replace(/^(Ctrl\+|Meta\+)?/, "$1Shift+"),
+                ) => key.replace(/^(Ctrl\+|Meta\+|Alt\+)?/, "$1Shift+"),
               )
             : command.keys,
           execute:
@@ -113,6 +158,29 @@ export function createCalcCursorSlots(): SfxSlotDefinition<CalcCursorCommandTarg
         }),
       ),
   );
+  return [
+    ...paired,
+    {
+      commandUrl: ".uno:CursorTopOfScreen",
+      slotId: 5744,
+      label: "Cursor Top of Screen",
+      execute:
+        /** Runs the source top-of-screen slot. @param target - View. @param request - Slot request. @returns Accepted. */ (
+          target,
+          request,
+        ) => ExecuteCursorScreen(target, false, request),
+    },
+    {
+      commandUrl: ".uno:CursorEndOfScreen",
+      slotId: 5743,
+      label: "Cursor End of Screen",
+      execute:
+        /** Runs the source end-of-screen slot. @param target - View. @param request - Slot request. @returns Accepted. */ (
+          target,
+          request,
+        ) => ExecuteCursorScreen(target, true, request),
+    },
+  ];
 }
 
 /** Identifies the native slots whose keyboard owner is the grid. @param id - Numeric slot. @returns Whether this is a boundary command. */

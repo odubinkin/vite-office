@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "editable-workspace",
     "capabilityIds": [
-      "CAP-52bb76b0-ff2d-4a8c-86df-79f033c21d86"
+      "CAP-52bb76b0-ff2d-4a8c-86df-79f033c21d86",
+      "CAP-3cbac797-04eb-4913-9e8e-399955420584"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -18,12 +19,15 @@
       "evidence": [
         "apps/office/src/sc/browser/controller/calc-viewport.ts",
         "apps/office/src/sc/browser/controller/calc-view-controller.test.ts",
-        "apps/office/e2e/calc/xlsx-active-view.spec.ts"
+        "apps/office/e2e/calc/xlsx-active-view.spec.ts",
+        "apps/office/src/sc/browser/presentation/calc-page-cursor.test.tsx"
       ],
       "justification": "Maps the existing bounded browser scrollbar to actual sheet geometry and calibrates the track at the imported unsplit cell origin. Native ScViewData owns the visible cell positions. Maps frozen geometry to bounded moving scroll domains using native dimensions and the source split margin. Updates only the available movable axes. Restores and scrolls both normal pane pairs independently, using the source splitter margin and retaining exact logical wheel deltas across the integer browser tracks.",
       "knownViolations": [],
       "localSymbols": [
-        "CalcViewport"
+        "CalcViewport",
+        "GetCursorPaneSize",
+        "FollowPageCursor"
       ],
       "sourceResponsibility": "browser-owned",
       "upstreamFile": null,

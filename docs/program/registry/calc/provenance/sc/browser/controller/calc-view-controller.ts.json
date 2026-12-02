@@ -58,7 +58,8 @@
       "Routes the tab bar plus button to native default-name insertion at the last position.",
       "Makes the real grouped worksheet direction action available through the existing Repeat command.",
       "Passes the actual layout preferences to the Calc module lifecycle.",
-      "Delegates normal relative navigation to the active worksheet cursor and real selection owners."
+      "Delegates normal relative navigation to the active worksheet cursor and real selection owners.",
+      "Binds measured window dimensions and projects pending page scroll positions to the browser grid."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -197,6 +198,18 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-selection-mode.test.tsx",
           "marker": "binds the three native selection modes to actual status, cursor, and cell marks"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-view-controller.ts",
+          "marker": "GetCursorPaneSize"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-view-controller.ts",
+          "marker": "TakePageScrollPosition"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-page-cursor.test.tsx",
+          "marker": "uses the active normal or frozen pane and keeps the other pane origin"
         }
       ],
       "upstream": [

@@ -49,7 +49,8 @@
       "Hosts the file properties notebook under the existing Calc modal lifecycle.",
       "Applies the main View menu native boolean request and hosts the status bar and independent error feedback.",
       "Separates relative arrow selection locks from ordinary editor, Enter and Tab navigation.",
-      "Dispatches browser grid boundary keys through the active Calc frame."
+      "Dispatches browser grid boundary keys through the active Calc frame.",
+      "Routes original page keys to Calc slots and retains existing Ctrl+Page worksheet navigation."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -168,6 +169,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-cursor-commands.test.tsx",
           "marker": "routes row and document endpoints through the grid and fixed splitters"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-page-cursor.test.tsx",
+          "marker": "repaints the new page and preserves the source cursor offset across variable hidden rows"
         }
       ]
     }

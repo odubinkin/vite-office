@@ -13,13 +13,22 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-selection-mode.test.tsx",
           "marker": "binds the three native selection modes to actual status, cursor, and cell marks"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-cursor-selection.ts",
+          "marker": "NavigatePage"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-page-cursor.test.tsx",
+          "marker": "dispatches selected pages and preserves the native horizontal RTL direction difference"
         }
       ]
     },
     "status": "local-only",
     "rationale": "Applies native selection locks to represented relative cursor movement and marked block extension.",
     "responsibilities": [
-      "Applies native selection locks to represented relative cursor movement and marked block extension."
+      "Applies native selection locks to represented relative cursor movement and marked block extension.",
+      "Applies page motion through the existing cursor and selection owners and follows the actual resulting endpoint."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

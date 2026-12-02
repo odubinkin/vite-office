@@ -1,5 +1,19 @@
 # Calc UI and ODS implementation critical path
 
+## Worksheet page and screen navigation
+
+Task `202612021138-9ZSVTD` connects Page Up, Page Down, Alt+Page Up,
+Alt+Page Down, and their selection variants to the native Calc cursor slots.
+The viewport supplies the size of the active pane. Calc counts complete cells
+from the cursor or selection edge using the stored dimensions and hidden
+spans, then applies the fixed-follow policy to the pane origin.
+
+The first and last fully visible row commands use the same geometry. The
+browser updates its existing scroll tracks and repaints the projected page.
+Horizontal Page and Select Page retain the pinned RTL direction difference
+recorded in CALC-944. Host Scroll Lock indicators and LibreOfficeKit tile
+invalidation remain outside the browser view contract.
+
 ## Worksheet cursor boundaries
 
 Task `202612021125-CCTTZT` connects Home, End, Ctrl+Home, Ctrl+End,
@@ -12,8 +26,7 @@ next block and mirrors horizontal movement on right-to-left sheets.
 The browser grid owns these shortcuts, and edit controls retain caret motion.
 The commands honor the current worksheet selection lock and typed Sfx
 arguments. The current slice uses the default print setting to suppress
-empty pages. Drawing bounds, sparklines, and page movement are outside this
-slice.
+empty pages. Drawing bounds and sparklines are outside this slice.
 
 ## Worksheet selection modes
 

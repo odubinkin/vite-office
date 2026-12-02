@@ -1,0 +1,143 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-3cbac797-04eb-4913-9e8e-399955420584",
+    "capabilityId": "CAP-3cbac797-04eb-4913-9e8e-399955420584",
+    "suite": "calc",
+    "subsystem": "page-navigation",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc moves the cursor or selection by a page within the active pane and exposes visible-screen endpoints",
+    "assertions": [
+      "Page and Alt+Page derive motion from the active pane dimensions and actual hidden and resized row or column data.",
+      "Native fixed following keeps the cursor offset when scrolling the page and applies the correct independent pane origin.",
+      "Page selection uses the current block endpoint and the pinned RTL direction rule."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "The browser supplies real grid pixels to the source navigation geometry and applies computed origins to the DOM scroll tracks."
+    },
+    "gaps": [
+      "Host Scroll Lock indicators, reference dialogs and tiled LibreOfficeKit geometry and repaint callbacks remain outside the represented browser worksheet slice."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabview2.cxx",
+          "marker": "ScTabView::GetPageMoveEndPosition"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabview2.cxx",
+          "marker": "ScTabView::ExpandBlockPage"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabview3.cxx",
+          "marker": "case SC_FOLLOW_FIX:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewdata.cxx",
+          "marker": "ScViewData::CellsAtY"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwsh4.cxx",
+          "marker": "SID_CURSORPAGELEFT_SEL : SID_CURSORPAGELEFT_"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/tiledrendering/tiledrendering.cxx",
+          "marker": "testPageDownInvalidation"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/officecfg/registry/data/org/openoffice/Office/Accelerators.xcu",
+          "marker": ".uno:GoDownBlockSel"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/sdi/cellsh.cursor.ts",
+          "marker": "createCalcCursorSlots"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/cellsh4.cursor.ts",
+          "marker": "ExecuteCursorBoundary"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/tabview.page.ts",
+          "marker": "GetPageMoveEndPosition"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewdata.page.ts",
+          "marker": "CellsAt"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-cursor-selection.ts",
+          "marker": "NavigatePage"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-view-controller.ts",
+          "marker": "GetCursorPaneSize"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-viewport.ts",
+          "marker": "GetCursorPaneSize"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbench.tsx",
+          "marker": "CalcWorkbench"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/use-calc-grid-tracking.ts",
+          "marker": "useCalcGridTracking"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewdata.page.test.ts",
+          "marker": "counts fully fitting cells in both directions across compressed hidden and resized spans"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewdata.page.test.ts",
+          "marker": "preserves the source terminal-row correction for the first overflowing cell"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-page-cursor.test.tsx",
+          "marker": "repaints the new page and preserves the source cursor offset across variable hidden rows"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-page-cursor.test.tsx",
+          "marker": "uses the active normal or frozen pane and keeps the other pane origin"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-page-cursor.test.tsx",
+          "marker": "dispatches selected pages and preserves the native horizontal RTL direction difference"
+        }
+      ],
+      "docs": [
+        {
+          "path": "docs/program/calc-ui-readiness.md",
+          "marker": "Worksheet page and screen navigation"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-944:"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-state",
+    "atomicOperation": "calc-cursor-page",
+    "scopeLimitations": [
+      "Represented worksheet pages, screen edges, keyboard selection and the browser grid viewport."
+    ]
+  }
+}

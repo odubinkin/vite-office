@@ -5,16 +5,20 @@ import type { SfxRequest } from "../../../../sfx2/source/control/request";
 import { KEY_SHIFT } from "../../../../vcl/keycodes";
 import type { ScTabViewShell } from "./tabvwsh4";
 import { GetAreaMoveEndPosition, MoveCursorEnd } from "./tabview.cursor";
+import { GetPageMoveEndPosition, MoveCursorScreen } from "./tabview.page";
+import type { ScGridWindowSize } from "./viewdata.page";
 
 /** Input and view operations used by the native cell shell. */
 export interface CalcCursorCommandTarget {
   Commit(): boolean;
   GetViewShell(): ScTabViewShell;
+  GetCursorPaneSize(): ScGridWindowSize;
+  NavigatePage(columns: number, rows: number, extend: boolean, lock: boolean): boolean;
   Navigate(columns: number, rows: number, extend?: boolean, applyLock?: boolean): boolean;
 }
 
 /** Direction and operation shared by a cursor command and its selected variant. */
-export type CalcCursorMotion = Readonly<{ dx: number; dy: number; area?: boolean }>;
+export type CalcCursorMotion = Readonly<{ dx: number; dy: number; kind?: "area" | "page" }>;
 
 /** Executes a source cursor command, respecting explicit typed arguments and locked selection. @param target - Input and view owner. @param motion - Native command direction. @param selected - Selected slot variant. @param request - Current Sfx request. @returns Whether the cursor operation was accepted. */
 export function ExecuteCursorBoundary(
@@ -42,11 +46,50 @@ export function ExecuteCursorBoundary(
     (lock && !!(view.GetLockedModifiers() & KEY_SHIFT));
   const count = repeat instanceof SfxInt16Item ? repeat.GetValue() : 1;
   const rtl = data.GetDocument().IsLayoutRTL(data.CurrentTabForData());
-  const delta = motion.area
-    ? GetAreaMoveEndPosition.call(view, motion.dx * count * (rtl ? -1 : 1), motion.dy * count)
-    : MoveCursorEnd.call(view, motion.dx, motion.dy, extend);
-  const accepted = target.Navigate(...delta, extend, lock);
-  if (!motion.area) request.AppendItem(new SfxBoolItem(21161, extend));
+  let accepted: boolean;
+  if (motion.kind === "page") {
+    // The ordinary upstream horizontal page slots use sheet order. The selected slots mirror RTL.
+    const horizontal = motion.dx * count * (extend && rtl ? -1 : 1);
+    const [dx, dy] = GetPageMoveEndPosition(
+      view,
+      horizontal,
+      motion.dy * count,
+      target.GetCursorPaneSize(),
+    );
+    accepted = target.NavigatePage(dx, dy, extend, lock);
+    if (!extend) {
+      request.AppendItem(new SfxInt16Item(21160, count));
+      request.AppendItem(new SfxBoolItem(21161, false));
+    }
+  } else if (motion.kind === "area") {
+    const [dx, dy] = GetAreaMoveEndPosition.call(
+      view,
+      motion.dx * count * (rtl ? -1 : 1),
+      motion.dy * count,
+    );
+    accepted = target.Navigate(dx, dy, extend, lock);
+  } else {
+    accepted = target.Navigate(
+      ...MoveCursorEnd.call(view, motion.dx, motion.dy, extend),
+      extend,
+      lock,
+    );
+    request.AppendItem(new SfxBoolItem(21161, extend));
+  }
+  request.Done();
+  return accepted;
+}
+
+/** Executes the native first/last visible row slot through the active worksheet. @param target - Input and view owner. @param bottom - Move to the visible end. @param request - Source request. @returns Whether accepted. */
+export function ExecuteCursorScreen(
+  target: CalcCursorCommandTarget,
+  bottom: boolean,
+  request: SfxRequest,
+): boolean {
+  if (!target.Commit()) return false;
+  const view = target.GetViewShell().GetViewData();
+  const [dx, dy] = MoveCursorScreen(view, bottom, target.GetCursorPaneSize()[1]);
+  const accepted = target.Navigate(dx, dy, false, false);
   request.Done();
   return accepted;
 }

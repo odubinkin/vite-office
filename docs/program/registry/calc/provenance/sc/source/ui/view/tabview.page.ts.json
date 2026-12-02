@@ -1,0 +1,65 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/view/tabview.page.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/view/tabview.page.ts",
+          "marker": "GetPageMoveEndPosition"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/tabview.page.ts",
+          "marker": "MoveCursorScreen"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/tabview.page.ts",
+          "marker": "GetFixedFollowOrigin"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-page-cursor.test.tsx",
+          "marker": "repaints the new page and preserves the source cursor offset across variable hidden rows"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabview3.cxx",
+          "marker": "ScTabView::MoveCursorPage"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabview3.cxx",
+          "marker": "ScTabView::MoveCursorScreen"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabview3.cxx",
+          "marker": "case SC_FOLLOW_FIX:"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sc/source/ui/view/tabview3.cxx",
+    "upstreamSymbols": [
+      "ScTabView::MoveCursorPage",
+      "ScTabView::MoveCursorScreen",
+      "case SC_FOLLOW_FIX:"
+    ],
+    "localSymbols": [
+      "GetPageMoveEndPosition",
+      "MoveCursorScreen",
+      "GetFixedFollowOrigin"
+    ],
+    "preservedResponsibilities": [
+      "Resolves page or screen cursor targets and the native fixed-follow pane origin."
+    ],
+    "omittedResponsibilities": [
+      "This source partition covers represented desktop worksheet page and screen navigation."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/ui/view/tabview.page.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Splits the original large native translation unit by responsibility so the TypeScript implementation preserves ownership and stays within independent review and source size limits."
+    }
+  }
+}

@@ -1,5 +1,5 @@
 /** @fileoverview Native wheel and viewport tracking for the browser worksheet client. */
-import { useEffect, type RefObject } from "react";
+import { useEffect, useLayoutEffect, type RefObject } from "react";
 import type { CalcViewController } from "../controller/calc-view-controller";
 import { calcGridInlineOffset, calcGridInsets, calcGridScrollX } from "./calc-grid-axis";
 
@@ -8,6 +8,16 @@ export function useCalcGridTracking(
   root: RefObject<HTMLElement | null>,
   controller: CalcViewController,
 ): void {
+  useLayoutEffect(
+    /** Projects a queued viewport position at the DOM boundary. @returns Nothing. */ () => {
+      const grid = root.current?.querySelector<HTMLDivElement>('[role="grid"]');
+      if (!grid) return;
+      const position = controller.TakePageScrollPosition();
+      if (!position) return;
+      grid.scrollLeft = calcGridScrollX(grid, position.left);
+      grid.scrollTop = position.top;
+    },
+  );
   useEffect(
     /** Tracks concrete browser viewport changes separately from logical sheet rows. @returns Cleanup. */ () => {
       /** Measures the actual grid client before projecting visible cells. @returns Nothing. */

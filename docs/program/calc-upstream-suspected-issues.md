@@ -9066,3 +9066,15 @@ gestures use the independent header engine. A switch can therefore show
 Standard selection while an unchanged header lock still permits adding or
 extending header selections. The implementation retains the two masks and
 the original reset boundary.
+
+## CALC-944: Selected horizontal page moves mirror RTL while ordinary page moves use sheet order
+
+In [the ordinary horizontal page slots](../../vendor/libreoffice-reference/sc/source/ui/view/cellsh4.cxx#L204),
+Page Right passes the positive repeat and Page Left passes the negative repeat.
+[The selected slots](../../vendor/libreoffice-reference/sc/source/ui/view/cellsh4.cxx#L262)
+first reverse the horizontal repeat for an RTL sheet and then use it to extend
+the block. On an RTL sheet with three complete columns per page, an ordinary
+Page Right from column G moves to J, while Select Page Right extends the
+range from G to D. A selection lock that routes to the selected slot has the
+same effect. This may follow an intended distinction between sheet order and
+visual selection. The implementation retains both source directions.

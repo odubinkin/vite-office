@@ -1,5 +1,6 @@
 /** @fileoverview Routes Calc's browser cursor requests to the native selection and motion owners. */
 import { KEY_MOD1, KEY_SHIFT } from "../../../vcl/keycodes";
+import { GetBlockEnd } from "../../source/ui/view/tabview.cursor";
 import type { CalcViewController } from "./calc-view-controller";
 
 /** Handles the represented cursor commands. @param this - Controller. @param columns - Relative horizontal move. @param rows - Relative vertical move. @param extend - Physical Shift extension request. @param applyLock - Original cursor request omitted its selection argument. @returns Whether handled. */
@@ -28,5 +29,22 @@ export function Navigate(
   view.MoveCursorKeepingSelection(column, row);
   this.error = "";
   this.SyncSheetView();
+  return true;
+}
+
+/** Moves by a resolved native page and preserves the cursor's position inside its pane. @param this - Input controller. @param dx - Horizontal cells. @param dy - Vertical cells. @param extend - Explicit block extension. @param lock - Whether to apply the selection lock. @returns Whether the cursor operation was accepted. */
+export function NavigatePage(
+  this: CalcViewController,
+  dx: number,
+  dy: number,
+  extend: boolean,
+  lock: boolean,
+): boolean {
+  const old: [number, number] = [this.viewData.GetCurX(), this.viewData.GetCurY()];
+  if (!this.Navigate(dx, dy, extend, lock)) return false;
+  const target: [number, number] = extend
+    ? GetBlockEnd.call(this.GetViewShell())
+    : [this.viewData.GetCurX(), this.viewData.GetCurY()];
+  if (this["gridViewport"].FollowPageCursor(this.viewData, old, target)) this["PublishView"](true);
   return true;
 }
