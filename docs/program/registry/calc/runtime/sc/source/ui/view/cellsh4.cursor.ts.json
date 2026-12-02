@@ -1,0 +1,37 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/view/cellsh4.cursor.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "cursor-navigation",
+    "capabilityIds": [
+      "CAP-79d5b0e7-589c-4d2e-95de-1a290e3db312"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/view/cellsh4.cursor.ts",
+        "apps/office/src/sc/browser/presentation/calc-cursor-commands.test.tsx"
+      ],
+      "justification": "Consumes original typed repetition and selection, with omitted arguments using the existing lock. Endpoint execution uses the same input commit and selection owners.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ExecuteCursorBoundary"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/ui/view/cellsh4.cxx",
+      "upstreamSymbols": [
+        "ScCellShell::ExecuteCursor",
+        "ScCellShell::ExecuteCursorSel",
+        "ScCellShell::ExecutePage",
+        "ScCellShell::ExecutePageSel"
+      ]
+    }
+  }
+}

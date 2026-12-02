@@ -1,5 +1,20 @@
 # Calc UI and ODS implementation critical path
 
+## Worksheet cursor boundaries
+
+Task `202612021125-CCTTZT` connects Home, End, Ctrl+Home, Ctrl+End,
+and Ctrl+Arrow to the original Calc cursor slots, including their
+selection variants. Home uses the fixed splitter on the moving axis.
+End uses the sheet's printable bounds from stored cells, notes, and visible
+cell formatting. Ctrl+Arrow follows contiguous visible cells or jumps to the
+next block and mirrors horizontal movement on right-to-left sheets.
+
+The browser grid owns these shortcuts, and edit controls retain caret motion.
+The commands honor the current worksheet selection lock and typed Sfx
+arguments. The current slice uses the default print setting to suppress
+empty pages. Drawing bounds, sparklines, and page movement are outside this
+slice.
+
 ## Worksheet selection modes
 
 Task `202612021113-FBNVT3` adds the original Calc Standard, Extending, and

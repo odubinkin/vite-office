@@ -459,7 +459,8 @@ export function CalcWorkbench({
       return;
     }
     if (
-      ["Backspace", "Delete", "Home"].includes(event.key) ||
+      ["Backspace", "Delete", "Home", "End"].includes(event.key) ||
+      ((event.ctrlKey || event.metaKey) && event.key.startsWith("Arrow")) ||
       (event.altKey && event.key === "ArrowDown")
     ) {
       const d = frame.GetDispatcher();

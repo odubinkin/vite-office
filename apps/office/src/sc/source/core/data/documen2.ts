@@ -162,3 +162,26 @@ export function HasSheetDataStart(doc: ScDocument, tab: number): boolean {
     sheet.drawPage.GetValidationCircles().length > 0
   );
 }
+
+/** Original printable-area query for the represented sheet content. @param this - Document. @param tab - Worksheet. @param col - Last printable column output. @param row - Last printable row output. @param includeNotes - Include notes as printable content. @returns Whether anything is printable. */
+export function GetPrintArea(
+  this: ScDocument,
+  tab: number,
+  col: [number],
+  row: [number],
+  includeNotes = true,
+): boolean {
+  return this.FetchTable(tab)?.GetPrintArea(col, row, includeNotes) ?? false;
+}
+
+/** Original document forwarding to an allocated sheet's cursor area query. @param this - Document. @param col - Column. @param row - Row. @param tab - Worksheet. @param horizontal - Scan columns. @param step - Direction. @returns Endpoint on the moving axis. */
+export function FindAreaPos(
+  this: ScDocument,
+  col: number,
+  row: number,
+  tab: number,
+  horizontal: boolean,
+  step: 1 | -1,
+): number {
+  return this.FetchTable(tab)?.FindAreaPos(col, row, horizontal, step) ?? (horizontal ? col : row);
+}

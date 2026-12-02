@@ -23,7 +23,8 @@
       "Block74 work in progress connects actual RPN outer-function adjacency,directional AutoSum search with the original20-cell cutoff,sum-of-sums,relative range token output,and nonempty selected-block totals through native SetFormulaOperation. Original StartFormula preserves content-dependent UTF16 selection instead of replacing every cell with a bare equals;browser caret projection runs after controlled render and retains shared Writer styling. NeedHeight queries traverse actual attribute runs and default-column tails. The normal enabled-recording/default-view profile retains real value owners and source manual-calculation behavior. Clipboard EnterBlock/PasteFromClip,grouped formula copies,named database/autofilter collections,SUBTOTAL,nondefault undo/alternate-view/device services remain unported. Browser availability disables contexts requiring those missing services;there is no flat-copy/alternate-evaluator substitute. Broad contract/default/behavior parity remains unverified and the task is not complete.",
       "Task77 adds normal unmerged local-reference mouse input using actual ScInputHandler selected UTF16 text,ScModule ordered dispatch,ScViewData reference start/end and ScTabView block/function-set owners. Browser formula pointing precedes Commit and preserves the edit origin;ordinary cell dragging retains the active anchor while headers move their native cursor endpoint. Shift extends;Ctrl adds/subtracts native ScMarkData/ScMultiSel selections. This is bounded source-backed foundation work,not full Calc parity. Merged cells,fill/transfer/move,protected/alternate/split views,reference dialogs,external/3D/matrix calculation,EditEngine and complete VCL painting remain unported.",
       "Retains the per-view auditing tool while its mode is temporarily inactive.",
-      "Applies module layout preferences when document shell identity changes, together with native document view options."
+      "Applies module layout preferences when document shell identity changes, together with native document view options.",
+      "Uses the inherited cursor command owners instead of a pane-specific GoToStart calculation."
     ],
     "omittedResponsibilities": [
       "Full native services and device/widget parity remain unported; shared item ownership uses existing JS lifetime rules."
@@ -57,6 +58,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-options.test.tsx",
           "marker": "uses the native Window and Visual Aids groups to modify the actual sheet"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-cursor-commands.test.tsx",
+          "marker": "routes row and document endpoints through the grid and fixed splitters"
         }
       ],
       "upstream": [
@@ -79,6 +84,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwsh4.cxx",
           "marker": "ScTabViewShell::IsAuditShell"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabview3.cxx",
+          "marker": "ScTabView::MoveCursorEnd"
         }
       ]
     }

@@ -1,0 +1,60 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/view/cellsh4.cursor.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/view/cellsh4.cursor.ts",
+          "marker": "ExecuteCursorBoundary"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-cursor-commands.test.tsx",
+          "marker": "continues the live selection edge across data and honors typed cursor arguments"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh4.cxx",
+          "marker": "ScCellShell::ExecuteCursor"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh4.cxx",
+          "marker": "ScCellShell::ExecuteCursorSel"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh4.cxx",
+          "marker": "ScCellShell::ExecutePage"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh4.cxx",
+          "marker": "ScCellShell::ExecutePageSel"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sc/source/ui/view/cellsh4.cxx",
+    "upstreamSymbols": [
+      "ScCellShell::ExecuteCursor",
+      "ScCellShell::ExecuteCursorSel",
+      "ScCellShell::ExecutePage",
+      "ScCellShell::ExecutePageSel"
+    ],
+    "localSymbols": [
+      "ExecuteCursorBoundary"
+    ],
+    "preservedResponsibilities": [
+      "Consumes original typed repetition and selection, with omitted arguments using the existing lock. Endpoint execution uses the same input commit and selection owners."
+    ],
+    "omittedResponsibilities": [
+      "This source partition covers represented row, document and contiguous-data cursor commands and storage."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/ui/view/cellsh4.cursor.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Splits the original large native translation unit by responsibility so the TypeScript implementation preserves ownership and stays within independent review and source size limits."
+    }
+  }
+}

@@ -48,7 +48,9 @@
       "SetAttrEntries",
       "SetMergedCells",
       "GetNotesInRange",
-      "SetAnonymousDBData"
+      "SetAnonymousDBData",
+      "FindAreaPos",
+      "GetPrintArea"
     ],
     "upstreamSymbols": [
       "ScTable::SetValue",
@@ -110,7 +112,8 @@
       "Removes the conditional format ranges in the native sheet paths when clearing cell attributes.",
       "Restores the sheet-local database identity or its absence while replacing the source native owned descriptor.",
       "Retains lazy worksheet outline ownership without eager allocation.",
-      "Retains the constructor-owned native row flags while the change view module resolves worksheet geometry."
+      "Retains the constructor-owned native row flags while the change view module resolves worksheet geometry.",
+      "Exposes the bounded source table operations on the real sheet."
     ],
     "omittedResponsibilities": [
       "Task76 document/table paste orchestration,source general sparse-sheet copy,UndoToDocument/paste history and EnterBlock/UI are pending. Rich text,notes,sparklines,drawings,3D/matrix,nondefault paste and complete formatter/layout services remain outside this admitted slice."
@@ -320,6 +323,18 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-show-changes.test.tsx",
           "marker": "paints mirrored structural edges and exposes move origins only under the original reviewed status"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table.ts",
+          "marker": "FindAreaPos"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table.ts",
+          "marker": "GetPrintArea"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table1.cursor.test.ts",
+          "marker": "ports testFindAreaPosVertical with the original hidden row and sparse endpoints"
         }
       ],
       "upstream": [
@@ -514,6 +529,14 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/table1.cxx",
           "marker": "ScTable::ScTable"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table1.cxx",
+          "marker": "ScTable::GetPrintArea"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table1.cxx",
+          "marker": "ScTable::FindAreaPos"
         }
       ]
     },

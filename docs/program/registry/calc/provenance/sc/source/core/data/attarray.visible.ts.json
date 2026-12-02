@@ -13,25 +13,50 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-sheet-delete.test.tsx",
           "marker": "confirms visible formatting, skips protected marked sheets and accepts the typed protected target"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/attarray.visible.ts",
+          "marker": "GetLastVisibleAttr"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/attarray.visible.ts",
+          "marker": "IsVisibleAttrEqual"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table1.cursor.test.ts",
+          "marker": "includes visible formatting before the native trailing-format cutoff"
         }
       ],
       "upstream": [
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/attarray.cxx",
           "marker": "ScAttrArray::GetFirstVisibleAttr"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/attarray.cxx",
+          "marker": "ScAttrArray::GetLastVisibleAttr"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/attarray.cxx",
+          "marker": "ScAttrArray::IsVisibleEqual"
         }
       ]
     },
     "status": "mapped",
     "upstreamPath": "sc/source/core/data/attarray.cxx",
     "upstreamSymbols": [
-      "ScAttrArray::GetFirstVisibleAttr"
+      "ScAttrArray::GetFirstVisibleAttr",
+      "ScAttrArray::GetLastVisibleAttr",
+      "ScAttrArray::IsVisibleEqual"
     ],
     "localSymbols": [
-      "GetFirstVisibleAttr"
+      "GetFirstVisibleAttr",
+      "GetLastVisibleAttr",
+      "IsVisibleAttrEqual"
     ],
     "preservedResponsibilities": [
-      "Scans native attribute runs with the leading visible-run skip semantics."
+      "Scans native attribute runs with the leading visible-run skip semantics.",
+      "Checks real visible attribute runs with the source cutoff and default suppression of empty pages."
     ],
     "omittedResponsibilities": [
       "This source partition covers grouped sheet deletion within the existing browser document model."

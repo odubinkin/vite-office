@@ -1,4 +1,6 @@
 /** @fileoverview Consumed Calc SDI slots from scalc.sdi,sc.hrc,sfxsids.hrc and solar.hrc; no local command IDs are invented. */
+import { createCalcCursorSlots } from "./cellsh.cursor";
+import type { CalcCursorCommandTarget } from "../source/ui/view/cellsh4.cursor";
 import {
   calcPageCommands,
   calcViewCommands,
@@ -41,7 +43,8 @@ export interface CalcCommandTarget
     CalcViewCommandTarget,
     CalcBorderCommandTarget,
     CalcTextEffectCommandTarget,
-    CalcWrapTextCommandTarget {
+    CalcWrapTextCommandTarget,
+    CalcCursorCommandTarget {
   ResetAttributes(): boolean;
   ChangeIndent(increment: boolean): boolean;
   GetOutlineState(): boolean | undefined;
@@ -84,7 +87,6 @@ export interface CalcCommandTarget
   HasMultipleSelectedTables(): boolean;
   GetViewShell(): ScTabViewShell;
   ExecutePaneCommand(command: ScPaneCommand, request: SfxRequest): void;
-  Navigate(columns: number, rows: number, extend?: boolean): boolean;
 }
 /** Resource labels for the initial implemented edit slots; full Calc resource/menu projection follows separately. */
 export const calcEditCommands = [
@@ -871,18 +873,7 @@ export function createCalcInterface(
           (target, request) => target.ExecutePaneCommand(command.kind, request),
       }),
     ),
-    {
-      commandUrl: ".uno:GoToStart",
-      slotId: 5742,
-      label: "To Document Begin",
-      shortcuts: ["Ctrl+HOME", "Meta+HOME"],
-      execute:
-        /** Moves the cursor to the editable pane's start. @param target - View owner. @returns Accepted. */
-        (target) => {
-          if (!target.Commit()) return false;
-          return target.Navigate(...target.GetViewShell().MoveToStartDelta());
-        },
-    },
+    ...createCalcCursorSlots(),
     ...calcSheetSelectionCommands.map(
       /** Binds source tab-group slots and their original availability rule. @param resource - Source slot. @returns Slot. */ (
         resource,

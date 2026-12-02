@@ -1,4 +1,5 @@
 /** @fileoverview ScTable scalar/local-reference,cell-attribute and standard row-height operations over lazy contiguous columns. Device layout and full sheet services remain unported. */
+import { FindAreaPos, GetPrintArea } from "./table1.cursor";
 import { ScRangeList } from "../../../inc/rangelst";
 import { ScDrawPage } from "./drwlayer";
 import { ScLinkMode, ScScenarioFlags } from "../../../inc/global";
@@ -581,6 +582,8 @@ export class ScTable {
       ++current;
     }
   }
+  FindAreaPos = FindAreaPos;
+  GetPrintArea = GetPrintArea;
   /** Finds native last occupied coordinates; an unallocated empty table retains the initial empty-column coordinates without allocation. @param col - Column output. @param row - Row output. @returns Nothing. */
   GetLastDataPos(col: [number], row: [number]): void {
     col[0] = Math.max(0, this.aCol.length - 1);

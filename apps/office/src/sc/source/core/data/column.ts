@@ -510,6 +510,12 @@ export class ScColumn extends ScColumnData {
   GetCellStore(): CellStoreType {
     return this.maCells;
   }
+  /** Reads the final occupied native cell-note row. @returns Row or a negative value when empty. */
+  GetCellNotesMaxRow(): number {
+    if (!this.mnBlkCountCellNotes) return -1;
+    const last = this.maCellNotes.cposition(this.rDocument.MaxRow()).first.get();
+    return last.type === element_type_empty ? last.position - 1 : this.rDocument.MaxRow();
+  }
   /** Borrows the native note at a row. @param row - Cell row. @returns Note or null. */
   GetCellNote(row: number): ScPostIt | null {
     if (!this.rDocument.ValidRow(row)) return null;

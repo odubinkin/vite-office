@@ -126,16 +126,6 @@ export class ScTabViewShell extends ScViewFunc {
     return { enabled: true };
   }
 
-  /** Original MoveCursorEnd targets the editable side of each fixed splitter. @returns Cursor deltas for GoToStart. */
-  MoveToStartDelta(): readonly [number, number] {
-    const view = this.GetViewData(),
-      layout = view.GetPaneLayout();
-    const x = layout?.horizontalMode === SheetSplitMode.FIX ? layout.horizontalPosition : 0;
-    const y = layout?.verticalMode === SheetSplitMode.FIX ? layout.verticalPosition : 0;
-    view.ResetOldCursor();
-    return [x - view.GetCurX(), y - view.GetCurY()];
-  }
-
   /** Executes the native window split and freeze command family. @param kind - Source operation. @param device - Grid geometry. @param request - Source slot request. @returns Nothing. */
   ExecutePaneCommand(kind: ScPaneCommand, device: ScSplitDevice, request: SfxRequest): void {
     const view = this.GetViewData();

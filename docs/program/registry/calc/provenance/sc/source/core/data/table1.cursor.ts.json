@@ -1,0 +1,55 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/data/table1.cursor.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/data/table1.cursor.ts",
+          "marker": "GetPrintArea"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table1.cursor.ts",
+          "marker": "FindAreaPos"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table1.cursor.test.ts",
+          "marker": "ports testFindAreaPosColRight with the original hidden column and unallocated limit"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table1.cxx",
+          "marker": "ScTable::GetPrintArea"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table1.cxx",
+          "marker": "ScTable::FindAreaPos"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sc/source/core/data/table1.cxx",
+    "upstreamSymbols": [
+      "ScTable::GetPrintArea",
+      "ScTable::FindAreaPos"
+    ],
+    "localSymbols": [
+      "GetPrintArea",
+      "FindAreaPos"
+    ],
+    "preservedResponsibilities": [
+      "Combines printable cell, note and attribute bounds and implements hidden-span data-area motion."
+    ],
+    "omittedResponsibilities": [
+      "This source partition covers represented row, document and contiguous-data cursor commands and storage."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/core/data/table1.cursor.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Splits the original large native translation unit by responsibility so the TypeScript implementation preserves ownership and stays within independent review and source size limits."
+    }
+  }
+}

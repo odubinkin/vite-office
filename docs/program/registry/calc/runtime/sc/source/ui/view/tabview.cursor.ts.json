@@ -1,0 +1,37 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/view/tabview.cursor.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "cursor-navigation",
+    "capabilityIds": [
+      "CAP-79d5b0e7-589c-4d2e-95de-1a290e3db312"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/view/tabview.cursor.ts",
+        "apps/office/src/sc/browser/presentation/calc-cursor-commands.test.tsx"
+      ],
+      "justification": "Resolves fixed origins, printable bounds and data-area deltas from the active worksheet cursor and marked endpoint.",
+      "knownViolations": [],
+      "localSymbols": [
+        "MoveCursorEnd",
+        "GetAreaMoveEndPosition",
+        "GetBlockEnd"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/ui/view/tabview3.cxx",
+      "upstreamSymbols": [
+        "ScTabView::MoveCursorEnd",
+        "ScTabView::MoveCursorArea"
+      ]
+    }
+  }
+}

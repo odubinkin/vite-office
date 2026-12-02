@@ -7,6 +7,7 @@ import {
 } from "../../../framework/browser/presentation/command-surface";
 import type { SfxViewFrame } from "../../../sfx2/source/view/viewfrm";
 import type { CalcClipboardWorkflow } from "../workflows/calc-clipboard-workflow";
+import { IsCalcCursorSlot } from "../../sdi/cellsh.cursor";
 import type { CalcViewController } from "../controller/calc-view-controller";
 
 /** Routes a shared accelerator after native grid, edit and modal owners have had first refusal. @param event - Workspace key. @param frame - Native dispatch frame. @param source - Browser command projection. @param modal - Whether a dialog owns keys. @returns Nothing. */
@@ -43,7 +44,7 @@ export function HandleWorkspaceShortcut(
   const command = shortcut === undefined ? undefined : dispatcher.FindCommandByShortcut(shortcut);
   if (!command) return;
   if (
-    command.command.id === ".uno:SelectAll" &&
+    (command.command.id === ".uno:SelectAll" || IsCalcCursorSlot(command.slot.slotId)) &&
     (event.target as HTMLElement).closest('input, textarea, [contenteditable="true"]')
   )
     return;

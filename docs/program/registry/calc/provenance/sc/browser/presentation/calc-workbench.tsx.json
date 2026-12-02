@@ -48,7 +48,8 @@
       "Relays original range references from the active worksheet grid to the Show Changes child dialog.",
       "Hosts the file properties notebook under the existing Calc modal lifecycle.",
       "Applies the main View menu native boolean request and hosts the status bar and independent error feedback.",
-      "Separates relative arrow selection locks from ordinary editor, Enter and Tab navigation."
+      "Separates relative arrow selection locks from ordinary editor, Enter and Tab navigation.",
+      "Dispatches browser grid boundary keys through the active Calc frame."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -163,6 +164,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-selection-mode.test.tsx",
           "marker": "binds the three native selection modes to actual status, cursor, and cell marks"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-cursor-commands.test.tsx",
+          "marker": "routes row and document endpoints through the grid and fixed splitters"
         }
       ]
     }
