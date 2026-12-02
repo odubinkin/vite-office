@@ -491,6 +491,7 @@ export class SwViewSearch {
     const writer = new SwASCWriter();
     writer.m_bASCII_NoLastLineEnd = true;
     writer.m_bExportParagraphNumbering = false;
+    writer.m_bHideDeleteRedlines = this.shell.GetLayout().IsHideRedlines();
     let text = "";
     for (const range of cursor.GetRingContainer()) {
       if (range.HasMark() && range.Start().compare(range.End()) !== 0) text += writer.Write(range);

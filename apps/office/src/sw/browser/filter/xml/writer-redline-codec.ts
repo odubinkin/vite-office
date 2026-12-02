@@ -70,6 +70,7 @@ interface Range {
 /** Exported graph record for the original table and flags. */
 export interface WriterRedlineRecord {
   readonly flags: RedlineFlags;
+  readonly hideRedlines?: boolean;
   readonly ranges: readonly Range[];
 }
 
@@ -159,7 +160,10 @@ export function encodeRedlines(
       ...(content === undefined ? {} : { content }),
     });
   }
-  return ranges.length || flags !== RedlineFlags.ShowMask ? { flags, ranges } : undefined;
+  const hideRedlines = access.IsHideRedlines();
+  return ranges.length || flags !== RedlineFlags.ShowMask || hideRedlines
+    ? { flags, ranges, ...(hideRedlines ? { hideRedlines } : {}) }
+    : undefined;
 }
 
 /** Restores saved text nodes before decoding anchors that refer to them. @param document - Destination. @param owners - Graph owner ordering. @param record - Redline record, absent in older graphs. @returns Section roots in graph order. */
@@ -170,7 +174,12 @@ export function* decodeRedlineSections(
 ): Generator<void, Map<Range, SwStartNode>> {
   const sections = new Map<Range, SwStartNode>();
   if (record === undefined) return sections;
-  if (!record || !Array.isArray(record.ranges) || !Number.isInteger(record.flags))
+  if (
+    !record ||
+    !Array.isArray(record.ranges) ||
+    !Number.isInteger(record.flags) ||
+    (record.hideRedlines !== undefined && typeof record.hideRedlines !== "boolean")
+  )
     throw new Error("Stored Writer redline table is invalid.");
   const nodes = document.GetNodes();
   for (const range of record.ranges) {
@@ -281,6 +290,7 @@ export function restoreRedlines(
     }
   }
   access.SetRedlineFlags(record.flags);
+  access.SetHideRedlines(record.hideRedlines ?? false);
 }
 
 /** Restores pool items and the named-character style reference from the graph. @param document - Destination. @param data - Native change. @param change - Encoded formatting. @returns Nothing. */

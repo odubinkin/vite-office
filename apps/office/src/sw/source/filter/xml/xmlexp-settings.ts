@@ -1,5 +1,5 @@
 /** @fileoverview Writer configuration settings export from pinned xmlexp.cxx. */
-import { exportConfigurationSettings } from "../../../../xmloff/source/core/SettingsExportHelper";
+import { exportDocumentSettings } from "../../../../xmloff/source/core/SettingsExportHelper";
 import type { SwDoc } from "../../core/doc/doc";
 import { SwXDocumentSettings } from "../../uibase/uno/SwXDocumentSettings";
 
@@ -7,7 +7,15 @@ import { SwXDocumentSettings } from "../../uibase/uno/SwXDocumentSettings";
 export function exportSettingsXml(document: SwDoc): string {
   const properties = new SwXDocumentSettings(document).getConfigurationSettings();
   try {
-    return exportConfigurationSettings(properties);
+    const redlines = document.GetIDocumentRedlineAccess();
+    const hideRedlines = redlines.IsHideRedlines();
+    return exportDocumentSettings(
+      undefined,
+      properties,
+      hideRedlines || redlines.GetRedlineTable().entries().length
+        ? [["ShowRedlineChanges", !hideRedlines]]
+        : undefined,
+    );
   } finally {
     for (const property of properties) {
       property.Name.dispose();

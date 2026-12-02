@@ -1,11 +1,14 @@
 /** @fileoverview Tests the config-backed Writer search lifecycle. */
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { readFileSync } from "node:fs";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { assert, expect, it } from "vitest";
 import { SwFormatField } from "../../inc/fmtfld";
 import { CH_TXT_ATR_FIELDSTART, CH_TXT_ATR_FIELDEND, RES_TXTATR_FIELD } from "../../inc/hintids";
 import { SwTextField } from "../../inc/txtfld";
 import { SwPosition } from "../../source/core/crsr/pam";
 import { SwDropDownField } from "../../source/core/fields/flddropdown";
+import { importWriterXml } from "../../source/filter/xml/xmlimp";
+import { writeOdtDocument } from "../../source/filter/xml/wrtxml";
 import { createWriterDocumentSession } from "../composition/writer-module";
 import {
   REMEMBERED_SEARCHES_KEY,
@@ -257,5 +260,45 @@ it("seeds both search surfaces from the selected field presentation", /** Checks
   } finally {
     workbench.unmount();
     session.Close();
+  }
+});
+
+it("opens the Find Bar with the visible selection from the pinned tdf158277 document", /** Ports Select All and Ctrl+F after a real Writer ODT load. @returns Completion. */ async () => {
+  const fixture = readFileSync(
+    "../../vendor/libreoffice-reference/sw/qa/uitest/data/tdf158277.fodt",
+    "utf8",
+  );
+  const root = fixture.match(/<office:document [^>]*>/u)?.[0];
+  const settings = fixture.match(/<office:settings>[\s\S]*?<\/office:settings>/u)?.[0];
+  assert(root && settings);
+  const { document } = importWriterXml(
+    undefined,
+    fixture.replaceAll("office:document", "office:document-content"),
+    { title: "tdf158277" },
+    undefined,
+    {
+      settingsXml:
+        root.replace("office:document", "office:document-settings") +
+        settings +
+        "</office:document-settings>",
+    },
+  );
+  const session = createWriterDocumentSession();
+  const workbench = render(<WriterWorkbench isActive view={session.view} />);
+  try {
+    await act(
+      /** Loads the saved view setting through the Writer Open path. @returns Completion. */ async () => {
+        const metadata = session.docShell.GetDocumentState();
+        await session.docShell.Open(await writeOdtDocument(document, metadata), metadata);
+        session.view.GetWrtShell().SelectAll();
+      },
+    );
+    fireEvent.keyDown(window, { key: "f", ctrlKey: true });
+    const toolbar = within(screen.getByRole("toolbar", { name: "Find" }));
+    expect(toolbar.getByRole("combobox", { name: "Find" })).toHaveValue("This is visible");
+  } finally {
+    workbench.unmount();
+    session.Close();
+    document.Dispose();
   }
 });

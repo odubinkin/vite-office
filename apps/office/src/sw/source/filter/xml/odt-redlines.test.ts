@@ -320,3 +320,43 @@ it("extracts the visible selection text from the pinned tdf158277 redline", /** 
     document.Dispose();
   }
 });
+
+it.each([true, false])(
+  "retains the saved tdf158277 show-changes setting across the Worker and ODT",
+  /** Tests direct view property capture and the native redline state. @param showChanges - Original saved setting. @returns Completion. */ async (
+    showChanges,
+  ) => {
+    const fixture = readFileSync(
+      "../../vendor/libreoffice-reference/sw/qa/uitest/data/tdf158277.fodt",
+      "utf8",
+    );
+    const root = fixture.match(/<office:document [^>]*>/u)?.[0];
+    const settings = fixture.match(/<office:settings>[\s\S]*?<\/office:settings>/u)?.[0];
+    assert(root && settings);
+    const settingsXml =
+      root.replace("office:document", "office:document-settings") +
+      settings.replace(
+        'config:name="ShowRedlineChanges" config:type="boolean">false',
+        `config:name="ShowRedlineChanges" config:type="boolean">${showChanges}`,
+      ) +
+      "</office:document-settings>";
+    const { document } = importWriterXml(
+      undefined,
+      fixture.replaceAll("office:document", "office:document-content"),
+      metadata,
+      undefined,
+      { settingsXml },
+    );
+    await roundTrip(
+      document,
+      /** Verifies independent layout visibility and retained live deletion ranges. @param model - Restored document. @returns Nothing. */ (
+        model,
+      ) => {
+        const redlines = model.GetIDocumentRedlineAccess();
+        expect(redlines.IsHideRedlines()).toBe(!showChanges);
+        expect(redlines.GetRedlineTable().entries()).toHaveLength(1);
+        expect(model.paragraphs[0]?.GetText()).toBe("This is not visible");
+      },
+    );
+  },
+);

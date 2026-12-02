@@ -74,6 +74,15 @@ export class SwXMLDocContext extends SvXMLImportContext {
       return new XMLDocumentSettingsContext(
         /** Applies the original native configuration properties. @param properties - Borrowed properties. @returns Nothing. */
         (properties) => this.xmlImport.SetConfigurationSettings(properties),
+        undefined,
+        /** Applies the direct Writer view properties. @param items - Imported settings. @returns Nothing. */ (
+          items,
+        ) => {
+          const redlines = this.xmlImport.GetModel().GetDoc().GetIDocumentRedlineAccess();
+          for (const [name, value] of items)
+            if (name === "ShowRedlineChanges" && typeof value === "boolean")
+              redlines.SetHideRedlines(!value);
+        },
       );
     }
     if (ignoredDocumentChildren.has(element)) return new SvXMLIgnoreContext();

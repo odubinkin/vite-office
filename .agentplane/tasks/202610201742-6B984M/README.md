@@ -4,7 +4,7 @@ title: "Implement Writer search and replace core and browser UI"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 139
+revision: 140
 origin:
   system: "manual"
 depends_on:
@@ -617,6 +617,9 @@ comments:
   -
     author: "CODER"
     body: "Verified checkpoint: SwASCWriter now supports the native m_bHideDeleteRedlines flag. DocumentRedlineManager supplies the first intersecting native range and the ASCII text-node iterator clips deletions at selected UTF16 endpoints, suppresses interior paragraphs and fields covered by a deletion, and preserves insertions. The pinned tdf158277 fixture now yields This is visible in hidden mode and This is not visible in shown mode at the ASCII selection boundary. WRITER-820 records the pinned separator behavior across a hidden paragraph break. Loading ShowRedlineChanges from ODF and applying the resulting mode to the browser layout and its Find Bar caller remain open; this checkpoint makes no UI parity claim. Five focused Writer suites (49 tests), production build, Writer resources, boundaries, source tree and provenance, JSDoc, file size, scoped lint and formatting, routing, and doctor passed. The full suite remains omitted by user instruction."
+  -
+    author: "CODER"
+    body: "Verified checkpoint: the direct ODF view-group property ShowRedlineChanges now initializes Writer redline display state, survives the document graph transfer from the ODT Worker, and is saved back in the canonical view group. The active layout exposes this state to Find Bar selection export. The pinned tdf158277 Select All and Ctrl+F scenario is covered by a mounted Writer test, and installed Chrome checked two ODT packages made from the pinned fixture, including switching modes by opening a second document in the same view. Writer displayed search seed This is visible when deletions were hidden and This is not visible when shown. The editor still needs merged-paragraph redline layout, painting, cursor mapping and matching, so this checkpoint covers loading, saving and Find Bar seed rather than the full Track Changes UI. Evidence: 46 distinct targeted Writer tests, three shared settings tests, 20 Calc shared-settings consumers, production build and type checks, Writer resources, module boundaries, source provenance/tree, JSDoc, file size, lint/Prettier, AgentPlane doctor and routing. No full suite per active instruction."
 events:
   -
     type: "status"
@@ -1450,8 +1453,13 @@ events:
     at: "2026-12-02T13:46:34.048Z"
     author: "CODER"
     body: "Verified checkpoint: SwASCWriter now supports the native m_bHideDeleteRedlines flag. DocumentRedlineManager supplies the first intersecting native range and the ASCII text-node iterator clips deletions at selected UTF16 endpoints, suppresses interior paragraphs and fields covered by a deletion, and preserves insertions. The pinned tdf158277 fixture now yields This is visible in hidden mode and This is not visible in shown mode at the ASCII selection boundary. WRITER-820 records the pinned separator behavior across a hidden paragraph break. Loading ShowRedlineChanges from ODF and applying the resulting mode to the browser layout and its Find Bar caller remain open; this checkpoint makes no UI parity claim. Five focused Writer suites (49 tests), production build, Writer resources, boundaries, source tree and provenance, JSDoc, file size, scoped lint and formatting, routing, and doctor passed. The full suite remains omitted by user instruction."
+  -
+    type: "comment"
+    at: "2026-12-02T13:53:52.216Z"
+    author: "CODER"
+    body: "Verified checkpoint: the direct ODF view-group property ShowRedlineChanges now initializes Writer redline display state, survives the document graph transfer from the ODT Worker, and is saved back in the canonical view group. The active layout exposes this state to Find Bar selection export. The pinned tdf158277 Select All and Ctrl+F scenario is covered by a mounted Writer test, and installed Chrome checked two ODT packages made from the pinned fixture, including switching modes by opening a second document in the same view. Writer displayed search seed This is visible when deletions were hidden and This is not visible when shown. The editor still needs merged-paragraph redline layout, painting, cursor mapping and matching, so this checkpoint covers loading, saving and Find Bar seed rather than the full Track Changes UI. Evidence: 46 distinct targeted Writer tests, three shared settings tests, 20 Calc shared-settings consumers, production build and type checks, Writer resources, module boundaries, source provenance/tree, JSDoc, file size, lint/Prettier, AgentPlane doctor and routing. No full suite per active instruction."
 doc_version: 3
-doc_updated_at: "2026-12-02T13:46:34.048Z"
+doc_updated_at: "2026-12-02T13:53:52.216Z"
 doc_updated_by: "CODER"
 description: "Implement the approved coherent Writer search-and-replace feature from pinned LibreOffice sources: real shared search engine and options, native paragraph/cursor traversal and replacement/history contracts, view-owned search state and dispatch, Find toolbar and Find and Replace dialog with generated upstream command placement and shortcuts. Preserve source semantics and explicit unsupported boundaries; never substitute DOM text search or browser RegExp for ICU contracts. Work only on writer in vite-office-writer; local upstream reading approved, no network or merges. Keep active until approved scope is verified."
 sections:

@@ -266,6 +266,11 @@ export class SwRootFrame extends SwLayoutFrame {
     this.setRootFrame(this);
   }
 
+  /** Reads initial redline visibility from the document bound to this browser layout. @returns Whether deleted text is hidden. */
+  public IsHideRedlines(): boolean {
+    return this.getDocument().GetIDocumentRedlineAccess().IsHideRedlines();
+  }
+
   /** Preserves the existing browser document-shell replacement boundary with an original derived root format. @param document - Current native document. @returns Nothing. */
   private BindRootFormat(document: SwDoc): void {
     const format = this.GetFormat();

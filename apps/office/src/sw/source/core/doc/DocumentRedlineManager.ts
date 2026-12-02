@@ -9,6 +9,17 @@ import type { SwDoc } from "./doc";
 export class DocumentRedlineManager {
   private readonly redlines = new SwRedlineTable();
   private meRedlineFlags = RedlineFlags.ShowMask;
+  private m_bHideRedlines = false;
+
+  /** Returns the document's initial layout visibility for redlines. @returns Whether deleted text is hidden. */
+  IsHideRedlines(): boolean {
+    return this.m_bHideRedlines;
+  }
+
+  /** Stores the imported layout visibility independently of redline table flags. @param hide - Whether deleted text is hidden. @returns Nothing. */
+  SetHideRedlines(hide: boolean): void {
+    this.m_bHideRedlines = hide;
+  }
 
   /** Borrows the established document-local redline table. @returns Current table. */
   GetRedlineTable(): SwRedlineTable {
