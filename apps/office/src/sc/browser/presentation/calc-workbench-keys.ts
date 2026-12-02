@@ -45,7 +45,9 @@ export function HandleWorkspaceShortcut(
   if (!command) return;
   if (
     (command.command.id === ".uno:SelectAll" || IsCalcCursorSlot(command.slot.slotId)) &&
-    (event.target as HTMLElement).closest('input, textarea, [contenteditable="true"]')
+    (event.target as HTMLElement).closest(
+      'input, textarea, [contenteditable="true"], [contenteditable="plaintext-only"]',
+    )
   )
     return;
   event.preventDefault();
@@ -63,7 +65,7 @@ export function HandleCellClipboard(
     modal ||
     event.defaultPrevented ||
     !target.closest('[role="grid"]') ||
-    target.closest('input, textarea, [contenteditable="true"]')
+    target.closest('input, textarea, [contenteditable="true"], [contenteditable="plaintext-only"]')
   )
     return;
   const handled =

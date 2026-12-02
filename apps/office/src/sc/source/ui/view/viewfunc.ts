@@ -1,4 +1,7 @@
 /** @fileoverview Consumed native ScViewFunc selection formatting,frame operations and explicit sheet geometry;device/rich-edit/alternate-view services remain unported. */
+import type { EditTextObject } from "../../../../editeng/inc/editobj";
+import { ScCellValue } from "../../../inc/cellvalue";
+import { ScUndoEnterData } from "../inc/undocell";
 import { ScPasteFlags } from "../inc/viewdata";
 import { CreateValidTabNames } from "../../core/data/document.sheet-names";
 import { ScUndoInsertTables } from "../undo/undotab";
@@ -494,20 +497,29 @@ export class ScViewFunc extends ScTabView {
   EnterBlock(source: OUStringConstReference, rich: null): void {
     EnterBlock.call(this, source, rich);
   }
-  /** Routes the represented plain entry through native formula admission and the grouped input action.
+  /** Routes plain or native rich entry through native formula admission and the grouped input action.
    * @param col - Column.
    * @param row - Row.
    * @param tab - Source sheet.
    * @param source - User input.
+   * @param editData - Optional rich text from the native input status.
    * @returns Whether the input was accepted.
    */
-  EnterData(col: number, row: number, tab: number, source: OUStringConstReference): boolean {
+  EnterData(
+    col: number,
+    row: number,
+    tab: number,
+    source: OUStringConstReference,
+    editData: EditTextObject | null = null,
+  ): boolean {
     if (!this.CheckCellInput(col, row)) return false;
     const doc = this.data.GetDocument(),
       manager = this.shell.GetUndoManager(),
       functions = this.shell.GetDocFunc(),
       marks = new ScMarkData(this.data.GetMarkData()),
       formula = checkFormula(doc, col, row, tab, source),
+      initial = source.getLength() ? source.getStr()[0] : undefined,
+      rich = initial === 43 || initial === 45 || initial === 61 ? null : editData,
       formatSet: [boolean] = [false];
     return this.shell.RunDocumentEditGroup(
       /** Writes the selected sheets in one undo action. @returns Whether every sheet accepted the input. */ () => {
@@ -518,6 +530,19 @@ export class ScViewFunc extends ScTabView {
             if (formula) {
               const cell = new ScFormulaCell(doc, position, source, doc.GetGrammar());
               if (!functions.SetFormulaCell(position, cell, true)) return false;
+            } else if (rich) {
+              const old = new ScCellValue();
+              old.assign(doc, position);
+              try {
+                if (!doc.SetEditText(position, rich.Clone())) return false;
+                manager.AddUndoAction(
+                  new ScUndoEnterData(this.shell, position, old, undefined, source, rich),
+                );
+              } finally {
+                old.clear();
+              }
+              functions.AdjustRowHeight(new ScRange(position), true, false);
+              this.shell.SetDocumentModified();
             } else if (!functions.SetNormalString(formatSet, position, source, false)) return false;
           }
           return true;

@@ -1,0 +1,45 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/view/editsh.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/view/editsh.ts",
+          "marker": "ExecuteAttr"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-escapement.test.tsx",
+          "marker": "binds the original menu commands to the current edit selection"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/editsh.cxx",
+          "marker": "ScEditShell::ExecuteAttr"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/editsh.cxx",
+          "marker": "ScEditShell::GetAttrState"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sc/source/ui/view/editsh.cxx",
+    "upstreamSymbols": [
+      "ScEditShell::ExecuteAttr",
+      "ScEditShell::GetAttrState"
+    ],
+    "localSymbols": [
+      "ExecuteAttr"
+    ],
+    "preservedResponsibilities": [
+      "Applies the original mutually exclusive position toggle with actual EditEngine items and default values."
+    ],
+    "omittedResponsibilities": [
+      "Operations and device services outside native cell escapement are handled by their own slices."
+    ]
+  }
+}

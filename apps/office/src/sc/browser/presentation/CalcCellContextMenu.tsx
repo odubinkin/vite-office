@@ -54,7 +54,10 @@ export function CalcCellContextMenu({
       }
       /** Preserves an existing mark that contains the clicked cell. @param event - Native context request. @returns Nothing. */
       function open(event: MouseEvent): void {
-        if (!(event.target instanceof HTMLElement) || event.target.closest("input,textarea"))
+        if (
+          !(event.target instanceof HTMLElement) ||
+          event.target.closest('input,textarea,[contenteditable="plaintext-only"]')
+        )
           return;
         const grid = event.target.closest<HTMLElement>('[role="grid"]');
         if (!grid) return;
@@ -87,7 +90,10 @@ export function CalcCellContextMenu({
           (event.key === "F10" && event.shiftKey)
         ))
           return;
-        if (!(event.target instanceof HTMLElement) || event.target.closest("input,textarea"))
+        if (
+          !(event.target instanceof HTMLElement) ||
+          event.target.closest('input,textarea,[contenteditable="plaintext-only"]')
+        )
           return;
         const grid = event.target.closest<HTMLElement>('[role="grid"]');
         if (!grid) return;

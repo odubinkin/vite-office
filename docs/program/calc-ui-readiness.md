@@ -1,5 +1,16 @@
 # Calc UI and ODS implementation critical path
 
+## Superscript and subscript during cell entry
+
+Format > Text exposes the Calc edit-shell commands while a cell is being
+edited. The document EditEngine owns the selected character attributes and
+the writing position for newly inserted characters. Accepting the input
+stores the resulting EditTextObject and Cancel discards it. Worksheet and
+in-cell edit text project the native escapement height and baseline through
+the browser. Automatic positions use the original no-device fallback.
+The formula input line continues to provide plain text entry and shares the
+text and selection with the cell editor.
+
 ## Active-axis highlighting and hidden-axis markers
 
 The View menu exposes the native Column/Row Highlighting and Show Hidden

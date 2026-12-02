@@ -334,6 +334,7 @@ export class CalcViewController {
     if (start === this.inputSelection[0] && end === this.inputSelection[1]) return;
     this.inputSelection = [start, end];
     this.inputHandler.ReferenceSelectionChanged();
+    if (this.inputHandler.GetEditEngine()) this.Changed();
   }
   /** Routes pointer entry through native input/reference owners before ordinary Commit. @param position - Cell. @param extend - Extend reference. @param append - Append argument. @returns Consumed. */
   PointReference(position: ScAddress, extend = false, append = false): boolean {
@@ -770,28 +771,7 @@ export class CalcViewController {
     this.StartInput(ScInputMode.SC_INPUT_TOP, value);
     return [start, end];
   }
-  /** Starts actual transient input,optionally replacing the cell text for direct typing. @param mode - Inline or formula-line editing. @param replacement - Optional initial direct input. @returns Whether the input was accepted. */
-  StartInput(mode: Exclude<ScInputMode, ScInputMode.SC_INPUT_NONE>, replacement?: string): boolean {
-    this.shell.EnsureOpen();
-    if (!this.viewShell.CheckCellInput(this.viewData.GetCurX(), this.viewData.GetCurY()))
-      return false;
-    const original = this.Input(),
-      starting = !this.inputHandler.IsInputMode();
-    this.inputText = replacement ?? original;
-    if (starting || replacement !== undefined)
-      this.inputSelection = [this.inputText.length, this.inputText.length];
-    if (starting) referenceInput.BindReferenceInput.call(this);
-    this.inputHandler.SetMode(mode);
-    if (starting || replacement !== undefined)
-      this.inputHandler.UpdateInputState(
-        this.inputText,
-        starting ? mode !== ScInputMode.SC_INPUT_TYPE && original.length > 0 : undefined,
-      );
-    if (replacement !== undefined) this.inputHandler.SetModified();
-    this.error = "";
-    this.Changed();
-    return true;
-  }
+  StartInput = cellInput.StartInput;
   /** Executes native SID_SETINPUTMODE:TOP commits first;TABLE/TYPE toggle without losing the draft. @returns Whether accepted. */
   SetInputMode(): boolean {
     this.shell.EnsureOpen();
@@ -804,7 +784,10 @@ export class CalcViewController {
     )
       return false;
     this.inputText = this.Input();
-    if (starting) referenceInput.BindReferenceInput.call(this);
+    if (starting) {
+      referenceInput.BindReferenceInput.call(this);
+      this.inputHandler.LoadEditText(this.shell.GetDocument(), this.Position(), this.inputText);
+    }
     this.inputHandler.StartOrToggleEditMode();
     if (this.mode === ScInputMode.SC_INPUT_TABLE)
       this.inputSelection = [this.inputText.length, this.inputText.length];
@@ -816,15 +799,9 @@ export class CalcViewController {
     this.Changed();
     return true;
   }
-  /** Updates the input handler's sole draft. @param value - Draft. @returns Nothing. */
-  ChangeInput(value: string): void {
-    this.inputText = value;
-    this.inputSelection = [value.length, value.length];
-    this.inputHandler.SetModified();
-    this.inputHandler.UpdateInputState(value);
-    this.error = "";
-    this.Changed();
-  }
+  ChangeInput = cellInput.ChangeInput;
+  GetEscapementState = cellInput.GetEscapementState;
+  SetEscapement = cellInput.SetEscapement;
   FormulaPreview = referenceInput.FormulaPreview;
   /** Cancels without changing cells/history. @returns Nothing. */
   Cancel(): void {

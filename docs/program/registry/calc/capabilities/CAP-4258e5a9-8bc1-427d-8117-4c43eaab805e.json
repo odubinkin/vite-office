@@ -1,0 +1,177 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-4258e5a9-8bc1-427d-8117-4c43eaab805e",
+    "capabilityId": "CAP-4258e5a9-8bc1-427d-8117-4c43eaab805e",
+    "suite": "calc",
+    "subsystem": "cell-edit-escapement",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc exposes cell editing superscript and subscript commands and renders native character escapement",
+    "assertions": [
+      "The edit shell is active only while the input handler owns a cell draft.",
+      "Superscript and subscript expose independent checked state and toggle the native escapement item on the actual selection or insertion caret.",
+      "The same pooled character runs reach worksheet painting, rich input commit, and undo or redo.",
+      "Unrelated imported character items survive replacing or formatting a neighboring span."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Browser edit controls progressively project the native EditEngine draft with platform input, UTF-16 selection and CSS text layout. The formula input line uses a plain browser input control."
+    },
+    "gaps": [
+      "Browser baseline positioning uses the source no-device fallback for automatic offsets.",
+      "Other edit-shell character attributes and complete device metrics are outside this slice."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/editsh.cxx",
+          "marker": "ScEditShell::GetAttrState"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/inputhdl.cxx",
+          "marker": "pObject = mpEditEngine->CreateTextObject()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh3.cxx",
+          "marker": "GetEditData"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfunc.cxx",
+          "marker": "rDoc.SetEditText(aPos, rData, rDoc.GetEditEnginePool())"
+        },
+        {
+          "path": "vendor/libreoffice-reference/editeng/source/items/svxfont.cxx",
+          "marker": "SvxFont::SetNonAutoEscapement"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/subsequent_export_test.cxx",
+          "marker": "testRichTextExportODS"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/menubar/menubar.xml",
+          "marker": ".uno:SuperScript"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/sdi/editsh.ts",
+          "marker": "createCalcEditShellSlots"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/editsh.ts",
+          "marker": "ExecuteAttr"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/app/inputhdl.edit.ts",
+          "marker": "ScInputEditEngine"
+        },
+        {
+          "path": "apps/office/src/sc/browser/editor/cell-escapement.ts",
+          "marker": "cellEscapement"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/cell-input-selection.ts",
+          "marker": "setCellInputSelection"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScCellInput.tsx",
+          "marker": "ScCellInput"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-cell-input.ts",
+          "marker": "EnterHandler2"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-reference-input.ts",
+          "marker": "BindReferenceInput"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-view-controller.ts",
+          "marker": "SetInputSelection"
+        },
+        {
+          "path": "apps/office/src/sc/browser/editor/cell-input.ts",
+          "marker": "cellPresentation"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScCellText.tsx",
+          "marker": "ScCellText"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScGridWindow.tsx",
+          "marker": "ScGridWindow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbench.tsx",
+          "marker": "CalcWorkbench"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbench-keys.ts",
+          "marker": "HandleWorkspaceShortcut"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcCellContextMenu.tsx",
+          "marker": "CalcCellContextMenu"
+        },
+        {
+          "path": "apps/office/src/sc/sdi/scalc.ts",
+          "marker": "createCalcInterface"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/app/inputhdl.ts",
+          "marker": "ScInputHandler"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undocell.ts",
+          "marker": "ScUndoEnterData"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfunc.ts",
+          "marker": "EnterData"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-escapement.test.tsx",
+          "marker": "binds the original menu commands to the current edit selection"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-escapement.test.tsx",
+          "marker": "applies caret attributes to inserted text"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-escapement.test.tsx",
+          "marker": "keeps the native distinction between unsigned rich input"
+        },
+        {
+          "path": "apps/office/src/sc/source/filter/xml/ods-rich-text-fields.test.ts",
+          "marker": "preserves native word mode, kerning, width, emphasis and script locales on cell spans"
+        }
+      ],
+      "docs": [
+        {
+          "path": "docs/program/calc-ui-readiness.md",
+          "marker": "Superscript and subscript during cell entry"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-state",
+    "atomicOperation": "calc-cell-edit-escapement",
+    "scopeLimitations": [
+      "Native Calc text edit shell escapement in worksheet cells and shared input text."
+    ]
+  }
+}

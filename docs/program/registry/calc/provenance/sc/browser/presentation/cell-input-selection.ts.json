@@ -1,0 +1,29 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/presentation/cell-input-selection.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/cell-input-selection.ts",
+          "marker": "setCellInputSelection"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-escapement.test.tsx",
+          "marker": "binds the original menu commands to the current edit selection"
+        }
+      ]
+    },
+    "status": "local-only",
+    "rationale": "Maps browser selection ranges to Calc UTF-16 edit coordinates for both input types.",
+    "responsibilities": [
+      "Maps browser selection ranges to Calc UTF-16 edit coordinates for both input types."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Maps browser selection ranges to Calc UTF-16 edit coordinates for both input types."
+    }
+  }
+}

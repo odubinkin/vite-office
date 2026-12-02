@@ -7,6 +7,7 @@ import { ESelection } from "../../../../editeng/inc/ESelection";
 import { CalculateFormulaPreview } from "./inputhdl.preview";
 import { SfxDialogController } from "../../../../sfx2/source/dialog/basedlgs";
 import type { ScValidityAlert } from "./inputhdl.validation";
+import { ScInputEditEngine } from "./inputhdl.edit";
 import { ScInputMode } from "../../../inc/global";
 /** Borrowed browser edit binding for the active single-line view;this is not a replacement EditEngine or EditView. */
 export interface ScInputReferenceInput {
@@ -19,6 +20,25 @@ export interface ScInputReferenceInput {
 export class ScInputHandler {
   readonly validityAlerts = new SfxDialogController<ScValidityAlert, boolean>();
   private editGeneration = 0;
+  private editEngine: ScInputEditEngine | null = null;
+  /** Loads the cell's existing rich attributes on the first input view activation. @param doc - Workbook. @param position - Editing cell. @param text - Browser input. @returns Nothing. */
+  LoadEditText(doc: ScDocument, position: ScAddress, text: string): void {
+    const source = doc.GetRefCellValue(position).getEditText();
+    if (source) this.editEngine = new ScInputEditEngine(doc, text, source);
+  }
+  /** Borrows or lazily creates the actual edit engine for a character formatting command. @param doc - Workbook. @param text - Current draft. @returns Native rich edit binding. */
+  EnsureEditEngine(doc: ScDocument, text: string): ScInputEditEngine {
+    return (this.editEngine ??= new ScInputEditEngine(doc, text, null));
+  }
+  /** Returns the active rich text edit binding. @returns Current edit engine, if needed. */
+  GetEditEngine(): ScInputEditEngine | null {
+    return this.editEngine;
+  }
+  /** Drops the previous native rich draft before starting replacement text or leaving input. @returns Nothing. */
+  ClearEditEngine(): void {
+    this.editEngine?.Dispose();
+    this.editEngine = null;
+  }
   private pReferenceInput: ScInputReferenceInput | null = null;
   private pActiveViewSh: ScTabViewShell | null = null;
   private aCursorPos = new ScAddress();
@@ -162,6 +182,7 @@ export class ScInputHandler {
   /** Explicit browser lifecycle projection of native accepted/cancelled/replaced input state resets. @returns Nothing. */
   ResetInputState(): void {
     this.editGeneration++;
+    this.ClearEditEngine();
     const alert = this.validityAlerts.GetSnapshot();
     if (alert) this.validityAlerts.Cancel(alert.id);
     this.aManualTip = "";

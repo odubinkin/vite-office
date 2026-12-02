@@ -1,0 +1,45 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/sdi/editsh.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/sdi/editsh.ts",
+          "marker": "createCalcEditShellSlots"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-escapement.test.tsx",
+          "marker": "binds the original menu commands to the current edit selection"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/editsh.sdi",
+          "marker": "SID_SET_SUPER_SCRIPT"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/editsh.sdi",
+          "marker": "SID_SET_SUB_SCRIPT"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sc/sdi/editsh.sdi",
+    "upstreamSymbols": [
+      "SID_SET_SUPER_SCRIPT",
+      "SID_SET_SUB_SCRIPT"
+    ],
+    "localSymbols": [
+      "createCalcEditShellSlots"
+    ],
+    "preservedResponsibilities": [
+      "Binds original Calc cell edit-shell slots to the active edit selection and Sfx request lifecycle."
+    ],
+    "omittedResponsibilities": [
+      "Operations and device services outside native cell escapement are handled by their own slices."
+    ]
+  }
+}

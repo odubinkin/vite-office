@@ -20,7 +20,9 @@ export function BindReferenceInput(this: CalcViewController): void {
           selection.Adjust();
           const start = selection.start.nIndex,
             end = selection.end.nIndex;
-          this.inputText = this.inputText.slice(0, start) + text + this.inputText.slice(end);
+          const next = this.inputText.slice(0, start) + text + this.inputText.slice(end);
+          this.inputHandler.GetEditEngine()?.ReplaceText(this.inputText, next, start + text.length);
+          this.inputText = next;
           this.inputSelection = [select ? start : start + text.length, start + text.length];
         },
     },

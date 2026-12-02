@@ -9,7 +9,8 @@
     "subsystem": "cell-formatting",
     "capabilityIds": [
       "CAP-d618abf2-35e0-42c3-acf1-88c8a5f16811",
-      "CAP-5e384dbc-6630-444b-bdcc-222b82227148"
+      "CAP-5e384dbc-6630-444b-bdcc-222b82227148",
+      "CAP-4258e5a9-8bc1-427d-8117-4c43eaab805e"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -19,7 +20,8 @@
       "evidence": [
         "apps/office/src/sc/browser/presentation/CalcCellContextMenu.tsx",
         "apps/office/src/sc/browser/presentation/calc-format-cells.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-detective-fill.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-detective-fill.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-escapement.test.tsx"
       ],
       "justification": "Mounts the native cell popup graph on the selected grid cell or current marked block.",
       "knownViolations": [],

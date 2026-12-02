@@ -20,6 +20,8 @@ import type { KeyboardEvent, SyntheticEvent } from "react";
 import { officeCommandIcons } from "../../../framework/browser/presentation/office-command-icons";
 import { CalcViewController } from "../controller/calc-view-controller";
 import { ViewOption } from "../../inc/viewopti";
+import { inputEscapement } from "../editor/cell-escapement";
+import { readSelection, setCellInputSelection } from "./cell-input-selection";
 import { cellPresentation } from "../editor/cell-input";
 import {
   CommandPopupMenu,
@@ -168,6 +170,10 @@ export function CalcWorkbench({
     activeTab = view.GetTabNumber(),
     inputMode = controller.mode;
   const [selectionStart, selectionEnd] = controller.inputSelection;
+  const editEscapement =
+    inputMode === ScInputMode.SC_INPUT_TOP
+      ? undefined
+      : inputEscapement(controller.inputHandler.GetEditEngine(), doc);
   const sheetRtl = doc.IsLayoutRTL(activeTab);
   const cursorRowHeight = (doc.FetchTable(activeTab) as ScTable).GetRowHeight(cursorRow);
   const source = useCalcCommandSource(frame);
@@ -213,9 +219,11 @@ export function CalcWorkbench({
           controller.mode === ScInputMode.SC_INPUT_TOP
             ? '[aria-label="Input line"]'
             : '[aria-label^="Edit cell "]',
-        ) as HTMLInputElement | null;
-        input?.focus({ preventScroll: true });
-        input?.setSelectionRange(controller.inputSelection[0], controller.inputSelection[1]);
+        ) as HTMLElement | null;
+        if (input) {
+          input.focus({ preventScroll: true });
+          setCellInputSelection(input, controller.inputSelection);
+        }
       }
     },
     [controller, selectionStart, selectionEnd, controller.inputText, inputMode],
@@ -344,13 +352,10 @@ export function CalcWorkbench({
     ],
   );
   /** Projects original input-handler Command selected-reference collapse before DOM paste or IME starts. @param event - Actual editor command. @returns Nothing. */
-  function inputCommand(event: SyntheticEvent<HTMLInputElement>): void {
+  function inputCommand(event: SyntheticEvent<HTMLElement>): void {
     if (controller.inputHandler.IsReferenceSelection()) {
       controller.inputHandler.PrepareReferenceInput();
-      event.currentTarget.setSelectionRange(
-        controller.inputSelection[0],
-        controller.inputSelection[1],
-      );
+      setCellInputSelection(event.currentTarget, controller.inputSelection);
     }
   }
   /** Resolves a grid shortcut through the current native Sfx frame. @param event - Keyboard event. @returns Native command identity. */
@@ -361,8 +366,16 @@ export function CalcWorkbench({
       : frame.GetDispatcher().FindCommandByShortcut(shortcut)?.command.id;
   }
   /** Routes one input key while retaining IME ownership until composition completes. @param event - Input key. @returns Nothing. */
-  function inputKey(event: KeyboardEvent<HTMLInputElement>): void {
+  function inputKey(event: KeyboardEvent<HTMLElement>): void {
     if (event.nativeEvent.isComposing) return;
+    const shortcut = gridCommand(event);
+    if (shortcut === ".uno:SuperScript" || shortcut === ".uno:SubScript") {
+      event.preventDefault();
+      const selection = readSelection(event.currentTarget);
+      if (selection) controller.SetInputSelection(...selection);
+      frame.GetDispatcher().Execute(shortcut);
+      return;
+    }
     if (
       controller.mode === ScInputMode.SC_INPUT_TYPE &&
       controller.inputHandler.IsFormulaMode() &&
@@ -395,10 +408,7 @@ export function CalcWorkbench({
       !event.altKey
     ) {
       controller.inputHandler.PrepareReferenceInput();
-      event.currentTarget.setSelectionRange(
-        controller.inputSelection[0],
-        controller.inputSelection[1],
-      );
+      setCellInputSelection(event.currentTarget, controller.inputSelection);
     }
     if (
       controller.mode === ScInputMode.SC_INPUT_TYPE &&
@@ -617,8 +627,7 @@ export function CalcWorkbench({
                 value,
                 selection,
               ) => {
-                controller.ChangeInput(value);
-                controller.SetInputSelection(selection[0], selection[1]);
+                controller.ChangeInput(value, selection);
               }
             }
             onInputFocus={
@@ -722,6 +731,8 @@ export function CalcWorkbench({
             viewport={controller.viewport}
             inputMode={controller.mode}
             inputText={controller.inputText}
+            inputSelection={controller.inputSelection}
+            inputEscapement={editEscapement}
             preview={
               inputMode !== ScInputMode.SC_INPUT_TOP
                 ? controller.inputHandler.GetFormulaPreview()
@@ -817,8 +828,7 @@ export function CalcWorkbench({
                 value,
                 selection,
               ) => {
-                controller.ChangeInput(value);
-                controller.SetInputSelection(selection[0], selection[1]);
+                controller.ChangeInput(value, selection);
               }
             }
             onInputPointerDown={

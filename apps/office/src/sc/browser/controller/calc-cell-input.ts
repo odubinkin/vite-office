@@ -4,6 +4,9 @@ import type { ScAddress } from "../../inc/address";
 import type { CalcViewController } from "./calc-view-controller";
 import { ScInputMode } from "../../inc/global";
 import { unicode } from "../../../i18nlangtag/source/isolang/isolang.tables";
+import type { SvxEscapement } from "../../../editeng/inc/svxenum";
+import { ExecuteAttr, GetAttrState } from "../../source/ui/view/editsh";
+import { BindReferenceInput } from "./calc-reference-input";
 import { CheckInputValidation } from "../../source/ui/app/inputhdl.validation";
 
 /** Completes one draft after the native validation decision. @param controller - Active view controller. @param pos - Original input cell. @param value - Edited text. @param accepted - Whether the value reaches Calc. @returns Whether editing finished. */
@@ -14,14 +17,14 @@ function EnterHandler2(
   accepted: boolean,
 ): boolean {
   if (accepted && controller.inputHandler.IsModified()) {
-    if (/[\r\n]/u.test(value))
-      throw new Error("Multiline entry is not supported by the Calc input line.");
+    const rich = controller.inputHandler.GetEditEngine()?.CreateTextObject() ?? null;
     const input = unicode(value);
     try {
-      if (!controller.GetViewShell().EnterData(pos.Col(), pos.Row(), pos.Tab(), input))
+      if (!controller.GetViewShell().EnterData(pos.Col(), pos.Row(), pos.Tab(), input, rich))
         return false;
     } finally {
       input.dispose();
+      rich?.dispose();
     }
   }
   controller.Cancel();
@@ -59,7 +62,7 @@ export function Commit(this: CalcViewController, completed?: () => void): boolea
 
   try {
     if (!this.inputHandler.IsModified()) return finish(true);
-    if (/[\r\n]/u.test(value))
+    if (/[\r\n]/u.test(value) && !this.inputHandler.GetEditEngine())
       throw new Error("Multiline entry is not supported by the Calc input line.");
     const input = unicode(value);
     try {
@@ -101,6 +104,8 @@ export function EnterString(this: CalcViewController, value: string, dontCommit 
     return false;
   if (dontCommit) return true;
   try {
+    if (/[\r\n]/u.test(value))
+      throw new Error("Multiline entry is not supported by the Calc input line.");
     return EnterHandler2(this, this.Position(), value, true);
   } catch (error) {
     this.error = (error as Error).message;
@@ -119,4 +124,73 @@ export function ReportDetectiveOverflow(this: CalcViewController): void {
     message:
       "The maximum number of invalid cells has been exceeded.\nNot all invalid cells have been marked.",
   });
+}
+
+/** Starts actual transient input,optionally replacing the cell text for direct typing. @param this - Controller. @param mode - Inline or formula-line editing. @param replacement - Optional initial direct input. @returns Whether the input was accepted. */
+export function StartInput(
+  this: CalcViewController,
+  mode: Exclude<ScInputMode, ScInputMode.SC_INPUT_NONE>,
+  replacement?: string,
+): boolean {
+  this.shell.EnsureOpen();
+  if (!this.GetViewShell().CheckCellInput(this.viewData.GetCurX(), this.viewData.GetCurY()))
+    return false;
+  const original = this.Input(),
+    starting = !this.inputHandler.IsInputMode();
+  this.inputText = replacement ?? original;
+  if (starting || replacement !== undefined)
+    this.inputSelection = [this.inputText.length, this.inputText.length];
+  if (starting) BindReferenceInput.call(this);
+  if (replacement !== undefined) this.inputHandler.ClearEditEngine();
+  else if (starting)
+    this.inputHandler.LoadEditText(this.shell.GetDocument(), this.Position(), original);
+  this.inputHandler.SetMode(mode);
+  if (starting || replacement !== undefined)
+    this.inputHandler.UpdateInputState(
+      this.inputText,
+      starting ? mode !== ScInputMode.SC_INPUT_TYPE && original.length > 0 : undefined,
+    );
+  if (replacement !== undefined) this.inputHandler.SetModified();
+  this.error = "";
+  this["Changed"]();
+  return true;
+}
+
+/** Updates the shared editor draft. @param this - Controller. @param value - Draft. @param selection - Browser UTF-16 selection after edit. @returns Nothing. */
+export function ChangeInput(
+  this: CalcViewController,
+  value: string,
+  selection: readonly [number, number] = [value.length, value.length],
+): void {
+  this.inputHandler.GetEditEngine()?.ReplaceText(this.inputText, value, selection[1]);
+  this.inputText = value;
+  this.inputSelection = selection;
+  this.inputHandler.SetModified();
+  this.inputHandler.UpdateInputState(value);
+  this.error = "";
+  this["Changed"]();
+}
+
+/** Queries native edit shell state. @param this - Controller. @param mode - Writing position. @returns Checked state or disabled. */
+export function GetEscapementState(
+  this: CalcViewController,
+  mode: SvxEscapement,
+): boolean | undefined {
+  return GetAttrState(this.inputHandler, this.inputSelection, mode);
+}
+
+/** Dispatches native edit shell state without ending input. @param this - Controller. @param mode - Writing position. @returns Success. */
+export function SetEscapement(this: CalcViewController, mode: SvxEscapement): boolean {
+  if (
+    !ExecuteAttr(
+      this.inputHandler,
+      this.shell.GetDocument(),
+      this.inputText,
+      this.inputSelection,
+      mode,
+    )
+  )
+    return false;
+  this["Changed"]();
+  return true;
 }

@@ -1,4 +1,5 @@
 /** @fileoverview Consumed Calc SDI slots from scalc.sdi,sc.hrc,sfxsids.hrc and solar.hrc; no local command IDs are invented. */
+import { createCalcEditShellSlots, type CalcEditShellCommandTarget } from "./editsh";
 import { createCalcCursorSlots } from "./cellsh.cursor";
 import type { CalcCursorCommandTarget } from "../source/ui/view/cellsh4.cursor";
 import {
@@ -44,7 +45,8 @@ export interface CalcCommandTarget
     CalcBorderCommandTarget,
     CalcTextEffectCommandTarget,
     CalcWrapTextCommandTarget,
-    CalcCursorCommandTarget {
+    CalcCursorCommandTarget,
+    CalcEditShellCommandTarget {
   ResetAttributes(): boolean;
   ChangeIndent(increment: boolean): boolean;
   GetOutlineState(): boolean | undefined;
@@ -501,6 +503,7 @@ export function createCalcInterface(
 ): SfxInterface<CalcCommandTarget> {
   const definitions: SfxSlotDefinition<CalcCommandTarget>[] = [
     ...createCalcViewSlots(),
+    ...createCalcEditShellSlots(),
     ...createCalcBorderSlots(),
     ...createCalcTextEffectSlots(),
     createCalcWrapTextSlot(),

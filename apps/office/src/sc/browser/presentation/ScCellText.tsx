@@ -24,6 +24,7 @@ import { browserFontFamily } from "../../../vcl/browser/font-family";
 import { getFontFamilyGeneric } from "../../../xmloff/source/style/fonthdl";
 import type { SvxFontHeightItem } from "../../../editeng/inc/fhgtitem";
 import type { ScCellTextLayout } from "../../source/ui/view/output2";
+import type { ScCellEscapement } from "../editor/cell-escapement";
 import { ScCellTextFit } from "./ScCellTextFit";
 const breakIterator = new BreakIteratorImpl();
 /** Paints original script font values without storing text or attributes in React state. @param props - Display text, borrowed pattern and active conditional style. @returns Script-specific text spans. */
@@ -32,11 +33,13 @@ export function ScCellText({
   pattern,
   conditional,
   layout,
+  escapement,
 }: {
   readonly text: string;
   readonly pattern: ScPatternAttr;
   readonly conditional?: SfxItemSet | undefined;
   readonly layout?: ScCellTextLayout;
+  readonly escapement?: readonly ScCellEscapement[] | undefined;
 }): React.JSX.Element {
   const strikeout = pattern.GetItem(106, conditional) as SvxCrossedOutItem,
     overline = pattern.GetItem(105, conditional) as SvxOverlineItem,
@@ -54,9 +57,14 @@ export function ScCellText({
     runs: React.JSX.Element[] = [];
   try {
     const units = string.getStr().subarray(0, string.getLength());
+    let escapeIndex = 0;
     for (let pos = 0; pos < units.length;) {
       const script = breakIterator.getScriptType(units, pos);
-      const end = breakIterator.endOfScript(units, pos, script);
+      let nextEscape = escapement?.[escapeIndex];
+      while (nextEscape && nextEscape.end <= pos) nextEscape = escapement?.[++escapeIndex];
+      const escape = nextEscape && nextEscape.start <= pos ? nextEscape : undefined;
+      const scriptEnd = breakIterator.endOfScript(units, pos, script);
+      const end = Math.min(scriptEnd, escape?.end ?? nextEscape?.start ?? scriptEnd);
       const effective =
         script === ScriptType.WEAK ? getScriptType(getConfiguredSystemUILanguage()) : script;
       const which =
@@ -68,7 +76,8 @@ export function ScCellText({
         effective === ScriptType.ASIAN ? 112 : effective === ScriptType.COMPLEX ? 117 : 101,
         conditional,
       ) as SvxFontHeightItem;
-      const fontSize = `${fontHeight.GetHeight() / 20}pt`;
+      const points = fontHeight.GetHeight() / 20;
+      const fontSize = `${(points * (escape?.size ?? 100)) / 100}pt`;
       const source = text.slice(pos, end);
       const segments = wordMode ? (source.match(/\s+|\S+/gu) ?? []) : [source];
       let start = pos;
@@ -108,6 +117,11 @@ export function ScCellText({
                   font.GetFamilyName(),
                   getFontFamilyGeneric(font.GetFamily()),
                 ),
+                verticalAlign: escape
+                  ? layout?.shrink
+                    ? `calc(${(points * escape.offset) / 100}pt * var(--calc-cell-text-scale, 1))`
+                    : `${(points * escape.offset) / 100}pt`
+                  : undefined,
                 fontSize: layout?.shrink
                   ? `calc(${fontSize} * var(--calc-cell-text-scale, 1))`
                   : fontSize,

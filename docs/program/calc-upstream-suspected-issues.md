@@ -9161,3 +9161,18 @@ uses the start sheet for both endpoints of the returned range. A named reference
 from `First.C4` to `Second.E6` therefore resolves to `First.C4:E6` in the Name Box.
 Calc keeps the original column and row endpoints and uses the first sheet for
 the selection. The named expression itself still refers to both sheets.
+
+## CALC-953: A leading sign changes whether cell input keeps rich formatting
+
+[Cell-shell input dispatch](https://github.com/LibreOffice/core/blob/9bc445578031fecf56086729d8e4940c77e14d65/sc/source/ui/view/cellsh3.cxx#L240)
+routes an input status with an EditTextObject into the string overload of
+EnterData when the visible input starts with equals, plus or minus. When
+[checkFormula rejects a signed number](https://github.com/LibreOffice/core/blob/9bc445578031fecf56086729d8e4940c77e14d65/sc/source/ui/view/viewfunc.cxx#L685),
+that overload calls applyText without the EditTextObject. An otherwise
+identical unsigned edit goes through the EditTextObject overload.
+
+With General number formatting, superscripting part of `+123` and committing
+can therefore store an ordinary numeric cell while the same operation on
+`123` keeps the rich cell. This follows the pinned dispatch and admission
+order. The source does not establish whether the difference is intentional.
+The Calc cell input retains that distinction.

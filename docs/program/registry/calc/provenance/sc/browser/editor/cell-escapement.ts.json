@@ -1,0 +1,29 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/editor/cell-escapement.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/editor/cell-escapement.ts",
+          "marker": "cellEscapement"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-escapement.test.tsx",
+          "marker": "binds the original menu commands to the current edit selection"
+        }
+      ]
+    },
+    "status": "local-only",
+    "rationale": "Projects native escapement runs and expanded cell fields into browser UTF-16 offsets and baseline styles.",
+    "responsibilities": [
+      "Projects native escapement runs and expanded cell fields into browser UTF-16 offsets and baseline styles."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Projects native escapement runs and expanded cell fields into browser UTF-16 offsets and baseline styles."
+    }
+  }
+}

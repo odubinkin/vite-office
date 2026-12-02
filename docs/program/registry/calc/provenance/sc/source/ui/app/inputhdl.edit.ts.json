@@ -1,0 +1,50 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/app/inputhdl.edit.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/app/inputhdl.edit.ts",
+          "marker": "ScInputEditEngine"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-escapement.test.tsx",
+          "marker": "binds the original menu commands to the current edit selection"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/inputhdl.cxx",
+          "marker": "ScInputHandler::EnterHandler"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/inputhdl.cxx",
+          "marker": "mpEditEngine->CreateTextObject"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sc/source/ui/app/inputhdl.cxx",
+    "upstreamSymbols": [
+      "ScInputHandler::EnterHandler",
+      "mpEditEngine->CreateTextObject"
+    ],
+    "localSymbols": [
+      "ScInputEditEngine"
+    ],
+    "preservedResponsibilities": [
+      "Keeps the real Calc EditEngine draft and its rich payload across edits, mapping browser UTF-16 text to the engine's features."
+    ],
+    "omittedResponsibilities": [
+      "Operations and device services outside native cell escapement are handled by their own slices."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/ui/app/inputhdl.edit.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Separates native EditEngine draft handling from the Calc input mode and reference controller."
+    }
+  }
+}

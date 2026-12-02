@@ -1,0 +1,32 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/browser/presentation/cell-input-selection.ts",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "cell-edit-escapement",
+    "capabilityIds": [
+      "CAP-4258e5a9-8bc1-427d-8117-4c43eaab805e"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/browser/presentation/cell-input-selection.ts",
+        "apps/office/src/sc/browser/presentation/calc-escapement.test.tsx"
+      ],
+      "justification": "Maps browser selection ranges to Calc UTF-16 edit coordinates for both input types.",
+      "knownViolations": [],
+      "localSymbols": [
+        "setCellInputSelection"
+      ],
+      "sourceResponsibility": "browser-owned",
+      "upstreamFile": null,
+      "upstreamSymbols": []
+    }
+  }
+}

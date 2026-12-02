@@ -60,7 +60,9 @@ import { ScGridOverlays } from "./ScGridOverlays";
 import type { ScWorksheetVisualAids } from "./ScGridVisualAids";
 import { ScDetectiveCircle } from "./ScDetectiveCircle";
 import { ScValidationOverlay } from "./ScValidationOverlay";
+import type { ScCellEscapement } from "../editor/cell-escapement";
 import { ScCellText } from "./ScCellText";
+import { ScCellInput } from "./ScCellInput";
 import { getCellTextLayout, setSyntaxColor } from "../../source/ui/view/output2";
 import { calcCellTextLayoutStyle, cellTypography } from "./calc-cell-text-layout";
 import type { SvxBrushItem } from "../../../editeng/inc/brushitem";
@@ -73,6 +75,7 @@ export interface CalcCellPresentation {
   readonly text: string;
   readonly alignment: "left" | "right";
   readonly color?: Color | null;
+  readonly escapement?: readonly ScCellEscapement[];
 }
 /** Controller contracts corresponding to native grid painting and input routing. */
 export interface ScGridWindowProps {
@@ -96,6 +99,8 @@ export interface ScGridWindowProps {
   readonly viewport: CalcGridViewport;
   readonly inputMode: ScInputMode;
   readonly inputText: string;
+  readonly inputSelection?: readonly [number, number];
+  readonly inputEscapement?: readonly ScCellEscapement[] | undefined;
   readonly preview?: string | undefined;
   readonly getCell: (position: ScAddress) => CalcCellPresentation;
   readonly onSelect: (position: ScAddress, event: PointerEvent<HTMLDivElement>) => void;
@@ -109,9 +114,9 @@ export interface ScGridWindowProps {
   readonly onScroll: (event: UIEvent<HTMLDivElement>) => void;
   readonly onInput: (value: string, selection: readonly [number, number]) => void;
   readonly onInputPointerDown?: () => void;
-  readonly onInputCommand?: (event: SyntheticEvent<HTMLInputElement>) => void;
+  readonly onInputCommand?: (event: SyntheticEvent<HTMLElement>) => void;
   readonly onInputSelection?: (start: number, end: number, text: string) => void;
-  readonly onInputKeyDown: (event: KeyboardEvent<HTMLInputElement>) => void;
+  readonly onInputKeyDown: (event: KeyboardEvent<HTMLElement>) => void;
 }
 /** Paints a bounded window of actual view-owned cells and emits platform input intents. @param props - Read-only view and controller bindings. @returns Accessible Calc grid. */
 export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
@@ -127,8 +132,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
   );
   const editing =
     inputMode === ScInputMode.SC_INPUT_TYPE || inputMode === ScInputMode.SC_INPUT_TABLE;
-  const grid = useRef<HTMLDivElement>(null),
-    input = useRef<HTMLInputElement>(null);
+  const grid = useRef<HTMLDivElement>(null);
   const column = viewData.GetCurX(),
     row = viewData.GetCurY(),
     tab = viewData.GetTabNumber();
@@ -247,15 +251,10 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
     };
   }
   useLayoutEffect(
-    /** Follows native table/inline input focus on editing transitions, without retaining edit content. @returns Nothing. */ () => {
-      if (editing) {
-        const editor = input.current;
-        editor?.focus({ preventScroll: true });
-        if (editor && inputMode === ScInputMode.SC_INPUT_TABLE)
-          editor.setSelectionRange(editor.value.length, editor.value.length);
-      } else if (inputMode === ScInputMode.SC_INPUT_NONE) grid.current?.focus();
+    /** Restores the worksheet client when editing ends. @returns Nothing. */ () => {
+      if (inputMode === ScInputMode.SC_INPUT_NONE) grid.current?.focus();
     },
-    [editing, inputMode, column, row],
+    [inputMode],
   );
   /** Maps the actual browser pointer through native visible row/column geometry. @param pointer - Window pointer. @returns Native cell. */
   function pointerCell(
@@ -869,6 +868,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                               <ScCellText
                                 layout={textLayout}
                                 text={cell.text}
+                                escapement={cell.escapement}
                                 pattern={pattern}
                                 conditional={conditional}
                               />
@@ -951,32 +951,16 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
         </span>
       )}
       {editing && (
-        <input
-          ref={input}
-          aria-label={`Edit cell ${columnLabel(column)}${row + 1}`}
+        <ScCellInput
+          label={`Edit cell ${columnLabel(column)}${row + 1}`}
           value={props.inputText}
-          onChange={
-            /** Forwards draft input to the input handler. @param event - DOM input. @returns Nothing. */ (
-              event,
-            ) =>
-              props.onInput(event.target.value, [
-                event.target.selectionStart as number,
-                event.target.selectionEnd as number,
-              ])
-          }
-          onPointerDown={props.onInputPointerDown}
-          onCompositionStart={props.onInputCommand}
-          onPaste={props.onInputCommand}
-          onSelect={
-            /** Projects actual UTF16 edit selection to the input owner. @param event - Editor selection. @returns Nothing. */
-            (event) =>
-              props.onInputSelection?.(
-                event.currentTarget.selectionStart as number,
-                event.currentTarget.selectionEnd as number,
-                event.currentTarget.value,
-              )
-          }
-          onKeyDown={props.onInputKeyDown}
+          selection={props.inputSelection}
+          escapement={props.inputEscapement}
+          onInput={props.onInput}
+          onInputPointerDown={props.onInputPointerDown}
+          onInputCommand={props.onInputCommand}
+          onInputSelection={props.onInputSelection}
+          onInputKeyDown={props.onInputKeyDown}
           style={editorStyle}
           className={
             activeId
