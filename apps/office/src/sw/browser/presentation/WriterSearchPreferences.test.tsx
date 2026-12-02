@@ -233,7 +233,7 @@ it("keeps the Find Bar caret after Find All and clears the document ring on a mi
   }
 });
 
-it("seeds both search surfaces from the selected field presentation", /** Checks real model offsets after Writer field delimiters. @returns Nothing. */ () => {
+it("seeds from the displayed field and finds surrounding text through the native model", /** Checks real model offsets after Writer field delimiters. @returns Nothing. */ () => {
   const session = createWriterDocumentSession();
   const shell = session.view.GetWrtShell();
   const node = shell.GetActiveParagraph();
@@ -264,6 +264,16 @@ it("seeds both search surfaces from the selected field presentation", /** Checks
     const dialog = within(screen.getByRole("dialog", { name: "Find and Replace" }));
     expect(dialog.getByRole("combobox", { name: "Find" })).toHaveValue("Before reviewed after");
     expect(shell.GetCursor().Start().GetContentIndex()).toBe(0);
+    expect(shell.GetCursor().End().GetContentIndex()).toBe(node.Len());
+    const query = dialog.getByRole("combobox", { name: "Find" });
+    const findAll = dialog.getByRole("button", { name: "Find All" });
+    fireEvent.change(query, { target: { value: "reviewed" } });
+    fireEvent.click(findAll);
+    expect(dialog.getByRole("status")).toHaveTextContent("Search key not found");
+
+    fireEvent.change(query, { target: { value: "after" } });
+    fireEvent.click(findAll);
+    expect(shell.GetCursor().Start().GetContentIndex()).toBe(node.Len() - 5);
     expect(shell.GetCursor().End().GetContentIndex()).toBe(node.Len());
   } finally {
     workbench.unmount();

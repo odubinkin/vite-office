@@ -19,6 +19,11 @@ import { TextSearch } from "../../../../unotools/inc/textsearch";
 import { OUString } from "../../../../sal/inc/rtl/ustring";
 import { SwFormatFlyCnt } from "../../../inc/fmtflcnt";
 import { SwTextFlyCnt } from "../../../inc/txtflcnt";
+import { SwFormatRefMark, SwTextRefMark } from "../txtnode/atrref";
+import { SwFormatField } from "../../../inc/fmtfld";
+import { RES_TXTATR_FIELD } from "../../../inc/hintids";
+import { SwTextField } from "../../../inc/txtfld";
+import { SwDocInfoField, SwDocInfoSubType } from "../fields/docufld";
 import type { SwTextNode } from "../txtnode/ndtxt";
 /** Copies text to a native string. @param text - Model text. @returns Actual value. */
 function string(text: string): OUString {
@@ -236,6 +241,70 @@ it("does not join paragraphs, search outside selected bounds or mutate failed cu
     cursor.Dispose();
   }
 });
+it("only strips point reference marks at the search start or paragraph end", /** Uses native reference hints before, within and after two text runs. @returns Nothing. */ () => {
+  const doc = new SwDoc(),
+    node = doc.paragraphs[0] as SwTextNode;
+  node.SetText("abcd");
+  expect(node.InsertHint(new SwTextRefMark(new SwFormatRefMark("start"), 0))).toBe(true);
+  expect(node.InsertHint(new SwTextRefMark(new SwFormatRefMark("middle"), 3))).toBe(true);
+  expect(node.InsertHint(new SwTextRefMark(new SwFormatRefMark("end"), node.Len()))).toBe(true);
+  const options = new SearchOptions2();
+  const region = range(node, 0),
+    cursor = range(node, 0);
+  try {
+    options.searchString.assign(string("abcd"));
+    expect(FindTextImpl(cursor, options, new TextSearch(options), false, region)).toBe(false);
+    options.searchString.assign(string("ab"));
+    expect(FindTextImpl(cursor, options, new TextSearch(options), false, region)).toBe(true);
+    expect(cursor.Start().GetContentIndex()).toBe(1);
+    expect(cursor.End().GetContentIndex()).toBe(3);
+    options.searchString.assign(string("cd"));
+    expect(FindTextImpl(cursor, options, new TextSearch(options), true, region)).toBe(true);
+    expect(cursor.Start().GetContentIndex()).toBe(4);
+    expect(cursor.End().GetContentIndex()).toBe(7);
+  } finally {
+    region.Dispose();
+    cursor.Dispose();
+  }
+});
+
+it.each(["", "Title"])(
+  "applies native paragraph anchors around the document field presentation %j",
+  /** Distinguishes an empty dummy field from a field that supplies a separator. @param presentation - Fixed native field value. @returns Nothing. */ (
+    presentation,
+  ) => {
+    const doc = new SwDoc(),
+      node = doc.paragraphs[0] as SwTextNode;
+    node.SetText("ab");
+    for (const offset of [0, node.Len() + 1]) {
+      const field = new SwDocInfoField(
+        doc.getIDocumentFieldsAccess().GetDocInfoFieldType(),
+        SwDocInfoSubType.Title | SwDocInfoSubType.SubFixed,
+        presentation,
+      );
+      expect(
+        node.InsertHint(new SwTextField(new SwFormatField(field, RES_TXTATR_FIELD), offset)),
+      ).toBe(true);
+    }
+    const options = new SearchOptions2();
+    options.AlgorithmType2 = REGEXP;
+    options.searchString.assign(string("^ab$"));
+    const region = range(node, 0),
+      cursor = range(node, 0);
+    try {
+      const engine = new TextSearch(options, createBrowserRegexMatcher);
+      expect(FindTextImpl(cursor, options, engine, false, region)).toBe(presentation === "");
+      if (presentation === "") {
+        expect(cursor.Start().GetContentIndex()).toBe(1);
+        expect(cursor.End().GetContentIndex()).toBe(3);
+      }
+    } finally {
+      region.Dispose();
+      cursor.Dispose();
+    }
+  },
+);
+
 it("uses the native region rather than the result cursor as the search start", /** Mirrors MakeRegion direction normalization even when the result cursor starts elsewhere. @returns Nothing. */ () => {
   const doc = new SwDoc(),
     node = doc.paragraphs[0] as SwTextNode;

@@ -4,7 +4,7 @@ title: "Implement Writer search and replace core and browser UI"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 147
+revision: 148
 origin:
   system: "manual"
 depends_on:
@@ -641,6 +641,9 @@ comments:
   -
     author: "CODER"
     body: "Verified checkpoint. Native hidden-redline text extents now drive browser painting and selection in table cells, headers, footers and text frames. Measured cell cursor movement and edits retain native endpoints. npm run test:writer -- --maxWorkers 2 WriterSearchRedlines.test.tsx WriterSearchPreferences.test.tsx WriterSearch.test.tsx native-formatted-cursor-frame-reuse native-paragraph-lines native-margin-frame-query native-cursor-frame-chain native-text-frame-owner native-table-headline WriterPageLayout.test.tsx cell-paragraph-rendering.test.tsx odt-redlines.test.ts passed 173 tests across 24 files. Build, Writer resources, checked source policies, scoped ESLint and Prettier, routing and doctor passed. Structural deletions and reassignment of anchored objects across merged paragraphs remain open."
+  -
+    author: "CODER"
+    body: "Verified checkpoint: Writer Find and Replace now keeps scanning paragraphs containing ordinary fields and point reference marks. The shared model and visible-layout cleanup follows pinned sw/source/core/crsr/findtxt.cxx lcl_CleanStr for represented dummy hints. Empty separators are removed at the eligible search and paragraph edges, nonempty field presentations contribute DEL, and captures share the same cleanup. The existing field presentation contract supplies field emptiness. Mounted Writer coverage keeps the existing selected-field seed, confirms a miss on the field presentation and finds the text following it. Directional model tests cover point reference marks and regex paragraph anchors with fixed empty and nonempty fields. No separate upstream QA case for this cleanup was identified in sw/qa/core/crsr. Command: npm run test:writer -- --maxWorkers 2 findtxt native-search-replace native-annotation-anchor WriterSearchPreferences WriterSearchRedlines WriterSearchRegex. Result: pass, 90 tests in six files and six optional host ICU probe cases skipped. Production build, three Writer resource tests, module boundaries, source tree, provenance, JSDoc, file-size, scoped ESLint and Prettier, doctor, policy routing, and git diff --check passed. No full test run. The broader Writer search task remains open."
 events:
   -
     type: "status"
@@ -1514,8 +1517,13 @@ events:
     at: "2026-12-02T15:10:26.369Z"
     author: "CODER"
     body: "Verified checkpoint. Native hidden-redline text extents now drive browser painting and selection in table cells, headers, footers and text frames. Measured cell cursor movement and edits retain native endpoints. npm run test:writer -- --maxWorkers 2 WriterSearchRedlines.test.tsx WriterSearchPreferences.test.tsx WriterSearch.test.tsx native-formatted-cursor-frame-reuse native-paragraph-lines native-margin-frame-query native-cursor-frame-chain native-text-frame-owner native-table-headline WriterPageLayout.test.tsx cell-paragraph-rendering.test.tsx odt-redlines.test.ts passed 173 tests across 24 files. Build, Writer resources, checked source policies, scoped ESLint and Prettier, routing and doctor passed. Structural deletions and reassignment of anchored objects across merged paragraphs remain open."
+  -
+    type: "comment"
+    at: "2026-12-02T16:59:10.105Z"
+    author: "CODER"
+    body: "Verified checkpoint: Writer Find and Replace now keeps scanning paragraphs containing ordinary fields and point reference marks. The shared model and visible-layout cleanup follows pinned sw/source/core/crsr/findtxt.cxx lcl_CleanStr for represented dummy hints. Empty separators are removed at the eligible search and paragraph edges, nonempty field presentations contribute DEL, and captures share the same cleanup. The existing field presentation contract supplies field emptiness. Mounted Writer coverage keeps the existing selected-field seed, confirms a miss on the field presentation and finds the text following it. Directional model tests cover point reference marks and regex paragraph anchors with fixed empty and nonempty fields. No separate upstream QA case for this cleanup was identified in sw/qa/core/crsr. Command: npm run test:writer -- --maxWorkers 2 findtxt native-search-replace native-annotation-anchor WriterSearchPreferences WriterSearchRedlines WriterSearchRegex. Result: pass, 90 tests in six files and six optional host ICU probe cases skipped. Production build, three Writer resource tests, module boundaries, source tree, provenance, JSDoc, file-size, scoped ESLint and Prettier, doctor, policy routing, and git diff --check passed. No full test run. The broader Writer search task remains open."
 doc_version: 3
-doc_updated_at: "2026-12-02T15:10:26.369Z"
+doc_updated_at: "2026-12-02T16:59:10.105Z"
 doc_updated_by: "CODER"
 description: "Implement the approved coherent Writer search-and-replace feature from pinned LibreOffice sources: real shared search engine and options, native paragraph/cursor traversal and replacement/history contracts, view-owned search state and dispatch, Find toolbar and Find and Replace dialog with generated upstream command placement and shortcuts. Preserve source semantics and explicit unsupported boundaries; never substitute DOM text search or browser RegExp for ICU contracts. Work only on writer in vite-office-writer; local upstream reading approved, no network or merges. Keep active until approved scope is verified."
 sections:

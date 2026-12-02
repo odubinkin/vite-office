@@ -2,7 +2,7 @@
 import { RedlineFlags } from "../../../inc/IDocumentRedlineAccess";
 import { RedlineType } from "../../../../svx/inc/ctredlin";
 import { SwUndoDelete } from "../undo/undel";
-import { isAnnotationTextField, type SwTextField } from "../../../inc/txtfld";
+import { isAnnotationTextField, isOrdinaryTextField, type SwTextField } from "../../../inc/txtfld";
 import type { SwFormatField } from "../../../inc/fmtfld";
 import { fnMoveBackward, fnMoveForward, GoNextPara, GoPrevPara, SwPaM } from "./pam";
 import {
@@ -18,6 +18,7 @@ import {
   CH_TXTATR_INWORD,
   RES_TXTATR_ANNOTATION,
   RES_TXTATR_FLYCNT,
+  RES_TXTATR_REFMARK,
   RES_TXTATR_TOXMARK,
 } from "../../../inc/hintids";
 import { REG_NOT_BEGINOFLINE } from "../../../../offapi/com/sun/star/util/SearchFlags";
@@ -69,16 +70,24 @@ function lcl_CleanStr(
   removeCommentAnchors: boolean,
   merged?: MergedPara,
 ): { text: OUString; end: number; removed: readonly number[] } {
-  const emptyAnchors = new Set<number>(),
+  const separators = new Map<number, boolean>(),
     commentAnchors = new Set<number>();
   for (const [hint, offset] of searchHints(node, merged)) {
     if (offset >= end) break;
     if (offset < start || !hint.HasDummyChar()) continue;
-    if (hint.Which() === RES_TXTATR_FLYCNT || hint.Which() === RES_TXTATR_TOXMARK)
-      emptyAnchors.add(offset);
-    else if (hint.Which() === RES_TXTATR_ANNOTATION) {
-      if (removeCommentAnchors) commentAnchors.add(offset);
-    } else throw new Error("Writer field/dummy-character search is not implemented.");
+    switch (hint.Which()) {
+      case RES_TXTATR_FLYCNT:
+      case RES_TXTATR_REFMARK:
+      case RES_TXTATR_TOXMARK:
+        separators.set(offset, true);
+        break;
+      case RES_TXTATR_ANNOTATION:
+        if (removeCommentAnchors) commentAnchors.add(offset);
+        break;
+      default:
+        if (isOrdinaryTextField(hint))
+          separators.set(offset, hint.GetAttr().GetField().Expand().length === 0);
+    }
   }
   const original = merged?.text ?? node.GetText(),
     units: number[] = [],
@@ -86,12 +95,13 @@ function lcl_CleanStr(
     replaced: number[] = [];
   for (let i = 0; i < original.length; i++) {
     const unit = original.charCodeAt(i);
-    if (emptyAnchors.has(i)) {
-      if (units.length === start) {
+    const empty = separators.get(i);
+    if (empty !== undefined) {
+      if (empty && units.length === start) {
         removed.push(units.length);
       } else {
-        // Native uses DEL as a separator inside the text and removes it at the paragraph end.
-        replaced.push(units.length);
+        // Only empty anchors can be stripped at the end of the paragraph.
+        if (empty) replaced.push(units.length);
         units.push(0x7f);
       }
     } else if (
