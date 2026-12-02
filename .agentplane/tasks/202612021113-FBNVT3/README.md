@@ -4,7 +4,7 @@ title: "Connect Calc standard, extending and adding selection modes"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 6
+revision: 8
 origin:
   system: "manual"
 depends_on:
@@ -18,11 +18,29 @@ plan_approval:
   updated_by: "ORCHESTRATOR"
   note: null
 verification:
-  state: "pending"
-  updated_at: null
-  updated_by: null
-  note: null
+  state: "ok"
+  updated_at: "2026-12-02T11:21:22.287Z"
+  updated_by: "CODER"
+  note: "66 targeted scenarios passed; 13 directly affected presentation cases passed again on the final focus behavior. Native mode slot, keyboard, pointer, formula reference and sheet reset behavior verified. Office typecheck and scoped static, provenance and registry checks passed."
   attempts: 0
+quality_review:
+  state: "pass"
+  updated_at: "2026-12-02T11:21:23.018Z"
+  updated_by: "EVALUATOR"
+  note: "Calc selection mode status and accelerators reach the live selection owners."
+  evaluated_sha: "0f27e4b11e3dfd249c019a44284b73c4065beb39"
+  blueprint_digest: "67427f2cec78ed071b9bbd7aaabb0fc9d279fce60fa92c251c4e725c40906175"
+  evidence_refs:
+    - ".agentplane/tasks/202612021113-FBNVT3/README.md"
+    - ".agentplane/tasks/202612021113-FBNVT3/quality/20261202-112123018-recovery-context/quality-report.json"
+    - ".agentplane/tasks/202612021113-FBNVT3/quality/20261202-112123018-recovery-context/evaluator-prompt.md"
+    - ".agentplane/tasks/202612021113-FBNVT3/quality/20261202-112123018-recovery-context/evaluator-opinion.md"
+    - ".agentplane/tasks/202612021113-FBNVT3/blueprint/resolved-snapshot.json"
+    - "output/calc-next/FBNVT3-final-tests.log"
+    - "output/calc-next/FBNVT3-focus-retest.log"
+    - "output/calc-next/FBNVT3-inventory.log"
+  findings:
+    - "The mode options, typed requests, F8 variants and actual worksheet geometry are covered. The original independent header lock is recorded and preserved on a sheet switch."
 commit: null
 comments:
   -
@@ -36,8 +54,14 @@ events:
     from: "TODO"
     to: "DOING"
     note: "Start: wire the source status selection modes and independent sheet selection locks."
+  -
+    type: "verify"
+    at: "2026-12-02T11:21:22.287Z"
+    author: "CODER"
+    state: "ok"
+    note: "66 targeted scenarios passed; 13 directly affected presentation cases passed again on the final focus behavior. Native mode slot, keyboard, pointer, formula reference and sheet reset behavior verified. Office typecheck and scoped static, provenance and registry checks passed."
 doc_version: 3
-doc_updated_at: "2026-12-02T11:21:07.732Z"
+doc_updated_at: "2026-12-02T11:21:22.342Z"
 doc_updated_by: "CODER"
 description: "Connect native status mode slots and F8 accelerators to the grid/header lock and worksheet keyboard selection. Reuse real ScTabView and ScMarkData geometry, preserve source mode lifetime through sheet and reference operations and test the status control through the Calc frame."
 sections:
@@ -52,6 +76,36 @@ sections:
   Verify Steps: "Verify original mode ordinals, native no-argument cycling and exact UInt16 arguments, F8/Shift+F8, worksheet pointer and keyboard use of locks, ordinary selection and formula reference boundaries, and native sheet switch reset. Run focused Calc selection, reference and status tests plus scoped static and registry validation."
   Verification: |-
     <!-- BEGIN VERIFICATION RESULTS -->
+    ### 2026-12-02T11:21:22.287Z — VERIFY — ok
+
+    By: CODER
+
+    Note: 66 targeted scenarios passed; 13 directly affected presentation cases passed again on the final focus behavior. Native mode slot, keyboard, pointer, formula reference and sheet reset behavior verified. Office typecheck and scoped static, provenance and registry checks passed.
+    Attempts: 0
+
+    VerifyStepsRef: doc_version=3, doc_updated_at=2026-12-02T11:21:07.732Z, excerpt_hash=sha256:0104453f46aba935485b906c2099758e6a4ab1e5bb4091e46fc3b5c9cce37505
+
+    Details:
+
+    BlueprintSnapshotRef:
+    - state: current
+    - path: /Users/odubinkin/Projects/vite-office-calc/.agentplane/tasks/202612021113-FBNVT3/blueprint/resolved-snapshot.json
+    - old_digest: 67427f2cec78ed071b9bbd7aaabb0fc9d279fce60fa92c251c4e725c40906175
+    - current_digest: 67427f2cec78ed071b9bbd7aaabb0fc9d279fce60fa92c251c4e725c40906175
+    - route_changed: no
+    - safe_command: agentplane blueprint snapshot 202612021113-FBNVT3
+
+    DecisionContextRef:
+    - operator_action: run_exact_argv
+    - can_execute_now: true
+    - safe_command: agentplane task verify-show 202612021113-FBNVT3
+    - diagnostic_command: none
+    - source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+    - freshness: route=computed_local remote=remote_skipped
+    - repeat_allowed: false
+    - repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+    - risks: none
+
     <!-- END VERIFICATION RESULTS -->
   Rollback Plan: |-
     - Revert task-related commit(s).
@@ -102,6 +156,36 @@ Verify original mode ordinals, native no-argument cycling and exact UInt16 argum
 ## Verification
 
 <!-- BEGIN VERIFICATION RESULTS -->
+### 2026-12-02T11:21:22.287Z — VERIFY — ok
+
+By: CODER
+
+Note: 66 targeted scenarios passed; 13 directly affected presentation cases passed again on the final focus behavior. Native mode slot, keyboard, pointer, formula reference and sheet reset behavior verified. Office typecheck and scoped static, provenance and registry checks passed.
+Attempts: 0
+
+VerifyStepsRef: doc_version=3, doc_updated_at=2026-12-02T11:21:07.732Z, excerpt_hash=sha256:0104453f46aba935485b906c2099758e6a4ab1e5bb4091e46fc3b5c9cce37505
+
+Details:
+
+BlueprintSnapshotRef:
+- state: current
+- path: /Users/odubinkin/Projects/vite-office-calc/.agentplane/tasks/202612021113-FBNVT3/blueprint/resolved-snapshot.json
+- old_digest: 67427f2cec78ed071b9bbd7aaabb0fc9d279fce60fa92c251c4e725c40906175
+- current_digest: 67427f2cec78ed071b9bbd7aaabb0fc9d279fce60fa92c251c4e725c40906175
+- route_changed: no
+- safe_command: agentplane blueprint snapshot 202612021113-FBNVT3
+
+DecisionContextRef:
+- operator_action: run_exact_argv
+- can_execute_now: true
+- safe_command: agentplane task verify-show 202612021113-FBNVT3
+- diagnostic_command: none
+- source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+- freshness: route=computed_local remote=remote_skipped
+- repeat_allowed: false
+- repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+- risks: none
+
 <!-- END VERIFICATION RESULTS -->
 
 ## Rollback Plan
