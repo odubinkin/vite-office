@@ -21,6 +21,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-page-cursor.test.tsx",
           "marker": "dispatches selected pages and preserves the native horizontal RTL direction difference"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/cellsh4.cursor.ts",
+          "marker": "ExecuteCursorTraversal"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-input-traversal.test.tsx",
+          "marker": "wraps Tab through marked cells and leaves API Enter relative to the cursor"
         }
       ],
       "upstream": [
@@ -47,6 +55,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh4.cxx",
           "marker": "nMovX = -nRepeat"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh4.cxx",
+          "marker": "ScCellShell::ExecuteMove"
         }
       ]
     },
@@ -58,15 +70,18 @@
       "ScCellShell::ExecutePage",
       "ScCellShell::ExecutePageSel",
       "case SID_CURSORENDOFSCREEN:",
-      "nMovX = -nRepeat"
+      "nMovX = -nRepeat",
+      "ScCellShell::ExecuteMove"
     ],
     "localSymbols": [
       "ExecuteCursorBoundary",
-      "ExecuteCursorScreen"
+      "ExecuteCursorScreen",
+      "ExecuteCursorTraversal"
     ],
     "preservedResponsibilities": [
       "Consumes original typed repetition and selection, with omitted arguments using the existing lock. Endpoint execution uses the same input commit and selection owners.",
-      "Dispatches page and screen movement, preserving typed repetition and lock rules and the selected horizontal RTL direction."
+      "Dispatches page and screen movement, preserving typed repetition and lock rules and the selected horizontal RTL direction.",
+      "Consumes typed repetition, request flags and selection locks through the original cursor and traversal operations."
     ],
     "omittedResponsibilities": [
       "This source partition covers represented row, document and contiguous-data cursor commands and storage."

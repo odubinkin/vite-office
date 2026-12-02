@@ -9,7 +9,8 @@
     "subsystem": "cursor-navigation",
     "capabilityIds": [
       "CAP-79d5b0e7-589c-4d2e-95de-1a290e3db312",
-      "CAP-3cbac797-04eb-4913-9e8e-399955420584"
+      "CAP-3cbac797-04eb-4913-9e8e-399955420584",
+      "CAP-60024990-1f48-4b1f-b8f5-e2a636fe1727"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -19,7 +20,8 @@
       "evidence": [
         "apps/office/src/sc/sdi/cellsh.cursor.ts",
         "apps/office/src/sc/browser/presentation/calc-cursor-commands.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-page-cursor.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-page-cursor.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-input-traversal.test.tsx"
       ],
       "justification": "Registers native cell shell boundary slots with the standard and selected command IDs and remaps the keyboard modifiers to browser keys.",
       "knownViolations": [],
@@ -34,7 +36,10 @@
         "SID_CURSORBLKDOWN_SEL",
         "SID_CURSORPAGELEFT_",
         "SID_CURSORTOPOFSCREEN",
-        "SID_CURSORENDOFSCREEN"
+        "SID_CURSORENDOFSCREEN",
+        "SID_CURSORRIGHT_SEL",
+        "SID_CURSORENTERDOWN",
+        "SID_NEXT_UNPROTECT"
       ]
     }
   }

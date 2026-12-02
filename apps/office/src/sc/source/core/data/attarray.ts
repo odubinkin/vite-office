@@ -218,6 +218,7 @@ export class ScAttrArray {
       mask !== HasAttrFlags.NeedHeight &&
       mask !== HasAttrFlags.Protected &&
       mask !== HasAttrFlags.Merged &&
+      mask !== HasAttrFlags.Overlapped &&
       mask !== (HasAttrFlags.Merged | HasAttrFlags.Overlapped) &&
       mask !== (HasAttrFlags.Overlapped | HasAttrFlags.AutoFilter)
     )

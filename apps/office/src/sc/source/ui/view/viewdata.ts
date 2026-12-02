@@ -9,7 +9,7 @@ import { ScMergeAttr } from "../../../inc/attrib";
 import { ATTR_MERGE } from "../../../inc/scitems";
 import { SfxItemState } from "../../../../svl/inc/itemset";
 import { ScRangeList } from "../../../inc/rangelst";
-import { ScAddress, ScRange, ValidTab } from "../../../inc/address";
+import { ScAddress, ScRange, SC_TABSTART_NONE, ValidTab } from "../../../inc/address";
 import {
   getSheetCursor,
   setSheetCursor,
@@ -400,6 +400,7 @@ export class ScViewData {
   /** Selects a valid native tab-data slot, creating its cursor data lazily. Selection marks are changed by the calling view, not by this method. Unsupported sheet-view/geometry services are not emulated. @param nNewTab - Native tab index; invalid domain is ignored as in source. @returns Nothing. */
   SetTabNo(nNewTab: number): void {
     if (!ValidTab(nNewTab)) return;
+    if (this.mnTabNumber !== nNewTab) this.SetTabStartCol(SC_TABSTART_NONE);
     this.mnTabNumber = nNewTab;
     this.CreateTabData(nNewTab);
     this.pThisTab = this.maTabData[nNewTab] as ScViewDataTable;
@@ -448,6 +449,18 @@ export class ScViewData {
     if (activePane !== layout.activePane)
       setSheetPaneLayout(this.mrDoc, this.GetTabNumber(), { ...layout, activePane });
   }
+  private nTabStartCol = SC_TABSTART_NONE;
+
+  /** Reads the origin of the current Tab sequence. @returns Original column or no-sequence sentinel. */
+  GetTabStartCol(): number {
+    return this.nTabStartCol;
+  }
+
+  /** Stores the origin of the current Tab sequence. @param column - Native column or no-sequence sentinel. @returns Nothing. */
+  SetTabStartCol(column: number): void {
+    this.nTabStartCol = column;
+  }
+
   /** Reads the active sheet cursor column. @returns Zero-based column. */
   GetCurX(): number {
     return this.pThisTab.nCurX;
@@ -458,6 +471,7 @@ export class ScViewData {
   }
   /** Assigns the native cursor field directly; caller enforces the document coordinate precondition. @param nNewCurX - Column. @returns Nothing. */
   SetCurX(nNewCurX: number): void {
+    this.SetTabStartCol(SC_TABSTART_NONE);
     this.pThisTab.nCurX = nNewCurX;
     this.PublishCursor(this.mnTabNumber, this.pThisTab);
   }

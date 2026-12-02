@@ -166,7 +166,6 @@ export function CalcWorkbench({
     inputMode = controller.mode;
   const [selectionStart, selectionEnd] = controller.inputSelection;
   const sheetRtl = doc.IsLayoutRTL(activeTab);
-  const arrowStep = sheetRtl ? -1 : 1;
   const cursorRowHeight = (doc.FetchTable(activeTab) as ScTable).GetRowHeight(cursorRow);
   const source = useCalcCommandSource(frame);
   const menus = useMemo(
@@ -351,6 +350,13 @@ export function CalcWorkbench({
       );
     }
   }
+  /** Resolves a grid shortcut through the current native Sfx frame. @param event - Keyboard event. @returns Native command identity. */
+  function gridCommand(event: KeyboardEvent): string | undefined {
+    const shortcut = getBrowserShortcut(event);
+    return shortcut === undefined
+      ? undefined
+      : frame.GetDispatcher().FindCommandByShortcut(shortcut)?.command.id;
+  }
   /** Routes one input key while retaining IME ownership until composition completes. @param event - Input key. @returns Nothing. */
   function inputKey(event: KeyboardEvent<HTMLInputElement>): void {
     if (event.nativeEvent.isComposing) return;
@@ -399,20 +405,10 @@ export function CalcWorkbench({
       event.key.startsWith("Arrow")
     ) {
       event.preventDefault();
-      const dx =
-        event.key === "ArrowLeft"
-          ? sheetRtl
-            ? 1
-            : -1
-          : event.key === "ArrowRight"
-            ? sheetRtl
-              ? -1
-              : 1
-            : 0;
-      const dy = event.key === "ArrowUp" ? -1 : event.key === "ArrowDown" ? 1 : 0;
+      const command = gridCommand(event);
       controller.Commit(
         /** Continues the original direction after completing input. @returns Nothing. */ () => {
-          controller.Navigate(dx, dy, event.shiftKey);
+          if (command) frame.GetDispatcher().Execute(command);
           focusGrid();
         },
       );
@@ -434,11 +430,10 @@ export function CalcWorkbench({
     }
     if (event.key === "Enter" || event.key === "Tab") {
       event.preventDefault();
-      const delta = event.shiftKey ? -1 : 1;
-      const tab = event.key === "Tab";
+      const command = gridCommand(event);
       controller.Commit(
         /** Continues native Enter or Tab movement after the input decision. @returns Nothing. */ () => {
-          controller.Navigate(tab ? delta : 0, tab ? 0 : delta);
+          if (command) frame.GetDispatcher().Execute(command);
           focusGrid();
         },
       );
@@ -459,16 +454,15 @@ export function CalcWorkbench({
       return;
     }
     if (
-      ["Backspace", "Delete", "Home", "End", "PageUp", "PageDown"].includes(event.key) ||
-      ((event.ctrlKey || event.metaKey) && event.key.startsWith("Arrow")) ||
-      (event.altKey && event.key === "ArrowDown")
+      ["Backspace", "Delete", "Home", "End", "PageUp", "PageDown", "Tab", "Enter"].includes(
+        event.key,
+      ) ||
+      event.key.startsWith("Arrow")
     ) {
-      const d = frame.GetDispatcher();
-      const shortcut = getBrowserShortcut(event);
-      const command = shortcut === undefined ? undefined : d.FindCommandByShortcut(shortcut);
+      const command = gridCommand(event);
       if (command) {
         event.preventDefault();
-        d.Execute(command.command.id);
+        frame.GetDispatcher().Execute(command);
         return;
       }
     }
@@ -493,21 +487,6 @@ export function CalcWorkbench({
           );
         return;
       }
-    }
-    const moves: Readonly<Record<string, readonly [number, number]>> = {
-      ArrowLeft: [-arrowStep, 0],
-      ArrowRight: [arrowStep, 0],
-      ArrowUp: [0, -1],
-      ArrowDown: [0, 1],
-      Tab: [event.shiftKey ? -1 : 1, 0],
-      Enter: [0, event.shiftKey ? -1 : 1],
-    };
-    const move = moves[event.key];
-    if (move && !event.ctrlKey && !event.metaKey && !event.altKey) {
-      event.preventDefault();
-      const arrow = event.key.startsWith("Arrow");
-      controller.Navigate(move[0], move[1], event.shiftKey && arrow, arrow);
-      return;
     }
     if (!event.ctrlKey && !event.metaKey && !event.altKey && event.key.length === 1) {
       event.preventDefault();

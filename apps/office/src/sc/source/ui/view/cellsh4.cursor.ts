@@ -11,6 +11,7 @@ import type { ScGridWindowSize } from "./viewdata.page";
 /** Input and view operations used by the native cell shell. */
 export interface CalcCursorCommandTarget {
   Commit(): boolean;
+  TraverseCursor(horizontal: boolean, reverse: boolean, api: boolean): boolean;
   GetViewShell(): ScTabViewShell;
   GetCursorPaneSize(): ScGridWindowSize;
   NavigatePage(columns: number, rows: number, extend: boolean, lock: boolean): boolean;
@@ -18,7 +19,11 @@ export interface CalcCursorCommandTarget {
 }
 
 /** Direction and operation shared by a cursor command and its selected variant. */
-export type CalcCursorMotion = Readonly<{ dx: number; dy: number; kind?: "area" | "page" }>;
+export type CalcCursorMotion = Readonly<{
+  dx: number;
+  dy: number;
+  kind?: "area" | "page" | "relative";
+}>;
 
 /** Executes a source cursor command, respecting explicit typed arguments and locked selection. @param target - Input and view owner. @param motion - Native command direction. @param selected - Selected slot variant. @param request - Current Sfx request. @returns Whether the cursor operation was accepted. */
 export function ExecuteCursorBoundary(
@@ -57,10 +62,6 @@ export function ExecuteCursorBoundary(
       target.GetCursorPaneSize(),
     );
     accepted = target.NavigatePage(dx, dy, extend, lock);
-    if (!extend) {
-      request.AppendItem(new SfxInt16Item(21160, count));
-      request.AppendItem(new SfxBoolItem(21161, false));
-    }
   } else if (motion.kind === "area") {
     const [dx, dy] = GetAreaMoveEndPosition.call(
       view,
@@ -68,6 +69,8 @@ export function ExecuteCursorBoundary(
       motion.dy * count,
     );
     accepted = target.Navigate(dx, dy, extend, lock);
+  } else if (motion.kind === "relative") {
+    accepted = target.Navigate(motion.dx * count * (rtl ? -1 : 1), motion.dy * count, extend, lock);
   } else {
     accepted = target.Navigate(
       ...MoveCursorEnd.call(view, motion.dx, motion.dy, extend),
@@ -75,6 +78,10 @@ export function ExecuteCursorBoundary(
       lock,
     );
     request.AppendItem(new SfxBoolItem(21161, extend));
+  }
+  if (motion.kind) {
+    request.AppendItem(new SfxInt16Item(21160, count));
+    if (!extend) request.AppendItem(new SfxBoolItem(21161, false));
   }
   request.Done();
   return accepted;
@@ -90,6 +97,18 @@ export function ExecuteCursorScreen(
   const view = target.GetViewShell().GetViewData();
   const [dx, dy] = MoveCursorScreen(view, bottom, target.GetCursorPaneSize()[1]);
   const accepted = target.Navigate(dx, dy, false, false);
+  request.Done();
+  return accepted;
+}
+
+/** Executes the original Enter or Tab command family. @param target - Input and view owner. @param horizontal - Tab rather than Enter. @param reverse - Shift direction. @param request - Source request. @returns Accepted. */
+export function ExecuteCursorTraversal(
+  target: CalcCursorCommandTarget,
+  horizontal: boolean,
+  reverse: boolean,
+  request: SfxRequest,
+): boolean {
+  const accepted = target.TraverseCursor(horizontal, reverse, request.IsAPI());
   request.Done();
   return accepted;
 }

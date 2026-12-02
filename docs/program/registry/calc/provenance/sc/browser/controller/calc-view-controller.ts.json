@@ -59,7 +59,8 @@
       "Makes the real grouped worksheet direction action available through the existing Repeat command.",
       "Passes the actual layout preferences to the Calc module lifecycle.",
       "Delegates normal relative navigation to the active worksheet cursor and real selection owners.",
-      "Binds measured window dimensions and projects pending page scroll positions to the browser grid."
+      "Binds measured window dimensions and projects pending page scroll positions to the browser grid.",
+      "Binds the native traversal to the live input and worksheet controller."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -210,6 +211,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-page-cursor.test.tsx",
           "marker": "uses the active normal or frozen pane and keeps the other pane origin"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-view-controller.ts",
+          "marker": "TraverseCursor"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-input-traversal.test.tsx",
+          "marker": "ports the tdf122232 Tab and Enter sequence from the pinned worksheet"
         }
       ],
       "upstream": [

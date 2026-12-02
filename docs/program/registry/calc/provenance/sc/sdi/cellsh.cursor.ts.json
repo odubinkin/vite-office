@@ -29,6 +29,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-page-cursor.test.tsx",
           "marker": "repaints the new page and preserves the source cursor offset across variable hidden rows"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-input-traversal.test.tsx",
+          "marker": "routes arrow repeats and Shift selection through the native Sfx requests"
         }
       ],
       "upstream": [
@@ -51,6 +55,18 @@
         {
           "path": "vendor/libreoffice-reference/sc/sdi/cellsh.sdi",
           "marker": "SID_CURSORENDOFSCREEN"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/cellsh.sdi",
+          "marker": "SID_CURSORRIGHT_SEL"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/cellsh.sdi",
+          "marker": "SID_CURSORENTERDOWN"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/cellsh.sdi",
+          "marker": "SID_NEXT_UNPROTECT"
         }
       ]
     },
@@ -61,7 +77,10 @@
       "SID_CURSORBLKDOWN_SEL",
       "SID_CURSORPAGELEFT_",
       "SID_CURSORTOPOFSCREEN",
-      "SID_CURSORENDOFSCREEN"
+      "SID_CURSORENDOFSCREEN",
+      "SID_CURSORRIGHT_SEL",
+      "SID_CURSORENTERDOWN",
+      "SID_NEXT_UNPROTECT"
     ],
     "localSymbols": [
       "createCalcCursorSlots",
@@ -69,7 +88,8 @@
     ],
     "preservedResponsibilities": [
       "Registers native cell shell boundary slots with the standard and selected command IDs and remaps the keyboard modifiers to browser keys.",
-      "Binds the native page, selection and screen slots to the current cell shell."
+      "Binds the native page, selection and screen slots to the current cell shell.",
+      "Binds the original arrow, selected arrow, protected Tab and Enter slot IDs and keyboard mappings."
     ],
     "omittedResponsibilities": [
       "This source partition covers represented row, document and contiguous-data cursor commands and storage."

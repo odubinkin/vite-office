@@ -21,6 +21,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-page-cursor.test.tsx",
           "marker": "dispatches selected pages and preserves the native horizontal RTL direction difference"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-cursor-selection.ts",
+          "marker": "TraverseCursor"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-input-traversal.test.tsx",
+          "marker": "returns Enter after Tab to the start column when completing edited input"
         }
       ]
     },
@@ -28,7 +36,8 @@
     "rationale": "Applies native selection locks to represented relative cursor movement and marked block extension.",
     "responsibilities": [
       "Applies native selection locks to represented relative cursor movement and marked block extension.",
-      "Applies page motion through the existing cursor and selection owners and follows the actual resulting endpoint."
+      "Applies page motion through the existing cursor and selection owners and follows the actual resulting endpoint.",
+      "Resumes source traversal after accepted entry and applies the actual selection and cursor state."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

@@ -9,7 +9,8 @@
     "subsystem": "selection-mode",
     "capabilityIds": [
       "CAP-2882252d-7894-4397-a428-077a680107c8",
-      "CAP-3cbac797-04eb-4913-9e8e-399955420584"
+      "CAP-3cbac797-04eb-4913-9e8e-399955420584",
+      "CAP-60024990-1f48-4b1f-b8f5-e2a636fe1727"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -19,13 +20,15 @@
       "evidence": [
         "apps/office/src/sc/browser/controller/calc-cursor-selection.ts",
         "apps/office/src/sc/browser/presentation/calc-selection-mode.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-page-cursor.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-page-cursor.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-input-traversal.test.tsx"
       ],
       "justification": "Applies native selection locks to represented relative cursor movement and marked block extension.",
       "knownViolations": [],
       "localSymbols": [
         "Navigate",
-        "NavigatePage"
+        "NavigatePage",
+        "TraverseCursor"
       ],
       "sourceResponsibility": "browser-owned",
       "upstreamFile": null,

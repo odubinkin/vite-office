@@ -12,7 +12,9 @@ import type { SvNumberFormatter } from "../../../../svl/source/numbers/zforlist"
 import type { ScDocument } from "./document";
 import { ScTable } from "../../../inc/table";
 import { HasDataStart } from "./table1";
-import type { ScMarkData } from "../../../inc/markdata";
+import { GetNextTablePosition } from "./table1.next-position";
+import { SC_TABSTART_NONE } from "../../../inc/address";
+import { ScMarkData } from "../../../inc/markdata";
 import { OUString, OUStringLiteral } from "../../../../sal/inc/rtl/ustring";
 
 /** Releases consumed native document observer lifetime,starting with area destruction before formula-cell destruction as in documen2. GC owns physical stores. @param this - Actual document instance. @returns Nothing. */
@@ -184,4 +186,25 @@ export function FindAreaPos(
   step: 1 | -1,
 ): number {
   return this.FetchTable(tab)?.FindAreaPos(col, row, horizontal, step) ?? (horizontal ? col : row);
+}
+
+/** Original document forwarding converts a private selection copy to multi marks. @param this - Document. @param col - Column input and output. @param row - Row input and output. @param tab - Data sheet. @param dx - Horizontal direction. @param dy - Vertical direction. @param marked - Restrict traversal to marks. @param unlocked - Search unlocked cells on a protected sheet. @param marks - View selection. @param tabStart - Optional Tab sequence origin. @returns Nothing. */
+export function GetNextPos(
+  this: ScDocument,
+  col: [number],
+  row: [number],
+  tab: number,
+  dx: number,
+  dy: number,
+  marked: boolean,
+  unlocked: boolean,
+  marks: ScMarkData,
+  tabStart = SC_TABSTART_NONE,
+): void {
+  const table = this.FetchTable(tab);
+  if (!table) return;
+  const copy = new ScMarkData(marks);
+  copy.SetMarking(false);
+  copy.MarkToMulti();
+  GetNextTablePosition(table, col, row, dx, dy, marked, unlocked, copy, tabStart);
 }

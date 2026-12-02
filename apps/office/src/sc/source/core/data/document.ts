@@ -443,6 +443,7 @@ export class ScDocument {
   GetDataArea = documen7.GetDataArea;
   GetPrintArea = documen2.GetPrintArea;
   FindAreaPos = documen2.FindAreaPos;
+  GetNextPos = documen2.GetNextPos;
   ShrinkToUsedDataArea = documen7.ShrinkToUsedDataArea;
   declare private pScriptTypeData: ScScriptTypeData | undefined;
   /** Original lazily owned script service. The actual process-context factory is an explicit borrowed host port;the kernel depends only on XBreakIterator. @param args - Existing real service factory or unavailable host port. @returns Stable borrowed service or empty reference. */
@@ -914,7 +915,6 @@ export class ScDocument {
   GetOrCreateNote = documentNotes.GetOrCreateNote;
   AddPerson = documentNotes.AddPerson;
   GetPersonById = documentNotes.GetPersonById;
-
   /** Borrows the persons in insertion order. @param this - Actual workbook. @returns Native person list. */
   GetPersonList(): readonly ScPersonData[] {
     return this.maPersonList;

@@ -1,15 +1,17 @@
 /** @fileoverview Routes Calc's browser cursor requests to the native selection and motion owners. */
 import { KEY_MOD1, KEY_SHIFT } from "../../../vcl/keycodes";
 import { GetBlockEnd } from "../../source/ui/view/tabview.cursor";
+import { GetInputTraversal } from "../../source/ui/view/tabview.traverse";
 import type { CalcViewController } from "./calc-view-controller";
 
-/** Handles the represented cursor commands. @param this - Controller. @param columns - Relative horizontal move. @param rows - Relative vertical move. @param extend - Physical Shift extension request. @param applyLock - Original cursor request omitted its selection argument. @returns Whether handled. */
+/** Handles the represented cursor commands. @param this - Controller. @param columns - Relative horizontal move. @param rows - Relative vertical move. @param extend - Physical Shift extension request. @param applyLock - Original cursor request omitted its selection argument. @param keepSelection - Traversal explicitly retains the previous marks. @returns Whether handled. */
 export function Navigate(
   this: CalcViewController,
   columns: number,
   rows: number,
   extend: boolean,
   applyLock: boolean,
+  keepSelection = false,
 ): boolean {
   const view = this.GetViewShell();
   const locked = applyLock ? view.GetLockedModifiers() : 0;
@@ -24,7 +26,7 @@ export function Navigate(
     columns,
     rows,
   );
-  if (!(locked & KEY_MOD1)) return this.Select(column, row, false, true);
+  if (!keepSelection && !(locked & KEY_MOD1)) return this.Select(column, row, false, true);
   if (!this.Commit() || !view.CanSelectCell(column, row)) return false;
   view.MoveCursorKeepingSelection(column, row);
   this.error = "";
@@ -47,4 +49,23 @@ export function NavigatePage(
     : [this.viewData.GetCurX(), this.viewData.GetCurY()];
   if (this["gridViewport"].FollowPageCursor(this.viewData, old, target)) this["PublishView"](true);
   return true;
+}
+
+/** Moves to the next unprotected or input cell, preserving the Tab sequence origin. @param this - Input controller. @param horizontal - Tab family. @param reverse - Shift direction. @param api - Source API invocation. @returns Whether accepted. */
+export function TraverseCursor(
+  this: CalcViewController,
+  horizontal: boolean,
+  reverse: boolean,
+  api: boolean,
+): boolean {
+  let moved = false;
+  return (
+    this.Commit(
+      /** Resumes cursor traversal after the current input is accepted, including validation prompts. @returns Nothing. */ () => {
+        const traversal = GetInputTraversal(this.viewData, horizontal, reverse, api);
+        moved = Navigate.call(this, ...traversal.delta, false, false, traversal.keep);
+        if (moved) this.viewData.SetTabStartCol(traversal.tabStart);
+      },
+    ) && moved
+  );
 }

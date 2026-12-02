@@ -2,7 +2,7 @@
 import type { ScPaneCommand } from "../../source/ui/view/tabview";
 import { ScMarkData } from "../../inc/markdata";
 import { ScViewUtil } from "../../source/ui/view/viewutil";
-import { Navigate, NavigatePage } from "./calc-cursor-selection";
+import { Navigate, NavigatePage, TraverseCursor } from "./calc-cursor-selection";
 import * as pointerInput from "./calc-pointer-selection";
 import type { CalcPointerKind } from "./calc-pointer-selection";
 import * as referenceInput from "./calc-reference-input";
@@ -492,6 +492,7 @@ export class CalcViewController {
     return Navigate.call(this, columns, rows, extend, applyLock);
   }
   NavigatePage = NavigatePage;
+  TraverseCursor = TraverseCursor;
   /** Measures the active native grid window. @returns Width and height in pixels. */
   GetCursorPaneSize(): ReturnType<CalcViewport["GetCursorPaneSize"]> {
     return this.gridViewport.GetCursorPaneSize(this.viewData);

@@ -3,6 +3,7 @@ import type { SfxSlotDefinition } from "../../sfx2/source/control/msg";
 import {
   ExecuteCursorBoundary,
   ExecuteCursorScreen,
+  ExecuteCursorTraversal,
   type CalcCursorCommandTarget,
 } from "../source/ui/view/cellsh4.cursor";
 
@@ -124,6 +125,81 @@ const commands = [
     dy: 0,
     kind: "page",
   },
+  {
+    name: "GoDown",
+    label: "Move Down",
+    id: 5731,
+    selected: 26521,
+    keys: ["DOWN"],
+    dx: 0,
+    dy: 1,
+    kind: "relative",
+  },
+  {
+    name: "GoUp",
+    label: "Move Up",
+    id: 5732,
+    selected: 26522,
+    keys: ["ARROWUP"],
+    dx: 0,
+    dy: -1,
+    kind: "relative",
+  },
+  {
+    name: "GoLeft",
+    label: "Move Left",
+    id: 5733,
+    selected: 26523,
+    keys: ["ARROWLEFT"],
+    dx: -1,
+    dy: 0,
+    kind: "relative",
+  },
+  {
+    name: "GoRight",
+    label: "Move Right",
+    id: 5734,
+    selected: 26524,
+    keys: ["ARROWRIGHT"],
+    dx: 1,
+    dy: 0,
+    kind: "relative",
+  },
+] as const;
+
+const traversalCommands = [
+  {
+    name: "JumpToNextUnprotected",
+    label: "To Next Unprotected Cell",
+    id: 26545,
+    key: "TAB",
+    horizontal: true,
+    reverse: false,
+  },
+  {
+    name: "JumpToPreviousUnprotected",
+    label: "To Previous Unprotected Cell",
+    id: 26546,
+    key: "Shift+TAB",
+    horizontal: true,
+    reverse: true,
+  },
+  {
+    name: "JumpToNextCell",
+    label: "Jump to Next Cell",
+    id: 26559,
+    key: "ENTER",
+    horizontal: false,
+    reverse: false,
+  },
+  {
+    name: "JumpToPreviousCell",
+    label: "Jump to Previous Cell",
+    id: 26558,
+    key: "Shift+ENTER",
+    horizontal: false,
+    reverse: true,
+  },
 ] as const;
 
 /** Creates paired native slot registrations on the active Calc shell. @returns Boundary navigation slots. */
@@ -141,7 +217,7 @@ export function createCalcCursorSlots(): SfxSlotDefinition<CalcCursorCommandTarg
           label: selected
             ? command.label.startsWith("Page")
               ? `${command.name === "GoRightBlock" ? "Select to" : "Select"} ${command.label}`
-              : command.label.replace(/^To /, "Select to ")
+              : command.label.replace(/^To /, "Select to ").replace(/^Move /, "Select ")
             : command.label,
           shortcuts: selected
             ? command.keys.map(
@@ -160,6 +236,21 @@ export function createCalcCursorSlots(): SfxSlotDefinition<CalcCursorCommandTarg
   );
   return [
     ...paired,
+    ...traversalCommands.map(
+      /** Binds source input movement. @param command - Native traversal command. @returns Slot. */ (
+        command,
+      ): SfxSlotDefinition<CalcCursorCommandTarget> => ({
+        commandUrl: `.uno:${command.name}`,
+        slotId: command.id,
+        label: command.label,
+        shortcuts: [command.key],
+        execute:
+          /** Sends keyboard or API traversal through the cell shell. @param target - View owner. @param request - Native request. @returns Accepted. */ (
+            target,
+            request,
+          ) => ExecuteCursorTraversal(target, command.horizontal, command.reverse, request),
+      }),
+    ),
     {
       commandUrl: ".uno:CursorTopOfScreen",
       slotId: 5744,

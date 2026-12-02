@@ -1,5 +1,19 @@
 # Calc UI and ODS implementation critical path
 
+## Worksheet Arrow, Tab and Enter commands
+
+Task `202612021149-B2ZR4R` routes ordinary and Shift arrows through the
+original Calc cursor slots. Tab and Enter use the active worksheet selection,
+the protection attributes, and the source wrap order. Enter uses the source
+default downward direction and returns to the first column of the previous
+Tab sequence when appropriate. The editor resumes the same command after
+the current edit is accepted, including deferred validation.
+
+Typed repetition and explicit selection arguments share the cursor shell
+with the page and boundary commands. The traversal retains the source
+protection asymmetry recorded in CALC-945. Host Scroll Lock and configurable
+Enter direction remain outside the represented browser settings.
+
 ## Worksheet page and screen navigation
 
 Task `202612021138-9ZSVTD` connects Page Up, Page Down, Alt+Page Up,

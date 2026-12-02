@@ -9078,3 +9078,14 @@ Page Right from column G moves to J, while Select Page Right extends the
 range from G to D. A selection lock that routes to the selected slot has the
 same effect. This may follow an intended distinction between sheet order and
 visual selection. The implementation retains both source directions.
+
+## CALC-945: Marked traversal treats protected cells differently by axis
+
+[The vertical traversal](../../vendor/libreoffice-reference/sc/source/core/data/table1.cxx#L1667)
+calls `SkipRow` with the sheet protection flag, even when the caller passed
+`bUnprotected = false`. [The horizontal traversal](../../vendor/libreoffice-reference/sc/source/core/data/table1.cxx#L1706)
+tests cell protection only when the caller requested an unlocked destination.
+A marked walk can therefore skip a locked cell in the vertical direction even
+when the same source contract would admit it in the horizontal direction.
+This may reflect a distinction between input and cursor selection. The Calc
+port retains both rules.

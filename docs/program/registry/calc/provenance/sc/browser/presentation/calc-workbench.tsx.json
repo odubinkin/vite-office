@@ -50,7 +50,8 @@
       "Applies the main View menu native boolean request and hosts the status bar and independent error feedback.",
       "Separates relative arrow selection locks from ordinary editor, Enter and Tab navigation.",
       "Dispatches browser grid boundary keys through the active Calc frame.",
-      "Routes original page keys to Calc slots and retains existing Ctrl+Page worksheet navigation."
+      "Routes original page keys to Calc slots and retains existing Ctrl+Page worksheet navigation.",
+      "Routes keyboard movement through the active Calc Sfx slots from the grid and after editing."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -173,6 +174,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-page-cursor.test.tsx",
           "marker": "repaints the new page and preserves the source cursor offset across variable hidden rows"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-input-traversal.test.tsx",
+          "marker": "returns Enter after Tab to the start column when completing edited input"
         }
       ]
     }
