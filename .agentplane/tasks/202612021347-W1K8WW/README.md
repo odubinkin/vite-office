@@ -1,10 +1,11 @@
 ---
 id: "202612021347-W1K8WW"
 title: "Connect Calc cell rich text escapement editing and display"
-status: "DOING"
+result_summary: "Connected Calc superscript and subscript to the cell edit shell, native rich input, worksheet painting and document history."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 9
+revision: 10
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "87 focused scenarios in 11 suites and real Chromium selection and text rendering."
   findings:
     - "Mounted tests and Chromium exercise live selection, caret entry, commit, history, signed input admission and Cancel; existing rich-text filters and current static gates pass."
-commit: null
+commit:
+  hash: "2d72d6976f736580df025c20d17470c90af83a63"
+  message: "🧩 W1K8WW code: connect Calc cell escapement editing and display"
 comments:
   -
     author: "CODER"
     body: "Start: connect the Calc cell input and worksheet display to native EditEngine escapement attributes and edit-shell commands."
+  -
+    author: "CODER"
+    body: "Verified: 87 tests in 11 focused Calc suites, real Chromium editing smoke, and the Office, resource and registry checks."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "87 focused tests across 11 Calc suites, Chromium entry and keyboard smoke, final edit regression replay, Office static checks, pinned module evidence, Calc and shared registries, and Calc resources passed."
+  -
+    type: "status"
+    at: "2026-12-02T14:20:47.256Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 87 tests in 11 focused Calc suites, real Chromium editing smoke, and the Office, resource and registry checks."
 doc_version: 3
-doc_updated_at: "2026-12-02T14:19:22.702Z"
+doc_updated_at: "2026-12-02T14:20:47.257Z"
 doc_updated_by: "CODER"
 description: "Connect native Calc edit-shell superscript and subscript commands to EditEngine selections and the existing cell-input lifecycle, keeping native rich cell formatting through commit, undo, and worksheet presentation."
 sections:
