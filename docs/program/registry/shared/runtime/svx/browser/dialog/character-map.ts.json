@@ -2,12 +2,13 @@
   "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
   "baselineTag": "libreoffice-26.8.0.2",
   "record": {
-    "path": "apps/office/src/sw/browser/presentation/writer-search-character-map.ts",
+    "path": "apps/office/src/svx/browser/dialog/character-map.ts",
     "classification": "browser-adaptation",
     "state": "active",
-    "suite": "writer",
-    "subsystem": "text-search",
+    "suite": "shared",
+    "subsystem": "special-character-insertion",
     "capabilityIds": [
+      "CAP-c163b900-ac4c-4933-94d3-18a49cb420ca",
       "CAP-0111"
     ],
     "semantic": {
@@ -16,14 +17,15 @@
       "defaultStatus": "not-applicable",
       "divergenceClass": "B",
       "evidence": [
-        "apps/office/src/sw/browser/presentation/writer-search-character-map.ts#WriterSearchCharacterMap",
+        "apps/office/src/svx/browser/dialog/character-map.ts",
+        "apps/office/src/sc/browser/presentation/calc-character-map.test.tsx",
         "apps/office/src/sw/browser/presentation/WriterSearchTwoLinesPage.test.tsx",
-        "apps/office/src/sw/browser/presentation/writer-search-character-map.data.txt"
+        "apps/office/src/svx/browser/dialog/character-map.data.txt"
       ],
-      "justification": "Uses the pinned native ICU character names and LibreOffice subset ranges for the browser character map. Filters the fixed face by glyph coverage and native search text rules.",
+      "justification": "Uses pinned ICU character names and LibreOffice subsets over the browser glyph map for the Calc and Writer pickers.",
       "knownViolations": [],
       "localSymbols": [
-        "WriterSearchCharacterMap"
+        "SvxCharacterMap"
       ],
       "sourceResponsibility": "browser-owned",
       "upstreamFile": null,

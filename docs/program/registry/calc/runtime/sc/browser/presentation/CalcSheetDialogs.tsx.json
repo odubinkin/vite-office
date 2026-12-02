@@ -22,7 +22,8 @@
       "CAP-41bcb812-458d-4739-8c8b-ec0839740593",
       "CAP-091d9c7b-af2f-4fa4-b665-63b1251ff389",
       "CAP-b1e59d6e-84e7-411a-87e8-510506f580d6",
-      "CAP-d36e0609-b862-4e4b-a12e-388d6070f7af"
+      "CAP-d36e0609-b862-4e4b-a12e-388d6070f7af",
+      "CAP-c163b900-ac4c-4933-94d3-18a49cb420ca"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -45,9 +46,10 @@
         "apps/office/src/sc/browser/presentation/calc-show-changes.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-character-dialog.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-edit-clipboard.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-hyperlink.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-hyperlink.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-character-map.test.tsx"
       ],
-      "justification": "Mounts existing Calc sheet modal presenters for active Sfx dialog requests. Mounts the native Character dialog for the active Calc selection request. Passes the actual selected edit transfer formats to the Calc Paste Special dialog. Projects the active Calc hyperlink request into the workbench dialog surface.",
+      "justification": "Mounts existing Calc sheet modal presenters for active Sfx dialog requests. Mounts the native Character dialog for the active Calc selection request. Passes the actual selected edit transfer formats to the Calc Paste Special dialog. Projects the active Calc hyperlink request into the workbench dialog surface. Opens the shared character picker for the typed Calc modal request.",
       "knownViolations": [],
       "localSymbols": [
         "CalcSheetDialogs"

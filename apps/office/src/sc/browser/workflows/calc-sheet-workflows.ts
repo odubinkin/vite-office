@@ -5,7 +5,7 @@ import {
   type CalcSheetActionDialogResult,
 } from "./calc-delete-sheets-workflow";
 import { confirmCalcScenarioDeletion } from "./calc-scenario-workflow";
-import { CalcHyperlinkWorkflow, createCalcHyperlinkSlots } from "./calc-hyperlink-workflow";
+import { CalcTextWorkflows, createCalcTextSlots } from "./calc-text-workflows";
 import { CalcCellFormatWorkflow, createCellFormatSlots } from "./calc-cell-format-workflow";
 import { CalcAutoFilterWorkflow, createCalcAutoFilterSlots } from "./calc-autofilter-workflow";
 import { CalcClipboardWorkflow } from "./calc-clipboard-workflow";
@@ -129,7 +129,7 @@ export class CalcSheetWorkflows {
   readonly tabDialogs = new SfxDialogController<CalcSheetTabDialog, number[] | string>();
   readonly metricDialogs = new SfxDialogController<ScMetricInputDlg, number>();
   readonly pageStyles: CalcPageStyleWorkflow;
-  readonly hyperlinks: CalcHyperlinkWorkflow;
+  readonly textCommands: CalcTextWorkflows;
   readonly cellFormat: CalcCellFormatWorkflow;
   /** Borrows the print-area dialog owner for sheet workflow rendering. @returns Current dialog controller. */
   get printDialogs() {
@@ -151,7 +151,7 @@ export class CalcSheetWorkflows {
     readonly controller: CalcViewController,
     private readonly dispatcher: SfxDispatcher,
   ) {
-    this.hyperlinks = new CalcHyperlinkWorkflow(
+    this.textCommands = new CalcTextWorkflows(
       controller,
       /** Admits one native dialog at a time. @returns Availability. */ () =>
         !this.HasSheetDialog(),
@@ -220,7 +220,7 @@ export class CalcSheetWorkflows {
       this,
       new SfxInterface<CalcSheetWorkflows>([
         ...createCellFormatSlots(),
-        ...createCalcHyperlinkSlots(),
+        ...createCalcTextSlots(),
         createCalcShowChangesSlot(),
         ...createValidationSlots(),
         ...createCalcDeleteContentsSlots(),
@@ -735,7 +735,7 @@ export class CalcSheetWorkflows {
       this.metricDialogs.GetSnapshot() ||
       this.printDialogs.GetSnapshot() ||
       this.cellFormat.IsOpenDialog() ||
-      this.hyperlinks.dialogs.GetSnapshot() ||
+      this.textCommands.IsOpen() ||
       this.pageStyles.pageStyleDialogs.GetSnapshot() ||
       this.pageStyles.headerFooterDialogs.GetSnapshot() ||
       this.managing ||
@@ -983,7 +983,7 @@ export class CalcSheetWorkflows {
     const name = this.nameDialogs.GetSnapshot();
     if (name) this.nameDialogs.Cancel(name.id);
     this.cellFormat.Close();
-    this.hyperlinks.Close();
+    this.textCommands.Close();
     this.pageStyles.Close();
     const print = this.printDialogs.GetSnapshot();
     if (print) this.printDialogs.Cancel(print.id);

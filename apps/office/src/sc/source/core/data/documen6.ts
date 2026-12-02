@@ -3,6 +3,24 @@ import type { OUStringConstReference } from "../../../../sal/inc/rtl/ustring";
 import type { XBreakIterator } from "../../../../offapi/com/sun/star/i18n/XBreakIterator";
 import * as ScriptType from "../../../../offapi/com/sun/star/i18n/ScriptType";
 import { SvtScriptType } from "../../../../svl/inc/languageoptions";
+/** Detects the first weak script run using the native document script service. @param this - Calc document script owner. @param string - Original UTF-16 text. @param factory - Browser process service factory. @returns Whether the text contains a weak run. */
+export function HasStringWeakCharacters(
+  this: ScDocument,
+  string: OUStringConstReference,
+  factory?: ScScriptServiceFactory,
+): boolean {
+  const units = string.getStr().subarray(0, string.getLength());
+  if (!units.length) return false;
+  const iterator = this.GetBreakIterator(factory);
+  if (!iterator) return false;
+  for (let pos = 0; pos >= 0 && pos < units.length;) {
+    const script = iterator.getScriptType(units, pos);
+    if (script === ScriptType.WEAK) return true;
+    pos = iterator.endOfScript(units, pos, script);
+  }
+  return false;
+}
+
 /** Original ScDocument string classification loop,ignoring weak runs. The service is borrowed explicitly at this consumed scope boundary;native GetBreakIterator's UNO factory is not emulated. @param string - Native logical UTF16 string. @param breakIterator - Actual script-query service or missing service. @returns Combined native flags. */
 function lcl_GetStringScriptType(
   string: OUStringConstReference,

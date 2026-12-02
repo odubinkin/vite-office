@@ -19,7 +19,7 @@
         "apps/office/src/sw/browser/presentation/WriterSearchTwoLinesPage.tsx#WriterSearchTwoLinesPage",
         "apps/office/src/sw/browser/presentation/WriterSearchTwoLinesPage.test.tsx"
       ],
-      "justification": "Presents the native SvxCharTwoLinesPage settings and passes its complete SvxTwoLinesItem to Writer search and replacement.",
+      "justification": "Presents the native SvxCharTwoLinesPage settings and passes its complete SvxTwoLinesItem to Writer search and replacement. Uses the shared native character picker in fixed-font bracket mode and returns the selected UTF-16 unit.",
       "knownViolations": [],
       "localSymbols": [
         "WriterSearchTwoLinesPage"

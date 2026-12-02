@@ -23,7 +23,8 @@
       "Hosts the original modeless filter dialog within the active Calc worksheet reference request owner.",
       "Mounts the native Character dialog for the active Calc selection request.",
       "Passes the actual selected edit transfer formats to the Calc Paste Special dialog.",
-      "Projects the active Calc hyperlink request into the workbench dialog surface."
+      "Projects the active Calc hyperlink request into the workbench dialog surface.",
+      "Opens the shared character picker for the typed Calc modal request."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -110,12 +111,24 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-hyperlink.test.tsx",
           "marker": "inserts from the edit popup, copies and opens from the caret"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcSheetDialogs.tsx",
+          "marker": "SpecialCharacterDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-character-map.test.tsx",
+          "marker": "inserts a toolbar favorite into the active rich selection"
         }
       ],
       "upstream": [
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwshe.cxx",
           "marker": "ScTabViewShell::InsertURLField"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewutil.cxx",
+          "marker": "ScViewUtil::ExecuteCharMap"
         }
       ]
     }

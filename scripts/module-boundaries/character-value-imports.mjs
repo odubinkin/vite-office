@@ -270,6 +270,14 @@ const originalCharacterValueImports = new Map([
       "i18nlangtag/source/isolang/isolang.tables.ts",
     ]),
   ],
+  // Native cuicharmap.cxx uses the shared Sfx character history. The browser presents the common dialog header.
+  [
+    "svx/browser/dialog/SpecialCharacterDialog.tsx",
+    new Set([
+      "sfx2/browser/control/charmapcontainer.ts",
+      "framework/browser/presentation/DialogHeader.tsx",
+    ]),
+  ],
   // Original mslangid.cxx uses css::i18n::ScriptType from the published API.
   [
     "i18nlangtag/source/isolang/mslangid.script.ts",

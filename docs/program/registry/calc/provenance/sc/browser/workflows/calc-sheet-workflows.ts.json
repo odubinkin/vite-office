@@ -24,7 +24,8 @@
       "Shares the original modal admission and result ownership with the new native insertion and append dialogs.",
       "Registers Show Changes with the existing sheet modal lifecycle, command admission and closure.",
       "Formats text using the shared modal command slots and the native active worksheet or edit view owner.",
-      "Registers native worksheet and edit hyperlink commands with the Calc dispatcher and modal lifecycle."
+      "Registers native worksheet and edit hyperlink commands with the Calc dispatcher and modal lifecycle.",
+      "Registers the native hyperlink and character insertion routes in the sheet workflow stack."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -109,18 +110,30 @@
           "marker": "opens Character from the cell-edit popup"
         },
         {
-          "path": "apps/office/src/sc/browser/workflows/calc-sheet-workflows.ts",
+          "path": "apps/office/src/sc/browser/workflows/calc-text-workflows.ts",
           "marker": "createCalcHyperlinkSlots"
         },
         {
           "path": "apps/office/src/sc/browser/presentation/calc-hyperlink.test.tsx",
           "marker": "inserts from the edit popup, copies and opens from the caret"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-workflows.ts",
+          "marker": "createCalcTextSlots"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-character-map.test.tsx",
+          "marker": "inserts a toolbar favorite into the active rich selection"
         }
       ],
       "upstream": [
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/view/editsh.cxx",
           "marker": "SID_INSERT_HYPERLINK"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/cellsh.sdi",
+          "marker": "SID_CHARMAP"
         }
       ]
     }

@@ -3,6 +3,8 @@ import { BreakIteratorImpl } from "../../../i18npool/source/breakiterator/breaki
 import type { ScEditSelection } from "../../source/ui/view/editsh";
 import { getConfiguredSystemUILanguage } from "../../../i18nlangtag/source/isolang/mslangid";
 import { getScriptType, ScriptType } from "../../../i18nlangtag/source/isolang/mslangid.script";
+import type { ScDocument } from "../../inc/document";
+import { HasStringWeakCharacters } from "../../source/core/data/documen6";
 import type { ScViewData } from "../../source/ui/inc/viewdata";
 import { ScAddress } from "../../inc/address";
 import { ScHorizontalCellIterator } from "../../inc/dociter";
@@ -14,6 +16,18 @@ import { SvtScriptType } from "../../../svl/inc/languageoptions";
 /** Supplies the actual shared backend at the native process-context read site;the document retains the created interface. @returns Real script service. */
 function createBreakIterator(): BreakIteratorImpl {
   return new BreakIteratorImpl();
+}
+
+/** Resolves the source formatting script mask for a character-map string. @param doc - Native Calc document. @param value - Symbols to insert. @returns Source script mask. */
+export function getCalcSymbolScriptType(doc: ScDocument, value: string): SvtScriptType {
+  const symbols = unicode(value);
+  try {
+    return HasStringWeakCharacters.call(doc, symbols, createBreakIterator)
+      ? SvtScriptType.LATIN | SvtScriptType.ASIAN | SvtScriptType.COMPLEX
+      : doc.GetStringScriptType(symbols, createBreakIterator);
+  } finally {
+    symbols.dispose();
+  }
 }
 
 /** Classifies the browser selection while its cell text is still a plain draft. @param edit - Actual input selection. @returns Script flags. */

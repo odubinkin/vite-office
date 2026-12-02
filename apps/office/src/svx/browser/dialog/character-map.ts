@@ -1,4 +1,4 @@
-/** @fileoverview Native character-map subset and name lookup for the Writer enclosure dialog. */
+/** @fileoverview Native character-map subset and name lookup for the shared CUI character picker. */
 import type { FontCharMap } from "../../../vcl/source/font/fontcharmap";
 
 /** Inclusive Unicode range and its pinned LibreOffice string resource. */
@@ -12,8 +12,8 @@ interface CharacterMapResource {
 }
 
 /** Pinned ICU names and LibreOffice subset ranges used by the browser picker. */
-export class WriterSearchCharacterMap {
-  private static resource: Promise<WriterSearchCharacterMap> | undefined;
+export class SvxCharacterMap {
+  private static resource: Promise<SvxCharacterMap> | undefined;
   private readonly names: ReadonlyMap<number, string>;
 
   /** Indexes the immutable native resource. @param data - Generated ICU and LibreOffice data. @returns Character map data. */
@@ -22,10 +22,10 @@ export class WriterSearchCharacterMap {
   }
 
   /** Loads pinned character data when the picker is used. @returns Shared character resources. */
-  public static Load(): Promise<WriterSearchCharacterMap> {
-    return (this.resource ??= import("./writer-search-character-map.data.txt?raw").then(
+  public static Load(): Promise<SvxCharacterMap> {
+    return (this.resource ??= import("./character-map.data.txt?raw").then(
       /** Parses and indexes the immutable generated data. @param module - Browser resource module. @returns Character lookup. */
-      (module) => new WriterSearchCharacterMap(JSON.parse(module.default) as CharacterMapResource),
+      (module) => new SvxCharacterMap(JSON.parse(module.default) as CharacterMapResource),
     ));
   }
 

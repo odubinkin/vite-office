@@ -8,7 +8,8 @@
     "rationale": "The browser workbench subscribes to existing Sfx and browser file dialog stores through React, reusing their immutable request snapshots for modal inertness, focus routing, and active grid reference selection.",
     "responsibilities": [
       "The browser workbench subscribes to existing Sfx and browser file dialog stores through React, reusing their immutable request snapshots for modal inertness, focus routing, and active grid reference selection.",
-      "Subscribes the workbench to the active cell-edit formatting and hyperlink dialogs."
+      "Subscribes the workbench to the active cell-edit formatting and hyperlink dialogs.",
+      "Includes the character picker in the existing Calc modal ownership check."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -27,12 +28,24 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-hyperlink.test.tsx",
           "marker": "inserts from the edit popup, copies and opens from the caret"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/use-calc-dialog.ts",
+          "marker": "workflows.textCommands.characterMap"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-character-map.test.tsx",
+          "marker": "inserts a toolbar favorite into the active rich selection"
         }
       ],
       "upstream": [
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/view/editsh.cxx",
           "marker": "SID_HYPERLINK_DIALOG"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/editsh.cxx",
+          "marker": "SID_CHARMAP"
         }
       ]
     }

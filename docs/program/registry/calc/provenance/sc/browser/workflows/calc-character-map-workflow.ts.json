@@ -1,0 +1,35 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/workflows/calc-character-map-workflow.ts",
+    "status": "local-only",
+    "rationale": "Binds Calc worksheet and editor symbol insertion, font requests and eight formatting-mark slots.",
+    "responsibilities": [
+      "Binds Calc worksheet and editor symbol insertion, font requests and eight formatting-mark slots."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Browser controls use original Calc requests, EditEngine text and item states, browser font inventory, and platform preferences for native character history."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-character-map-workflow.ts",
+          "marker": "CalcCharacterMapWorkflow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-character-map.test.tsx",
+          "marker": "inserts a toolbar favorite into the active rich selection"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/editsh.cxx",
+          "marker": "lclInsertCharacter"
+        }
+      ]
+    }
+  }
+}

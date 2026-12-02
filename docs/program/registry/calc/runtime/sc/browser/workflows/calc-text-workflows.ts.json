@@ -1,0 +1,32 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/browser/workflows/calc-text-workflows.ts",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "special-character-insertion",
+    "capabilityIds": [
+      "CAP-c163b900-ac4c-4933-94d3-18a49cb420ca"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/browser/workflows/calc-text-workflows.ts",
+        "apps/office/src/sc/browser/presentation/calc-character-map.test.tsx"
+      ],
+      "justification": "Hosts Calc typed link and special-character request owners and closes them with the active worksheet frame.",
+      "knownViolations": [],
+      "localSymbols": [
+        "CalcTextWorkflows"
+      ],
+      "sourceResponsibility": "browser-owned",
+      "upstreamFile": null,
+      "upstreamSymbols": []
+    }
+  }
+}

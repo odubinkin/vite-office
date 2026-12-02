@@ -87,7 +87,7 @@ const subsets = Array.from(
 
 if (names.length < 30_000 || subsets.length < 300)
   throw new Error("The pinned ICU names or LibreOffice subset resource is incomplete.");
-const output = "apps/office/src/sw/browser/presentation/writer-search-character-map.data.txt";
+const output = "apps/office/src/svx/browser/dialog/character-map.data.txt";
 const groups = Object.entries({ names, ranges, subsets }).map(
   /** Writes one entry per line without expanding the individual native rows. @param entry - Data table and rows. @returns JSON member. */
   ([key, rows]) =>

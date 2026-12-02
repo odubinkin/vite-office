@@ -13,6 +13,7 @@ export function useCalcDialog<Snapshot>(dialog: {
 /** Subscribes to the Calc edit dialogs for the workbench inert state. @param workflows - Active sheet workflow owner. @returns Current secondary modal, if any. */
 export function useCalcSecondaryDialogs(workflows: CalcSheetWorkflows) {
   const character = useCalcDialog(workflows.cellFormat.characterDialog.dialogs);
-  const hyperlink = useCalcDialog(workflows.hyperlinks.dialogs);
-  return character ?? hyperlink;
+  const hyperlink = useCalcDialog(workflows.textCommands.hyperlinks.dialogs);
+  const characterMap = useCalcDialog(workflows.textCommands.characterMap.dialogs);
+  return character ?? hyperlink ?? characterMap;
 }

@@ -4,7 +4,7 @@ title: "Connect native Calc character insertion commands and picker"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 5
+revision: 6
 origin:
   system: "manual"
 depends_on: []
@@ -41,7 +41,7 @@ events:
     to: "DOING"
     note: "Start: Connect native character insertion and share the browser map picker."
 doc_version: 3
-doc_updated_at: "2026-12-02T16:26:20.208Z"
+doc_updated_at: "2026-12-02T16:37:38.573Z"
 doc_updated_by: "CODER"
 description: "Expose Calc Insert Symbol, the standard toolbar character history popup, and all eight native formatting-mark commands. Share the existing browser character-map implementation with the Writer bracket picker, keeping its existing fixed-font behavior. Route symbols and font attributes through native Calc worksheet and edit selections and verify the affected browser surfaces and rich-text storage."
 sections:
@@ -63,7 +63,16 @@ sections:
   Rollback Plan: |-
     - Revert task-related commit(s).
     - Re-run required checks to confirm rollback safety.
-  Findings: ""
+  Findings: |-
+    - Command: From apps/office, `../../node_modules/.bin/vitest run --config ../../output/calc-next/XDPBX1-vitest.config.ts src/sc/browser/presentation/calc-character-map.test.tsx src/sc/browser/presentation/calc-hyperlink.test.tsx src/sc/browser/presentation/calc-edit-font.test.tsx src/sc/source/core/data/script-type.test.ts --maxWorkers=2`.
+      Result: pass. Evidence: 19 scenarios in 4 Calc files. Scope: worksheet character insertion, editor selection and formatting marks, history popup and its context actions, native script classification and ODS font run round-trip.
+    - Command: From apps/office, `../../node_modules/.bin/vitest run --config vitest.writer.config.ts src/sw/browser/presentation/WriterSearchTwoLinesPage.test.tsx --maxWorkers=2` and `../../node_modules/.bin/vitest run --config vitest.shared.config.ts src/vcl/browser/font-character-map.test.ts src/vcl/source/font/fontcharmap.test.ts --maxWorkers=2`.
+      Result: pass. Evidence: 4 Writer and 7 shared scenarios. Scope: fixed-font Writer enclosure picker, glyph names, history and shared font maps.
+    - Command: `npm run typecheck --workspace @vite-office/office`, `node_modules/.bin/eslint $(cat output/calc-next/D2SWMT-paths.txt) --max-warnings 0`, `node output/calc-next/D2SWMT-jsdoc.mjs`, `node scripts/check-module-boundaries.mjs`, `node scripts/check-file-size.mjs`, `node_modules/.bin/tsx output/calc-next/D2SWMT-provenance.ts`, `node_modules/.bin/tsx output/calc-next/D2SWMT-semantics.ts`, `git diff --check`.
+      Result: pass. Evidence: 15 authored runtime, test and tooling files passed scoped checks, 13 changed modules passed provenance and semantic validation, and the moved generated character inventory is byte-identical.
+    - Command: Chromium against `npm run dev --workspace @vite-office/office -- --host 127.0.0.1 --port 4178 --strictPort`.
+      Result: pass. Evidence: replaced selected “word” with favorite “Ω” and committed “a Ω z”, then opened More Characters and inserted U+00A9 into the next cell.
+    - Scope: The original Calc character-map dialog, direct symbol requests and eight formatting marks are represented. The separate Unicode notation toggle, Insert Field menu and drawing text shell require their own source routes.
 id_source: "generated"
 ---
 ## Summary
@@ -98,3 +107,13 @@ Share the current native character picker and data across Calc and Writer. Prese
 - Re-run required checks to confirm rollback safety.
 
 ## Findings
+
+- Command: From apps/office, `../../node_modules/.bin/vitest run --config ../../output/calc-next/XDPBX1-vitest.config.ts src/sc/browser/presentation/calc-character-map.test.tsx src/sc/browser/presentation/calc-hyperlink.test.tsx src/sc/browser/presentation/calc-edit-font.test.tsx src/sc/source/core/data/script-type.test.ts --maxWorkers=2`.
+  Result: pass. Evidence: 19 scenarios in 4 Calc files. Scope: worksheet character insertion, editor selection and formatting marks, history popup and its context actions, native script classification and ODS font run round-trip.
+- Command: From apps/office, `../../node_modules/.bin/vitest run --config vitest.writer.config.ts src/sw/browser/presentation/WriterSearchTwoLinesPage.test.tsx --maxWorkers=2` and `../../node_modules/.bin/vitest run --config vitest.shared.config.ts src/vcl/browser/font-character-map.test.ts src/vcl/source/font/fontcharmap.test.ts --maxWorkers=2`.
+  Result: pass. Evidence: 4 Writer and 7 shared scenarios. Scope: fixed-font Writer enclosure picker, glyph names, history and shared font maps.
+- Command: `npm run typecheck --workspace @vite-office/office`, `node_modules/.bin/eslint $(cat output/calc-next/D2SWMT-paths.txt) --max-warnings 0`, `node output/calc-next/D2SWMT-jsdoc.mjs`, `node scripts/check-module-boundaries.mjs`, `node scripts/check-file-size.mjs`, `node_modules/.bin/tsx output/calc-next/D2SWMT-provenance.ts`, `node_modules/.bin/tsx output/calc-next/D2SWMT-semantics.ts`, `git diff --check`.
+  Result: pass. Evidence: 15 authored runtime, test and tooling files passed scoped checks, 13 changed modules passed provenance and semantic validation, and the moved generated character inventory is byte-identical.
+- Command: Chromium against `npm run dev --workspace @vite-office/office -- --host 127.0.0.1 --port 4178 --strictPort`.
+  Result: pass. Evidence: replaced selected “word” with favorite “Ω” and committed “a Ω z”, then opened More Characters and inserted U+00A9 into the next cell.
+- Scope: The original Calc character-map dialog, direct symbol requests and eight formatting marks are represented. The separate Unicode notation toggle, Insert Field menu and drawing text shell require their own source routes.

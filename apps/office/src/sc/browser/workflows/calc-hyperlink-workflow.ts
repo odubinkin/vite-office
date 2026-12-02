@@ -31,7 +31,7 @@ type HyperlinkAction = (typeof commands)[number][2];
 
 /** Registers the pinned hyperlink commands on the Calc sheet dispatch surface. @returns Native slots. */
 export function createCalcHyperlinkSlots(): SfxSlotDefinition<{
-  readonly hyperlinks: CalcHyperlinkWorkflow;
+  readonly textCommands: { readonly hyperlinks: CalcHyperlinkWorkflow };
 }>[] {
   return commands.map(
     /** Binds one original slot. @param entry - UNO URL, native ID and callback. @returns Dispatch definition. */
@@ -43,9 +43,9 @@ export function createCalcHyperlinkSlots(): SfxSlotDefinition<{
         label: resource.label,
         shortcuts: resource.shortcuts.map(normalizeCommandShortcut),
         /** Reads the current edit or worksheet shell state. @param target - Active workflow. @returns Command availability. */
-        getState: (target) => ({ enabled: target.hyperlinks.CanExecute(action) }),
+        getState: (target) => ({ enabled: target.textCommands.hyperlinks.CanExecute(action) }),
         /** Runs the original hyperlink action. @param target - Active workflow. @returns Command completion. */
-        execute: (target) => target.hyperlinks.Execute(action),
+        execute: (target) => target.textCommands.hyperlinks.Execute(action),
       };
     },
   );

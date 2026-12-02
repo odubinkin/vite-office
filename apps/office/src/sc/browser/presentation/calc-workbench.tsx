@@ -17,7 +17,6 @@ import {
   useSyncExternalStore,
 } from "react";
 import type { KeyboardEvent, SyntheticEvent } from "react";
-import { officeCommandIcons } from "../../../framework/browser/presentation/office-command-icons";
 import { CalcViewController } from "../controller/calc-view-controller";
 import { ViewOption } from "../../inc/viewopti";
 import { inputTextRuns } from "../editor/cell-text-runs";
@@ -43,9 +42,8 @@ import { ScInputWindow, type CalcInputAction } from "./ScInputWindow";
 import { ScPosWnd } from "./ScPosWnd";
 import { ScTabControl } from "./ScTabControl";
 import type { SfxViewFrame } from "../../../sfx2/source/view/viewfrm";
-import { CommandToolbarItems } from "../../../framework/browser/presentation/CommandToolbar";
 import { OfficeWorkspaceHeader } from "../../../framework/browser/presentation/OfficeWorkspaceHeader";
-import { calcStandardBarItems } from "../../uiconfig/scalc/toolbar/standardbar";
+import { CalcStandardToolbar } from "./CalcStandardToolbar";
 import type { CalcFileWorkflows } from "../workflows/calc-file-workflows";
 import { getCalcAuditCell } from "../controller/calc-audit-mode";
 import { CalcCellContextMenu } from "./CalcCellContextMenu";
@@ -598,12 +596,8 @@ export function CalcWorkbench({
               />
             }
             toolbar={
-              <CommandToolbarItems
+              <CalcStandardToolbar
                 commandSource={source}
-                hideUnregistered
-                items={calcStandardBarItems}
-                icons={officeCommandIcons}
-                getCommandResource={getCalcCommandResource}
                 resolveArguments={resolveCalcCommandArguments}
               />
             }
@@ -728,7 +722,7 @@ export function CalcWorkbench({
                       ) => controller.HideHeaderEntries(width, first, last),
                   },
                 })}
-            onOpenHyperlink={sheetWorkflows.hyperlinks.OpenFromGrid}
+            onOpenHyperlink={sheetWorkflows.textCommands.hyperlinks.OpenFromGrid}
             auditCell={getCalcAuditCell(controller, frame)}
             idPrefix="calc"
             viewData={view}

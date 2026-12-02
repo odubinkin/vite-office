@@ -7,7 +7,8 @@
     "status": "local-only",
     "rationale": "Connects source worksheet and edit-shell hyperlink slots to native URL fields, the current dialog request and platform clipboard.",
     "responsibilities": [
-      "Connects source worksheet and edit-shell hyperlink slots to native URL fields, the current dialog request and platform clipboard."
+      "Connects source worksheet and edit-shell hyperlink slots to native URL fields, the current dialog request and platform clipboard.",
+      "Retains native hyperlink routing within the shared text-insertion dispatcher group."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -22,12 +23,24 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-hyperlink.test.tsx",
           "marker": "inserts from the edit popup, copies and opens from the caret"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-hyperlink-workflow.ts",
+          "marker": "textCommands.hyperlinks"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-character-map.test.tsx",
+          "marker": "inserts a toolbar favorite into the active rich selection"
         }
       ],
       "upstream": [
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/view/editsh.cxx",
           "marker": "SID_COPY_HYPERLINK_LOCATION"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/editsh.cxx",
+          "marker": "SID_INSERT_HYPERLINK"
         }
       ]
     }

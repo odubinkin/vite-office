@@ -1,0 +1,35 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/presentation/CalcStandardToolbar.tsx",
+    "status": "local-only",
+    "rationale": "Projects the standard toolbar order and the native Favorites, Recent and More Characters controls.",
+    "responsibilities": [
+      "Projects the standard toolbar order and the native Favorites, Recent and More Characters controls."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Browser controls use original Calc requests, EditEngine text and item states, browser font inventory, and platform preferences for native character history."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcStandardToolbar.tsx",
+          "marker": "CalcStandardToolbar"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-character-map.test.tsx",
+          "marker": "inserts a toolbar favorite into the active rich selection"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sfx2/source/control/charmapcontrol.cxx",
+          "marker": "CharActivateHdl"
+        }
+      ]
+    }
+  }
+}

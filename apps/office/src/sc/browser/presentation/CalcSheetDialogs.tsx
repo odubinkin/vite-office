@@ -1,4 +1,5 @@
 /** @fileoverview Browser hosts for sheet-workflow modal requests. */
+import { SpecialCharacterDialog } from "../../../svx/browser/dialog/SpecialCharacterDialog";
 import { ScHyperlinkDialog } from "./ScHyperlinkDialog";
 import { ScHighlightChgDlg } from "./miscdlgs/ScHighlightChgDlg";
 import { ScValidationDlg } from "./dbgui/ScValidationDlg";
@@ -105,7 +106,9 @@ export function CalcSheetDialogs({
   referenceInput,
   onReference,
 }: CalcSheetDialogsProps): React.JSX.Element {
-  const hyperlinkDialogs = sheetWorkflows.hyperlinks.dialogs;
+  const characterMapDialogs = sheetWorkflows.textCommands.characterMap.dialogs;
+  const characterMap = useCalcDialog(characterMapDialogs);
+  const hyperlinkDialogs = sheetWorkflows.textCommands.hyperlinks.dialogs;
   const hyperlink = useCalcDialog(hyperlinkDialogs);
   const characterDialogs = sheetWorkflows.cellFormat.characterDialog.dialogs;
   const character = useCalcDialog(characterDialogs);
@@ -470,6 +473,24 @@ export function CalcSheetDialogs({
           onSubmit={
             /** Completes the active Format Cells request. @param result - Staged native items. @returns Nothing. */
             (result) => sheetWorkflows.cellFormat.dialogs.Complete(cellFormat.id, result)
+          }
+        />
+      )}
+      {characterMap && (
+        <SpecialCharacterDialog
+          key={characterMap.id}
+          family={characterMap.request}
+          selectFont
+          label={
+            /** Resolves the currently represented Calc English resource. @param _key - Native label key. @param fallback - Source caption. @returns Visible label. */
+            (_key, fallback) => fallback
+          }
+          close={
+            /** Delivers the native selected pair or cancels the dialog request. @param choice - Selected character and font. @returns Nothing. */
+            (choice) => {
+              if (choice) characterMapDialogs.Complete(characterMap.id, choice);
+              else characterMapDialogs.Cancel(characterMap.id);
+            }
           }
         />
       )}
