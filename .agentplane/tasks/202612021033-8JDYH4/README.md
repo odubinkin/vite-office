@@ -1,10 +1,11 @@
 ---
 id: "202612021033-8JDYH4"
 title: "Connect Calc document properties to the native metadata owner"
-status: "DOING"
+result_summary: "verified-202612021033-8JDYH4"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on:
@@ -41,11 +42,16 @@ quality_review:
     - "output/calc-next/8JDYH4-inventory.log"
   findings:
     - "Mounted File menu behavior, cancellation, UNO prefix replacement, and typed ODS persistence match the represented source responsibilities. Task Findings records the remaining native desktop dependencies and selected test scope."
-commit: null
+commit:
+  hash: "d7d999aff71227cfdae6733993427a3d83f63d11"
+  message: "🧩 8JDYH4 code: connect Calc File Properties to document metadata"
 comments:
   -
     author: "CODER"
     body: "Start: wire the native Calc document properties dialog and metadata updates."
+  -
+    author: "CODER"
+    body: "Verified: connected Calc File Properties and native document metadata. Passed 68 targeted scenarios and scoped gates."
 events:
   -
     type: "status"
@@ -60,8 +66,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "30 targeted Calc and 38 shared scenarios passed, including the native SID_DOCINFO prefix regression and worker-exported ODS reopen. Office typecheck, formatting, lint, JSDoc, routing, dependency and file-size gates, scoped provenance, and Calc registry passed."
+  -
+    type: "status"
+    at: "2026-12-02T10:47:59.858Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: connected Calc File Properties and native document metadata. Passed 68 targeted scenarios and scoped gates."
 doc_version: 3
-doc_updated_at: "2026-12-02T10:46:49.956Z"
+doc_updated_at: "2026-12-02T10:47:59.859Z"
 doc_updated_by: "CODER"
 description: "Wire File Properties through SID_DOCINFO and the native document properties owner. Implement General, Description, Custom Properties, Font and Calc Statistics pages, native UpdatedProperties prefix updates, and targeted ODS and UI verification. Keep existing browser file lifecycle and online tab availability."
 sections:
