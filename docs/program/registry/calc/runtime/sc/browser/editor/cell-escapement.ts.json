@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "cell-edit-escapement",
     "capabilityIds": [
-      "CAP-4258e5a9-8bc1-427d-8117-4c43eaab805e"
+      "CAP-4258e5a9-8bc1-427d-8117-4c43eaab805e",
+      "CAP-5ca390f7-542e-4825-828f-c959f46767ea"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -17,9 +18,10 @@
       "divergenceClass": "B",
       "evidence": [
         "apps/office/src/sc/browser/editor/cell-escapement.ts",
-        "apps/office/src/sc/browser/presentation/calc-escapement.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-escapement.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-edit-emphasis.test.tsx"
       ],
-      "justification": "Projects native escapement runs and expanded cell fields into browser UTF-16 offsets and baseline styles.",
+      "justification": "Resolves the shared browser font-size and baseline projection for original native escapement items. Text section and field coordinate handling is owned by cell-text-runs.ts.",
       "knownViolations": [],
       "localSymbols": [
         "cellEscapement"

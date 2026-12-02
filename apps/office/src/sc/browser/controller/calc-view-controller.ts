@@ -18,27 +18,21 @@ import { ScRefType } from "../../source/ui/inc/viewdata";
 import type { CalcViewOption } from "../../sdi/tabvwsh";
 import { SID_NUMBER_TIME } from "../../sdi/formatsh.numformat";
 import { ViewOption } from "../../inc/viewopti";
-import type {
-  SvxShadowedItem,
-  SvxCharReliefItem,
-  SvxOverlineItem,
-} from "../../../editeng/source/items/textitem";
+import type { SvxShadowedItem, SvxCharReliefItem } from "../../../editeng/source/items/textitem";
 import type { SfxRequest } from "../../../sfx2/source/control/request";
 import { ScCellShell } from "../../source/ui/view/cellsh3";
 import { ScColBar, ScRowBar } from "../../source/ui/inc/colrowba";
 import { ScTabViewShell } from "../../source/ui/inc/tabvwsh";
 import type { SvxContourItem } from "../../../editeng/inc/contouritem";
-import { SvxCrossedOutItem } from "../../../editeng/inc/crossedoutitem";
 import type { SvxCellHorJustify, SvxCellVerJustify } from "../../../editeng/inc/svxenum";
-import { FontLineStyle } from "../../../tools/inc/fontenum";
 import { SvxFontItem } from "../../../editeng/inc/fontitem";
 import { SvxColorItem } from "../../../editeng/inc/colritem";
+import * as character from "./calc-character-format";
 import { getCalcSelectionScriptType } from "./calc-selection-script";
 import { SvxFontHeightItem } from "../../../editeng/inc/fhgtitem";
 import {
   ScFormatShell,
   type CalcAlignmentAxis,
-  type CalcCharacterFormat,
   type CalcColorKind,
 } from "../../source/ui/view/formatsh";
 import { OpCode } from "../../../formula/inc/opcode";
@@ -334,7 +328,7 @@ export class CalcViewController {
     if (start === this.inputSelection[0] && end === this.inputSelection[1]) return;
     this.inputSelection = [start, end];
     this.inputHandler.ReferenceSelectionChanged();
-    if (this.inputHandler.GetEditEngine()) this.Changed();
+    if (this.inputHandler.IsInputMode()) this.Changed();
   }
   /** Routes pointer entry through native input/reference owners before ordinary Commit. @param position - Cell. @param extend - Extend reference. @param append - Append argument. @returns Consumed. */
   PointReference(position: ScAddress, extend = false, append = false): boolean {
@@ -610,32 +604,11 @@ export class CalcViewController {
     this.Changed();
     return changed;
   }
-  /** Reads real selected character state. @param format - Native operation. @returns Uniform state or mixed. */
-  GetCharacterState(format: CalcCharacterFormat): boolean | undefined {
-    return new ScFormatShell(this.viewData, this.shell).GetCharacterState(format);
-  }
-  /** Queries the native Overline state. @returns Active or mixed. */
-  GetOverlineState(): boolean | undefined {
-    return new ScFormatShell(this.viewData, this.shell).GetOverlineState();
-  }
-  /** Commits pending text before the source overline attribute operation. @param item - Optional native argument. @returns Whether attributes changed. */
-  SetOverline(item?: SvxOverlineItem): boolean {
-    if (!this.Commit()) return false;
-    const changed = new ScFormatShell(this.viewData, this.shell).SetOverline(item);
-    this.Changed();
-    return changed;
-  }
-  /** Reads actual native strikeout state. @returns Active or mixed. */
-  GetStrikeoutState(): boolean | undefined {
-    return new ScFormatShell(this.viewData, this.shell).GetStrikeoutState();
-  }
-  /** Commits pending text before original strikeout attribute execution. @param item - Complete native item. @returns Whether changed. */
-  SetStrikeout(item?: SvxCrossedOutItem): boolean {
-    if (!this.Commit()) return false;
-    const changed = new ScFormatShell(this.viewData, this.shell).SetStrikeout(item);
-    this.Changed();
-    return changed;
-  }
+  GetCharacterState = character.GetCharacterState;
+  GetOverlineState = character.GetOverlineState;
+  SetOverline = character.SetOverline;
+  GetStrikeoutState = character.GetStrikeoutState;
+  SetStrikeout = character.SetStrikeout;
   /** Reads native contour state. @returns Enabled or mixed. */
   GetOutlineState(): boolean | undefined {
     return new ScFormatShell(this.viewData, this.shell).GetOutlineState();
@@ -669,29 +642,9 @@ export class CalcViewController {
     this.Changed();
     return changed;
   }
-  /** Publishes the native selected line style. @returns Style or mixed. */
-  GetUnderlineStyle(): FontLineStyle | undefined {
-    return new ScFormatShell(this.viewData, this.shell).GetUnderlineStyle();
-  }
-  /** Commits input before the source underline variant command. @param style - Requested line. @returns Changed. */
-  SetUnderlineStyle(
-    style: FontLineStyle.LINESTYLE_SINGLE | FontLineStyle.LINESTYLE_DOUBLE,
-  ): boolean {
-    if (!this.Commit()) return false;
-    const changed = new ScFormatShell(this.viewData, this.shell).SetUnderlineStyle(style);
-    this.Changed();
-    return changed;
-  }
-  /** Commits input before native whole-cell character formatting. @param format - Native operation. @param enabled - Optional explicit value. @returns Changed. */
-  SetCharacterFormat(format: CalcCharacterFormat, enabled?: boolean): boolean {
-    if (!this.Commit()) return false;
-    const changed = new ScFormatShell(this.viewData, this.shell).SetCharacterFormat(
-      format,
-      enabled,
-    );
-    this.Changed();
-    return changed;
-  }
+  GetUnderlineStyle = character.GetUnderlineStyle;
+  SetUnderlineStyle = character.SetUnderlineStyle;
+  SetCharacterFormat = character.SetCharacterFormat;
   /** Checks whether the browser can apply the native AutoSum operation to the copied selection. @returns The represented native action can execute. */
   CanAutoSum(): boolean {
     const marks = this.viewData.GetMarkData(),

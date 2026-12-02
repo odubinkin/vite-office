@@ -209,7 +209,7 @@ it("uses original fresh-item underline variants from the shared Format menu", /*
   expect(c.GetUnderlineStyle()).toBe(FontLineStyle.LINESTYLE_SINGLE);
   s.Close();
 });
-it("validates explicit host arguments and commits input before native character operations", /** Covers real accepted values, no-op history and rejected formula drafts. @returns Nothing. */ () => {
+it("validates host arguments and keeps the edit shell separate from worksheet formatting", /** Covers real accepted values, no-op history and rejected formula drafts. @returns Nothing. */ () => {
   const s = createCalcSession(),
     c = s.controller,
     d = s.frame.GetDispatcher();
@@ -239,8 +239,8 @@ it("validates explicit host arguments and commits input before native character 
   expect(c.SetCharacterFormat("underline")).toBe(true);
   c.StartInput(ScInputMode.SC_INPUT_TOP, "=UNPORTED(A1)");
   const count = c.shell.GetUndoManager().GetUndoActionCount();
-  expect(c.SetCharacterFormat("bold")).toBe(false);
-  expect(c.SetUnderlineStyle(FontLineStyle.LINESTYLE_DOUBLE)).toBe(false);
+  expect(c.SetCharacterFormat("bold")).toBe(true);
+  expect(c.SetUnderlineStyle(FontLineStyle.LINESTYLE_DOUBLE)).toBe(true);
   expect(c.shell.GetUndoManager().GetUndoActionCount()).toBe(count);
   c.Cancel();
   s.Close();

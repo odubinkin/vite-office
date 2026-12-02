@@ -5,8 +5,9 @@ import type { CalcViewController } from "./calc-view-controller";
 import { ScInputMode } from "../../inc/global";
 import { unicode } from "../../../i18nlangtag/source/isolang/isolang.tables";
 import type { SvxEscapement } from "../../../editeng/inc/svxenum";
-import { ExecuteAttr, GetAttrState } from "../../source/ui/view/editsh";
+import { ExecuteAttr, GetAttrState, type ScEditSelection } from "../../source/ui/view/editsh";
 import { BindReferenceInput } from "./calc-reference-input";
+import { AdjustBlockHeight } from "../../source/ui/view/viewfun2";
 import { CheckInputValidation } from "../../source/ui/app/inputhdl.validation";
 
 /** Completes one draft after the native validation decision. @param controller - Active view controller. @param pos - Original input cell. @param value - Edited text. @param accepted - Whether the value reaches Calc. @returns Whether editing finished. */
@@ -17,14 +18,30 @@ function EnterHandler2(
   accepted: boolean,
 ): boolean {
   if (accepted && controller.inputHandler.IsModified()) {
-    const rich = controller.inputHandler.GetEditEngine()?.CreateTextObject() ?? null;
+    const view = controller.GetViewShell();
+    const doc = controller.shell.GetDocument();
+    const data = controller.inputHandler.GetEditEngine()?.CreateInputData(doc);
     const input = unicode(value);
     try {
-      if (!controller.GetViewShell().EnterData(pos.Col(), pos.Row(), pos.Tab(), input, rich))
-        return false;
+      const entered = controller.shell.RunDocumentEditGroup(
+        /** Accepts the input before applying the source cursor-attribute operation and its separate undo. @returns Whether input reached the document. */ () => {
+          if (!view.EnterData(pos.Col(), pos.Row(), pos.Tab(), input, data?.rich)) return false;
+          if (data?.pattern) {
+            view.ApplySelectionPattern(data.pattern, true);
+            const marks = controller.viewData.GetMarkData();
+            const spans = marks.GetMarkedRowSpans();
+            if (spans.length)
+              for (const span of spans) AdjustBlockHeight(doc, marks, span.mnStart, span.mnEnd);
+            else AdjustBlockHeight(doc, marks, pos.Row(), pos.Row());
+          }
+          return true;
+        },
+      );
+      if (!entered) return false;
     } finally {
       input.dispose();
-      rich?.dispose();
+      data?.rich?.dispose();
+      data?.pattern?.Dispose();
     }
   }
   controller.Cancel();
@@ -185,6 +202,7 @@ export function SetEscapement(this: CalcViewController, mode: SvxEscapement): bo
     !ExecuteAttr(
       this.inputHandler,
       this.shell.GetDocument(),
+      this.Position(),
       this.inputText,
       this.inputSelection,
       mode,
@@ -193,4 +211,16 @@ export function SetEscapement(this: CalcViewController, mode: SvxEscapement): bo
     return false;
   this["Changed"]();
   return true;
+}
+
+/** Reads the actual active cell EditView contract for formatting. @param this - Controller. @returns The live edit selection or null in worksheet mode. */
+export function GetEditSelection(this: CalcViewController): ScEditSelection | null {
+  if (!this.inputHandler.IsInputMode()) return null;
+  return {
+    input: this.inputHandler,
+    doc: this.shell.GetDocument(),
+    position: this.Position(),
+    draft: this.inputText,
+    selection: this.inputSelection,
+  };
 }

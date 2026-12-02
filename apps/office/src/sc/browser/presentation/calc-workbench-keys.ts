@@ -113,3 +113,18 @@ export function useCalcCommandSource(
     [frame],
   );
 }
+
+const editAttributeShortcuts = new Set([
+  ".uno:Bold",
+  ".uno:Italic",
+  ".uno:Underline",
+  ".uno:Overline",
+  ".uno:Strikeout",
+  ".uno:SuperScript",
+  ".uno:SubScript",
+]);
+
+/** Identifies shortcuts that must read the current DOM edit selection before dispatch. @param command - Resolved native command. @returns Whether the current text edit owns its target. */
+export function isCalcEditAttributeShortcut(command: string): boolean {
+  return editAttributeShortcuts.has(command);
+}

@@ -1,5 +1,15 @@
 # Calc UI and ODS implementation critical path
 
+## Character emphasis during cell entry
+
+Bold, Italic, Underline, Single Underline, Double Underline, Overline and
+Strikeout use the native edit selection while entering a cell. The edit
+state starts from the cell pattern and reflects the attributes at the caret
+or in the selection. Text with mixed formatting keeps its character runs
+through input and worksheet painting. Uniform attributes that map to cell
+items are applied after the input action with their original separate Undo
+step.
+
 ## Superscript and subscript during cell entry
 
 Format > Text exposes the Calc edit-shell commands while a cell is being

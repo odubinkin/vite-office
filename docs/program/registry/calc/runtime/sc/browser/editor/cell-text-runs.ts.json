@@ -1,0 +1,32 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/browser/editor/cell-text-runs.ts",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "cell-edit-emphasis",
+    "capabilityIds": [
+      "CAP-5ca390f7-542e-4825-828f-c959f46767ea"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/browser/editor/cell-text-runs.ts",
+        "apps/office/src/sc/browser/presentation/calc-edit-emphasis.test.tsx"
+      ],
+      "justification": "Projects native EditTextObject sections, fields, script-specific emphasis and line values to browser text offsets.",
+      "knownViolations": [],
+      "localSymbols": [
+        "cellTextRuns"
+      ],
+      "sourceResponsibility": "browser-owned",
+      "upstreamFile": null,
+      "upstreamSymbols": []
+    }
+  }
+}

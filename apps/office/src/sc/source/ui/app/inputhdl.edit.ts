@@ -1,12 +1,14 @@
 /** @fileoverview Calc input-handler EditEngine binding for browser cell text and native character attributes. */
-import { EE_CHAR_ESCAPEMENT } from "../../../../editeng/inc/eeitem";
+import * as EE from "../../../../editeng/inc/eeitem";
 import { EPaM } from "../../../../editeng/inc/EPaM";
 import { ESelection } from "../../../../editeng/inc/ESelection";
 import type { EditTextObject } from "../../../../editeng/inc/editobj";
 import { SvxEscapementItem } from "../../../../editeng/inc/escapementitem";
 import { SvxEscapement } from "../../../../editeng/inc/svxenum";
 import { text, unicode } from "../../../../i18nlangtag/source/isolang/isolang.tables";
-import { SfxItemSet } from "../../../../svl/source/items/itemset";
+import { SfxItemSet, SfxItemState } from "../../../../svl/source/items/itemset";
+import type { ScAddress } from "../../../inc/address";
+import { ScPatternAttr } from "../../../inc/patattr";
 import type { ScDocument } from "../../../inc/document";
 import { ScFieldEditEngine } from "../../core/tool/editutil";
 
@@ -14,14 +16,18 @@ import { ScFieldEditEngine } from "../../core/tool/editutil";
 export class ScInputEditEngine {
   private readonly engine: ScFieldEditEngine;
   private prefix = 0;
+  private readonly defaults: SfxItemSet;
 
-  /** Loads the source edit object or the literal cell draft. @param doc - Workbook. @param value - Input line text. @param source - Existing cell rich text. @returns Native draft editor. */
-  constructor(doc: ScDocument, value: string, source: EditTextObject | null) {
+  /** Loads the source edit object or the literal cell draft. @param doc - Workbook. @param position - Cell providing edit defaults. @param value - Input line text. @param source - Existing cell rich text. @returns Native draft editor. */
+  constructor(doc: ScDocument, position: ScAddress, value: string, source: EditTextObject | null) {
     this.engine = new ScFieldEditEngine(doc, doc.GetEditEnginePool());
     this.engine.EnableUndo(false);
     this.engine.SetUpdateLayout(false);
+    this.defaults = this.CreateItemSet();
+    doc.GetPattern(position)?.FillEditItemSet(this.defaults);
+    this.engine.SetDefaults(this.defaults);
     if (source) {
-      this.engine.SetText(source);
+      this.engine.SetTextCurrentDefaults(source);
       const expanded = this.engine.GetText();
       try {
         this.prefix = Number(value === "'" + text(expanded));
@@ -31,7 +37,7 @@ export class ScInputEditEngine {
     } else {
       const input = unicode(value);
       try {
-        this.engine.SetText(input);
+        this.engine.SetTextCurrentDefaults(input);
       } finally {
         input.dispose();
       }
@@ -110,12 +116,27 @@ export class ScInputEditEngine {
     }
   }
 
-  /** Reads the effective or default selection position, as the native edit shell does for mixed attributes. @param start - First offset. @param end - Last offset. @returns Writing position. */
-  GetEscapement(start: number, end: number): SvxEscapement {
+  /** Creates an empty set in the actual edit pool. @returns Owned attributes. */
+  CreateItemSet(): SfxItemSet {
+    return new SfxItemSet(this.engine.GetEmptyItemSet());
+  }
+
+  /** Reads the original effective attributes of an edit selection. @param start - First offset. @param end - Last offset. @returns Owned native attributes. */
+  GetAttribs(start: number, end: number): SfxItemSet {
     const impl = this.engine.getImpl();
-    const items = impl.GetAttribs(impl.CreateNormalizedSel(this.Selection(start, end)));
+    return impl.GetAttribs(impl.CreateNormalizedSel(this.Selection(start, end)));
+  }
+
+  /** Applies the native edit items on the selection or insertion caret. @param start - First offset. @param end - Last offset. @param items - Borrowed native attributes. @returns Nothing. */
+  SetAttribs(start: number, end: number, items: SfxItemSet): void {
+    this.engine.QuickSetAttribs(items, this.Selection(start, end));
+  }
+
+  /** Reads the effective or default selection position. @param start - First offset. @param end - Last offset. @returns Writing position. */
+  GetEscapement(start: number, end: number): SvxEscapement {
+    const items = this.GetAttribs(start, end);
     try {
-      return (items.Get(EE_CHAR_ESCAPEMENT) as SvxEscapementItem).GetEscapement();
+      return (items.Get(EE.EE_CHAR_ESCAPEMENT) as SvxEscapementItem).GetEscapement();
     } finally {
       items.Dispose();
     }
@@ -123,12 +144,85 @@ export class ScInputEditEngine {
 
   /** Sets a native escapement item on the selection or the insertion caret. @param start - First offset. @param end - Last offset. @param position - Writing position. @returns Nothing. */
   SetEscapement(start: number, end: number, position: SvxEscapement): void {
-    const items = new SfxItemSet(this.engine.GetEmptyItemSet());
+    const items = this.CreateItemSet();
     try {
-      items.Put(new SvxEscapementItem(position, EE_CHAR_ESCAPEMENT), true);
-      this.engine.QuickSetAttribs(items, this.Selection(start, end));
+      items.Put(new SvxEscapementItem(position, EE.EE_CHAR_ESCAPEMENT), true);
+      this.SetAttribs(start, end, items);
     } finally {
       items.Dispose();
+    }
+  }
+
+  /** Collects native input status and the common character attributes eligible for cell promotion. @param doc - Cell attribute owner. @returns Owned status values. */
+  CreateInputData(doc: ScDocument): { rich: EditTextObject | null; pattern: ScPatternAttr | null } {
+    const impl = this.engine.getImpl();
+    const editDoc = impl.GetEditDoc();
+    const all = impl.GetAttribs(impl.CreateNormalizedSel(ESelection.All()));
+    const common = this.CreateItemSet();
+    let uniform = true;
+    const first = editDoc.GetObject(0);
+    try {
+      if (first && editDoc.Count() > 1) {
+        const firstItems = impl.GetAttribs(
+          impl.CreateNormalizedSel(new ESelection(0, 0, 0, first.Len())),
+        );
+        try {
+          for (let para = 1; para < editDoc.Count(); para++) {
+            const items = impl.GetAttribs(
+              impl.CreateNormalizedSel(
+                new ESelection(para, 0, para, editDoc.GetObject(para)?.Len() ?? 0),
+              ),
+            );
+            try {
+              if (!items.Equals(firstItems, false)) {
+                uniform = false;
+                break;
+              }
+            } finally {
+              items.Dispose();
+            }
+          }
+        } finally {
+          firstItems.Dispose();
+        }
+      }
+      let needsObject = editDoc.Count() > 1;
+      for (let which = EE.EE_CHAR_START; which <= EE.EE_CHAR_END; which++) {
+        if (all.GetItemState(which, false) === SfxItemState.INVALID) {
+          needsObject = true;
+          continue;
+        }
+        const item = all.GetItemIfSet(which, false);
+        if (!item || item.equals(this.defaults.Get(which))) continue;
+        if (
+          which === EE.EE_CHAR_ESCAPEMENT ||
+          which === EE.EE_CHAR_PAIRKERNING ||
+          which === EE.EE_CHAR_KERNING ||
+          which === EE.EE_CHAR_XMLATTRIBS
+        )
+          needsObject = true;
+        else if (uniform) common.Put(item);
+      }
+      if (
+        [EE.EE_FEATURE_FIELD, EE.EE_FEATURE_NOTCONV].some(
+          /** Detects an embedded source feature. @param which - Edit feature. @returns Whether it requires an object. */
+          (which) => {
+            const state = all.GetItemState(which, false);
+            return state === SfxItemState.INVALID || state === SfxItemState.SET;
+          },
+        )
+      )
+        needsObject = true;
+      const rich = needsObject ? this.CreateTextObject() : null;
+      if (rich)
+        for (let para = 0; para < rich.GetParagraphCount(); para++)
+          rich.GetParaAttribs(para).ClearItem();
+      const pattern = common.Count() ? new ScPatternAttr(doc.getCellAttributeHelper()) : null;
+      pattern?.GetFromEditItemSet(common);
+      return { rich, pattern };
+    } finally {
+      all.Dispose();
+      common.Dispose();
     }
   }
 
@@ -160,5 +254,6 @@ export class ScInputEditEngine {
   /** Releases the native edit-engine nodes before the document item pool. @returns Nothing. */
   Dispose(): void {
     this.engine.Dispose();
+    this.defaults.Dispose();
   }
 }

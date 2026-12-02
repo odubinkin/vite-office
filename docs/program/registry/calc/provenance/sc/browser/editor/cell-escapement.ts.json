@@ -13,17 +13,21 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-escapement.test.tsx",
           "marker": "binds the original menu commands to the current edit selection"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-edit-emphasis.test.tsx",
+          "marker": "formats the live edit selection with inherited and direct emphasis"
         }
       ]
     },
     "status": "local-only",
-    "rationale": "Projects native escapement runs and expanded cell fields into browser UTF-16 offsets and baseline styles.",
+    "rationale": "Resolves the shared browser font-size and baseline projection for original native escapement items. Text section and field coordinate handling is owned by cell-text-runs.ts.",
     "responsibilities": [
-      "Projects native escapement runs and expanded cell fields into browser UTF-16 offsets and baseline styles."
+      "Resolves the shared browser font-size and baseline projection for original native escapement items. Text section and field coordinate handling is owned by cell-text-runs.ts."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
-      "rationale": "Projects native escapement runs and expanded cell fields into browser UTF-16 offsets and baseline styles."
+      "rationale": "Resolves the shared browser font-size and baseline projection for original native escapement items. Text section and field coordinate handling is owned by cell-text-runs.ts."
     }
   }
 }

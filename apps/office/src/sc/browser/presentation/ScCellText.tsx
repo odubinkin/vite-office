@@ -1,4 +1,4 @@
-/** @fileoverview Plain-cell font-family painting from the actual three-script items and native UTF16 run classification;device/rich/wrapped layout remains unported. */
+/** @fileoverview Worksheet text painting from cell patterns, native three-script items and EditEngine portions. */
 import { COL_BLACK } from "../../../tools/inc/color";
 import { SvxCharReliefItem } from "../../../editeng/source/items/textitem";
 
@@ -24,7 +24,8 @@ import { browserFontFamily } from "../../../vcl/browser/font-family";
 import { getFontFamilyGeneric } from "../../../xmloff/source/style/fonthdl";
 import type { SvxFontHeightItem } from "../../../editeng/inc/fhgtitem";
 import type { ScCellTextLayout } from "../../source/ui/view/output2";
-import type { ScCellEscapement } from "../editor/cell-escapement";
+import type { ScCellTextRun } from "../editor/cell-text-runs";
+import { browserColor } from "../../../vcl/browser/color";
 import { ScCellTextFit } from "./ScCellTextFit";
 const breakIterator = new BreakIteratorImpl();
 /** Paints original script font values without storing text or attributes in React state. @param props - Display text, borrowed pattern and active conditional style. @returns Script-specific text spans. */
@@ -33,13 +34,15 @@ export function ScCellText({
   pattern,
   conditional,
   layout,
-  escapement,
+  textRuns,
+  paintUnderline,
 }: {
   readonly text: string;
   readonly pattern: ScPatternAttr;
   readonly conditional?: SfxItemSet | undefined;
   readonly layout?: ScCellTextLayout;
-  readonly escapement?: readonly ScCellEscapement[] | undefined;
+  readonly textRuns?: readonly ScCellTextRun[] | undefined;
+  readonly paintUnderline?: boolean | undefined;
 }): React.JSX.Element {
   const strikeout = pattern.GetItem(106, conditional) as SvxCrossedOutItem,
     overline = pattern.GetItem(105, conditional) as SvxOverlineItem,
@@ -52,26 +55,33 @@ export function ScCellText({
     markStyle = [undefined, "filled dot", "open circle", "filled circle", "filled sesame"][
       mark & FontEmphasisMark.Style
     ],
-    lineStyle = overline.GetLineStyle(),
     string = unicode(text),
     runs: React.JSX.Element[] = [];
   try {
     const units = string.getStr().subarray(0, string.getLength());
-    let escapeIndex = 0;
+    let runIndex = 0;
     for (let pos = 0; pos < units.length;) {
       const script = breakIterator.getScriptType(units, pos);
-      let nextEscape = escapement?.[escapeIndex];
-      while (nextEscape && nextEscape.end <= pos) nextEscape = escapement?.[++escapeIndex];
-      const escape = nextEscape && nextEscape.start <= pos ? nextEscape : undefined;
+      let nextRun = textRuns?.[runIndex];
+      while (nextRun && nextRun.end <= pos) nextRun = textRuns?.[++runIndex];
+      const rich = nextRun && nextRun.start <= pos ? nextRun : undefined;
+      const escape = rich?.escapement;
       const scriptEnd = breakIterator.endOfScript(units, pos, script);
-      const end = Math.min(scriptEnd, escape?.end ?? nextEscape?.start ?? scriptEnd);
+      const end = Math.min(scriptEnd, rich?.end ?? nextRun?.start ?? scriptEnd);
       const effective =
         script === ScriptType.WEAK ? getScriptType(getConfiguredSystemUILanguage()) : script;
       const which =
         effective === ScriptType.ASIAN ? 111 : effective === ScriptType.COMPLEX ? 116 : 100;
       const font = pattern.GetItem(which, conditional) as SvxFontItem;
-      const weight = (pattern.GetItem(which + 2, conditional) as SvxWeightItem).GetWeight();
-      const posture = (pattern.GetItem(which + 3, conditional) as SvxPostureItem).GetPosture();
+      const weight =
+        rich?.weight?.[effective] ??
+        (pattern.GetItem(which + 2, conditional) as SvxWeightItem).GetWeight();
+      const posture =
+        rich?.italic?.[effective] ??
+        (pattern.GetItem(which + 3, conditional) as SvxPostureItem).GetPosture();
+      const strikeStyle = rich?.strikeout ?? strikeout.GetStrikeout();
+      const lineStyle = rich?.overline?.line ?? overline.GetLineStyle();
+      const underlineStyle = rich?.underline?.line ?? underline.GetLineStyle();
       const fontHeight = pattern.GetItem(
         effective === ScriptType.ASIAN ? 112 : effective === ScriptType.COMPLEX ? 117 : 101,
         conditional,
@@ -87,9 +97,10 @@ export function ScCellText({
           <span
             key={start}
             style={{
-              textDecorationLine: decorated && strikeout.GetBoolValue() ? "line-through" : "none",
+              textDecorationLine:
+                decorated && strikeStyle !== FontStrikeout.STRIKEOUT_NONE ? "line-through" : "none",
               textDecorationStyle:
-                strikeout.GetStrikeout() === FontStrikeout.STRIKEOUT_DOUBLE ? "double" : "solid",
+                strikeStyle === FontStrikeout.STRIKEOUT_DOUBLE ? "double" : "solid",
             }}
           >
             <span
@@ -99,12 +110,13 @@ export function ScCellText({
                 textDecorationStyle:
                   lineStyle === FontLineStyle.LINESTYLE_DOUBLE ? "double" : "solid",
                 textDecorationColor:
-                  (pattern.GetItem(124, conditional) as SvxCharReliefItem).GetValue() !== 0 &&
+                  rich?.overline?.color ??
+                  ((pattern.GetItem(124, conditional) as SvxCharReliefItem).GetValue() !== 0 &&
                   lineColor.equals(COL_BLACK)
                     ? "white"
                     : lineColor.GetAlpha() === 255
                       ? `rgb(${lineColor.GetRed()}, ${lineColor.GetGreen()}, ${lineColor.GetBlue()})`
-                      : "currentColor",
+                      : "currentColor"),
                 fontWeight: [400, 100, 200, 300, 350, 400, 500, 600, 700, 800, 900][weight],
                 fontStyle: ["normal", "oblique", "italic"][posture],
                 textEmphasisStyle: markStyle,
@@ -127,19 +139,23 @@ export function ScCellText({
                   : fontSize,
               }}
             >
-              {wordMode && decorated && underline.GetBoolValue() ? (
+              {(wordMode || paintUnderline) &&
+              decorated &&
+              underlineStyle !== FontLineStyle.LINESTYLE_NONE ? (
                 <span
                   style={{
                     textDecorationLine: "underline",
                     textDecorationStyle:
-                      underline.GetLineStyle() === FontLineStyle.LINESTYLE_DOUBLE
+                      underlineStyle === FontLineStyle.LINESTYLE_DOUBLE
                         ? "double"
-                        : "solid",
+                        : underlineStyle === FontLineStyle.LINESTYLE_DOTTED
+                          ? "dotted"
+                          : "solid",
                     textDecorationColor:
-                      underline.GetColor().GetAlpha() === 255
-                        ? "#" +
-                          (underline.GetColor().toUInt32() & 0xffffff).toString(16).padStart(6, "0")
-                        : "currentColor",
+                      rich?.underline?.color ??
+                      (underline.GetColor().GetAlpha() === 255
+                        ? browserColor(underline.GetColor())
+                        : "currentColor"),
                   }}
                 >
                   {segment}

@@ -20,7 +20,7 @@ import type { KeyboardEvent, SyntheticEvent } from "react";
 import { officeCommandIcons } from "../../../framework/browser/presentation/office-command-icons";
 import { CalcViewController } from "../controller/calc-view-controller";
 import { ViewOption } from "../../inc/viewopti";
-import { inputEscapement } from "../editor/cell-escapement";
+import { inputTextRuns } from "../editor/cell-text-runs";
 import { readSelection, setCellInputSelection } from "./cell-input-selection";
 import { cellPresentation } from "../editor/cell-input";
 import {
@@ -47,6 +47,7 @@ import { CalcCellContextMenu } from "./CalcCellContextMenu";
 import { ScInputValidationAlert } from "./ScInputValidationAlert";
 import { CalcSheetDialogs } from "./CalcSheetDialogs";
 import {
+  isCalcEditAttributeShortcut,
   getCalcWorkspaceEventHandlers,
   resolveCalcCommandArguments,
   useCalcCommandSource,
@@ -170,10 +171,10 @@ export function CalcWorkbench({
     activeTab = view.GetTabNumber(),
     inputMode = controller.mode;
   const [selectionStart, selectionEnd] = controller.inputSelection;
-  const editEscapement =
+  const editRuns =
     inputMode === ScInputMode.SC_INPUT_TOP
       ? undefined
-      : inputEscapement(controller.inputHandler.GetEditEngine(), doc);
+      : inputTextRuns(controller.inputHandler.GetEditEngine(), doc);
   const sheetRtl = doc.IsLayoutRTL(activeTab);
   const cursorRowHeight = (doc.FetchTable(activeTab) as ScTable).GetRowHeight(cursorRow);
   const source = useCalcCommandSource(frame);
@@ -369,7 +370,7 @@ export function CalcWorkbench({
   function inputKey(event: KeyboardEvent<HTMLElement>): void {
     if (event.nativeEvent.isComposing) return;
     const shortcut = gridCommand(event);
-    if (shortcut === ".uno:SuperScript" || shortcut === ".uno:SubScript") {
+    if (shortcut && isCalcEditAttributeShortcut(shortcut)) {
       event.preventDefault();
       const selection = readSelection(event.currentTarget);
       if (selection) controller.SetInputSelection(...selection);
@@ -732,7 +733,7 @@ export function CalcWorkbench({
             inputMode={controller.mode}
             inputText={controller.inputText}
             inputSelection={controller.inputSelection}
-            inputEscapement={editEscapement}
+            inputRuns={editRuns}
             preview={
               inputMode !== ScInputMode.SC_INPUT_TOP
                 ? controller.inputHandler.GetFormulaPreview()

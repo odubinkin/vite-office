@@ -110,7 +110,7 @@ it("uses the native mixed-state factory and marked attribute history without cha
     ).toThrow("complete SvxOverlineItem");
     c.StartInput(ScInputMode.SC_INPUT_TOP, "=UNPORTED(A1)");
     const count = c.shell.GetUndoManager().GetUndoActionCount();
-    expect(c.SetOverline()).toBe(false);
+    expect(c.SetOverline()).toBe(true);
     expect(c.shell.GetUndoManager().GetUndoActionCount()).toBe(count);
   } finally {
     s.Close();

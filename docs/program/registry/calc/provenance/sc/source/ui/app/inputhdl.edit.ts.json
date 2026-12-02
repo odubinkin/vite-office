@@ -13,6 +13,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-escapement.test.tsx",
           "marker": "binds the original menu commands to the current edit selection"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-edit-emphasis.test.tsx",
+          "marker": "formats the live edit selection with inherited and direct emphasis"
         }
       ],
       "upstream": [
@@ -36,7 +40,7 @@
       "ScInputEditEngine"
     ],
     "preservedResponsibilities": [
-      "Keeps the real Calc EditEngine draft and its rich payload across edits, mapping browser UTF-16 text to the engine's features."
+      "Keeps the actual EditEngine draft, tracks effective cell edit defaults and creates the original rich object and common cursor-pattern input payloads."
     ],
     "omittedResponsibilities": [
       "Operations and device services outside native cell escapement are handled by their own slices."

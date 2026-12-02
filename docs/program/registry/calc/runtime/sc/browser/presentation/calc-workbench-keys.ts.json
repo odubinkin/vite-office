@@ -15,7 +15,8 @@
       "CAP-1c212fe2-f977-43f3-ac14-864c66aa73d6",
       "CAP-2882252d-7894-4397-a428-077a680107c8",
       "CAP-79d5b0e7-589c-4d2e-95de-1a290e3db312",
-      "CAP-4258e5a9-8bc1-427d-8117-4c43eaab805e"
+      "CAP-4258e5a9-8bc1-427d-8117-4c43eaab805e",
+      "CAP-5ca390f7-542e-4825-828f-c959f46767ea"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -30,7 +31,8 @@
         "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-selection-mode.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-cursor-commands.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-escapement.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-escapement.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-edit-emphasis.test.tsx"
       ],
       "justification": "Projects native workspace accelerators through shared browser Sfx dispatch after editor, grid and modal key admission.",
       "knownViolations": [],

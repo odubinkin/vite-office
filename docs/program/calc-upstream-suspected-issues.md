@@ -9176,3 +9176,14 @@ can therefore store an ordinary numeric cell while the same operation on
 `123` keeps the rich cell. This follows the pinned dispatch and admission
 order. The source does not establish whether the difference is intentional.
 The Calc cell input retains that distinction.
+
+## CALC-954: One cell edit can add separate input and formatting Undo steps
+
+[ScInputHandler::EnterHandler2](../../vendor/libreoffice-reference/sc/source/ui/app/inputhdl.cxx#L3628)
+dispatches the input status before applying a cursor-only pattern for
+uniform character attributes. The comment at that call asks whether the
+format action should be combined with input. The input action has already
+finished by then, so one Undo can restore the cell format while leaving
+the newly entered value in place. The next Undo restores the prior value.
+Calc keeps that ordering. Mixed character formatting remains part of the
+input object.

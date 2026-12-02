@@ -80,7 +80,7 @@ it("uses the actual Writer menu and original typed strikeout enum without distur
     s.Close();
   }
 });
-it("uses native mixed factories,grouped and disjoint marks and pending-input admission with real attribute history", /** No selected gaps or other sheets are flattened into a browser model. @returns Nothing. */ () => {
+it("uses native mixed factories, grouped and disjoint marks and active input with real attribute history", /** No selected gaps or other sheets are flattened into a browser model. @returns Nothing. */ () => {
   const s = createCalcSession(),
     c = s.controller,
     d = s.frame.GetDispatcher(),
@@ -117,7 +117,7 @@ it("uses native mixed factories,grouped and disjoint marks and pending-input adm
     expect(style(doc, 0, 1)).toBe(S.STRIKEOUT_X);
     c.StartInput(ScInputMode.SC_INPUT_TOP, "=UNPORTED(A1)");
     const count = c.shell.GetUndoManager().GetUndoActionCount();
-    expect(c.SetStrikeout()).toBe(false);
+    expect(c.SetStrikeout()).toBe(true);
     expect(c.shell.GetUndoManager().GetUndoActionCount()).toBe(count);
   } finally {
     s.Close();

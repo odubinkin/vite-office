@@ -1,5 +1,5 @@
 /** @fileoverview Browser projection of native Calc input-line strings and grid display. */
-import { cellEscapement, type ScCellEscapement } from "./cell-escapement";
+import { cellTextRuns, type ScCellTextRun } from "./cell-text-runs";
 import type { ScProtectionAttr } from "../../inc/attrib";
 import { ATTR_PROTECTION } from "../../inc/scitems";
 import type { Color } from "../../../tools/inc/color";
@@ -82,7 +82,7 @@ export function cellPresentation(
   text: string;
   alignment: "left" | "right";
   color?: Color | null;
-  escapement?: readonly ScCellEscapement[];
+  textRuns?: readonly ScCellTextRun[];
 }> {
   const protection = sheetCellProtection(doc, pos, true);
   if (protection?.GetHideCell()) return { text: "", alignment: "left" };
@@ -106,10 +106,10 @@ export function cellPresentation(
   const output = ScCellFormat.GetOutputString(doc, pos, ref, showZeros, color);
   try {
     const edit = ref.getEditText();
-    const escapement = edit ? cellEscapement(edit, doc) : [];
+    const textRuns = edit ? cellTextRuns(edit, doc) : [];
     return {
       text: text(output),
-      ...(escapement.length ? { escapement } : {}),
+      ...(textRuns.length ? { textRuns } : {}),
       alignment: ref.hasString() ? "left" : "right",
       ...(color[0] ? { color: color[0] } : {}),
     };

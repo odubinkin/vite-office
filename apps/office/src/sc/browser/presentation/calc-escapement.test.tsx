@@ -66,7 +66,7 @@ it("binds the original menu commands to the current edit selection and stores th
     assert(edit);
     expect(cellPresentation(doc, pos)).toMatchObject({
       text: "H2O",
-      escapement: [{ start: 1, end: 2, size: DFLT_ESC_PROP, offset: -8 }],
+      textRuns: [{ start: 1, end: 2, escapement: { size: DFLT_ESC_PROP, offset: -8 } }],
     });
     const glyph = within(screen.getByRole("gridcell", { name: /^A1(?:\s|$)/u })).getByText("2");
     expect(glyph.style.verticalAlign).toMatch(/^-/u);
@@ -81,8 +81,8 @@ it("binds the original menu commands to the current edit selection and stores th
         expect(controller.Redo()).toBe(true);
       },
     );
-    expect(cellPresentation(doc, pos).escapement).toEqual([
-      { start: 1, end: 2, size: DFLT_ESC_PROP, offset: -8 },
+    expect(cellPresentation(doc, pos).textRuns).toEqual([
+      { start: 1, end: 2, escapement: { size: DFLT_ESC_PROP, offset: -8 } },
     ]);
   } finally {
     mounted.unmount();
@@ -187,7 +187,7 @@ it("keeps the native distinction between unsigned rich input, signed numbers, an
     expect(controller.Commit()).toBe(true);
     expect(cellPresentation(doc, new ScAddress())).toMatchObject({
       text: "1923",
-      escapement: [{ start: 2, end: 3, size: DFLT_ESC_PROP, offset: 33 }],
+      textRuns: [{ start: 2, end: 3, escapement: { size: DFLT_ESC_PROP, offset: 33 } }],
     });
   } finally {
     session.Close();

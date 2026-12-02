@@ -1,0 +1,148 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-5ca390f7-542e-4825-828f-c959f46767ea",
+    "capabilityId": "CAP-5ca390f7-542e-4825-828f-c959f46767ea",
+    "suite": "calc",
+    "subsystem": "cell-edit-emphasis",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc applies character emphasis to active cell edit selections and caret attributes",
+    "assertions": [
+      "The represented edit commands keep the draft active and modify only its EditEngine selection or insertion caret.",
+      "Weight and posture consult the native script item set and write all three scripts.",
+      "Uniform text attributes are promoted after the original input action with a separate cursor-format Undo step.",
+      "The worksheet and cell editor render stored direct weight, posture and line effects together with inherited cell values."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Browser textbox and worksheet text painting use native browser selection and CSS over actual edit-section and cell attributes."
+    },
+    "gaps": [
+      "Device-specific font rendering and edit-shell commands outside this character emphasis slice remain separate."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/editsh.cxx",
+          "marker": "ScEditShell::ExecuteAttr"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/editsh.cxx",
+          "marker": "ScEditShell::GetAttrState"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/inputhdl.cxx",
+          "marker": "pExecuteSh->ApplySelectionPattern( *pCellAttrs, true )"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/patattr.cxx",
+          "marker": "ScPatternAttr::FillToEditItemSet"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/subsequent_export_test.cxx",
+          "marker": "testRichTextExportODS"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/menubar/menubar.xml",
+          "marker": ".uno:UnderlineDouble"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-character-format.ts",
+          "marker": "SetCharacterFormat"
+        },
+        {
+          "path": "apps/office/src/sc/browser/editor/cell-text-runs.ts",
+          "marker": "cellTextRuns"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-cell-input.ts",
+          "marker": "EnterHandler2"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-view-controller.ts",
+          "marker": "SetCharacterFormat"
+        },
+        {
+          "path": "apps/office/src/sc/browser/editor/cell-escapement.ts",
+          "marker": "cellEscapement"
+        },
+        {
+          "path": "apps/office/src/sc/browser/editor/cell-input.ts",
+          "marker": "cellPresentation"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScCellInput.tsx",
+          "marker": "ScCellInput"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScCellText.tsx",
+          "marker": "ScCellText"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScGridWindow.tsx",
+          "marker": "ScGridWindow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbench-keys.ts",
+          "marker": "isCalcEditAttributeShortcut"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbench.tsx",
+          "marker": "CalcWorkbench"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/app/inputhdl.edit.ts",
+          "marker": "CreateInputData"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/app/inputhdl.ts",
+          "marker": "EnsureEditEngine"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/editsh.ts",
+          "marker": "ExecuteEditEmphasis"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-edit-emphasis.test.tsx",
+          "marker": "formats the live edit selection with inherited and direct emphasis"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-edit-emphasis.test.tsx",
+          "marker": "promotes uniform emphasis to the cell with the original separate input and format undo actions"
+        },
+        {
+          "path": "apps/office/src/sc/source/filter/xml/ods-rich-text-fields.test.ts",
+          "marker": "preserves native word mode, kerning, width, emphasis and script locales on cell spans"
+        }
+      ],
+      "docs": [
+        {
+          "path": "docs/program/calc-ui-readiness.md",
+          "marker": "Character emphasis during cell entry"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-state",
+    "atomicOperation": "calc-cell-edit-character-emphasis",
+    "scopeLimitations": [
+      "Bold, Italic, Underline and its visible variants, Overline and Strikeout during worksheet input."
+    ]
+  }
+}

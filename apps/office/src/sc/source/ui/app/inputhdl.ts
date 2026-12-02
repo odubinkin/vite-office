@@ -24,11 +24,11 @@ export class ScInputHandler {
   /** Loads the cell's existing rich attributes on the first input view activation. @param doc - Workbook. @param position - Editing cell. @param text - Browser input. @returns Nothing. */
   LoadEditText(doc: ScDocument, position: ScAddress, text: string): void {
     const source = doc.GetRefCellValue(position).getEditText();
-    if (source) this.editEngine = new ScInputEditEngine(doc, text, source);
+    if (source) this.editEngine = new ScInputEditEngine(doc, position, text, source);
   }
-  /** Borrows or lazily creates the actual edit engine for a character formatting command. @param doc - Workbook. @param text - Current draft. @returns Native rich edit binding. */
-  EnsureEditEngine(doc: ScDocument, text: string): ScInputEditEngine {
-    return (this.editEngine ??= new ScInputEditEngine(doc, text, null));
+  /** Borrows or lazily creates the actual edit engine for a character formatting command. @param doc - Workbook. @param position - Original cell. @param text - Current draft. @returns Native rich edit binding. */
+  EnsureEditEngine(doc: ScDocument, position: ScAddress, text: string): ScInputEditEngine {
+    return (this.editEngine ??= new ScInputEditEngine(doc, position, text, null));
   }
   /** Returns the active rich text edit binding. @returns Current edit engine, if needed. */
   GetEditEngine(): ScInputEditEngine | null {

@@ -6,8 +6,13 @@ import {
   type KeyboardEvent,
   type SyntheticEvent,
 } from "react";
-import type { ScCellEscapement } from "../editor/cell-escapement";
+import { BreakIteratorImpl } from "../../../i18npool/source/breakiterator/breakiteratorImpl";
+import { unicode } from "../../../i18nlangtag/source/isolang/isolang.tables";
+import { getConfiguredSystemUILanguage } from "../../../i18nlangtag/source/isolang/mslangid";
+import { getScriptType, ScriptType } from "../../../i18nlangtag/source/isolang/mslangid.script";
+import type { ScCellRunAttributes, ScCellTextRun } from "../editor/cell-text-runs";
 
+import { FontLineStyle, FontStrikeout } from "../../../tools/inc/fontenum";
 import { readSelection, setCellInputSelection } from "./cell-input-selection";
 
 /** Actual worksheet editor bindings. */
@@ -17,7 +22,8 @@ interface ScCellInputProps {
   readonly style: CSSProperties | undefined;
   readonly className: string;
   readonly selection: readonly [number, number] | undefined;
-  readonly escapement: readonly ScCellEscapement[] | undefined;
+  readonly runs: readonly ScCellTextRun[] | undefined;
+  readonly defaults: ScCellRunAttributes | undefined;
   readonly onInput: (value: string, selection: readonly [number, number]) => void;
   readonly onInputPointerDown?: (() => void) | undefined;
   readonly onInputCommand?: ((event: SyntheticEvent<HTMLElement>) => void) | undefined;
@@ -25,27 +31,82 @@ interface ScCellInputProps {
   readonly onInputKeyDown: (event: KeyboardEvent<HTMLElement>) => void;
 }
 
-/** Paints the owned editor text and sets native DOM selection after a model edit. @param editor - Editable surface. @param value - Actual draft. @param portions - Character escapement portions. @returns Nothing. */
+const scripts = new BreakIteratorImpl();
+
+/** Paints the owned editor text and sets native DOM selection after a model edit. @param editor - Editable surface. @param value - Actual draft. @param portions - Character portions. @param defaults - Inherited cell formatting. @returns Nothing. */
 function paintText(
   editor: HTMLElement,
   value: string,
-  portions: readonly ScCellEscapement[],
+  portions: readonly ScCellTextRun[],
+  defaults: ScCellRunAttributes,
 ): void {
   const doc = editor.ownerDocument;
   const content = doc.createDocumentFragment();
   const points = Number.parseFloat(editor.style.fontSize) || 10;
-  let position = 0;
-  for (const portion of portions) {
-    if (portion.start > position) content.append(value.slice(position, portion.start));
-    const span = doc.createElement("span");
-    span.textContent = value.slice(portion.start, portion.end);
-    span.style.fontSize = `${(points * portion.size) / 100}pt`;
-    span.style.verticalAlign = `${(points * portion.offset) / 100}pt`;
-    content.append(span);
-    position = portion.end;
+  const native = unicode(value);
+  try {
+    const units = native.getStr().subarray(0, native.getLength());
+    let index = 0;
+    for (let pos = 0; pos < units.length;) {
+      let next = portions[index];
+      while (next && next.end <= pos) next = portions[++index];
+      const portion = next && next.start <= pos ? next : undefined;
+      const rawScript = scripts.getScriptType(units, pos);
+      const script =
+        rawScript === ScriptType.WEAK ? getScriptType(getConfiguredSystemUILanguage()) : rawScript;
+      const scriptEnd = scripts.endOfScript(units, pos, rawScript);
+      const end = Math.min(scriptEnd, portion?.end ?? next?.start ?? scriptEnd);
+      content.append(paintRun(doc, value.slice(pos, end), points, script, defaults, portion));
+      pos = end;
+    }
+    editor.replaceChildren(content);
+  } finally {
+    native.dispose();
   }
-  if (position < value.length) content.append(value.slice(position));
-  editor.replaceChildren(content);
+}
+
+/** Applies direct run properties over the editor's current cell typography. @param doc - Browser document. @param value - Display segment. @param points - Inherited font height. @param script - Original script value. @param defaults - Fallback cell attributes. @param portion - Optional native run. @returns Rendered text. */
+function paintRun(
+  doc: Document,
+  value: string,
+  points: number,
+  script: number,
+  defaults: ScCellRunAttributes,
+  portion?: ScCellTextRun,
+): Node {
+  const span = doc.createElement("span");
+  span.textContent = value;
+  const position = portion?.escapement;
+  if (position) {
+    span.style.fontSize = `${(points * position.size) / 100}pt`;
+    span.style.verticalAlign = `${(points * position.offset) / 100}pt`;
+  }
+  const weight = portion?.weight?.[script] ?? defaults.weight?.[script];
+  if (weight !== undefined)
+    span.style.fontWeight = String([400, 100, 200, 300, 350, 400, 500, 600, 700, 800, 900][weight]);
+  const italic = portion?.italic?.[script] ?? defaults.italic?.[script];
+  if (italic !== undefined)
+    span.style.fontStyle = ["normal", "oblique", "italic"][italic] ?? "normal";
+  const underline = portion?.underline ?? defaults.underline;
+  const overline = portion?.overline ?? defaults.overline;
+  const strikeout = portion?.strikeout ?? defaults.strikeout;
+  const lines: string[] = [];
+  if (underline?.line) lines.push("underline");
+  if (overline?.line) lines.push("overline");
+  if (strikeout) lines.push("line-through");
+  if (lines.length) {
+    span.style.textDecorationLine = lines.join(" ");
+    const lineStyle = underline?.line || overline?.line;
+    span.style.textDecorationStyle =
+      lineStyle === FontLineStyle.LINESTYLE_DOUBLE || strikeout === FontStrikeout.STRIKEOUT_DOUBLE
+        ? "double"
+        : lineStyle === FontLineStyle.LINESTYLE_DOTTED
+          ? "dotted"
+          : "solid";
+    if (underline?.line) span.style.textDecorationColor = underline.color;
+    else if (overline?.line) span.style.textDecorationColor = overline.color;
+  }
+  return span;
 }
 
 /** Native DOM control for either the scalar cell draft or the formatted edit-engine view. @param props - Editor bindings. @returns Active cell textbox. */
@@ -55,7 +116,7 @@ export function ScCellInput(props: ScCellInputProps): React.JSX.Element {
   const rich = useRef<HTMLDivElement>(null);
   const composing = useRef(false);
   const lastPaint = useRef("");
-  const formatted = props.escapement !== undefined;
+  const formatted = props.runs !== undefined;
   useLayoutEffect(
     /** Gives the new edit surface focus when the edit view switches. @returns Nothing. */ () => {
       const editor = formatted ? rich.current : plain.current;
@@ -68,18 +129,23 @@ export function ScCellInput(props: ScCellInputProps): React.JSX.Element {
   useLayoutEffect(
     /** Projects the native EditEngine text and selection without replacing a live composition. @returns Nothing. */ () => {
       const editor = rich.current;
-      if (!editor || !props.escapement || composing.current) {
+      if (!editor || !props.runs || composing.current) {
         lastPaint.current = "";
         return;
       }
-      const state = JSON.stringify([props.value, props.escapement, props.style?.fontSize]);
+      const state = JSON.stringify([
+        props.value,
+        props.runs,
+        props.style?.fontSize,
+        props.defaults,
+      ]);
       if (lastPaint.current === state) return;
       lastPaint.current = state;
-      paintText(editor, props.value, props.escapement);
+      paintText(editor, props.value, props.runs, props.defaults ?? {});
       if (editor.ownerDocument.activeElement === editor && props.selection)
         setCellInputSelection(editor, props.selection);
     },
-    [props.escapement, props.selection, props.value, props.style?.fontSize],
+    [props.runs, props.selection, props.value, props.style?.fontSize, props.defaults],
   );
   useLayoutEffect(
     /** Tracks changes in the browser selection while the editable owns focus. @returns Listener cleanup. */ () => {
@@ -137,7 +203,7 @@ export function ScCellInput(props: ScCellInputProps): React.JSX.Element {
         onPaste={props.onInputCommand}
         onPointerDown={props.onInputPointerDown}
         onKeyDown={props.onInputKeyDown}
-        style={props.style}
+        style={{ ...props.style, textDecorationLine: "none" }}
         className={props.className + " whitespace-pre overflow-auto"}
       />
     );

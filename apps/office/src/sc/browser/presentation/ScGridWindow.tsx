@@ -60,7 +60,7 @@ import { ScGridOverlays } from "./ScGridOverlays";
 import type { ScWorksheetVisualAids } from "./ScGridVisualAids";
 import { ScDetectiveCircle } from "./ScDetectiveCircle";
 import { ScValidationOverlay } from "./ScValidationOverlay";
-import type { ScCellEscapement } from "../editor/cell-escapement";
+import { cellEditTextDefaults, type ScCellTextRun } from "../editor/cell-text-runs";
 import { ScCellText } from "./ScCellText";
 import { ScCellInput } from "./ScCellInput";
 import { getCellTextLayout, setSyntaxColor } from "../../source/ui/view/output2";
@@ -75,7 +75,7 @@ export interface CalcCellPresentation {
   readonly text: string;
   readonly alignment: "left" | "right";
   readonly color?: Color | null;
-  readonly escapement?: readonly ScCellEscapement[];
+  readonly textRuns?: readonly ScCellTextRun[];
 }
 /** Controller contracts corresponding to native grid painting and input routing. */
 export interface ScGridWindowProps {
@@ -100,7 +100,7 @@ export interface ScGridWindowProps {
   readonly inputMode: ScInputMode;
   readonly inputText: string;
   readonly inputSelection?: readonly [number, number];
-  readonly inputEscapement?: readonly ScCellEscapement[] | undefined;
+  readonly inputRuns?: readonly ScCellTextRun[] | undefined;
   readonly preview?: string | undefined;
   readonly getCell: (position: ScAddress) => CalcCellPresentation;
   readonly onSelect: (position: ScAddress, event: PointerEvent<HTMLDivElement>) => void;
@@ -228,6 +228,9 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
       ? idFor(startColumn, startRow, part(columnBand, rowBand), !!activeMerge)
       : undefined;
   let editorStyle: CSSProperties | undefined;
+  const editorPattern = editing
+    ? document.GetPattern(new ScAddress(startColumn, startRow, tab))
+    : undefined;
   if (editing && columnBand && rowBand) {
     const x = xAxis.Position(columnBand, startColumn) + 2;
     const y = yAxis.Position(rowBand, startRow) + 2;
@@ -240,9 +243,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
       ? yAxis.ClipSpan(rowBand, y, height)
       : cellInsets(rowBand, y, height);
     editorStyle = {
-      ...cellTypography(
-        document.GetPattern(new ScAddress(startColumn, startRow, tab)) as ScPatternAttr,
-      ).style,
+      ...(editorPattern ? cellTypography(editorPattern).style : {}),
       [inline]: headerWidth + x,
       top: headerHeight + y,
       clipPath: paneClip(top, right, bottom, left, sheetRtl),
@@ -711,8 +712,13 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                         ? browserColor(background)
                         : undefined;
                     const showCellGrid = showGrid && (gridOnTop || backgroundColor === undefined);
+                    const runUnderline = cell.textRuns?.some(
+                      /** Checks whether an explicit run can replace the cell underline. @param run - Source text portion. @returns Whether to paint underline per run. */
+                      (run) => run.underline !== undefined,
+                    );
                     const cellStyle: CSSProperties = {
                       ...fontStyle,
+                      ...(runUnderline ? { textDecorationLine: "none" } : {}),
                       color: browserColor(color),
                       whiteSpace: textLayout.lineBreak ? "pre-wrap" : "nowrap",
                       ...(merge
@@ -862,13 +868,16 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                                 textDecorationStyle:
                                   underline === FontLineStyle.LINESTYLE_DOUBLE ? "double" : "solid",
                                 textDecorationLine:
-                                  underline === FontLineStyle.LINESTYLE_NONE ? "none" : "underline",
+                                  runUnderline || underline === FontLineStyle.LINESTYLE_NONE
+                                    ? "none"
+                                    : "underline",
                               }}
                             >
                               <ScCellText
                                 layout={textLayout}
                                 text={cell.text}
-                                escapement={cell.escapement}
+                                textRuns={cell.textRuns}
+                                paintUnderline={runUnderline}
                                 pattern={pattern}
                                 conditional={conditional}
                               />
@@ -955,7 +964,8 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
           label={`Edit cell ${columnLabel(column)}${row + 1}`}
           value={props.inputText}
           selection={props.inputSelection}
-          escapement={props.inputEscapement}
+          runs={props.inputRuns}
+          defaults={editorPattern ? cellEditTextDefaults(editorPattern) : undefined}
           onInput={props.onInput}
           onInputPointerDown={props.onInputPointerDown}
           onInputCommand={props.onInputCommand}
