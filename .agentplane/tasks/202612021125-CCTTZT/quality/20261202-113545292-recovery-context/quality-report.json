@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "task_id": "202612021125-CCTTZT",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-02T11:35:45.292Z",
+  "verdict": "pass",
+  "summary": "Source cursor boundary commands and data/print endpoints meet the approved worksheet scope.",
+  "evaluated_sha": "09172a701c0f51e9157e27f94ebab3632b6f534b",
+  "blueprint_digest": "cc05193c45475637498fcb0ae90c6f154b7d1fd68d5cfe135c0712969bb84954",
+  "findings": [
+    "Three pinned source fixtures and mounted dispatcher checks cover hidden dimensions, notes, fixed origins, typed locks, and active selection edges."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612021125-CCTTZT/README.md",
+    "apps/office/src/sc/source/core/data/table1.cursor.test.ts",
+    "apps/office/src/sc/browser/presentation/calc-cursor-commands.test.tsx",
+    "38 focused scenarios; five final focus scenarios; zero Calc registry semantic violations"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Native window follow policies, print configuration, and drawing/sparkline bounds fall outside the represented slice."
+  ]
+}
