@@ -1,10 +1,11 @@
 ---
 id: "202612021059-DPDSN7"
 title: "Connect the Calc status bar to native worksheet and document state"
-status: "DOING"
+result_summary: "Connected Calc status fields, original selection metrics and status actions"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on:
@@ -40,11 +41,16 @@ quality_review:
     - "output/calc-next/DPDSN7-retest-inventory.log"
   findings:
     - "The mounted and native fixture tests cover status commands, visibility semantics, profile persistence, filtered layout and grouped sheet aggregation. Findings records remaining widget and formatting differences."
-commit: null
+commit:
+  hash: "0cfffd6c0a4d19293d07fe58d79f373014ba7c11"
+  message: "🧩 DPDSN7 code: connect Calc status commands and selection summary"
 comments:
   -
     author: "CODER"
     body: "Start: connect native Calc status bar fields and actions."
+  -
+    author: "CODER"
+    body: "Verified: connected the Calc frame status fields and ported the source selection summary acceptance. Passed 48 targeted scenarios."
 events:
   -
     type: "status"
@@ -59,8 +65,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "48 targeted Calc scenarios passed, including the native selection function acceptance port and mounted status workflows. Office typecheck, scoped lint, formatting and JSDoc, routing, dependencies, file size, provenance and Calc registry passed."
+  -
+    type: "status"
+    at: "2026-12-02T11:11:40.329Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: connected the Calc frame status fields and ported the source selection summary acceptance. Passed 48 targeted scenarios."
 doc_version: 3
-doc_updated_at: "2026-12-02T11:10:33.829Z"
+doc_updated_at: "2026-12-02T11:11:40.330Z"
 doc_updated_by: "CODER"
 description: "Project the native ModifiedStatus, StatusDocPos, RowColSelCount, StatusPageStyle, AutomaticCalculation and Size status entries. Use native Sfx state and actions, application status function defaults, marked range aggregation, and explicit visibility requests. Preserve browser save behavior."
 sections:
