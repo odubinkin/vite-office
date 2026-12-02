@@ -45,6 +45,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/qa/unit/subsequent_export_test.cxx",
           "marker": "testRichTextExportODS"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/uicalc/uicalc.cxx",
+          "marker": "testTdf124820"
         }
       ],
       "docs": [
@@ -121,6 +125,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-edit-emphasis.test.tsx",
           "marker": "promotes uniform emphasis to the cell with the original separate input and format undo actions"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-edit-emphasis.test.tsx",
+          "marker": "ports the original B2, B6 and B8 character runs from testRichTextExportODS"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-edit-emphasis.test.tsx",
+          "marker": "ports testTdf124820 worksheet strikeout across XLSX save and reopen"
         },
         {
           "path": "apps/office/src/sc/source/filter/xml/ods-rich-text-fields.test.ts",

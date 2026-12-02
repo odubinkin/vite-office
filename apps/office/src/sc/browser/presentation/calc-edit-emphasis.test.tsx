@@ -1,6 +1,25 @@
 /** @fileoverview Native Calc character emphasis across the worksheet and cell edit shell. */
+import { readFileSync } from "node:fs";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { assert, expect, it } from "vitest";
+import { ESelection } from "../../../editeng/inc/ESelection";
+import * as EE from "../../../editeng/inc/eeitem";
+import type { Section } from "../../../editeng/inc/section";
+import {
+  SvxWeightItem,
+  SvxPostureItem,
+  SvxOverlineItem,
+  SvxUnderlineItem,
+} from "../../../editeng/source/items/textitem";
+import { SvxCrossedOutItem } from "../../../editeng/inc/crossedoutitem";
+import { text, unicode } from "../../../i18nlangtag/source/isolang/isolang.tables";
+import { createDocument } from "../../../sfx2/source/doc/objsh";
+import { SfxItemSet } from "../../../svl/source/items/itemset";
+import type { ScDocument } from "../../inc/document";
+import { ATTR_FONT_CROSSEDOUT } from "../../inc/scitems";
+import { ScDocShell } from "../../source/ui/docshell/docsh";
+import { readOdsDocument, writeOdsDocument } from "../../source/filter/xml/xmlwrap";
+import { ExcelFilter } from "../../source/filter/oox/excelfilter";
 import { ScAddress } from "../../inc/address";
 import { CellType, ScInputMode } from "../../inc/global";
 import { FontItalic, FontLineStyle, FontStrikeout, FontWeight } from "../../../tools/inc/fontenum";
@@ -122,6 +141,139 @@ it("promotes uniform emphasis to the cell with the original separate input and f
       )?.italic?.[1],
     ).toBe(FontItalic.ITALIC_NORMAL);
   } finally {
+    session.Close();
+  }
+});
+
+it("ports the original B2, B6 and B8 character runs from testRichTextExportODS", /** Uses the upstream inputs and portions through the actual ODS package filter. @returns Completion. */ async () => {
+  const session = createCalcSession();
+  const source = session.controller.shell.GetDocument();
+  const engine = source.GetEditEngine();
+  const cases = [
+    {
+      row: 1,
+      text: "Bold and Italic",
+      spans: [
+        [0, 4, new SvxWeightItem(FontWeight.WEIGHT_BOLD, EE.EE_CHAR_WEIGHT)],
+        [9, 15, new SvxPostureItem(FontItalic.ITALIC_NORMAL, EE.EE_CHAR_ITALIC)],
+      ] as const,
+      boundaries: [
+        [0, 4],
+        [4, 9],
+        [9, 15],
+      ],
+    },
+    {
+      row: 5,
+      text: "Strike Me",
+      spans: [
+        [0, 6, new SvxCrossedOutItem(FontStrikeout.STRIKEOUT_SINGLE, EE.EE_CHAR_STRIKEOUT)],
+      ] as const,
+      boundaries: [
+        [0, 6],
+        [6, 9],
+      ],
+    },
+    {
+      row: 7,
+      text: "Over and Under",
+      spans: [
+        [0, 4, new SvxOverlineItem(FontLineStyle.LINESTYLE_DOUBLE, EE.EE_CHAR_OVERLINE)],
+        [9, 14, new SvxUnderlineItem(FontLineStyle.LINESTYLE_DOUBLE, EE.EE_CHAR_UNDERLINE)],
+      ] as const,
+      boundaries: [
+        [0, 4],
+        [4, 9],
+        [9, 14],
+      ],
+    },
+  ];
+  let reopened: ScDocument | undefined;
+  try {
+    for (const sample of cases) {
+      const content = unicode(sample.text);
+      const items = new SfxItemSet(engine.GetEmptyItemSet());
+      try {
+        engine.SetTextCurrentDefaults(content);
+        for (const [start, end, item] of sample.spans) {
+          items.Put(item);
+          engine.QuickSetAttribs(items, new ESelection(0, start, 0, end));
+          items.ClearItem();
+        }
+        source.SetEditText(new ScAddress(1, sample.row), engine.CreateTextObject());
+      } finally {
+        items.Dispose();
+        content.dispose();
+      }
+    }
+    reopened = await readOdsDocument(await writeOdsDocument(source));
+    for (const workbook of [source, reopened])
+      for (const sample of cases) {
+        const object = workbook.GetRefCellValue(new ScAddress(1, sample.row)).getEditText();
+        assert(object);
+        const content = object.GetText(0);
+        try {
+          expect(text(content)).toBe(sample.text);
+        } finally {
+          content.dispose();
+        }
+        const sections: Section[] = [];
+        object.GetAllSections(sections);
+        expect(
+          sections.map(
+            /** Reads actual source section bounds. @param section - Native text section. @returns Offsets. */ ({
+              mnStart,
+              mnEnd,
+            }) => [mnStart, mnEnd],
+          ),
+        ).toEqual(sample.boundaries);
+        for (const section of sections) {
+          const item = sample.spans.find(
+            /** Finds the expected item at this section. @param span - Source test span. @returns Bounds match. */ ([
+              start,
+              end,
+            ]) => start === section.mnStart && end === section.mnEnd,
+          )?.[2];
+          expect(section.maAttributes).toHaveLength(item ? 1 : 0);
+          if (item) expect(section.maAttributes[0]?.equals(item)).toBe(true);
+        }
+      }
+  } finally {
+    reopened?.Dispose();
+    session.Close();
+  }
+});
+
+it("ports testTdf124820 worksheet strikeout across XLSX save and reopen", /** Keeps the original fixture, cell address, slot and format assertion. @returns Completion. */ async () => {
+  const bytes = new Uint8Array(
+    readFileSync("../../vendor/libreoffice-reference/sc/qa/unit/uicalc/data/tdf124820.xlsx"),
+  );
+  const session = createCalcSession();
+  const { controller, frame } = session;
+  const title = "tdf124820.xlsx";
+  let reopened: ScDocument | undefined;
+  try {
+    await controller.shell.Open(
+      bytes,
+      createDocument({ id: crypto.randomUUID(), suiteId: "calc", title }),
+      {
+        kind: "input",
+        name: title,
+        filterId: ScDocShell.XLSX_FILTER_NAME,
+        mediaType: ScDocShell.XLSX_MEDIA_TYPE,
+        source: { kind: "external", reference: bytes },
+      },
+    );
+    controller.Select(1, 1);
+    expect(frame.GetDispatcher().Execute(".uno:Strikeout")).toMatchObject({ value: true });
+    reopened = await ExcelFilter.importDocument(await controller.shell.SerializeXlsx());
+    expect(
+      (
+        reopened.GetPattern(new ScAddress(1, 1))?.GetItem(ATTR_FONT_CROSSEDOUT) as SvxCrossedOutItem
+      ).GetStrikeout(),
+    ).toBe(FontStrikeout.STRIKEOUT_SINGLE);
+  } finally {
+    reopened?.Dispose();
     session.Close();
   }
 });
