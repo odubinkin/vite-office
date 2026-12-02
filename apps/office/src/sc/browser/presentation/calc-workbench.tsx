@@ -504,7 +504,8 @@ export function CalcWorkbench({
     const move = moves[event.key];
     if (move && !event.ctrlKey && !event.metaKey && !event.altKey) {
       event.preventDefault();
-      controller.Navigate(move[0], move[1], event.shiftKey && event.key.startsWith("Arrow"));
+      const arrow = event.key.startsWith("Arrow");
+      controller.Navigate(move[0], move[1], event.shiftKey && arrow, arrow);
       return;
     }
     if (!event.ctrlKey && !event.metaKey && !event.altKey && event.key.length === 1) {
@@ -910,7 +911,7 @@ export function CalcWorkbench({
           {controller.error}
         </div>
       )}
-      <CalcStatusBar source={source} inactive={modal || referenceOpen} />
+      <CalcStatusBar source={source} inactive={modal || referenceOpen} focusDocument={focusGrid} />
       {sheetPopup === undefined || modal || !showSheetTabs ? null : (
         <CommandPopupMenu
           ariaLabel="Calc sheet context menu"

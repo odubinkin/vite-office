@@ -13,13 +13,18 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-status-bar.test.tsx",
           "marker": "projects live Calc status and dispatches native status actions and visibility requests"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-selection-mode.test.tsx",
+          "marker": "binds the three native selection modes to actual status, cursor, and cell marks"
         }
       ]
     },
     "status": "local-only",
     "rationale": "Binds the native Sfx slot identifiers and delegates workbook actions to the active view and document shells.",
     "responsibilities": [
-      "Binds the native Sfx slot identifiers and delegates workbook actions to the active view and document shells."
+      "Binds the native Sfx slot identifiers and delegates workbook actions to the active view and document shells.",
+      "Registers the status and accelerator slots on the active Calc frame and invalidates the visible mode item."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

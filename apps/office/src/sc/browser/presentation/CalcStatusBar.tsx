@@ -4,7 +4,8 @@ import {
   useBrowserCommandState,
   type BrowserCommandSource,
 } from "../../../framework/browser/presentation/command-surface";
-import { SfxUInt32Item } from "../../../svl/source/items/intitem";
+import { SID_STATUS_SELMODE, selectionModeOptions } from "../../sdi/selection-mode";
+import { SfxUInt16Item, SfxUInt32Item } from "../../../svl/source/items/intitem";
 import { statusFunctions } from "../../source/ui/view/tabvwsha.status";
 import { SID_PSZ_FUNCTION } from "../workflows/calc-status-bar";
 
@@ -15,6 +16,7 @@ const buttonStyle =
 interface Props {
   readonly source: BrowserCommandSource;
   readonly inactive: boolean;
+  readonly focusDocument: () => void;
 }
 
 /** Mounts status controllers only while the source frame shows them. @param props - Active command source and availability. @returns Status bar or null. */
@@ -24,11 +26,12 @@ export function CalcStatusBar(props: Props) {
 }
 
 /** Binds the visible native status sections to Sfx. @param props - Active command source and availability. @returns Status bar. */
-function VisibleStatusBar({ source, inactive }: Props) {
+function VisibleStatusBar({ source, inactive, focusDocument }: Props) {
   const modified = useBrowserCommandState(source, ".uno:ModifiedStatus");
   const sheet = useBrowserCommandState(source, ".uno:StatusDocPos");
   const dimensions = useBrowserCommandState(source, ".uno:RowColSelCount");
   const pageStyle = useBrowserCommandState(source, ".uno:StatusPageStyle");
+  const selection = useBrowserCommandState(source, ".uno:StatusSelectionMode");
   const automatic = useBrowserCommandState(source, ".uno:AutomaticCalculation");
   const summary = useBrowserCommandState(source, ".uno:StateTableCell");
   const preference = useBrowserCommandState(source, ".uno:StatusBarFunc");
@@ -85,6 +88,30 @@ function VisibleStatusBar({ source, inactive }: Props) {
       >
         {typeof pageStyle.value === "string" ? pageStyle.value : ""}
       </button>
+      <select
+        aria-label="Selection mode"
+        className="rounded bg-slate-950 px-2 py-0.5 text-slate-300"
+        value={typeof selection.value === "number" ? selection.value : 0}
+        disabled={!selection.enabled}
+        onChange={
+          /** Sends the original UInt16 argument when a selection type is chosen. @param event - Selection change. @returns Nothing. */
+          (event) => {
+            source.Execute(".uno:StatusSelectionMode", [
+              new SfxUInt16Item(SID_STATUS_SELMODE, Number(event.currentTarget.value)),
+            ]);
+            focusDocument();
+          }
+        }
+      >
+        {selectionModeOptions.map(
+          /** Labels the source selection modes in their original order. @param mode - Visible label. @param index - Native selection mode value. @returns Option. */
+          (mode, index) => (
+            <option key={mode} value={index}>
+              {mode}
+            </option>
+          ),
+        )}
+      </select>
       {automatic.enabled && !automatic.checked && (
         <button
           type="button"

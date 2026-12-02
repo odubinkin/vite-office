@@ -1,5 +1,19 @@
 # Calc UI and ODS implementation critical path
 
+## Worksheet selection modes
+
+Task `202612021113-FBNVT3` adds the original Calc Standard, Extending, and
+Adding selection choices to the status bar. F8 toggles the extending mode
+and Shift+F8 toggles the adding mode. The source status slot accepts an
+explicit UInt16 mode or advances the current mode on an argument-free call.
+
+The Calc view supplies independent cell and header selection locks to mouse
+gestures. Relative arrow motion extends the current block or retains previous
+marks, according to the selected mode. Formula pointing keeps the original
+editing position and extends the active reference. Switching sheets follows
+the source reset of the cell lock, including the independent header state
+recorded in CALC-943.
+
 ## Calc worksheet status bar
 
 Task `202612021059-DPDSN7` connects the existing document modification state,

@@ -10,7 +10,8 @@
       "Projects native workspace accelerators through shared browser Sfx dispatch after editor, grid and modal key admission.",
       "Routes Escape from the grid to the active auditing cancellation slot through the original frame dispatcher.",
       "Binds the grid Cut clipboard event while preserving native text editing operations in focused inputs.",
-      "Routes browser F5 to the original active frame command."
+      "Routes browser F5 to the original active frame command.",
+      "Dispatches the source F8 and Shift+F8 shortcuts through the current Calc frame."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -37,6 +38,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
           "marker": "uses the Navigator scenario list and comment to activate a saved scenario"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-selection-mode.test.tsx",
+          "marker": "binds the three native selection modes to actual status, cursor, and cell marks"
         }
       ]
     }

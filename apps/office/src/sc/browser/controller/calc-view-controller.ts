@@ -2,6 +2,7 @@
 import type { ScPaneCommand } from "../../source/ui/view/tabview";
 import { ScMarkData } from "../../inc/markdata";
 import { ScViewUtil } from "../../source/ui/view/viewutil";
+import { Navigate } from "./calc-cursor-selection";
 import * as pointerInput from "./calc-pointer-selection";
 import type { CalcPointerKind } from "./calc-pointer-selection";
 import * as referenceInput from "./calc-reference-input";
@@ -486,20 +487,9 @@ export class CalcViewController {
     this.Changed();
     return true;
   }
-  /** Routes arrow keys to native relative cursor motion or expanded block selection. @param columns - Horizontal delta. @param rows - Vertical delta. @param extend - Extend the actual selection. @returns Accepted. */
-  Navigate(columns: number, rows: number, extend = false): boolean {
-    if (extend) {
-      if (!this.Commit() || !this.viewShell.ExpandBlock(columns, rows)) return false;
-      this.Changed();
-      return true;
-    }
-    const [column, row] = this.viewShell.GetRelativeCursor(
-      this.viewData.GetCurX(),
-      this.viewData.GetCurY(),
-      columns,
-      rows,
-    );
-    return this.Select(column, row, false, true);
+  /** Routes cursor requests to native selection and relative motion. @param columns - Horizontal delta. @param rows - Vertical delta. @param extend - Physical Shift extension. @param applyLock - Apply the view's selection lock. @returns Whether accepted. */
+  Navigate(columns: number, rows: number, extend = false, applyLock = true): boolean {
+    return Navigate.call(this, columns, rows, extend, applyLock);
   }
   /** Sends one row/column/all selection to the actual mark owner. @param kind - Header identity. @param index - Coordinate. @returns Nothing. */
   Header(kind: "all" | "column" | "row", index: number): void {

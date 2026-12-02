@@ -9054,3 +9054,15 @@ visible rows even when some cells in the visited column are empty. Selecting
 only unallocated columns contributes zero to the metric. This implementation
 keeps the original storage boundary and distinguishes that metric from the
 geometric row/column count shown in the neighboring status field.
+
+## CALC-943: Changing sheets resets the cell selection lock but keeps the header lock
+
+[`ScTabView::LockModifiers`](../../vendor/libreoffice-reference/sc/source/ui/view/tabview.cxx#L2103)
+sets both the cell and header selection engine masks. The ordinary sheet
+switch in
+[`ScTabView::SetTabNo`](../../vendor/libreoffice-reference/sc/source/ui/view/tabview3.cxx#L1975)
+resets the cell engine. The status mode reads the cell engine while header
+gestures use the independent header engine. A switch can therefore show
+Standard selection while an unchanged header lock still permits adding or
+extending header selections. The implementation retains the two masks and
+the original reset boundary.

@@ -4,7 +4,7 @@ title: "Connect Calc standard, extending and adding selection modes"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 5
+revision: 6
 origin:
   system: "manual"
 depends_on:
@@ -37,7 +37,7 @@ events:
     to: "DOING"
     note: "Start: wire the source status selection modes and independent sheet selection locks."
 doc_version: 3
-doc_updated_at: "2026-12-02T11:13:59.254Z"
+doc_updated_at: "2026-12-02T11:21:07.732Z"
 doc_updated_by: "CODER"
 description: "Connect native status mode slots and F8 accelerators to the grid/header lock and worksheet keyboard selection. Reuse real ScTabView and ScMarkData geometry, preserve source mode lifetime through sheet and reference operations and test the status control through the Calc frame."
 sections:
@@ -56,7 +56,28 @@ sections:
   Rollback Plan: |-
     - Revert task-related commit(s).
     - Re-run required checks to confirm rollback safety.
-  Findings: ""
+  Findings: |-
+    - Command: `cd apps/office && DEBUG_PRINT_LIMIT=800 ../../node_modules/.bin/vitest run -c ../../output/calc-next/vitest.GE34WV.config.ts --project calc --maxWorkers 1 src/sc/browser/presentation/calc-{selection-mode,pointer-selection,formula-pointing,workbench,status-bar,pane-commands,view-options}.test.tsx src/sc/browser/controller/{pointer-selection,formula-pointing,formula-pointing-persistence}.test.ts src/sc/source/ui/view/{reference-input,tabview2-protection}.test.ts`
+    - Result: pass.
+    - Evidence: 66 scenarios in 12 files. The mounted tests verify the original three choices, mode slots, F8 variants, retaining and extending marked blocks, header and cell locks, sheet-switch reset and formula pointing.
+    - Scope: Selection modes, existing pointer and keyboard selection, protected cells, formula and pane boundaries.
+
+    - Command: `cd apps/office && DEBUG_PRINT_LIMIT=800 ../../node_modules/.bin/vitest run -c ../../output/calc-next/vitest.GE34WV.config.ts --project calc --maxWorkers 1 src/sc/browser/presentation/calc-{selection-mode,status-bar,workbench}.test.tsx`
+    - Result: pass.
+    - Evidence: 13 scenarios in 3 files from the earlier set passed again after returning focus to the worksheet from the selection control.
+    - Scope: Final focus behavior and directly affected mounted integrations.
+
+    - Command: `npm run typecheck --workspace @vite-office/office`, `node .agentplane/policy/check-routing.mjs`, `npm run check:dependencies`, `npm run check:file-size`, `git diff --check`, scoped JSDoc, ESLint, Prettier, provenance and semantics, and `npm run inventory:parity:calc`.
+    - Result: pass.
+    - Evidence: 10 source owners validated, including 3 pinned mappings. Calc registry reports zero semantic violations. JSDoc passed for 11 authored files.
+    - Scope: Changed implementation, documentation and inventory.
+
+    The first focused run detected a missing selection status invalidation after the F8 toggle. Both toggles now invalidate the source status item. CALC-943 documents the native independent header lock after a sheet switch. The browser uses a native selection control for the source three choices. Mode-driven keyboard movement covers the workbench's relative arrows. Source cursor commands outside that workbench path remain a separate slice.
+
+    - Skipped: Full workspace test suite.
+    - Reason: User directs affected tests only because a full run overloads the workstation.
+    - Risk: Verification excludes unrelated changes.
+    - Approval: Active goal instructions.
 id_source: "generated"
 ---
 ## Summary
@@ -89,3 +110,25 @@ Verify original mode ordinals, native no-argument cycling and exact UInt16 argum
 - Re-run required checks to confirm rollback safety.
 
 ## Findings
+
+- Command: `cd apps/office && DEBUG_PRINT_LIMIT=800 ../../node_modules/.bin/vitest run -c ../../output/calc-next/vitest.GE34WV.config.ts --project calc --maxWorkers 1 src/sc/browser/presentation/calc-{selection-mode,pointer-selection,formula-pointing,workbench,status-bar,pane-commands,view-options}.test.tsx src/sc/browser/controller/{pointer-selection,formula-pointing,formula-pointing-persistence}.test.ts src/sc/source/ui/view/{reference-input,tabview2-protection}.test.ts`
+- Result: pass.
+- Evidence: 66 scenarios in 12 files. The mounted tests verify the original three choices, mode slots, F8 variants, retaining and extending marked blocks, header and cell locks, sheet-switch reset and formula pointing.
+- Scope: Selection modes, existing pointer and keyboard selection, protected cells, formula and pane boundaries.
+
+- Command: `cd apps/office && DEBUG_PRINT_LIMIT=800 ../../node_modules/.bin/vitest run -c ../../output/calc-next/vitest.GE34WV.config.ts --project calc --maxWorkers 1 src/sc/browser/presentation/calc-{selection-mode,status-bar,workbench}.test.tsx`
+- Result: pass.
+- Evidence: 13 scenarios in 3 files from the earlier set passed again after returning focus to the worksheet from the selection control.
+- Scope: Final focus behavior and directly affected mounted integrations.
+
+- Command: `npm run typecheck --workspace @vite-office/office`, `node .agentplane/policy/check-routing.mjs`, `npm run check:dependencies`, `npm run check:file-size`, `git diff --check`, scoped JSDoc, ESLint, Prettier, provenance and semantics, and `npm run inventory:parity:calc`.
+- Result: pass.
+- Evidence: 10 source owners validated, including 3 pinned mappings. Calc registry reports zero semantic violations. JSDoc passed for 11 authored files.
+- Scope: Changed implementation, documentation and inventory.
+
+The first focused run detected a missing selection status invalidation after the F8 toggle. Both toggles now invalidate the source status item. CALC-943 documents the native independent header lock after a sheet switch. The browser uses a native selection control for the source three choices. Mode-driven keyboard movement covers the workbench's relative arrows. Source cursor commands outside that workbench path remain a separate slice.
+
+- Skipped: Full workspace test suite.
+- Reason: User directs affected tests only because a full run overloads the workstation.
+- Risk: Verification excludes unrelated changes.
+- Approval: Active goal instructions.

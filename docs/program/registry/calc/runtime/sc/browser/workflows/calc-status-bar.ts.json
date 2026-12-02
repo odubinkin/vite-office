@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "status-bar",
     "capabilityIds": [
-      "CAP-465027d4-8e47-4223-bfc9-ba0ebbe5d115"
+      "CAP-465027d4-8e47-4223-bfc9-ba0ebbe5d115",
+      "CAP-2882252d-7894-4397-a428-077a680107c8"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -17,7 +18,8 @@
       "divergenceClass": "B",
       "evidence": [
         "apps/office/src/sc/browser/workflows/calc-status-bar.ts",
-        "apps/office/src/sc/browser/presentation/calc-status-bar.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-status-bar.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-selection-mode.test.tsx"
       ],
       "justification": "Binds the native Sfx slot identifiers and delegates workbook actions to the active view and document shells.",
       "knownViolations": [],

@@ -1,4 +1,5 @@
 /** @fileoverview Browser pointer admission over actual native cell/header function sets and reference input;only transient gesture identity lives here. */
+import { KEY_MOD1, KEY_SHIFT } from "../../../vcl/keycodes";
 import { PositionText } from "./calc-name-box";
 import type { CalcViewController } from "./calc-view-controller";
 import { ScAddress, ScRange } from "../../inc/address";
@@ -16,6 +17,13 @@ export function StartPointer(
     data = this.viewData,
     doc = data.GetDocument(),
     marks = data.GetMarkData();
+  const physicalShift = extend;
+  const effective = view.GetSelectionMouseModifiers(
+    (extend ? KEY_SHIFT : 0) | (append ? KEY_MOD1 : 0),
+    kind !== "cell",
+  );
+  extend = Boolean(effective & KEY_SHIFT);
+  append = Boolean(effective & KEY_MOD1);
   if (this.inputHandler.IsFormulaMode()) {
     if (kind === "cell" && !view.CanSelectCell(position.Col(), position.Row(), position.Tab()))
       return false;
@@ -47,7 +55,7 @@ export function StartPointer(
     }
     if (kind !== "cell") marks.SetMarking(true);
     view.WithSelectionMouseModifiers(
-      kind === "cell" && extend,
+      kind === "cell" && physicalShift,
       kind === "cell" && append,
       /** Dispatches actual mouse modifiers through original native anchor/block owners. @returns Nothing. */ () => {
         if (kind === "cell") {

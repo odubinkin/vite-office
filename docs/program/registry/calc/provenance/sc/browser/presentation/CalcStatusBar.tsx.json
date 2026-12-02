@@ -13,13 +13,18 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-status-bar.test.tsx",
           "marker": "projects live Calc status and dispatches native status actions and visibility requests"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-selection-mode.test.tsx",
+          "marker": "binds the three native selection modes to actual status, cursor, and cell marks"
         }
       ]
     },
     "status": "local-only",
     "rationale": "Projects source status bar order and connects real Sfx state and status actions to browser controls.",
     "responsibilities": [
-      "Projects source status bar order and connects real Sfx state and status actions to browser controls."
+      "Projects source status bar order and connects real Sfx state and status actions to browser controls.",
+      "Presents the source Calc selection choices at the actual status-bar entry and sends explicit UInt16 requests."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

@@ -4,6 +4,7 @@ import { createSfxShell, type SfxShell } from "../../../sfx2/source/control/shel
 import type { SfxDispatcher } from "../../../sfx2/source/control/dispatch";
 import { SfxBoolItem } from "../../../svl/source/items/cenumitm";
 import { SfxUInt32Item } from "../../../svl/source/items/intitem";
+import { createSelectionModeSlots } from "../../sdi/selection-mode";
 import { calcPageStyleCommand } from "../../sdi/tabvwsh";
 import { GetFunction, RowColSelCount, StatusDocPos } from "../../source/ui/view/tabvwsha.status";
 import type { CalcViewController } from "../controller/calc-view-controller";
@@ -22,6 +23,10 @@ export function createCalcStatusBarShell(
   return createSfxShell(
     controller,
     new SfxInterface<CalcViewController>([
+      ...createSelectionModeSlots(
+        /** Refreshes SID_STATUS_SELMODE after applying a lock. @returns Nothing. */
+        () => dispatcher.Invalidate(".uno:StatusSelectionMode"),
+      ),
       {
         commandUrl: ".uno:ModifiedStatus",
         slotId: 5584,

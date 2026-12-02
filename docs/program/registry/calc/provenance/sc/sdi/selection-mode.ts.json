@@ -1,0 +1,60 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/sdi/selection-mode.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/sdi/selection-mode.ts",
+          "marker": "GetSelectionMode"
+        },
+        {
+          "path": "apps/office/src/sc/sdi/selection-mode.ts",
+          "marker": "createSelectionModeSlots"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-selection-mode.test.tsx",
+          "marker": "binds the three native selection modes to actual status, cursor, and cell marks"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh3.cxx",
+          "marker": "case SID_STATUS_SELMODE:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh3.cxx",
+          "marker": "case SID_STATUS_SELMODE_ERG:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh3.cxx",
+          "marker": "case SID_STATUS_SELMODE_ERW:"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sc/source/ui/view/cellsh3.cxx",
+    "upstreamSymbols": [
+      "case SID_STATUS_SELMODE:",
+      "case SID_STATUS_SELMODE_ERG:",
+      "case SID_STATUS_SELMODE_ERW:"
+    ],
+    "localSymbols": [
+      "GetSelectionMode",
+      "createSelectionModeSlots"
+    ],
+    "preservedResponsibilities": [
+      "Executes the native UInt16 selection mode, unargued cycling and separate standard, adding and extending commands."
+    ],
+    "omittedResponsibilities": [
+      "This source partition covers tracked change display within the existing browser document model."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/sdi/selection-mode.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Splits the original large native translation unit by responsibility so the TypeScript implementation preserves ownership and stays within independent review and source size limits."
+    }
+  }
+}

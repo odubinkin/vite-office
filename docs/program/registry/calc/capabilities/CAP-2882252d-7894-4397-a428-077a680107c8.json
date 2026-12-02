@@ -1,0 +1,137 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-2882252d-7894-4397-a428-077a680107c8",
+    "capabilityId": "CAP-2882252d-7894-4397-a428-077a680107c8",
+    "suite": "calc",
+    "subsystem": "selection-mode",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc provides standard, extending and adding selection through source status slots and accelerators",
+    "assertions": [
+      "The status slot accepts the original mode values and cycles modes without arguments.",
+      "F8 and Shift+F8 operate the source extending and adding mode slots.",
+      "Cell and header gestures feed effective modifier bits into the real selection and reference owners.",
+      "The relative cursor respects existing cell marks in Add mode and uses native block extension in Extend mode.",
+      "Sheet switches follow the separate native lock lifetimes for cell and header operations."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "An HTML selection control represents the three available Calc status radio options and dispatches native Sfx arguments."
+    },
+    "gaps": [
+      "Native cursor commands that are not represented by the browser workbench remain outside this slice."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh3.cxx",
+          "marker": "case SID_STATUS_SELMODE:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh4.cxx",
+          "marker": "evaluate locked selection mode"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabview3.cxx",
+          "marker": "reset all flags, including locked modifiers"
+        },
+        {
+          "path": "vendor/libreoffice-reference/vcl/source/window/seleng.cxx",
+          "marker": "rMEvt.GetModifier() | nLockedMods"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/ucalc.cxx",
+          "marker": "testMarkedCellIteration"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/svx/uiconfig/ui/selectionmenu.ui",
+          "marker": "selectionmenu|extending"
+        },
+        {
+          "path": "vendor/libreoffice-reference/officecfg/registry/data/org/openoffice/Office/Accelerators.xcu",
+          "marker": ".uno:StatusSelectionModeExt"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/vcl/source/window/seleng.ts",
+          "marker": "SelectionEngine"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/tabview3.ts",
+          "marker": "ScTabView"
+        },
+        {
+          "path": "apps/office/src/sc/sdi/selection-mode.ts",
+          "marker": "GetSelectionMode"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-pointer-selection.ts",
+          "marker": "StartPointer"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-cursor-selection.ts",
+          "marker": "Navigate"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-view-controller.ts",
+          "marker": "CalcViewController"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbench.tsx",
+          "marker": "CalcWorkbench"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbench-keys.ts",
+          "marker": "HandleWorkspaceShortcut"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcStatusBar.tsx",
+          "marker": "CalcStatusBar"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-status-bar.ts",
+          "marker": "createCalcStatusBarShell"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-selection-mode.test.tsx",
+          "marker": "binds the three native selection modes to actual status, cursor, and cell marks"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-selection-mode.test.tsx",
+          "marker": "locks native cell and header gestures while preserving the original sheet-switch lock lifetime"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-selection-mode.test.tsx",
+          "marker": "extends a pointed formula reference through the locked Shift mode without moving the edit cursor"
+        }
+      ],
+      "docs": [
+        {
+          "path": "docs/program/calc-ui-readiness.md",
+          "marker": "Worksheet selection modes"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-state",
+    "atomicOperation": "calc-status-selection-mode",
+    "scopeLimitations": [
+      "The active worksheet pointer, represented relative cursor operations and Calc status control."
+    ]
+  }
+}

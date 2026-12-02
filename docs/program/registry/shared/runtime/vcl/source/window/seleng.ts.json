@@ -1,0 +1,37 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/vcl/source/window/seleng.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "shared",
+    "subsystem": "selection-mode",
+    "capabilityIds": [
+      "CAP-2882252d-7894-4397-a428-077a680107c8"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/vcl/source/window/seleng.ts",
+        "apps/office/src/sc/browser/presentation/calc-selection-mode.test.tsx"
+      ],
+      "justification": "Represents the independent native selection-engine key mask, combining physical event flags and resetting the local lock.",
+      "knownViolations": [],
+      "localSymbols": [
+        "SelectionEngine",
+        "GetMouseModifiers",
+        "Reset"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "vcl/source/window/seleng.cxx",
+      "upstreamSymbols": [
+        "SelectionEngine::SelMouseButtonDown",
+        "SelectionEngine::Reset"
+      ]
+    }
+  }
+}

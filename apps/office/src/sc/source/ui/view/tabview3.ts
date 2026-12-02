@@ -1,4 +1,5 @@
 /** @fileoverview ScTabView sheet navigation/selection subset from tabview3.cxx and tabview2.cxx over canonical ScViewData. The browser binds geometry and cursor painting to native view state. */
+import { SelectionEngine } from "../../../../vcl/source/window/seleng";
 import { ScViewFunctionSet, ScHeaderFunctionSet } from "./select";
 import * as tabview2 from "./tabview2";
 import * as tabview4 from "./tabview4";
@@ -29,6 +30,25 @@ export class ScTabView {
   }
   private readonly aFunctionSet: ScViewFunctionSet;
   private readonly aHdrFunc: ScHeaderFunctionSet;
+  private readonly pSelEngine = new SelectionEngine();
+  private readonly pHdrSelEng = new SelectionEngine();
+
+  /** Locks the two native selection engines to the same input mode. @param modifiers - Native key mask. @returns Nothing. */
+  LockModifiers(modifiers: number): void {
+    this.pSelEngine.LockModifiers(modifiers);
+    this.pHdrSelEng.LockModifiers(modifiers);
+  }
+
+  /** Answers the cell selection lock for status and cursor commands. @returns Native key mask. */
+  GetLockedModifiers(): number {
+    return this.pSelEngine.GetLockedModifiers();
+  }
+
+  /** Resolves the physical flags in the gesture's own native selection engine. @param modifiers - Actual keys. @param header - Header or grid surface. @returns Effective key mask. */
+  GetSelectionMouseModifiers(modifiers: number, header: boolean): number {
+    return (header ? this.pHdrSelEng : this.pSelEngine).GetMouseModifiers(modifiers);
+  }
+
   /** Original borrowed cell selection function set. @returns Actual function set. */ GetFunctionSet(): ScViewFunctionSet {
     return this.aFunctionSet;
   }
@@ -163,6 +183,7 @@ export class ScTabView {
     }
     this.DoneBlockMode();
     this.aFunctionSet.SetAnchorFlag(false);
+    if (!this.referenceModule?.IsFormulaMode()) this.pSelEngine.Reset();
     rMark.ResetMark();
     this.aViewData.GetViewShell()?.dataSelect.Close();
     this.aViewData.SetTabNo(nTab);
@@ -215,6 +236,15 @@ export class ScTabView {
     this.aViewData.SetCurX(col);
     this.aViewData.SetCurY(row);
   }
+  /** Consumed MoveCursorAbs keep-selection branch, including the boundary of the current block. @param col - Destination column. @param row - Destination row. @returns Nothing. */
+  MoveCursorKeepingSelection(col: number, row: number): void {
+    this.SetCursor(col, row);
+    const data = this.GetViewData();
+    const marks = data.GetMarkData();
+    const position = new ScRange(col, row, data.CurrentTabForData());
+    if (!marks.GetMarkedRanges().Contains(position)) this.DoneBlockMode(true);
+  }
+
   /** Original MarkRange no-cursor normal-grid path;device alignment and cursor-setting path remain unported. @param range - Native rectangle. @param _setCursor - Supported source false branch. @param continueMarks - Preserve existing blocks as native multi marks. @returns Nothing. */
   MarkRange(range: ScRange, _setCursor: false, continueMarks = false): void {
     void _setCursor;
