@@ -1,10 +1,11 @@
 ---
 id: "202612021609-1QB5BG"
 title: "Connect Writer page style footnote settings"
-status: "DOING"
+result_summary: "Connected the native Writer Footnote tab, page descriptor history and Worker/ODF settings. Verified the upstream fixture and documented two preserved native edge cases."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -43,11 +44,16 @@ quality_review:
   findings:
     - "The named and current page dialogs show the native controls. The named style survives undo and redo, Worker transfer, and ODF save/reopen. HTML mode preserves the original tab visibility."
     - "The pinned tdf113289 fixture and signed percent regression verify ODF defaults and bounds. WRITER-826 and WRITER-827 document source behavior preserved in the port."
-commit: null
+commit:
+  hash: "ab11410d774725f929015d6a21b6e98b22813da1"
+  message: "🧩 1QB5BG code: Connect Writer page style footnote settings"
 comments:
   -
     author: "CODER"
     body: "Start: connect the original Footnote area page, native page style item exchange and saved page settings."
+  -
+    author: "CODER"
+    body: "Verified: targeted Writer and Calc page tests, the production build, and source checks passed."
 events:
   -
     type: "status"
@@ -62,8 +68,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Writer page targets passed 135 tests across 15 files. The finalized ODF page-master target passed six tests including the signed-byte regression. The neighboring Calc page-master target passed six tests. Production build, source tree and provenance, module boundaries, JSDoc, file size, routing, ESLint, Prettier and git diff checks passed. AgentPlane doctor returned OK with its existing hook warning. No full suite was run."
+  -
+    type: "status"
+    at: "2026-12-02T16:22:09.950Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: targeted Writer and Calc page tests, the production build, and source checks passed."
 doc_version: 3
-doc_updated_at: "2026-12-02T16:20:14.797Z"
+doc_updated_at: "2026-12-02T16:22:09.950Z"
 doc_updated_by: "CODER"
 description: "Expose the existing page-owned footnote settings through the native Page Style Footnote tab. Complete the native footnote item, geometry and ODF properties needed by the dialog and keep them across existing document style, Worker and save paths. Use targeted tests."
 sections:
