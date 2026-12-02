@@ -1,10 +1,11 @@
 ---
 id: "202612021204-ESN8PW"
 title: "Connect Calc General input settings to navigation and worksheet behavior"
-status: "DOING"
+result_summary: "Connected Calc General input preferences to keyboard selection and document reference behavior"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on:
@@ -40,11 +41,16 @@ quality_review:
     - "80 focused scenarios and zero Calc semantic violations"
   findings:
     - "Mounted General page tests exercise controlled transactions, persisted profile and active worksheet consumers. Focused option, cursor and reference regressions passed."
-commit: null
+commit:
+  hash: "f81919af3ed70e796a02fcac43eabe3cf3a0bb1a"
+  message: "🧩 ESN8PW code: connect Calc General input options"
 comments:
   -
     author: "CODER"
     body: "Start: connect the represented Calc General input settings to the live module and worksheet."
+  -
+    author: "CODER"
+    body: "Verified: connected Calc General input options to native typed items, the browser profile and worksheet consumers. Passed 80 targeted Calc scenarios."
 events:
   -
     type: "status"
@@ -59,8 +65,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "80 targeted scenarios across 10 affected Calc files passed. Native input items, browser profile, all Enter directions, worksheet rendering and reference consumers, source provenance and Calc parity gates verified."
+  -
+    type: "status"
+    at: "2026-12-02T12:15:08.664Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: connected Calc General input options to native typed items, the browser profile and worksheet consumers. Passed 80 targeted Calc scenarios."
 doc_version: 3
-doc_updated_at: "2026-12-02T12:13:57.480Z"
+doc_updated_at: "2026-12-02T12:15:08.665Z"
 doc_updated_by: "CODER"
 description: "Port the represented ScInputCfg and ScTpLayoutOptions input group into the native-shaped General page, preserving typed item IDs and profile defaults. Apply Enter movement/direction and edit mode, legacy area reference origin, header highlighting, and expansion of references in the existing core. Verify dialog transactions, profile persistence and consumer behavior."
 sections:
