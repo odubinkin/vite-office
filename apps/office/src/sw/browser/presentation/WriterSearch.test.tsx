@@ -554,7 +554,7 @@ it("opens the search dialog scoped to a selection across paragraphs", /** Preser
   fireEvent.keyDown(window, { key: "h", ctrlKey: true });
   const dialog = within(screen.getByRole("dialog", { name: "Find and Replace" }));
   const search = dialog.getByLabelText("Find");
-  expect(search).toHaveValue("");
+  expect(session.view.GetSearch().GetSearchItem().search).toBe("");
   expect(dialog.getByRole("checkbox", { name: "Current selection only" })).toBeChecked();
   fireEvent.change(search, { target: { value: "cat" } });
   fireEvent.click(dialog.getByRole("button", { name: "Find All" }));

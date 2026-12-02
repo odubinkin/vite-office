@@ -6971,3 +6971,26 @@ selected annotation text once. Writer preserves that ordering.
 
 - [Original single Replace and following Find](../../vendor/libreoffice-reference/sw/source/uibase/uiview/viewsrch.cxx#L307)
 - [Original active annotation replacement](../../vendor/libreoffice-reference/sw/source/uibase/uiview/viewsrch.cxx#L666)
+
+### WRITER-818 — A reopened search dialog starts with forward replacement despite the saved direction
+
+Closing Find and Replace writes the Replace backwards checkbox to the search
+configuration. Each new dialog initializes its separate replacement direction
+to false and takes the checkbox value from that member. The search item's
+direction still controls Repeat Search. Writer preserves this boundary.
+
+- [Original direction member default](../../vendor/libreoffice-reference/svx/source/dialog/srchdlg.cxx#L245)
+- [Original configuration write](../../vendor/libreoffice-reference/svx/source/dialog/srchdlg.cxx#L517)
+- [Original checkbox initialization](../../vendor/libreoffice-reference/svx/source/dialog/srchdlg.cxx#L786)
+
+### WRITER-819 — The Find Bar can retain more entries than a lowered history limit
+
+The Find Bar manager restores its full application history when the toolbar
+is recreated. If the saved list is already over the new limit, adding a new
+entry removes only the entry at the new limit index before prepending the
+term. Find and Replace truncates its two lists while loading. Writer
+preserves these distinct history-loading paths.
+
+- [Original Find Bar history loading](../../vendor/libreoffice-reference/svx/source/tbxctrls/tbunosearchcontrollers.cxx#L575)
+- [Original Find Bar history update](../../vendor/libreoffice-reference/svx/source/tbxctrls/tbunosearchcontrollers.cxx#L247)
+- [Original dialog history loading](../../vendor/libreoffice-reference/svx/source/dialog/srchdlg.cxx#L151)

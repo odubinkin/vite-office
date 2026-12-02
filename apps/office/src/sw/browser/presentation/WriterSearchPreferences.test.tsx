@@ -3,6 +3,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { expect, it } from "vitest";
 import { createWriterDocumentSession } from "../composition/writer-module";
 import {
+  REMEMBERED_SEARCHES_KEY,
   SEARCH_OPTIONS_KEY,
   WriterSearchOptionsStore,
 } from "../storage/writer-search-options-store";
@@ -40,5 +41,178 @@ it("commits CTL changes immediately and restores close-time settings in a new Wr
     session.Close();
     if (previous === null) localStorage.removeItem(SEARCH_OPTIONS_KEY);
     else localStorage.setItem(SEARCH_OPTIONS_KEY, previous);
+  }
+});
+
+it("retains separate application histories and applies the configured dialog limit on reopening", /** Exercises native Remember and Close from both browser search surfaces. @returns Nothing. */ () => {
+  const previous = localStorage.getItem(REMEMBERED_SEARCHES_KEY);
+  localStorage.setItem(REMEMBERED_SEARCHES_KEY, "3");
+  const first = createWriterDocumentSession();
+  const firstWorkbench = render(<WriterWorkbench isActive view={first.view} />);
+  try {
+    fireEvent.keyDown(window, { key: "f", ctrlKey: true });
+    const bar = within(screen.getByRole("toolbar", { name: "Find" }));
+    const find = bar.getByRole<HTMLInputElement>("combobox", { name: "Find" });
+    for (const value of ["alpha", "beta", "gamma", "delta"]) {
+      fireEvent.change(find, { target: { value } });
+      fireEvent.keyDown(find, { key: "Enter" });
+    }
+    expect(Array.from(find.list?.options ?? [], optionValue)).toEqual(["delta", "gamma", "beta"]);
+    fireEvent.click(bar.getByRole("button", { name: "Close" }));
+
+    fireEvent.keyDown(window, { key: "h", ctrlKey: true });
+    const dialog = within(screen.getByRole("dialog", { name: "Find and Replace" }));
+    const search = dialog.getByRole<HTMLInputElement>("combobox", { name: "Find" });
+    const replace = dialog.getByRole<HTMLInputElement>("combobox", { name: "Replace with" });
+    for (const value of ["apple", "banana", "apple", "cherry"]) {
+      fireEvent.change(search, { target: { value } });
+      fireEvent.click(dialog.getByRole("button", { name: "Find Next" }));
+    }
+    fireEvent.change(replace, { target: { value: "pear" } });
+    fireEvent.click(dialog.getByRole("button", { name: "Close" }));
+    firstWorkbench.unmount();
+    first.Close();
+
+    localStorage.setItem(REMEMBERED_SEARCHES_KEY, "2");
+    const second = createWriterDocumentSession();
+    const secondWorkbench = render(<WriterWorkbench isActive view={second.view} />);
+    try {
+      fireEvent.keyDown(window, { key: "h", ctrlKey: true });
+      const reopened = within(screen.getByRole("dialog", { name: "Find and Replace" }));
+      const reopenedSearch = reopened.getByRole<HTMLInputElement>("combobox", { name: "Find" });
+      const reopenedReplace = reopened.getByRole<HTMLInputElement>("combobox", {
+        name: "Replace with",
+      });
+      expect(reopenedSearch).toHaveValue("cherry");
+      expect(reopenedReplace).toHaveValue("pear");
+      expect(Array.from(reopenedSearch.list?.options ?? [], optionValue)).toEqual([
+        "cherry",
+        "apple",
+      ]);
+      expect(Array.from(reopenedReplace.list?.options ?? [], optionValue)).toEqual(["pear"]);
+      fireEvent.click(reopened.getByRole("button", { name: "Close" }));
+
+      fireEvent.keyDown(window, { key: "f", ctrlKey: true });
+      const reopenedBar = within(screen.getByRole("toolbar", { name: "Find" }));
+      const barField = reopenedBar.getByRole<HTMLInputElement>("combobox", { name: "Find" });
+      expect(Array.from(barField.list?.options ?? [], optionValue)).toEqual([
+        "delta",
+        "gamma",
+        "beta",
+      ]);
+      fireEvent.change(barField, { target: { value: "epsilon" } });
+      fireEvent.keyDown(barField, { key: "Enter" });
+      expect(Array.from(barField.list?.options ?? [], optionValue)).toEqual([
+        "epsilon",
+        "delta",
+        "beta",
+      ]);
+    } finally {
+      secondWorkbench.unmount();
+      second.Close();
+    }
+  } finally {
+    firstWorkbench.unmount();
+    first.Close();
+    if (previous === null) localStorage.removeItem(REMEMBERED_SEARCHES_KEY);
+    else localStorage.setItem(REMEMBERED_SEARCHES_KEY, previous);
+  }
+});
+
+/** Reads the value stored in a recent-search option. @param option - Datalist entry. @returns Recent search text. */
+function optionValue(option: HTMLOptionElement): string {
+  return option.value;
+}
+
+it("does not reuse Find Previous or the persisted direction as a new dialog's Replace direction", /** Checks the direction initialized by the native modeless dialog controller. @returns Nothing. */ () => {
+  const previous = localStorage.getItem(SEARCH_OPTIONS_KEY);
+  localStorage.setItem(SEARCH_OPTIONS_KEY, JSON.stringify({ IsBackwards: true }));
+  const session = createWriterDocumentSession();
+  session.view.GetWrtShell().Insert("target target");
+  const workbench = render(<WriterWorkbench isActive view={session.view} />);
+  try {
+    fireEvent.keyDown(window, { key: "f", ctrlKey: true });
+    const toolbar = within(screen.getByRole("toolbar", { name: "Find" }));
+    fireEvent.change(toolbar.getByRole("combobox", { name: "Find" }), {
+      target: { value: "target" },
+    });
+    fireEvent.click(toolbar.getByRole("button", { name: "Find Previous" }));
+    expect(session.view.GetSearch().StateSearch().backward).toBe(true);
+    fireEvent.click(toolbar.getByRole("button", { name: "Close" }));
+
+    fireEvent.keyDown(window, { key: "h", ctrlKey: true });
+    const dialog = within(screen.getByRole("dialog", { name: "Find and Replace" }));
+    const options = dialog.getByText("Other options").closest("details");
+    if (!options?.open) fireEvent.click(dialog.getByText("Other options"));
+    expect(dialog.getByRole("checkbox", { name: "Replace backwards" })).not.toBeChecked();
+    expect(new WriterSearchOptionsStore(localStorage).GetProperties().IsBackwards).toBe(true);
+  } finally {
+    workbench.unmount();
+    session.Close();
+    if (previous === null) localStorage.removeItem(SEARCH_OPTIONS_KEY);
+    else localStorage.setItem(SEARCH_OPTIONS_KEY, previous);
+  }
+});
+
+it("selects the document seed in the Find Bar when reopening it", /** Ports the toolbar Close and reselection sequence from tdf136941. @returns Nothing. */ () => {
+  const session = createWriterDocumentSession();
+  const shell = session.view.GetWrtShell();
+  shell.Insert("Hello World");
+  const workbench = render(<WriterWorkbench isActive view={session.view} />);
+  try {
+    fireEvent.keyDown(window, { key: "f", ctrlKey: true });
+    const toolbar = within(screen.getByRole("toolbar", { name: "Find" }));
+    fireEvent.change(toolbar.getByRole("combobox", { name: "Find" }), {
+      target: { value: "Hello" },
+    });
+    fireEvent.click(toolbar.getByRole("button", { name: "Find Next" }));
+    fireEvent.click(toolbar.getByRole("button", { name: "Close" }));
+    expect(screen.queryByRole("toolbar", { name: "Find" })).toBeNull();
+    expect(shell.GetSelText()).toBe("Hello");
+
+    fireEvent.keyDown(window, { key: "f", ctrlKey: true });
+    const reopened = within(screen.getByRole("toolbar", { name: "Find" }));
+    const find = reopened.getByRole<HTMLInputElement>("combobox", { name: "Find" });
+    expect(find).toHaveFocus();
+    expect(find.value.slice(find.selectionStart ?? 0, find.selectionEnd ?? 0)).toBe("Hello");
+    fireEvent.change(find, { target: { value: "World" } });
+    fireEvent.click(reopened.getByRole("button", { name: "Find Next" }));
+    fireEvent.click(reopened.getByRole("button", { name: "Close" }));
+    expect(shell.GetSelText()).toBe("World");
+  } finally {
+    workbench.unmount();
+    session.Close();
+  }
+});
+
+it("keeps the Find Bar caret after Find All and clears the document ring on a miss", /** Ports the repeated toolbar Find All sequence from tdf138232. @returns Nothing. */ () => {
+  const session = createWriterDocumentSession();
+  const shell = session.view.GetWrtShell();
+  shell.Insert("Hello");
+  shell.SplitNode();
+  shell.Insert("Hello");
+  const workbench = render(<WriterWorkbench isActive view={session.view} />);
+  try {
+    fireEvent.keyDown(window, { key: "f", ctrlKey: true });
+    const toolbar = within(screen.getByRole("toolbar", { name: "Find" }));
+    const find = toolbar.getByRole<HTMLInputElement>("combobox", { name: "Find" });
+    const findAll = toolbar.getByRole("button", { name: "Find All" });
+    fireEvent.change(find, { target: { value: "Hello" } });
+    find.setSelectionRange(5, 5);
+    findAll.focus();
+    fireEvent.click(findAll);
+    expect(find).toHaveFocus();
+    expect(find.selectionStart).toBe(5);
+    expect(find.selectionEnd).toBe(5);
+    expect(session.view.GetSearch().GetFindBarSeed()).toBe("HelloHello");
+
+    fireEvent.change(find, { target: { value: "HelloWorld" } });
+    fireEvent.click(findAll);
+    expect(shell.GetCursor().HasMark()).toBe(false);
+    expect(shell.GetCursor().IsMultiSelection()).toBe(false);
+    expect(toolbar.getByRole("status")).toHaveTextContent("Search key not found");
+  } finally {
+    workbench.unmount();
+    session.Close();
   }
 });

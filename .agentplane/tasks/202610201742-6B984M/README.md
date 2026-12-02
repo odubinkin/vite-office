@@ -4,7 +4,7 @@ title: "Implement Writer search and replace core and browser UI"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 136
+revision: 137
 origin:
   system: "manual"
 depends_on:
@@ -608,6 +608,9 @@ comments:
   -
     author: "CODER"
     body: "Verified checkpoint: Writer Find and Find All now notify Navigator using the committed shell cursor and marked range ring. Outline root selection expands ancestors and retains every affected heading while native DOM selection projection temporarily moves focus. Navigator search direction mirrors the pinned cursor endpoint handling and preserves matching comment editor focus. Native references: sw/source/uibase/uiview/viewsrch.cxx, viewmdi.cxx and sw/source/uibase/utlui/content.cxx. Five focused Vitest files (56 tests), production build, scoped ESLint and Prettier, file-size, resource, module boundary, source tree, provenance, JSDoc and routing checks passed. Chromium checked first Find All with three matches across two headings, normal Find tracking, dialog focus and all-category selection clearing. Full suite was skipped per the active instruction."
+  -
+    author: "CODER"
+    body: "Verified checkpoint: Find and Replace commits its search and replacement histories to the Writer application session on Close, reloads and seeds empty text controls from recent entries, and initializes Replace backwards independently of the last Find direction. Both search surfaces read the Office.Common/Misc/FindReplaceRememberedSearches preference. The toolbar manager retains its native saved-list behavior when the limit is lowered. Pinned references: svx/source/dialog/srchdlg.cxx, svx/source/tbxctrls/tbunosearchcontrollers.cxx, and officecfg Office/Common.xcu. WRITER-818 and WRITER-819 record the corresponding suspected quirks. Targeted Writer verification: 33 distinct cases across five suites, including tdf136941 and tdf138232 ports, plus two built-app Playwright scenarios in installed Chrome, with no browser download. Production build, Writer resources, module boundaries, source tree/provenance, JSDoc, file size, scoped lint and Prettier, policy and doctor checks passed. Full suite was omitted per the active instruction."
 events:
   -
     type: "status"
@@ -1426,8 +1429,13 @@ events:
     at: "2026-12-02T13:05:07.634Z"
     author: "CODER"
     body: "Verified checkpoint: Writer Find and Find All now notify Navigator using the committed shell cursor and marked range ring. Outline root selection expands ancestors and retains every affected heading while native DOM selection projection temporarily moves focus. Navigator search direction mirrors the pinned cursor endpoint handling and preserves matching comment editor focus. Native references: sw/source/uibase/uiview/viewsrch.cxx, viewmdi.cxx and sw/source/uibase/utlui/content.cxx. Five focused Vitest files (56 tests), production build, scoped ESLint and Prettier, file-size, resource, module boundary, source tree, provenance, JSDoc and routing checks passed. Chromium checked first Find All with three matches across two headings, normal Find tracking, dialog focus and all-category selection clearing. Full suite was skipped per the active instruction."
+  -
+    type: "comment"
+    at: "2026-12-02T13:20:37.521Z"
+    author: "CODER"
+    body: "Verified checkpoint: Find and Replace commits its search and replacement histories to the Writer application session on Close, reloads and seeds empty text controls from recent entries, and initializes Replace backwards independently of the last Find direction. Both search surfaces read the Office.Common/Misc/FindReplaceRememberedSearches preference. The toolbar manager retains its native saved-list behavior when the limit is lowered. Pinned references: svx/source/dialog/srchdlg.cxx, svx/source/tbxctrls/tbunosearchcontrollers.cxx, and officecfg Office/Common.xcu. WRITER-818 and WRITER-819 record the corresponding suspected quirks. Targeted Writer verification: 33 distinct cases across five suites, including tdf136941 and tdf138232 ports, plus two built-app Playwright scenarios in installed Chrome, with no browser download. Production build, Writer resources, module boundaries, source tree/provenance, JSDoc, file size, scoped lint and Prettier, policy and doctor checks passed. Full suite was omitted per the active instruction."
 doc_version: 3
-doc_updated_at: "2026-12-02T13:05:07.634Z"
+doc_updated_at: "2026-12-02T13:20:37.521Z"
 doc_updated_by: "CODER"
 description: "Implement the approved coherent Writer search-and-replace feature from pinned LibreOffice sources: real shared search engine and options, native paragraph/cursor traversal and replacement/history contracts, view-owned search state and dispatch, Find toolbar and Find and Replace dialog with generated upstream command placement and shortcuts. Preserve source semantics and explicit unsupported boundaries; never substitute DOM text search or browser RegExp for ICU contracts. Work only on writer in vite-office-writer; local upstream reading approved, no network or merges. Keep active until approved scope is verified."
 sections:

@@ -45,7 +45,6 @@ import {
   WriterSearch,
   type SearchFocusRequest as SearchFocus,
   type SearchSurfaces,
-  type WriterSearchHistory,
 } from "./WriterSearch";
 import { WriterCommentsSidebar } from "./WriterCommentsSidebar";
 import { SwPostItFieldType } from "../../source/core/fields/docufld";
@@ -156,10 +155,6 @@ export function WriterWorkbench({
     (table) => table.GetName(),
   );
   const suggestedTableName = activeDocument.GetUniqueTableName();
-  const [searchHistory, setSearchHistory] = useState<WriterSearchHistory>({
-    search: [],
-    replacement: [],
-  });
   const [{ findbar, searchDialog }, setSearchSurfaces] = useState<SearchSurfaces>({});
   const openSearch = useCallback(
     /** Opens or refocuses a search surface. @param surface - Requested surface. @param search - Optional live toolbar query. @returns Nothing. */ (
@@ -574,8 +569,6 @@ export function WriterWorkbench({
         dialog={dialog}
         request={request}
         commandSource={commandSource}
-        history={searchHistory}
-        onHistoryChange={setSearchHistory}
         view={view}
         canSearchSelection={dialog && searchOwner.HasSelection()}
         close={/** Closes this surface. @returns Nothing. */ () => closeSearch(dialog)}
