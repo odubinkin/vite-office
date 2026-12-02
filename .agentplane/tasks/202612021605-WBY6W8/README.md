@@ -1,10 +1,11 @@
 ---
 id: "202612021605-WBY6W8"
 title: "Connect native Calc URL fields to hyperlink commands and dialog"
-status: "DOING"
+result_summary: "Connected Calc URL fields to the native edit popup, Hyperlink dialog, browser clipboard and worksheet navigation. Passed 46 Calc and 9 shared focused scenarios, Chromium and scoped static checks."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -44,11 +45,16 @@ quality_review:
     - "output/calc-next/WBY6W8-browser.log"
   findings:
     - "Pinned edit and worksheet link cases have focused evidence, including two native fields in one cell and replacement from worksheet selection."
-commit: null
+commit:
+  hash: "06e498a7d28e7e589349cbb3861dff5cdbe6ffd5"
+  message: "✨ WBY6W8 calc: connect native cell hyperlinks"
 comments:
   -
     author: "CODER"
     body: "Start: Connect native Calc URL field actions and hyperlink dialog."
+  -
+    author: "CODER"
+    body: "Verified: native Calc URL field commands, ODS and Chromium worksheet activation."
 events:
   -
     type: "status"
@@ -63,8 +69,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "46 focused Calc scenarios and 9 shared scenarios passed, with a 13-scenario final replay. Chromium verified native edit-popup insertion, clipboard URL transfer and worksheet jump to C3. TypeScript, scoped source checks, module boundaries and 14 registry records passed."
+  -
+    type: "status"
+    at: "2026-12-02T16:24:24.341Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: native Calc URL field commands, ODS and Chromium worksheet activation."
 doc_version: 3
-doc_updated_at: "2026-12-02T16:23:06.258Z"
+doc_updated_at: "2026-12-02T16:24:24.342Z"
 doc_updated_by: "CODER"
 description: "Route Calc hyperlink insertion, opening, editing, copying and removal through native EditEngine fields in cell editing and worksheet views. Project the pinned hyperlink commands and dialog into the browser UI and verify rich field persistence, text projection and command state with focused tests."
 sections:
