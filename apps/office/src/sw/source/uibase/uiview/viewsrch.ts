@@ -727,7 +727,9 @@ export class SwViewSearch {
     if (!attributeMode && (item.styleSearch ? !item.searchStyle : item.search.length === 0))
       return { matches: 0, wrapped: false };
     const searchNotes = item.searchInNotes === true && !attributeMode && !item.styleSearch;
-    if (!searchNotes) this.postItMgr?.ClearActiveField();
+    const replaceActiveNote =
+      command === SvxSearchCmd.REPLACE && !item.styleSearch && this.postItMgr?.GetActiveField();
+    if (!searchNotes && !replaceActiveNote) this.postItMgr?.ClearActiveField();
     const inSelection = item.selection;
     if (inSelection && !this.HasSelection()) return { matches: 0, wrapped: false };
     const options = this.CreateSearchOptions(item);
@@ -756,21 +758,19 @@ export class SwViewSearch {
         /** Releases the new cursor and editing notifications together. @returns Search feedback. */ () => {
           const result = document.RunModelTransaction(
             /** Publishes edits only after restoring the view cursor. @returns Search feedback. */ () => {
-              if (
-                command === SvxSearchCmd.REPLACE &&
-                searchNotes &&
-                this.postItMgr?.GetActiveField()
-              ) {
+              if (replaceActiveNote) {
                 const noteOptions = new SearchOptions2(options);
                 const template = toOUString(item.replacement);
                 try {
                   noteOptions.replaceString.assign(template);
-                  this.postItMgr.Replace(noteOptions, backward);
+                  this.postItMgr?.Replace(noteOptions, backward);
                 } finally {
                   template.dispose();
                   noteOptions.replaceString.clear();
                 }
-              } else if (command === SvxSearchCmd.REPLACE) {
+                if (!searchNotes) this.postItMgr?.ClearActiveField();
+              }
+              if (command === SvxSearchCmd.REPLACE) {
                 if (backward) this.shell.Push();
                 try {
                   const regex = options.AlgorithmType2 === REGEXP;

@@ -357,53 +357,60 @@ it("returns focus to the document when comments are hidden and reveals a newly i
   }
 });
 
-it("focuses the matched comment, replaces its selection and undoes through Writer", /** Exercises the mounted sidebar, dialog option, selection, document field and undo. @returns Nothing. */ () => {
-  const { session, shell, format } = openAnnotatedDocument("prefix target suffix");
-  const workbench = render(<WriterWorkbench isActive view={session.view} />);
-  try {
-    const sidebar = screen.getByRole("complementary", { name: "Comments" });
-    const comment = within(sidebar).getByRole<HTMLDivElement>("textbox", {
-      name: "Comment — Ada",
-    });
-    fireEvent.keyDown(window, { key: "h", ctrlKey: true });
-    const dialog = within(screen.getByRole("dialog", { name: "Find and Replace" }));
-    fireEvent.click(dialog.getByText("Other options"));
-    const styles = dialog.getByRole("checkbox", { name: "Search for styles" });
-    const comments = dialog.getByRole("checkbox", { name: "Comments" });
-    fireEvent.click(styles);
-    expect(comments).toBeDisabled();
-    fireEvent.click(styles);
-    expect(comments).toBeEnabled();
-    fireEvent.click(comments);
-    expect(styles).toBeDisabled();
-    expect(dialog.getByRole("button", { name: "Find All" })).toBeDisabled();
-    expect(dialog.getByRole("button", { name: "Replace All" })).toBeDisabled();
-    fireEvent.change(dialog.getByLabelText("Find"), { target: { value: "target" } });
-    fireEvent.change(dialog.getByLabelText("Replace with"), { target: { value: "new" } });
-    fireEvent.click(dialog.getByRole("button", { name: "Find Next" }));
-    expect(comment).toHaveFocus();
-    expect(document.getSelection()?.toString()).toBe("target");
-    fireEvent.click(dialog.getByRole("button", { name: /^Replace$/ }));
-    expect(noteText(comment)).toBe("prefix new suffix");
-    expect(format.GetField().GetPar2()).toBe("prefix new suffix");
-    act(
-      /** Undoes through the document's native undo owner. @returns Nothing. */ () => {
-        expect(shell.Undo()).toBe(true);
-      },
-    );
-    expect(format.GetField().GetPar2()).toBe("prefix target suffix");
-    expect(noteText(comment)).toBe("prefix target suffix");
-    act(
-      /** Redoes through the same document history. @returns Nothing. */ () => {
-        expect(shell.Redo()).toBe(true);
-      },
-    );
-    expect(noteText(comment)).toBe("prefix new suffix");
-  } finally {
-    workbench.unmount();
-    session.view.Close();
-  }
-});
+it.each([true, false])(
+  "focuses the matched comment, replaces its selection with Comments=%s and undoes through Writer",
+  /** Exercises the mounted sidebar, independent replacement target and undo. @param includeComments - Whether to continue searching note contents. @returns Nothing. */ (
+    includeComments,
+  ) => {
+    const { session, shell, format } = openAnnotatedDocument("prefix target suffix");
+    const workbench = render(<WriterWorkbench isActive view={session.view} />);
+    try {
+      const sidebar = screen.getByRole("complementary", { name: "Comments" });
+      const comment = within(sidebar).getByRole<HTMLDivElement>("textbox", {
+        name: "Comment — Ada",
+      });
+      fireEvent.keyDown(window, { key: "h", ctrlKey: true });
+      const dialog = within(screen.getByRole("dialog", { name: "Find and Replace" }));
+      fireEvent.click(dialog.getByText("Other options"));
+      const styles = dialog.getByRole("checkbox", { name: "Search for styles" });
+      const comments = dialog.getByRole("checkbox", { name: "Comments" });
+      fireEvent.click(styles);
+      expect(comments).toBeDisabled();
+      fireEvent.click(styles);
+      expect(comments).toBeEnabled();
+      fireEvent.click(comments);
+      expect(styles).toBeDisabled();
+      expect(dialog.getByRole("button", { name: "Find All" })).toBeDisabled();
+      expect(dialog.getByRole("button", { name: "Replace All" })).toBeDisabled();
+      fireEvent.change(dialog.getByLabelText("Find"), { target: { value: "target" } });
+      fireEvent.change(dialog.getByLabelText("Replace with"), { target: { value: "new" } });
+      fireEvent.click(dialog.getByRole("button", { name: "Find Next" }));
+      expect(comment).toHaveFocus();
+      expect(document.getSelection()?.toString()).toBe("target");
+      if (!includeComments) fireEvent.click(comments);
+      expect(comments).toHaveProperty("checked", includeComments);
+      fireEvent.click(dialog.getByRole("button", { name: /^Replace$/ }));
+      expect(noteText(comment)).toBe("prefix new suffix");
+      expect(format.GetField().GetPar2()).toBe("prefix new suffix");
+      act(
+        /** Undoes through the document's native undo owner. @returns Nothing. */ () => {
+          expect(shell.Undo()).toBe(true);
+        },
+      );
+      expect(format.GetField().GetPar2()).toBe("prefix target suffix");
+      expect(noteText(comment)).toBe("prefix target suffix");
+      act(
+        /** Redoes through the same document history. @returns Nothing. */ () => {
+          expect(shell.Redo()).toBe(true);
+        },
+      );
+      expect(noteText(comment)).toBe("prefix new suffix");
+    } finally {
+      workbench.unmount();
+      session.view.Close();
+    }
+  },
+);
 
 it("searches from the focused comment caret and releases it on document input", /** Exercises native annotation activation and continued match visibility. @returns Nothing. */ () => {
   const { session, shell, format } = openAnnotatedDocument("target between target");
@@ -439,21 +446,24 @@ it("searches from the focused comment caret and releases it on document input", 
     act(/** Moves focus to the dialog's Close button. @returns Nothing. */ () => close.focus());
     fireEvent.click(close);
     expect(comment).toHaveFocus();
+    const editor = manager.GetActiveSidebarWin()?.view.getImpl();
+    expect(editor?.GetEditSelection().HasRange()).toBe(true);
     fireEvent.mouseDown(screen.getByLabelText("Writer document body"));
     expect(manager.GetActiveField()).toBeUndefined();
+    expect(editor?.GetEditSelection().HasRange()).toBe(false);
   } finally {
     workbench.unmount();
     session.view.Close();
   }
 });
 
-it("preserves the inactive comment selection when it has no match", /** Exercises the failed sidebar probe followed by a body match. @returns Nothing. */ () => {
+it("preserves the inactive comment caret when it has no match", /** Exercises the failed sidebar probe followed by a body match. @returns Nothing. */ () => {
   const { session, shell } = openAnnotatedDocument("miss between words");
   const workbench = render(<WriterWorkbench isActive view={session.view} />);
   try {
     const comment = screen.getByRole<HTMLDivElement>("textbox", { name: "Comment — Ada" });
     act(
-      /** Leaves a noncollapsed selection in the inactive annotation. @returns Nothing. */ () => {
+      /** Selects a range before deactivating the annotation. @returns Nothing. */ () => {
         comment.focus();
         selectNote(comment, 5, 12);
       },
@@ -473,13 +483,19 @@ it("preserves the inactive comment selection when it has no match", /** Exercise
     expect(shell.GetSelText()).toBe("text");
     expect(comment).not.toHaveFocus();
     act(
-      /** Returns to the note without letting the failed search overwrite its previous range. @returns Nothing. */ () => {
+      /** Returns to the note without letting the failed search overwrite its collapsed selection. @returns Nothing. */ () => {
         const [field] = SwPostItFieldType.Get(shell.GetDoc()).GatherFields();
         if (!field) throw new Error("Missing comment.");
         session.view.GetPostItMgr().Focus(field);
       },
     );
-    expect(document.getSelection()?.toString()).toBe("between");
+    const selection = session.view
+      .GetPostItMgr()
+      .GetActiveSidebarWin()
+      ?.view.getImpl()
+      .GetEditSelection();
+    expect(selection?.HasRange()).toBe(false);
+    expect(selection?.Min().GetIndex()).toBe(5);
   } finally {
     workbench.unmount();
     session.view.Close();

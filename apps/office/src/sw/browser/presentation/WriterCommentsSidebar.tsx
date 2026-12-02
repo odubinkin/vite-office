@@ -35,17 +35,9 @@ function WriterCommentCard({
   const readOnly = view.GetWrtShell().GetViewOptions().IsReadonly();
   const noteLabel = localization.GetText("writer.comments.comment", "Comment");
   const manager = view.GetPostItMgr();
-  /** Activates this comment and places the Writer cursor at its anchor. @returns Nothing. */
+  /** Lets the view's manager activate this anchored comment. @returns Nothing. */
   function activate(): void {
-    const hint = format.GetTextField();
-    const node = hint?.GetTextNode();
-    if (!hint || !node || !manager.SetActiveSidebarWin(format)) return;
-    const anchor = new SwPosition(node, hint.GetStart());
-    try {
-      view.GetWrtShell().SetCursor(anchor);
-    } finally {
-      anchor.Dispose();
-    }
+    manager.SetActiveSidebarWin(format);
   }
   /** Dispatches a card action in its annotation shell and returns input to Writer. @param command - Command from the menu. @returns Nothing. */
   function execute(command: string): void {

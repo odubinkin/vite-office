@@ -6960,3 +6960,14 @@ search ranges.
 - [Original Alignment output](../../vendor/libreoffice-reference/cui/source/tabpages/paragrph.cxx#L1445)
 - [Original search format ranges](../../vendor/libreoffice-reference/sw/source/uibase/uiview/viewsrch.cxx#L415)
 - [Original output item set ranges](../../vendor/libreoffice-reference/sfx2/source/dialog/tabdlg.cxx#L160)
+
+### WRITER-817 — Replace can edit the active comment with Comments unchecked
+
+The single Replace command sends non-template replacements to the active
+annotation window before validating a body selection. That path does not
+inspect the Notes flag. The flag controls the subsequent Find operation, so
+clearing Comments while a comment selection is active can still replace the
+selected annotation text once. Writer preserves that ordering.
+
+- [Original single Replace and following Find](../../vendor/libreoffice-reference/sw/source/uibase/uiview/viewsrch.cxx#L307)
+- [Original active annotation replacement](../../vendor/libreoffice-reference/sw/source/uibase/uiview/viewsrch.cxx#L666)
