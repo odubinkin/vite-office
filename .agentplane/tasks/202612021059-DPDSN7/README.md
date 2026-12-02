@@ -4,7 +4,7 @@ title: "Connect the Calc status bar to native worksheet and document state"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 6
+revision: 8
 origin:
   system: "manual"
 depends_on:
@@ -18,11 +18,28 @@ plan_approval:
   updated_by: "ORCHESTRATOR"
   note: null
 verification:
-  state: "pending"
-  updated_at: null
-  updated_by: null
-  note: null
+  state: "ok"
+  updated_at: "2026-12-02T11:10:33.775Z"
+  updated_by: "CODER"
+  note: "48 targeted Calc scenarios passed, including the native selection function acceptance port and mounted status workflows. Office typecheck, scoped lint, formatting and JSDoc, routing, dependencies, file size, provenance and Calc registry passed."
   attempts: 0
+quality_review:
+  state: "pass"
+  updated_at: "2026-12-02T11:10:34.513Z"
+  updated_by: "EVALUATOR"
+  note: "Native status fields reach the live Calc frame and the selection summary uses actual workbook marks and cell values."
+  evaluated_sha: "0cfffd6c0a4d19293d07fe58d79f373014ba7c11"
+  blueprint_digest: "3ac7d7f06b84f10b7e01f722fdbd1e3685d7c69c21f283efe366bfe140fd2f38"
+  evidence_refs:
+    - ".agentplane/tasks/202612021059-DPDSN7/README.md"
+    - ".agentplane/tasks/202612021059-DPDSN7/quality/20261202-111034513-recovery-context/quality-report.json"
+    - ".agentplane/tasks/202612021059-DPDSN7/quality/20261202-111034513-recovery-context/evaluator-prompt.md"
+    - ".agentplane/tasks/202612021059-DPDSN7/quality/20261202-111034513-recovery-context/evaluator-opinion.md"
+    - ".agentplane/tasks/202612021059-DPDSN7/blueprint/resolved-snapshot.json"
+    - "output/calc-next/DPDSN7-retest.log"
+    - "output/calc-next/DPDSN7-retest-inventory.log"
+  findings:
+    - "The mounted and native fixture tests cover status commands, visibility semantics, profile persistence, filtered layout and grouped sheet aggregation. Findings records remaining widget and formatting differences."
 commit: null
 comments:
   -
@@ -36,8 +53,14 @@ events:
     from: "TODO"
     to: "DOING"
     note: "Start: connect native Calc status bar fields and actions."
+  -
+    type: "verify"
+    at: "2026-12-02T11:10:33.775Z"
+    author: "CODER"
+    state: "ok"
+    note: "48 targeted Calc scenarios passed, including the native selection function acceptance port and mounted status workflows. Office typecheck, scoped lint, formatting and JSDoc, routing, dependencies, file size, provenance and Calc registry passed."
 doc_version: 3
-doc_updated_at: "2026-12-02T11:10:20.423Z"
+doc_updated_at: "2026-12-02T11:10:33.829Z"
 doc_updated_by: "CODER"
 description: "Project the native ModifiedStatus, StatusDocPos, RowColSelCount, StatusPageStyle, AutomaticCalculation and Size status entries. Use native Sfx state and actions, application status function defaults, marked range aggregation, and explicit visibility requests. Preserve browser save behavior."
 sections:
@@ -52,6 +75,36 @@ sections:
   Verify Steps: "Compare native status order, slots, sheet/range count, function mask defaults and selection aggregation. Exercise live status from the mounted workbench, visibility, navigator and page style actions, calculation state, and selection aggregation over hidden rows and different input cells. Run only related Calc tests and normal scoped static and inventory gates."
   Verification: |-
     <!-- BEGIN VERIFICATION RESULTS -->
+    ### 2026-12-02T11:10:33.775Z — VERIFY — ok
+
+    By: CODER
+
+    Note: 48 targeted Calc scenarios passed, including the native selection function acceptance port and mounted status workflows. Office typecheck, scoped lint, formatting and JSDoc, routing, dependencies, file size, provenance and Calc registry passed.
+    Attempts: 0
+
+    VerifyStepsRef: doc_version=3, doc_updated_at=2026-12-02T11:10:20.423Z, excerpt_hash=sha256:8b3efb02c9dceaf79a76378fff850c812cc3917eaea6fc079c31d8cb56aa3da1
+
+    Details:
+
+    BlueprintSnapshotRef:
+    - state: current
+    - path: /Users/odubinkin/Projects/vite-office-calc/.agentplane/tasks/202612021059-DPDSN7/blueprint/resolved-snapshot.json
+    - old_digest: 3ac7d7f06b84f10b7e01f722fdbd1e3685d7c69c21f283efe366bfe140fd2f38
+    - current_digest: 3ac7d7f06b84f10b7e01f722fdbd1e3685d7c69c21f283efe366bfe140fd2f38
+    - route_changed: no
+    - safe_command: agentplane blueprint snapshot 202612021059-DPDSN7
+
+    DecisionContextRef:
+    - operator_action: run_exact_argv
+    - can_execute_now: true
+    - safe_command: agentplane task verify-show 202612021059-DPDSN7
+    - diagnostic_command: none
+    - source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+    - freshness: route=computed_local remote=remote_skipped
+    - repeat_allowed: false
+    - repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+    - risks: none
+
     <!-- END VERIFICATION RESULTS -->
   Rollback Plan: |-
     - Revert task-related commit(s).
@@ -99,6 +152,36 @@ Compare native status order, slots, sheet/range count, function mask defaults an
 ## Verification
 
 <!-- BEGIN VERIFICATION RESULTS -->
+### 2026-12-02T11:10:33.775Z — VERIFY — ok
+
+By: CODER
+
+Note: 48 targeted Calc scenarios passed, including the native selection function acceptance port and mounted status workflows. Office typecheck, scoped lint, formatting and JSDoc, routing, dependencies, file size, provenance and Calc registry passed.
+Attempts: 0
+
+VerifyStepsRef: doc_version=3, doc_updated_at=2026-12-02T11:10:20.423Z, excerpt_hash=sha256:8b3efb02c9dceaf79a76378fff850c812cc3917eaea6fc079c31d8cb56aa3da1
+
+Details:
+
+BlueprintSnapshotRef:
+- state: current
+- path: /Users/odubinkin/Projects/vite-office-calc/.agentplane/tasks/202612021059-DPDSN7/blueprint/resolved-snapshot.json
+- old_digest: 3ac7d7f06b84f10b7e01f722fdbd1e3685d7c69c21f283efe366bfe140fd2f38
+- current_digest: 3ac7d7f06b84f10b7e01f722fdbd1e3685d7c69c21f283efe366bfe140fd2f38
+- route_changed: no
+- safe_command: agentplane blueprint snapshot 202612021059-DPDSN7
+
+DecisionContextRef:
+- operator_action: run_exact_argv
+- can_execute_now: true
+- safe_command: agentplane task verify-show 202612021059-DPDSN7
+- diagnostic_command: none
+- source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+- freshness: route=computed_local remote=remote_skipped
+- repeat_allowed: false
+- repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+- risks: none
+
 <!-- END VERIFICATION RESULTS -->
 
 ## Rollback Plan
