@@ -1,0 +1,32 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/browser/presentation/optdlg/ScGeneralPage.tsx",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "general-input-options",
+    "capabilityIds": [
+      "CAP-463b5faa-fd4b-4363-928a-a38258a080be"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/browser/presentation/optdlg/ScGeneralPage.tsx",
+        "apps/office/src/sc/browser/presentation/calc-general-options.test.tsx"
+      ],
+      "justification": "Presents the native General Input Settings controls through the existing HTML dialog style.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScGeneralPage"
+      ],
+      "sourceResponsibility": "browser-owned",
+      "upstreamFile": null,
+      "upstreamSymbols": []
+    }
+  }
+}

@@ -29,6 +29,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-input-traversal.test.tsx",
           "marker": "returns Enter after Tab to the start column when completing edited input"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-general-options.test.tsx",
+          "marker": "applies native keyboard movement and idle Enter edit mode from the General page"
         }
       ]
     },
@@ -37,7 +41,8 @@
     "responsibilities": [
       "Applies native selection locks to represented relative cursor movement and marked block extension.",
       "Applies page motion through the existing cursor and selection owners and follows the actual resulting endpoint.",
-      "Resumes source traversal after accepted entry and applies the actual selection and cursor state."
+      "Resumes source traversal after accepted entry and applies the actual selection and cursor state.",
+      "Uses the current application input profile when freshly resolving accepted Enter and Tab input."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

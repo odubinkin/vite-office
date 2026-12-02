@@ -1,6 +1,6 @@
 /** @fileoverview Fixed and movable sheet axis geometry at the DOM grid boundary. */
 import { ViewOption } from "../../inc/viewopti";
-import type { ScViewData } from "../../source/ui/view/viewdata";
+import { ScMarkType, type ScViewData } from "../../source/ui/view/viewdata";
 import type { ScTable } from "../../inc/table";
 import { columnAtPixel, columnPixels, visibleColumns } from "./column-geometry";
 import { rowAtPixel, rowPixels, visibleRows } from "./row-geometry";
@@ -274,4 +274,14 @@ export function calcGridPaneClip(
   const end = x.clipEnd === undefined ? "0px" : `max(0px, 100% - ${inline + x.clipEnd}px)`;
   const bottom = y.clipEnd === undefined ? "0px" : `max(0px, 100% - ${top + y.clipEnd}px)`;
   return `inset(${top + y.clipStart}px ${rtl ? start : end} ${bottom} ${rtl ? end : start})`;
+}
+
+/** Resolves the native column and row header highlight from a simple selection or the current cell. @param view - Active worksheet view. @param enabled - Source HighlightSelection preference. @returns Range to highlight, if present. */
+export function getGridHeaderMark(view: ScViewData, enabled: boolean): ScRange | undefined {
+  if (!enabled) return undefined;
+  const range = new ScRange();
+  const type = view.GetSimpleArea(range);
+  return type === ScMarkType.SC_MARK_SIMPLE || type === ScMarkType.SC_MARK_SIMPLE_FILTERED
+    ? range
+    : undefined;
 }

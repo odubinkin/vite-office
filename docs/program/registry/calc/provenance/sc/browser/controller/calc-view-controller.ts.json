@@ -60,7 +60,8 @@
       "Passes the actual layout preferences to the Calc module lifecycle.",
       "Delegates normal relative navigation to the active worksheet cursor and real selection owners.",
       "Binds measured window dimensions and projects pending page scroll positions to the browser grid.",
-      "Binds the native traversal to the live input and worksheet controller."
+      "Binds the native traversal to the live input and worksheet controller.",
+      "Binds the real module to the host input option owner."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -219,6 +220,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-input-traversal.test.tsx",
           "marker": "ports the tdf122232 Tab and Enter sequence from the pinned worksheet"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-general-options.test.tsx",
+          "marker": "applies only accepted General changes and reloads the application profile in a fresh session"
         }
       ],
       "upstream": [

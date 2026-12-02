@@ -1,0 +1,55 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/tool/inputopt.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/tool/inputopt.ts",
+          "marker": "ScInputOptions"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/inputopt.ts",
+          "marker": "ScInputCfg"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/inputopt.ts",
+          "marker": "IsInputMoveDirection"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-general-options.test.tsx",
+          "marker": "applies only accepted General changes and reloads the application profile in a fresh session"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/inputopt.cxx",
+          "marker": "ScInputOptions::ScInputOptions"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/inputopt.cxx",
+          "marker": "ScInputCfg::GetPropertyNames"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sc/source/core/tool/inputopt.cxx",
+    "upstreamSymbols": [
+      "ScInputOptions::ScInputOptions",
+      "ScInputCfg::GetPropertyNames"
+    ],
+    "localSymbols": [
+      "ScInputOptions",
+      "ScInputCfg",
+      "IsInputMoveDirection"
+    ],
+    "preservedResponsibilities": [
+      "Owns native constructor defaults and the application profile keys for represented worksheet input properties."
+    ],
+    "omittedResponsibilities": [
+      "This source partition covers represented Calc General input preferences and their worksheet consumers."
+    ]
+  }
+}

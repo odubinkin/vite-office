@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "input-traversal",
     "capabilityIds": [
-      "CAP-60024990-1f48-4b1f-b8f5-e2a636fe1727"
+      "CAP-60024990-1f48-4b1f-b8f5-e2a636fe1727",
+      "CAP-463b5faa-fd4b-4363-928a-a38258a080be"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -17,7 +18,8 @@
       "divergenceClass": "B",
       "evidence": [
         "apps/office/src/sc/source/ui/view/tabview.traverse.ts",
-        "apps/office/src/sc/browser/presentation/calc-input-traversal.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-input-traversal.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-general-options.test.tsx"
       ],
       "justification": "Resolves form and marked traversal with the native fixed default Enter behavior and the Tab start column.",
       "knownViolations": [],
@@ -28,7 +30,8 @@
       "upstreamFile": "sc/source/ui/view/tabview3.cxx",
       "upstreamSymbols": [
         "ScTabView::FindNextUnprot",
-        "ScTabView::MoveCursorEnter"
+        "ScTabView::MoveCursorEnter",
+        "GetMoveSelection()"
       ]
     }
   }

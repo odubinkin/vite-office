@@ -1,6 +1,7 @@
 /** @fileoverview Browser persistence of the native Calc input configuration property. */
 import { ScViewCfg } from "../../source/core/tool/viewopti.layout";
 import { ScAppCfg } from "../../source/core/tool/appoptio";
+import { ScInputCfg } from "../../source/core/tool/inputopt";
 
 const statusBarFunc = "org.openoffice.Office.Calc/Layout/Other/StatusbarMultiFunction";
 const detectiveAuto = "org.openoffice.Office.Calc/Input/DetectiveAuto";
@@ -68,6 +69,32 @@ export function createCalcViewConfig(): ScViewCfg {
         );
       } catch {
         // The configuration remains active for the current session.
+      }
+    },
+  });
+}
+
+/** Opens the Calc input preferences independently of document storage. @returns Native input configuration. */
+export function createCalcInputConfig(): ScInputCfg {
+  const prefix = "org.openoffice.Office.Calc/Input/";
+  return new ScInputCfg({
+    /** Reads one native configuration property from the platform profile. @param name - Property name. @returns Stored primitive or no override. */
+    GetProperty(name) {
+      try {
+        const value = globalThis.localStorage?.getItem(prefix + name);
+        if (name === "MoveSelectionDirection")
+          return value && /^\d$/u.test(value) ? Number(value) : undefined;
+        return value === "true" ? true : value === "false" ? false : undefined;
+      } catch {
+        return undefined;
+      }
+    },
+    /** Persists a typed property in the active profile. @param name - Native property name. @param value - Source value. @returns Nothing. */
+    PutProperty(name, value) {
+      try {
+        globalThis.localStorage?.setItem(prefix + name, String(value));
+      } catch {
+        // The preference remains active in the current workspace.
       }
     },
   });

@@ -1,0 +1,36 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/optdlg/tplayout.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "general-input-options",
+    "capabilityIds": [
+      "CAP-463b5faa-fd4b-4363-928a-a38258a080be"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/optdlg/tplayout.ts",
+        "apps/office/src/sc/browser/presentation/calc-general-options.test.tsx"
+      ],
+      "justification": "Stages the represented General controls and emits changed native boolean or UInt16 items.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScTpLayoutOptions",
+        "FillItemSet"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/ui/optdlg/tpview.cxx",
+      "upstreamSymbols": [
+        "ScTpLayoutOptions::FillItemSet",
+        "ScTpLayoutOptions::Reset"
+      ]
+    }
+  }
+}

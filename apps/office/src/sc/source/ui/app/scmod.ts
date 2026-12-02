@@ -1,4 +1,13 @@
 /** @fileoverview Original normal-input ScModule reference dispatch;active-view lookup is an explicit browser host borrow. Reference dialogs and edit-command services remain unported. */
+import { SfxUInt16Item } from "../../../../svl/source/items/intitem";
+import type { SfxPoolItem } from "../../../../svl/source/items/poolitem";
+import {
+  ScInputCfg,
+  IsInputMoveDirection,
+  type ScInputOptions,
+  type ScInputValues,
+} from "../../core/tool/inputopt";
+import { inputBooleanItems, SID_SC_INPUT_SELECTIONPOS } from "../optdlg/tplayout";
 import { SfxBoolItem } from "../../../../svl/source/items/cenumitm";
 import type { SfxRequest } from "../../../../sfx2/source/control/request";
 import { ScAppOptions } from "../../../inc/appoptio";
@@ -16,11 +25,12 @@ import type { ScInputHandler } from "../inc/inputhdl";
 /** Actual module-owned reference-input receiver,scoped to one browser Calc host rather than a process-global window singleton. */
 export class ScModule {
   private m_pRefInputHandler: ScInputHandler | null = null;
-  /** Borrows the actual active-view lookup. @param activeInput - Active native input handler. @param appOptions - Platform-backed application defaults. @param viewOptions - Layout profile defaults. @returns Module. */
+  /** Borrows the actual active-view lookup. @param activeInput - Active native input handler. @param appOptions - Platform-backed application defaults. @param viewOptions - Layout profile defaults. @param inputOptions - Calc input configuration. @returns Module. */
   constructor(
     private readonly activeInput: () => ScInputHandler | null,
     private readonly appOptions = new ScAppOptions(),
     private readonly viewOptions = new ScViewCfg(),
+    private readonly inputOptions = new ScInputCfg(),
   ) {}
   /** Original reference receiver takes precedence over the active view when requested. @param useRef - Consult reference handler. @returns Receiver. */
   GetInputHdl(useRef = true): ScInputHandler | null {
@@ -96,6 +106,32 @@ export class ScModule {
   GetAppOptions(): ScAppOptions {
     return this.appOptions;
   }
+  /** Borrows the native input configuration's live options. @returns Input options. */
+  GetInputOptions(): ScInputOptions {
+    return this.inputOptions.GetOptions();
+  }
+  /** Applies the represented typed Calc Input options through the module. @param doc - Active document. @param items - Changed source items. @returns Whether changed. */
+  ModifyInputOptions(doc: ScDocument, items: readonly SfxPoolItem[]): boolean {
+    const changes: Partial<ScInputValues> = {};
+    for (const item of items) {
+      const slot = item.Which();
+      if (slot === SID_SC_INPUT_SELECTIONPOS && item instanceof SfxUInt16Item) {
+        const direction = item.GetValue();
+        if (IsInputMoveDirection(direction)) changes.MoveSelectionDirection = direction;
+      } else if (item instanceof SfxBoolItem) {
+        const property = inputBooleanItems.find(
+          /** Finds the original source slot. @param entry - Property and slot pair. @returns Match. */ (
+            entry,
+          ) => entry[1] === slot,
+        );
+        if (property) changes[property[0]] = item.GetValue();
+      }
+    }
+    const changed = this.inputOptions.SetOptions(changes);
+    if (changes.ExpandReference !== undefined)
+      doc.SetExpandRefs(this.GetInputOptions().GetExpandRefs());
+    return changed;
+  }
   /** Borrows Calc application defaults independently of the document view. @returns Module view defaults. */
   GetViewOptions(): Readonly<ScViewOptions> {
     return this.viewOptions;
@@ -103,6 +139,7 @@ export class ScModule {
   /** Initializes application-scoped layout on each new view. @param view - Newly opened view. @returns Nothing. */
   InitViewOptions(view: ScViewData): void {
     this.viewOptions.ApplyLayout(view.GetOptions());
+    view.GetDocument().SetExpandRefs(this.GetInputOptions().GetExpandRefs());
   }
   /** Applies the view item to the active view and document. @param shell - Document shell. @param view - Active view. @param item - Changed view item. @returns Whether the item was applied. */
   ModifyViewOptions(shell: ScDocShell, view: ScViewData, item?: ScTpViewItem): boolean {

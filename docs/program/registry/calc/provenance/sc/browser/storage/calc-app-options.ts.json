@@ -25,6 +25,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-status-bar.test.tsx",
           "marker": "projects live Calc status and dispatches native status actions and visibility requests"
+        },
+        {
+          "path": "apps/office/src/sc/browser/storage/calc-app-options.ts",
+          "marker": "createCalcInputConfig"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-general-options.test.tsx",
+          "marker": "applies only accepted General changes and reloads the application profile in a fresh session"
         }
       ]
     },
@@ -33,7 +41,8 @@
     "responsibilities": [
       "Connects the native Calc input configuration property to the browser storage API while retaining its original default in the absence of a saved value.",
       "Stores the represented Office.Calc/Layout profile properties independently of the workbook package.",
-      "Persists the actual source multi-function status bitset in the browser application profile."
+      "Persists the actual source multi-function status bitset in the browser application profile.",
+      "Persists core input configuration independently of workbook save and recovery."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

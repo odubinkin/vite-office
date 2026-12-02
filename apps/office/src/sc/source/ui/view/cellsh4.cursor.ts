@@ -3,6 +3,7 @@ import { SfxBoolItem } from "../../../../svl/source/items/cenumitm";
 import { SfxInt16Item } from "../../../../svl/source/items/intitem";
 import type { SfxRequest } from "../../../../sfx2/source/control/request";
 import { KEY_SHIFT } from "../../../../vcl/keycodes";
+import type { ScModule } from "../app/scmod";
 import type { ScTabViewShell } from "./tabvwsh4";
 import { GetAreaMoveEndPosition, MoveCursorEnd } from "./tabview.cursor";
 import { GetPageMoveEndPosition, MoveCursorScreen } from "./tabview.page";
@@ -10,6 +11,7 @@ import type { ScGridWindowSize } from "./viewdata.page";
 
 /** Input and view operations used by the native cell shell. */
 export interface CalcCursorCommandTarget {
+  readonly scModule: ScModule;
   Commit(): boolean;
   TraverseCursor(horizontal: boolean, reverse: boolean, api: boolean): boolean;
   GetViewShell(): ScTabViewShell;
@@ -67,6 +69,7 @@ export function ExecuteCursorBoundary(
       view,
       motion.dx * count * (rtl ? -1 : 1),
       motion.dy * count,
+      target.scModule.GetInputOptions().GetLegacyCellSelection(),
     );
     accepted = target.Navigate(dx, dy, extend, lock);
   } else if (motion.kind === "relative") {

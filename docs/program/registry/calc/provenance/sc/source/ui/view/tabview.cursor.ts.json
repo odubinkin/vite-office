@@ -21,6 +21,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-cursor-commands.test.tsx",
           "marker": "routes row and document endpoints through the grid and fixed splitters"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-general-options.test.tsx",
+          "marker": "applies the source header highlights and legacy Ctrl+Shift selection positioning"
         }
       ],
       "upstream": [
@@ -31,6 +35,14 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/view/tabview3.cxx",
           "marker": "ScTabView::MoveCursorArea"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabview2.cxx",
+          "marker": "ScTabView::GetAreaMoveEndPosition"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabview2.cxx",
+          "marker": "GetLegacyCellSelection"
         }
       ]
     },
@@ -46,7 +58,8 @@
       "GetBlockEnd"
     ],
     "preservedResponsibilities": [
-      "Resolves fixed origins, printable bounds and data-area deltas from the active worksheet cursor and marked endpoint."
+      "Resolves fixed origins, printable bounds and data-area deltas from the active worksheet cursor and marked endpoint.",
+      "Uses the current block endpoint on the orthogonal axis when the native legacy position option is active."
     ],
     "omittedResponsibilities": [
       "This source partition covers represented row, document and contiguous-data cursor commands and storage."

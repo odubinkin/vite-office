@@ -1,0 +1,55 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/optdlg/tplayout.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/optdlg/tplayout.ts",
+          "marker": "ScTpLayoutOptions"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/optdlg/tplayout.ts",
+          "marker": "FillItemSet"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-general-options.test.tsx",
+          "marker": "emits the original typed input items in page order and restores the source draft"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/optdlg/tpview.cxx",
+          "marker": "ScTpLayoutOptions::FillItemSet"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/optdlg/tpview.cxx",
+          "marker": "ScTpLayoutOptions::Reset"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sc/source/ui/optdlg/tpview.cxx",
+    "upstreamSymbols": [
+      "ScTpLayoutOptions::FillItemSet",
+      "ScTpLayoutOptions::Reset"
+    ],
+    "localSymbols": [
+      "ScTpLayoutOptions",
+      "FillItemSet"
+    ],
+    "preservedResponsibilities": [
+      "Stages the represented General controls and emits changed native boolean or UInt16 items."
+    ],
+    "omittedResponsibilities": [
+      "This source partition covers represented Calc General input preferences and their worksheet consumers."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/ui/optdlg/tplayout.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Splits the original large native translation unit by responsibility so the TypeScript implementation preserves ownership and stays within independent review and source size limits."
+    }
+  }
+}

@@ -1,5 +1,20 @@
 # Calc UI and ODS implementation critical path
 
+## Calc General input settings
+
+Task `202612021204-ESN8PW` adds the represented Input Settings group to the
+General page in the Calc Options tree. Enter can move in one of the four
+native directions, stay in the cell, or start editing an idle cell. The
+page also connects reference expansion, simple-selection header highlighting,
+and the position used by Ctrl+Shift data-boundary movement.
+
+The settings use the original slot types and the application Input profile.
+Reset restores the page's initial values, and Cancel discards its draft.
+Applying changes updates the active grid and does not mark the workbook
+modified. The reference policy is supplied to the existing reference update
+owner. Other General groups and administrative read-only policies are outside
+the represented page.
+
 ## Worksheet Arrow, Tab and Enter commands
 
 Task `202612021149-B2ZR4R` routes ordinary and Shift arrows through the
@@ -11,8 +26,7 @@ the current edit is accepted, including deferred validation.
 
 Typed repetition and explicit selection arguments share the cursor shell
 with the page and boundary commands. The traversal retains the source
-protection asymmetry recorded in CALC-945. Host Scroll Lock and configurable
-Enter direction remain outside the represented browser settings.
+protection asymmetry recorded in CALC-945. Host Scroll Lock remains outside the represented browser settings.
 
 ## Worksheet page and screen navigation
 

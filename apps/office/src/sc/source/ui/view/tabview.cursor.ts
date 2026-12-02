@@ -32,8 +32,13 @@ export function MoveCursorEnd(
   ];
 }
 
-/** Resolves data movement using the live block end and the native default orthogonal coordinate. @param this - View. @param dx - Horizontal jump count. @param dy - Vertical jump count. @returns Cursor or block motion. */
-export function GetAreaMoveEndPosition(this: ScTabView, dx: number, dy: number): [number, number] {
+/** Resolves data movement using the live block end and the native configured orthogonal coordinate. @param this - View. @param dx - Horizontal jump count. @param dy - Vertical jump count. @param legacy - Position data jumps with the selection. @returns Cursor or block motion. */
+export function GetAreaMoveEndPosition(
+  this: ScTabView,
+  dx: number,
+  dy: number,
+  legacy = false,
+): [number, number] {
   const view = this.GetViewData();
   const doc = view.GetDocument();
   const tab = view.CurrentTabForData();
@@ -44,8 +49,8 @@ export function GetAreaMoveEndPosition(this: ScTabView, dx: number, dy: number):
   let endpoint = horizontal ? col : row;
   for (let i = 0; i < Math.abs(count); ++i) {
     const next = horizontal
-      ? doc.FindAreaPos(endpoint, view.GetCurY(), tab, true, step)
-      : doc.FindAreaPos(view.GetCurX(), endpoint, tab, false, step);
+      ? doc.FindAreaPos(endpoint, legacy ? row : view.GetCurY(), tab, true, step)
+      : doc.FindAreaPos(legacy ? col : view.GetCurX(), endpoint, tab, false, step);
     if (next === endpoint) break;
     endpoint = next;
   }

@@ -1,4 +1,6 @@
 /** @fileoverview Native HTML host for the Calc contribution to the Options tree. */
+import { ScGeneralPage } from "./ScGeneralPage";
+import type { ScTpLayoutOptions } from "../../../source/ui/optdlg/tplayout";
 import { useReducer, useState } from "react";
 import { DialogHeader } from "../../../../framework/browser/presentation/DialogHeader";
 import { FormulaGrammar, type AddressConvention } from "../../../../formula/inc/grammar";
@@ -23,10 +25,11 @@ const criteria = [
   ["literal", "No wildcards or regular expressions in formulas"],
 ] as const;
 /** Pages contributed by Calc to the Options tree. */
-type Page = "View" | "Calculate" | "Formula";
+type Page = "General" | "View" | "Calculate" | "Formula";
 
 /** Options request with drafts and native modal responses. */
 interface Props {
+  readonly layout: ScTpLayoutOptions;
   readonly view: ScTpContentOptions;
   readonly calculate: ScTpCalcOptions;
   readonly formula: ScTpFormulaOptions;
@@ -36,6 +39,7 @@ interface Props {
 
 /** Shows the source Calc tree, page reset, and standard modal responses. @param props - Draft pages and responses. @returns Options dialog. */
 export function ScCalcOptionsDialog({
+  layout,
   view,
   calculate,
   formula,
@@ -114,7 +118,7 @@ export function ScCalcOptionsDialog({
               </button>
               {expanded && (
                 <div role="group" className="ml-3 space-y-1">
-                  {(["View", "Calculate", "Formula"] as const).map(
+                  {(["General", "View", "Calculate", "Formula"] as const).map(
                     /** Renders a page in the Calc options tree. @param name - Page caption. @returns Tree item. */
                     (name) => (
                       <button
@@ -139,7 +143,9 @@ export function ScCalcOptionsDialog({
             </div>
           </div>
           <div className="min-w-0 space-y-2">
-            {page === "View" ? (
+            {page === "General" ? (
+              <ScGeneralPage model={layout} refresh={refresh} />
+            ) : page === "View" ? (
               <ViewPage model={view} refresh={refresh} />
             ) : page === "Calculate" ? (
               <CalculatePage model={calculate} refresh={refresh} error={error} />
@@ -234,7 +240,8 @@ export function ScCalcOptionsDialog({
               /** Activates the "Reset" control. @returns Nothing. */ () => {
                 if (page === "Calculate") calculate.Reset();
                 else if (page === "Formula") formula.Reset();
-                else view.Reset();
+                else if (page === "View") view.Reset();
+                else layout.Reset();
                 setError("");
                 refresh();
               }

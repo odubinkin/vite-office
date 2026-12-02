@@ -1,0 +1,175 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-463b5faa-fd4b-4363-928a-a38258a080be",
+    "capabilityId": "CAP-463b5faa-fd4b-4363-928a-a38258a080be",
+    "suite": "calc",
+    "subsystem": "general-input-options",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc General options apply represented input preferences to the browser worksheet and the current document",
+    "assertions": [
+      "The General Input Settings page stages direction and related preferences using native typed items.",
+      "Enter movement, idle editing, header highlights, reference expansion and area selection position read the real input owner.",
+      "Application preferences persist separately from workbook state and are applied only after acceptance."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "The native configuration is represented using browser profile storage and the source controls as labelled HTML."
+    },
+    "gaps": [
+      "Other General page groups, administrative read-only policies and structural insert-column commands remain outside the represented slice."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/inputopt.cxx",
+          "marker": "ScInputCfg::ReadCfg"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/optdlg/tpview.cxx",
+          "marker": "ScTpLayoutOptions::FillItemSet"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwsh4.cxx",
+          "marker": "GetEnterEdit()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/hdrcont.cxx",
+          "marker": "ScHeaderControl::SetMark"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabview2.cxx",
+          "marker": "bLegacyCellSelection ? nNewX : nCurX"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/screenshots/data/screenshots.txt",
+          "marker": "modules/scalc/ui/scgeneralpage.ui"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/scgeneralpage.ui",
+          "marker": "Input Settings"
+        },
+        {
+          "path": "vendor/libreoffice-reference/officecfg/registry/schema/org/openoffice/Office/Calc.xcs",
+          "marker": "MoveSelectionDirection"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/source/core/tool/inputopt.ts",
+          "marker": "ScInputOptions"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/optdlg/tplayout.ts",
+          "marker": "ScTpLayoutOptions"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/app/scmod.ts",
+          "marker": "GetInputOptions"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/tabview.traverse.ts",
+          "marker": "GetInputTraversal"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/tabview.cursor.ts",
+          "marker": "GetAreaMoveEndPosition"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/cellsh4.cursor.ts",
+          "marker": "ExecuteCursorBoundary"
+        },
+        {
+          "path": "apps/office/src/sc/browser/composition/calc-module.tsx",
+          "marker": "createCalcSession"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-view-controller.ts",
+          "marker": "CalcViewController"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-cursor-selection.ts",
+          "marker": "TraverseCursor"
+        },
+        {
+          "path": "apps/office/src/sc/browser/storage/calc-app-options.ts",
+          "marker": "createCalcInputConfig"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-options-workflow.ts",
+          "marker": "CalcOptionsWorkflow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/optdlg/ScGeneralPage.tsx",
+          "marker": "ScGeneralPage"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/optdlg/ScCalcOptionsDialog.tsx",
+          "marker": "ScCalcOptionsDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbench.tsx",
+          "marker": "CalcWorkbench"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-grid-axis.ts",
+          "marker": "getGridHeaderMark"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScGridWindow.tsx",
+          "marker": "ScGridWindow"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-general-options.test.tsx",
+          "marker": "emits the original typed input items in page order and restores the source draft"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-general-options.test.tsx",
+          "marker": "applies only accepted General changes and reloads the application profile in a fresh session"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-general-options.test.tsx",
+          "marker": "applies native keyboard movement and idle Enter edit mode from the General page"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-general-options.test.tsx",
+          "marker": "applies the source header highlights and legacy Ctrl+Shift selection positioning"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-general-options.test.tsx",
+          "marker": "moves Enter in every source direction and keeps the explicit API direction"
+        }
+      ],
+      "docs": [
+        {
+          "path": "docs/program/calc-ui-readiness.md",
+          "marker": "Calc General input settings"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-946:"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-state",
+    "atomicOperation": "calc-general-input-options",
+    "scopeLimitations": [
+      "Represented General Input Settings and the normal browser worksheet consumers."
+    ]
+  }
+}

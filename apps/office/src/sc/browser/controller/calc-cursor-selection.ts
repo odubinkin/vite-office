@@ -62,7 +62,18 @@ export function TraverseCursor(
   return (
     this.Commit(
       /** Resumes cursor traversal after the current input is accepted, including validation prompts. @returns Nothing. */ () => {
-        const traversal = GetInputTraversal(this.viewData, horizontal, reverse, api);
+        const traversal = GetInputTraversal(
+          this.viewData,
+          horizontal,
+          reverse,
+          api,
+          this.scModule.GetInputOptions(),
+        );
+        if (!traversal) {
+          this.SyncSheetView();
+          moved = true;
+          return;
+        }
         moved = Navigate.call(this, ...traversal.delta, false, false, traversal.keep);
         if (moved) this.viewData.SetTabStartCol(traversal.tabStart);
       },

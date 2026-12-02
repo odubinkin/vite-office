@@ -13,6 +13,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-input-traversal.test.tsx",
           "marker": "ports the tdf122232 Tab and Enter sequence from the pinned worksheet"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-general-options.test.tsx",
+          "marker": "moves Enter in every source direction and keeps the explicit API direction"
         }
       ],
       "upstream": [
@@ -23,6 +27,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/view/tabview3.cxx",
           "marker": "ScTabView::MoveCursorEnter"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabview3.cxx",
+          "marker": "GetMoveSelection()"
         }
       ]
     },
@@ -30,13 +38,15 @@
     "upstreamPath": "sc/source/ui/view/tabview3.cxx",
     "upstreamSymbols": [
       "ScTabView::FindNextUnprot",
-      "ScTabView::MoveCursorEnter"
+      "ScTabView::MoveCursorEnter",
+      "GetMoveSelection()"
     ],
     "localSymbols": [
       "GetInputTraversal"
     ],
     "preservedResponsibilities": [
-      "Resolves form and marked traversal with the native fixed default Enter behavior and the Tab start column."
+      "Resolves form and marked traversal with the native fixed default Enter behavior and the Tab start column.",
+      "Uses native Enter state and direction for interactive movement, preserving the command API path."
     ],
     "omittedResponsibilities": [
       "This source partition covers represented worksheet relative cursor and Tab and Enter navigation."

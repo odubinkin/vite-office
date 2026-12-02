@@ -47,7 +47,8 @@
       "Owns scenario painting and suppresses picker input while the worksheet is editing a cell or selecting a reference.",
       "Projects the cell grid, sheet headers, pointer hit target, active editor and frozen bands from native logical positions.",
       "Paints the source tracked-change display in the active worksheet with its existing real grid geometry.",
-      "Projects the native implicit grid layer, grid color, cursor and scrollbar flags onto the actual sheet pane."
+      "Projects the native implicit grid layer, grid color, cursor and scrollbar flags onto the actual sheet pane.",
+      "Applies the Native Calc header mark to the corresponding row and column labels without changing cell marks."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -158,6 +159,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-options.test.tsx",
           "marker": "uses the native Window and Visual Aids groups to modify the actual sheet"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-general-options.test.tsx",
+          "marker": "applies the source header highlights and legacy Ctrl+Shift selection positioning"
         }
       ],
       "upstream": [

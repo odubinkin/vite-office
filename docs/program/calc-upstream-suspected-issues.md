@@ -9089,3 +9089,16 @@ A marked walk can therefore skip a locked cell in the vertical direction even
 when the same source contract would admit it in the horizontal direction.
 This may reflect a distinction between input and cursor selection. The Calc
 port retains both rules.
+
+## CALC-946: Move direction policy can override the Move Selection checkbox sensitivity
+
+[ScTpLayoutOptions::Reset](../../vendor/libreoffice-reference/sc/source/ui/optdlg/tpview.cxx#L774)
+sets the Enter movement checkbox sensitivity from the read-only state of
+MoveSelection. After loading the direction, it sets the sensitivity of
+that same checkbox again using the read-only state of
+MoveSelectionDirection. Consequently, different policy states can leave the
+checkbox enabled when its own setting is read-only, or disabled when only the
+direction is read-only. The source direction control also has a separate
+sensitivity rule in AlignHdl. The represented browser profile has no
+administrative read-only settings, so this condition is dormant in its
+General page.

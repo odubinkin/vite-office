@@ -1,0 +1,37 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/core/tool/inputopt.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "general-input-options",
+    "capabilityIds": [
+      "CAP-463b5faa-fd4b-4363-928a-a38258a080be"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/core/tool/inputopt.ts",
+        "apps/office/src/sc/browser/presentation/calc-general-options.test.tsx"
+      ],
+      "justification": "Owns native constructor defaults and the application profile keys for represented worksheet input properties.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScInputOptions",
+        "ScInputCfg",
+        "IsInputMoveDirection"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/core/tool/inputopt.cxx",
+      "upstreamSymbols": [
+        "ScInputOptions::ScInputOptions",
+        "ScInputCfg::GetPropertyNames"
+      ]
+    }
+  }
+}

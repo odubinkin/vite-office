@@ -17,7 +17,8 @@
       "Connects Navigator to the active browser frame using the configured Calc accelerator.",
       "Cancels the active file properties notebook when its Calc workspace closes.",
       "Initializes the Calc workspace with the native layout preference profile.",
-      "Registers the original worksheet status fields on the active Calc frame."
+      "Registers the original worksheet status fields on the active Calc frame.",
+      "Opens application profiles as part of the actual Calc session composition."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -68,6 +69,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-status-bar.test.tsx",
           "marker": "projects live Calc status and dispatches native status actions and visibility requests"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-general-options.test.tsx",
+          "marker": "applies only accepted General changes and reloads the application profile in a fresh session"
         }
       ]
     }

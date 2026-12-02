@@ -51,7 +51,8 @@
       "Separates relative arrow selection locks from ordinary editor, Enter and Tab navigation.",
       "Dispatches browser grid boundary keys through the active Calc frame.",
       "Routes original page keys to Calc slots and retains existing Ctrl+Page worksheet navigation.",
-      "Routes keyboard movement through the active Calc Sfx slots from the grid and after editing."
+      "Routes keyboard movement through the active Calc Sfx slots from the grid and after editing.",
+      "Routes idle Enter to the in-cell editor when requested and passes live header highlighting to the real grid."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -178,6 +179,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-input-traversal.test.tsx",
           "marker": "returns Enter after Tab to the start column when completing edited input"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-general-options.test.tsx",
+          "marker": "applies native keyboard movement and idle Enter edit mode from the General page"
         }
       ]
     }

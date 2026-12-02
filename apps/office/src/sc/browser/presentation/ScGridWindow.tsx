@@ -28,6 +28,7 @@ import {
   cellInsets,
   firstVisible,
   getMergedCellRange,
+  getGridHeaderMark,
   paneClip,
   CalcGridAxis,
   type CalcGridViewport,
@@ -78,6 +79,7 @@ export interface CalcCellPresentation {
 export interface ScGridWindowProps {
   readonly autoFilter?: ScCellCornerMarksProps["workflow"];
   readonly showNoteAuthor?: boolean;
+  readonly highlightHeaders?: boolean;
   readonly noteEditor?: ScNoteEditor;
   readonly referenceMode?: boolean;
   readonly referenceRange?: ScRange | null;
@@ -113,6 +115,7 @@ export interface ScGridWindowProps {
 /** Paints a bounded window of actual view-owned cells and emits platform input intents. @param props - Read-only view and controller bindings. @returns Accessible Calc grid. */
 export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
   const { viewData, viewport, inputMode } = props;
+  const headerMark = getGridHeaderMark(viewData, props.highlightHeaders ?? true);
   const tracking = useWindowTracking(true, viewData);
   const currentViewport = useRef(viewport);
   useLayoutEffect(
@@ -461,6 +464,9 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                       key={`${col}:${band.leading}`}
                       role="columnheader"
                       aria-colindex={col + 1 + Number(headers)}
+                      data-highlighted={
+                        headerMark && col >= headerMark.aStart.Col() && col <= headerMark.aEnd.Col()
+                      }
                       aria-label={`Column ${columnLabel(col)}`}
                       style={{
                         [inline]:
@@ -471,7 +477,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                         width: NativeViewData.ToPixel(table.GetColWidth(col), 1 / 15),
                         height: viewport.rowHeight,
                       }}
-                      className={`${fixedColumn ? "sticky z-[1] col-start-1 row-start-1 self-start" : "absolute top-0"} border-b border-e border-slate-300 bg-slate-50 text-center font-normal`}
+                      className={`${fixedColumn ? "sticky z-[1] col-start-1 row-start-1 self-start" : "absolute top-0"} border-b border-e border-slate-300 bg-slate-50 text-center font-normal data-[highlighted=true]:bg-sky-100`}
                     >
                       <button
                         type="button"
@@ -529,13 +535,16 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                     role="rowheader"
                     aria-colindex={1}
                     aria-label={`Row ${r + 1}`}
+                    data-highlighted={
+                      headerMark && r >= headerMark.aStart.Row() && r <= headerMark.aEnd.Row()
+                    }
                     style={{
                       [inline]: rowGutter,
                       clipPath: headerClip(yAxis, band, r),
                       width: rowHeader,
                       height: NativeViewData.ToPixel(table.GetRowHeight(r), 1 / 15),
                     }}
-                    className="sticky z-[3] col-start-1 row-start-1 border-b border-e border-slate-300 bg-slate-50 text-center font-normal"
+                    className="sticky z-[3] col-start-1 row-start-1 border-b border-e border-slate-300 bg-slate-50 text-center font-normal data-[highlighted=true]:bg-sky-100"
                   >
                     <button
                       type="button"

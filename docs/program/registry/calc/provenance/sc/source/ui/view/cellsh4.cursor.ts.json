@@ -29,6 +29,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-input-traversal.test.tsx",
           "marker": "wraps Tab through marked cells and leaves API Enter relative to the cursor"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-general-options.test.tsx",
+          "marker": "applies the source header highlights and legacy Ctrl+Shift selection positioning"
         }
       ],
       "upstream": [
@@ -81,7 +85,8 @@
     "preservedResponsibilities": [
       "Consumes original typed repetition and selection, with omitted arguments using the existing lock. Endpoint execution uses the same input commit and selection owners.",
       "Dispatches page and screen movement, preserving typed repetition and lock rules and the selected horizontal RTL direction.",
-      "Consumes typed repetition, request flags and selection locks through the original cursor and traversal operations."
+      "Consumes typed repetition, request flags and selection locks through the original cursor and traversal operations.",
+      "Feeds the real input profile into the represented native Ctrl-arrow movement requests."
     ],
     "omittedResponsibilities": [
       "This source partition covers represented row, document and contiguous-data cursor commands and storage."

@@ -444,6 +444,18 @@ export function CalcWorkbench({
     if (referenceOpen) return;
     if (event.defaultPrevented || event.nativeEvent.isComposing) return;
     if (
+      event.key === "Enter" &&
+      !event.ctrlKey &&
+      !event.metaKey &&
+      !event.altKey &&
+      controller.mode === ScInputMode.SC_INPUT_NONE &&
+      controller.scModule.GetInputOptions().GetEnterEdit()
+    ) {
+      event.preventDefault();
+      controller.StartInput(ScInputMode.SC_INPUT_TABLE);
+      return;
+    }
+    if (
       (event.ctrlKey || event.metaKey) &&
       (event.key.toLowerCase() === "z" || event.key.toLowerCase() === "y")
     ) {
@@ -648,6 +660,7 @@ export function CalcWorkbench({
           <ScGridWindow
             autoFilter={sheetWorkflows.autoFilter}
             noteEditor={controller.GetViewShell().noteEditor}
+            highlightHeaders={controller.scModule.GetInputOptions().GetMarkHeader()}
             showNoteAuthor={controller.scModule.GetViewOptions().GetOption(ViewOption.NOTEAUTHOR)}
             onOutline={
               /** Routes native outline window controls. @param control - Selected group or level. @returns Nothing. */

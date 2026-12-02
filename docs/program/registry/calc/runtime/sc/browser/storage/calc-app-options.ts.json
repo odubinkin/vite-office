@@ -10,7 +10,8 @@
     "capabilityIds": [
       "CAP-5a686352-28b1-44f8-8d32-23765199439b",
       "CAP-5d773e34-ce52-4910-b56f-e48be72c5c07",
-      "CAP-465027d4-8e47-4223-bfc9-ba0ebbe5d115"
+      "CAP-465027d4-8e47-4223-bfc9-ba0ebbe5d115",
+      "CAP-463b5faa-fd4b-4363-928a-a38258a080be"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -21,13 +22,15 @@
         "apps/office/src/sc/browser/storage/calc-app-options.ts",
         "apps/office/src/sc/browser/presentation/calc-detective-refresh.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-options.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-status-bar.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-status-bar.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-general-options.test.tsx"
       ],
       "justification": "Connects the native Calc input configuration property to the browser storage API while retaining its original default in the absence of a saved value.",
       "knownViolations": [],
       "localSymbols": [
         "createCalcAppConfig",
-        "createCalcViewConfig"
+        "createCalcViewConfig",
+        "createCalcInputConfig"
       ],
       "sourceResponsibility": "browser-owned",
       "upstreamFile": null,

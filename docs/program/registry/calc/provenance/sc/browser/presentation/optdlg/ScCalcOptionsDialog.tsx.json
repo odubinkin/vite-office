@@ -8,7 +8,8 @@
     "rationale": "Projects the Calc category tree and source Calculate and Formula widgets into native HTML with staged page and detail responses.",
     "responsibilities": [
       "Projects the Calc category tree and source Calculate and Formula widgets into native HTML with staged page and detail responses.",
-      "Shows the source Display, Window and Visual Aids grouping for available Calc View flags."
+      "Shows the source Display, Window and Visual Aids grouping for available Calc View flags.",
+      "Places General before View in the options tree and routes its page Reset."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -31,6 +32,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-options.test.tsx",
           "marker": "uses the native Window and Visual Aids groups to modify the actual sheet"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-general-options.test.tsx",
+          "marker": "applies only accepted General changes and reloads the application profile in a fresh session"
         }
       ]
     }
