@@ -1,10 +1,11 @@
 ---
 id: "202612021448-6B1AGA"
 title: "Connect Calc font family, size and text color to active cell editing"
-status: "DOING"
+result_summary: "Connected Calc font family, height, Grow and Shrink and foreground color to the native cell edit selection and browser run paint."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 9
+revision: 10
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "60 Calc tests, 51 shared tests, real Chromium font palette, pinned B7 font run roundtrip and static gates."
   findings:
     - "Chromium and targeted suites verify selected and caret effects, mixed font steps, background slot routing, ODS/XLSX serialization and actual worksheet painting."
-commit: null
+commit:
+  hash: "8a937505a433276a72dacbd00e3e35918ee7f22a"
+  message: "🧩 6B1AGA code: connect Calc font controls to the cell edit shell"
 comments:
   -
     author: "CODER"
     body: "Start: route Calc font, height, size steps and text color through the original active edit selection."
+  -
+    author: "CODER"
+    body: "Verified: 60 Calc and 51 shared targeted cases, Chromium select and palette smoke, and scoped native resource and dependency checks."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "60 focused Calc tests, 51 shared native font and EditEngine tests, Chromium toolbar and palette smoke, typed/selected/script behavior, pinned ODS and XLSX checks and Office static gates passed."
+  -
+    type: "status"
+    at: "2026-12-02T15:03:27.465Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 60 Calc and 51 shared targeted cases, Chromium select and palette smoke, and scoped native resource and dependency checks."
 doc_version: 3
-doc_updated_at: "2026-12-02T15:02:24.518Z"
+doc_updated_at: "2026-12-02T15:03:27.466Z"
 doc_updated_by: "CODER"
 description: "Route existing font family, font height, grow and shrink and text foreground color to Calc EditEngine selections. Retain script and metric rules, recent color, native size steps and render the direct text properties in the edit control and worksheet."
 sections:
