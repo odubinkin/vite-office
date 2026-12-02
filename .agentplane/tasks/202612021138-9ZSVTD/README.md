@@ -1,10 +1,11 @@
 ---
 id: "202612021138-9ZSVTD"
 title: "Connect Calc page and visible-screen cursor navigation"
-status: "DOING"
+result_summary: "Connected Calc page and screen cursor navigation with measured pane following"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on:
@@ -41,11 +42,16 @@ quality_review:
     - "41 targeted scenarios and zero Calc runtime semantic violations"
   findings:
     - "Measured normal/frozen panes, geometry edge cases, typed arguments, selected RTL direction, and mounted page repaint all have passing checks."
-commit: null
+commit:
+  hash: "66de0b01ba288ceb8726a03d9d1e9ce79c745976"
+  message: "🧩 9ZSVTD code: connect Calc page and screen cursor movement"
 comments:
   -
     author: "CODER"
     body: "Start: connect native viewport-sized cursor commands and their selection and scroll behavior."
+  -
+    author: "CODER"
+    body: "Verified: connected vertical and horizontal page keys, visible-screen commands, and active-pane scrolling. Passed 41 targeted Calc scenarios."
 events:
   -
     type: "status"
@@ -60,8 +66,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "41 targeted scenarios passed across 11 Calc files; typecheck, scoped source, static, resource and parity gates passed. Confirmed actual pane scroll origins and preserved selected RTL behavior."
+  -
+    type: "status"
+    at: "2026-12-02T11:47:25.759Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: connected vertical and horizontal page keys, visible-screen commands, and active-pane scrolling. Passed 41 targeted Calc scenarios."
 doc_version: 3
-doc_updated_at: "2026-12-02T11:46:17.242Z"
+doc_updated_at: "2026-12-02T11:47:25.760Z"
 doc_updated_by: "CODER"
 description: "Connect native Page Up, Page Down, horizontal Alt+Page keys, selected variants and viewport-edge Sfx commands. Use the actual active split/frozen pane dimensions and native directional geometry; preserve cursor-relative page scrolling, typed repetition, selection locks and sheet accelerators. Port relevant test behavior and document the pinned selected RTL direction asymmetry."
 sections:
