@@ -23,9 +23,11 @@ import {
 } from "../../../inc/hintids";
 import { isParagraphEditItem } from "../doc/DocumentContentOperationsManager.attr";
 import type { SwTextFormatColl } from "../doc/fmtcol";
+import type { SwRootFrame } from "../layout/newfrm";
+import { CheckParaRedlineMerge, type Extent } from "../text/redlnitr";
 import { SwAttrIter } from "../text/itratr";
 import { SwTextNode } from "../txtnode/ndtxt";
-import { DecodeSearchText, FindTextImpl, ResolveSearchReplacement } from "./findtxt";
+import { DecodeSearchText, FindTextImpl, ReplaceImpl, ResolveSearchReplacement } from "./findtxt";
 import { SwPaM } from "./pam";
 import {
   FIND_FOUND,
@@ -119,6 +121,39 @@ function* FindAttrsImpl(
   if (start !== undefined) yield [start, high];
 }
 
+/** Intersects visible formatting extents with the native selection in search order. @param extents - Visible formatting spans. @param region - Registered model bounds. @param backward - Search direction. @returns Original text node ranges. */
+function* IntersectExtents(
+  extents: readonly Extent[],
+  region: SwPaM,
+  backward: boolean,
+): Generator<Extent> {
+  const first = region.Start(),
+    last = region.End();
+  for (
+    let index = backward ? extents.length - 1 : 0;
+    index >= 0 && index < extents.length;
+    index += backward ? -1 : 1
+  ) {
+    const { node, start, end } = extents[index] as Extent;
+    if (node.GetIndex() < first.GetNodeIndex() || last.GetNodeIndex() < node.GetIndex()) continue;
+    const low = node === first.GetNode() ? Math.max(start, first.GetContentIndex()) : start;
+    const high = node === last.GetNode() ? Math.min(end, last.GetContentIndex()) : end;
+    if (low < high) yield { node, start: low, end: high };
+  }
+}
+
+/** Binds an oriented match to its actual native nodes. @param cursor - Target range. @param start - First original node and UTF-16 offset. @param end - Last original node and UTF-16 offset. @param backward - Search direction. @returns Nothing. */
+function SetAttrPam(
+  cursor: SwPaM,
+  start: readonly [SwTextNode, number],
+  end: readonly [SwTextNode, number],
+  backward: boolean,
+): void {
+  cursor.GetPoint().Assign(...(backward ? start : end));
+  cursor.SetMark();
+  cursor.GetMark().Assign(...(backward ? end : start));
+}
+
 /** Native generic cursor strategy for combined text and formatting search. */
 class SwFindParaAttr implements SwFindParas {
   private readonly characters: SearchAttribute[] = [];
@@ -126,13 +161,14 @@ class SwFindParaAttr implements SwFindParas {
   private readonly engine: TextSearch | undefined;
   private readonly hasAttributes: boolean;
 
-  /** Prepares native matching criteria. @param set - Search items. @param includeCollections - Whether named styles participate. @param options - Optional text criteria. @param acceptsNode - View node admission. @param createRegex - Native ICU constructor. @returns Strategy. */
+  /** Prepares native matching criteria. @param set - Search items. @param includeCollections - Whether named styles participate. @param options - Optional text criteria. @param acceptsNode - View node admission. @param createRegex - Platform regex constructor. @param layout - View layout. @returns Strategy. */
   public constructor(
     set: SfxItemSet,
     private readonly includeCollections: boolean,
     private readonly options: SearchOptions2 | undefined,
     private readonly acceptsNode?: SwSearchNodeFilter,
     createRegex?: RegexMatcherFactory,
+    private readonly layout?: SwRootFrame,
   ) {
     this.hasAttributes = set.Count() !== 0;
     for (const iter = new SfxItemIter(set); !iter.IsAtEnd(); iter.Next()) {
@@ -163,11 +199,14 @@ class SwFindParaAttr implements SwFindParas {
       (this.hasAttributes || this.options === undefined)
     )
       return FIND_NOT_FOUND;
+    if (!this.hasAttributes)
+      return this.FindTextInRange(cursor, region, backward) ? FIND_FOUND : FIND_NOT_FOUND;
     const first = region.Start();
     const last = region.End();
     const nodes = first.GetNode().GetNodes();
     const bounded = new SwPaM(first);
     const visitedCollections = new Set<SwTextFormatColl>();
+    const hideRedlines = this.layout?.IsHideRedlines();
     try {
       for (
         let index = backward ? last.GetNodeIndex() : first.GetNodeIndex();
@@ -176,12 +215,17 @@ class SwFindParaAttr implements SwFindParas {
       ) {
         const node = nodes.at(index);
         if (!(node instanceof SwTextNode) || this.acceptsNode?.(node) === false) continue;
+        const merge = hideRedlines ? CheckParaRedlineMerge(node) : undefined;
+        const propsNode = merge?.paragraphProperties ?? node;
+        const initial = merge?.first ?? node;
+        const final = merge?.last ?? node;
+        index = (backward ? initial : final).GetIndex();
         const low = node === first.GetNode() ? first.GetContentIndex() : 0;
         const high = node === last.GetNode() ? last.GetContentIndex() : node.Len();
         const paragraphOnly = this.characters.length === 0 && this.paragraphs.length > 0;
-        if (low >= high && (!paragraphOnly || node.Len() !== 0)) continue;
-        if (paragraphOnly && !node.HasSwAttrSet()) {
-          const collection = node.GetTextFormatColl();
+        if (!merge && low >= high && (!paragraphOnly || node.Len() !== 0)) continue;
+        if (paragraphOnly && !propsNode.HasSwAttrSet()) {
+          const collection = propsNode.GetTextFormatColl();
           if (visitedCollections.has(collection)) continue;
           visitedCollections.add(collection);
         }
@@ -191,33 +235,87 @@ class SwFindParaAttr implements SwFindParas {
               criterion,
             ) =>
               matchesAttribute(
-                readNodeAttribute(node, criterion, this.includeCollections),
+                readNodeAttribute(propsNode, criterion, this.includeCollections),
                 criterion,
               ),
           )
         )
           continue;
-        // Paragraph-only FindAttrsImpl runs from the directional start to the paragraph edge.
-        const spans: Iterable<TextSpan> = paragraphOnly
-          ? [[backward ? 0 : low, backward ? high : node.Len()]]
-          : FindAttrsImpl(node, this.characters, this.includeCollections, low, high);
-        for (const [start, end] of backward ? [...spans].reverse() : spans) {
-          if (this.options === undefined || this.engine === undefined) {
-            cursor.GetPoint().Assign(node, backward ? start : end);
-            cursor.SetMark();
-            cursor.GetMark().SetContent(backward ? end : start);
-            return FIND_FOUND;
+        if (paragraphOnly) {
+          if (merge?.text.length) {
+            const visible = merge.MapModelToView(node, backward ? high : low);
+            if (visible === (backward ? 0 : merge.text.length)) continue;
           }
-          bounded.GetPoint().Assign(node, end);
-          bounded.SetMark();
-          bounded.GetMark().SetContent(start);
-          if (FindTextImpl(cursor, this.options, this.engine, backward, bounded)) return FIND_FOUND;
+          const start = backward
+            ? (merge?.MapViewToModel(0) ?? ([node, 0] as const))
+            : ([node, low] as const);
+          const end = backward
+            ? ([node, high] as const)
+            : (merge?.MapViewToModel(merge.text.length) ?? ([node, node.Len()] as const));
+          SetAttrPam(bounded, start, end, backward);
+          if (this.FindTextInRange(cursor, bounded, backward)) return FIND_FOUND;
+          continue;
+        }
+
+        if (
+          merge?.extents.length === 0 &&
+          propsNode.GetIndex() >= first.GetNodeIndex() &&
+          propsNode.GetIndex() <= last.GetNodeIndex() &&
+          (first.GetNode() !== propsNode || first.GetContentIndex() === 0) &&
+          this.characters.every(
+            /** Reads direct or inherited attributes of an empty merged paragraph. @param criterion - Required value. @returns Whether the paragraph matches. */
+            (criterion) =>
+              matchesAttribute(
+                readNodeAttribute(propsNode, criterion, this.includeCollections),
+                criterion,
+              ),
+          )
+        ) {
+          SetAttrPam(bounded, [propsNode, 0], [propsNode, 0], backward);
+          if (this.FindTextInRange(cursor, bounded, backward)) return FIND_FOUND;
+        }
+
+        const extents = merge
+          ? IntersectExtents(merge.extents, region, backward)
+          : [{ node, start: low, end: high }];
+        for (const extent of extents) {
+          const spans = FindAttrsImpl(
+            extent.node,
+            this.characters,
+            this.includeCollections,
+            extent.start,
+            extent.end,
+          );
+          for (const [start, end] of backward ? [...spans].reverse() : spans) {
+            SetAttrPam(bounded, [extent.node, start], [extent.node, end], backward);
+            if (this.FindTextInRange(cursor, bounded, backward)) return FIND_FOUND;
+          }
         }
       }
       return FIND_NOT_FOUND;
     } finally {
       bounded.Dispose();
     }
+  }
+
+  /** Returns the formatting match or searches its text with the same layout. @param cursor - Result range. @param bounded - Formatting span. @param backward - Search direction. @returns Whether the match was accepted. */
+  private FindTextInRange(cursor: SwPaM, bounded: SwPaM, backward: boolean): boolean {
+    if (!this.options || !this.engine) {
+      cursor.Assign(bounded.GetPoint(), bounded.GetMark());
+      return true;
+    }
+    return (
+      FindTextImpl(
+        cursor,
+        this.options,
+        this.engine,
+        backward,
+        bounded,
+        this.acceptsNode,
+        undefined,
+        this.layout,
+      ) && cursor.Start().compare(cursor.End()) !== 0
+    );
   }
 
   /** Reports the native strategy mode. @returns Whether this strategy edits matches. */
@@ -248,12 +346,13 @@ function PrepareReplacement(searchSet: SfxItemSet, replaceSet: SfxItemSet): SfxI
   }
 }
 
-/** Applies native text and character formatting replacement to a selected result. @param cursor - Matching range. @param text - Replacement text if requested. @param attributes - Items to apply. @param regex - Whether to interpret regex paragraph breaks. @returns Nothing. */
+/** Applies native text and character formatting replacement to a selected result. @param cursor - Matching range. @param text - Replacement text if requested. @param attributes - Items to apply. @param regex - Whether to interpret regex paragraph breaks. @param layout - View layout. @returns Nothing. */
 export function ReplaceAttrs(
   cursor: SwPaM,
   text: string | undefined,
   attributes: SfxItemSet,
   regex = false,
+  layout?: SwRootFrame,
 ): void {
   const items = attributes.entries();
   if (
@@ -270,13 +369,13 @@ export function ReplaceAttrs(
   const operations = cursor.GetPoint().GetNode().GetDoc().GetDocumentContentOperationsManager();
   if (text !== undefined) {
     const start = cursor.Start().GetContentIndex();
-    operations.ReplaceRange(cursor, text, regex);
+    ReplaceImpl(cursor, text, regex, layout);
     cursor.Start().SetContent(start);
   }
-  if (attributes.Count() > 0) operations.InsertItemSet(cursor, attributes);
+  if (attributes.Count() > 0) operations.InsertItemSet(cursor, attributes, undefined, layout);
 }
 
-/** Runs attribute search on the native cursor ring. @param cursor - Search cursor. @param set - Search formatting. @param includeCollections - Whether named styles participate. @param start - Initial document boundary. @param end - Final document boundary. @param ranges - Search scope. @param options - Optional text criteria. @param acceptsNode - View node admission. @param replacement - Optional bulk replacement item set. @param createRegex - Native ICU constructor. @returns Number of matches. */
+/** Runs attribute search on the native cursor ring. @param cursor - Search cursor. @param set - Search formatting. @param includeCollections - Whether named styles participate. @param start - Initial document boundary. @param end - Final document boundary. @param ranges - Search scope. @param options - Optional text criteria. @param acceptsNode - View node admission. @param replacement - Optional bulk replacement item set. @param createRegex - Platform regex constructor. @param layout - View layout. @returns Number of matches. */
 export function FindAttrs(
   cursor: SwCursor,
   set: SfxItemSet,
@@ -288,8 +387,16 @@ export function FindAttrs(
   acceptsNode: SwSearchNodeFilter,
   replacement?: SfxItemSet,
   createRegex?: RegexMatcherFactory,
+  layout?: SwRootFrame,
 ): number {
-  const strategy = new SwFindParaAttr(set, includeCollections, options, acceptsNode, createRegex);
+  const strategy = new SwFindParaAttr(
+    set,
+    includeCollections,
+    options,
+    acceptsNode,
+    createRegex,
+    layout,
+  );
   if (replacement === undefined) return cursor.FindAll(strategy, start, end, ranges, [false]);
   const applied = PrepareReplacement(set, replacement);
   const replaceText =
@@ -309,9 +416,9 @@ export function FindAttrs(
           if (strategy.DoFind(match, backward, region) === FIND_NOT_FOUND) return FIND_NOT_FOUND;
           const resolved =
             regex && captures !== undefined
-              ? ResolveSearchReplacement(options, match, captures)
+              ? ResolveSearchReplacement(options, match, captures, layout)
               : text;
-          ReplaceAttrs(match, resolved, applied, regex);
+          ReplaceAttrs(match, resolved, applied, regex, layout);
           return FIND_NO_RING;
         },
         /** Reports an editing strategy. @returns True. */

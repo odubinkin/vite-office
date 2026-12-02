@@ -768,7 +768,8 @@ export class SwViewSearch {
     const cursor = this.shell.GetCursor();
     const first = backward ? SwDocPositions.End : SwDocPositions.Start;
     const last = backward ? SwDocPositions.Start : SwDocPositions.End;
-    const document = this.shell.GetDoc();
+    const document = this.shell.GetDoc(),
+      layout = this.shell.GetLayout();
     const style =
       item.styleSearch && !attributeMode
         ? (this.GetParaStyle(item.searchStyle) ?? document.GetDfltTextFormatColl())
@@ -811,7 +812,7 @@ export class SwViewSearch {
                         source,
                         cursor,
                         new TextSearch(source, this.createRegex),
-                        this.shell.GetLayout(),
+                        layout,
                       );
                     } finally {
                       template.dispose();
@@ -833,6 +834,7 @@ export class SwViewSearch {
                           acceptsNode,
                           undefined,
                           this.createRegex,
+                          layout,
                         ) > 0 &&
                         canReplaceAtNode(match.GetPoint().GetNode())
                       ) {
@@ -841,7 +843,7 @@ export class SwViewSearch {
                         if (record) undo.StartUndo("Replace");
                         try {
                           const text = replacement || (replaceSet.Count() === 0 ? "" : undefined);
-                          ReplaceAttrs(match, text, replaceSet, regex);
+                          ReplaceAttrs(match, text, replaceSet, regex, layout);
                         } finally {
                           if (record) undo.EndUndo();
                         }
@@ -913,6 +915,7 @@ export class SwViewSearch {
                           acceptsResult,
                           replaceAll ? replaceSet : undefined,
                           this.createRegex,
+                          layout,
                         )
                       : style === undefined
                         ? search.Find_Text(
@@ -923,7 +926,7 @@ export class SwViewSearch {
                             [false],
                             ranges,
                             replaceAll,
-                            this.shell.GetLayout(),
+                            layout,
                             acceptsResult,
                             this.createRegex,
                             this.postItMgr,

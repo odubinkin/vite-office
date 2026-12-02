@@ -3,6 +3,7 @@
  * LibreOffice `sw/source/core/doc/DocumentContentOperationsManager.cxx` ownership boundary.
  */
 
+import type { SwRootFrame } from "../layout/newfrm";
 import { InsertItemSet } from "./DocumentContentOperationsManager.attr";
 import { SetAttrMode } from "../../../inc/swtypes";
 import { SwUndoReplace } from "../undo/unins";
@@ -114,9 +115,14 @@ export class DocumentContentOperationsManager {
     }
   }
 
-  /** Native InsertItemSet boundary for selected character formatting and the HTML filter. @param range - Actual model range. @param set - Native target items. @param mode - Native flags. @returns Nothing. */
-  public InsertItemSet(range: SwPaM, set: SfxItemSet, mode = SetAttrMode.DEFAULT): void {
-    InsertItemSet(this.document, range, set, mode);
+  /** Native InsertItemSet boundary for selected character formatting and the HTML filter. @param range - Actual model range. @param set - Native target items. @param mode - Native flags. @param layout - Optional Writer layout. @returns Nothing. */
+  public InsertItemSet(
+    range: SwPaM,
+    set: SfxItemSet,
+    mode = SetAttrMode.DEFAULT,
+    layout?: SwRootFrame,
+  ): void {
+    InsertItemSet(this.document, range, set, mode, layout);
   }
   /** Replaces a native marked string range, or applies an already formatted fragment through the existing fragment adapter. Supports regex paragraph breaks and selected boundaries between adjacent text nodes. @param range - Original native range. @param replacement - Literal string or formatted fragment. @param regExp - Native regex replacement policy. @returns Native success for strings, content-change result for fragment adaptation. */
   public ReplaceRange(range: SwPaM, replacement: string | SwTextFragment, regExp = false): boolean {

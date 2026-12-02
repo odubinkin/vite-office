@@ -7019,3 +7019,15 @@ visible match end. Undo restores the text and tracked deletion.
 - [Original boundary mapping to the next extent](../../vendor/libreoffice-reference/sw/source/core/text/txtfrm.cxx#L1290)
 - [Original mapping of both match boundaries](../../vendor/libreoffice-reference/sw/source/core/crsr/findtxt.cxx#L860)
 - [Original removal of covered tracked deletions](../../vendor/libreoffice-reference/sw/source/core/crsr/findtxt.cxx#L1098)
+
+### WRITER-822 — Paragraph style redo omits the layout that selected the original targets
+
+Style replacement passes the current layout to `SwDoc::SetTextFormatColl`. The
+layout lets it skip hidden nodes and resolve a merged paragraph's properties
+owner. `SwUndoFormatColl::RedoImpl` reapplies the saved range without passing
+a layout. The two paths can therefore target different model nodes while
+tracked deletions are hidden. This is a source observation.
+
+- [Original style replacement](../../vendor/libreoffice-reference/sw/source/core/crsr/findcoll.cxx#L58)
+- [Original layout-dependent target selection](../../vendor/libreoffice-reference/sw/source/core/doc/docfmt.cxx#L996)
+- [Original redo without a layout](../../vendor/libreoffice-reference/sw/source/core/undo/unfmco.cxx#L55)

@@ -4,7 +4,7 @@ title: "Implement Writer search and replace core and browser UI"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 143
+revision: 144
 origin:
   system: "manual"
 depends_on:
@@ -629,6 +629,9 @@ comments:
   -
     author: "CODER"
     body: "Verified checkpoint: Writer Replace and Replace All now use the hidden layout for text matches and regex captures. Pinned sw::ReplaceImpl removes complete covered Delete ranges before ReplaceRange; SwUndoDelete retains change data and a structural undo transfers surviving suffix indices back to the original node. WRITER-821 records the replacement consequence of the existing match-end affinity. Dialog tests cover a match spanning both a three-paragraph deletion and another inline deletion, with two Undo/Redo cycles. Native tests verify the match-end affinity, excluded hidden-only text and optional history. Focused Writer: 1,110 tests passed, six optional cases skipped in 19 files. Build, resources, dependency and source checks, provenance, JSDoc, file size, scoped lint/format, policy routing and diff checks passed. Change-recording replacement, structural deletion and attribute-mode layout integration remain outside this checkpoint."
+  -
+    author: "CODER"
+    body: "Verified checkpoint: the modeless attribute search uses the actual Writer layout. FindAttrsImpl searches native visible character extents individually in both directions, obtains OtherSet from the merged paragraph properties owner, and uses the shared hidden-layout text and replacement operations. InsertItemSet resolves paragraph targets independently of the matched text node. UI coverage checks Find All, Find Previous, extent-limited formatting replacement and undo, visible paragraph property search, and mixed text/paragraph replacement redo. Documented the source-only WRITER-822 distinction for paragraph style redo; name-based paragraph style search integration remains open. Focused Writer: 1,113 passed, six skipped across 20 files; final new-file rerun three passed. Build, resources, dependency/source/provenance/JSDoc/size, scoped lint and formatting, routing and diff checks passed. No full run."
 events:
   -
     type: "status"
@@ -1482,8 +1485,13 @@ events:
     at: "2026-12-02T14:31:31.599Z"
     author: "CODER"
     body: "Verified checkpoint: Writer Replace and Replace All now use the hidden layout for text matches and regex captures. Pinned sw::ReplaceImpl removes complete covered Delete ranges before ReplaceRange; SwUndoDelete retains change data and a structural undo transfers surviving suffix indices back to the original node. WRITER-821 records the replacement consequence of the existing match-end affinity. Dialog tests cover a match spanning both a three-paragraph deletion and another inline deletion, with two Undo/Redo cycles. Native tests verify the match-end affinity, excluded hidden-only text and optional history. Focused Writer: 1,110 tests passed, six optional cases skipped in 19 files. Build, resources, dependency and source checks, provenance, JSDoc, file size, scoped lint/format, policy routing and diff checks passed. Change-recording replacement, structural deletion and attribute-mode layout integration remain outside this checkpoint."
+  -
+    type: "comment"
+    at: "2026-12-02T14:41:17.167Z"
+    author: "CODER"
+    body: "Verified checkpoint: the modeless attribute search uses the actual Writer layout. FindAttrsImpl searches native visible character extents individually in both directions, obtains OtherSet from the merged paragraph properties owner, and uses the shared hidden-layout text and replacement operations. InsertItemSet resolves paragraph targets independently of the matched text node. UI coverage checks Find All, Find Previous, extent-limited formatting replacement and undo, visible paragraph property search, and mixed text/paragraph replacement redo. Documented the source-only WRITER-822 distinction for paragraph style redo; name-based paragraph style search integration remains open. Focused Writer: 1,113 passed, six skipped across 20 files; final new-file rerun three passed. Build, resources, dependency/source/provenance/JSDoc/size, scoped lint and formatting, routing and diff checks passed. No full run."
 doc_version: 3
-doc_updated_at: "2026-12-02T14:31:31.599Z"
+doc_updated_at: "2026-12-02T14:41:17.167Z"
 doc_updated_by: "CODER"
 description: "Implement the approved coherent Writer search-and-replace feature from pinned LibreOffice sources: real shared search engine and options, native paragraph/cursor traversal and replacement/history contracts, view-owned search state and dispatch, Find toolbar and Find and Replace dialog with generated upstream command placement and shortcuts. Preserve source semantics and explicit unsupported boundaries; never substitute DOM text search or browser RegExp for ICU contracts. Work only on writer in vite-office-writer; local upstream reading approved, no network or merges. Keep active until approved scope is verified."
 sections:

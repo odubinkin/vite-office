@@ -1,4 +1,6 @@
 /** @fileoverview Consumed native InsertItemSet paths for selected character edits and HTML paragraph attribute restoration. */
+import type { SwRootFrame } from "../layout/newfrm";
+import { CheckParaRedlineMerge } from "../text/redlnitr";
 import type { SwDoc } from "./doc";
 import { getTextFormatCollNodes } from "./docfmt";
 import type { SfxPoolItem } from "../../../../svl/source/items/poolitem";
@@ -177,8 +179,13 @@ function isCharacterItem(which: number): boolean {
   return H.RES_CHRATR_BEGIN <= which && which < H.RES_CHRATR_END;
 }
 
-/** Applies represented character and paragraph items to the selected paragraphs. @param doc - Active document. @param range - Native selected range. @param items - Direct formatting deltas. @returns Nothing. */
-function insertSelectedItems(doc: SwDoc, range: SwPaM, items: readonly SfxPoolItem[]): void {
+/** Applies represented character and paragraph items to the selected paragraphs. @param doc - Active document. @param range - Native selected range. @param items - Direct formatting deltas. @param layout - Active layout when invoked from the view. @returns Nothing. */
+function insertSelectedItems(
+  doc: SwDoc,
+  range: SwPaM,
+  items: readonly SfxPoolItem[],
+  layout?: SwRootFrame,
+): void {
   const start = range.Start();
   const end = range.End();
   const point = range.GetPoint();
@@ -193,6 +200,8 @@ function insertSelectedItems(doc: SwDoc, range: SwPaM, items: readonly SfxPoolIt
     throw new Error("InsertItemSet selected formatting requires a document text range.");
   const nodes = pointNode === markNode ? [pointNode] : getTextFormatCollNodes(doc, range);
 
+  const appliedParagraphs = new Set<SwTextNode>();
+  const hideRedlines = layout?.IsHideRedlines();
   const characterItems = new SfxItemSet(doc.GetAttrPool(), H.WRITER_CHARACTER_WHICH_RANGES);
   const pending = new SfxItemSet(doc.GetAttrPool(), H.WRITER_CHARACTER_WHICH_RANGES);
   const state = createWriterUndoCursorState(
@@ -217,7 +226,8 @@ function insertSelectedItems(doc: SwDoc, range: SwPaM, items: readonly SfxPoolIt
   try {
     for (const item of items) if (isCharacterItem(item.Which())) characterItems.Put(item);
     for (const node of nodes) {
-      if (characterItems.Count() > 0) {
+      const merge = hideRedlines ? CheckParaRedlineMerge(node) : undefined;
+      if (characterItems.Count() > 0 && (!merge || node === merge.first || node === merge.last)) {
         const action = MakeCharacterFormattingUndo(
           {
             node,
@@ -237,15 +247,18 @@ function insertSelectedItems(doc: SwDoc, range: SwPaM, items: readonly SfxPoolIt
         if (undo.DoesUndo()) undo.AddUndoAction(action);
         else action.Dispose();
       }
+      const paragraph = merge?.paragraphProperties ?? node;
+      if (appliedParagraphs.has(paragraph)) continue;
+      appliedParagraphs.add(paragraph);
       for (const item of items) {
         if (!isParagraphEditItem(item.Which())) continue;
-        const old = node.GetpSwAttrSet()?.GetItemIfSet(item.Which(), false);
+        const old = paragraph.GetpSwAttrSet()?.GetItemIfSet(item.Which(), false);
         const action = undo.DoesUndo()
-          ? new SwUndoParagraphItem(node, old, item, state, state)
+          ? new SwUndoParagraphItem(paragraph, old, item, state, state)
           : undefined;
         let changed = false;
         try {
-          changed = node.SetAttr(item);
+          changed = paragraph.SetAttr(item);
         } finally {
           if (changed && action !== undefined) undo.AddUndoAction(action);
           else action?.Dispose();
@@ -261,8 +274,14 @@ function insertSelectedItems(doc: SwDoc, range: SwPaM, items: readonly SfxPoolIt
   }
 }
 
-/** Applies selected formatting or deltas from the original HTML filter path. @param doc - Actual document. @param range - Native selection or filter range. @param set - Actual attribute set. @param mode - Native flags. @returns Nothing. */
-export function InsertItemSet(doc: SwDoc, range: SwPaM, set: SfxItemSet, mode: SetAttrMode): void {
+/** Applies selected formatting or deltas from the original HTML filter path. @param doc - Actual document. @param range - Native selection or filter range. @param set - Actual attribute set. @param mode - Native flags. @param layout - Optional Writer layout. @returns Nothing. */
+export function InsertItemSet(
+  doc: SwDoc,
+  range: SwPaM,
+  set: SfxItemSet,
+  mode: SetAttrMode,
+  layout?: SwRootFrame,
+): void {
   const items = set.entries();
   if (
     !range.IsInFrontOfLabel() &&
@@ -275,7 +294,7 @@ export function InsertItemSet(doc: SwDoc, range: SwPaM, set: SfxItemSet, mode: S
       ) => isCharacterItem(item.Which()) || isParagraphEditItem(item.Which()),
     )
   ) {
-    if (items.length > 0) insertSelectedItems(doc, range, items);
+    if (items.length > 0) insertSelectedItems(doc, range, items, layout);
     return;
   }
   if (doc.GetUndoManager().DoesUndo() || range.IsInFrontOfLabel())
