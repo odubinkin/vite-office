@@ -1,10 +1,11 @@
 ---
 id: "202612021626-D2SWMT"
 title: "Connect native Calc character insertion commands and picker"
-status: "DOING"
+result_summary: "Connected native Calc character insertion through the standard toolbar, menu and cell edit shell. Shared the character picker with Writer. Passed 30 targeted tests, Chromium and scoped static verification."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -45,11 +46,16 @@ quality_review:
   findings:
     - "Writer bracket selection shares the extracted native browser picker and retains its fixed font. The generated character inventory moved byte-for-byte."
     - "Focused tests cover edit selection replacement, history removal, all eight marks and the stored ODS font run."
-commit: null
+commit:
+  hash: "66a2d040ebb9f05fdeae6d407c619a31f157f1c0"
+  message: "✨ D2SWMT calc: connect native special-character insertion"
 comments:
   -
     author: "CODER"
     body: "Start: Connect native character insertion and share the browser map picker."
+  -
+    author: "CODER"
+    body: "Verified: Calc native special-character insertion, picker history, formatting marks, ODS and Writer compatibility."
 events:
   -
     type: "status"
@@ -64,8 +70,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 19 Calc, 4 Writer and 7 shared focused scenarios, Chromium worksheet and edit picker checks, scoped type/lint/source checks and 13 registry records."
+  -
+    type: "status"
+    at: "2026-12-02T16:39:11.433Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Calc native special-character insertion, picker history, formatting marks, ODS and Writer compatibility."
 doc_version: 3
-doc_updated_at: "2026-12-02T16:37:51.391Z"
+doc_updated_at: "2026-12-02T16:39:11.434Z"
 doc_updated_by: "CODER"
 description: "Expose Calc Insert Symbol, the standard toolbar character history popup, and all eight native formatting-mark commands. Share the existing browser character-map implementation with the Writer bracket picker, keeping its existing fixed-font behavior. Route symbols and font attributes through native Calc worksheet and edit selections and verify the affected browser surfaces and rich-text storage."
 sections:
