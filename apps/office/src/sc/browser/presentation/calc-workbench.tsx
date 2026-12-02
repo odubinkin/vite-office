@@ -50,6 +50,7 @@ import { useCalcDialog } from "./use-calc-dialog";
 import type { ScPrintReferenceInput, ScReferenceSelection } from "./ScPrintAreasDlg";
 import type { CalcSheetWorkflows } from "../workflows/calc-sheet-workflows";
 import { CalcDocumentPropertiesDialog } from "./CalcDocumentPropertiesDialog";
+import { CalcStatusBar } from "./CalcStatusBar";
 import { CalcFileDialog } from "./CalcFileDialog";
 import { CommandMenuBar } from "../../../framework/browser/presentation/CommandMenuBar";
 import { selectAvailableMenuItems } from "../../../framework/browser/presentation/available-menu-items";
@@ -565,7 +566,13 @@ export function CalcWorkbench({
                 idPrefix="calc-menu"
                 isInputEnabled={!modal}
                 menus={menus}
-                resolveArguments={resolveCalcCommandArguments}
+                resolveArguments={
+                  /** Sends the new checked state as the native status visibility argument. @param id - Menu command. @returns Native argument. */
+                  (id) =>
+                    id === ".uno:StatusBarVisible"
+                      ? !frame.GetDispatcher().QueryState(id).checked
+                      : resolveCalcCommandArguments()
+                }
               />
             }
             formattingToolbar={
@@ -898,6 +905,12 @@ export function CalcWorkbench({
           </div>
         </CalcSheetDock>
       </div>
+      {controller.error && (
+        <div role="status" className="shrink-0 bg-red-50 px-2 py-1 text-xs text-red-800">
+          {controller.error}
+        </div>
+      )}
+      <CalcStatusBar source={source} inactive={modal || referenceOpen} />
       {sheetPopup === undefined || modal || !showSheetTabs ? null : (
         <CommandPopupMenu
           ariaLabel="Calc sheet context menu"

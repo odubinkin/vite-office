@@ -2,11 +2,31 @@
 import { ScViewCfg } from "../../source/core/tool/viewopti.layout";
 import { ScAppCfg } from "../../source/core/tool/appoptio";
 
+const statusBarFunc = "org.openoffice.Office.Calc/Layout/Other/StatusbarMultiFunction";
 const detectiveAuto = "org.openoffice.Office.Calc/Input/DetectiveAuto";
 
 /** Opens the Calc application settings for a workspace. @returns Input configuration with native defaults. */
 export function createCalcAppConfig(): ScAppCfg {
   return new ScAppCfg({
+    /** Reads the source status function bitset from the profile. @returns Valid UInt32 override or undefined. */
+    getStatusFunc() {
+      try {
+        const value = globalThis.localStorage?.getItem(statusBarFunc);
+        if (typeof value !== "string" || !/^\d+$/.test(value)) return undefined;
+        const mask = Number(value);
+        return mask <= 0xffffffff ? mask : undefined;
+      } catch {
+        return undefined;
+      }
+    },
+    /** Writes the source status function bitset. @param mask - Preferred functions. @returns Nothing. */
+    putStatusFunc(mask) {
+      try {
+        globalThis.localStorage?.setItem(statusBarFunc, String(mask));
+      } catch {
+        // The status preference remains active in the current workspace.
+      }
+    },
     /** Reads the retained preference if browser storage is available. @returns A saved boolean, or no override. */
     getDetectiveAuto() {
       try {

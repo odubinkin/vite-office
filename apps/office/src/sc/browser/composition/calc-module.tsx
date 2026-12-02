@@ -25,6 +25,7 @@ import {
 } from "../workflows/calc-sidebar";
 import { CalcSheetWorkflows } from "../workflows/calc-sheet-workflows";
 import { CalcFileWorkflows } from "../workflows/calc-file-workflows";
+import { createCalcStatusBarShell } from "../workflows/calc-status-bar";
 import { CalcWorkbench } from "../presentation/calc-workbench";
 import { measureBrowserTextWidth } from "../../../vcl/browser/text-width";
 import type { XlsxReferenceDevice } from "../../source/filter/oox/unitconverter";
@@ -75,6 +76,7 @@ export function createCalcSession(
       generated.commands[SIDEBAR_COMMAND].shortcuts.map(normalizeCommandShortcut),
       generated.commands[NAVIGATOR_COMMAND].shortcuts.map(normalizeCommandShortcut),
     ),
+    createCalcStatusBarShell(controller, frame.GetDispatcher()),
     fileWorkflows.GetShell(),
     sheetWorkflows.GetShell(),
     sheetWorkflows.protection.GetShell(),

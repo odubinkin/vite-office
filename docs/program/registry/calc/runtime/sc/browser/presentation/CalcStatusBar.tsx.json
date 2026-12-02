@@ -1,0 +1,32 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/browser/presentation/CalcStatusBar.tsx",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "status-bar",
+    "capabilityIds": [
+      "CAP-465027d4-8e47-4223-bfc9-ba0ebbe5d115"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/browser/presentation/CalcStatusBar.tsx",
+        "apps/office/src/sc/browser/presentation/calc-status-bar.test.tsx"
+      ],
+      "justification": "Projects source status bar order and connects real Sfx state and status actions to browser controls.",
+      "knownViolations": [],
+      "localSymbols": [
+        "CalcStatusBar"
+      ],
+      "sourceResponsibility": "browser-owned",
+      "upstreamFile": null,
+      "upstreamSymbols": []
+    }
+  }
+}

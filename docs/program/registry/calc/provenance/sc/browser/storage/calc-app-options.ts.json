@@ -21,6 +21,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-options.test.tsx",
           "marker": "uses the native Window and Visual Aids groups to modify the actual sheet"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-status-bar.test.tsx",
+          "marker": "projects live Calc status and dispatches native status actions and visibility requests"
         }
       ]
     },
@@ -28,7 +32,8 @@
     "rationale": "Connects the native Calc input configuration property to the browser storage API while retaining its original default in the absence of a saved value.",
     "responsibilities": [
       "Connects the native Calc input configuration property to the browser storage API while retaining its original default in the absence of a saved value.",
-      "Stores the represented Office.Calc/Layout profile properties independently of the workbook package."
+      "Stores the represented Office.Calc/Layout profile properties independently of the workbook package.",
+      "Persists the actual source multi-function status bitset in the browser application profile."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

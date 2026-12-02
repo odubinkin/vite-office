@@ -1,0 +1,45 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/tool/subtotal.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/tool/subtotal.ts",
+          "marker": "ScFunctionData"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen4.selection.test.ts",
+          "marker": "ports testSelectionFunction for disjoint selections, hidden rows, cursor and sheet groups"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/subtotal.cxx",
+          "marker": "ScFunctionData::update"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/subtotal.cxx",
+          "marker": "ScFunctionData::getResult"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sc/source/core/tool/subtotal.cxx",
+    "upstreamSymbols": [
+      "ScFunctionData::update",
+      "ScFunctionData::getResult"
+    ],
+    "localSymbols": [
+      "ScFunctionData"
+    ],
+    "preservedResponsibilities": [
+      "Accumulates source status functions and reports original empty and error results."
+    ],
+    "omittedResponsibilities": [
+      "This source partition covers tracked change display within the existing browser document model."
+    ]
+  }
+}

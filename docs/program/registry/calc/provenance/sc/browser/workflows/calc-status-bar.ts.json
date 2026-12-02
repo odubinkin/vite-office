@@ -1,0 +1,29 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/workflows/calc-status-bar.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-status-bar.ts",
+          "marker": "createCalcStatusBarShell"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-status-bar.test.tsx",
+          "marker": "projects live Calc status and dispatches native status actions and visibility requests"
+        }
+      ]
+    },
+    "status": "local-only",
+    "rationale": "Binds the native Sfx slot identifiers and delegates workbook actions to the active view and document shells.",
+    "responsibilities": [
+      "Binds the native Sfx slot identifiers and delegates workbook actions to the active view and document shells."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Binds the native Sfx slot identifiers and delegates workbook actions to the active view and document shells."
+    }
+  }
+}

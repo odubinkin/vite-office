@@ -16,7 +16,8 @@
       "Binds and disposes the active auditing stack subscriber as part of the current Calc frame session.",
       "Connects Navigator to the active browser frame using the configured Calc accelerator.",
       "Cancels the active file properties notebook when its Calc workspace closes.",
-      "Initializes the Calc workspace with the native layout preference profile."
+      "Initializes the Calc workspace with the native layout preference profile.",
+      "Registers the original worksheet status fields on the active Calc frame."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -63,6 +64,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-options.test.tsx",
           "marker": "uses the native Window and Visual Aids groups to modify the actual sheet"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-status-bar.test.tsx",
+          "marker": "projects live Calc status and dispatches native status actions and visibility requests"
         }
       ]
     }

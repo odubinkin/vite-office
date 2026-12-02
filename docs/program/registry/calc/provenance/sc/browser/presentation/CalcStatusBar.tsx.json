@@ -1,0 +1,29 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/presentation/CalcStatusBar.tsx",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcStatusBar.tsx",
+          "marker": "CalcStatusBar"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-status-bar.test.tsx",
+          "marker": "projects live Calc status and dispatches native status actions and visibility requests"
+        }
+      ]
+    },
+    "status": "local-only",
+    "rationale": "Projects source status bar order and connects real Sfx state and status actions to browser controls.",
+    "responsibilities": [
+      "Projects source status bar order and connects real Sfx state and status actions to browser controls."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Projects source status bar order and connects real Sfx state and status actions to browser controls."
+    }
+  }
+}

@@ -1,5 +1,20 @@
 # Calc UI and ODS implementation critical path
 
+## Calc worksheet status bar
+
+Task `202612021059-DPDSN7` connects the existing document modification state,
+sheet and selection dimensions, page style, calculation mode and selection
+summary to the actual Calc frame. The sheet position opens Navigator. The
+page-style label opens the active page style. The calculation indicator is
+shown when automatic calculation is off and enables it when clicked.
+
+Status functions use the native application bitset and scan marked visible
+cell-store spans across selected sheets. Worksheet errors remain visible
+independently of status bar visibility. View → Status Bar uses an explicit
+native boolean request, preserving the original no-argument behavior recorded
+in CALC-941. The current numeric formatter and error resources provide the
+represented summary strings.
+
 ## Worksheet Window and Visual Aids
 
 Task `202612021050-DSH0A7` extends the Calc View options pane with worksheet

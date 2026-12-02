@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "detective",
     "capabilityIds": [
-      "CAP-5a686352-28b1-44f8-8d32-23765199439b"
+      "CAP-5a686352-28b1-44f8-8d32-23765199439b",
+      "CAP-465027d4-8e47-4223-bfc9-ba0ebbe5d115"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -17,7 +18,8 @@
       "divergenceClass": "B",
       "evidence": [
         "apps/office/src/sc/source/core/tool/appoptio.ts",
-        "apps/office/src/sc/browser/presentation/calc-detective-refresh.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-detective-refresh.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-status-bar.test.tsx"
       ],
       "justification": "Loads and commits the existing Calc input preference through the configured platform storage.",
       "knownViolations": [],
@@ -28,7 +30,9 @@
       "upstreamFile": "sc/source/core/tool/appoptio.cxx",
       "upstreamSymbols": [
         "ScAppCfg::ReadInputCfg",
-        "ScAppCfg::SetOptions"
+        "ScAppCfg::SetOptions",
+        "ScAppCfg::ScAppCfg",
+        "SCLAYOUTOPT_STATUSBARMULTI_DEFAULTVAL"
       ]
     }
   }

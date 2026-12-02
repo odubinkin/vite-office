@@ -9035,3 +9035,22 @@ shows its old value until reset or reopening. This follows the pinned source
 handlers. The represented View page keeps its native item mapping. The
 highlighting controls are outside this slice, so there is no local replacement
 for their upstream dispatch.
+
+## CALC-941: The argument-free status bar action reapplies the current visibility
+
+[`SfxViewFrame::MiscExec_Impl`](../../vendor/libreoffice-reference/sfx2/source/view/viewfrm.cxx#L3408)
+sets its argument-free `SID_TOGGLESTATUSBAR` value to the layout manager's
+current visibility, then shows or hides the bar according to that same value.
+An argument-free request leaves both visible and hidden bars in their original
+state. This implementation preserves that request behavior. The Calc View menu
+supplies an explicit boolean for the user's intended checked state.
+
+## CALC-942: Selection count is clamped to allocated columns
+
+[`ScTable::UpdateSelectionFunction`](../../vendor/libreoffice-reference/sc/source/core/data/table3.cxx#L3226)
+clamps the selected end column to allocated column storage before dispatching
+`SUBTOTAL_FUNC_SELECTION_COUNT`. The column implementation counts selected
+visible rows even when some cells in the visited column are empty. Selecting
+only unallocated columns contributes zero to the metric. This implementation
+keeps the original storage boundary and distinguishes that metric from the
+geometric row/column count shown in the neighboring status field.

@@ -10,7 +10,8 @@
       "Mounts the original right-side Properties deck beside the sheet, with initial rail collapse and independent global Sidebar visibility.",
       "Hosts the separate Navigator child next to the browser sheet and sidebar.",
       "Routes the Navigator deletion confirmation through the shared workbook workflow.",
-      "Hosts the renamed workbook Navigator and preserves its mode while hiding inactive contents."
+      "Hosts the renamed workbook Navigator and preserves its mode while hiding inactive contents.",
+      "Keeps Navigator and Properties in the sheet dock alongside the frame-owned status bar."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -37,6 +38,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-sheet-rename.test.tsx",
           "marker": "ports the native Navigator rename assertions for sheets, local scopes and comments"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-status-bar.test.tsx",
+          "marker": "projects live Calc status and dispatches native status actions and visibility requests"
         }
       ]
     }

@@ -1,8 +1,21 @@
 /** @fileoverview Represented Calc application settings shared across documents in a Calc host. */
 
+import { ScSubTotalFunc } from "./global";
+
 /** The application-level Detective refresh option. */
 export class ScAppOptions {
   private detectiveAuto = true;
+  private statusFunc = 1 << ScSubTotalFunc.SUM;
+
+  /** Reads the original status bar function bitset. @returns Unsigned mask. */
+  GetStatusFunc(): number {
+    return this.statusFunc;
+  }
+
+  /** Sets the original status bar function bitset. @param mask - Unsigned preference. @returns Nothing. */
+  SetStatusFunc(mask: number): void {
+    this.statusFunc = mask >>> 0;
+  }
 
   /** Returns the native automatic refresh preference. @returns Whether refresh follows edits. */
   GetDetectiveAuto(): boolean {
