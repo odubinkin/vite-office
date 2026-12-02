@@ -1,10 +1,11 @@
 ---
 id: "202612021638-F0WGSE"
 title: "Connect Writer live word count and selection statistics"
-status: "DOING"
+result_summary: "Connected the native modeless Word Count dialog, live selection and document status, and cursor-relative statistics. Verified original ODT and HTML regression fixtures."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 7
+revision: 8
 origin:
   system: "manual"
 depends_on: []
@@ -42,11 +43,16 @@ quality_review:
   findings:
     - "Focused Writer tests cover the named original ODT and HTML regressions, selected range clipping, before/after cursor boundaries, editing while the dialog is open, and native command placement."
     - "The measured document counts reuse the existing Writer and ODF statistics owner. Punctuation, nonbreaking spaces, and tracked deletions were verified in the mounted workbench."
-commit: null
+commit:
+  hash: "46d416a333977cfbfed22362e2d42781a189c463"
+  message: "🧩 F0WGSE code: Connect Writer live word count and selection statistics"
 comments:
   -
     author: "CODER"
     body: "Start: connect document, selection, and cursor statistics to the native Writer word count surfaces."
+  -
+    author: "CODER"
+    body: "Verified: 34 targeted Writer tests, three Writer resource tests, production build and source checks passed."
 events:
   -
     type: "status"
@@ -61,8 +67,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "The final Writer target passed 34 tests across four files. Three generated resource checks and the production build passed. Module boundaries, JSDoc, file size, policy routing, source tree, provenance, scoped ESLint/Prettier and git diff checks passed. AgentPlane doctor returned OK with its existing hook warning. No full suite was run."
+  -
+    type: "status"
+    at: "2026-12-02T16:54:05.824Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 34 targeted Writer tests, three Writer resource tests, production build and source checks passed."
 doc_version: 3
-doc_updated_at: "2026-12-02T16:49:57.577Z"
+doc_updated_at: "2026-12-02T16:54:05.825Z"
 doc_updated_by: "CODER"
 description: "Expose native word and character statistics via the selected ranges, status bar and modeless Word Count dialog. Reuse the existing Writer counter for displayed text, preserve cursor-relative native counts and port affected upstream regressions."
 sections:
