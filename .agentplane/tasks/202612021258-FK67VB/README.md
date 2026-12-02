@@ -1,10 +1,11 @@
 ---
 id: "202612021258-FK67VB"
 title: "Connect the Calc Name Box range picker and navigation"
-status: "DOING"
+result_summary: "Connected the Calc Name Box range picker, scoped and relative navigation, database ranges and Manage Names."
+status: "DONE"
 priority: "high"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "110 tests in 12 Calc suites; office typecheck, lint, format, JSDoc, pinned provenance, runtime semantics, Calc inventory/resources, size, boundaries, and routing."
   findings:
     - "The pinned tdf145077 workbook exercises the actual relative range dispatch. Additional mounted and core checks verify scope collision, keyboard, manager cancellation, database and multi-sheet named area behavior. Formula-mode function history is separate."
-commit: null
+commit:
+  hash: "2f5dea4a07dfc7aaea5764129ac6f4cb335d7d99"
+  message: "🧩 FK67VB code: connect the Calc Name Box range picker"
 comments:
   -
     author: "CODER"
     body: "Start: connect the native Calc position box range menu and named-range dispatch contracts."
+  -
+    author: "CODER"
+    body: "Verified: 110 Calc tests across 12 focused suites, including the pinned ODS case, and code and parity checks."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "110 tests in 12 focused Calc suites, including pinned tdf145077 and native keyboard, dialog, database, and scope witness checks. Office and Calc static, provenance, inventory, resources, boundaries, size and routing passed."
+  -
+    type: "status"
+    at: "2026-12-02T13:13:23.134Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 110 Calc tests across 12 focused suites, including the pinned ODS case, and code and parity checks."
 doc_version: 3
-doc_updated_at: "2026-12-02T13:12:24.498Z"
+doc_updated_at: "2026-12-02T13:13:23.134Z"
 doc_updated_by: "CODER"
 description: "Add ScPosWnd selection-mode popup, named-range navigation and Manage Names dispatch, including scope, relative address, database range and focus contracts."
 sections:
