@@ -1,10 +1,11 @@
 ---
 id: "202612021422-FTJQ7B"
 title: "Route Calc character emphasis commands through the active cell edit shell"
-status: "DOING"
+result_summary: "Connected Calc character emphasis to the native edit shell, rich run painting, and uniform cell attribute promotion."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 9
+revision: 10
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "55 Calc tests in 10 suites, 26 EditEngine tests in two suites, and Chromium combined underline and overline smoke."
   findings:
     - "Native effect precedence, selected and insertion attributes, separate uniform promotion Undo, worksheet and edit painting, and ODS/XLSX upstream witnesses passed."
-commit: null
+commit:
+  hash: "16b860630e45318a09ddfcd5f2aa1d6aec13c0c0"
+  message: "🧩 FTJQ7B code: reuse native Calc script boundaries for cell editing"
 comments:
   -
     author: "CODER"
     body: "Start: connect native Calc character emphasis commands to EditEngine input selections, cell promotion and browser paint."
+  -
+    author: "CODER"
+    body: "Verified: 55 Calc tests, 26 shared EditEngine tests and Chromium combined formatting, plus scoped Office static gates."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "55 targeted Calc and 26 shared EditEngine scenarios, real Chromium editing, both pinned format witnesses, Office typecheck, scoped provenance, inventory and module gates passed."
+  -
+    type: "status"
+    at: "2026-12-02T14:46:52.589Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 55 Calc tests, 26 shared EditEngine tests and Chromium combined formatting, plus scoped Office static gates."
 doc_version: 3
-doc_updated_at: "2026-12-02T14:45:42.459Z"
+doc_updated_at: "2026-12-02T14:46:52.590Z"
 doc_updated_by: "CODER"
 description: "Connect Bold, Italic, Underline variants, Overline and Strikeout to native Calc edit selections and insertion attributes. Respect cell inherited values, mixed and script state, native common-attribute promotion, original worksheet command routes, and rich text browser projection."
 sections:
