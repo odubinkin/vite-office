@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "task_id": "202612021638-F0WGSE",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-02T16:49:58.032Z",
+  "verdict": "pass",
+  "summary": "The original status field and modeless Word Count child now use the live Writer selection, document and cursor data.",
+  "evaluated_sha": "46d416a333977cfbfed22362e2d42781a189c463",
+  "blueprint_digest": "356ae3b4efc4d104a887f420175e58738689cdc1609a47926cb694cef2b523f1",
+  "findings": [
+    "Focused Writer tests cover the named original ODT and HTML regressions, selected range clipping, before/after cursor boundaries, editing while the dialog is open, and native command placement.",
+    "The measured document counts reuse the existing Writer and ODF statistics owner. Punctuation, nonbreaking spaces, and tracked deletions were verified in the mounted workbench."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612021638-F0WGSE/README.md",
+    "apps/office/src/sw/browser/presentation/WriterWordCount.test.tsx",
+    "34 Writer tests, three resource tests and the production build passed."
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "The browser currently uses the source defaults for standardized pages, additional separators, and CJK display configuration. Additional original option controls remain outside this connection."
+  ]
+}
