@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612021316-RZYCX0",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-02T13:43:52.221Z",
+  "verdict": "pass",
+  "summary": "Both worksheet visual-aid slots and the native Calc View checkbox use the correct application-owned profile and real pane geometry.",
+  "evaluated_sha": "8fa699d4b07bfc6670fbf13415bc4f633928c11c",
+  "blueprint_digest": "fa01459f43ccfb908bfba1f19da73b9d695e18dd918bd5e205d9a40fec015410",
+  "findings": [
+    "Mounted scenarios cover defaults, adjacent hidden cells, split and frozen panes, RTL, resize and profile persistence. The final one-worker targeted run agrees with existing view and ODF tests. Browser accent color is the platform presentation adapter."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612021316-RZYCX0/README.md",
+    "67 focused scenarios in 10 suites; Office typecheck, scoped JSDoc/provenance, Calc/shared inventories, module boundaries, resources and routing."
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
