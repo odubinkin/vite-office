@@ -106,6 +106,7 @@ export interface WriterViewCommandTarget {
   readonly GetDialogController: () => import("../source/uibase/dialog/writer-dialog-controller").WriterDialogController;
   readonly OpenGotoPage: () => Promise<boolean>;
   readonly MoveToAdjacentPage: (forward: boolean) => boolean;
+  readonly GetWordCount: () => import("../source/uibase/dialog/wordcountwrapper").SwWordCountWrapper;
   readonly GetPageStatus: () => readonly [label: string, tooltip: string];
   readonly OpenPageDialog: () => Promise<boolean>;
   readonly GetSearch: () => import("../source/uibase/uiview/viewsrch").SwViewSearch;

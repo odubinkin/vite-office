@@ -473,7 +473,6 @@ export function WriterWorkbench({
       setRenameBusy(false);
     }
   }
-
   const commandSource = useMemo<BrowserCommandSource>(
     /** Exposes the active frame without changing dispatch semantics. @returns Bindings-backed command source. */
     () => createBrowserCommandSource(view.GetViewFrame()),
@@ -917,6 +916,7 @@ export function WriterWorkbench({
         />
       ) : null}
       <WriterDialogPresenter
+        wordCount={view.GetWordCount()}
         focusDocument={focusDocument}
         bookmarkNames={view.GetWrtShell().GetTextShell().GetBookmarkNames()}
         onBookmarkOperation={

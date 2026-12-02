@@ -10,6 +10,7 @@ import type { SwView } from "../../source/uibase/uiview/view";
 import { getWriterCommandResource } from "../../uiconfig/swriter/writer-command-resources";
 import { WRITER_COMMAND_IDS } from "../../uiconfig/swriter/menubar/menubar-commands";
 import { resolveWriterCommandArguments } from "./writer-command-presentation";
+import { WriterWordCountStatus } from "./WriterWordCount";
 import { queueWriterCursorReveal } from "./writer-cursor-reveal";
 
 const pageStatus = WRITER_COMMAND_IDS.statePageNumber;
@@ -55,6 +56,7 @@ export function WriterPageStatus({
       >
         {label}
       </button>
+      <WriterWordCountStatus commandSource={commandSource} />
       {menu && (
         <CommandPopupMenu
           ariaLabel="Bookmarks"

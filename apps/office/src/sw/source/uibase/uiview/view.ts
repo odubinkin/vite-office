@@ -31,6 +31,7 @@ import { SwAnnotationShell } from "../shells/annotsh";
 import { SwFlyCommandShell } from "../shells/basesh";
 import { SwTableShell } from "../shells/tabsh";
 import { SwNavigationElement } from "../ribbar/workctrl";
+import { SwWordCountWrapper } from "../dialog/wordcountwrapper";
 import { FormatPageStatus, GetNavigationPage, type SwNavigationViewport } from "./viewmdi";
 import { SwViewCommandShell } from "../shells/view";
 import { SwWrtShell } from "../wrtsh/wrtsh1";
@@ -76,6 +77,7 @@ export class SwView {
   private readonly viewOptions: SwViewOption;
   private readonly wrtShell: SwWrtShell;
   private readonly navigator: SwContentTree;
+  private readonly wordCount: SwWordCountWrapper;
   private navigatorVisible = false;
   private sidebarDeck = { styles: false, open: true };
   private stylesFamily: SfxStyleFamily | undefined;
@@ -122,6 +124,11 @@ export class SwView {
       this.layout,
       this.viewOptions,
       this,
+    );
+    this.wordCount = new SwWordCountWrapper(
+      this.wrtShell,
+      /** Invalidates the represented modeless child state. @returns Nothing. */ () =>
+        this.Invalidate("view"),
     );
     this.postItMgr = new SwPostItMgr(
       this.viewOptions,
@@ -244,6 +251,11 @@ export class SwView {
   /** Returns the persistent Writer editing shell. @returns SwWrtShell. */
   public GetWrtShell(): SwWrtShell {
     return this.wrtShell;
+  }
+
+  /** Returns the modeless word-count child and its status-line state owner. @returns Current Writer word-count wrapper. */
+  public GetWordCount(): SwWordCountWrapper {
+    return this.wordCount;
   }
 
   /** Returns the native session-wide navigator move type. @returns Current navigation element. */

@@ -12,6 +12,7 @@ import {
   type WriterSlotHandler,
   type WriterViewCommandTarget,
 } from "../../../sdi/swriter";
+import { SfxStringItem } from "../../../../svl/source/items/stritem";
 import { SfxStringListItem } from "../../../../svl/source/items/slstitm";
 import { SfxUInt16Item, SfxUInt32Item } from "../../../../svl/source/items/intitem";
 import { SvxSearchItem } from "../../../../svl/source/items/srchitem";
@@ -250,6 +251,24 @@ export function createWriterViewCommandRegistry(
       capabilityId: "CAP-0104",
       /** Opens the native physical page input. @param context - Current view. @returns Whether the page was reached. */
       execute: (context) => context.OpenGotoPage(),
+    },
+    {
+      id: WRITER_COMMAND_IDS.wordCountDialog,
+      capabilityId: "CAP-0104",
+      /** Toggles the original modeless child window. @param context - Current Writer view. @returns Nothing. */
+      execute: (context) => context.GetWordCount().Toggle(),
+    },
+    {
+      id: WRITER_COMMAND_IDS.stateWordCount,
+      capabilityId: "CAP-0104",
+      /** Opens the same modeless child from the status line. @param context - Current Writer view. @returns Nothing. */
+      execute: (context) => context.GetWordCount().Toggle(),
+      /** Projects the original plain string status item. @param context - Current Writer view. @returns Native statistic text. */
+      getStateValue: (context) =>
+        new SfxStringItem(
+          getWriterSlotId(WRITER_COMMAND_IDS.stateWordCount),
+          context.GetWordCount().GetStatus(),
+        ),
     },
     {
       id: WRITER_COMMAND_IDS.statePageNumber,

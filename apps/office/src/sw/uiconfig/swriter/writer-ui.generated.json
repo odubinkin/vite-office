@@ -150,6 +150,8 @@
     "goToPrevPage": ".uno:GoToPrevPage",
     "goToNextPage": ".uno:GoToNextPage",
     "statePageNumber": ".uno:StatePageNumber",
+    "stateWordCount": ".uno:StateWordCount",
+    "wordCountDialog": ".uno:WordCountDialog",
     "navElement": ".uno:NavElement",
     "scrollToPrevious": ".uno:ScrollToPrevious",
     "scrollToNext": ".uno:ScrollToNext",
@@ -233,6 +235,8 @@
     { "capabilityId": "CAP-0104", "commandUrl": ".uno:GoToPrevPage" },
     { "capabilityId": "CAP-0104", "commandUrl": ".uno:GoToNextPage" },
     { "capabilityId": "CAP-0104", "commandUrl": ".uno:StatePageNumber" },
+    { "capabilityId": "CAP-0104", "commandUrl": ".uno:StateWordCount" },
+    { "capabilityId": "CAP-0104", "commandUrl": ".uno:WordCountDialog" },
     { "capabilityId": "CAP-0125", "commandUrl": ".uno:ParagraphDialog" },
     { "capabilityId": "CAP-0125", "commandUrl": ".uno:LeftRightParaMargin" },
     { "capabilityId": "CAP-0125", "commandUrl": ".uno:ULSpacing" },
@@ -1384,6 +1388,31 @@
       "showsDialog": false,
       "shortcuts": [],
       "slotId": 21181
+    },
+    ".uno:StateWordCount": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0104",
+      "controlLabel": "Word Count",
+      "label": "Word Count",
+      "placements": ["sw/uiconfig/swriter/statusbar/statusbar.xml", "sw/sdi/swriter.sdi"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 21189
+    },
+    ".uno:WordCountDialog": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0104",
+      "controlLabel": "Word Count",
+      "label": "Word Count",
+      "iconName": "lc_wordcountdialog.svg",
+      "placements": ["sw/uiconfig/swriter/menubar/menubar.xml"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 22298
     },
     ".uno:NavElement": {
       "browserOwned": false,
@@ -3259,6 +3288,16 @@
       "classification": "supported-upstream",
       "commandUrl": ".uno:StatePageNumber",
       "sources": ["sw/uiconfig/swriter/statusbar/statusbar.xml"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:StateWordCount",
+      "sources": ["sw/uiconfig/swriter/statusbar/statusbar.xml", "sw/sdi/swriter.sdi"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:WordCountDialog",
+      "sources": ["sw/uiconfig/swriter/menubar/menubar.xml"]
     },
     {
       "classification": "supported-upstream",
@@ -6879,14 +6918,6 @@
       "classification": "X",
       "context": [".uno:ToolsMenu"],
       "entryKind": "command",
-      "sourceUrl": ".uno:WordCountDialog",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:ToolsMenu"],
-      "entryKind": "command",
       "sourceUrl": ".uno:AccessibilityCheck",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
@@ -9159,14 +9190,6 @@
       "classification": "X",
       "context": [],
       "entryKind": "command",
-      "sourceUrl": ".uno:StateWordCount",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/statusbar/statusbar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
       "sourceUrl": ".uno:StateAccessibilityCheck",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/statusbar/statusbar.xml"
@@ -9553,6 +9576,8 @@
       {
         "id": ".uno:ToolsMenu",
         "items": [
+          { "commandUrl": ".uno:WordCountDialog", "kind": "command", "visible": true },
+          { "kind": "separator" },
           { "commandUrl": ".uno:LineNumberingDialog", "kind": "command", "visible": true },
           { "kind": "separator" },
           { "commandUrl": ".uno:OptionsTreeDialog", "kind": "command", "visible": true }
@@ -9835,7 +9860,10 @@
       { "commandUrl": ".uno:InsertAnnotation", "kind": "command", "visible": true },
       { "commandUrl": ".uno:ShowTrackedChanges", "kind": "command", "visible": false }
     ],
-    "statusbar": [{ "commandUrl": ".uno:StatePageNumber", "kind": "command", "visible": true }],
+    "statusbar": [
+      { "commandUrl": ".uno:StatePageNumber", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:StateWordCount", "kind": "command", "visible": true }
+    ],
     "textobjectbar": [
       { "commandUrl": ".uno:DesignerDialog", "kind": "command", "visible": false },
       { "kind": "separator" },
@@ -12144,12 +12172,6 @@
         "classification": "X",
         "context": [".uno:ToolsMenu"],
         "entryKind": "command",
-        "sourceUrl": ".uno:WordCountDialog"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:ToolsMenu"],
-        "entryKind": "command",
         "sourceUrl": ".uno:AccessibilityCheck"
       },
       {
@@ -13798,12 +13820,6 @@
         "context": [],
         "entryKind": "command",
         "sourceUrl": ".uno:ModifiedStatus"
-      },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
-        "sourceUrl": ".uno:StateWordCount"
       },
       {
         "classification": "X",

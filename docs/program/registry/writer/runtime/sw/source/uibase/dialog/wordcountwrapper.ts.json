@@ -1,0 +1,39 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/uibase/dialog/wordcountwrapper.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "command-shell",
+    "capabilityIds": [
+      "CAP-0104"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/sw/source/uibase/dialog/wordcountwrapper.ts#SwWordCountWrapper",
+        "apps/office/src/sw/browser/presentation/WriterWordCount.test.tsx",
+        "vendor/libreoffice-reference/sw/source/uibase/dialog/wordcountwrapper.cxx#SwWordCountWrapper",
+        "vendor/libreoffice-reference/sw/source/ui/dialog/wordcountdialog.cxx#SwWordCountFloatDlg::UpdateCounts",
+        "vendor/libreoffice-reference/sw/source/uibase/wrtsh/wrtsh1.cxx#SwWrtShell::CountWordsBeforeAfterCursor",
+        "vendor/libreoffice-reference/sw/source/core/edit/editsh.cxx#SwEditShell::CountWords"
+      ],
+      "justification": "Owns the native modeless child visibility and combines live document and selection counts with the cached cursor-relative values.",
+      "knownViolations": [],
+      "localSymbols": [
+        "SwWordCountWrapper",
+        "CountWordsBeforeAfterCursor"
+      ],
+      "sourceResponsibility": "unverified",
+      "upstreamFile": "sw/source/uibase/dialog/wordcountwrapper.cxx",
+      "upstreamSymbols": [
+        "SwWordCountWrapper"
+      ]
+    }
+  }
+}

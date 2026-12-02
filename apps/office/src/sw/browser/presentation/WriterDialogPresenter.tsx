@@ -10,6 +10,8 @@ import type {
   WriterDialogSnapshot,
 } from "../../source/uibase/dialog/writer-dialog-controller";
 import type { FieldUnit } from "../../../tools/inc/fldunit";
+import { WriterWordCountDialog } from "./WriterWordCount";
+import type { SwWordCountWrapper } from "../../source/uibase/dialog/wordcountwrapper";
 import { WriterGotoPageDialog } from "./WriterGotoPageDialog";
 import { WriterRedlineCommentDialog } from "./WriterRedlineCommentDialog";
 import { WriterHyperlinkDialog } from "./WriterHyperlinkDialog";
@@ -34,6 +36,7 @@ export function WriterDialogPresenter({
   bookmarkNames,
   onBookmarkOperation,
   focusDocument,
+  wordCount,
 }: Readonly<{
   controller: WriterDialogController;
   request: WriterDialogSnapshot;
@@ -41,6 +44,7 @@ export function WriterDialogPresenter({
   bookmarkNames: readonly string[];
   onBookmarkOperation: (result: WriterBookmarkDialogResult) => void;
   focusDocument: () => void;
+  wordCount?: SwWordCountWrapper;
 }>): React.JSX.Element {
   const localization = useBrowserLocalization();
   const listRequest = request?.request.kind === "list-style" ? request.request : undefined;
@@ -54,6 +58,17 @@ export function WriterDialogPresenter({
   const frameStyleRequest = request?.request.kind === "frame-style" ? request.request : undefined;
   return (
     <>
+      {wordCount?.IsOpen() && (
+        <WriterWordCountDialog
+          values={wordCount.GetValues()}
+          onClose={
+            /** Closes only the Word Count child and restores editor focus. @returns Nothing. */ () => {
+              wordCount.Toggle();
+              focusDocument();
+            }
+          }
+        />
+      )}
       {request?.request.kind !== "new-style" ? null : (
         <NewStyleDialog
           getText={
