@@ -4,7 +4,7 @@ title: "Implement Writer search and replace core and browser UI"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 137
+revision: 138
 origin:
   system: "manual"
 depends_on:
@@ -611,6 +611,9 @@ comments:
   -
     author: "CODER"
     body: "Verified checkpoint: Find and Replace commits its search and replacement histories to the Writer application session on Close, reloads and seeds empty text controls from recent entries, and initializes Replace backwards independently of the last Find direction. Both search surfaces read the Office.Common/Misc/FindReplaceRememberedSearches preference. The toolbar manager retains its native saved-list behavior when the limit is lowered. Pinned references: svx/source/dialog/srchdlg.cxx, svx/source/tbxctrls/tbunosearchcontrollers.cxx, and officecfg Office/Common.xcu. WRITER-818 and WRITER-819 record the corresponding suspected quirks. Targeted Writer verification: 33 distinct cases across five suites, including tdf136941 and tdf138232 ports, plus two built-app Playwright scenarios in installed Chrome, with no browser download. Production build, Writer resources, module boundaries, source tree/provenance, JSDoc, file size, scoped lint and Prettier, policy and doctor checks passed. Full suite was omitted per the active instruction."
+  -
+    author: "CODER"
+    body: "Verified checkpoint: the Writer ASCII selection writer now expands represented ordinary fields and filters the native raw field markers, as in sw/source/filter/ascii/ascatr.cxx. Dialog selection expansion resolves field hints at original UTF16 offsets before stripping delimiters. Find Bar preserves the native text-only view cursor contract when a fly is selected. Evidence: 67 focused Writer tests in eight suites, production build, one installed-Chrome smoke through opening an ODT with a selected drop-down value and seeding both search surfaces, Writer resources, dependency bounds, source tree/provenance, JSDoc, size, formatting/lint, AgentPlane doctor and policy routing. The pinned tdf158277 hidden-deletion selection requires redline visibility in the Writer layout and remains outstanding. Full suite omitted per the active instruction."
 events:
   -
     type: "status"
@@ -1434,8 +1437,13 @@ events:
     at: "2026-12-02T13:20:37.521Z"
     author: "CODER"
     body: "Verified checkpoint: Find and Replace commits its search and replacement histories to the Writer application session on Close, reloads and seeds empty text controls from recent entries, and initializes Replace backwards independently of the last Find direction. Both search surfaces read the Office.Common/Misc/FindReplaceRememberedSearches preference. The toolbar manager retains its native saved-list behavior when the limit is lowered. Pinned references: svx/source/dialog/srchdlg.cxx, svx/source/tbxctrls/tbunosearchcontrollers.cxx, and officecfg Office/Common.xcu. WRITER-818 and WRITER-819 record the corresponding suspected quirks. Targeted Writer verification: 33 distinct cases across five suites, including tdf136941 and tdf138232 ports, plus two built-app Playwright scenarios in installed Chrome, with no browser download. Production build, Writer resources, module boundaries, source tree/provenance, JSDoc, file size, scoped lint and Prettier, policy and doctor checks passed. Full suite was omitted per the active instruction."
+  -
+    type: "comment"
+    at: "2026-12-02T13:33:16.545Z"
+    author: "CODER"
+    body: "Verified checkpoint: the Writer ASCII selection writer now expands represented ordinary fields and filters the native raw field markers, as in sw/source/filter/ascii/ascatr.cxx. Dialog selection expansion resolves field hints at original UTF16 offsets before stripping delimiters. Find Bar preserves the native text-only view cursor contract when a fly is selected. Evidence: 67 focused Writer tests in eight suites, production build, one installed-Chrome smoke through opening an ODT with a selected drop-down value and seeding both search surfaces, Writer resources, dependency bounds, source tree/provenance, JSDoc, size, formatting/lint, AgentPlane doctor and policy routing. The pinned tdf158277 hidden-deletion selection requires redline visibility in the Writer layout and remains outstanding. Full suite omitted per the active instruction."
 doc_version: 3
-doc_updated_at: "2026-12-02T13:20:37.521Z"
+doc_updated_at: "2026-12-02T13:33:16.545Z"
 doc_updated_by: "CODER"
 description: "Implement the approved coherent Writer search-and-replace feature from pinned LibreOffice sources: real shared search engine and options, native paragraph/cursor traversal and replacement/history contracts, view-owned search state and dispatch, Find toolbar and Find and Replace dialog with generated upstream command placement and shortcuts. Preserve source semantics and explicit unsupported boundaries; never substitute DOM text search or browser RegExp for ICU contracts. Work only on writer in vite-office-writer; local upstream reading approved, no network or merges. Keep active until approved scope is verified."
 sections:

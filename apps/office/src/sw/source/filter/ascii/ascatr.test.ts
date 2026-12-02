@@ -1,5 +1,9 @@
 /** @fileoverview Verifies Writer ASCII list output over actual native PaMs without synthetic marker metadata. */
-import { describe, expect, it } from "vitest";
+import { assert, describe, expect, it } from "vitest";
+import { SwFormatField } from "../../../inc/fmtfld";
+import { CH_TXT_ATR_FORMELEMENT, RES_TXTATR_FIELD } from "../../../inc/hintids";
+import { SwTextField } from "../../../inc/txtfld";
+import { SwDropDownField } from "../../core/fields/flddropdown";
 import { createWriterDocument } from "../../core/doc/doc";
 import { applyWriterParagraphList } from "../../core/doc/list";
 import { SwPaM, SwPosition } from "../../core/crsr/pam";
@@ -43,4 +47,38 @@ describe("native ASCII list writer", /** Registers native list range output cont
     applyWriterParagraphList(second, { kind: "bullet", level: 1 });
     expect(copied(first, second)).toBe("    1. Parent\n        ◦ Child");
   });
+});
+
+it("writes the current native field value only when its point lies in the ASCII range", /** Verifies UTF16 range boundaries and the ASCII marker filter. @returns Nothing. */ () => {
+  const doc = createWriterDocument();
+  try {
+    const node = doc.paragraphs[0];
+    assert(node);
+    node.SetText("A😀" + CH_TXT_ATR_FORMELEMENT + "B");
+    const field = new SwDropDownField(doc.getIDocumentFieldsAccess().GetDropDownFieldType(), {
+      items: ["first", "second"],
+      selectedItem: "second",
+      name: "",
+      help: "",
+      toolTip: "",
+    });
+    const format = new SwFormatField(field, RES_TXTATR_FIELD);
+    assert(node.InsertHint(new SwTextField(format, 4)));
+    expect(copied(node)).toBe("A😀secondB");
+    format.GetField().SetSelectedItem("first");
+    expect(copied(node)).toBe("A😀firstB");
+
+    const start = new SwPosition(node, 1);
+    const end = new SwPosition(node, 4);
+    const range = new SwPaM(end, start);
+    start.Dispose();
+    end.Dispose();
+    try {
+      expect(new SwASCWriter().Write(range)).toBe("😀");
+    } finally {
+      range.Dispose();
+    }
+  } finally {
+    doc.Dispose();
+  }
 });

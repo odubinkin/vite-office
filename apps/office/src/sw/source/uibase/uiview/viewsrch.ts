@@ -486,7 +486,8 @@ export class SwViewSearch {
 
   /** Reads the represented UNO view-cursor text using the native selection writer. @param cursor - Native editing ring. @returns Text to seed the Find Bar. */
   private GetFindBarSelection(cursor: SwCursor): string {
-    if (!cursor.HasMark() || this.shell.IsTableMode()) return "";
+    if (!cursor.HasMark() || this.shell.IsTableMode() || this.shell.GetSelectedFlyFrame())
+      return "";
     const writer = new SwASCWriter();
     writer.m_bASCII_NoLastLineEnd = true;
     writer.m_bExportParagraphNumbering = false;

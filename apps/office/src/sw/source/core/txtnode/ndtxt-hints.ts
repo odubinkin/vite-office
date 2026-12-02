@@ -57,11 +57,6 @@ export function GetTextNodeExpandedText(node: SwTextNode, start: number, end: nu
   return node
     .GetText()
     .slice(start, end)
-    .replaceAll(CH_TXT_ATR_FIELDSTART, "")
-    .replaceAll(CH_TXT_ATR_FIELDSEP, "")
-    .replaceAll(CH_TXT_ATR_FIELDEND, "")
-    .replaceAll(CH_TXT_ATR_INPUTFIELDSTART, "")
-    .replaceAll(CH_TXT_ATR_INPUTFIELDEND, "")
     .replaceAll(
       CH_TXTATR_BREAKWORD,
       /** Expands ordinary fields and discards other word-breaking dummies. @param _marker - Field character. @param offset - Offset in the copied span. @returns Field expansion. */
@@ -73,6 +68,11 @@ export function GetTextNodeExpandedText(node: SwTextNode, start: number, end: nu
           .GetField()
           .Expand() ?? "",
     )
+    .replaceAll(CH_TXT_ATR_FIELDSTART, "")
+    .replaceAll(CH_TXT_ATR_FIELDSEP, "")
+    .replaceAll(CH_TXT_ATR_FIELDEND, "")
+    .replaceAll(CH_TXT_ATR_INPUTFIELDSTART, "")
+    .replaceAll(CH_TXT_ATR_INPUTFIELDEND, "")
     .replaceAll(CH_TXTATR_INWORD, "");
 }
 

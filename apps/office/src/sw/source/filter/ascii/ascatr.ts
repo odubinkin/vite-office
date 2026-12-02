@@ -1,7 +1,29 @@
 /** @fileoverview Outputs native text-node ASCII numbering and selected text from sw/source/filter/ascii/ascatr.cxx. */
+import {
+  CH_TXT_ATR_FIELDEND,
+  CH_TXT_ATR_FIELDSEP,
+  CH_TXT_ATR_FIELDSTART,
+  CH_TXT_ATR_FORMELEMENT,
+  CH_TXT_ATR_INPUTFIELDEND,
+  CH_TXT_ATR_INPUTFIELDSTART,
+  CH_TXTATR_BREAKWORD,
+  RES_TXTATR_FIELD,
+} from "../../../inc/hintids";
 import { GetBulletChar, SwNumRule } from "../../core/doc/number";
 import type { SwTextNode } from "../../core/txtnode/ndtxt";
 import type { SwASCWriter } from "./wrtasc";
+
+/** Strips the Writer control markers from an ordinary ASCII text run. @param text - Literal model text. @returns Output text. */
+function OutASCLiteral(text: string): string {
+  return text
+    .replaceAll(CH_TXT_ATR_INPUTFIELDSTART, "")
+    .replaceAll(CH_TXT_ATR_INPUTFIELDEND, "")
+    .replaceAll(CH_TXT_ATR_FORMELEMENT, "")
+    .replaceAll(CH_TXT_ATR_FIELDSTART, "")
+    .replaceAll(CH_TXT_ATR_FIELDSEP, "")
+    .replaceAll(CH_TXT_ATR_FIELDEND, "")
+    .replaceAll(CH_TXTATR_BREAKWORD, "");
+}
 
 /** Writes one native text-node range and its source numbering prefix. @param writer - Native ASCII owner. @param node - Source text node. @param start - Selected UTF16 start. @param end - Selected UTF16 end. @param lastNode - Whether the original native endpoint is this node. @param singleParagraph - Whether the original selection is confined to one node. @returns Native paragraph output. */
 export function OutASC_SwTextNode(
@@ -42,11 +64,14 @@ export function OutASC_SwTextNode(
     const offset = hint.GetStart();
     if (offset >= end) break;
     if (offset < textStart || !hint.HasDummyChar()) continue;
-    result += text.slice(textStart, offset);
-    // OutAttr emits no characters for an as-character fly.
+    result += OutASCLiteral(text.slice(textStart, offset));
+    if (hint.Which() === RES_TXTATR_FIELD) {
+      const field = hints.GetTextAttrForCharAt(offset, RES_TXTATR_FIELD);
+      result += field?.GetAttr().GetField().Expand() ?? "";
+    }
     textStart = offset + 1;
   }
-  result += text.slice(textStart, end);
+  result += OutASCLiteral(text.slice(textStart, end));
   if (
     !lastNode ||
     (!writer.m_bWriteClipboardDoc &&

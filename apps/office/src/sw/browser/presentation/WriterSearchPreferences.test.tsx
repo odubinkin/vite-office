@@ -1,6 +1,11 @@
 /** @fileoverview Tests the config-backed Writer search lifecycle. */
 import { fireEvent, render, screen, within } from "@testing-library/react";
-import { expect, it } from "vitest";
+import { assert, expect, it } from "vitest";
+import { SwFormatField } from "../../inc/fmtfld";
+import { CH_TXT_ATR_FIELDSTART, CH_TXT_ATR_FIELDEND, RES_TXTATR_FIELD } from "../../inc/hintids";
+import { SwTextField } from "../../inc/txtfld";
+import { SwPosition } from "../../source/core/crsr/pam";
+import { SwDropDownField } from "../../source/core/fields/flddropdown";
 import { createWriterDocumentSession } from "../composition/writer-module";
 import {
   REMEMBERED_SEARCHES_KEY,
@@ -211,6 +216,44 @@ it("keeps the Find Bar caret after Find All and clears the document ring on a mi
     expect(shell.GetCursor().HasMark()).toBe(false);
     expect(shell.GetCursor().IsMultiSelection()).toBe(false);
     expect(toolbar.getByRole("status")).toHaveTextContent("Search key not found");
+  } finally {
+    workbench.unmount();
+    session.Close();
+  }
+});
+
+it("seeds both search surfaces from the selected field presentation", /** Checks real model offsets after Writer field delimiters. @returns Nothing. */ () => {
+  const session = createWriterDocumentSession();
+  const shell = session.view.GetWrtShell();
+  const node = shell.GetActiveParagraph();
+  node.SetText("Before " + CH_TXT_ATR_FIELDSTART + CH_TXT_ATR_FIELDEND + " after");
+  const field = new SwDropDownField(
+    node.GetDoc().getIDocumentFieldsAccess().GetDropDownFieldType(),
+    {
+      items: ["draft", "reviewed"],
+      selectedItem: "reviewed",
+      name: "Status",
+      help: "",
+      toolTip: "",
+    },
+  );
+  assert(node.InsertHint(new SwTextField(new SwFormatField(field, RES_TXTATR_FIELD), 8)));
+  const start = new SwPosition(node, 0);
+  const end = new SwPosition(node, node.Len());
+  shell.SetPaM(end, start);
+  start.Dispose();
+  end.Dispose();
+  const workbench = render(<WriterWorkbench isActive view={session.view} />);
+  try {
+    fireEvent.keyDown(window, { key: "f", ctrlKey: true });
+    const toolbar = within(screen.getByRole("toolbar", { name: "Find" }));
+    expect(toolbar.getByRole("combobox", { name: "Find" })).toHaveValue("Before reviewed after");
+    fireEvent.click(toolbar.getByRole("button", { name: "Close" }));
+    fireEvent.keyDown(window, { key: "h", ctrlKey: true });
+    const dialog = within(screen.getByRole("dialog", { name: "Find and Replace" }));
+    expect(dialog.getByRole("combobox", { name: "Find" })).toHaveValue("Before reviewed after");
+    expect(shell.GetCursor().Start().GetContentIndex()).toBe(0);
+    expect(shell.GetCursor().End().GetContentIndex()).toBe(node.Len());
   } finally {
     workbench.unmount();
     session.Close();
