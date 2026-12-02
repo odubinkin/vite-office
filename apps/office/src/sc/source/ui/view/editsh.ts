@@ -9,8 +9,6 @@ import {
   type SvxTextLineItem,
 } from "../../../../editeng/source/items/textitem";
 import { SvxScriptSetItem } from "../../../../editeng/source/items/textitem.scriptset";
-import { BreakIteratorImpl } from "../../../../i18npool/source/breakiterator/breakiteratorImpl";
-import { unicode } from "../../../../i18nlangtag/source/isolang/isolang.tables";
 import { SvtScriptType } from "../../../../svl/inc/languageoptions";
 import { SfxItemSet, SfxItemState } from "../../../../svl/source/items/itemset";
 import {
@@ -68,37 +66,6 @@ export interface ScEditSelection {
 const allScripts = SvtScriptType.LATIN | SvtScriptType.ASIAN | SvtScriptType.COMPLEX;
 const slots = { bold: 10009, italic: 10008 } as const;
 
-/** Gets selection script flags through the existing Calc script classifier. @param view - Active edit selection. @returns Native script mask. */
-function selectionScript(view: ScEditSelection): SvtScriptType {
-  const [start, end] = view.selection;
-  const selected = view.draft.slice(
-    start === end
-      ? Math.max(
-          0,
-          start -
-            (view.draft.charCodeAt(start - 1) >= 0xdc00 &&
-            view.draft.charCodeAt(start - 1) <= 0xdfff
-              ? 2
-              : 1),
-        )
-      : start,
-    start === end ? Math.max(1, end) : end,
-  );
-  const text = unicode(selected);
-  try {
-    return (
-      view.doc.GetStringScriptType(text, createBreakIterator) || ScGlobal.GetDefaultScriptType()
-    );
-  } finally {
-    text.dispose();
-  }
-}
-
-/** Supplies the document's existing native text script service. @returns Break iterator. */
-function createBreakIterator(): BreakIteratorImpl {
-  return new BreakIteratorImpl();
-}
-
 /** Reads effective edit attributes without changing the active text view. @param view - Active edit selection. @returns Owned attributes. */
 function getEditAttribs(view: ScEditSelection): SfxItemSet {
   const existing = view.input.GetEditEngine();
@@ -139,13 +106,19 @@ function lineEmphasis(
     : (item as SvxTextLineItem).GetLineStyle();
 }
 
-/** Reads the selection's original edit-shell emphasis state. @param view - Active edit selection. @param type - Native character operation. @returns State or mixed. */
-export function GetEditEmphasis(view: ScEditSelection, type: ScEditEmphasis): boolean | undefined {
+/** Reads the selection's original edit-shell emphasis state. @param view - Active edit selection. @param type - Native character operation. @param script - Script projection for unmaterialized browser input. @returns State or mixed. */
+export function GetEditEmphasis(
+  view: ScEditSelection,
+  type: ScEditEmphasis,
+  script?: SvtScriptType,
+): boolean | undefined {
   if (type === "bold" && view.input.IsFormulaMode()) return undefined;
   const items = getEditAttribs(view);
   try {
-    if (type === "bold" || type === "italic")
-      return scriptEmphasis(items, type, selectionScript(view));
+    if (type === "bold" || type === "italic") {
+      const flags = view.input.GetEditEngine()?.GetItemScriptType(...view.selection) ?? script;
+      return scriptEmphasis(items, type, flags || ScGlobal.GetDefaultScriptType());
+    }
     const style = lineEmphasis(items, type);
     return style === undefined ? undefined : style !== 0;
   } finally {

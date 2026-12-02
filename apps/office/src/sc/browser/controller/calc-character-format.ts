@@ -1,5 +1,6 @@
 /** @fileoverview Browser bridge between the Calc format shell and the active cell edit shell. */
 import type { CalcViewController } from "./calc-view-controller";
+import { getCalcEditScriptType } from "./calc-selection-script";
 import { GetEditSelection } from "./calc-cell-input";
 import { ScFormatShell, type CalcCharacterFormat } from "../../source/ui/view/formatsh";
 import type { FontLineStyle } from "../../../tools/inc/fontenum";
@@ -19,9 +20,10 @@ export function GetCharacterState(
   format: CalcCharacterFormat,
 ): boolean | undefined {
   const edit = GetEditSelection.call(this);
-  return edit
-    ? GetEditEmphasis(edit, format)
-    : new ScFormatShell(this.viewData, this.shell).GetCharacterState(format);
+  if (!edit) return new ScFormatShell(this.viewData, this.shell).GetCharacterState(format);
+  const script =
+    format !== "underline" && !edit.input.GetEditEngine() ? getCalcEditScriptType(edit) : undefined;
+  return GetEditEmphasis(edit, format, script);
 }
 
 /** Queries the native Overline state. @param this - Active Calc controller. @returns Active or mixed. */

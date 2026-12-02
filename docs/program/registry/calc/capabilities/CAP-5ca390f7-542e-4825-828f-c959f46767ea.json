@@ -77,6 +77,10 @@
           "marker": "SetCharacterFormat"
         },
         {
+          "path": "apps/office/src/sc/browser/controller/calc-selection-script.ts",
+          "marker": "getCalcEditScriptType"
+        },
+        {
           "path": "apps/office/src/sc/browser/editor/cell-escapement.ts",
           "marker": "cellEscapement"
         },

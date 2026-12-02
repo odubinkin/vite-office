@@ -6,10 +6,8 @@ import {
   type KeyboardEvent,
   type SyntheticEvent,
 } from "react";
-import { BreakIteratorImpl } from "../../../i18npool/source/breakiterator/breakiteratorImpl";
+import { getCalcEditPaintScript } from "../controller/calc-selection-script";
 import { unicode } from "../../../i18nlangtag/source/isolang/isolang.tables";
-import { getConfiguredSystemUILanguage } from "../../../i18nlangtag/source/isolang/mslangid";
-import { getScriptType, ScriptType } from "../../../i18nlangtag/source/isolang/mslangid.script";
 import type { ScCellRunAttributes, ScCellTextRun } from "../editor/cell-text-runs";
 
 import { FontLineStyle, FontStrikeout } from "../../../tools/inc/fontenum";
@@ -31,8 +29,6 @@ interface ScCellInputProps {
   readonly onInputKeyDown: (event: KeyboardEvent<HTMLElement>) => void;
 }
 
-const scripts = new BreakIteratorImpl();
-
 /** Paints the owned editor text and sets native DOM selection after a model edit. @param editor - Editable surface. @param value - Actual draft. @param portions - Character portions. @param defaults - Inherited cell formatting. @returns Nothing. */
 function paintText(
   editor: HTMLElement,
@@ -51,10 +47,7 @@ function paintText(
       let next = portions[index];
       while (next && next.end <= pos) next = portions[++index];
       const portion = next && next.start <= pos ? next : undefined;
-      const rawScript = scripts.getScriptType(units, pos);
-      const script =
-        rawScript === ScriptType.WEAK ? getScriptType(getConfiguredSystemUILanguage()) : rawScript;
-      const scriptEnd = scripts.endOfScript(units, pos, rawScript);
+      const [script, scriptEnd] = getCalcEditPaintScript(units, pos);
       const end = Math.min(scriptEnd, portion?.end ?? next?.start ?? scriptEnd);
       content.append(paintRun(doc, value.slice(pos, end), points, script, defaults, portion));
       pos = end;

@@ -6,6 +6,7 @@ import type { EditTextObject } from "../../../../editeng/inc/editobj";
 import { SvxEscapementItem } from "../../../../editeng/inc/escapementitem";
 import { SvxEscapement } from "../../../../editeng/inc/svxenum";
 import { text, unicode } from "../../../../i18nlangtag/source/isolang/isolang.tables";
+import type { SvtScriptType } from "../../../../svl/inc/languageoptions";
 import { SfxItemSet, SfxItemState } from "../../../../svl/source/items/itemset";
 import type { ScAddress } from "../../../inc/address";
 import { ScPatternAttr } from "../../../inc/patattr";
@@ -125,6 +126,12 @@ export class ScInputEditEngine {
   GetAttribs(start: number, end: number): SfxItemSet {
     const impl = this.engine.getImpl();
     return impl.GetAttribs(impl.CreateNormalizedSel(this.Selection(start, end)));
+  }
+
+  /** Queries the original EditEngine selection script mask. @param start - First browser offset. @param end - Last browser offset. @returns Script flags. */
+  GetItemScriptType(start: number, end: number): SvtScriptType {
+    const impl = this.engine.getImpl();
+    return impl.GetItemScriptType(impl.CreateNormalizedSel(this.Selection(start, end)));
   }
 
   /** Applies the native edit items on the selection or insertion caret. @param start - First offset. @param end - Last offset. @param items - Borrowed native attributes. @returns Nothing. */
