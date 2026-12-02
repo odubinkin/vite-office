@@ -1,5 +1,21 @@
 # Calc UI and ODS implementation critical path
 
+## Worksheet Window and Visual Aids
+
+Task `202612021050-DSH0A7` extends the Calc View options pane with worksheet
+headers, sheet tabs, outline symbols, scrollbars, page breaks, grid modes, and
+pointer selection. The native `ScTpViewItem` applies the accepted draft and
+Reset restores the opened page. The three grid choices respect the current
+sheet's grid visibility and retain explicit cell borders. The worksheet uses
+the document grid color when painting implicit grid lines.
+
+Document view flags use the existing ODF properties. Grid layering, scrollbar
+visibility and the pointer are application layout preferences with native
+configuration names. The Worker transfer retains the full represented view
+state without adding layout profile fields to ODF. The browser's crosshair
+represents the themed pointer, and per-axis scrollbar styling uses the
+WebKit scrollbar API.
+
 ## File Properties notebook
 
 Task `202612021033-8JDYH4` connects Calc's File Properties command to SID_DOCINFO.

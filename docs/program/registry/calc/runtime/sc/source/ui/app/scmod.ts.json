@@ -10,7 +10,8 @@
     "capabilityIds": [
       "CAP-52bb76b0-ff2d-4a8c-86df-79f033c21d86",
       "CAP-0d2cd7a8-7d90-4bde-9811-ba3f72d639d3",
-      "CAP-5a686352-28b1-44f8-8d32-23765199439b"
+      "CAP-5a686352-28b1-44f8-8d32-23765199439b",
+      "CAP-5d773e34-ce52-4910-b56f-e48be72c5c07"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -32,7 +33,8 @@
         "ScModule",
         "GetViewOptions",
         "ExecuteDetectiveAuto",
-        "GetAppOptions"
+        "GetAppOptions",
+        "ModifyViewOptions"
       ],
       "sourceResponsibility": "unverified",
       "upstreamFile": "sc/source/ui/app/scmod.cxx",

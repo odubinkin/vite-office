@@ -162,6 +162,11 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
   );
   const options = viewData.GetOptions();
   const showGrid = options.GetOption(ViewOption.GRID) && viewData.GetShowGrid();
+  const gridOnTop = options.GetOption(ViewOption.GRID_ONTOP);
+  const gridColor = browserColor(options.GetGridColor());
+  const hscroll = options.GetOption(ViewOption.HSCROLL);
+  const vscroll = options.GetOption(ViewOption.VSCROLL);
+  const themedCursor = options.GetOption(ViewOption.THEMEDCURSOR);
   const showFormulaMarks = options.GetOption(ViewOption.FORMULAS_MARKS);
   const showNoteMarks = options.GetOption(ViewOption.NOTES);
   const syntaxMode = viewData.IsSyntaxMode();
@@ -387,7 +392,14 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
         aria-rowcount={document.MaxRow() + 1 + Number(headers)}
         aria-colcount={document.MaxCol() + 1 + Number(headers)}
         aria-activedescendant={activeId}
-        style={props.auditCell ? { cursor: "crosshair" } : undefined}
+        data-horizontal-scrollbar={hscroll}
+        data-vertical-scrollbar={vscroll}
+        style={
+          {
+            "--calc-grid-color": gridColor,
+            cursor: props.auditCell || themedCursor ? "crosshair" : undefined,
+          } as CSSProperties
+        }
         tabIndex={0}
         onScroll={props.onScroll}
         onKeyDown={
@@ -402,7 +414,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
             props.onKeyDown(event);
           }
         }
-        className="min-h-0 flex-1 select-none overflow-auto bg-white text-[13px] text-slate-900 outline-none"
+        className="calc-sheet-grid min-h-0 flex-1 select-none overflow-auto bg-white text-[13px] text-slate-900 outline-none"
       >
         <div
           className="relative"
@@ -685,6 +697,11 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                       ([undefined, "left", "center", "right", "justify", "left"] as const)[
                         textLayout.horizontal
                       ] ?? cell.alignment;
+                    const backgroundColor =
+                      background && background.GetAlpha() !== 0
+                        ? browserColor(background)
+                        : undefined;
+                    const showCellGrid = showGrid && (gridOnTop || backgroundColor === undefined);
                     const cellStyle: CSSProperties = {
                       ...fontStyle,
                       color: browserColor(color),
@@ -692,7 +709,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                       ...(merge
                         ? calcMergedBorderStyle(
                             pattern.GetItem(ATTR_BORDER, conditional) as SvxBoxItem,
-                            showGrid,
+                            showCellGrid,
                             sheetRtl,
                           )
                         : calcGridBorderStyle(
@@ -701,7 +718,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                             r,
                             col === x.cells.at(-1),
                             r === band.cells.at(-1),
-                            showGrid,
+                            showCellGrid,
                             sheetRtl,
                           )),
                       ...calcCellEdgeStyle(
@@ -716,10 +733,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                           ? (pattern.GetItem(131) as ScIndentItem).GetValue()
                           : 0,
                       ),
-                      backgroundColor:
-                        background && background.GetAlpha() !== 0
-                          ? browserColor(background)
-                          : undefined,
+                      backgroundColor,
                       textAlign,
                       display: "flex",
                       flexDirection: "column",
@@ -773,7 +787,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                             if (!props.auditCell) props.onEdit(position);
                           }
                         }
-                        className={`${fixedColumn ? "sticky z-[2] col-start-1 row-start-1 self-start" : "absolute"} min-w-0 overflow-hidden whitespace-nowrap border-b border-e border-slate-200 ${active ? "outline outline-2 -outline-offset-2 outline-indigo-700" : ""} ${active && !fixedColumn ? "z-[1]" : ""} ${selected ? "bg-indigo-50" : "bg-white"}`}
+                        className={`${fixedColumn ? "sticky z-[2] col-start-1 row-start-1 self-start" : "absolute"} min-w-0 overflow-hidden whitespace-nowrap border-b border-e border-[var(--calc-grid-color)] ${active ? "outline outline-2 -outline-offset-2 outline-indigo-700" : ""} ${active && !fixedColumn ? "z-[1]" : ""} ${selected ? "bg-indigo-50" : "bg-white"}`}
                         style={cellStyle}
                       >
                         {dataBar && <ScCellDataBar info={dataBar} width={width} height={height} />}

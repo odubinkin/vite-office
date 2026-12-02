@@ -52,6 +52,7 @@ import {
   getCellStyleXMLNames,
 } from "../../../source/filter/xml/xmlstyle";
 import type { ScTable } from "../../../inc/table";
+import { GetViewLayout } from "../../../source/core/tool/viewopti.layout";
 import { ViewOption } from "../../../inc/viewopti";
 import { SfxUInt32Item } from "../../../../svl/source/items/intitem";
 import { SvxFrameDirectionItem } from "../../../../editeng/source/items/frmitems.direction";
@@ -522,6 +523,7 @@ export function* encodeSteps(document: ScDocument): Generator<void, CalcDocument
     ...(view.GetOption(ViewOption.OUTLINER) ? {} : { showOutline: false }),
     ...(view.GetOption(ViewOption.TABCONTROLS) ? {} : { showSheetTabs: false }),
     ...(view.GetOption(ViewOption.PAGEBREAKS) ? {} : { showPageBreaks: false }),
+    viewLayout: GetViewLayout(view),
     ...(view.GetOption(ViewOption.NOTES) ? {} : { showNotes: false }),
     ...(view.GetOption(ViewOption.NOTEAUTHOR) ? {} : { showNoteAuthor: false }),
     ...(view.GetOption(ViewOption.FORMULAS_MARKS) ? { showFormulasMarks: true } : {}),

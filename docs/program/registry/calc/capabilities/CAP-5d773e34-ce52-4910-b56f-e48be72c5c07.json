@@ -1,0 +1,133 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-5d773e34-ce52-4910-b56f-e48be72c5c07",
+    "capabilityId": "CAP-5d773e34-ce52-4910-b56f-e48be72c5c07",
+    "suite": "calc",
+    "subsystem": "view-options",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc View options connect the worksheet Window and Visual Aids owners",
+    "assertions": [
+      "The native Display, Window and Visual Aids groups share the ScTpViewItem draft and apply only on acceptance.",
+      "Native grid modes control the implicit lines around colored cells with the existing per-sheet grid gate.",
+      "Header, sheet tabs, outline and page-break flags use their existing document view persistence.",
+      "The grid ordering, scrollbar and themed pointer choices are applied to the worksheet through the application layout profile."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "The Calc sheet projects window flags and grid rendering through browser form elements and CSS. Browser profile storage holds the native layout property keys."
+    },
+    "gaps": [
+      "Object visibility, search summary, edit highlights, zoom synchronization, reference colors and move guides remain outside this slice.",
+      "The browser crosshair is used for the themed pointer. Independent scrollbar styling uses the WebKit scrollbar API."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/optdlg/tpview.cxx",
+          "marker": "ScTpContentOptions::FillItemSet"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/viewopti.cxx",
+          "marker": "ScViewCfg::GetLayoutPropertyNames"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/gridwin4.cxx",
+          "marker": "bool bGridFirst"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewdata.cxx",
+          "marker": "ScViewData::WriteUserDataSequence"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/filter/xml/data/sheet1.fods",
+          "marker": "HasColumnRowHeaders"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/calc_tests9/tdf126541_GridVisibilityImportXlsx.py",
+          "marker": "test_tdf126541_GridVisibilityImportXlsx"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/tpviewpage.ui",
+          "marker": "tpviewpage|grid_label"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/browser/composition/calc-module.tsx",
+          "marker": "createCalcSession"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-view-controller.ts",
+          "marker": "CalcViewController"
+        },
+        {
+          "path": "apps/office/src/sc/browser/filter/xml/calc-document-encode.ts",
+          "marker": "encodeSteps"
+        },
+        {
+          "path": "apps/office/src/sc/browser/filter/xml/calc-document-codec.ts",
+          "marker": "decodeCalcDocument"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScGridWindow.tsx",
+          "marker": "ScGridWindow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/optdlg/ScCalcOptionsDialog.tsx",
+          "marker": "ScCalcOptionsDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/storage/calc-app-options.ts",
+          "marker": "createCalcViewConfig"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/viewopti.layout.ts",
+          "marker": "ScViewCfg"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/app/scmod.ts",
+          "marker": "ScModule"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/optdlg/tpview.ts",
+          "marker": "ScTpContentOptions"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/tabvwsh4.ts",
+          "marker": "ScTabViewShell"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-options.test.tsx",
+          "marker": "uses the native Window and Visual Aids groups to modify the actual sheet"
+        }
+      ],
+      "docs": [
+        {
+          "path": "docs/program/calc-ui-readiness.md",
+          "marker": "Worksheet Window and Visual Aids"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-state",
+    "atomicOperation": "calc-options-worksheet-window-visual-aids",
+    "scopeLimitations": [
+      "The workbook view flags, source grid options and browser layout profile for the supported controls."
+    ]
+  }
+}

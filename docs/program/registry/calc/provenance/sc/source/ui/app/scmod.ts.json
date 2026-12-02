@@ -10,7 +10,8 @@
       "ScModule",
       "GetViewOptions",
       "ExecuteDetectiveAuto",
-      "GetAppOptions"
+      "GetAppOptions",
+      "ModifyViewOptions"
     ],
     "upstreamSymbols": [
       "ScModule",
@@ -22,7 +23,8 @@
       "Task77 adds normal unmerged local-reference mouse input using actual ScInputHandler selected UTF16 text,ScModule ordered dispatch,ScViewData reference start/end and ScTabView block/function-set owners. Browser formula pointing precedes Commit and preserves the edit origin;ordinary cell dragging retains the active anchor while headers move their native cursor endpoint. Shift extends;Ctrl adds/subtracts native ScMarkData/ScMultiSel selections. This is bounded source-backed foundation work,not full Calc parity. Merged cells,fill/transfer/move,protected/alternate/split views,reference dialogs,external/3D/matrix calculation,EditEngine and complete VCL painting remain unported.",
       "Applies the represented Calculate and Formula items to the document, with the source ordering and recalculation triggers.",
       "Keeps the module’s view defaults and the active document options as separate owners.",
-      "Owns the typed option slot and its application-level default."
+      "Owns the typed option slot and its application-level default.",
+      "Combines the original view item and Calc module defaults with the current window and document settings."
     ],
     "omittedResponsibilities": [
       "Complete owner implementations and the unsupported services listed in the bounded foundation note remain unported."
@@ -52,6 +54,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-detective-refresh.test.tsx",
           "marker": "replays the cross-sheet arrow after a manual refresh with auto refresh off"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/app/scmod.ts",
+          "marker": "ModifyViewOptions"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-options.test.tsx",
+          "marker": "uses the native Window and Visual Aids groups to modify the actual sheet"
         }
       ],
       "upstream": [

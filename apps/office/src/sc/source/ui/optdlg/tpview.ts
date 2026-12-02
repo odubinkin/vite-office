@@ -11,6 +11,18 @@ export const viewDisplayOptions = [
   [ViewOption.NOTEAUTHOR, "Comment authorship"],
 ] as const;
 
+/** Native Window group controls backed by the worksheet shell. */
+export const viewWindowOptions = [
+  [ViewOption.HEADER, "Column/row headers"],
+  [ViewOption.HSCROLL, "Horizontal scroll bar"],
+  [ViewOption.VSCROLL, "Vertical scroll bar"],
+  [ViewOption.TABCONTROLS, "Sheet tabs"],
+  [ViewOption.OUTLINER, "Outline symbols"],
+] as const;
+
+/** Native grid list entries in the source GridHdl order. */
+export const viewGridModes = ["Show", "Show on colored cells", "Hide"] as const;
+
 /** Owns the editable page values and the initial item used by Reset. */
 export class ScTpContentOptions {
   readonly options: ScViewOptions;
@@ -20,6 +32,18 @@ export class ScTpContentOptions {
   constructor(options: ScViewOptions) {
     this.saved = new ScViewOptions(options);
     this.options = new ScViewOptions(options);
+  }
+
+  /** Original InitGridOpt precedence when GRID and GRID_ONTOP differ. @returns Active list index. */
+  GetGridMode(): number {
+    if (this.options.GetOption(ViewOption.GRID_ONTOP)) return 1;
+    return this.options.GetOption(ViewOption.GRID) ? 0 : 2;
+  }
+
+  /** Original GridHdl writes both native flags. @param mode - Selected list index. @returns Nothing. */
+  SetGridMode(mode: number): void {
+    this.options.SetOption(ViewOption.GRID, mode <= 1);
+    this.options.SetOption(ViewOption.GRID_ONTOP, mode === 1);
   }
 
   /** Restores the values loaded when the page opened. @returns Nothing. */

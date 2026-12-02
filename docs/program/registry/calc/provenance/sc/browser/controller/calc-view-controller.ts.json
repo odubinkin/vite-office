@@ -56,7 +56,8 @@
       "Adopts the active mode and projects the native absolute move and protection ordering using the existing cursor and mark owners.",
       "Consumes grid viewport geometry directly from its browser pane owner so scenario view rendering stays in the grid.",
       "Routes the tab bar plus button to native default-name insertion at the last position.",
-      "Makes the real grouped worksheet direction action available through the existing Repeat command."
+      "Makes the real grouped worksheet direction action available through the existing Repeat command.",
+      "Passes the actual layout preferences to the Calc module lifecycle."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -187,6 +188,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-sheet-direction.test.tsx",
           "marker": "uses one grouped Flip sheet action and respects original typed and protected behavior"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-options.test.tsx",
+          "marker": "uses the native Window and Visual Aids groups to modify the actual sheet"
         }
       ],
       "upstream": [

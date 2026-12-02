@@ -48,6 +48,7 @@ import {
 } from "../../../inc/tabprotection";
 import { ScDocProtection, ScTableProtection } from "../../../source/core/data/tabprotection";
 import { ScRangeList, type ScRangePairList } from "../../../inc/rangelst";
+import { SetViewLayout } from "../../../source/core/tool/viewopti.layout";
 import { ScAddress, ScRange, ScRangePair } from "../../../inc/address";
 import { ScScenarioFlags } from "../../../inc/global";
 import { ScMF } from "../../../source/core/data/attrib";
@@ -362,6 +363,7 @@ export interface CalcDocumentRecord {
   readonly showOutline?: boolean;
   readonly showSheetTabs?: boolean;
   readonly showPageBreaks?: boolean;
+  readonly viewLayout?: readonly boolean[];
   readonly showNotes?: boolean;
   readonly showNoteAuthor?: boolean;
   readonly showFormulasMarks?: boolean;
@@ -598,6 +600,7 @@ function* decodeSteps(record: CalcDocumentRecord): Generator<void, ScDocument> {
       view.SetOption(ViewOption.TABCONTROLS, record.showSheetTabs);
     if (typeof record.showPageBreaks === "boolean")
       view.SetOption(ViewOption.PAGEBREAKS, record.showPageBreaks);
+    SetViewLayout(view, record.viewLayout);
     if (typeof record.showNotes === "boolean") view.SetOption(ViewOption.NOTES, record.showNotes);
     if (typeof record.showNoteAuthor === "boolean")
       view.SetOption(ViewOption.NOTEAUTHOR, record.showNoteAuthor);

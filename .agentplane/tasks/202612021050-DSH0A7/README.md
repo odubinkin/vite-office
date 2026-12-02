@@ -4,7 +4,7 @@ title: "Connect Calc View options for worksheet window and visual aids"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 5
+revision: 6
 origin:
   system: "manual"
 depends_on:
@@ -37,7 +37,7 @@ events:
     to: "DOING"
     note: "Start: connect the worksheet window and visual aids groups to existing Calc options."
 doc_version: 3
-doc_updated_at: "2026-12-02T10:50:22.240Z"
+doc_updated_at: "2026-12-02T10:56:29.390Z"
 doc_updated_by: "CODER"
 description: "Extend the native Calc View page with existing sheet window and visual aide owners. Wire header, sheet tabs, outline, scrollbars, page breaks, pointer and grid modes to actual worksheet rendering, with native draft and persistence ownership."
 sections:
@@ -56,7 +56,28 @@ sections:
   Rollback Plan: |-
     - Revert task-related commit(s).
     - Re-run required checks to confirm rollback safety.
-  Findings: ""
+  Findings: |-
+    - Command: `cd apps/office && DEBUG_PRINT_LIMIT=800 ../../node_modules/.bin/vitest run -c ../../output/calc-next/vitest.GE34WV.config.ts --project calc --maxWorkers 1 src/sc/browser/presentation/calc-{options,view-options,page-breaks,outline-window,pane-commands,color,boundary-controls}.test.tsx src/sc/source/ui/view/view-options.test.ts src/sc/source/filter/xml/ods-document-configuration.test.ts src/sc/browser/filter/xml/ods-worker-boundaries.test.ts`
+    - Result: pass.
+    - Evidence: 51 passed in 10 files. The mounted View test verifies source group order and grid choices, staged edits and reset, headers, sheet tabs and grid paint, then exercises real ODS reopen, Worker transfer and application profile reload.
+    - Scope: Calc options, sheet rendering, pane commands, border and color behavior, and ODS serialization.
+
+    - Command: `cd apps/office && ../../node_modules/.bin/vitest run -c ../../output/calc-next/vitest.GE34WV.config.ts --project calc --maxWorkers 1 src/sc/source/ui/view/viewdata.settings.test.ts -t "uses the interactive Excel grid defaults"`
+    - Result: pass.
+    - Evidence: The existing port of `test_tdf126541_GridVisibilityImportXlsx` passed. Fourteen unrelated cases were excluded by the selector.
+    - Scope: Native distinction between imported global grid visibility and per-sheet XLSX visibility.
+
+    - Command: `npm run typecheck --workspace @vite-office/office`, `git diff --check`, `node .agentplane/policy/check-routing.mjs`, `npm run check:dependencies`, `npm run check:file-size`, scoped Prettier, ESLint and JSDoc, and Calc registry and scoped provenance/semantics checks.
+    - Result: pass.
+    - Evidence: Calc registry reports zero semantic violations. Eleven runtime owner records have validated source provenance, and 12 authored code files pass scoped JSDoc.
+    - Scope: Changed code, browser CSS, documentation and registry records.
+
+    The initial Calc run reported missing View page imports. The source imports were fixed and all affected tests were rerun. CALC-940 describes the pinned source's highlighting toggle fall-through into the formula-display flag. Those highlighting controls remain outside this slice. The browser crosshair represents the themed pointer. Independent scrollbar styling uses the WebKit scrollbar API and both axes can be hidden together with the standard property.
+
+    - Skipped: Full workspace suite.
+    - Reason: User directs affected tests only because a full run overloads the workstation.
+    - Risk: The verification excludes unrelated suites.
+    - Approval: Active goal instructions.
 id_source: "generated"
 ---
 ## Summary
@@ -89,3 +110,25 @@ Confirm native tpview groups, grid selector mapping, saved/accepted/reset lifecy
 - Re-run required checks to confirm rollback safety.
 
 ## Findings
+
+- Command: `cd apps/office && DEBUG_PRINT_LIMIT=800 ../../node_modules/.bin/vitest run -c ../../output/calc-next/vitest.GE34WV.config.ts --project calc --maxWorkers 1 src/sc/browser/presentation/calc-{options,view-options,page-breaks,outline-window,pane-commands,color,boundary-controls}.test.tsx src/sc/source/ui/view/view-options.test.ts src/sc/source/filter/xml/ods-document-configuration.test.ts src/sc/browser/filter/xml/ods-worker-boundaries.test.ts`
+- Result: pass.
+- Evidence: 51 passed in 10 files. The mounted View test verifies source group order and grid choices, staged edits and reset, headers, sheet tabs and grid paint, then exercises real ODS reopen, Worker transfer and application profile reload.
+- Scope: Calc options, sheet rendering, pane commands, border and color behavior, and ODS serialization.
+
+- Command: `cd apps/office && ../../node_modules/.bin/vitest run -c ../../output/calc-next/vitest.GE34WV.config.ts --project calc --maxWorkers 1 src/sc/source/ui/view/viewdata.settings.test.ts -t "uses the interactive Excel grid defaults"`
+- Result: pass.
+- Evidence: The existing port of `test_tdf126541_GridVisibilityImportXlsx` passed. Fourteen unrelated cases were excluded by the selector.
+- Scope: Native distinction between imported global grid visibility and per-sheet XLSX visibility.
+
+- Command: `npm run typecheck --workspace @vite-office/office`, `git diff --check`, `node .agentplane/policy/check-routing.mjs`, `npm run check:dependencies`, `npm run check:file-size`, scoped Prettier, ESLint and JSDoc, and Calc registry and scoped provenance/semantics checks.
+- Result: pass.
+- Evidence: Calc registry reports zero semantic violations. Eleven runtime owner records have validated source provenance, and 12 authored code files pass scoped JSDoc.
+- Scope: Changed code, browser CSS, documentation and registry records.
+
+The initial Calc run reported missing View page imports. The source imports were fixed and all affected tests were rerun. CALC-940 describes the pinned source's highlighting toggle fall-through into the formula-display flag. Those highlighting controls remain outside this slice. The browser crosshair represents the themed pointer. Independent scrollbar styling uses the WebKit scrollbar API and both axes can be hidden together with the standard property.
+
+- Skipped: Full workspace suite.
+- Reason: User directs affected tests only because a full run overloads the workstation.
+- Risk: The verification excludes unrelated suites.
+- Approval: Active goal instructions.

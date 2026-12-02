@@ -9018,3 +9018,20 @@ The modeless dialog initializes its range edit from the list's first entry.
 Accepting the untouched dialog therefore replaces a multi-range filter with
 the first range. Calc preserves this round trip.
 [Native Show Changes dialog initialization and acceptance](../../vendor/libreoffice-reference/sc/source/ui/miscdlgs/highred.cxx)
+
+## CALC-940: Highlighting toggles can alter the staged formula display flag
+
+[ScTpContentOptions::CBHdl](../../vendor/libreoffice-reference/sc/source/ui/optdlg/tpview.cxx#L406)
+initializes its destination to `ViewOption::FORMULAS`. Both the Column/Row
+highlighting and Highlight cell in edit mode controls connect to the handler,
+while the flag dispatch has no case for either control. Their values are also
+stored separately as application preferences by
+[`FillItemSet`](../../vendor/libreoffice-reference/sc/source/ui/optdlg/tpview.cxx#L157).
+
+For example, enable Column/Row highlighting while Formulas is off, then change
+Page breaks. The first toggle stages `FORMULAS=true` in the local options and
+the second makes `FillItemSet` emit those options. The Formulas checkbox still
+shows its old value until reset or reopening. This follows the pinned source
+handlers. The represented View page keeps its native item mapping. The
+highlighting controls are outside this slice, so there is no local replacement
+for their upstream dispatch.

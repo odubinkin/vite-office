@@ -9,7 +9,8 @@
     "subsystem": "document-view-options",
     "capabilityIds": [
       "CAP-bcb73c6a-178b-4e5e-b348-1b3183bdb882",
-      "CAP-0d2cd7a8-7d90-4bde-9811-ba3f72d639d3"
+      "CAP-0d2cd7a8-7d90-4bde-9811-ba3f72d639d3",
+      "CAP-5d773e34-ce52-4910-b56f-e48be72c5c07"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -25,13 +26,16 @@
       "knownViolations": [],
       "localSymbols": [
         "ScTpContentOptions",
-        "viewDisplayOptions"
+        "viewDisplayOptions",
+        "GetGridMode",
+        "SetGridMode"
       ],
       "sourceResponsibility": "unverified",
       "upstreamFile": "sc/source/ui/optdlg/tpview.cxx",
       "upstreamSymbols": [
         "ScTpContentOptions::Reset",
-        "ScTpContentOptions::FillItemSet"
+        "ScTpContentOptions::FillItemSet",
+        "ScTpContentOptions::InitGridOpt"
       ]
     }
   }

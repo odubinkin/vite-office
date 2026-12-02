@@ -6,7 +6,13 @@ import { ScCalcConfig } from "../../../source/core/tool/calcconfig";
 import { calcNullDates, type ScTpCalcOptions } from "../../../source/ui/optdlg/tpcalc";
 import { calcFormulaSyntaxes, type ScTpFormulaOptions } from "../../../source/ui/optdlg/tpformula";
 
-import { viewDisplayOptions, type ScTpContentOptions } from "../../../source/ui/optdlg/tpview";
+import { ViewOption } from "../../../inc/viewopti";
+import {
+  viewDisplayOptions,
+  viewGridModes,
+  viewWindowOptions,
+  type ScTpContentOptions,
+} from "../../../source/ui/optdlg/tpview";
 
 const buttonClass = "rounded border border-slate-300 px-3 py-1";
 const inputClass = "rounded border border-slate-300 px-2 py-1";
@@ -134,27 +140,7 @@ export function ScCalcOptionsDialog({
           </div>
           <div className="min-w-0 space-y-2">
             {page === "View" ? (
-              <fieldset className={groupClass}>
-                <legend className="font-medium">Display</legend>
-                {viewDisplayOptions.map(
-                  /** Binds the native draft to one Display control. @param entry - Flag and caption. @returns Checkbox. */
-                  ([flag, label]) => (
-                    <Check
-                      key={flag}
-                      checked={view.options.GetOption(flag)}
-                      set={
-                        /** Applies the checkbox value. @param checked - Selected state. @returns Nothing. */
-                        (checked) => {
-                          view.options.SetOption(flag, checked);
-                          refresh();
-                        }
-                      }
-                    >
-                      {label}
-                    </Check>
-                  ),
-                )}
-              </fieldset>
+              <ViewPage model={view} refresh={refresh} />
             ) : page === "Calculate" ? (
               <CalculatePage model={calculate} refresh={refresh} error={error} />
             ) : (
@@ -270,6 +256,97 @@ export function ScCalcOptionsDialog({
           close={/** Updates the details. @returns Nothing. */ () => setDetails(false)}
         />
       )}
+    </>
+  );
+}
+
+/** Shows the native View page groups with existing worksheet owners. @param props - Page draft and invalidation. @returns View page. */
+function ViewPage({ model, refresh }: { model: ScTpContentOptions; refresh: () => void }) {
+  /** Applies one source ViewOption checkbox. @param entry - Flag and caption. @returns Control. */
+  function checkbox([flag, label]: readonly [ViewOption, string]) {
+    return (
+      <Check
+        key={flag}
+        checked={model.options.GetOption(flag)}
+        set={
+          /** Changes only the notebook draft. @param checked - New flag. @returns Nothing. */
+          (checked) => {
+            model.options.SetOption(flag, checked);
+            refresh();
+          }
+        }
+      >
+        {label}
+      </Check>
+    );
+  }
+  const themed = model.options.GetOption(ViewOption.THEMEDCURSOR);
+  return (
+    <>
+      <fieldset className={groupClass}>
+        <legend className="font-medium">Display</legend>
+        {viewDisplayOptions.map(checkbox)}
+      </fieldset>
+      <fieldset className={groupClass}>
+        <legend className="font-medium">Window</legend>
+        {viewWindowOptions.map(checkbox)}
+      </fieldset>
+      <fieldset className={groupClass}>
+        <legend className="font-medium">Visual Aids</legend>
+        {checkbox([ViewOption.PAGEBREAKS, "Page breaks"])}
+        <label className="block">
+          Grid lines{" "}
+          <select
+            className={inputClass}
+            value={model.GetGridMode()}
+            onChange={
+              /** Stages the native grid mode. @param event - Selected list entry. @returns Nothing. */
+              (event) => {
+                model.SetGridMode(Number(event.currentTarget.value));
+                refresh();
+              }
+            }
+          >
+            {viewGridModes.map(
+              /** Renders an original grid list entry. @param label - Display value. @param index - Native list index. @returns Option. */
+              (label, index) => (
+                <option key={label} value={index}>
+                  {label}
+                </option>
+              ),
+            )}
+          </select>
+        </label>
+        <fieldset>
+          <legend>Pointer</legend>
+          <Radio
+            name="calc-view-pointer"
+            checked={themed}
+            select={
+              /** Stages the themed pointer. @returns Nothing. */
+              () => {
+                model.options.SetOption(ViewOption.THEMEDCURSOR, true);
+                refresh();
+              }
+            }
+          >
+            Themed
+          </Radio>
+          <Radio
+            name="calc-view-pointer"
+            checked={!themed}
+            select={
+              /** Stages the system pointer. @returns Nothing. */
+              () => {
+                model.options.SetOption(ViewOption.THEMEDCURSOR, false);
+                refresh();
+              }
+            }
+          >
+            System
+          </Radio>
+        </fieldset>
+      </fieldset>
     </>
   );
 }

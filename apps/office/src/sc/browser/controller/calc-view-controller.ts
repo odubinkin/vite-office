@@ -10,6 +10,7 @@ import * as cellInput from "./calc-cell-input";
 import { ScUndoSelectionStyle } from "../../source/ui/undo/undoblk";
 import { History, RepeatSheetLayout } from "./calc-history";
 import type { ScAppOptions } from "../../inc/appoptio";
+import type { ScViewCfg } from "../../source/core/tool/viewopti.layout";
 import { ScModule } from "../../inc/scmod";
 import { ScRefType } from "../../source/ui/inc/viewdata";
 import type { CalcViewOption } from "../../sdi/tabvwsh";
@@ -360,14 +361,16 @@ export class CalcViewController {
   }
   private readonly listeners = new Set<() => void>();
   private anchor: ScAddress;
-  /** Binds canonical model/view owners. @param shell - Active shell. @param appOptions - Host application preferences. @returns Controller. */
+  /** Binds canonical model/view owners. @param shell - Active shell. @param appOptions - Host application preferences. @param viewOptions - Host layout profile. @returns Controller. */
   constructor(
     readonly shell: ScDocShell = new ScDocShell(),
     appOptions?: ScAppOptions,
+    viewOptions?: ScViewCfg,
   ) {
     this.scModule = new ScModule(
       /** Borrows input. @returns Handler. */ () => this.inputHandler,
       appOptions,
+      viewOptions,
     );
     shell.SetAppOptions(this.scModule.GetAppOptions());
     this.viewShell = new ScTabViewShell(shell, this.scModule);

@@ -46,7 +46,8 @@
       "Places AutoFilter header controls inside existing grid cells and their browser hit-testing and focus model.",
       "Owns scenario painting and suppresses picker input while the worksheet is editing a cell or selecting a reference.",
       "Projects the cell grid, sheet headers, pointer hit target, active editor and frozen bands from native logical positions.",
-      "Paints the source tracked-change display in the active worksheet with its existing real grid geometry."
+      "Paints the source tracked-change display in the active worksheet with its existing real grid geometry.",
+      "Projects the native implicit grid layer, grid color, cursor and scrollbar flags onto the actual sheet pane."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -153,6 +154,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-show-changes.test.tsx",
           "marker": "paints mirrored structural edges and exposes move origins only under the original reviewed status"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-options.test.tsx",
+          "marker": "uses the native Window and Visual Aids groups to modify the actual sheet"
         }
       ],
       "upstream": [

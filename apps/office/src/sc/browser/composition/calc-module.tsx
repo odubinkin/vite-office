@@ -8,7 +8,7 @@ import generated from "../../uiconfig/scalc/calc-ui.generated.json" with { type:
 import { normalizeCommandShortcut } from "../../../framework/browser/accelerators/keymapping";
 import { useEffect, useState } from "react";
 import type { BrowserDocumentStore } from "../../../framework/browser/storage/document-store";
-import { createCalcAppConfig } from "../storage/calc-app-options";
+import { createCalcAppConfig, createCalcViewConfig } from "../storage/calc-app-options";
 import { createCalcDocumentStore, createCalcAutosave } from "../workflows/calc-ods-io";
 import type { OfficeModuleFactory } from "../../../framework/browser/app/modulemanager";
 import { SfxViewFrame } from "../../../sfx2/source/view/viewfrm";
@@ -51,6 +51,7 @@ export function createCalcSession(
         device,
       ),
       createCalcAppConfig(),
+      createCalcViewConfig(),
     ),
     frame = new SfxViewFrame<CalcViewController>(new BrowserSfxDispatcher());
   const autosave = store === undefined ? undefined : createCalcAutosave(controller.shell, store),

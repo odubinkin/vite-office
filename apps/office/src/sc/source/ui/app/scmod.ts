@@ -2,7 +2,8 @@
 import { SfxBoolItem } from "../../../../svl/source/items/cenumitm";
 import type { SfxRequest } from "../../../../sfx2/source/control/request";
 import { ScAppOptions } from "../../../inc/appoptio";
-import { ScViewOptions, type ScTpViewItem } from "../../../inc/viewopti";
+import { type ScViewOptions, type ScTpViewItem } from "../../../inc/viewopti";
+import { ScViewCfg } from "../../core/tool/viewopti.layout";
 import type { ScViewData } from "../inc/viewdata";
 import type { Grammar } from "../../../../formula/inc/grammar";
 import type { ScCalcConfig } from "../../../inc/calcconfig";
@@ -14,12 +15,12 @@ import type { ScDocument } from "../../../inc/document";
 import type { ScInputHandler } from "../inc/inputhdl";
 /** Actual module-owned reference-input receiver,scoped to one browser Calc host rather than a process-global window singleton. */
 export class ScModule {
-  private readonly viewOptions = new ScViewOptions();
   private m_pRefInputHandler: ScInputHandler | null = null;
-  /** Borrows the actual active-view lookup. @param activeInput - Active native input handler. @param appOptions - Platform-backed application defaults. @returns Module. */
+  /** Borrows the actual active-view lookup. @param activeInput - Active native input handler. @param appOptions - Platform-backed application defaults. @param viewOptions - Layout profile defaults. @returns Module. */
   constructor(
     private readonly activeInput: () => ScInputHandler | null,
     private readonly appOptions = new ScAppOptions(),
+    private readonly viewOptions = new ScViewCfg(),
   ) {}
   /** Original reference receiver takes precedence over the active view when requested. @param useRef - Consult reference handler. @returns Receiver. */
   GetInputHdl(useRef = true): ScInputHandler | null {
@@ -99,12 +100,15 @@ export class ScModule {
   GetViewOptions(): Readonly<ScViewOptions> {
     return this.viewOptions;
   }
+  /** Initializes application-scoped layout on each new view. @param view - Newly opened view. @returns Nothing. */
+  InitViewOptions(view: ScViewData): void {
+    this.viewOptions.ApplyLayout(view.GetOptions());
+  }
   /** Applies the view item to the active view and document. @param shell - Document shell. @param view - Active view. @param item - Changed view item. @returns Whether the item was applied. */
   ModifyViewOptions(shell: ScDocShell, view: ScViewData, item?: ScTpViewItem): boolean {
     if (!item) return false;
     const options = item.GetViewOptions();
-    const defaultsChanged = !this.viewOptions.equals(options);
-    this.viewOptions.copy_assign(options);
+    const defaultsChanged = this.viewOptions.SetOptions(options);
     if (view.GetOptions().equals(options)) return defaultsChanged;
     view.SetOptions(options);
     shell.GetDocument().SetViewOptions(options);

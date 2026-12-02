@@ -108,6 +108,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-show-changes.test.tsx",
           "marker": "keeps the original author, date, comment and selected range filters through ODS and worker transfer"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-options.test.tsx",
+          "marker": "uses the native Window and Visual Aids groups to modify the actual sheet"
         }
       ]
     },
@@ -139,7 +143,8 @@
       "Restores validated Detective anchors on the correct transferred sheet drawing page.",
       "Restores validated native arrow pairs on their owning sheets.",
       "Restores the workbook command list from validated Worker data.",
-      "Restores the original document view state after the worksheet and tracked actions have been decoded."
+      "Restores the original document view state after the worksheet and tracked actions have been decoded.",
+      "Restores the native layout flags from the transferred model alongside the existing view state."
     ],
     "stackDivergence": {
       "kind": "local-infrastructure",

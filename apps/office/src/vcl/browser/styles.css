@@ -433,3 +433,16 @@ a {
   outline: 2px solid var(--color-indigo-600);
   outline-offset: 2px;
 }
+
+/* Hide each native scrollbar independently while keeping the sheet scrollable. */
+.calc-sheet-grid[data-horizontal-scrollbar="false"][data-vertical-scrollbar="false"] {
+  scrollbar-width: none;
+}
+
+.calc-sheet-grid[data-horizontal-scrollbar="false"]::-webkit-scrollbar {
+  height: 0;
+}
+
+.calc-sheet-grid[data-vertical-scrollbar="false"]::-webkit-scrollbar {
+  width: 0;
+}

@@ -13,13 +13,22 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-detective-refresh.test.tsx",
           "marker": "replays the cross-sheet arrow after a manual refresh with auto refresh off"
+        },
+        {
+          "path": "apps/office/src/sc/browser/storage/calc-app-options.ts",
+          "marker": "createCalcViewConfig"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-options.test.tsx",
+          "marker": "uses the native Window and Visual Aids groups to modify the actual sheet"
         }
       ]
     },
     "status": "local-only",
     "rationale": "Connects the native Calc input configuration property to the browser storage API while retaining its original default in the absence of a saved value.",
     "responsibilities": [
-      "Connects the native Calc input configuration property to the browser storage API while retaining its original default in the absence of a saved value."
+      "Connects the native Calc input configuration property to the browser storage API while retaining its original default in the absence of a saved value.",
+      "Stores the represented Office.Calc/Layout profile properties independently of the workbook package."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

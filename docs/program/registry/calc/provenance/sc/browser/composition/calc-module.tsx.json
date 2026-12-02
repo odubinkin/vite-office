@@ -15,7 +15,8 @@
       "Supplies native input configuration to the browser workspace constructor.",
       "Binds and disposes the active auditing stack subscriber as part of the current Calc frame session.",
       "Connects Navigator to the active browser frame using the configured Calc accelerator.",
-      "Cancels the active file properties notebook when its Calc workspace closes."
+      "Cancels the active file properties notebook when its Calc workspace closes.",
+      "Initializes the Calc workspace with the native layout preference profile."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -58,6 +59,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-document-properties.test.tsx",
           "marker": "wires the File Properties notebook and preserves accepted native values through the ODS worker"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-options.test.tsx",
+          "marker": "uses the native Window and Visual Aids groups to modify the actual sheet"
         }
       ]
     }
