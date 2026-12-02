@@ -1,10 +1,11 @@
 ---
 id: "202612021113-FBNVT3"
 title: "Connect Calc standard, extending and adding selection modes"
-status: "DOING"
+result_summary: "Connected native Calc selection modes, cursor actions and status shortcuts"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on:
@@ -41,11 +42,16 @@ quality_review:
     - "output/calc-next/FBNVT3-inventory.log"
   findings:
     - "The mode options, typed requests, F8 variants and actual worksheet geometry are covered. The original independent header lock is recorded and preserved on a sheet switch."
-commit: null
+commit:
+  hash: "0f27e4b11e3dfd249c019a44284b73c4065beb39"
+  message: "🧩 FBNVT3 code: connect Calc native selection modes and shortcuts"
 comments:
   -
     author: "CODER"
     body: "Start: wire the source status selection modes and independent sheet selection locks."
+  -
+    author: "CODER"
+    body: "Verified: connected native Calc selection modes, keyboard shortcuts, and grid/header selection locks. Passed 66 targeted scenarios and 13 repeated focus checks."
 events:
   -
     type: "status"
@@ -60,8 +66,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "66 targeted scenarios passed; 13 directly affected presentation cases passed again on the final focus behavior. Native mode slot, keyboard, pointer, formula reference and sheet reset behavior verified. Office typecheck and scoped static, provenance and registry checks passed."
+  -
+    type: "status"
+    at: "2026-12-02T11:22:28.008Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: connected native Calc selection modes, keyboard shortcuts, and grid/header selection locks. Passed 66 targeted scenarios and 13 repeated focus checks."
 doc_version: 3
-doc_updated_at: "2026-12-02T11:21:22.342Z"
+doc_updated_at: "2026-12-02T11:22:28.009Z"
 doc_updated_by: "CODER"
 description: "Connect native status mode slots and F8 accelerators to the grid/header lock and worksheet keyboard selection. Reuse real ScTabView and ScMarkData geometry, preserve source mode lifetime through sheet and reference operations and test the status control through the Calc frame."
 sections:
