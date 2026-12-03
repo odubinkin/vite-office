@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "task_id": "202612030647-41CD9F",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-03T06:53:24.647Z",
+  "verdict": "pass",
+  "summary": "Merged rectangular clipboard follows the native unmerge and transpose geometry through Calc commands.",
+  "evaluated_sha": "f4773ca25d253d803b6c8941c2b7aa306e54d4ab",
+  "blueprint_digest": "558d96ada461f2efe6fb9243e8154953b29023ba0c6583d774c39041638e2aa0",
+  "findings": [
+    "52 focused scenarios passed, including both pinned filtered and unfiltered merge-transpose fixtures. Chromium proved the system clipboard identity, swapped merge direction, and Undo/Redo using toolbar controls."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612030647-41CD9F/README.md",
+    "output/calc-next/41CD9F-targeted.log",
+    "output/calc-next/41CD9F-browser.log",
+    "output/calc-next/41CD9F-provenance.log"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
