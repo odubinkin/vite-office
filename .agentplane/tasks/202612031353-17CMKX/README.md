@@ -4,7 +4,7 @@ title: "Reopen the last edited browser document on reload"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 5
+revision: 6
 origin:
   system: "manual"
 depends_on: []
@@ -20,10 +20,10 @@ plan_approval:
   updated_by: "ORCHESTRATOR"
   note: null
 verification:
-  state: "pending"
-  updated_at: null
-  updated_by: null
-  note: null
+  state: "ok"
+  updated_at: "2026-12-03T13:59:25.455Z"
+  updated_by: "CODER"
+  note: "Verified: all 13 Desktop integration cases passed, including Writer and Calc startup restoration, last-edited identity and missing-record fallback. Office typecheck, focused ESLint, git diff --check, ap doctor and routing validation passed."
   attempts: 0
 commit: null
 comments:
@@ -38,8 +38,14 @@ events:
     from: "TODO"
     to: "DOING"
     note: "Start: continue direct-mode task in current checkout."
+  -
+    type: "verify"
+    at: "2026-12-03T13:59:25.455Z"
+    author: "CODER"
+    state: "ok"
+    note: "Verified: all 13 Desktop integration cases passed, including Writer and Calc startup restoration, last-edited identity and missing-record fallback. Office typecheck, focused ESLint, git diff --check, ap doctor and routing validation passed."
 doc_version: 3
-doc_updated_at: "2026-12-03T13:54:28.626Z"
+doc_updated_at: "2026-12-03T13:59:25.562Z"
 doc_updated_by: "CODER"
 description: "Restore the most recently edited Writer or Calc document already stored in the current browser, with a blank workspace when restoration is unavailable and the existing autosave policy preserved."
 sections:
@@ -58,6 +64,36 @@ sections:
     4. Run `ap doctor` and `node .agentplane/policy/check-routing.mjs` for the required local evaluator checks.
   Verification: |-
     <!-- BEGIN VERIFICATION RESULTS -->
+    ### 2026-12-03T13:59:25.455Z — VERIFY — ok
+
+    By: CODER
+
+    Note: Verified: all 13 Desktop integration cases passed, including Writer and Calc startup restoration, last-edited identity and missing-record fallback. Office typecheck, focused ESLint, git diff --check, ap doctor and routing validation passed.
+    Attempts: 0
+
+    VerifyStepsRef: doc_version=3, doc_updated_at=2026-12-03T13:54:28.626Z, excerpt_hash=sha256:492227eed72da496a50a394e30e046ac93831b4cd1217b27e3b8c80d4acf90b1
+
+    Details:
+
+    BlueprintSnapshotRef:
+    - state: current
+    - path: /Users/odubinkin/Projects/vite-office/.agentplane/tasks/202612031353-17CMKX/blueprint/resolved-snapshot.json
+    - old_digest: 240e2f44823e46d30a6d069f248886efd3b0c0bf89129f59702cf12773d20be1
+    - current_digest: 240e2f44823e46d30a6d069f248886efd3b0c0bf89129f59702cf12773d20be1
+    - route_changed: no
+    - safe_command: agentplane blueprint snapshot 202612031353-17CMKX
+
+    DecisionContextRef:
+    - operator_action: run_exact_argv
+    - can_execute_now: true
+    - safe_command: agentplane task verify-show 202612031353-17CMKX
+    - diagnostic_command: none
+    - source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+    - freshness: route=computed_local remote=remote_skipped
+    - repeat_allowed: false
+    - repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+    - risks: none
+
     <!-- END VERIFICATION RESULTS -->
   Rollback Plan: |-
     - Revert task-related commit(s).
@@ -90,6 +126,36 @@ Remember the last edited browser document for each editor and restore it through
 ## Verification
 
 <!-- BEGIN VERIFICATION RESULTS -->
+### 2026-12-03T13:59:25.455Z — VERIFY — ok
+
+By: CODER
+
+Note: Verified: all 13 Desktop integration cases passed, including Writer and Calc startup restoration, last-edited identity and missing-record fallback. Office typecheck, focused ESLint, git diff --check, ap doctor and routing validation passed.
+Attempts: 0
+
+VerifyStepsRef: doc_version=3, doc_updated_at=2026-12-03T13:54:28.626Z, excerpt_hash=sha256:492227eed72da496a50a394e30e046ac93831b4cd1217b27e3b8c80d4acf90b1
+
+Details:
+
+BlueprintSnapshotRef:
+- state: current
+- path: /Users/odubinkin/Projects/vite-office/.agentplane/tasks/202612031353-17CMKX/blueprint/resolved-snapshot.json
+- old_digest: 240e2f44823e46d30a6d069f248886efd3b0c0bf89129f59702cf12773d20be1
+- current_digest: 240e2f44823e46d30a6d069f248886efd3b0c0bf89129f59702cf12773d20be1
+- route_changed: no
+- safe_command: agentplane blueprint snapshot 202612031353-17CMKX
+
+DecisionContextRef:
+- operator_action: run_exact_argv
+- can_execute_now: true
+- safe_command: agentplane task verify-show 202612031353-17CMKX
+- diagnostic_command: none
+- source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+- freshness: route=computed_local remote=remote_skipped
+- repeat_allowed: false
+- repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+- risks: none
+
 <!-- END VERIFICATION RESULTS -->
 
 ## Rollback Plan

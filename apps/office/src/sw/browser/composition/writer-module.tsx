@@ -9,6 +9,7 @@ import { useEffect, useState } from "react";
 
 import type { OfficeModuleFactory } from "../../../framework/browser/app/modulemanager";
 import { BrowserSfxDispatcher } from "../../../framework/browser/dispatch/browser-dispatcher";
+import { useLastEditedDocument } from "../../../framework/browser/presentation/use-last-edited-document";
 import { createBrowserRegexMatcher } from "../../../i18npool/browser/regex-matcher";
 import { createDocument } from "../../../sfx2/source/doc/objsh";
 import { SfxViewFrame } from "../../../sfx2/source/view/viewfrm";
@@ -39,6 +40,7 @@ import { WriterNavigatorConfigurationStore } from "../storage/writer-navigator-c
 import { IndexedDbWriterOdtStore } from "../storage/writer-odt-store";
 import { WriterAutosaveController } from "../workflows/writer-autosave";
 import { WriterFileDialogController } from "../workflows/writer-file-dialog-controller";
+import { openBrowserWriterDocument } from "../workflows/writer-odt-io";
 import {
   WriterWorkflowCommandShell,
   type WriterSessionServices,
@@ -248,13 +250,19 @@ export interface WriterModuleFactoryOptions {
 /** Owns exactly one Writer session for the lifetime of one mounted workspace. @param props - Lazy session constructor. @returns Writer workspace. */
 function WriterWorkspaceSession({
   createSession,
-}: Required<WriterModuleFactoryOptions>): React.JSX.Element {
+}: Required<WriterModuleFactoryOptions>): React.JSX.Element | null {
   const [session] = useState(createSession);
   useEffect(
     /** Disposes all session-owned resources when the workspace closes. @returns Cleanup. */ () =>
       session.Close,
     [session],
   );
+  const restoring = useLastEditedDocument(
+    session.docShell,
+    session.services.odtStore,
+    openBrowserWriterDocument,
+  );
+  if (restoring) return null;
   return (
     <WriterWorkbench
       isActive

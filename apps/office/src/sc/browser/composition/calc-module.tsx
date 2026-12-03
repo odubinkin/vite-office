@@ -6,10 +6,15 @@ import { OdsWorkerClient } from "../filter/xml/ods-worker-client";
 /* eslint-disable react-refresh/only-export-components -- The private workspace host belongs to the exported lazy module factory. */
 import generated from "../../uiconfig/scalc/calc-ui.generated.json" with { type: "json" };
 import { normalizeCommandShortcut } from "../../../framework/browser/accelerators/keymapping";
+import { useLastEditedDocument } from "../../../framework/browser/presentation/use-last-edited-document";
 import { useEffect, useState } from "react";
 import type { BrowserDocumentStore } from "../../../framework/browser/storage/document-store";
 import { createCalcAppConfig } from "../storage/calc-app-options";
-import { createCalcDocumentStore, createCalcAutosave } from "../workflows/calc-ods-io";
+import {
+  createCalcDocumentStore,
+  createCalcAutosave,
+  openBrowserCalcDocument,
+} from "../workflows/calc-ods-io";
 import type { OfficeModuleFactory } from "../../../framework/browser/app/modulemanager";
 import { SfxViewFrame } from "../../../sfx2/source/view/viewfrm";
 import { createSfxShell } from "../../../sfx2/source/control/shell";
@@ -103,12 +108,18 @@ export function createCalcSession(
   };
 }
 /** Owns one session for this mount,as the Writer module host does. @returns Calc workspace. */
-function CalcWorkspaceSession(): React.JSX.Element {
+function CalcWorkspaceSession(): React.JSX.Element | null {
   const [session] = useState(createCalcSession);
   useEffect(
     /** Releases session-owned resources on unmount. @returns Cleanup. */ () => session.Close,
     [session],
   );
+  const restoring = useLastEditedDocument(
+    session.controller.shell,
+    session.store,
+    openBrowserCalcDocument,
+  );
+  if (restoring) return null;
   return (
     <CalcWorkbench
       controller={session.controller}

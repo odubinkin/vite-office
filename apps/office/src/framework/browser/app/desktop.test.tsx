@@ -9,13 +9,21 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Desktop } from "./desktop";
 import { createOfficeModuleDescriptors } from "./modulemanager";
 import { DocumentArchive } from "../../../package/source/zippackage/document-archive";
+import { createCalcModuleFactory } from "../../../sc/browser/composition/calc-module";
 import { createWriterDocument } from "../../../sw/source/core/doc/doc";
 import { writeOdtDocument } from "../../../sw/source/filter/xml/wrtxml";
 import { createWriterModuleFactory } from "../../../sw/browser/composition/writer-module";
 
-/** Renders framework Desktop with the Writer factory registered by a test composition root. @returns Configured desktop element. */
+/** Renders framework Desktop with both editor factories registered by a test composition root. @returns Configured desktop element. */
 function App(): React.JSX.Element {
-  return <Desktop modules={createOfficeModuleDescriptors([createWriterModuleFactory()])} />;
+  return (
+    <Desktop
+      modules={createOfficeModuleDescriptors([
+        createWriterModuleFactory(),
+        createCalcModuleFactory(),
+      ])}
+    />
+  );
 }
 
 /**
@@ -60,13 +68,37 @@ function selectWriterParagraphText(paragraph: HTMLElement): void {
   document.dispatchEvent(new Event("selectionchange"));
 }
 
-/** Invokes one Writer File menu command by its accessible label. @param name - Visible command label. @returns A promise fulfilled after asynchronous command state settles. */
-async function invokeWriterFileCommand(name: string): Promise<void> {
+/** Invokes one File menu command by its accessible label. @param name - Visible command label. @returns A promise fulfilled after asynchronous command state settles. */
+async function invokeFileCommand(name: string): Promise<void> {
   fireEvent.click(screen.getByRole("menuitem", { name: "File" }));
   fireEvent.click(screen.getByRole("menuitem", { name }));
   await act(
     /** Flushes state scheduled by asynchronous File commands. @returns A fulfilled React act promise. */
     async () => undefined,
+  );
+}
+
+/** Saves a named copy through the active editor and waits for its confirmation. @param name - Copy name. @returns Completion. */
+async function saveBrowserCopy(name: string): Promise<void> {
+  await invokeFileCommand("Save As…");
+  fireEvent.change(screen.getByLabelText("New copy name"), { target: { value: name } });
+  fireEvent.click(screen.getByRole("button", { name: "Save copy" }));
+  await waitFor(
+    /** Confirms that the editor has adopted the saved identity. @returns Nothing. */ () =>
+      expect(screen.getByRole("button", { description: "Edit document title" })).toHaveTextContent(
+        name,
+      ),
+  );
+}
+
+/** Opens a saved browser document through the File menu. @param name - Stored title. @returns Completion. */
+async function openBrowserDocument(name: string): Promise<void> {
+  await invokeFileCommand("Open…");
+  const dialog = screen.getByRole("dialog", { name: "Open" });
+  fireEvent.click(await within(dialog).findByRole("button", { name }));
+  await waitFor(
+    /** Waits for the normal open workflow to finish. @returns Nothing. */ () =>
+      expect(dialog).not.toBeInTheDocument(),
   );
 }
 
@@ -78,6 +110,8 @@ describe("App" /**
   beforeEach(
     /** Opens the dedicated Writer pathname used by editor-focused tests. @returns Nothing. */
     function openWriterRoute(): void {
+      globalThis.localStorage.removeItem("vite-office:writer:last-edited-document");
+      globalThis.localStorage.removeItem("vite-office:calc:last-edited-document");
       globalThis.history.replaceState(null, "", "/writer");
     },
   );
@@ -441,7 +475,7 @@ describe("App" /**
       .mockImplementation(/** Suppresses browser navigation. @returns Nothing. */ () => undefined);
     try {
       render(<App />);
-      await invokeWriterFileCommand("Open…");
+      await invokeFileCommand("Open…");
       expect(screen.getByRole("dialog", { name: "Open" })).toBeVisible();
       fireEvent.click(screen.getByRole("tab", { name: "On computer" }));
       fireEvent.change(screen.getByLabelText("Browse"), {
@@ -457,7 +491,7 @@ describe("App" /**
         /** Waits for the immediate browser save. @returns Nothing. */ () =>
           expect(screen.queryByRole("dialog", { name: "Open" })).not.toBeInTheDocument(),
       );
-      await invokeWriterFileCommand("Open…");
+      await invokeFileCommand("Open…");
       await waitFor(
         /** Finds the imported browser copy without waiting for autosave. @returns Nothing. */ () =>
           expect(
@@ -467,7 +501,7 @@ describe("App" /**
           ).toBeVisible(),
       );
       fireEvent.click(screen.getByRole("button", { name: "Close" }));
-      await invokeWriterFileCommand("Export…");
+      await invokeFileCommand("Export…");
       expect(screen.getByRole("button", { name: "Download ODT" })).toHaveTextContent("ODT");
       expect(screen.getByRole("button", { name: "Download TXT" })).toHaveTextContent("TXT");
       fireEvent.click(screen.getByRole("button", { name: "Download ODT" }));
@@ -493,7 +527,7 @@ describe("App" /**
     Object.defineProperty(globalThis, "indexedDB", { configurable: true, value: new IDBFactory() });
     try {
       render(<App />);
-      await invokeWriterFileCommand("Open…");
+      await invokeFileCommand("Open…");
       fireEvent.click(screen.getByRole("tab", { name: "On computer" }));
       fireEvent.change(screen.getByLabelText("Browse"), {
         target: { files: [new File(["Imported text"], "notes.txt", { type: "text/plain" })] },
@@ -502,7 +536,7 @@ describe("App" /**
         /** Waits for TXT import and immediate storage. @returns Nothing. */ () =>
           expect(screen.queryByRole("dialog", { name: "Open" })).not.toBeInTheDocument(),
       );
-      await invokeWriterFileCommand("Open…");
+      await invokeFileCommand("Open…");
       await waitFor(
         /** Finds the newly imported browser copy. @returns Nothing. */ () =>
           expect(
@@ -519,7 +553,7 @@ describe("App" /**
         /** Waits for empty import to finish. @returns Nothing. */ () =>
           expect(screen.queryByRole("dialog", { name: "Open" })).not.toBeInTheDocument(),
       );
-      await invokeWriterFileCommand("Open…");
+      await invokeFileCommand("Open…");
       await waitFor(
         /** Confirms the earlier nonempty copy remains available. @returns Nothing. */ () =>
           expect(
@@ -548,7 +582,7 @@ describe("App" /**
         screen.getByRole("textbox", { name: "Writer document text" }),
         "Stored body",
       );
-      await invokeWriterFileCommand("Save As…");
+      await invokeFileCommand("Save As…");
       fireEvent.change(screen.getByLabelText("New copy name"), {
         target: { value: "First copy" },
       });
@@ -560,7 +594,7 @@ describe("App" /**
           ).toHaveTextContent("First copy"),
         { timeout: 5000 },
       );
-      await invokeWriterFileCommand("Open…");
+      await invokeFileCommand("Open…");
       expect(screen.getByRole("tab", { name: "In browser" })).toHaveAttribute(
         "aria-selected",
         "true",
@@ -597,4 +631,82 @@ describe("App" /**
       Object.defineProperty(globalThis, "indexedDB", { configurable: true, value: oldFactory });
     }
   }, 15_000);
+
+  it("restores the last edited Writer document instead of the last viewed copy", /** Exercises reload with multiple stored identities and a missing record. @returns Completion. */ async () => {
+    const oldFactory = globalThis.indexedDB;
+    Object.defineProperty(globalThis, "indexedDB", { configurable: true, value: new IDBFactory() });
+    try {
+      render(<App />);
+      enterWriterParagraphText(
+        screen.getByRole("textbox", { name: "Writer document text" }),
+        "Original paragraph",
+      );
+      await saveBrowserCopy("Named Writer copy");
+
+      await openBrowserDocument("Original paragraph");
+      cleanup();
+      render(<App />);
+      expect(
+        await screen.findByRole("button", { description: "Edit document title" }),
+      ).toHaveTextContent("Named Writer copy");
+
+      await openBrowserDocument("Original paragraph");
+      enterWriterParagraphText(
+        screen.getByRole("textbox", { name: "Writer document text" }),
+        "Unsaved edit",
+      );
+      cleanup();
+      render(<App />);
+      expect(
+        await screen.findByRole("button", { description: "Edit document title" }),
+      ).toHaveTextContent("Original paragraph");
+      expect(screen.getByRole("textbox", { name: "Writer document text" })).toHaveTextContent(
+        "Original paragraph",
+      );
+
+      cleanup();
+      Object.defineProperty(globalThis, "indexedDB", {
+        configurable: true,
+        value: new IDBFactory(),
+      });
+      render(<App />);
+      expect(
+        await screen.findByRole("textbox", { name: "Writer document text" }),
+      ).toBeEmptyDOMElement();
+    } finally {
+      Object.defineProperty(globalThis, "indexedDB", { configurable: true, value: oldFactory });
+    }
+  });
+
+  it("restores the last edited Calc workbook only in Calc", /** Exercises the production Calc startup and distinct Writer route. @returns Completion. */ async () => {
+    const oldFactory = globalThis.indexedDB;
+    Object.defineProperty(globalThis, "indexedDB", { configurable: true, value: new IDBFactory() });
+    try {
+      globalThis.history.replaceState(null, "", "/calc");
+      render(<App />);
+      fireEvent.keyDown(screen.getByRole("grid"), { key: "W" });
+      const cell = screen.getByRole("textbox", { name: "Edit cell A1" });
+      fireEvent.change(cell, { target: { value: "Working workbook" } });
+      fireEvent.keyDown(cell, { key: "Enter" });
+      await saveBrowserCopy("Named Calc copy");
+      await openBrowserDocument("Working workbook");
+
+      cleanup();
+      globalThis.history.replaceState(null, "", "/writer");
+      render(<App />);
+      expect(screen.getByRole("textbox", { name: "Writer document text" })).toBeEmptyDOMElement();
+
+      cleanup();
+      globalThis.history.replaceState(null, "", "/calc");
+      render(<App />);
+      expect(
+        await screen.findByRole("button", { description: "Edit document title" }),
+      ).toHaveTextContent("Named Calc copy");
+      expect(screen.getByRole("gridcell", { name: /^A1(?:\s|$)/ })).toHaveTextContent(
+        "Working workbook",
+      );
+    } finally {
+      Object.defineProperty(globalThis, "indexedDB", { configurable: true, value: oldFactory });
+    }
+  });
 });
