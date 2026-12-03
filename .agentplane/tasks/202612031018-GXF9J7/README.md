@@ -1,10 +1,11 @@
 ---
 id: "202612031018-GXF9J7"
 title: "Connect the native Calc formula bar view and multiline editor"
-status: "DOING"
+result_summary: "Connected the native formula bar child and editor focus, remembered expansion and manual resizing, persisted view height, and multiline Calc cell and formula entry."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 7
+revision: 8
 origin:
   system: "manual"
 depends_on:
@@ -46,11 +47,16 @@ quality_review:
     - "output/calc-next/GXF9J7-provenance.log"
   findings:
     - "Scoped Calc tests passed and Chromium confirmed native interaction after the stale selection regression was corrected."
-commit: null
+commit:
+  hash: "17ac4cafde84314576bad1e2d5717962130c2814"
+  message: "✨ GXF9J7 calc: connect the native formula bar and multiline editing"
 comments:
   -
     author: "CODER"
     body: "Start: connect native formula bar visibility, focus, height and multiline input."
+  -
+    author: "CODER"
+    body: "Verified: 80 focused Calc tests, Chromium visibility, editor focus, caret, resize and multiline input, ODS and Worker height persistence, and static and provenance checks passed."
 events:
   -
     type: "status"
@@ -65,8 +71,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "80 focused Calc tests passed across 13 files. Chromium validated original child visibility, keyboard focus and caret handoff, pointer resize and retained expansion, rich paragraphs and multiline formula evaluation. ODS and Worker signed-short view height, static checks and scoped provenance passed."
+  -
+    type: "status"
+    at: "2026-12-03T10:36:01.292Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 80 focused Calc tests, Chromium visibility, editor focus, caret, resize and multiline input, ODS and Worker height persistence, and static and provenance checks passed."
 doc_version: 3
-doc_updated_at: "2026-12-03T10:34:40.844Z"
+doc_updated_at: "2026-12-03T10:36:01.293Z"
 doc_updated_by: "CODER"
 description: "Connect Formula Bar visibility and Focus Input Line, native expansion and resizing, stored FormulaBarHeight view data, and multiline input to the existing Calc editor and document view."
 sections:
