@@ -1,10 +1,11 @@
 ---
 id: "202612030518-K73DD8"
 title: "Connect whole-matrix cut and worksheet paste history"
-status: "DOING"
+result_summary: "Whole matrix Cut and Move preserve formulas, references, history and worksheet selection."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -43,11 +44,16 @@ quality_review:
     - "output/calc-next/K73DD8-provenance.log"
   findings:
     - "Master and member references survive same-sheet and cross-sheet moves, dependent formulas follow the moved block, and tested whole-array history restores selection. The original live Cut and single-range paste spill timing is recorded."
-commit: null
+commit:
+  hash: "10d9dd452a7f18225d68927a75d1ed8e023dfe8c"
+  message: "✨ K73DD8 calc: move whole matrices through Cut and history"
 comments:
   -
     author: "CODER"
     body: "Start: admit and move whole matrices through the native worksheet cut path."
+  -
+    author: "CODER"
+    body: "Verified: 107 targeted tests, native Chromium cut/paste and history, source pin and scoped gates."
 events:
   -
     type: "status"
@@ -62,8 +68,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "107 targeted tests across 13 files passed. Chromium confirmed real Cut/Paste, moved formulas and selection through both history actions. Typecheck, scoped checks, boundaries, size and source provenance passed."
+  -
+    type: "status"
+    at: "2026-12-03T05:37:41.110Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 107 targeted tests, native Chromium cut/paste and history, source pin and scoped gates."
 doc_version: 3
-doc_updated_at: "2026-12-03T05:31:05.190Z"
+doc_updated_at: "2026-12-03T05:37:41.112Z"
 doc_updated_by: "CODER"
 description: "Use native matrix fragment admission and the existing transfer/reference owners for cut and paste of whole arrays. Verify same-sheet and cross-sheet moves, tracked dependencies, source and destination history, and spill state."
 sections:
