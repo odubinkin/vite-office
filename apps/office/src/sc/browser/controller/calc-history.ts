@@ -11,6 +11,7 @@ import { ScUndoMakeScenario } from "../../source/ui/undo/undotab.scenario";
 import { ScUndoUseScenario } from "../../source/ui/undo/undoblk.scenario";
 import { ScUndoCopyQuery } from "../../source/ui/undo/undodat.copyquery";
 import { ScUndoAutoFilter, ScUndoQuery } from "../../source/ui/undo/undodat.filter";
+import { ScUndoCut } from "../../source/ui/undo/undoblk.cut";
 import { ScUndoEnterMatrix } from "../../source/ui/undo/undoblk.matrix";
 import { ScUndoAutoOutline, ScUndoDBData, ScUndoOutline } from "../../source/ui/undo/undodat";
 import {
@@ -25,6 +26,7 @@ import {
 import { ScUndoAddRangeData, ScUndoAllRangeNames } from "../../source/ui/undo/undorangename";
 import {
   ScUndoIndent,
+  ScUndoPaste,
   ScUndoRemoveMerge,
   ScUndoSelectionStyle,
 } from "../../source/ui/undo/undoblk";
@@ -63,6 +65,11 @@ export function History(this: CalcViewController, redo: boolean): boolean {
   if (cursorAction instanceof ScUndoOutline || cursorAction instanceof ScUndoAutoOutline)
     cursorAction.RestoreView(this.GetViewShell(), redo);
   if (cursorAction instanceof UndoFormulaToValue) cursorAction.RestoreView(this.GetViewShell());
+  if (cursorAction instanceof ScUndoCut || cursorAction instanceof ScUndoPaste) {
+    cursorAction.RestoreView(this.GetViewShell());
+    this.SyncSheetView();
+    return true;
+  }
   if (cursorAction instanceof ScUndoMerge || cursorAction instanceof ScUndoRemoveMerge) {
     const tab = this.viewData.GetTabNumber();
     const { aStart } = cursorAction.getAffectedRange(tab);

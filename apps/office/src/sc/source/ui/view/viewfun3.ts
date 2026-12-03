@@ -246,7 +246,6 @@ function PastePrepared(
     }
     manager.LeaveListAction();
   }
-  shell.ResolveSpilledOutputs();
   shell.SetDocumentModified();
   return true;
 }

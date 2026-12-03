@@ -12,7 +12,8 @@
     "assertions": [
       "Cuts an editable rectangle into the native clipboard and records source deletion as Cut.",
       "Uses move references for a same-workbook default paste and keeps Cut and Move separately reversible.",
-      "Preserves references outside the source range, explicit sheet flags, and the native range containment rule."
+      "Preserves references outside the source range, explicit sheet flags, and the native range containment rule.",
+      "Whole matrices are movable and native clipboard history restores matrix blocks and dependent references."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -20,7 +21,7 @@
     },
     "gaps": [
       "Text-only system transfers without workbook identity cannot perform a native Move.",
-      "Cut does not support grouped or disjoint selections, merges, matrices, Paste Special, or transpose in the represented workbook model.",
+      "Cut does not support grouped or disjoint selections, merges, Paste Special, or transpose in the represented workbook model.",
       "The represented reference update covers cell formulas and Detective anchors. Named, database, validation and drawing references remain incomplete."
     ],
     "upstream": {
@@ -154,6 +155,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-cut.test.tsx",
           "marker": "restores the conditional format list around paste undo and redo"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-cut.test.tsx",
+          "marker": "moves a complete matrix between sheets"
         }
       ],
       "docs": [

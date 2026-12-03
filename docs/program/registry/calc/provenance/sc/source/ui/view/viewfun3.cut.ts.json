@@ -21,6 +21,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-matrix-spill.test.ts",
           "marker": "ports testSpillMatrixResolveAfterBlockerDelete"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun3.cut.ts",
+          "marker": "ScEditableTester.CreateAndTestBlock"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-cut.test.tsx",
+          "marker": "moves a complete matrix and preserves the two native cut"
         }
       ],
       "upstream": [
@@ -40,7 +48,8 @@
     ],
     "preservedResponsibilities": [
       "Checks the single editable source and deletes the admitted range through native Cut history.",
-      "Retries matrix outputs after cut releases the source contents."
+      "Retries matrix outputs after cut releases the source contents.",
+      "Admits complete worksheet matrices through the native editability and fragment rules."
     ],
     "omittedResponsibilities": [
       "Limited to the represented Calc Cut and same-workbook move owners and supported clipboard selections."

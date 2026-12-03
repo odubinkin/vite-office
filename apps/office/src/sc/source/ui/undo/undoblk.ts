@@ -1,6 +1,6 @@
 /** @fileoverview Original ScUndoIndent actual marked attribute snapshot and source redo;represented block history adjusts supported row heights. */
 import type { ScRefUndoData } from "./refundo";
-import { ScSimpleUndo } from "./undobase";
+import { ScSimpleUndo, ShowBlockRanges } from "./undobase";
 import type { ScTabViewShell } from "../inc/tabvwsh";
 import type { ScDocShell } from "../docshell/docsh";
 import { ScDocument, ScDocumentMode } from "../../../inc/document";
@@ -324,6 +324,10 @@ export class ScUndoPaste extends ScSimpleUndo {
   /** Existing shared Sfx contextual dispatch invokes native Redo. @returns Nothing. */
   protected override RedoAction(): void {
     this.Redo();
+  }
+  /** Projects the affected paste blocks on their worksheet after native history. @param view - Active worksheet view. @returns Nothing. */
+  RestoreView(view: ScTabViewShell): void {
+    ShowBlockRanges(view, this.maBlockRanges);
   }
   /** Browser cursor bridge borrows an independent original marked value. @returns Actual copied marks. */
   GetMarkData(): ScMarkData {

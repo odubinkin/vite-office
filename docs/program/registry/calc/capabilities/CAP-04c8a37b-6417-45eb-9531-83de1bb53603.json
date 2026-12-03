@@ -20,7 +20,8 @@
       "rationale": "The JS workbook tracks adopted cell identities and drains the pending matrix sizes after traversal. The shell's normal change notification refreshes worksheet cells."
     },
     "gaps": [
-      "Dynamic-array formula entry and pivot-output reconciliation are outside this worksheet matrix spill slice."
+      "Dynamic-array formula entry and pivot-output reconciliation are outside this worksheet matrix spill slice.",
+      "The source single-range paste omits shell spill reconciliation. The multi-range clipboard branch is outside the represented worksheet path."
     ],
     "upstream": {
       "implementation": [
@@ -103,10 +104,6 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx",
           "marker": "ScViewFunc::CutToClip"
-        },
-        {
-          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx",
-          "marker": "ScViewFunc::PasteFromClipToMultiRanges"
         },
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/app/inputhdl.cxx",
@@ -221,10 +218,6 @@
           "marker": "ResolveSpilledOutputs"
         },
         {
-          "path": "apps/office/src/sc/source/ui/view/viewfun3.ts",
-          "marker": "ResolveSpilledOutputs"
-        },
-        {
           "path": "apps/office/src/sc/source/ui/view/viewfunc.ts",
           "marker": "IsEditableOrMatrixCell"
         }
@@ -247,6 +240,10 @@
         {
           "path": "docs/program/calc-upstream-suspected-issues.md",
           "marker": "CALC-970"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-973"
         }
       ]
     },

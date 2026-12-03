@@ -19,7 +19,8 @@
       "Restores the valid active worksheet position before the browser observes the history notification.",
       "Reconciles the native active sheet and repeat target with browser command history and selection.",
       "Reflects automatic outline history on the active worksheet, including the source redo selection.",
-      "Refreshes the worksheet after native array-formula history."
+      "Refreshes the worksheet after native array-formula history.",
+      "Projects native cut and paste history block selection in the live browser view."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -94,6 +95,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-matrix-entry.test.tsx",
           "marker": "commits a formula-line array"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-history.ts",
+          "marker": "cursorAction instanceof ScUndoCut"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-cut.test.tsx",
+          "marker": "moves a complete matrix and preserves the two native cut"
         }
       ],
       "upstream": [
@@ -104,6 +113,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/undo/undoblk.cxx",
           "marker": "ScUndoEnterMatrix::Undo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undobase.cxx",
+          "marker": "ScBlockUndo::ShowBlock"
         }
       ]
     }

@@ -20,7 +20,8 @@
       "CAP-091d9c7b-af2f-4fa4-b665-63b1251ff389",
       "CAP-31b110a4-2370-4a32-81b4-8cca762ac892",
       "CAP-ea0d8ae9-63b1-47f5-95c3-66ad5d57272d",
-      "CAP-102d54da-155f-41d1-8318-62583ec0fc2f"
+      "CAP-102d54da-155f-41d1-8318-62583ec0fc2f",
+      "CAP-2f0fdf21-5247-4038-b7ba-f9f68193b117"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -39,9 +40,10 @@
         "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-sheet-direction.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-sheet-outline.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-matrix-entry.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-matrix-entry.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-cut.test.tsx"
       ],
-      "justification": "Projects native Undo and Redo into the active browser sheet, cursor and mark state after the document action runs. Browser viewport and input state remain with the existing Calc view controller. Reflects automatic outline history on the active worksheet, including the source redo selection. Refreshes the worksheet after native array-formula history.",
+      "justification": "Projects native Undo and Redo into the active browser sheet, cursor and mark state after the document action runs. Browser viewport and input state remain with the existing Calc view controller. Reflects automatic outline history on the active worksheet, including the source redo selection. Refreshes the worksheet after native array-formula history. Projects native cut and paste history block selection in the live browser view.",
       "knownViolations": [],
       "localSymbols": [
         "History",

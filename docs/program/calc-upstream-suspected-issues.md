@@ -9376,3 +9376,26 @@ Calc retains the source dispatch for both operations.
 
 - [Clipboard origin entry](../../vendor/libreoffice-reference/sc/source/ui/view/cliputil.cxx#L319)
 - [Matrix redo and repeat](../../vendor/libreoffice-reference/sc/source/ui/undo/undoblk.cxx#L2072)
+
+## CALC-972: Cut history skips spill reconciliation done by the live Cut command
+
+Cut reconciles expanded and blocked matrices after deleting the source
+cells. Undo of Cut restores the source and broadcasts its cells, but
+does not run the same shell reconciliation. This can restore a blocker
+inside the expanded range if the live Cut had released the spill and the
+formula does not depend on the blocker cell. Calc preserves the original
+history and the live Cut boundaries.
+
+- [Live Cut reconciliation](../../vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx#L259)
+- [Cut undo and redo body](../../vendor/libreoffice-reference/sc/source/ui/undo/undoblk.cxx#L885)
+
+## CALC-973: Single-range paste skips the multi-range spill reconciliation
+
+The normal single-range paste returns after updating the document and
+its view. The separate paste-to-multiple-ranges path explicitly checks
+spilled arrays. If a normal paste empties a blocker that is outside the
+formula's input dependencies, no corresponding shell reconciliation
+runs. Calc retains this distinction for the single-range path.
+
+- [Single-range paste returns](../../vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx#L1667)
+- [Paste-to-multiple-ranges reconciliation](../../vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx#L2032)

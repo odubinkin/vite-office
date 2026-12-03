@@ -27,7 +27,8 @@
       "Original attarray.cxx deletion methods operate on the same actual ScAttrArray owner. RemoveAreaMerge clears full native merge rectangles via canonical document/table/column ApplyAttr;SetPatternAreaSafe retains overlap/autofilter flags and default cell styles. Physical source partition satisfies the1000-line file bound. ScUndoPaste retains native CONTENTS/ATTRIB/NOCAPTIONS normalization and actual content/pattern snapshots. PasteFromClip/EnterBlock and final74 remain pending;no complete parity claim.",
       "ScUndoListNames owns before and after sheets, restores the two-column cell and attribute block, and recalculates touched row heights. Drawing objects are outside the current block snapshot.",
       "Uses the native Calc undo base for attaching automatic draw undo.",
-      "Restores changed references outside the paste range when the paste belongs to a Cut."
+      "Restores changed references outside the paste range when the paste belongs to a Cut.",
+      "Restores the original paste selection after move and paste history."
     ],
     "omittedResponsibilities": [
       "Full native services and device/widget parity remain unported; shared item ownership uses existing JS lifetime rules."
@@ -69,6 +70,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-cut.test.tsx",
           "marker": "moves a range and updates references from formulas inside and outside the source"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undoblk.ts",
+          "marker": "ShowBlockRanges(view, this.maBlockRanges)"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-cut.test.tsx",
+          "marker": "moves a complete matrix and preserves the two native cut"
         }
       ],
       "upstream": [
@@ -95,6 +104,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/undo/undoblk.cxx",
           "marker": "ScUndoPaste::DoChange"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undobase.cxx",
+          "marker": "ScMultiBlockUndo::ShowBlock"
         }
       ]
     }
