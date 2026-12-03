@@ -1,10 +1,11 @@
 ---
 id: "202612031405-JZTJSX"
 title: "Integrate December 3 Writer and Calc branch updates"
-status: "DOING"
+result_summary: "Integrated and synchronized Writer and Calc with main. Application coverage remains subject to the authorized exception."
+status: "DONE"
 priority: "high"
 owner: "CODER"
-revision: 16
+revision: 17
 origin:
   system: "manual"
 depends_on: []
@@ -46,11 +47,16 @@ quality_review:
   findings:
     - "All 2473 application test files were run. The 69 initial functional failures passed targeted reruns. Chromium passed all 693 scenarios across the initial and follow-up runs."
     - "GitHub main, writer and calc agreed at the published integration commit and all three checkouts preserved their pre-existing working files."
-commit: null
+commit:
+  hash: "63208006b9c42e158dbb765fb4678af8cc74d1af"
+  message: "🧩 JZTJSX code: verify Writer search and generated toolbar contracts"
 comments:
   -
     author: "CODER"
     body: "Start: continue direct-mode task in current checkout."
+  -
+    author: "CODER"
+    body: "Verified: Office functional and browser tests, supporting checks, and main, writer and calc synchronization passed under the approved coverage threshold exception."
 events:
   -
     type: "status"
@@ -65,8 +71,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified complete Office functional and browser inventories, passed supporting checks, and confirmed published synchronization under the approved coverage exception."
+  -
+    type: "status"
+    at: "2026-12-03T17:27:53.739Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Office functional and browser tests, supporting checks, and main, writer and calc synchronization passed under the approved coverage threshold exception."
 doc_version: 3
-doc_updated_at: "2026-12-03T17:25:01.290Z"
+doc_updated_at: "2026-12-03T17:27:53.740Z"
 doc_updated_by: "CODER"
 description: "Execute the user's ten-step synchronization across the main, writer and calc checkouts, including authorized fetches and pushes, merge conflict resolution, focused checks, the full verifier and necessary repairs, and notes on any suspected LibreOffice upstream defects."
 sections:
