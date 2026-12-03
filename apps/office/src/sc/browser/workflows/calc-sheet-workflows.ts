@@ -888,6 +888,7 @@ export class CalcSheetWorkflows {
       }
       const rows = result.result;
       if (kind === "show") {
+        if (!view.CanShowTable()) return;
         const namesToShow = rows.map(
           /** Resolves the original row to the snapshot's sheet name. @param row - Selected row. @returns Name. */
           (row) => names[row] as string,

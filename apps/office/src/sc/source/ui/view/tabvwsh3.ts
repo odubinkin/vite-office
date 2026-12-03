@@ -1,7 +1,7 @@
 /** @fileoverview Calc tab shell execution for native sheet protection and syntax view state. */
 import { SfxRequest } from "../../../../sfx2/source/control/request";
 import { SfxBoolItem } from "../../../../svl/source/items/cenumitm";
-import { FID_PROTECT_TABLE } from "../../../sdi/tabvwsh";
+import { FID_PROTECT_DOC, FID_PROTECT_TABLE } from "../../../sdi/tabvwsh";
 import { ScTableProtectionDlg, type ScSheetProtectionResult } from "../miscdlgs/protectiondlg";
 import type { ScTabViewShell } from "./tabvwsh4";
 
@@ -17,6 +17,55 @@ export function ToggleSyntax(view: ScTabViewShell, request: SfxRequest): void {
   data.SetSyntaxMode(enabled);
   request.AppendItem(new SfxBoolItem(slot, enabled));
   request.Done();
+}
+
+/** View-owned boundary for the native workbook password prompts. */
+export interface ScProtectDocHost {
+  RequestPassword(protect: boolean): Promise<string | undefined>;
+  ShowIncorrectPassword(): Promise<void>;
+  IsCurrent(): boolean;
+}
+
+/** Runs the original FID_PROTECT_DOC request. @param view - Actual tab shell. @param request - Source request. @param host - Modal and view host. @returns Whether workbook protection changed. */
+export async function ExecProtectDoc(
+  view: ScTabViewShell,
+  request: SfxRequest,
+  host: ScProtectDocHost,
+): Promise<boolean> {
+  const doc = view.GetViewData().GetDocument();
+  const protection = doc.GetDocProtection();
+  const wasProtected = doc.IsDocProtected();
+  const argument = request.GetArgs().find(
+    /** Finds the original Protect item. @param item - Request argument. @returns Whether the slot matches. */
+    (item) => item.Which() === FID_PROTECT_DOC,
+  );
+  if (argument instanceof SfxBoolItem && argument.GetValue() === wasProtected) {
+    request.Ignore();
+    return false;
+  }
+
+  /** Preserves the request's original workbook and protection across awaits. @returns Whether current. */
+  function isCurrent(): boolean {
+    return host.IsCurrent() && doc.GetDocProtection() === protection;
+  }
+
+  const needsPrompt = !wasProtected || protection?.isProtectedWithPass();
+  const password = needsPrompt ? await host.RequestPassword(!wasProtected) : "";
+  if (password === undefined || !isCurrent()) return false;
+
+  if (wasProtected) {
+    const result = await view.UnprotectDoc(password, isCurrent);
+    if (!result.changed && !result.wrongPassword) return false;
+    if (result.wrongPassword) await host.ShowIncorrectPassword();
+    request.AppendItem(new SfxBoolItem(FID_PROTECT_DOC, false));
+    request.Done();
+    return result.changed;
+  }
+
+  if (!(await view.ProtectDoc(password, isCurrent))) return false;
+  request.AppendItem(new SfxBoolItem(FID_PROTECT_DOC, true));
+  request.Done();
+  return true;
 }
 
 /** View-owned boundary for native protection prompts and host input. */

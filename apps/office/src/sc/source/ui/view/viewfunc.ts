@@ -300,6 +300,16 @@ export class ScViewFunc extends ScTabView {
     );
   }
 
+  /** Protects the current workbook through its document function. @param password - Optional password. @param isCurrent - Async origin guard. @returns Whether applied. */
+  ProtectDoc(password: string, isCurrent: () => boolean): Promise<boolean> {
+    return this.shell.GetDocFunc().ProtectDoc(password, isCurrent);
+  }
+
+  /** Releases the current workbook's verified protection. @param password - Entered password. @param isCurrent - Async origin guard. @returns Change and verification result. */
+  UnprotectDoc(password: string, isCurrent: () => boolean) {
+    return this.shell.GetDocFunc().UnprotectDocument(password, isCurrent);
+  }
+
   /** Applies one native protection configuration to all selected sheets. @param protection - Accepted dialog values. @returns Whether a sheet changed. */
   ProtectSheet(protection: ScTableProtection): boolean {
     const undo = this.shell.GetUndoManager();

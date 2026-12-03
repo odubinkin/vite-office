@@ -33,7 +33,8 @@
       "Retains the original Calc undo base for represented sheet actions.",
       "Retains both table names and replays rename history without changing sheet identities.",
       "Reconciles sheet ranges, reference owners and active view selection during Undo and Redo.",
-      "Restores the affected worksheet direction and activates the original sheet during history."
+      "Restores the affected worksheet direction and activates the original sheet during history.",
+      "Replays protection with a retained native verifier and clears the document owner for an unlocked history state."
     ],
     "omittedResponsibilities": [
       "The session supplies the live view instead of global VCL view lookup. Native Repeat and application broadcast services are unported."
@@ -79,6 +80,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-sheet-direction.test.tsx",
           "marker": "uses one grouped Flip sheet action and respects original typed and protected behavior"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undotab.ts",
+          "marker": "class ScUndoDocProtect"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbook-protection.test.tsx",
+          "marker": "ports protectSpreadsheet.py"
         }
       ],
       "upstream": [
@@ -125,6 +134,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/undo/undotab.cxx",
           "marker": "ScUndoLayoutRTL::Redo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undotab.cxx",
+          "marker": "ScUndoDocProtect::DoProtect"
         }
       ]
     }

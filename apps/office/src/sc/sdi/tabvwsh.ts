@@ -78,6 +78,8 @@ export const SID_SCATTR_CELLPROTECTION = 26676;
 export const SID_SELECT_UNPROTECTED_CELLS = 26677;
 /** Original sheet protection slot at EXTRA_MENU_START + 6. */
 export const FID_PROTECT_TABLE = 26314;
+/** Original workbook structure protection slot. */
+export const FID_PROTECT_DOC = 26315;
 export const SID_DEFINE_PRINTAREA = 26602;
 
 /** Original SID_FORMATPAGE at FORMAT_MENU_START + 17. */

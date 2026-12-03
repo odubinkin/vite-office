@@ -47,13 +47,14 @@ import { RowHeightContext } from "../../../inc/rowheightcontext";
 import type { ScTokenArray } from "../../../inc/tokenarray";
 import { ScRange, type ScAddress } from "../../../inc/address";
 import { ChangeIndentOperation } from "../operation/ChangeIndentOperation";
-import type { ScTableProtection } from "../../core/data/tabprotection";
+import { ScDocProtection, type ScTableProtection } from "../../core/data/tabprotection";
 import {
   DeleteTabWithReferences,
   InsertTabsWithReferences,
 } from "../../core/data/documen2.scenario";
 import { ScUndoDeleteTab } from "../undo/undotab.delete";
 import {
+  ScUndoDocProtect,
   ScUndoInsertTab,
   ScUndoLayoutRTL,
   ScUndoRenameTab,
@@ -329,6 +330,40 @@ export class ScDocFunc {
     api = false,
   ): boolean {
     return new ReplaceNoteTextOperation(this.shell, position, value, author, date, api).run();
+  }
+
+  /** Installs native workbook protection and records the original operation. @param protection - Applied protection. @returns Nothing. */
+  ProtectDocument(protection: ScDocProtection): void {
+    this.shell.GetDocument().SetDocProtection(protection);
+    this.shell.GetUndoManager().AddUndoAction(new ScUndoDocProtect(protection));
+    this.shell.SetDocumentModified();
+  }
+
+  /** Builds and sets document protection using the native model. @param password - Optional password. @param isCurrent - Async origin guard. @returns Whether the change was applied. */
+  async ProtectDoc(password: string, isCurrent: () => boolean): Promise<boolean> {
+    const protection = new ScDocProtection();
+    protection.setProtected(true);
+    await protection.setPassword(password);
+    if (!isCurrent()) return false;
+    this.ProtectDocument(protection);
+    return true;
+  }
+
+  /** Verifies the original document protection before releasing it. @param password - Entered password. @param isCurrent - Async origin guard. @returns Whether applied and whether verification failed. */
+  async UnprotectDocument(
+    password: string,
+    isCurrent: () => boolean,
+  ): Promise<{ changed: boolean; wrongPassword: boolean }> {
+    const protection = this.shell.GetDocument().GetDocProtection();
+    if (!protection?.isProtected()) return { changed: false, wrongPassword: false };
+    const verified = await protection.verifyPassword(password);
+    if (!isCurrent() || this.shell.GetDocument().GetDocProtection() !== protection)
+      return { changed: false, wrongPassword: false };
+    if (!verified) return { changed: false, wrongPassword: true };
+    const settings = protection.Clone();
+    settings.setProtected(false);
+    this.ProtectDocument(settings);
+    return { changed: true, wrongPassword: false };
   }
 
   /** Installs native protection and records the actual sheet mutation. @param tab - Original sheet. @param protection - Requested settings. @returns Whether the sheet was present. */

@@ -55,7 +55,8 @@
       "Dispatches source typed numeric cell writes through SetValueOperation.",
       "Dispatches the original document function through the concrete transliteration operation.",
       "Dispatches array entry through the original concrete document operation.",
-      "Dispatches compiled clipboard formulas through the native matrix entry operation."
+      "Dispatches compiled clipboard formulas through the native matrix entry operation.",
+      "Installs the existing workbook protection record, verifies it on unlock, records history and marks the document modified."
     ],
     "omittedResponsibilities": [
       "Full native services and device/widget parity remain unported; shared item ownership uses existing JS lifetime rules."
@@ -185,6 +186,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-matrix-clipboard.test.tsx",
           "marker": "ports testTdf166791_PasteArrayOriginCellRefShifting"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docfunc.ts",
+          "marker": "ProtectDocument("
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbook-protection.test.tsx",
+          "marker": "ports protectSpreadsheet.py"
         }
       ],
       "upstream": [
@@ -247,6 +256,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx",
           "marker": "ScDocFunc::EnterMatrix"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx",
+          "marker": "ScDocFunc::ProtectDocument"
         }
       ]
     }

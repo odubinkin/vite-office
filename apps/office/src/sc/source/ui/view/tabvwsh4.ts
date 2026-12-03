@@ -19,7 +19,7 @@ import type { OUString } from "../../../../sal/inc/rtl/ustring";
 import { ScViewOptions, ViewOption } from "../../../inc/viewopti";
 import type { SfxRequest } from "../../../../sfx2/source/control/request";
 import { SfxBoolItem } from "../../../../svl/source/items/cenumitm";
-import { ExecProtectTable, ToggleSyntax } from "./tabvwsh3";
+import { ExecProtectDoc, ExecProtectTable, ToggleSyntax } from "./tabvwsh3";
 import { ExecStyle, GetStyleState } from "./tabvwsha";
 import { ScDataSelectPopup } from "./gridwin";
 import { ScNoteEditor } from "./viewfun6";
@@ -56,6 +56,7 @@ export class ScTabViewShell extends ScViewFunc {
   readonly noteEditor = new ScNoteEditor();
   readonly dataSelect = new ScDataSelectPopup();
   ExecStyle = ExecStyle.bind(null, this);
+  ExecProtectDoc = ExecProtectDoc.bind(null, this);
   ExecProtectTable = ExecProtectTable.bind(null, this);
   ToggleSyntax = ToggleSyntax.bind(null, this);
   GetStyleState = GetStyleState.bind(null, this);
@@ -165,7 +166,7 @@ export class ScTabViewShell extends ScViewFunc {
   CanShowTable(): boolean {
     const data = this.GetViewData(),
       doc = data.GetDocument();
-    if (data.GetMarkData().GetSelectCount() > 1) return false;
+    if (doc.IsDocProtected() || data.GetMarkData().GetSelectCount() > 1) return false;
     for (let tab = 0; tab < doc.GetTableCount(); tab++) if (!doc.IsVisible(tab)) return true;
     return false;
   }

@@ -32,6 +32,7 @@ import { ScInsertSheetDlg } from "./ScInsertSheetDlg";
 import { ScRenameSheetDlg } from "./ScRenameSheetDlg";
 import { ScGoToTabDlg } from "./ScGoToTabDlg";
 import { ScProtectSheetDialog } from "./ScProtectSheetDialog";
+import { ScProtectDocumentDialog } from "./ScProtectDocumentDialog";
 import { ScDbNameDlg } from "./dbgui/ScDbNameDlg";
 import { ScSelEntryDlg } from "./dbgui/ScSelEntryDlg";
 import { ScStandardFilterDialogHost } from "./dbgui/ScFilterDlg";
@@ -162,21 +163,37 @@ export function CalcSheetDialogs({
           }
         />
       )}
-      {protectionDialog && (
-        <ScProtectSheetDialog
-          key={protectionDialog.id}
-          request={protectionDialog.request}
-          onCancel={
-            /** Cancels the current protection dialog. @returns Whether the request was still active. */ () =>
-              sheetWorkflows.protection.dialogs.Cancel(protectionDialog.id)
-          }
-          onSubmit={
-            /** Completes the current protection dialog. @param result - Accepted dialog values. @returns Whether the request was still active. */ (
-              result,
-            ) => sheetWorkflows.protection.dialogs.Complete(protectionDialog.id, result)
-          }
-        />
-      )}
+      {protectionDialog &&
+        (protectionDialog.request.kind === "protect-document" ||
+        protectionDialog.request.kind === "unprotect-document" ? (
+          <ScProtectDocumentDialog
+            key={protectionDialog.id}
+            protect={protectionDialog.request.kind === "protect-document"}
+            onCancel={
+              /** Cancels the workbook password prompt. @returns Whether active. */ () =>
+                sheetWorkflows.protection.dialogs.Cancel(protectionDialog.id)
+            }
+            onSubmit={
+              /** Completes the workbook password prompt. @param password - Entered value. @returns Whether active. */
+              (password) =>
+                sheetWorkflows.protection.dialogs.Complete(protectionDialog.id, password)
+            }
+          />
+        ) : (
+          <ScProtectSheetDialog
+            key={protectionDialog.id}
+            request={protectionDialog.request}
+            onCancel={
+              /** Cancels the current protection dialog. @returns Whether the request was still active. */ () =>
+                sheetWorkflows.protection.dialogs.Cancel(protectionDialog.id)
+            }
+            onSubmit={
+              /** Completes the current protection dialog. @param result - Accepted dialog values. @returns Whether the request was still active. */ (
+                result,
+              ) => sheetWorkflows.protection.dialogs.Complete(protectionDialog.id, result)
+            }
+          />
+        ))}
       {clearContentsDialog && (
         <ScDeleteContentsDlg
           key={clearContentsDialog.id}

@@ -9552,3 +9552,14 @@ clipboard scan skips empty cells. Calc preserves that optimization order.
 
 - [Single-row context builds the link before inspecting source content](../../vendor/libreoffice-reference/sc/source/core/data/clipcontext.cxx#L196)
 - [Ordinary content scan skips empty cells first](../../vendor/libreoffice-reference/sc/source/core/data/column3.cxx#L1275)
+
+## CALC-988: Workbook unlock request completes after a rejected password
+
+After the password dialog is accepted, the workbook protection slot calls
+Unprotect, appends a false protection argument and marks the request done.
+It uses the same completion when password verification fails. The browser
+slot preserves the completion and refreshes the checked state from the
+unchanged document.
+
+- [Workbook unlock request completion](../../vendor/libreoffice-reference/sc/source/ui/view/tabvwsh3.cxx#L1548)
+- [Document password verification](../../vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx#L1996)

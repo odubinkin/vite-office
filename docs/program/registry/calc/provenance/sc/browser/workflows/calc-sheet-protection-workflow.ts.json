@@ -7,7 +7,8 @@
     "status": "local-only",
     "rationale": "Routes the Calc protection command to its view owner and adapts its prompts to the active browser session.",
     "responsibilities": [
-      "Routes the Calc protection command to its view owner and adapts its prompts to the active browser session."
+      "Routes the Calc protection command to its view owner and adapts its prompts to the active browser session.",
+      "Connects the original checked protection slot to the current workbook and its native prompts."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -22,6 +23,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-sheet-protection.test.tsx",
           "marker": "protectSheet.py"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-protection-workflow.ts",
+          "marker": ".uno:ToolProtectionDocument"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbook-protection.test.tsx",
+          "marker": "ports protectSpreadsheet.py"
         }
       ]
     }

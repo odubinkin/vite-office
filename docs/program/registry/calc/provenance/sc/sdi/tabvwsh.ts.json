@@ -34,7 +34,8 @@
       "Exposes four original trace slots and their configured accelerators.",
       "Binds the original error, refresh and checked automatic option commands.",
       "Toggles the checked native mode from the original Tools Detective menu.",
-      "Exposes the pinned CTL-enabled direction state and executes the native active sheet toggle for marked tabs."
+      "Exposes the pinned CTL-enabled direction state and executes the native active sheet toggle for marked tabs.",
+      "Declares the native workbook protection slot identity."
     ],
     "omittedResponsibilities": [
       "Object modes,color,drawing-grid aggregation,configuration,window services,view-settings XML persistence and complete parity remain unported."
@@ -92,6 +93,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-sheet-direction.test.tsx",
           "marker": "binds the same sheet direction checkbox to Sheet and tab menus and mirrors grid navigation"
+        },
+        {
+          "path": "apps/office/src/sc/sdi/tabvwsh.ts",
+          "marker": "FID_PROTECT_DOC"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbook-protection.test.tsx",
+          "marker": "ports protectSpreadsheet.py"
         }
       ],
       "upstream": [
@@ -146,6 +155,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwshf.cxx",
           "marker": "case FID_TAB_RTL"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/scalc.sdi",
+          "marker": "SfxVoidItem ToolProtectionDocument FID_PROTECT_DOC"
         }
       ]
     },

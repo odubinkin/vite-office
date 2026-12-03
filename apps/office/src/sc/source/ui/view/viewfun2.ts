@@ -754,6 +754,7 @@ export function ShowTable(
 export function CanHideTable(view: ScTabView): boolean {
   const data = view.GetViewData(),
     doc = data.GetDocument();
+  if (doc.IsDocProtected()) return false;
   const selected = data.GetMarkData().GetSelectCount();
   let visible = 0;
   for (let tab = 0; tab < doc.GetTableCount(); tab++)

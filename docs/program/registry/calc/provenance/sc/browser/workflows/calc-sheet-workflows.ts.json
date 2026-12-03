@@ -27,7 +27,8 @@
       "Registers native worksheet and edit hyperlink commands with the Calc dispatcher and modal lifecycle.",
       "Registers the native hyperlink and character insertion routes in the sheet workflow stack.",
       "Registers dimension commands on the existing Calc sheet workflow target and shares dialog availability.",
-      "Dispatches original automatic grouping from the Data menu using the existing outline view."
+      "Dispatches original automatic grouping from the Data menu using the existing outline view.",
+      "Rechecks the sheet show admission when the browser dialog completes."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -142,6 +143,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-sheet-outline.test.tsx",
           "marker": "derives automatic row and column outlines"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-workflows.ts",
+          "marker": "if (!view.CanShowTable()) return"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbook-protection.test.tsx",
+          "marker": "ports protectSpreadsheet.py"
         }
       ],
       "upstream": [

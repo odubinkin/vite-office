@@ -6,7 +6,7 @@ import {
 import { unicode } from "../../../../i18nlangtag/source/isolang/isolang.tables";
 import { ScSimpleUndo } from "./undobase";
 import type { Color } from "../../../../tools/inc/color";
-import { ScTableProtection } from "../../core/data/tabprotection";
+import { ScTableProtection, type ScDocProtection } from "../../core/data/tabprotection";
 import type { ScPrintRangeSaver } from "../../core/tool/prnsave";
 import type { ScViewFunc } from "../view/viewfunc";
 import type { ScDocShell } from "../docshell/docsh";
@@ -105,6 +105,39 @@ export class ScUndoPrintRange extends ScSimpleUndo {
   /** Returns the original Calc history caption. @returns Caption. */
   override GetComment(): string {
     return "Print range";
+  }
+}
+
+/** Native document protection history retains the original password record. */
+export class ScUndoDocProtect extends ScSimpleUndo {
+  private readonly settings: ScDocProtection;
+
+  /** Captures the applied protection for native undo and redo. @param protection - Applied protection. @returns History action. */
+  constructor(protection: ScDocProtection) {
+    super();
+    this.settings = protection.Clone();
+  }
+
+  /** Replays the stored document protection flag and its password. @param shell - Document owner. @param protect - Lock direction. @returns Nothing. */
+  private DoProtect(shell: ScDocShell, protect: boolean): void {
+    const protection = protect ? this.settings.Clone() : undefined;
+    protection?.setProtected(true);
+    shell.GetDocument().SetDocProtection(protection);
+  }
+
+  /** Reverses the original operation. @param shell - Document owner. @returns Nothing. */
+  protected override UndoAction(shell: ScDocShell): void {
+    this.DoProtect(shell, !this.settings.isProtected());
+  }
+
+  /** Applies the original operation. @param shell - Document owner. @returns Nothing. */
+  protected override RedoAction(shell: ScDocShell): void {
+    this.DoProtect(shell, this.settings.isProtected());
+  }
+
+  /** Returns the native history caption. @returns Caption. */
+  override GetComment(): string {
+    return this.settings.isProtected() ? "Protect document" : "Unprotect document";
   }
 }
 

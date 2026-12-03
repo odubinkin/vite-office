@@ -13,7 +13,8 @@
       "ScTabViewShell::ExecProtectTable"
     ],
     "preservedResponsibilities": [
-      "Routes the original sheet protection slot and BoolItem request, including source asynchronous completion and guarded workbook identity."
+      "Routes the original sheet protection slot and BoolItem request, including source asynchronous completion and guarded workbook identity.",
+      "Executes native optional-password requests and preserves the original BoolItem completion."
     ],
     "omittedResponsibilities": [
       "The workbook structure protection command is independent."
@@ -27,12 +28,24 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-sheet-protection.test.tsx",
           "marker": "protectSheet.py"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/tabvwsh3.ts",
+          "marker": "ExecProtectDoc("
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbook-protection.test.tsx",
+          "marker": "ports protectSpreadsheet.py"
         }
       ],
       "upstream": [
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwsh3.cxx",
           "marker": "ScTabViewShell::ExecProtectTable"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwsh3.cxx",
+          "marker": "case FID_PROTECT_DOC:"
         }
       ]
     }

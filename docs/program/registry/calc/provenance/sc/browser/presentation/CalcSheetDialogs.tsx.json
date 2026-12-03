@@ -24,7 +24,8 @@
       "Mounts the native Character dialog for the active Calc selection request.",
       "Passes the actual selected edit transfer formats to the Calc Paste Special dialog.",
       "Projects the active Calc hyperlink request into the workbench dialog surface.",
-      "Opens the shared character picker for the typed Calc modal request."
+      "Opens the shared character picker for the typed Calc modal request.",
+      "Hosts the native workbook password requests beside sheet protection in the Calc modal lifecycle."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -119,6 +120,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-character-map.test.tsx",
           "marker": "inserts a toolbar favorite into the active rich selection"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcSheetDialogs.tsx",
+          "marker": "<ScProtectDocumentDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbook-protection.test.tsx",
+          "marker": "ports protectSpreadsheet.py"
         }
       ],
       "upstream": [
