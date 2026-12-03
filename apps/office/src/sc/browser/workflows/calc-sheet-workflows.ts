@@ -1,5 +1,9 @@
 /** @fileoverview Coordinates Calc sheet commands, confirmation dialogs and document-sheet operations. */
 import {
+  CalcStyleExampleWorkflow,
+  createCalcStyleExampleSlots,
+} from "./calc-style-example-workflow";
+import {
   createCalcSheetTabActionSlots,
   type CalcSheetActionDialog,
   type CalcSheetActionDialogResult,
@@ -125,6 +129,7 @@ export class CalcSheetWorkflows {
   readonly clearContents: CalcDeleteContentsWorkflow;
   readonly merge: CalcMergeWorkflow;
   readonly protection: CalcSheetProtectionWorkflow;
+  readonly styleExample: CalcStyleExampleWorkflow;
   readonly changeComment: CalcChangeCommentWorkflow;
   readonly showChanges: CalcShowChangesWorkflow;
   readonly dialogs = new SfxDialogController<
@@ -216,6 +221,11 @@ export class CalcSheetWorkflows {
       /** Shares validity dialog admission with the other sheet dialogs. @returns Availability. */ () =>
         !this.HasSheetDialog(),
     );
+    this.styleExample = new CalcStyleExampleWorkflow(
+      controller,
+      /** Shares ordinary sheet modal admission. @returns Whether available. */ () =>
+        !this.HasSheetDialog(),
+    );
     this.changeComment = new CalcChangeCommentWorkflow(
       controller,
       /** Shares the Calc modal admission. @returns Whether available. */ () =>
@@ -233,6 +243,7 @@ export class CalcSheetWorkflows {
         ...createCalcTextSlots(),
         createCalcShowChangesSlot(),
         createCalcChangeCommentSlot(),
+        ...createCalcStyleExampleSlots(),
         ...createValidationSlots(),
         ...createCalcDeleteContentsSlots(),
         ...createCalcMergeSlots(),
@@ -691,6 +702,7 @@ export class CalcSheetWorkflows {
     return Boolean(
       this.showChanges.IsOpen() ||
       this.changeComment.IsOpen() ||
+      this.styleExample.dialogs.GetSnapshot() ||
       this.tabDialogs.GetSnapshot() ||
       this.dialogs.GetSnapshot() ||
       this.metricDialogs.GetSnapshot() ||
@@ -941,6 +953,7 @@ export class CalcSheetWorkflows {
     this.validation.Close();
     this.showChanges.Close();
     this.changeComment.Close();
+    this.styleExample.Close();
     this.managing = undefined;
     this.creatingNames?.abort();
     const createNames = this.createNamesDialogs.GetSnapshot();

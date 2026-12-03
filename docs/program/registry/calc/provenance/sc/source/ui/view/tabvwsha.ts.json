@@ -17,7 +17,8 @@
     ],
     "preservedResponsibilities": [
       "Task 1ZKRD0 resolves the original StyleApply arguments, dispatches existing named cell styles through ScViewFunc, and projects uniform selection state for the native Styles menu radio presets.",
-      "Preserves numeric family precedence, programmatic and display naming, and the original unsigned return mask."
+      "Preserves numeric family precedence, programmatic and display naming, and the original unsigned return mask.",
+      "Shares the original numeric and named Sfx family routing for both applying and deriving styles."
     ],
     "omittedResponsibilities": [
       "Page and drawing style application, fill format mode, and style-edit dialogs are outside this cell application slice."
@@ -31,6 +32,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-cell-styles.test.tsx",
           "marker": "tdf158254"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/tabvwsha.ts",
+          "marker": "GetStyleRequestFamily("
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-style-example.test.tsx",
+          "marker": "creates a cell style from cursor attributes"
         }
       ],
       "upstream": [
@@ -53,6 +62,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/qa/unit/uicalc/uicalc2.cxx",
           "marker": "testTdf125030"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwsha.cxx",
+          "marker": "SID_STYLE_FAMILYNAME"
         }
       ]
     }

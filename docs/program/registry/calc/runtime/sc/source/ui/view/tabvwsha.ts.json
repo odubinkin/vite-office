@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "document-pooled-resources",
     "capabilityIds": [
-      "CAP-df5573ca-0907-47d8-a385-6cd7af847f1d"
+      "CAP-df5573ca-0907-47d8-a385-6cd7af847f1d",
+      "CAP-b1aaeed5-a8f2-42ee-89e7-44902ca6a414"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -20,9 +21,10 @@
         "apps/office/src/sc/browser/presentation/calc-cell-styles.test.tsx",
         "vendor/libreoffice-reference/sc/source/ui/view/tabvwsha.cxx",
         "vendor/libreoffice-reference/sc/qa/unit/uicalc/uicalc2.cxx#testTdf158254",
-        "vendor/libreoffice-reference/sc/qa/unit/uicalc/uicalc2.cxx#testTdf125030"
+        "vendor/libreoffice-reference/sc/qa/unit/uicalc/uicalc2.cxx#testTdf125030",
+        "apps/office/src/sc/browser/presentation/calc-style-example.test.tsx"
       ],
-      "justification": "Task 1ZKRD0 resolves the original StyleApply arguments, dispatches existing named cell styles through ScViewFunc, and projects uniform selection state for the native Styles menu radio presets. Evidence covers the cell-style case, formatted grid projection, history and ODS. The complete upstream source file covers additional style families and commands.",
+      "justification": "Task 1ZKRD0 resolves the original StyleApply arguments, dispatches existing named cell styles through ScViewFunc, and projects uniform selection state for the native Styles menu radio presets. Evidence covers the cell-style case, formatted grid projection, history and ODS. The complete upstream source file covers additional style families and commands. Shares the original numeric and named Sfx family routing for both applying and deriving styles.",
       "knownViolations": [],
       "localSymbols": [
         "ExecStyle",

@@ -29,7 +29,8 @@
       "Registers dimension commands on the existing Calc sheet workflow target and shares dialog availability.",
       "Dispatches original automatic grouping from the Data menu using the existing outline view.",
       "Rechecks the sheet show admission when the browser dialog completes.",
-      "Registers the cursor-sensitive Calc command and keeps its prompt within the shared modal lifecycle."
+      "Registers the cursor-sensitive Calc command and keeps its prompt within the shared modal lifecycle.",
+      "Installs style-by-example commands alongside ordinary cell formatting."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -160,6 +161,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-change-comment.test.tsx",
           "marker": "preserves comments applied during travel"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-workflows.ts",
+          "marker": "createCalcStyleExampleSlots()"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-style-example.test.tsx",
+          "marker": "creates a cell style from cursor attributes"
         }
       ],
       "upstream": [

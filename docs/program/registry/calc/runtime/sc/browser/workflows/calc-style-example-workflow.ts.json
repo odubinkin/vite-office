@@ -1,0 +1,32 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/browser/workflows/calc-style-example-workflow.ts",
+    "classification": "browser-adaptation",
+    "state": "foundation",
+    "suite": "calc",
+    "subsystem": "cell-styles",
+    "capabilityIds": [
+      "CAP-b1aaeed5-a8f2-42ee-89e7-44902ca6a414"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/browser/workflows/calc-style-example-workflow.ts",
+        "apps/office/src/sc/browser/presentation/calc-style-example.test.tsx"
+      ],
+      "justification": "Connects the native style commands, shared naming modal and Calc view lifetime to the original style request.",
+      "knownViolations": [],
+      "localSymbols": [
+        "createCalcStyleExampleSlots"
+      ],
+      "sourceResponsibility": "browser-owned",
+      "upstreamFile": null,
+      "upstreamSymbols": []
+    }
+  }
+}

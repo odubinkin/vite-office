@@ -1,4 +1,6 @@
 /** @fileoverview Browser hosts for sheet-workflow modal requests. */
+import { NewStyleDialog } from "../../../sfx2/browser/presentation/NewStyleDialog";
+import { DialogHeader } from "../../../framework/browser/presentation/DialogHeader";
 import { SpecialCharacterDialog } from "../../../svx/browser/dialog/SpecialCharacterDialog";
 import { ScHyperlinkDialog } from "./ScHyperlinkDialog";
 import { ScHighlightChgDlg } from "./miscdlgs/ScHighlightChgDlg";
@@ -110,6 +112,8 @@ export function CalcSheetDialogs({
 }: CalcSheetDialogsProps): React.JSX.Element {
   const changeCommentDialogs = sheetWorkflows.changeComment.dialogs;
   const changeComment = useCalcDialog(changeCommentDialogs);
+  const styleDialogs = sheetWorkflows.styleExample.dialogs;
+  const newStyle = useCalcDialog(styleDialogs);
   const characterMapDialogs = sheetWorkflows.textCommands.characterMap.dialogs;
   const characterMap = useCalcDialog(characterMapDialogs);
   const hyperlinkDialogs = sheetWorkflows.textCommands.hyperlinks.dialogs;
@@ -124,6 +128,35 @@ export function CalcSheetDialogs({
         referenceInput={referenceInput}
         onReference={onReference}
       />
+      {newStyle && (
+        <NewStyleDialog
+          key={newStyle.id}
+          surface="office"
+          names={newStyle.request.names}
+          reservedNames={newStyle.request.reservedNames}
+          header={
+            <DialogHeader
+              title="New Style from Selection"
+              onClose={
+                /** Cancels the style name prompt. @returns Whether active. */
+                () => styleDialogs.Cancel(newStyle.id)
+              }
+            />
+          }
+          getText={
+            /** Uses the browser default English strings. @param _key - Localized string ID. @param fallback - Original English label. @returns Visible label. */
+            (_key, fallback) => fallback
+          }
+          onCancel={
+            /** Dismisses the original name prompt. @returns Whether active. */
+            () => styleDialogs.Cancel(newStyle.id)
+          }
+          onSubmit={
+            /** Sends the accepted native style name. @param name - Accepted name. @returns Whether active. */
+            (name) => styleDialogs.Complete(newStyle.id, name)
+          }
+        />
+      )}
       {changeComment && (
         <ScRedComDialog
           key={changeComment.id}

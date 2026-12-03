@@ -9,8 +9,10 @@ export function NewStyleDialog({
   onSubmit,
   getText,
   header,
+  surface = "writer",
 }: Readonly<{
   header: React.ReactNode;
+  surface?: "writer" | "office";
   getText: (key: string, fallback: string) => string;
   names: readonly string[];
   reservedNames: readonly string[];
@@ -32,6 +34,7 @@ export function NewStyleDialog({
     },
     [message],
   );
+  const office = surface === "office";
   const title = getText("sfx.new-style.title", "New Style from Selection");
   /** Matches original GetName: remove leading ASCII spaces only, after validation and confirmation. @returns Nothing. */
   function submit(): void {
@@ -49,8 +52,13 @@ export function NewStyleDialog({
       role="dialog"
       aria-modal="true"
       aria-label={title}
-      data-writer-modal="true"
-      className="fixed inset-0 z-50 grid place-items-center bg-slate-950/40 p-4"
+      data-office-modal={office || undefined}
+      data-writer-modal={!office || undefined}
+      className={
+        office
+          ? "fixed inset-0 z-[60] grid place-items-center bg-slate-950/50 p-4 backdrop-blur-[2px]"
+          : "fixed inset-0 z-50 grid place-items-center bg-slate-950/40 p-4"
+      }
       onKeyDown={
         /** Cancels the child confirmation before its parent dialog. @param event - Native key. @returns Nothing. */
         (event) => {
@@ -63,8 +71,13 @@ export function NewStyleDialog({
       }
     >
       <form
-        data-writer-modal-panel="true"
-        className="w-full max-w-sm bg-white"
+        data-office-modal-panel={office || undefined}
+        data-writer-modal-panel={!office || undefined}
+        className={
+          office
+            ? "office-dialog-form relative w-full max-w-sm rounded-2xl border border-slate-200 bg-white shadow-2xl"
+            : "w-full max-w-sm bg-white"
+        }
         onSubmit={
           /** Accepts only explicit user submission. @param event - Form event. @returns Nothing. */
           (event) => {
@@ -74,7 +87,7 @@ export function NewStyleDialog({
         }
       >
         {header}
-        <div className="writer-dialog-content">
+        <div className={office ? "px-4 py-3" : "writer-dialog-content"}>
           <label className="block text-sm">
             {getText("sfx.new-style.prompt", "Enter new style name:")}
             <input
@@ -120,16 +133,24 @@ export function NewStyleDialog({
             )}
           </div>
         </div>
-        <div className="writer-dialog-actions">
-          <button type="button" disabled className="mr-auto disabled:opacity-50">
+        <div className={office ? "office-dialog-actions" : "writer-dialog-actions"}>
+          <button
+            type="button"
+            disabled
+            className={office ? "office-dialog-secondary mr-auto" : "mr-auto disabled:opacity-50"}
+          >
             {getText("writer.common.help", "Help")}
           </button>
-          <button type="button" onClick={onCancel}>
+          <button
+            type="button"
+            className={office ? "office-dialog-secondary" : undefined}
+            onClick={onCancel}
+          >
             {getText("writer.common.cancel", "Cancel")}
           </button>
           <button
             type="submit"
-            className="writer-dialog-primary"
+            className={office ? "office-dialog-primary" : "writer-dialog-primary"}
             disabled={name.replaceAll(" ", "").length === 0}
           >
             {getText("writer.common.ok", "OK")}

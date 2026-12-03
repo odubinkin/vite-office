@@ -1,0 +1,176 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-b1aaeed5-a8f2-42ee-89e7-44902ca6a414",
+    "capabilityId": "CAP-b1aaeed5-a8f2-42ee-89e7-44902ca6a414",
+    "suite": "calc",
+    "subsystem": "cell-styles",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc creates, replaces and updates cell styles by example through the original Styles commands",
+    "assertions": [
+      "The native Sfx name dialog handles existing, reserved and accepted names.",
+      "Style definitions use direct cursor attributes and retain original inheritance and selection styling.",
+      "Replacing named styles reattaches existing cells and Undo and Redo reproduce the definition and assignment.",
+      "Protected sheets disable updating existing styles and ODS retains derived styles."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "The original Sfx modal is hosted through a shared browser dialog component."
+    },
+    "gaps": [
+      "Page and graphic style families and the full Edit Style dialog lie outside the cell-style by-example path."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwsha.cxx",
+          "marker": "SfxNewStyleDlg aDlg"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwsha.cxx",
+          "marker": "case SID_STYLE_NEW_BY_EXAMPLE:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwsha.cxx",
+          "marker": "case SID_STYLE_UPDATE_BY_EXAMPLE:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sfx2/source/dialog/newstyle.cxx",
+          "marker": "SfxNewStyleDlg::SfxNewStyleDlg"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sfx2/sdi/sfx.sdi",
+          "marker": "SfxVoidItem StyleNewByExample SID_STYLE_NEW_BY_EXAMPLE"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/attarray.cxx",
+          "marker": "ScAttrArray::FindStyleSheet"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/patattr.cxx",
+          "marker": "CellAttributeHelper::UpdateAllStyleSheets"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undostyl.cxx",
+          "marker": "lcl_DocStyleChanged"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undostyl.cxx",
+          "marker": "ScUndoModifyStyle::DoChange"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwsha.cxx",
+          "marker": "SID_STYLE_FAMILYNAME"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwsha.cxx",
+          "marker": "case SID_STYLE_NEW_BY_EXAMPLE:"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/calc_dialogs/openDialogs.py",
+          "marker": ".uno:StyleNewByExample"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/menubar/menubar.xml",
+          "marker": ".uno:StyleNewByExample"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/menubar/menubar.xml",
+          "marker": ".uno:StyleUpdateByExample"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcSheetDialogs.tsx",
+          "marker": "<NewStyleDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-style-example-workflow.ts",
+          "marker": "createCalcStyleExampleSlots"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-workflows.ts",
+          "marker": "createCalcStyleExampleSlots()"
+        },
+        {
+          "path": "apps/office/src/sfx2/browser/presentation/NewStyleDialog.tsx",
+          "marker": "surface === \"office\""
+        },
+        {
+          "path": "apps/office/src/sc/sdi/tabvwsh.ts",
+          "marker": "SID_STYLE_NEW_BY_EXAMPLE"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/column.attributes.ts",
+          "marker": "FindStyleSheet("
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/patattr.ts",
+          "marker": "UpdateAllStyleSheets("
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docsh4.ts",
+          "marker": "CellStyleChanged("
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undostyl.ts",
+          "marker": "class ScUndoModifyStyle"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/tabvwsha.ts",
+          "marker": "GetStyleRequestFamily("
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/tabvwsha.style-example.ts",
+          "marker": "ExecStyleByExample"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-style-example.test.tsx",
+          "marker": "creates a cell style from cursor attributes"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-style-example.test.tsx",
+          "marker": "protects shared styles"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-style-example.test.tsx",
+          "marker": "reattaches existing cells"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-style-example.test.tsx",
+          "marker": "without changing any style"
+        }
+      ],
+      "docs": [
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-991"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-992"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-state",
+    "atomicOperation": "calc-cell-style-by-example",
+    "scopeLimitations": [
+      "Calc cell styles, default browser view and represented ODS I/O."
+    ]
+  }
+}

@@ -9584,3 +9584,23 @@ imported comments still supply line breaks. Calc preserves this behavior.
 
 - [Original change comment serialization](../../vendor/libreoffice-reference/sc/source/filter/xml/XMLChangeTrackingExportHelper.cxx#L125)
 - [Original inline element handling](../../vendor/libreoffice-reference/sc/source/filter/xml/xmlconti.cxx#L39)
+
+## CALC-991: New Style validates the raw name before removing leading spaces
+
+The naming dialog checks for a reserved name or an existing user style
+using the raw input. After acceptance, GetName strips leading ASCII spaces.
+A name whose trimmed form already exists can therefore reach style
+replacement without the expected warning. Calc preserves this order.
+
+- [Original raw name validation](../../vendor/libreoffice-reference/sfx2/source/dialog/newstyle.cxx#L33)
+- [Original name returned after stripping leading spaces](../../vendor/libreoffice-reference/include/sfx2/newstyle.hxx#L67)
+
+## CALC-992: Updating a mixed cell-style selection creates an empty Undo entry
+
+When no uniform style is selected, the update command still finishes and
+queues style-modification history with empty before and after snapshots.
+Undo and Redo leave the workbook styles as they were. Calc preserves
+the original history entry.
+
+- [Original update branch and history flag](../../vendor/libreoffice-reference/sc/source/ui/view/tabvwsha.cxx#L1281)
+- [Style edit history registration](../../vendor/libreoffice-reference/sc/source/ui/view/tabvwsha.cxx#L1776)

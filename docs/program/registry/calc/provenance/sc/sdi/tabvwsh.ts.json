@@ -36,7 +36,8 @@
       "Toggles the checked native mode from the original Tools Detective menu.",
       "Exposes the pinned CTL-enabled direction state and executes the native active sheet toggle for marked tabs.",
       "Declares the native workbook protection slot identity.",
-      "Declares the tracked comment slot identity."
+      "Declares the tracked comment slot identity.",
+      "Declares the original New and Update slot identities."
     ],
     "omittedResponsibilities": [
       "Object modes,color,drawing-grid aggregation,configuration,window services,view-settings XML persistence and complete parity remain unported."
@@ -110,6 +111,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-change-comment.test.tsx",
           "marker": "preserves comments applied during travel"
+        },
+        {
+          "path": "apps/office/src/sc/sdi/tabvwsh.ts",
+          "marker": "SID_STYLE_NEW_BY_EXAMPLE"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-style-example.test.tsx",
+          "marker": "creates a cell style from cursor attributes"
         }
       ],
       "upstream": [
@@ -172,6 +181,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/sdi/scalc.sdi",
           "marker": "SfxVoidItem CommentChange FID_CHG_COMMENT"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sfx2/sdi/sfx.sdi",
+          "marker": "SfxVoidItem StyleNewByExample SID_STYLE_NEW_BY_EXAMPLE"
         }
       ]
     },

@@ -73,6 +73,9 @@ export const calcNoteEditCommands = [
 ] as const;
 
 export const SID_STYLE_APPLY = 5552;
+/** Original shared Sfx style-by-example slots. */
+export const SID_STYLE_NEW_BY_EXAMPLE = 5555;
+export const SID_STYLE_UPDATE_BY_EXAMPLE = 5556;
 /** Cell format and selection slots at SID_NEW_SLOTS + 105 and +106. */
 export const SID_SCATTR_CELLPROTECTION = 26676;
 export const SID_SELECT_UNPROTECTED_CELLS = 26677;

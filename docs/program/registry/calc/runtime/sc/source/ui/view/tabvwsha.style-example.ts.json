@@ -1,0 +1,35 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/view/tabvwsha.style-example.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "cell-styles",
+    "capabilityIds": [
+      "CAP-b1aaeed5-a8f2-42ee-89e7-44902ca6a414"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/view/tabvwsha.style-example.ts",
+        "apps/office/src/sc/browser/presentation/calc-style-example.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/view/tabvwsha.cxx"
+      ],
+      "justification": "Captures directly assigned cursor attributes, excludes structural attributes and groups cell style history before applying it.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ExecStyleByExample"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/ui/view/tabvwsha.cxx",
+      "upstreamSymbols": [
+        "case SID_STYLE_NEW_BY_EXAMPLE:"
+      ]
+    }
+  }
+}

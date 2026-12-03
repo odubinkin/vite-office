@@ -15,7 +15,8 @@
       "ScUndoModifyStyle::DoChange"
     ],
     "preservedResponsibilities": [
-      "Restores the original Page-family style snapshot and shared sheet style usage in both directions."
+      "Restores the original Page-family style snapshot and shared sheet style usage in both directions.",
+      "Replays original cell styles, names, parents and direct items in source history order."
     ],
     "omittedResponsibilities": [
       "Style families outside Page and printer-dependent recalc remain separate from this command."
@@ -29,6 +30,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-page-style.test.tsx",
           "marker": "keeps common geometry"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undostyl.ts",
+          "marker": "class ScUndoModifyStyle"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-style-example.test.tsx",
+          "marker": "creates a cell style from cursor attributes"
         }
       ],
       "upstream": [

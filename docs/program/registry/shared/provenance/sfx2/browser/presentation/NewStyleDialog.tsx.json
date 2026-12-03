@@ -8,6 +8,14 @@
         {
           "path": "apps/office/src/sfx2/browser/presentation/NewStyleDialog.tsx",
           "marker": "NewStyleDialog"
+        },
+        {
+          "path": "apps/office/src/sfx2/browser/presentation/NewStyleDialog.tsx",
+          "marker": "surface === \"office\""
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-style-example.test.tsx",
+          "marker": "creates a cell style from cursor attributes"
         }
       ],
       "upstream": [
@@ -25,12 +33,12 @@
       "SfxNewStyleDlg"
     ],
     "responsibilities": [
-      "Native new-style list, protected builtin names, overwrite confirmation and GetName order through injected presentation chrome/localization."
+      "Native new-style list, protected builtin names, overwrite confirmation and GetName order through injected presentation chrome/localization.",
+      "Reuses the existing native naming, reserved name and overwrite workflow when hosted by Calc."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
       "rationale": "React form replaces weld widgets; actual Writer document shell retains the native asynchronous request and style ownership."
     }
-  },
-  "legacyOrder": 321
+  }
 }
