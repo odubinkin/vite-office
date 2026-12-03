@@ -1,10 +1,12 @@
 .agentplane/
 .git/
+.graphify/
 .playwright-mcp/
 AGENTS.md
 apps/*/coverage/
 apps/*/dist/
 docs/program/
+graphify-out/
 node_modules/
 output/playwright/
 package-lock.json

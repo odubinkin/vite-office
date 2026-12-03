@@ -55,23 +55,18 @@ test("Writer menu keyboard navigation and accessible application chrome" /**
   await editPopup.press("ArrowDown");
   await expect(page.getByRole("menuitem", { name: "Cut" })).toBeFocused();
   await page.getByRole("menuitem", { name: "Cut" }).press("End");
-  const hyperlinkMenuItem = editPopup.getByRole("menuitem", { exact: true, name: "Hyperlink…" });
-  await expect(hyperlinkMenuItem).toBeDisabled();
-  await expect(hyperlinkMenuItem).toHaveAttribute("data-popup-highlighted", "true");
-  await expect(editPopup).toBeFocused();
-  await editPopup.press("ArrowUp");
-  const commentMenu = editPopup.getByRole("menuitem", { exact: true, name: "Comment" });
-  await expect(commentMenu).toHaveAttribute("data-popup-highlighted", "true");
-  await editPopup.press("ArrowUp");
-  const findAndReplace = editPopup.getByRole("menuitem", {
-    exact: true,
-    name: "Find and Replace…",
-  });
-  await expect(findAndReplace).toBeFocused();
-  await findAndReplace.press("ArrowUp");
-  const find = editPopup.getByRole("menuitem", { exact: true, name: "Find" });
-  await expect(find).toBeFocused();
-  await find.press("ArrowUp");
+  for (const name of ["Fields…", "Hyperlink…"]) {
+    const item = editPopup.getByRole("menuitem", { exact: true, name });
+    await expect(item).toBeDisabled();
+    await expect(item).toHaveAttribute("data-popup-highlighted", "true");
+    await expect(editPopup).toBeFocused();
+    await editPopup.press("ArrowUp");
+  }
+  for (const name of ["Comment", "Track Changes", "Go to Page…", "Find and Replace…", "Find"]) {
+    const item = editPopup.getByRole("menuitem", { exact: true, name });
+    await expect(item).toBeFocused();
+    await item.press("ArrowUp");
+  }
   await expect(page.getByRole("menuitem", { name: "Select All" })).toBeFocused();
   await page.getByRole("menuitem", { name: "Select All" }).press("Escape");
   await expect(page.getByRole("textbox", { name: "Writer document text" })).toBeFocused();

@@ -27,6 +27,8 @@ export interface WriterWorkspaceChromeProps {
   readonly tableToolbar?: ReactNode;
   /** Contextual Find toolbar placed above the status bar. */
   readonly findToolbar?: ReactNode;
+  /** Whether a sibling file dialog has exclusive input. */
+  readonly fileDialogOpen?: boolean;
   /** Native numbering object toolbar, subordinate to the table bar in the same slot. */
   readonly numberingToolbar?: ReactNode;
   /** Whether the Writer properties sidebar is rendered beside the document canvas. */
@@ -65,6 +67,7 @@ export interface WriterWorkspaceChromeProps {
  * @param props.onDocumentTitleChange - Applies a committed document title.
  * @param props.tableToolbar - Contextual table controls.
  * @param props.findToolbar - Search controls above the status bar.
+ * @param props.fileDialogOpen - Suspends workspace focus while the file dialog is open.
  * @param props.numberingToolbar - Contextual numbering controls.
  * @param props.formattingToolbar - Implemented formatting controls positioned below the standard toolbar.
  * @param props.isPropertiesSidebarVisible - Whether the contextual sidebar remains visible beside the canvas.
@@ -89,6 +92,7 @@ export function WriterWorkspaceChrome({
   formattingToolbar,
   tableToolbar,
   findToolbar,
+  fileDialogOpen,
   numberingToolbar,
   isPropertiesSidebarVisible,
   isVerticalRulerVisible = false,
@@ -112,6 +116,7 @@ export function WriterWorkspaceChrome({
   return (
     <section
       aria-label="Writer workspace"
+      inert={fileDialogOpen}
       className="flex h-dvh w-full min-h-0 min-w-0 flex-col overflow-hidden bg-slate-100"
     >
       <OfficeWorkspaceHeader

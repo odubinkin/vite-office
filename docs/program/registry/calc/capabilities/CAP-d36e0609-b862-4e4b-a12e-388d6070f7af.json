@@ -114,7 +114,7 @@
           "marker": "useCalcSecondaryDialogs"
         },
         {
-          "path": "apps/office/src/sc/browser/workflows/calc-sheet-workflows.ts",
+          "path": "apps/office/src/sc/browser/workflows/calc-text-workflows.ts",
           "marker": "createCalcHyperlinkSlots"
         },
         {
@@ -148,7 +148,12 @@
           "marker": "creates a Mail destination"
         }
       ],
-      "docs": []
+      "docs": [
+        {
+          "path": "docs/program/calc-ui-readiness.md",
+          "marker": "## Hyperlinks in cells"
+        }
+      ]
     },
     "implemented": true,
     "contractParity": false,

@@ -30,6 +30,23 @@ the browser. Automatic positions use the original no-device fallback.
 The formula input line continues to provide plain text entry and shares the
 text and selection with the cell editor.
 
+## Hyperlinks in cells
+
+The worksheet and active cell editor insert hyperlinks as EditEngine URL
+fields. A field occupies one position in the editable text and displays its
+representation. The edit popup can open or copy the URL under the caret and
+remove the field while keeping the visible text. Worksheet activation follows
+the field under the pointer or opens the URL fields in the cursor cell when
+invoked by command.
+
+## Special characters and formatting marks
+
+The worksheet and cell edit popup use the shared special-character picker with
+the active font. The toolbar can insert a recent or favorite character
+directly. The eight formatting-mark commands are available during cell editing
+and replace the current selection. Symbol insertion uses the character's
+native script classification to preserve the style of the selected text.
+
 ## Active-axis highlighting and hidden-axis markers
 
 The View menu exposes the native Column/Row Highlighting and Show Hidden

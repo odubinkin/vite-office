@@ -127,7 +127,12 @@
           "marker": "edits the shared favorite list"
         }
       ],
-      "docs": []
+      "docs": [
+        {
+          "path": "docs/program/calc-ui-readiness.md",
+          "marker": "## Special characters and formatting marks"
+        }
+      ]
     },
     "implemented": true,
     "contractParity": false,

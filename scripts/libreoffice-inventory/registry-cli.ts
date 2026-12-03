@@ -85,6 +85,7 @@ export async function runRegistryCli(
 
 /* v8 ignore start -- production shell wiring is exercised by task CLI checks; all behavior is tested through injectable boundaries. */
 if (isDirectModule(import.meta.url, process.argv[1])) {
+  await import("../../apps/office/e2e/node-vite-assets");
   const { randomUUID } = await import("node:crypto");
   await runRegistryCli(
     process.argv.slice(2),

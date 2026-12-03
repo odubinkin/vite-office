@@ -63,7 +63,12 @@
           "marker": "testTdf148148CaseWhitespaceOnlyTransliteration"
         }
       ],
-      "docs": []
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/officecfg/registry/data/org/openoffice/Office/UI/GenericCommands.xcu",
+          "marker": "Cycle Case (Title Case, Sentence case, UPPERCASE, lowercase)"
+        }
+      ]
     },
     "local": {
       "implementation": [

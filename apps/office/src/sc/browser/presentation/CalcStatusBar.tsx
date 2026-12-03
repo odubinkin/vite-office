@@ -34,6 +34,7 @@ function VisibleStatusBar({ source, inactive, focusDocument }: Props) {
   const selection = useBrowserCommandState(source, ".uno:StatusSelectionMode");
   const automatic = useBrowserCommandState(source, ".uno:AutomaticCalculation");
   const summary = useBrowserCommandState(source, ".uno:StateTableCell");
+  const summaryText = typeof summary.value === "string" ? summary.value : "";
   const preference = useBrowserCommandState(source, ".uno:StatusBarFunc");
   const mask = typeof preference.value === "number" ? preference.value : 0;
   const [showFunctions, setShowFunctions] = useState(false);
@@ -52,6 +53,7 @@ function VisibleStatusBar({ source, inactive, focusDocument }: Props) {
     >
       <span
         className="px-1"
+        role="img"
         aria-label={modified.checked ? "Document modified" : "Document saved"}
         title={modified.checked ? "Document modified" : "Document saved"}
         data-modified={Boolean(modified.checked)}
@@ -137,7 +139,7 @@ function VisibleStatusBar({ source, inactive, focusDocument }: Props) {
           type="button"
           className={`${buttonStyle} min-w-32`}
           ref={summaryButton}
-          aria-label="Selection summary"
+          aria-label={summaryText ? `${summaryText} (Selection summary)` : "Selection summary"}
           aria-expanded={showFunctions}
           onClick={
             /** Shows the status function choices. @returns Nothing. */ () =>
@@ -151,7 +153,7 @@ function VisibleStatusBar({ source, inactive, focusDocument }: Props) {
             }
           }
         >
-          {typeof summary.value === "string" ? summary.value : ""}
+          {summaryText}
         </button>
         {showFunctions && (
           <fieldset

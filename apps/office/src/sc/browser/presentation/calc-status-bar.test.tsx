@@ -38,7 +38,7 @@ it("projects live Calc status and dispatches native status actions and visibilit
   render(<CalcWorkbench {...session} />);
   const status = within(screen.getByRole("status", { name: "Calc status bar" }));
   expect(status.getByRole("button", { name: "Sheet 1 of 1" })).toBeVisible();
-  expect(status.getByRole("button", { name: "Selection summary" })).toHaveTextContent(
+  expect(status.getByRole("button", { name: /Selection summary/u })).toHaveTextContent(
     "Average: 6; Sum: 6",
   );
   act(
@@ -49,16 +49,16 @@ it("projects live Calc status and dispatches native status actions and visibilit
     },
   );
   expect(status.getByText("Selected: 2 rows, 1 column")).toBeVisible();
-  expect(status.getByRole("button", { name: "Selection summary" })).toHaveTextContent(
+  expect(status.getByRole("button", { name: /Selection summary/u })).toHaveTextContent(
     "Average: 4; Sum: 8",
   );
   expect(status.getByLabelText("Document modified")).toBeVisible();
   fireEvent.click(status.getByRole("button", { name: "Enable automatic calculation" }));
   expect(document.GetAutoCalc()).toBe(true);
   expect(status.queryByRole("button", { name: "Enable automatic calculation" })).toBeNull();
-  fireEvent.contextMenu(status.getByRole("button", { name: "Selection summary" }));
+  fireEvent.contextMenu(status.getByRole("button", { name: /Selection summary/u }));
   fireEvent.click(status.getByRole("checkbox", { name: "CountA" }));
-  expect(status.getByRole("button", { name: "Selection summary" })).toHaveTextContent("CountA: 2");
+  expect(status.getByRole("button", { name: /Selection summary/u })).toHaveTextContent("CountA: 2");
   const next = createCalcSession();
   try {
     expect(next.frame.GetDispatcher().QueryState(".uno:StatusBarFunc").value).toBe(522);

@@ -50,7 +50,12 @@
           "marker": "testUnicodeNotationToggle"
         }
       ],
-      "docs": []
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/officecfg/registry/data/org/openoffice/Office/UI/GenericCommands.xcu",
+          "marker": "Toggle Unicode Notation"
+        }
+      ]
     },
     "local": {
       "implementation": [

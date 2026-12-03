@@ -139,7 +139,16 @@
           "marker": "adopts the native document title metadata"
         }
       ],
-      "docs": []
+      "docs": [
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-787"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-959"
+        }
+      ]
     },
     "implemented": true,
     "contractParity": false,
