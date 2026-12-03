@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612030809-9KY3PD",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-03T08:51:20.548Z",
+  "verdict": "pass",
+  "summary": "Default Calc column AutoInput and original Data Select are wired and verified through the live browser document.",
+  "evaluated_sha": "31fe9e3788d55c399c3f12797ed8e8e9bbaafda6",
+  "blueprint_digest": "7a7d68198bc83871ccab43168bd017768018e6c79f940893acd9a259bc74aeb4",
+  "findings": [
+    "Focused fixtures cover original typed prefixes, line ends, application persistence, list ordering and AutoFilter pane selection. Chromium confirms the selected suffix and keyboard traversal."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612030809-9KY3PD/README.md",
+    "output/calc-next/9KY3PD-verified-tests.log",
+    "output/calc-next/9KY3PD-editor-popup-final.log",
+    "output/calc-next/9KY3PD-chromium.log",
+    "output/calc-next/9KY3PD-provenance.log"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
