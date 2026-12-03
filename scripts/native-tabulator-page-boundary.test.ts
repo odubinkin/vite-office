@@ -31,8 +31,8 @@ it.each([
     expect(isOriginalCharacterValueImport(source, "vcl/browser/native-provider.ts")).toBe(false);
   },
 );
-it("keeps native VCL admission and exact-only tab-page exceptions", /** Checks the current library edge and narrow tab-page exceptions. @returns Nothing. */ () => {
-  expect(isForbiddenModuleEdge("cui", "vcl")).toBe(false);
-  for (const target of ["svtools", "sfx2", "unotools"])
+it("keeps native CUI library edges and exact-only tab-page exceptions", /** Checks linked VCL and Sfx libraries and the narrow tab-page exceptions. @returns Nothing. */ () => {
+  for (const target of ["vcl", "sfx2"]) expect(isForbiddenModuleEdge("cui", target)).toBe(false);
+  for (const target of ["svtools", "unotools"])
     expect(isForbiddenModuleEdge("cui", target)).toBe(true);
 });
