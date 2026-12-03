@@ -105,6 +105,7 @@ export interface SwTextFrameMeasurement {
 export interface SwTextFrameInput {
   readonly merged?: MergedPara;
   readonly hidden?: boolean;
+  readonly sectionHidden?: boolean;
   readonly node: SwTextNode;
   readonly id: string;
   readonly lines: readonly SwTextLine[];
@@ -133,7 +134,7 @@ export function FindHiddenBodyFallback(document: SwDoc): SwTextNode | undefined 
   let first: SwTextNode | undefined;
   for (let index = nodes.GetEndOfExtras().GetIndex() + 1; index < end; index++) {
     const text = entries[index]?.GetTextNode();
-    if (!text) continue;
+    if (!text || text.IsInHiddenSection()) continue;
     if (!text.IsHiddenByParaField()) return undefined;
     first ??= text;
   }
@@ -161,6 +162,7 @@ export function createSwTextFrameInputs(
       const measurement = measurements[index] as SwTextFrameMeasurement;
       const merged = merges.get(node);
       const properties = merged?.paragraphProperties ?? node;
+      const sectionHidden = node.IsInHiddenSection();
       const spacing = properties.GetAttr(RES_UL_SPACE) as SvxULSpaceItem;
       const paragraphBreak = (properties.GetAttr(RES_BREAK) as SfxInt16Item).GetValue();
       const pageDesc = properties.GetAttr(RES_PAGEDESC) as SwFormatPageDesc;
@@ -172,7 +174,9 @@ export function createSwTextFrameInputs(
         node,
         ...(merged ? { merged } : {}),
         id: measurement.id,
-        ...(hideParagraphs && properties !== fallback && properties.IsHiddenByParaField()
+        ...(sectionHidden ? { sectionHidden: true } : {}),
+        ...(sectionHidden ||
+        (hideParagraphs && properties !== fallback && properties.IsHiddenByParaField())
           ? { hidden: true }
           : {}),
         lines: measurement.lines,

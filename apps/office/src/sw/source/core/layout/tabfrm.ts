@@ -322,7 +322,7 @@ export class SwTabFrame extends SwLayoutFrame {
       let previous: SwRowFrame | undefined;
       const hidden = table.GetFrameFormat().GetDoc().GetIDocumentRedlineAccess().IsHideRedlines();
       const redlinePos = { value: 0 };
-      if (IsTableHiddenByRedlines(table)) return;
+      if (IsTableHiddenByRedlines(table) || table.GetTableNode().IsInHiddenSection()) return;
       for (const line of table.GetTabLines()) {
         if (hidden && line.IsDeleted(redlinePos)) continue;
         const row = new SwRowFrame(line, this);
@@ -630,7 +630,7 @@ export function createSwTableFrameInputs(
   const tables: SwTableFrameInput[] = [];
   /** Pairs one original table with its device-measured rows. @param table - Actual table. @param afterParagraphIndex - Position in body flow. @param fly - Optional outer fly. @returns Nothing. */
   function addTable(table: SwTable, afterParagraphIndex: number, fly?: SwFlyFrameFormat): void {
-    if (IsTableHiddenByRedlines(table)) return;
+    if (IsTableHiddenByRedlines(table) || table.GetTableNode().IsInHiddenSection()) return;
     const measured = byName.get(table.GetName());
     const nativeFrame = takeFrame(table);
     const visibleRows = new Set<number>();
@@ -656,9 +656,13 @@ export function createSwTableFrameInputs(
     });
   }
   let paragraphIndex = -1;
+  let visibleParagraphIndex = -1;
   for (const node of document.nodes.getBodyContent()) {
-    if (node instanceof SwTableNode) addTable(node.GetTable(), paragraphIndex);
-    else paragraphIndex += 1;
+    if (node instanceof SwTableNode) addTable(node.GetTable(), visibleParagraphIndex);
+    else {
+      ++paragraphIndex;
+      if (!node.IsInHiddenSection()) visibleParagraphIndex = paragraphIndex;
+    }
   }
   for (const { format, table, anchorIndex } of CollectSplitFlyTables(document))
     addTable(table.GetTable(), anchorIndex - 1, format);

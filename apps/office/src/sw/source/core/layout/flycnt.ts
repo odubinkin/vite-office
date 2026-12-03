@@ -18,8 +18,12 @@ export type BoundTextFrame = Readonly<{
 /** Native export frame sets indexed by their actual text owner. */
 export type BoundTextFrames = ReadonlyMap<SwTextNode, readonly BoundTextFrame[]>;
 
-/** Collects native text frame formats by their actual anchored Writer paragraph. @param document - Native Writer model. @param includeInline - Includes formats occupying a native text marker. @returns Bound frame sets. */
-export function CollectTextFlyFrames(document: SwDoc, includeInline = false): BoundTextFrames {
+/** Collects native text frame formats by their actual anchored Writer paragraph. @param document - Native Writer model. @param includeInline - Includes formats occupying a native text marker. @param skipHidden - Filters section visibility for layout. @returns Bound frame sets. */
+export function CollectTextFlyFrames(
+  document: SwDoc,
+  includeInline = false,
+  skipHidden = false,
+): BoundTextFrames {
   const anchored = new Map<SwTextNode, BoundTextFrame[]>();
   for (const format of document.GetSpzFrameFormats()) {
     if (!(format instanceof SwFlyFrameFormat)) continue;
@@ -28,6 +32,7 @@ export function CollectTextFlyFrames(document: SwDoc, includeInline = false): Bo
     const start = format.GetContent().GetContentIdx()?.GetNode();
     if (
       !owner ||
+      (skipHidden && owner.IsInHiddenSection()) ||
       !start?.IsStartNode() ||
       document.nodes.at(start.GetIndex() + 1).GetGrfNode() !== null ||
       (anchor.GetAnchorId() !== RndStdIds.FLY_AT_PARA &&
@@ -36,15 +41,16 @@ export function CollectTextFlyFrames(document: SwDoc, includeInline = false): Bo
     )
       continue;
     const frames = anchored.get(owner) ?? [];
-    frames.push({ format, content: document.nodes.GetSectionContent(start) });
+    frames.push({ format, content: document.nodes.GetSectionContent(start, skipHidden) });
     anchored.set(owner, frames);
   }
   return anchored;
 }
 
-/** Collects native text flies by physical page, independently of document text. @param document - Native Writer model. @returns Bound fragments by one-based physical page. */
+/** Collects native text flies by physical page, independently of document text. @param document - Native Writer model. @param skipHidden - Filters section visibility for layout. @returns Bound fragments by one-based physical page. */
 export function CollectPageTextFlyFrames(
   document: SwDoc,
+  skipHidden = false,
 ): ReadonlyMap<number, readonly BoundTextFrame[]> {
   const framesByPage = new Map<number, BoundTextFrame[]>();
   for (const format of document.GetSpzFrameFormats()) {
@@ -55,7 +61,7 @@ export function CollectPageTextFlyFrames(
     const start = format.GetContent().GetContentIdx()?.GetNode();
     if (!start?.IsStartNode() || document.nodes.at(start.GetIndex() + 1).GetGrfNode()) continue;
     const frames = framesByPage.get(page) ?? [];
-    frames.push({ format, content: document.nodes.GetSectionContent(start) });
+    frames.push({ format, content: document.nodes.GetSectionContent(start, skipHidden) });
     framesByPage.set(page, frames);
   }
   return framesByPage;
@@ -80,7 +86,7 @@ function AppendObjs<T extends { readonly format: SwFlyFrameFormat }>(
 
 /** Collects floating text frames admitted by the current document layout. @param document - Native Writer model. @returns Text flies by visible text owner. */
 export function CollectTextLayoutFlyFrames(document: SwDoc): BoundTextFrames {
-  const frames = CollectTextFlyFrames(document);
+  const frames = CollectTextFlyFrames(document, false, true);
   return document.GetIDocumentRedlineAccess().IsHideRedlines() ? AppendObjs(frames) : frames;
 }
 
@@ -141,9 +147,10 @@ export function CollectGraphicLayoutFlyFrames(
 /** Native formats positioned against the parent fly's actual section rather than a text portion. */
 export type BoundFlyAtFly = BoundTextFrame | BoundGraphicFrame;
 
-/** Finds original frame-bound dependants indexed by the parent fly section node. @param document - Native document. @returns Children in native format order. */
+/** Finds original frame-bound dependants indexed by the parent fly section node. @param document - Native document. @param skipHidden - Filters section visibility for layout. @returns Children in native format order. */
 export function CollectFlyAtFlyFrames(
   document: SwDoc,
+  skipHidden = false,
 ): ReadonlyMap<SwStartNode, readonly BoundFlyAtFly[]> {
   const children = new Map<SwStartNode, BoundFlyAtFly[]>();
   const nodes = document.GetNodes();
@@ -158,7 +165,9 @@ export function CollectFlyAtFlyFrames(
     const graphic = nodes.at(start.GetIndex() + 1).GetGrfNode();
     const siblings = children.get(parent) ?? [];
     siblings.push(
-      graphic ? { format, graphic } : { format, content: nodes.GetSectionContent(start) },
+      graphic
+        ? { format, graphic }
+        : { format, content: nodes.GetSectionContent(start, skipHidden) },
     );
     children.set(parent, siblings);
   }

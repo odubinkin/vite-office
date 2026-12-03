@@ -94,11 +94,7 @@ export function CountWords(node: SwTextNode, stat: SwDocStat, start = 0, end = n
   )
     return;
   ++stat.nAllPara;
-  for (let section = node.FindSectionNode(); section;) {
-    const data = section.GetSection().GetSectionData();
-    if (data.hidden && data.condHidden) return;
-    section = section.StartOfSectionNode().FindSectionNode();
-  }
+  if (node.IsInHiddenSection()) return;
   const numbering = start === 0 ? node.GetNumString() : "";
   const bullet = start === 0 && !numbering.length && node.HasBullet();
   if (start === end && !numbering.length && !bullet) return;

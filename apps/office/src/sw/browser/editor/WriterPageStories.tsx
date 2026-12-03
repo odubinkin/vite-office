@@ -86,7 +86,7 @@ export function WriterPageStories({
             pointerEvents: "none",
           }}
         >
-          {document.nodes.GetSectionContent(story.start).map(
+          {document.nodes.GetSectionContent(story.start, true).map(
             /** Uses existing browser paint for actual story paragraphs and tables. @param block - Connected story node. @param index - Section offset. @returns Story content. */
             (block, index) => {
               if (block instanceof SwTableNode)

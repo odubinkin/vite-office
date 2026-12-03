@@ -123,7 +123,7 @@ export function GetLayoutFlyAnchor(
   anchor: SwFormatAnchor,
 ): { readonly node: SwTextNode; readonly offset: number } | undefined {
   const node = anchor.GetAnchorNode()?.GetTextNode();
-  if (!node) return undefined;
+  if (!node || node.IsInHiddenSection()) return undefined;
   const merge = GetRedlineMerge(node);
   const offset = anchor.GetAnchorContentOffset();
   if (!merge) return { node, offset };

@@ -214,9 +214,9 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
   const measurements = createWriterLineMeasurements(props.paragraphs, measuredLines);
   const document = props.editWindow.GetDoc();
   const anchored = CollectTextLayoutFlyFrames(document);
-  const pageAnchored = CollectPageTextFlyFrames(document);
+  const pageAnchored = CollectPageTextFlyFrames(document, true);
   const graphics = CollectGraphicLayoutFlyFrames(document);
-  const flyChildren = CollectFlyAtFlyFrames(document);
+  const flyChildren = CollectFlyAtFlyFrames(document, true);
   const modelRevision = document.GetDocumentStateManager().GetModelRevision();
   const tableWidths = new Map(
     CollectSplitFlyTables(document, anchored).map(

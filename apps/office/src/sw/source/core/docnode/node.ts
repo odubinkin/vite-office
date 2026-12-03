@@ -168,6 +168,16 @@ export abstract class SwNode extends SwContentIndexRegistry {
     }
     return null;
   }
+  /** Computes the effective hidden flag from the enclosing native section chain. @returns Whether the node is inside a hidden section. */
+  public IsInHiddenSection(): boolean {
+    for (let section = this.FindSectionNode(); section;) {
+      const data = section.GetSection().GetSectionData();
+      if (data.hidden && data.condHidden) return true;
+      section = section.StartOfSectionNode().FindSectionNode();
+    }
+    return false;
+  }
+
   /** Original fly start-node query. @returns Actual fly section or null. */
   public FindFlyStartNode(): SwStartNode | null {
     return this.FindStartNodeByType(SwStartNodeType.SwFlyStartNode);

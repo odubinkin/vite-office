@@ -144,6 +144,7 @@ export function textFrameInputEqual(
     left.id === right.id &&
     left.style === right.style &&
     left.hidden === right.hidden &&
+    left.sectionHidden === right.sectionHidden &&
     mergedParaEqual(left.merged, right.merged) &&
     left.upperSpacing === right.upperSpacing &&
     left.lowerSpacing === right.lowerSpacing &&

@@ -183,7 +183,7 @@ function createSearchNodeFilter(
     const visited = new Set<SwStartNode>();
     let visible = false;
     for (let owner: SwNode | undefined = node; owner;) {
-      if (IsTableTextHiddenByRedlines(owner)) break;
+      if (owner.IsInHiddenSection() || IsTableTextHiddenByRedlines(owner)) break;
       if (owner.GetIndex() > bodyStart.GetIndex()) {
         visible = true;
         break;

@@ -357,3 +357,84 @@ it("keeps formatting available while a protected section blocks retrieval of the
     session.Close();
   }
 });
+
+it("excludes hidden ODF sections from page layout and search while preserving their content", /** Exercises nested visibility, stored conditions, page breaks, tables and Replace All. @returns Nothing. */ () => {
+  const metadata = { title: "Search in visible sections" };
+  const { document } = importWriterXml(
+    undefined,
+    `<office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
+      xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0"
+      xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0"
+      xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0"
+      xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0"
+      xmlns:ooow="http://openoffice.org/2004/writer">
+      <office:automatic-styles>
+        <style:style style:name="PageBreak" style:family="paragraph">
+          <style:paragraph-properties fo:break-before="page"/>
+        </style:style>
+      </office:automatic-styles>
+      <office:body><office:text><text:p>needle before</text:p>
+      <text:section text:name="Hidden" text:display="none">
+        <text:p text:style-name="PageBreak">needle hidden</text:p>
+        <text:section text:name="Nested"><text:p>needle nested</text:p></text:section>
+        <table:table table:name="HiddenTable"><table:table-row>
+          <table:table-cell><text:p>needle hidden cell</text:p></table:table-cell>
+        </table:table-row></table:table>
+      </text:section>
+      <table:table table:name="ShownTable"><table:table-row>
+        <table:table-cell><text:p>needle shown cell</text:p></table:table-cell>
+      </table:table-row></table:table>
+      <text:section text:name="Conditional" text:display="condition" text:condition="ooow:false">
+        <text:p>needle conditional</text:p>
+      </text:section>
+      <text:p>needle after</text:p></office:text></office:body></office:document-content>`,
+    metadata,
+  );
+  const session = createWriterDocumentSession();
+  session.docShell.ReplaceDocument(document, session.docShell.GetDocumentState(), {
+    kind: "untitled",
+    name: metadata.title,
+  });
+  const workbench = render(<WriterWorkbench isActive view={session.view} />);
+  try {
+    const page = within(screen.getByRole("document", { name: "Page 1" }));
+    expect(screen.queryByRole("document", { name: "Page 2" })).toBeNull();
+    expect(page.queryByText("needle hidden")).toBeNull();
+    expect(page.queryByText("needle nested")).toBeNull();
+    expect(page.queryByText("needle hidden cell")).toBeNull();
+    expect(page.getByText("needle conditional")).toBeVisible();
+    expect(
+      page.getByText("needle before").compareDocumentPosition(page.getByText("needle shown cell")) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+
+    fireEvent.keyDown(window, { key: "h", ctrlKey: true });
+    const dialog = within(screen.getByRole("dialog", { name: "Find and Replace" }));
+    fireEvent.change(dialog.getByLabelText("Find"), { target: { value: "needle" } });
+    fireEvent.click(dialog.getByRole("button", { name: "Find All" }));
+    expect(dialog.getByRole("status")).toHaveTextContent("4 results");
+
+    fireEvent.change(dialog.getByLabelText("Replace with"), { target: { value: "found" } });
+    fireEvent.click(dialog.getByRole("button", { name: "Replace All" }));
+    expect(dialog.getByRole("status")).toHaveTextContent("Search key replaced 4 times.");
+    expect(
+      document.paragraphs.map(
+        /** Reads the source nodes, including hidden text. @param node - Model paragraph. @returns Current text. */
+        (node) => node.GetText(),
+      ),
+    ).toEqual([
+      "found before",
+      "needle hidden",
+      "needle nested",
+      "found conditional",
+      "found after",
+    ]);
+    expect(
+      document.GetTables()[0]?.GetTabLines()[0]?.GetTabBoxes()[0]?.GetParagraphs()[0]?.GetText(),
+    ).toBe("needle hidden cell");
+    expect(page.getByText("found shown cell")).toBeVisible();
+  } finally {
+    workbench.unmount();
+    session.Close();
+  }
+});

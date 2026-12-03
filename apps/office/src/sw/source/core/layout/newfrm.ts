@@ -800,6 +800,7 @@ export function createSwPageFrames(
     placeTables(-1);
     let previousVisible: SwTextFrameInput | undefined;
     for (const [paragraphIndex, paragraph] of paragraphs.entries()) {
+      if (paragraph.sectionHidden) continue;
       if (isMergedContinuation(paragraph)) {
         placeTables(paragraphIndex - 1, true);
         placeTables(paragraphIndex);
