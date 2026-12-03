@@ -4,7 +4,7 @@ title: "Integrate December 3 Writer and Calc branch updates"
 status: "DOING"
 priority: "high"
 owner: "CODER"
-revision: 13
+revision: 14
 origin:
   system: "manual"
 depends_on: []
@@ -39,7 +39,7 @@ events:
     to: "DOING"
     note: "Start: continue direct-mode task in current checkout."
 doc_version: 3
-doc_updated_at: "2026-12-03T16:10:43.476Z"
+doc_updated_at: "2026-12-03T16:34:23.355Z"
 doc_updated_by: "CODER"
 description: "Execute the user's ten-step synchronization across the main, writer and calc checkouts, including authorized fetches and pushes, merge conflict resolution, focused checks, the full verifier and necessary repairs, and notes on any suspected LibreOffice upstream defects."
 sections:
@@ -75,6 +75,10 @@ sections:
     - Observation: The fresh Chromium replay passed 59 of the 60 initially failing scenarios. Its remaining case matched the worksheet title and the Open record at once. A separate Chromium run of the corrected protection scenario passed.
       Impact: All 693 browser scenarios have passing evidence across the full run and targeted rechecks.
       Resolution: Retain the reports under the task-local ignored log directory. Inventory coverage passed 131 tests at all four 100 percent thresholds. Tooling passed 197 tests, and type, resource, module, source, provenance and build checks passed.
+
+    - Observation: Concurrent Chromium, Vitest and Istanbul runs caused sustained swap traffic. The instrumented run left approximately eight GiB of temporary coverage reports before its cancellation. Several native fixtures timed out while ordinary test assertions kept progressing.
+      Impact: A timeout during the initial parallel run calls for a narrower replay before it can be treated as a functional failure. The interrupted instrumentation cannot establish an aggregate coverage percentage.
+      Resolution: Keep four ordinary workers, replay failed assertions separately, and use Vitest's installed sequencer plus the discovery inventory to resume the uncompleted partitions. The OOXML storage stress replay passed in 292 seconds, and the full Writer table-flow and Calc cursor and clipboard replays passed 37 assertions. Writer tab stops, section geometry and the shared package cache also passed their retries. Leave the global threshold unchanged.
 id_source: "generated"
 ---
 ## Summary
@@ -127,3 +131,7 @@ Pending integration.
 - Observation: The fresh Chromium replay passed 59 of the 60 initially failing scenarios. Its remaining case matched the worksheet title and the Open record at once. A separate Chromium run of the corrected protection scenario passed.
   Impact: All 693 browser scenarios have passing evidence across the full run and targeted rechecks.
   Resolution: Retain the reports under the task-local ignored log directory. Inventory coverage passed 131 tests at all four 100 percent thresholds. Tooling passed 197 tests, and type, resource, module, source, provenance and build checks passed.
+
+- Observation: Concurrent Chromium, Vitest and Istanbul runs caused sustained swap traffic. The instrumented run left approximately eight GiB of temporary coverage reports before its cancellation. Several native fixtures timed out while ordinary test assertions kept progressing.
+  Impact: A timeout during the initial parallel run calls for a narrower replay before it can be treated as a functional failure. The interrupted instrumentation cannot establish an aggregate coverage percentage.
+  Resolution: Keep four ordinary workers, replay failed assertions separately, and use Vitest's installed sequencer plus the discovery inventory to resume the uncompleted partitions. The OOXML storage stress replay passed in 292 seconds, and the full Writer table-flow and Calc cursor and clipboard replays passed 37 assertions. Writer tab stops, section geometry and the shared package cache also passed their retries. Leave the global threshold unchanged.
