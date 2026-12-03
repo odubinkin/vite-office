@@ -1,10 +1,11 @@
 ---
 id: "202612030739-RGGE33"
 title: "Connect Calc tracked change comments"
-status: "DOING"
+result_summary: "Connected tracked change comments to Calc Edit and restored native ODS comment space import."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -44,11 +45,16 @@ quality_review:
     - "output/calc-next/RGGE33-provenance.log"
   findings:
     - "Focused source and mounted tests show original lookup, comment commit, native cancel behavior and ODS space handling."
-commit: null
+commit:
+  hash: "5064f5d2152089733cb778c2cf75dd74ce34c524"
+  message: "✨ RGGE33 calc: connect tracked change comments"
 comments:
   -
     author: "CODER"
     body: "Start: Connect original tracked change comments to the existing loaded Calc action model."
+  -
+    author: "CODER"
+    body: "Verified: 14 focused tests cover native comment dispatch and travel, ODS and Worker roundtrip, view filtering and change geometry."
 events:
   -
     type: "status"
@@ -63,8 +69,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "14 unique focused tests passed, including the mounted upstream workbook and native comment travel, cancellation, typed dispatch, Worker transfer and ODS reopen. Typecheck, lint, formatting, JSDoc, boundaries, size, provenance and diff verified."
+  -
+    type: "status"
+    at: "2026-12-03T07:50:36.994Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 14 focused tests cover native comment dispatch and travel, ODS and Worker roundtrip, view filtering and change geometry."
 doc_version: 3
-doc_updated_at: "2026-12-03T07:49:36.968Z"
+doc_updated_at: "2026-12-03T07:50:36.994Z"
 doc_updated_by: "CODER"
 description: "Expose existing change actions and their comments through the original Edit Track Changes slot and native comment dialog, including navigation and ODS persistence."
 sections:
