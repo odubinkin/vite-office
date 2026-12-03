@@ -1,10 +1,11 @@
 ---
 id: "202612030354-D9JD3R"
 title: "Connect Calc automatic worksheet outlines"
-status: "DOING"
+result_summary: "Connected formula-derived automatic worksheet outlines"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -41,11 +42,16 @@ quality_review:
     - "Chromium displayed and collapsed generated groups. Types, lint, formatting, JSDoc, module boundaries, file size and scoped registry checks passed."
   findings:
     - "The first successful group on a summary row or column matches source behavior and is documented as CALC-966."
-commit: null
+commit:
+  hash: "1d8430b161ce87805d56c7b6dca2fa7c0a05e6ea"
+  message: "✨ D9JD3R calc: connect automatic worksheet outlines"
 comments:
   -
     author: "CODER"
     body: "Start: connect the native formula-derived Calc outline and history command."
+  -
+    author: "CODER"
+    body: "Verified: source formula-derived automatic outlining through the Calc Data menu, native history, ODS persistence and 26 targeted tests."
 events:
   -
     type: "status"
@@ -60,8 +66,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "26 targeted tests in six Calc modules passed. Chromium exercised formula-driven row and column grouping and the generated controls. ODS round-trip, history, static checks and scoped registry evidence passed."
+  -
+    type: "status"
+    at: "2026-12-03T04:06:43.301Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: source formula-derived automatic outlining through the Calc Data menu, native history, ODS persistence and 26 targeted tests."
 doc_version: 3
-doc_updated_at: "2026-12-03T04:03:45.430Z"
+doc_updated_at: "2026-12-03T04:06:43.302Z"
 doc_updated_by: "CODER"
 description: "Connect the source Data AutoOutline command to the native worksheet outline, formula-reference, geometry and history owners. Port original auto-outline derivation, selected boundaries, replacement and undo/redo. Verify the menu and persisted outline with targeted tests."
 sections:
