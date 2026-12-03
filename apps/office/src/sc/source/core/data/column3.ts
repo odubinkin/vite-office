@@ -49,7 +49,6 @@ import { ScPatternAttr, CellAttributeHolder } from "../../../inc/patattr";
 import { CellTextAttr } from "../../../inc/celltextattr";
 import { double_element_callbacks } from "../../../../external/mdds/include/mdds/multi_type_vector/standard_element_blocks";
 import { string_element_callbacks } from "../../../inc/mtvelements";
-import { text } from "../../../../i18nlangtag/source/isolang/isolang.tables";
 import { SingleCellListening } from "../../../inc/types";
 import { InsertDeleteFlags, ScCloneFlags } from "../../../inc/global";
 import type { ScDocument } from "../../../inc/document";
@@ -373,16 +372,14 @@ export class CopyByCloneHandler implements BlockFunction {
     if (!(this.mnCopyFlags & InsertDeleteFlags.STRING)) return;
     const string = source.GetString();
     if (string.isEmpty()) return;
-    if (text(string.getString()).includes("\n"))
-      throw new Error("Multiline formula-result copy requires native edit-text storage");
-    this.maDestPos.miCellPos = this.mrDestCol
-      .GetCellStore()
-      .set(
-        this.maDestPos.miCellPos as ReturnType<CellStoreType["begin"]>,
-        row,
-        string,
-        string_element_callbacks,
-      );
+    const cells = this.mrDestCol.GetCellStore();
+    const cursor = this.maDestPos.miCellPos as ReturnType<CellStoreType["begin"]>;
+    if (source.IsMultilineResult()) {
+      const engine = this.mrDestCol.GetDoc().GetEditEngine();
+      engine.SetTextCurrentDefaults(string.getString());
+      const edit = engine.CreateTextObject();
+      if (edit) this.maDestPos.miCellPos = cells.set(cursor, row, edit, edittext_element_callbacks);
+    } else this.maDestPos.miCellPos = cells.set(cursor, row, string, string_element_callbacks);
     this.setDefaultAttrToDest(row);
   }
   /** Stores an admitted numeric cell and resets its text attribute. @param row - Target row. @param value - Source number. @returns Nothing. */

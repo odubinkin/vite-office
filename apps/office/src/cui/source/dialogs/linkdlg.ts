@@ -1,6 +1,6 @@
 /** @fileoverview Shared native Links dialog projection over registered file clients. */
 import { LinkManager } from "../../../sfx2/source/appl/linkmgr2";
-import type { SvBaseLink } from "../../../sfx2/source/appl/lnkbase2";
+import { SfxLinkUpdateMode, type SvBaseLink } from "../../../sfx2/source/appl/lnkbase2";
 import { decodeUnambiguous } from "../../../tools/source/fsys/urlobj";
 
 /** One registered file link with the original dialog's four display columns. */
@@ -13,7 +13,7 @@ export interface SvBaseLinksRow {
   readonly status: string;
 }
 
-/** Collects file clients in manager registration order and exposes their disconnected source state. */
+/** Collects file clients in manager registration order and exposes their native source state. */
 export class SvBaseLinksDlg {
   /** Borrows the workbook link manager. @param manager - Active document link owner. @returns Dialog model. */
   constructor(private readonly manager: LinkManager) {}
@@ -32,7 +32,11 @@ export class SvBaseLinksDlg {
         name: leaf || file,
         source: fields.source,
         type: fields.type,
-        status: "Not available",
+        status: !link.HasSource()
+          ? "Not available"
+          : link.GetUpdateMode() === SfxLinkUpdateMode.ALWAYS
+            ? "Automatic"
+            : "Manual",
       });
     }
     return rows;

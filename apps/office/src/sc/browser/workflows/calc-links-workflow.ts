@@ -7,6 +7,11 @@ import type { ScDocument } from "../../inc/document";
 import { ScTableLink } from "../../source/ui/docshell/tablink";
 import { ScUndoRemoveLink } from "../../source/ui/undo/undotab.link";
 import { ScAreaLink } from "../../source/ui/docshell/arealink";
+import {
+  CanLoadTableLinkSources,
+  LoadTableLinkSources,
+  type TableLinkFileAction,
+} from "./calc-table-link-source";
 import { CalcExternalDataWorkflow } from "./calc-external-data";
 import type { CalcViewController } from "../controller/calc-view-controller";
 
@@ -72,6 +77,31 @@ export class CalcLinksWorkflow {
     }
     shell.SetDocumentModified();
     return true;
+  }
+
+  /** Reopens the user-selected local sources for the native sheet links. @param id - Active modal request. @param selected - Selected manager clients. @param files - Browser-selected source files. @param operation - Native dialog operation. @returns Updated source identifiers. */
+  async RefreshLinks(
+    id: number,
+    selected: readonly SvBaseLink[],
+    files: readonly File[],
+    operation: TableLinkFileAction,
+  ): Promise<readonly string[]> {
+    const active = this.dialogs.GetSnapshot();
+    const shell = this.controller.shell;
+    if (
+      active?.id !== id ||
+      active.request.document !== shell.GetDocument() ||
+      !CanLoadTableLinkSources(selected)
+    )
+      return [];
+    return LoadTableLinkSources(
+      shell,
+      selected,
+      files,
+      operation,
+      /** Prevents an outstanding picker from mutating a replaced or closed workbook. @returns Whether the same request is active. */
+      () => this.dialogs.GetSnapshot()?.id === id,
+    );
   }
 
   /** Cancels an outstanding request during workbook replacement or disposal. @returns Nothing. */

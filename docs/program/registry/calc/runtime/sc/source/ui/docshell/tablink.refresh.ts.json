@@ -1,0 +1,35 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/docshell/tablink.refresh.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "external-sheet-links",
+    "capabilityIds": [
+      "CAP-047b9611-b364-4ab0-aa17-10405c292e7c"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/docshell/tablink.refresh.ts",
+        "apps/office/src/sc/browser/presentation/calc-links.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/docshell/tablink.cxx"
+      ],
+      "justification": "Reloads all linked sheets for the file in place, updating filter and source descriptors.",
+      "knownViolations": [],
+      "localSymbols": [
+        "RefreshTableLink"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/ui/docshell/tablink.cxx",
+      "upstreamSymbols": [
+        "ScTableLink::Refresh"
+      ]
+    }
+  }
+}

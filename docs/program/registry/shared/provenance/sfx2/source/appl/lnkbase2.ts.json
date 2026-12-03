@@ -15,7 +15,8 @@
       "SvBaseLink::SetLinkSourceName"
     ],
     "preservedResponsibilities": [
-      "Keeps native client type, update mode, clipboard format and encoded source name."
+      "Keeps native client type, update mode, clipboard format and encoded source name.",
+      "Retains the represented source availability of the original link client."
     ],
     "omittedResponsibilities": [
       "External data loading and desktop connect or disconnect services remain outside the represented package boundary."
@@ -29,6 +30,14 @@
         {
           "path": "apps/office/src/sc/source/filter/xml/ods-area-links.test.ts",
           "marker": "tdf124829.ods"
+        },
+        {
+          "path": "apps/office/src/sfx2/source/appl/lnkbase2.ts",
+          "marker": "HasSource"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-links.test.tsx",
+          "marker": "ports tdf157897 through Edit Links Update"
         }
       ],
       "upstream": [
@@ -39,6 +48,10 @@
         {
           "path": "vendor/libreoffice-reference/sfx2/source/appl/lnkbase2.cxx",
           "marker": "SvBaseLink::SetLinkSourceName"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sfx2/source/appl/lnkbase2.cxx",
+          "marker": "SvBaseLink::Update"
         }
       ]
     }

@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "external-sheet-links",
     "capabilityIds": [
-      "CAP-ccdd7726-8dab-4a85-9e97-ff83e6cc02a9"
+      "CAP-ccdd7726-8dab-4a85-9e97-ff83e6cc02a9",
+      "CAP-047b9611-b364-4ab0-aa17-10405c292e7c"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -17,9 +18,10 @@
       "divergenceClass": "B",
       "evidence": [
         "apps/office/src/sc/browser/workflows/calc-source-file.ts",
-        "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-links.test.tsx"
       ],
-      "justification": "Opens original Calc source filters on a detached shell using file-picker bytes.",
+      "justification": "Opens original Calc source filters on a detached shell using file-picker bytes. Reopens the authorized local source with its original applicable filter options.",
       "knownViolations": [],
       "localSymbols": [
         "OpenCalcSourceFile"

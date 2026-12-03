@@ -8,7 +8,8 @@
     "suite": "shared",
     "subsystem": "document-lifecycle",
     "capabilityIds": [
-      "CAP-ba76bd42-4b00-4278-9f8f-3970be0c5fa6"
+      "CAP-ba76bd42-4b00-4278-9f8f-3970be0c5fa6",
+      "CAP-047b9611-b364-4ab0-aa17-10405c292e7c"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -18,9 +19,10 @@
       "evidence": [
         "apps/office/src/sfx2/source/appl/lnkbase2.ts",
         "apps/office/src/sc/source/filter/xml/ods-area-links.test.ts",
-        "vendor/libreoffice-reference/sfx2/source/appl/lnkbase2.cxx"
+        "vendor/libreoffice-reference/sfx2/source/appl/lnkbase2.cxx",
+        "apps/office/src/sc/browser/presentation/calc-links.test.tsx"
       ],
-      "justification": "Keeps native client type, update mode, clipboard format and encoded source name. External data loading and desktop connect or disconnect services remain outside the represented package boundary.",
+      "justification": "Keeps native client type, update mode, clipboard format and encoded source name. External data loading and desktop connect or disconnect services remain outside the represented package boundary. Retains the represented source availability of the original link client.",
       "knownViolations": [],
       "localSymbols": [
         "SvBaseLink",

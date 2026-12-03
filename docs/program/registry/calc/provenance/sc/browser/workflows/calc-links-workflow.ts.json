@@ -9,7 +9,8 @@
     "responsibilities": [
       "Routes native slot admission and confirmed removal through the current document's live link manager.",
       "Dispatches original SID_EXTERNAL_SOURCE on the current worksheet.",
-      "Closes registered source clients with the native reversible sheet unlink operation."
+      "Closes registered source clients with the native reversible sheet unlink operation.",
+      "Binds the native file operations to the current workbook modal."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -40,6 +41,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
           "marker": "imports selected source sheets in order"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-links-workflow.ts",
+          "marker": "RefreshLinks"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-links.test.tsx",
+          "marker": "ports tdf157897 through Edit Links Update"
         }
       ]
     }

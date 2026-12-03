@@ -9670,3 +9670,15 @@ records the original linked sheet source.
 
 - [Native source link registration](../../vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx#L2805)
 - [Native import undo and redo](../../vendor/libreoffice-reference/sc/source/ui/undo/undotab.cxx#L1021)
+
+## CALC-999: Undoing a linked-sheet refresh leaves the refreshed print ranges
+
+A table-link refresh replaces the destination print ranges in
+`ScDocument::TransferTab`. The refresh history makes its worksheet snapshots
+through `CopyToDocument` and explicitly copies the link fields and tab color.
+It neither captures nor restores print settings. Undoing a refresh therefore
+restores the original cells and source fields while retaining the last
+transferred print ranges. Calc preserves the original history scope.
+
+- [Native print-range replacement](../../vendor/libreoffice-reference/sc/source/core/data/documen2.cxx#L1085)
+- [Native linked-sheet refresh history](../../vendor/libreoffice-reference/sc/source/ui/undo/undoblk3.cxx#L1390)

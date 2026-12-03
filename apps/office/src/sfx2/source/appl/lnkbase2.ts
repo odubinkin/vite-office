@@ -19,6 +19,7 @@ export enum SvBaseLinkObjectType {
 export class SvBaseLink {
   private mnObjType = SvBaseLinkObjectType.ClientSo;
   private m_sLinkName = "";
+  private sourceAvailable = false;
   private m_pLinkMgr: LinkManager | undefined;
 
   /** Constructs a client with the original update and content types. @param mode - Update mode. @param content - Clipboard content type. @returns The initialized SvBaseLink instance. */
@@ -50,6 +51,16 @@ export class SvBaseLink {
   /** Reports the client clipboard format. @returns Native content type. */
   GetContentType(): SotClipboardFormatId {
     return this.content;
+  }
+
+  /** Reports whether the client currently has a resolved source. @returns Native source connection state. */
+  HasSource(): boolean {
+    return this.sourceAvailable;
+  }
+
+  /** Records source acquisition for the active client without retaining the loaded document. @param available - Whether the source resolved. @returns Nothing. */
+  SetSourceAvailable(available: boolean): void {
+    this.sourceAvailable = available;
   }
 
   /** Sets the native client type. @param type - Client type. @returns Nothing. */

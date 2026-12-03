@@ -1,18 +1,30 @@
 /** @fileoverview Browser presenter for the source CUI external links dialog and break confirmation. */
-import { useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
+import { useRef, useState, type ChangeEvent, type KeyboardEvent, type MouseEvent } from "react";
 import { DialogHeader } from "../../../framework/browser/presentation/DialogHeader";
 import type { SvBaseLinksDlg } from "../../../cui/source/dialogs/linkdlg";
+import { LinkManager } from "../../../sfx2/source/appl/linkmgr2";
 import type { SvBaseLink } from "../../../sfx2/source/appl/lnkbase2";
+import {
+  CanLoadTableLinkSources,
+  type TableLinkFileAction,
+} from "../workflows/calc-table-link-source";
+import { calcSourceFileAccept } from "../workflows/calc-source-file";
 import { ScSheetQuestionDlg } from "./ScSheetQuestionDlg";
 
 /** Projects the native link list, selected source details, and inline operation controls. @param props - Document-bound request. @returns Links dialog. */
 export function ScLinksDialog({
   model,
   onBreak,
+  onRefresh,
   onClose,
 }: {
   readonly model: SvBaseLinksDlg;
   readonly onBreak: (links: readonly SvBaseLink[]) => boolean;
+  readonly onRefresh: (
+    links: readonly SvBaseLink[],
+    files: readonly File[],
+    operation: TableLinkFileAction,
+  ) => Promise<readonly string[]>;
   readonly onClose: () => void;
 }): React.JSX.Element {
   const rows = model.GetRows();
@@ -21,6 +33,12 @@ export function ScLinksDialog({
     () => (rows[0] ? [rows[0].link] : []),
   );
   const [confirm, setConfirm] = useState<readonly SvBaseLink[]>();
+  const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState("");
+  const picker = useRef<HTMLInputElement>(null);
+  const pendingFiles = useRef<{ operation: TableLinkFileAction; links: readonly SvBaseLink[] }>(
+    null,
+  );
   const [anchor, setAnchor] = useState(0);
   const breakButton = useRef<HTMLButtonElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
@@ -30,6 +48,50 @@ export function ScLinksDialog({
     (row) => selection.includes(row.link),
   );
   const details = selected[0];
+
+  const canRefresh = CanLoadTableLinkSources(
+    selected.map(
+      /** Reads the selected native client identity. @param row - Selected item. @returns Native link. */
+      (row) => row.link,
+    ),
+  );
+
+  /** Opens a local file or directory picker for the selected native sheet clients. @param operation - Requested link action. @returns Nothing. */
+  function choose(operation: TableLinkFileAction): void {
+    const input = picker.current;
+    if (!input || !canRefresh || refreshing) return;
+    const links = selected.map(
+      /** Retains the selected registered client. @param row - Selected item. @returns Native link. */
+      (row) => row.link,
+    );
+    pendingFiles.current = { operation, links };
+    input.multiple = links.length > 1;
+    input.toggleAttribute("webkitdirectory", operation === "modify" && links.length > 1);
+    input.click();
+  }
+
+  /** Refreshes only the active dialog selection after the browser grants file access. @param event - File picker response. @returns Completion. */
+  async function refresh(event: ChangeEvent<HTMLInputElement>): Promise<void> {
+    const pending = pendingFiles.current;
+    const files = Array.from(event.currentTarget.files ?? []);
+    pendingFiles.current = null;
+    event.currentTarget.value = "";
+    if (!pending || !files.length) return;
+    setRefreshing(true);
+    setError("");
+    try {
+      const updated = await onRefresh(pending.links, files, pending.operation);
+      const first = model.GetRows().find(
+        /** Restores the first resulting native link selection. @param row - Refreshed list row. @returns Whether it was updated. */
+        (row) => updated.includes(LinkManager.GetDisplayNames(row.link)?.file ?? row.file),
+      );
+      if (first) setSelection([first.link]);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to update the linked sheets.");
+    } finally {
+      setRefreshing(false);
+    }
+  }
 
   /** Preserves the source list's single, toggle and range selection gestures. @param event - Native button activation. @param link - Registered file link. @param index - Current row index. @returns Nothing. */
   function select(
@@ -217,18 +279,44 @@ export function ScLinksDialog({
             </label>
           </fieldset>
         </div>
+        {refreshing && (
+          <p role="status" className="px-4">
+            Updating links…
+          </p>
+        )}
+        {error && (
+          <p role="alert" className="px-4">
+            {error}
+          </p>
+        )}
+        <input
+          ref={picker}
+          type="file"
+          hidden
+          accept={calcSourceFileAccept}
+          aria-label="Linked sheet source file"
+          onChange={refresh}
+        />
         <div className="office-dialog-actions">
           <button type="button" className="office-dialog-secondary" disabled>
             Help
           </button>
-          <button type="button" className="office-dialog-secondary" disabled>
+          <button
+            type="button"
+            className="office-dialog-secondary"
+            disabled={!canRefresh || refreshing}
+            onClick={
+              /** Starts the original Change Source operation. @returns Nothing. */
+              () => choose("modify")
+            }
+          >
             Modify…
           </button>
           <button
             type="button"
             className="office-dialog-secondary"
             ref={breakButton}
-            disabled={!selected.length}
+            disabled={!selected.length || refreshing}
             onClick={
               /** Saves the current live selection for native confirmation. @returns Nothing. */
               () =>
@@ -242,7 +330,15 @@ export function ScLinksDialog({
           >
             Break Link
           </button>
-          <button type="button" className="office-dialog-secondary" disabled>
+          <button
+            type="button"
+            className="office-dialog-secondary"
+            disabled={!canRefresh || refreshing}
+            onClick={
+              /** Updates the selected file clients in document order. @returns Nothing. */
+              () => choose("update")
+            }
+          >
             Update
           </button>
           <button

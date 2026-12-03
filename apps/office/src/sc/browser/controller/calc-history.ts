@@ -6,6 +6,7 @@ import { SfxListUndoAction } from "../../../svl/source/undo/undo";
 import { PositionText } from "./calc-name-box";
 import { ScUndoModifyStyle } from "../../source/ui/undo/undostyl";
 import { UndoFormulaToValue } from "../../source/ui/undo/undoconvert";
+import { ScUndoRefreshLink } from "../../source/ui/undo/undoblk.refresh-link";
 import { ScUndoRemoveLink } from "../../source/ui/undo/undotab.link";
 import { ScUndoDeleteTab } from "../../source/ui/undo/undotab.delete";
 import { ScUndoMakeScenario } from "../../source/ui/undo/undotab.scenario";
@@ -117,6 +118,7 @@ export function History(this: CalcViewController, redo: boolean): boolean {
     cursorAction instanceof ScUndoEnterMatrix ||
     cursorAction instanceof ScUndoRemoveAreaLink ||
     cursorAction instanceof ScUndoRemoveLink ||
+    cursorAction instanceof ScUndoRefreshLink ||
     cursorAction instanceof ScUndoInsertAreaLink ||
     cursorAction instanceof ScUndoUpdateAreaLink ||
     cursorAction instanceof UndoFormulaToValue

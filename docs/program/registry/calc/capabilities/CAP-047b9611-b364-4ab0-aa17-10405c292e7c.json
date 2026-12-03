@@ -1,0 +1,169 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-047b9611-b364-4ab0-aa17-10405c292e7c",
+    "capabilityId": "CAP-047b9611-b364-4ab0-aa17-10405c292e7c",
+    "suite": "calc",
+    "subsystem": "external-sheet-links",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc can update and change the source of registered linked sheets",
+    "assertions": [
+      "The original Edit Links commands process local source files selected with browser consent.",
+      "Every attached sheet is updated in place with the original normal or values-only transfer.",
+      "Missing source sheets use the original linked-sheet diagnosis.",
+      "The original update history restores linked cell data and selected source metadata independently of import history.",
+      "The changed file and filter settings survive ODS persistence."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "The browser picker acquires a fresh local file for manual refresh. A directory choice can supply the relative path for a group of clients."
+    },
+    "gaps": [
+      "Automatic source refresh and external area-link structural refresh require separate mutation owners."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/cui/source/dialogs/linkdlg.cxx",
+          "marker": "SvBaseLinksDlg::ImplGetStateStr"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sfx2/source/appl/lnkbase2.cxx",
+          "marker": "SvBaseLink::Update"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undoblk3.cxx",
+          "marker": "ScUndoRefreshLink::Undo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/cui/source/dialogs/linkdlg.cxx",
+          "marker": "UpdateNowClickHdl"
+        },
+        {
+          "path": "vendor/libreoffice-reference/cui/source/dialogs/linkdlg.cxx",
+          "marker": "ChangeSourceClickHdl"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/tablink.cxx",
+          "marker": "ScTableLink::Refresh"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/column.cxx",
+          "marker": "IsMultilineResult()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen2.cxx",
+          "marker": "ScDocument::TransferTab"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/uicalc/uicalc.cxx",
+          "marker": "testTdf157897_duplicated_print_ranges"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/cui/uiconfig/ui/baselinksdialog.ui",
+          "marker": "UPDATE_NOW"
+        },
+        {
+          "path": "vendor/libreoffice-reference/cui/uiconfig/ui/baselinksdialog.ui",
+          "marker": "CHANGE_SOURCE"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/cui/source/dialogs/linkdlg.ts",
+          "marker": "HasSource"
+        },
+        {
+          "path": "apps/office/src/sfx2/source/appl/lnkbase2.ts",
+          "marker": "HasSource"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-history.ts",
+          "marker": "ScUndoRefreshLink"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcSheetDialogs.tsx",
+          "marker": "RefreshLinks"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScLinksDialog.tsx",
+          "marker": "CanLoadTableLinkSources"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-links-workflow.ts",
+          "marker": "RefreshLinks"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-source-file.ts",
+          "marker": "OpenCalcSourceFile"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-table-link-source.ts",
+          "marker": "LoadTableLinkSources"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/column3.ts",
+          "marker": "cloneFormulaCell"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen2.transfer-tab.ts",
+          "marker": "resultsOnly"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/tablink.ts",
+          "marker": "RefreshTableLink"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/tablink.refresh.ts",
+          "marker": "RefreshTableLink"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undoblk.refresh-link.ts",
+          "marker": "ScUndoRefreshLink"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-links.test.tsx",
+          "marker": "ports tdf157897 through Edit Links Update"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-links.test.tsx",
+          "marker": "modifies a linked source"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-links.test.tsx",
+          "marker": "preserves the original sheet when the wrong file is picked"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-links.test.tsx",
+          "marker": "writes #N/A only at referenced locations"
+        }
+      ],
+      "docs": [
+        {
+          "path": ".agentplane/tasks/202612031342-3SSYK6/README.md",
+          "marker": "Connect Calc linked sheet Update and Change Source"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-state",
+    "atomicOperation": "calc-refresh-linked-sheets",
+    "scopeLimitations": [
+      "Registered sheet links and authorized local ODS, XLSX or CSV source documents."
+    ]
+  }
+}

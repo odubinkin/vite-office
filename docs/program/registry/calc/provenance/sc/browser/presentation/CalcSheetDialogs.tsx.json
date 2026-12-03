@@ -30,7 +30,8 @@
       "Presents the original shared Sfx naming modal in Calc.",
       "Hosts the original Calc modeless formula child in the worksheet's shared reference dialog surface.",
       "Mounts the original link list as a modal bound to the current workbook.",
-      "Mounts the requested worksheet External Data dialog."
+      "Mounts the requested worksheet External Data dialog.",
+      "Routes the native file-link actions from the mounted workbook."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -173,6 +174,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-external-data.test.tsx",
           "marker": "loads ODS named ranges in native order"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcSheetDialogs.tsx",
+          "marker": "RefreshLinks"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-links.test.tsx",
+          "marker": "ports tdf157897 through Edit Links Update"
         }
       ],
       "upstream": [

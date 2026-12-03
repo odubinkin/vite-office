@@ -24,7 +24,8 @@
       "Projects native fill block selection after history and applies Repeat to the currently marked area.",
       "Refreshes the current worksheet view and Navigator after unlink history.",
       "Refreshes the Calc view after the original independent link registration and cell history.",
-      "Refreshes the active browser sheet view after native sheet-link history."
+      "Refreshes the active browser sheet view after native sheet-link history.",
+      "Updates the visible sheet after linked-source history."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -135,6 +136,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
           "marker": "imports selected source sheets in order"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-history.ts",
+          "marker": "ScUndoRefreshLink"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-links.test.tsx",
+          "marker": "ports tdf157897 through Edit Links Update"
         }
       ],
       "upstream": [

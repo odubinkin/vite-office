@@ -158,6 +158,11 @@ export function CalcSheetDialogs({
             /** Detaches the precise confirmed file clients. @param selected - Registered links. @returns Whether removed. */
             (selected) => links.BreakLinks(externalLinks.id, selected)
           }
+          onRefresh={
+            /** Refreshes the selected native sheets from the authorized source bytes. @param selected - File clients. @param files - Picked files. @param action - Native link action. @returns Updated source identifiers. */
+            (selected, files, action) =>
+              links.RefreshLinks(externalLinks.id, selected, files, action)
+          }
           onClose={
             /** Closes the active external links modal. @returns Nothing. */
             () => links.Close()
