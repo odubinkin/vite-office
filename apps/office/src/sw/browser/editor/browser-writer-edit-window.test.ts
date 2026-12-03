@@ -44,6 +44,7 @@ describe("browser Writer edit window links", /** Groups browser Writer edit wind
   it("routes native editing intents to the platform-neutral edit window", /** Checks routes native editing intents to the platform-neutral edit window. @returns Test callback result. */ () => {
     const shell = { GetSelectedFlyFrame: vi.fn() };
     const editWindow = {
+      IsKeyInputLocked: vi.fn().mockReturnValue(false),
       GetView: vi.fn().mockReturnValue({ GetWrtShell: vi.fn().mockReturnValue(shell) }),
       InsertText: vi.fn(),
       ReplaceSelection: vi.fn(),
@@ -126,16 +127,18 @@ describe("browser Writer edit window links", /** Groups browser Writer edit wind
     expect(editWindow.Redo).toHaveBeenCalledOnce();
   });
 
-  it("rejects stale DOM positions and empty browser transfers", /** Checks rejects stale DOM positions and empty browser transfers. @returns Test callback result. */ () => {
-    const editWindow = {
-      SetSelection: vi.fn(/** Runs the test callback. @returns Test callback result. */ () => true),
-      CopyTransfer: vi.fn(),
-      CreateSelectionTransfer: vi.fn(
-        /** Runs the test callback. @returns Test callback result. */ () => undefined,
-      ),
-    };
+  it("rejects stale DOM positions and empty browser transfers", /** Checks native node resolution and empty browser transfers. @param context - Test fixture owner. @returns Nothing. */ (context) => {
+    const session = createWriterDocumentSession();
+    context.onTestFinished(
+      /** Releases the Writer session. @returns Nothing. */ () => session.Close(),
+    );
+    const editWindow = session.view.GetEditWin();
+    const nodeIndex = session.view.GetWrtShell().GetActiveParagraph().GetIndex();
+    const setSelection = vi.spyOn(editWindow, "SetSelection");
+    const copyTransfer = vi.spyOn(editWindow, "CopyTransfer").mockReturnValue(undefined);
+    vi.spyOn(editWindow, "CreateSelectionTransfer").mockReturnValue(undefined);
     const adapter = new BrowserWriterEditWindow(
-      editWindow as unknown as SwEditWin,
+      editWindow,
       {
         document,
         getSelection: /** Runs the test callback. @returns Test callback result. */ () =>
@@ -153,15 +156,20 @@ describe("browser Writer edit window links", /** Groups browser Writer edit wind
     expect(boundary.ApplySelection({ point: { paragraphId: "missing", offset: 0 } })).toBe(false);
     expect(
       boundary.ApplySelection({
-        point: { paragraphId: "p", offset: 0, nodeIndex: 1 },
+        point: { paragraphId: "stale", offset: 0, nodeIndex: Number.MAX_SAFE_INTEGER },
+      }),
+    ).toBe(false);
+    expect(
+      boundary.ApplySelection({
+        point: { paragraphId: "p", offset: 0, nodeIndex },
         mark: { paragraphId: "missing", offset: 0 },
       }),
     ).toBe(false);
-    expect(boundary.ApplySelection({ point: { paragraphId: "p", offset: 0, nodeIndex: 1 } })).toBe(
+    expect(boundary.ApplySelection({ point: { paragraphId: "p", offset: 0, nodeIndex } })).toBe(
       true,
     );
-    expect(editWindow.SetSelection).toHaveBeenCalledWith({
-      point: { contentIndex: 0, nodeIndex: 1 },
+    expect(setSelection).toHaveBeenCalledWith({
+      point: { contentIndex: 0, nodeIndex },
     });
     const synchronize = vi
       .spyOn(adapter as unknown as { SynchronizeSelection: () => boolean }, "SynchronizeSelection")
@@ -169,15 +177,15 @@ describe("browser Writer edit window links", /** Groups browser Writer edit wind
     const copyEvent = { preventDefault: vi.fn(), clipboardData: { setData: vi.fn() } };
     boundary.WriteTransfer(copyEvent as unknown as React.ClipboardEvent<HTMLElement>, false);
     expect(copyEvent.preventDefault).toHaveBeenCalledOnce();
-    expect(editWindow.CopyTransfer).toHaveBeenCalledOnce();
+    expect(copyTransfer).toHaveBeenCalledOnce();
     synchronize.mockReturnValue(false);
     const foreignCopy = { preventDefault: vi.fn(), clipboardData: { setData: vi.fn() } };
     boundary.WriteTransfer(foreignCopy as unknown as React.ClipboardEvent<HTMLElement>, false);
     boundary.WriteTransfer(foreignCopy as unknown as React.ClipboardEvent<HTMLElement>, true);
     expect(foreignCopy.preventDefault).not.toHaveBeenCalled();
-    expect(editWindow.CopyTransfer).toHaveBeenCalledOnce();
+    expect(copyTransfer).toHaveBeenCalledOnce();
     synchronize.mockReturnValue(true);
-    editWindow.CopyTransfer.mockImplementationOnce(
+    copyTransfer.mockImplementationOnce(
       /** Represents a failed native clipboard writer. @returns Nothing. */ () => {
         throw new Error("native write failed");
       },
@@ -186,7 +194,7 @@ describe("browser Writer edit window links", /** Groups browser Writer edit wind
       /** Runs the failed native write. @returns Nothing. */ () =>
         boundary.WriteTransfer(copyEvent as unknown as React.ClipboardEvent<HTMLElement>, false),
     ).toThrow("native write failed");
-    editWindow.CopyTransfer.mockImplementationOnce(
+    copyTransfer.mockImplementationOnce(
       /** Represents an empty Writer selection. @returns Nothing. */ () => {
         throw new WriterTransferError();
       },
