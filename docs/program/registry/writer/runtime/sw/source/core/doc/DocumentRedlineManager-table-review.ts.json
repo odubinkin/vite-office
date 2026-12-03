@@ -1,0 +1,41 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/core/doc/DocumentRedlineManager-table-review.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "editing-view",
+    "capabilityIds": [
+      "CAP-0104",
+      "CAP-0137"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/sw/source/core/doc/DocumentRedlineManager-table-review.ts",
+        "apps/office/src/sw/browser/presentation/native-review-table-redlines.test.tsx",
+        "vendor/libreoffice-reference/sw/source/uibase/uiview/view2.cxx",
+        "vendor/libreoffice-reference/sw/qa/uitest/table/tdf146145.py",
+        "vendor/libreoffice-reference/sw/qa/extras/layout/data/changed_table_rows.fodt"
+      ],
+      "justification": "Resolves the structural row fallback and the contiguous column group by comparable native change metadata. Recording new structural changes, layered review, redlines crossing a removed and surviving section, format rejection, and old-model structural deletion remain unrepresented.",
+      "knownViolations": [],
+      "localSymbols": [
+        "CollectTableRedlines",
+        "CanCombine"
+      ],
+      "sourceResponsibility": "aligned",
+      "upstreamFile": "sw/source/uibase/uiview/view2.cxx",
+      "upstreamSymbols": [
+        "FN_REDLINE_ACCEPT_DIRECT",
+        "FN_REDLINE_REJECT_DIRECT",
+        "CanCombine"
+      ]
+    }
+  }
+}

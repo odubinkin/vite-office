@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 374
+revision: 375
 origin:
   system: "manual"
 depends_on:
@@ -118,6 +118,17 @@ comments:
       - Ported the previous/next direct-review sequence from trackedChanges.py over existing text changes. Ten feature cases cover insertion and deletion decisions, menu dispatch, typed change IDs, selection clipping, next navigation, one history action for multiple changes, repeated Undo/Redo and paragraph join.
       - 972 cases across seven targeted Writer modules, 37 cases across six shared dispatch modules, and static build smoke passed without the LibreOffice reference. After restoration, 26 targeted Writer fixture cases, five Writer resource tests, generator freshness, source tree, provenance and Writer inventory parity passed. Scoped ESLint and Prettier, types, JSDoc, file size, dependency boundaries, routing and doctor passed with the existing managed hook warning. No full suite ran.
       - WRITER-848 records the pinned core column finalization's early removal once an individual cell is empty. Structural tracked changes, layered and moved changes, format rejection, comprehensive overlap handling, whole-paragraph style transfer and the review dialog remain open.
+  -
+    author: "CODER"
+    body: |-
+      Writer structural table change review checkpoint.
+
+      - Extended the existing native Accept and Reject slots to find structural row and column changes from a caret outside the changed text, and to review the ranges in actual selected table cells. The row fallback starts with the classified row redline. The column fallback follows the contiguous table ranges and matches author, type, comment, move ID and the original one-minute timestamp window.
+      - After the original text decision, a reviewed empty structural row or cell invokes native row or column deletion. Physical table history retains the tracked ranges inside detached sections and restores the original range owners along with cells, text and formats. Rejecting a deletion and accepting a retained insertion clear original tracking markers through undo.
+      - Preserved WRITER-848 early physical deletion when a single structural cell becomes empty. Recorded and reproduced WRITER-849, the unrecorded row reclassification fallback that can clear the marker even after Undo restores the text.
+      - Ported the review behavior of tdf146145 and tdf147182 to the native table model. Nine targeted scenarios cover row removal and retention, explicit column IDs, same-author column grouping, whole-table removal, real table selection, fallback marker behavior and repeated Undo/Redo. A mounted test also accepts a tracked row in the pinned changed_table_rows.fodt through the menu and restores the rendered row.
+      - 971 Writer cases across seven related modules and static build smoke passed without the LibreOffice reference. The structural feature and pinned table fixture pass contained 15 cases, including nine from the upstream-absent run. Five Writer resource tests, generator freshness, source tree, provenance, Writer inventory parity, TypeScript, scoped ESLint and Prettier, JSDoc, file size, module boundaries, routing and doctor passed. Doctor reported the existing managed hook compatibility warning. No full test suite ran.
+      - Authoring new tracked table deletions, legacy table models, layered and moved changes, and redlines crossing from a removed into a surviving section remain open.
 
 events:
   -
@@ -234,9 +245,22 @@ events:
       - Ported the previous/next direct-review sequence from trackedChanges.py over existing text changes. Ten feature cases cover insertion and deletion decisions, menu dispatch, typed change IDs, selection clipping, next navigation, one history action for multiple changes, repeated Undo/Redo and paragraph join.
       - 972 cases across seven targeted Writer modules, 37 cases across six shared dispatch modules, and static build smoke passed without the LibreOffice reference. After restoration, 26 targeted Writer fixture cases, five Writer resource tests, generator freshness, source tree, provenance and Writer inventory parity passed. Scoped ESLint and Prettier, types, JSDoc, file size, dependency boundaries, routing and doctor passed with the existing managed hook warning. No full suite ran.
       - WRITER-848 records the pinned core column finalization's early removal once an individual cell is empty. Structural tracked changes, layered and moved changes, format rejection, comprehensive overlap handling, whole-paragraph style transfer and the review dialog remain open.
+  -
+    type: "comment"
+    at: "2026-12-03T12:19:07.009Z"
+    author: "CODER"
+    body: |-
+      Writer structural table change review checkpoint.
+
+      - Extended the existing native Accept and Reject slots to find structural row and column changes from a caret outside the changed text, and to review the ranges in actual selected table cells. The row fallback starts with the classified row redline. The column fallback follows the contiguous table ranges and matches author, type, comment, move ID and the original one-minute timestamp window.
+      - After the original text decision, a reviewed empty structural row or cell invokes native row or column deletion. Physical table history retains the tracked ranges inside detached sections and restores the original range owners along with cells, text and formats. Rejecting a deletion and accepting a retained insertion clear original tracking markers through undo.
+      - Preserved WRITER-848 early physical deletion when a single structural cell becomes empty. Recorded and reproduced WRITER-849, the unrecorded row reclassification fallback that can clear the marker even after Undo restores the text.
+      - Ported the review behavior of tdf146145 and tdf147182 to the native table model. Nine targeted scenarios cover row removal and retention, explicit column IDs, same-author column grouping, whole-table removal, real table selection, fallback marker behavior and repeated Undo/Redo. A mounted test also accepts a tracked row in the pinned changed_table_rows.fodt through the menu and restores the rendered row.
+      - 971 Writer cases across seven related modules and static build smoke passed without the LibreOffice reference. The structural feature and pinned table fixture pass contained 15 cases, including nine from the upstream-absent run. Five Writer resource tests, generator freshness, source tree, provenance, Writer inventory parity, TypeScript, scoped ESLint and Prettier, JSDoc, file size, module boundaries, routing and doctor passed. Doctor reported the existing managed hook compatibility warning. No full test suite ran.
+      - Authoring new tracked table deletions, legacy table models, layered and moved changes, and redlines crossing from a removed into a surviving section remain open.
 
 doc_version: 3
-doc_updated_at: "2026-12-03T10:44:09.813Z"
+doc_updated_at: "2026-12-03T12:19:07.009Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:

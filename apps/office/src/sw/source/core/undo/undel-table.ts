@@ -3,6 +3,7 @@ import { SwPaM, SwPosition } from "../crsr/pam";
 import type { SwDoc } from "../doc/doc";
 import { PaMCorrAbs } from "../doc/doccorr";
 import type { SwTableNode } from "../docnode/node";
+import { SwUndoSectionRedlines } from "./unredln-section";
 import { SwNodes } from "../docnode/nodes";
 import type { SwTextNode } from "../txtnode/ndtxt";
 import {
@@ -15,11 +16,13 @@ import {
 
 /** Retains content indices and anchored formats through the existing native undo history. */
 class TableDeleteContent extends SwUndoSaveContent {
+  private redlines: SwUndoSectionRedlines | undefined;
   /** Removes content owners associated with the complete table section. @param table - Selected native table. @returns Nothing. */
   public Save(table: SwTableNode): void {
     const start = new SwPosition(table);
     const end = new SwPosition(table.EndOfSectionNode());
     try {
+      this.redlines = new SwUndoSectionRedlines(start, end);
       this.DelContentIndex(start, end);
     } finally {
       end.Dispose();
@@ -31,6 +34,14 @@ class TableDeleteContent extends SwUndoSaveContent {
   public Restore(document: SwDoc): void {
     this.m_pHistory?.Rollback(document);
     this.m_pHistory = undefined;
+    this.redlines?.Restore();
+    this.redlines = undefined;
+  }
+
+  /** Releases detached redlines and ordinary section history. @param doc - Owner document. @returns Nothing. */
+  public override Dispose(doc: SwDoc): void {
+    this.redlines?.Dispose();
+    super.Dispose(doc);
   }
 }
 

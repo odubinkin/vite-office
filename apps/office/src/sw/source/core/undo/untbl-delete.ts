@@ -8,6 +8,7 @@ import { SwTableBox, SwTableLine } from "../table/swtable";
 import { PrepareDelBoxes } from "../table/swnewtable";
 import { PrepareDeleteCol, type SwTableDeleteSelection } from "../table/swnewtable-delete";
 import type { SwTextNode } from "../txtnode/ndtxt";
+import { SwUndoSectionRedlines } from "./unredln-section";
 import { SaveTable } from "./untbl";
 import {
   createWriterCollapsedCursorState,
@@ -20,6 +21,7 @@ import {
 /** Stores one contiguous native section and its Writer content ownership history. */
 class DeletedTableSection extends SwUndoSaveContent {
   public sectionId = 0;
+  private readonly redlines: SwUndoSectionRedlines;
 
   /** Collects the original section and records its content indices before removal. @param row - Native row coordinate. @param column - Box index, absent for an entire row. @param starts - Actual cell starts. @param target - Surviving cursor owner. @returns Nothing. */
   public constructor(
@@ -34,6 +36,7 @@ class DeletedTableSection extends SwUndoSaveContent {
       range = new SwPaM(start, end),
       destination = new SwPosition(target);
     try {
+      this.redlines = new SwUndoSectionRedlines(start, end);
       this.DelContentIndex(start, end);
       PaMCorrAbs(range, destination);
     } finally {
@@ -61,6 +64,13 @@ class DeletedTableSection extends SwUndoSaveContent {
     }
     this.m_pHistory?.Rollback(doc);
     this.m_pHistory = undefined;
+    this.redlines.Restore();
+  }
+
+  /** Releases detached redlines and ordinary section history. @param doc - Owner document. @returns Nothing. */
+  public override Dispose(doc: SwDoc): void {
+    this.redlines.Dispose();
+    super.Dispose(doc);
   }
 }
 

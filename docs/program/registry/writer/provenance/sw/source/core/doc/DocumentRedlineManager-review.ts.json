@@ -14,10 +14,11 @@
       "lcl_RejectRedline"
     ],
     "preservedResponsibilities": [
-      "Resolves the native selection or explicit change ID, clips selected text-boundary ranges, and chooses the retention or deletion operation."
+      "Resolves the native selection or explicit change ID, clips selected text-boundary ranges, and chooses the retention or deletion operation.",
+      "Admits cell selections and groups existing structural changes when the caret is outside the changed text."
     ],
     "omittedResponsibilities": [
-      "Structural table tracking, layered and moved changes, format rejection, comprehensive overlap resolution and the review dialog remain outside the connected direct text-review path."
+      "Recording structural changes, review of layered and moved changes, format rejection, comprehensive overlap resolution and the review dialog remain open."
     ],
     "evidence": {
       "local": [
@@ -27,6 +28,10 @@
         },
         {
           "path": "apps/office/src/sw/browser/presentation/native-review-redlines.test.tsx",
+          "marker": "@fileoverview"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-review-table-redlines.test.tsx",
           "marker": "@fileoverview"
         }
       ],

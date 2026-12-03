@@ -4,6 +4,7 @@ import { SwPaM, SwPosition } from "../crsr/pam";
 import type { SwRedlineReviewRange } from "../doc/DocumentRedlineManager-review";
 import { sw_GetJoinFlags } from "../doc/docedt";
 import { SwRangeRedline, SwRedlineData } from "../doc/docredln";
+import { SwUndoTableReview } from "./unredln-table";
 import { SwUndoDelete } from "./undel";
 import {
   createWriterCollapsedCursorState,
@@ -17,7 +18,10 @@ import {
 class SwUndoRedline extends SwUndo {
   private readonly original: SwRedlineSaveData;
   private readonly deletion: SwUndoDelete | undefined;
-  private readonly caret: SwUndoCursorState["point"];
+  private readonly textCaret: SwUndoCursorState["point"];
+  private caret: SwUndoCursorState["point"];
+  private readonly tableReview: SwUndoTableReview | undefined;
+  private readonly pending: SwUndoCursorState["pendingCharacterItems"];
   private readonly remainders: SwRangeRedline[] = [];
 
   /** Captures the native range before changing its ownership or text. @param span - Original redline and covered portion. @param before - Current shell state. @returns Nothing. */
@@ -31,14 +35,15 @@ class SwUndoRedline extends SwUndo {
       change,
       first.node.GetDoc().GetIDocumentRedlineAccess().GetRedlineTable(),
     );
-    this.caret = first;
+    this.textCaret = first;
+    this.pending = before.pendingCharacterItems.Clone();
     if (span.removeText) {
       const start = new SwPosition(first.node, first.offset),
         end = new SwPosition(last.node, last.offset),
         range = new SwPaM(end, start);
       try {
         const { joinPrev } = sw_GetJoinFlags(range);
-        this.caret = { node: joinPrev ? last.node : first.node, offset: first.offset };
+        this.textCaret = { node: joinPrev ? last.node : first.node, offset: first.offset };
         const collapsed = createWriterCollapsedCursorState(
           first.node,
           first.offset,
@@ -66,6 +71,8 @@ class SwUndoRedline extends SwUndo {
         start.Dispose();
       }
     }
+    this.caret = this.textCaret;
+    if (span.structural) this.tableReview = new SwUndoTableReview(this.textCaret);
   }
 
   /** Returns the surviving native caret of the accepted or rejected range. @returns Native model coordinates. */
@@ -78,6 +85,7 @@ class SwUndoRedline extends SwUndo {
     const table = context.GetDoc().GetIDocumentRedlineAccess().GetRedlineTable();
     for (const remainder of this.remainders.splice(0))
       if (table.Remove(remainder)) remainder.Dispose();
+    this.tableReview?.Undo(context);
     this.deletion?.UndoWithContext(context);
     this.original.Restore();
   }
@@ -114,6 +122,23 @@ class SwUndoRedline extends SwUndo {
       try {
         manager.SetRedlineFlags(flags & ~(RedlineFlags.On | RedlineFlags.Ignore));
         this.deletion?.RedoWithContext(context);
+        if (this.tableReview) {
+          const cursor = createWriterCollapsedCursorState(
+            this.textCaret.node,
+            this.textCaret.offset,
+            this.pending,
+          );
+          try {
+            this.caret = this.tableReview.Apply(
+              context,
+              cursor,
+              this.span.removeText,
+              change.GetRedlineData().GetType(),
+            );
+          } finally {
+            cursor.pendingCharacterItems.Dispose();
+          }
+        }
       } finally {
         manager.SetRedlineFlags(flags);
       }
@@ -125,6 +150,8 @@ class SwUndoRedline extends SwUndo {
 
   /** Releases retained history and the original redline if detached. @returns Nothing. */
   public override Dispose(): void {
+    this.pending.Dispose();
+    this.tableReview?.Dispose();
     this.deletion?.Dispose();
     this.original.Dispose();
     super.Dispose();
@@ -135,11 +162,12 @@ class SwUndoRedline extends SwUndo {
 export class SwUndoReviewRedlines extends SwUndo {
   private readonly children: SwUndoRedline[] = [];
 
-  /** Records the original shell range and the requested review intervals. @param ranges - Changes in source order. @param accept - Whether to accept or reject. @param state - Original shell state. @returns Nothing. */
+  /** Records the original shell range and the requested review intervals. @param ranges - Changes in source order. @param accept - Whether to accept or reject. @param state - Original shell state. @param tableSelection - Whether the command spans a native cell selection. @returns Nothing. */
   public constructor(
     private readonly ranges: readonly SwRedlineReviewRange[],
     accept: boolean,
     private readonly state: SwUndoCursorState,
+    private readonly tableSelection = false,
   ) {
     const after = createWriterCollapsedCursorState(
       state.point.node,
@@ -158,13 +186,20 @@ export class SwUndoReviewRedlines extends SwUndo {
     context.GetDoc().NotifyModelChange({ kind: "redline-table-changed" });
   }
 
-  /** Reviews ranges back to front so earlier section indices remain valid. @param context - Writer undo context. @returns Nothing. */
+  /** Reviews explicit selections back to front and caret-based structural groups in source order. @param context - Writer undo context. @returns Nothing. */
   protected override RedoImpl(context: SwUndoRedoContext): void {
     const model = this.ModelContext(context);
     if (this.children.length) {
       for (const child of this.children) child.RedoWithContext(model);
     } else {
-      for (const range of [...this.ranges].reverse()) {
+      const changes = context.GetDoc().GetIDocumentRedlineAccess().GetRedlineTable().entries(),
+        inTable = this.ranges.some(
+          /** Finds associated structural changes. @param range - Original change. @returns Whether structural. */
+          (range) => range.structural,
+        ),
+        ordered = inTable && !this.tableSelection ? this.ranges : [...this.ranges].reverse();
+      for (const range of ordered) {
+        if (!changes.includes(range.change)) continue;
         const child = new SwUndoRedline(range, this.state);
         child.RedoWithContext(model);
         this.children.push(child);
@@ -187,8 +222,8 @@ export class SwUndoReviewRedlines extends SwUndo {
     return {
       /** Borrows the outer document. @returns Writer document. */
       GetDoc: () => context.GetDoc(),
-      /** Leaves the outer action in charge of the selection. @returns Nothing. */
-      RestoreCursor: () => {},
+      /** Releases intermediate selection items and leaves the outer action in charge of the cursor. @param state - Intermediate cursor. @returns Nothing. */
+      RestoreCursor: (state) => state.pendingCharacterItems.Dispose(),
     };
   }
 

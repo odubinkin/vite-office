@@ -7336,3 +7336,16 @@ missing check of the other cells.
 
 - [Original structural deletion finalization](../../vendor/libreoffice-reference/sw/source/core/doc/DocumentRedlineManager.cxx#L468)
 - [Original cursor-based grouping and direct acceptance](../../vendor/libreoffice-reference/sw/source/uibase/uiview/view2.cxx#L1017)
+
+### WRITER-849 — Undo can restore deleted text without restoring its row tracking flag
+
+When accepting a tracked deletion leaves plain text in the row, Writer
+rechecks whether the remaining changes describe a structural row change.
+The fallback clears `HasTextChangesOnly=false` when classification finds
+none. That fallback writes the row format directly and deliberately omits
+an undo action. Undo can therefore recover the text and its redline while
+the row remains marked as having only text changes. Writer preserves the
+source fallback.
+
+- [Original structural review finalization](../../vendor/libreoffice-reference/sw/source/core/doc/DocumentRedlineManager.cxx#L510)
+- [Original unrecorded fallback](../../vendor/libreoffice-reference/sw/source/core/table/swtable.cxx#L1903)

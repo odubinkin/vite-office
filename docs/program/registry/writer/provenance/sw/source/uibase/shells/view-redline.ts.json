@@ -17,10 +17,11 @@
       "FN_REDLINE_REJECT_TONEXT"
     ],
     "preservedResponsibilities": [
-      "Connects the four native view slots, including typed direct change IDs and optional next-change navigation, to the review range and Writer history."
+      "Connects the four native view slots, including typed direct change IDs and optional next-change navigation, to the review range and Writer history.",
+      "Passes selected native table boxes to review and retains typed ID dispatch."
     ],
     "omittedResponsibilities": [
-      "Structural table tracking, layered and moved changes, format rejection, comprehensive overlap resolution and the review dialog remain outside the connected direct text-review path."
+      "Recording structural changes, review of layered and moved changes, format rejection, comprehensive overlap resolution and the review dialog remain open."
     ],
     "evidence": {
       "local": [
@@ -30,6 +31,10 @@
         },
         {
           "path": "apps/office/src/sw/browser/presentation/native-review-redlines.test.tsx",
+          "marker": "@fileoverview"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-review-table-redlines.test.tsx",
           "marker": "@fileoverview"
         }
       ],

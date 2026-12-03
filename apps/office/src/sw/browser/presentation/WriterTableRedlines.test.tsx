@@ -271,3 +271,40 @@ it("retains the native row scan boundary when the last redline is in an early ce
     session.Close();
   }
 });
+
+it("accepts an imported structural row from the Track Changes menu and restores its rendered state", /** Uses the pinned changed_table_rows data through the mounted menu and native history. @returns Nothing. */ () => {
+  const document = loadFixture("changed_table_rows.fodt");
+  const { session, workbench } = mountTableDocument(document);
+  try {
+    const shell = session.view.GetWrtShell(),
+      tracked = document.GetTables()[0]?.GetTabLines()[0]?.GetTabBoxes()[0]?.GetParagraphs()[0];
+    assert(tracked);
+    expect(rows("Table1")).toHaveLength(3);
+    act(
+      /** Moves outside the inline redline so the row state admits the command. @returns Nothing. */ () => {
+        const end = new SwPosition(tracked, tracked.Len());
+        try {
+          shell.UpdateCursor(end);
+        } finally {
+          end.Dispose();
+        }
+      },
+    );
+    fireEvent.click(screen.getByRole("menuitem", { name: "Edit" }));
+    const submenu = screen.getByRole("menuitem", { name: "Track Changes" });
+    submenu.focus();
+    fireEvent.keyDown(submenu, { key: "ArrowRight" });
+    fireEvent.click(screen.getByRole("menuitem", { name: "Accept" }));
+    expect(rows("Table1")).toHaveLength(2);
+    act(
+      /** Restores the original deleted row in native history. @returns Nothing. */ () => {
+        expect(shell.Undo()).toBe(true);
+      },
+    );
+    expect(rows("Table1")).toHaveLength(3);
+    expect(rows("Table1")[0]).toHaveStyle({ backgroundColor: "#fce6f4" });
+  } finally {
+    workbench.unmount();
+    session.Close();
+  }
+});

@@ -1,0 +1,39 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/core/undo/unredln-section.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "editing-view",
+    "capabilityIds": [
+      "CAP-0104",
+      "CAP-0137"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/sw/source/core/undo/unredln-section.ts",
+        "apps/office/src/sw/browser/presentation/native-review-table-redlines.test.tsx",
+        "vendor/libreoffice-reference/sw/source/core/undo/undobj.cxx",
+        "vendor/libreoffice-reference/sw/qa/uitest/table/tdf146145.py",
+        "vendor/libreoffice-reference/sw/qa/extras/layout/data/changed_table_rows.fodt"
+      ],
+      "justification": "Detaches and retains the original redline ranges completely contained in deleted table nodes for their original owner restoration. Recording new structural changes, layered review, redlines crossing a removed and surviving section, format rejection, and old-model structural deletion remain unrepresented.",
+      "knownViolations": [],
+      "localSymbols": [
+        "SwUndoSectionRedlines"
+      ],
+      "sourceResponsibility": "aligned",
+      "upstreamFile": "sw/source/core/undo/undobj.cxx",
+      "upstreamSymbols": [
+        "SwUndo::FillSaveData",
+        "SwUndo::SetSaveData"
+      ]
+    }
+  }
+}

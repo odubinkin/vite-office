@@ -19,9 +19,10 @@
         "apps/office/src/sw/source/core/doc/DocumentRedlineManager-review.ts",
         "apps/office/src/sw/browser/presentation/native-review-redlines.test.tsx",
         "vendor/libreoffice-reference/sw/source/core/doc/DocumentRedlineManager.cxx",
-        "vendor/libreoffice-reference/sw/qa/uitest/trackedChanges/trackedChanges.py"
+        "vendor/libreoffice-reference/sw/qa/uitest/trackedChanges/trackedChanges.py",
+        "apps/office/src/sw/browser/presentation/native-review-table-redlines.test.tsx"
       ],
-      "justification": "Resolves the native selection or explicit change ID, clips selected text-boundary ranges, and chooses the retention or deletion operation. Structural table tracking, layered and moved changes, format rejection, comprehensive overlap resolution and the review dialog remain outside the connected direct text-review path.",
+      "justification": "Resolves the native selection or explicit change ID, clips selected text-boundary ranges, and chooses the retention or deletion operation. Recording structural changes, review of layered and moved changes, format rejection, comprehensive overlap resolution and the review dialog remain open. Admits cell selections and groups existing structural changes when the caret is outside the changed text.",
       "knownViolations": [],
       "localSymbols": [
         "CollectRedlineReview"

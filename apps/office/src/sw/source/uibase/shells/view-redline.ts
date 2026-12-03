@@ -44,13 +44,16 @@ export function createWriterRedlineReviewSlots(): WriterSlotHandler<WriterViewCo
           shell.getShellCursor(),
           accept,
           GetChangeTrackingId(id, args),
+          shell.IsTableMode() ? shell.GetTableSel() : undefined,
         );
         if (!ranges.length) return false;
         const before = shell.CaptureCursorState();
         try {
           return shell.RunNotificationTransaction(
             /** Applies one native review operation before optional navigation. @returns Whether reviewed. */ () => {
-              const changed = shell.ApplyAction(new SwUndoReviewRedlines(ranges, accept, before));
+              const changed = shell.ApplyAction(
+                new SwUndoReviewRedlines(ranges, accept, before, shell.IsTableMode()),
+              );
               if (changed && next) MoveRedline(shell, true);
               return changed;
             },
@@ -69,6 +72,7 @@ export function createWriterRedlineReviewSlots(): WriterSlotHandler<WriterViewCo
             shell.getShellCursor(),
             accept,
             args === undefined ? undefined : GetChangeTrackingId(id, args),
+            shell.IsTableMode() ? shell.GetTableSel() : undefined,
           ).length > 0
         );
       },

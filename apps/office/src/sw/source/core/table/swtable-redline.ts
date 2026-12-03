@@ -24,26 +24,29 @@ function compareRedlineTimes(left: SwRangeRedline, right: SwRangeRedline): numbe
   );
 }
 
-/** Reads the first redline rooted inside a structurally tracked cell. @param box - Actual table box. @returns Native type or None. */
-export function GetTableBoxRedlineType(box: SwTableBox): RedlineType {
+/** Finds the first redline rooted inside a structurally tracked cell. @param box - Actual table box. @returns The native cell redline. */
+export function GetTableBoxRedline(box: SwTableBox): SwRangeRedline | undefined {
   const start = box.GetSttNd();
-  if (!start || GetTextChangesOnly(box.GetFrameFormat()) !== false) return RedlineType.None;
+  if (!start || GetTextChangesOnly(box.GetFrameFormat()) !== false) return undefined;
   const redlines = start.GetDoc().GetIDocumentRedlineAccess().GetRedlineTable().entries();
   const first = start.GetIndex(),
     last = start.EndOfSectionIndex() - 1;
   for (const change of redlines) {
     const index = change.Start().GetNodeIndex();
     if (index > last) break;
-    if (index >= first) {
-      const type = change.GetRedlineData().GetType();
-      return type === RedlineType.Delete || type === RedlineType.Insert ? type : RedlineType.None;
-    }
+    if (index >= first) return change;
   }
-  return RedlineType.None;
+  return undefined;
+}
+
+/** Reads the structural cell redline type. @param box - Actual table box. @returns Native type or None. */
+export function GetTableBoxRedlineType(box: SwTableBox): RedlineType {
+  const type = GetTableBoxRedline(box)?.GetRedlineData().GetType();
+  return type === RedlineType.Delete || type === RedlineType.Insert ? type : RedlineType.None;
 }
 
 /** Resolves UpdateTextChangesOnly's structural row change against the sorted redline table. @param row - Original table line. @param redlinePos - Borrowed forward position, when traversing original rows. @returns Oldest insertion or newest full deletion. */
-function GetStructuralRowRedline(
+export function GetStructuralRowRedline(
   row: SwTableLine,
   redlinePos = { value: 0 },
 ): SwRangeRedline | undefined {
