@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "task_id": "202612030656-5CAXBT",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-03T07:05:13.612Z",
+  "verdict": "pass",
+  "summary": "Paste Special applies all four native arithmetic operations through the original selected ranges and content snapshots.",
+  "evaluated_sha": "9a5261778facd6f7a27c531565f7c094aadf65ac",
+  "blueprint_digest": "a1aa8056dd24f2025a40d30a3741c86910f119b0969c4571e9f85ee2afdb0779",
+  "findings": [
+    "56 targeted tests and actual Chromium clipboard arithmetic, option retention, and grouped worksheet history passed. Typecheck and pinned provenance checks passed."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612030656-5CAXBT/README.md",
+    "output/calc-next/5CAXBT-final.log",
+    "output/calc-next/5CAXBT-browser.log",
+    "output/calc-next/5CAXBT-provenance.log"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
