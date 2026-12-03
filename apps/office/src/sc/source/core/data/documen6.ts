@@ -22,7 +22,7 @@ export function HasStringWeakCharacters(
 }
 
 /** Original ScDocument string classification loop,ignoring weak runs. The service is borrowed explicitly at this consumed scope boundary;native GetBreakIterator's UNO factory is not emulated. @param string - Native logical UTF16 string. @param breakIterator - Actual script-query service or missing service. @returns Combined native flags. */
-function lcl_GetStringScriptType(
+export function lcl_GetStringScriptType(
   string: OUStringConstReference,
   breakIterator: XBreakIterator | null,
 ): SvtScriptType {

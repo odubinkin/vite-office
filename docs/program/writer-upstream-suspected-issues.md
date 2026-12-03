@@ -6935,3 +6935,15 @@ anchor path still uses ordinary fly attribute history.
 
 - [Original direct update](../../vendor/libreoffice-reference/sw/source/uibase/wrtsh/wrtsh1.cxx#L2086)
 - [Original fly-only item application after automatic update](../../vendor/libreoffice-reference/sw/source/uibase/shells/frmsh.cxx#L559)
+
+### WRITER-815 — The shared title-case body can duplicate a low surrogate
+
+The pinned Writer title-case path calls the same transliteration body as
+Calc. The body reads the first code point and starts the lowercase tail
+at UTF-16 index one, so a supplementary initial character contributes
+its low surrogate twice. The shared port retains these units and offsets.
+Calc's EditEngine fixture exercises the behavior.
+
+- [Writer's title-case dispatch](../../vendor/libreoffice-reference/sw/source/core/txtnode/txtedt.cxx#L1845)
+- [Shared title-case body](../../vendor/libreoffice-reference/i18npool/source/transliteration/transliteration_body.cxx#L250)
+- [Calc observation](calc-upstream-suspected-issues.md#calc-963-title-case-appends-the-low-surrogate-of-a-supplementary-initial-character-twice)

@@ -33,6 +33,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-unicode-notation.test.tsx",
           "marker": "converts at the in-cell caret"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/editsh.ts",
+          "marker": "ExecuteTransliteration"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-transliteration.test.tsx",
+          "marker": "ports the textCase worksheet matrix"
         }
       ],
       "upstream": [
@@ -59,6 +67,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/view/editsh.cxx",
           "marker": "SID_UNICODE_NOTATION_TOGGLE"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/editsh.cxx",
+          "marker": "ScEditShell::ExecuteTrans"
         }
       ]
     },
@@ -78,7 +90,8 @@
     "preservedResponsibilities": [
       "Applies native cell edit formatting on actual EditEngine items, including script-sensitive weight and posture, exact line variants, and position toggles.",
       "EditShell reads mixed boolean effect state, toggles the original pooled character values and resets selection formatting with inherited defaults.",
-      "Preserves the source EditShell's text source, paragraph-relative cursor scan and replacement selection."
+      "Preserves the source EditShell's text source, paragraph-relative cursor scan and replacement selection.",
+      "Dispatches the direct source modes to the active native Calc text view."
     ],
     "omittedResponsibilities": [
       "Native VCL layout, active EditView undo and other edit-shell slots are handled by separate slices."

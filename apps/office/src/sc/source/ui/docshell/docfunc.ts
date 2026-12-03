@@ -15,6 +15,8 @@ import type { ScRangeList } from "../../../inc/rangelst";
 import { PreprocessAllRangeNamesUpdate } from "../../core/data/document10.rangenames";
 import { CloneRangeNameMap, type ScRangeName, type ScRangeNameMap } from "../../core/tool/rangenam";
 import { ScUndoAllRangeNames } from "../undo/undorangename";
+import type { TransliterationFlags } from "../../../../i18nutil/inc/transliteration";
+import { TransliterateTextOperation } from "../operation/TransliterateTextOperation";
 import { InsertNameListOperation } from "../operation/InsertNameListOperation";
 import { text, unicode } from "../../../../i18nlangtag/source/isolang/isolang.tables";
 import { Color } from "../../../../tools/inc/color";
@@ -252,6 +254,11 @@ export class ScDocFunc {
 
   /** Borrows the actual shell. @param shell - Document owner. @returns Function owner. */
   constructor(private readonly shell: ScDocShell) {}
+
+  /** Dispatches native transliteration over worksheet marks. @param marks - Original marks. @param mode - Native transliteration. @param api - Silent operation. @returns Whether the source operation was admitted. */
+  TransliterateText(marks: ScMarkData, mode: TransliterationFlags, api: boolean): boolean {
+    return new TransliterateTextOperation(this.shell, marks, mode, api).run();
+  }
 
   /** Inserts one native named sheet and records the original sheet operation. @param tab - Target position. @param name - Exact valid name. @param record - Whether to record history. @param api - Whether to suppress interactive errors. @returns Whether inserted. */
   InsertTable(tab: number, name: string, record = true, api = false): boolean {

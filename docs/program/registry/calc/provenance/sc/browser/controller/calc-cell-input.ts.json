@@ -12,7 +12,8 @@
       "Resumes or discards the original draft after the validation callback, preserving direct entry behavior.",
       "Publishes one native edit selection replacement without reconstructing the native text object from the DOM.",
       "Publishes the native expanded draft when a platform text edit touches a URL field atomically.",
-      "Publishes one native edit selection and draft through the common worksheet and input-line browser input owner."
+      "Publishes one native edit selection and draft through the common worksheet and input-line browser input owner.",
+      "Dispatches to the actual worksheet or active draft and applies the source input-handler refresh rule."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -55,6 +56,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-unicode-notation.test.tsx",
           "marker": "converts at the in-cell caret"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-cell-input.ts",
+          "marker": "TransliterateWorksheet"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-transliteration.test.tsx",
+          "marker": "ports the textCase worksheet matrix"
         }
       ],
       "upstream": [
@@ -65,6 +74,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/view/editsh.cxx",
           "marker": "pTopView->InsertText(sReplacement, true)"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwsha.cxx",
+          "marker": "ScTabViewShell::UpdateInputHandler"
         }
       ]
     }

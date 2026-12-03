@@ -27,7 +27,9 @@ import { Date } from "../../../../tools/source/datetime/tdate";
 import { LocaleDataWrapper } from "../../../../unotools/source/i18n/localedatawrapper";
 import { getSystemLocale } from "../../../../unotools/source/misc/syslocale";
 import type { ScDocument } from "../../../inc/document";
-import { SfxItemSet } from "../../../../svl/source/items/itemset";
+import * as EE from "../../../../editeng/inc/eeitem";
+import { FindAttribs } from "../../../../editeng/source/editeng/editdoc.attributes";
+import { SfxItemSet, SfxItemState } from "../../../../svl/source/items/itemset";
 
 import { GetDocumentShell } from "../data/documen2";
 
@@ -346,5 +348,46 @@ export class ScHeaderEditEngine extends ScEditEngineDefaulter {
     engine.TextModified();
     engine.UpdateFields();
     return engine.CreateEPaM(result);
+  }
+}
+
+/** Determines if the original hard attributes require an EditTextObject. */
+export class ScEditAttrTester {
+  private readonly needsObject: boolean;
+
+  /** Checks the source hard-only item set and embedded features. @param engine - Calc edit engine. @param defaults - Pattern-derived defaults. @returns Source attribute tester. */
+  constructor(engine: ScEditEngineDefaulter, defaults: SfxItemSet) {
+    const doc = engine.getImpl().GetEditDoc();
+    const node = doc.GetObject(0);
+    let needed = doc.Count() > 1;
+    if (!needed && node) {
+      const attrs = new SfxItemSet(engine.GetEmptyItemSet());
+      try {
+        FindAttribs(node, 0, node.Len(), attrs);
+        for (let id = EE.EE_CHAR_START; id <= EE.EE_CHAR_END && !needed; id++) {
+          const state = attrs.GetItemState(id, false);
+          needed =
+            state === SfxItemState.INVALID ||
+            (state === SfxItemState.SET &&
+              (id === EE.EE_CHAR_ESCAPEMENT ||
+                id === EE.EE_CHAR_PAIRKERNING ||
+                id === EE.EE_CHAR_KERNING ||
+                id === EE.EE_CHAR_XMLATTRIBS) &&
+              !attrs.Get(id).equals(defaults.Get(id)));
+        }
+        for (const id of [EE.EE_FEATURE_FIELD, EE.EE_FEATURE_NOTCONV]) {
+          const state = attrs.GetItemState(id, false);
+          needed ||= state === SfxItemState.INVALID || state === SfxItemState.SET;
+        }
+      } finally {
+        attrs.Dispose();
+      }
+    }
+    this.needsObject = needed;
+  }
+
+  /** Returns the native edit-object storage decision. @returns Whether scalar storage would discard native features. */
+  NeedsObject(): boolean {
+    return this.needsObject;
   }
 }

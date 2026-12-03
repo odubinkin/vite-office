@@ -59,7 +59,8 @@
       "Coordinates native ordered sheet deletion, view batch and one Undo operation.",
       "Coordinates the original single and grouped native insertion and append operations in the worksheet view.",
       "Uses the opposite active direction for every selected worksheet and one native Undo list action.",
-      "Clears view paste flags through the existing native Delete Contents owner."
+      "Clears view paste flags through the existing native Delete Contents owner.",
+      "Uses the cursor cell when unmarked and retains the original sheet selection otherwise."
     ],
     "omittedResponsibilities": [
       "Full native services and device/widget parity remain unported; shared item ownership uses existing JS lifetime rules."
@@ -197,6 +198,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-paste-options.test.tsx",
           "marker": "clears paste mode on Escape and edit without consuming the clipboard"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfunc.ts",
+          "marker": "TransliterationMark"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-transliteration.test.tsx",
+          "marker": "ports the textCase worksheet matrix"
         }
       ],
       "upstream": [
@@ -263,6 +272,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwshf.cxx",
           "marker": "case FID_TAB_RTL"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx",
+          "marker": "ScViewFunc::TransliterateText"
         }
       ]
     }

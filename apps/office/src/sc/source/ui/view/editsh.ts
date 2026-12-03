@@ -1,4 +1,5 @@
 /** @fileoverview Calc edit shell character formatting state and attribute dispatch. */
+import type { TransliterationFlags } from "../../../../i18nutil/inc/transliteration";
 import type { ESelection } from "../../../../editeng/inc/ESelection";
 import { ToggleUnicodeCodepoint } from "../../../../i18nutil/source/utility/unicode";
 import * as EE from "../../../../editeng/inc/eeitem";
@@ -268,4 +269,11 @@ function SelectUnicodeNotationReplacement(input: string, selection: ESelection):
   const replacement = toggle.ReplacementString();
   if (replacement) selection.start.nIndex = selection.end.nIndex - toggle.StringToReplace().length;
   return replacement;
+}
+
+/** Applies ScEditShell::ExecuteTrans to the shared native input engine. @param view - Current edit view. @param mode - Original mode. @returns Native draft and selection. */
+export function ExecuteTransliteration(view: ScEditSelection, mode: TransliterationFlags) {
+  return view.input
+    .EnsureEditEngine(view.doc, view.position, view.draft)
+    .TransliterateText(...view.selection, mode);
 }

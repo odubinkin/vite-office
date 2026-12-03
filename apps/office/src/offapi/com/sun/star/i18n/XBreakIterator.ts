@@ -35,6 +35,18 @@ export interface XBreakIteratorService extends XInterface, XBreakIterator {
     locale: LocaleConstReference,
     wordType: number,
   ): Boundary;
+  /** Finds the original beginning of a sentence. @param text - Input. @param position - Native offset. @param locale - Requested locale. @returns Sentence start. */
+  beginOfSentence(
+    text: OUStringConstReference,
+    position: number,
+    locale: LocaleConstReference,
+  ): number;
+  /** Finds the original end of a sentence. @param text - Input. @param position - Native offset. @param locale - Requested locale. @returns Sentence end. */
+  endOfSentence(
+    text: OUStringConstReference,
+    position: number,
+    locale: LocaleConstReference,
+  ): number;
   /** Original directional word boundary. @param text - Input. @param position - Native offset. @param locale - Requested locale. @param wordType - Native word mode. @param direction - Forward preference. @returns Boundary. */
   getWordBoundary(
     text: OUStringConstReference,

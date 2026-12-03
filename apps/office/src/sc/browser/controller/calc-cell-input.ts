@@ -1,4 +1,6 @@
 /** @fileoverview Browser input activation and commit through the native Calc view function. */
+import type { TransliterationFlags } from "../../../i18nutil/inc/transliteration";
+import { ScEditableTester } from "../../source/ui/docshell/editable";
 import { ScValidErrorStyle } from "../../source/core/data/validat";
 import type { ScAddress } from "../../inc/address";
 import type { CalcViewController } from "./calc-view-controller";
@@ -7,10 +9,12 @@ import { unicode } from "../../../i18nlangtag/source/isolang/isolang.tables";
 import type { SvxEscapement } from "../../../editeng/inc/svxenum";
 import {
   ExecuteAttr,
+  ExecuteTransliteration,
   ExecuteUnicodeNotationToggle,
   GetAttrState,
   type ScEditSelection,
 } from "../../source/ui/view/editsh";
+import { cellInputText } from "../editor/cell-input";
 import { BindReferenceInput } from "./calc-reference-input";
 import { AdjustBlockHeight } from "../../source/ui/view/viewfun2";
 import { CheckInputValidation } from "../../source/ui/app/inputhdl.validation";
@@ -249,5 +253,56 @@ export function ToggleUnicodeNotation(this: CalcViewController): boolean {
   const result = ExecuteUnicodeNotationToggle(view);
   if (!result) return false;
   SetEditedInput.call(this, ...result);
+  return true;
+}
+
+/** Reads native CellShell and EditShell admission. @param this - Controller. @param inEdit - Whether the edit shell shadows worksheet state. @returns Whether dispatch is enabled. */
+export function CanTransliterateText(this: CalcViewController, inEdit: boolean): boolean {
+  if (this.inputHandler.validityAlerts.GetSnapshot()) return false;
+  if (inEdit && this.inputHandler.IsInputMode()) return true;
+  return ScEditableTester.CreateAndTestSelection(
+    this.shell.GetDocument(),
+    this.GetViewShell().TransliterationMark(),
+  ).IsEditable();
+}
+
+/** Runs the worksheet command and refreshes the input line unless the edit handler owns a changed draft. @param this - Controller. @param mode - Source mode. @returns Whether applied. */
+export function TransliterateWorksheet(
+  this: CalcViewController,
+  mode: TransliterationFlags,
+): boolean {
+  if (this.inputHandler.validityAlerts.GetSnapshot()) return false;
+  const refreshEdit =
+    this.inputHandler.IsInputMode() &&
+    !this.inputHandler.IsModified() &&
+    !this.inputHandler.IsFormulaMode();
+  const doc = this.shell.GetDocument();
+  const position = this.Position();
+  const previous = refreshEdit ? doc.GetRefCellValue(position).getEditText()?.Clone() : undefined;
+  try {
+    if (!this.GetViewShell().TransliterateText(mode)) return false;
+    if (refreshEdit) {
+      const current = doc.GetRefCellValue(position).getEditText();
+      if (
+        this.Input() !== cellInputText(doc, position) ||
+        (previous ? !current || !previous.Equals(current) : !!current)
+      )
+        this.Cancel();
+    }
+    this.SyncSheetView();
+    return true;
+  } finally {
+    previous?.dispose();
+  }
+}
+
+/** Routes original text slots to EditShell while editing and CellShell otherwise. @param this - Controller. @param mode - Source mode. @returns Whether dispatched. */
+export function TransliterateText(this: CalcViewController, mode: TransliterationFlags): boolean {
+  if (this.inputHandler.validityAlerts.GetSnapshot()) return false;
+  const edit = this.GetEditSelection();
+  if (!edit) return TransliterateWorksheet.call(this, mode);
+  const result = ExecuteTransliteration(edit, mode);
+  if (result.modified) SetEditedInput.call(this, result.draft, result.selection);
+  else this.SetInputSelection(...result.selection);
   return true;
 }

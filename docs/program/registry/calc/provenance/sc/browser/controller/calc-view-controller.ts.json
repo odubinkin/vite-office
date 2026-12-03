@@ -67,7 +67,8 @@
       "Publishes paint and command state invalidation without resetting the current worksheet selection anchor.",
       "Reset Attributes, Shadow and Outline Font select the active native edit or worksheet command owner.",
       "Select All routes to the edit-text selection when the Calc edit shell owns input.",
-      "Connects the original edit-only operation to the controller's shared native draft."
+      "Connects the original edit-only operation to the controller's shared native draft.",
+      "Owns per-view source case rotation and repeats eligible native worksheet transliterations."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -270,6 +271,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-unicode-notation.test.tsx",
           "marker": "converts at the in-cell caret"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-view-controller.ts",
+          "marker": "RotateCase"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-transliteration.test.tsx",
+          "marker": "ports the textCase worksheet matrix"
         }
       ],
       "upstream": [
@@ -288,6 +297,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/view/editsh.cxx",
           "marker": "SID_UNICODE_NOTATION_TOGGLE"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "ScCellShell::ExecuteRotateTrans"
         }
       ]
     }

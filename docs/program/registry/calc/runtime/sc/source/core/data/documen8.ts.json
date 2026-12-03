@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "local-reference-tracking",
     "capabilityIds": [
-      "CAP-1a127bda-0ad3-4ab0-84fc-1e8f22f87678"
+      "CAP-1a127bda-0ad3-4ab0-84fc-1e8f22f87678",
+      "CAP-5bd37d15-af7f-47db-b7bb-6da778f50bee"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -17,9 +18,10 @@
       "divergenceClass": "B",
       "evidence": [
         "apps/office/src/sc/source/core/data/documen8.ts",
-        "apps/office/src/sc/source/core/data/column3.input.test.ts"
+        "apps/office/src/sc/source/core/data/column3.input.test.ts",
+        "apps/office/src/sc/browser/presentation/calc-transliteration.test.tsx"
       ],
-      "justification": "Original existing-flag fast path, RPN-first opcode search and tokenized fallback set the actual document link-check flag for DDE/Webservice. Empty-code logging is diagnostic only; no network/evaluator service is fabricated or invoked. Full native differential, ABI and broader CSV output acceptance remain pending.",
+      "justification": "Original existing-flag fast path, RPN-first opcode search and tokenized fallback set the actual document link-check flag for DDE/Webservice. Empty-code logging is diagnostic only; no network/evaluator service is fabricated or invoked. Full native differential, ABI and broader CSV output acceptance remain pending. Exposes the native documen8 text conversion at its original implementation owner.",
       "knownViolations": [],
       "localSymbols": [
         "CheckLinkFormulaNeedingCheck"

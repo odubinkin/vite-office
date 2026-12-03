@@ -187,6 +187,24 @@ export class BreakIteratorImpl
     }
   }
 
+  /** Validates and dispatches the original sentence-start query. @param value - Counted source. @param pos - Source offset. @param locale - Locale. @returns Start boundary. */
+  beginOfSentence(
+    value: OUStringConstReference,
+    pos: number,
+    locale: LocaleConstReference,
+  ): number {
+    if (pos < 0 || pos > value.getLength()) return -1;
+    if (value.isEmpty()) return 0;
+    return this.getLocaleSpecificBreakIterator(locale).beginOfSentence(value, pos, locale);
+  }
+
+  /** Validates and dispatches the original sentence-end query. @param value - Counted source. @param pos - Source offset. @param locale - Locale. @returns End boundary. */
+  endOfSentence(value: OUStringConstReference, pos: number, locale: LocaleConstReference): number {
+    if (pos < 0 || pos > value.getLength()) return -1;
+    if (value.isEmpty()) return 0;
+    return this.getLocaleSpecificBreakIterator(locale).endOfSentence(value, pos, locale);
+  }
+
   /** Original deprecated UNO method always returns zero. @param value - Unused counted input. @param pos - Unused offset. @param locale - Unused locale. @returns Zero. */
   getWordType(value: OUStringConstReference, pos: number, locale: LocaleConstReference): number {
     void value;

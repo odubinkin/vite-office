@@ -8,6 +8,8 @@ import type { CalcPointerKind } from "./calc-pointer-selection";
 import * as referenceInput from "./calc-reference-input";
 import { GoToAddress, PositionText } from "./calc-name-box";
 import * as cellInput from "./calc-cell-input";
+import { RotateTransliteration } from "../../../unotools/source/i18n/caserotate";
+import { ScUndoTransliterate } from "../../source/ui/undo/undoblk.transliteration";
 import { ScUndoSelectionStyle } from "../../source/ui/undo/undoblk";
 import { History, RepeatSheetLayout } from "./calc-history";
 import type { ScInputCfg } from "../../source/core/tool/inputopt";
@@ -47,6 +49,7 @@ import { CalcViewport } from "./calc-viewport";
 import type { CalcGridViewport } from "../presentation/calc-grid-axis";
 /** Transient platform state and input routing;the live workbook is always the shell's real ScDocument. */
 export class CalcViewController {
+  private readonly rotateCase = new RotateTransliteration();
   /** Queries genuine per-view/per-sheet options for source Sfx state. @param option - Original command group. @returns Native state. */
   GetViewOptionState(option: CalcViewOption): boolean {
     if (option === "headers") return this.viewData.IsHeaderMode();
@@ -103,19 +106,21 @@ export class CalcViewController {
     if (request.IsDone()) this.SyncSheetView();
     return result;
   }
-  /** Reads whether the latest native style action can be repeated. @returns Repeat eligibility. */
+  /** Reads whether the latest native worksheet action can be repeated. @returns Repeat eligibility. */
   CanRepeat(): boolean {
+    if (this.mode !== ScInputMode.SC_INPUT_NONE) return false;
+    const action = this.shell.GetUndoManager().GetRepeatAction();
     return (
-      this.mode === ScInputMode.SC_INPUT_NONE &&
-      (this.shell.GetUndoManager().GetRepeatAction() instanceof ScUndoSelectionStyle ||
-        RepeatSheetLayout(this))
+      action instanceof ScUndoSelectionStyle ||
+      action instanceof ScUndoTransliterate ||
+      RepeatSheetLayout(this)
     );
   }
   /** Repeats the retained action against the current selection. @returns Whether applied. */
   Repeat(): boolean {
     const action = this.shell.GetUndoManager().GetRepeatAction();
     const repeated =
-      action instanceof ScUndoSelectionStyle
+      action instanceof ScUndoSelectionStyle || action instanceof ScUndoTransliterate
         ? action.Repeat(this.viewShell)
         : RepeatSheetLayout(this, true);
     if (!repeated) return false;
@@ -722,6 +727,12 @@ export class CalcViewController {
   SetEscapement = cellInput.SetEscapement;
   GetEditSelection = cellInput.GetEditSelection;
   ToggleUnicodeNotation = cellInput.ToggleUnicodeNotation;
+  CanTransliterateText = cellInput.CanTransliterateText;
+  TransliterateText = cellInput.TransliterateText;
+  /** Advances the worksheet shell's original mode even while an edit shell is present. @returns Whether applied. */
+  RotateCase(): boolean {
+    return cellInput.TransliterateWorksheet.call(this, this.rotateCase.getNextMode());
+  }
   FormulaPreview = referenceInput.FormulaPreview;
   /** Cancels without changing cells/history. @returns Nothing. */
   Cancel(): void {

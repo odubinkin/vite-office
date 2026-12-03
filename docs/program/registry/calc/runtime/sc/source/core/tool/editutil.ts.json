@@ -10,7 +10,8 @@
     "capabilityIds": [
       "CAP-df5573ca-0907-47d8-a385-6cd7af847f1d",
       "CAP-4dc9be05-d644-4470-af83-b28d4da3de3b",
-      "CAP-475f4ca0-d865-4492-9a89-4fe4c36b9a0e"
+      "CAP-475f4ca0-d865-4492-9a89-4fe4c36b9a0e",
+      "CAP-5bd37d15-af7f-47db-b7bb-6da778f50bee"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -28,9 +29,10 @@
         "apps/office/src/sc/source/filter/oox/excelfilter.test.ts",
         "apps/office/src/sc/source/core/tool/text-formula.test.ts",
         "apps/office/src/sc/browser/presentation/calc-edit-effects.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-insert-field.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-insert-field.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-transliteration.test.tsx"
       ],
-      "justification": "The Calc document editor applies the actual edit language, field-marking control flags and original default-item and literal-text operations. The Calc document editor expands rich text through the original owner and resolves supported field classes using native URL, date, sheet and shell values. Extended-time field producers, document metadata outside the existing shell title and field colors remain outside this working slice. Document-owned font conversion exposes its actual empty item set and the native QuickSetAttribs method; import runs on the no-view document engine with undo disabled. Extracts multiline text and resolves fields through the document's existing field edit engine. RepeatDefaults restores inherited cell attributes to all paragraphs after clearing direct paragraph formatting. Evaluates the native document title field from document properties with shell title fallback.",
+      "justification": "The Calc document editor applies the actual edit language, field-marking control flags and original default-item and literal-text operations. The Calc document editor expands rich text through the original owner and resolves supported field classes using native URL, date, sheet and shell values. Extended-time field producers, document metadata outside the existing shell title and field colors remain outside this working slice. Document-owned font conversion exposes its actual empty item set and the native QuickSetAttribs method; import runs on the no-view document engine with undo disabled. Extracts multiline text and resolves fields through the document's existing field edit engine. RepeatDefaults restores inherited cell attributes to all paragraphs after clearing direct paragraph formatting. Evaluates the native document title field from document properties with shell title fallback. Retains the source native hard-attribute and feature test for rich versus scalar cell storage.",
       "knownViolations": [],
       "localSymbols": [
         "ScEditEngineDefaulter",

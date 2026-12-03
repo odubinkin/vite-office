@@ -1,10 +1,14 @@
 /** @fileoverview Calc edit-shell formatting and Unicode notation bindings from editsh.sdi. */
+import {
+  createCalcTransliterationSlots,
+  type CalcTransliterationCommandTarget,
+} from "./cellsh.transliteration";
 import { SvxEscapement } from "../../editeng/inc/svxenum";
 import type { ScEditSelection } from "../source/ui/view/editsh";
 import type { SfxSlotDefinition } from "../../sfx2/source/control/msg";
 
 /** Active Calc edit-shell command target. */
-export interface CalcEditShellCommandTarget {
+export interface CalcEditShellCommandTarget extends CalcTransliterationCommandTarget {
   GetEscapementState(mode: SvxEscapement): boolean | undefined;
   SetEscapement(mode: SvxEscapement): boolean;
   GetEditSelection(): ScEditSelection | null;
@@ -48,6 +52,7 @@ export function createCalcEditShellSlots(): SfxSlotDefinition<CalcEditShellComma
   );
   return [
     ...escapementSlots,
+    ...createCalcTransliterationSlots(),
     {
       commandUrl: ".uno:UnicodeNotationToggle",
       slotId: 5792,

@@ -9268,3 +9268,30 @@ writes those values as single UTF-16 units even though the string-buffer
 API documents scalar values. The input `U+d800` can therefore produce a
 lone high surrogate in the edit draft. The browser port preserves this
 round trip in the shared converter.
+
+## CALC-962: Title case clips the first word using the final paragraph's offset
+
+[ImpEditEngine::TransliterateText](../../vendor/libreoffice-reference/editeng/source/editeng/impedit4.cxx#L2977)
+clamps the first paragraph's first selected word to the end index of
+the complete selection. When that endpoint is in another paragraph,
+its offset belongs to the other paragraph. Selecting all of
+`aBC def\nz` and applying title case produces `ABC Def\nZ` instead
+of lowering the rest of the first word. Calc retains the original
+paragraph-relative comparisons.
+
+## CALC-963: Title case appends the low surrogate of a supplementary initial character twice
+
+[transliterate_titlecase_Impl](../../vendor/libreoffice-reference/i18npool/source/transliteration/transliteration_body.cxx#L250)
+extracts the first code point but starts the lowercase tail at UTF-16
+index one. If the first character occupies two units, that index is
+inside the same character. The title-case path and its source offsets
+retain the extra low surrogate.
+
+## CALC-964: Cycle Case targets the worksheet beneath a changed edit draft
+
+[The worksheet shell stays active below the edit shell](../../vendor/libreoffice-reference/sc/source/ui/view/tabvwsh4.cxx#L882).
+[Cycle Case belongs to the worksheet shell](../../vendor/libreoffice-reference/sc/sdi/cellsh.sdi#L275),
+while the [edit shell only binds the direct modes](../../vendor/libreoffice-reference/sc/sdi/editsh.sdi#L82).
+The command can change the stored cell while a modified draft at the
+same address remains visible. [The input handler ignores that refresh](../../vendor/libreoffice-reference/sc/source/ui/app/inputhdl.cxx#L4435),
+so subsequently accepting the draft can replace the converted value.

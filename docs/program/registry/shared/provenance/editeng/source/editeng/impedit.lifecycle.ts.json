@@ -43,7 +43,8 @@
       "The source owner now includes actual UNO BreakIterator acquisition, word selection with its original cursor locale, source paragraph height and the lazy edit undo recording/reset group. EditDoc's actual SetText remains the plain-text path.",
       "Source layout switch and paragraph-attribute member dispatch now support the actual no-layout Calc document editor.",
       "The document import SetAttribs branch writes paragraph items or character ranges through the actual EditDoc, retains invalidation and the original online-spelling language-range condition. Undo setup and nondefault SetAttribs modes remain unqualified.",
-      "The native lifecycle owner invalidates formatted state after hard attribute removal."
+      "The native lifecycle owner invalidates formatted state after hard attribute removal.",
+      "Returns the source character language and the ending script or direct language span."
     ],
     "omittedResponsibilities": [
       "Full layout, interactive selection undo and native device integration remain outside the document text-object slice."
@@ -89,6 +90,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-edit-effects.test.tsx",
           "marker": "resets pending caret attributes"
+        },
+        {
+          "path": "apps/office/src/editeng/source/editeng/impedit.lifecycle.ts",
+          "marker": "GetLanguage"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/editeng-transliteration.test.ts",
+          "marker": "testTransliterate %j"
         }
       ],
       "upstream": [
@@ -143,6 +152,10 @@
         {
           "path": "editeng/source/editeng/impedit5.cxx",
           "marker": "ImpEditEngine::SetAttribs"
+        },
+        {
+          "path": "vendor/libreoffice-reference/editeng/source/editeng/impedit4.cxx",
+          "marker": "ImpEditEngine::GetLanguage"
         }
       ]
     },

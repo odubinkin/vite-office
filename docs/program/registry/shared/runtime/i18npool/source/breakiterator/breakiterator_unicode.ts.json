@@ -9,7 +9,8 @@
     "subsystem": "number-formatting",
     "capabilityIds": [
       "CAP-1d2bd1a4-d7ae-49f3-9257-d9b1c8a3d04a",
-      "CAP-dc45e9eb-2c4d-4d11-8e1d-3fd33dcce681"
+      "CAP-dc45e9eb-2c4d-4d11-8e1d-3fd33dcce681",
+      "CAP-5bd37d15-af7f-47db-b7bb-6da778f50bee"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -25,9 +26,10 @@
         "i18npool/qa/cppunit/test_characterclassification.cxx",
         "apps/office/src/desktop/browser/app/uno-components.test.ts",
         "i18npool/source/breakiterator/breakiterator_cjk.cxx",
-        "apps/office/src/i18npool/source/breakiterator/breakiteratorImpl.dictionary.native.test.ts"
+        "apps/office/src/i18npool/source/breakiterator/breakiteratorImpl.dictionary.native.test.ts",
+        "apps/office/src/sc/source/core/tool/editeng-transliteration.test.ts"
       ],
-      "justification": "Original locale, language, rule-only and stock ICU cache keys share actual rule iterator owners. The word methods preserve counted UText, source pointer identity, direction, native whitespace distinctions and endpoint behavior. The original method bodies compile against native ICU for 2,020 boundary operations over 68 sequences. Original Unicode component exposes its own implementation name and acquired constructor through the enclosing word service interface. The original Unicode implementation-name member supplies the inherited implementation identity for the actual registered CJK subclasses. CJK line breaking and unused iterator operations remain outside this slice. The integrated build shares the ICU provider, rule data and resource dispatch with Writer, including the LibreOffice Khmer patch where selected.",
+      "justification": "Original locale, language, rule-only and stock ICU cache keys share actual rule iterator owners. The word methods preserve counted UText, source pointer identity, direction, native whitespace distinctions and endpoint behavior. The original method bodies compile against native ICU for 2,020 boundary operations over 68 sequences. Original Unicode component exposes its own implementation name and acquired constructor through the enclosing word service interface. The original Unicode implementation-name member supplies the inherited implementation identity for the actual registered CJK subclasses. CJK line breaking and unused iterator operations remain outside this slice. The integrated build shares the ICU provider, rule data and resource dispatch with Writer, including the LibreOffice Khmer patch where selected. Uses the pinned locale sentence cache, end-of-input rule and ICU whitespace handling.",
       "knownViolations": [],
       "localSymbols": [
         "BreakIterator_Unicode",

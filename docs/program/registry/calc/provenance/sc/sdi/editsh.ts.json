@@ -21,6 +21,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-unicode-notation.test.tsx",
           "marker": "converts at the in-cell caret"
+        },
+        {
+          "path": "apps/office/src/sc/sdi/editsh.ts",
+          "marker": "CalcTransliterationCommandTarget"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-transliteration.test.tsx",
+          "marker": "ports the textCase worksheet matrix"
         }
       ],
       "upstream": [
@@ -35,6 +43,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/sdi/editsh.sdi",
           "marker": "SID_UNICODE_NOTATION_TOGGLE"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/editsh.sdi",
+          "marker": "SID_TRANSLITERATE_SENTENCE_CASE"
         }
       ]
     },
@@ -49,7 +61,8 @@
     ],
     "preservedResponsibilities": [
       "Binds original Calc cell edit-shell slots to the active edit selection and Sfx request lifecycle.",
-      "Registers the original slot 5792 with active EditShell state and native label and English platform shortcut metadata."
+      "Registers the original slot 5792 with active EditShell state and native label and English platform shortcut metadata.",
+      "Gives the nine direct text commands active-editor precedence while retaining the worksheet Cycle Case slot."
     ],
     "omittedResponsibilities": [
       "Operations and device services outside native cell escapement are handled by their own slices."

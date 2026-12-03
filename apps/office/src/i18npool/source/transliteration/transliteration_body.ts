@@ -1,6 +1,10 @@
-/** @fileoverview Original Transliteration_body/casemapping/u2l/l2u/toggle owners and consumed uppercase binding. Title/sentence word-service overrides remain unported. */
+/** @fileoverview Original Transliteration_body/casemapping/u2l/l2u/toggle owners and word/sentence title-casing modules. */
 import { OUString, type OUStringConstReference } from "../../../sal/inc/rtl/ustring";
 import type { LocaleConstReference } from "../../../udkapi/com/sun/star/lang/Locale";
+import { Reference } from "../../../cppu/inc/com/sun/star/uno/Reference";
+import type { XComponentContext } from "../../../udkapi/com/sun/star/uno/XComponentContext";
+import { getProcessComponentContext } from "../../../comphelper/inc/processfactory";
+import { CharacterClassificationImpl } from "../characterclassification/characterclassificationImpl";
 import { Sequence } from "../../../cppu/inc/com/sun/star/uno/Sequence";
 import { RuntimeException } from "../../../cppu/inc/com/sun/star/uno/RuntimeException";
 import { MultipleCharsOutputException } from "../../../offapi/com/sun/star/i18n/MultipleCharsOutputException";
@@ -172,6 +176,73 @@ export class Transliteration_togglecase extends Transliteration_body {
     this.implementationName = "com.sun.star.i18n.Transliteration.TOGGLE_CASE";
   }
 }
+/** Original title-casing of one source word or sentence. */
+export class Transliteration_titlecase extends Transliteration_body {
+  /** Sets the original implementation identity. @returns Native module. */
+  constructor() {
+    super();
+    this.nMappingType = MappingType.ToTitle;
+    this.transliterationName = "title(generic)";
+    this.implementationName = "com.sun.star.i18n.Transliteration.TITLE_CASE";
+  }
+
+  /** Resolves the first code point before title casing and lowercases the source tail at UTF-16 index one. @param input - Native text. @param start - Beginning of a word or sentence. @param count - Input UTF-16 units. @param offset - Optional source offset output. @returns Owned converted text. */
+  override transliterateImpl(
+    input: OUStringConstReference,
+    start: number,
+    count: number,
+    offset: Sequence<[number]> | null,
+  ): OUString {
+    const value = input.copy(start, count);
+    if (!value.getLength()) return value;
+    const context = new Reference<XComponentContext>(getProcessComponentContext());
+    const classifier = new CharacterClassificationImpl(context);
+    classifier.acquire();
+    const owned = [value];
+    try {
+      const point = value.iterateCodePoints([0]);
+      const first = new OUString(new Uint32Array([point]), 1);
+      owned.push(first);
+      const upper = classifier.toUpper(first, 0, first.getLength(), this.aLocale);
+      owned.push(upper);
+      const resolved = classifier.toLower(upper, 0, upper.getLength(), this.aLocale);
+      owned.push(resolved);
+      const length = resolved.getLength();
+      const title = classifier.toTitle(resolved, 0, length, this.aLocale);
+      owned.push(title);
+      const tail = classifier.toLower(value, 1, value.getLength() - 1, this.aLocale);
+      owned.push(tail);
+      const result = new OUString(title).append(tail);
+      if (offset) {
+        const cells = new Map<number, [number]>();
+        for (let i = 0; i < result.getLength(); i++)
+          cells.set(i * 4, [i < length ? 0 : i - length + 1]);
+        const offsets = new Integers(cells, result.getLength());
+        try {
+          offset.assign(offsets);
+        } finally {
+          offsets.dispose();
+        }
+      }
+      return result;
+    } finally {
+      for (const item of owned) item.dispose();
+      classifier.release();
+      context.dispose();
+    }
+  }
+}
+
+/** Original sentence module runs the same conversion at a sentence boundary. */
+export class Transliteration_sentencecase extends Transliteration_titlecase {
+  /** Sets the original implementation identity. @returns Native module. */
+  constructor() {
+    super();
+    this.transliterationName = "sentence(generic)";
+    this.implementationName = "com.sun.star.i18n.Transliteration.SENTENCE_CASE";
+  }
+}
+
 /** Existing classifier functional boundary now consumes the real source mapping owner, rather than another loop. It is not a UNO factory. @param input - String. @param start - Start. @param count - Count. @param locale - Borrowed locale. @returns Owned uppercase string. */
 export function transliterateUppercase(
   input: OUStringConstReference,

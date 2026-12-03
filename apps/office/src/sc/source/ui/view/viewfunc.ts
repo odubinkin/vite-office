@@ -58,6 +58,7 @@ import { HasAttrFlags, InsertDeleteFlags, ScScenarioFlags, ScSizeMode } from "..
 import { ScPatternAttr, type ScPatternStyleReference } from "../../../inc/patattr";
 import { ScUndoSelectionStyle } from "../undo/undoblk";
 import { createDeleteContentsUndoDoc } from "../docshell/docfuncutil";
+import type { TransliterationFlags } from "../../../../i18nutil/inc/transliteration";
 import { ScMarkData } from "../../../inc/markdata";
 import { ScRange, ScAddress } from "../../../inc/address";
 import { ScEditableTester } from "../docshell/editable";
@@ -165,6 +166,22 @@ export class ScViewFunc extends ScTabView {
   ) {
     super(data, true, module);
   }
+
+  /** Builds the native cursor mark when no worksheet range is selected. @returns Original selection or cursor mark. */
+  TransliterationMark(): ScMarkData {
+    const marks = new ScMarkData(this.data.GetMarkData());
+    if (!marks.IsMarked() && !marks.IsMultiMarked())
+      marks.SetMarkArea(
+        new ScRange(this.data.GetCurX(), this.data.GetCurY(), this.data.CurrentTabForData()),
+      );
+    return marks;
+  }
+
+  /** Runs the original CellShell conversion against worksheet selection. @param mode - Native transliteration. @returns Whether the source operation was admitted. */
+  TransliterateText(mode: TransliterationFlags): boolean {
+    return this.shell.GetDocFunc().TransliterateText(this.TransliterationMark(), mode, false);
+  }
+
   /** Applies a saved scenario from the original worksheet cursor and block state. @param name - Selected scenario name. @returns Whether applied. */
   UseScenario(name: string): boolean {
     const tab = this.data.CurrentTabForData();

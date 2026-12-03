@@ -1,4 +1,6 @@
 /** @fileoverview Calc input-handler EditEngine binding for browser cell text and native character attributes. */
+import type { TransliterationFlags } from "../../../../i18nutil/inc/transliteration";
+import { TransliterateText } from "../../../../editeng/source/editeng/impedit4.transliteration";
 import { ChangeFontSize } from "../../../../editeng/source/editeng/editview.fontsize";
 import * as EE from "../../../../editeng/inc/eeitem";
 import { EPaM } from "../../../../editeng/inc/EPaM";
@@ -261,6 +263,29 @@ export class ScInputEditEngine {
       position = InsertTextObject(impl, source, insertion).Max();
     }
     return [this.ExpandedText(), this.ExpandedOffset(position)];
+  }
+
+  /** Converts the native text selection, retaining its expanded browser coordinates. @param start - Display selection start. @param end - Display selection end. @param mode - Native mode. @returns Draft, mapped result and whether the document changed. */
+  TransliterateText(
+    start: number,
+    end: number,
+    mode: TransliterationFlags,
+  ): {
+    draft: string;
+    selection: readonly [number, number];
+    modified: boolean;
+  } {
+    const impl = this.engine.getImpl();
+    const input = impl.CreateNormalizedSel(this.Selection(start, end));
+    const result = TransliterateText(impl, input, mode);
+    return {
+      draft: this.ExpandedText(),
+      selection: [
+        this.ExpandedOffset(result.selection.Min()),
+        this.ExpandedOffset(result.selection.Max()),
+      ],
+      modified: result.modified,
+    };
   }
 
   /** Maps a native position back to an expanded UTF-16 offset. @param position - Native node and index. @returns Browser offset. */

@@ -8,7 +8,8 @@
     "suite": "shared",
     "subsystem": "font-script-attributes",
     "capabilityIds": [
-      "CAP-dc45e9eb-2c4d-4d11-8e1d-3fd33dcce681"
+      "CAP-dc45e9eb-2c4d-4d11-8e1d-3fd33dcce681",
+      "CAP-5bd37d15-af7f-47db-b7bb-6da778f50bee"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -24,9 +25,10 @@
         "i18npool/qa/cppunit/test_characterclassification.cxx",
         "apps/office/src/offapi/com/sun/star/i18n/XBreakIterator.ts#getWordType",
         "apps/office/src/desktop/browser/app/uno-components.test.ts",
-        "i18npool/source/breakiterator/breakiteratorImpl.cxx"
+        "i18npool/source/breakiterator/breakiteratorImpl.cxx",
+        "apps/office/src/sc/source/core/tool/editeng-transliteration.test.ts"
       ],
-      "justification": "Task6PMYVV connects the actual shared Writer FontNameSelect to native Calc CharFontName10007,complete SvxFontItem values,source script selection,actual pattern/history owners and real ODS font declarations. Pinned ICU78.3 property data and original consumed scalar algorithms match compiled original block/script/editing-class observations for every Unicode codepoint. The compiled witness uses an explicitly constrained SCRIPT dispatcher bootstrap;it is not a full ICU or LibreOffice service certificate. Source BreakIterator script runs retain the initial-NUL cache quirk. The browser binds its current plain-cell display to the consumed XBreakIterator script port and GetStringScriptType loop;it does not emulate native formatted-cell caches or the UNO factory. Shared selection carries all five font fields. Writer family operations,caret item queries and pending items preserve native items instead of flattening them through browser projections. Actual ODS pools/contexts retain independent script fonts and optional styles.xml declarations. Task37 verification covers only the documented font UI/native-item slice;no broad parity flags are promoted. Original runtime UNO identity and the consumed nextWord, previousWord and getWordBoundary contracts retain counted strings, native locale, word mode and two returned offsets. Original deprecated getWordType retains its defined zero result contract as consumed by EditEngine. Unconsumed line and other interface operations remain outside this slice.",
+      "justification": "Task6PMYVV connects the actual shared Writer FontNameSelect to native Calc CharFontName10007,complete SvxFontItem values,source script selection,actual pattern/history owners and real ODS font declarations. Pinned ICU78.3 property data and original consumed scalar algorithms match compiled original block/script/editing-class observations for every Unicode codepoint. The compiled witness uses an explicitly constrained SCRIPT dispatcher bootstrap;it is not a full ICU or LibreOffice service certificate. Source BreakIterator script runs retain the initial-NUL cache quirk. The browser binds its current plain-cell display to the consumed XBreakIterator script port and GetStringScriptType loop;it does not emulate native formatted-cell caches or the UNO factory. Shared selection carries all five font fields. Writer family operations,caret item queries and pending items preserve native items instead of flattening them through browser projections. Actual ODS pools/contexts retain independent script fonts and optional styles.xml declarations. Task37 verification covers only the documented font UI/native-item slice;no broad parity flags are promoted. Original runtime UNO identity and the consumed nextWord, previousWord and getWordBoundary contracts retain counted strings, native locale, word mode and two returned offsets. Original deprecated getWordType retains its defined zero result contract as consumed by EditEngine. Unconsumed line and other interface operations remain outside this slice. Projects the original sentence-boundary methods on the native UNO text service contract.",
       "knownViolations": [],
       "localSymbols": [
         "XBreakIterator",

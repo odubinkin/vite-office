@@ -8,7 +8,8 @@
     "suite": "shared",
     "subsystem": "number-formatting",
     "capabilityIds": [
-      "CAP-1d2bd1a4-d7ae-49f3-9257-d9b1c8a3d04a"
+      "CAP-1d2bd1a4-d7ae-49f3-9257-d9b1c8a3d04a",
+      "CAP-5bd37d15-af7f-47db-b7bb-6da778f50bee"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -19,9 +20,10 @@
         "apps/office/src/external/icu/source/common/brkiter.ts",
         "vendor/icu-reference/source/common/brkiter.cpp",
         "apps/office/src/i18npool/source/breakiterator/breakiterator_unicode.native.test.ts",
-        "apps/office/src/i18npool/source/breakiterator/breakiterator_unicode.native-observations.json"
+        "apps/office/src/i18npool/source/breakiterator/breakiterator_unicode.native-observations.json",
+        "apps/office/src/sc/source/core/tool/editeng-transliteration.test.ts"
       ],
-      "justification": "Original ICU stock word construction opens the requested brkitr locale without default-locale fallback, follows the boundaries word resource, opens the original binary rules and retains requested/valid/actual metadata.",
+      "justification": "Original ICU stock word construction opens the requested brkitr locale without default-locale fallback, follows the boundaries word resource, opens the original binary rules and retains requested/valid/actual metadata. Loads the stock sentence engine from the existing pinned ICU binary data and locale selection.",
       "knownViolations": [],
       "localSymbols": [
         "createWordInstance"

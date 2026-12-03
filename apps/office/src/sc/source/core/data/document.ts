@@ -753,7 +753,7 @@ export class ScDocument {
     }
     this.maSubTotalCells = live;
   }
-
+  TransliterateText = documen8.TransliterateText;
   ApplyPatternAreaTab = document10.ApplyPatternAreaTab;
   ApplySelectionPattern = documen7.ApplySelectionPattern;
   CopyToDocument = documen7.CopyToDocument;

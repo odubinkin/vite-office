@@ -17,7 +17,8 @@
       "Snapshots the true edit selection before dispatching Paste Special and Paste Unformatted and routes user clipboard events to the active editor.",
       "Captures the live browser edit selection before dispatching the native hyperlink shortcut.",
       "Reads live edit selection before dispatching date and time accelerators.",
-      "Resolves the English Windows, Linux and macOS accelerators at the edit view without intercepting the inactive worksheet."
+      "Resolves the English Windows, Linux and macOS accelerators at the edit view without intercepting the inactive worksheet.",
+      "Dispatches the generated Cycle Case accelerator from the workbook workspace."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -84,6 +85,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-unicode-notation.test.tsx",
           "marker": "converts at the in-cell caret"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbench-keys.ts",
+          "marker": "Shift+F3"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-transliteration.test.tsx",
+          "marker": "ports the textCase worksheet matrix"
         }
       ],
       "upstream": [
@@ -98,6 +107,10 @@
         {
           "path": "vendor/libreoffice-reference/officecfg/registry/data/org/openoffice/Office/Accelerators.xcu",
           "marker": "X_MOD1_MOD2"
+        },
+        {
+          "path": "vendor/libreoffice-reference/officecfg/registry/data/org/openoffice/Office/Accelerators.xcu",
+          "marker": "F3_SHIFT"
         }
       ]
     }

@@ -149,7 +149,8 @@
       "Publishes both single and contiguous sheet insertion on the actual workbook.",
       "Stores the original per-document change display options and existing imported change history.",
       "Publishes the printable and data-area queries on the document owner.",
-      "Exposes native cursor traversal on the real document owner."
+      "Exposes native cursor traversal on the real document owner.",
+      "Exposes the original document transliteration method without changing document storage."
     ],
     "omittedResponsibilities": [
       "The browser document text-object slice only admits the consumed operations."
@@ -447,6 +448,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-input-traversal.test.tsx",
           "marker": "ports the tdf122232 Tab and Enter sequence from the pinned worksheet"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.ts",
+          "marker": "TransliterateText"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-transliteration.test.tsx",
+          "marker": "ports the textCase worksheet matrix"
         }
       ],
       "upstream": [
@@ -753,6 +762,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
           "marker": "ScDocument::GetNextPos"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen8.cxx",
+          "marker": "ScDocument::TransliterateText"
         }
       ]
     }

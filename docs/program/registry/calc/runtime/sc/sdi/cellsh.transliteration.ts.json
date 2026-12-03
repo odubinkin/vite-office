@@ -1,0 +1,35 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/sdi/cellsh.transliteration.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "text-transliteration",
+    "capabilityIds": [
+      "CAP-5bd37d15-af7f-47db-b7bb-6da778f50bee"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/sdi/cellsh.transliteration.ts",
+        "apps/office/src/sc/browser/presentation/calc-transliteration.test.tsx",
+        "vendor/libreoffice-reference/sc/sdi/cellsh.sdi"
+      ],
+      "justification": "Registers the nine direct transliteration slots and the separate worksheet rotation.",
+      "knownViolations": [],
+      "localSymbols": [
+        "createCalcTransliterationSlots"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/sdi/cellsh.sdi",
+      "upstreamSymbols": [
+        "SID_TRANSLITERATE_ROTATE_CASE"
+      ]
+    }
+  }
+}

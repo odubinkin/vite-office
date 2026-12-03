@@ -23,6 +23,14 @@ export function createWordInstance(
   return buildInstance(locale, "word", status);
 }
 
+/** Original stock sentence break iterator. @param locale - Requested locale. @param status - Sticky source status. @returns Owned rule iterator or null. */
+export function createSentenceInstance(
+  locale: Locale,
+  status: [number],
+): RuleBasedBreakIterator | null {
+  return buildInstance(locale, "sentence", status);
+}
+
 /** Original stock character break iterator. @param locale - Requested locale. @param status - Sticky source status. @returns Owned rule iterator or null. */
 export function createCharacterInstance(
   locale: Pick<Locale, "getName">,
@@ -34,7 +42,7 @@ export function createCharacterInstance(
 /** Selects and opens the corresponding directory entry. @param locale - Requested locale. @param kind - Resource key. @param status - Sticky source status. @returns Owned rule iterator or null. */
 function buildInstance(
   locale: Locale,
-  kind: "word" | "grapheme",
+  kind: "word" | "grapheme" | "sentence",
   status: [number],
 ): RuleBasedBreakIterator | null {
   if (U_FAILURE(status[0])) return null;
