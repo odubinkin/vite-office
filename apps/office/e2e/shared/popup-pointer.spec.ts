@@ -47,7 +47,7 @@ for (const suite of ["writer", "calc"] as const)
       if (suite === "calc")
         await expect(
           popup.getByRole("menuitemcheckbox", { name: "Superscript", exact: true }),
-        ).toHaveCount(0);
+        ).toBeDisabled();
       await page.screenshot({ path: test.info().outputPath(`popup-${suite}-${width}.png`) });
       await expect(trigger).toHaveAttribute("data-popup-highlighted", "true");
       await page.mouse.move(0, 0);
