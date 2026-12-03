@@ -4,7 +4,7 @@ title: "Integrate December 3 Writer and Calc branch updates"
 status: "DOING"
 priority: "high"
 owner: "CODER"
-revision: 7
+revision: 10
 origin:
   system: "manual"
 depends_on: []
@@ -16,7 +16,7 @@ verify:
   - "npm run verify"
 plan_approval:
   state: "approved"
-  updated_at: "2026-12-03T14:05:28.226Z"
+  updated_at: "2026-12-03T14:50:55.337Z"
   updated_by: "ORCHESTRATOR"
   note: null
 verification:
@@ -39,16 +39,16 @@ events:
     to: "DOING"
     note: "Start: continue direct-mode task in current checkout."
 doc_version: 3
-doc_updated_at: "2026-12-03T14:37:28.075Z"
+doc_updated_at: "2026-12-03T14:50:53.549Z"
 doc_updated_by: "CODER"
 description: "Execute the user's ten-step synchronization across the main, writer and calc checkouts, including authorized fetches and pushes, merge conflict resolution, focused checks, the full verifier and necessary repairs, and notes on any suspected LibreOffice upstream defects."
 sections:
   Summary: "Integrate the current Writer and Calc branch changes into main and synchronize all three published branches."
   Scope: "The three user-named checkouts, authorized GitHub fetches and non-force pushes, merge conflict resolution, repairs identified by verification, and documentation of any suspected upstream Calc or Writer defects. Preserve existing unrelated local changes and output."
-  Plan: "Execute the user's ten-step integration and synchronization plan for the current three branch heads, including focused and full verification, repairs and upstream findings documentation as warranted."
+  Plan: "Integrate the current three branch heads, repair conflicts and verification failures, and validate the full integrated result. Under the user's explicit December 3 decision, publish and reverse merge if verification passes or if the only remaining failure is the unchanged global application coverage threshold."
   Verify Steps: |-
     1. Run focused source, browser or registry checks for the resolved conflicts, as appropriate.
-    2. Run npm run verify on integrated main. If the chain stops early, exercise the later suites independently to surface all failures. Preserve existing coverage requirements.
+    2. Run npm run verify on integrated main and exercise later suites independently if the chain stops. Verify all test assertions and checks. Preserve every coverage requirement. On December 3 the user authorized publication and reverse synchronization if only the global application coverage threshold remains unmet.
     3. Run ap doctor, node .agentplane/policy/check-routing.mjs and git diff --check.
     4. Confirm the checkout names, origin tip equality, ancestry of published main in writer and calc, and preservation of pre-existing local files.
   Verification: "Pending."
@@ -75,12 +75,12 @@ The three user-named checkouts, authorized GitHub fetches and non-force pushes, 
 
 ## Plan
 
-Execute the user's ten-step integration and synchronization plan for the current three branch heads, including focused and full verification, repairs and upstream findings documentation as warranted.
+Integrate the current three branch heads, repair conflicts and verification failures, and validate the full integrated result. Under the user's explicit December 3 decision, publish and reverse merge if verification passes or if the only remaining failure is the unchanged global application coverage threshold.
 
 ## Verify Steps
 
 1. Run focused source, browser or registry checks for the resolved conflicts, as appropriate.
-2. Run npm run verify on integrated main. If the chain stops early, exercise the later suites independently to surface all failures. Preserve existing coverage requirements.
+2. Run npm run verify on integrated main and exercise later suites independently if the chain stops. Verify all test assertions and checks. Preserve every coverage requirement. On December 3 the user authorized publication and reverse synchronization if only the global application coverage threshold remains unmet.
 3. Run ap doctor, node .agentplane/policy/check-routing.mjs and git diff --check.
 4. Confirm the checkout names, origin tip equality, ancestry of published main in writer and calc, and preservation of pre-existing local files.
 
