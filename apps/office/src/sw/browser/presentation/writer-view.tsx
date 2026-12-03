@@ -915,8 +915,8 @@ export function WriterWorkbench({
         />
       ) : null}
       <WriterDialogPresenter
-        wordCount={view.GetWordCount()}
-        fieldDialog={view.GetFieldDialog()}
+        view={view}
+        editingHostRef={editingHostRef}
         focusDocument={focusDocument}
         bookmarkNames={view.GetWrtShell().GetTextShell().GetBookmarkNames()}
         onBookmarkOperation={

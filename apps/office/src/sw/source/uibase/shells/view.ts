@@ -1,5 +1,6 @@
 /** @fileoverview Owns the supported Writer view-shell execute/state handlers. */
 
+import { createWriterTextToTableSlot } from "./basesh-convert";
 import { createWriterFieldUpdateSlots } from "./basesh";
 import { GetCurrRedline, MoveRedline } from "../wrtsh/move-redline";
 import { EditRedlineComment } from "./textfld-redline";
@@ -61,6 +62,7 @@ export function createWriterViewCommandRegistry(
       !target.IsStoragePending();
   return createWriterInterface([
     ...createWriterFieldUpdateSlots(target.GetWrtShell()),
+    createWriterTextToTableSlot(),
     {
       id: WRITER_COMMAND_IDS.tableNumberRecognition,
       capabilityId: "CAP-0137",

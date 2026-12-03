@@ -1,5 +1,5 @@
 /** @fileoverview Presents actual shell-owned Writer dialog requests without adding another dialog model or controller. */
-import { useId, useLayoutEffect, useRef } from "react";
+import { useId, useLayoutEffect, useRef, type RefObject } from "react";
 import { CircleHelp } from "lucide-react";
 import { WriterDialogHeader } from "./WriterDialogHeader";
 import { useBrowserLocalization } from "../../../framework/browser/localization/browser-localization-context";
@@ -11,13 +11,14 @@ import type {
 } from "../../source/uibase/dialog/writer-dialog-controller";
 import type { FieldUnit } from "../../../tools/inc/fldunit";
 import { WriterFieldsDialog } from "./WriterFieldsDialog";
+import { MeasureWriterTextTableTabs } from "../editor/writer-convert-table-geometry";
+import type { SwView } from "../../source/uibase/uiview/view";
+import { WriterConvertTextTableDialog } from "./WriterConvertTextTableDialog";
 import { WriterSplitCellsDialog } from "./WriterSplitCellsDialog";
 import { WriterInsertRowColumnDialog } from "./WriterInsertRowColumnDialog";
 import { WriterFormatNumberDialog } from "./WriterFormatNumberDialog";
 import { WriterEditFieldDialog } from "./WriterEditFieldDialog";
-import type { SwFieldDlgWrapper } from "../../source/uibase/fldui/fldwrap";
 import { WriterWordCountDialog } from "./WriterWordCount";
-import type { SwWordCountWrapper } from "../../source/uibase/dialog/wordcountwrapper";
 import { WriterGotoPageDialog } from "./WriterGotoPageDialog";
 import { WriterRedlineCommentDialog } from "./WriterRedlineCommentDialog";
 import { WriterHyperlinkDialog } from "./WriterHyperlinkDialog";
@@ -42,8 +43,8 @@ export function WriterDialogPresenter({
   bookmarkNames,
   onBookmarkOperation,
   focusDocument,
-  wordCount,
-  fieldDialog,
+  view,
+  editingHostRef,
 }: Readonly<{
   controller: WriterDialogController;
   request: WriterDialogSnapshot;
@@ -51,10 +52,12 @@ export function WriterDialogPresenter({
   bookmarkNames: readonly string[];
   onBookmarkOperation: (result: WriterBookmarkDialogResult) => void;
   focusDocument: () => void;
-  wordCount?: SwWordCountWrapper;
-  fieldDialog?: SwFieldDlgWrapper;
+  view: SwView;
+  editingHostRef: RefObject<HTMLElement | null>;
 }>): React.JSX.Element {
   const localization = useBrowserLocalization();
+  const wordCount = view.GetWordCount(),
+    fieldDialog = view.GetFieldDialog();
   const listRequest = request?.request.kind === "list-style" ? request.request : undefined;
   const namedPageRequest =
     request?.request.kind === "page-style" ? request.request.organizer : undefined;
@@ -124,6 +127,29 @@ export function WriterDialogPresenter({
             ) => {
               if (result === undefined) controller.Cancel(request.id);
               else controller.Complete(request.id, result);
+              focusDocument();
+            }
+          }
+        />
+      )}
+      {request?.request.kind === "convert-text-to-table" && (
+        <WriterConvertTextTableDialog
+          key={request.id}
+          onClose={
+            /** Completes native conversion input and returns to the document. @param result - Accepted input. @returns Nothing. */ (
+              result,
+            ) => {
+              if (result === undefined) controller.Cancel(request.id);
+              else {
+                const columnPositions =
+                  result.delimiter === "\v"
+                    ? MeasureWriterTextTableTabs(editingHostRef.current, view.GetWrtShell())
+                    : undefined;
+                controller.Complete(
+                  request.id,
+                  columnPositions ? { ...result, columnPositions } : result,
+                );
+              }
               focusDocument();
             }
           }

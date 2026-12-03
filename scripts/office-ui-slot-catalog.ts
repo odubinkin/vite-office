@@ -30,13 +30,10 @@ export function findArgumentSchema(
     if (match === null) continue;
     const declaration = match[1];
     if (declaration === undefined || declaration.trim().length === 0) return [];
-    return declaration.split(",").map(
-      /** Projects one typed SDI parameter. @param parameter - Type/name/slot declaration. @returns Type/name schema. */ (
-        parameter,
-      ) => {
-        const fields = parameter.trim().split(/\s+/u);
-        return `${fields[1] as string}:${fields[0] as string}`;
-      },
+    return Array.from(
+      declaration.matchAll(/([^\s,]+)\s+(\w+)\s+([A-Z][A-Z0-9_]*)/gu),
+      /** Projects each complete native parameter, including declarations separated only by a newline. @param fields - Type, name and slot. @returns Type/name schema. */
+      (fields) => `${fields[2] as string}:${fields[1] as string}`,
     );
   }
   return [];

@@ -83,6 +83,7 @@
     "repeatSearch": ".uno:RepeatSearch",
     "mergeCells": ".uno:MergeCells",
     "splitCell": ".uno:SplitCell",
+    "convertTextToTable": ".uno:ConvertTextToTable",
     "insertFormula": ".uno:InsertFormula",
     "insertTable": ".uno:InsertTable",
     "insertRowDialog": ".uno:InsertRowDialog",
@@ -1261,6 +1262,25 @@
       "showsDialog": true,
       "shortcuts": [],
       "slotId": 20505
+    },
+    ".uno:ConvertTextToTable": {
+      "browserOwned": false,
+      "argumentSchema": [
+        "Delimiter:SfxStringItem",
+        "AutoFormat:SfxStringItem",
+        "WithHeader:SfxBoolItem",
+        "RepeatHeaderLines:SfxInt16Item",
+        "WithBorder:SfxBoolItem",
+        "DontSplitTable:SfxBoolItem"
+      ],
+      "capabilityId": "CAP-0137",
+      "controlLabel": "Text to Table",
+      "label": "Text to Table",
+      "placements": ["sw/uiconfig/swriter/menubar/menubar.xml"],
+      "semantics": "action",
+      "showsDialog": true,
+      "shortcuts": [],
+      "slotId": 20531
     },
     ".uno:InsertFormula": {
       "browserOwned": false,
@@ -3771,6 +3791,11 @@
         "sw/uiconfig/swriter/popupmenu/table.xml",
         "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
       ]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:ConvertTextToTable",
+      "sources": ["sw/uiconfig/swriter/menubar/menubar.xml"]
     },
     {
       "classification": "supported-upstream",
@@ -7209,23 +7234,7 @@
       "classification": "X",
       "context": [".uno:TableMenu", ".uno:TableConvertMenu"],
       "entryKind": "command",
-      "sourceUrl": ".uno:ConvertTextToTable",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:TableMenu", ".uno:TableConvertMenu"],
-      "entryKind": "command",
       "sourceUrl": ".uno:ConvertTableToText",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:TableMenu"],
-      "entryKind": "menu",
-      "sourceUrl": ".uno:TableConvertMenu",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
     },
@@ -10104,6 +10113,14 @@
           { "commandUrl": ".uno:HeadingRowsRepeat", "kind": "command", "visible": true },
           { "commandUrl": ".uno:RowSplit", "kind": "command", "visible": true },
           { "kind": "separator" },
+          {
+            "id": ".uno:TableConvertMenu",
+            "items": [
+              { "commandUrl": ".uno:ConvertTextToTable", "kind": "command", "visible": true }
+            ],
+            "kind": "menu",
+            "label": "Convert"
+          },
           { "commandUrl": ".uno:InsertFormula", "kind": "command", "visible": true },
           { "kind": "separator" },
           { "commandUrl": ".uno:TableDialog", "kind": "command", "visible": true }
@@ -12372,19 +12389,7 @@
         "classification": "X",
         "context": [".uno:TableMenu", ".uno:TableConvertMenu"],
         "entryKind": "command",
-        "sourceUrl": ".uno:ConvertTextToTable"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:TableMenu", ".uno:TableConvertMenu"],
-        "entryKind": "command",
         "sourceUrl": ".uno:ConvertTableToText"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:TableMenu"],
-        "entryKind": "menu",
-        "sourceUrl": ".uno:TableConvertMenu"
       },
       {
         "classification": "X",

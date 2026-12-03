@@ -1,0 +1,40 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/core/docnode/ndtbl-convert.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "editing-view",
+    "capabilityIds": [
+      "CAP-0137"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/sw/source/core/docnode/ndtbl-convert.ts",
+        "apps/office/src/sw/browser/presentation/native-text-to-table.test.tsx",
+        "vendor/libreoffice-reference/sw/source/core/docnode/ndtbl.cxx",
+        "vendor/libreoffice-reference/sw/qa/uitest/table/textToTable.py"
+      ],
+      "justification": "Uses actual section endpoints and original text nodes, balances rows and applies table widths, boundary attributes and repeat flags. Reverse conversion, the full native table-autoformat catalog, tracked-change acceptance and exact non-horizontal or unavailable device layout remain open.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ConvertTextToTable",
+        "RestoreTextToTableNodes",
+        "IsTextToTableRange"
+      ],
+      "sourceResponsibility": "aligned",
+      "upstreamFile": "sw/source/core/docnode/ndtbl.cxx",
+      "upstreamSymbols": [
+        "SwDoc::TextToTable",
+        "SwNodes::TextToTable",
+        "lcl_BalanceTable"
+      ]
+    }
+  }
+}

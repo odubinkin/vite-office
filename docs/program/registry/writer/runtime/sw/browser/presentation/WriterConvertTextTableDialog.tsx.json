@@ -1,0 +1,35 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/browser/presentation/WriterConvertTextTableDialog.tsx",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "browser-presentation",
+    "capabilityIds": [
+      "CAP-0137"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sw/browser/presentation/WriterConvertTextTableDialog.tsx",
+        "apps/office/src/sw/browser/presentation/native-text-to-table.test.tsx",
+        "vendor/libreoffice-reference/sw/uiconfig/swriter/ui/converttexttable.ui",
+        "vendor/libreoffice-reference/sw/qa/uitest/table/textToTable.py",
+        "vendor/libreoffice-reference/sw/source/ui/table/convert.cxx"
+      ],
+      "justification": "Uses HTML inputs for the original separator and options groups and the currently represented table styles. Reverse conversion, the full native table-autoformat catalog, tracked-change acceptance and exact non-horizontal or unavailable device layout remain open.",
+      "knownViolations": [],
+      "localSymbols": [
+        "WriterConvertTextTableDialog"
+      ],
+      "sourceResponsibility": "browser-owned",
+      "upstreamFile": null,
+      "upstreamSymbols": []
+    }
+  }
+}

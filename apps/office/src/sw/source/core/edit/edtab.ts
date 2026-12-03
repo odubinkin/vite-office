@@ -1,5 +1,7 @@
 /** @fileoverview Owns represented body table insertion from native edtab.cxx. */
 import { SwEditShell as SwNumberingEditShell } from "./edatmisc";
+import { IsTextToTableRange } from "../docnode/ndtbl-convert";
+import { SwUndoTextToTable } from "../undo/untbl-text-to-table";
 import { SwUndoInsTable } from "../undo/untbl";
 import { SwTextNode } from "../txtnode/ndtxt";
 import type { SwTable, SwTableBoxFormat } from "../table/swtable";
@@ -81,6 +83,32 @@ export abstract class SwEditShell extends SwNumberingEditShell {
           },
         ),
     );
+  }
+
+  /** Checks the original text-only range and protected cursor before offering conversion. @returns Whether conversion is available. */
+  public IsTextToTableAvailable(): boolean {
+    return (
+      !this.GetViewOptions().IsReadonly() &&
+      !this.HasReadonlySel() &&
+      IsTextToTableRange(this.GetDoc(), this.getShellCursor())
+    );
+  }
+
+  /** Converts selected text through the native section and history owners. @param options - Original insertion options. @param delimiter - One UTF-16 column marker or paragraph sentinel. @param columnPositions - Optional measured positions of the original tabs. @returns Whether converted. */
+  public TextToTable(
+    options: SwInsertTableOptions,
+    delimiter: string,
+    columnPositions?: readonly number[],
+  ): boolean {
+    if (!delimiter || !this.IsTextToTableAvailable()) return false;
+    const before = this.CaptureCursorState();
+    try {
+      return this.ApplyAction(
+        new SwUndoTextToTable(before, delimiter.charAt(0), options, columnPositions),
+      );
+    } finally {
+      before.pendingCharacterItems.Dispose();
+    }
   }
 
   /** Uses the existing native paragraph split history. @returns Whether split. */

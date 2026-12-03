@@ -85,6 +85,7 @@ const specs: readonly CommandSpec[] = [
   { commandUrl: ".uno:SelectTable", showsDialog: false },
   { commandUrl: ".uno:MergeCells" },
   { commandUrl: ".uno:SplitCell", showsDialog: true },
+  { commandUrl: ".uno:ConvertTextToTable", showsDialog: true },
   { commandUrl: ".uno:InsertFormula" },
   { commandUrl: ".uno:InsertTable", showsDialog: true },
   { commandUrl: ".uno:InsertRowDialog", showsDialog: true },
@@ -298,6 +299,7 @@ const commandAliases = {
   repeatSearch: ".uno:RepeatSearch",
   mergeCells: ".uno:MergeCells",
   splitCell: ".uno:SplitCell",
+  convertTextToTable: ".uno:ConvertTextToTable",
   insertFormula: ".uno:InsertFormula",
   insertTable: ".uno:InsertTable",
   insertRowDialog: ".uno:InsertRowDialog",
@@ -393,7 +395,6 @@ const commandAliases = {
   setMinimalRowHeight: ".uno:SetMinimalRowHeight",
   setOptimalRowHeight: ".uno:SetOptimalRowHeight",
   distributeRows: ".uno:DistributeRows",
-
   toggleHorizontalRuler: ".uno:Ruler",
   toggleBaselineGrid: ".uno:BaselineGridVisible",
   toggleNavigator: ".uno:Navigator",
@@ -425,7 +426,6 @@ const commandAliases = {
   undo: ".uno:Undo",
   unorderedList: ".uno:DefaultBullet",
 } as const;
-
 const commandCapabilities: Readonly<Record<string, `CAP-${string}`>> = {
   ...writerUpdateCapabilities,
   ...writerTableNumberCapabilities,
@@ -463,6 +463,7 @@ const commandCapabilities: Readonly<Record<string, `CAP-${string}`>> = {
   ".uno:SelectTable": "CAP-0137",
   ".uno:MergeCells": "CAP-0137",
   ".uno:SplitCell": "CAP-0137",
+  ".uno:ConvertTextToTable": "CAP-0137",
   ".uno:InsertFormula": "CAP-0137",
   ".uno:InsertTable": "CAP-0137",
   ".uno:InsertRowDialog": "CAP-0137",
@@ -697,7 +698,6 @@ const inventoryAliasNames = [
   "undo",
   "unorderedList",
 ] as const;
-
 const [genericCommands, writerCommands, accelerators, writerStrings, ...remainingTexts] =
   await Promise.all([
     readFile(

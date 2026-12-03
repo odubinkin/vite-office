@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 370
+revision: 371
 origin:
   system: "manual"
 depends_on:
@@ -77,6 +77,16 @@ comments:
       - WRITER-846 records and tests LibreOffice's shared-end row allocation, including the shorter span receiving fewer parts than requested.
       - 149 distinct targeted Writer cases passed. In the upstream-absent pass, 148 completed and the existing ODT testVerticallyMergedCellBorder failed on its pinned fixture path. The fixture-dependent scenario passed separately after the source reference was restored. Four UI resource tests passed. The upstream-absent production build and subsequent static smoke passed. Scoped format and lint, dependency, JSDoc, file-size, policy routing, Writer and Calc resource freshness, source tree, provenance and Writer inventory parity passed. AgentPlane doctor retained only its existing shim readiness warning. The Writer Graphify index was refreshed. No full suite ran.
       - Legacy table models, native formula-reference rewriting and chart, autoformat and field-dirty hooks around splitting remain unrepresented. Physical layout is limited to the browser’s represented table frames.
+  -
+    author: "CODER"
+    body: |-
+      Writer Text to Table checkpoint.
+
+      - Connected the pinned ConvertTextToTable slot under Table > Convert, including the native SDI request fields and asynchronous conversion dialog.
+      - Reuses the actual SwNodes table conversion over original paragraphs. Delimiter splits, short-row padding, physical tab endpoints when measurable, repeated headers and table break/format ownership use the represented native models. SwUndoTextToTable restores the original range, marks and text, and reconverts it on redo. Browser range measurement supplies tab endpoints for the original one-line layout branch.
+      - Ported the two native textToTable.py scenarios and the testTdf156348 leading-tab/ranged-format case. The six feature tests also exercise partial selection and restored bookmark coordinates, ragged rows, ODT reopen, and DOM-to-core tab measurements.
+      - 128 focused Writer cases in 13 modules and five resource model tests passed with the local LibreOffice reference hidden, along with the production build and static build smoke. Restored the reference and verified Writer resource freshness, source tree/provenance and Writer inventory parity. Calc resource freshness, scoped lint and format, module boundaries, JSDoc, file-size and routing passed. Doctor reported the existing managed-shim readiness warning. Refreshed the Writer Graphify index. No full test suite was run.
+      - The reverse conversion command, full native table-autoformat catalog and tracked-change acceptance during conversion are still open. The browser falls back to equal widths when native one-line horizontal device geometry is unavailable.
 
 events:
   -
@@ -144,9 +154,21 @@ events:
       - WRITER-846 records and tests LibreOffice's shared-end row allocation, including the shorter span receiving fewer parts than requested.
       - 149 distinct targeted Writer cases passed. In the upstream-absent pass, 148 completed and the existing ODT testVerticallyMergedCellBorder failed on its pinned fixture path. The fixture-dependent scenario passed separately after the source reference was restored. Four UI resource tests passed. The upstream-absent production build and subsequent static smoke passed. Scoped format and lint, dependency, JSDoc, file-size, policy routing, Writer and Calc resource freshness, source tree, provenance and Writer inventory parity passed. AgentPlane doctor retained only its existing shim readiness warning. The Writer Graphify index was refreshed. No full suite ran.
       - Legacy table models, native formula-reference rewriting and chart, autoformat and field-dirty hooks around splitting remain unrepresented. Physical layout is limited to the browser’s represented table frames.
+  -
+    type: "comment"
+    at: "2026-12-03T10:03:13.432Z"
+    author: "CODER"
+    body: |-
+      Writer Text to Table checkpoint.
+
+      - Connected the pinned ConvertTextToTable slot under Table > Convert, including the native SDI request fields and asynchronous conversion dialog.
+      - Reuses the actual SwNodes table conversion over original paragraphs. Delimiter splits, short-row padding, physical tab endpoints when measurable, repeated headers and table break/format ownership use the represented native models. SwUndoTextToTable restores the original range, marks and text, and reconverts it on redo. Browser range measurement supplies tab endpoints for the original one-line layout branch.
+      - Ported the two native textToTable.py scenarios and the testTdf156348 leading-tab/ranged-format case. The six feature tests also exercise partial selection and restored bookmark coordinates, ragged rows, ODT reopen, and DOM-to-core tab measurements.
+      - 128 focused Writer cases in 13 modules and five resource model tests passed with the local LibreOffice reference hidden, along with the production build and static build smoke. Restored the reference and verified Writer resource freshness, source tree/provenance and Writer inventory parity. Calc resource freshness, scoped lint and format, module boundaries, JSDoc, file-size and routing passed. Doctor reported the existing managed-shim readiness warning. Refreshed the Writer Graphify index. No full test suite was run.
+      - The reverse conversion command, full native table-autoformat catalog and tracked-change acceptance during conversion are still open. The browser falls back to equal widths when native one-line horizontal device geometry is unavailable.
 
 doc_version: 3
-doc_updated_at: "2026-12-03T09:42:03.551Z"
+doc_updated_at: "2026-12-03T10:03:13.432Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:

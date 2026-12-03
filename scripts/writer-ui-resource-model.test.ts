@@ -33,6 +33,17 @@ describe("Writer UI resource model", /** Defines generator contract tests. @retu
     ).toEqual(["Amount:SfxInt32Item", "Horizontal:SfxBoolItem", "Proportional:SfxBoolItem"]);
   });
 
+  it("reads the source conversion declaration with its omitted comma", /** Verifies native typed dispatch metadata can read whitespace-separated parameters. @returns Nothing. */ () => {
+    const declaration =
+      "SfxVoidItem ConvertTextToTable FN_CONVERT_TEXT_TO_TABLE\n" +
+      "(SfxStringItem Delimiter FN_PARAM_1\n SfxStringItem AutoFormat FN_PARAM_2,\n SfxBoolItem WithHeader FN_PARAM_3)";
+    expect(findArgumentSchema(".uno:ConvertTextToTable", [declaration])).toEqual([
+      "Delimiter:SfxStringItem",
+      "AutoFormat:SfxStringItem",
+      "WithHeader:SfxBoolItem",
+    ]);
+  });
+
   it("preserves nested supported order and classifies every filtered entry as X", /** Verifies graph projection and exclusions. @returns Nothing. */ () => {
     const graph = buildResourceGraph(
       resource,

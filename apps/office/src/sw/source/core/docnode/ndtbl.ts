@@ -522,7 +522,7 @@ export function TextToTableNodes(
 }
 
 /** Original default border construction has four position-dependent variants and the actual HTML document-mode color/style. @param format - Actual new native box format. @param id - Original0..3 position variant. @returns Nothing. */
-function lcl_SetDfltBoxAttr(format: SwTableBoxFormat, id: number): void {
+export function lcl_SetDfltBoxAttr(format: SwTableBoxFormat, id: number): void {
   const html = format.GetDoc().GetDocumentSettingManager().get("HTML_MODE"),
     line = new SvxBorderLine(html ? COL_GRAY : COL_BLACK, SvxBorderLineWidth.VeryThin),
     box = new SvxBoxItem(RES_BOX);
@@ -607,7 +607,7 @@ export function InsertTableNodes(
 }
 
 /** Original first-paragraph/first-cell transfer keeps the parent's direct attributes, including the source TODO-not-reset behavior. @param parent - Actual containing box. @param target - Actual nested table node. @param format - New table frame. @returns Nothing. */
-function lcl_transferTableBreaks(
+export function lcl_transferTableBreaks(
   parent: SwTableBox,
   target: SwTableNode,
   format: SwFrameFormat,

@@ -1,0 +1,57 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sw/source/core/docnode/ndtbl-convert.ts",
+    "status": "mapped",
+    "upstreamPath": "sw/source/core/docnode/ndtbl.cxx",
+    "localSymbols": [
+      "ConvertTextToTable",
+      "RestoreTextToTableNodes",
+      "IsTextToTableRange"
+    ],
+    "upstreamSymbols": [
+      "SwDoc::TextToTable",
+      "SwNodes::TextToTable",
+      "lcl_BalanceTable"
+    ],
+    "preservedResponsibilities": [
+      "Uses actual section endpoints and original text nodes, balances rows and applies table widths, boundary attributes and repeat flags."
+    ],
+    "omittedResponsibilities": [
+      "Reverse conversion, the full native table-autoformat catalog, tracked-change acceptance and exact non-horizontal or unavailable device layout remain open."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/core/docnode/ndtbl-convert.ts",
+          "marker": "ConvertTextToTable"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-text-to-table.test.tsx",
+          "marker": "@fileoverview"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "sw/source/core/docnode/ndtbl.cxx",
+          "marker": "SwDoc::TextToTable"
+        },
+        {
+          "path": "sw/source/core/docnode/ndtbl.cxx",
+          "marker": "SwNodes::TextToTable"
+        },
+        {
+          "path": "sw/source/core/docnode/ndtbl.cxx",
+          "marker": "lcl_BalanceTable"
+        }
+      ]
+    },
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sw/source/core/docnode/ndtbl-convert.ts",
+      "rationale": "Keeps the text-to-table conversion responsibility in a dedicated TypeScript module next to its upstream-named owner and preserves the authored file size limit.",
+      "stackNecessity": "responsibility-split"
+    }
+  }
+}

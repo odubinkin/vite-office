@@ -9,6 +9,10 @@ export const FN_PARAM_1 = 21160 as const;
 export const FN_PARAM_2 = 21161 as const;
 /** Native list argument identifying the bulk field-content update profile. */
 export const FN_PARAM_3 = 21162 as const;
+/** Original shared Writer conversion argument WhichIds. */
+export const FN_PARAM_4 = 21163 as const;
+export const FN_PARAM_5 = 21164 as const;
+export const FN_PARAM_6 = 21165 as const;
 /** Native field refresh argument for unlocking transient DocInfo values. */
 export const FN_PARAM_7 = 21166 as const;
 /** Page Style footnote area item, FN_PARAM +23. */

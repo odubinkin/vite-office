@@ -1,0 +1,50 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sw/source/core/undo/untbl-text-to-table.ts",
+    "status": "mapped",
+    "upstreamPath": "sw/source/core/undo/untbl.cxx",
+    "localSymbols": [
+      "SwUndoTextToTable"
+    ],
+    "upstreamSymbols": [
+      "SwUndoTextToTable::UndoImpl",
+      "SwUndoTextToTable::RedoImpl"
+    ],
+    "preservedResponsibilities": [
+      "Uses numeric range boundaries and native history for text splits, separators, marks and page attributes. Drops only filler cells and restores the original selection on undo."
+    ],
+    "omittedResponsibilities": [
+      "Reverse conversion, the full native table-autoformat catalog, tracked-change acceptance and exact non-horizontal or unavailable device layout remain open."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/core/undo/untbl-text-to-table.ts",
+          "marker": "SwUndoTextToTable"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-text-to-table.test.tsx",
+          "marker": "@fileoverview"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "sw/source/core/undo/untbl.cxx",
+          "marker": "SwUndoTextToTable::UndoImpl"
+        },
+        {
+          "path": "sw/source/core/undo/untbl.cxx",
+          "marker": "SwUndoTextToTable::RedoImpl"
+        }
+      ]
+    },
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sw/source/core/undo/untbl-text-to-table.ts",
+      "rationale": "Keeps the text-to-table conversion responsibility in a dedicated TypeScript module next to its upstream-named owner and preserves the authored file size limit.",
+      "stackNecessity": "responsibility-split"
+    }
+  }
+}

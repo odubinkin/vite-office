@@ -1,0 +1,29 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sw/browser/editor/writer-convert-table-geometry.ts",
+    "status": "local-only",
+    "rationale": "Supplies the original one-line tab-position input via browser text range and print-area geometry.",
+    "responsibilities": [
+      "Supplies the original one-line tab-position input via browser text range and print-area geometry."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Supplies the original one-line tab-position input via browser text range and print-area geometry."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/browser/editor/writer-convert-table-geometry.ts",
+          "marker": "MeasureWriterTextTableTabs"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-text-to-table.test.tsx",
+          "marker": "@fileoverview"
+        }
+      ]
+    }
+  }
+}

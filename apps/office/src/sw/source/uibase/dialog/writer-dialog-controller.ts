@@ -1,5 +1,6 @@
 /** @fileoverview Typed Writer dialog requests completed by an external presentation adapter. */
 
+import type { SwConvertTableResult } from "../../ui/table/convert";
 import type { DateTime } from "../../../../offapi/com/sun/star/util/DateTime";
 import type { RedlineType } from "../../../../svx/inc/ctredlin";
 import { SfxDialogController } from "../../../../sfx2/source/dialog/basedlgs";
@@ -263,6 +264,7 @@ export type WriterDialogRequest =
   | Readonly<{ kind: "insert-row-column"; commandUrl: string; column: boolean }>
   | Readonly<{ kind: "split-cells"; commandUrl: string; input: WriterSplitCellsInput }>
   | Readonly<{ kind: "split-cells-error"; commandUrl: string }>
+  | Readonly<{ kind: "convert-text-to-table"; commandUrl: string }>
   | Readonly<{ kind: "table-number-format"; commandUrl: string; input: SwNumFormatDialogInput }>
   | WriterParagraphDialogRequest
   | Readonly<{
@@ -324,6 +326,7 @@ export type WriterDialogResult =
   | WriterBreakDialogResult
   | WriterInsertRowColumnResult
   | WriterSplitCellsResult
+  | SwConvertTableResult
   | Readonly<{ page: number }>
   | Readonly<{ format: number }>
   | WriterPageDialogResult
@@ -605,6 +608,17 @@ export class WriterDialogController {
       column,
     });
     return completion.kind === "accepted" && "after" in completion.result
+      ? completion.result
+      : undefined;
+  }
+
+  /** Requests the Text to Table conversion input through Sfx. @returns Accepted original conversion values. */
+  public async RequestTextToTable(): Promise<SwConvertTableResult | undefined> {
+    const completion = await this.controller.Request({
+      kind: "convert-text-to-table",
+      commandUrl: WRITER_COMMAND_IDS.convertTextToTable,
+    });
+    return completion.kind === "accepted" && "delimiter" in completion.result
       ? completion.result
       : undefined;
   }
