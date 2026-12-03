@@ -1,7 +1,6 @@
 /** @fileoverview Generates the supported Writer UI resource subset from the pinned LibreOffice checkout. */
 
 import { readFile, readdir, writeFile } from "node:fs/promises";
-
 import { format } from "prettier";
 import {
   findEnglishLabel,
@@ -86,6 +85,7 @@ const specs: readonly CommandSpec[] = [
   { commandUrl: ".uno:EntireRow", showsDialog: false },
   { commandUrl: ".uno:EntireColumn", showsDialog: false },
   { commandUrl: ".uno:SelectTable", showsDialog: false },
+  { commandUrl: ".uno:MergeCells" },
   { commandUrl: ".uno:InsertFormula" },
   { commandUrl: ".uno:InsertTable", showsDialog: true },
   { commandUrl: ".uno:InsertRowDialog", showsDialog: true },
@@ -298,6 +298,7 @@ const commandAliases = {
   searchSet: ".uno:SearchSet",
   replaceSet: ".uno:ReplaceSet",
   repeatSearch: ".uno:RepeatSearch",
+  mergeCells: ".uno:MergeCells",
   insertFormula: ".uno:InsertFormula",
   insertTable: ".uno:InsertTable",
   insertRowDialog: ".uno:InsertRowDialog",
@@ -461,6 +462,7 @@ const commandCapabilities: Readonly<Record<string, `CAP-${string}`>> = {
   ".uno:EntireRow": "CAP-0137",
   ".uno:EntireColumn": "CAP-0137",
   ".uno:SelectTable": "CAP-0137",
+  ".uno:MergeCells": "CAP-0137",
   ".uno:InsertFormula": "CAP-0137",
   ".uno:InsertTable": "CAP-0137",
   ".uno:InsertRowDialog": "CAP-0137",

@@ -9,6 +9,7 @@ import { SaveLeftRightBorder, SaveUpperLowerBorder } from "../doc/tblrwcl";
 import { SwTableNode } from "../docnode/node";
 import type { SwTextNode } from "../txtnode/ndtxt";
 import type { SwTableBox, SwTableLine } from "./swtable-boxline";
+import type { SwUndoTableMerge } from "../undo/untbl";
 import type { SwTable } from "./swtable";
 
 /** One original row of the physical selection. */
@@ -197,8 +198,8 @@ function IsEmptyBox(paragraph: SwTextNode, count: number): boolean {
   return true;
 }
 
-/** Moves the complete original cell section content to the master, retaining direct and nested nodes. @param box - Original visible cell. @param master - Surviving cell. @returns Nothing. */
-function MoveBoxContent(box: SwTableBox, master: SwTableBox): void {
+/** Moves the complete original cell section content to the master, retaining direct and nested nodes. @param box - Original visible cell. @param master - Surviving cell. @param undo - Original optional merge history. @returns Nothing. */
+function MoveBoxContent(box: SwTableBox, master: SwTableBox, undo?: SwUndoTableMerge): void {
   const source = box.GetStartNode();
   const nodes = source.GetNodes();
   const end = source.EndOfSectionNode();
@@ -213,8 +214,10 @@ function MoveBoxContent(box: SwTableBox, master: SwTableBox): void {
     ops.AppendTextNode(position);
     const range = new SwNodeRange(first, position.GetNode());
     try {
-      if (!ops.MoveNodeRange(range, destination))
-        throw new Error("assert(complete native cell range)");
+      const moved = undo
+        ? undo.MoveBoxContent(box, master, range, destination)
+        : ops.MoveNodeRange(range, destination);
+      if (!moved) throw new Error("assert(complete native cell range)");
     } finally {
       range.Dispose();
     }
@@ -229,8 +232,11 @@ export interface SwPreparedMerge {
   readonly removed: ReadonlySet<SwTableBox>;
 }
 
-/** Moves visible content, assigns native signed row spans, and leaves zero-width redundant boxes for deletion. @param selection - Validated native selection. @returns Prepared operation or null if no new visible box is merged. */
-export function PrepareMerge(selection: SwBoxSelection): SwPreparedMerge | null {
+/** Moves visible content, assigns native signed row spans, and leaves zero-width redundant boxes for deletion. @param selection - Validated native selection. @param undo - Original optional merge history. @returns Prepared operation or null if no new visible box is merged. */
+export function PrepareMerge(
+  selection: SwBoxSelection,
+  undo?: SwUndoTableMerge,
+): SwPreparedMerge | null {
   const master = (selection.rows[0] as SwBoxSelectionRow).boxes[0] as SwTableBox;
   let last: SwTableBox | undefined;
   let merged = false;
@@ -254,7 +260,7 @@ export function PrepareMerge(selection: SwBoxSelection): SwPreparedMerge | null 
     );
   for (const [row, { boxes }] of selection.rows.entries()) {
     for (const [column, box] of boxes.entries()) {
-      if (box !== master && box.getRowSpan() > 0) MoveBoxContent(box, master);
+      if (box !== master && box.getRowSpan() > 0) MoveBoxContent(box, master, undo);
       if (column === 0)
         box.setRowSpan(row === 0 ? selection.rows.length : row - selection.rows.length);
     }

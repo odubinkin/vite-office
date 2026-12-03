@@ -611,9 +611,9 @@ export class SwDoc {
   public GetDocumentStateManager(): DocumentStateManager {
     return this.stateManager;
   }
-  /** Applies the native cell merge to the actual selection. @param range - Original PaM. @returns Native merge result. */
-  public MergeTable(range: SwPaM): TableMergeErr {
-    return MergeTable(this, range);
+  /** Applies the native cell merge to the actual selection. @param range - Original PaM. @param before - Optional editing-shell cursor. @returns Native merge result. */
+  public MergeTable(range: SwPaM, before?: SwUndoCursorState): TableMergeErr {
+    return MergeTable(this, range, before);
   }
   /** Routes a model mutation to the state manager without making SwDoc a broadcaster. @param hint - Model delta. @returns Nothing. */
   public NotifyModelChange(hint: SwAtomicModelHint): void {

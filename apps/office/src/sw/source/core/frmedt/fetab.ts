@@ -10,6 +10,7 @@ import { GetFlyDeletionSource } from "../undo/undobj1";
 import { isInProtectedTable } from "../crsr/trvltbl";
 import { SwUndoAttrTable } from "../undo/untbl";
 import type { SwUndoCursorState } from "../undo/undobj";
+import { TableMergeErr } from "../../../inc/tblenum";
 import { SwTab, type SwTableMousePoint } from "../../../inc/fesh";
 import {
   SwTabFrame,
@@ -564,6 +565,24 @@ export abstract class SwFEShell extends SwEditShell {
     table.CreateSelection(point, mark, selected, search);
     return selected;
   }
+  /** Merges the native table selection and collapses the cursor into the surviving cell. @returns Native merge result. */
+  public MergeTab(): TableMergeErr {
+    const range = this.GetTableCrs();
+    if (!range || this.GetViewOptions().IsReadonly() || this.HasReadonlyTableSelection())
+      return TableMergeErr.NoSelection;
+    const before = this.CaptureCursorState();
+    try {
+      return this.RunNotificationTransaction(
+        /** Publishes the collapsed selection and model change together. @returns Native result. */ () => {
+          const result = this.GetDoc().MergeTable(range, before);
+          if (result === TableMergeErr.Ok) this.ClearMark();
+          return result;
+        },
+      );
+    } finally {
+      before.pendingCharacterItems.Dispose();
+    }
+  }
   /** Inserts rows through native document ownership, retaining the original selection. @param count - Row count. @param behind - Insert after the selected edge. @returns Whether inserted. */
   public InsertRow(count: number, behind = true): boolean {
     return this.RunNotificationTransaction(
@@ -581,7 +600,6 @@ export abstract class SwFEShell extends SwEditShell {
       },
     );
   }
-
   /** Inserts native columns after MINLAY layout admission while retaining actual selection. @param count - Native count. @param behind - Trailing edge. @returns Whether inserted. */
   public InsertCol(count: number, behind = true): boolean {
     if (!CheckSplitCells(this, (count + 1) & 0xffff)) return false;
@@ -600,7 +618,6 @@ export abstract class SwFEShell extends SwEditShell {
       },
     );
   }
-
   /** Changes table-frame attributes through native attribute history. @param value - Represented frame attributes. @returns Whether admitted. */
   public SetTableAttr(value: SwTableFormat | SfxItemSet): boolean {
     const table = this.IsCursorInTable()?.GetTable();

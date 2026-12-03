@@ -56,7 +56,8 @@
       "Checks selected native object removal admission before entering fly history.",
       "The selected-fly SetFlyFrameAttr route applies Writer orientation and Wrap items as one document notification transaction.",
       "Resolves represented native content anchors from the selected fly device position and applies the registered fly attribute command.",
-      "Resolves the actual physical page of the selected fly or model cursor for a page anchor."
+      "Resolves the actual physical page of the selected fly or model cursor for a page anchor.",
+      "Runs merge against the displayed table cursor and restores ordinary editing mode in the surviving cell."
     ],
     "omittedResponsibilities": [
       "Full native item-format,complex-table,frame-cache and UI lifecycle parity remains unverified."
@@ -350,6 +351,10 @@
         {
           "path": "apps/office/src/sw/source/uibase/shells/native-frame-properties-dialog.test.ts",
           "marker": "uses the physical frame page for native Page reanchoring"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/frmedt/fetab.ts",
+          "marker": "MergeTab"
         }
       ],
       "upstream": [
@@ -572,6 +577,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/frmedt/fews.cxx",
           "marker": "SwFEShell::GetPhyPageNum"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/frmedt/fetab.cxx",
+          "marker": "SwFEShell::MergeTab"
         }
       ]
     },

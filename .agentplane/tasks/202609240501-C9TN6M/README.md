@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 368
+revision: 369
 origin:
   system: "manual"
 depends_on:
@@ -57,6 +57,16 @@ comments:
       - Applying a formula releases the lock and restores the original cursor before dispatching the typed item. Cancelling or replacing the document clears the preview and returns the dispatcher and rulers to their ordinary state.
       - 102 focused Writer tests across 10 files, 41 related shared tests across 4 files and 3 Writer resource tests passed. Production build, Writer registry parity, provenance and source-tree checks, module boundaries, JSDoc, file-size, scoped ESLint and Prettier, policy routing and Git whitespace checks passed. AgentPlane doctor passed with its existing hook-shim readiness warning. Graphify refreshed. No full suite was run.
       - Native deferred replay of asynchronous requests and ruler controller rebinding remain outside the represented paths. Browser cell preview does not require the native temporary document mutation and undo cleanup.
+  -
+    author: "CODER"
+    body: |-
+      Writer table cell merge checkpoint.
+
+      - Connected the original MergeCells slot in the Table menu, table popup and table object bar. The frame-editing shell uses the actual writable table selection and collapses to the surviving master after a successful merge.
+      - The new-model document merge uses the existing PrepareMerge and NewMerge owners. SwUndoTableMerge records native formats, signed spans, removed cell and row coordinates, and moved node ranges. Undo restores the grid and moves the same text and nested table nodes back. Redo re-enters the native merge at its original numerical range.
+      - Ported the represented tdf87199, tdf117601 and two tdf76636 structural assertions. Added native target identity, repeated undo/redo, nested content and bookmark, mounted colspan and ODT reopen checks.
+      - 85 targeted Writer tests in 11 files, the five merge tests again after the invariant corrections, and three resource model tests passed. Production build, Writer registry parity, source tree and provenance, JSDoc, module boundaries, file-size, scoped ESLint/Prettier, policy routing and diff checks passed. AgentPlane doctor passed with its existing hook-shim readiness warning. Graphify refreshed. No full suite ran.
+      - Legacy table-model merging, internal formula reference conversion and native chart notification around cell merges remain outside this checkpoint.
 
 events:
   -
@@ -100,9 +110,21 @@ events:
       - Applying a formula releases the lock and restores the original cursor before dispatching the typed item. Cancelling or replacing the document clears the preview and returns the dispatcher and rulers to their ordinary state.
       - 102 focused Writer tests across 10 files, 41 related shared tests across 4 files and 3 Writer resource tests passed. Production build, Writer registry parity, provenance and source-tree checks, module boundaries, JSDoc, file-size, scoped ESLint and Prettier, policy routing and Git whitespace checks passed. AgentPlane doctor passed with its existing hook-shim readiness warning. Graphify refreshed. No full suite was run.
       - Native deferred replay of asynchronous requests and ruler controller rebinding remain outside the represented paths. Browser cell preview does not require the native temporary document mutation and undo cleanup.
+  -
+    type: "comment"
+    at: "2026-12-03T09:21:56.068Z"
+    author: "CODER"
+    body: |-
+      Writer table cell merge checkpoint.
+
+      - Connected the original MergeCells slot in the Table menu, table popup and table object bar. The frame-editing shell uses the actual writable table selection and collapses to the surviving master after a successful merge.
+      - The new-model document merge uses the existing PrepareMerge and NewMerge owners. SwUndoTableMerge records native formats, signed spans, removed cell and row coordinates, and moved node ranges. Undo restores the grid and moves the same text and nested table nodes back. Redo re-enters the native merge at its original numerical range.
+      - Ported the represented tdf87199, tdf117601 and two tdf76636 structural assertions. Added native target identity, repeated undo/redo, nested content and bookmark, mounted colspan and ODT reopen checks.
+      - 85 targeted Writer tests in 11 files, the five merge tests again after the invariant corrections, and three resource model tests passed. Production build, Writer registry parity, source tree and provenance, JSDoc, module boundaries, file-size, scoped ESLint/Prettier, policy routing and diff checks passed. AgentPlane doctor passed with its existing hook-shim readiness warning. Graphify refreshed. No full suite ran.
+      - Legacy table-model merging, internal formula reference conversion and native chart notification around cell merges remain outside this checkpoint.
 
 doc_version: 3
-doc_updated_at: "2026-12-03T09:04:33.612Z"
+doc_updated_at: "2026-12-03T09:21:56.068Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:

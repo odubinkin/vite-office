@@ -1,10 +1,11 @@
 /** @fileoverview Owns numeric native table insertion history through Writer's SwUndoTableNdsChg from untbl.cxx. */
+import { assert } from "../../../../sal/inc/cassert";
 import { RES_PAGEDESC, RES_BREAK } from "../../../inc/hintids";
 import { RuntimeException } from "../../../../cppu/inc/com/sun/star/uno/RuntimeException";
 import { HoriOrientation } from "../../../../offapi/com/sun/star/text/HoriOrientation";
 import { SwClient, SwIterator } from "../../../inc/calbck";
 
-import type { SwTable, SwTableLine, SwTableBox, SwTableBoxFormat } from "../table/swtable";
+import { SwTableLine, SwTableBox, type SwTable, type SwTableBoxFormat } from "../table/swtable";
 import { SfxItemSet } from "../../../../svl/source/items/itemset";
 import type {
   SwTableLineFormat,
@@ -13,13 +14,17 @@ import type {
 import { MoveTableLineHint, MoveTableBoxHint } from "../../../inc/hints";
 import type { SwFrameFormat } from "../layout/atrfrm";
 import { SwTabFrame } from "../layout/tabfrm";
-import { SwTableNode, SwContentNode } from "../docnode/node";
+import { SwTableNode, SwContentNode, type SwNode, type SwTableBoxStartNode } from "../docnode/node";
 import type { SwDoc } from "../doc/doc";
 import type { SwInsertTableOptions } from "../../../inc/itabenum";
-import { SwPosition, SwNodeIndex } from "../crsr/pam";
+import { SwStartNodeType } from "../../../inc/ndtyp";
+import { SwNodeRange } from "../../../inc/ndindex";
+import { TableMergeErr } from "../../../inc/tblenum";
+import { SwPosition, SwNodeIndex, SwPaM } from "../crsr/pam";
 import type { SwTextNode } from "../txtnode/ndtxt";
 import {
   SwUndo,
+  SwUndRng,
   createWriterCollapsedCursorState,
   type SwUndoCursorState,
   type SwUndoRedoContext,
@@ -314,6 +319,13 @@ class SaveTable {
       },
     );
   }
+  /** Releases the merge history's separately owned table, row and cell item sets. @returns Nothing. */
+  public Dispose(): void {
+    this.tableSet.Dispose();
+    for (const items of this.rowFormats) items.Dispose();
+    for (const items of this.boxFormats) items.Dispose();
+  }
+
   /** Reports retained attribute units, excluding document text. @returns Payload units. */
   public GetPayloadSize(): number {
     return (
@@ -504,6 +516,186 @@ export class SwUndoTableNdsChg extends SwUndo {
         .GetNodes()
         .at((this.insertedNodes[0] as { index: number }).index + 1) as SwTextNode;
       this.SetAfterCursor(createWriterCollapsedCursorState(first, 0, first.GetCharacterItemsAt(0)));
+    }
+  }
+}
+
+/** Native cell merge history keeps the original grid and moves existing nodes back into restored sections. */
+export class SwUndoTableMerge extends SwUndo {
+  private readonly tableIndex: number;
+  private readonly selection: SwUndRng;
+  private readonly saved: SaveTable;
+  private readonly spans: readonly (readonly number[])[];
+  private readonly moves: { row: number; column: number; start: number; count: number }[] = [];
+  private removed: readonly (readonly number[])[] = [];
+  private masterIndex = 0;
+
+  /** Saves the table layout and native selection before changing either. @param table - Original table. @param range - Original selection. @param before - Optional editing-shell cursor. @returns Merge history. */
+  constructor(table: SwTable, range: SwPaM, before?: SwUndoCursorState) {
+    super("Merge Cells", before);
+    this.tableIndex = table.GetTableNode().GetIndex();
+    this.selection = new SwUndRng(range);
+    this.saved = new SaveTable(table);
+    this.spans = table
+      .GetTabLines()
+      .map(
+        /** Records the original signed spans. @param line - Source row. @returns Row spans. */ (
+          line,
+        ) =>
+          line
+            .GetTabBoxes()
+            .map(
+              /** Reads the original model value. @param box - Source cell. @returns Signed span. */ (
+                box,
+              ) => box.getRowSpan(),
+            ),
+      );
+  }
+
+  /** Releases saved table attributes and inherited cursor state. @returns Nothing. */
+  public override Dispose(): void {
+    this.saved.Dispose();
+    super.Dispose();
+  }
+
+  /** Counts retained native attributes and movement coordinates. @returns Saved history units. */
+  public override GetPayloadSize(): number {
+    return this.saved.GetPayloadSize() + this.moves.length * 4;
+  }
+
+  /** Records a whole-node move before appending the original content to its master. @param box - Source cell. @param master - Target cell. @param range - Actual original text or nested table sections. @param destination - Target insertion boundary. @returns Whether moved. */
+  public MoveBoxContent(
+    box: SwTableBox,
+    master: SwTableBox,
+    range: SwNodeRange,
+    destination: SwNode,
+  ): boolean {
+    const table = master.GetStartNode().FindTableNode()?.GetTable();
+    const line = box.GetUpper();
+    assert(table !== undefined && line !== null, "Cell merge range belongs to the original table.");
+    const move = {
+      row: table.GetTabLines().indexOf(line),
+      column: line.GetTabBoxes().indexOf(box),
+      start: destination.GetIndex() - master.GetStartNode().GetIndex(),
+      count: range.aEnd.GetIndex() - range.aStart.GetIndex(),
+    };
+    if (
+      !destination.GetDoc().GetDocumentContentOperationsManager().MoveNodeRange(range, destination)
+    )
+      return false;
+    this.moves.push(move);
+    return true;
+  }
+
+  /** Records the missing cells in their source rows while those rows still exist. @param table - Active table. @param boxes - Cells marked for deletion. @returns Nothing. */
+  public SetSelBoxes(table: SwTable, boxes: ReadonlySet<SwTableBox>): void {
+    this.removed = table
+      .GetTabLines()
+      .map(
+        /** Records deleted columns in each original row. @param line - Original row. @returns Removed column coordinates. */ (
+          line,
+        ) =>
+          line
+            .GetTabBoxes()
+            .flatMap(
+              /** Keeps only cells removed by the original merge machinery. @param box - Original cell. @param column - Column coordinate. @returns Optional column. */ (
+                box,
+                column,
+              ) => (boxes.has(box) ? [column] : []),
+            ),
+      );
+  }
+
+  /** Retains the surviving master position and the collapsed post-command cursor. @param master - Surviving master cell. @param before - Optional editing-shell cursor. @returns Nothing. */
+  public SetMaster(master: SwTableBox, before?: SwUndoCursorState): void {
+    this.masterIndex = master.GetStartNode().GetIndex();
+    const paragraph = master.GetParagraphs()[0];
+    if (before && paragraph)
+      this.SetAfterCursor({
+        point: { node: paragraph, offset: 0 },
+        activeParagraph: paragraph,
+        pendingCharacterItems: before.pendingCharacterItems,
+      });
+  }
+
+  /** Restores deleted box sections, reverses the original moves and reapplies native table attributes. @param context - Writer history context. @returns Nothing. */
+  protected override UndoImpl(context: SwUndoRedoContext): void {
+    const doc = context.GetDoc(),
+      nodes = doc.GetNodes();
+    const table = (nodes.at(this.tableIndex) as SwTableNode).GetTable();
+    const master = table.GetTableBox(this.masterIndex);
+    const masterLine = master?.GetUpper();
+    assert(
+      master !== undefined && masterLine != null,
+      "Cell merge undo requires its surviving master.",
+    );
+    const standard = doc.GetDfltTextFormatColl();
+    for (const [row, columns] of this.removed.entries()) {
+      if (!columns.length) continue;
+      const existing = table.GetTabLines()[row];
+      const wholeRow = columns.length === this.spans[row]?.length;
+      const line = wholeRow ? new SwTableLine(masterLine.GetFrameFormat()) : existing;
+      if (!line) throw new Error("Writer merge undo requires a surviving line.");
+      const rowBoundary =
+        existing?.GetTabBoxes()[0]?.GetStartNode() ?? table.GetTableNode().EndOfSectionNode();
+      for (const column of columns) {
+        const boxes = line.GetTabBoxes();
+        const last = boxes.at(-1);
+        let boundary = rowBoundary;
+        if (!wholeRow) {
+          assert(last !== undefined, "A partially merged row retains a cell.");
+          boundary =
+            boxes[column]?.GetStartNode() ?? nodes.at(last.GetStartNode().EndOfSectionIndex() + 1);
+        }
+        const start = nodes.MakeTextSection(
+          boundary,
+          SwStartNodeType.SwTableBoxStartNode,
+          standard,
+        ) as SwTableBoxStartNode;
+        line.AddBox(new SwTableBox(master.GetFrameFormat(), start), column);
+      }
+      if (wholeRow) table.AddLine(line, row);
+    }
+    for (const move of [...this.moves].reverse()) {
+      const source = this.GetRestoredBox(table, move.row, move.column).GetStartNode();
+      const separator = new SwNodeIndex(source, 1);
+      const start = master.GetStartNode().GetIndex() + move.start;
+      const range = new SwNodeRange(nodes, start, start + move.count);
+      try {
+        if (!doc.GetDocumentContentOperationsManager().MoveNodeRange(range, separator.GetNode()))
+          throw new Error("Writer merge undo could not restore the original cell contents.");
+        nodes.DelNodes(separator);
+      } finally {
+        separator.Dispose();
+        range.Dispose();
+      }
+    }
+    for (const [row, spans] of this.spans.entries())
+      for (const [column, span] of spans.entries())
+        this.GetRestoredBox(table, row, column).setRowSpan(span);
+    this.saved.RestoreAttr(table);
+    doc.NotifyModelChange({ kind: "node-content-changed", nodeIndex: this.tableIndex });
+  }
+
+  /** Finds a restored cell by its saved row and column. @param table - Current table. @param row - Original row. @param column - Original column. @returns Restored cell. */
+  private GetRestoredBox(table: SwTable, row: number, column: number): SwTableBox {
+    const cell = table.GetTabLines()[row]?.GetTabBoxes()[column];
+    assert(cell !== undefined, "Cell merge undo requires the restored grid.");
+    return cell;
+  }
+
+  /** Reapplies the native merge to its original numerical range. @param context - Writer history context. @returns Nothing. */
+  protected override RedoImpl(context: SwUndoRedoContext): void {
+    const doc = context.GetDoc();
+    const position = new SwPosition(doc.GetNodes().at(this.selection.m_nSttNode));
+    const range = new SwPaM(position);
+    try {
+      this.selection.SetPaM(range);
+      if (doc.MergeTable(range) !== TableMergeErr.Ok)
+        throw new Error("Writer merge redo could not reapply its original selection.");
+    } finally {
+      position.Dispose();
+      range.Dispose();
     }
   }
 }

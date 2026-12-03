@@ -300,7 +300,8 @@
       "MergeTable"
     ],
     "omittedResponsibilities": [
-      "Complete native ndtbl graph mutation, vertical/RTL/merged/nested/protected/split-row and full parity remain unverified."
+      "Complete native ndtbl graph mutation, vertical/RTL/merged/nested/protected/split-row and full parity remain unverified.",
+      "Internal table formula reference conversion and chart notification around cell merges."
     ],
     "preservedResponsibilities": [
       "Iteration194 ports horizontal native GetTabRows fuzzy25twip boundaries and SetTabRows interval-height deltas over connected original cell/row owners. The shared edit-window axis capture shifts subsequent row borders and the table bottom, previews without content/history, and records one SwUndoAttrTable on acceptance. Browser device capture protects editable text selection/drag and preserves cursor/list ownership through cancellation, Enter and Undo/Redo. Flat horizontal LTR and whole-row master/follow measurements are represented; native modifiers/proportional/vertical/RTL/merged/nested/protected/split-row layout and full module/parent parity remain unverified. Registered save/open/recovery deviations unchanged.",
@@ -326,7 +327,8 @@
       "Applies the same-row new-model branch, repositions the registered cursor before deletion and publishes modified state.",
       "Delegates physical compound rectangles to the original new-table selection, preparation and deletion mechanisms.",
       "TextToTable moves complete nested table sections into their final Writer cells while retaining every inner node and section identity.",
-      "Preserves reverse sorted-box status and table or selection unprotect through native attribute history."
+      "Preserves reverse sorted-box status and table or selection unprotect through native attribute history.",
+      "Records the original grid, native content moves and deleted sections before publishing the successful merge."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/core/docnode/ndtbl.cxx",

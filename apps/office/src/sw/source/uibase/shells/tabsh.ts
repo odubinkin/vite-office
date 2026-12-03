@@ -15,6 +15,7 @@ import { VertOrientation } from "../../../../offapi/com/sun/star/text/VertOrient
 import { HoriOrientation } from "../../../../offapi/com/sun/star/text/HoriOrientation";
 import { SwTabCols } from "../../core/bastyp/tabcol";
 import { SwTableRep } from "../table/swtablerep";
+import { TableMergeErr } from "../../../inc/tblenum";
 import { PopMode } from "../../core/crsr/trvltbl";
 import {
   SvxBoxItem,
@@ -538,6 +539,17 @@ export class SwTableShell {
           isEnabled: () =>
             this.wrtShell.IsCursorInTable() !== undefined &&
             !this.wrtShell.GetViewOptions().IsReadonly(),
+        },
+        {
+          id: WRITER_COMMAND_IDS.mergeCells,
+          capabilityId: "CAP-0137",
+          /** Merges the actual selected table boxes through native shell and document history. @returns Whether the merge completed. */
+          execute: () => this.wrtShell.MergeTab() === TableMergeErr.Ok,
+          /** Requires a writable native table selection. @returns Whether the command is available. */
+          isEnabled: () =>
+            this.wrtShell.IsTableMode() &&
+            !this.wrtShell.GetViewOptions().IsReadonly() &&
+            !this.wrtShell.HasReadonlyTableSelection(),
         },
         ...[WRITER_COMMAND_IDS.insertRowDialog, WRITER_COMMAND_IDS.insertColumnDialog].map(
           /** Routes explicit insertion dialog commands to the active table shell. @param id - Native slot. @returns Handler. */ (

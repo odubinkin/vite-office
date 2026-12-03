@@ -39,6 +39,7 @@ import {
   SwUndoAttrTable,
   SwUndoTableNdsChg,
   SwUndoTableHeadline,
+  SwUndoTableMerge,
 } from "../undo/untbl";
 import { SwTextNode } from "../txtnode/ndtxt";
 import { createWriterCollapsedCursorState, type SwUndoCursorState } from "../undo/undobj";
@@ -46,11 +47,12 @@ import { SwInsertTableFlags, type SwInsertTableOptions } from "../../../inc/itab
 import { RES_FRAMEDIR, RES_PAGEDESC, RES_BREAK, RES_BOX } from "../../../inc/hintids";
 import { toInt32 } from "../../../../o3tl/inc/string_view";
 import { HoriOrientation } from "../../../../offapi/com/sun/star/text/HoriOrientation";
+import { RedlineFlags } from "../../../inc/IDocumentRedlineAccess";
 import { TableMergeErr } from "../../../inc/tblenum";
 import { CollectBoxSelection, NewMerge, PrepareMerge } from "../table/swnewtable";
 
-/** Original document merge boundary for a rectangular new-model selection. @param doc - Native document. @param pam - Actual cell selection. @returns Native merge result. */
-export function MergeTable(doc: SwDoc, pam: SwPaM): TableMergeErr {
+/** Original document merge boundary for a rectangular new-model selection. @param doc - Native document. @param pam - Actual cell selection. @param before - Optional editing-shell cursor. @returns Native merge result. */
+export function MergeTable(doc: SwDoc, pam: SwPaM, before?: SwUndoCursorState): TableMergeErr {
   const start = pam.Start().GetNode().GetTableBox(),
     end = pam.End().GetNode().GetTableBox(),
     table = pam.GetPoint().GetNode().FindTableNode()?.GetTable();
@@ -60,14 +62,31 @@ export function MergeTable(doc: SwDoc, pam: SwPaM): TableMergeErr {
   if (!selection) return TableMergeErr.NoSelection;
   return doc.RunModelTransaction(
     /** Moves the PaM off deleted boxes before native structural removal. @returns Successful merge. */ () => {
-      const merge = PrepareMerge(selection);
-      if (!merge) return TableMergeErr.NoSelection;
-      pam.DeleteMark();
-      pam.GetPoint().Assign(merge.master.GetParagraphs()[0] as SwTextNode, 0);
-      if (pam instanceof SwTableCursor) pam.NewTableSelection();
-      NewMerge(table, merge);
-      doc.GetDocumentStateManager().SetModified();
-      return TableMergeErr.Ok;
+      const undo = doc.GetUndoManager();
+      const action = undo.DoesUndo() ? new SwUndoTableMerge(table, pam, before) : undefined;
+      const redlines = doc.GetIDocumentRedlineAccess(),
+        flags = redlines.GetRedlineFlags();
+      redlines.SetRedlineFlags(flags | RedlineFlags.Ignore);
+      let recorded = false;
+      try {
+        const merge = PrepareMerge(selection, action);
+        if (!merge) return TableMergeErr.NoSelection;
+        pam.DeleteMark();
+        pam.GetPoint().Assign(merge.master.GetParagraphs()[0] as SwTextNode, 0);
+        if (pam instanceof SwTableCursor) pam.NewTableSelection();
+        action?.SetSelBoxes(table, merge.removed);
+        NewMerge(table, merge);
+        if (action) {
+          action.SetMaster(merge.master, before);
+          undo.AddUndoAction(action);
+          recorded = true;
+        }
+        doc.GetDocumentStateManager().SetModified();
+        return TableMergeErr.Ok;
+      } finally {
+        redlines.SetRedlineFlags(flags);
+        if (!recorded) action?.Dispose();
+      }
     },
   );
 }

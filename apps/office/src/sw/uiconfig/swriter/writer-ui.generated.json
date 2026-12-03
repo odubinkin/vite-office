@@ -81,6 +81,7 @@
     "searchSet": ".uno:SearchSet",
     "replaceSet": ".uno:ReplaceSet",
     "repeatSearch": ".uno:RepeatSearch",
+    "mergeCells": ".uno:MergeCells",
     "insertFormula": ".uno:InsertFormula",
     "insertTable": ".uno:InsertTable",
     "insertRowDialog": ".uno:InsertRowDialog",
@@ -1216,6 +1217,23 @@
       "showsDialog": false,
       "shortcuts": [],
       "slotId": 20515
+    },
+    ".uno:MergeCells": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0137",
+      "controlLabel": "Merge Cells",
+      "label": "Merge Cells",
+      "iconName": "lc_mergecells.svg",
+      "placements": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/table.xml",
+        "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
+      ],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 20506
     },
     ".uno:InsertFormula": {
       "browserOwned": false,
@@ -3706,6 +3724,15 @@
       "commandUrl": ".uno:SelectTable",
       "sources": [
         "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:MergeCells",
+      "sources": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/table.xml",
         "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
       ]
     },
@@ -7122,14 +7149,6 @@
       "classification": "X",
       "context": [".uno:TableMenu"],
       "entryKind": "command",
-      "sourceUrl": ".uno:MergeCells",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:TableMenu"],
-      "entryKind": "command",
       "sourceUrl": ".uno:SplitCell",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
@@ -8914,14 +8933,6 @@
       "classification": "X",
       "context": [],
       "entryKind": "command",
-      "sourceUrl": ".uno:MergeCells",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/table.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
       "sourceUrl": ".uno:SplitCell",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/popupmenu/table.xml"
@@ -9315,14 +9326,6 @@
       "context": [],
       "entryKind": "command",
       "sourceUrl": ".uno:DeleteColumns",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
-      "sourceUrl": ".uno:MergeCells",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
     },
@@ -10077,6 +10080,8 @@
             "label": "Size"
           },
           { "kind": "separator" },
+          { "commandUrl": ".uno:MergeCells", "kind": "command", "visible": true },
+          { "kind": "separator" },
           { "commandUrl": ".uno:Protect", "kind": "command", "visible": true },
           { "commandUrl": ".uno:UnsetCellsReadOnly", "kind": "command", "visible": true },
           { "kind": "separator" },
@@ -10193,6 +10198,7 @@
       { "commandUrl": ".uno:Paste", "kind": "command", "visible": true },
       { "kind": "separator" },
       { "commandUrl": ".uno:UnsetCellsReadOnly", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:MergeCells", "kind": "command", "visible": true },
       {
         "id": ".uno:TableInsertMenu",
         "items": [
@@ -10481,6 +10487,8 @@
       { "commandUrl": ".uno:EntireRow", "kind": "command", "visible": false },
       { "commandUrl": ".uno:EntireColumn", "kind": "command", "visible": false },
       { "commandUrl": ".uno:SelectTable", "kind": "command", "visible": true },
+      { "kind": "separator" },
+      { "commandUrl": ".uno:MergeCells", "kind": "command", "visible": true },
       { "kind": "separator" },
       { "commandUrl": ".uno:CellVertTop", "kind": "command", "visible": true },
       { "commandUrl": ".uno:CellVertCenter", "kind": "command", "visible": true },
@@ -12331,12 +12339,6 @@
         "classification": "X",
         "context": [".uno:TableMenu"],
         "entryKind": "command",
-        "sourceUrl": ".uno:MergeCells"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:TableMenu"],
-        "entryKind": "command",
         "sourceUrl": ".uno:SplitCell"
       },
       {
@@ -13625,12 +13627,6 @@
         "classification": "X",
         "context": [],
         "entryKind": "command",
-        "sourceUrl": ".uno:MergeCells"
-      },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
         "sourceUrl": ".uno:SplitCell"
       },
       {
@@ -13928,12 +13924,6 @@
         "context": [],
         "entryKind": "command",
         "sourceUrl": ".uno:DeleteColumns"
-      },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
-        "sourceUrl": ".uno:MergeCells"
       },
       {
         "classification": "X",
