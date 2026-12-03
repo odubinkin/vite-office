@@ -69,6 +69,7 @@ describe("Writer uiconfig resources" /** Groups pure Writer resource tests. @ret
       WRITER_COMMAND_IDS.insertFieldCtrl,
       WRITER_COMMAND_IDS.hyperlinkDialog,
       WRITER_COMMAND_IDS.insertBookmark,
+      WRITER_COMMAND_IDS.insertReferenceField,
       WRITER_COMMAND_IDS.insertAnnotation,
     ]);
     expect(
