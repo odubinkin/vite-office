@@ -86,7 +86,18 @@ it("opens the original Insert Field toolbar popup and dispatches its native slot
           item,
         ) => item.textContent,
       ),
-    ).toEqual(["Date (fixed)", "Date (variable)", "Time (fixed)", "Time (variable)"]);
+    ).toEqual([
+      "Page Number Field",
+      "Page Count",
+      "Page Count In Range",
+      "Date (fixed)",
+      "Date (variable)",
+      "Time (fixed)",
+      "Time (variable)",
+      "Title",
+      "First Author",
+      "Subject",
+    ]);
     fireEvent.click(within(popup).getByRole("menuitem", { name: "Time (variable)" }));
     expect(screen.queryByRole("menu", { name: "Field" })).toBeNull();
     const node = session.view.GetWrtShell().GetActiveParagraph();

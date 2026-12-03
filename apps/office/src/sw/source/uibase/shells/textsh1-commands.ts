@@ -7,9 +7,16 @@ import { SwFormatField } from "../../../inc/fmtfld";
 import { SwTextField } from "../../../inc/txtfld";
 import { SwStartNodeType } from "../../../inc/ndtyp";
 import { SwChapterField } from "../../core/fields/chpfld";
-import { SwPostItField } from "../../core/fields/docufld";
+import { SvxNumType } from "../../../../editeng/inc/svxenum";
+import {
+  SwDocInfoField,
+  SwDocInfoSubType,
+  SwDocStatField,
+  SwDocStatSubType,
+  SwPostItField,
+} from "../../core/fields/docufld";
 import { SwJumpEditField } from "../../core/fields/docufld.jumpedit";
-import { SwPageNumberField } from "../../core/fields/docufld.pagenumber";
+import { SwPageNumberField, SwPageNumSubType } from "../../core/fields/docufld.pagenumber";
 import { SwGetExpField, SwSetExpField } from "../../core/fields/expfld";
 import { SwDateTimeField } from "../../core/fields/flddat";
 import { SwGetRefField } from "../../core/fields/reffld";
@@ -29,6 +36,7 @@ import { SfxUInt16Item } from "../../../../svl/source/items/intitem";
 import { SfxStringItem } from "../../../../svl/source/items/stritem";
 import { FN_NUMBER_NEWSTART, FN_NUMBER_NEWSTART_AT, FN_PARAM_1 } from "../../../inc/cmdid";
 import { SwPaM } from "../../core/crsr/pam";
+import type { SwTextNode } from "../../core/txtnode/ndtxt";
 import {
   SwUndoDeleteBookmark,
   SwUndoInsBookmark,
@@ -129,6 +137,49 @@ function getConvertibleField(shell: SwTextShellTarget) {
     : hint;
 }
 
+/** Reads the edit-shell language used to choose a new field's standard format. @param node - Current text node. @param cursor - Original edit cursor. @returns Effective language. */
+function GetFieldCursorLanguage(node: SwTextNode, cursor: SwPaM): number {
+  const offset = cursor.GetPoint().GetContentIndex();
+  return node.GetLang(offset > 0 && !cursor.HasMark() ? offset - 1 : offset);
+}
+
+/** Inserts a current page number or one of the two page count fields. @param target - Active text shell. @param subtype - Count subtype, absent for the page number. @returns Whether inserted. */
+function InsertPageField(target: SwTextShellTarget, subtype?: SwDocStatSubType): boolean {
+  const shell = target.GetView().GetWrtShell();
+  const fields = shell.GetDoc().getIDocumentFieldsAccess();
+  const format = SvxNumType.SVX_NUM_PAGEDESC;
+  if (subtype !== undefined) {
+    const field = new SwDocStatField(fields.GetDocStatFieldType(), subtype, format);
+    return InsertField(shell, new SwTextField(new SwFormatField(field, RES_TXTATR_FIELD), 0));
+  }
+  const field = new SwPageNumberField(
+    fields.GetPageNumberFieldType(),
+    SwPageNumSubType.Random,
+    format,
+    0,
+    "",
+  );
+  return InsertField(shell, new SwTextField(new SwFormatField(field, RES_TXTATR_FIELD), 0));
+}
+
+/** Inserts one live document information field from the standard Field menu. @param target - Active text shell. @param subtype - Original DocInfo subtype and flags. @returns Whether inserted. */
+function InsertDocInfoField(target: SwTextShellTarget, subtype: SwDocInfoSubType): boolean {
+  const shell = target.GetView().GetWrtShell();
+  const cursor = shell.GetCursor();
+  const node = cursor.GetPoint().GetNode().GetTextNode();
+  if (!node) return false;
+  const doc = shell.GetDoc();
+  const language = GetFieldCursorLanguage(node, cursor);
+  const format = doc.GetNumberFormatter().GetStandardFormat(SvNumFormatType.TEXT, language);
+  const field = new SwDocInfoField(
+    doc.getIDocumentFieldsAccess().GetDocInfoFieldType(),
+    subtype,
+    undefined,
+    format,
+  );
+  return InsertField(shell, new SwTextField(new SwFormatField(field, RES_TXTATR_FIELD), 0));
+}
+
 /** Inserts an original fixed or live calendar/clock field through the current selection. @param target - Active text shell target. @param subtype - Original date/time flags. @returns Whether the field was inserted. */
 function InsertDateTimeField(target: SwTextShellTarget, subtype: SwDateTimeSubType): boolean {
   const shell = target.GetView().GetWrtShell();
@@ -146,7 +197,7 @@ function InsertDateTimeField(target: SwTextShellTarget, subtype: SwDateTimeSubTy
       ? formatter.GetFormatIndex(NfIndexTableOffset.NF_DATE_SYSTEM_LONG, language)
       : formatter.GetStandardFormat(
           isDate ? SvNumFormatType.DATE : SvNumFormatType.TIME,
-          node.GetLang(offset > 0 && !cursor.HasMark() ? offset - 1 : offset),
+          GetFieldCursorLanguage(node, cursor),
         );
   const field = new SwDateTimeField(
     document.getIDocumentFieldsAccess().GetDateTimeFieldType(),
@@ -163,6 +214,22 @@ export function createWriterTextCommandRegistry(
   annotation: readonly WriterSlotHandler<SwTextShell>[],
   editShell: SwTextShellTarget,
 ): SfxInterface<SwTextShell> {
+  /** Binds a field slot to its native factory and protected-cursor state. @param id - Original command URL. @param insert - Field insertion handler. @param subtype - Field subtype. @returns Descriptor. */
+  function fieldSlot<Subtype>(
+    id: string,
+    insert: (target: SwTextShellTarget, subtype: Subtype) => boolean,
+    subtype: Subtype,
+  ): WriterSlotHandler<SwTextShell> {
+    return {
+      id,
+      capabilityId: "CAP-0111",
+      /** Inserts the requested native field. @returns Whether inserted. */
+      execute: () => insert(editShell, subtype),
+      /** Restricts field insertion to writable text. @returns Whether enabled. */
+      isEnabled: () =>
+        !editShell.GetViewOptions().IsReadonly() && !IsProtectedRange(editShell.GetCursor()),
+    };
+  }
   const active =
     /** Reads the currently targeted paragraph. @returns Active paragraph projection. */ (): ReturnType<
       SwTextShell["GetActiveParagraph"]
@@ -442,27 +509,32 @@ export function createWriterTextCommandRegistry(
       /** Reads the native selected field kind and section restrictions. @returns Whether enabled. */
       isEnabled: () => getConvertibleField(editShell) !== undefined,
     },
-    ...(
-      [
-        [WRITER_COMMAND_IDS.insertDateField, SwDateTimeSubType.Date | SwDateTimeSubType.Fixed],
-        [WRITER_COMMAND_IDS.insertDateFieldVar, SwDateTimeSubType.Date],
-        [WRITER_COMMAND_IDS.insertTimeField, SwDateTimeSubType.Time | SwDateTimeSubType.Fixed],
-        [WRITER_COMMAND_IDS.insertTimeFieldVar, SwDateTimeSubType.Time],
-      ] as const
-    ).map(
-      /** Binds the native Date/Time slot pair to its original subtype. @param entry - Command and subtype. @returns Field insertion slot. */ ([
-        id,
-        subtype,
-      ]) => ({
-        id,
-        capabilityId: "CAP-0111" as const,
-        /** Inserts the field selected by the original slot. @returns Whether inserted. */
-        execute: () => InsertDateTimeField(editShell, subtype),
-        /** Restricts field insertion to writable text. @returns Whether enabled. */
-        isEnabled: () =>
-          !editShell.GetViewOptions().IsReadonly() && !IsProtectedRange(editShell.GetCursor()),
-      }),
+    fieldSlot(WRITER_COMMAND_IDS.insertPageNumberField, InsertPageField, undefined),
+    fieldSlot(WRITER_COMMAND_IDS.insertPageCountField, InsertPageField, SwDocStatSubType.Page),
+    fieldSlot(
+      WRITER_COMMAND_IDS.insertPageCountInRangeField,
+      InsertPageField,
+      SwDocStatSubType.PageRange,
     ),
+    fieldSlot(
+      WRITER_COMMAND_IDS.insertDateField,
+      InsertDateTimeField,
+      SwDateTimeSubType.Date | SwDateTimeSubType.Fixed,
+    ),
+    fieldSlot(WRITER_COMMAND_IDS.insertDateFieldVar, InsertDateTimeField, SwDateTimeSubType.Date),
+    fieldSlot(
+      WRITER_COMMAND_IDS.insertTimeField,
+      InsertDateTimeField,
+      SwDateTimeSubType.Time | SwDateTimeSubType.Fixed,
+    ),
+    fieldSlot(WRITER_COMMAND_IDS.insertTimeFieldVar, InsertDateTimeField, SwDateTimeSubType.Time),
+    fieldSlot(WRITER_COMMAND_IDS.insertTitleField, InsertDocInfoField, SwDocInfoSubType.Title),
+    fieldSlot(
+      WRITER_COMMAND_IDS.insertAuthorField,
+      InsertDocInfoField,
+      SwDocInfoSubType.Create | SwDocInfoSubType.SubAuthor,
+    ),
+    fieldSlot(WRITER_COMMAND_IDS.insertTopicField, InsertDocInfoField, SwDocInfoSubType.Subject),
     ...createWriterHistorySlots(target),
     {
       id: WRITER_COMMAND_IDS.strikeout,

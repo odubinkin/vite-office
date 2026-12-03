@@ -3,7 +3,7 @@ import type { SwFormatField } from "../../../inc/fmtfld";
 import { RES_TXTATR_ANNOTATION } from "../../../inc/hintids";
 import { isAnnotationTextField } from "../../../inc/txtfld";
 import type { SwDoc } from "../doc/doc";
-import type { SwRootFrame } from "../layout/newfrm";
+import type { SwPageFrame, SwRootFrame } from "../layout/newfrm";
 import type { EditTextObject } from "../../../../editeng/source/editeng/editobj";
 import { DateTime } from "../../../../tools/source/datetime/datetime";
 import { Date as ToolsDate } from "../../../../tools/source/datetime/tdate";
@@ -67,6 +67,8 @@ export const docStatServiceSubTypes = {
 
 /** Document-owned type for all count fields. */
 export class SwDocStatFieldType {
+  private numbering = SvxNumType.SVX_NUM_ARABIC;
+
   /** Binds the original statistic owner. @param document - Actual Writer document. @returns The initialized SwDocStatFieldType instance. */
   public constructor(private readonly document: SwDoc) {}
 
@@ -75,23 +77,48 @@ export class SwDocStatFieldType {
     return this.document;
   }
 
-  /** Updates range fields from the first body frame of each anchor. @param layout - Newly formatted Writer root. @returns Nothing. */
-  public UpdateRangeFields(layout: SwRootFrame): void {
+  /** Updates page counts and range fields from their body frames. @param layout - Newly formatted Writer root. @returns Nothing. */
+  public UpdateFields(layout: SwRootFrame): void {
     for (const node of this.document.GetNodes().entries()) {
       const paragraph = node.GetTextNode();
       const fields = paragraph?.GetpSwpHints()?.GetDocStatFields();
       if (!paragraph || !fields?.length) continue;
       for (const hint of fields) {
         const field = hint.GetAttr().GetField();
-        if (field.GetSubType() !== SwDocStatSubType.PageRange) continue;
-        const count = layout.GetVirtPageCount(paragraph);
-        if (count !== undefined) field.ChangeExpansion(count);
+        if (field.GetSubType() === SwDocStatSubType.PageRange)
+          field.ChangeExpansion(layout.GetVirtPageCount(paragraph, hint.GetStart()) ?? 0);
+        else if (
+          field.GetSubType() === SwDocStatSubType.Page &&
+          field.GetFormat() === SvxNumType.SVX_NUM_PAGEDESC
+        ) {
+          const page =
+            layout.GetFormattedPages()[layout.FindPageIndexAt(paragraph, hint.GetStart())];
+          if (page) field.ChangeExpansion(0, this.GetPageNumbering(page));
+        }
       }
     }
   }
 
-  /** Reads the statistic or page range and applies the original signed-short formatting limit. @param subtype - Native count kind. @param format - Native numbering type. @param virtualPages - Count in the anchor range. @returns Current expansion. */
-  public Expand(subtype: SwDocStatSubType, format: SvxNumType, virtualPages: number): string {
+  /** Reads the original numbering format of a formatted page. @param page - Physical occurrence. @returns Page style numbering. */
+  public GetPageNumbering(page: SwPageFrame): SvxNumType {
+    return (
+      this.document.FindPageDesc(page.descriptor.name)?.GetNumType().GetNumberingType() ??
+      SvxNumType.SVX_NUM_ARABIC
+    );
+  }
+
+  /** Updates the shared type format when a native Page count is formatted. @param numbering - Page style numbering. @returns Nothing. */
+  public SetNumFormat(numbering: SvxNumType): void {
+    this.numbering = numbering;
+  }
+
+  /** Reads the statistic or page range and applies the original signed-short formatting limit. @param subtype - Native count kind. @param format - Native numbering type. @param virtualPages - Count in the anchor range. @param numbering - Page occurrence or shared numbering. @returns Current expansion. */
+  public Expand(
+    subtype: SwDocStatSubType,
+    format: SvxNumType,
+    virtualPages: number,
+    numbering = this.numbering,
+  ): string {
     const statistics = this.document.getIDocumentStatistics();
     const stats = statistics.GetDocStat();
     const count =
@@ -105,7 +132,13 @@ export class SwDocStatFieldType {
         stats.nGrf,
         stats.nOLE,
       ][subtype] ?? 0;
-    return count > 0x7fff || format === SvxNumType.SVX_NUM_PAGEDESC
+    if (count > 0x7fff) return String(count);
+    if (
+      format === SvxNumType.SVX_NUM_PAGEDESC &&
+      (subtype === SwDocStatSubType.Page || subtype === SwDocStatSubType.PageRange)
+    )
+      format = numbering;
+    return format === SvxNumType.SVX_NUM_PAGEDESC
       ? String(count)
       : new SvxNumberType(format).GetNumStr(count);
   }
@@ -113,6 +146,8 @@ export class SwDocStatFieldType {
 
 /** Native count field and the layout-supplied state for a virtual page range. */
 export class SwDocStatField implements SwField<SwDocStatField> {
+  private pageNumbering: SvxNumType | undefined;
+
   /** Initializes the count or virtual page field. @param type - Original system type. @param subtype - Statistic kind. @param format - Numbering type. @param virtualPages - Last calculated range count. @returns The initialized SwDocStatField instance. */
   public constructor(
     private readonly type: SwDocStatFieldType,
@@ -141,14 +176,35 @@ export class SwDocStatField implements SwField<SwDocStatField> {
     return this.virtualPages;
   }
 
-  /** Receives the actual first body frame’s count. @param count - Layout count. @returns Nothing. */
-  public ChangeExpansion(count: number): void {
-    this.virtualPages = count;
+  /** Receives native current-layout state. @param count - Layout range size. @param numbering - Page style of a Page count occurrence. @returns Nothing. */
+  public ChangeExpansion(count: number, numbering?: SvxNumType): void {
+    if (
+      this.subtype === SwDocStatSubType.Page &&
+      this.format === SvxNumType.SVX_NUM_PAGEDESC &&
+      numbering !== undefined
+    ) {
+      this.type.SetNumFormat(numbering);
+      this.pageNumbering = numbering;
+    } else if (this.subtype === SwDocStatSubType.PageRange && count !== 0) {
+      this.virtualPages = count;
+    }
   }
 
   /** Expands the active native count. @returns Readable field value. */
   public Expand(): string {
-    return this.type.Expand(this.subtype, this.format, this.virtualPages);
+    return this.type.Expand(this.subtype, this.format, this.virtualPages, this.pageNumbering);
+  }
+
+  /** Projects a repeated story without mutating its document-shared field during render. @param page - Current occurrence. @param layout - Formatted root. @returns Text for this page. */
+  public ExpandAtPage(page: SwPageFrame, layout: SwRootFrame): string {
+    const count =
+      this.subtype === SwDocStatSubType.PageRange
+        ? (layout.GetVirtPageCountAtPage(layout.GetFormattedPages().indexOf(page)) ??
+          this.virtualPages)
+        : this.virtualPages;
+    const numbering =
+      this.subtype === SwDocStatSubType.Page ? this.type.GetPageNumbering(page) : undefined;
+    return this.type.Expand(this.subtype, this.format, count, numbering);
   }
 
   /** Returns the native field name for field-code display. @returns Display name. */

@@ -296,22 +296,21 @@ export class SwRootFrame extends SwLayoutFrame {
     return this.lastDocument === this.getDocument() && this.snapshot?.virtualPageNumbers === true;
   }
 
-  /** Finds the first body frame and counts its virtual numbering range. @param node - Original count field anchor. @returns Layout range size or undefined before formatting. */
-  public GetVirtPageCount(node: SwTextNode): number | undefined {
+  /** Counts the numbering range of a field's body occurrence. @param node - Original count field anchor. @param offset - Field position in the paragraph. @returns Layout range size or undefined before formatting. */
+  public GetVirtPageCount(node: SwTextNode, offset = 0): number | undefined {
+    return this.GetVirtPageCountAtPage(this.FindPageIndexAt(node, offset));
+  }
+
+  /** Counts the numbering range containing one physical occurrence. @param page - Zero-based page index. @returns Range size or absent page. */
+  public GetVirtPageCountAtPage(page: number): number | undefined {
     const pages = this.GetFormattedPages();
-    const page = pages.findIndex(
-      /** Selects the first body occurrence. @param page - Physical page. @returns Whether it owns this paragraph. */
-      (page) =>
-        page.textFrames.some(
-          /** Matches the original Writer node. @param frame - Formatted body text. @returns Whether anchored to the node. */
-          (frame) => frame.GetTextNodeFirst() === node,
-        ),
-    );
-    if (page < 0) return undefined;
+    if (page < 0 || page >= pages.length) return undefined;
+    if (!this.IsVirtPageNum()) return pages.length;
     let start = page;
     while (start > 0 && !pages[start]?.numberRestart) --start;
     let end = page + 1;
     while (end < pages.length && !pages[end]?.numberRestart) ++end;
+    while (end > page + 1 && pages[end - 1]?.empty) --end;
     return end - start;
   }
   /** Invalidates the formatted graph from a changed Writer node onward. @param nodeIndex - Optional SwNodes index; absent means all frames. @returns Nothing. */
@@ -548,7 +547,7 @@ export class SwRootFrame extends SwLayoutFrame {
           (page) => page.numberRestart === true,
         ),
       });
-      document.getIDocumentFieldsAccess().GetDocStatFieldType().UpdateRangeFields(this);
+      document.getIDocumentFieldsAccess().GetDocStatFieldType().UpdateFields(this);
       document.getIDocumentFieldsAccess().GetPageNumberFieldType().UpdateFields(this);
       document.getIDocumentFieldsAccess().GetChapterFieldType().UpdateFields(this);
       document.getIDocumentFieldsAccess().UpdateExpFields(this);

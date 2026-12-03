@@ -4,7 +4,7 @@ title: "Implement Writer search and replace core and browser UI"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 157
+revision: 158
 origin:
   system: "manual"
 depends_on:
@@ -703,6 +703,14 @@ comments:
       Convert Selected Field now uses the native Tools → Update, text and table context menus, and accelerator. The slot follows textfld.cxx eligibility for the represented ordinary fields. SwDoc::ConvertFieldToText from doc.cxx locks expression updates and inserts the expansion before deleting the field marker. Original SwUndoInsert and SwUndoDelete history restore the field and its text formatting. SwHistorySetTextField now retains ordinary fields as well as annotations.
 
       Verification: ported sw/qa/uitest/writer_tests8/tdf45946.py through the mounted Insert and Tools menus, Home, formatted conversion, undo and redo. Added empty-field deletion, cross-paragraph selection replacement, subtype, and toolbar resource regressions. Checked 10 focused Writer suites with 1,764 distinct cases across the initial run and the successful 19-case rerun of both affected UI suites. Build, Writer resource generation and resource tests, tool typecheck, module boundaries, source topology and provenance, JSDoc, size checks, scoped ESLint and Prettier, Writer inventory, and AgentPlane routing passed. AgentPlane doctor reported the pre-existing managed shim compatibility warning and no errors. Refreshed Graphify with the existing Python 3.14.10 environment. The full suite was not run.
+  -
+    author: "CODER"
+    body: |-
+      Writer standard-field checkpoint. Connect the six remaining quick-insert slots from the pinned insertfield.xml resource to both the Insert → Field submenu and the standard toolbar dropdown. The page-number field uses the current virtual page and page style. Page Count and Page Count In Range use the physical page total and the range around the actual occurrence, respectively. The title, first author and subject remain live document information fields backed by native metadata. No field dialog or save/open behavior was changed.
+
+      The page count format follows the original shared SwDocStatFieldType numbering state updated by a Page count. Repeated stories project the count for the physical occurrence without changing the single story's model anchor. The range calculation preserves the native rule for a trailing blank page before a numbering restart. Documented the shared range-numbering fallback and the original First Author timestamp gate in WRITER-831 and WRITER-832.
+
+      Verification: ran the seven focused Writer suites WriterFieldInsertion, WriterCommandToolbar, WriterSearchRanges, odt-statistics-fields, odt-page-number-fields, odt-doc-info-fields and newfrm with one worker. All 43 cases passed. Ported the insertion and reformatting assertions of tdf125104 with supported Roman numbering. That test's Page Style picker and ordinal/Devanagari variants still depend on the unconnected native numbering UI and formatter coverage. Added physically repeated footer range and ODF metadata regressions. Production build, generated Writer resources, module boundaries, source topology and provenance, JSDoc, file size, scoped ESLint and Prettier, Writer inventory and AgentPlane routing passed. AgentPlane doctor reports the existing managed shim warning and no errors. Refreshed the local Graphify index through the existing Python environment. No full test run.
 
 events:
   -
@@ -1659,9 +1667,19 @@ events:
       Convert Selected Field now uses the native Tools → Update, text and table context menus, and accelerator. The slot follows textfld.cxx eligibility for the represented ordinary fields. SwDoc::ConvertFieldToText from doc.cxx locks expression updates and inserts the expansion before deleting the field marker. Original SwUndoInsert and SwUndoDelete history restore the field and its text formatting. SwHistorySetTextField now retains ordinary fields as well as annotations.
 
       Verification: ported sw/qa/uitest/writer_tests8/tdf45946.py through the mounted Insert and Tools menus, Home, formatted conversion, undo and redo. Added empty-field deletion, cross-paragraph selection replacement, subtype, and toolbar resource regressions. Checked 10 focused Writer suites with 1,764 distinct cases across the initial run and the successful 19-case rerun of both affected UI suites. Build, Writer resource generation and resource tests, tool typecheck, module boundaries, source topology and provenance, JSDoc, size checks, scoped ESLint and Prettier, Writer inventory, and AgentPlane routing passed. AgentPlane doctor reported the pre-existing managed shim compatibility warning and no errors. Refreshed Graphify with the existing Python 3.14.10 environment. The full suite was not run.
+  -
+    type: "comment"
+    at: "2026-12-03T04:58:03.489Z"
+    author: "CODER"
+    body: |-
+      Writer standard-field checkpoint. Connect the six remaining quick-insert slots from the pinned insertfield.xml resource to both the Insert → Field submenu and the standard toolbar dropdown. The page-number field uses the current virtual page and page style. Page Count and Page Count In Range use the physical page total and the range around the actual occurrence, respectively. The title, first author and subject remain live document information fields backed by native metadata. No field dialog or save/open behavior was changed.
+
+      The page count format follows the original shared SwDocStatFieldType numbering state updated by a Page count. Repeated stories project the count for the physical occurrence without changing the single story's model anchor. The range calculation preserves the native rule for a trailing blank page before a numbering restart. Documented the shared range-numbering fallback and the original First Author timestamp gate in WRITER-831 and WRITER-832.
+
+      Verification: ran the seven focused Writer suites WriterFieldInsertion, WriterCommandToolbar, WriterSearchRanges, odt-statistics-fields, odt-page-number-fields, odt-doc-info-fields and newfrm with one worker. All 43 cases passed. Ported the insertion and reformatting assertions of tdf125104 with supported Roman numbering. That test's Page Style picker and ordinal/Devanagari variants still depend on the unconnected native numbering UI and formatter coverage. Added physically repeated footer range and ODF metadata regressions. Production build, generated Writer resources, module boundaries, source topology and provenance, JSDoc, file size, scoped ESLint and Prettier, Writer inventory and AgentPlane routing passed. AgentPlane doctor reports the existing managed shim warning and no errors. Refreshed the local Graphify index through the existing Python environment. No full test run.
 
 doc_version: 3
-doc_updated_at: "2026-12-03T04:45:49.395Z"
+doc_updated_at: "2026-12-03T04:58:03.489Z"
 doc_updated_by: "CODER"
 description: "Implement the approved coherent Writer search-and-replace feature from pinned LibreOffice sources: real shared search engine and options, native paragraph/cursor traversal and replacement/history contracts, view-owned search state and dispatch, Find toolbar and Find and Replace dialog with generated upstream command placement and shortcuts. Preserve source semantics and explicit unsupported boundaries; never substitute DOM text search or browser RegExp for ICU contracts. Work only on writer in vite-office-writer; local upstream reading approved, no network or merges. Keep active until approved scope is verified."
 sections:

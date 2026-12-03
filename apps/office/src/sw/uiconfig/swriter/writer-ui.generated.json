@@ -3,6 +3,12 @@
   "commandAliases": {
     "convertSelectedField": ".uno:ConvertSelectedField",
     "insertFieldCtrl": ".uno:InsertFieldCtrl",
+    "insertPageNumberField": ".uno:InsertPageNumberField",
+    "insertPageCountField": ".uno:InsertPageCountField",
+    "insertPageCountInRangeField": ".uno:InsertPageCountInRangeField",
+    "insertTitleField": ".uno:InsertTitleField",
+    "insertAuthorField": ".uno:InsertAuthorField",
+    "insertTopicField": ".uno:InsertTopicField",
     "insertDateField": ".uno:InsertDateField",
     "insertDateFieldVar": ".uno:InsertDateFieldVar",
     "insertTimeField": ".uno:InsertTimeField",
@@ -271,6 +277,12 @@
     { "capabilityId": "CAP-0112", "commandUrl": ".uno:DesignerDialog" },
     { "capabilityId": "CAP-0111", "commandUrl": ".uno:ConvertSelectedField" },
     { "capabilityId": "CAP-0111", "commandUrl": ".uno:InsertFieldCtrl" },
+    { "capabilityId": "CAP-0111", "commandUrl": ".uno:InsertPageNumberField" },
+    { "capabilityId": "CAP-0111", "commandUrl": ".uno:InsertPageCountField" },
+    { "capabilityId": "CAP-0111", "commandUrl": ".uno:InsertPageCountInRangeField" },
+    { "capabilityId": "CAP-0111", "commandUrl": ".uno:InsertTitleField" },
+    { "capabilityId": "CAP-0111", "commandUrl": ".uno:InsertAuthorField" },
+    { "capabilityId": "CAP-0111", "commandUrl": ".uno:InsertTopicField" },
     { "capabilityId": "CAP-0111", "commandUrl": ".uno:InsertDateField" },
     { "capabilityId": "CAP-0111", "commandUrl": ".uno:InsertDateFieldVar" },
     { "capabilityId": "CAP-0111", "commandUrl": ".uno:InsertTimeField" },
@@ -328,6 +340,83 @@
       "showsDialog": false,
       "shortcuts": ["Ctrl+Shift+F2", "Meta+Shift+F2"],
       "slotId": 21849
+    },
+    ".uno:InsertPageNumberField": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0111",
+      "controlLabel": "Page Number Field",
+      "label": "Page Number Field",
+      "iconName": "lc_insertpagenumberfield.svg",
+      "placements": ["sw/uiconfig/swriter/popupmenu/insertfield.xml"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 20394
+    },
+    ".uno:InsertPageCountField": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0111",
+      "controlLabel": "Page Count",
+      "label": "Page Count",
+      "iconName": "lc_insertpagecountfield.svg",
+      "placements": ["sw/uiconfig/swriter/popupmenu/insertfield.xml"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 20395
+    },
+    ".uno:InsertPageCountInRangeField": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0111",
+      "controlLabel": "Page Count In Range",
+      "label": "Page Count In Range",
+      "placements": ["sw/uiconfig/swriter/popupmenu/insertfield.xml"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 21443
+    },
+    ".uno:InsertTitleField": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0111",
+      "controlLabel": "Title",
+      "label": "Title",
+      "iconName": "lc_inserttitlefield.svg",
+      "placements": ["sw/uiconfig/swriter/popupmenu/insertfield.xml"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 20397
+    },
+    ".uno:InsertAuthorField": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0111",
+      "controlLabel": "First Author",
+      "label": "First Author",
+      "iconName": "lc_insertauthorfield.svg",
+      "placements": ["sw/uiconfig/swriter/popupmenu/insertfield.xml"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 20398
+    },
+    ".uno:InsertTopicField": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0111",
+      "controlLabel": "Subject",
+      "label": "Subject",
+      "iconName": "lc_inserttopicfield.svg",
+      "placements": ["sw/uiconfig/swriter/popupmenu/insertfield.xml"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 20396
     },
     ".uno:InsertDateField": {
       "browserOwned": false,
@@ -2986,6 +3075,36 @@
         "sw/uiconfig/swriter/popupmenu/text.xml",
         "sw/uiconfig/swriter/popupmenu/table.xml"
       ]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:InsertPageNumberField",
+      "sources": ["sw/uiconfig/swriter/popupmenu/insertfield.xml"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:InsertPageCountField",
+      "sources": ["sw/uiconfig/swriter/popupmenu/insertfield.xml"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:InsertPageCountInRangeField",
+      "sources": ["sw/uiconfig/swriter/popupmenu/insertfield.xml"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:InsertTitleField",
+      "sources": ["sw/uiconfig/swriter/popupmenu/insertfield.xml"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:InsertAuthorField",
+      "sources": ["sw/uiconfig/swriter/popupmenu/insertfield.xml"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:InsertTopicField",
+      "sources": ["sw/uiconfig/swriter/popupmenu/insertfield.xml"]
     },
     {
       "classification": "supported-upstream",
@@ -9437,54 +9556,6 @@
       "classification": "X",
       "context": [],
       "entryKind": "command",
-      "sourceUrl": ".uno:InsertPageNumberField",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/insertfield.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
-      "sourceUrl": ".uno:InsertPageCountField",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/insertfield.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
-      "sourceUrl": ".uno:InsertPageCountInRangeField",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/insertfield.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
-      "sourceUrl": ".uno:InsertTitleField",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/insertfield.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
-      "sourceUrl": ".uno:InsertAuthorField",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/insertfield.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
-      "sourceUrl": ".uno:InsertTopicField",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/insertfield.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
       "sourceUrl": ".uno:InsertField",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/popupmenu/insertfield.xml"
@@ -9629,10 +9700,20 @@
             "kind": "menu",
             "label": "Field",
             "items": [
+              { "commandUrl": ".uno:InsertPageNumberField", "kind": "command", "visible": true },
+              { "commandUrl": ".uno:InsertPageCountField", "kind": "command", "visible": true },
+              {
+                "commandUrl": ".uno:InsertPageCountInRangeField",
+                "kind": "command",
+                "visible": true
+              },
               { "commandUrl": ".uno:InsertDateField", "kind": "command", "visible": true },
               { "commandUrl": ".uno:InsertDateFieldVar", "kind": "command", "visible": true },
               { "commandUrl": ".uno:InsertTimeField", "kind": "command", "visible": true },
-              { "commandUrl": ".uno:InsertTimeFieldVar", "kind": "command", "visible": true }
+              { "commandUrl": ".uno:InsertTimeFieldVar", "kind": "command", "visible": true },
+              { "commandUrl": ".uno:InsertTitleField", "kind": "command", "visible": true },
+              { "commandUrl": ".uno:InsertAuthorField", "kind": "command", "visible": true },
+              { "commandUrl": ".uno:InsertTopicField", "kind": "command", "visible": true }
             ]
           }
         ],
@@ -9846,10 +9927,16 @@
       { "commandUrl": ".uno:DefaultNumbering", "kind": "command", "visible": false }
     ],
     "popupInsertField": [
+      { "commandUrl": ".uno:InsertPageNumberField", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:InsertPageCountField", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:InsertPageCountInRangeField", "kind": "command", "visible": true },
       { "commandUrl": ".uno:InsertDateField", "kind": "command", "visible": true },
       { "commandUrl": ".uno:InsertDateFieldVar", "kind": "command", "visible": true },
       { "commandUrl": ".uno:InsertTimeField", "kind": "command", "visible": true },
-      { "commandUrl": ".uno:InsertTimeFieldVar", "kind": "command", "visible": true }
+      { "commandUrl": ".uno:InsertTimeFieldVar", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:InsertTitleField", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:InsertAuthorField", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:InsertTopicField", "kind": "command", "visible": true }
     ],
     "popupText": [
       { "commandUrl": ".uno:Cut", "kind": "command", "visible": true },
@@ -14057,42 +14144,6 @@
       { "classification": "X", "context": [], "entryKind": "command", "sourceUrl": ".uno:Zoom" }
     ],
     "sw/uiconfig/swriter/popupmenu/insertfield.xml": [
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
-        "sourceUrl": ".uno:InsertPageNumberField"
-      },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
-        "sourceUrl": ".uno:InsertPageCountField"
-      },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
-        "sourceUrl": ".uno:InsertPageCountInRangeField"
-      },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
-        "sourceUrl": ".uno:InsertTitleField"
-      },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
-        "sourceUrl": ".uno:InsertAuthorField"
-      },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
-        "sourceUrl": ".uno:InsertTopicField"
-      },
       {
         "classification": "X",
         "context": [],

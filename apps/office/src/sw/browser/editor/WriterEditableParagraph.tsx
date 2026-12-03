@@ -1,6 +1,7 @@
 /** @fileoverview Projects one canonical Writer paragraph inside the browser editing host. */
 import { WriterPageFieldContext } from "./writer-page-field-context";
 import { RES_TXTATR_FIELD } from "../../inc/hintids";
+import { SwDocStatField } from "../../source/core/fields/docufld";
 import { SwPageNumberField } from "../../source/core/fields/docufld.pagenumber";
 import { WriterInlineFrameRenderer } from "./writer-inline-frame-renderer";
 import { graphicVerticalAlign } from "./writer-fly-position";
@@ -511,7 +512,7 @@ export function WriterTextPortionProjection({
           .GetField()
       : undefined;
   const displayText =
-    story && field instanceof SwPageNumberField
+    story && (field instanceof SwPageNumberField || field instanceof SwDocStatField)
       ? field.ExpandAtPage(story.page, story.root)
       : (run.field?.expansion ?? run.text);
   let content: React.ReactNode = run.inlineGraphic ? (

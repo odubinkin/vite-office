@@ -7131,3 +7131,26 @@ formatting. Writer preserves the slot admission and dialog ownership order.
 - [Original replacement list initialization](../../vendor/libreoffice-reference/svx/source/dialog/srchdlg.cxx#L250)
 - [Original dialog set retrieval](../../vendor/libreoffice-reference/svx/source/dialog/srchdlg.cxx#L400)
 - [Original close-time attribute transfer](../../vendor/libreoffice-reference/sw/source/uibase/uiview/viewsrch.cxx#L172)
+
+### WRITER-831 — A page-range count can inherit numbering from another page-count field
+
+A Page or PageRange statistic using `SVX_NUM_PAGEDESC` expands with numbering
+held by the document's shared statistic field type. Only formatting a Page
+count updates that format from its page descriptor. Formatting a PageRange
+count updates its virtual count and leaves the shared numbering alone. As a
+result, a range field on a Roman-numbered page can use Arabic digits if the
+shared type still has its default, or inherit the format of an unrelated Page
+count. Writer preserves these separate updates and the shared fallback.
+
+- [Original statistic type default and expansion](../../vendor/libreoffice-reference/sw/source/core/fields/docufld.cxx#L742)
+- [Original count and number-format updates](../../vendor/libreoffice-reference/sw/source/core/fields/docufld.cxx#L851)
+
+### WRITER-832 — First Author is blank when only the creation date is missing
+
+The First Author menu command uses the DocInfo creation-author subtype.
+Expansion reads the original author but displays the value only after
+validating the creation timestamp. A document can therefore have a stored
+initial creator and an empty First Author field. Writer preserves this check.
+
+- [Original First Author slot mapping](../../vendor/libreoffice-reference/sw/source/uibase/shells/textfld.cxx#L827)
+- [Original stamp validation before author expansion](../../vendor/libreoffice-reference/sw/source/core/fields/docufld.cxx#L1003)
