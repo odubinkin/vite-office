@@ -1,0 +1,36 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/browser/workflows/calc-edit-clipboard.ts",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "clipboard",
+    "capabilityIds": [
+      "CAP-1c4b358a-d58f-4cb3-bd8a-a4aac3aa3bf5",
+      "CAP-d9e3bd7a-f47f-4958-81a7-e7ef31935bf3",
+      "CAP-8f4e053f-0c52-47a6-af00-2c041ecc41f1",
+      "CAP-4dbcbe69-7b44-4cd1-be31-29058ed6b5f2"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/browser/workflows/calc-edit-clipboard.ts",
+        "apps/office/src/sc/browser/presentation/calc-edit-clipboard.test.tsx",
+        "sc/source/ui/view/editsh.cxx"
+      ],
+      "justification": "Routes Calc EditShell clipboard commands and browser events to the original selection, retaining local EditEngine formatting and a portable plain-text fallback.",
+      "knownViolations": [],
+      "localSymbols": [
+        "CalcEditClipboard"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": null,
+      "upstreamSymbols": []
+    }
+  }
+}

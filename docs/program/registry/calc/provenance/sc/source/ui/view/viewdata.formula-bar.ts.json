@@ -1,0 +1,45 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/view/viewdata.formula-bar.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "SetDocumentFormulaBarLines"
+    ],
+    "upstreamPath": "sc/source/ui/inc/viewdata.hxx",
+    "upstreamSymbols": [
+      "void SetFormulaBarLines"
+    ],
+    "preservedResponsibilities": [
+      "Transfers and clamps the native settings value when a primary Calc view is detached."
+    ],
+    "omittedResponsibilities": [
+      "Desktop window, device and wiring services are covered by the current browser adapter when available."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewdata.formula-bar.ts",
+          "marker": "SetDocumentFormulaBarLines"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewdata.settings.test.ts",
+          "marker": "persists the signed-short formula bar height"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/inc/viewdata.hxx",
+          "marker": "void SetFormulaBarLines"
+        }
+      ]
+    },
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/ui/view/viewdata.formula-bar.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the native view settings transport and focused view-shell slots beside their corresponding Calc modules."
+    }
+  }
+}

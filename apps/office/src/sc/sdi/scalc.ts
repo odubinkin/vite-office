@@ -1,4 +1,8 @@
 /** @fileoverview Consumed Calc SDI slots from scalc.sdi,sc.hrc,sfxsids.hrc and solar.hrc; no local command IDs are invented. */
+import type { ScAddress } from "../inc/address";
+import { createCalcEditShellSlots, type CalcEditShellCommandTarget } from "./editsh";
+import { createCalcCursorSlots } from "./cellsh.cursor";
+import type { CalcCursorCommandTarget } from "../source/ui/view/cellsh4.cursor";
 import {
   calcPageCommands,
   calcViewCommands,
@@ -41,7 +45,9 @@ export interface CalcCommandTarget
     CalcViewCommandTarget,
     CalcBorderCommandTarget,
     CalcTextEffectCommandTarget,
-    CalcWrapTextCommandTarget {
+    CalcWrapTextCommandTarget,
+    CalcCursorCommandTarget,
+    CalcEditShellCommandTarget {
   ResetAttributes(): boolean;
   ChangeIndent(increment: boolean): boolean;
   GetOutlineState(): boolean | undefined;
@@ -84,7 +90,6 @@ export interface CalcCommandTarget
   HasMultipleSelectedTables(): boolean;
   GetViewShell(): ScTabViewShell;
   ExecutePaneCommand(command: ScPaneCommand, request: SfxRequest): void;
-  Navigate(columns: number, rows: number, extend?: boolean): boolean;
 }
 /** Resource labels for the initial implemented edit slots; full Calc resource/menu projection follows separately. */
 export const calcEditCommands = [
@@ -164,8 +169,9 @@ export const calcPaneCommands = [
   { id: ".uno:FreezePanes", label: "Freeze Panes", slotId: 26070, kind: "cursor" },
   { id: ".uno:SplitWindow", label: "Split Window", slotId: 26069, kind: "split" },
 ] as const;
-/** Source cell-shell and view-shell manual outline slots. */
+/** Source cell-shell and view-shell outline slots. */
 export const calcOutlineCommands = [
+  { id: ".uno:AutoOutline", slotId: 26342, label: "AutoOutline", kind: "auto" },
   { id: ".uno:Group", slotId: 26355, label: "Group", kind: "group" },
   { id: ".uno:Ungroup", slotId: 26356, label: "Ungroup", kind: "ungroup" },
   { id: ".uno:HideDetail", slotId: 26353, label: "Hide Details", kind: "hide" },
@@ -493,12 +499,14 @@ export const calcUserCommands = [
                                           : ("CAP-52bb76b0-ff2d-4a8c-86df-79f033c21d86" as const),
   }),
 );
-/** Builds actual Sfx slots using original numeric identities and request arguments. @param resolveShortcuts - Optional host configuration projection; native slot handlers remain unchanged. @returns Interface. */
+/** Builds actual Sfx slots using original numeric identities and request arguments. @param resolveShortcuts - Optional host configuration projection; native slot handlers remain unchanged. @param openFilter - Source AutoFilter grid popup host. @returns Interface. */
 export function createCalcInterface(
   resolveShortcuts?: (command: string) => readonly string[] | undefined,
+  openFilter?: (position: ScAddress) => void,
 ): SfxInterface<CalcCommandTarget> {
   const definitions: SfxSlotDefinition<CalcCommandTarget>[] = [
-    ...createCalcViewSlots(),
+    ...createCalcViewSlots(openFilter),
+    ...createCalcEditShellSlots(),
     ...createCalcBorderSlots(),
     ...createCalcTextEffectSlots(),
     createCalcWrapTextSlot(),
@@ -583,6 +591,7 @@ export function createCalcInterface(
       commandUrl: ".uno:ResetAttributes",
       slotId: 26067,
       label: "Clear",
+      shortcuts: ["Control+m"],
       execute:
         /** Delegates original Clear command to actual cell-shell operation. @param target - Active controller. @returns Admission result. */ (
           target,
@@ -871,18 +880,7 @@ export function createCalcInterface(
           (target, request) => target.ExecutePaneCommand(command.kind, request),
       }),
     ),
-    {
-      commandUrl: ".uno:GoToStart",
-      slotId: 5742,
-      label: "To Document Begin",
-      shortcuts: ["Ctrl+HOME", "Meta+HOME"],
-      execute:
-        /** Moves the cursor to the editable pane's start. @param target - View owner. @returns Accepted. */
-        (target) => {
-          if (!target.Commit()) return false;
-          return target.Navigate(...target.GetViewShell().MoveToStartDelta());
-        },
-    },
+    ...createCalcCursorSlots(),
     ...calcSheetSelectionCommands.map(
       /** Binds source tab-group slots and their original availability rule. @param resource - Source slot. @returns Slot. */ (
         resource,

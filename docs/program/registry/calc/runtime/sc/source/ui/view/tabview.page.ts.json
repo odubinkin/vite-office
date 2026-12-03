@@ -1,0 +1,38 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/view/tabview.page.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "page-navigation",
+    "capabilityIds": [
+      "CAP-3cbac797-04eb-4913-9e8e-399955420584"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/view/tabview.page.ts",
+        "apps/office/src/sc/browser/presentation/calc-page-cursor.test.tsx"
+      ],
+      "justification": "Resolves page or screen cursor targets and the native fixed-follow pane origin.",
+      "knownViolations": [],
+      "localSymbols": [
+        "GetPageMoveEndPosition",
+        "MoveCursorScreen",
+        "GetFixedFollowOrigin"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/ui/view/tabview3.cxx",
+      "upstreamSymbols": [
+        "ScTabView::MoveCursorPage",
+        "ScTabView::MoveCursorScreen",
+        "case SC_FOLLOW_FIX:"
+      ]
+    }
+  }
+}

@@ -10,7 +10,8 @@
     "status": "local-only",
     "rationale": "Presents the native SvxCharTwoLinesPage settings and passes its complete SvxTwoLinesItem to Writer search and replacement.",
     "responsibilities": [
-      "Presents the native SvxCharTwoLinesPage settings and passes its complete SvxTwoLinesItem to Writer search and replacement."
+      "Presents the native SvxCharTwoLinesPage settings and passes its complete SvxTwoLinesItem to Writer search and replacement.",
+      "Uses the shared native character picker in fixed-font bracket mode and returns the selected UTF-16 unit."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -21,6 +22,14 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterSearchTwoLinesPage.tsx",
           "marker": "WriterSearchTwoLinesPage"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSearchTwoLinesPage.tsx",
+          "marker": "SpecialCharacterDialog"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSearchTwoLinesPage.test.tsx",
+          "marker": "Special Characters"
         }
       ],
       "upstream": [
@@ -35,6 +44,10 @@
         {
           "path": "vendor/libreoffice-reference/svx/source/dialog/cuicharmap.cxx",
           "marker": "SvxCharacterMap::DisableFontSelection"
+        },
+        {
+          "path": "vendor/libreoffice-reference/svx/source/dialog/cuicharmap.cxx",
+          "marker": "DisableFontSelection"
         }
       ]
     }

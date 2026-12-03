@@ -15,7 +15,8 @@
     ],
     "preservedResponsibilities": [
       "Commits a normal string after native editability checks, retains the old owned value and format presence, holds native redo input, and uses ScDocument.SetString for number-format detection.",
-      "Removes an obsolete validation circle on normal cell writes."
+      "Removes an obsolete validation circle on normal cell writes.",
+      "Admits ordinary unprotected matrix cell input and reconciles the spill after the write."
     ],
     "omittedResponsibilities": [
       "The represented default sheet and recording profile uses the existing browser presentation for invalidation. Rich-text and matrix owner paths, validation circles, alternate sheet views, and spill synchronization are outside this slice."
@@ -33,6 +34,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-detective.test.tsx",
           "marker": "marks invalid cells on the active sheet and clears a corrected formula circle"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/operation/SetNormalStringOperation.ts",
+          "marker": "ResolveSpilledOutputs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-spill.test.ts",
+          "marker": "ports testSpillMatrixResolveAfterBlockerDelete"
         }
       ],
       "upstream": [

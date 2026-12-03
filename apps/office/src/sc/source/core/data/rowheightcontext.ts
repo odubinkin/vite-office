@@ -1,11 +1,14 @@
 /** @fileoverview Original RowHeightContext six-input calculation value and borrowed device identity;device operations and EditEngine layout are separate owners. */
+import type { ScAddress } from "../../../inc/address";
+import type { ScRefCellValue } from "./cellvalue";
+import type { ScPatternAttr } from "../../../inc/patattr";
 import { ScCompressedArray } from "../../../inc/compressedarray";
 /** Original shared row calculation state; one context can accumulate heights across selected sheets. */
 export class RowHeightContext {
   private readonly maHeights: ScCompressedArray;
   private mnExtraHeight = 0;
   private mbForceAutoSize = false;
-  /** Initializes the original complete calculation inputs and actual compressed UInt16 heights. @param maxRow - Last row. @param mfPPTX - Horizontal pixels per twip. @param mfPPTY - Vertical pixels per twip. @param mfZoomX - Horizontal zoom. @param mfZoomY - Vertical zoom. @param mpOutDev - Borrowed opaque device reference;this context does not invoke unported device operations. @returns Context. */
+  /** Initializes the original complete calculation inputs and actual compressed UInt16 heights. @param maxRow - Last row. @param mfPPTX - Horizontal pixels per twip. @param mfPPTY - Vertical pixels per twip. @param mfZoomX - Horizontal zoom. @param mfZoomY - Vertical zoom. @param mpOutDev - Borrowed device reference. @param measureCell - Optional platform measurement of the cell’s required height. @returns Context. */
   constructor(
     maxRow: number,
     private readonly mfPPTX: number,
@@ -13,6 +16,11 @@ export class RowHeightContext {
     private readonly mfZoomX: number,
     private readonly mfZoomY: number,
     private readonly mpOutDev: object | null,
+    readonly measureCell?: (
+      address: ScAddress,
+      cell: ScRefCellValue,
+      pattern: ScPatternAttr,
+    ) => number,
   ) {
     this.maHeights = new ScCompressedArray(maxRow, 0, { access: 32, value: 16 });
   }

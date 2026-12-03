@@ -17,7 +17,16 @@
       "CAP-b4367895-682f-400e-aecf-effb29aec332",
       "CAP-53f77d19-396d-46d7-95e7-2695088de024",
       "CAP-41bcb812-458d-4739-8c8b-ec0839740593",
-      "CAP-091d9c7b-af2f-4fa4-b665-63b1251ff389"
+      "CAP-091d9c7b-af2f-4fa4-b665-63b1251ff389",
+      "CAP-31b110a4-2370-4a32-81b4-8cca762ac892",
+      "CAP-ea0d8ae9-63b1-47f5-95c3-66ad5d57272d",
+      "CAP-102d54da-155f-41d1-8318-62583ec0fc2f",
+      "CAP-2f0fdf21-5247-4038-b7ba-f9f68193b117",
+      "CAP-9472e100-044c-462b-876a-12b92f0776eb",
+      "CAP-1c289a93-9679-4ef2-b8e7-bddd400b6fb8",
+      "CAP-123c796e-6078-454a-b9b7-d422eb4d044c",
+      "CAP-ccdd7726-8dab-4a85-9e97-ff83e6cc02a9",
+      "CAP-047b9611-b364-4ab0-aa17-10405c292e7c"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -33,12 +42,20 @@
         "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-sheet-rename.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-sheet-delete.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-sheet-direction.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-sheet-outline.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-matrix-entry.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-cut.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-fill-simple.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-links.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-external-data.test.tsx"
       ],
-      "justification": "Projects native Undo and Redo into the active browser sheet, cursor and mark state after the document action runs. Browser viewport and input state remain with the existing Calc view controller.",
+      "justification": "Projects native Undo and Redo into the active browser sheet, cursor and mark state after the document action runs. Browser viewport and input state remain with the existing Calc view controller. Reflects automatic outline history on the active worksheet, including the source redo selection. Refreshes the worksheet after native array-formula history. Projects native cut and paste history block selection in the live browser view. Projects native fill block selection after history and applies Repeat to the currently marked area. Refreshes the current worksheet view and Navigator after unlink history. Refreshes the Calc view after the original independent link registration and cell history. Refreshes the active browser sheet view after native sheet-link history. Updates the visible sheet after linked-source history.",
       "knownViolations": [],
       "localSymbols": [
-        "History"
+        "History",
+        "RepeatUndoAction"
       ],
       "sourceResponsibility": "browser-owned",
       "upstreamFile": null,

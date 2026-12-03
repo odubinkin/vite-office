@@ -1,0 +1,45 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/formdlg/formula.structure.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "GetFormulaStructure"
+    ],
+    "upstreamPath": "formula/source/ui/dlg/formula.cxx",
+    "upstreamSymbols": [
+      "FormulaDlg_Impl::MakeTree"
+    ],
+    "preservedResponsibilities": [
+      "Builds Structure nodes from actual original formula token output and maps source call positions for editing."
+    ],
+    "omittedResponsibilities": [
+      "Desktop window, device and wiring services are covered by the current browser adapter when available."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/formdlg/formula.structure.ts",
+          "marker": "GetFormulaStructure"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-function-wizard.test.tsx",
+          "marker": "ports function_wizard.py"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/formula/source/ui/dlg/formula.cxx",
+          "marker": "FormulaDlg_Impl::MakeTree"
+        }
+      ]
+    },
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/ui/formdlg/formula.structure.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the original MakeTree responsibility beside the Calc formula dialog and shared formula compiler."
+    }
+  }
+}

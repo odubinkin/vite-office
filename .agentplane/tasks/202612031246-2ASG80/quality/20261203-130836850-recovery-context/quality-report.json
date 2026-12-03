@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "task_id": "202612031246-2ASG80",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-03T13:08:36.850Z",
+  "verdict": "pass",
+  "summary": "The approved initial area-link insertion slice is exercised through the native slot, source readers, cross-workbook clipboard and independent history.",
+  "evaluated_sha": "389862ad00154421f63ce2b1ea6bc8f759001790",
+  "blueprint_digest": "5e2c034b375745ec53257621fc93d5252c91f712591180d618e27036df3c2e35",
+  "findings": [
+    "Mounted regressions verify all three file types, named and CSV source selection, number format collisions and original clipboard and link persistence."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612031246-2ASG80/README.md",
+    "output/calc-next/area-source-targeted.log",
+    "output/calc-next/area-source-shared-tests.log",
+    "output/calc-next/area-source-provenance.log"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Browser file identity is relative. Source refresh and structural resizing require their native operation owners."
+  ]
+}

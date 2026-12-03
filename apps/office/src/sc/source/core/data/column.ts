@@ -10,6 +10,7 @@ import {
 import type { ColumnSpanSet } from "../../../inc/columnspanset";
 import * as column2 from "./column2";
 import * as column3 from "./column3";
+import * as matrix from "./column.matrix";
 import * as columnInput from "./column3.input";
 import * as columnFormula from "./column3.formula";
 import * as column4 from "./column4";
@@ -403,12 +404,8 @@ export class ScColumn extends ScColumnData {
   ApplyAttr(...args: Parameters<typeof column3.ApplyAttr>): void {
     column3.ApplyAttr.apply(this, args);
   }
-  /** Original column matrix-boundary query for admitted ordinary cells. @param args - Row bounds,edge mask and matrix policy. @returns Actual native edge flags. */
-  GetBlockMatrixEdges(
-    ...args: Parameters<typeof column3.GetBlockMatrixEdges>
-  ): import("../../../inc/types").MatrixEdge {
-    return column3.GetBlockMatrixEdges.apply(this, args);
-  }
+  GetBlockMatrixEdges = matrix.GetBlockMatrixEdges;
+  HasSelectionMatrixFragment = matrix.HasSelectionMatrixFragment;
   /** Original whole-group teardown with optional native row outputs. @param args - Original context,bounds and outputs. @returns Nothing. */
   EndListeningFormulaCells(...args: Parameters<typeof column4.EndListeningFormulaCells>): void {
     column4.EndListeningFormulaCells.apply(this, args);
@@ -509,6 +506,12 @@ export class ScColumn extends ScColumnData {
   /** Borrows the actual native typed store; callers preserve the iterator invalidation contract. @returns Cell store. */
   GetCellStore(): CellStoreType {
     return this.maCells;
+  }
+  /** Reads the final occupied native cell-note row. @returns Row or a negative value when empty. */
+  GetCellNotesMaxRow(): number {
+    if (!this.mnBlkCountCellNotes) return -1;
+    const last = this.maCellNotes.cposition(this.rDocument.MaxRow()).first.get();
+    return last.type === element_type_empty ? last.position - 1 : this.rDocument.MaxRow();
   }
   /** Borrows the native note at a row. @param row - Cell row. @returns Note or null. */
   GetCellNote(row: number): ScPostIt | null {
@@ -763,6 +766,7 @@ export class ScColumn extends ScColumnData {
       this.maCellTextAttrs.set(row, new CellTextAttr(), celltextattr_element_callbacks);
     }
     this.JoinNewFormulaCell(this.maCells.position(row), cell);
+    if (!this.rDocument.IsClipOrUndo()) this.rDocument.matrixSpills.Track(cell);
     if (this.rDocument.IsClipOrUndo() || this.rDocument.IsInsertingFromOtherDoc())
       return block ? undefined : cell;
     if (listening === ConvertToGroupListening) {

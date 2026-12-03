@@ -8,7 +8,9 @@
     "suite": "calc",
     "subsystem": "editable-workspace",
     "capabilityIds": [
-      "CAP-52bb76b0-ff2d-4a8c-86df-79f033c21d86"
+      "CAP-52bb76b0-ff2d-4a8c-86df-79f033c21d86",
+      "CAP-31b110a4-2370-4a32-81b4-8cca762ac892",
+      "CAP-463b5faa-fd4b-4363-928a-a38258a080be"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -18,12 +20,18 @@
       "evidence": [
         "apps/office/src/sc/browser/presentation/calc-grid-axis.ts",
         "apps/office/e2e/calc/xlsx-frozen-grid.spec.ts",
-        "apps/office/src/sc/browser/controller/calc-view-controller.test.ts"
+        "apps/office/src/sc/browser/controller/calc-view-controller.test.ts",
+        "apps/office/src/sc/browser/presentation/calc-sheet-direction.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-general-options.test.tsx"
       ],
       "justification": "Projects per-pane paint and pointer coordinates from the actual browser viewport and the native sheet dimensions. Projects independently displaced normal panes and clips their cells at the native split handle.",
       "knownViolations": [],
       "localSymbols": [
-        "CalcGridAxis"
+        "CalcGridAxis",
+        "calcGridInlineOffset",
+        "calcGridScrollX",
+        "calcGridPaneClip",
+        "getGridHeaderMark"
       ],
       "sourceResponsibility": "browser-owned",
       "upstreamFile": null,

@@ -1,0 +1,35 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/view/cellsh3.optimal.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "spreadsheet-view-geometry",
+    "capabilityIds": [
+      "CAP-f5b522ed-46a5-4877-aad1-25ccf7b339c3"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/view/cellsh3.optimal.ts",
+        "apps/office/src/sc/browser/presentation/calc-optimal-size.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/view/cellsh3.cxx"
+      ],
+      "justification": "Reads the original padding and one-based column request items, including the source remembered extra values.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ExecuteOptimalSize"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/ui/view/cellsh3.cxx",
+      "upstreamSymbols": [
+        "FID_COL_OPT_WIDTH"
+      ]
+    }
+  }
+}

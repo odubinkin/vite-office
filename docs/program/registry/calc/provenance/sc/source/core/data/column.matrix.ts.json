@@ -1,0 +1,45 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/data/column.matrix.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "HasSelectionMatrixFragment"
+    ],
+    "upstreamPath": "sc/source/core/data/column.cxx",
+    "upstreamSymbols": [
+      "ScColumn::HasSelectionMatrixFragment"
+    ],
+    "preservedResponsibilities": [
+      "Scans the native typed cell blocks, tracks open edges and checks containment by marks."
+    ],
+    "omittedResponsibilities": [
+      "Broader desktop or alternate view services are outside the represented default Calc browser and shared editing scope."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/data/column.matrix.ts",
+          "marker": "HasSelectionMatrixFragment"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-selection.test.tsx",
+          "marker": "selects the original vertical array"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/column.cxx",
+          "marker": "ScColumn::HasSelectionMatrixFragment"
+        }
+      ]
+    },
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/core/data/column.matrix.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Separates the original native matrix boundary responsibility while retaining the actual worksheet and formula owners."
+    }
+  }
+}

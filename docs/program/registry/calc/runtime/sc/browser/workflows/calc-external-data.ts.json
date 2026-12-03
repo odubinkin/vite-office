@@ -1,0 +1,34 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/browser/workflows/calc-external-data.ts",
+    "classification": "browser-adaptation",
+    "state": "foundation",
+    "suite": "calc",
+    "subsystem": "external-area-links",
+    "capabilityIds": [
+      "CAP-123c796e-6078-454a-b9b7-d422eb4d044c",
+      "CAP-ccdd7726-8dab-4a85-9e97-ff83e6cc02a9"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/browser/workflows/calc-external-data.ts",
+        "apps/office/src/sc/browser/presentation/calc-external-data.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx"
+      ],
+      "justification": "Holds a detached native shell and obtains source bytes through the browser file picker and native filters. Retains the native detached source shell behind the shared browser loader.",
+      "knownViolations": [],
+      "localSymbols": [
+        "CalcExternalDataWorkflow"
+      ],
+      "sourceResponsibility": "browser-owned",
+      "upstreamFile": null,
+      "upstreamSymbols": []
+    }
+  }
+}

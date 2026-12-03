@@ -16,6 +16,14 @@ export enum UpdateRefMode {
   URM_MOVE = 2,
   URM_REORDER = 3,
 }
+/** Original fill direction order from global.hxx. */
+export enum FillDir {
+  FILL_TO_BOTTOM,
+  FILL_TO_RIGHT,
+  FILL_TO_TOP,
+  FILL_TO_LEFT,
+}
+
 /** Original UInt8 column/row flags; typed bit operations allow only the four mask bits. */
 export enum CRFlags {
   NONE = 0x00,
@@ -71,6 +79,13 @@ export enum InsertDeleteFlags {
   CONTENTS = 0x481f,
   ALL = 0x49ff,
   AUTOFILL = 0x4977,
+}
+
+/** Native input handler commit modes. */
+export enum ScEnterMode {
+  NORMAL = 0,
+  BLOCK = 1,
+  MATRIX = 2,
 }
 
 /** Original standard row-height correction in twips. */

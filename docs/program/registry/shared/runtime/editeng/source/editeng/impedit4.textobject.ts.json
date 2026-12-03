@@ -8,7 +8,8 @@
     "suite": "shared",
     "subsystem": "csv-native-service-and-edit-admission",
     "capabilityIds": [
-      "CAP-011abe8a-24ca-49dd-8334-ce3e50aa9165"
+      "CAP-011abe8a-24ca-49dd-8334-ce3e50aa9165",
+      "CAP-5bd37d15-af7f-47db-b7bb-6da778f50bee"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -23,9 +24,10 @@
         "apps/office/src/editeng/source/editeng/impedit4.textobject.ts#SetTextObject",
         "apps/office/src/sc/source/ui/docshell/docsh.csv-export.test.ts",
         "editeng/source/editeng/impedit4.cxx",
-        "editeng/source/editeng/impedit2.cxx"
+        "editeng/source/editeng/impedit2.cxx",
+        "apps/office/src/sc/source/core/tool/editeng-transliteration.test.ts"
       ],
-      "justification": "Original private ImpEditEngine::CreateTextObject member-body extraction operates only the actual receiver and existing EditDoc, selection, pool, content, attributes, styles, WrongList, ParaPortion, TextPortion and EditLine owners. It preserves by-value selection adjustment, global whole-paragraph eligibility, actual DEF_METRIC/orientation/script metadata, destination-pool copies, empty-paragraph attributes, clipping, spell cloning, source cache conjunction and unsigned16 count narrowing, TextPortion copy/EditLine Clone behavior and exception cleanup. No second engine/state object, synthetic line model, default provider or renderer is introduced. CALC-439/440 preserve source narrowing and zero-count range behavior. The source no-view replacement and insertion preserve paragraph defaults, actual character features, source metric conversion, field refresh and text orientation. Full style-pool lookup, layout cache replay and interactive insertion remain outside the document editor slice.",
+      "justification": "Original private ImpEditEngine::CreateTextObject member-body extraction operates only the actual receiver and existing EditDoc, selection, pool, content, attributes, styles, WrongList, ParaPortion, TextPortion and EditLine owners. It preserves by-value selection adjustment, global whole-paragraph eligibility, actual DEF_METRIC/orientation/script metadata, destination-pool copies, empty-paragraph attributes, clipping, spell cloning, source cache conjunction and unsigned16 count narrowing, TextPortion copy/EditLine Clone behavior and exception cleanup. No second engine/state object, synthetic line model, default provider or renderer is introduced. CALC-439/440 preserve source narrowing and zero-count range behavior. The source no-view replacement and insertion preserve paragraph defaults, actual character features, source metric conversion, field refresh and text orientation. Full style-pool lookup, layout cache replay and interactive insertion remain outside the document editor slice. Allows the original rich reinsertion algorithm to run from base EditEngine undo without a second document editor.",
       "knownViolations": [],
       "localSymbols": [
         "CreateTextObject",

@@ -1,0 +1,35 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/view/editsh.font.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "cell-edit-font",
+    "capabilityIds": [
+      "CAP-4da88084-33e3-4fb2-8c9c-0cb19dcafe55"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/view/editsh.font.ts",
+        "apps/office/src/sc/browser/presentation/calc-edit-font.test.tsx"
+      ],
+      "justification": "Dispatches native script selected family, all-script height, edit size step and foreground commands over active pooled EditEngine state.",
+      "knownViolations": [],
+      "localSymbols": [
+        "SetEditFont"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/ui/view/editsh.cxx",
+      "upstreamSymbols": [
+        "ScEditShell::ExecuteAttr",
+        "ScEditShell::GetAttrState"
+      ]
+    }
+  }
+}

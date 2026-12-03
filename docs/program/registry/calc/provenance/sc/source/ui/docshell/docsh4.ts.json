@@ -21,7 +21,8 @@
     ],
     "preservedResponsibilities": [
       "Applies original Page Style slot output, rebinds renamed shared style usages, and invalidates their page geometry.",
-      "Routes ordinary and hard recalculation through the document and publishes source refresh hints."
+      "Routes ordinary and hard recalculation through the document and publishes source refresh hints.",
+      "Adjusts used row heights and invalidates sheets with the changed cell style."
     ],
     "omittedResponsibilities": [
       "Printer-dependent page layout, warnings and the standalone header/footer command remain outside this source slice."
@@ -39,6 +40,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-recalculation.test.tsx",
           "marker": "forces the cursor cell as in tdf97897"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docsh4.ts",
+          "marker": "CellStyleChanged("
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-style-example.test.tsx",
+          "marker": "creates a cell style from cursor attributes"
         }
       ],
       "upstream": [
@@ -57,6 +66,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docsh4.cxx",
           "marker": "ScDocShell::DoHardRecalc"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undostyl.cxx",
+          "marker": "lcl_DocStyleChanged"
         }
       ]
     }

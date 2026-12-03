@@ -1,0 +1,37 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/sdi/selection-mode.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "selection-mode",
+    "capabilityIds": [
+      "CAP-2882252d-7894-4397-a428-077a680107c8"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/sdi/selection-mode.ts",
+        "apps/office/src/sc/browser/presentation/calc-selection-mode.test.tsx"
+      ],
+      "justification": "Executes the native UInt16 selection mode, unargued cycling and separate standard, adding and extending commands.",
+      "knownViolations": [],
+      "localSymbols": [
+        "GetSelectionMode",
+        "createSelectionModeSlots"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/ui/view/cellsh3.cxx",
+      "upstreamSymbols": [
+        "case SID_STATUS_SELMODE:",
+        "case SID_STATUS_SELMODE_ERG:",
+        "case SID_STATUS_SELMODE_ERW:"
+      ]
+    }
+  }
+}

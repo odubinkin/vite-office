@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "task_id": "202612030726-DVTJQC",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-03T07:35:44.651Z",
+  "verdict": "pass",
+  "summary": "The default browser workbook protection path is verified against the pinned LibreOffice command, request completion, history and saved-document behavior.",
+  "evaluated_sha": "7b30e1126a66781d452405af71ebb899eae9d903",
+  "blueprint_digest": "303951da89439dea2f509e14081536679fbe7131e47091b9f3173e5b41f26795",
+  "findings": [
+    "48 focused tests and Chromium cover native prompts, invalid-password completion, sheet structure admission, cell editability, verifier history and ODS reopen."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612030726-DVTJQC/README.md",
+    "output/calc-next/DVTJQC-focused.log",
+    "output/calc-next/DVTJQC-browser.log",
+    "output/calc-next/DVTJQC-provenance.log"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}

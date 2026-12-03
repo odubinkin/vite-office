@@ -1,0 +1,38 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/presentation/ScLinkedAreaDialog.tsx",
+    "status": "local-only",
+    "rationale": "Displays the native source, range, interval and response controls using browser inputs. The browser lifecycle retains the native Calc command and data owners.",
+    "responsibilities": [
+      "Displays the native source, range, interval and response controls using browser inputs.",
+      "Shares the detached Calc source picker formats."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Uses the original browser editor, selection and application storage boundaries."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScLinkedAreaDialog.tsx",
+          "marker": "ScLinkedAreaDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-external-data.test.tsx",
+          "marker": "loads ODS named ranges in native order"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScLinkedAreaDialog.tsx",
+          "marker": "calcSourceFileAccept"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
+          "marker": "imports selected source sheets in order"
+        }
+      ]
+    }
+  }
+}

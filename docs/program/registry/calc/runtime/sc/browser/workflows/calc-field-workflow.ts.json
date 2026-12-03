@@ -1,0 +1,33 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/browser/workflows/calc-field-workflow.ts",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "insert-field-and-clock",
+    "capabilityIds": [
+      "CAP-475f4ca0-d865-4492-9a89-4fe4c36b9a0e"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/browser/workflows/calc-field-workflow.ts",
+        "apps/office/src/sc/browser/presentation/calc-insert-field.test.tsx",
+        "sc/source/ui/view/editsh.cxx"
+      ],
+      "justification": "Dispatches the original CellShell clock and EditShell field slots with appropriate active input admission.",
+      "knownViolations": [],
+      "localSymbols": [
+        "createCalcFieldSlots"
+      ],
+      "sourceResponsibility": "browser-owned",
+      "upstreamFile": null,
+      "upstreamSymbols": []
+    }
+  }
+}

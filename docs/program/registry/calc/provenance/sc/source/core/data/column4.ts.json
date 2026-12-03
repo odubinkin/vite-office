@@ -33,7 +33,8 @@
       "Original UpdateScriptTypes consumes actual nonempty cell blocks and mutable text-attribute cursors,skips absent/cached metadata,formats real borrowed values through ScCellFormat and classifies with the actual document script service. ParseAllNonEmpty template type dispatch is erased to the existing actual ParseBlock walk,without a second cell model or source reparse. Valid attr-array rows always have a real default pattern,so the native theoretical null-pattern guard is unreachable in this admitted invariant. Nonempty conditional-result evaluation rejects explicitly;unrepresented CellStorageModified compute/stream cache side effects are not replaced by dummy hooks. The actual script-service host binding remains required.",
       "Original EndListeningIntersectedGroups checks actual first/last positions,ends real boundary groups and records native top/bottom addresses before deletion splits ownership. Optional result vectors retain native branches.",
       "Restored original document/table/column SetString parse-and-release chain and single-cell shared-group listener teardown using the actual formatter, policies, cell values, stores and listeners. Single-line SetTextCell uses the supplied ScSetStringParam or original setTextInput defaults. Cell-value string commit/release uses SetString instead of promoting newline-bearing string variants through SetTextCell. Edit release transfers the exact object without Clone/destruction; nullable edit arguments and rejected-destination destruction follow source unique_ptr semantics. Column release forwards listening modes and content-only DeleteContent preserves text attributes. Existing unrepresented formula-group compute/stream-cache services are not replaced with fake callbacks; full native module/allocator/thread/cache QA and original multiline EditEngine generation remain unverified/incomplete. No UI save/autosave/recovery policy changes.",
-      "ScColumn collects unlocked native attribute runs into the original joined range list."
+      "ScColumn collects unlocked native attribute runs into the original joined range list.",
+      "Replays cell formatting along with the native single-row link cells when requested."
     ],
     "omittedResponsibilities": [
       "Task76 document/table paste orchestration,source general sparse-sheet copy,UndoToDocument/paste history and EnterBlock/UI are pending. Rich text,notes,sparklines,drawings,3D/matrix,nondefault paste and complete formatter/layout services remain outside this admitted slice."
@@ -83,6 +84,14 @@
         {
           "path": "apps/office/src/sc/source/core/data/column4.ts",
           "marker": "GetUnprotectedCells"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/column4.ts",
+          "marker": "context.getSingleCellPattern"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-paste-link.test.tsx",
+          "marker": "ports tdf90101"
         }
       ],
       "upstream": [
@@ -101,6 +110,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/column4.cxx",
           "marker": "ScColumn::GetUnprotectedCells"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/column4.cxx",
+          "marker": "ScColumn::CopyOneCellFromClip"
         }
       ]
     }

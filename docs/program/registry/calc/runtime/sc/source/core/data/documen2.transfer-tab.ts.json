@@ -1,0 +1,37 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/core/data/documen2.transfer-tab.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "external-sheet-links",
+    "capabilityIds": [
+      "CAP-ccdd7726-8dab-4a85-9e97-ff83e6cc02a9",
+      "CAP-047b9611-b364-4ab0-aa17-10405c292e7c"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/core/data/documen2.transfer-tab.ts",
+        "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
+        "vendor/libreoffice-reference/sc/source/core/data/documen2.cxx",
+        "apps/office/src/sc/browser/presentation/calc-links.test.tsx"
+      ],
+      "justification": "Copies content, formats, sheet geometry and print ranges into the inserted sheet. Uses the native results-only mask and source calculation policy for value links.",
+      "knownViolations": [],
+      "localSymbols": [
+        "TransferTab"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/core/data/documen2.cxx",
+      "upstreamSymbols": [
+        "ScDocument::TransferTab"
+      ]
+    }
+  }
+}

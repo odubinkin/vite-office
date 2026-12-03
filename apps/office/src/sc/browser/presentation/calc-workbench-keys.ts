@@ -7,7 +7,13 @@ import {
 } from "../../../framework/browser/presentation/command-surface";
 import type { SfxViewFrame } from "../../../sfx2/source/view/viewfrm";
 import type { CalcClipboardWorkflow } from "../workflows/calc-clipboard-workflow";
+import { IsCalcCursorSlot } from "../../sdi/cellsh.cursor";
 import type { CalcViewController } from "../controller/calc-view-controller";
+import { readSelection } from "./cell-input-selection";
+
+const editControls = '[aria-label^="Edit cell "], [aria-label="Input line"]';
+const unicodeNotationCommand = ".uno:UnicodeNotationToggle";
+const nativeClipboardKeys = new Set([".uno:Cut", ".uno:Copy", ".uno:Paste"]);
 
 /** Routes a shared accelerator after native grid, edit and modal owners have had first refusal. @param event - Workspace key. @param frame - Native dispatch frame. @param source - Browser command projection. @param modal - Whether a dialog owns keys. @returns Nothing. */
 export function HandleWorkspaceShortcut(
@@ -30,6 +36,9 @@ export function HandleWorkspaceShortcut(
       event.ctrlKey ||
       event.metaKey ||
       event.key === "F9" ||
+      shortcut === "Shift+F3" ||
+      shortcut === "F8" ||
+      shortcut === "Shift+F8" ||
       shortcut === "F5" ||
       shortcut === "Shift+F5" ||
       shortcut === "ESCAPE"
@@ -39,10 +48,17 @@ export function HandleWorkspaceShortcut(
   )
     return;
   const command = shortcut === undefined ? undefined : dispatcher.FindCommandByShortcut(shortcut);
-  if (!command) return;
+  if (!command || command.command.id === unicodeNotationCommand) return;
   if (
-    command.command.id === ".uno:SelectAll" &&
-    (event.target as HTMLElement).closest('input, textarea, [contenteditable="true"]')
+    nativeClipboardKeys.has(command.command.id) &&
+    (event.target as HTMLElement).closest(editControls)
+  )
+    return;
+  if (
+    (command.command.id === ".uno:SelectAll" || IsCalcCursorSlot(command.slot.slotId)) &&
+    (event.target as HTMLElement).closest(
+      'input, textarea, [contenteditable="true"], [contenteditable="plaintext-only"]',
+    )
   )
     return;
   event.preventDefault();
@@ -56,19 +72,30 @@ export function HandleCellClipboard(
   modal: boolean,
 ): void {
   const target = event.target as HTMLElement;
+  const clipboard = event.clipboardData;
+  if (modal || event.defaultPrevented || !clipboard) return;
+  const editor = target.closest<HTMLElement>(editControls);
+  if (editor && workflow.edit.CanExecute()) {
+    const selection = readSelection(editor);
+    if (selection) workflow.SetEditClipboardSelection(...selection);
+    const handled =
+      event.type === "paste"
+        ? workflow.edit.PasteEvent(clipboard)
+        : workflow.edit.CopyEvent(clipboard, event.type === "cut");
+    if (handled) event.preventDefault();
+    return;
+  }
   if (
-    modal ||
-    event.defaultPrevented ||
     !target.closest('[role="grid"]') ||
-    target.closest('input, textarea, [contenteditable="true"]')
+    target.closest('input, textarea, [contenteditable="true"], [contenteditable="plaintext-only"]')
   )
     return;
   const handled =
     event.type === "cut"
-      ? workflow.CutEvent(event.clipboardData)
+      ? workflow.CutEvent(clipboard)
       : event.type === "copy"
-        ? workflow.CopyEvent(event.clipboardData)
-        : workflow.PasteEvent(event.clipboardData);
+        ? workflow.CopyEvent(clipboard)
+        : workflow.PasteEvent(clipboard);
   if (handled) event.preventDefault();
 }
 
@@ -108,3 +135,45 @@ export function useCalcCommandSource(
     [frame],
   );
 }
+
+/** Resolves native edit accelerators, including the platform's Unicode notation key. @param event - A key from the cell editor or input line. @param frame - Active frame. @returns The matching edit command, when one owns the key. */
+export function FindCalcEditShortcut(
+  event: KeyboardEvent<HTMLElement>,
+  frame: SfxViewFrame<CalcViewController>,
+): string | undefined {
+  const shortcut =
+    event.altKey && event.code === "KeyX" && !/^[a-z]$/i.test(event.key)
+      ? getBrowserShortcut({
+          altKey: event.altKey,
+          ctrlKey: event.ctrlKey,
+          key: "x",
+          metaKey: event.metaKey,
+          shiftKey: event.shiftKey,
+        })
+      : getBrowserShortcut(event);
+  if (shortcut === undefined) return undefined;
+  const command = frame.GetDispatcher().FindCommandByShortcut(shortcut)?.command.id;
+  if (command === unicodeNotationCommand) {
+    const mac = /Mac/.test(event.currentTarget.ownerDocument.defaultView?.navigator.platform ?? "");
+    if (shortcut !== (mac ? "Alt+Meta+X" : "Alt+X")) return undefined;
+  }
+  return command && editSelectionShortcuts.has(command) ? command : undefined;
+}
+
+const editSelectionShortcuts = new Set([
+  ".uno:FocusInputLine",
+  ".uno:Bold",
+  ".uno:Italic",
+  ".uno:Underline",
+  ".uno:Overline",
+  ".uno:Strikeout",
+  ".uno:SuperScript",
+  ".uno:SubScript",
+  ".uno:ResetAttributes",
+  ".uno:PasteSpecial",
+  ".uno:PasteUnformatted",
+  ".uno:HyperlinkDialog",
+  ".uno:InsertCurrentDate",
+  ".uno:InsertCurrentTime",
+  unicodeNotationCommand,
+]);

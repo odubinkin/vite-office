@@ -33,9 +33,11 @@ const keyAliases = new Map([
   [" ", "SPACE"],
   ["+", "ADD"],
   ["*", "MULTIPLY"],
+  ["/", "DIVIDE"],
   ["`", "QUOTELEFT"],
   ["[", "BRACKETLEFT"],
   ["]", "BRACKETRIGHT"],
+  [";", "SEMICOLON"],
 ]);
 
 /** Normalizes accelerator text at the framework accelerator boundary. @param shortcut - Raw shortcut. @returns Canonical shortcut. */
@@ -82,7 +84,8 @@ export function normalizeCommandShortcut(shortcut: string): string {
  */
 export function getBrowserShortcut(event: BrowserShortcutEvent): string | undefined {
   if (["Alt", "Control", "Meta", "Shift"].includes(event.key)) return undefined;
-  const key = keyAliases.get(event.key) ?? event.key;
+  const key =
+    event.shiftKey && event.key === ":" ? "SEMICOLON" : (keyAliases.get(event.key) ?? event.key);
   if (!key.trim()) return undefined;
   return normalizeCommandShortcut(
     [

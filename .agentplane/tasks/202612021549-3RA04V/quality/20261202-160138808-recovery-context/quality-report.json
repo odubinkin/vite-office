@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "task_id": "202612021549-3RA04V",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-02T16:01:38.808Z",
+  "verdict": "pass",
+  "summary": "Calc clipboard commands now target live native edit selections and preserve the worksheet route.",
+  "evaluated_sha": "fb85fb1e9e7b4428b050d7daf1f03b184de0d43e",
+  "blueprint_digest": "9e707f7dbce4f0ce7dbddca6c16c4a8dade8774213698e000d8e6a0546b4c9e9",
+  "findings": [
+    "Real edit popup and Paste Special validated; native rich item ownership, URL fields, formula-line handling, write refusal, cancellation and stale reads were exercised."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612021549-3RA04V/README.md",
+    "output/calc-next/3RA04V-calc.log",
+    "output/calc-next/3RA04V-shared.log",
+    "output/calc-next/3RA04V-browser-final.json"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}

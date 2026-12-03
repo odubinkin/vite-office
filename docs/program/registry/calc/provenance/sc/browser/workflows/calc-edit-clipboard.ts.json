@@ -1,0 +1,35 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/workflows/calc-edit-clipboard.ts",
+    "status": "local-only",
+    "rationale": "Routes Calc EditShell clipboard commands and browser events to the original selection, retaining local EditEngine formatting and a portable plain-text fallback.",
+    "responsibilities": [
+      "Routes Calc EditShell clipboard commands and browser events to the original selection, retaining local EditEngine formatting and a portable plain-text fallback."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Uses the browser Clipboard instead of the desktop UNO transferable while the formatting state remains in EditEngine."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-edit-clipboard.ts",
+          "marker": "CalcEditClipboard"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-edit-clipboard.test.tsx",
+          "marker": "copies and pastes the native formatted substring"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/editsh.cxx",
+          "marker": "SID_PASTE_UNFORMATTED"
+        }
+      ]
+    }
+  }
+}

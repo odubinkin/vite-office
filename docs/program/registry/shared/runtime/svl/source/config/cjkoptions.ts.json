@@ -8,7 +8,8 @@
     "suite": "shared",
     "subsystem": "asian-typography",
     "capabilityIds": [
-      "CAP-1901ccb9-7fa6-41de-918c-43c0824a29fc"
+      "CAP-1901ccb9-7fa6-41de-918c-43c0824a29fc",
+      "CAP-5bd37d15-af7f-47db-b7bb-6da778f50bee"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -19,9 +20,10 @@
         "apps/office/src/svl/source/config/cjkoptions.ts#IsAsianTypographyEnabled",
         "vendor/libreoffice-reference/svl/source/config/cjkoptions.cxx#IsAsianTypographyEnabled",
         "apps/office/src/sc/browser/presentation/calc-format-cells.test.tsx",
-        "apps/office/src/sc/source/filter/xml/ods.test.ts"
+        "apps/office/src/sc/source/filter/xml/ods.test.ts",
+        "apps/office/src/sc/source/core/tool/editeng-transliteration.test.ts"
       ],
-      "justification": "Reports the pinned CJK options eligibility for the Asian Typography notebook page.",
+      "justification": "Reports the pinned CJK options eligibility for the Asian Typography notebook page. Reports the pinned source always-enabled CJK mapping state.",
       "knownViolations": [],
       "localSymbols": [
         "IsAsianTypographyEnabled"

@@ -1,5 +1,7 @@
 /** @fileoverview Captures Calc workbook state for transfer to the ODF worker. */
+import { GetDocumentFormulaBarLines } from "../../../source/ui/view/viewdata.formula-bar";
 import { EncodeDetectiveOperations } from "./calc-detective-codec";
+import { WriteChangeViewSettings } from "../../../source/filter/xml/XMLChangeViewSettings";
 import { encodeCalcChangeTrack } from "./calc-change-track-codec";
 import { ScAreaLink } from "../../../source/ui/docshell/arealink";
 import { encodeCalcAreaLink, type CalcAreaLinkRecord } from "./calc-area-link-codec";
@@ -51,6 +53,7 @@ import {
   getCellStyleXMLNames,
 } from "../../../source/filter/xml/xmlstyle";
 import type { ScTable } from "../../../inc/table";
+import { GetViewLayout } from "../../../source/core/tool/viewopti.layout";
 import { ViewOption } from "../../../inc/viewopti";
 import { SfxUInt32Item } from "../../../../svl/source/items/intitem";
 import { SvxFrameDirectionItem } from "../../../../editeng/source/items/frmitems.direction";
@@ -467,6 +470,7 @@ export function* encodeSteps(document: ScDocument): Generator<void, CalcDocument
   const documentMetaXml = document.documentProperties.GetTransferXml();
   const docProtection = document.GetDocProtection();
   const changeTrack = encodeCalcChangeTrack(document, textStyles);
+  const changeViewSettings = WriteChangeViewSettings(document);
   const consolidation = document.GetConsolidateDlgData();
   const embeddedFonts = document.GetEmbeddedFonts();
   const fontEmbedding = [
@@ -501,6 +505,7 @@ export function* encodeSteps(document: ScDocument): Generator<void, CalcDocument
       ? { docProtection: encodeProtection(docProtection, ScDocProtectionOption.NONE) }
       : {}),
     ...(changeTrack ? { changeTrack } : {}),
+    ...(changeViewSettings ? { changeViewSettings } : {}),
     ...(detective ? { detective } : {}),
     ...(FormulaGrammar.isPODF(document.GetStorageGrammar())
       ? { storageGrammar: FormulaGrammar.Grammar.GRAM_PODF }
@@ -511,6 +516,7 @@ export function* encodeSteps(document: ScDocument): Generator<void, CalcDocument
     ...(externalFiles.length ? { externalFiles } : {}),
     ...(areaLinks.length ? { areaLinks } : {}),
     ...(persons.length ? { persons } : {}),
+    formulaBarLines: GetDocumentFormulaBarLines(document),
     ...(document.GetVisibleTab() ? { visibleTab: document.GetVisibleTab() } : {}),
     ...(view.GetOption(ViewOption.GRID) ? {} : { showGrid: false }),
     ...(view.GetOption(ViewOption.FORMULAS) ? { showFormulas: true } : {}),
@@ -519,6 +525,7 @@ export function* encodeSteps(document: ScDocument): Generator<void, CalcDocument
     ...(view.GetOption(ViewOption.OUTLINER) ? {} : { showOutline: false }),
     ...(view.GetOption(ViewOption.TABCONTROLS) ? {} : { showSheetTabs: false }),
     ...(view.GetOption(ViewOption.PAGEBREAKS) ? {} : { showPageBreaks: false }),
+    viewLayout: GetViewLayout(view),
     ...(view.GetOption(ViewOption.NOTES) ? {} : { showNotes: false }),
     ...(view.GetOption(ViewOption.NOTEAUTHOR) ? {} : { showNoteAuthor: false }),
     ...(view.GetOption(ViewOption.FORMULAS_MARKS) ? { showFormulasMarks: true } : {}),

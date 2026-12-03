@@ -1,0 +1,29 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/presentation/CalcDocumentPropertiesDialog.tsx",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcDocumentPropertiesDialog.tsx",
+          "marker": "CalcDocumentPropertiesDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-document-properties.test.tsx",
+          "marker": "wires the File Properties notebook and preserves accepted native values through the ODS worker"
+        }
+      ]
+    },
+    "status": "local-only",
+    "rationale": "Projects the source property notebook and the Calc-specific pages into the browser modal.",
+    "responsibilities": [
+      "Projects the source property notebook and the Calc-specific pages into the browser modal."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Projects the source property notebook and the Calc-specific pages into the browser modal."
+    }
+  }
+}

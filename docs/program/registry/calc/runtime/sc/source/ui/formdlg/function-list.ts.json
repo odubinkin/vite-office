@@ -1,0 +1,35 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/formdlg/function-list.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "functions-sidebar",
+    "capabilityIds": [
+      "CAP-b3b6f76b-11a7-4d6f-95ea-4cd4974cbc64"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/formdlg/function-list.ts",
+        "apps/office/src/sc/browser/presentation/calc-functions-sidebar.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/formdlg/dwfunctr.cxx"
+      ],
+      "justification": "Shares the source category filters and literal or weighted search between the Calc Functions panel and the Function Wizard.",
+      "knownViolations": [],
+      "localSymbols": [
+        "GetFunctionList"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/ui/formdlg/dwfunctr.cxx",
+      "upstreamSymbols": [
+        "ScFunctionWin::UpdateFunctionList"
+      ]
+    }
+  }
+}

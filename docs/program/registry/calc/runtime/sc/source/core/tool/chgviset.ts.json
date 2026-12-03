@@ -1,0 +1,37 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/core/tool/chgviset.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "change-view",
+    "capabilityIds": [
+      "CAP-b1e59d6e-84e7-411a-87e8-510506f580d6"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/core/tool/chgviset.ts",
+        "apps/office/src/sc/browser/presentation/calc-show-changes.test.tsx"
+      ],
+      "justification": "Applies the original mode order, regular expression filtering, reference lists and historical encoded date bounds.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScChangeViewSettings",
+        "IsChangeDateShown",
+        "ChangeCommentFilter"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/core/tool/chgviset.cxx",
+      "upstreamSymbols": [
+        "ScChangeViewSettings::AdjustDateMode",
+        "ScChangeViewSettings::SetTheComment"
+      ]
+    }
+  }
+}

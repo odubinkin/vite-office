@@ -1,4 +1,10 @@
 /** @fileoverview Consumed native ScViewFunc selection formatting,frame operations and explicit sheet geometry;device/rich-edit/alternate-view services remain unported. */
+import { ImportTables } from "./viewfun2.import-tables";
+import { FillSimple } from "./viewfun2";
+import type { EditTextObject } from "../../../../editeng/inc/editobj";
+import { ScCellValue } from "../../../inc/cellvalue";
+import { ScUndoEnterData } from "../inc/undocell";
+import { ScPasteFlags } from "../inc/viewdata";
 import { CreateValidTabNames } from "../../core/data/document.sheet-names";
 import { ScUndoInsertTables } from "../undo/undotab";
 import {
@@ -48,12 +54,23 @@ import {
   type RunMergeCellsDialog,
 } from "./viewfun2";
 import { ScViewUtil } from "./viewutil";
+import { ViewOption } from "../../core/tool/viewopti";
 import { ScTabView } from "./tabview3";
 import type { ScDocShell } from "../docshell/docsh";
-import { HasAttrFlags, InsertDeleteFlags, ScScenarioFlags, ScSizeMode } from "../../../inc/global";
+import {
+  type FillDir,
+  HasAttrFlags,
+  InsertDeleteFlags,
+  ScScenarioFlags,
+  ScSizeMode,
+} from "../../../inc/global";
 import { ScPatternAttr, type ScPatternStyleReference } from "../../../inc/patattr";
 import { ScUndoSelectionStyle } from "../undo/undoblk";
 import { createDeleteContentsUndoDoc } from "../docshell/docfuncutil";
+import type { TransliterationFlags } from "../../../../i18nutil/inc/transliteration";
+import type { Grammar } from "../../../../formula/inc/grammar";
+import { EnterMatrix } from "./viewfunc.matrix";
+import { GetOptimalColWidth, SetOptimalRowHeight, ShowFilteredRows } from "./viewfunc.optimal";
 import { ScMarkData } from "../../../inc/markdata";
 import { ScRange, ScAddress } from "../../../inc/address";
 import { ScEditableTester } from "../docshell/editable";
@@ -67,21 +84,6 @@ import { text, unicode } from "../../../../i18nlangtag/source/isolang/isolang.ta
 import { OUString, type OUStringConstReference } from "../../../../sal/inc/rtl/ustring";
 import type { ColRowSpan } from "../../../inc/columnspanset";
 import type { ScViewData } from "../inc/viewdata";
-/** Original ShowFilteredRows skips actual filter runs when manually resizing or hiding. @param doc - Actual document. @param tab - Sheet. @param first - First row. @param last - Last row. @param show - Visibility. @returns Nothing. */
-function ShowFilteredRows(
-  doc: ScDocument,
-  tab: number,
-  first: number,
-  last: number,
-  show: boolean,
-): void {
-  const end: [number] = [first];
-  do {
-    if (!doc.RowFiltered(first, tab, undefined, end))
-      doc.ShowRows(first, Math.min(end[0], last), tab, show);
-    first = end[0] + 1;
-  } while (first <= last);
-}
 /** Restricts only an exact whole-sheet simple mark, preserving the source ignored clipping result. @param marks - Copied view marks. @param doc - Actual document. @returns Nothing. */
 function ShrinkToDataArea(marks: ScMarkData, doc: ScDocument): void {
   if (!marks.IsMarked()) return;
@@ -153,6 +155,11 @@ function checkFormula(
 
 /** Native view-function layer owns the cursor-versus-mark deletion decision. */
 export class ScViewFunc extends ScTabView {
+  /** Runs the original worksheet fill and refreshes document-backed views. @param direction - Native fill direction. @returns Whether accepted. */
+  FillSimple(direction: FillDir): boolean {
+    return FillSimple(this.data, this.shell, direction);
+  }
+
   /** Borrows actual source view/document owners. @param data - View. @param shell - Document shell. @param module - Actual active input reference receiver. @returns View functions. */
   constructor(
     private readonly data: ScViewData,
@@ -161,6 +168,22 @@ export class ScViewFunc extends ScTabView {
   ) {
     super(data, true, module);
   }
+
+  /** Builds the native cursor mark when no worksheet range is selected. @returns Original selection or cursor mark. */
+  TransliterationMark(): ScMarkData {
+    const marks = new ScMarkData(this.data.GetMarkData());
+    if (!marks.IsMarked() && !marks.IsMultiMarked())
+      marks.SetMarkArea(
+        new ScRange(this.data.GetCurX(), this.data.GetCurY(), this.data.CurrentTabForData()),
+      );
+    return marks;
+  }
+
+  /** Runs the original CellShell conversion against worksheet selection. @param mode - Native transliteration. @returns Whether the source operation was admitted. */
+  TransliterateText(mode: TransliterationFlags): boolean {
+    return this.shell.GetDocFunc().TransliterateText(this.TransliterationMark(), mode, false);
+  }
+
   /** Applies a saved scenario from the original worksheet cursor and block state. @param name - Selected scenario name. @returns Whether applied. */
   UseScenario(name: string): boolean {
     const tab = this.data.CurrentTabForData();
@@ -198,6 +221,8 @@ export class ScViewFunc extends ScTabView {
       },
     );
   }
+
+  ImportTables = ImportTables;
 
   /** Inserts ordered blank worksheets and records one group action. @param tab - First sheet index. @param count - Number of new sheets. @returns Whether inserted. */
   InsertTables(tab: number, count: number): boolean {
@@ -266,6 +291,38 @@ export class ScViewFunc extends ScTabView {
   /** Splits the source selection through the actual document shell. @returns Whether admitted. */
   RemoveMerge(): boolean {
     return RemoveMerge(this, this.shell);
+  }
+
+  /** Flips selected worksheets to the opposite direction of the active sheet. @returns Whether applied. */
+  ToggleSheetRTL(): boolean {
+    const doc = this.data.GetDocument();
+    const active = this.data.GetTabNumber();
+    const marks = this.data.GetMarkData();
+    const rtl = !doc.IsLayoutRTL(active);
+    const func = this.shell.GetDocFunc();
+    return this.shell.RunDocumentEditGroup(
+      /** Updates all marked sheets before publishing their common layout. @returns Whether applied. */ () => {
+        if (!marks.GetSelectCount()) return func.SetLayoutRTL(active, rtl);
+        const history = this.shell.GetUndoManager();
+        history.EnterListAction("Flip sheet", "Flip sheet");
+        try {
+          for (const tab of marks) func.SetLayoutRTL(tab, rtl);
+        } finally {
+          history.LeaveListAction();
+        }
+        return true;
+      },
+    );
+  }
+
+  /** Protects the current workbook through its document function. @param password - Optional password. @param isCurrent - Async origin guard. @returns Whether applied. */
+  ProtectDoc(password: string, isCurrent: () => boolean): Promise<boolean> {
+    return this.shell.GetDocFunc().ProtectDoc(password, isCurrent);
+  }
+
+  /** Releases the current workbook's verified protection. @param password - Entered password. @param isCurrent - Async origin guard. @returns Change and verification result. */
+  UnprotectDoc(password: string, isCurrent: () => boolean) {
+    return this.shell.GetDocFunc().UnprotectDocument(password, isCurrent);
   }
 
   /** Applies one native protection configuration to all selected sheets. @param protection - Accepted dialog values. @returns Whether a sheet changed. */
@@ -471,20 +528,29 @@ export class ScViewFunc extends ScTabView {
   EnterBlock(source: OUStringConstReference, rich: null): void {
     EnterBlock.call(this, source, rich);
   }
-  /** Routes the represented plain entry through native formula admission and the grouped input action.
+  /** Routes plain or native rich entry through native formula admission and the grouped input action.
    * @param col - Column.
    * @param row - Row.
    * @param tab - Source sheet.
    * @param source - User input.
+   * @param editData - Optional rich text from the native input status.
    * @returns Whether the input was accepted.
    */
-  EnterData(col: number, row: number, tab: number, source: OUStringConstReference): boolean {
+  EnterData(
+    col: number,
+    row: number,
+    tab: number,
+    source: OUStringConstReference,
+    editData: EditTextObject | null = null,
+  ): boolean {
     if (!this.CheckCellInput(col, row)) return false;
     const doc = this.data.GetDocument(),
       manager = this.shell.GetUndoManager(),
       functions = this.shell.GetDocFunc(),
       marks = new ScMarkData(this.data.GetMarkData()),
       formula = checkFormula(doc, col, row, tab, source),
+      initial = source.getLength() ? source.getStr()[0] : undefined,
+      rich = initial === 43 || initial === 45 || initial === 61 ? null : editData,
       formatSet: [boolean] = [false];
     return this.shell.RunDocumentEditGroup(
       /** Writes the selected sheets in one undo action. @returns Whether every sheet accepted the input. */ () => {
@@ -495,6 +561,20 @@ export class ScViewFunc extends ScTabView {
             if (formula) {
               const cell = new ScFormulaCell(doc, position, source, doc.GetGrammar());
               if (!functions.SetFormulaCell(position, cell, true)) return false;
+            } else if (rich) {
+              const old = new ScCellValue();
+              old.assign(doc, position);
+              try {
+                if (!doc.SetEditText(position, rich.Clone())) return false;
+                manager.AddUndoAction(
+                  new ScUndoEnterData(this.shell, position, old, undefined, source, rich),
+                );
+              } finally {
+                old.clear();
+              }
+              functions.AdjustRowHeight(new ScRange(position), true, false);
+              this.shell.ResolveSpilledOutputs();
+              this.shell.SetDocumentModified();
             } else if (!functions.SetNormalString(formatSet, position, source, false)) return false;
           }
           return true;
@@ -504,18 +584,24 @@ export class ScViewFunc extends ScTabView {
       },
     );
   }
+  /** Enters an original matrix formula at the current range. @param formula - Source text. @param grammar - Workbook grammar. @returns Whether the operation succeeded. */
+  EnterMatrix(formula: OUStringConstReference, grammar: Grammar): boolean {
+    return EnterMatrix(this, this.shell, formula, grammar);
+  }
   /** Applies the native selected-sheet input protection test before entering a cell. @param col - Cell column. @param row - Cell row. @returns Whether the write is allowed. */
   CheckCellInput(col: number, row: number): boolean {
-    const tester = ScEditableTester.CreateAndTestSelectedBlock(
-      this.data.GetDocument(),
-      col,
-      row,
-      col,
-      row,
-      this.data.GetMarkData(),
-    );
-    if (!tester.IsEditable()) this.ErrorMessage(tester.GetMessageId());
-    return tester.IsEditable();
+    const doc = this.data.GetDocument();
+    const marks = this.data.GetMarkData();
+    const tester = ScEditableTester.CreateAndTestSelectedBlock(doc, col, row, col, row, marks);
+    const editable =
+      marks.IsMarked() || marks.IsMultiMarked()
+        ? tester.IsEditable()
+        : tester.IsEditableOrMatrixCell(
+            doc,
+            new ScAddress(col, row, this.data.CurrentTabForData()),
+          );
+    if (!editable) this.ErrorMessage(tester.GetMessageId());
+    return editable;
   }
   /** Original GetSelectionFrame consumes marked-frame query or cloned cursor items with non-table distance flags. @returns Actual outer and inner frame items. */
   GetSelectionFrame(): [SvxBoxItem, SvxBoxInfoItem] {
@@ -777,7 +863,7 @@ export class ScViewFunc extends ScTabView {
     );
     marks.MarkToSimple();
   }
-  /** Original explicit row/column geometry; device-dependent optimal sizing remains unported. @param width - Column axis. @param ranges - Inclusive source spans. @param mode - DIRECT,SHOW or ORIGINAL. @param twips - UInt16 size. @param record - Record actual geometry document. @param suppliedMarks - Original redo marks. @returns Nothing. */
+  /** Original explicit row and column geometry, including optimal sizing. @param width - Column axis. @param ranges - Inclusive source spans. @param mode - Direct, show, original or optimal mode. @param twips - UInt16 size. @param record - Record actual geometry document. @param suppliedMarks - Original redo marks. @returns Nothing. */
   SetWidthOrHeight(
     width: boolean,
     ranges: readonly ColRowSpan[],
@@ -790,14 +876,16 @@ export class ScViewFunc extends ScTabView {
     if (
       mode !== ScSizeMode.SC_SIZE_DIRECT &&
       mode !== ScSizeMode.SC_SIZE_SHOW &&
-      mode !== ScSizeMode.SC_SIZE_ORIGINAL
+      mode !== ScSizeMode.SC_SIZE_ORIGINAL &&
+      mode !== ScSizeMode.SC_SIZE_OPTIMAL
     )
-      throw new Error("Only explicit geometry is implemented");
+      throw new Error("Unsupported Calc geometry mode");
     const marks = new ScMarkData(suppliedMarks ?? this.data.GetMarkData()),
       doc = this.shell.GetDocument(),
       first = (ranges[0] as ColRowSpan).mnStart,
       last = (ranges[ranges.length - 1] as ColRowSpan).mnEnd,
       currentTab = this.data.GetTabNumber();
+    if (mode === ScSizeMode.SC_SIZE_OPTIMAL) marks.MarkToMulti();
     twips &= 0xffff;
     let undo: ScDocument | undefined;
     if (record) {
@@ -818,17 +906,25 @@ export class ScViewFunc extends ScTabView {
           undo,
         );
     }
+    const showFormulas = this.data.GetOptions().GetOption(ViewOption.FORMULAS);
     const show = twips > 0 || mode !== ScSizeMode.SC_SIZE_DIRECT;
     let hiddenCursor = false;
     for (const tab of marks.GetSelectedTabs())
       for (const range of ranges) {
         if (width) {
           for (let column = range.mnStart; column <= range.mnEnd; column++) {
-            if (twips) doc.SetColWidth(column, tab, twips);
-            doc.ShowCol(column, tab, show);
+            const optimal = mode === ScSizeMode.SC_SIZE_OPTIMAL;
+            const wasHidden = optimal && doc.ColHidden(column, tab);
+            const size = optimal
+              ? (twips + GetOptimalColWidth(this.shell, marks, column, tab, showFormulas)) & 0xffff
+              : twips;
+            if (size) doc.SetColWidth(column, tab, size);
+            doc.ShowCol(column, tab, show && !wasHidden);
             if (!show && column === this.data.GetCurX() && tab === currentTab) hiddenCursor = true;
           }
-        } else if (mode === ScSizeMode.SC_SIZE_DIRECT) {
+        } else if (mode === ScSizeMode.SC_SIZE_OPTIMAL)
+          SetOptimalRowHeight(this.shell, tab, range.mnStart, range.mnEnd, twips);
+        else if (mode === ScSizeMode.SC_SIZE_DIRECT) {
           if (twips) {
             doc.SetRowHeightRange(range.mnStart, range.mnEnd, tab, twips);
             doc.SetManualHeight(range.mnStart, range.mnEnd, tab, true);
@@ -870,11 +966,13 @@ export class ScViewFunc extends ScTabView {
         const old = this.data.GetCurY();
         this.data.SetCurY(this.SkipCursorVertical(Math.min(old + 1, doc.MaxRow()), old, 1));
       }
+      this.Unmark();
     }
     this.shell.SetDocumentModified();
   }
   /** Original DeleteContents clears only unfiltered marks and chooses the cursor or marked-range operation. @param flags - Native deletion categories. @returns Operation result. */
   DeleteContents(flags: InsertDeleteFlags): boolean {
+    this.GetViewData().SetPasteMode(ScPasteFlags.NONE);
     const doc = this.data.GetDocument();
     const marks = new ScMarkData(this.data.GetMarkData()),
       docFunc = this.shell.GetDocFunc();

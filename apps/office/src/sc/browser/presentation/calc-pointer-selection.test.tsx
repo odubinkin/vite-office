@@ -149,15 +149,8 @@ it("repeats out-of-client pointing with actual native geometry and stops on poin
   fireEvent.pointerUp(document.body, { pointerId: 10, clientX: 450, clientY: 270 });
 });
 
-it("retains rejected scalar drafts and ignores stale DOM caret notifications", /** Actual platform event ordering cannot rewrite a newer controller draft selection. @returns Nothing. */ () => {
+it("ignores stale DOM caret notifications", /** Actual platform event ordering cannot rewrite a newer controller draft selection. @returns Nothing. */ () => {
   const c = fixture();
-  act(
-    /** Supplies actual unsupported pasted multiline draft to the existing guarded input API. @returns Nothing. */ () =>
-      c.StartInput(ScInputMode.SC_INPUT_TYPE, "bad\ntext"),
-  );
-  fireEvent.keyDown(screen.getByRole("textbox", { name: "Edit cell A1" }), { key: "ArrowRight" });
-  expect(c.error).toMatch(/Multiline/);
-  fireEvent.keyDown(screen.getByRole("textbox", { name: "Edit cell A1" }), { key: "Escape" });
   const line = screen.getByRole("textbox", { name: "Input line" }) as HTMLInputElement;
   fireEvent.focus(line);
   fireEvent.change(line, { target: { value: "=SUM(" } });

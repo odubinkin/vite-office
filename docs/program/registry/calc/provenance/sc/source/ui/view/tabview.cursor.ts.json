@@ -1,0 +1,73 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/view/tabview.cursor.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/view/tabview.cursor.ts",
+          "marker": "MoveCursorEnd"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/tabview.cursor.ts",
+          "marker": "GetAreaMoveEndPosition"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/tabview.cursor.ts",
+          "marker": "GetBlockEnd"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-cursor-commands.test.tsx",
+          "marker": "routes row and document endpoints through the grid and fixed splitters"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-general-options.test.tsx",
+          "marker": "applies the source header highlights and legacy Ctrl+Shift selection positioning"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabview3.cxx",
+          "marker": "ScTabView::MoveCursorEnd"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabview3.cxx",
+          "marker": "ScTabView::MoveCursorArea"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabview2.cxx",
+          "marker": "ScTabView::GetAreaMoveEndPosition"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabview2.cxx",
+          "marker": "GetLegacyCellSelection"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sc/source/ui/view/tabview3.cxx",
+    "upstreamSymbols": [
+      "ScTabView::MoveCursorEnd",
+      "ScTabView::MoveCursorArea"
+    ],
+    "localSymbols": [
+      "MoveCursorEnd",
+      "GetAreaMoveEndPosition",
+      "GetBlockEnd"
+    ],
+    "preservedResponsibilities": [
+      "Resolves fixed origins, printable bounds and data-area deltas from the active worksheet cursor and marked endpoint.",
+      "Uses the current block endpoint on the orthogonal axis when the native legacy position option is active."
+    ],
+    "omittedResponsibilities": [
+      "This source partition covers represented row, document and contiguous-data cursor commands and storage."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/ui/view/tabview.cursor.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Splits the original large native translation unit by responsibility so the TypeScript implementation preserves ownership and stays within independent review and source size limits."
+    }
+  }
+}

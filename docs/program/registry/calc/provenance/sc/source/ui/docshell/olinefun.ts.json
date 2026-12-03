@@ -18,7 +18,8 @@
     ],
     "preservedResponsibilities": [
       "Applies source marked outline grouping, detail visibility and removal to the existing document outline tree.",
-      "Changes a single group or outline level with native child visibility and filtered-row handling."
+      "Changes a single group or outline level with native child visibility and filtered-row handling.",
+      "Expands the old groups, derives their replacements, and records worksheet geometry and outline history."
     ],
     "omittedResponsibilities": [
       "VCL repaint and scrolling notifications are supplied by the browser view controller."
@@ -36,6 +37,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-outline-window.test.tsx",
           "marker": "expands an outer group"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/olinefun.ts",
+          "marker": "AutoOutline"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-outline.test.tsx",
+          "marker": "derives automatic row and column outlines"
         }
       ],
       "upstream": [
@@ -46,6 +55,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/docshell/olinefun.cxx",
           "marker": "ScOutlineDocFunc::SelectLevel"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/olinefun.cxx",
+          "marker": "ScOutlineDocFunc::AutoOutline"
         }
       ]
     }

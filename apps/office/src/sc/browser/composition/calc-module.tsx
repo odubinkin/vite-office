@@ -9,7 +9,12 @@ import { normalizeCommandShortcut } from "../../../framework/browser/accelerator
 import { useLastEditedDocument } from "../../../framework/browser/presentation/use-last-edited-document";
 import { useEffect, useState } from "react";
 import type { BrowserDocumentStore } from "../../../framework/browser/storage/document-store";
-import { createCalcAppConfig } from "../storage/calc-app-options";
+import {
+  createCalcAppConfig,
+  createCalcInputConfig,
+  createCalcDisplayProfiles,
+  createCalcViewConfig,
+} from "../storage/calc-app-options";
 import {
   createCalcDocumentStore,
   createCalcAutosave,
@@ -22,6 +27,10 @@ import { BrowserSfxDispatcher } from "../../../framework/browser/dispatch/browse
 import { connectCalcAuditingShell } from "../controller/calc-audit-mode";
 import { CalcViewController } from "../controller/calc-view-controller";
 import { createCalcCalculationInterface } from "../../sdi/docsh";
+import { createCalcLinksInterface } from "../workflows/calc-links-workflow";
+import { createCalcFillInterface } from "../../sdi/cellsh.fill";
+import { createCalcInputWindowInterface } from "../../sdi/tabvwsh.input-window";
+import { createCalcWorksheetAidInterface } from "../../sdi/tabvwsh.visual-aids";
 import { createCalcInterface } from "../../sdi/scalc";
 import {
   createCalcSidebarShell,
@@ -30,6 +39,7 @@ import {
 } from "../workflows/calc-sidebar";
 import { CalcSheetWorkflows } from "../workflows/calc-sheet-workflows";
 import { CalcFileWorkflows } from "../workflows/calc-file-workflows";
+import { createCalcStatusBarShell } from "../workflows/calc-status-bar";
 import { CalcWorkbench } from "../presentation/calc-workbench";
 import { measureBrowserTextWidth } from "../../../vcl/browser/text-width";
 import type { XlsxReferenceDevice } from "../../source/filter/oox/unitconverter";
@@ -56,6 +66,9 @@ export function createCalcSession(
         device,
       ),
       createCalcAppConfig(),
+      createCalcViewConfig(),
+      createCalcInputConfig(),
+      createCalcDisplayProfiles(),
     ),
     frame = new SfxViewFrame<CalcViewController>(new BrowserSfxDispatcher());
   const autosave = store === undefined ? undefined : createCalcAutosave(controller.shell, store),
@@ -70,15 +83,37 @@ export function createCalcSession(
           (generated.commands as Readonly<Record<string, { shortcuts: readonly string[] }>>)[
             command
           ]?.shortcuts.map(normalizeCommandShortcut),
+        /** Routes AutoFilter header selection to the original filter popup. @param position - Active cell. @returns Nothing. */
+        (position) => {
+          void sheetWorkflows.autoFilter.OpenPopup(position);
+        },
       ),
     ),
     createSfxShell(controller, createCalcCalculationInterface()),
+    createSfxShell(controller, createCalcWorksheetAidInterface()),
+    createSfxShell(controller, createCalcInputWindowInterface()),
+    createSfxShell(
+      controller,
+      createCalcLinksInterface(
+        /** Admits the frame modal while the native sheet dialog owner is idle. @returns Whether available. */
+        () => !sheetWorkflows.HasSheetDialog(),
+      ),
+    ),
+    createSfxShell(
+      controller,
+      createCalcFillInterface(
+        generated.commands[".uno:FillDown"].shortcuts.map(normalizeCommandShortcut),
+      ),
+    ),
     createCalcSidebarShell(
-      /** Refreshes the active Sidebar child and View menu state. @returns Nothing. */
-      () => frame.GetDispatcher().Invalidate("calc-sidebar"),
+      sheetWorkflows.sidebar,
+      controller,
+      /** Disables function insertion when another sheet child owns reference input. @returns Availability. */ () =>
+        !sheetWorkflows.HasSheetDialog(),
       generated.commands[SIDEBAR_COMMAND].shortcuts.map(normalizeCommandShortcut),
       generated.commands[NAVIGATOR_COMMAND].shortcuts.map(normalizeCommandShortcut),
     ),
+    createCalcStatusBarShell(controller, frame.GetDispatcher()),
     fileWorkflows.GetShell(),
     sheetWorkflows.GetShell(),
     sheetWorkflows.protection.GetShell(),
@@ -98,6 +133,7 @@ export function createCalcSession(
     controller,
     frame,
     /** Closes this session's shared frame and semantic model resources. @returns Nothing. */ Close(): void {
+      fileWorkflows.documentProperties.Close();
       sheetWorkflows.Close();
       autosave?.Close();
       detachAudit();

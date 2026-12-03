@@ -18,7 +18,8 @@
     ],
     "preservedResponsibilities": [
       "Original private ImpEditEngine::CreateTextObject member-body extraction operates only the actual receiver and existing EditDoc, selection, pool, content, attributes, styles, WrongList, ParaPortion, TextPortion and EditLine owners. It preserves by-value selection adjustment, global whole-paragraph eligibility, actual DEF_METRIC/orientation/script metadata, destination-pool copies, empty-paragraph attributes, clipping, spell cloning, source cache conjunction and unsigned16 count narrowing, TextPortion copy/EditLine Clone behavior and exception cleanup. No second engine/state object, synthetic line model, default provider or renderer is introduced. CALC-439/440 preserve source narrowing and zero-count range behavior.",
-      "The source no-view replacement and insertion preserve paragraph defaults, actual character features, source metric conversion, field refresh and text orientation."
+      "The source no-view replacement and insertion preserve paragraph defaults, actual character features, source metric conversion, field refresh and text orientation.",
+      "Allows the original rich reinsertion algorithm to run from base EditEngine undo without a second document editor."
     ],
     "omittedResponsibilities": [
       "Full style-pool lookup, layout cache replay and interactive insertion remain outside the document editor slice."
@@ -40,6 +41,14 @@
         {
           "path": "apps/office/src/sc/source/ui/docshell/docsh.csv-export.test.ts",
           "marker": "it("
+        },
+        {
+          "path": "apps/office/src/editeng/source/editeng/impedit4.textobject.ts",
+          "marker": "InsertTextObject"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/editeng-transliteration.test.ts",
+          "marker": "testTransliterate %j"
         }
       ],
       "upstream": [
@@ -54,6 +63,10 @@
         {
           "path": "editeng/source/editeng/impedit2.cxx",
           "marker": "ImpFastInsertText"
+        },
+        {
+          "path": "vendor/libreoffice-reference/editeng/source/editeng/impedit4.cxx",
+          "marker": "InsertTextObject"
         }
       ]
     },

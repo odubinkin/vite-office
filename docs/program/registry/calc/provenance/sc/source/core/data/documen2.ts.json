@@ -13,7 +13,10 @@
       "GetEditEnginePool",
       "GetEditEngine",
       "SetDocumentShell",
-      "HasSheetDataStart"
+      "HasSheetDataStart",
+      "GetPrintArea",
+      "FindAreaPos",
+      "GetNextPos"
     ],
     "upstreamSymbols": [
       "ScDocument::~ScDocument",
@@ -21,7 +24,8 @@
       "ScDocument::GetEditEnginePool",
       "ScDocument::GetEditEngine",
       "ScDocument::ScDocument",
-      "ScDocument::GetDataStart"
+      "ScDocument::GetDataStart",
+      "ScDocument::GetPrintArea"
     ],
     "preservedResponsibilities": [
       "Task76 in progress: original clipboard ResetClip/InitClipPtrs and SharePooledResources retain genuine pool/string/attribute helper identities,source option values and sparse selected-sheet indexes. Clear releases actual formula and attribute owners before sheet removal. Native column4 CloneFormulaCell creates shared code once per shareable span,bulk-inserts actual typed storage and joins boundaries. Default CONTENTS CopyFromClipContext retains native cursor caches,cell values,metadata and deferred listening spans;single-cell column replication handles represented values,strings,empty and grouped formulas. Original temporary/inserting document guards suppress premature subscriptions and broadcasts. No browser fill loop,formula-text reparse,alternate workbook or simulated physical refcount is introduced. Document-level paste/reference completion,real paste undo and EnterBlock/UI acceptance are still pending;this progress record does not certify task76 or full native parity.",
@@ -34,7 +38,10 @@
       "Original ScDocument lazily owns the edit engine, selects its borrowed item pool, disables layout and undo, and destroys the engine before releasing the pool helper.",
       "The document's original borrowed shell link supplies the title used by edit fields. The host adoption bridge sets it on model replacement.",
       "J0Z0KF calculation-policy checkpoint: actual interpreter global ScCalcConfig lazy owner, document value construction/assignment and interpreter global-then-document merge feed original ScGlobal::ConvertStringToValue. Actual context forwards formatter recognition and null date. Literal operands and shared-string/string-formula references now convert with native policies. Production interpretation releases actual config string ownership even on exceptions. Normal-build mutation guards have no upstream release behavior; no fake debug/thread service is installed. The existing selected-line-style body moves unchanged into document.frame for file-size compliance. The original ucalc testFuncParam six-policy/five-string matrix is asserted through real compiled formula cells. Rich-edit ScEditUtil extraction, complete formatter/interpreter services, full WorkbookGlobals/model properties/filter/UI and compiled native differential parity remain unverified; historical broad confidence flags are not promoted.",
-      "Combines sheet data start admission with the printable drawing objects supplied by the document owner."
+      "Combines sheet data start admission with the printable drawing objects supplied by the document owner.",
+      "Forwards cursor queries to the active sheet with native note and missing sheet behavior.",
+      "Copies marks and converts them to multi marks before handing traversal to the current sheet.",
+      "Copies source validation definitions with their existing keys into the temporary clipboard."
     ],
     "omittedResponsibilities": [
       "Reference devices and Asian layout settings remain outside the no-layout editor slice."
@@ -108,6 +115,34 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-sheet-delete.test.tsx",
           "marker": "ports the native empty and populated single-sheet deletion interactions"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen2.ts",
+          "marker": "GetPrintArea"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen2.ts",
+          "marker": "FindAreaPos"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table1.cursor.test.ts",
+          "marker": "ports the print-area cases from testAreasWithNotes and excludes hidden columns"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen2.ts",
+          "marker": "GetNextPos"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-input-traversal.test.tsx",
+          "marker": "ports the forward and backward tdf123052 protected worksheet positions"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen2.ts",
+          "marker": "InitClipPtrs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-external-data.test.tsx",
+          "marker": "loads ODS named ranges in native order"
         }
       ],
       "upstream": [
@@ -174,6 +209,18 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/documen2.cxx",
           "marker": "ScDocument::GetDataStart"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen2.cxx",
+          "marker": "ScDocument::GetPrintArea"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::GetNextPos"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen2.cxx",
+          "marker": "ScDocument::InitClipPtrs"
         }
       ]
     }

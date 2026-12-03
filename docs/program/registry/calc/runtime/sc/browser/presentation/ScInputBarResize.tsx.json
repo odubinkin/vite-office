@@ -1,0 +1,32 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/browser/presentation/ScInputBarResize.tsx",
+    "classification": "browser-adaptation",
+    "state": "foundation",
+    "suite": "calc",
+    "subsystem": "formula-bar",
+    "capabilityIds": [
+      "CAP-58e67f2c-cef0-4969-a6b0-d246a67501e5"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/browser/presentation/ScInputBarResize.tsx",
+        "apps/office/src/sc/browser/presentation/calc-input-mode.test.tsx"
+      ],
+      "justification": "Adapts the source resize edge to native browser pointer capture and whole-line resizing.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScInputBarResize"
+      ],
+      "sourceResponsibility": "browser-owned",
+      "upstreamFile": null,
+      "upstreamSymbols": []
+    }
+  }
+}

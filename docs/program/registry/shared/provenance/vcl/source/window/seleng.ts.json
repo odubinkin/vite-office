@@ -1,0 +1,55 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/vcl/source/window/seleng.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/vcl/source/window/seleng.ts",
+          "marker": "SelectionEngine"
+        },
+        {
+          "path": "apps/office/src/vcl/source/window/seleng.ts",
+          "marker": "GetMouseModifiers"
+        },
+        {
+          "path": "apps/office/src/vcl/source/window/seleng.ts",
+          "marker": "Reset"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-selection-mode.test.tsx",
+          "marker": "locks native cell and header gestures while preserving the original sheet-switch lock lifetime"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/vcl/source/window/seleng.cxx",
+          "marker": "SelectionEngine::SelMouseButtonDown"
+        },
+        {
+          "path": "vendor/libreoffice-reference/vcl/source/window/seleng.cxx",
+          "marker": "SelectionEngine::Reset"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "vcl/source/window/seleng.cxx",
+    "upstreamSymbols": [
+      "SelectionEngine::SelMouseButtonDown",
+      "SelectionEngine::Reset"
+    ],
+    "localSymbols": [
+      "SelectionEngine",
+      "GetMouseModifiers",
+      "Reset"
+    ],
+    "preservedResponsibilities": [
+      "Represents the independent native selection-engine key mask, combining physical event flags and resetting the local lock."
+    ],
+    "omittedResponsibilities": [
+      "This source partition covers tracked change display within the existing browser document model."
+    ]
+  }
+}

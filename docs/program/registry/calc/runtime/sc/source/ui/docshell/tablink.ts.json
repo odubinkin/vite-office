@@ -1,0 +1,37 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/docshell/tablink.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "external-sheet-links",
+    "capabilityIds": [
+      "CAP-ccdd7726-8dab-4a85-9e97-ff83e6cc02a9",
+      "CAP-047b9611-b364-4ab0-aa17-10405c292e7c"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/docshell/tablink.ts",
+        "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/docshell/docsh6.cxx",
+        "apps/office/src/sc/browser/presentation/calc-links.test.tsx"
+      ],
+      "justification": "Groups registered worksheet source links by workbook and removes unused clients. Attaches the original refresh operation to the actual table-link client.",
+      "knownViolations": [],
+      "localSymbols": [
+        "UpdateTableLinks"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/ui/docshell/docsh6.cxx",
+      "upstreamSymbols": [
+        "ScDocShell::UpdateLinks"
+      ]
+    }
+  }
+}

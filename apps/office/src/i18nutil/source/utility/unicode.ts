@@ -1,6 +1,13 @@
-/** @fileoverview Original unicode::getScriptClassFromUScriptCode switch;remaining unicode utility methods are unported. */
+/** @fileoverview Original Unicode character classification and Unicode notation conversion. */
 import { u_charType } from "../../../external/icu/source/common/uchar";
 import { UCharCategory } from "../../../external/icu/source/common/unicode/uchar";
+import {
+  combineSurrogates,
+  isAsciiHexDigit,
+  isHighSurrogate,
+  isLowSurrogate,
+  isUnicodeCodePoint,
+} from "../../../sal/inc/rtl/character";
 import * as UnicodeType from "../../../offapi/com/sun/star/i18n/UnicodeType";
 /** Original thread-local cache adapted per JavaScript realm,including its initial zero fast path. */
 let cachedCharacter = 0,
@@ -296,5 +303,128 @@ export class unicode {
       default: // anything new is going to be pretty wild
         return ScriptType.COMPLEX;
     }
+  }
+}
+
+/** Original backward scanner for converting between glyphs and Unicode notation. */
+export class ToggleUnicodeCodepoint {
+  private input = "";
+  private utf16 = "";
+  private combining = "";
+  private requiresU = false;
+  private isHexString = false;
+  private inputEnded = false;
+
+  /** Consumes the preceding UTF-16 unit or recombined code point. @param code - Character in reverse order. @returns Whether the caller may continue scanning. */
+  AllowMoreInput(code: number): boolean {
+    if (this.inputEnded) throw new Error("Cannot scan after finalizing the Unicode notation.");
+    if (code === 0 || this.input.length > 255) return false;
+
+    const prefix = this.input.indexOf("U+");
+    const type = unicode.getUnicodeType(code);
+    if (type === UnicodeType.SURROGATE) {
+      if (prefix !== -1 || this.isHexString) return false;
+      const unit = String.fromCharCode(code);
+      if (isLowSurrogate(code) && !this.utf16 && !this.input) {
+        this.utf16 = unit;
+        return true;
+      }
+      if (isHighSurrogate(code) && !this.input) this.utf16 = unit + this.utf16;
+      if (this.utf16.length === 2) {
+        const point = combineSurrogates(this.utf16.charCodeAt(0), this.utf16.charCodeAt(1));
+        this.utf16 = "";
+        return this.AllowMoreInput(point);
+      }
+      this.input += this.utf16 + this.combining;
+      return false;
+    }
+
+    if (type === UnicodeType.NON_SPACING_MARK || type === UnicodeType.COMBINING_SPACING_MARK) {
+      if (prefix !== -1 || this.isHexString) return false;
+      if (this.utf16) {
+        this.input = this.utf16 + this.combining;
+        return false;
+      }
+      this.combining = String.fromCodePoint(code) + this.combining;
+      return true;
+    }
+
+    if (this.utf16 || this.combining) {
+      this.input = this.utf16
+        ? this.utf16 + this.combining
+        : String.fromCodePoint(code) + this.combining;
+      return false;
+    }
+    if (code < 0x20) return false;
+
+    const glyph = String.fromCodePoint(code);
+    if (glyph === "u" || glyph === "U") {
+      if (this.requiresU) {
+        this.requiresU = false;
+        this.input = "U+" + this.input;
+        return true;
+      }
+      if (prefix === -1) this.input = glyph + this.input;
+      return false;
+    }
+    if (glyph === "+") {
+      if (this.requiresU || prefix === 0) return false;
+      if (this.input) {
+        this.requiresU = true;
+        return true;
+      }
+      if (prefix === -1) this.input = glyph + this.input;
+      return false;
+    }
+    if (this.requiresU || (prefix === -1 && this.input.length === 8) || prefix === 8) return false;
+    if (isAsciiHexDigit(code)) {
+      this.isHexString = true;
+      this.input = glyph + this.input;
+      return true;
+    }
+    if (!this.input) this.input = glyph;
+    return false;
+  }
+
+  /** Finalizes the scan and trims invalid notation from the replacement range. @returns Original UTF-16 text covered by the command. */
+  StringToReplace(): string {
+    this.inputEnded = true;
+    if (!this.input) {
+      this.input = this.utf16 + this.combining;
+      return this.input;
+    }
+    if (!this.isHexString) return this.input;
+
+    const prefix = this.input.indexOf("U+");
+    if (prefix !== -1) this.input = this.input.slice(prefix);
+    let remaining = prefix === -1 ? this.input : this.input.slice(2);
+    let next = remaining.indexOf("U+");
+    while (next !== -1) {
+      const code = Number.parseInt(remaining.slice(0, next), 16);
+      if (!isUnicodeCodePoint(code) || code < 0x20) this.input = remaining.slice(next);
+      remaining = remaining.slice(next + 2);
+      next = remaining.indexOf("U+");
+    }
+    const code = Number.parseInt(remaining, 16);
+    if (!isUnicodeCodePoint(code) || code < 0x20) this.input = remaining.slice(-1);
+    return this.input;
+  }
+
+  /** Converts the finalized range to glyphs or lowercase notation padded to four digits. @returns Replacement text. */
+  ReplacementString(): string {
+    const input = this.StringToReplace();
+    if (input.includes("U+") || (input.length > 1 && this.isHexString)) {
+      const codes = (input.startsWith("U+") ? input.slice(2) : input).split("U+");
+      return codes
+        .map(
+          /** Converts one validated hexadecimal code point. @param code - Hexadecimal digits. @returns Glyph. */
+          (code) => String.fromCodePoint(Number.parseInt(code, 16)),
+        )
+        .join("");
+    }
+    let output = "";
+    for (const glyph of input)
+      output += "U+" + (glyph.codePointAt(0) ?? 0).toString(16).padStart(4, "0");
+    return output;
   }
 }

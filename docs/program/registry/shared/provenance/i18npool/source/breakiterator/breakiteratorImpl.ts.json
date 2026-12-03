@@ -30,7 +30,8 @@
       "Original beginOfScript performs exact-class backward UTF16 traversal without absorbing weak characters and retains source low-surrogate offset behavior.",
       "Original outer word methods use the whitespace scans and bounds/sentinel rules around the locale dispatch. The service manager receives the original ordered suffixes and successful services are reused by the original partial and full locale cache keys.",
       "The original deprecated getWordType always returns zero before EditEngine's actual word-boundary call.",
-      "S3HW1E HTML85: LibreOffice dictionary range dispatch retains native Unicode category and directional skip behavior, locale overrides and Hungarian fallback. Original source boundary results agreed on 241428 inputs. Writer borrows its actual LanguageTag locale. Browser prepares the five local ICU assets through the existing Markdown open command and supplies the native word factory before shell import."
+      "S3HW1E HTML85: LibreOffice dictionary range dispatch retains native Unicode category and directional skip behavior, locale overrides and Hungarian fallback. Original source boundary results agreed on 241428 inputs. Writer borrows its actual LanguageTag locale. Browser prepares the five local ICU assets through the existing Markdown open command and supplies the native word factory before shell import.",
+      "Validates native endpoints before dispatching sentence start and end to the locale service."
     ],
     "omittedResponsibilities": [
       "Unconsumed other interface operations remain outside this slice."
@@ -60,6 +61,14 @@
         {
           "path": "apps/office/src/i18npool/source/breakiterator/breakiteratorImpl.dictionary.native.test.ts",
           "marker": "@fileoverview"
+        },
+        {
+          "path": "apps/office/src/i18npool/source/breakiterator/breakiteratorImpl.ts",
+          "marker": "beginOfSentence"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/editeng-transliteration.test.ts",
+          "marker": "testTransliterate %j"
         }
       ],
       "upstream": [
@@ -82,6 +91,10 @@
         {
           "path": "offapi/com/sun/star/i18n/XBreakIterator.idl",
           "marker": "It returns 0 always."
+        },
+        {
+          "path": "vendor/libreoffice-reference/i18npool/source/breakiterator/breakiteratorImpl.cxx",
+          "marker": "BreakIteratorImpl::beginOfSentence"
         }
       ]
     }

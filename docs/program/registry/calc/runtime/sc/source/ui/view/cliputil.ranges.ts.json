@@ -1,0 +1,35 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/view/cliputil.ranges.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "clipboard-destination",
+    "capabilityIds": [
+      "CAP-ef68af38-eea6-4b0b-8e9f-de21dce1cb47"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/view/cliputil.ranges.ts",
+        "apps/office/src/sc/browser/presentation/calc-disjoint-paste.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/view/cliputil.cxx"
+      ],
+      "justification": "Checks source tiling and filtered destination rows on every selected sheet.",
+      "knownViolations": [],
+      "localSymbols": [
+        "CheckDestRanges"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/ui/view/cliputil.cxx",
+      "upstreamSymbols": [
+        "ScClipUtil::CheckDestRanges"
+      ]
+    }
+  }
+}

@@ -8,7 +8,8 @@
     "rationale": "React and DOM apply the source Calc/Sfx control structure and preserve the active viewport, command and document owners.",
     "responsibilities": [
       "Exposes the native Sidebar child-window slot and configured View menu accelerator on the actual Calc frame.",
-      "Registers the independent Navigator child command and visibility state."
+      "Registers the independent Navigator child command and visibility state.",
+      "Shares native Sidebar child visibility and Functions activation between View command state and the dock rail."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -31,6 +32,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
           "marker": "uses the Navigator scenario list and comment to activate a saved scenario"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sidebar.ts",
+          "marker": "FUNCTION_BOX_COMMAND"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-functions-sidebar.test.tsx",
+          "marker": "shows the Functions deck from View"
         }
       ]
     }

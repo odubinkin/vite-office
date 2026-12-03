@@ -1,0 +1,225 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-ccdd7726-8dab-4a85-9e97-ff83e6cc02a9",
+    "capabilityId": "CAP-ccdd7726-8dab-4a85-9e97-ff83e6cc02a9",
+    "suite": "calc",
+    "subsystem": "external-sheet-links",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc imports local worksheet files with optional native sheet links",
+    "assertions": [
+      "Insert Sheet and its file shortcut select multiple source sheets and preserve file order.",
+      "Transferred sheets keep original cells, formulas, range names, numeric attributes and geometry.",
+      "Absolute references outside the transferred sheet use native external tokens and cached data.",
+      "Linked sheets share a source file client and preserve their separate source names in saved state.",
+      "A single native import history action removes or restores the transferred content."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "The browser file control supplies source bytes and a portable file name to the detached native filter shell."
+    },
+    "gaps": [
+      "Repeated source-file refresh uses a separate native operation and is outside the import path."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undotab.cxx",
+          "marker": "ScUndoRemoveLink::Undo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/miscdlgs/instbdlg.cxx",
+          "marker": "ScInsertTableDlg::FillTables_Impl"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/miscdlgs/linkarea.cxx",
+          "marker": "ScLinkedAreaDlg::UpdateSourceRanges"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwshf.cxx",
+          "marker": "ScTabViewShell::DoInsertTableFromDialog"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/tablink.cxx",
+          "marker": "ScTableLink::Closed"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/tablink.cxx",
+          "marker": "ScDocumentLoader::ScDocumentLoader"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen2.cxx",
+          "marker": "ScDocument::TransferTab"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document10.cxx",
+          "marker": "ScDocument::CopyAdjustRangeName"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/formulacell.cxx",
+          "marker": "ScFormulaCell::ScFormulaCell"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/rangenam.cxx",
+          "marker": "ScRangeData::ScRangeData"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/token.cxx",
+          "marker": "ScTokenArray::ReadjustAbsolute3DReferences"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docsh6.cxx",
+          "marker": "ScDocShell::UpdateLinks"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docsh5.cxx",
+          "marker": "ScDocShell::TransferTab"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undotab.cxx",
+          "marker": "ScUndoImportTab::Undo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undotab.cxx",
+          "marker": "ScUndoRemoveLink::DoChange"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx",
+          "marker": "ScViewFunc::ImportTables"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/extras/sctablesheetobj.cxx",
+          "marker": "CPPUNIT_TEST(testSheetLinkable)"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/uicalc/uicalc.cxx",
+          "marker": "testTdf157897_duplicated_print_ranges"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/tabvwsh.sdi",
+          "marker": "FID_INS_TABLE_EXT"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/insertsheet.ui",
+          "marker": "InsertSheetDialog"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-history.ts",
+          "marker": "ScUndoRemoveLink"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScInsertSheetDlg.tsx",
+          "marker": "ScInsertSheetDlg"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScLinkedAreaDialog.tsx",
+          "marker": "calcSourceFileAccept"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-external-data.ts",
+          "marker": "OpenCalcSourceFile"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-insert-sheet-workflow.ts",
+          "marker": "FID_INS_TABLE_EXT"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-links-workflow.ts",
+          "marker": "ScUndoRemoveLink"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-source-file.ts",
+          "marker": "OpenCalcSourceFile"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.ts",
+          "marker": "TransferTab"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen2.transfer-tab.ts",
+          "marker": "TransferTab"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document10.copy-names.ts",
+          "marker": "CopyAdjustRangeName"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/formulacell.ts",
+          "marker": "ReadjustAbsolute3DReferences"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/rangenam.ts",
+          "marker": "Clone"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/token.clone-reference.ts",
+          "marker": "ReadjustAbsolute3DReferences"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docsh.ts",
+          "marker": "UpdateTableLinks"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docsh5.transfer-tab.ts",
+          "marker": "TransferTab"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/tablink.ts",
+          "marker": "UpdateTableLinks"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undotab.import.ts",
+          "marker": "ScUndoImportTab"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undotab.link.ts",
+          "marker": "ScUndoRemoveLink"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfunc.ts",
+          "marker": "ImportTables"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun2.import-tables.ts",
+          "marker": "ImportTables"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
+          "marker": "imports selected source sheets in order"
+        },
+        {
+          "path": "apps/office/src/sc/source/filter/xml/ods-sheet-links.test.ts",
+          "marker": "ports tdf157897"
+        }
+      ],
+      "docs": [
+        {
+          "path": ".agentplane/tasks/202612031312-X009XR/README.md",
+          "marker": "Connect Calc Insert Sheet From File and linked sheet import"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-state",
+    "atomicOperation": "calc-import-external-sheets",
+    "scopeLimitations": [
+      "File acquisition through the browser picker and the represented ODS, XLSX and CSV readers."
+    ]
+  }
+}

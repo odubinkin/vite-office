@@ -20,8 +20,6 @@
       "CopyFromClip",
       "ExtendMerge",
       "StartListeningFromClip",
-      "NumFmtMergeHandler",
-      "getMarkedTableRange",
       "UndoToDocument",
       "SetClipArea",
       "EndListeningIntersectedGroups",
@@ -78,7 +76,9 @@
       "Preserves original leading overlap and trailing merge expansion across real sheet patterns, and resolves covered coordinates to the merge anchor.",
       "Updates the original operation addresses for sheet insertion and deletion.",
       "Disposes the removed sheet and its native resources as one owned table.",
-      "Retains the source facade binding for the scalar insert operation while delegating to its dedicated owner."
+      "Retains the source facade binding for the scalar insert operation while delegating to its dedicated owner.",
+      "Shares the native listener and broadcaster completion across ordinary and disjoint-source clipboard copies.",
+      "Uses native link construction in the admitted single-row content path."
     ],
     "omittedResponsibilities": [
       "PasteFromClip/EnterBlock and task74 UI acceptance remain pending. Public default-content CopyFromClip,document UndoToDocument and content-only paste history are implemented in the admitted slice;general sparse-sheet copy,foreign formatter merge,rich text,notes,sparklines,drawings,3D/matrix,nondefault paste,complete formatter/layout services remain unported."
@@ -184,6 +184,22 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
           "marker": "routes native typed names and insertion indices with count-based name generation"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document10.ts",
+          "marker": "CompleteClipboardCopy"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-disjoint-copy.test.tsx",
+          "marker": "packs row-wise source blocks"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document10.ts",
+          "marker": "context.isAsLink()"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-paste-link.test.tsx",
+          "marker": "ports tdf90101"
         }
       ],
       "upstream": [
@@ -206,14 +222,6 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
           "marker": "ScDocument::CopyFromClip("
-        },
-        {
-          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
-          "marker": "ScDocument::NumFmtMergeHandler::NumFmtMergeHandler"
-        },
-        {
-          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
-          "marker": "getMarkedTableRange"
         },
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
@@ -306,6 +314,14 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/documentimport.cxx",
           "marker": "ScDocumentImport::getSheetIndex"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::CopyFromClip"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document10.cxx",
+          "marker": "ScDocument::CopyOneCellFromClip"
         }
       ]
     }

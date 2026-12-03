@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "sheet-rename",
     "capabilityIds": [
-      "CAP-53f77d19-396d-46d7-95e7-2695088de024"
+      "CAP-53f77d19-396d-46d7-95e7-2695088de024",
+      "CAP-1c289a93-9679-4ef2-b8e7-bddd400b6fb8"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -17,9 +18,10 @@
       "divergenceClass": "B",
       "evidence": [
         "apps/office/src/sc/source/ui/navipi/content.ts",
-        "apps/office/src/sc/browser/presentation/calc-sheet-rename.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-sheet-rename.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-links.test.tsx"
       ],
-      "justification": "Collects original Navigator sheets, scoped range references and notes.",
+      "justification": "Collects original Navigator sheets, scoped range references and notes. Enumerates the same area clients that are visible in the native linked-areas category.",
       "knownViolations": [],
       "localSymbols": [
         "GetTableNames",

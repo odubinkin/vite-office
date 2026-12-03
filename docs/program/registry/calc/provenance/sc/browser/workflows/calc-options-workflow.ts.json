@@ -7,7 +7,9 @@
     "status": "local-only",
     "rationale": "Adapts the original asynchronous OptionsTreeDialog slot to the shared browser dialog service and calls ScModule for the current document.",
     "responsibilities": [
-      "Adapts the original asynchronous OptionsTreeDialog slot to the shared browser dialog service and calls ScModule for the current document."
+      "Adapts the original asynchronous OptionsTreeDialog slot to the shared browser dialog service and calls ScModule for the current document.",
+      "Stages the General option page in the source options invocation, applying its typed items on acceptance.",
+      "Persists the accepted display preference while preserving existing worksheet options ownership."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -22,6 +24,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-options.test.tsx",
           "marker": "validates Calculate before leaving the page"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-general-options.test.tsx",
+          "marker": "applies only accepted General changes and reloads the application profile in a fresh session"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-worksheet-aids.test.tsx",
+          "marker": "shares the Options draft with the command and keeps Reset and Cancel local"
         }
       ]
     }

@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "detective",
     "capabilityIds": [
-      "CAP-5a686352-28b1-44f8-8d32-23765199439b"
+      "CAP-5a686352-28b1-44f8-8d32-23765199439b",
+      "CAP-2f0fdf21-5247-4038-b7ba-f9f68193b117"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -17,9 +18,10 @@
       "divergenceClass": "B",
       "evidence": [
         "apps/office/src/sc/source/ui/undo/undobase.ts",
-        "apps/office/src/sc/browser/presentation/calc-detective-refresh.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-detective-refresh.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-cut.test.tsx"
       ],
-      "justification": "Attaches automatic drawing refresh to the original undoable edit.",
+      "justification": "Attaches automatic drawing refresh to the original undoable edit. Uses the source tab, first cursor cell and marked blocks after clipboard history.",
       "knownViolations": [],
       "localSymbols": [
         "ScSimpleUndo",

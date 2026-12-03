@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "task_id": "202612031018-GXF9J7",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-03T10:34:50.037Z",
+  "verdict": "pass",
+  "summary": "Original formula bar slot state, editor switching, height and paragraph input are connected to production Calc owners.",
+  "evaluated_sha": "17ac4cafde84314576bad1e2d5717962130c2814",
+  "blueprint_digest": "55932fd5f5869684cc788ac5190c9c14b3fc8f2496ee1a18343403cb83c63449",
+  "findings": [
+    "Scoped Calc tests passed and Chromium confirmed native interaction after the stale selection regression was corrected."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612031018-GXF9J7/README.md",
+    "output/calc-next/GXF9J7-final-targeted.log",
+    "output/calc-next/GXF9J7-final-chromium.log",
+    "output/calc-next/GXF9J7-provenance.log"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "The pinned tdf54197 case follows the Fill Down slot in its own command task."
+  ]
+}

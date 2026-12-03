@@ -16,7 +16,8 @@
       "ScColumnData::ApplyPatternArea"
     ],
     "preservedResponsibilities": [
-      "Keeps the original Calc column attribute owner and its default-column responsibilities together with its pattern-run queries and mutations."
+      "Keeps the original Calc column attribute owner and its default-column responsibilities together with its pattern-run queries and mutations.",
+      "Finds all used rows for the affected style and resets style assignments when the definition is deleted."
     ],
     "omittedResponsibilities": [
       "Cell value, formula and broadcaster storage continue to use the existing column implementation."
@@ -39,6 +40,14 @@
         {
           "path": "apps/office/src/sc/source/core/data/column.attributes.ts",
           "marker": "SetAttrEntries"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/column.attributes.ts",
+          "marker": "FindStyleSheet("
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-style-example.test.tsx",
+          "marker": "creates a cell style from cursor attributes"
         }
       ],
       "upstream": [
@@ -49,6 +58,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/column.cxx",
           "marker": "ScColumnData::ApplyPatternArea"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/attarray.cxx",
+          "marker": "ScAttrArray::FindStyleSheet"
         }
       ]
     }

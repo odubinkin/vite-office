@@ -1,0 +1,50 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/view/editsh.font.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/view/editsh.font.ts",
+          "marker": "SetEditFont"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-edit-font.test.tsx",
+          "marker": "applies font controls to a selected script"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/editsh.cxx",
+          "marker": "ScEditShell::ExecuteAttr"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/editsh.cxx",
+          "marker": "ScEditShell::GetAttrState"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sc/source/ui/view/editsh.cxx",
+    "upstreamSymbols": [
+      "ScEditShell::ExecuteAttr",
+      "ScEditShell::GetAttrState"
+    ],
+    "localSymbols": [
+      "SetEditFont"
+    ],
+    "preservedResponsibilities": [
+      "Dispatches native script selected family, all-script height, edit size step and foreground commands over active pooled EditEngine state."
+    ],
+    "omittedResponsibilities": [
+      "Native device-specific layout and full EditView integration outside the represented Calc selection."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/ui/view/editsh.font.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Separates the consumed font command responsibilities from the original large edit view translation unit."
+    }
+  }
+}

@@ -7,7 +7,8 @@
     "localPath": "apps/office/src/editeng/source/editeng/editeng.lifecycle.ts",
     "upstreamPath": "editeng/source/editeng/editeng.cxx",
     "localSymbols": [
-      "EditEngine"
+      "EditEngine",
+      "RemoveAttribs"
     ],
     "upstreamSymbols": [
       "EditEngine::ParagraphInserted",
@@ -29,7 +30,8 @@
       "EditEngine::CalcFieldValue",
       "EditEngine::QuickSetAttribs",
       "EditEngine::GetEmptyItemSet",
-      "EditEngine::QuickInsertField"
+      "EditEngine::QuickInsertField",
+      "EditEngine::RemoveAttribs"
     ],
     "preservedResponsibilities": [
       "Original outer notification bodies allocate real EENotify values and delegate actual implementation callbacks; original empty ParaAttribsChanged virtual body is retained, not used to disguise an unported provider. Static CreatePool shares the existing actual factory with ESM namespace callers. Concrete constructor/full engine APIs remain unported and abstract getImpl is mandatory.",
@@ -39,7 +41,8 @@
       "Source SetText restores the original conditional layout call. Source SetUpdateLayout and paragraph-attribute wrappers delegate to the actual internal engine.",
       "Original whole-text and paragraph getters expand actual document features and the base field virtual returns a single space.",
       "QuickSetAttribs normalizes actual public selection endpoints and delegates to ImpEditEngine.",
-      "Normalizes the public selection and delegates field insertion to the represented no-view feature path."
+      "Normalizes the public selection and delegates field insertion to the represented no-view feature path.",
+      "The original public selection removal normalizes the selection, delegates to ImpEditEngine and updates enabled layout."
     ],
     "omittedResponsibilities": [
       "Interactive layout and application-specific field presentation remain outside the shared document text slice."
@@ -77,6 +80,14 @@
         {
           "path": "apps/office/src/sc/source/filter/xml/ods-rich-text-fields.test.ts",
           "marker": "testHyperlinkTargetFrameODS"
+        },
+        {
+          "path": "apps/office/src/editeng/source/editeng/editeng.lifecycle.ts",
+          "marker": "RemoveAttribs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-edit-effects.test.tsx",
+          "marker": "resets pending caret attributes"
         }
       ],
       "upstream": [
@@ -115,6 +126,10 @@
         {
           "path": "vendor/libreoffice-reference/editeng/source/editeng/editeng.cxx",
           "marker": "EditEngine::QuickInsertField"
+        },
+        {
+          "path": "editeng/source/editeng/editeng.cxx",
+          "marker": "EditEngine::RemoveAttribs"
         }
       ]
     },

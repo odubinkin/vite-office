@@ -3778,7 +3778,7 @@ to the readers. Decision: retain the original insertion and lookup behavior.
 
 ## CALC-261: filtered block copying adds the no-row sentinel to its count
 
-Status: surprising helper contract; not a confirmed defect in a defined UI call.
+Status: reachable in the native row-oriented multi-source paste path.
 
 Pinned `sc/source/core/data/FilterData.cxx`, `firstNonFilteredRow`, returns
 `std::numeric_limits<SCROW>::max()` when no eligible row is found. Pinned
@@ -3789,10 +3789,13 @@ It also publishes that sentinel through the source-row output.
 
 For a source cursor of 1 and an entirely filtered range ending at row 5,
 the helper returns 2147483646 and advances the cursor to 2147483647. It does
-not return the five filtered rows in the requested interval. The enclosing
-paste orchestration may prevent such calls; that reachability is not certified.
+not return the five filtered rows in the requested interval. The row-oriented multi-source paste subtracts this count from the
+source block height. A filtered last row can therefore displace later
+selected blocks outside the worksheet. The filtered transpose route
+counts the visible rows separately.
 
-Evidence: the pinned methods and
+Evidence: [packed paste applies the filtered count](../../vendor/libreoffice-reference/sc/source/core/data/document.cxx#L3229), the pinned helpers,
+[disjoint source paste regression](../../apps/office/src/sc/browser/presentation/calc-disjoint-copy.test.tsx) and
 [clipboard-block.test.ts](../../apps/office/src/sc/source/core/data/clipboard-block.test.ts)
 (`retains signed SCROW-max sentinel and its original filtered-row count accumulation`).
 Decision: preserve the original accumulator and output instead of clamping them.
@@ -7044,17 +7047,17 @@ code. Calc preserves this ODF behavior.
 - [Native cache float import](https://github.com/LibreOffice/core/blob/9bc445578031fecf56086729d8e4940c77e14d65/sc/source/filter/xml/xmlexternaltabi.cxx#L253-L261)
 - [Calc regression](../../apps/office/src/sc/source/filter/xml/xmlexternaltabi.test.ts)
 
-### CALC-748 — A numeric external matrix operand supplies empty text to concatenation
+### CALC-748 — Numeric matrix text depends on the GetString overload
 
-`ScInterpreter::GetString` formats an external scalar number through
-`GetStringFromDouble`. For an external range it calls `GetStringFromMatrix`,
-which reads the top-left matrix element as a string. `ScMatrixImpl::GetString`
-diagnoses numeric access and returns an empty string when the number carries
-no error. Concatenating a numeric external range therefore contributes no
-text. Calc retains this distinction.
+The context-free `ScMatrixImpl::GetString` diagnoses numeric access and
+returns an empty string when the number carries no error. The overload
+receiving `ScInterpreterContext` formats the number with the native input-line
+formatter. `ScInterpreter::GetStringFromMatrix` uses the contextual overload,
+so concatenating an external range starting with the number 5 and the literal
+`!` yields `5!`. Calc retains this overload selection.
 
-- [Native external string operands](https://github.com/LibreOffice/core/blob/9bc445578031fecf56086729d8e4940c77e14d65/sc/source/core/tool/interpr4.cxx#L2436-L2483)
-- [Native matrix string access](https://github.com/LibreOffice/core/blob/9bc445578031fecf56086729d8e4940c77e14d65/sc/source/core/tool/scmatrix.cxx#L694-L724)
+- [Native external string operands](../../vendor/libreoffice-reference/sc/source/core/tool/interpr4.cxx#L2436)
+- [Native matrix string overloads](../../vendor/libreoffice-reference/sc/source/core/tool/scmatrix.cxx#L694)
 - [Calc regression](../../apps/office/src/sc/source/core/tool/external-reference-formula.test.ts)
 
 ### CALC-749 — Exact horizontal and vertical matrix lookups treat blank keys differently
@@ -7507,6 +7510,12 @@ the dynamic field and the original attribute behavior.
 
 - [Original date field import](../../vendor/libreoffice-reference/sc/source/filter/xml/celltextparacontext.cxx)
 - [Original edit-field export](../../vendor/libreoffice-reference/sc/source/filter/xml/xmlexprt.cxx)
+
+The [Calc field API](../../vendor/libreoffice-reference/sc/source/ui/unoobj/fielduno.cxx#L819)
+also stores a fixed-date flag and a date value. The
+[cell field evaluator](../../vendor/libreoffice-reference/sc/source/core/tool/editutil.cxx#L260)
+uses the system date for every date field, including fields whose API
+reports that they are fixed. Calc preserves this evaluation.
 
 ### CALC-788 — Signed ODS first page numbers narrow into an unsigned Calc item
 
@@ -8989,3 +8998,687 @@ therefore closes the dialog and reports a document error after completing
 the request. Calc preserves this order.
 [Native dialog and tab-view insertion](../../vendor/libreoffice-reference/sc/source/ui/view/tabvwshf.cxx)
 [Native document insertion error](../../vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx)
+
+## CALC-937: The sheet direction setter toggles and does not check sheet protection
+
+The SheetRightToLeft slot declares a RightToLeft boolean argument. The
+handler sets the selected tabs to the opposite of the active sheet's current
+direction without reading this argument. The document function also contains
+an unresolved protection comment and applies the direction to protected
+sheets. Calc preserves both paths.
+[Native direction slot](../../vendor/libreoffice-reference/sc/sdi/scalc.sdi)
+[Native toggle execution](../../vendor/libreoffice-reference/sc/source/ui/view/tabvwshf.cxx)
+[Native sheet layout operation](../../vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx)
+
+## CALC-938: The equal-day change filter ends just after midnight
+
+The Equal and Not Equal date modes set the end time with the encoded value
+23595999. The current native time format reads that value as 23,595,999
+nanoseconds rather than the end of the day. The Equal mode therefore accepts
+only the first 23.595999 milliseconds of the selected day. Calc preserves
+that boundary.
+[Native date filter normalization](../../vendor/libreoffice-reference/sc/source/core/tool/chgviset.cxx)
+[Native encoded time accessors](../../vendor/libreoffice-reference/include/tools/time.hxx)
+
+## CALC-939: The Show Changes dialog displays only the first saved range
+
+The format persists a range list and filtering tests each stored range.
+The modeless dialog initializes its range edit from the list's first entry.
+Accepting the untouched dialog therefore replaces a multi-range filter with
+the first range. Calc preserves this round trip.
+[Native Show Changes dialog initialization and acceptance](../../vendor/libreoffice-reference/sc/source/ui/miscdlgs/highred.cxx)
+
+## CALC-940: Highlighting toggles can alter the staged formula display flag
+
+[ScTpContentOptions::CBHdl](../../vendor/libreoffice-reference/sc/source/ui/optdlg/tpview.cxx#L406)
+initializes its destination to `ViewOption::FORMULAS`. Both the Column/Row
+highlighting and Highlight cell in edit mode controls connect to the handler,
+while the flag dispatch has no case for either control. Their values are also
+stored separately as application preferences by
+[`FillItemSet`](../../vendor/libreoffice-reference/sc/source/ui/optdlg/tpview.cxx#L157).
+
+For example, enable Column/Row highlighting while Formulas is off, then change
+Page breaks. The first toggle stages `FORMULAS=true` in the local options and
+the second makes `FillItemSet` emit those options. The Formulas checkbox still
+shows its old value until reset or reopening. This follows the pinned source
+handlers. The represented View page keeps its native item mapping. The
+highlighting controls are outside this slice, so there is no local replacement
+for their upstream dispatch.
+
+## CALC-941: The argument-free status bar action reapplies the current visibility
+
+[`SfxViewFrame::MiscExec_Impl`](../../vendor/libreoffice-reference/sfx2/source/view/viewfrm.cxx#L3408)
+sets its argument-free `SID_TOGGLESTATUSBAR` value to the layout manager's
+current visibility, then shows or hides the bar according to that same value.
+An argument-free request leaves both visible and hidden bars in their original
+state. This implementation preserves that request behavior. The Calc View menu
+supplies an explicit boolean for the user's intended checked state.
+
+## CALC-942: Selection count is clamped to allocated columns
+
+[`ScTable::UpdateSelectionFunction`](../../vendor/libreoffice-reference/sc/source/core/data/table3.cxx#L3226)
+clamps the selected end column to allocated column storage before dispatching
+`SUBTOTAL_FUNC_SELECTION_COUNT`. The column implementation counts selected
+visible rows even when some cells in the visited column are empty. Selecting
+only unallocated columns contributes zero to the metric. This implementation
+keeps the original storage boundary and distinguishes that metric from the
+geometric row/column count shown in the neighboring status field.
+
+## CALC-943: Changing sheets resets the cell selection lock but keeps the header lock
+
+[`ScTabView::LockModifiers`](../../vendor/libreoffice-reference/sc/source/ui/view/tabview.cxx#L2103)
+sets both the cell and header selection engine masks. The ordinary sheet
+switch in
+[`ScTabView::SetTabNo`](../../vendor/libreoffice-reference/sc/source/ui/view/tabview3.cxx#L1975)
+resets the cell engine. The status mode reads the cell engine while header
+gestures use the independent header engine. A switch can therefore show
+Standard selection while an unchanged header lock still permits adding or
+extending header selections. The implementation retains the two masks and
+the original reset boundary.
+
+## CALC-944: Selected horizontal page moves mirror RTL while ordinary page moves use sheet order
+
+In [the ordinary horizontal page slots](../../vendor/libreoffice-reference/sc/source/ui/view/cellsh4.cxx#L204),
+Page Right passes the positive repeat and Page Left passes the negative repeat.
+[The selected slots](../../vendor/libreoffice-reference/sc/source/ui/view/cellsh4.cxx#L262)
+first reverse the horizontal repeat for an RTL sheet and then use it to extend
+the block. On an RTL sheet with three complete columns per page, an ordinary
+Page Right from column G moves to J, while Select Page Right extends the
+range from G to D. A selection lock that routes to the selected slot has the
+same effect. This may follow an intended distinction between sheet order and
+visual selection. The implementation retains both source directions.
+
+## CALC-945: Marked traversal treats protected cells differently by axis
+
+[The vertical traversal](../../vendor/libreoffice-reference/sc/source/core/data/table1.cxx#L1667)
+calls `SkipRow` with the sheet protection flag, even when the caller passed
+`bUnprotected = false`. [The horizontal traversal](../../vendor/libreoffice-reference/sc/source/core/data/table1.cxx#L1706)
+tests cell protection only when the caller requested an unlocked destination.
+A marked walk can therefore skip a locked cell in the vertical direction even
+when the same source contract would admit it in the horizontal direction.
+This may reflect a distinction between input and cursor selection. The Calc
+port retains both rules.
+
+## CALC-946: Move direction policy can override the Move Selection checkbox sensitivity
+
+[ScTpLayoutOptions::Reset](../../vendor/libreoffice-reference/sc/source/ui/optdlg/tpview.cxx#L774)
+sets the Enter movement checkbox sensitivity from the read-only state of
+MoveSelection. After loading the direction, it sets the sensitivity of
+that same checkbox again using the read-only state of
+MoveSelectionDirection. Consequently, different policy states can leave the
+checkbox enabled when its own setting is read-only, or disabled when only the
+direction is read-only. The source direction control also has a separate
+sensitivity rule in AlignHdl. The represented browser profile has no
+administrative read-only settings, so this condition is dormant in its
+General page.
+
+## CALC-947: Enter clears the clipboard even when paste does not change the sheet
+
+[ScGridWindow::KeyInput](../../vendor/libreoffice-reference/sc/source/ui/view/gridwin.cxx#L3852)
+calls the clipboard paste operation and then clears the clipboard and the copy
+border unconditionally. The paste operation can return without changing the
+sheet after the user declines the overwrite warning. With Enter Paste Mode
+active, refusing that warning can therefore consume the copied cells. Calc
+preserves the terminal paste-mode behavior. Its asynchronous browser clipboard
+adapter checks that the payload has not been replaced before attempting to
+clear it.
+## CALC-948: Two-digit AutoSum subtotal selectors enter the range selection
+
+[ScInputWindow::AutoSum](../../vendor/libreoffice-reference/sc/source/ui/app/inputwin.cxx#L814)
+sets the range selection start to the opening parenthesis plus three for every
+subtotal. This selects the separator as well as the range with the two-digit
+VAR and VARP selectors `10` and `11`. For example, the selection in
+`=SUBTOTAL(10;A1:A3)` starts at `;A1:A3`. Replacing it can consume the separator.
+The formula bar retains the original selection endpoints.
+
+## CALC-949: Subtotal extrema and variance handle single references differently from ranges
+
+[ScInterpreter::ScMin](../../vendor/libreoffice-reference/sc/source/core/tool/interpr1.cxx#L3740),
+[ScMax](../../vendor/libreoffice-reference/sc/source/core/tool/interpr1.cxx#L3897),
+and [GetStVarParams](../../vendor/libreoffice-reference/sc/source/core/tool/interpr1.cxx#L4055)
+read a single referenced cell directly. Their double-reference branches instead
+construct ScValueIterator with the subtotal flags. A hidden cell can contribute
+through a single reference even when selector `101` through `111` excludes it
+from a range. The interpreter retains the source distinction in these
+statistical operations.
+
+## CALC-950: The position of a matrix argument can change an extrema error
+
+[ScInterpreter::ScMin](../../vendor/libreoffice-reference/sc/source/core/tool/interpr1.cxx#L3740)
+and [ScMax](../../vendor/libreoffice-reference/sc/source/core/tool/interpr1.cxx#L3897)
+store a matrix's encoded error in the last-read value. An ordinary scalar
+argument popped next can overwrite that value before the final error check.
+For the matrix `[1, #VALUE!, 1]` and the scalar `2`, MIN reports the error
+when the matrix is the first argument, and returns 2 when the matrix is last.
+The statistical interpreter retains this reverse-stack behavior.
+
+
+## CALC-951: The Name Box can suggest defining an existing named formula
+
+[ScPosWnd input classification](../../vendor/libreoffice-reference/sc/source/ui/app/inputwin.cxx#L2454)
+looks for names that resolve to a range. A document-scoped named formula that
+returns a scalar fails this lookup. If its name has valid syntax and the current
+selection is rectangular, the Name Box suggests defining a new range for the
+same name. The [Enter handler](../../vendor/libreoffice-reference/sc/source/ui/app/inputwin.cxx#L2573)
+then sees the existing definition and leaves the workbook unchanged. Calc retains
+that classification and the duplicate-name guard.
+
+## CALC-952: A multi-sheet named area selects only its first sheet
+
+[ScRangeUtil::MakeRangeFromName](../../vendor/libreoffice-reference/sc/source/core/tool/rangeutl.cxx#L346)
+uses the start sheet for both endpoints of the returned range. A named reference
+from `First.C4` to `Second.E6` therefore resolves to `First.C4:E6` in the Name Box.
+Calc keeps the original column and row endpoints and uses the first sheet for
+the selection. The named expression itself still refers to both sheets.
+
+## CALC-953: A leading sign changes whether cell input keeps rich formatting
+
+[Cell-shell input dispatch](https://github.com/LibreOffice/core/blob/9bc445578031fecf56086729d8e4940c77e14d65/sc/source/ui/view/cellsh3.cxx#L240)
+routes an input status with an EditTextObject into the string overload of
+EnterData when the visible input starts with equals, plus or minus. When
+[checkFormula rejects a signed number](https://github.com/LibreOffice/core/blob/9bc445578031fecf56086729d8e4940c77e14d65/sc/source/ui/view/viewfunc.cxx#L685),
+that overload calls applyText without the EditTextObject. An otherwise
+identical unsigned edit goes through the EditTextObject overload.
+
+With General number formatting, superscripting part of `+123` and committing
+can therefore store an ordinary numeric cell while the same operation on
+`123` keeps the rich cell. This follows the pinned dispatch and admission
+order. The source does not establish whether the difference is intentional.
+The Calc cell input retains that distinction.
+
+## CALC-954: One cell edit can add separate input and formatting Undo steps
+
+[ScInputHandler::EnterHandler2](../../vendor/libreoffice-reference/sc/source/ui/app/inputhdl.cxx#L3628)
+dispatches the input status before applying a cursor-only pattern for
+uniform character attributes. The comment at that call asks whether the
+format action should be combined with input. The input action has already
+finished by then, so one Undo can restore the cell format while leaving
+the newly entered value in place. The next Undo restores the prior value.
+Calc keeps that ordering. Mixed character formatting remains part of the
+input object.
+
+## CALC-955: Shrink can produce a smaller font from a larger starting height
+
+[EditView::ChangeFontSize](../../vendor/libreoffice-reference/editeng/source/editeng/editview.cxx#L1632)
+uses the previous standard size at or below the maximum entry in the
+font size table. Above the last entry, the scan reaches the terminator
+and falls back to a ten-percent reduction. At the upper end, 96 pt
+therefore becomes 88 pt while 97 pt becomes 87.3 pt. Calc preserves the
+native choice of branch when the worksheet cell edit view owns the
+command.
+
+## CALC-956: Reset Attributes at the caret can leave the next character formatted
+
+[ScEditShell](../../vendor/libreoffice-reference/sc/source/ui/view/editsh.cxx#L135)
+passes the collapsed edit selection through to
+[EditDoc::RemoveAttribs](../../vendor/libreoffice-reference/editeng/source/editeng/editdoc.cxx#L3800).
+An existing hard attribute that ends at the caret keeps its endpoint.
+[ContentNode::ExpandAttribs](../../vendor/libreoffice-reference/editeng/source/editeng/ContentNode.cxx#L87)
+can then expand that attribute across characters inserted at the caret.
+For example, if only `ab` in `abcd` has text shadow, placing the caret
+after `b`, invoking Reset Attributes and typing `!` leaves shadow on
+`ab!`. Calc preserves the distinction between clearing a pending caret
+attribute and continuing the preceding hard attribute.
+
+## CALC-957: Maximum positive character spacing can wrap to a negative value
+
+The [Position page](../../vendor/libreoffice-reference/cui/uiconfig/ui/positionpage.ui#L20)
+accepts spacing from −1000 pt to 1000 pt.
+[SvxCharPositionPage::FillItemSet](../../vendor/libreoffice-reference/cui/source/tabpages/chardlg.cxx#L3015)
+converts that input to the edit pool metric and narrows it to a signed
+16-bit value. Calc's [edit pool](../../vendor/libreoffice-reference/sc/source/core/data/poolhelp.cxx#L45)
+uses hundredths of a millimeter. In that pool, entering 1000 pt produces
+35278 before narrowing and −30258 in the stored item. Calc preserves
+this narrowing in the browser Position page.
+
+## CALC-958: Optical sizing in a cell edit is omitted from its ODS text run
+
+The [EditEngine pool](../../vendor/libreoffice-reference/editeng/source/editeng/eerdll.cxx#L165)
+registers optical sizing, and the [Position page](../../vendor/libreoffice-reference/cui/source/tabpages/chardlg.cxx#L3063)
+can put it into the selection. The Calc-specific
+[ODS edit attribute table](../../vendor/libreoffice-reference/sc/source/filter/xml/editattributemap.cxx#L16)
+has no entry for that item. Calc retains it in the active document and
+uses it for browser glyph paint. ODS serialization follows the pinned
+attribute table, so reopening an ODS file loses that setting.
+
+
+## CALC-959: Insert Current Time treats an actual null-date value as blank
+
+[ScViewFunc::InsertCurrentTime](../../vendor/libreoffice-reference/sc/source/ui/view/viewfun6.cxx#L404)
+uses the cell's numeric value to decide whether a date-formatted cell
+has a date to combine with the current time. A stored date equal to the
+workbook's null date has the same numeric value, zero, as a blank cell.
+Both take the time-only branch and receive the standard time format.
+Calc preserves the zero-value test.
+
+## CALC-960: Unicode notation uses whole draft text at a later paragraph's caret
+
+[ScEditShell::Execute](../../vendor/libreoffice-reference/sc/source/ui/view/editsh.cxx#L345)
+reads the entire EditEngine text when the edit caret has no selected
+range, then scans from the caret's paragraph-relative index in that
+text. The replacement range stays in the caret's paragraph. For
+example, with `U+0041` in the first paragraph and `second` in the
+second, toggling at the end of `second` replaces it with `A`. With
+an explicit selection of `second`, the command reads the selected text
+instead. Calc preserves the original text source and position rule.
+
+## CALC-961: Unicode notation accepts isolated surrogate code units
+
+[ToggleUnicodeCodepoint::StringToReplace](../../vendor/libreoffice-reference/i18nutil/source/utility/unicode.cxx#L1235)
+uses the Unicode code-point range predicate, which includes surrogate
+values. [The RTL insertion helper](../../vendor/libreoffice-reference/include/rtl/character.hxx#L493)
+writes those values as single UTF-16 units even though the string-buffer
+API documents scalar values. The input `U+d800` can therefore produce a
+lone high surrogate in the edit draft. The browser port preserves this
+round trip in the shared converter.
+
+## CALC-962: Title case clips the first word using the final paragraph's offset
+
+[ImpEditEngine::TransliterateText](../../vendor/libreoffice-reference/editeng/source/editeng/impedit4.cxx#L2977)
+clamps the first paragraph's first selected word to the end index of
+the complete selection. When that endpoint is in another paragraph,
+its offset belongs to the other paragraph. Selecting all of
+`aBC def\nz` and applying title case produces `ABC Def\nZ` instead
+of lowering the rest of the first word. Calc retains the original
+paragraph-relative comparisons.
+
+## CALC-963: Title case appends the low surrogate of a supplementary initial character twice
+
+[transliterate_titlecase_Impl](../../vendor/libreoffice-reference/i18npool/source/transliteration/transliteration_body.cxx#L250)
+extracts the first code point but starts the lowercase tail at UTF-16
+index one. If the first character occupies two units, that index is
+inside the same character. The title-case path and its source offsets
+retain the extra low surrogate.
+
+## CALC-964: Cycle Case targets the worksheet beneath a changed edit draft
+
+[The worksheet shell stays active below the edit shell](../../vendor/libreoffice-reference/sc/source/ui/view/tabvwsh4.cxx#L882).
+[Cycle Case belongs to the worksheet shell](../../vendor/libreoffice-reference/sc/sdi/cellsh.sdi#L275),
+while the [edit shell only binds the direct modes](../../vendor/libreoffice-reference/sc/sdi/editsh.sdi#L82).
+The command can change the stored cell while a modified draft at the
+same address remains visible. [The input handler ignores that refresh](../../vendor/libreoffice-reference/sc/source/ui/app/inputhdl.cxx#L4435),
+so subsequently accepting the draft can replace the converted value.
+
+## CALC-965: The typed Optimal Row Height slot keeps remembered padding in different units
+
+The typed row-height command converts its hundredths-of-a-millimeter
+argument to twips for sizing but writes the original argument to
+`ScGlobal::nLastRowHeightExtra`. The metric dialog reads that field as
+twips and stores live dialog results in twips. The corresponding column
+slot stores the converted twips. Calc preserves the mismatch.
+
+- [Original typed row-height and dialog paths](../../vendor/libreoffice-reference/sc/source/ui/view/cellsh3.cxx#L645)
+- [Original typed column-width path](../../vendor/libreoffice-reference/sc/source/ui/view/cellsh3.cxx#L750)
+
+## CALC-966: AutoOutline uses the first accepted formula on each summary row or column
+
+The formula scan stops after the first successful group insertion for
+each row when deriving row groups, and for each column when deriving
+column groups. Two formulas on the same summary column can refer to
+different disjoint spans and only the earlier formula supplies a group.
+The same rule applies across a summary row. Calc preserves this order
+and stopping condition.
+
+- [Row and column outline scans](../../vendor/libreoffice-reference/sc/source/core/data/table2.cxx#L4116)
+- [Formula scan stops at the first matching element](../../vendor/libreoffice-reference/sc/inc/mtvfunctions.hxx#L400)
+
+## CALC-967: Matrix fragment checks advance differently in marked selections
+
+When a marked row interval starts partway through a formula storage
+block, the marked-selection scan advances its logical row by the block
+end index, including the initial offset. The rectangular block scan
+advances by the number of rows it visited and subtracts that offset.
+The marked-selection path can therefore skip a later matrix and admit
+a selection that the corresponding rectangle rejects. Calc retains
+both source paths and their distinct outcomes.
+
+- [Rectangular matrix edge scan](../../vendor/libreoffice-reference/sc/source/core/data/column.cxx#L114)
+- [Marked selection matrix fragment scan](../../vendor/libreoffice-reference/sc/source/core/data/column.cxx#L195)
+
+## CALC-968: Grouped matrix entry records history for the active block only
+
+The live matrix operation installs a master and members on each marked
+sheet. It builds the undo document from the view's original range,
+which can name just the active sheet even when other sheets are
+grouped. Redo explicitly marks only that range's first sheet. Calc
+retains the source distinction between live group insertion and the
+recorded range.
+
+- [Matrix entry snapshot and insertion](../../vendor/libreoffice-reference/sc/source/ui/operation/EnterMatrixOperation.cxx#L74)
+- [Matrix redo marks one sheet](../../vendor/libreoffice-reference/sc/source/ui/undo/undoblk.cxx#L2072)
+
+## CALC-969: Matrix redo omits the automatic spill check
+
+An inferred input area checks for occupied cells before filling matrix
+members. Undo records the area and source formula, while redo invokes
+matrix insertion with the default spill check disabled. Redo can
+therefore overwrite a cell that blocked the initial spill. Calc
+retains these source entry and redo arguments.
+
+- [Matrix insertion checks blockers only when requested](../../vendor/libreoffice-reference/sc/source/core/data/documen4.cxx#L381)
+- [Matrix redo insertion](../../vendor/libreoffice-reference/sc/source/ui/undo/undoblk.cxx#L2082)
+
+## CALC-970: Collapsing a blocked matrix removes foreign matrix references
+
+The blocker scan compares the origin of each matrix reference with the
+declared master. A reference from another matrix therefore counts as a
+blocker. The collapse loop then deletes every reference cell inside the
+declared range, including the foreign reference that triggered the
+collapse, despite the comment describing only the master's own members.
+Calc retains both source predicates.
+
+- [Blocker ownership test](../../vendor/libreoffice-reference/sc/source/core/data/documen4.cxx#L317)
+- [Collapse reference deletion](../../vendor/libreoffice-reference/sc/source/ui/docshell/docsh5.cxx#L558)
+
+## CALC-971: Repeating a pasted matrix origin uses the empty formula string
+
+Pasting an array origin passes compiled tokens and an empty formula
+string to matrix entry. History keeps both and uses the tokens on redo.
+Repeat instead calls the view with only the recorded empty string.
+Calc retains the source dispatch for both operations.
+
+- [Clipboard origin entry](../../vendor/libreoffice-reference/sc/source/ui/view/cliputil.cxx#L319)
+- [Matrix redo and repeat](../../vendor/libreoffice-reference/sc/source/ui/undo/undoblk.cxx#L2072)
+
+## CALC-972: Cut history skips spill reconciliation done by the live Cut command
+
+Cut reconciles expanded and blocked matrices after deleting the source
+cells. Undo of Cut restores the source and broadcasts its cells, but
+does not run the same shell reconciliation. This can restore a blocker
+inside the expanded range if the live Cut had released the spill and the
+formula does not depend on the blocker cell. Calc preserves the original
+history and the live Cut boundaries.
+
+- [Live Cut reconciliation](../../vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx#L259)
+- [Cut undo and redo body](../../vendor/libreoffice-reference/sc/source/ui/undo/undoblk.cxx#L885)
+
+## CALC-973: Single-range paste skips the multi-range spill reconciliation
+
+The normal single-range paste returns after updating the document and
+its view. The separate paste-to-multiple-ranges path explicitly checks
+spilled arrays. If a normal paste empties a blocker that is outside the
+formula's input dependencies, no corresponding shell reconciliation
+runs. Calc retains this distinction for the single-range path.
+
+- [Single-range paste returns](../../vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx#L1667)
+- [Paste-to-multiple-ranges reconciliation](../../vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx#L2032)
+
+## CALC-974: Successful disjoint-destination paste returns false
+
+The single-source paste-to-multiple-ranges branch updates the workbook,
+records its history action and runs the post-paste hook, then returns
+false. Calc preserves that return value. The browser uses the existing
+shell change generation to publish an applied clipboard action.
+
+- [Multi-range paste return](../../vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx#L2005)
+- [Clipboard caller](../../vendor/libreoffice-reference/sc/source/ui/view/cliputil.cxx#L391)
+
+## CALC-975: Disjoint paste Undo snapshots only the marked range's sheet
+
+The native destination loop applies the paste to every selected sheet.
+Its undo document has slots for all selected sheets, but each snapshot
+uses the original block's sheet endpoints, and the document copy loop
+only visits those endpoints. Undo clears the pasted destinations on all
+selected sheets, so a pre-existing value on an uncaptured sheet can be
+lost. Calc follows the native snapshot and restore ranges.
+
+- [Disjoint paste snapshots](../../vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx#L1911)
+- [Document snapshot sheet loop](../../vendor/libreoffice-reference/sc/source/core/data/document.cxx#L2232)
+- [Paste Undo iterates selected sheets](../../vendor/libreoffice-reference/sc/source/ui/undo/undoblk.cxx#L1117)
+
+## CALC-976: Multi-range copy checks array fragments starting at the second block
+
+The source initializes its geometry from the first selected block and
+starts the loop at the following block. Matrix-fragment admission is
+inside that loop. The first block can therefore split an array while the
+same fragment in a later block is rejected. Calc retains the source
+loop's admission order.
+
+- [Initial geometry and fragment check](../../vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx#L476)
+
+## CALC-977: Formats-only multi-source paste can clear destination values
+
+The native multi-source copy deletes the destination's contents before
+inserting copied cells whenever Skip Empty Cells is off. It does so
+even if the insertion flags request only attributes. The corresponding
+Undo snapshot then contains only attributes. Calc retains the original
+deletion and snapshot masks for this route.
+
+- [Multi-source pre-delete](../../vendor/libreoffice-reference/sc/source/core/data/document.cxx#L3200)
+- [Multi-source undo snapshot](../../vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx#L1751)
+
+## CALC-978: Rectangular paste can warn about occupied filtered destination cells
+
+The original rectangular paste checks the complete worksheet rectangle for
+replacement. The later native document copy visits only the working list
+of visible destination ranges. Cells populated exclusively in filtered
+rows therefore trigger the overwrite warning even though those cells
+retain their contents. Calc preserves the warning geometry and copy geometry.
+
+- [Overwrite uses the complete display rectangle](../../vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx#L1344)
+- [Document copy receives the visible destination ranges](../../vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx#L1498)
+
+## CALC-979: A larger-source confirmation can leave the filtered destination too short
+
+Native rectangular paste asks for confirmation when the visible destination
+has fewer rows than the clipboard. After acceptance it adjusts the filtered
+selection only when its physical height is at most the clipboard height.
+If the physical range is taller, only the visible rows in the existing
+range receive data, even when fewer than the clipboard contains. Calc
+preserves the separate visible-row and physical-height tests.
+
+- [Larger-source confirmation and physical height guard](../../vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx#L1250)
+
+## CALC-980: Skip Empty can clear a destination opposite a packed empty cell
+
+During rectangular paste with Skip Empty, the column pre-delete step reads
+the occupied spans in the original clipboard coordinates, including
+filtered rows. The subsequent copy compacts visible rows. A filtered
+populated cell can therefore clear a destination that eventually
+corresponds to an empty visible source cell. Calc preserves the order and
+coordinate contracts of the native deletion and copy.
+
+- [Column pre-delete reads original source spans](../../vendor/libreoffice-reference/sc/source/core/data/column4.cxx#L152)
+- [Document copy filters source row runs](../../vendor/libreoffice-reference/sc/source/core/data/document.cxx#L2874)
+
+## CALC-981: Pasting only numbers from a merged range can split the destination merge
+
+The rectangular paste checks the source merge and destination overlap
+before the insertion mask is applied. It can unmerge the destination
+even when the clipboard command requests numbers only. The subsequent
+paste does not reinstall the source merge because attributes are excluded.
+The native list action still groups the unmerge with the paste.
+
+- [Destination unmerge precedes mask-based copying](../../vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx#L1400)
+- [The actual insertion uses the requested mask](../../vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx#L1498)
+
+## CALC-982: Clipboard overlap checks all selected sheets but unmerges only the start sheet
+
+The rectangular paste preflight tests for overlap across selected sheets.
+When it finds any, it opens the attribute iterator on the start sheet
+only. A merge on another selected sheet can therefore trigger unmerge
+processing on the start sheet but is not scanned by that processing.
+Calc retains the scope of both source operations.
+
+- [Overlap query over selected tabs](../../vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx#L1007)
+- [The unmerge iterator is bound to the start sheet](../../vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx#L1401)
+
+## CALC-983: Arithmetic paste can change filtered destination rows
+
+Rectangular paste sends only visible target runs to the native clipboard
+copy. Its later arithmetic phase still mixes the entire display range
+with the original destination snapshot. A number in a filtered row
+therefore mixes with its unchanged value. Add doubles that number.
+Calc retains these separate copy and arithmetic ranges.
+
+- [Clipboard copy uses the filtered destination list](../../vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx#L1498)
+- [Arithmetic uses the complete display range](../../vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx#L1530)
+
+## CALC-984: Empty destination operands use different ordering for formulas and numbers
+
+With a blank original destination in an allocated snapshot column, numeric subtraction computes zero
+minus the pasted number. The formula case builds the pasted formula
+as its left operand and zero as its right operand. Calc preserves that
+ordering for the other noncommutative operation as well.
+
+- [Empty source branch in the native mix handler](../../vendor/libreoffice-reference/sc/source/core/data/column3.cxx#L1872)
+
+## CALC-985: Transposed All links can omit cells in a consecutive empty source run
+
+The transpose handler visits each row of an empty block. With All and
+As Link enabled, it calls the link helper with the first source row of
+the block on every iteration. An unfiltered empty run of multiple rows
+therefore creates only the reference to its first row. Calc keeps the
+source run address and iteration order.
+
+- [Empty block link writes the run start](../../vendor/libreoffice-reference/sc/source/core/data/table2.cxx#L991)
+
+## CALC-986: Paste as Link into disjoint targets uses ordinary cell copies
+
+The disjoint destination handler receives the link request and stores it
+in the Undo options, then passes false for the actual clipboard copy.
+The resulting cells do not reference the original source addresses.
+Calc preserves that destination-specific call contract.
+
+- [Disjoint target copy explicitly disables link mode](../../vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx#L1943)
+- [Undo options retain the requested link mode](../../vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx#L1986)
+
+## CALC-987: Single-row link pastes can link empty cells with a selective mask
+
+The optimized single-row paste constructs source references before the
+ordinary content mask checks. An allocated empty source cell in that row
+can therefore become a link without All enabled, while the ordinary
+clipboard scan skips empty cells. Calc preserves that optimization order.
+
+- [Single-row context builds the link before inspecting source content](../../vendor/libreoffice-reference/sc/source/core/data/clipcontext.cxx#L196)
+- [Ordinary content scan skips empty cells first](../../vendor/libreoffice-reference/sc/source/core/data/column3.cxx#L1275)
+
+## CALC-988: Workbook unlock request completes after a rejected password
+
+After the password dialog is accepted, the workbook protection slot calls
+Unprotect, appends a false protection argument and marks the request done.
+It uses the same completion when password verification fails. The browser
+slot preserves the completion and refreshes the checked state from the
+unchanged document.
+
+- [Workbook unlock request completion](../../vendor/libreoffice-reference/sc/source/ui/view/tabvwsh3.cxx#L1548)
+- [Document password verification](../../vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx#L1996)
+
+## CALC-989: Cancelling the change comment dialog keeps edits committed during navigation
+
+Previous and Next apply the edited comment before selecting a different
+action. Cancel discards the draft for the current action and keeps edits
+already applied during navigation. These comment updates have no dedicated
+Undo action. Calc preserves both behaviors.
+
+- [Navigation commits the current comment](../../vendor/libreoffice-reference/sc/source/ui/miscdlgs/redcom.cxx#L149)
+- [Document comment update and native Undo note](../../vendor/libreoffice-reference/sc/source/ui/docshell/docsh3.cxx#L643)
+
+## CALC-990: Inline line breaks and tabs disappear when an ODS change comment is reopened
+
+The change tracking exporter writes an entire comment into one paragraph.
+It represents tabs and line breaks with inline ODF elements. The plain
+content import context expands spaces and skips those two inline elements.
+A comment therefore loses them on an ODS roundtrip. Paragraph boundaries in
+imported comments still supply line breaks. Calc preserves this behavior.
+
+- [Original change comment serialization](../../vendor/libreoffice-reference/sc/source/filter/xml/XMLChangeTrackingExportHelper.cxx#L125)
+- [Original inline element handling](../../vendor/libreoffice-reference/sc/source/filter/xml/xmlconti.cxx#L39)
+
+## CALC-991: New Style validates the raw name before removing leading spaces
+
+The naming dialog checks for a reserved name or an existing user style
+using the raw input. After acceptance, GetName strips leading ASCII spaces.
+A name whose trimmed form already exists can therefore reach style
+replacement without the expected warning. Calc preserves this order.
+
+- [Original raw name validation](../../vendor/libreoffice-reference/sfx2/source/dialog/newstyle.cxx#L33)
+- [Original name returned after stripping leading spaces](../../vendor/libreoffice-reference/include/sfx2/newstyle.hxx#L67)
+
+## CALC-992: Updating a mixed cell-style selection creates an empty Undo entry
+
+When no uniform style is selected, the update command still finishes and
+queues style-modification history with empty before and after snapshots.
+Undo and Redo leave the workbook styles as they were. Calc preserves
+the original history entry.
+
+- [Original update branch and history flag](../../vendor/libreoffice-reference/sc/source/ui/view/tabvwsha.cxx#L1281)
+- [Style edit history registration](../../vendor/libreoffice-reference/sc/source/ui/view/tabvwsha.cxx#L1776)
+
+## CALC-993: The active cell can enable a selection list that has no entries
+
+The command state checks for any string or edit cell in the column,
+including the active cell. The text collector then excludes the active
+cell. A column whose sole text value is in the active cell enables the
+command without displaying a popup. Calc preserves both decisions.
+
+- [Whole-column selection data check](../../vendor/libreoffice-reference/sc/source/core/data/document.cxx#L3926)
+- [The column collector skips the active cell](../../vendor/libreoffice-reference/sc/source/core/data/column3.cxx#L2929)
+
+## CALC-994: Formula completion omits names scoped to the current sheet
+
+The compiler resolves a sheet-local name before looking in the workbook's
+name collection. Formula AutoInput enumerates the workbook collection, so
+a valid sheet-local name can evaluate successfully and be absent from the
+completion list. Calc preserves the original completion scope.
+
+- [Names collected for formula completion](../../vendor/libreoffice-reference/sc/source/core/data/documen3.cxx#L1691)
+- [Formula name lookup with local precedence](../../vendor/libreoffice-reference/sc/source/core/tool/compiler.cxx#L3799)
+
+## CALC-995: The Function Wizard Structure tree consumes one argument for an IF jump token
+
+The wizard compiler emits an ordinary FAP token with the argument count.
+The token's parameter count query takes the jump opcode branch before
+reading that count. The Structure tree consumes one child while walking
+RPN backward. For `=IF(1;"a;b";"c")`, the IF node consumes the final
+argument. The formula editor and calculation still use all three
+arguments. Calc preserves the token query and tree traversal.
+
+- [Original FAP token construction](../../vendor/libreoffice-reference/formula/source/core/api/FormulaCompiler.cxx#L2001)
+- [Original jump opcode parameter count](../../vendor/libreoffice-reference/formula/source/core/api/token.cxx#L96)
+- [Original Structure tree traversal](../../vendor/libreoffice-reference/formula/source/ui/dlg/formula.cxx#L592)
+
+## CALC-996: A hidden destination row changes how Fill Down handles an empty source
+
+The original simple fill clears the destination area in advance when there are
+zero hidden rows and columns. A hidden row or column switches to individual
+writes. In the individual-write branch, an empty source skips the content
+write and still applies the source pattern to visible targets. With empty A1,
+hidden A2 and value 19 in A3, filling down over A1:A3 keeps 19 in upstream.
+Showing A2 before the same fill clears A3. Calc preserves both branches.
+
+- [Destination-wide deletion and filtering](../../vendor/libreoffice-reference/sc/source/core/data/table4.cxx#L2228)
+- [Empty source skips content writes](../../vendor/libreoffice-reference/sc/source/core/data/table4.cxx#L2367)
+- [Mounted directional fill regression](../../apps/office/src/sc/browser/presentation/calc-fill-simple.test.tsx)
+
+## CALC-997: Merging a full number-format locale block can publish an unallocated key
+
+The native formatter computes the next locale-relative format key and warns
+when the locale block has no space. It still records the changed key in the
+exchange table. Calc preserves that ordering for clients of the exchange table.
+
+- [Original formatter merge](../../vendor/libreoffice-reference/svl/source/numbers/zforlist.cxx#L3871)
+
+## CALC-998: Redo of sheet import restores cells without restoring the source-sheet link
+
+The import operation registers the source file and assigns link settings to each
+inserted sheet. Its undo action captures worksheet cells, tab color, scenario
+metadata and protection in the redo document. Its redo path creates new sheets
+and restores those fields. The source-sheet descriptor is absent from both
+history passes. Calc preserves the native redo path. A save before undo still
+records the original linked sheet source.
+
+- [Native source link registration](../../vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx#L2805)
+- [Native import undo and redo](../../vendor/libreoffice-reference/sc/source/ui/undo/undotab.cxx#L1021)
+
+## CALC-999: Undoing a linked-sheet refresh leaves the refreshed print ranges
+
+A table-link refresh replaces the destination print ranges in
+`ScDocument::TransferTab`. The refresh history makes its worksheet snapshots
+through `CopyToDocument` and explicitly copies the link fields and tab color.
+It neither captures nor restores print settings. Undoing a refresh therefore
+restores the original cells and source fields while retaining the last
+transferred print ranges. Calc preserves the original history scope.
+
+- [Native print-range replacement](../../vendor/libreoffice-reference/sc/source/core/data/documen2.cxx#L1085)
+- [Native linked-sheet refresh history](../../vendor/libreoffice-reference/sc/source/ui/undo/undoblk3.cxx#L1390)

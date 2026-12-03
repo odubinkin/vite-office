@@ -1,0 +1,66 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/data/funcdesc.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "ScFuncDesc"
+    ],
+    "upstreamPath": "sc/source/core/data/funcdesc.cxx",
+    "upstreamSymbols": [
+      "ScFuncDesc::getSignature"
+    ],
+    "preservedResponsibilities": [
+      "Builds native signatures and active-argument descriptions from original function metadata.",
+      "Projects original function parameters and repeat groups to the active argument editor.",
+      "Builds the original required argument placeholders with the source variadic and optional stopping rules."
+    ],
+    "omittedResponsibilities": [
+      "Desktop window, device and wiring services are covered by the current browser adapter when available."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/data/funcdesc.ts",
+          "marker": "ScFuncDesc"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-formula-autoinput.test.tsx",
+          "marker": "ports tdf142031"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/funcdesc.ts",
+          "marker": "GetParameter"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-function-wizard.test.tsx",
+          "marker": "ports function_wizard.py"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/funcdesc.ts",
+          "marker": "GetInsertParameters"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-functions-sidebar.test.tsx",
+          "marker": "shows the Functions deck from View"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/funcdesc.cxx",
+          "marker": "ScFuncDesc::getSignature"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/funcdesc.cxx",
+          "marker": "ScFuncDesc::getParameterName"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "aArgStr.append"
+        }
+      ]
+    }
+  }
+}

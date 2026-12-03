@@ -1,0 +1,176 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-1f94f963-3789-4cc7-b49b-3047a2b78802",
+    "capabilityId": "CAP-1f94f963-3789-4cc7-b49b-3047a2b78802",
+    "suite": "calc",
+    "subsystem": "clipboard",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc Paste Special applies Add, Subtract, Multiply and Divide to original worksheet contents",
+    "assertions": [
+      "The original Operations controls feed the four native arithmetic choices with None as the default.",
+      "Values, formulas, and empty operands follow the pinned numeric and token rules and undo as a group.",
+      "The clipboard mix applies to transformed rectangles, compressed sources and disjoint destinations.",
+      "The original overwrite and filter-range decisions are retained."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "The browser dialog uses native radio controls and forwards its enum through the existing owned clipboard command."
+    },
+    "gaps": [
+      "Cell-shift modes have separate native services outside this operation."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/column3.cxx",
+          "marker": "ScColumn::MixData"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::MixDocument"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table2.cxx",
+          "marker": "ScTable::MixData"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/miscdlgs/inscodlg.cxx",
+          "marker": "ScInsertContentsDlg::GetFormulaCmdBits"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/miscdlgs/inscodlg.cxx",
+          "marker": "ScInsertContentsDlg::SetFormulaCmdBits"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx",
+          "marker": "nFunction == ScPasteFunc::NONE"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx",
+          "marker": "rDoc.MixDocument( aUserRange"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx",
+          "marker": "ScViewFunc::PasteMultiRangesFromClip"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx",
+          "marker": "ScViewFunc::PasteFromClipToMultiRanges"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/ucalc_copypaste.cxx",
+          "marker": "testMixData"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/ucalc_copypaste.cxx",
+          "marker": "testMixDataWithFormulaTdf116413"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/document.hxx",
+          "marker": "MixDocument"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/source/core/data/column3.mix.ts",
+          "marker": "MixData"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.mix.ts",
+          "marker": "MixDocument"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table2.ts",
+          "marker": "MixColumnData"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/miscdlgs/inscodlg.ts",
+          "marker": "operation: ScPasteFunc.NONE"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScInsertContentsDlg.tsx",
+          "marker": "ScPasteFunc.DIV"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-clipboard-workflow.ts",
+          "marker": "operation: selection.operation"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun3.ts",
+          "marker": "MixDocument(doc, user"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun3.multisource.ts",
+          "marker": "MixDocument(doc, range"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun3.multirange.ts",
+          "marker": "MixDocument(doc, range"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-arithmetic-paste.test.tsx",
+          "marker": "ports testMixData"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-arithmetic-paste.test.tsx",
+          "marker": "ports tdf116413"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-arithmetic-paste.test.tsx",
+          "marker": "places the pasted formula"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-arithmetic-paste.test.tsx",
+          "marker": "stores NoValue"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-arithmetic-paste.test.tsx",
+          "marker": "mixes the clipboard across disjoint"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-arithmetic-paste.test.tsx",
+          "marker": "retains filtered destination arithmetic"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-arithmetic-paste.test.tsx",
+          "marker": "mixes disjoint clipboard source"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-arithmetic-paste.test.tsx",
+          "marker": "transposes source values before arithmetic"
+        }
+      ],
+      "docs": [
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-983"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-984"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-state",
+    "atomicOperation": "calc-paste-special-arithmetic",
+    "scopeLimitations": [
+      "Arithmetic over the represented in-workbook cell clipboard and default browser paste routes."
+    ]
+  }
+}

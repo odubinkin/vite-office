@@ -1,0 +1,132 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-e3ac51ef-12fa-4c78-9979-c02f8aa50e99",
+    "capabilityId": "CAP-e3ac51ef-12fa-4c78-9979-c02f8aa50e99",
+    "suite": "calc",
+    "subsystem": "clipboard",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc copies and pastes merged rectangles with transposed anchors and grouped Undo",
+    "assertions": [
+      "Rectangular Copy prepares original merge and overlap coordinates in the owned clipboard.",
+      "Rectangular Paste applies the native overlap guard and groups destination unmerge and paste history.",
+      "Paste Transposed swaps merge spans and refreshes overlap flags, including when source filtering removes rows.",
+      "Values-only paste preserves the original pre-insertion split when the destination overlaps."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "The existing browser clipboard identity and native worksheet attributes drive the Calc grid and its history."
+    },
+    "gaps": [
+      "Matrix transpose and desktop drawing clipboard services are outside this scenario."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/dociter.hxx",
+          "marker": "class ScDocAttrIterator"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/dociter.cxx",
+          "marker": "ScDocAttrIterator::ScDocAttrIterator"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::TransposeClip"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table2.cxx",
+          "marker": "ScTable::TransposeColPatterns"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "Make sure to mark overlapped cells"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx",
+          "marker": "lcl_SelHasAttrib"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/ucalc_copypaste.cxx",
+          "marker": "testCopyPasteSpecialMergedCellsTranspose"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/ucalc_copypaste.cxx",
+          "marker": "testCopyPasteSpecialMergedCellsFilteredTranspose"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/document.hxx",
+          "marker": "the overall encompassing range"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/inc/dociter.ts",
+          "marker": "ScDocAttrIterator"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/dociter.ts",
+          "marker": "private readonly firstRow = 0"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.transpose.ts",
+          "marker": "TransposeTableClip"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table2.transpose.ts",
+          "marker": "merge.GetRowMerge()"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun3.transfer.ts",
+          "marker": "clip.ExtendMergeRange(copyRange, true)"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun3.ts",
+          "marker": "new ScDocAttrIterator"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-merged-clipboard.test.tsx",
+          "marker": "pastes a copied merge"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-merged-clipboard.test.tsx",
+          "marker": "ports the native merged transpose fixture"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-merged-clipboard.test.tsx",
+          "marker": "unmerges an overlapping destination"
+        }
+      ],
+      "docs": [
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-981"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-982"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-state",
+    "atomicOperation": "calc-clipboard-merged-rectangles",
+    "scopeLimitations": [
+      "Merged rectangular source with the represented Calc browser clipboard and native history."
+    ]
+  }
+}

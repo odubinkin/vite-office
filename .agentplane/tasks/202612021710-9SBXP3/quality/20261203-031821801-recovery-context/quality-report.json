@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "task_id": "202612021710-9SBXP3",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-03T03:18:21.801Z",
+  "verdict": "pass",
+  "summary": "All original Calc text modes are connected with native selection, cell storage and history.",
+  "evaluated_sha": "4b1cbbcb668bb41b6cae312c546425c04cbfaff2",
+  "blueprint_digest": "101e14ee1f72d0a2e9a3cad1f2ea0d978b90eaf8655144ea7e22a343e6ded74d",
+  "findings": [
+    "Pinned EditEngine and Calc case fixtures, scoped common services and Chromium validate the behavior. Upstream quirks are recorded in CALC-962 through CALC-964 and WRITER-815."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612021710-9SBXP3/README.md",
+    "apps/office/src/sc/browser/presentation/calc-transliteration.test.tsx",
+    "apps/office/src/sc/source/core/tool/editeng-transliteration.test.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}

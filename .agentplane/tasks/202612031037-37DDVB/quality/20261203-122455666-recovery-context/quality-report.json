@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "task_id": "202612031037-37DDVB",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-03T12:24:55.666Z",
+  "verdict": "pass",
+  "summary": "Native FillSimple command slots, selected-sheet fill, source ownership, formula spans and current-view history were implemented and verified.",
+  "evaluated_sha": "1ba1d996d374cb65ff7289ca4c0679034e6c8465",
+  "blueprint_digest": "1cb1db7445154610907f2e55b328e1e50b1373f066a4722259661fd4430792f1",
+  "findings": [
+    "The mounted tests cover the original dependency, hidden-row, and input-line regressions. Chromium verified the live edit and focus routes."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612031037-37DDVB/README.md",
+    "output/calc-next/fill-final-focused.log",
+    "output/calc-next/fill-final-chromium.log",
+    "output/calc-next/fill-provenance.log"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "The case CALC-996 retains the pinned hidden-destination behavior. Fill Series and the grid fill handle use separate source operations."
+  ]
+}

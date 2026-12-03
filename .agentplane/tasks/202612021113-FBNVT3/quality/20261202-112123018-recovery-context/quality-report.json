@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "task_id": "202612021113-FBNVT3",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-02T11:21:23.018Z",
+  "verdict": "pass",
+  "summary": "Calc selection mode status and accelerators reach the live selection owners.",
+  "evaluated_sha": "0f27e4b11e3dfd249c019a44284b73c4065beb39",
+  "blueprint_digest": "67427f2cec78ed071b9bbd7aaabb0fc9d279fce60fa92c251c4e725c40906175",
+  "findings": [
+    "The mode options, typed requests, F8 variants and actual worksheet geometry are covered. The original independent header lock is recorded and preserved on a sheet switch."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612021113-FBNVT3/README.md",
+    "output/calc-next/FBNVT3-final-tests.log",
+    "output/calc-next/FBNVT3-focus-retest.log",
+    "output/calc-next/FBNVT3-inventory.log"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}

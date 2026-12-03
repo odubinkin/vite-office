@@ -16,6 +16,7 @@ import { EditPaM } from "../../inc/EditPaM";
 import type { ParaPortion } from "../../inc/ParagraphPortion";
 import { ConvertAndPutItems, ConvertItem } from "./editdoc.metric";
 import type { DocumentImpEditEngine } from "./impedit2.document";
+import { UpdateFields } from "./impedit2.fields";
 import { ImpFastInsertParagraph, ImpFastInsertText } from "./impedit2.text";
 /** Original private member-body extraction using the same actual source owner. All source conditions, copies, narrowing and exception cleanup are preserved. @param engine - Actual source engine receiver. @param source - Source by-value selection. @param pool - Actual destination pool or null. @param allowBig - Original default false. @param threshold - Original default zero. @returns Actual owned implementation, returned through the native base contract by the owner. */
 export function CreateTextObject(
@@ -159,7 +160,7 @@ export function SetTextObject(engine: DocumentImpEditEngine, object: EditTextObj
 
 /** Original text-object insertion loop for a document editor without style pool or formatted portion cache. @param engine - Actual document editor. @param object - Concrete text object. @param start - Native insertion position. @returns Source inserted range. */
 export function InsertTextObject(
-  engine: DocumentImpEditEngine,
+  engine: ImpEditEngine,
   object: EditTextObject,
   start: EditPaM,
 ): EditSelection {
@@ -207,7 +208,7 @@ export function InsertTextObject(
             }
           } else doc.InsertAttrib(node, from, to, item);
         }
-        if (updateFields) engine.UpdateFields();
+        if (updateFields) UpdateFields(engine);
         portion.MarkSelectionInvalid(startPos);
       }
 

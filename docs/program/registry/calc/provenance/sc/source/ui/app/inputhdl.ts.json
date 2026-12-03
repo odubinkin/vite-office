@@ -9,7 +9,8 @@
     "localSymbols": [
       "ScInputHandler",
       "FormulaPreview",
-      "PasteManualTip"
+      "PasteManualTip",
+      "SetMode"
     ],
     "upstreamSymbols": [
       "ScInputHandler::StartOrToggleEditMode",
@@ -19,7 +20,8 @@
       "ScInputHandler::RemoveSelection",
       "ScInputHandler::FormulaPreview",
       "ScInputHandler::PasteManualTip",
-      "ScInputHandler::EnterHandler"
+      "ScInputHandler::EnterHandler",
+      "Disable paste mode when edit mode starts."
     ],
     "preservedResponsibilities": [
       "TaskQXFX41 ports original ScInputMode NONE0 TYPE1 TABLE2 TOP3 and bounded ScInputHandler mode predicates/toggle at native source boundaries. Browser scalar input shares one draft:TYPE arrows commit/move,TABLE and TOP keep caret navigation. Original SID_SETINPUTMODE26552 and F2 use the same shared-menu dispatcher;TYPE/TABLE toggles preserve draft/history,TOP commits before TABLE and rejected input retains mode/error. GetMode is a read-only browser projection of eMode,not an upstream method. EditEngine,protection,formula reference selection,autocomplete and VCL synchronization remain unported;no full native input parity is claimed.",
@@ -28,7 +30,11 @@
       "Task77 adds normal unmerged local-reference mouse input using actual ScInputHandler selected UTF16 text,ScModule ordered dispatch,ScViewData reference start/end and ScTabView block/function-set owners. Browser formula pointing precedes Commit and preserves the edit origin;ordinary cell dragging retains the active anchor while headers move their native cursor endpoint. Shift extends;Ctrl adds/subtracts native ScMarkData/ScMultiSel selections. This is bounded source-backed foundation work,not full Calc parity. Merged cells,fill/transfer/move,protected/alternate/split views,reference dialogs,external/3D/matrix calculation,EditEngine and complete VCL painting remain unported.",
       "The original pActiveViewSh field borrows the actual ScTabViewShell during browser edit binding. Reference insertion rejects absent or different actual document owners rather than treating another graph with the same sheet number as local. Complete external/3D reference formatting remains unported.",
       "Retains native manual quick help and inserts an accepted preview into the actual edit selection.",
-      "Owns the validation alert for one draft and cancels it when that draft resets."
+      "Owns the validation alert for one draft and cancels it when that draft resets.",
+      "Disables view paste mode during ordinary edit activation.",
+      "Owns the original column candidate lifecycle for both edit surfaces.",
+      "Owns the native formula candidate lifecycle and dispatch alongside scalar AutoInput, reference selection and manual quick help.",
+      "Applies the original function template, argument selection and automatic parentheses through the active native edit owner."
     ],
     "omittedResponsibilities": [
       "Complete native EditEngine,active VCL views,protection,external/3D reference editing,autocomplete,multiline and full SetMode/synchronization services remain unported. Local single-line OOO reference insertion,selection replacement,equals protection and continuation are now represented."
@@ -50,6 +56,34 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-validation-input.test.tsx",
           "marker": "discards a Stop edit without history and resumes the original Enter movement"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/app/inputhdl.ts",
+          "marker": "SetMode"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-paste-options.test.tsx",
+          "marker": "clears paste mode on Escape and edit without consuming the clipboard"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/app/inputhdl.ts",
+          "marker": "UseAutoInput"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autoinput.test.tsx",
+          "marker": "ports tdf144308"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-formula-autoinput.test.tsx",
+          "marker": "ports tdf142031"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/app/inputhdl.ts",
+          "marker": "InsertFunction"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-functions-sidebar.test.tsx",
+          "marker": "shows the Functions deck from View"
         }
       ],
       "upstream": [
@@ -68,6 +102,22 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/app/inputhdl.cxx",
           "marker": "ScInputHandler::EnterHandler"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/inputhdl.cxx",
+          "marker": "Disable paste mode when edit mode starts."
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/inputhdl.cxx",
+          "marker": "ScInputHandler::UseColData"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/inputhdl.cxx",
+          "marker": "ScInputHandler::GetFormulaData"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/inputhdl.cxx",
+          "marker": "ScInputHandler::InsertFunction"
         }
       ]
     }

@@ -71,7 +71,7 @@ export function useScNoteOverlay(editing: boolean, editor?: ScNoteEditor) {
     return !!escape;
   }
 
-  /** Binds one stored note to its visible cell and caption layer. @param note - Borrowed note. @param position - Editable pane position. @param cellId - Pane cell identity. @param showAuthor - Module setting. @param inset - Start of the visible grid. @param right - Cell trailing edge. @param top - Cell top. @returns Cell bindings and caption. */
+  /** Binds one stored note to its visible cell and caption layer. @param note - Borrowed note. @param position - Editable pane position. @param cellId - Pane cell identity. @param showAuthor - Module setting. @param inset - Start of the visible grid. @param right - Cell trailing edge. @param top - Cell top. @param rtl - Sheet direction. @returns Cell bindings and caption. */
   function cell(
     note: ScPostIt | null,
     position: ScAddress | undefined,
@@ -80,9 +80,10 @@ export function useScNoteOverlay(editing: boolean, editor?: ScNoteEditor) {
     inset: number,
     right: number,
     top: number,
+    rtl = false,
   ) {
     const style = {
-      left: `clamp(${inset}px, ${right}px, max(${inset}px, 100% - 18rem))`,
+      [rtl ? "right" : "left"]: `clamp(${inset}px, ${right}px, max(${inset}px, 100% - 18rem))`,
       top,
     };
     if (session && editor && position?.equals(session.position))

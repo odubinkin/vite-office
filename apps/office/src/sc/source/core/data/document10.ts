@@ -18,7 +18,11 @@ import { AutoCalcSwitch } from "../../../inc/scopetools";
 import { ScBulkBroadcast } from "../inc/bcaslot";
 import { StartListeners, SetDirtyIncludingEmptyCells as dirtyColumn } from "./column3";
 import { UpdateScriptTypes } from "./column4";
-import { BroadcastAction } from "./documen7";
+import {
+  CompleteClipboardCopy,
+  getMarkedTableRange,
+  NumFmtMergeHandler,
+} from "./document.clipboard";
 import { ExtendMerge as extendTableMerge } from "./table2";
 import { MultiDataCellState } from "../../../inc/types";
 import { EndListeningIntersectedGroups as endTableGroups } from "./table7";
@@ -194,7 +198,11 @@ export function CopyOneCellFromClip(
   row2: number,
 ): boolean {
   const clip = context.getClipDoc();
-  if (clip.GetClipParam().mbCutMode || context.getInsertFlag() !== InsertDeleteFlags.CONTENTS)
+  if (
+    clip.GetClipParam().mbCutMode ||
+    (context.getInsertFlag() !== InsertDeleteFlags.CONTENTS &&
+      !(context.isAsLink() && context.getInsertFlag() & InsertDeleteFlags.CONTENTS))
+  )
     return false;
   const range = clip.GetClipParam().getWholeRange();
   if (range.aStart.Row() !== range.aEnd.Row()) return false;
@@ -214,7 +222,8 @@ export function CopyOneCellFromClip(
     context.setSingleCellPattern(offset, clip.GetPattern(source));
     const column = table.FetchColumn(source.Col());
     if (!column) throw Error("Clipboard source column assertion");
-    if (column.GetCellType(source.Row()) === CellType.CELLTYPE_EDIT) return false;
+    if (!context.isAsLink() && column.GetCellType(source.Row()) === CellType.CELLTYPE_EDIT)
+      return false;
     UpdateScriptTypes.call(column, source.Row(), source.Row());
     context.setSingleCell(source, column);
   }
@@ -245,18 +254,6 @@ export function StartListeningFromClip(
   row2: number,
 ): void {
   this.FetchTable(tab)?.StartListeningFormulaCells(start, end, col1, row1, col2, row2);
-}
-/** Original getMarkedTableRange sentinel/default and ascending selected-sheet traversal. @param doc - Actual document. @param marks - Actual marks. @returns First and last populated selected sheets. */
-function getMarkedTableRange(doc: ScDocument, marks: ScMarkData): [number, number] {
-  let first = MAXTAB,
-    last = 0;
-  for (const tab of marks.GetSelectedTabs()) {
-    if (tab >= doc.GetTableCount()) break;
-    if (!doc.FetchTable(tab)) continue;
-    if (tab < first) first = tab;
-    last = tab;
-  }
-  return [first, last];
 }
 /** Original document merge extension and filter refresh for the represented sheets without database ranges. @param this - Clipboard. @param col - First column. @param row - First row. @param endCol - Last column output. @param endRow - Last row output. @param tab - Source sheet. @param refresh - Native defaultfalse. @returns Merge found. */
 export function ExtendMerge(
@@ -340,22 +337,6 @@ export function ExtendMergeRange(this: ScDocument, range: ScRange, refresh = fal
   return found;
 }
 
-/** Original nested formatter-merge scope on the actual document. Only the genuine same-formatter branch is admitted;foreign formatter merging has no dummy exchange map. */
-class NumFmtMergeHandler {
-  /** Runs original formatter queries before their identity check. @param doc - Actual destination. @param source - Clipboard source. @returns Scope. */
-  constructor(
-    private readonly doc: ScDocument,
-    source: ScDocument,
-  ) {
-    const own = doc.GetFormatTable(),
-      other = source.GetFormatTable();
-    if (other !== own) throw Error("Foreign number-formatter merging is not implemented");
-  }
-  /** Original destructor clears the borrowed exchange-table pointer. @returns Nothing. */
-  Dispose(): void {
-    this.doc["pFormatExchangeList"] = null;
-  }
-}
 /** Original document.cxx CopyFromClip control flow over actual default-CONTENTS owners. Physical partition onto this ScDocument source module preserves its instance/state contracts. Attribute preallocation is unreachable in this admitted context;global clipboard lookup,foreign formatter merge and nondefault paste remain explicit boundaries. @param this - Actual destination. @param destination - Overall destination rectangle. @param marks - Native selected sheets. @param flags - Native insertion flags. @param undo - Reference Undo or null. @param clip - Actual clipboard or unsupported global lookup null. @param resetCut - Original defaulttrue. @param asLink - Original defaultfalse. @param includeFiltered - Original defaulttrue. @param skipEmpty - Original defaultfalse. @param destinations - Native optional destination ranges. @returns Nothing. */
 export function CopyFromClip(
   this: ScDocument,
@@ -394,7 +375,10 @@ export function CopyFromClip(
     clip.GetClipArea(cols, rows, includeFiltered);
     width += cols[0];
     height += rows[0];
-    let deletion = flags;
+    let deletion =
+      asLink && flags === InsertDeleteFlags.ALL
+        ? InsertDeleteFlags.CONTENTS | InsertDeleteFlags.ATTRIB
+        : flags;
     if (flags & InsertDeleteFlags.CONTENTS) deletion |= InsertDeleteFlags.FORMULA;
     if (
       (flags & (InsertDeleteFlags.CONTENTS | InsertDeleteFlags.ADDNOTES)) ===
@@ -458,31 +442,7 @@ export function CopyFromClip(
     } finally {
       this.SetInsertingFromOtherDoc(false);
     }
-    if (flags & InsertDeleteFlags.CONTENTS)
-      for (const tab of marks.GetSelectedTabs())
-        context.setListeningFormulaSpans(
-          tab,
-          destination.aStart.Col(),
-          destination.aStart.Row(),
-          destination.aEnd.Col(),
-          destination.aEnd.Row(),
-        );
-    context.startListeningFormulas();
-    const bulk = new ScBulkBroadcast(this.GetBASM(), SfxHintId.ScDataChanged);
-    try {
-      this.SetDirtyFromClip(
-        destination.aStart.Col(),
-        destination.aStart.Row(),
-        destination.aEnd.Col(),
-        destination.aEnd.Row(),
-        marks,
-        flags,
-        broadcasts,
-      );
-      broadcasts.executeColumnAction(this, new BroadcastAction(this));
-    } finally {
-      bulk.Dispose();
-    }
+    CompleteClipboardCopy(this, context, destination, marks, broadcasts);
     if (resetCut) clip.GetClipParam().mbCutMode = false;
   } finally {
     context?.Dispose();

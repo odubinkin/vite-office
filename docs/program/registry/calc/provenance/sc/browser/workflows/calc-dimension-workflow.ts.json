@@ -1,0 +1,45 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/browser/workflows/calc-dimension-workflow.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "createCalcDimensionSlots"
+    ],
+    "upstreamPath": "sc/source/ui/view/cellsh3.cxx",
+    "upstreamSymbols": [
+      "ScCellShell::Execute"
+    ],
+    "preservedResponsibilities": [
+      "Dispatches the five native dimension slots and opens the original metric dialog when sizing arguments are absent."
+    ],
+    "omittedResponsibilities": [
+      "Broader desktop or alternate view services are outside the represented default Calc browser and shared editing scope."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-dimension-workflow.ts",
+          "marker": "createCalcDimensionSlots"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-optimal-size.test.tsx",
+          "marker": "ports testcommand_SetOptimalColumnWidth"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh3.cxx",
+          "marker": "ScCellShell::Execute"
+        }
+      ]
+    },
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/browser/workflows/calc-dimension-workflow.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Separates the optimal dimension responsibility while keeping the original worksheet data and geometry owners."
+    }
+  }
+}

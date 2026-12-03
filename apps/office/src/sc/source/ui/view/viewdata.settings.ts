@@ -20,6 +20,9 @@ import {
   SheetSplitMode,
 } from "../../core/data/document.sheet-visibility";
 
+import { GetDocumentFormulaBarLines, SetDocumentFormulaBarLines } from "./viewdata.formula-bar";
+
+const SC_FORMULABARHEIGHT = "FormulaBarHeight";
 const SC_ACTIVETABLE = "ActiveTable";
 const SC_TABLES = "Tables";
 const SC_TABLESELECTED = "TableSelected";
@@ -44,7 +47,7 @@ const viewOptions = new Map([
 export function ReadUserDataSequence(document: ScDocument, views: ViewSettings): void {
   const options = document.GetViewOptions();
   const grid = new ScGridOptions(options.GetGridOptions());
-  for (const [key, value] of views[0] ?? []) {
+  for (const [key, value, type] of views[0] ?? []) {
     const option = viewOptions.get(key);
     if (key === SC_ACTIVETABLE && typeof value === "string") {
       const name = unicode(value);
@@ -54,6 +57,8 @@ export function ReadUserDataSequence(document: ScDocument, views: ViewSettings):
       } finally {
         name.dispose();
       }
+    } else if (key === SC_FORMULABARHEIGHT && type === "short" && typeof value === "number") {
+      SetDocumentFormulaBarLines(document, value);
     } else if (option !== undefined) {
       options.SetOption(option, value === true);
     } else if (key === SC_TABLES && typeof value === "object") {
@@ -147,6 +152,7 @@ export function WriteUserDataSequence(document: ScDocument): ViewSettings {
         ["ViewId", "view1"],
         [SC_TABLES, sheets],
         [SC_ACTIVETABLE, active],
+        [SC_FORMULABARHEIGHT, GetDocumentFormulaBarLines(document), "short"],
         ...Array.from(
           viewOptions,
           /** Reads one supported view boolean. @param entry - Name and native option. @returns View property. */

@@ -10,9 +10,9 @@ import {
   StackVar,
 } from "../../../../formula/inc/token";
 import { ScCalcConfig } from "../../../inc/calcconfig";
-import { CellType, ScGlobal, ScSubTotalFunc, SubtotalFlags } from "../../../inc/global";
+import { CellType, ScGlobal, SubtotalFlags } from "../../../inc/global";
 import { SvNumFormatType } from "../../../../svl/inc/zforlist";
-import type { OUStringConstReference } from "../../../../sal/inc/rtl/ustring";
+import { OUString, type OUStringConstReference } from "../../../../sal/inc/rtl/ustring";
 import { ScRefCellValue } from "../../../inc/cellvalue";
 import {
   ScSingleRefToken,
@@ -27,7 +27,7 @@ import { ScMatrix } from "./scmatrix";
 import type { ScSingleRefData } from "../../../inc/refdata";
 import { RangeColumnSpanSet } from "../../../inc/columnspanset";
 import { ScValueIterator } from "../../../inc/dociter";
-import { FuncSum, IterateMatrix, type MatrixAggregate } from "./interpr6";
+import { FuncSum, IterateCount, IterateMatrix, type MatrixAggregate } from "./interpr6";
 import { ScCompiler } from "../../../inc/compiler";
 import { SharedString, type SharedStringConstReference } from "../../../../svl/inc/sharedstring";
 import type { FormulaConstTokenRef } from "../../../../formula/inc/types";
@@ -49,6 +49,7 @@ import type { ScExternalCacheToken } from "../../ui/docshell/externalrefmgr";
 import { CalculateLookup, InterpretReferenceOpcode, PopComparisonValue, ScAnd } from "./interpr1";
 import { InterpretTextOpcode, kScInterpreterMaxStrLen } from "./interpr1.text";
 import { InterpretConditionalAggregate } from "./interpr1.conditional";
+import { InterpretStatisticOpcode, ScSubTotal } from "./interpr1.statistics";
 import { InterpretDatabaseCount } from "./interpr1.database";
 import { CompareScalar } from "./compare";
 import { InterpretDateOpcode, ScIntersect, ScRangeFunc } from "./interpr2";
@@ -60,6 +61,8 @@ import { isComparison } from "../../../../formula/inc/FormulaCompiler";
 /** Admits the error-evaluating functions represented by this interpreter. @param opcode - Current opcode. @returns Whether it inspects errors. */
 function IsErrFunc(opcode: OpCode): boolean {
   switch (opcode) {
+    case OpCode.ocCount:
+    case OpCode.ocCount2:
     case OpCode.ocIsEmpty:
     case OpCode.ocIsErr:
     case OpCode.ocIsError:
@@ -287,18 +290,11 @@ export class ScInterpreter {
         if (value instanceof FormulaStringToken) return text(value.GetString().getString());
         return "";
       }
-      case StackVar.svExternalDoubleRef: {
-        const matrix = this.PopExternalDoubleRef();
-        if (!matrix) return "";
-        const value = matrix.Get(0, 0);
-        try {
-          if (value.nType === ScMatValType.String) return text(value.GetString().getString());
-          this.SetError(value.GetError());
-          return "";
-        } finally {
-          value.dispose();
-        }
-      }
+      case StackVar.svExternalDoubleRef:
+        return this.GetStringFromMatrix(this.PopExternalDoubleRef());
+      case StackVar.svMatrix:
+        this.pStack.pop();
+        return this.GetStringFromMatrix((token as ScMatrixToken).GetMatrix());
       case StackVar.svDouble:
         return this.GetStringFromDouble(this.GetDouble());
       case StackVar.svString:
@@ -313,6 +309,38 @@ export class ScInterpreter {
         this.PopError();
         this.SetError(FormulaError.IllegalArgument);
         return "";
+    }
+  }
+  /** Reads the top-left scalar string from a native matrix argument. @param matrix - Actual matrix. @returns Original string coercion. */
+  private GetStringFromMatrix(matrix: ScMatrix | null | undefined): string {
+    if (!matrix) return "";
+    const value = matrix.Get(0, 0);
+    try {
+      if (value.nType === ScMatValType.String) return text(value.GetString().getString());
+      if (ScMatrix.IsEmptyPathType(value.nType)) {
+        const key = this.mrContext
+          .GetFormatTable()
+          .GetStandardFormat(SvNumFormatType.LOGICAL, ScGlobal.eLnge);
+        const output = new OUString();
+        try {
+          this.mrContext.NFGetOutputString(0, key, output, [null], false);
+          return text(output);
+        } finally {
+          output.dispose();
+        }
+      }
+      if (ScMatrix.IsNonValueType(value.nType)) return "";
+      const error = value.GetError();
+      if (error === FormulaError.NONE) return this.GetStringFromDouble(value.fVal);
+      this.SetError(error);
+      const symbol = ScGlobal.GetErrorString(error);
+      try {
+        return text(symbol);
+      } finally {
+        symbol.dispose();
+      }
+    } finally {
+      value.dispose();
     }
   }
   /** Pushes the interned native text result or the existing interpreter error. @param value - Result text. @returns Nothing. */
@@ -462,43 +490,6 @@ export class ScInterpreter {
     else if (op === OpCode.ocProduct && count === 0) value = 0;
     this.PushDouble(value);
   }
-  /** Applies the native subtotal flags and dispatches the represented aggregate implementations. @param count - Native parameter count. @returns Nothing. */
-  private ScSubTotal(count: number): void {
-    const start = this.pStack.length - count;
-    const selector = this.pStack[start];
-    if (count < 2 || !selector) {
-      this.SetError(FormulaError.IllegalParameter);
-      this.PushDouble(0);
-      return;
-    }
-    this.PushWithoutError(selector);
-    let operation = this.GetInt32();
-    this.mnSubTotalFlags = SubtotalFlags.IgnoreNestedStAg | SubtotalFlags.IgnoreFiltered;
-    if (operation > 100) {
-      this.mnSubTotalFlags |= SubtotalFlags.IgnoreHidden;
-      operation -= 100;
-    }
-    try {
-      const opcode =
-        operation === ScSubTotalFunc.SUM
-          ? OpCode.ocSum
-          : operation === ScSubTotalFunc.AVE
-            ? OpCode.ocAverage
-            : operation === ScSubTotalFunc.PROD
-              ? OpCode.ocProduct
-              : undefined;
-      if (this.nGlobalError !== FormulaError.NONE || opcode === undefined) {
-        this.SetError(FormulaError.IllegalArgument);
-        this.PushDouble(0);
-      } else this.IterateParameters(opcode, count - 1);
-      const value = this.pStack.pop();
-      this.pStack.length = start;
-      if (value) this.PushWithoutError(value);
-    } finally {
-      this.mnSubTotalFlags = SubtotalFlags.NONE;
-    }
-  }
-
   /** Resolves actual initialized reference data through its original owner. @returns Absolute address. */
   private PopSingleRef(): ScAddress {
     const reference = (this.pStack.pop() as ScSingleRefToken).GetSingleRef();
@@ -871,7 +862,10 @@ export class ScInterpreter {
         op === OpCode.ocAverage
       )
         this.IterateParameters(op, (token as FormulaByteToken).GetByte());
-      else if (op === OpCode.ocSubTotal) this.ScSubTotal((token as FormulaByteToken).GetByte());
+      else if (op === OpCode.ocCount || op === OpCode.ocCount2)
+        IterateCount.call(this, (token as FormulaByteToken).GetByte(), op === OpCode.ocCount2);
+      else if (op === OpCode.ocSubTotal)
+        ScSubTotal.call(this, (token as FormulaByteToken).GetByte());
       else if (op === OpCode.ocConcat) this.ScConcat((token as FormulaByteToken).GetByte());
       else if (op === OpCode.ocVLookup || op === OpCode.ocHLookup)
         CalculateLookup.call(this, (token as FormulaByteToken).GetByte(), op === OpCode.ocHLookup);
@@ -895,6 +889,7 @@ export class ScInterpreter {
       else if (
         !InterpretTextOpcode.call(this, token) &&
         !InterpretConditionalAggregate.call(this, token) &&
+        !InterpretStatisticOpcode.call(this, token) &&
         !InterpretDatabaseCount.call(this, token) &&
         !InterpretReferenceOpcode.call(this, token) &&
         !InterpretDateOpcode.call(this, token) &&

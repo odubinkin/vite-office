@@ -1,0 +1,40 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/unotools/source/i18n/caserotate.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "RotateTransliteration"
+    ],
+    "upstreamPath": "unotools/source/i18n/caserotate.cxx",
+    "upstreamSymbols": [
+      "RotateTransliteration"
+    ],
+    "preservedResponsibilities": [
+      "Retains the four original modes and their per-shell cycle."
+    ],
+    "omittedResponsibilities": [
+      "Broader desktop or alternate view services are outside the represented default Calc browser and shared editing scope."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/unotools/source/i18n/caserotate.ts",
+          "marker": "RotateTransliteration"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/editeng-transliteration.test.ts",
+          "marker": "testTransliterate %j"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/unotools/source/i18n/caserotate.cxx",
+          "marker": "RotateTransliteration"
+        }
+      ]
+    }
+  }
+}

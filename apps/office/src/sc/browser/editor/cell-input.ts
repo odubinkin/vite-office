@@ -1,4 +1,5 @@
 /** @fileoverview Browser projection of native Calc input-line strings and grid display. */
+import { cellTextRuns, type ScCellTextRun } from "./cell-text-runs";
 import type { ScProtectionAttr } from "../../inc/attrib";
 import { ATTR_PROTECTION } from "../../inc/scitems";
 import type { Color } from "../../../tools/inc/color";
@@ -16,6 +17,7 @@ const errorSymbols = new Map<number, string>([
   [FormulaError.NoCode, "#NULL!"],
   [FormulaError.NoName, "#NAME?"],
   [FormulaError.IllegalFPOperation, "#NUM!"],
+  [FormulaError.Spill, "#SPILL!"],
 ]);
 /** Projects source English error symbols or STR_ERROR_STR plus native code. @param error - Actual error. @returns Display text. */
 function errorText(error: FormulaError): string {
@@ -71,13 +73,21 @@ export function cellInputText(doc: ScDocument, pos: ScAddress): string {
     input.dispose();
   }
 }
+/** Read-only presentation of one canonical worksheet cell. */
+export interface CalcCellPresentation {
+  readonly text: string;
+  readonly alignment: "left" | "right";
+  readonly color?: Color | null;
+  readonly textRuns?: readonly ScCellTextRun[];
+}
+
 /** Projects grid display text through the native cell formatter. @param doc - Model. @param pos - Cell. @param showFormulas - Original formula-output mode. @param showZeros - Original display-zero mode. @returns Display value. */
 export function cellPresentation(
   doc: ScDocument,
   pos: ScAddress,
   showFormulas = false,
   showZeros = true,
-): Readonly<{ text: string; alignment: "left" | "right"; color?: Color | null }> {
+): CalcCellPresentation {
   const protection = sheetCellProtection(doc, pos, true);
   if (protection?.GetHideCell()) return { text: "", alignment: "left" };
   if (showFormulas) {
@@ -99,8 +109,11 @@ export function cellPresentation(
   const color: [Color | null] = [null];
   const output = ScCellFormat.GetOutputString(doc, pos, ref, showZeros, color);
   try {
+    const edit = ref.getEditText();
+    const textRuns = edit ? cellTextRuns(edit, doc) : [];
     return {
       text: text(output),
+      ...(textRuns.length ? { textRuns } : {}),
       alignment: ref.hasString() ? "left" : "right",
       ...(color[0] ? { color: color[0] } : {}),
     };

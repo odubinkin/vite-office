@@ -1,4 +1,11 @@
-/** @fileoverview Native range SUM and ordinary matrix aggregate execution from interpr6.cxx. */
+/** @fileoverview Native range SUM and aggregate counting from interpr6.cxx. */
+import type { ScRange } from "../../../inc/address";
+import { ScRefCellValue } from "../../../inc/cellvalue";
+import { ScHorizontalCellIterator, ScValueIterator } from "../../../inc/dociter";
+import { SubtotalFlags } from "../../../inc/global";
+import { FormulaStringToken, StackVar } from "../../../../formula/inc/token";
+import type { ScMatrixToken } from "../../../inc/token";
+import type { ScInterpreter } from "./interpr4";
 import { KahanSum } from "../../../inc/kahan";
 import { sumArray } from "../../../inc/arraysumfunctor";
 import { ParseBlock, type CellStoreNode, type BlockFunction } from "../../../inc/mtvfunctions";
@@ -115,4 +122,131 @@ export class FuncSum implements ColumnAction {
   getSum(): KahanSum {
     return this.mfSum;
   }
+}
+
+/** Checks original filtered/hidden row exclusions. @param this - Interpreter. @param tab - Referenced sheet. @param row - Referenced row. @returns Whether excluded. */
+function SkipCountRow(this: ScInterpreter, tab: number, row: number): boolean {
+  const flags = this["mnSubTotalFlags"];
+  const table = this.mrDoc.FetchTable(tab);
+  return Boolean(
+    (flags & SubtotalFlags.IgnoreFiltered && table?.getFilterData().rowFiltered(row)) ||
+    (flags & SubtotalFlags.IgnoreHidden && table?.RowHidden(row)),
+  );
+}
+
+/** Counts the populated cells in an original range, respecting the subtotal cell iterator flags. @param this - Interpreter. @param range - Native range. @returns Nonempty count. */
+function CountRangeA(this: ScInterpreter, range: ScRange): number {
+  const { aStart, aEnd } = range;
+  const col: [number] = [0];
+  const row: [number] = [0];
+  const flags = this["mnSubTotalFlags"];
+  let result = 0;
+  for (let tab = aStart.Tab(); tab <= aEnd.Tab(); tab++) {
+    if (!this.mrDoc.FetchTable(tab)) continue;
+    const cells = new ScHorizontalCellIterator(
+      this.mrDoc,
+      tab,
+      aStart.Col(),
+      aStart.Row(),
+      aEnd.Col(),
+      aEnd.Row(),
+    );
+    for (let cell = cells.GetNext(col, row); cell; cell = cells.GetNext(col, row)) {
+      if (SkipCountRow.call(this, tab, row[0])) continue;
+      const formula = cell.getFormula();
+      if (flags & SubtotalFlags.IgnoreNestedStAg && formula?.IsSubTotal()) continue;
+      if (flags & SubtotalFlags.IgnoreErrVal && formula?.GetErrCode()) continue;
+      result++;
+    }
+  }
+  return result;
+}
+
+/** Counts numeric values with the same range and subtotal exclusions as other numeric aggregates. @param this - Interpreter. @param range - Native range. @returns Numeric count. */
+function CountRange(this: ScInterpreter, range: ScRange): number {
+  const iterator = new ScValueIterator(this.mrContext, range, this["mnSubTotalFlags"]);
+  const output = { error: FormulaError.NONE, value: 0 };
+  let result = 0;
+  for (let more = iterator.GetFirst(output); more; more = iterator.GetNext(output))
+    result += Number(output.error === FormulaError.NONE);
+  this.SetError(output.error);
+  return result;
+}
+
+/** Executes the COUNT and COUNTA branches of native IterateParameters. @param this - Interpreter. @param count - Native arity. @param countA - Count nonempty values including text and errors. @returns Nothing. */
+export function IterateCount(this: ScInterpreter, count: number, countA: boolean): void {
+  this["nGlobalError"] = FormulaError.NONE;
+  let result = 0;
+  while (count-- > 0) {
+    const token = this["pStack"].at(-1);
+    switch (token?.GetType()) {
+      case StackVar.svString:
+        this["pStack"].pop();
+        if (!countA)
+          this["ConvertStringToValue"]((token as FormulaStringToken).GetString().getString());
+        result += Number(this.GetError() === FormulaError.NONE);
+        this["nGlobalError"] = FormulaError.NONE;
+        break;
+      case StackVar.svDouble:
+        this["pStack"].pop();
+        result++;
+        break;
+      case StackVar.svError:
+        this["pStack"].pop();
+        result += Number(countA && !(this["mnSubTotalFlags"] & SubtotalFlags.IgnoreErrVal));
+        break;
+      case StackVar.svSingleRef: {
+        const address = this["PopSingleRef"]();
+        if (this.GetError() === FormulaError.NoRef) {
+          this["PushDouble"](0);
+          return;
+        }
+        if (SkipCountRow.call(this, address.Tab(), address.Row())) break;
+        const cell = new ScRefCellValue(this.mrDoc, address);
+        if (countA) result += Number(!cell.isEmpty());
+        else if (cell.hasNumeric()) {
+          this["GetCellValue"](address, cell);
+          result += Number(this.GetError() === FormulaError.NONE);
+          this["nGlobalError"] = FormulaError.NONE;
+        }
+        break;
+      }
+      case StackVar.svDoubleRef: {
+        const range = this["PopDoubleRef"]();
+        if (this.GetError() === FormulaError.NoRef) {
+          this["PushDouble"](0);
+          return;
+        }
+        result += countA ? CountRangeA.call(this, range) : CountRange.call(this, range);
+        break;
+      }
+      case StackVar.svExternalSingleRef: {
+        const value = this["PopExternalSingleRef"]();
+        if (this.GetError() !== FormulaError.NONE) {
+          result += Number(countA && !(this["mnSubTotalFlags"] & SubtotalFlags.IgnoreErrVal));
+          this["nGlobalError"] = FormulaError.NONE;
+        } else if (value)
+          result += Number(
+            countA
+              ? value.GetType() !== StackVar.svEmptyCell
+              : value.GetType() === StackVar.svDouble,
+          );
+        break;
+      }
+      case StackVar.svExternalDoubleRef: {
+        const matrix = this["PopExternalDoubleRef"]();
+        if (matrix) result += matrix.Count(countA, countA);
+        break;
+      }
+      case StackVar.svMatrix: {
+        const matrix = (this["pStack"].pop() as ScMatrixToken).GetMatrix();
+        if (matrix) result += matrix.Count(countA, countA);
+        break;
+      }
+      default:
+        while (count-- >= 0) this["PopError"]();
+        this.SetError(FormulaError.IllegalParameter);
+    }
+  }
+  this["PushDouble"](result);
 }

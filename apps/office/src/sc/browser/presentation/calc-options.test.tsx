@@ -1,6 +1,9 @@
 /** @fileoverview Calc native calculation options through the actual menu, document and formula pipeline. */
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { afterEach, expect, it } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
+import { SvxColorItem } from "../../../editeng/inc/colritem";
+import { Color } from "../../../tools/inc/color";
+import { decodeCalcDocument, encodeCalcDocument } from "../filter/xml/calc-document-codec";
 import { FormulaError } from "../../../formula/inc/errorcodes";
 import { FormulaGrammar } from "../../../formula/inc/grammar";
 import { unicode } from "../../../i18nlangtag/source/isolang/isolang.tables";
@@ -468,5 +471,96 @@ it("inserts and edits Calc comments in the actual grid caption", /** Uses native
     expect(reopened.GetNote(address)?.IsCaptionShown()).toBe(false);
   } finally {
     reopened.Dispose();
+  }
+});
+
+it("uses the native Window and Visual Aids groups to modify the actual sheet", /** Checks staged, reset and accepted options plus ODF and Worker state. @returns Completion. */ async () => {
+  const profile = new Map<string, string>();
+  vi.stubGlobal("localStorage", {
+    /** Reads the current session profile. @param key - Configuration path. @returns Saved value. */
+    getItem(key: string) {
+      return profile.get(key) ?? null;
+    },
+    /** Saves a configuration flag. @param key - Configuration path. @param value - Layout option. @returns Nothing. */
+    setItem(key: string, value: string) {
+      profile.set(key, value);
+    },
+  });
+  try {
+    const controller = mount();
+    const doc = controller.shell.GetDocument();
+    act(
+      /** Sets a real opaque authored cell fill. @returns Nothing. */
+      () => {
+        controller.SetColor("background", new SvxColorItem(new Color(0xabcdee), 10186));
+      },
+    );
+    const cell = screen.getByRole("gridcell", { name: /^A1(?:\s|$)/ });
+    expect(cell.style.borderRightColor).toBe("transparent");
+    const dialog = options();
+    fireEvent.click(dialog.getByRole("treeitem", { name: "View" }));
+    const windowOptions = within(dialog.getByRole("group", { name: "Window" }));
+    const aids = within(dialog.getByRole("group", { name: "Visual Aids" }));
+    const gridMode = aids.getByRole("combobox", { name: "Grid lines" });
+    expect(gridMode).toHaveDisplayValue("Show");
+    fireEvent.change(gridMode, { target: { value: "2" } });
+    fireEvent.click(windowOptions.getByRole("checkbox", { name: "Sheet tabs" }));
+    fireEvent.click(dialog.getByRole("button", { name: "Reset" }));
+    expect(gridMode).toHaveDisplayValue("Show");
+    expect(windowOptions.getByRole("checkbox", { name: "Sheet tabs" })).toBeChecked();
+
+    for (const caption of [
+      "Column/row headers",
+      "Horizontal scroll bar",
+      "Vertical scroll bar",
+      "Sheet tabs",
+      "Outline symbols",
+    ])
+      fireEvent.click(windowOptions.getByRole("checkbox", { name: caption }));
+    fireEvent.click(aids.getByRole("checkbox", { name: "Page breaks" }));
+    fireEvent.click(aids.getByRole("radio", { name: "Themed" }));
+    fireEvent.change(gridMode, { target: { value: "1" } });
+    expect(doc.GetViewOptions().GetOption(ViewOption.GRID_ONTOP)).toBe(false);
+
+    await act(
+      /** Applies the accepted native view item. @returns Completion. */
+      async () => {
+        fireEvent.click(dialog.getByRole("button", { name: "OK" }));
+      },
+    );
+    const grid = screen.getByRole("grid");
+    expect(grid).toHaveAttribute("data-horizontal-scrollbar", "false");
+    expect(grid).toHaveAttribute("data-vertical-scrollbar", "false");
+    expect(grid.style.cursor).toBe("crosshair");
+    expect(screen.queryByRole("columnheader")).toBeNull();
+    expect(screen.queryByRole("tablist", { name: "Sheets" })).toBeNull();
+    expect(screen.getByRole("gridcell", { name: /^A1(?:\s|$)/ }).style.borderRightColor).toBe("");
+    expect(doc.GetViewOptions().GetOption(ViewOption.OUTLINER)).toBe(false);
+    expect(doc.GetViewOptions().GetOption(ViewOption.PAGEBREAKS)).toBe(false);
+    const worker = decodeCalcDocument(encodeCalcDocument(doc));
+    const saved = await readOdsDocument(await writeOdsDocument(worker));
+    const reopened = createCalcSession();
+    try {
+      for (const flag of [
+        ViewOption.HEADER,
+        ViewOption.TABCONTROLS,
+        ViewOption.OUTLINER,
+        ViewOption.PAGEBREAKS,
+      ])
+        expect(saved.GetViewOptions().GetOption(flag)).toBe(false);
+      expect(saved.GetViewOptions().GetOption(ViewOption.GRID_ONTOP)).toBe(false);
+      for (const owner of [worker.GetViewOptions(), reopened.controller.viewData.GetOptions()]) {
+        expect(owner.GetOption(ViewOption.HSCROLL)).toBe(false);
+        expect(owner.GetOption(ViewOption.VSCROLL)).toBe(false);
+        expect(owner.GetOption(ViewOption.GRID_ONTOP)).toBe(true);
+        expect(owner.GetOption(ViewOption.THEMEDCURSOR)).toBe(true);
+      }
+    } finally {
+      reopened.Close();
+      worker.Dispose();
+      saved.Dispose();
+    }
+  } finally {
+    vi.unstubAllGlobals();
   }
 });

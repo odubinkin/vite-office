@@ -14,7 +14,13 @@
       "GetPosY",
       "SetActivePart",
       "GetMultiArea",
-      "UpdateScenarioTab"
+      "UpdateScenarioTab",
+      "GetTabStartCol",
+      "SetTabStartCol",
+      "ScPasteFlags",
+      "IsPasteMode",
+      "ShowPasteSource",
+      "SetPasteMode"
     ],
     "upstreamSymbols": [
       "ScViewData",
@@ -39,7 +45,10 @@
       "Captures live selected tabs and native mark lists in per-tab extended options before XLSX export.",
       "Moves imported table membership into ScMarkData and snapshots live selected tables even before a secondary browser tab has been visited.",
       "Returns native marked range fragments or the simple selection without mutating view marks.",
-      "Maintains per-sheet view ownership and selection indices when scenario tabs are inserted or removed."
+      "Maintains per-sheet view ownership and selection indices when scenario tabs are inserted or removed.",
+      "Retains the original starting column of a Tab sequence on the active worksheet view owner.",
+      "Keeps the source view-local clipboard Mode and Border flags.",
+      "Owns the current number of formula bar lines per attached Calc view."
     ],
     "omittedResponsibilities": [
       "Represented document-bound cursor,mark,reference start/end/type and Ctrl-mouse state use original fields/defaults. Complete ScViewData construction,device geometry,zoom,windows,hidden/alternate sheet views and view persistence remain unported.",
@@ -82,6 +91,46 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
           "marker": "ports the two native Scenario Manager interactions for B1:B4"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewdata.ts",
+          "marker": "GetTabStartCol"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewdata.ts",
+          "marker": "SetTabStartCol"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-input-traversal.test.tsx",
+          "marker": "returns Enter after Tab to the start column when completing edited input"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewdata.ts",
+          "marker": "ScPasteFlags"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewdata.ts",
+          "marker": "IsPasteMode"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewdata.ts",
+          "marker": "ShowPasteSource"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewdata.ts",
+          "marker": "SetPasteMode"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-paste-options.test.tsx",
+          "marker": "pastes the native copy range on Enter and clears the copy border in both frozen panes"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewdata.ts",
+          "marker": "GetFormulaBarLines"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewdata.settings.test.ts",
+          "marker": "persists the signed-short formula bar height"
         }
       ],
       "upstream": [
@@ -144,6 +193,34 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/view/viewdata.cxx",
           "marker": "ScViewData::InsertTab"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/inc/viewdata.hxx",
+          "marker": "GetTabStartCol"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/inc/viewdata.hxx",
+          "marker": "SetTabStartCol"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/inc/viewdata.hxx",
+          "marker": "enum class ScPasteFlags"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/inc/viewdata.hxx",
+          "marker": "IsPasteMode()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/inc/viewdata.hxx",
+          "marker": "ShowPasteSource()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/inc/viewdata.hxx",
+          "marker": "SetPasteMode ("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/inc/viewdata.hxx",
+          "marker": "void SetFormulaBarLines"
         }
       ]
     }

@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "editable-workspace",
     "capabilityIds": [
-      "CAP-52bb76b0-ff2d-4a8c-86df-79f033c21d86"
+      "CAP-52bb76b0-ff2d-4a8c-86df-79f033c21d86",
+      "CAP-ea0d8ae9-63b1-47f5-95c3-66ad5d57272d"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -21,7 +22,7 @@
         "vendor/libreoffice-reference/sc/source/ui/docshell/olinefun.cxx",
         "apps/office/src/sc/browser/presentation/calc-outline-window.test.tsx"
       ],
-      "justification": "Applies source marked outline grouping, detail visibility and removal to the existing document outline tree.",
+      "justification": "Applies source marked outline grouping, detail visibility and removal to the existing document outline tree. Expands the old groups, derives their replacements, and records worksheet geometry and outline history.",
       "knownViolations": [],
       "localSymbols": [
         "changeOutlineDetail",

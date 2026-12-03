@@ -16,7 +16,11 @@
     ],
     "preservedResponsibilities": [
       "Captures a same-workbook single-range clipboard document and stages the string transfer through Calc string export and native text import.",
-      "Stores the original cut mode in the clipboard owner while preserving copy defaults."
+      "Stores the original cut mode in the clipboard owner while preserving copy defaults.",
+      "Stores expanded matrix members in the source clipboard and restores the visible copy range.",
+      "Stores aligned disjoint blocks and their filter metadata at source coordinates for the clipboard.",
+      "Keeps original clipboard coordinates and filter flags and emits visible rows in the portable copy text.",
+      "Refreshes original clipboard overlap flags without expanding the selected clipboard geometry."
     ],
     "omittedResponsibilities": [
       "Cut, selected-table copies, multi-range and desktop transferable formats remain outside this transfer path."
@@ -38,6 +42,38 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-cut.test.tsx",
           "marker": "moves a range and updates references from formulas inside and outside the source"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun3.transfer.ts",
+          "marker": "CreateMatrixCopyParam"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-clipboard.test.tsx",
+          "marker": "ports testTdf166791_PasteArrayOriginCellRefShifting"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun3.transfer.ts",
+          "marker": "CopyToClipMultiRange"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-disjoint-copy.test.tsx",
+          "marker": "packs row-wise source blocks"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun3.transfer.ts",
+          "marker": "CopyClipboardFilteredRows"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-filtered-clipboard.test.tsx",
+          "marker": "ports filtered rectangular copy"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun3.transfer.ts",
+          "marker": "clip.ExtendMergeRange(copyRange, true)"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-merged-clipboard.test.tsx",
+          "marker": "pastes a copied merge"
         }
       ],
       "upstream": [
@@ -56,6 +92,18 @@
         {
           "path": "vendor/libreoffice-reference/sc/qa/uitest/calc_tests8/tdf119343_calculate_pasted_formula.py",
           "marker": "test_tdf119343_copy_paste_formula"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx",
+          "marker": "ScViewFunc::CopyToClipMultiRange"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx",
+          "marker": "ScViewFunc::CopyToClip"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "Make sure to mark overlapped cells"
         }
       ]
     },

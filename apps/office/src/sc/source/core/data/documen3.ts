@@ -1,12 +1,19 @@
 /** @fileoverview Original documen3.cxx document grammar projection and copy-reference traversal;with exact range-name lookup. */
 import { Color, COL_AUTO } from "../../../../tools/inc/color";
-import { ScAddress, type ScRange } from "../../../inc/address";
+import { ScAddress, ScRange } from "../../../inc/address";
 import type { ScRangeList } from "../../../inc/rangelst";
 import type { ScRangeData } from "../tool/rangenam";
 import type { ScDocument } from "../../../inc/document";
 import type { ScTableProtection } from "./tabprotection";
+import { FillSimple as FillTableSimple } from "./table4";
 import type { RefUpdateContext } from "../../../inc/refupdatecontext";
-import { CellType, ScLinkMode, type ScScenarioFlags, UpdateRefMode } from "../../../inc/global";
+import {
+  CellType,
+  FillDir,
+  ScLinkMode,
+  type ScScenarioFlags,
+  UpdateRefMode,
+} from "../../../inc/global";
 import { FormulaGrammar, type AddressConvention } from "../../../../formula/inc/grammar";
 import { OUString, type OUStringConstReference } from "../../../../sal/inc/rtl/ustring";
 import { OUStringBuffer } from "../../../../sal/inc/rtl/ustrbuf";
@@ -26,9 +33,13 @@ import { SvxCellHorJustify, SvxCellVerJustify } from "../../../../editeng/inc/sv
 import type { ScMarkData } from "../../../inc/markdata";
 import type { ScPatternStyleReference } from "../../../inc/patattr";
 import { GetCollator } from "../tool/queryentry";
+import { GetDataEntries as GetColumnDataEntries, HasStringCells } from "./column3.entries";
 import type { SfxUInt32Item } from "../../../../svl/inc/intitem";
 import type { ScValidationData, ScValidationListEntry } from "./validat";
 import { TableValidationVisibility } from "./validat.list";
+import { text } from "../../../../i18nlangtag/source/isolang/isolang.tables";
+import { GetString as GetEditString } from "../tool/editutil";
+import { ScHorizontalCellIterator } from "./dociter";
 
 /** Reads the document-owned rule through the effective cell pattern. @param doc - Workbook. @param pos - Cursor. @returns Borrowed rule. */
 export function GetCellValidation(doc: ScDocument, pos: ScAddress): ScValidationData | undefined {
@@ -36,14 +47,22 @@ export function GetCellValidation(doc: ScDocument, pos: ScAddress): ScValidation
   return doc.GetValidationEntry(item?.GetValue() ?? 0);
 }
 
-/** Collects the validation branch of native GetDataEntries at the cursor. @param this - Workbook. @param pos - Validated cell. @returns Entries in native typed order. */
+/** Collects the typed validation entries at the original cursor. @param this - Workbook. @param pos - Validated cell. @returns Validation entries. */
 export function GetValidationDataEntries(
   this: ScDocument,
   pos: ScAddress,
 ): ScValidationListEntry[] {
+  return GetValidationEntries(this, pos) ?? [];
+}
+
+/** Reads a produced native list, including an empty list, distinct from no list. @param doc - Workbook. @param pos - Cursor position. @returns Produced list or absence. */
+function GetValidationEntries(
+  doc: ScDocument,
+  pos: ScAddress,
+): ScValidationListEntry[] | undefined {
   const entries: ScValidationListEntry[] = [];
-  const rule = GetCellValidation(this, pos);
-  if (!rule?.FillSelectionList(entries, pos)) return entries;
+  const rule = GetCellValidation(doc, pos);
+  if (!rule?.FillSelectionList(entries, pos)) return undefined;
   if (rule.GetListType() === TableValidationVisibility.SortedAscending) {
     const numbers = new Set<number>();
     const strings = new Set<string>();
@@ -72,6 +91,30 @@ export function GetValidationDataEntries(
     );
   }
   return entries;
+}
+
+/** Tests native selection-list availability from validation or whole-column text. @param this - Workbook. @param pos - Cursor cell. @returns Whether selection data is available. */
+export function HasSelectionData(this: ScDocument, pos: ScAddress): boolean {
+  if (GetCellValidation(this, pos)?.HasSelectionList()) return true;
+  const column = this.FetchTable(pos.Tab())?.FetchColumn(pos.Col());
+  return column ? HasStringCells(column) : false;
+}
+
+/** Returns either native validation results or the original column text candidates. @param this - Workbook. @param pos - Cursor cell. @param validation - Consult the cell validation first. @returns Native selection entries. */
+export function GetDataEntries(
+  this: ScDocument,
+  pos: ScAddress,
+  validation = false,
+): ScValidationListEntry[] {
+  const entries = validation ? GetValidationEntries(this, pos) : undefined;
+  if (entries) return entries;
+  const column = this.FetchTable(pos.Tab())?.FetchColumn(pos.Col());
+  return column
+    ? GetColumnDataEntries(column, pos.Row()).map(
+        /** Projects one textual value into the native typed list. @param input - Source text. @returns Entry. */
+        (input) => ({ input }),
+      )
+    : [];
 }
 
 /** Sets the document's scenario marker on an existing sheet. @param this - Workbook. @param tab - Sheet index. @param scenario - Original marker. @returns Nothing. */
@@ -454,4 +497,117 @@ export function SetLink(
   delay: number,
 ): void {
   this.FetchTable(sheet)?.SetLink(mode, doc, filter, options, tab, delay);
+}
+
+/** Dispatches automatic grouping to the source sheet. @param this - Workbook document. @param range - Source worksheet bounds. @returns Nothing. */
+export function DoAutoOutline(this: ScDocument, range: ScRange): void {
+  this.FetchTable(range.aStart.Tab())?.DoAutoOutline(range);
+}
+
+/** Original formula candidate categories in the native typed-set sort order. */
+export enum ScFormulaEntryType {
+  Recent = 1,
+  Function,
+  Name,
+  DbName,
+  Header,
+}
+
+/** Original workbook name participating in formula completion. */
+export interface ScFormulaEntry {
+  readonly name: string;
+  readonly type: ScFormulaEntryType;
+}
+
+/** Reads textual cells in the original labeled header rectangle. @param doc - Workbook owner. @param range - Header range. @param names - Current header candidates. @returns Nothing. */
+function CollectHeaderLabels(doc: ScDocument, range: ScRange, names: Set<string>): void {
+  const { aStart: first, aEnd: last } = range;
+  const col: [number] = [0],
+    row: [number] = [0];
+  for (let tab = first.Tab(); tab <= last.Tab() && tab < doc.GetTableCount(); tab++) {
+    if (!doc.FetchTable(tab)) continue;
+    const iterator = new ScHorizontalCellIterator(
+      doc,
+      tab,
+      first.Col(),
+      first.Row(),
+      last.Col(),
+      last.Row(),
+    );
+    for (let cell = iterator.GetNext(col, row); cell; cell = iterator.GetNext(col, row)) {
+      if (!cell.hasString()) continue;
+      const shared = cell.getSharedString() ?? cell.getFormula()?.GetString();
+      if (shared) {
+        names.add(text(shared.getString()));
+        continue;
+      }
+      const edit = cell.getEditText();
+      if (!edit) continue;
+      const value = GetEditString(edit, doc);
+      try {
+        names.add(text(value));
+      } finally {
+        value.dispose();
+      }
+    }
+  }
+}
+
+/** Collects original workbook-scoped range names, database names, and row or column labels. @param this - Workbook. @returns Formula entries. */
+export function GetFormulaEntries(this: ScDocument): ScFormulaEntry[] {
+  const entries: ScFormulaEntry[] = [];
+  for (const named of this.GetRangeName() ?? [])
+    entries.push({ name: named.name, type: ScFormulaEntryType.Name });
+  for (const named of this.GetDBCollection().getNamedDBs())
+    entries.push({ name: named.GetName(), type: ScFormulaEntryType.DbName });
+  const labels = new Set<string>();
+  for (const ranges of [this.GetColNameRanges(), this.GetRowNameRanges()])
+    for (let i = 0; i < ranges.size(); i++)
+      CollectHeaderLabels(this, ranges.at(i).GetRange(0), labels);
+  for (const name of labels) entries.push({ name, type: ScFormulaEntryType.Header });
+  return entries;
+}
+
+/** Fills the marked sheets with the native simple fill command. @param this - Workbook. @param source - Source edge strip. @param marks - Selected sheets and original mark area. @param count - Extent outside source. @param direction - Native direction. @returns Nothing. */
+export function Fill(
+  this: ScDocument,
+  source: ScRange,
+  marks: ScMarkData,
+  count: number,
+  direction: FillDir,
+): void {
+  const range = new ScRange(source);
+  switch (direction) {
+    case FillDir.FILL_TO_BOTTOM:
+      range.aStart.IncRow(1);
+      range.aEnd.IncRow(count);
+      break;
+    case FillDir.FILL_TO_RIGHT:
+      range.aStart.IncCol(1);
+      range.aEnd.IncCol(count);
+      break;
+    case FillDir.FILL_TO_TOP:
+      range.aStart.IncRow(-count);
+      range.aEnd.IncRow(-1);
+      break;
+    case FillDir.FILL_TO_LEFT:
+      range.aStart.IncCol(-count);
+      range.aEnd.IncCol(-1);
+      break;
+  }
+
+  const marked = marks.GetMarkArea();
+  for (const tab of marks) {
+    if (tab >= this.GetTableCount()) break;
+    const table = this.FetchTable(tab);
+    if (!table) continue;
+    if (count > 0) FillTableSimple(table, tab, source, range, direction);
+    this.RefreshAutoFilter(
+      marked.aStart.Col(),
+      marked.aStart.Row(),
+      marked.aEnd.Col(),
+      marked.aEnd.Row(),
+      tab,
+    );
+  }
 }

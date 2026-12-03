@@ -1,0 +1,37 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/undo/undoblk.matrix.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "spreadsheet-view-geometry",
+    "capabilityIds": [
+      "CAP-102d54da-155f-41d1-8318-62583ec0fc2f",
+      "CAP-d8d35e19-1896-41c0-877c-fc3d735c711e"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/undo/undoblk.matrix.ts",
+        "apps/office/src/sc/browser/presentation/calc-matrix-entry.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/undo/undoblk.cxx",
+        "apps/office/src/sc/browser/presentation/calc-matrix-clipboard.test.tsx"
+      ],
+      "justification": "Restores the source snapshot and reproduces the recorded range and active-tab redo behavior. Clones the relative tokens for redo so worksheet coordinates survive clipboard replacement.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScUndoEnterMatrix"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/ui/undo/undoblk.cxx",
+      "upstreamSymbols": [
+        "ScUndoEnterMatrix::Redo"
+      ]
+    }
+  }
+}

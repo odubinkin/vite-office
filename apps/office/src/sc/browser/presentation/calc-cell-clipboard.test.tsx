@@ -681,7 +681,7 @@ it("uses the native menu for browser text Copy and Paste Unformatted without reu
   expect(doc.GetFormulaCell(new ScAddress(1, 1, 0))).toBeNull();
 });
 
-it("keeps editable input clipboard events native and imports external formula addresses at the actual destination", /** Keeps editable input clipboard events native and imports external formula addresses at the actual destination. @returns Completion. */ async () => {
+it("routes input-line clipboard events to the active draft and imports external formula addresses on the worksheet", /** Verifies that edit and worksheet transfers target their respective native owners. @returns Completion. */ async () => {
   const controller = mount(),
     doc = controller.shell.GetDocument();
   const input = screen.getByRole("textbox", { name: "Input line" });
@@ -690,6 +690,7 @@ it("keeps editable input clipboard events native and imports external formula ad
   fireEvent.copy(input, { clipboardData: editTransfer });
   fireEvent.paste(input, { clipboardData: editTransfer });
   expect(editTransfer.setData).not.toHaveBeenCalled();
+  expect(controller.Input()).toBe("1\t2");
   expect(doc.GetCellType(new ScAddress())).toBe(CellType.CELLTYPE_NONE);
   fireEvent.keyDown(input, { key: "Escape" });
   act(

@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612021605-WBY6W8",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-02T16:23:06.787Z",
+  "verdict": "pass",
+  "summary": "Calc cell hyperlinks retain native EditEngine URL fields through dialog, edit clipboard, worksheet activation and ODS.",
+  "evaluated_sha": "06e498a7d28e7e589349cbb3861dff5cdbe6ffd5",
+  "blueprint_digest": "e370926afbbc8cc89987532779123f6456bd4e08bfe1466e2e7040713af0ef31",
+  "findings": [
+    "Pinned edit and worksheet link cases have focused evidence, including two native fields in one cell and replacement from worksheet selection."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612021605-WBY6W8/README.md",
+    "apps/office/src/sc/browser/presentation/calc-hyperlink.test.tsx",
+    "output/calc-next/WBY6W8-browser.log"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Formula HYPERLINK evaluation and drawing-button or new-document links are outside the existing EditEngine field surface."
+  ]
+}

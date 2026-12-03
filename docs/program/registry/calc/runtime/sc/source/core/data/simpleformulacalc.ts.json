@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "cell-validation",
     "capabilityIds": [
-      "CAP-555c51a8-161c-44b5-af8d-00fa81f74cb8"
+      "CAP-555c51a8-161c-44b5-af8d-00fa81f74cb8",
+      "CAP-ce50981d-b84d-4331-9dfa-413b213bebc4"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -17,9 +18,10 @@
       "divergenceClass": "B",
       "evidence": [
         "apps/office/src/sc/source/core/data/simpleformulacalc.ts",
-        "apps/office/src/sc/source/core/data/validation-input.test.ts"
+        "apps/office/src/sc/source/core/data/validation-input.test.ts",
+        "apps/office/src/sc/browser/presentation/calc-function-wizard.test.tsx"
       ],
-      "justification": "Interprets temporary source formulas in matrix mode without writing the target cell.",
+      "justification": "Interprets temporary source formulas in matrix mode without writing the target cell. Shares the actual native transient evaluator for wizard results and validation while preserving the validation caller result shape.",
       "knownViolations": [],
       "localSymbols": [
         "CalculateValidationFormula"

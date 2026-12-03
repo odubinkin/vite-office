@@ -15,7 +15,8 @@
       "LinkManager::InsertFileLink"
     ],
     "preservedResponsibilities": [
-      "Owns insertion order and formats native file link source names from file, range and filter."
+      "Owns insertion order and formats native file link source names from file, range and filter.",
+      "Decodes the original file source token sequence and removes registered clients by identity."
     ],
     "omittedResponsibilities": [
       "Desktop link servers, transfer cancellation and source connections are outside the represented package boundary."
@@ -29,6 +30,14 @@
         {
           "path": "apps/office/src/sc/source/filter/xml/ods-area-links.test.ts",
           "marker": "tdf124829.ods"
+        },
+        {
+          "path": "apps/office/src/sfx2/source/appl/linkmgr2.ts",
+          "marker": "GetDisplayNames"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-links.test.tsx",
+          "marker": "breaks and restores ODS area link registrations"
         }
       ],
       "upstream": [
@@ -39,6 +48,10 @@
         {
           "path": "vendor/libreoffice-reference/sfx2/source/appl/linkmgr2.cxx",
           "marker": "LinkManager::InsertFileLink"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sfx2/source/appl/linkmgr2.cxx",
+          "marker": "LinkManager::GetDisplayNames"
         }
       ]
     }

@@ -136,7 +136,7 @@ it("re-interns foreign-pool strings and rejects unrepresented paste context opti
   interned.dispose();
   for (const [flags, link, skip] of [
     [InsertDeleteFlags.OBJECTS, false, false],
-    [InsertDeleteFlags.CONTENTS, true, false],
+    [InsertDeleteFlags.OBJECTS, true, false],
     [InsertDeleteFlags.OBJECTS | InsertDeleteFlags.ATTRIB, false, true],
   ] as const)
     expect(

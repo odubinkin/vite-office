@@ -59,7 +59,12 @@
       "AddDetectiveOperation",
       "SetAnonymousDBData",
       "CopyScenario",
-      "InsertTabs"
+      "InsertTabs",
+      "GetChangeViewSettings",
+      "SetChangeViewSettings",
+      "GetPrintArea",
+      "FindAreaPos",
+      "GetNextPos"
     ],
     "upstreamSymbols": [
       "ScDocument::SetValue",
@@ -87,7 +92,9 @@
       "ScDocument::AddPerson",
       "ScDocument::GetPersonById",
       "ScDocument::SetAnonymousDBData",
-      "ScDocument::InsertTabs"
+      "ScDocument::InsertTabs",
+      "ScDocument::FindAreaPos",
+      "ScDocument::GetNextPos"
     ],
     "preservedResponsibilities": [
       "Task76 in progress: original clipboard ResetClip/InitClipPtrs and SharePooledResources retain genuine pool/string/attribute helper identities,source option values and sparse selected-sheet indexes. Clear releases actual formula and attribute owners before sheet removal. Native column4 CloneFormulaCell creates shared code once per shareable span,bulk-inserts actual typed storage and joins boundaries. Default CONTENTS CopyFromClipContext retains native cursor caches,cell values,metadata and deferred listening spans;single-cell column replication handles represented values,strings,empty and grouped formulas. Original temporary/inserting document guards suppress premature subscriptions and broadcasts. No browser fill loop,formula-text reparse,alternate workbook or simulated physical refcount is introduced. Document-level paste/reference completion,real paste undo and EnterBlock/UI acceptance are still pending;this progress record does not certify task76 or full native parity.",
@@ -139,7 +146,19 @@
       "Keeps the native replay list on each workbook.",
       "Publishes the original nullable sheet-local database owner for copied query history restoration.",
       "Publishes the original workbook scenario-copy boundary on the existing document.",
-      "Publishes both single and contiguous sheet insertion on the actual workbook."
+      "Publishes both single and contiguous sheet insertion on the actual workbook.",
+      "Stores the original per-document change display options and existing imported change history.",
+      "Publishes the printable and data-area queries on the document owner.",
+      "Exposes native cursor traversal on the real document owner.",
+      "Exposes the original document transliteration method without changing document storage.",
+      "Exposes the original document automatic outline operation.",
+      "Exposes the original Calc document matrix bounds contract.",
+      "Exposes live matrix insertion on the original workbook owner.",
+      "Owns the formula spill, expanded matrix, and pending resize registrations.",
+      "Exposes the native multi-source clipboard operation on its original workbook owner.",
+      "Makes selection data available through the original workbook owner and whole-column state query.",
+      "Exposes original formula completion entries through the workbook owner.",
+      "Binds the native transfer operation to the actual Calc document."
     ],
     "omittedResponsibilities": [
       "The browser document text-object slice only admits the consumed operations."
@@ -405,6 +424,110 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
           "marker": "inserts a marked group in one action and preserves inter-sheet references in both history directions"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.ts",
+          "marker": "GetChangeViewSettings"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.ts",
+          "marker": "SetChangeViewSettings"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-show-changes.test.tsx",
+          "marker": "opens imported change display and reflects the native enabled default and latest content marker"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.ts",
+          "marker": "GetPrintArea"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.ts",
+          "marker": "FindAreaPos"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table1.cursor.test.ts",
+          "marker": "ports the print-area cases from testAreasWithNotes and excludes hidden columns"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.ts",
+          "marker": "GetNextPos"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-input-traversal.test.tsx",
+          "marker": "ports the tdf122232 Tab and Enter sequence from the pinned worksheet"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.ts",
+          "marker": "TransliterateText"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-transliteration.test.tsx",
+          "marker": "ports the textCase worksheet matrix"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.ts",
+          "marker": "DoAutoOutline"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-outline.test.tsx",
+          "marker": "derives automatic row and column outlines"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.ts",
+          "marker": "GetMatrixFormulaRange"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-selection.test.tsx",
+          "marker": "selects the original vertical array"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.ts",
+          "marker": "InsertMatrixFormula"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-entry.test.tsx",
+          "marker": "commits a formula-line array"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.ts",
+          "marker": "matrixSpills"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-spill.test.ts",
+          "marker": "ports testSpillMatrixResolveAfterBlockerDelete"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.ts",
+          "marker": "CopyMultiRangeFromClip"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-disjoint-copy.test.tsx",
+          "marker": "packs row-wise source blocks"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.ts",
+          "marker": "GetDataEntries = documen3.GetDataEntries"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autoinput.test.tsx",
+          "marker": "ports tdf144308"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.ts",
+          "marker": "GetFormulaEntries = documen3.GetFormulaEntries"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-formula-autoinput.test.tsx",
+          "marker": "ports tdf142031"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.ts",
+          "marker": "TransferTab"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
+          "marker": "imports selected source sheets in order"
         }
       ],
       "upstream": [
@@ -699,6 +822,54 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
           "marker": "ScDocument::InsertTabs"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen2.cxx",
+          "marker": "ScDocument::SetChangeViewSettings"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::FindAreaPos"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::GetNextPos"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen8.cxx",
+          "marker": "ScDocument::TransliterateText"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen3.cxx",
+          "marker": "ScDocument::DoAutoOutline"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::GetMatrixFormulaRange"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen4.cxx",
+          "marker": "ScDocument::InsertMatrixFormula"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/document.hxx",
+          "marker": "MarkFormulaSpilled"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::CopyMultiRangeFromClip"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::HasSelectionData"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen3.cxx",
+          "marker": "ScDocument::GetFormulaEntries"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen2.cxx",
+          "marker": "ScDocument::TransferTab"
         }
       ]
     }

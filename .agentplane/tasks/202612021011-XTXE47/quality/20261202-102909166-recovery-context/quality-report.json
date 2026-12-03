@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612021011-XTXE47",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-02T10:29:09.166Z",
+  "verdict": "pass",
+  "summary": "Native imported tracked-change viewing works through Calc Show Changes, mirrored worksheet marks and ODS settings.",
+  "evaluated_sha": "736621554809fb4bc069378b2e03016183c35df9",
+  "blueprint_digest": "e941b485a37212da7afbeba994ad8e5ded6926e0355eba970d273209fefe32f9",
+  "findings": [
+    "Pinned fixture evidence covers native initial visibility, selection filters and accepted or rejecting action display. ODS and worker roundtrips preserve the settings, and the documented native date bound is exercised."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612021011-XTXE47/README.md",
+    "25 Calc plus 3 shared tests, 4 final focused retests, Office types, style, routing, dependencies, file size, and 19 pinned module records"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}

@@ -23,6 +23,14 @@
         {
           "path": "apps/office/src/sc/source/filter/xml/ods-tracked-cell-content.test.ts",
           "marker": "testChangesAuthorDate"
+        },
+        {
+          "path": "apps/office/src/sc/source/filter/xml/XMLTrackedChangesContext.ts",
+          "marker": "new ScXMLContentContext("
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-change-comment.test.tsx",
+          "marker": "preserves comments applied during travel"
         }
       ],
       "upstream": [
@@ -57,6 +65,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/filter/xml/XMLTrackedChangesContext.cxx",
           "marker": "ScXMLDeletionsContext::createFastChildContext"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/filter/xml/XMLTrackedChangesContext.cxx",
+          "marker": "ScXMLChangeInfoContext::createFastChildContext"
         }
       ]
     },
@@ -75,7 +87,8 @@
       "Imports native change information, action identifiers, previous cells and dependency IDs.",
       "Decodes original scalar, formula and formatted previous-cell payloads with a first-paragraph fast path.",
       "Imports row, column and sheet insertion axes and follows the original rejection dispatch into an incomplete move action.",
-      "Imports original deletion sequences, movement ranges, inline historical cells and both cutoff spellings."
+      "Imports original deletion sequences, movement ranges, inline historical cells and both cutoff spellings.",
+      "Reads original action metadata and comment paragraphs through the plain Calc content context."
     ],
     "omittedResponsibilities": [
       "Interactive change operations are outside this parser."

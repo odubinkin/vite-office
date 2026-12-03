@@ -1,0 +1,45 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/data/table2.outline.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "DoAutoOutline"
+    ],
+    "upstreamPath": "sc/source/core/data/table2.cxx",
+    "upstreamSymbols": [
+      "ScTable::DoAutoOutline"
+    ],
+    "preservedResponsibilities": [
+      "Scans sparse formula cells in original axis order and inserts the first eligible group in each summary row or column."
+    ],
+    "omittedResponsibilities": [
+      "Broader desktop or alternate view services are outside the represented default Calc browser and shared editing scope."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/data/table2.outline.ts",
+          "marker": "DoAutoOutline"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-outline.test.tsx",
+          "marker": "derives automatic row and column outlines"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table2.cxx",
+          "marker": "ScTable::DoAutoOutline"
+        }
+      ]
+    },
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/core/data/table2.outline.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Separates the native automatic outline responsibility while retaining the original worksheet and formula owners."
+    }
+  }
+}

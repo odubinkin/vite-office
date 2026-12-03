@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "document-lifecycle",
     "capabilityIds": [
-      "CAP-f15476e9-2d48-48f8-9cc5-6c90aa523b01"
+      "CAP-f15476e9-2d48-48f8-9cc5-6c90aa523b01",
+      "CAP-1c289a93-9679-4ef2-b8e7-bddd400b6fb8"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -18,9 +19,10 @@
       "evidence": [
         "apps/office/src/sc/source/ui/docshell/arealink.ts",
         "apps/office/src/sc/source/filter/xml/ods-area-links.test.ts",
-        "vendor/libreoffice-reference/sc/source/ui/docshell/arealink.cxx"
+        "vendor/libreoffice-reference/sc/source/ui/docshell/arealink.cxx",
+        "apps/office/src/sc/browser/presentation/calc-links.test.tsx"
       ],
-      "justification": "Retains the native external file, filter, source area, copied destination range and refresh interval. Timer execution, desktop source-medium reload and interactive link editing remain outside the represented package boundary.",
+      "justification": "Retains the native external file, filter, source area, copied destination range and refresh interval. Timer execution, desktop source-medium reload and interactive link editing remain outside the represented package boundary. Detaches a live area link, records its native history, and invalidates its destination sheet storage.",
       "knownViolations": [],
       "localSymbols": [
         "ScAreaLink",

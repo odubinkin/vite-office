@@ -9,7 +9,7 @@ import { ScMergeAttr } from "../../../inc/attrib";
 import { ATTR_MERGE } from "../../../inc/scitems";
 import { SfxItemState } from "../../../../svl/inc/itemset";
 import { ScRangeList } from "../../../inc/rangelst";
-import { ScAddress, ScRange, ValidTab } from "../../../inc/address";
+import { ScAddress, ScRange, SC_TABSTART_NONE, ValidTab } from "../../../inc/address";
 import {
   getSheetCursor,
   setSheetCursor,
@@ -21,6 +21,7 @@ import {
   SheetSplitMode,
   type SheetPaneLayout,
 } from "../../core/data/document.sheet-visibility";
+import { GetDocumentFormulaBarLines, SetDocumentFormulaBarLines } from "./viewdata.formula-bar";
 /** Native viewdata.hxx pane identities; the supported unsplit view starts bottom-left. */
 export const ScSplitPos = {
   SC_SPLIT_TOPLEFT: 0,
@@ -41,6 +42,13 @@ export enum ScVSplitPos {
   SC_SPLIT_TOP,
   SC_SPLIT_BOTTOM,
 }
+/** Original copy and cut state on the Calc view. */
+export enum ScPasteFlags {
+  NONE = 0,
+  Mode = 1,
+  Border = 2,
+}
+
 /** Original viewdata.hxx mark-type bit values;NONE is internal only. */
 export enum ScMarkType {
   SC_MARK_NONE = 0,
@@ -69,6 +77,23 @@ class ScViewDataTable {
 }
 /** Native document-bound cursor/selection ownership, shared by browser view consumers. Only the declared cursor operations are ported. */
 export class ScViewData {
+  private pasteFlags = ScPasteFlags.NONE;
+
+  /** Reads the source paste mode bit. @returns Whether sheet input may paste the clipboard. */
+  IsPasteMode(): boolean {
+    return Boolean(this.pasteFlags & ScPasteFlags.Mode);
+  }
+
+  /** Reads the source border visibility bit. @returns Whether to draw the copy-source range. */
+  ShowPasteSource(): boolean {
+    return Boolean(this.pasteFlags & ScPasteFlags.Border);
+  }
+
+  /** Updates the original view-local flags. @param flags - Clipboard view state. @returns Nothing. */
+  SetPasteMode(flags: ScPasteFlags): void {
+    this.pasteFlags = flags;
+  }
+
   private bSelCtrlMouseClick = false;
   /** Original current data sheet query. @returns Actual tab. */
   CurrentTabForData(): number {
@@ -237,9 +262,20 @@ export class ScViewData {
   private readonly maMarkData: ScMarkData;
   private readonly maTabData: (ScViewDataTable | undefined)[] = [new ScViewDataTable()];
   private mnTabNumber = 0;
+  private nFormulaBarLines: number;
+
+  /** Reads the formula bar height for this view. @returns Number of visible lines. */
+  GetFormulaBarLines(): number {
+    return this.nFormulaBarLines;
+  }
+  /** Changes the native view height and updates saved view settings. @param lines - Requested number of lines. @returns Nothing. */
+  SetFormulaBarLines(lines: number): void {
+    this.nFormulaBarLines = SetDocumentFormulaBarLines(this.mrDoc, lines);
+  }
   private pThisTab = this.maTabData[0] as ScViewDataTable;
   /** Uses the real document limits and native initial selected tab0. @param mrDoc - Borrowed canonical document. @returns View data. */
   constructor(private readonly mrDoc: ScDocument) {
+    this.nFormulaBarLines = GetDocumentFormulaBarLines(mrDoc);
     this.maOptions = new ScViewOptions(mrDoc.GetViewOptions());
     this.pThisTab.bShowGrid = mrDoc.GetSheetShowGrid(0);
     this.maMarkData = new ScMarkData(mrDoc.GetSheetLimits());
@@ -400,6 +436,7 @@ export class ScViewData {
   /** Selects a valid native tab-data slot, creating its cursor data lazily. Selection marks are changed by the calling view, not by this method. Unsupported sheet-view/geometry services are not emulated. @param nNewTab - Native tab index; invalid domain is ignored as in source. @returns Nothing. */
   SetTabNo(nNewTab: number): void {
     if (!ValidTab(nNewTab)) return;
+    if (this.mnTabNumber !== nNewTab) this.SetTabStartCol(SC_TABSTART_NONE);
     this.mnTabNumber = nNewTab;
     this.CreateTabData(nNewTab);
     this.pThisTab = this.maTabData[nNewTab] as ScViewDataTable;
@@ -448,6 +485,18 @@ export class ScViewData {
     if (activePane !== layout.activePane)
       setSheetPaneLayout(this.mrDoc, this.GetTabNumber(), { ...layout, activePane });
   }
+  private nTabStartCol = SC_TABSTART_NONE;
+
+  /** Reads the origin of the current Tab sequence. @returns Original column or no-sequence sentinel. */
+  GetTabStartCol(): number {
+    return this.nTabStartCol;
+  }
+
+  /** Stores the origin of the current Tab sequence. @param column - Native column or no-sequence sentinel. @returns Nothing. */
+  SetTabStartCol(column: number): void {
+    this.nTabStartCol = column;
+  }
+
   /** Reads the active sheet cursor column. @returns Zero-based column. */
   GetCurX(): number {
     return this.pThisTab.nCurX;
@@ -458,6 +507,7 @@ export class ScViewData {
   }
   /** Assigns the native cursor field directly; caller enforces the document coordinate precondition. @param nNewCurX - Column. @returns Nothing. */
   SetCurX(nNewCurX: number): void {
+    this.SetTabStartCol(SC_TABSTART_NONE);
     this.pThisTab.nCurX = nNewCurX;
     this.PublishCursor(this.mnTabNumber, this.pThisTab);
   }

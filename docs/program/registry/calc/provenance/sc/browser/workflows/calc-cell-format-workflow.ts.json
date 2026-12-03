@@ -7,7 +7,8 @@
     "localPath": "apps/office/src/sc/browser/workflows/calc-cell-format-workflow.ts",
     "rationale": "React and DOM present the original cell formatting commands and notebook while the Calc view and formatter retain the selection and item-set owners.",
     "responsibilities": [
-      "Routes asynchronous and typed Format Cells requests through native editability and ApplyAttributes."
+      "Routes asynchronous and typed Format Cells requests through native editability and ApplyAttributes.",
+      "Selects the original worksheet Font Effects starting page and admits the active edit shell dialog."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -22,6 +23,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-format-cells.test.tsx",
           "marker": "@fileoverview"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-character-dialog.test.tsx",
+          "marker": "opens Character from the cell-edit popup"
         }
       ]
     }

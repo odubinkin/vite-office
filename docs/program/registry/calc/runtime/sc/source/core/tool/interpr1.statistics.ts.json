@@ -1,0 +1,39 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/core/tool/interpr1.statistics.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "formula-bar-autosum",
+    "capabilityIds": [
+      "CAP-6eb98f98-a0f4-4bfb-ad45-0a03e24addc2"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/core/tool/interpr1.statistics.ts",
+        "apps/office/src/sc/source/core/tool/statistical-aggregate-formula.test.ts"
+      ],
+      "justification": "Interprets native SUBTOTAL selectors and statistical aggregates across scalar, range and matrix inputs, keeping the original two-pass variance.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScSubTotal",
+        "InterpretStatistics",
+        "GetStVarParams"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/core/tool/interpr1.cxx",
+      "upstreamSymbols": [
+        "ScInterpreter::ScSubTotal",
+        "ScInterpreter::GetStVarParams",
+        "ScInterpreter::ScMin",
+        "ScInterpreter::ScMax"
+      ]
+    }
+  }
+}

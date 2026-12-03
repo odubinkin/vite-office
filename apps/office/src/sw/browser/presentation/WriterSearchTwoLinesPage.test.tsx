@@ -12,7 +12,7 @@ import { RES_CHRATR_TWO_LINES } from "../../inc/hintids";
 import { SwPaM, SwPosition } from "../../source/core/crsr/pam";
 import { SwAttrIter } from "../../source/core/text/itratr";
 import { createWriterDocumentSession } from "../composition/writer-module";
-import { WriterSearchCharacterMap } from "./writer-search-character-map";
+import { SvxCharacterMap } from "../../../svx/browser/dialog/character-map";
 import { WriterWorkbench } from "./writer-view";
 
 /** Restores the native character preferences between picker scenarios. @returns Nothing. */
@@ -132,7 +132,7 @@ it("reopens double-line criteria, matches both enclosures and replaces the compl
 });
 
 it("uses ICU character names and native font subsets in the enclosure picker", /** Exercises the generated resources with plain, algorithmic and absent names. @returns Nothing. */ async () => {
-  const data = await WriterSearchCharacterMap.Load();
+  const data = await SvxCharacterMap.Load();
   expect(data.GetName(0x4e00)).toBe("CJK UNIFIED IDEOGRAPH-4E00");
   expect(data.GetName(0xac00)).toBe("HANGUL SYLLABLE GA");
   expect(data.GetName(0xe000)).toBe("");

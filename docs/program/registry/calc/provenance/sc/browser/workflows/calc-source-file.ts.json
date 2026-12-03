@@ -1,0 +1,34 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/workflows/calc-source-file.ts",
+    "status": "local-only",
+    "rationale": "Opens original Calc source filters on a detached shell using file-picker bytes. The browser lifecycle retains the native Calc command and data owners.",
+    "responsibilities": [
+      "Opens original Calc source filters on a detached shell using file-picker bytes.",
+      "Reopens the authorized local source with its original applicable filter options."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Uses the original browser editor, selection and application storage boundaries."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-source-file.ts",
+          "marker": "OpenCalcSourceFile"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
+          "marker": "imports selected source sheets in order"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-links.test.tsx",
+          "marker": "ports tdf157897 through Edit Links Update"
+        }
+      ]
+    }
+  }
+}

@@ -9,20 +9,25 @@
     "localSymbols": [
       "ScEditEngineDefaulter",
       "ScFieldEditEngine",
-      "GetCellFieldValue"
+      "GetCellFieldValue",
+      "RepeatDefaults"
     ],
     "upstreamSymbols": [
       "ScEditEngineDefaulter::SetTextCurrentDefaults",
       "ScEditEngineDefaulter::ApplyDefaults",
       "ScFieldEditEngine::ScFieldEditEngine",
       "ScEditUtil::GetCellFieldValue",
-      "ScFieldEditEngine::CalcFieldValue"
+      "ScFieldEditEngine::CalcFieldValue",
+      "ScEditEngineDefaulter::RepeatDefaults"
     ],
     "preservedResponsibilities": [
       "The Calc document editor applies the actual edit language, field-marking control flags and original default-item and literal-text operations.",
       "The Calc document editor expands rich text through the original owner and resolves supported field classes using native URL, date, sheet and shell values.",
       "Document-owned font conversion exposes its actual empty item set and the native QuickSetAttribs method; import runs on the no-view document engine with undo disabled.",
-      "Extracts multiline text and resolves fields through the document's existing field edit engine."
+      "Extracts multiline text and resolves fields through the document's existing field edit engine.",
+      "RepeatDefaults restores inherited cell attributes to all paragraphs after clearing direct paragraph formatting.",
+      "Evaluates the native document title field from document properties with shell title fallback.",
+      "Retains the source native hard-attribute and feature test for rich versus scalar cell storage."
     ],
     "omittedResponsibilities": [
       "Extended-time field producers, document metadata outside the existing shell title and field colors remain outside this working slice."
@@ -48,6 +53,30 @@
         {
           "path": "apps/office/src/sc/source/core/tool/text-formula.test.ts",
           "marker": "@fileoverview"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/editutil.ts",
+          "marker": "RepeatDefaults"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-edit-effects.test.tsx",
+          "marker": "resets pending caret attributes"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/editutil.ts",
+          "marker": "GetExistingDocumentProperties"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-insert-field.test.tsx",
+          "marker": "uses the original Insert Field popup"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/editutil.ts",
+          "marker": "ScEditAttrTester"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-transliteration.test.tsx",
+          "marker": "ports the textCase worksheet matrix"
         }
       ],
       "upstream": [
@@ -70,6 +99,18 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/tool/editutil.cxx",
           "marker": "ScEditUtil::GetString"
+        },
+        {
+          "path": "sc/source/core/tool/editutil.cxx",
+          "marker": "ScEditEngineDefaulter::RepeatDefaults"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/editutil.cxx",
+          "marker": "getDocProperties()->getTitle()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/editutil.cxx",
+          "marker": "ScEditAttrTester::ScEditAttrTester"
         }
       ]
     }

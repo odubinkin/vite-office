@@ -13,6 +13,14 @@
         {
           "path": "apps/office/src/sc/source/core/data/validation-input.test.ts",
           "marker": "accepts a numeric formula result and keeps custom validation candidate storage temporary"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/simpleformulacalc.ts",
+          "marker": "CalculateSimpleFormula"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-function-wizard.test.tsx",
+          "marker": "ports function_wizard.py"
         }
       ],
       "upstream": [
@@ -35,7 +43,8 @@
       "CalculateValidationFormula"
     ],
     "preservedResponsibilities": [
-      "Interprets temporary source formulas in matrix mode without writing the target cell."
+      "Interprets temporary source formulas in matrix mode without writing the target cell.",
+      "Shares the actual native transient evaluator for wizard results and validation while preserving the validation caller result shape."
     ],
     "omittedResponsibilities": [
       "Desktop window and script execution services."

@@ -1,0 +1,171 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-6eb98f98-a0f4-4bfb-ad45-0a03e24addc2",
+    "capabilityId": "CAP-6eb98f98-a0f4-4bfb-ad45-0a03e24addc2",
+    "suite": "calc",
+    "subsystem": "formula-bar-autosum",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "The Calc formula bar exposes the native eleven-entry AutoSum menu",
+    "assertions": [
+      "The primary action remains Sum and the dropdown opens the eleven commands in the native resource order.",
+      "Each choice uses DoAutoSum and its original input mode, source marks and caret rules.",
+      "Statistics use the original opcodes and SUBTOTAL selectors with native range, scalar, matrix and filtering semantics for the represented operands."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "The shared browser command popup replaces the native ToolBox dropdown and weld menu while keeping its original ordered entries and local input-window handler."
+    },
+    "gaps": [
+      "Reference-list arrays, text-as-zero variants, and statistical result formatter metadata remain outside the represented aggregate slice."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/inputwin.cxx",
+          "marker": "ScInputWindow::MenuHdl"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr1.cxx",
+          "marker": "ScInterpreter::ScSubTotal"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr1.cxx",
+          "marker": "ScInterpreter::GetStVarParams"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr6.cxx",
+          "marker": "ScInterpreter::ScCount2"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/ucalc_formula.cxx",
+          "marker": "testFuncCOUNT"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/ucalc_formula.cxx",
+          "marker": "testFuncMIN"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/uicalc/uicalc2.cxx",
+          "marker": "testAutoSum"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/autosum.ui",
+          "marker": "autosum|average"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScAutoSumMenu.tsx",
+          "marker": "ScAutoSumMenu"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScInputWindow.tsx",
+          "marker": "ScInputWindow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbench.tsx",
+          "marker": "CalcWorkbench"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-view-controller.ts",
+          "marker": "AutoSum"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr1.statistics.ts",
+          "marker": "ScSubTotal"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr4.ts",
+          "marker": "ScInterpreter"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr6.ts",
+          "marker": "IterateCount"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/scmatrix.ts",
+          "marker": "Count"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/token.ts",
+          "marker": "ScTokenArray"
+        },
+        {
+          "path": "apps/office/src/formula/inc/core_resource.ts",
+          "marker": "RID_STRLIST_FUNCTION_NAMES_ENGLISH_ODFF"
+        },
+        {
+          "path": "apps/office/src/formula/source/core/api/FormulaCompiler.ts",
+          "marker": "FormulaCompiler"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autosum-menu.test.tsx",
+          "marker": "uses the source menu order and executes all aggregate choices through native selected-range AutoSum"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autosum-menu.test.tsx",
+          "marker": "opens a filtered SUBTOTAL draft through keyboard navigation and focuses its range selection"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/statistical-aggregate-formula.test.ts",
+          "marker": "ports TestFormula::testFuncCOUNT scalar and range inputs"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/statistical-aggregate-formula.test.ts",
+          "marker": "reads encoded errors in actual matrix parameters with the source aggregate rules"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/statistical-aggregate-formula.test.ts",
+          "marker": "ports native MIN range and inline array behavior"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/statistical-aggregate-formula.test.ts",
+          "marker": "dispatches all native filtered and hidden-row SUBTOTAL selectors"
+        },
+        {
+          "path": "apps/office/src/sc/source/filter/xml/ods-subtotal-autosum.test.ts",
+          "marker": "ports the native ordinary and filtered cases from autosum.ods"
+        }
+      ],
+      "docs": [
+        {
+          "path": "docs/program/calc-ui-readiness.md",
+          "marker": "Formula bar AutoSum menu"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-948:"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-949:"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-950:"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-state",
+    "atomicOperation": "calc-formula-bar-autosum",
+    "scopeLimitations": [
+      "Native formula-bar AutoSum menu and ordinary scalar, range and matrix operands in the represented formula engine."
+    ]
+  }
+}

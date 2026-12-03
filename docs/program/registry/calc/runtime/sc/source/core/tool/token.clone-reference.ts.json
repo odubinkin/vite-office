@@ -1,0 +1,35 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/core/tool/token.clone-reference.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "external-sheet-links",
+    "capabilityIds": [
+      "CAP-ccdd7726-8dab-4a85-9e97-ff83e6cc02a9"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/core/tool/token.clone-reference.ts",
+        "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
+        "vendor/libreoffice-reference/sc/source/core/tool/token.cxx"
+      ],
+      "justification": "Turns absolute 3D references outside the copied sheet into external tokens using the native cached source manager.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ReadjustAbsolute3DReferences"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/core/tool/token.cxx",
+      "upstreamSymbols": [
+        "ScTokenArray::ReadjustAbsolute3DReferences"
+      ]
+    }
+  }
+}

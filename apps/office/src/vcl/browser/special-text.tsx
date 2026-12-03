@@ -1,6 +1,7 @@
 /** @fileoverview Shared browser ImplDrawSpecialText raster projection preserving native relief/shadow/outline order over one actual text layer. Browser bounds and CSS96dpi replace device metrics explicitly;native font/device services remain unported. */
 import { Color, COL_BLACK, COL_WHITE, COL_LIGHTGRAY } from "../../tools/inc/color";
 import { FontRelief } from "../inc/fntstyle";
+import { outlineTextOffsets, shadowColor, shadowOffset } from "./special-text-paint";
 import {
   useId,
   useLayoutEffect,
@@ -9,17 +10,6 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "react";
-/** Original ordered one-device-pixel offsets,expressed in the browser drawing surface's CSS pixel coordinates. */
-const outlineTextOffsets = [
-  [-1, -1],
-  [1, 1],
-  [-1, 0],
-  [-1, 1],
-  [0, 1],
-  [0, -1],
-  [1, -1],
-  [1, 0],
-] as const;
 /** Composes original colored offset rasters followed by a white center,without duplicating DOM text. @param props - Actual content,original line paint and contour flag. @returns Native-shaped raster effect over one accessible text instance. */
 export function SpecialText({
   enabled,
@@ -75,12 +65,10 @@ export function SpecialText({
       ? foreground.equals(COL_WHITE)
         ? COL_BLACK
         : COL_LIGHTGRAY
-      : color.equals(COL_BLACK) || color.GetLuminance() < 8
-        ? COL_LIGHTGRAY
-        : COL_BLACK,
+      : shadowColor(color),
     offset = isRelief
       ? (relief === FontRelief.Engraved ? -1 : 1) * (1 + Math.trunc(96 / 300))
-      : 1 + Math.trunc((bounds.height - 24) / 24) + (enabled ? 1 : 0),
+      : shadowOffset(bounds.height, enabled),
     hasTint = isRelief || shadow,
     contour = enabled && !isRelief,
     low = Math.min(contour ? -1 : 0, hasTint ? offset : 0),

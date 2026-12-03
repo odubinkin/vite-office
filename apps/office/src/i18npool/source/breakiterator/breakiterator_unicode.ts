@@ -6,7 +6,10 @@ import type { XInterface } from "../../../cppu/inc/com/sun/star/uno/XInterface";
 import type { XComponentContext } from "../../../udkapi/com/sun/star/uno/XComponentContext";
 import { Reference } from "../../../cppu/inc/com/sun/star/uno/Reference";
 import { RuntimeException } from "../../../cppu/inc/com/sun/star/uno/RuntimeException";
-import { createWordInstance } from "../../../external/icu/source/common/brkiter";
+import {
+  createSentenceInstance,
+  createWordInstance,
+} from "../../../external/icu/source/common/brkiter";
 import type { RuleBasedBreakIterator } from "../../../external/icu/source/common/rbbi";
 import { u_isUWhiteSpace, u_isWhitespace } from "../../../external/icu/source/common/unicode/uchar";
 import {
@@ -32,6 +35,7 @@ import { BreakIteratorImpl } from "./breakiteratorImpl";
 import { openRule, registerOpenOfficeRules } from "./breakiterator_unicode.rules";
 
 const LOAD_WORD_BREAKITERATOR = 1;
+const LOAD_SENTENCE_BREAKITERATOR = 2;
 const DONE = -1;
 
 /** Original cache value retains the iterator, UText and the text backing storage. */
@@ -85,6 +89,7 @@ function whitespaceAt(textValue: OUStringConstReference, pos: number, wordType: 
 
 /** Original Unicode implementation of the consumed word service. */
 export class BreakIterator_Unicode extends BreakIteratorImpl {
+  private readonly sentence = emptySlot();
   private readonly words = [emptySlot(), emptySlot(), emptySlot(), emptySlot()];
   protected readonly cBreakIterator = unicode("com.sun.star.i18n.BreakIterator_Unicode");
 
@@ -99,14 +104,15 @@ export class BreakIterator_Unicode extends BreakIteratorImpl {
     super.destroy();
   }
 
-  /** Original locale/rule cache selection and text adoption for word operations. @param locale - Requested locale. @param wordType - Original WordType. @param value - Actual input string. @returns Current ICU iterator. */
+  /** Original locale/rule cache selection and text adoption for word and sentence operations. @param locale - Requested locale. @param wordType - Original WordType or null for sentences. @param value - Actual input string. @returns Current ICU iterator. */
   private loadICUBreakIterator(
     locale: LocaleConstReference,
-    wordType: number,
+    wordType: number | null,
     value: OUStringConstReference,
   ): RuleBasedBreakIterator {
-    let breakType = 0;
-    let rule: string | null = null;
+    const loadType = wordType === null ? LOAD_SENTENCE_BREAKITERATOR : LOAD_WORD_BREAKITERATOR;
+    let breakType = wordType === null ? 5 : 0;
+    let rule: string | null = wordType === null ? "sent" : null;
     switch (wordType) {
       case ANY_WORD:
         break;
@@ -122,7 +128,7 @@ export class BreakIterator_Unicode extends BreakIteratorImpl {
         rule = "count_word";
         break;
     }
-    const slot = this.words[wordType] as BI_Data;
+    const slot = wordType === null ? this.sentence : (this.words[wordType] as BI_Data);
     const langtag = LanguageTag.convertToBcp47(locale);
     let languageTag: string;
     try {
@@ -130,21 +136,24 @@ export class BreakIterator_Unicode extends BreakIteratorImpl {
     } finally {
       langtag.dispose();
     }
-    const key = `${languageTag};${rule ?? ""};${breakType};${LOAD_WORD_BREAKITERATOR};${wordType}`;
+    const key = `${languageTag};${rule ?? ""};${breakType};${loadType};${wordType ?? 0}`;
     let newBreak = false;
     if (slot.maBIMapKey !== key || slot.mpValue === null) {
       let cached = theBIMap.get(key);
       if (cached === undefined && rule !== null)
         cached = this.loadRule(locale, languageTag, rule, breakType);
       if (cached === undefined) {
-        const localeTypeKey = `${languageTag};;;${LOAD_WORD_BREAKITERATOR}`;
+        const localeTypeKey = `${languageTag};;;${loadType}`;
         cached = theBIMap.get(localeTypeKey);
         if (cached === undefined) {
           const tag = new LanguageTag(locale);
           const status: [number] = [0];
           let iterator: RuleBasedBreakIterator | null;
           try {
-            iterator = createWordInstance(getIcuLocale(tag), status);
+            iterator =
+              wordType === null
+                ? createSentenceInstance(getIcuLocale(tag), status)
+                : createWordInstance(getIcuLocale(tag), status);
           } finally {
             tag.dispose();
           }
@@ -250,6 +259,40 @@ export class BreakIterator_Unicode extends BreakIteratorImpl {
     if (whitespaceAt(value, startPos, wordType)) startPos = bi.following(startPos);
     const endPos = bi.following(startPos);
     return { startPos, endPos: endPos === DONE ? startPos : endPos };
+  }
+
+  /** Finds the pinned ICU sentence start and skips source leading whitespace. @param value - Counted text. @param start - Initial offset. @param locale - Locale. @returns Start of the sentence. */
+  override beginOfSentence(
+    value: OUStringConstReference,
+    start: number,
+    locale: LocaleConstReference,
+  ): number {
+    if (value.isEmpty()) return 0;
+    const iterator = this.loadICUBreakIterator(locale, null, value);
+    const pos: [number] = [start];
+    if (start === value.getLength()) value.iterateCodePoints(pos, -1);
+    if (!iterator.isBoundary(pos[0])) pos[0] = iterator.preceding(pos[0]);
+    let point = value.iterateCodePoints(pos);
+    while (pos[0] < value.getLength() && u_isWhitespace(point))
+      point = value.iterateCodePoints(pos);
+    value.iterateCodePoints(pos, -1);
+    return pos[0];
+  }
+
+  /** Finds the pinned ICU sentence end and skips source trailing whitespace. @param value - Counted text. @param start - Initial offset. @param locale - Locale. @returns End of the sentence. */
+  override endOfSentence(
+    value: OUStringConstReference,
+    start: number,
+    locale: LocaleConstReference,
+  ): number {
+    if (value.isEmpty()) return 0;
+    const iterator = this.loadICUBreakIterator(locale, null, value);
+    const pos: [number] = [start];
+    if (start === value.getLength()) value.iterateCodePoints(pos, -1);
+    let end = iterator.following(pos[0]);
+    pos[0] = end;
+    while (pos[0] > 0 && u_isWhitespace(value.iterateCodePoints(pos, -1))) end = pos[0];
+    return end;
   }
 
   /** Original previousWord behavior. @param value - Actual text. @param start - Native position. @param locale - Requested locale. @param wordType - Word type. @returns Original boundary. */

@@ -1,43 +1,45 @@
 /** @fileoverview Browser input/viewport binding for the current scalar Calc model. Actual cells,marks,formula evaluation and undo stacks remain with native-shaped owners. */
+import { CalcLinksWorkflow } from "../workflows/calc-links-workflow";
+import { CalcInputWindow } from "./calc-input-window";
 import type { ScPaneCommand } from "../../source/ui/view/tabview";
 import { ScMarkData } from "../../inc/markdata";
 import { ScViewUtil } from "../../source/ui/view/viewutil";
+import { Navigate, NavigatePage, TraverseCursor } from "./calc-cursor-selection";
 import * as pointerInput from "./calc-pointer-selection";
 import type { CalcPointerKind } from "./calc-pointer-selection";
 import * as referenceInput from "./calc-reference-input";
 import { GoToAddress, PositionText } from "./calc-name-box";
 import * as cellInput from "./calc-cell-input";
+import { RotateTransliteration } from "../../../unotools/source/i18n/caserotate";
+import { ScUndoEnterMatrix } from "../../source/ui/undo/undoblk.matrix";
+import { ScUndoTransliterate } from "../../source/ui/undo/undoblk.transliteration";
 import { ScUndoSelectionStyle } from "../../source/ui/undo/undoblk";
-import { History } from "./calc-history";
+import { History, RepeatUndoAction } from "./calc-history";
+import { ScUndoAutoOutline } from "../../source/ui/undo/undodat";
+import { AutoOutline } from "../../source/ui/view/dbfunc3";
+import type { ScInputCfg } from "../../source/core/tool/inputopt";
 import type { ScAppOptions } from "../../inc/appoptio";
-import { ScModule } from "../../inc/scmod";
+import type { ScViewCfg } from "../../source/core/tool/viewopti.layout";
+import { ScModule, type ScWorksheetDisplayProfiles } from "../../inc/scmod";
 import { ScRefType } from "../../source/ui/inc/viewdata";
 import type { CalcViewOption } from "../../sdi/tabvwsh";
 import { SID_NUMBER_TIME } from "../../sdi/formatsh.numformat";
 import { ViewOption } from "../../inc/viewopti";
-import type {
-  SvxShadowedItem,
-  SvxCharReliefItem,
-  SvxOverlineItem,
-} from "../../../editeng/source/items/textitem";
+import type { SvxShadowedItem, SvxCharReliefItem } from "../../../editeng/source/items/textitem";
 import type { SfxRequest } from "../../../sfx2/source/control/request";
 import { ScCellShell } from "../../source/ui/view/cellsh3";
 import { ScColBar, ScRowBar } from "../../source/ui/inc/colrowba";
 import { ScTabViewShell } from "../../source/ui/inc/tabvwsh";
 import type { SvxContourItem } from "../../../editeng/inc/contouritem";
-import { SvxCrossedOutItem } from "../../../editeng/inc/crossedoutitem";
+import { EE_CHAR_OUTLINE, EE_CHAR_SHADOW } from "../../../editeng/inc/eeitem";
 import type { SvxCellHorJustify, SvxCellVerJustify } from "../../../editeng/inc/svxenum";
-import { FontLineStyle } from "../../../tools/inc/fontenum";
-import { SvxFontItem } from "../../../editeng/inc/fontitem";
-import { SvxColorItem } from "../../../editeng/inc/colritem";
-import { getCalcSelectionScriptType } from "./calc-selection-script";
-import { SvxFontHeightItem } from "../../../editeng/inc/fhgtitem";
+import * as character from "./calc-character-format";
 import {
-  ScFormatShell,
-  type CalcAlignmentAxis,
-  type CalcCharacterFormat,
-  type CalcColorKind,
-} from "../../source/ui/view/formatsh";
+  GetEditTextEffect,
+  ResetEditAttributes,
+  ToggleEditTextEffect,
+} from "../../source/ui/view/editsh";
+import { ScFormatShell, type CalcAlignmentAxis } from "../../source/ui/view/formatsh";
 import { OpCode } from "../../../formula/inc/opcode";
 import { text } from "../../../i18nlangtag/source/isolang/isolang.tables";
 import { ScInputMode, CellType } from "../../inc/global";
@@ -52,6 +54,7 @@ import { CalcViewport } from "./calc-viewport";
 import type { CalcGridViewport } from "../presentation/calc-grid-axis";
 /** Transient platform state and input routing;the live workbook is always the shell's real ScDocument. */
 export class CalcViewController {
+  private readonly rotateCase = new RotateTransliteration();
   /** Queries genuine per-view/per-sheet options for source Sfx state. @param option - Original command group. @returns Native state. */
   GetViewOptionState(option: CalcViewOption): boolean {
     if (option === "headers") return this.viewData.IsHeaderMode();
@@ -108,17 +111,30 @@ export class CalcViewController {
     if (request.IsDone()) this.SyncSheetView();
     return result;
   }
-  /** Reads whether the latest native style action can be repeated. @returns Repeat eligibility. */
+  /** Reads whether the latest native worksheet action can be repeated. @returns Repeat eligibility. */
   CanRepeat(): boolean {
+    if (this.mode !== ScInputMode.SC_INPUT_NONE) return false;
+    const action = this.shell.GetUndoManager().GetRepeatAction();
     return (
-      this.mode === ScInputMode.SC_INPUT_NONE &&
-      this.shell.GetUndoManager().GetRepeatAction() instanceof ScUndoSelectionStyle
+      action instanceof ScUndoSelectionStyle ||
+      action instanceof ScUndoTransliterate ||
+      action instanceof ScUndoEnterMatrix ||
+      action instanceof ScUndoAutoOutline ||
+      RepeatUndoAction(this)
     );
   }
   /** Repeats the retained action against the current selection. @returns Whether applied. */
   Repeat(): boolean {
     const action = this.shell.GetUndoManager().GetRepeatAction();
-    if (!(action instanceof ScUndoSelectionStyle) || !action.Repeat(this.viewShell)) return false;
+    const repeated =
+      action instanceof ScUndoSelectionStyle ||
+      action instanceof ScUndoTransliterate ||
+      action instanceof ScUndoEnterMatrix
+        ? action.Repeat(this.viewShell)
+        : action instanceof ScUndoAutoOutline
+          ? AutoOutline(this.viewData, this.shell)
+          : RepeatUndoAction(this, true);
+    if (!repeated) return false;
     this.SyncSheetView();
     return true;
   }
@@ -197,8 +213,14 @@ export class CalcViewController {
     this.addressText = PositionText.call(this);
     this.Changed();
   }
-  /** Admits pending input then delegates native Clear through cell/view/document operation owners. @returns Whether admitted. */
+  /** Delegates native Clear to the active edit or worksheet shell. @returns Whether admitted. */
   ResetAttributes(): boolean {
+    const edit = cellInput.GetEditSelection.call(this);
+    if (edit) {
+      if (!ResetEditAttributes(edit)) return false;
+      this.Changed();
+      return true;
+    }
     if (!this.Commit()) return false;
     const changed = new ScCellShell(this.viewShell).ResetAttributes();
     this.Changed();
@@ -263,40 +285,16 @@ export class CalcViewController {
     this.Changed();
     return result;
   }
-  /** Reads genuine source color state. @param kind - Native slot kind. @returns Native item or mixed. */
-  GetColor(kind: CalcColorKind): SvxColorItem | undefined {
-    return new ScFormatShell(this.viewData, this.shell).GetColor(kind);
-  }
-  /** Commits input before source color execution. @param kind - Native slot kind. @param color - Full optional toolbox item. @returns Changed. */
-  SetColor(kind: CalcColorKind, color?: SvxColorItem): boolean {
-    if (color !== undefined && !(color instanceof SvxColorItem))
-      throw new TypeError("Color requires SvxColorItem");
-    if (!this.Commit()) return false;
-    const changed = new ScFormatShell(this.viewData, this.shell).SetColor(kind, color);
-    this.Changed();
-    return changed;
-  }
-  /** Reads the effective native font for source-selected scripts. @returns Uniform family or mixed. */
-  GetFontFamily(): string | undefined {
-    return new ScFormatShell(this.viewData, this.shell).GetFontFamily(
-      getCalcSelectionScriptType(this.viewData),
-    );
-  }
-  /** Commits pending input before applying a complete native font value. @param font - Toolbox item. @returns Changed. */
-  SetFontFamily(font: SvxFontItem): boolean {
-    if (!(font instanceof SvxFontItem)) throw new TypeError("CharFontName requires SvxFontItem");
-    if (!this.Commit()) return false;
-    const changed = new ScFormatShell(this.viewData, this.shell).SetFontFamily(
-      font,
-      getCalcSelectionScriptType(this.viewData),
-    );
-    this.Changed();
-    return changed;
-  }
+  GetColor = character.GetColor;
+  SetColor = character.SetColor;
+  GetFontFamily = character.GetFontFamily;
+  SetFontFamily = character.SetFontFamily;
   viewData: ScViewData;
   private viewShell: ScTabViewShell;
   private readonly detachShell: () => void;
   readonly inputHandler = new ScInputHandler();
+  readonly inputWindow = new CalcInputWindow(this);
+  readonly links = new CalcLinksWorkflow(this);
   /** Exposes the canonical native input mode. @returns Mode. */
   get mode(): ScInputMode {
     return this.inputHandler.GetMode();
@@ -326,6 +324,7 @@ export class CalcViewController {
     if (start === this.inputSelection[0] && end === this.inputSelection[1]) return;
     this.inputSelection = [start, end];
     this.inputHandler.ReferenceSelectionChanged();
+    if (this.inputHandler.IsInputMode()) this.Changed();
   }
   /** Routes pointer entry through native input/reference owners before ordinary Commit. @param position - Cell. @param extend - Extend reference. @param append - Append argument. @returns Consumed. */
   PointReference(position: ScAddress, extend = false, append = false): boolean {
@@ -355,14 +354,20 @@ export class CalcViewController {
   }
   private readonly listeners = new Set<() => void>();
   private anchor: ScAddress;
-  /** Binds canonical model/view owners. @param shell - Active shell. @param appOptions - Host application preferences. @returns Controller. */
+  /** Binds canonical model/view owners. @param shell - Active shell. @param appOptions - Host application preferences. @param viewOptions - Host layout profile. @param inputOptions - Host input profile. @param displayProfiles - Host display and color profiles. @returns Controller. */
   constructor(
     readonly shell: ScDocShell = new ScDocShell(),
     appOptions?: ScAppOptions,
+    viewOptions?: ScViewCfg,
+    inputOptions?: ScInputCfg,
+    displayProfiles?: ScWorksheetDisplayProfiles,
   ) {
     this.scModule = new ScModule(
       /** Borrows input. @returns Handler. */ () => this.inputHandler,
       appOptions,
+      viewOptions,
+      inputOptions,
+      displayProfiles,
     );
     shell.SetAppOptions(this.scModule.GetAppOptions());
     this.viewShell = new ScTabViewShell(shell, this.scModule);
@@ -373,6 +378,7 @@ export class CalcViewController {
     this.detachShell = shell.Subscribe(
       /** Rebinds only when the canonical model identity changes. @returns Nothing. */ () => {
         if (this.viewData.GetDocument() !== shell.GetDocument()) {
+          this.links.Close();
           this.viewShell = new ScTabViewShell(shell, this.scModule);
           this.BindViewErrorMessage();
           this.viewData = this.viewShell.GetViewData();
@@ -415,7 +421,7 @@ export class CalcViewController {
         this.listeners.delete(listener);
     };
   /** Publishes source/controller changes once per input operation. @param publishOrigin - Whether a scroll changed the view origin. @returns Nothing. */
-  private Changed(publishOrigin = false): void {
+  Changed(publishOrigin = false): void {
     this.commandStateRevision++;
     this.PublishView(publishOrigin);
   }
@@ -478,20 +484,19 @@ export class CalcViewController {
     this.Changed();
     return true;
   }
-  /** Routes arrow keys to native relative cursor motion or expanded block selection. @param columns - Horizontal delta. @param rows - Vertical delta. @param extend - Extend the actual selection. @returns Accepted. */
-  Navigate(columns: number, rows: number, extend = false): boolean {
-    if (extend) {
-      if (!this.Commit() || !this.viewShell.ExpandBlock(columns, rows)) return false;
-      this.Changed();
-      return true;
-    }
-    const [column, row] = this.viewShell.GetRelativeCursor(
-      this.viewData.GetCurX(),
-      this.viewData.GetCurY(),
-      columns,
-      rows,
-    );
-    return this.Select(column, row, false, true);
+  /** Routes cursor requests to native selection and relative motion. @param columns - Horizontal delta. @param rows - Vertical delta. @param extend - Physical Shift extension. @param applyLock - Apply the view's selection lock. @returns Whether accepted. */
+  Navigate(columns: number, rows: number, extend = false, applyLock = true): boolean {
+    return Navigate.call(this, columns, rows, extend, applyLock);
+  }
+  NavigatePage = NavigatePage;
+  TraverseCursor = TraverseCursor;
+  /** Measures the active native grid window. @returns Width and height in pixels. */
+  GetCursorPaneSize(): ReturnType<CalcViewport["GetCursorPaneSize"]> {
+    return this.gridViewport.GetCursorPaneSize(this.viewData);
+  }
+  /** Takes the physical scroll position requested by a native page move. @returns Pending scroll offsets. */
+  TakePageScrollPosition(): ReturnType<CalcViewport["TakePageScrollPosition"]> {
+    return this.gridViewport.TakePageScrollPosition();
   }
   /** Sends one row/column/all selection to the actual mark owner. @param kind - Header identity. @param index - Coordinate. @returns Nothing. */
   Header(kind: "all" | "column" | "row", index: number): void {
@@ -535,14 +540,27 @@ export class CalcViewController {
     this.Changed();
     return true;
   }
-  /** Accepts current input before source connected-area/whole-sheet selection. @param request - Source SelectAll request;omitted for SelectData. @returns Accepted. */
+  /** Selects text in the edit shell or connected cells in the worksheet shell. @param request - Source SelectAll request; omitted for SelectData. @returns Accepted. */
   SelectCells(request?: SfxRequest): boolean {
+    if (request && this.inputHandler.IsInputMode()) {
+      this.SetInputSelection(0, this.inputText.length);
+      return true;
+    }
     if (!this.Commit()) return false;
     if (request) new ScCellShell(this.viewShell).ExecuteSelectAll(request, this.viewData);
     else this.viewShell.MarkDataArea();
     const start = this.viewData.GetMarkData().GetMarkArea().aStart;
     this.anchor = new ScAddress(start.Col(), start.Row(), start.Tab());
     this.Changed();
+    return true;
+  }
+  /** Projects the source array selection and retains the active cell. @returns Whether the command was admitted. */
+  MarkMatrixFormula(): boolean {
+    if (!this.Commit()) return false;
+    if (this.viewShell.MarkMatrixFormula()) {
+      this.anchor = new ScAddress(this.viewData.GetMarkData().GetMarkArea().aStart);
+      this.Changed();
+    }
     return true;
   }
   /** Executes original no-argument row selection after accepting the current input. @returns Whether selection was admitted. */
@@ -563,84 +581,46 @@ export class CalcViewController {
     this.Changed();
     return true;
   }
-  /** Queries actual selected font-height state through the native format owner. @returns Uniform points or mixed state. */
-  GetFontSize(): number | undefined {
-    return new ScFormatShell(this.viewData, this.shell).GetFontSize(
-      getCalcSelectionScriptType(this.viewData),
-    );
-  }
-  /** Commits actual input before the native selected-script grow/shrink operation. @param grow - Source grow slot flag. @returns Changed. */
-  ChangeFontSize(grow: boolean): boolean {
-    if (!this.Commit()) return false;
-    const changed = new ScFormatShell(this.viewData, this.shell).ChangeFontSize(
-      grow,
-      getCalcSelectionScriptType(this.viewData),
-    );
-    this.Changed();
-    return changed;
-  }
-  /** Commits input before the native attribute operation and publishes resulting bindings. @param points - Point height. @returns Whether changed. */
-  SetFontSize(points: number): boolean {
-    ScFormatShell.ValidateFontSize(points);
-    if (!this.Commit()) return false;
-    const changed = new ScFormatShell(this.viewData, this.shell).SetFontSize(points);
-    this.Changed();
-    return changed;
-  }
-  /** Accepts a complete native height item without flattening relative/absolute property metadata. @param height - Source item. @returns Changed. */
-  SetFontHeight(height: SvxFontHeightItem): boolean {
-    if (!(height instanceof SvxFontHeightItem))
-      throw new TypeError("FontHeight requires SvxFontHeightItem");
-    if (!this.Commit()) return false;
-    const changed = new ScFormatShell(this.viewData, this.shell).SetFontHeight(height);
-    this.Changed();
-    return changed;
-  }
-  /** Reads real selected character state. @param format - Native operation. @returns Uniform state or mixed. */
-  GetCharacterState(format: CalcCharacterFormat): boolean | undefined {
-    return new ScFormatShell(this.viewData, this.shell).GetCharacterState(format);
-  }
-  /** Queries the native Overline state. @returns Active or mixed. */
-  GetOverlineState(): boolean | undefined {
-    return new ScFormatShell(this.viewData, this.shell).GetOverlineState();
-  }
-  /** Commits pending text before the source overline attribute operation. @param item - Optional native argument. @returns Whether attributes changed. */
-  SetOverline(item?: SvxOverlineItem): boolean {
-    if (!this.Commit()) return false;
-    const changed = new ScFormatShell(this.viewData, this.shell).SetOverline(item);
-    this.Changed();
-    return changed;
-  }
-  /** Reads actual native strikeout state. @returns Active or mixed. */
-  GetStrikeoutState(): boolean | undefined {
-    return new ScFormatShell(this.viewData, this.shell).GetStrikeoutState();
-  }
-  /** Commits pending text before original strikeout attribute execution. @param item - Complete native item. @returns Whether changed. */
-  SetStrikeout(item?: SvxCrossedOutItem): boolean {
-    if (!this.Commit()) return false;
-    const changed = new ScFormatShell(this.viewData, this.shell).SetStrikeout(item);
-    this.Changed();
-    return changed;
-  }
+  GetFontSize = character.GetFontSize;
+  ChangeFontSize = character.ChangeFontSize;
+  SetFontSize = character.SetFontSize;
+  SetFontHeight = character.SetFontHeight;
+  GetCharacterState = character.GetCharacterState;
+  GetOverlineState = character.GetOverlineState;
+  SetOverline = character.SetOverline;
+  GetStrikeoutState = character.GetStrikeoutState;
+  SetStrikeout = character.SetStrikeout;
   /** Reads native contour state. @returns Enabled or mixed. */
   GetOutlineState(): boolean | undefined {
-    return new ScFormatShell(this.viewData, this.shell).GetOutlineState();
+    const edit = cellInput.GetEditSelection.call(this);
+    return edit
+      ? GetEditTextEffect(edit, EE_CHAR_OUTLINE)
+      : new ScFormatShell(this.viewData, this.shell).GetOutlineState();
   }
-  /** Commits pending input before the original contour attribute operation. @param item - Complete native item. @returns Whether changed. */
+  /** Routes the native contour action to the active shell. @param item - Worksheet native item. @returns Whether changed. */
   SetOutlineFont(item?: SvxContourItem): boolean {
-    if (!this.Commit()) return false;
-    const changed = new ScFormatShell(this.viewData, this.shell).SetOutlineFont(item);
+    const edit = cellInput.GetEditSelection.call(this);
+    if (!edit && !this.Commit()) return false;
+    const changed = edit
+      ? ToggleEditTextEffect(edit, EE_CHAR_OUTLINE)
+      : new ScFormatShell(this.viewData, this.shell).SetOutlineFont(item);
     this.Changed();
     return changed;
   }
   /** Original shadow selection state. @returns Shadow or mixed. */
   GetShadowState(): boolean | undefined {
-    return new ScFormatShell(this.viewData, this.shell).GetShadowState();
+    const edit = cellInput.GetEditSelection.call(this);
+    return edit
+      ? GetEditTextEffect(edit, EE_CHAR_SHADOW)
+      : new ScFormatShell(this.viewData, this.shell).GetShadowState();
   }
-  /** Commits input before original shadow mutation. @param item - Optional native item. @returns Admitted success. */
+  /** Routes the native character shadow action to the active shell. @param item - Worksheet native item. @returns Admitted success. */
   SetShadowed(item?: SvxShadowedItem): boolean {
-    if (!this.Commit()) return false;
-    const changed = new ScFormatShell(this.viewData, this.shell).SetShadowed(item);
+    const edit = cellInput.GetEditSelection.call(this);
+    if (!edit && !this.Commit()) return false;
+    const changed = edit
+      ? ToggleEditTextEffect(edit, EE_CHAR_SHADOW)
+      : new ScFormatShell(this.viewData, this.shell).SetShadowed(item);
     this.Changed();
     return changed;
   }
@@ -655,29 +635,9 @@ export class CalcViewController {
     this.Changed();
     return changed;
   }
-  /** Publishes the native selected line style. @returns Style or mixed. */
-  GetUnderlineStyle(): FontLineStyle | undefined {
-    return new ScFormatShell(this.viewData, this.shell).GetUnderlineStyle();
-  }
-  /** Commits input before the source underline variant command. @param style - Requested line. @returns Changed. */
-  SetUnderlineStyle(
-    style: FontLineStyle.LINESTYLE_SINGLE | FontLineStyle.LINESTYLE_DOUBLE,
-  ): boolean {
-    if (!this.Commit()) return false;
-    const changed = new ScFormatShell(this.viewData, this.shell).SetUnderlineStyle(style);
-    this.Changed();
-    return changed;
-  }
-  /** Commits input before native whole-cell character formatting. @param format - Native operation. @param enabled - Optional explicit value. @returns Changed. */
-  SetCharacterFormat(format: CalcCharacterFormat, enabled?: boolean): boolean {
-    if (!this.Commit()) return false;
-    const changed = new ScFormatShell(this.viewData, this.shell).SetCharacterFormat(
-      format,
-      enabled,
-    );
-    this.Changed();
-    return changed;
-  }
+  GetUnderlineStyle = character.GetUnderlineStyle;
+  SetUnderlineStyle = character.SetUnderlineStyle;
+  SetCharacterFormat = character.SetCharacterFormat;
   /** Checks whether the browser can apply the native AutoSum operation to the copied selection. @returns The represented native action can execute. */
   CanAutoSum(): boolean {
     const marks = this.viewData.GetMarkData(),
@@ -702,13 +662,13 @@ export class CalcViewController {
     }
     return true;
   }
-  /** Runs original AutoSum and SetFuncString caret selection through real view/input owners. @returns Native selection when an input-line draft was created. */
-  AutoSum(): readonly [number, number] | undefined {
+  /** Runs original AutoSum and SetFuncString caret selection through real view/input owners. @param code - Selected aggregate opcode. @returns Native selection when an input-line draft was created. */
+  AutoSum(code: OpCode = OpCode.ocSum): readonly [number, number] | undefined {
     this.error = "";
     try {
       const rangeFinder: [boolean] = [false],
         subtotal: [boolean] = [false],
-        formula = this.viewShell.DoAutoSum(rangeFinder, subtotal, OpCode.ocSum);
+        formula = this.viewShell.DoAutoSum(rangeFinder, subtotal, code);
       try {
         if (formula.isEmpty()) {
           this.addressText = PositionText.call(this);
@@ -757,28 +717,7 @@ export class CalcViewController {
     this.StartInput(ScInputMode.SC_INPUT_TOP, value);
     return [start, end];
   }
-  /** Starts actual transient input,optionally replacing the cell text for direct typing. @param mode - Inline or formula-line editing. @param replacement - Optional initial direct input. @returns Whether the input was accepted. */
-  StartInput(mode: Exclude<ScInputMode, ScInputMode.SC_INPUT_NONE>, replacement?: string): boolean {
-    this.shell.EnsureOpen();
-    if (!this.viewShell.CheckCellInput(this.viewData.GetCurX(), this.viewData.GetCurY()))
-      return false;
-    const original = this.Input(),
-      starting = !this.inputHandler.IsInputMode();
-    this.inputText = replacement ?? original;
-    if (starting || replacement !== undefined)
-      this.inputSelection = [this.inputText.length, this.inputText.length];
-    if (starting) referenceInput.BindReferenceInput.call(this);
-    this.inputHandler.SetMode(mode);
-    if (starting || replacement !== undefined)
-      this.inputHandler.UpdateInputState(
-        this.inputText,
-        starting ? mode !== ScInputMode.SC_INPUT_TYPE && original.length > 0 : undefined,
-      );
-    if (replacement !== undefined) this.inputHandler.SetModified();
-    this.error = "";
-    this.Changed();
-    return true;
-  }
+  StartInput = cellInput.StartInput;
   /** Executes native SID_SETINPUTMODE:TOP commits first;TABLE/TYPE toggle without losing the draft. @returns Whether accepted. */
   SetInputMode(): boolean {
     this.shell.EnsureOpen();
@@ -791,8 +730,11 @@ export class CalcViewController {
     )
       return false;
     this.inputText = this.Input();
+    if (starting) {
+      referenceInput.BindReferenceInput.call(this);
+      this.inputHandler.LoadEditText(this.shell.GetDocument(), this.Position(), this.inputText);
+    }
     this.inputHandler.StartOrToggleEditMode();
-    if (starting) referenceInput.BindReferenceInput.call(this);
     if (this.mode === ScInputMode.SC_INPUT_TABLE)
       this.inputSelection = [this.inputText.length, this.inputText.length];
     this.inputHandler.UpdateInputState(
@@ -803,14 +745,16 @@ export class CalcViewController {
     this.Changed();
     return true;
   }
-  /** Updates the input handler's sole draft. @param value - Draft. @returns Nothing. */
-  ChangeInput(value: string): void {
-    this.inputText = value;
-    this.inputSelection = [value.length, value.length];
-    this.inputHandler.SetModified();
-    this.inputHandler.UpdateInputState(value);
-    this.error = "";
-    this.Changed();
+  ChangeInput = cellInput.ChangeInput;
+  GetEscapementState = cellInput.GetEscapementState;
+  SetEscapement = cellInput.SetEscapement;
+  GetEditSelection = cellInput.GetEditSelection;
+  ToggleUnicodeNotation = cellInput.ToggleUnicodeNotation;
+  CanTransliterateText = cellInput.CanTransliterateText;
+  TransliterateText = cellInput.TransliterateText;
+  /** Advances the worksheet shell's original mode even while an edit shell is present. @returns Whether applied. */
+  RotateCase(): boolean {
+    return cellInput.TransliterateWorksheet.call(this, this.rotateCase.getNextMode());
   }
   FormulaPreview = referenceInput.FormulaPreview;
   /** Cancels without changing cells/history. @returns Nothing. */
@@ -922,7 +866,6 @@ export class CalcViewController {
     );
     this.Changed();
   }
-
   /** Repositions the DOM track from the adopted native sheet. @param width - Client width. @param height - Client height. @returns Browser scroll position and whether an origin was stored. */
   RestoreScrollPosition(width: number, height: number) {
     return this.gridViewport.Restore(this.viewData, width, height);
@@ -977,6 +920,7 @@ export class CalcViewController {
   }
   /** Releases shell/frame subscriber resources on workspace closure. @returns Nothing. */
   Close(): void {
+    this.links.Close();
     this.inputHandler.ResetInputState();
     this.shell.SetErrorMessageHandler();
     this.detachShell();

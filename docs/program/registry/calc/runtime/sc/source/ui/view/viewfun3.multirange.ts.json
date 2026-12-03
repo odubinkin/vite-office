@@ -1,0 +1,39 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/view/viewfun3.multirange.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "clipboard-destination",
+    "capabilityIds": [
+      "CAP-ef68af38-eea6-4b0b-8e9f-de21dce1cb47",
+      "CAP-1f94f963-3789-4cc7-b49b-3047a2b78802",
+      "CAP-d8d93859-35ca-4276-8a91-7b3edfc0fa19"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/view/viewfun3.multirange.ts",
+        "apps/office/src/sc/browser/presentation/calc-disjoint-paste.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx",
+        "apps/office/src/sc/browser/presentation/calc-arithmetic-paste.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-paste-link.test.tsx"
+      ],
+      "justification": "Snapshots and fills disjoint blocks through the native clipboard, records one undo and reconciles spills. Applies arithmetic to native disjoint targets within shared clipboard history. Retains the original link choice in history while disjoint targets still receive ordinary copies.",
+      "knownViolations": [],
+      "localSymbols": [
+        "PasteFromClipToMultiRanges"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/ui/view/viewfun3.cxx",
+      "upstreamSymbols": [
+        "ScViewFunc::PasteFromClipToMultiRanges"
+      ]
+    }
+  }
+}

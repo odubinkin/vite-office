@@ -19,7 +19,7 @@ import type { OUString } from "../../../../sal/inc/rtl/ustring";
 import { ScViewOptions, ViewOption } from "../../../inc/viewopti";
 import type { SfxRequest } from "../../../../sfx2/source/control/request";
 import { SfxBoolItem } from "../../../../svl/source/items/cenumitm";
-import { ExecProtectTable, ToggleSyntax } from "./tabvwsh3";
+import { ExecProtectDoc, ExecProtectTable, ToggleSyntax } from "./tabvwsh3";
 import { ExecStyle, GetStyleState } from "./tabvwsha";
 import { ScDataSelectPopup } from "./gridwin";
 import { ScNoteEditor } from "./viewfun6";
@@ -56,6 +56,7 @@ export class ScTabViewShell extends ScViewFunc {
   readonly noteEditor = new ScNoteEditor();
   readonly dataSelect = new ScDataSelectPopup();
   ExecStyle = ExecStyle.bind(null, this);
+  ExecProtectDoc = ExecProtectDoc.bind(null, this);
   ExecProtectTable = ExecProtectTable.bind(null, this);
   ToggleSyntax = ToggleSyntax.bind(null, this);
   GetStyleState = GetStyleState.bind(null, this);
@@ -126,16 +127,6 @@ export class ScTabViewShell extends ScViewFunc {
     return { enabled: true };
   }
 
-  /** Original MoveCursorEnd targets the editable side of each fixed splitter. @returns Cursor deltas for GoToStart. */
-  MoveToStartDelta(): readonly [number, number] {
-    const view = this.GetViewData(),
-      layout = view.GetPaneLayout();
-    const x = layout?.horizontalMode === SheetSplitMode.FIX ? layout.horizontalPosition : 0;
-    const y = layout?.verticalMode === SheetSplitMode.FIX ? layout.verticalPosition : 0;
-    view.ResetOldCursor();
-    return [x - view.GetCurX(), y - view.GetCurY()];
-  }
-
   /** Executes the native window split and freeze command family. @param kind - Source operation. @param device - Grid geometry. @param request - Source slot request. @returns Nothing. */
   ExecutePaneCommand(kind: ScPaneCommand, device: ScSplitDevice, request: SfxRequest): void {
     const view = this.GetViewData();
@@ -175,7 +166,7 @@ export class ScTabViewShell extends ScViewFunc {
   CanShowTable(): boolean {
     const data = this.GetViewData(),
       doc = data.GetDocument();
-    if (data.GetMarkData().GetSelectCount() > 1) return false;
+    if (doc.IsDocProtected() || data.GetMarkData().GetSelectCount() > 1) return false;
     for (let tab = 0; tab < doc.GetTableCount(); tab++) if (!doc.IsVisible(tab)) return true;
     return false;
   }
@@ -234,6 +225,7 @@ export class ScTabViewShell extends ScViewFunc {
     super(data, viewShellDoc, module);
     // Native pView constructor initialization follows super because JavaScript forbids this before the base constructor.
     data["pView"] = this;
+    module?.InitViewOptions(data);
     data.ReadCursorPositions();
     const document = data.GetDocument();
     if (document.GetTableCount()) {

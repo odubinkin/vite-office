@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "task_id": "202612021138-9ZSVTD",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-02T11:46:29.847Z",
+  "verdict": "pass",
+  "summary": "Desktop Calc page and screen movement match the approved source and browser slice.",
+  "evaluated_sha": "66de0b01ba288ceb8726a03d9d1e9ce79c745976",
+  "blueprint_digest": "f99fe007cf8fcf64b07e15d93ddd240023021919d8afa6d4b7b5deb3226f488c",
+  "findings": [
+    "Measured normal/frozen panes, geometry edge cases, typed arguments, selected RTL direction, and mounted page repaint all have passing checks."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612021138-9ZSVTD/README.md",
+    "apps/office/src/sc/browser/presentation/calc-page-cursor.test.tsx",
+    "apps/office/src/sc/source/ui/view/viewdata.page.test.ts",
+    "41 targeted scenarios and zero Calc runtime semantic violations"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Host Scroll Lock and tiled repaint callbacks are not represented in the browser contract."
+  ]
+}

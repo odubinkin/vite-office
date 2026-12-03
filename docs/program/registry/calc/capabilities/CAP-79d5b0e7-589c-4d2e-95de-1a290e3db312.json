@@ -1,0 +1,175 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-79d5b0e7-589c-4d2e-95de-1a290e3db312",
+    "capabilityId": "CAP-79d5b0e7-589c-4d2e-95de-1a290e3db312",
+    "suite": "calc",
+    "subsystem": "cursor-navigation",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc moves the active worksheet cursor or selection to row, document and contiguous data boundaries",
+    "assertions": [
+      "Home uses the native fixed splitter positions and End uses the printable area.",
+      "Directional movement honours hidden axes and inspects stored cell occupancy.",
+      "Selection variants update the moving edge and respect explicit typed Sfx arguments."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Browser keyboard events are normalized to the native Sfx command bindings while text fields retain caret ownership."
+    },
+    "gaps": [
+      "Page and screen motion, drawing and sparkline bounds, native print configuration, and tiled LibreOfficeKit follow modes remain outside the represented slice."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh4.cxx",
+          "marker": "ScCellShell::ExecutePage"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabview3.cxx",
+          "marker": "ScTabView::MoveCursorEnd"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabview2.cxx",
+          "marker": "ScTabView::GetAreaMoveEndPosition"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/column2.cxx",
+          "marker": "ScColumn::FindDataAreaPos"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table1.cxx",
+          "marker": "ScTable::FindAreaPos"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table1.cxx",
+          "marker": "ScTable::GetPrintArea"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/ucalc.cxx",
+          "marker": "testFindAreaPosVertical"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/ucalc.cxx",
+          "marker": "testFindAreaPosColRight"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/ucalc.cxx",
+          "marker": "testAreasWithNotes"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/uicalc/uicalc2.cxx",
+          "marker": "testTdf107994_MoveActiveCellToFreezePaneSplitterPos"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/officecfg/registry/data/org/openoffice/Office/Accelerators.xcu",
+          "marker": ".uno:GoToStartOfRow"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/sdi/cellsh.cursor.ts",
+          "marker": "createCalcCursorSlots"
+        },
+        {
+          "path": "apps/office/src/sc/sdi/scalc.ts",
+          "marker": "createCalcInterface"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/cellsh4.cursor.ts",
+          "marker": "ExecuteCursorBoundary"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/tabview.cursor.ts",
+          "marker": "MoveCursorEnd"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/tabvwsh4.ts",
+          "marker": "ScTabViewShell"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/attarray.visible.ts",
+          "marker": "GetLastVisibleAttr"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/column.ts",
+          "marker": "GetCellNotesMaxRow"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table1.cursor.ts",
+          "marker": "GetPrintArea"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table.ts",
+          "marker": "FindAreaPos"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen2.ts",
+          "marker": "GetPrintArea"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.ts",
+          "marker": "GetPrintArea"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbench.tsx",
+          "marker": "CalcWorkbench"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbench-keys.ts",
+          "marker": "HandleWorkspaceShortcut"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-cursor-commands.test.tsx",
+          "marker": "routes row and document endpoints through the grid and fixed splitters"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-cursor-commands.test.tsx",
+          "marker": "continues the live selection edge across data and honors typed cursor arguments"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table1.cursor.test.ts",
+          "marker": "ports testFindAreaPosVertical with the original hidden row and sparse endpoints"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table1.cursor.test.ts",
+          "marker": "ports testFindAreaPosColRight with the original hidden column and unallocated limit"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table1.cursor.test.ts",
+          "marker": "ports the print-area cases from testAreasWithNotes and excludes hidden columns"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table1.cursor.test.ts",
+          "marker": "includes visible formatting before the native trailing-format cutoff"
+        }
+      ],
+      "docs": [
+        {
+          "path": "docs/program/calc-ui-readiness.md",
+          "marker": "Worksheet cursor boundaries"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-state",
+    "atomicOperation": "calc-cursor-boundary",
+    "scopeLimitations": [
+      "Worksheet row, document and contiguous-data endpoints using the represented cell, note and visible attribute stores."
+    ]
+  }
+}

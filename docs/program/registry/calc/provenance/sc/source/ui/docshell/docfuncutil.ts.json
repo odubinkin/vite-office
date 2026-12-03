@@ -19,7 +19,8 @@
       "Source EDITATTR undo snapshots also copy ordinary STRING blocks through the consumed native CopyToColumn/CopyByCloneHandler path,including cross-pool re-interning,empty-string removal markers and no setter broadcasts;HARDATTR-only undo does not restore strings.",
       "TaskKVGGCR now creates SCDOCMODE_UNDO snapshots with native InitUndo on the affected sheet and AddUndoTab for other selected sheets,sharing real pooled resources and retaining disabled geometry defaults. Native EDITATTR STRING cloning skips string-result formulas in Undo documents;actual clear-format Undo/Redo preserves their compiled formula identity. Native ATTRIB,EDITATTR,NOTE-to-CONTENTS and NOCAPTIONS flag construction is preserved;note-content document copying remains explicitly unported.",
       "Uses the existing native deletion undo document to capture note content.",
-      "Separates delete-object state from column-copy flags and retains the native exclusion for protected sheets."
+      "Separates delete-object state from column-copy flags and retains the native exclusion for protected sheets.",
+      "Deletes a complete matrix via normal history before replacing its master with a scalar."
     ],
     "omittedResponsibilities": [
       "Full native services and device/widget parity remain unported; shared item ownership uses existing JS lifetime rules."
@@ -45,6 +46,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-clear-contents.test.tsx",
           "marker": "disables Objects on a protected sheet even when its selected cell is editable"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docfuncutil.ts",
+          "marker": "DemolishMatrixMaster"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-spill.test.ts",
+          "marker": "ports testSpillMatrixResolveAfterBlockerDelete"
         }
       ],
       "upstream": [
@@ -55,6 +64,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docfuncutil.cxx",
           "marker": "DocFuncUtil::hasProtectedTab"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docfuncutil.cxx",
+          "marker": "DocFuncUtil::demolishMatrixMaster"
         }
       ]
     }

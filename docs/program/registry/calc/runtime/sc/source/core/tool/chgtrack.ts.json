@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "ods-content-filter",
     "capabilityIds": [
-      "CAP-5ed786f7-f652-4f48-ac2a-86fafe2b8fa1"
+      "CAP-5ed786f7-f652-4f48-ac2a-86fafe2b8fa1",
+      "CAP-28eb6471-6554-4eec-8449-ab3cdb57df11"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -18,9 +19,10 @@
       "evidence": [
         "apps/office/src/sc/source/core/tool/chgtrack.ts",
         "apps/office/src/sc/source/filter/xml/ods-tracked-cell-content.test.ts",
-        "vendor/libreoffice-reference/sc/source/core/tool/chgtrack.cxx"
+        "vendor/libreoffice-reference/sc/source/core/tool/chgtrack.cxx",
+        "apps/office/src/sc/browser/presentation/calc-change-comment.test.tsx"
       ],
-      "justification": "Owns loaded content actions, the old and new cell values, action order and dependency links. Interactive change recording, accept/reject commands and desktop notification are outside this slice. Owns loaded row, column and sheet insertion actions together with the preserved content snapshots. Owns loaded deletion and movement actions, original cutoffs and separate generated cell snapshots.",
+      "justification": "Owns loaded content actions, the old and new cell values, action order and dependency links. Interactive change recording, accept/reject commands and desktop notification are outside this slice. Owns loaded row, column and sheet insertion actions together with the preserved content snapshots. Owns loaded deletion and movement actions, original cutoffs and separate generated cell snapshots. Provides native action visibility, original document order, eligible dialog roots and mutable comment text.",
       "knownViolations": [],
       "localSymbols": [
         "ScChangeAction",

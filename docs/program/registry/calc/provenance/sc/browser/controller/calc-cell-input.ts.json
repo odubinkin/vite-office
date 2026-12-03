@@ -9,7 +9,15 @@
     "responsibilities": [
       "Task77 adds normal unmerged local-reference mouse input using actual ScInputHandler selected UTF16 text,ScModule ordered dispatch,ScViewData reference start/end and ScTabView block/function-set owners. Browser formula pointing precedes Commit and preserves the edit origin;ordinary cell dragging retains the active anchor while headers move their native cursor endpoint. Shift extends;Ctrl adds/subtracts native ScMarkData/ScMultiSel selections. This is bounded source-backed foundation work,not full Calc parity. Merged cells,fill/transfer/move,protected/alternate/split views,reference dialogs,external/3D/matrix calculation,EditEngine and complete VCL painting remain unported. React binds the sole controller draft and DOM caret,uses shared Writer/VCL pointer capture and styling,and paints reference rectangles separately from ordinary native marks. Browser viewport/physical scroll mapping and repeat capture are platform adaptations;desktop scroll acceleration and complete range-finder parsing remain unported.",
       "Rechecks editability before preparing or committing changes to the selected sheets.",
-      "Resumes or discards the original draft after the validation callback, preserving direct entry behavior."
+      "Resumes or discards the original draft after the validation callback, preserving direct entry behavior.",
+      "Publishes one native edit selection replacement without reconstructing the native text object from the DOM.",
+      "Publishes the native expanded draft when a platform text edit touches a URL field atomically.",
+      "Publishes one native edit selection and draft through the common worksheet and input-line browser input owner.",
+      "Dispatches to the actual worksheet or active draft and applies the source input-handler refresh rule.",
+      "Routes the validated source draft in matrix mode and treats an unchanged scalar formula as a matrix conversion.",
+      "Applies native case correction and multiline acceptance in the shared edit commit path.",
+      "Updates original AutoInput state against the sole shared edit draft and current native application configuration.",
+      "Stores multiline drafts in the existing native edit engine on the same formula, rich text and validation paths."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -32,6 +40,84 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-validation-input.test.tsx",
           "marker": "discards a Stop edit without history and resumes the original Enter movement"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-edit-clipboard.test.tsx",
+          "marker": "copies and pastes the native formatted substring"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-cell-input.ts",
+          "marker": "corrected"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-hyperlink.test.tsx",
+          "marker": "inserts from the edit popup, copies and opens from the caret"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-cell-input.ts",
+          "marker": "function ToggleUnicodeNotation"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-unicode-notation.test.tsx",
+          "marker": "converts at the in-cell caret"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-cell-input.ts",
+          "marker": "TransliterateWorksheet"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-transliteration.test.tsx",
+          "marker": "ports the textCase worksheet matrix"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-cell-input.ts",
+          "marker": "ConvertsFormulaToMatrix"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-entry.test.tsx",
+          "marker": "commits a formula-line array"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-cell-input.ts",
+          "marker": "GetExactMatch(draft)"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autoinput.test.tsx",
+          "marker": "ports tdf144308"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-cell-input.ts",
+          "marker": "UpdateAutoInput"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-formula-autoinput.test.tsx",
+          "marker": "ports tdf142031"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-cell-input.ts",
+          "marker": "EnsureEditEngine"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-input-mode.test.tsx",
+          "marker": "toggles the original Formula Bar child"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/editeng/source/editeng/editview.cxx",
+          "marker": "EditView::GetFieldAtSelection"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/editsh.cxx",
+          "marker": "pTopView->InsertText(sReplacement, true)"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwsha.cxx",
+          "marker": "ScTabViewShell::UpdateInputHandler"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/inputhdl.cxx",
+          "marker": "ScInputHandler::EnterHandler2"
         }
       ]
     }

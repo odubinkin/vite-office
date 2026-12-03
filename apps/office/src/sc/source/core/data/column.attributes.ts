@@ -8,6 +8,7 @@ import type { ScMarkData } from "../../../inc/markdata";
 import { ScItemPoolCache } from "../../../inc/poolcach";
 import type { ScInterpreterContext } from "../../../inc/interpretercontext";
 import { ScMultiSelIter } from "../../../inc/markmulti";
+import type { ScFlatBoolRowSegments } from "./segmenttree";
 import { ScAttrArray, type ScAttrEntry } from "./attarray";
 import type {
   ScPatternAttr,
@@ -129,6 +130,24 @@ export class ScColumnData {
       style = next;
     }
     return style;
+  }
+
+  /** Finds the original rows with the selected style and resets usages when a style is removed. @param style - Affected cell style. @param rows - Union of affected rows. @param replacement - Standard when removing. @returns Nothing. */
+  FindStyleSheet(
+    style: ScPatternStyleReference,
+    rows: ScFlatBoolRowSegments,
+    replacement?: ScPatternStyleReference,
+  ): void {
+    const start: [number] = [0],
+      end: [number] = [0];
+    for (let row = 0; row <= this.rDocument.MaxRow(); row = end[0] + 1) {
+      const pattern = this.GetPatternRange(start, end, row);
+      if (!pattern) break;
+      if (pattern.GetStyleSheet() !== style) continue;
+      rows.setTrue(row, end[0]);
+      pattern.InvalidateCaches();
+      if (replacement) this.ApplyStyleArea(row, end[0], replacement);
+    }
   }
 
   /** Replaces actual run attributes. @param start - Ordered first row. @param end - Ordered last row. @param pattern - Canonical holder. @returns Nothing. */

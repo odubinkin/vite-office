@@ -1,0 +1,37 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/operation/SetValueOperation.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "insert-field-and-clock",
+    "capabilityIds": [
+      "CAP-475f4ca0-d865-4492-9a89-4fe4c36b9a0e",
+      "CAP-04c8a37b-6417-45eb-9531-83de1bb53603"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/operation/SetValueOperation.ts",
+        "apps/office/src/sc/browser/presentation/calc-insert-field.test.tsx",
+        "sc/source/ui/operation/SetValueOperation.cxx",
+        "apps/office/src/sc/browser/presentation/calc-matrix-spill.test.ts"
+      ],
+      "justification": "Writes a native cell value with source undo, row-height, and document-modification ordering. Reconciles matrix outputs after scalar edits.",
+      "knownViolations": [],
+      "localSymbols": [
+        "SetValueOperation"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/ui/operation/SetValueOperation.cxx",
+      "upstreamSymbols": [
+        "SetValueOperation::runImplementation"
+      ]
+    }
+  }
+}

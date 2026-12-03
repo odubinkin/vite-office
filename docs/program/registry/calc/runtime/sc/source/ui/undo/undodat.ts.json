@@ -9,7 +9,8 @@
     "subsystem": "editable-workspace",
     "capabilityIds": [
       "CAP-52bb76b0-ff2d-4a8c-86df-79f033c21d86",
-      "CAP-5912e34e-3c31-4e59-97ac-8be9d7cf0d56"
+      "CAP-5912e34e-3c31-4e59-97ac-8be9d7cf0d56",
+      "CAP-ea0d8ae9-63b1-47f5-95c3-66ad5d57272d"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -22,7 +23,7 @@
         "vendor/libreoffice-reference/sc/source/ui/undo/undodat.cxx",
         "apps/office/src/sc/browser/presentation/calc-database-range.test.tsx"
       ],
-      "justification": "Saves the native outline and the affected row and column visibility for undo and redo.",
+      "justification": "Saves the native outline and the affected row and column visibility for undo and redo. Restores previous groups and visibility on undo and re-executes the source operation on redo.",
       "knownViolations": [],
       "localSymbols": [
         "ScUndoOutline",

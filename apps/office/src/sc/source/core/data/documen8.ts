@@ -1,4 +1,4 @@
-/** @fileoverview Original compiled-token link-formula check from documen8.cxx. */
+/** @fileoverview Original compiled-token link check and text transliteration from documen8.cxx. */
 import type { ScDocument } from "../../../inc/document";
 import type { ScTokenArray } from "../../../inc/tokenarray";
 import { OpCode } from "../../../../formula/inc/opcode";
@@ -13,3 +13,5 @@ export function CheckLinkFormulaNeedingCheck(this: ScDocument, code: ScTokenArra
       this.SetLinkFormulaNeedingCheck(true);
   }
 }
+
+export { TransliterateText } from "./documen8.transliteration";

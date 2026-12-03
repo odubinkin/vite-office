@@ -1,4 +1,5 @@
 /** @fileoverview ScTable scalar/local-reference,cell-attribute and standard row-height operations over lazy contiguous columns. Device layout and full sheet services remain unported. */
+import { FindAreaPos, GetPrintArea } from "./table1.cursor";
 import { ScRangeList } from "../../../inc/rangelst";
 import { ScDrawPage } from "./drwlayer";
 import { ScLinkMode, ScScenarioFlags } from "../../../inc/global";
@@ -10,7 +11,6 @@ import type { ScTableProtection } from "./tabprotection";
 import { ScRangeName } from "../tool/rangenam";
 import { SetAllFormulasDirty as dirtyFormulas } from "./table.formula-admission";
 import type { EditTextObject } from "../../../../editeng/inc/editobj";
-
 import { FormulaError } from "../../../../formula/inc/errorcodes";
 import type { Grammar } from "../../../../formula/inc/grammar";
 import { OUString, type OUStringConstReference } from "../../../../sal/inc/rtl/ustring";
@@ -53,9 +53,7 @@ import type {
 } from "../../../inc/patattr";
 import type { ScItemPoolCache } from "../../../inc/poolcach";
 import type { SetFormulaDirtyContext } from "../../../inc/refupdatecontext";
-
 import { ScFlatUInt16RowSegments } from "../../../inc/segmenttree";
-
 import {
   SetFormulaCell as adoptFormulaCell,
   GetFormulaCell as GetFormulaCellFragment,
@@ -64,6 +62,7 @@ import {
 } from "./table.formula-admission";
 import * as table1 from "./table1";
 import * as table2 from "./table2";
+import { DoAutoOutline } from "./table2.outline";
 import * as table5 from "./table5";
 import * as table7 from "./table7";
 /** Original ColumnDataApply callable contract. */
@@ -76,7 +75,6 @@ export class ScTable {
   private aScenarioColor = new Color(COL_LIGHTGRAY.toUInt32());
   private nScenarioFlags = ScScenarioFlags.NONE;
   private aScenarioComment = "";
-
   /** Reports original sheet scenario state. @returns Whether this is a scenario sheet. */
   IsScenario(): boolean {
     return this.bScenario;
@@ -195,6 +193,7 @@ export class ScTable {
   SetProtection = table5.SetProtection;
   declare private pOutlineTable: ScOutlineTable | undefined;
   GetOutlineTable = table1.GetOutlineTable;
+  DoAutoOutline = DoAutoOutline;
   finalizeOutlineImport = table7.finalizeOutlineImport;
   HasMultipleDataCells = table7.HasMultipleDataCells;
   ApplySelectionStyle = table2.ApplySelectionStyle;
@@ -452,14 +451,16 @@ export class ScTable {
   RemoveFlags(...args: Parameters<typeof table2.RemoveFlags>): boolean {
     return table2.RemoveFlags.apply(this, args);
   }
-  /** Original table2.cxx DeleteArea clamps to allocated columns and never mutates the default-column tail. @param firstCol - First column. @param firstRow - First row. @param lastCol - Last column. @param lastRow - Last row. @param flags - Consumed attribute-only flags. @returns Nothing. */
+  /** Original table2.cxx DeleteArea clamps to allocated columns and never mutates the default-column tail. @param firstCol - First column. @param firstRow - First row. @param lastCol - Last column. @param lastRow - Last row. @param flags - Deletion mask. @param broadcast - Original broadcast flag and optional changed-cell accumulator. @returns Nothing. */
   DeleteArea(
     firstCol: number,
     firstRow: number,
     lastCol: number,
     lastRow: number,
     flags: InsertDeleteFlags,
+    ...broadcast: [broadcast?: boolean, spans?: Parameters<ScColumn["DeleteArea"]>[4]]
   ): void {
+    flags &= ~InsertDeleteFlags.OBJECTS;
     if (lastCol >= this.aCol.length) lastCol = this.aCol.length - 1;
     if (lastRow > this.rDocument.MaxRow()) lastRow = this.rDocument.MaxRow();
     if (
@@ -467,7 +468,7 @@ export class ScTable {
       this.rDocument.ValidColRow(lastCol, lastRow)
     ) {
       for (let col = firstCol; col <= lastCol; col++)
-        (this.aCol[col] as ScColumn).DeleteArea(firstRow, lastRow, flags);
+        (this.aCol[col] as ScColumn).DeleteArea(firstRow, lastRow, flags, ...broadcast);
       if (flags & InsertDeleteFlags.ATTRIB)
         this.mpCondFormatList?.DeleteArea(firstCol, firstRow, lastCol, lastRow);
     }
@@ -581,6 +582,8 @@ export class ScTable {
       ++current;
     }
   }
+  FindAreaPos = FindAreaPos;
+  GetPrintArea = GetPrintArea;
   /** Finds native last occupied coordinates; an unallocated empty table retains the initial empty-column coordinates without allocation. @param col - Column output. @param row - Row output. @returns Nothing. */
   GetLastDataPos(col: [number], row: [number]): void {
     col[0] = Math.max(0, this.aCol.length - 1);
@@ -602,7 +605,7 @@ export class ScTable {
   declare private readonly mpColFlags: ScBitMaskCompressedArray | null;
   private readonly maFilterData: FilterData;
   private readonly mpRowHeights: ScFlatUInt16RowSegments | null;
-  private readonly pRowFlags: ScBitMaskCompressedArray | null;
+  declare private readonly pRowFlags: ScBitMaskCompressedArray | null;
   private mnOptimalMinRowHeight = 0;
   /** Stores the native sheet identity without constructing unrelated services. @param rDocument - Owner. @param nTab - Sheet position. @param name - Sheet name. @param colInfo - Native width/column-flag allocation default true. @param rowInfo - Native height/row-flag allocation default true. @returns Sheet. */
   constructor(

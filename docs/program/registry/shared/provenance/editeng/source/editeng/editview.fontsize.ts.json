@@ -1,0 +1,50 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/editeng/source/editeng/editview.fontsize.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/editeng/source/editeng/editview.fontsize.ts",
+          "marker": "ChangeFontSize"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-edit-font.test.tsx",
+          "marker": "applies font controls to a selected script"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/editeng/source/editeng/editview.cxx",
+          "marker": "EditView::ChangeFontSize"
+        },
+        {
+          "path": "vendor/libreoffice-reference/editeng/source/editeng/editview.cxx",
+          "marker": "ChangeFontSizeImpl"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "editeng/source/editeng/editview.cxx",
+    "upstreamSymbols": [
+      "EditView::ChangeFontSize",
+      "ChangeFontSizeImpl"
+    ],
+    "localSymbols": [
+      "ChangeFontSize"
+    ],
+    "preservedResponsibilities": [
+      "Steps the native script font items with the shared font size table, original metric rounding and the caret word or selected edit portions."
+    ],
+    "omittedResponsibilities": [
+      "Native device-specific layout and full EditView integration outside the represented Calc selection."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/editeng/source/editeng/editview.fontsize.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Separates the consumed font command responsibilities from the original large edit view translation unit."
+    }
+  }
+}

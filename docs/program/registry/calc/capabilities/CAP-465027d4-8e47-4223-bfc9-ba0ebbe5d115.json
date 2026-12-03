@@ -1,0 +1,137 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-465027d4-8e47-4223-bfc9-ba0ebbe5d115",
+    "capabilityId": "CAP-465027d4-8e47-4223-bfc9-ba0ebbe5d115",
+    "suite": "calc",
+    "subsystem": "status-bar",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc status bar shows current worksheet, calculation mode, and marked-range aggregate values",
+    "assertions": [
+      "The displayed status bar uses the represented native Sfx states and their original order.",
+      "The Navigator and active page style actions open from their native status entries.",
+      "Selected range dimensions use nonfiltered rows and only admit multiple fragments with a common interval.",
+      "Selected numeric/status functions use source defaults and persist the accepted application mask."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "HTML exposes the native status state and context choices in the workbench with the existing browser save policy."
+    },
+    "gaps": [
+      "Native zoom, selection/insert mode, language and signature slots remain outside the represented status entries.",
+      "The status summary uses existing number formatter and error resources. Duration formatting and native long error localization are not fully mapped."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh.cxx",
+          "marker": "case SID_ROWCOL_SELCOUNT"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh3.cxx",
+          "marker": "case SID_STATUS_DOCPOS"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwsha.cxx",
+          "marker": "ScTabViewShell::GetFunction"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen4.cxx",
+          "marker": "ScDocument::GetSelectionFunction"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sfx2/source/view/viewfrm.cxx",
+          "marker": "case SID_TOGGLESTATUSBAR"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/ucalc.cxx",
+          "marker": "testSelectionFunction"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/statusbar/statusbar.xml",
+          "marker": "RowColSelCount"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/browser/composition/calc-module.tsx",
+          "marker": "createCalcSession"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbench.tsx",
+          "marker": "CalcWorkbench"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcSheetDock.tsx",
+          "marker": "CalcSheetDock"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcStatusBar.tsx",
+          "marker": "CalcStatusBar"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-status-bar.ts",
+          "marker": "createCalcStatusBarShell"
+        },
+        {
+          "path": "apps/office/src/sc/browser/storage/calc-app-options.ts",
+          "marker": "createCalcAppConfig"
+        },
+        {
+          "path": "apps/office/src/sc/inc/appoptio.ts",
+          "marker": "ScAppOptions"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/appoptio.ts",
+          "marker": "ScAppCfg"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/subtotal.ts",
+          "marker": "ScFunctionData"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen4.selection.ts",
+          "marker": "GetSelectionFunction"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/tabvwsha.status.ts",
+          "marker": "GetFunction"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-status-bar.test.tsx",
+          "marker": "projects live Calc status and dispatches native status actions and visibility requests"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen4.selection.test.ts",
+          "marker": "ports testSelectionFunction for disjoint selections, hidden rows, cursor and sheet groups"
+        }
+      ],
+      "docs": [
+        {
+          "path": "docs/program/calc-ui-readiness.md",
+          "marker": "Calc worksheet status bar"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-state",
+    "atomicOperation": "calc-worksheet-status-bar",
+    "scopeLimitations": [
+      "The connected Calc frame status fields and the existing source document actions."
+    ]
+  }
+}

@@ -27,13 +27,16 @@ for (const viewport of [
     const menu = page.getByRole("menu", { name: "Calc sheet context menu" });
     await expect(menu).toBeFocused();
     await expect(menu.getByRole("menuitem")).toHaveCount(8);
-    await expect(menu.getByRole("menuitemcheckbox")).toHaveCount(2);
+    await expect(menu.getByRole("menuitemcheckbox")).toHaveCount(3);
     await expect(
       menu.getByRole("menuitemcheckbox", { name: "Protect Sheet…", exact: true }),
     ).not.toBeChecked();
     await expect(
       menu.getByRole("menuitemcheckbox", { name: "View Grid Lines", exact: true }),
     ).toBeChecked();
+    await expect(
+      menu.getByRole("menuitemcheckbox", { name: "Sheet Right-To-Left" }),
+    ).not.toBeChecked();
     for (const name of ["Insert Sheet…", "Delete Sheet…", "Rename Sheet…"])
       await expect(menu.getByRole("menuitem", { name, exact: true })).toBeEnabled();
     await expect(menu.getByRole("menuitem", { name: "Deselect All Sheets" })).toBeDisabled();

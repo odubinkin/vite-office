@@ -75,7 +75,7 @@ import {
   ANYWORD_IGNOREWHITESPACES,
   DICTIONARY_WORD,
 } from "../../../offapi/com/sun/star/i18n/WordType";
-import { GetAttribs, SetParaAttribs } from "./impedit5.attributes";
+import { GetAttribs, RemoveCharAttribs, SetParaAttribs } from "./impedit5.attributes";
 import { CalcHeight } from "./impedit2.height";
 import { PrepareInsertTextLine } from "./impedit2.text";
 import { LINE_SEP } from "./impedit.constants";
@@ -246,23 +246,29 @@ export abstract class ImpEditEngine extends SfxListener implements StyleSheetUse
       locale.dispose();
     }
   }
-  /** Original character language prefers the matching hard attribute over the paragraph item. @param cursor - Actual paragraph position. @returns Owned locale. */
-  public GetLocale(cursor: EditPaM): Locale {
+  /** Resolves the original script-specific language and optional end of its span. @param cursor - Actual paragraph position. @param end - Optional language-run end. @returns Native language identity. */
+  GetLanguage(cursor: EditPaM, end?: [number]): number {
     const node = cursor.GetNode() as ContentNode;
-    const script = FromI18NToSvtScriptType(this.GetI18NScriptType(cursor));
+    const script = FromI18NToSvtScriptType(this.GetI18NScriptType(cursor, end));
     const which = GetScriptItemId(EE_CHAR_LANGUAGE, script);
     const hard = node.GetCharAttribs().FindAttrib(which, cursor.GetIndex());
     const item = (hard?.GetItem() ?? node.GetContentAttribs().GetItem(which)) as SvxLanguageItem;
-    const tag = new LanguageTag(item.GetLanguage());
+    if (end && hard) end[0] = Math.min(end[0], hard.GetEnd());
+    return item.GetLanguage();
+  }
+  /** Resolves an owned locale from the language at a native position. @param cursor - Actual paragraph position. @returns Owned locale. */
+  GetLocale(cursor: EditPaM): Locale {
+    const tag = new LanguageTag(this.GetLanguage(cursor));
     try {
       return new Locale(tag.getLocale());
     } finally {
       tag.dispose();
     }
   }
-  /** Original script lookup uses the first inclusive matching position and the application default for a zero script value. @param cursor - Actual paragraph position. @returns Source script. */
-  private GetI18NScriptType(cursor: EditPaM): number {
+  /** Original script lookup uses the first inclusive matching position and the application default for a zero script value. @param cursor - Actual paragraph position. @param end - Optional script-run end. @returns Source script. */
+  private GetI18NScriptType(cursor: EditPaM, end?: [number]): number {
     const node = cursor.GetNode() as ContentNode;
+    if (end) end[0] = node.Len();
     if (node.Len()) {
       const paragraph = this.maEditDoc.GetPos(node);
       const portion = this.maParaPortionList.SafeGetObject(paragraph);
@@ -272,6 +278,7 @@ export abstract class ImpEditEngine extends SfxListener implements StyleSheetUse
         const pos = cursor.GetIndex();
         for (const type of types) {
           if (type.nStartPos <= pos && type.nEndPos >= pos) {
+            if (end) end[0] = type.nEndPos;
             if (type.nScriptType) return type.nScriptType;
             break;
           }
@@ -704,6 +711,10 @@ export abstract class ImpEditEngine extends SfxListener implements StyleSheetUse
   GetParaPortions(): ParaPortionList {
     return this.maParaPortionList;
   }
+  /** Borrows registered native edit views for synchronized selections. @returns Attached views. */
+  GetEditViews(): readonly EditView[] {
+    return this.maEditViews;
+  }
   /** Original actual status reference. @returns Actual status. */
   GetStatus(): InternalEditStatus {
     return this.maStatus;
@@ -888,6 +899,10 @@ export abstract class ImpEditEngine extends SfxListener implements StyleSheetUse
   /** Original paragraph-attribute mutation. @param paragraph - Native paragraph. @param items - Actual item set. @returns Nothing. */
   SetParaAttribs(paragraph: number, items: SfxItemSet): void {
     SetParaAttribs(this, paragraph, items);
+  }
+  /** Removes direct attributes through the original selection owner. @param selection - Native selection. @param removePara - Also clear paragraph items. @param which - Specific Which ID or zero. @returns Nothing. */
+  RemoveCharAttribs(selection: EditSelection, removePara: boolean, which = 0): void {
+    if (RemoveCharAttribs(this, selection, removePara, which)) this.mbFormatted = false;
   }
   /** Original default attribute assignment for the document import path, including language-range invalidation. @param selection - Internal selection. @param items - Native attributes. @returns Nothing. */
   SetAttribs(selection: EditSelection, items: SfxItemSet): void {

@@ -1,0 +1,140 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-2f0fdf21-5247-4038-b7ba-f9f68193b117",
+    "capabilityId": "CAP-2f0fdf21-5247-4038-b7ba-f9f68193b117",
+    "suite": "calc",
+    "subsystem": "array-formula-move",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc cuts and moves whole matrix formulas with native worksheet history",
+    "assertions": [
+      "Complete arrays use the normal Cut and Move operations, and partial arrays are rejected by matrix editability.",
+      "Move keeps the master, members, and outside dependent formulas tied to the correct worksheet positions.",
+      "Separate Cut and Move Undo/Redo entries restore the corresponding source or destination blocks, values, and selection.",
+      "Cut, its history, and ordinary single-range Paste retain their source spill reconciliation timing."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "The browser uses the workbook clipboard identity and projects the affected native block on the worksheet after shared history."
+    },
+    "gaps": [
+      "Grouped cuts, merged cut source regions and multi-range paste remain outside the represented selection profile."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undobase.cxx",
+          "marker": "ScBlockUndo::ShowBlock"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undobase.cxx",
+          "marker": "ScMultiBlockUndo::ShowBlock"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undoblk.cxx",
+          "marker": "ScUndoCut::DoChange"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undobase.cxx",
+          "marker": "ScMultiBlockUndo::ShowBlock"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx",
+          "marker": "ScViewFunc::CutToClip"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx",
+          "marker": "ScViewFunc::PasteFromClip"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/ucalc_copypaste.cxx",
+          "marker": "testCutPasteRefUndo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/ucalc_copypaste.cxx",
+          "marker": "testMoveRefBetweenSheets"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/ucalc_copypaste.cxx",
+          "marker": "testUndoCut"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/document.hxx",
+          "marker": "HasSelectedBlockMatrixFragment"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-history.ts",
+          "marker": "cursorAction instanceof ScUndoCut"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undobase.ts",
+          "marker": "ShowBlockRanges"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undoblk.cut.ts",
+          "marker": "doc.BroadcastCells(sheets"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undoblk.ts",
+          "marker": "ShowBlockRanges(view, this.maBlockRanges)"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun3.cut.ts",
+          "marker": "ScEditableTester.CreateAndTestBlock"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun3.ts",
+          "marker": "PastePrepared"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-cut.test.tsx",
+          "marker": "moves a complete matrix and preserves the two native cut"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-cut.test.tsx",
+          "marker": "rejects an incomplete matrix cut"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-cut.test.tsx",
+          "marker": "moves a complete matrix between sheets"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-cut.test.tsx",
+          "marker": "matches the separate spill boundaries"
+        }
+      ],
+      "docs": [
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-972"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-973"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-state",
+    "atomicOperation": "calc-matrix-cut-move",
+    "scopeLimitations": [
+      "Unfiltered editable rectangular selections in the current worksheet clipboard implementation."
+    ]
+  }
+}

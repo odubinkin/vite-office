@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "task_id": "202612031312-X009XR",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-03T13:39:33.647Z",
+  "verdict": "pass",
+  "summary": "The native file dialog and sheet transfer are exercised with real source sheets, named and external formulas, link persistence, and original undo and redo behavior.",
+  "evaluated_sha": "30d0268743a23a7983505b2a2a61fb47d4093c0a",
+  "blueprint_digest": "d82a50facb6620f1461bd32c89617f3917f490437a2779e093e9d87bfafa3a07",
+  "findings": [
+    "Mounted import preserves selected sheet order and the source formula and geometry owners. The tdf157897 transfer regression verifies repeat print ranges."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612031312-X009XR/README.md",
+    "output/calc-next/sheet-source-targeted.log",
+    "output/calc-next/sheet-source-final-retest.log",
+    "output/calc-next/sheet-source-provenance.log"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "The browser uses a relative local source name. Repeat source refresh is separate and import redo retains the pinned source-link behavior."
+  ]
+}

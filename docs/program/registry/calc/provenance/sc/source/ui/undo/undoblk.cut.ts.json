@@ -13,6 +13,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-cut.test.tsx",
           "marker": "moves a range and updates references from formulas inside and outside the source"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undoblk.cut.ts",
+          "marker": "doc.BroadcastCells(sheets"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-cut.test.tsx",
+          "marker": "moves a complete matrix and preserves the two native cut"
         }
       ],
       "upstream": [
@@ -31,7 +39,8 @@
       "ScUndoCut"
     ],
     "preservedResponsibilities": [
-      "Restores deleted source contents and attributes with the original independent Cut action."
+      "Restores deleted source contents and attributes with the original independent Cut action.",
+      "Restores source snapshots and dependency broadcasts on undo and deletes the original rectangle on redo."
     ],
     "omittedResponsibilities": [
       "Limited to the represented Calc Cut and same-workbook move owners and supported clipboard selections."

@@ -14,7 +14,17 @@
       "Task1KGJBF binds browser accelerator configuration from the same generated resources used by menus into the native SfxInterface metadata. Calc reuses the shared browser key mapping and active dispatcher rather than a separate character shortcut switch. Pinned unxwnt configuration values are selected before the existing suite Ctrl/Meta browser alias;macosx-only MOD3 values are not flattened into bare keys. Core standalone slot definitions remain available without a host resolver. Primary/secondary and module/global precedence are source-based;document/custom accelerator configuration and native OS-specific command-key service parity remain unverified.",
       "Supplies native input configuration to the browser workspace constructor.",
       "Binds and disposes the active auditing stack subscriber as part of the current Calc frame session.",
-      "Connects Navigator to the active browser frame using the configured Calc accelerator."
+      "Connects Navigator to the active browser frame using the configured Calc accelerator.",
+      "Cancels the active file properties notebook when its Calc workspace closes.",
+      "Initializes the Calc workspace with the native layout preference profile.",
+      "Registers the original worksheet status fields on the active Calc frame.",
+      "Opens application profiles as part of the actual Calc session composition.",
+      "Installs both worksheet display slots and opens the persisted application profiles.",
+      "Routes the original AutoFilter header selection path to the existing checklist popup host.",
+      "Connects native Sidebar and function insertion slots to the active Calc frame and current sheet workflow.",
+      "Registers the original formula bar visibility and focus slots in the active browser frame.",
+      "Registers the original native worksheet commands and resource-derived Ctrl+D accelerator.",
+      "Installs the original Edit Links slot on the active Calc frame."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -53,6 +63,66 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
           "marker": "uses the Navigator scenario list and comment to activate a saved scenario"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-document-properties.test.tsx",
+          "marker": "wires the File Properties notebook and preserves accepted native values through the ODS worker"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-options.test.tsx",
+          "marker": "uses the native Window and Visual Aids groups to modify the actual sheet"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-status-bar.test.tsx",
+          "marker": "projects live Calc status and dispatches native status actions and visibility requests"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-general-options.test.tsx",
+          "marker": "applies only accepted General changes and reloads the application profile in a fresh session"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-worksheet-aids.test.tsx",
+          "marker": "tracks the cursor through the native axis highlight command without changing the document"
+        },
+        {
+          "path": "apps/office/src/sc/browser/composition/calc-module.tsx",
+          "marker": "sheetWorkflows.autoFilter.OpenPopup"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autoinput.test.tsx",
+          "marker": "ports tdf144308"
+        },
+        {
+          "path": "apps/office/src/sc/browser/composition/calc-module.tsx",
+          "marker": "sheetWorkflows.sidebar"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-functions-sidebar.test.tsx",
+          "marker": "shows the Functions deck from View"
+        },
+        {
+          "path": "apps/office/src/sc/browser/composition/calc-module.tsx",
+          "marker": "createCalcInputWindowInterface"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-input-mode.test.tsx",
+          "marker": "toggles the original Formula Bar child"
+        },
+        {
+          "path": "apps/office/src/sc/browser/composition/calc-module.tsx",
+          "marker": "createCalcFillInterface"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-fill-simple.test.tsx",
+          "marker": "ports tdf54197 adjacent Ctrl+D"
+        },
+        {
+          "path": "apps/office/src/sc/browser/composition/calc-module.tsx",
+          "marker": "createCalcLinksInterface"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-links.test.tsx",
+          "marker": "breaks and restores ODS area link registrations"
         }
       ]
     }

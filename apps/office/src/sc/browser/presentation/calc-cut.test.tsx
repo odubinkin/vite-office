@@ -1,12 +1,14 @@
 /** @fileoverview Native Cut and same-workbook move paste through the Calc grid and menus. */
 import { act, fireEvent, screen } from "@testing-library/react";
 import { assert, expect, it } from "vitest";
+import { FormulaError } from "../../../formula/inc/errorcodes";
 import { text } from "../../../i18nlangtag/source/isolang/isolang.tables";
 import { createCalcClipboardFixture } from "../../../test/calc-clipboard-fixture";
 import { ScAddress, ScRange } from "../../inc/address";
 import { ScCondDateFormatEntry, ScConditionalFormat } from "../../inc/conditio";
 import { ScRangeList } from "../../inc/rangelst";
 import { ScTableProtection } from "../../source/core/data/tabprotection";
+import { ScEnterMode, ScInputMode } from "../../inc/global";
 import type { ScDocument } from "../../inc/document";
 
 const { mount, transfer, grid, select, browserClipboard } = createCalcClipboardFixture();
@@ -242,4 +244,164 @@ it("keeps the source when both the platform write or sheet admission refuse Cut"
   );
   expect(cut().types).toEqual([]);
   expect(doc.GetValue(new ScAddress())).toBe(5);
+});
+
+/** Seeds cells and commits a fixed array through the actual input handler. @param controller - Active worksheet. @returns Nothing. */
+function enterMatrix(controller: ReturnType<typeof mount>): void {
+  const doc = controller.shell.GetDocument();
+  doc.SetValue(new ScAddress(1, 0), 10);
+  doc.SetValue(new ScAddress(1, 1), 20);
+  doc.SetValue(new ScAddress(1, 2), 30);
+  select("A1:A3");
+  act(
+    /** Enters the selected matrix. @returns Nothing. */ () => {
+      expect(controller.StartInput(ScInputMode.SC_INPUT_TABLE, "=B1:B3")).toBe(true);
+      expect(controller.Commit(undefined, ScEnterMode.MATRIX)).toBe(true);
+    },
+  );
+}
+
+it("moves a complete matrix and preserves the two native cut and paste undo actions", /** Ports reference move and reference undo to master and member cells. @returns Completion. */ async () => {
+  const controller = mount();
+  const doc = controller.shell.GetDocument();
+  enterMatrix(controller);
+  enter(controller, "C1", "=SUM(A1:A3)");
+  const original = new ScAddress(0, 0);
+  const oldMember = new ScAddress(0, 2);
+  const target = new ScAddress(3, 0);
+  const member = new ScAddress(3, 2);
+  const dependent = new ScAddress(2, 0);
+  select("A1:A3");
+  const clipboard = cut();
+  expect(clipboard.getData("text/plain")).toBe("10\n20\n30");
+  expect(doc.GetFormulaCell(original)).toBeNull();
+  expect(doc.GetFormulaCell(oldMember)).toBeNull();
+  select("D1");
+  await paste(clipboard);
+  expect(doc.GetFormulaCell(target)?.GetMatColsRows()).toEqual([1, 3]);
+  expect(doc.GetFormulaCell(member)?.GetMatrixOrigin()?.equals(target)).toBe(true);
+  expect(doc.GetValue(member)).toBe(30);
+  expect(formula(doc, target)).toBe("{=B1:B3}");
+  expect(formula(doc, dependent)).toBe("=SUM(D1:D3)");
+  expect(doc.GetValue(dependent)).toBe(60);
+  act(
+    /** Undoes move and source deletion in their original separate actions. @returns Nothing. */ () => {
+      expect(controller.Undo()).toBe(true);
+      expect(doc.GetFormulaCell(member)).toBeNull();
+      expect(formula(doc, dependent)).toBe("=SUM(A1:A3)");
+      expect(controller.Undo()).toBe(true);
+      expect(doc.GetFormulaCell(oldMember)?.GetMatrixOrigin()?.equals(original)).toBe(true);
+      expect(doc.GetValue(dependent)).toBe(60);
+    },
+  );
+  act(
+    /** Replays the move with the real member and reference state. @returns Nothing. */ () => {
+      expect(controller.Redo()).toBe(true);
+      expect(controller.Redo()).toBe(true);
+    },
+  );
+  expect(doc.GetFormulaCell(member)?.GetMatrixOrigin()?.equals(target)).toBe(true);
+  expect(doc.GetValue(dependent)).toBe(60);
+});
+
+it("rejects an incomplete matrix cut and preserves its cells and history", /** Applies the native fragment admission to an origin and reference selection. @returns Nothing. */ () => {
+  const controller = mount();
+  const doc = controller.shell.GetDocument();
+  enterMatrix(controller);
+  const count = controller.shell.GetUndoManager().GetUndoActionCount();
+  for (const range of ["A1", "A2:A3"]) {
+    select(range);
+    const clipboard = cut();
+    expect(clipboard.getData("text/plain")).toBe("");
+    expect(doc.GetFormulaCell(new ScAddress())?.GetMatColsRows()).toEqual([1, 3]);
+    expect(doc.GetValue(new ScAddress(0, 2))).toBe(30);
+    expect(controller.shell.GetUndoManager().GetUndoActionCount()).toBe(count);
+  }
+});
+
+it("moves a complete matrix between sheets and preserves marks on redo", /** Exercises source-sheet references and the moved matrix origin in the destination sheet. @returns Completion. */ async () => {
+  const controller = mount();
+  const doc = controller.shell.GetDocument();
+  enterMatrix(controller);
+  act(/** Adds the destination sheet. @returns Nothing. */ () => controller.InsertSheet());
+  act(/** Returns to the source sheet. @returns Nothing. */ () => controller.SelectTab(0));
+  enter(controller, "C1", "=SUM(A1:A3)");
+  select("A1:A3");
+  const clipboard = cut();
+  act(/** Selects the destination sheet. @returns Nothing. */ () => controller.SelectTab(1));
+  select("D1");
+  await paste(clipboard);
+  const master = new ScAddress(3, 0, 1);
+  const member = new ScAddress(3, 2, 1);
+  const dependent = new ScAddress(2, 0, 0);
+  expect(doc.GetFormulaCell(member)?.GetMatrixOrigin()?.equals(master)).toBe(true);
+  expect(doc.GetValue(member)).toBe(30);
+  expect(doc.GetValue(dependent)).toBe(60);
+  expect(formula(doc, dependent)).toMatch(/Sheet2.*D1.*D3/);
+  act(
+    /** Walks the destination-only move history. @returns Nothing. */ () => {
+      expect(controller.Undo()).toBe(true);
+      expect(doc.GetFormulaCell(master)).toBeNull();
+      expect(formula(doc, dependent)).toBe("=SUM(A1:A3)");
+      expect(controller.viewData.GetTabNumber()).toBe(1);
+      expect(controller.viewData.GetMarkData().GetMarkArea().aEnd.equals(member)).toBe(true);
+      expect(controller.Undo()).toBe(true);
+      expect(controller.viewData.GetTabNumber()).toBe(0);
+      expect(controller.viewData.GetMarkData().GetMarkArea().aEnd.equals(new ScAddress(0, 2))).toBe(
+        true,
+      );
+      expect(doc.GetValue(dependent)).toBe(60);
+      expect(controller.Redo()).toBe(true);
+      expect(controller.Redo()).toBe(true);
+      expect(controller.viewData.GetTabNumber()).toBe(1);
+    },
+  );
+  expect(doc.GetFormulaCell(member)?.GetMatrixOrigin()?.equals(master)).toBe(true);
+  expect(doc.GetValue(dependent)).toBe(60);
+});
+
+it("matches the separate spill boundaries for single-range paste and cut history", /** Keeps pinned reconciliation timing for a blocker unrelated to the formula inputs. @returns Completion. */ async () => {
+  const controller = mount();
+  const doc = controller.shell.GetDocument();
+  const master = new ScAddress();
+  const blocker = new ScAddress(0, 1);
+  const member = new ScAddress(0, 2);
+  doc.SetValue(new ScAddress(1, 0), 10);
+  doc.SetValue(new ScAddress(1, 1), 20);
+  doc.SetValue(new ScAddress(1, 2), 30);
+  doc.SetValue(blocker, 99);
+  act(
+    /** Enters the matrix from the unmarked cursor to check the spill range. @returns Nothing. */ () => {
+      controller.Select(0, 0);
+      expect(controller.StartInput(ScInputMode.SC_INPUT_TABLE, "=B1:B3")).toBe(true);
+      expect(controller.Commit(undefined, ScEnterMode.MATRIX)).toBe(true);
+    },
+  );
+  expect(doc.GetFormulaCell(master)?.GetErrCode()).toBe(FormulaError.Spill);
+  select("D1");
+  const clipboard = transfer();
+  fireEvent.copy(grid(), { clipboardData: clipboard });
+  select("A2");
+  await paste(clipboard);
+  await act(
+    /** Accepts the regular paste overwrite. @returns Whether the event was accepted. */ async () =>
+      fireEvent.click(screen.getByRole("button", { name: /^Yes$/ })),
+  );
+  expect(doc.GetRefCellValue(blocker).isEmpty()).toBe(true);
+  expect(doc.GetFormulaCell(master)?.GetErrCode()).toBe(FormulaError.Spill);
+  act(
+    /** Restores the blocker. @returns Whether undo succeeded. */ () =>
+      expect(controller.Undo()).toBe(true),
+  );
+
+  select("A2");
+  cut();
+  expect(doc.GetFormulaCell(member)?.GetMatrixOrigin()?.equals(master)).toBe(true);
+  act(
+    /** Replays native Cut history without running a new shell reconciliation. @returns Whether undo succeeded. */ () =>
+      expect(controller.Undo()).toBe(true),
+  );
+  expect(doc.GetValue(blocker)).toBe(99);
+  expect(doc.GetFormulaCell(master)?.GetMatColsRows()).toEqual([1, 3]);
+  expect(doc.GetFormulaCell(member)?.GetMatrixOrigin()?.equals(master)).toBe(true);
 });

@@ -15,6 +15,8 @@ import type { ScRangeList } from "../../../inc/rangelst";
 import { PreprocessAllRangeNamesUpdate } from "../../core/data/document10.rangenames";
 import { CloneRangeNameMap, type ScRangeName, type ScRangeNameMap } from "../../core/tool/rangenam";
 import { ScUndoAllRangeNames } from "../undo/undorangename";
+import type { TransliterationFlags } from "../../../../i18nutil/inc/transliteration";
+import { TransliterateTextOperation } from "../operation/TransliterateTextOperation";
 import { InsertNameListOperation } from "../operation/InsertNameListOperation";
 import { text, unicode } from "../../../../i18nlangtag/source/isolang/isolang.tables";
 import { Color } from "../../../../tools/inc/color";
@@ -36,24 +38,35 @@ import { ScUndoTabColor, type ScUndoTabColorInfo } from "../undo/undotab";
 import type { OUStringConstReference } from "../../../../sal/inc/rtl/ustring";
 import { ReplaceNoteTextOperation } from "../operation/ReplaceNoteTextOperation";
 import { SetNormalStringOperation } from "../operation/SetNormalStringOperation";
+import { SetValueOperation } from "../operation/SetValueOperation";
+import type { Grammar } from "../../../../formula/inc/grammar";
+import { EnterMatrixOperation } from "../operation/EnterMatrixOperation";
 import { SetFormulaOperation } from "../operation/SetFormulaOperation";
 import type { ScFormulaCell } from "../../../inc/formulacell";
 import { RowHeightContext } from "../../../inc/rowheightcontext";
+import type { ScTokenArray } from "../../../inc/tokenarray";
 import { ScRange, type ScAddress } from "../../../inc/address";
 import { ChangeIndentOperation } from "../operation/ChangeIndentOperation";
-import type { ScTableProtection } from "../../core/data/tabprotection";
+import { ScDocProtection, type ScTableProtection } from "../../core/data/tabprotection";
 import {
   DeleteTabWithReferences,
   InsertTabsWithReferences,
 } from "../../core/data/documen2.scenario";
 import { ScUndoDeleteTab } from "../undo/undotab.delete";
-import { ScUndoInsertTab, ScUndoRenameTab, ScUndoTabProtect } from "../undo/undotab";
+import {
+  ScUndoDocProtect,
+  ScUndoInsertTab,
+  ScUndoLayoutRTL,
+  ScUndoRenameTab,
+  ScUndoTabProtect,
+} from "../undo/undotab";
 import type { ScDocShell } from "./docsh";
 import type { ScMarkData } from "../../../inc/markdata";
-import { HasAttrFlags, InsertDeleteFlags } from "../../../inc/global";
+import { type FillDir, HasAttrFlags, InsertDeleteFlags } from "../../../inc/global";
 import { DeleteContentOperation } from "../operation/DeleteContentOperation";
 import { DeleteCellOperation } from "../operation/DeleteCellOperation";
 import { MergeCellsOperation } from "../operation/MergeCellsOperation";
+import { FillSimpleOperation } from "../operation/FillSimpleOperation";
 import { ScCellMergeOption } from "../view/cellmergeoption";
 import { ScDocument, ScDocumentMode } from "../../../inc/document";
 import { ScMF } from "../../../inc/attrib";
@@ -61,6 +74,11 @@ import { ATTR_MERGE } from "../../../inc/scitems";
 import { ScPatternAttr } from "../../../inc/patattr";
 /** Native document-function owner delegates to concrete original operation classes. */
 export class ScDocFunc {
+  /** Dispatches the source directional fill operation. @param range - Selected area. @param marks - Optional selected sheets. @param direction - Native direction. @param api - Silent API request. @returns Whether filled. */
+  FillSimple(range: ScRange, marks: ScMarkData | null, direction: FillDir, api: boolean): boolean {
+    return new FillSimpleOperation(this, this.shell, range, marks, direction, api).run();
+  }
+
   /** Deletes one existing sheet and records the native tab undo operation. @param tab - Sheet to remove. @param record - Whether to retain history. @returns Whether deleted. */
   DeleteTable(tab: number, record = true): boolean {
     const doc = this.shell.GetDocument();
@@ -247,6 +265,31 @@ export class ScDocFunc {
   /** Borrows the actual shell. @param shell - Document owner. @returns Function owner. */
   constructor(private readonly shell: ScDocShell) {}
 
+  /** Runs the native array entry operation over the marked worksheet block. @param range - Original selection. @param marks - Selected worksheets. @param formula - Input formula. @param grammar - Source grammar. @param checkForSpill - Whether the area was inferred. @param tokens - Compiled code from the source clipboard. @returns Whether the operation wrote an array. */
+  EnterMatrix(
+    range: ScRange,
+    marks: ScMarkData,
+    formula: OUStringConstReference,
+    grammar: Grammar,
+    checkForSpill: boolean,
+    tokens?: ScTokenArray,
+  ): boolean {
+    return new EnterMatrixOperation(
+      this.shell,
+      range,
+      marks,
+      formula,
+      grammar,
+      checkForSpill,
+      tokens,
+    ).run();
+  }
+
+  /** Dispatches native transliteration over worksheet marks. @param marks - Original marks. @param mode - Native transliteration. @param api - Silent operation. @returns Whether the source operation was admitted. */
+  TransliterateText(marks: ScMarkData, mode: TransliterationFlags, api: boolean): boolean {
+    return new TransliterateTextOperation(this.shell, marks, mode, api).run();
+  }
+
   /** Inserts one native named sheet and records the original sheet operation. @param tab - Target position. @param name - Exact valid name. @param record - Whether to record history. @param api - Whether to suppress interactive errors. @returns Whether inserted. */
   InsertTable(tab: number, name: string, record = true, api = false): boolean {
     if (!InsertTabsWithReferences(this.shell.GetDocument(), tab, [name])) {
@@ -256,6 +299,18 @@ export class ScDocFunc {
     const history = this.shell.GetUndoManager();
     if (record && history.GetMaxUndoActionCount() > 0)
       history.AddUndoAction(new ScUndoInsertTab(tab, name));
+    this.shell.SetDocumentModified();
+    return true;
+  }
+
+  /** Applies the layout direction to the represented sheet and records its native undo. @param tab - Sheet index. @param rtl - New direction. @returns Whether the sheet is valid. */
+  SetLayoutRTL(tab: number, rtl: boolean): boolean {
+    const doc = this.shell.GetDocument();
+    if (!doc.FetchTable(tab)) return false;
+    if (doc.IsLayoutRTL(tab) === rtl) return true;
+    doc.SetLayoutRTL(tab, rtl);
+    const history = this.shell.GetUndoManager();
+    if (history.GetMaxUndoActionCount() > 0) history.AddUndoAction(new ScUndoLayoutRTL(tab, rtl));
     this.shell.SetDocumentModified();
     return true;
   }
@@ -281,6 +336,40 @@ export class ScDocFunc {
     api = false,
   ): boolean {
     return new ReplaceNoteTextOperation(this.shell, position, value, author, date, api).run();
+  }
+
+  /** Installs native workbook protection and records the original operation. @param protection - Applied protection. @returns Nothing. */
+  ProtectDocument(protection: ScDocProtection): void {
+    this.shell.GetDocument().SetDocProtection(protection);
+    this.shell.GetUndoManager().AddUndoAction(new ScUndoDocProtect(protection));
+    this.shell.SetDocumentModified();
+  }
+
+  /** Builds and sets document protection using the native model. @param password - Optional password. @param isCurrent - Async origin guard. @returns Whether the change was applied. */
+  async ProtectDoc(password: string, isCurrent: () => boolean): Promise<boolean> {
+    const protection = new ScDocProtection();
+    protection.setProtected(true);
+    await protection.setPassword(password);
+    if (!isCurrent()) return false;
+    this.ProtectDocument(protection);
+    return true;
+  }
+
+  /** Verifies the original document protection before releasing it. @param password - Entered password. @param isCurrent - Async origin guard. @returns Whether applied and whether verification failed. */
+  async UnprotectDocument(
+    password: string,
+    isCurrent: () => boolean,
+  ): Promise<{ changed: boolean; wrongPassword: boolean }> {
+    const protection = this.shell.GetDocument().GetDocProtection();
+    if (!protection?.isProtected()) return { changed: false, wrongPassword: false };
+    const verified = await protection.verifyPassword(password);
+    if (!isCurrent() || this.shell.GetDocument().GetDocProtection() !== protection)
+      return { changed: false, wrongPassword: false };
+    if (!verified) return { changed: false, wrongPassword: true };
+    const settings = protection.Clone();
+    settings.setProtected(false);
+    this.ProtectDocument(settings);
+    return { changed: true, wrongPassword: false };
   }
 
   /** Installs native protection and records the actual sheet mutation. @param tab - Original sheet. @param protection - Requested settings. @returns Whether the sheet was present. */
@@ -575,6 +664,10 @@ export class ScDocFunc {
     const accepted = operation.run();
     if (accepted) formatSet[0] = operation.isNumberFormatSet();
     return accepted;
+  }
+  /** Dispatches the original numeric value operation. @param position - Cell position. @param value - Numeric cell value. @param interaction - User interaction. @returns Success. */
+  SetValueCell(position: ScAddress, value: number, interaction: boolean): boolean {
+    return new SetValueOperation(this, this.shell, position, value, !interaction).run();
   }
   /** Original formula dispatch consumes the prepared cell through its concrete operation. @param position - Cell position. @param cell - Transferred formula. @param interaction - User interaction. @returns Success. */
   SetFormulaCell(position: ScAddress, cell: ScFormulaCell, interaction: boolean): boolean {

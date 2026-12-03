@@ -20,7 +20,7 @@ import * as Policy from "./zforlist.policy";
 
 import type { LocaleCurrency } from "../../../unotools/source/i18n/localedatawrapper";
 
-import { GetIndexTableOffset } from "./zforlist.index";
+import { GetIndexTableOffset, ZF_STANDARD } from "./zforlist.index";
 
 import {
   createNumberFormatCodeMapper,
@@ -29,9 +29,14 @@ import {
 
 import type { NativeNumberWrapper } from "../../../unotools/source/i18n/nativenumberwrapper";
 import { OnDemandNativeNumberWrapper } from "../../inc/ondemand";
-import { SvNumFormatType, NUMBERFORMAT_ENTRY_NOT_FOUND } from "../../inc/zforlist";
+import {
+  SvNumFormatType,
+  NUMBERFORMAT_ENTRY_NOT_FOUND,
+  SV_COUNTRY_LANGUAGE_OFFSET,
+  SV_MAX_COUNT_STANDARD_FORMATS,
+} from "../../inc/zforlist";
 
-import { type SvNumberformatConstReference } from "./zformat";
+import { SvNumberformat, type SvNumberformatConstReference } from "./zformat";
 
 import { text } from "../../../i18nlangtag/source/isolang/isolang.tables";
 
@@ -244,6 +249,46 @@ export class SvNumberFormatter {
   private readonly m_aFormatData = new SvNFFormatData();
   private readonly m_aRWPolicy = Policy.GetRWPolicy(this.m_aFormatData);
   private readonly m_aCurrentLanguage: SvNFLanguageData;
+  private pMergeTable: Map<number, number> | undefined;
+
+  /** Merges native locale blocks and returns changed keys in the formatter-owned exchange table. @param other - Source formatter. @returns Borrowed changed-key map. */
+  MergeFormatter(other: SvNumberFormatter): Map<number, number> {
+    const exchange = (this.pMergeTable ??= new Map());
+    exchange.clear();
+    const target = this.m_aFormatData;
+    const languageData = this.m_aCurrentLanguage;
+    const scanner = languageData.GetFormatScanner();
+    let offset = 0;
+    const keys = [...other.m_aFormatData.GetFormatEntryMap().keys()];
+    keys.sort(
+      /** Orders native keys within and across locale blocks. @param left - First key. @param right - Second key. @returns Native numeric order. */
+      (left, right) => left - right,
+    );
+    for (const oldKey of keys) {
+      const format = other.m_aFormatData.GetEntry(oldKey) as SvNumberformat;
+      const relative = oldKey % SV_COUNTRY_LANGUAGE_OFFSET;
+      const language = format.GetLanguage();
+      if (relative === 0) offset = target.ImpGenerateCL(languageData, this.GetNatNum(), language);
+      let key = offset + relative;
+      if (relative <= SV_MAX_COUNT_STANDARD_FORMATS) {
+        if (!target.GetEntry(key))
+          target.InsertStandardFormat(key, new SvNumberformat(format, scanner));
+      } else {
+        key = target.ImpIsEntry(format.GetFormatstring(), offset, language);
+        if (key === NUMBERFORMAT_ENTRY_NOT_FOUND) {
+          const standard = target.GetEntry(offset + ZF_STANDARD) as SvNumberformat;
+          key = offset + standard.GetLastInsertKey() + 1;
+          if (
+            key - offset < SV_COUNTRY_LANGUAGE_OFFSET &&
+            target.InsertStandardFormat(key, new SvNumberformat(format, scanner))
+          )
+            standard.SetLastInsertKey(key - offset);
+        }
+      }
+      if (key !== oldKey) exchange.set(oldKey, key);
+    }
+    return exchange;
+  }
   /** Original constructor path creates actual language/table owners and invokes the complete builtin-generation sequence. Separate real provider lifetimes retain native scanner-service versus generation-service roles. @param language - Original native language;UNKNOWN substitutes US as in source. @returns Formatter owner with compiled builtin entries. */
   constructor(language: number) {
     language &= 65535;

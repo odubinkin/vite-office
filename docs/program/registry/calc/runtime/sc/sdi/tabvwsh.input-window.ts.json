@@ -1,0 +1,35 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/sdi/tabvwsh.input-window.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "formula-bar",
+    "capabilityIds": [
+      "CAP-58e67f2c-cef0-4969-a6b0-d246a67501e5"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/sdi/tabvwsh.input-window.ts",
+        "apps/office/src/sc/browser/presentation/calc-input-mode.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/view/tabvwsh3.cxx"
+      ],
+      "justification": "Exposes checked state and boolean visibility requests and delegates the source focus command to the input window.",
+      "knownViolations": [],
+      "localSymbols": [
+        "FID_TOGGLEINPUTLINE"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/ui/view/tabvwsh3.cxx",
+      "upstreamSymbols": [
+        "case FID_TOGGLEINPUTLINE:"
+      ]
+    }
+  }
+}

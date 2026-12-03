@@ -1,0 +1,137 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-89de2ca1-791b-4b66-bc28-3ad850c99393",
+    "capabilityId": "CAP-89de2ca1-791b-4b66-bc28-3ad850c99393",
+    "suite": "calc",
+    "subsystem": "document-properties",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc opens general, description, custom properties, font and statistics pages from File Properties",
+    "assertions": [
+      "The native SID_DOCINFO command opens the notebook on the active workbook.",
+      "Accepted descriptions and typed custom fields update and persist actual metadata. Cancel discards the draft.",
+      "The native UpdatedProperties argument replaces removable custom properties matching the supplied prefix.",
+      "Font settings survive the actual Calc ODS Worker export and reopen."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "HTML controls host the notebook, browser sessions use their actual file medium, and the statistics page uses the native no-printer branch."
+    },
+    "gaps": [
+      "CMIS, general-page signature and password controls, personal author settings, preview thumbnail options and preferred image resolution are outside this browser metadata slice.",
+      "Custom duration uses ODF input syntax. Numeric and date fields use the ODF lexical forms."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sfx2/source/doc/objserv.cxx",
+          "marker": "case SID_DOCINFO"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sfx2/source/dialog/dinfdlg.cxx",
+          "marker": "SfxDocumentInfoDialog::SfxDocumentInfoDialog"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sfx2/source/dialog/documentfontsdialog.cxx",
+          "marker": "SfxDocumentFontsPage::FillItemSet"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docsh.cxx",
+          "marker": "ScDocShell::CreateDocumentInfoDialog"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/tpstat.cxx",
+          "marker": "ScDocStatPage::ScDocStatPage"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sfx2/qa/cppunit/doc.cxx",
+          "marker": "testSetDocumentPropertiesUpdate"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sfx2/uiconfig/ui/documentpropertiesdialog.ui",
+          "marker": "documentpropertiesdialog|DocumentPropertiesDialog"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/browser/composition/calc-module.tsx",
+          "marker": "createCalcSession"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbench.tsx",
+          "marker": "CalcWorkbench"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-file-workflows.ts",
+          "marker": "CalcFileWorkflows"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-document-properties-workflow.ts",
+          "marker": "CalcDocumentPropertiesWorkflow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcDocumentPropertiesDialog.tsx",
+          "marker": "CalcDocumentPropertiesDialog"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/tpstat.ts",
+          "marker": "GetDocStat"
+        },
+        {
+          "path": "apps/office/src/sfx2/source/dialog/dinfdlg.ts",
+          "marker": "SfxDocumentInfoItem"
+        },
+        {
+          "path": "apps/office/src/sfx2/source/dialog/documentfontsdialog.ts",
+          "marker": "SfxDocumentFontsPage"
+        },
+        {
+          "path": "apps/office/src/sfx2/source/dialog/dinfdlg.custom.ts",
+          "marker": "SfxCustomPropertiesPage"
+        },
+        {
+          "path": "apps/office/src/sfx2/source/doc/SfxDocumentMetaData.dom.ts",
+          "marker": "parseUserDefinedProperty"
+        },
+        {
+          "path": "apps/office/src/sfx2/source/doc/objserv.ts",
+          "marker": "SetDocProperties"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-document-properties.test.tsx",
+          "marker": "wires the File Properties notebook and preserves accepted native values through the ODS worker"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-document-properties.test.tsx",
+          "marker": "updates only prefixed removable user-defined properties through SID_DOCINFO"
+        }
+      ],
+      "docs": [
+        {
+          "path": "docs/program/calc-ui-readiness.md",
+          "marker": "File Properties notebook"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-state",
+    "atomicOperation": "calc-set-document-properties",
+    "scopeLimitations": [
+      "The active browser Calc document, ODF metadata and embedding flags, plus current document statistics."
+    ]
+  }
+}

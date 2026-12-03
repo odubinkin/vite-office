@@ -86,10 +86,11 @@ export class ScRangeData {
     }
   }
 
-  /** Copies the indexed definition and native token array. @returns Independent name data. */
-  Clone(): ScRangeData {
-    const result = new ScRangeData(this.document, this.name, this.pos, this.type);
+  /** Copies the indexed definition and native token array. @param document - Receiving workbook. @param position - Copied definition origin. @returns Independent name data. */
+  Clone(document = this.document, position = this.pos): ScRangeData {
+    const result = new ScRangeData(document, this.name, position, this.type);
     result.code = this.code.Clone();
+    result.code.mxSheetLimits = document.GetSheetLimits();
     result.index = this.index;
     return result;
   }

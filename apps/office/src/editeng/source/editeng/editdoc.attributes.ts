@@ -20,14 +20,14 @@ function insert(
   doc.SetModified(true);
 }
 
-/** Original non-YRS RemoveAttribs branch for an individual Which ID. @param doc - Actual document. @param node - Actual paragraph. @param start - Native start. @param end - Native end. @param which - Which ID. @returns Start and end neighbors available for expansion. */
-function removeAttribs(
+/** Original non-YRS removal of hard attributes, retaining features. @param doc - Actual document. @param node - Actual paragraph. @param start - Native start. @param end - Native end. @param which - Which ID, or zero for all character items. @returns Expandable neighbors and whether formatting changed. */
+export function RemoveAttribs(
   doc: EditDoc,
   node: ContentNode,
   start: number,
   end: number,
   which: number,
-): [EditCharAttrib | null, EditCharAttrib | null] {
+): [EditCharAttrib | null, EditCharAttrib | null, boolean] {
   const attributes = node.GetCharAttribs();
   const values = attributes.GetAttribs();
   let starting: EditCharAttrib | null = null;
@@ -36,7 +36,7 @@ function removeAttribs(
   let needsSorting = false;
   for (let index = 0; index < values.length;) {
     const attribute = values[index] as EditCharAttrib;
-    if (attribute.Which() !== which || which >= EE_FEATURE_START) {
+    if (attribute.Which() >= EE_FEATURE_START || (which && attribute.Which() !== which)) {
       index++;
       continue;
     }
@@ -48,9 +48,9 @@ function removeAttribs(
         needsSorting = true;
         attribute.GetStart(true)[0] = end;
         starting = attribute;
-        break;
-      }
-      attributes.Remove(index);
+        if (which) break;
+        index++;
+      } else attributes.Remove(index);
     } else if (to >= start && to <= end) {
       changed = true;
       if (from < start) {
@@ -64,14 +64,15 @@ function removeAttribs(
       attribute.GetEnd(true)[0] = start;
       ending = attribute;
       insert(doc, node, end, to, attribute.GetItem() as SfxPoolItem);
-      break;
+      if (which) break;
+      index++;
     } else index++;
   }
   if (changed) {
     if (needsSorting) attributes.ResortAttribs();
     doc.SetModified(true);
   }
-  return [starting, ending];
+  return [starting, ending, changed];
 }
 
 /** Original selection and caret overload with default adjacent-range expansion. @param doc - Actual document. @param node - Actual paragraph. @param start - Native start. @param end - Native end. @param item - Source item. @returns Nothing. */
@@ -84,7 +85,7 @@ export function InsertAttrib(
 ): void {
   const attributes = node.GetCharAttribs();
   if (start !== end) {
-    const [starting, ending] = removeAttribs(doc, node, start, end, item.Which());
+    const [starting, ending] = RemoveAttribs(doc, node, start, end, item.Which());
     if (starting && item.equals(starting.GetItem() as SfxPoolItem)) {
       if (ending && item.equals(ending.GetItem() as SfxPoolItem)) {
         ending.GetEnd(true)[0] = starting.GetEnd();

@@ -21,19 +21,22 @@
         "editeng/source/editeng/impedit5.cxx",
         "editeng/source/editeng/editundo.cxx",
         "apps/office/src/editeng/source/editeng/impedit5.attributes.ts#GetAttribs",
-        "apps/office/src/editeng/source/editeng/native-engine-object.test.ts"
+        "apps/office/src/editeng/source/editeng/native-engine-object.test.ts",
+        "apps/office/src/sc/browser/presentation/calc-edit-effects.test.tsx"
       ],
-      "justification": "Paragraph defaults use the original pool conversion for undo, actual item-set mutation, spelling invalidation and paragraph notification order. The All selection attribute path merges hard runs with the original paragraph and pool defaults for the annotation Character dialog.",
+      "justification": "Paragraph defaults use the original pool conversion for undo, actual item-set mutation, spelling invalidation and paragraph notification order. The All selection attribute path merges hard runs with the original paragraph and pool defaults for the annotation Character dialog. The non-undo selection removal preserves native paragraph bounds and applies the original paragraph-attribute removal modes.",
       "knownViolations": [],
       "localSymbols": [
         "SetParaAttribs",
-        "GetAttribs"
+        "GetAttribs",
+        "RemoveCharAttribs"
       ],
       "sourceResponsibility": "aligned",
       "upstreamFile": "editeng/source/editeng/impedit5.cxx",
       "upstreamSymbols": [
         "ImpEditEngine::SetParaAttribs",
-        "ImpEditEngine::GetAttribs"
+        "ImpEditEngine::GetAttribs",
+        "ImpEditEngine::RemoveCharAttribs"
       ]
     }
   }

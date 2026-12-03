@@ -116,7 +116,7 @@ it("rejects native fill bounds and unavailable input families before changing ce
   ).toThrow("rich-edit EnterBlock");
   shell.Close();
 });
-it("pastes cursor and expanded selections through real snapshots and balances history on actual foreign-formatter failure", /** Source bounds,resource identity and actual clipboard geometry are retained. @returns Nothing. */ () => {
+it("pastes cursor and expanded selections through real snapshots and balances history when pasting from another workbook", /** Source bounds,resource identity and actual clipboard geometry are retained. @returns Nothing. */ () => {
   const shell = new ScDocShell(),
     view = new ScTabViewShell(shell),
     doc = shell.GetDocument(),
@@ -134,10 +134,7 @@ it("pastes cursor and expanded selections through real snapshots and balances hi
   const other = new ScDocument();
   other.InsertTab(0, unicode("Foreign"));
   const foreign = clipboard(other);
-  expect(
-    /** Real independent formatter identity triggers the native unavailable merge path. @returns Nothing. */ () =>
-      view.PasteFromClip(F.CONTENTS, foreign),
-  ).toThrow("Foreign number-formatter");
+  expect(view.PasteFromClip(F.CONTENTS, foreign)).toBe(true);
   expect(shell.GetUndoManager().GetListActionDepth()).toBe(0);
   foreign.Dispose();
   other.Dispose();
@@ -152,10 +149,7 @@ it("keeps nondefault paste families explicit and reports actual sheet overflow t
     clip = clipboard(doc);
   const requests: Parameters<ScTabViewShell["PasteFromClip"]>[] = [
     [F.OBJECTS, clip],
-    [F.CONTENTS, clip, ScPasteFunc.ADD],
     [F.OBJECTS | F.ATTRIB, clip, ScPasteFunc.NONE, true],
-    [F.CONTENTS, clip, ScPasteFunc.NONE, false, true, true],
-    [F.CONTENTS, clip, ScPasteFunc.NONE, false, false, true],
     [F.CONTENTS, clip, ScPasteFunc.NONE, false, false, false, InsCellCmd.INS_CELLSDOWN],
     [F.CONTENTS, clip, ScPasteFunc.NONE, false, false, false, InsCellCmd.INS_NONE, F.ALL],
     [F.CONTENTS, clip, ScPasteFunc.NONE, false, false, false, InsCellCmd.INS_NONE, F.NONE, true],
@@ -173,35 +167,17 @@ it("keeps nondefault paste families explicit and reports actual sheet overflow t
   expect(view.PasteFromClip(F.CONTENTS, clip)).toBe(false);
   clip.SetClipArea(new ScRange());
   clip.GetClipParam().maRanges.push_back(new ScRange(2, 2, 0, 2, 2, 0));
-  expect(
-    /** Actual multi-range source. @returns Paste result. */ () =>
-      view.PasteFromClip(F.CONTENTS, clip),
-  ).toThrow("multi-range paste");
+  expect(view.PasteFromClip(F.CONTENTS, clip)).toBe(false);
   clip.SetClipArea(new ScRange());
   const marks = data.GetMarkData();
   marks.SetMultiMarkArea(new ScRange(), true);
   marks.SetMultiMarkArea(new ScRange(2, 2, 0, 2, 2, 0), true);
-  expect(
-    /** Actual disjoint destination. @returns Paste result. */ () =>
-      view.PasteFromClip(F.CONTENTS, clip),
-  ).toThrow("multi-range paste");
+  doc.SetRowFiltered(2, 2, 0, true);
+  expect(view.PasteFromClip(F.CONTENTS, clip)).toBe(false);
+  doc.SetRowFiltered(2, 2, 0, false);
   marks.ResetMark();
-  clip.SetRowFiltered(0, 0, 0, true);
-  expect(
-    /** Actual filtered source geometry. @returns Paste result. */ () =>
-      view.PasteFromClip(F.CONTENTS, clip),
-  ).toThrow("filtered-source");
-  clip.SetRowFiltered(0, 0, 0, false);
   doc.SetRowFiltered(0, 0, 0, true);
-  expect(
-    /** Actual cursor destination filter. @returns Paste result. */ () =>
-      view.PasteFromClip(F.CONTENTS, clip),
-  ).toThrow("filtered destination");
-  marks.SetMarkArea(new ScRange());
-  expect(
-    /** Actual marked destination filter. @returns Paste result. */ () =>
-      view.PasteFromClip(F.CONTENTS, clip),
-  ).toThrow("filtered destination");
+  expect(view.PasteFromClip(F.CONTENTS, clip)).toBe(false);
   doc.SetRowFiltered(0, 0, 0, false);
   marks.SetMarkArea(new ScRange(0, 0, 0, 1, 1, 0));
   clip.SetClipArea(new ScRange(0, 0, 0, 2, 2, 0));
@@ -236,11 +212,8 @@ it("keeps nondefault paste families explicit and reports actual sheet overflow t
   const pattern = new ScPatternAttr(doc.getCellAttributeHelper());
   pattern.ItemSetPut(new ScMergeAttr(2, 2));
   clip.ApplyPattern(0, 0, 0, pattern);
-  expect(
-    /** Genuine source merge envelope requires the unported overlap/unmerge family. @returns Paste result. */ () =>
-      view.PasteFromClip(F.CONTENTS, clip),
-  ).toThrow("merged-source");
-  expect(shell.GetUndoManager().GetUndoActionCount()).toBe(0);
+  expect(view.PasteFromClip(F.CONTENTS, clip)).toBe(true);
+  expect(shell.GetUndoManager().GetUndoActionCount()).toBe(1);
   pattern.Dispose();
   clip.Dispose();
   shell.Close();
@@ -335,10 +308,16 @@ it("checks filtered rows newly introduced by original destination expansion", /*
   const clip = clipboard(doc, new ScRange(0, 0, 0, 0, 1, 0));
   data.GetMarkData().SetMarkArea(new ScRange());
   doc.SetRowFiltered(1, 1, 0, true);
-  expect(
-    /** Actual expansion reaches the unsupported filtered-mark family before any document copy. @returns Paste result. */ () =>
-      view.PasteFromClip(F.CONTENTS, clip),
-  ).toThrow("filtered destination");
+  const errors: string[] = [];
+  view.SetErrorMessageHandler(
+    /** Captures the source's failed-fit feedback for a marked destination. @param message - Resolved resource. @returns Nothing. */ (
+      message,
+    ) => {
+      errors.push(message);
+    },
+  );
+  expect(view.PasteFromClip(F.CONTENTS, clip)).toBe(false);
+  expect(errors).toEqual([R.STR_PASTE_FULL]);
   expect(shell.GetUndoManager().GetUndoActionCount()).toBe(0);
   clip.Dispose();
   shell.Close();

@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "task_id": "202612030754-9ZBGFP",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-03T08:05:05.931Z",
+  "verdict": "pass",
+  "summary": "Original browser Calc style by example commands verified against the pinned style, naming, history and ODS owners.",
+  "evaluated_sha": "bf1a0c798fae618fddc7b747a1ec575a94c32e3c",
+  "blueprint_digest": "45f809f0acdc3dc1adc76f64906dcb40ece486555dff8debd19dca87d50e0001",
+  "findings": [
+    "25 focused checks cover naming, original cursor attributes, reuse and overwrite, protected sheets, mixed selection, Undo/Redo and ODS."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612030754-9ZBGFP/README.md",
+    "output/calc-next/9ZBGFP-verified-tests.log",
+    "output/calc-next/9ZBGFP-sfx-final.log",
+    "output/calc-next/9ZBGFP-provenance.log"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}

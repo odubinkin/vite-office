@@ -1,4 +1,6 @@
 /** @fileoverview Original ScEditableTester block and selected-sheet admission. */
+import type { ScAddress } from "../../../inc/address";
+import { ScMatrixMode } from "../../../inc/formulacell";
 import { scPasteResourcesEnglish } from "../../../inc/globstr";
 import type { ScDocument } from "../../../inc/document";
 import type { ScMarkData } from "../../../inc/markdata";
@@ -55,7 +57,7 @@ export class ScEditableTester {
     tester.TestBlock(doc, tab, col1, row1, col2, row2, noMatrix);
     return tester;
   }
-  /** Original cumulative block test;matrix edge services reject explicitly before admitting unsupported cells. @param doc - Actual document. @param tab - Sheet. @param col1 - First column. @param row1 - First row. @param col2 - Last column. @param row2 - Last row. @param noMatrix - Original defaultfalse. @returns Nothing. */
+  /** Original cumulative block test including matrix fragment state. @param doc - Actual document. @param tab - Sheet. @param col1 - First column. @param row1 - First row. @param col2 - Last column. @param row2 - Last row. @param noMatrix - Original defaultfalse. @returns Nothing. */
   TestBlock(
     doc: ScDocument,
     tab: number,
@@ -73,13 +75,23 @@ export class ScEditableTester {
       }
     }
   }
-  /** Original editable/failed message selection at the resolved English resource boundary. Positive matrix geometry rejects before producing a tester result in this slice. @returns Empty for editable or native protection text. */
+  /** Original editable, matrix-fragment or protection result at the resolved resource boundary. @returns Empty for editable or the corresponding native error text. */
   GetMessageId(): string {
-    return this.mbIsEditable ? "" : scPasteResourcesEnglish.STR_PROTECTIONERR;
+    if (this.mbIsEditable) return "";
+    return this.mbOnlyMatrix
+      ? scPasteResourcesEnglish.STR_MATRIXFRAGMENTERR
+      : scPasteResourcesEnglish.STR_PROTECTIONERR;
   }
   /** Original inline editability query. @returns Actual state. */
   IsEditable(): boolean {
     return this.mbIsEditable;
+  }
+  /** Admits typing in a matrix member when fragmentation is the sole restriction. @param doc - Workbook. @param position - Destination cell. @returns Whether a single-cell write is allowed. */
+  IsEditableOrMatrixCell(doc: ScDocument, position: ScAddress): boolean {
+    if (this.mbIsEditable) return true;
+    if (!this.mbOnlyMatrix) return false;
+    const mode = doc.GetFormulaCell(position)?.GetMatrixFlag();
+    return mode === ScMatrixMode.Reference || mode === ScMatrixMode.Formula;
   }
   /** Original inline format-editability query. @returns Actual state. */
   IsFormatEditable(): boolean {

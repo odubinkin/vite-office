@@ -13,7 +13,8 @@
       "IsAsianTypographyEnabled"
     ],
     "preservedResponsibilities": [
-      "Reports the pinned CJK options eligibility for the Asian Typography notebook page."
+      "Reports the pinned CJK options eligibility for the Asian Typography notebook page.",
+      "Reports the pinned source always-enabled CJK mapping state."
     ],
     "omittedResponsibilities": [
       "Other CJK option queries and persistent configuration initialization stay outside this consumed eligibility slice."
@@ -23,12 +24,24 @@
         {
           "path": "apps/office/src/svl/source/config/cjkoptions.ts",
           "marker": "IsAsianTypographyEnabled"
+        },
+        {
+          "path": "apps/office/src/svl/source/config/cjkoptions.ts",
+          "marker": "IsChangeCaseMapEnabled"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/editeng-transliteration.test.ts",
+          "marker": "testTransliterate %j"
         }
       ],
       "upstream": [
         {
           "path": "vendor/libreoffice-reference/svl/source/config/cjkoptions.cxx",
           "marker": "IsAsianTypographyEnabled"
+        },
+        {
+          "path": "vendor/libreoffice-reference/svl/source/config/cjkoptions.cxx",
+          "marker": "IsChangeCaseMapEnabled"
         }
       ]
     }

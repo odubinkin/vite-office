@@ -10,7 +10,8 @@
     "capabilityIds": [
       "CAP-1c212fe2-f977-43f3-ac14-864c66aa73d6",
       "CAP-b4367895-682f-400e-aecf-effb29aec332",
-      "CAP-53f77d19-396d-46d7-95e7-2695088de024"
+      "CAP-53f77d19-396d-46d7-95e7-2695088de024",
+      "CAP-1c289a93-9679-4ef2-b8e7-bddd400b6fb8"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -20,9 +21,10 @@
       "evidence": [
         "apps/office/src/sc/browser/presentation/navipi/ScNavigatorDlg.tsx",
         "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-sheet-rename.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-sheet-rename.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-links.test.tsx"
       ],
-      "justification": "Switches from the sheet content tree to the scenario list and routes scenario sheet navigation to its original base sheet.",
+      "justification": "Switches from the sheet content tree to the scenario list and routes scenario sheet navigation to its original base sheet. Shows ordered native area names and visits the stored destination through the worksheet position owner.",
       "knownViolations": [],
       "localSymbols": [
         "ScNavigatorDlg",

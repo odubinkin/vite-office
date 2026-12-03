@@ -1,4 +1,5 @@
 /** @fileoverview Original table2.cxx default-content clipboard dispatch over real contiguous columns. */
+import { MixData as MixColumnData } from "./column3.mix";
 import { ScOutlineTable } from "./olinetab";
 import { CopyCaptionsToTable } from "./table2.copydata";
 import type { EditTextObject } from "../../../../editeng/inc/editobj";
@@ -6,7 +7,7 @@ import type { SfxHintId } from "../../../../svl/inc/hint";
 import type { SharedStringConstReference } from "../../../../svl/inc/sharedstring";
 import { ScRangeList } from "../../../inc/rangelst";
 import { ScRange } from "../../../inc/address";
-import { CRFlags, HasAttrFlags, STD_COL_WIDTH } from "../../../inc/global";
+import { CRFlags, HasAttrFlags, STD_COL_WIDTH, type ScPasteFunc } from "../../../inc/global";
 import { ScMultiSelIter } from "../../../inc/markmulti";
 import { ScMF } from "../../../inc/attrib";
 import { ScAttrEntry } from "../../../inc/attarray";
@@ -133,7 +134,8 @@ import { RefUpdateContext } from "../../../inc/refupdatecontext";
 import { ATTR_MERGE } from "../../../inc/scitems";
 import { AutoCalcSwitch, DelayFormulaGroupingSwitch } from "../../../inc/scopetools";
 import type { ScTable } from "../../../inc/table";
-import { MatrixEdge } from "../../../inc/types";
+import { HasSelectionMatrixFragment } from "./table2.matrix";
+export { HasBlockMatrixFragment } from "./table2.matrix";
 import type { SvxBorderLine } from "../../../../editeng/source/items/borderline";
 import type { SvxBoxInfoItem, SvxBoxItem } from "../../../../editeng/source/items/frmitems";
 import type { ScLineFlags } from "../../../inc/attarray";
@@ -364,8 +366,9 @@ export function CopyToTable(
       0,
       target["aDefaultColData"]["pAttrArray"],
     );
-  if (flags !== InsertDeleteFlags.NONE) {
-    const temporary = flags & ~(InsertDeleteFlags.NOTE | InsertDeleteFlags.ADDNOTES),
+  const cellFlags = flags & ~InsertDeleteFlags.OBJECTS;
+  if (cellFlags !== InsertDeleteFlags.NONE) {
+    const temporary = cellFlags & ~(InsertDeleteFlags.NOTE | InsertDeleteFlags.ADDNOTES),
       grouping = new DelayFormulaGroupingSwitch(target.GetDoc(), true);
     try {
       target.CreateColumnIfNotExists(this.ClampToAllocatedColumns(col2));
@@ -374,7 +377,7 @@ export function CopyToTable(
           context,
           row1,
           row2,
-          toUndo ? flags : temporary,
+          toUndo ? cellFlags : temporary,
           marked,
           target.CreateColumnIfNotExists(col),
           marks,
@@ -584,62 +587,7 @@ export function ExtendMerge(
   return found;
 }
 
-/** Original HasBlockMatrixFragment visit order for the admitted ordinary-cell profile. Real column queries return Nothing or reject unported matrix geometry,so positive edge tests are erased under that invariant. @param this - Actual table. @param col1 - First column. @param row1 - First row. @param col2 - Last column. @param row2 - Last row. @param noMatrix - Original defaultfalse. @returns No actual fragment in the admitted nonmatrix profile. */
-export function HasBlockMatrixFragment(
-  this: ScTable,
-  col1: number,
-  row1: number,
-  col2: number,
-  row2: number,
-  noMatrix = false,
-): boolean {
-  if (!this.IsColValid(col1)) return false;
-  const last = Math.min(col2, this.GetAllocatedColumnsCount() - 1);
-  if (col1 === last)
-    (this.FetchColumn(col1) as ScColumn).GetBlockMatrixEdges(
-      row1,
-      row2,
-      MatrixEdge.Left | MatrixEdge.Right,
-      noMatrix,
-    );
-  else {
-    (this.FetchColumn(col1) as ScColumn).GetBlockMatrixEdges(row1, row2, MatrixEdge.Left, noMatrix);
-    (this.FetchColumn(last) as ScColumn).GetBlockMatrixEdges(
-      row1,
-      row2,
-      MatrixEdge.Right,
-      noMatrix,
-    );
-  }
-  if (noMatrix) {
-    for (let col = col1; col <= last; ++col)
-      (this.FetchColumn(col) as ScColumn).GetBlockMatrixEdges(
-        row1,
-        row2,
-        MatrixEdge.Nothing,
-        noMatrix,
-      );
-  } else if (row1 === row2) {
-    for (let col = col1; col <= last; ++col)
-      (this.FetchColumn(col) as ScColumn).GetBlockMatrixEdges(
-        row1,
-        row1,
-        MatrixEdge.Bottom | MatrixEdge.Top,
-        noMatrix,
-      );
-  } else {
-    for (let edge = 0; edge < 2; ++edge)
-      for (let col = col1; col <= last; ++col)
-        (this.FetchColumn(col) as ScColumn).GetBlockMatrixEdges(
-          edge === 0 ? row1 : row2,
-          edge === 0 ? row1 : row2,
-          edge === 0 ? MatrixEdge.Top : MatrixEdge.Bottom,
-          noMatrix,
-        );
-  }
-  return false;
-}
-/** Implements the original protection and matrix checks for ordinary sheets. @param this - Actual table. @param col1 - First column. @param row1 - First row. @param col2 - Last column. @param row2 - Last row. @param onlyMatrix - Optional output. @param noMatrix - Original default false. @returns Block editability. */
+/** Implements the original protection and matrix fragment checks. @param this - Actual table. @param col1 - First column. @param row1 - First row. @param col2 - Last column. @param row2 - Last row. @param onlyMatrix - Optional output. @param noMatrix - Original default false. @returns Block editability. */
 export function IsBlockEditable(
   this: ScTable,
   col1: number,
@@ -820,20 +768,9 @@ export function IsSelectionEditable(
   )
     return false;
 
-  // Ordinary formula blocks are supported. The actual column scan rejects unported matrix cells.
-  const tab = this["nTab"];
-  for (const { aStart, aEnd } of ranges) {
-    if (aStart.Tab() > tab || aEnd.Tab() < tab) continue;
-    const last = Math.min(aEnd.Col(), this.GetAllocatedColumnsCount() - 1);
-    for (let col = aStart.Col(); col <= last; ++col)
-      this.FetchColumn(col)?.GetBlockMatrixEdges(
-        aStart.Row(),
-        aEnd.Row(),
-        MatrixEdge.Nothing,
-        true,
-      );
-  }
-  return true;
+  const matrix = HasSelectionMatrixFragment(this, marks);
+  if (onlyMatrix) onlyMatrix[0] = matrix;
+  return !matrix;
 }
 
 /** Visits only allocated native columns when building the unlocked ranges. @param this - Sheet. @param ranges - Output. @returns Nothing. */
@@ -980,4 +917,23 @@ export function SetRowHeightRange(
     row = run.mnRow2 + 1;
   }
   return false;
+}
+
+/** Original table-level mix dispatch only visits columns allocated by the original snapshot. @param this - Destination sheet. @param left - First column. @param top - First row. @param right - Last column. @param bottom - Last row. @param operation - Native arithmetic operation. @param skipEmpty - Native mix flag. @param snapshot - Original sheet contents. @returns Nothing. */
+export function MixData(
+  this: ScTable,
+  left: number,
+  top: number,
+  right: number,
+  bottom: number,
+  operation: ScPasteFunc,
+  skipEmpty: boolean,
+  snapshot: ScTable,
+): void {
+  const lastColumn = Math.min(right, snapshot.GetAllocatedColumnsCount() - 1);
+  for (let col = left; col <= lastColumn; ++col) {
+    const source = snapshot.FetchColumn(col);
+    if (source)
+      MixColumnData(this.CreateColumnIfNotExists(col), source, top, bottom, operation, skipEmpty);
+  }
 }

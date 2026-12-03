@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612021230-3SASGG",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-02T12:54:57.053Z",
+  "verdict": "pass",
+  "summary": "All eleven original AutoSum actions are connected to the worksheet, with native scalar, range, matrix and SUBTOTAL results across the represented operand slice.",
+  "evaluated_sha": "8d868fb94768219d0eee60c82a723f0c3d4a5219",
+  "blueprint_digest": "922716ecf22f5e50ef852a7591eca9d0c1f970207fe2faeec785988912eadd38",
+  "findings": [
+    "Mounted tests exercise the popup and caret, the pinned workbook covers ordinary and filtered AutoSum, and the final rerun verifies the native matrix argument order. Reference-list array behavior and statistical result format propagation remain outside this slice."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612021230-3SASGG/README.md",
+    "105 unique focused scenarios across 15 suites; final 6/6 mounted and statistical regressions, office typecheck, scoped provenance and semantics, and Calc/shared parity inventory."
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}

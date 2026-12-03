@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "task_id": "202612030855-4KTZAJ",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-03T09:25:59.434Z",
+  "verdict": "pass",
+  "summary": "Native formula completion and active-argument tips verified in both browser edit surfaces.",
+  "evaluated_sha": "e472fce7323770a96b5529f8610fc062ce36f816",
+  "blueprint_digest": "0d179e6cecc1ebd4c1487bf47b2c82cc8d32e73f47e8f458e9b62d07d6bceaf1",
+  "findings": [
+    "The supported English names use pinned descriptors, original priority and workbook candidate scope. Native grammar output, ODS grammar round trips, scalar AutoInput, manual F9 preview and reference editing passed targeted regression checks."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612030855-4KTZAJ/README.md",
+    "output/calc-next/4KTZAJ-verified-final.log",
+    "output/calc-next/4KTZAJ-shared.log",
+    "output/calc-next/4KTZAJ-chromium.log"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}

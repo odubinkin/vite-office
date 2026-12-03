@@ -1,6 +1,11 @@
 /** @fileoverview Selection admission for manual Calc outlines from dbfunc3.cxx. */
 import { ScRange } from "../../../inc/address";
-import { hasOutlineEntry, outlineSpan } from "../docshell/olinefun";
+import {
+  AutoOutline as AutoOutlineDocument,
+  hasOutlineEntry,
+  outlineSpan,
+} from "../docshell/olinefun";
+import type { ScDocShell } from "../docshell/docsh";
 import { ScMarkType, type ScViewData } from "./viewdata";
 
 /** Original simple selection required by Calc outline mutations. @param view - Actual view. @returns Simple selected block. */
@@ -43,4 +48,16 @@ export function OutlinePossible(
     (hasOutlineEntry(outline.GetColArray(), outlineSpan(range, true), operation) ||
       hasOutlineEntry(outline.GetRowArray(), outlineSpan(range, false), operation))
   );
+}
+
+/** Derives an outline over the whole sheet or the enclosing rectangle of the marks. @param view - Actual view. @param shell - Workbook owner. @returns Whether the sheet was updated. */
+export function AutoOutline(view: ScViewData, shell: ScDocShell): boolean {
+  const doc = view.GetDocument();
+  const tab = view.CurrentTabForData();
+  const marks = view.GetMarkData();
+  if (marks.IsMarked() || marks.IsMultiMarked()) {
+    marks.MarkToMulti();
+    return AutoOutlineDocument(shell, marks.GetMultiMarkArea());
+  }
+  return AutoOutlineDocument(shell, new ScRange(0, 0, tab, doc.MaxCol(), doc.MaxRow(), tab));
 }

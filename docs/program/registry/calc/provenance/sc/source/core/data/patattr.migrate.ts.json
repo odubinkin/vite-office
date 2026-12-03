@@ -1,0 +1,45 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/data/patattr.migrate.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "MigrateToDocument"
+    ],
+    "upstreamPath": "sc/source/core/data/patattr.cxx",
+    "upstreamSymbols": [
+      "ScPatternAttr::MigrateToDocument"
+    ],
+    "preservedResponsibilities": [
+      "Migrates style hierarchy, validation and number format references to the receiving pool."
+    ],
+    "omittedResponsibilities": [
+      "Desktop window, device and wiring services are covered by the current browser adapter when available."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/data/patattr.migrate.ts",
+          "marker": "MigrateToDocument"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-external-data.test.tsx",
+          "marker": "loads ODS named ranges in native order"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/patattr.cxx",
+          "marker": "ScPatternAttr::MigrateToDocument"
+        }
+      ]
+    },
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/core/data/patattr.migrate.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the source responsibilities in the owning Calc package within authored size limits."
+    }
+  }
+}

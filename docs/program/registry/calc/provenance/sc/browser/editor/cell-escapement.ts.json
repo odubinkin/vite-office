@@ -1,0 +1,33 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/editor/cell-escapement.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/editor/cell-escapement.ts",
+          "marker": "cellEscapement"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-escapement.test.tsx",
+          "marker": "binds the original menu commands to the current edit selection"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-edit-emphasis.test.tsx",
+          "marker": "formats the live edit selection with inherited and direct emphasis"
+        }
+      ]
+    },
+    "status": "local-only",
+    "rationale": "Resolves the shared browser font-size and baseline projection for original native escapement items. Text section and field coordinate handling is owned by cell-text-runs.ts.",
+    "responsibilities": [
+      "Resolves the shared browser font-size and baseline projection for original native escapement items. Text section and field coordinate handling is owned by cell-text-runs.ts."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Resolves the shared browser font-size and baseline projection for original native escapement items. Text section and field coordinate handling is owned by cell-text-runs.ts."
+    }
+  }
+}

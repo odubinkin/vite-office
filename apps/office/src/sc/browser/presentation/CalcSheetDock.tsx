@@ -1,5 +1,6 @@
 /** @fileoverview Calc's sheet surface beside its Sfx Sidebar child and above the status bar. */
 import type { ReactNode } from "react";
+import { SquareFunction } from "lucide-react";
 import { SidebarDeck } from "../../../sfx2/browser/presentation/SidebarDeck";
 import {
   type BrowserCommandSource,
@@ -7,7 +8,12 @@ import {
 } from "../../../framework/browser/presentation/command-surface";
 import type { CalcSheetWorkflows } from "../workflows/calc-sheet-workflows";
 import { NumberFormatPropertyPanel } from "../sidebar/NumberFormatPropertyPanel";
-import { NAVIGATOR_COMMAND, SIDEBAR_COMMAND } from "../workflows/calc-sidebar";
+import { ScFunctionWin } from "../sidebar/ScFunctionWin";
+import {
+  FUNCTION_BOX_COMMAND,
+  NAVIGATOR_COMMAND,
+  SIDEBAR_COMMAND,
+} from "../workflows/calc-sidebar";
 import { ScNavigatorDlg } from "./navipi/ScNavigatorDlg";
 
 /** Lays out the existing sheet and right-docked, initially collapsed Properties child.
@@ -31,6 +37,7 @@ export function CalcSheetDock({
 }): React.JSX.Element {
   const sidebar = useBrowserCommandState(commandSource, SIDEBAR_COMMAND);
   const navigator = useBrowserCommandState(commandSource, NAVIGATOR_COMMAND);
+  const functions = useBrowserCommandState(commandSource, FUNCTION_BOX_COMMAND);
   const controller = sheetWorkflows.controller;
   const objectShell = controller.shell;
   return (
@@ -42,7 +49,31 @@ export function CalcSheetDock({
             <SidebarDeck
               ariaLabel="Calc properties sidebar"
               title="Properties"
-              initiallyOpen={false}
+              activation={{
+                state: sheetWorkflows.sidebar.deck,
+                /** Routes the native rail activation through the same sidebar child. @param state - Selected deck and visibility. @returns Nothing. */
+                change: (state) => sheetWorkflows.sidebar.SetDeck(state),
+              }}
+              alternateDeck={{
+                title: "Functions",
+                ariaLabel: "Calc Functions sidebar",
+                icon: SquareFunction,
+                retain: true,
+                children: (
+                  <ScFunctionWin
+                    options={controller.scModule.GetAppOptions()}
+                    source={commandSource}
+                    focusRequest={
+                      functions.checked && typeof functions.value === "number" ? functions.value : 0
+                    }
+                    recordFunction={
+                      /** Updates original function history before applying the selected descriptor. @param entry - Native function. @returns Nothing. */
+                      (entry) => controller.scModule.InsertEntryToLRUList(entry.opcode)
+                    }
+                    focusDocument={focusDocument}
+                  />
+                ),
+              }}
               focusDocument={focusDocument}
             >
               <NumberFormatPropertyPanel {...{ commandSource, objectShell, focusDocument }} />
@@ -81,18 +112,6 @@ export function CalcSheetDock({
             />
           </aside>
         </div>
-      </div>
-      <div
-        role="status"
-        aria-label="Calc status bar"
-        className="flex shrink-0 items-center gap-5 border-t border-slate-700 bg-slate-950 px-4 py-2 text-xs text-slate-300"
-      >
-        <span>
-          Sheet {controller.viewData.GetTabNumber() + 1} of{" "}
-          {objectShell.GetDocument().GetTableCount()}
-        </span>
-        <span>{controller.Address()}</span>
-        <span className="ml-auto">{controller.error || "Ready"}</span>
       </div>
     </>
   );

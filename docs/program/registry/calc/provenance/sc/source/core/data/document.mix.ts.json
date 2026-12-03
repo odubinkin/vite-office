@@ -1,0 +1,45 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/data/document.mix.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "MixDocument"
+    ],
+    "upstreamPath": "sc/source/core/data/document.cxx",
+    "upstreamSymbols": [
+      "ScDocument::MixDocument"
+    ],
+    "preservedResponsibilities": [
+      "Uses original destination and snapshot sheet bounds for arithmetic."
+    ],
+    "omittedResponsibilities": [
+      "Broader desktop or alternate view services are outside the represented default Calc browser and shared editing scope."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/data/document.mix.ts",
+          "marker": "MixDocument"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-arithmetic-paste.test.tsx",
+          "marker": "ports testMixData"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::MixDocument"
+        }
+      ]
+    },
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/core/data/document.mix.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Partitions source arithmetic clipboard responsibilities alongside the original document and column module families."
+    }
+  }
+}

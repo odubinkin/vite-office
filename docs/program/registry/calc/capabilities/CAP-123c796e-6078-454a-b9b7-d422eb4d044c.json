@@ -1,0 +1,205 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-123c796e-6078-454a-b9b7-d422eb4d044c",
+    "capabilityId": "CAP-123c796e-6078-454a-b9b7-d422eb4d044c",
+    "suite": "calc",
+    "subsystem": "external-area-links",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc can insert registered worksheet ranges from a local External Data source",
+    "assertions": [
+      "The original worksheet command opens a detached ODS, XLSX or CSV source and displays source-ordered ranges.",
+      "Selected ranges are copied in order with one empty row between ranges.",
+      "Copying into the receiving workbook resolves foreign style and number format keys.",
+      "The original independent registration and content actions can be undone and redone.",
+      "Saved ODS and worker state retain the native source descriptor and destination range."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Browser file acquisition supplies a detached native source document and persists a relative source filename."
+    },
+    "gaps": [
+      "Structural destination resize, repeated source refresh, automatic updates and external sources beyond the supported local readers are outside this insertion path."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undoblk3.cxx",
+          "marker": "ScUndoUpdateAreaLink::Undo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/miscdlgs/linkarea.cxx",
+          "marker": "ScLinkedAreaDlg::UpdateSourceRanges"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "case SID_EXTERNAL_SOURCE:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "ScCellShell::ExecuteExternalSource"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/clipcontext.cxx",
+          "marker": "CopyFromClipContext::CopyFromClipContext"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::MergeNumberFormatter"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen2.cxx",
+          "marker": "ScDocument::InitClipPtrs"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/patattr.cxx",
+          "marker": "ScPatternAttr::MigrateToDocument"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx",
+          "marker": "ScDocFunc::InsertAreaLink"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/arealink.cxx",
+          "marker": "ScAreaLink::Refresh"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/arealink.cxx",
+          "marker": "ScAreaLink::FindExtRange"
+        },
+        {
+          "path": "vendor/libreoffice-reference/svl/source/numbers/zforlist.cxx",
+          "marker": "SvNumberFormatter::MergeFormatter"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/external_links/tdf114995.py",
+          "marker": "def test_tdf114995"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/externaldata.ui",
+          "marker": "ExternalDataDialog"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/cellsh.sdi",
+          "marker": "SID_EXTERNAL_SOURCE"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-history.ts",
+          "marker": "ScUndoUpdateAreaLink"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcSheetDialogs.tsx",
+          "marker": "ScLinkedAreaDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScLinkedAreaDialog.tsx",
+          "marker": "ScLinkedAreaDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/use-calc-dialog.ts",
+          "marker": "externalData"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-external-data.ts",
+          "marker": "CalcExternalDataWorkflow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-links-workflow.ts",
+          "marker": ".uno:InsertExternalDataSource"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-workflows.ts",
+          "marker": "links.IsOpen()"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/clipcontext.ts",
+          "marker": "IsClipboardPasteMask"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.clipboard.ts",
+          "marker": "NumFmtMergeHandler"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen2.ts",
+          "marker": "InitClipPtrs"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/patattr.ts",
+          "marker": "MigrateToDocument"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/patattr.migrate.ts",
+          "marker": "MigrateToDocument"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/arealink.insert.ts",
+          "marker": "InsertAreaLink"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/arealink.paste.ts",
+          "marker": "PasteAreaLink"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/arealink.source.ts",
+          "marker": "FindExtRange"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/miscdlgs/linkarea.ts",
+          "marker": "UpdateSourceRanges"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undoblk.arealink.ts",
+          "marker": "ScUndoUpdateAreaLink"
+        },
+        {
+          "path": "apps/office/src/svl/source/numbers/zforlist.formatter.ts",
+          "marker": "MergeFormatter"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-external-data.test.tsx",
+          "marker": "loads ODS named ranges in native order"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-external-data.test.tsx",
+          "marker": "ports tdf114995"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-external-data.test.tsx",
+          "marker": "inserts a local CSV source from the Sheet menu"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-external-data.test.tsx",
+          "marker": "inserts an XLSX global range"
+        }
+      ],
+      "docs": [
+        {
+          "path": ".agentplane/tasks/202612031246-2ASG80/README.md",
+          "marker": "Connect Calc External Data insertion to native area links"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-state",
+    "atomicOperation": "calc-insert-external-area-link",
+    "scopeLimitations": [
+      "Browser filesystem picker with ODS, XLSX and CSV, and initial copy with fixed marked geometry."
+    ]
+  }
+}

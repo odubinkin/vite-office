@@ -1,0 +1,36 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/cui/source/dialogs/linkdlg.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "shared",
+    "subsystem": "external-area-links",
+    "capabilityIds": [
+      "CAP-1c289a93-9679-4ef2-b8e7-bddd400b6fb8",
+      "CAP-047b9611-b364-4ab0-aa17-10405c292e7c"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/cui/source/dialogs/linkdlg.ts",
+        "apps/office/src/sc/browser/presentation/calc-links.test.tsx",
+        "vendor/libreoffice-reference/cui/source/dialogs/linkdlg.cxx"
+      ],
+      "justification": "Projects registered file clients, source text, type and source availability in manager order. Projects the native resolved versus unavailable file client state.",
+      "knownViolations": [],
+      "localSymbols": [
+        "SvBaseLinksDlg"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "cui/source/dialogs/linkdlg.cxx",
+      "upstreamSymbols": [
+        "SvBaseLinksDlg::SetManager"
+      ]
+    }
+  }
+}

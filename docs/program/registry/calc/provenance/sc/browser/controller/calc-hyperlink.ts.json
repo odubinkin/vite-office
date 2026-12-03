@@ -1,0 +1,35 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/controller/calc-hyperlink.ts",
+    "status": "local-only",
+    "rationale": "Routes a native Calc URL field to a resolved document address or an external browser destination.",
+    "responsibilities": [
+      "Routes a native Calc URL field to a resolved document address or an external browser destination."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Browser controls, URL activation and clipboard use platform APIs over the actual Calc EditEngine URL field."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-hyperlink.ts",
+          "marker": "OpenCalcHyperlink"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-hyperlink.test.tsx",
+          "marker": "inserts from the edit popup, copies and opens from the caret"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/gridwin.cxx",
+          "marker": "ScGlobal::OpenURL"
+        }
+      ]
+    }
+  }
+}

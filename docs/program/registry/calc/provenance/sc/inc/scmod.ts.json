@@ -13,7 +13,8 @@
       "ScModule"
     ],
     "preservedResponsibilities": [
-      "Task77 adds normal unmerged local-reference mouse input using actual ScInputHandler selected UTF16 text,ScModule ordered dispatch,ScViewData reference start/end and ScTabView block/function-set owners. Browser formula pointing precedes Commit and preserves the edit origin;ordinary cell dragging retains the active anchor while headers move their native cursor endpoint. Shift extends;Ctrl adds/subtracts native ScMarkData/ScMultiSel selections. This is bounded source-backed foundation work,not full Calc parity. Merged cells,fill/transfer/move,protected/alternate/split views,reference dialogs,external/3D/matrix calculation,EditEngine and complete VCL painting remain unported."
+      "Task77 adds normal unmerged local-reference mouse input using actual ScInputHandler selected UTF16 text,ScModule ordered dispatch,ScViewData reference start/end and ScTabView block/function-set owners. Browser formula pointing precedes Commit and preserves the edit origin;ordinary cell dragging retains the active anchor while headers move their native cursor endpoint. Shift extends;Ctrl adds/subtracts native ScMarkData/ScMultiSel selections. This is bounded source-backed foundation work,not full Calc parity. Merged cells,fill/transfer/move,protected/alternate/split views,reference dialogs,external/3D/matrix calculation,EditEngine and complete VCL painting remain unported.",
+      "Exports the native module boundary used to bind the application display and color profiles."
     ],
     "omittedResponsibilities": [
       "Complete owner implementations and the unsupported services listed in the bounded foundation note remain unported."
@@ -23,6 +24,10 @@
         {
           "path": "apps/office/src/sc/inc/scmod.ts",
           "marker": "ScModule"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-worksheet-aids.test.tsx",
+          "marker": "shares the Options draft with the command and keeps Reset and Cancel local"
         }
       ],
       "upstream": [

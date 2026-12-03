@@ -114,8 +114,11 @@ it("uses native mixed factories,grouped and disjoint marks and pending-input adm
     expect(style(doc, 0, 1)).toBe(true);
     c.StartInput(ScInputMode.SC_INPUT_TOP, "=UNPORTED(A1)");
     const count = c.shell.GetUndoManager().GetUndoActionCount();
-    expect(c.SetOutlineFont()).toBe(false);
+    expect(c.SetOutlineFont()).toBe(true);
+    expect(c.mode).toBe(ScInputMode.SC_INPUT_TOP);
+    expect(c.Input()).toBe("=UNPORTED(A1)");
     expect(c.shell.GetUndoManager().GetUndoActionCount()).toBe(count);
+    c.Cancel();
   } finally {
     s.Close();
   }

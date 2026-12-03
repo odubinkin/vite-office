@@ -1,0 +1,35 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/presentation/ScHyperlinkDialog.tsx",
+    "status": "local-only",
+    "rationale": "Presents the native hyperlink destination pages for Internet, Mail and Document with the original representation and frame fields.",
+    "responsibilities": [
+      "Presents the native hyperlink destination pages for Internet, Mail and Document with the original representation and frame fields."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Browser controls, URL activation and clipboard use platform APIs over the actual Calc EditEngine URL field."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScHyperlinkDialog.tsx",
+          "marker": "ScHyperlinkDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-hyperlink.test.tsx",
+          "marker": "inserts from the edit popup, copies and opens from the caret"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/cui/source/dialogs/hyperlinkinternettabpage.cxx",
+          "marker": "HyperlinkInternetTP::GetCurrentItemData"
+        }
+      ]
+    }
+  }
+}

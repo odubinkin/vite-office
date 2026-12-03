@@ -6,7 +6,7 @@ import {
 import { unicode } from "../../../../i18nlangtag/source/isolang/isolang.tables";
 import { ScSimpleUndo } from "./undobase";
 import type { Color } from "../../../../tools/inc/color";
-import { ScTableProtection } from "../../core/data/tabprotection";
+import { ScTableProtection, type ScDocProtection } from "../../core/data/tabprotection";
 import type { ScPrintRangeSaver } from "../../core/tool/prnsave";
 import type { ScViewFunc } from "../view/viewfunc";
 import type { ScDocShell } from "../docshell/docsh";
@@ -105,6 +105,39 @@ export class ScUndoPrintRange extends ScSimpleUndo {
   /** Returns the original Calc history caption. @returns Caption. */
   override GetComment(): string {
     return "Print range";
+  }
+}
+
+/** Native document protection history retains the original password record. */
+export class ScUndoDocProtect extends ScSimpleUndo {
+  private readonly settings: ScDocProtection;
+
+  /** Captures the applied protection for native undo and redo. @param protection - Applied protection. @returns History action. */
+  constructor(protection: ScDocProtection) {
+    super();
+    this.settings = protection.Clone();
+  }
+
+  /** Replays the stored document protection flag and its password. @param shell - Document owner. @param protect - Lock direction. @returns Nothing. */
+  private DoProtect(shell: ScDocShell, protect: boolean): void {
+    const protection = protect ? this.settings.Clone() : undefined;
+    protection?.setProtected(true);
+    shell.GetDocument().SetDocProtection(protection);
+  }
+
+  /** Reverses the original operation. @param shell - Document owner. @returns Nothing. */
+  protected override UndoAction(shell: ScDocShell): void {
+    this.DoProtect(shell, !this.settings.isProtected());
+  }
+
+  /** Applies the original operation. @param shell - Document owner. @returns Nothing. */
+  protected override RedoAction(shell: ScDocShell): void {
+    this.DoProtect(shell, this.settings.isProtected());
+  }
+
+  /** Returns the native history caption. @returns Caption. */
+  override GetComment(): string {
+    return this.settings.isProtected() ? "Protect document" : "Unprotect document";
   }
 }
 
@@ -229,5 +262,41 @@ export class ScUndoRenameTab extends ScSimpleUndo {
   /** Returns the original undo action label. @returns Rename caption. */
   override GetComment(): string {
     return "Rename Sheet";
+  }
+}
+
+/** Owns the source worksheet direction change for one sheet. */
+export class ScUndoLayoutRTL extends ScSimpleUndo {
+  /** Records the native sheet and new layout. @param tab - Affected sheet. @param rtl - Applied direction. @returns History action. */
+  constructor(
+    private readonly tab: number,
+    private readonly rtl: boolean,
+  ) {
+    super();
+  }
+
+  /** Restores the opposite layout on the same sheet. @param shell - Document shell. @returns Nothing. */
+  protected override UndoAction(shell: ScDocShell): void {
+    shell.GetDocument().SetLayoutRTL(this.tab, !this.rtl);
+  }
+
+  /** Applies the recorded layout again. @param shell - Document shell. @returns Nothing. */
+  protected override RedoAction(shell: ScDocShell): void {
+    shell.GetDocument().SetLayoutRTL(this.tab, this.rtl);
+  }
+
+  /** Focuses the affected native sheet during history. @param view - Active worksheet view. @returns Nothing. */
+  RestoreView(view: ScViewFunc): void {
+    view.SetTabNo(this.tab, true);
+  }
+
+  /** Reexecutes the sheet-direction toggle for the currently selected sheets. @param view - Current worksheet target. @returns Whether applied. */
+  Repeat(view: ScViewFunc): boolean {
+    return view.ToggleSheetRTL();
+  }
+
+  /** Returns the original sheet-direction history caption. @returns Caption. */
+  override GetComment(): string {
+    return "Flip sheet";
   }
 }

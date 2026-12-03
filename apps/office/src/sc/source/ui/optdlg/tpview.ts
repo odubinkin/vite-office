@@ -11,20 +11,67 @@ export const viewDisplayOptions = [
   [ViewOption.NOTEAUTHOR, "Comment authorship"],
 ] as const;
 
+/** Native Window group controls backed by the worksheet shell. */
+export const viewWindowOptions = [
+  [ViewOption.HEADER, "Column/row headers"],
+  [ViewOption.HSCROLL, "Horizontal scroll bar"],
+  [ViewOption.VSCROLL, "Vertical scroll bar"],
+  [ViewOption.TABCONTROLS, "Sheet tabs"],
+  [ViewOption.OUTLINER, "Outline symbols"],
+] as const;
+
+/** Native grid list entries in the source GridHdl order. */
+export const viewGridModes = ["Show", "Show on colored cells", "Hide"] as const;
+
 /** Owns the editable page values and the initial item used by Reset. */
 export class ScTpContentOptions {
   readonly options: ScViewOptions;
   private readonly saved: ScViewOptions;
+  private columnRowHighlighting: boolean;
 
-  /** Copies the current view item into the page. @param options - Initial native view options. @returns Page model. */
-  constructor(options: ScViewOptions) {
+  /** Copies the current view item into the page. @param options - Initial native view options. @param savedHighlighting - Application-level cursor-axis preference. @returns Page model. */
+  constructor(
+    options: ScViewOptions,
+    private readonly savedHighlighting = false,
+  ) {
     this.saved = new ScViewOptions(options);
     this.options = new ScViewOptions(options);
+    this.columnRowHighlighting = savedHighlighting;
+  }
+
+  /** Original InitGridOpt precedence when GRID and GRID_ONTOP differ. @returns Active list index. */
+  GetGridMode(): number {
+    if (this.options.GetOption(ViewOption.GRID_ONTOP)) return 1;
+    return this.options.GetOption(ViewOption.GRID) ? 0 : 2;
+  }
+
+  /** Original GridHdl writes both native flags. @param mode - Selected list index. @returns Nothing. */
+  SetGridMode(mode: number): void {
+    this.options.SetOption(ViewOption.GRID, mode <= 1);
+    this.options.SetOption(ViewOption.GRID_ONTOP, mode === 1);
   }
 
   /** Restores the values loaded when the page opened. @returns Nothing. */
   Reset(): void {
     this.options.copy_assign(this.saved);
+    this.columnRowHighlighting = this.savedHighlighting;
+  }
+
+  /** Reads the staged application highlight checkbox. @returns Draft checkbox value. */
+  GetColumnRowHighlighting(): boolean {
+    return this.columnRowHighlighting;
+  }
+
+  /** Updates the application checkbox in the dialog draft. @param value - Draft flag. @returns Nothing. */
+  SetColumnRowHighlighting(value: boolean): void {
+    this.columnRowHighlighting = value;
+  }
+
+  /** Reports an accepted application display setting independently of the workbook item. @returns Changed emphasis setting or undefined. */
+  GetChangedColumnRowHighlighting(): boolean | undefined {
+    return this.columnRowHighlighting === this.savedHighlighting
+      ? undefined
+      : this.columnRowHighlighting;
   }
 
   /** Emits the changed view options for application to the active view. @returns Changed options, if any. */

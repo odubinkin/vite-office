@@ -249,6 +249,7 @@ export function TrackFormulas(this: ScDocument, id: SfxHintId): void {
     this["bHasForcedFormulas"] = true;
     if (this["bAutoCalc"] && !this["bCalculatingFormulaTree"]) this.CalcFormulaTree(true);
   }
+  if (!this["bCalculatingFormulaTree"]) this.matrixSpills.ProcessPendingMatrixResizes(this);
 }
 
 export { CalcAll, CalcFormulaTree } from "./documen7.calculation";
@@ -839,7 +840,7 @@ export function AddUndoTab(
     if (!tabs[tab]) tabs[tab] = new ScTable(this, tab, new OUString(), colInfo, rowInfo);
 }
 
-/** Original selected-sheet DeleteArea body,partitioned unchanged on the same document owner. @param this - Actual document. @param firstCol - First column. @param firstRow - First row. @param lastCol - Last column. @param lastRow - Last row. @param marks - Selected sheets. @param flags - Native deletion flags. @returns Nothing. */
+/** Original selected-sheet DeleteArea body,partitioned unchanged on the same document owner. @param this - Actual document. @param firstCol - First column. @param firstRow - First row. @param lastCol - Last column. @param lastRow - Last row. @param marks - Selected sheets. @param flags - Native deletion flags. @param broadcast - Whether to notify immediately. @param spans - Optional changed-cell accumulator. @returns Nothing. */
 export function DeleteArea(
   this: ScDocument,
   firstCol: number,
@@ -848,6 +849,8 @@ export function DeleteArea(
   lastRow: number,
   marks: ScMarkData,
   flags: InsertDeleteFlags,
+  broadcast = true,
+  spans: ColumnSpanSet | null = null,
 ): void {
   const autoCalc = new AutoCalcSwitch(this, false);
   try {
@@ -855,7 +858,15 @@ export function DeleteArea(
     [firstRow, lastRow] = [Math.min(firstRow, lastRow), Math.max(firstRow, lastRow)];
     for (let tab = 0; tab < this.GetTableCount(); tab++)
       if (marks.GetTableSelect(tab))
-        (this.FetchTable(tab) as ScTable).DeleteArea(firstCol, firstRow, lastCol, lastRow, flags);
+        (this.FetchTable(tab) as ScTable).DeleteArea(
+          firstCol,
+          firstRow,
+          lastCol,
+          lastRow,
+          flags,
+          broadcast,
+          spans,
+        );
   } finally {
     autoCalc.Dispose();
   }

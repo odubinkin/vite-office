@@ -7,10 +7,12 @@
     "status": "mapped",
     "upstreamPath": "formula/inc/core_resource.hrc",
     "localSymbols": [
-      "RID_STRLIST_FUNCTION_NAMES_ENGLISH_ODFF"
+      "RID_STRLIST_FUNCTION_NAMES_ENGLISH_ODFF",
+      "RID_STRLIST_FUNCTION_NAMES_ENGLISH_OOXML"
     ],
     "upstreamSymbols": [
-      "RID_STRLIST_FUNCTION_NAMES_ENGLISH_ODFF"
+      "RID_STRLIST_FUNCTION_NAMES_ENGLISH_ODFF",
+      "RID_STRLIST_FUNCTION_NAMES_ENGLISH_OOXML"
     ],
     "preservedResponsibilities": [
       "Task202 exposes actual scalar ODFF symbol entries, including both textual minus opcodes, for the common compiler and Calc scanner. Full symbol/localization/function resources remain unsupported.",
@@ -20,7 +22,9 @@
       "Admits the native VLOOKUP and HLOOKUP opcodes through the existing lexical and formula-token path, preserving the original arguments in the RPN function token.",
       "Adds the pinned ODFF and OOXML spellings for AVERAGEIF, MINIFS and MAXIFS.",
       "The represented pre-OpenFormula resource retains the original plain MINIFS and MAXIFS spellings alongside common ODFF symbols.",
-      "Publishes original DCOUNT and DCOUNTA function names in the represented formula grammars."
+      "Publishes original DCOUNT and DCOUNTA function names in the represented formula grammars.",
+      "Includes the original names for the represented statistical aggregates in the ODFF and OOXML symbol maps.",
+      "Provides the pinned native English function names alongside the separate serialized dialects."
     ],
     "omittedResponsibilities": [
       "Other grammars/localized symbol services,functions/names/external/range/matrix/table references and missing-argument rewrite services remain unsupported. Compiler string token output does not imply string-expression evaluation. Localized empty-code errors reject explicitly. ODS filters and UI are not implemented by this task; no broad native parity is certified."
@@ -58,6 +62,22 @@
         {
           "path": "apps/office/src/sc/source/filter/xml/ods-database-ranges.test.ts",
           "marker": "testDatabaseRangesODS"
+        },
+        {
+          "path": "apps/office/src/formula/inc/core_resource.ts",
+          "marker": "RID_STRLIST_FUNCTION_NAMES_ENGLISH_OOXML"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/statistical-aggregate-formula.test.ts",
+          "marker": "ports native MIN range and inline array behavior"
+        },
+        {
+          "path": "apps/office/src/formula/inc/core_resource.ts",
+          "marker": "RID_STRLIST_FUNCTION_NAMES_ENGLISH:"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-formula-autoinput.test.tsx",
+          "marker": "ports tdf142031"
         }
       ],
       "upstream": [
@@ -76,6 +96,14 @@
         {
           "path": "vendor/libreoffice-reference/formula/inc/core_resource.hrc",
           "marker": "\"DCOUNTA\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/formula/inc/core_resource.hrc",
+          "marker": "RID_STRLIST_FUNCTION_NAMES_ENGLISH_OOXML"
+        },
+        {
+          "path": "vendor/libreoffice-reference/formula/inc/core_resource.hrc",
+          "marker": "RID_STRLIST_FUNCTION_NAMES_ENGLISH[]"
         }
       ]
     }

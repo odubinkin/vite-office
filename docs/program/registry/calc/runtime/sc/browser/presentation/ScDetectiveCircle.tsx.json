@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "cell-validation",
     "capabilityIds": [
-      "CAP-57bdccc6-f201-4d90-bbc8-38f8f6c459d7"
+      "CAP-57bdccc6-f201-4d90-bbc8-38f8f6c459d7",
+      "CAP-31b110a4-2370-4a32-81b4-8cca762ac892"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -17,7 +18,8 @@
       "divergenceClass": "B",
       "evidence": [
         "apps/office/src/sc/browser/presentation/ScDetectiveCircle.tsx",
-        "apps/office/src/sc/browser/presentation/calc-detective.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-detective.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-sheet-direction.test.tsx"
       ],
       "justification": "Projects the anchored decorative ellipse in the painted pane using source dimensions.",
       "knownViolations": [],

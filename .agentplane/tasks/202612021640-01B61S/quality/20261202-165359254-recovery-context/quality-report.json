@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "task_id": "202612021640-01B61S",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-02T16:53:59.254Z",
+  "verdict": "pass",
+  "summary": "Calc source date and time commands, dynamic EditEngine fields, native metadata adoption and grouped history are verified.",
+  "evaluated_sha": "b0bdf1c0dd5d4e3077318f7d58d41804297e82b9",
+  "blueprint_digest": "b6de83d4960000caa7ca72dc600daefc793e52a51ce142f8c0fefcaf03f3fd67",
+  "findings": [
+    "Workbook null date, existing date-time branches and current-number-format paths are covered by deterministic local-clock tests.",
+    "Native sheet, document title and variable-date fields persist in ODS. Worker metadata is restored before view adoption."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612021640-01B61S/README.md",
+    "apps/office/src/sc/browser/presentation/calc-insert-field.test.tsx",
+    "output/calc-next/01B61S-browser.log"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Alternate sheet views and LibreOfficeKit timezone overrides remain outside the default browser input profile."
+  ]
+}

@@ -4,9 +4,11 @@ import { ScEditableTester } from "../inc/editable";
 import { ScColumn } from "../../../inc/column";
 import { ScDocument } from "../../../inc/document";
 import type { ScTable } from "../../../inc/table";
-import { ScAddress } from "../../../inc/address";
+import { ScAddress, ScRange } from "../../../inc/address";
 import { ScFormulaCell, ScMatrixMode } from "../../../inc/formulacell";
 import { ScTokenArray } from "../../../inc/tokenarray";
+import { ScDocumentImport } from "../../core/data/documentimport";
+import { ScMarkData } from "../../../inc/markdata";
 import { ScPatternAttr } from "../../../inc/patattr";
 import { MatrixEdge } from "../../../inc/types";
 import { FormulaGrammar } from "../../../../formula/inc/grammar";
@@ -82,7 +84,7 @@ it("queries real sparse typed blocks and native edge visit shapes without interp
   expect(column.GetFormulaCell(1)?.GetDirty()).toBe(true);
   doc.Dispose();
 });
-it("rejects actual matrix-mode owners before unsupported boundary geometry can admit an edit", /** A real formula-cell constructor/token owner is used,without forged stores or virtual service peers. @returns Nothing. */ () => {
+it("recovers a missing matrix token as a single-cell array", /** Ports the original edge recovery from genuine stored formula code. @returns Nothing. */ () => {
   const doc = document(),
     position = new ScAddress(0, 3, 0),
     code = new ScTokenArray(doc),
@@ -95,18 +97,73 @@ it("rejects actual matrix-mode owners before unsupported boundary geometry can a
     );
   doc.SetFormulaCell(position, cell);
   const column = (doc.FetchTable(0) as ScTable).CreateColumnIfNotExists(0);
-  expect(
-    /** Original positive matrix-edge family remains explicit. @returns Native edge flags. */ () =>
-      column.GetBlockMatrixEdges(3, 3, MatrixEdge.Left, false),
-  ).toThrow("matrix edge");
-  expect(
-    /** Actual block scanning also reaches the original unsupported matrix family. @returns Native edge flags. */ () =>
-      column.GetBlockMatrixEdges(0, 5, MatrixEdge.Right, true),
-  ).toThrow("matrix edge");
-  expect(
-    /** Editability never fabricates an empty matrix result. @returns Actual tester. */ () =>
-      ScEditableTester.CreateAndTestBlock(doc, 0, 0, 0, 0, 5),
-  ).toThrow("matrix edge");
+  const allEdges = MatrixEdge.Left | MatrixEdge.Right | MatrixEdge.Top | MatrixEdge.Bottom;
+  expect(column.GetBlockMatrixEdges(3, 3, MatrixEdge.Left, false)).toBe(allEdges);
+  expect(column.GetBlockMatrixEdges(0, 5, MatrixEdge.Right, true)).toBe(allEdges);
+  expect(ScEditableTester.CreateAndTestBlock(doc, 0, 0, 0, 0, 5).IsEditable()).toBe(true);
+  expect(cell.GetMatColsRows()).toEqual([1, 1]);
   expect(doc.GetFormulaCell(position)).toBe(cell);
   doc.Dispose();
+});
+
+it("recognizes imported array edges and distinguishes rectangular and disjoint matrix fragments", /** Uses the native array owner and source editability/format state. @returns Nothing. */ () => {
+  const doc = document();
+  const imported = new ScDocumentImport(doc);
+  const text = unicode("=A1:B3");
+  const range = new ScRange(1, 2, 0, 2, 4, 0);
+  try {
+    const master = imported.setMatrixCells(range, text, FormulaGrammar.Grammar.GRAM_NATIVE);
+    imported.finalize();
+    master.SetMatColsRows(0, 0);
+    const found = new ScRange();
+    expect(doc.GetMatrixFormulaRange(new ScAddress(2, 4, 0), found)).toBe(true);
+    expect(found.GetVars()).toEqual(range.GetVars());
+    expect(master.GetMatColsRows()).toEqual([2, 3]);
+    expect(doc.GetMatrixFormulaRange(new ScAddress(0, 0, 0), found)).toBe(false);
+    const partial = ScEditableTester.CreateAndTestBlock(doc, 0, 1, 2, 1, 4);
+    expect(partial.IsEditable()).toBe(false);
+    expect(partial.IsFormatEditable()).toBe(true);
+    expect(partial.GetMessageId()).toBe("You cannot change only part of an array.");
+    expect(ScEditableTester.CreateAndTestBlock(doc, 0, 1, 2, 2, 4).IsEditable()).toBe(true);
+    expect(ScEditableTester.CreateAndTestBlock(doc, 0, 0, 0, 4, 7, true).IsEditable()).toBe(false);
+
+    const marks = new ScMarkData(doc.GetSheetLimits());
+    marks.SelectTable(0, true);
+    marks.SetMultiMarkArea(new ScRange(1, 2, 0, 1, 4, 0));
+    marks.SetMultiMarkArea(new ScRange(5, 2, 0));
+    expect(ScEditableTester.CreateAndTestSelection(doc, marks).IsEditable()).toBe(false);
+    marks.SetMultiMarkArea(new ScRange(2, 2, 0, 2, 4, 0));
+    expect(ScEditableTester.CreateAndTestSelection(doc, marks).IsEditable()).toBe(true);
+  } finally {
+    text.dispose();
+    doc.Dispose();
+  }
+});
+
+it("preserves the marked formula scan offset when a selection starts mid-block", /** Tracks the original offset-dependent scan in CALC-967. @returns Nothing. */ () => {
+  const doc = document();
+  const imported = new ScDocumentImport(doc);
+  const scalar = unicode("=1");
+  const array = unicode("=A1:A2");
+  try {
+    doc.SetFormula(new ScAddress(0, 0, 0), scalar, FormulaGrammar.Grammar.GRAM_NATIVE);
+    doc.SetFormula(new ScAddress(0, 1, 0), scalar, FormulaGrammar.Grammar.GRAM_NATIVE);
+    imported.setMatrixCells(
+      new ScRange(0, 3, 0, 0, 4, 0),
+      array,
+      FormulaGrammar.Grammar.GRAM_NATIVE,
+    );
+    imported.finalize();
+
+    const marks = new ScMarkData(doc.GetSheetLimits());
+    marks.SelectTable(0, true);
+    marks.SetMultiMarkArea(new ScRange(0, 1, 0, 0, 3, 0));
+    marks.SetMultiMarkArea(new ScRange(2, 1, 0));
+    expect(ScEditableTester.CreateAndTestSelection(doc, marks).IsEditable()).toBe(true);
+    expect(ScEditableTester.CreateAndTestBlock(doc, 0, 0, 1, 0, 3).IsEditable()).toBe(false);
+  } finally {
+    scalar.dispose();
+    array.dispose();
+    doc.Dispose();
+  }
 });

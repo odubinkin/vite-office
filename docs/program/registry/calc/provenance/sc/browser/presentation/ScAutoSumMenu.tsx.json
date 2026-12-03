@@ -1,0 +1,29 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/presentation/ScAutoSumMenu.tsx",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScAutoSumMenu.tsx",
+          "marker": "ScAutoSumMenu"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autosum-menu.test.tsx",
+          "marker": "uses the source menu order and executes all aggregate choices through native selected-range AutoSum"
+        }
+      ]
+    },
+    "status": "local-only",
+    "rationale": "Presents the original split-button AutoSum dropdown in the shared browser popup, which owns keyboard navigation, pointer dismissal, and focus restoration.",
+    "responsibilities": [
+      "Presents the original split-button AutoSum dropdown in the shared browser popup, which owns keyboard navigation, pointer dismissal, and focus restoration."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Presents the original split-button AutoSum dropdown in the shared browser popup, which owns keyboard navigation, pointer dismissal, and focus restoration."
+    }
+  }
+}

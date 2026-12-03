@@ -1,12 +1,13 @@
 /** @fileoverview Production Calc workbench over canonical model/view/input owners,shared Sfx controls and Writer visual resources. */
+import { useCalcGridTracking } from "./use-calc-grid-tracking";
 import { useBrowserSaveShortcut } from "../../../framework/browser/presentation/use-command-shortcuts";
 import { getBrowserShortcut } from "../../../framework/browser/accelerators/keymapping";
 import type { ScTable } from "../../inc/table";
 import { columnAtPixel, columnPixels } from "./column-geometry";
 import { rowAtPixel, rowPixels } from "./row-geometry";
-import { ScInputMode } from "../../inc/global";
+import { ColorConfigEntry } from "../../../svtools/source/config/colorcfg";
+import { ScEnterMode, ScInputMode } from "../../inc/global";
 import {
-  useEffect,
   useState,
   useCallback,
   useLayoutEffect,
@@ -15,9 +16,18 @@ import {
   useSyncExternalStore,
 } from "react";
 import type { KeyboardEvent, SyntheticEvent } from "react";
-import { officeCommandIcons } from "../../../framework/browser/presentation/office-command-icons";
 import { CalcViewController } from "../controller/calc-view-controller";
 import { ViewOption } from "../../inc/viewopti";
+import { inputTextRuns } from "../editor/cell-text-runs";
+import {
+  focusCellInput,
+  InsertCalcInputParagraph,
+  focusCellFormattingTarget,
+  readSelection,
+  setCellInputSelection,
+  HandleAutoInputKey,
+  HandleCalcInputAction,
+} from "./cell-input-selection";
 import { cellPresentation } from "../editor/cell-input";
 import {
   CommandPopupMenu,
@@ -28,27 +38,30 @@ import { getCalcPopupCommandResource } from "../../uiconfig/scalc/menubar/menuba
 import { CalcSheetDock } from "./CalcSheetDock";
 import { CalcFormattingToolbar } from "./CalcFormattingToolbar";
 import { ScGridWindow } from "./ScGridWindow";
-import { CALC_SPLIT_HANDLE_SIZE, calcGridInsets } from "./calc-grid-axis";
+import { CALC_SPLIT_HANDLE_SIZE, calcGridInsets, calcGridScrollX } from "./calc-grid-axis";
 import type { ScSplitPos } from "../../source/ui/inc/viewdata";
 import { ScInputWindow, type CalcInputAction } from "./ScInputWindow";
+import { ScPosWnd } from "./ScPosWnd";
 import { ScTabControl } from "./ScTabControl";
 import type { SfxViewFrame } from "../../../sfx2/source/view/viewfrm";
-import { CommandToolbarItems } from "../../../framework/browser/presentation/CommandToolbar";
 import { OfficeWorkspaceHeader } from "../../../framework/browser/presentation/OfficeWorkspaceHeader";
-import { calcStandardBarItems } from "../../uiconfig/scalc/toolbar/standardbar";
+import { CalcStandardToolbar } from "./CalcStandardToolbar";
 import type { CalcFileWorkflows } from "../workflows/calc-file-workflows";
 import { getCalcAuditCell } from "../controller/calc-audit-mode";
 import { CalcCellContextMenu } from "./CalcCellContextMenu";
 import { ScInputValidationAlert } from "./ScInputValidationAlert";
 import { CalcSheetDialogs } from "./CalcSheetDialogs";
 import {
+  FindCalcEditShortcut,
   getCalcWorkspaceEventHandlers,
   resolveCalcCommandArguments,
   useCalcCommandSource,
 } from "./calc-workbench-keys";
-import { useCalcDialog } from "./use-calc-dialog";
+import { useCalcDialog, useCalcSecondaryDialogs } from "./use-calc-dialog";
 import type { ScPrintReferenceInput, ScReferenceSelection } from "./ScPrintAreasDlg";
 import type { CalcSheetWorkflows } from "../workflows/calc-sheet-workflows";
+import { CalcDocumentPropertiesDialog } from "./CalcDocumentPropertiesDialog";
+import { CalcStatusBar } from "./CalcStatusBar";
 import { CalcFileDialog } from "./CalcFileDialog";
 import { CommandMenuBar } from "../../../framework/browser/presentation/CommandMenuBar";
 import { selectAvailableMenuItems } from "../../../framework/browser/presentation/available-menu-items";
@@ -70,11 +83,13 @@ export function CalcWorkbench({
 }: CalcWorkbenchProps): React.JSX.Element {
   useSyncExternalStore(controller.Subscribe, controller.GetSnapshot, controller.GetSnapshot);
   const dialog = useCalcDialog(fileWorkflows.dialogs);
+  const documentProperties = useCalcDialog(fileWorkflows.documentProperties.dialogs);
   const sheetDialog = useCalcDialog(sheetWorkflows.dialogs);
   const tabDialog = useCalcDialog(sheetWorkflows.tabDialogs);
   const widthDialog = useCalcDialog(sheetWorkflows.metricDialogs);
   const headerFooterDialog = useCalcDialog(sheetWorkflows.pageStyles.headerFooterDialogs);
   const cellFormat = useCalcDialog(sheetWorkflows.cellFormat.dialogs);
+  const secondaryModal = useCalcSecondaryDialogs(sheetWorkflows);
   const pageStyleDialog = useCalcDialog(sheetWorkflows.pageStyles.pageStyleDialogs);
   const clearContentsDialog = useCalcDialog(sheetWorkflows.clearContents.dialogs);
   const mergeDialog = useCalcDialog(sheetWorkflows.merge.dialogs);
@@ -90,10 +105,13 @@ export function CalcWorkbench({
   const pasteText = useCalcDialog(sheetWorkflows.clipboard.dialogs);
   const databaseDialog = useCalcDialog(sheetWorkflows.databaseRanges.dialogs);
   const labelRanges = useCalcDialog(sheetWorkflows.labelRanges.dialogs);
+  const changeDialog = useCalcDialog(sheetWorkflows.showChanges.dialogs);
   const validity = useCalcDialog(sheetWorkflows.validation.dialogs);
   const validityAlert = useCalcDialog(controller.inputHandler.validityAlerts);
   const filterDialog = useCalcDialog(sheetWorkflows.autoFilter.standard);
+  const functionDialog = useCalcDialog(sheetWorkflows.functionWizard.dialogs);
   const referenceDialog =
+    functionDialog ??
     filterDialog ??
     printDialog ??
     condEditor ??
@@ -101,6 +119,7 @@ export function CalcWorkbench({
     nameManager ??
     labelRanges ??
     validity ??
+    changeDialog ??
     (databaseDialog?.request.kind === "define" ? databaseDialog : undefined);
   const printInput = useRef<ScPrintReferenceInput>(null);
   const [referenceSelection, setReferenceSelection] = useState<ScReferenceSelection>();
@@ -119,7 +138,6 @@ export function CalcWorkbench({
           error instanceof Error ? error.message : String(error),
         ),
   });
-
   const [sheetPopup, setSheetPopup] = useState<CommandPopupMenuProps["position"]>();
   const closeSheetPopup = useCallback(
     /** Releases the shared popup owner. @returns Nothing. */ () => setSheetPopup(undefined),
@@ -128,10 +146,11 @@ export function CalcWorkbench({
   const modal =
     useCalcDialog(sheetWorkflows.autoFilter.dialogs) !== undefined ||
     dialog !== undefined ||
+    documentProperties !== undefined ||
     sheetDialog !== undefined ||
     widthDialog !== undefined ||
     tabDialog !== undefined ||
-    cellFormat !== undefined ||
+    Boolean(cellFormat ?? secondaryModal) ||
     pageStyleDialog !== undefined ||
     headerFooterDialog !== undefined ||
     conditionalModal !== undefined ||
@@ -157,8 +176,14 @@ export function CalcWorkbench({
   const cursorColumn = view.GetCurX(),
     cursorRow = view.GetCurY(),
     activeTab = view.GetTabNumber(),
-    inputMode = controller.mode;
+    inputMode = controller.mode,
+    inputFocusRevision = controller.inputWindow.GetFocusRevision();
   const [selectionStart, selectionEnd] = controller.inputSelection;
+  const editRuns =
+    inputMode === ScInputMode.SC_INPUT_TOP
+      ? undefined
+      : inputTextRuns(controller.inputHandler.GetEditEngine(), doc);
+  const sheetRtl = doc.IsLayoutRTL(activeTab);
   const cursorRowHeight = (doc.FetchTable(activeTab) as ScTable).GetRowHeight(cursorRow);
   const source = useCalcCommandSource(frame);
   const menus = useMemo(
@@ -190,97 +215,43 @@ export function CalcWorkbench({
     /** Restores the document client only after React removes the modal and its background inert attribute. @returns Nothing. */ () => {
       const restore = previousModal.current && !modal && !referenceOpen;
       previousModal.current = modal || referenceOpen;
-      if (restore) grid().focus();
+      if (restore)
+        focusCellFormattingTarget(root.current, controller.mode, controller.inputSelection);
     },
-    [modal, referenceOpen],
+    [controller, modal, referenceOpen],
   );
   useLayoutEffect(
     /** Projects native selection requests after controlled text renders. Actual browser focus owns its initial caret/selection,as ScTextWnd GetFocus delegates to the edit view without moving it. @returns Nothing. */ () => {
       const preserveBrowserSelection = browserTopFocus.current;
       browserTopFocus.current = false;
       if (controller.mode !== ScInputMode.SC_INPUT_NONE && !preserveBrowserSelection) {
-        const input = (root.current as HTMLElement).querySelector(
-          controller.mode === ScInputMode.SC_INPUT_TOP
-            ? '[aria-label="Input line"]'
-            : '[aria-label^="Edit cell "]',
-        ) as HTMLInputElement | null;
-        input?.focus({ preventScroll: true });
-        input?.setSelectionRange(controller.inputSelection[0], controller.inputSelection[1]);
+        focusCellInput(
+          root.current,
+          controller.mode === ScInputMode.SC_INPUT_TOP,
+          controller.inputSelection,
+        );
       }
     },
-    [controller, selectionStart, selectionEnd, controller.inputText, inputMode],
+    [controller, selectionStart, selectionEnd, controller.inputText, inputMode, inputFocusRevision],
   );
   useLayoutEffect(
     /** Restores the first visible cells when a sheet or document is attached. @returns Nothing. */ () => {
       const client = grid();
       const saved = controller.RestoreScrollPosition(client.clientWidth, client.clientHeight);
       restoredViewport.current = saved.stored;
-      client.scrollLeft = saved.left;
+      client.scrollLeft = calcGridScrollX(client, saved.left);
       client.scrollTop = saved.top;
       if (client.clientHeight > 0)
         controller.MeasureViewport(
-          client.scrollLeft,
+          calcGridScrollX(client, client.scrollLeft),
           client.scrollTop,
           client.clientWidth,
           client.clientHeight,
         );
     },
-    [controller, doc, activeTab, paneLayoutRevision],
+    [controller, doc, activeTab, paneLayoutRevision, sheetRtl],
   );
-  useEffect(
-    /** Tracks concrete browser viewport changes separately from logical sheet rows. @returns Cleanup. */ () => {
-      /** Measures the actual grid client before projecting visible cells. @returns Nothing. */
-      function measure(): void {
-        const client = grid();
-        if (client.clientHeight > 0)
-          controller.MeasureViewport(
-            client.scrollLeft,
-            client.scrollTop,
-            client.clientWidth,
-            client.clientHeight,
-          );
-      }
-      measure();
-      const client = grid(),
-        wheelTarget = client.parentElement ?? client;
-      /** Routes wheel deltas according to the pointer's left/right and top/bottom pair. @param event - Browser wheel event. @returns Nothing. */
-      function wheel(event: WheelEvent): void {
-        const viewport = controller.viewport;
-        const outline = (event.target as Element).closest("[data-calc-outline]");
-        if ((!viewport.splitColumns && !viewport.splitRows && !outline) || event.ctrlKey) return;
-        const bounds = client.getBoundingClientRect();
-        const inset = calcGridInsets(controller.viewData, viewport.rowHeight);
-        const x = event.clientX - bounds.left - inset.left;
-        const y = event.clientY - bounds.top - inset.top;
-        const leadingX = !!viewport.splitColumns && x < viewport.splitColumns.pixels;
-        const leadingY = !!viewport.splitRows && y < viewport.splitRows.pixels;
-        const modeX = event.deltaMode === 2 ? client.clientWidth : event.deltaMode === 1 ? 16 : 1;
-        const modeY = event.deltaMode === 2 ? client.clientHeight : event.deltaMode === 1 ? 16 : 1;
-        const dx = (event.shiftKey && !event.deltaX ? event.deltaY : event.deltaX) * modeX;
-        const dy = event.shiftKey ? 0 : event.deltaY * modeY;
-        const offsets = controller.ScrollPaneWheel(
-          client.scrollLeft,
-          client.scrollTop,
-          client.clientWidth,
-          client.clientHeight,
-          dx,
-          dy,
-          leadingX,
-          leadingY,
-        );
-        client.scrollLeft = offsets.left;
-        client.scrollTop = offsets.top;
-        event.preventDefault();
-      }
-      wheelTarget.addEventListener("wheel", wheel, { passive: false });
-      window.addEventListener("resize", measure);
-      return /** Removes the browser viewport listeners. @returns Nothing. */ () => {
-        wheelTarget.removeEventListener("wheel", wheel);
-        window.removeEventListener("resize", measure);
-      };
-    },
-    [controller],
-  );
+  useCalcGridTracking(root, controller);
   const revealCell = useCallback(
     /** Scrolls only the movable axes needed to reveal a cursor or selection endpoint. @param column - Native column. @param row - Native row. @param kind - Hit surface. @returns Nothing. */
     (column: number, row: number, kind: "cell" | "column" | "row"): void => {
@@ -327,14 +298,17 @@ export function CalcWorkbench({
         splitY && scrollY ? (y < top ? y : bottom - bodyHeight) - top : 0,
       );
       if (scrollX && !splitX)
-        client.scrollLeft = controller.ScrollLeftForColumn(
-          x < left
-            ? column
-            : Math.min(
-                column,
-                columnAtPixel(table, Math.max(0, right - bodyWidth), doc.MaxCol()) + 1,
-              ),
-          client.clientWidth,
+        client.scrollLeft = calcGridScrollX(
+          client,
+          controller.ScrollLeftForColumn(
+            x < left
+              ? column
+              : Math.min(
+                  column,
+                  columnAtPixel(table, Math.max(0, right - bodyWidth), doc.MaxCol()) + 1,
+                ),
+            client.clientWidth,
+          ),
         );
       if (scrollY && !splitY)
         client.scrollTop = controller.ScrollTopForRow(
@@ -345,7 +319,7 @@ export function CalcWorkbench({
         );
       if ((scrollX && !splitX) || (scrollY && !splitY))
         controller.Scroll(
-          client.scrollLeft,
+          calcGridScrollX(client, client.scrollLeft),
           client.scrollTop,
           client.clientWidth,
           client.clientHeight,
@@ -384,18 +358,32 @@ export function CalcWorkbench({
     ],
   );
   /** Projects original input-handler Command selected-reference collapse before DOM paste or IME starts. @param event - Actual editor command. @returns Nothing. */
-  function inputCommand(event: SyntheticEvent<HTMLInputElement>): void {
+  function inputCommand(event: SyntheticEvent<HTMLElement>): void {
     if (controller.inputHandler.IsReferenceSelection()) {
       controller.inputHandler.PrepareReferenceInput();
-      event.currentTarget.setSelectionRange(
-        controller.inputSelection[0],
-        controller.inputSelection[1],
-      );
+      setCellInputSelection(event.currentTarget, controller.inputSelection);
     }
   }
+  /** Resolves a grid shortcut through the current native Sfx frame. @param event - Keyboard event. @returns Native command identity. */
+  function gridCommand(event: KeyboardEvent): string | undefined {
+    const shortcut = getBrowserShortcut(event);
+    return shortcut === undefined
+      ? undefined
+      : frame.GetDispatcher().FindCommandByShortcut(shortcut)?.command.id;
+  }
   /** Routes one input key while retaining IME ownership until composition completes. @param event - Input key. @returns Nothing. */
-  function inputKey(event: KeyboardEvent<HTMLInputElement>): void {
+  function inputKey(event: KeyboardEvent<HTMLElement>): void {
     if (event.nativeEvent.isComposing) return;
+    if (HandleAutoInputKey(controller, event) || InsertCalcInputParagraph(controller, event))
+      return;
+    const shortcut = FindCalcEditShortcut(event, frame);
+    if (shortcut) {
+      event.preventDefault();
+      const selection = readSelection(event.currentTarget);
+      if (selection) controller.SetInputSelection(...selection);
+      frame.GetDispatcher().Execute(shortcut);
+      return;
+    }
     if (
       controller.mode === ScInputMode.SC_INPUT_TYPE &&
       controller.inputHandler.IsFormulaMode() &&
@@ -406,25 +394,22 @@ export function CalcWorkbench({
     ) {
       event.preventDefault();
       controller.NavigateReference(
-        event.key === "ArrowLeft" ? -1 : event.key === "ArrowRight" ? 1 : 0,
+        event.key === "ArrowLeft"
+          ? sheetRtl
+            ? 1
+            : -1
+          : event.key === "ArrowRight"
+            ? sheetRtl
+              ? -1
+              : 1
+            : 0,
         event.key === "ArrowUp" ? -1 : event.key === "ArrowDown" ? 1 : 0,
         event.shiftKey,
       );
       return;
     }
-    if (
-      controller.inputHandler.IsReferenceSelection() &&
-      event.key !== "Escape" &&
-      !event.ctrlKey &&
-      !event.metaKey &&
-      !event.altKey
-    ) {
-      controller.inputHandler.PrepareReferenceInput();
-      event.currentTarget.setSelectionRange(
-        controller.inputSelection[0],
-        controller.inputSelection[1],
-      );
-    }
+    if (event.key !== "Escape" && !event.ctrlKey && !event.metaKey && !event.altKey)
+      inputCommand(event);
     if (
       controller.mode === ScInputMode.SC_INPUT_TYPE &&
       !event.ctrlKey &&
@@ -433,11 +418,10 @@ export function CalcWorkbench({
       event.key.startsWith("Arrow")
     ) {
       event.preventDefault();
-      const dx = event.key === "ArrowLeft" ? -1 : event.key === "ArrowRight" ? 1 : 0;
-      const dy = event.key === "ArrowUp" ? -1 : event.key === "ArrowDown" ? 1 : 0;
+      const command = gridCommand(event);
       controller.Commit(
         /** Continues the original direction after completing input. @returns Nothing. */ () => {
-          controller.Navigate(dx, dy, event.shiftKey);
+          if (command) frame.GetDispatcher().Execute(command);
           focusGrid();
         },
       );
@@ -459,13 +443,14 @@ export function CalcWorkbench({
     }
     if (event.key === "Enter" || event.key === "Tab") {
       event.preventDefault();
-      const delta = event.shiftKey ? -1 : 1;
-      const tab = event.key === "Tab";
+      const matrix = event.key === "Enter" && event.shiftKey && (event.ctrlKey || event.metaKey);
+      const command = matrix ? ".uno:JumpToNextCell" : gridCommand(event);
       controller.Commit(
         /** Continues native Enter or Tab movement after the input decision. @returns Nothing. */ () => {
-          controller.Navigate(tab ? delta : 0, tab ? 0 : delta);
+          if (command) frame.GetDispatcher().Execute(command);
           focusGrid();
         },
+        matrix ? ScEnterMode.MATRIX : ScEnterMode.NORMAL,
       );
     }
   }
@@ -473,6 +458,23 @@ export function CalcWorkbench({
   function key(event: KeyboardEvent<HTMLDivElement>): void {
     if (referenceOpen) return;
     if (event.defaultPrevented || event.nativeEvent.isComposing) return;
+    if (event.key === "Escape") sheetWorkflows.clipboard.CancelPasteMode();
+    if (event.key === "Enter" && sheetWorkflows.clipboard.TryPasteOnEnter()) {
+      event.preventDefault();
+      return;
+    }
+    if (
+      event.key === "Enter" &&
+      !event.ctrlKey &&
+      !event.metaKey &&
+      !event.altKey &&
+      controller.mode === ScInputMode.SC_INPUT_NONE &&
+      controller.scModule.GetInputOptions().GetEnterEdit()
+    ) {
+      event.preventDefault();
+      controller.StartInput(ScInputMode.SC_INPUT_TABLE);
+      return;
+    }
     if (
       (event.ctrlKey || event.metaKey) &&
       (event.key.toLowerCase() === "z" || event.key.toLowerCase() === "y")
@@ -484,15 +486,15 @@ export function CalcWorkbench({
       return;
     }
     if (
-      ["Backspace", "Delete", "Home"].includes(event.key) ||
-      (event.altKey && event.key === "ArrowDown")
+      ["Backspace", "Delete", "Home", "End", "PageUp", "PageDown", "Tab", "Enter"].includes(
+        event.key,
+      ) ||
+      event.key.startsWith("Arrow")
     ) {
-      const d = frame.GetDispatcher();
-      const shortcut = getBrowserShortcut(event);
-      const command = shortcut === undefined ? undefined : d.FindCommandByShortcut(shortcut);
+      const command = gridCommand(event);
       if (command) {
         event.preventDefault();
-        d.Execute(command.command.id);
+        frame.GetDispatcher().Execute(command);
         return;
       }
     }
@@ -518,40 +520,9 @@ export function CalcWorkbench({
         return;
       }
     }
-    const moves: Readonly<Record<string, readonly [number, number]>> = {
-      ArrowLeft: [-1, 0],
-      ArrowRight: [1, 0],
-      ArrowUp: [0, -1],
-      ArrowDown: [0, 1],
-      Tab: [event.shiftKey ? -1 : 1, 0],
-      Enter: [0, event.shiftKey ? -1 : 1],
-    };
-    const move = moves[event.key];
-    if (move && !event.ctrlKey && !event.metaKey && !event.altKey) {
-      event.preventDefault();
-      controller.Navigate(move[0], move[1], event.shiftKey && event.key.startsWith("Arrow"));
-      return;
-    }
     if (!event.ctrlKey && !event.metaKey && !event.altKey && event.key.length === 1) {
       event.preventDefault();
-      controller.StartInput(ScInputMode.SC_INPUT_TYPE, event.key);
-    }
-  }
-  /** Handles the native input-line action composition. @param action - Available action. @returns Nothing. */
-  function inputAction(action: CalcInputAction): void {
-    if (action === "cancel") {
-      controller.Cancel();
-      focusGrid();
-    }
-    if (action === "accept") controller.Commit(focusGrid);
-    if (action === "sum") {
-      const selection = controller.AutoSum();
-      if (selection) controller.SetInputSelection(selection[0], selection[1]);
-      else focusGrid();
-    }
-    if (action === "equals") {
-      const selection = controller.StartFormula();
-      controller.SetInputSelection(selection[0], selection[1]);
+      controller.StartInput(ScInputMode.SC_INPUT_TYPE, event.key, true);
     }
   }
   return (
@@ -591,34 +562,47 @@ export function CalcWorkbench({
                 idPrefix="calc-menu"
                 isInputEnabled={!modal}
                 menus={menus}
-                resolveArguments={resolveCalcCommandArguments}
+                resolveArguments={
+                  /** Sends the new checked state as the native status visibility argument. @param id - Menu command. @returns Native argument. */
+                  (id) =>
+                    id === ".uno:StatusBarVisible"
+                      ? !frame.GetDispatcher().QueryState(id).checked
+                      : resolveCalcCommandArguments()
+                }
               />
             }
             formattingToolbar={
               <CalcFormattingToolbar
-                focusDocument={focusGrid}
+                focusDocument={
+                  /** Returns font controls to the owning document editor. @returns Nothing. */
+                  () =>
+                    focusCellFormattingTarget(
+                      root.current,
+                      controller.mode,
+                      controller.inputSelection,
+                    )
+                }
                 objectShell={controller.shell}
                 commandSource={source}
                 resolveArguments={resolveCalcCommandArguments}
               />
             }
             toolbar={
-              <CommandToolbarItems
+              <CalcStandardToolbar
                 commandSource={source}
-                hideUnregistered
-                items={calcStandardBarItems}
-                icons={officeCommandIcons}
-                getCommandResource={getCalcCommandResource}
                 resolveArguments={resolveCalcCommandArguments}
               />
             }
           />
           <ScInputWindow
-            addressText={controller.addressText}
+            commandSource={source}
+            inputWindow={controller.inputWindow}
+            lines={view.GetFormulaBarLines()}
+            positionBox={<ScPosWnd {...{ controller, commandSource: source, focusGrid }} />}
             inputText={controller.Input()}
-            preview={
+            inputTips={
               inputMode === ScInputMode.SC_INPUT_TOP
-                ? controller.inputHandler.GetFormulaPreview()
+                ? controller.inputHandler.GetInputTips()
                 : undefined
             }
             editing={controller.mode !== ScInputMode.SC_INPUT_NONE}
@@ -629,32 +613,13 @@ export function CalcWorkbench({
                   : ["cancel", "accept"],
               )
             }
-            onAddressChange={
-              /** Updates transient position text. @param value - Draft. @returns Nothing. */ (
-                value,
-              ) => controller.ChangeAddress(value)
-            }
-            onAddressKeyDown={
-              /** Accepts/cancels the name box through actual A1 parsing. @param event - Key. @returns Nothing. */ (
-                event,
-              ) => {
-                if (event.key === "Enter") {
-                  event.preventDefault();
-                  if (controller.GoToAddress()) focusGrid();
-                }
-                if (event.key === "Escape") {
-                  controller.ChangeAddress(controller.Address());
-                  focusGrid();
-                }
-              }
-            }
             onInput={
-              /** Changes the input owner's sole draft. @param value - Draft. @param selection - Actual DOM UTF16 selection. @returns Nothing. */ (
+              /** Changes the input owner's sole draft. @param value - Draft. @param selection - Actual DOM UTF16 selection. @param typed - Whether a text key inserted the value. @returns Nothing. */ (
                 value,
                 selection,
+                typed,
               ) => {
-                controller.ChangeInput(value);
-                controller.SetInputSelection(selection[0], selection[1]);
+                controller.ChangeInput(value, selection, typed);
               }
             }
             onInputFocus={
@@ -675,17 +640,29 @@ export function CalcWorkbench({
                 end,
                 value,
               ) => {
-                if (value === controller.Input()) controller.SetInputSelection(start, end);
+                if (controller.mode === ScInputMode.SC_INPUT_TOP && value === controller.Input())
+                  controller.SetInputSelection(start, end);
               }
             }
             onInputKeyDown={inputKey}
-            onAction={inputAction}
+            onAction={
+              /** Routes an input-window action through the actual Calc view. @param action - Native toolbar action. @param code - Optional AutoSum function. @returns Nothing. */
+              (action, code) => HandleCalcInputAction(controller, focusGrid, action, code)
+            }
           />
         </div>
         <CalcSheetDock {...{ commandSource: source, sheetWorkflows, focusDocument: focusGrid }}>
           <ScGridWindow
             autoFilter={sheetWorkflows.autoFilter}
             noteEditor={controller.GetViewShell().noteEditor}
+            copySource={sheetWorkflows.clipboard.GetCopySource()}
+            visualAids={{
+              highlightAxes: controller.scModule.GetDisplayConfig().GetColumnRowHighlighting(),
+              hiddenAxes: controller.scModule
+                .GetColorConfig()
+                .GetColorValue(ColorConfigEntry.CALCHIDDENROWCOL),
+            }}
+            highlightHeaders={controller.scModule.GetInputOptions().GetMarkHeader()}
             showNoteAuthor={controller.scModule.GetViewOptions().GetOption(ViewOption.NOTEAUTHOR)}
             onOutline={
               /** Routes native outline window controls. @param control - Selected group or level. @returns Nothing. */
@@ -744,15 +721,18 @@ export function CalcWorkbench({
                       ) => controller.HideHeaderEntries(width, first, last),
                   },
                 })}
+            onOpenHyperlink={sheetWorkflows.textCommands.hyperlinks.OpenFromGrid}
             auditCell={getCalcAuditCell(controller, frame)}
             idPrefix="calc"
             viewData={view}
             viewport={controller.viewport}
             inputMode={controller.mode}
             inputText={controller.inputText}
-            preview={
+            inputSelection={controller.inputSelection}
+            inputRuns={editRuns}
+            inputTips={
               inputMode !== ScInputMode.SC_INPUT_TOP
-                ? controller.inputHandler.GetFormulaPreview()
+                ? controller.inputHandler.GetInputTips()
                 : undefined
             }
             getCell={
@@ -833,7 +813,7 @@ export function CalcWorkbench({
               ) => {
                 const client = event.currentTarget;
                 controller.Scroll(
-                  client.scrollLeft,
+                  calcGridScrollX(client, client.scrollLeft),
                   client.scrollTop,
                   client.clientWidth,
                   client.clientHeight,
@@ -841,12 +821,12 @@ export function CalcWorkbench({
               }
             }
             onInput={
-              /** Shares one draft with the formula line. @param value - Draft. @param selection - Actual DOM UTF16 selection. @returns Nothing. */ (
+              /** Shares one draft with the formula line. @param value - Draft. @param selection - Actual DOM UTF16 selection. @param typed - Whether a text key inserted the value. @returns Nothing. */ (
                 value,
                 selection,
+                typed,
               ) => {
-                controller.ChangeInput(value);
-                controller.SetInputSelection(selection[0], selection[1]);
+                controller.ChangeInput(value, selection, typed);
               }
             }
             onInputPointerDown={
@@ -862,7 +842,12 @@ export function CalcWorkbench({
                 end,
                 value,
               ) => {
-                if (value === controller.Input()) controller.SetInputSelection(start, end);
+                if (
+                  controller.inputHandler.IsInputMode() &&
+                  !controller.inputHandler.IsTopMode() &&
+                  value === controller.Input()
+                )
+                  controller.SetInputSelection(start, end);
               }
             }
             onInputKeyDown={inputKey}
@@ -912,7 +897,7 @@ export function CalcWorkbench({
                     frame
                       .GetDispatcher()
                       .Execute(
-                        event.key === "ArrowRight"
+                        event.key === (sheetRtl ? "ArrowLeft" : "ArrowRight")
                           ? ".uno:JumpToNextTable"
                           : ".uno:JumpToPrevTable",
                       );
@@ -924,6 +909,12 @@ export function CalcWorkbench({
           </div>
         </CalcSheetDock>
       </div>
+      {controller.error && (
+        <div role="status" className="shrink-0 bg-red-50 px-2 py-1 text-xs text-red-800">
+          {controller.error}
+        </div>
+      )}
+      <CalcStatusBar source={source} inactive={modal || referenceOpen} focusDocument={focusGrid} />
       {sheetPopup === undefined || modal || !showSheetTabs ? null : (
         <CommandPopupMenu
           ariaLabel="Calc sheet context menu"
@@ -942,6 +933,22 @@ export function CalcWorkbench({
           onClose={
             /** Closes the dialog and restores the actual grid focus. @returns Nothing. */ () => {
               fileWorkflows.dialogs.Close();
+            }
+          }
+        />
+      )}
+      {documentProperties && (
+        <CalcDocumentPropertiesDialog
+          key={documentProperties.id}
+          model={documentProperties.request}
+          onAccept={
+            /** Completes the active document information request. @returns Nothing. */ () => {
+              fileWorkflows.documentProperties.dialogs.Complete(documentProperties.id, true);
+            }
+          }
+          onCancel={
+            /** Cancels the document information request. @returns Nothing. */ () => {
+              fileWorkflows.documentProperties.dialogs.Cancel(documentProperties.id);
             }
           }
         />
@@ -974,7 +981,9 @@ export function CalcWorkbench({
           optionsDialog,
           pasteText,
           printDialog,
+          functionDialog,
         }}
+        changeDialog={changeDialog}
         referenceInput={printInput}
         onReference={
           /** Stores the current native reference owner and highlighted cell range. @param owner - Active reference owner. @param range - Picked range. @returns Nothing. */ (

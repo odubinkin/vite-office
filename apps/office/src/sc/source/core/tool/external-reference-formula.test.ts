@@ -42,7 +42,7 @@ it("uses source values, known blanks and unavailable cells with the native opera
       [`SUM(${ref}A3)`, 0],
       [`${ref}A1&" units"`, "5 units"],
       [`${ref}A3:.A3&"!"`, "Text!"],
-      [`${ref}A1:.A2&"!"`, "!"],
+      [`${ref}A1:.A2&"!"`, "5!"],
     ] as const) {
       const formula = unicode("=" + source);
       try {

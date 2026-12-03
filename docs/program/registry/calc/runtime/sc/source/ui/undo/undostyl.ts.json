@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "editable-workspace",
     "capabilityIds": [
-      "CAP-52bb76b0-ff2d-4a8c-86df-79f033c21d86"
+      "CAP-52bb76b0-ff2d-4a8c-86df-79f033c21d86",
+      "CAP-b1aaeed5-a8f2-42ee-89e7-44902ca6a414"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -18,9 +19,10 @@
       "evidence": [
         "apps/office/src/sc/source/ui/undo/undostyl.ts",
         "apps/office/src/sc/browser/presentation/calc-page-style.test.tsx",
-        "vendor/libreoffice-reference/sc/source/ui/undo/undostyl.cxx"
+        "vendor/libreoffice-reference/sc/source/ui/undo/undostyl.cxx",
+        "apps/office/src/sc/browser/presentation/calc-style-example.test.tsx"
       ],
-      "justification": "Restores the original Page-family style snapshot and shared sheet style usage in both directions.",
+      "justification": "Restores the original Page-family style snapshot and shared sheet style usage in both directions. Replays original cell styles, names, parents and direct items in source history order.",
       "knownViolations": [],
       "localSymbols": [
         "ScStyleSaveData",

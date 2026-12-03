@@ -1,8 +1,61 @@
 /** @fileoverview Represented Calc application settings shared across documents in a Calc host. */
 
+import { OpCode } from "../../formula/inc/opcode";
+import { ScSubTotalFunc } from "./global";
+
 /** The application-level Detective refresh option. */
 export class ScAppOptions {
   private detectiveAuto = true;
+  private autoComplete = true;
+  private favourites: ReadonlySet<number> = new Set();
+  private lastFunctions: readonly number[] = [
+    OpCode.ocSum,
+    OpCode.ocAverage,
+    OpCode.ocMin,
+    OpCode.ocMax,
+    OpCode.ocIf,
+  ];
+
+  /** Borrows native recently used function IDs in application configuration order. @returns Native IDs. */
+  GetLRUFuncList(): readonly number[] {
+    return this.lastFunctions;
+  }
+
+  /** Copies original configured recently used function IDs. @param ids - Configured function IDs. @returns Nothing. */
+  SetLRUFuncList(ids: readonly number[]): void {
+    this.lastFunctions = [...ids];
+  }
+
+  /** Borrows the native application-wide favorite function set. @returns Favorite IDs. */
+  GetFavouritesList(): ReadonlySet<number> {
+    return this.favourites;
+  }
+
+  /** Copies the source favorite function set. @param ids - Favorite function IDs. @returns Nothing. */
+  SetFavouritesList(ids: ReadonlySet<number>): void {
+    this.favourites = new Set(ids);
+  }
+
+  /** Reads the original AutoInput preference. @returns Whether AutoInput is enabled. */
+  GetAutoComplete(): boolean {
+    return this.autoComplete;
+  }
+
+  /** Sets the original AutoInput preference. @param enabled - New preference. @returns Nothing. */
+  SetAutoComplete(enabled: boolean): void {
+    this.autoComplete = enabled;
+  }
+  private statusFunc = 1 << ScSubTotalFunc.SUM;
+
+  /** Reads the original status bar function bitset. @returns Unsigned mask. */
+  GetStatusFunc(): number {
+    return this.statusFunc;
+  }
+
+  /** Sets the original status bar function bitset. @param mask - Unsigned preference. @returns Nothing. */
+  SetStatusFunc(mask: number): void {
+    this.statusFunc = mask >>> 0;
+  }
 
   /** Returns the native automatic refresh preference. @returns Whether refresh follows edits. */
   GetDetectiveAuto(): boolean {

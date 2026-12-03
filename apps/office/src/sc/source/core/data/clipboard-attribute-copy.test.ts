@@ -139,7 +139,7 @@ it("migrates direct SET fields to the actual destination helper and retains the 
   other.Dispose();
   doc.Dispose();
 });
-it("keeps foreign bound-style migration explicit and preserves actual target styles for hard-only copies", /** Real shared style owners provide native borrowed pointers;the unported Calc style factory is not substituted. @returns Nothing. */ () => {
+it("migrates bound styles and preserves actual target styles for same-document hard-only copies", /** Copies the source style into the receiving pool while retaining the original same-document copy behavior. @returns Nothing. */ () => {
   const doc = document(),
     other = document(),
     pool = new SfxStyleSheetPool(doc.GetPool() as ScDocumentPool),
@@ -165,10 +165,12 @@ it("keeps foreign bound-style migration explicit and preserves actual target sty
   expect((target.GetPattern(0)?.GetItem(101) as SvxFontHeightItem).GetHeight()).toBe(440);
   const bound = new ScPatternAttr(doc.getCellAttributeHelper());
   bound.SetStyleSheet(style);
-  expect(
-    /** A genuine bound style requires the missing Calc style-copy factory. @returns Owned pattern. */ () =>
-      bound.MigrateToDocument(other, doc),
-  ).toThrow("style-pool");
+  const migrated = bound.MigrateToDocument(other, doc);
+  const copied = migrated.getScPatternAttr()?.GetStyleSheet();
+  expect(copied).toBe(other.GetStyleSheetPool()?.Find(style.GetName(), SfxStyleFamily.Para));
+  expect(copied).not.toBe(style);
+  expect((copied?.GetItemSet().Get(101) as SvxFontHeightItem).GetHeight()).toBe(440);
+  migrated.Dispose();
   expect(
     /** Foreign hard-only copying requires that same native owner. @returns Nothing. */ () =>
       source.CopyToColumn(

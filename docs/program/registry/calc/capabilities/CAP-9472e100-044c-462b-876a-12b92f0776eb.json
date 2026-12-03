@@ -1,0 +1,208 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-9472e100-044c-462b-876a-12b92f0776eb",
+    "capabilityId": "CAP-9472e100-044c-462b-876a-12b92f0776eb",
+    "suite": "calc",
+    "subsystem": "directional-fill",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc copies the native edge strip with Fill Down, Up, Left and Right",
+    "assertions": [
+      "Native Fill Cells slots admit simple and filtered ranges subject to sheet limits, editability and matrix edge restrictions.",
+      "One-cell-thick fills borrow the adjacent source and each selected sheet uses its own source strip.",
+      "The native copy retains source patterns, resolves relative formulas, and applies the source hidden-destination behavior.",
+      "The original worksheet input line refreshes after Fill Down and history restores, replays and repeats the operation."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Original slots and worksheet history are projected through the current browser frame and use native TypeScript document owners."
+    },
+    "gaps": [
+      "Fill Series, the grid fill handle and Fill Sheets have separate source operations."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/cellsh.sdi",
+          "marker": "FID_FILL_TO_BOTTOM"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undoblk3.cxx",
+          "marker": "ScUndoAutoFill::Repeat"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undoblk3.cxx",
+          "marker": "ScUndoAutoFill::CanRepeat"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/global.hxx",
+          "marker": "enum FillDir"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "case FID_FILL_TO_BOTTOM:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen3.cxx",
+          "marker": "void ScDocument::Fill("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table4.cxx",
+          "marker": "void ScTable::FillSeries("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx",
+          "marker": "bool ScDocFunc::FillSimple("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/inc/operation/OperationType.hxx",
+          "marker": "FillSimple,"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/operation/FillSimpleOperation.cxx",
+          "marker": "FillSimpleOperation::runImplementation"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undoblk3.cxx",
+          "marker": "ScUndoAutoFill::Undo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh.cxx",
+          "marker": "case FID_FILL_TO_BOTTOM:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx",
+          "marker": "void ScViewFunc::FillSimple("
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/inputLine/tdf54197.py",
+          "marker": "def test_tdf54197_CTRL_D_input_line_change"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/uicalc/uicalc.cxx",
+          "marker": "testTdf48274_enable_fill_operations_including_filtered_rows"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/uicalc/uicalc.cxx",
+          "marker": "testTdf94208"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/scalc.sdi",
+          "marker": "SfxVoidItem FillDown"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/browser/composition/calc-module.tsx",
+          "marker": "createCalcFillInterface"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-history.ts",
+          "marker": "RepeatUndoAction"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-view-controller.ts",
+          "marker": "RepeatUndoAction"
+        },
+        {
+          "path": "apps/office/src/sc/inc/global.ts",
+          "marker": "FillDir"
+        },
+        {
+          "path": "apps/office/src/sc/sdi/cellsh.fill.ts",
+          "marker": "createCalcFillInterface"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen3.ts",
+          "marker": "Fill"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table4.ts",
+          "marker": "FillSimple"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docfunc.ts",
+          "marker": "FillSimple"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/operation/Operation.ts",
+          "marker": "OperationType"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/operation/FillSimpleOperation.ts",
+          "marker": "FillSimpleOperation"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undoblk.autofill.ts",
+          "marker": "ScUndoAutoFill"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun2.ts",
+          "marker": "CanFillSimple"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfunc.ts",
+          "marker": "FillSimple"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-fill-simple.test.tsx",
+          "marker": "ports tdf54197 adjacent Ctrl+D"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-fill-simple.test.tsx",
+          "marker": "ports tdf48274"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-fill-simple.test.tsx",
+          "marker": "ports tdf94208"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-fill-simple.test.tsx",
+          "marker": "copies each marked sheet"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-fill-simple.test.tsx",
+          "marker": "disables a directional source edge"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-fill-simple.test.tsx",
+          "marker": "fills separate visible formula spans"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-fill-simple.test.tsx",
+          "marker": "fills source attributes"
+        }
+      ],
+      "docs": [
+        {
+          "path": ".agentplane/tasks/202612031037-37DDVB/README.md",
+          "marker": "Connect the native Calc directional fill commands"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-996"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-state",
+    "atomicOperation": "calc-directional-fill",
+    "scopeLimitations": [
+      "The original simple-fill command over represented default worksheet views."
+    ]
+  }
+}

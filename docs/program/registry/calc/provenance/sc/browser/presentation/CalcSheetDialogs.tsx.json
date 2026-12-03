@@ -19,7 +19,19 @@
       "Hosts the native deletion question through the existing sheet modal channel.",
       "Hosts native rename input and warning in the current sheet modal region.",
       "Presents the native sheet deletion confirmation in the existing worksheet modal owner.",
-      "Presents native new-sheet settings and the append string request under the existing worksheet modal owner."
+      "Presents native new-sheet settings and the append string request under the existing worksheet modal owner.",
+      "Hosts the original modeless filter dialog within the active Calc worksheet reference request owner.",
+      "Mounts the native Character dialog for the active Calc selection request.",
+      "Passes the actual selected edit transfer formats to the Calc Paste Special dialog.",
+      "Projects the active Calc hyperlink request into the workbench dialog surface.",
+      "Opens the shared character picker for the typed Calc modal request.",
+      "Hosts the native workbook password requests beside sheet protection in the Calc modal lifecycle.",
+      "Hosts the original comment request in the existing Calc modal lifecycle.",
+      "Presents the original shared Sfx naming modal in Calc.",
+      "Hosts the original Calc modeless formula child in the worksheet's shared reference dialog surface.",
+      "Mounts the original link list as a modal bound to the current workbook.",
+      "Mounts the requested worksheet External Data dialog.",
+      "Routes the native file-link actions from the mounted workbook."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -86,6 +98,100 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
           "marker": "inserts three default sheets before the current tab as in native Go to Sheet setup"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-show-changes.test.tsx",
+          "marker": "keeps the original author, date, comment and selected range filters through ODS and worker transfer"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-character-dialog.test.tsx",
+          "marker": "opens Character from the cell-edit popup"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-edit-clipboard.test.tsx",
+          "marker": "copies and pastes the native formatted substring"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcSheetDialogs.tsx",
+          "marker": "ScHyperlinkDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-hyperlink.test.tsx",
+          "marker": "inserts from the edit popup, copies and opens from the caret"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcSheetDialogs.tsx",
+          "marker": "SpecialCharacterDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-character-map.test.tsx",
+          "marker": "inserts a toolbar favorite into the active rich selection"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcSheetDialogs.tsx",
+          "marker": "<ScProtectDocumentDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbook-protection.test.tsx",
+          "marker": "ports protectSpreadsheet.py"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcSheetDialogs.tsx",
+          "marker": "<ScRedComDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-change-comment.test.tsx",
+          "marker": "preserves comments applied during travel"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcSheetDialogs.tsx",
+          "marker": "<NewStyleDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-style-example.test.tsx",
+          "marker": "creates a cell style from cursor attributes"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcSheetDialogs.tsx",
+          "marker": "ScFormulaDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-function-wizard.test.tsx",
+          "marker": "ports function_wizard.py"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcSheetDialogs.tsx",
+          "marker": "ScLinksDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-links.test.tsx",
+          "marker": "breaks and restores ODS area link registrations"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcSheetDialogs.tsx",
+          "marker": "ScLinkedAreaDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-external-data.test.tsx",
+          "marker": "loads ODS named ranges in native order"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcSheetDialogs.tsx",
+          "marker": "RefreshLinks"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-links.test.tsx",
+          "marker": "ports tdf157897 through Edit Links Update"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwshe.cxx",
+          "marker": "ScTabViewShell::InsertURLField"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewutil.cxx",
+          "marker": "ScViewUtil::ExecuteCharMap"
         }
       ]
     }

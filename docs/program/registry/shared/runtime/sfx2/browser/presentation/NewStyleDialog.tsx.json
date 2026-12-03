@@ -8,7 +8,8 @@
     "suite": "shared",
     "subsystem": "browser-presentation",
     "capabilityIds": [
-      "CAP-0112"
+      "CAP-0112",
+      "CAP-b1aaeed5-a8f2-42ee-89e7-44902ca6a414"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -17,9 +18,10 @@
       "divergenceClass": "B",
       "evidence": [
         "apps/office/src/sfx2/browser/presentation/NewStyleDialog.tsx#NewStyleDialog",
-        "vendor/libreoffice-reference/sfx2/source/dialog/newstyle.cxx#SfxNewStyleDlg"
+        "vendor/libreoffice-reference/sfx2/source/dialog/newstyle.cxx#SfxNewStyleDlg",
+        "apps/office/src/sc/browser/presentation/calc-style-example.test.tsx"
       ],
-      "justification": "Iteration104 adapts the bounded ordinary SvxStyleBox client acceptance contract: direct picks and Enter resolve actual entries then focus the owning active Writer document before existing StyleApply dispatch; closed Arrow/Page travel is tentative, Tab accepts without focus release, Escape cancels and releases focus, and blur or replaced bindings/options invalidate drafts. Actual frame cursor/mark, raw custom names, history/no-op, document replacement and modal/inactive eligibility are covered by independent owned widget/frame tests and desktop/mobile ODT scenarios. Editable/new style creation, Clear/More actions, previews/context menus, full popup/platform behavior and wider native/widget/parent parity remain unverified. No status/default/exception promotion; registered save/open/recovery deviations unchanged.",
+      "justification": "Iteration104 adapts the bounded ordinary SvxStyleBox client acceptance contract: direct picks and Enter resolve actual entries then focus the owning active Writer document before existing StyleApply dispatch; closed Arrow/Page travel is tentative, Tab accepts without focus release, Escape cancels and releases focus, and blur or replaced bindings/options invalidate drafts. Actual frame cursor/mark, raw custom names, history/no-op, document replacement and modal/inactive eligibility are covered by independent owned widget/frame tests and desktop/mobile ODT scenarios. Editable/new style creation, Clear/More actions, previews/context menus, full popup/platform behavior and wider native/widget/parent parity remain unverified. No status/default/exception promotion; registered save/open/recovery deviations unchanged. Reuses the existing native naming, reserved name and overwrite workflow when hosted by Calc.",
       "knownViolations": [],
       "localSymbols": [
         "NewStyleDialog"

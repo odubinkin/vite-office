@@ -13,7 +13,11 @@
       "ScDocument::TransposeClip"
     ],
     "preservedResponsibilities": [
-      "Builds a separate native clipboard document, copies range names and applies the original clip parameter transposition."
+      "Builds a separate native clipboard document, copies range names and applies the original clip parameter transposition.",
+      "Transposes stored source selections and combines filtered disjoint row blocks with the original packed offsets.",
+      "Transposes visible rows of a rectangular clipboard through the same source table owner.",
+      "Routes merged clipboard attributes through the original native table transpose.",
+      "Passes native link intent through the clipboard transpose before final insertion."
     ],
     "omittedResponsibilities": [
       "The current transposition service admits one unfiltered copy range with no matrix, drawing, link or cut semantics."
@@ -27,6 +31,34 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-cell-clipboard.test.tsx",
           "marker": "ports testCopyPasteTranspose"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.transpose.ts",
+          "marker": "filteredRows"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-disjoint-copy.test.tsx",
+          "marker": "packs row-wise source blocks"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.transpose.ts",
+          "marker": "TransposeTableClip"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-filtered-clipboard.test.tsx",
+          "marker": "ports filtered rectangular copy"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-merged-clipboard.test.tsx",
+          "marker": "pastes a copied merge"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.transpose.ts",
+          "marker": "asLink,"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-paste-link.test.tsx",
+          "marker": "ports tdf90101"
         }
       ],
       "upstream": [

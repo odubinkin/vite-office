@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612021258-FK67VB",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-02T13:12:25.690Z",
+  "verdict": "pass",
+  "summary": "The native selection-mode Name Box now lists and navigates valid global and sheet-local ranges with the original position display and focus transitions.",
+  "evaluated_sha": "2f5dea4a07dfc7aaea5764129ac6f4cb335d7d99",
+  "blueprint_digest": "52d1a7f1148b58c75968166625526fbe435e589a86519bcd7fe71eb5117c3467",
+  "findings": [
+    "The pinned tdf145077 workbook exercises the actual relative range dispatch. Additional mounted and core checks verify scope collision, keyboard, manager cancellation, database and multi-sheet named area behavior. Formula-mode function history is separate."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612021258-FK67VB/README.md",
+    "110 tests in 12 Calc suites; office typecheck, lint, format, JSDoc, pinned provenance, runtime semantics, Calc inventory/resources, size, boundaries, and routing."
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}

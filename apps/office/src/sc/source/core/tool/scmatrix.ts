@@ -191,6 +191,52 @@ export class ScMatrixImpl {
     const size = this.maMat.size();
     return size.row * size.column;
   }
+  /** Counts numeric and logical entries and optionally strings and errors. @param countStrings - Include strings. @param countErrors - Include errors. @returns Count. */
+  Count(countStrings: boolean, countErrors: boolean): number {
+    /** Keeps only the count computed by the original typed block traversal. @returns Unused accumulator. */
+    function countOnly(): undefined {
+      return undefined;
+    }
+    return GetValueWithCount(
+      this.maMat,
+      countStrings,
+      !countErrors,
+      undefined,
+      countOnly,
+      countOnly,
+    ).mnCount;
+  }
+  /** Original minimum of a matrix, preserving encoded errors. @param ignoreErrors - Skip errors. @returns Extreme or zero if the matrix has no values. */
+  GetMinValue(ignoreErrors: boolean): number {
+    return this.GetExtremeValue(Number.MAX_VALUE, ignoreErrors, Math.min);
+  }
+  /** Original maximum of a matrix, preserving encoded errors. @param ignoreErrors - Skip errors. @returns Extreme or zero if the matrix has no values. */
+  GetMaxValue(ignoreErrors: boolean): number {
+    return this.GetExtremeValue(-Number.MAX_VALUE, ignoreErrors, Math.max);
+  }
+  /** Reduces the native matrix value blocks with ordinary text ignored. @param initial - Start value. @param ignoreErrors - Skip errors. @param compare - Numeric comparison. @returns Extreme or zero. */
+  private GetExtremeValue(
+    initial: number,
+    ignoreErrors: boolean,
+    compare: (left: number, right: number) => number,
+  ): number {
+    const result = GetValueWithCount(
+      this.maMat,
+      false,
+      ignoreErrors,
+      initial,
+      /** Retains the first encoded error without passing it through Math.min or Math.max. @param previous - Current extreme. @param value - Matrix operand. @returns Updated extreme. */
+      (previous, value) =>
+        !Number.isFinite(previous)
+          ? previous
+          : !Number.isFinite(value)
+            ? value
+            : compare(previous, value),
+      /** Copies the native double by value. @param value - Extreme. @returns Same value. */
+      (value) => value,
+    );
+    return result.mnCount ? result.maAccumulator : 0;
+  }
   /** Original compensated sum. @param bTextAsZero - Count text. @param bIgnoreErrorValues - Ignore non-finite entries. @returns Sum and count. */
   Sum(bTextAsZero: boolean, bIgnoreErrorValues: boolean): IterateResult<KahanSum> {
     return GetValueWithCount(
@@ -556,6 +602,18 @@ export class ScMatrix {
   /** Original count delegate. @returns Count. */
   GetElementCount(): number {
     return this.pImpl.GetElementCount();
+  }
+  /** Delegates native matrix counting to the typed storage. @param countStrings - Include strings. @param countErrors - Include errors. @returns Count. */
+  Count(countStrings: boolean, countErrors: boolean): number {
+    return this.pImpl.Count(countStrings, countErrors);
+  }
+  /** Applies the original matrix minimum query. @param ignoreErrors - Skip errors. @returns Extreme or zero. */
+  GetMinValue(ignoreErrors: boolean): number {
+    return this.pImpl.GetMinValue(ignoreErrors);
+  }
+  /** Applies the original matrix maximum query. @param ignoreErrors - Skip errors. @returns Extreme or zero. */
+  GetMaxValue(ignoreErrors: boolean): number {
+    return this.pImpl.GetMaxValue(ignoreErrors);
   }
   /** Original sum delegate. @param bTextAsZero - Count text. @param bIgnoreErrorValues - Ignore non-finite entries. @returns Sum and count. */
   Sum(bTextAsZero: boolean, bIgnoreErrorValues = false): IterateResult<KahanSum> {

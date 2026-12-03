@@ -1,12 +1,14 @@
 /** @fileoverview Source-backed quote/token offsets and range conversion using actual document/address/string owners; no injected parsers or grammar providers. */
 import { expect, it } from "vitest";
-import { ScRangeStringConverter as C } from "../../../inc/rangeutl";
+import { ScRangeStringConverter as C, ScRangeUtil, RutlNameScope } from "../../../inc/rangeutl";
 import { ScAddress, ScRange } from "../../../inc/address";
 import { ScDocument } from "../../../inc/document";
 import { FormulaGrammar } from "../../../../formula/inc/grammar";
 import { OUString } from "../../../../sal/inc/rtl/ustring";
 import { ScRangeList } from "../../../inc/rangelst";
 import { text, unicode } from "../../../../i18nlangtag/source/isolang/isolang.tables";
+import { ScComplexRefData } from "../../../inc/refdata";
+import { RangeDataType, ScRangeData } from "./rangenam";
 const OOX = FormulaGrammar.AddressConvention.CONV_XL_OOX;
 it("converts native Unicode parameters to unsigned16 before searching", /** Exercises native code-unit parameter conversions. @returns Nothing. */ () => {
   expect(C.IndexOf("A:B", 0x1003a, 0, 0x10027)).toBe(1);
@@ -201,6 +203,34 @@ it("retains partial second-row VALID behavior and performs actual document model
     expect(doc.GetValue(range.aEnd)).toBe(23);
   } finally {
     name.dispose();
+    doc.Dispose();
+  }
+});
+
+it("reduces a multi-sheet named area to its first sheet as in native MakeRangeFromName", /** Spans two real tabs while preserving the original row and column endpoints. @returns Nothing. */ () => {
+  const doc = document();
+  try {
+    doc.InsertTab(0, unicode("First"));
+    doc.InsertTab(1, unicode("Second"));
+    const origin = new ScAddress(0, 0, 1);
+    const data = new ScRangeData(doc, "AcrossSheets", origin, RangeDataType.AbsArea);
+    const ref = new ScComplexRefData();
+    ref.InitRange(2, 3, 0, 4, 5, 1);
+    data.GetCode().AddDoubleReference(ref);
+    expect(doc.GetRangeName()?.insert(data)).toBe(true);
+    const resolved = new ScRange(origin);
+    expect(
+      ScRangeUtil.MakeRangeFromName(
+        "AcrossSheets",
+        doc,
+        origin,
+        resolved,
+        RutlNameScope.NamesGlobal,
+        true,
+      ),
+    ).toBe(true);
+    expect(resolved.equals(new ScRange(2, 3, 0, 4, 5, 0))).toBe(true);
+  } finally {
     doc.Dispose();
   }
 });

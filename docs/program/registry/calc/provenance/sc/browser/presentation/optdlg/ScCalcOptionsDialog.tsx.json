@@ -7,7 +7,10 @@
     "status": "local-only",
     "rationale": "Projects the Calc category tree and source Calculate and Formula widgets into native HTML with staged page and detail responses.",
     "responsibilities": [
-      "Projects the Calc category tree and source Calculate and Formula widgets into native HTML with staged page and detail responses."
+      "Projects the Calc category tree and source Calculate and Formula widgets into native HTML with staged page and detail responses.",
+      "Shows the source Display, Window and Visual Aids grouping for available Calc View flags.",
+      "Places General before View in the options tree and routes its page Reset.",
+      "Shows the original Column/Row highlighting checkbox in the View page display group."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -22,6 +25,22 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-options.test.tsx",
           "marker": "applies Excel A1 references and confirmed details"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/optdlg/ScCalcOptionsDialog.tsx",
+          "marker": "ViewPage"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-options.test.tsx",
+          "marker": "uses the native Window and Visual Aids groups to modify the actual sheet"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-general-options.test.tsx",
+          "marker": "applies only accepted General changes and reloads the application profile in a fresh session"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-worksheet-aids.test.tsx",
+          "marker": "shares the Options draft with the command and keeps Reset and Cancel local"
         }
       ]
     }

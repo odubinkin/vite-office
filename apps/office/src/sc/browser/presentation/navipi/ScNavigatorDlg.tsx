@@ -1,7 +1,14 @@
 /** @fileoverview Calc Navigator content and scenario views for the active workbook. */
 import { useState } from "react";
 import { flushSync } from "react-dom";
-import { GetAreaNames, GetNoteStrings, GetTableNames } from "../../../source/ui/navipi/content";
+import {
+  GetAreaNames,
+  GetLinkNames,
+  GetNoteStrings,
+  GetTableNames,
+} from "../../../source/ui/navipi/content";
+import { ScRefFlags } from "../../../inc/address";
+import { FormatNameReference } from "../../../source/ui/namedlg/namedefdlg";
 import type { NoteEntry } from "../../../inc/postit";
 import {
   type BrowserCommandSource,
@@ -123,6 +130,28 @@ export function ScNavigatorDlg({
             </ul>
           </details>
           <details open>
+            <summary>Linked areas</summary>
+            <ul className="pl-3">
+              {GetLinkNames(doc).map(
+                /** Projects each original source area and displays its file as the entry help. @param link - Area link. @param index - Manager position. @returns Navigator row. */
+                (link, index) => (
+                  <NavigatorEntry
+                    key={JSON.stringify([link.GetFile(), link.GetSource(), index])}
+                    label={link.GetSource()}
+                    title={link.GetFile()}
+                    activate={
+                      /** Selects the native destination range through the existing address owner. @returns Nothing. */
+                      () =>
+                        goToName(
+                          FormatNameReference(doc, link.GetDestArea(), ScRefFlags.RANGE_ABS_3D),
+                        )
+                    }
+                  />
+                ),
+              )}
+            </ul>
+          </details>
+          <details open>
             <summary>Comments</summary>
             <ul className="pl-3">
               {GetNoteStrings(doc).map(
@@ -156,10 +185,12 @@ export function ScNavigatorDlg({
 function NavigatorEntry({
   label,
   current,
+  title,
   activate,
 }: {
   readonly label: string;
   readonly current?: boolean;
+  readonly title?: string;
   readonly activate: () => void;
 }): React.JSX.Element {
   return (
@@ -167,6 +198,7 @@ function NavigatorEntry({
       <button
         type="button"
         aria-current={current ? "location" : undefined}
+        title={title}
         className="w-full rounded px-2 py-1 text-left hover:bg-slate-200"
         onDoubleClick={activate}
         onKeyDown={

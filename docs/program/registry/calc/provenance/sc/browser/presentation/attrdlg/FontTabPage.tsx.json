@@ -7,7 +7,8 @@
     "localPath": "apps/office/src/sc/browser/presentation/attrdlg/FontTabPage.tsx",
     "rationale": "React and DOM present source Calc page controls while the original item-set, font inventory, frame selector and document history retain ownership.",
     "responsibilities": [
-      "Projects the three script groups in the original character-name notebook using the browser device font inventory and real script items."
+      "Projects the three script groups in the original character-name notebook using the browser device font inventory and real script items.",
+      "Shares the native three-script Font page with direct EditEngine item identifiers and converts point height in the actual native input pool."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -22,6 +23,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-format-cells.test.tsx",
           "marker": "@fileoverview"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-character-dialog.test.tsx",
+          "marker": "opens Character from the cell-edit popup"
         }
       ]
     }

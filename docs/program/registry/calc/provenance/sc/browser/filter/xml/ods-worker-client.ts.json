@@ -8,13 +8,32 @@
         {
           "marker": "OdsWorkerClient",
           "path": "apps/office/src/sc/browser/filter/xml/ods-worker-client.ts"
+        },
+        {
+          "path": "apps/office/src/sc/browser/filter/xml/ods-worker-client.ts",
+          "marker": "importDocumentMetaXml"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-insert-field.test.tsx",
+          "marker": "uses the native date and time shortcuts"
+        },
+        {
+          "path": "apps/office/src/sc/browser/filter/xml/ods-worker-client.test.ts",
+          "marker": "adopts the native document title metadata"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/filter/xml/xmlwrap.cxx",
+          "marker": "meta.xml"
         }
       ]
     },
     "localPath": "apps/office/src/sc/browser/filter/xml/ods-worker-client.ts",
     "rationale": "Coordinates a reusable Calc Dedicated Worker with bounded graph transfer, stale-result rejection, cancellation and explicit teardown. This is local browser integration infrastructure; no native LibreOffice file ownership or semantic parity is claimed.",
     "responsibilities": [
-      "Coordinates a reusable Calc Dedicated Worker with bounded graph transfer, stale-result rejection, cancellation and explicit teardown."
+      "Coordinates a reusable Calc Dedicated Worker with bounded graph transfer, stale-result rejection, cancellation and explicit teardown.",
+      "Restores transferred native document metadata before publishing the imported Calc document so its fields stay dynamic."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

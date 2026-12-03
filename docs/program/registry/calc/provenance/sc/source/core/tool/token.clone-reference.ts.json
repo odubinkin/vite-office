@@ -1,0 +1,45 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/tool/token.clone-reference.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "ReadjustAbsolute3DReferences"
+    ],
+    "upstreamPath": "sc/source/core/tool/token.cxx",
+    "upstreamSymbols": [
+      "ScTokenArray::ReadjustAbsolute3DReferences"
+    ],
+    "preservedResponsibilities": [
+      "Turns absolute 3D references outside the copied sheet into external tokens using the native cached source manager."
+    ],
+    "omittedResponsibilities": [
+      "Desktop window, device and wiring services are covered by the current browser adapter when available."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/tool/token.clone-reference.ts",
+          "marker": "ReadjustAbsolute3DReferences"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
+          "marker": "imports selected source sheets in order"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/token.cxx",
+          "marker": "ScTokenArray::ReadjustAbsolute3DReferences"
+        }
+      ]
+    },
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/core/tool/token.clone-reference.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the source responsibilities in the owning Calc package within authored size limits."
+    }
+  }
+}

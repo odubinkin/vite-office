@@ -1,0 +1,183 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-60024990-1f48-4b1f-b8f5-e2a636fe1727",
+    "capabilityId": "CAP-60024990-1f48-4b1f-b8f5-e2a636fe1727",
+    "suite": "calc",
+    "subsystem": "input-traversal",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc uses native Arrow, Tab and Enter cell traversal through the live worksheet and editing frame",
+    "assertions": [
+      "Arrow slots consume native repetition, RTL and selection modifiers and retain prior marks in adding mode.",
+      "Tab and Enter traverse marked and protected cells using native directional wrapping and column origin.",
+      "Input completion and API request flags preserve the original movement ownership."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Browser keyboard events and accepted edit callbacks dispatch the original Sfx slot family."
+    },
+    "gaps": [
+      "Configurable Enter direction and host Scroll Lock indicators remain outside the represented browser settings."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh4.cxx",
+          "marker": "ScCellShell::ExecuteCursorSel"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabview3.cxx",
+          "marker": "ScTabView::MoveCursorEnter"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabview3.cxx",
+          "marker": "ScTabView::FindNextUnprot"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table1.cxx",
+          "marker": "ScTable::GetNextPos"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/attarray.cxx",
+          "marker": "ScAttrArray::GetNextUnprotected"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/uicalc/uicalc.cxx",
+          "marker": "testTdf95306"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/uicalc/uicalc.cxx",
+          "marker": "testTdf122232"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/uicalc/uicalc.cxx",
+          "marker": "testTdf123052"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/uicalc/uicalc.cxx",
+          "marker": "testTdf132057"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/uicalc/uicalc2.cxx",
+          "marker": "testTdf131455"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/officecfg/registry/data/org/openoffice/Office/Accelerators.xcu",
+          "marker": ".uno:JumpToNextUnprotected"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/sdi/cellsh.cursor.ts",
+          "marker": "createCalcCursorSlots"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/cellsh4.cursor.ts",
+          "marker": "ExecuteCursorBoundary"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewdata.ts",
+          "marker": "GetTabStartCol"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/tabview.traverse.ts",
+          "marker": "GetInputTraversal"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table1.next-position.ts",
+          "marker": "GetNextTablePosition"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen2.ts",
+          "marker": "GetNextPos"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.ts",
+          "marker": "GetNextPos"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/attarray.ts",
+          "marker": "HasAttrib"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-cursor-selection.ts",
+          "marker": "TraverseCursor"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-view-controller.ts",
+          "marker": "TraverseCursor"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbench.tsx",
+          "marker": "CalcWorkbench"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-input-traversal.test.tsx",
+          "marker": "ports tdf95306 by retaining disjoint columns through adding-mode GoRight slots"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-input-traversal.test.tsx",
+          "marker": "routes arrow repeats and Shift selection through the native Sfx requests"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-input-traversal.test.tsx",
+          "marker": "returns Enter after Tab to the start column when completing edited input"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-input-traversal.test.tsx",
+          "marker": "wraps Tab through marked cells and leaves API Enter relative to the cursor"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-input-traversal.test.tsx",
+          "marker": "wraps protected Tab navigation through visible unlocked cells in both directions"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-input-traversal.test.tsx",
+          "marker": "ports the tdf122232 Tab and Enter sequence from the pinned worksheet"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-input-traversal.test.tsx",
+          "marker": "ports the forward and backward tdf123052 protected worksheet positions"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-input-traversal.test.tsx",
+          "marker": "ports the tdf132057 protected Enter traversal across rows and columns"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-input-traversal.test.tsx",
+          "marker": "ports the tdf131455 protected horizontal cursor stops"
+        }
+      ],
+      "docs": [
+        {
+          "path": "docs/program/calc-ui-readiness.md",
+          "marker": "Worksheet Arrow, Tab and Enter commands"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-945:"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-state",
+    "atomicOperation": "calc-input-traverse",
+    "scopeLimitations": [
+      "Worksheet input traversal, selection marks, protected cells and original Sfx invocation arguments."
+    ]
+  }
+}

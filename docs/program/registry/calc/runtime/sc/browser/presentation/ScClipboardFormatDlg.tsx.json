@@ -18,9 +18,10 @@
       "divergenceClass": "B",
       "evidence": [
         "apps/office/src/sc/browser/presentation/ScClipboardFormatDlg.tsx#ScClipboardFormatDlg",
-        "apps/office/src/sc/browser/presentation/calc-cell-clipboard.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-cell-clipboard.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-edit-clipboard.test.tsx"
       ],
-      "justification": "Projects the source Paste Special format list and the separate Text Import command for browser clipboard text.",
+      "justification": "Projects the source Paste Special format list and the separate Text Import command for browser clipboard text. Shows the text and formatted EditEngine variants currently carried by the native edit clipboard transfer.",
       "knownViolations": [],
       "localSymbols": [
         "ScClipboardFormatDlg"

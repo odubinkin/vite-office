@@ -1,0 +1,53 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/app/inputhdl.edit.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "cell-edit-escapement",
+    "capabilityIds": [
+      "CAP-4258e5a9-8bc1-427d-8117-4c43eaab805e",
+      "CAP-5ca390f7-542e-4825-828f-c959f46767ea",
+      "CAP-4da88084-33e3-4fb2-8c9c-0cb19dcafe55",
+      "CAP-d36e0609-b862-4e4b-a12e-388d6070f7af",
+      "CAP-475f4ca0-d865-4492-9a89-4fe4c36b9a0e",
+      "CAP-e3360478-919c-47ea-a6db-654a3b99900b",
+      "CAP-5bd37d15-af7f-47db-b7bb-6da778f50bee"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/app/inputhdl.edit.ts",
+        "apps/office/src/sc/browser/presentation/calc-escapement.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-edit-emphasis.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-edit-font.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-edit-effects.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-character-dialog.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-edit-clipboard.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-hyperlink.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-insert-field.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-unicode-notation.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-transliteration.test.tsx"
+      ],
+      "justification": "Keeps the actual EditEngine draft, tracks effective cell edit defaults and creates the original rich object and common cursor-pattern input payloads. The browser cell edit binding invokes EditEngine selection removal followed by Calc default replay. Format width and optical sizing remain native rich character items when they cannot be promoted to a cell pattern. Captures detached native formatted selections and replaces an exact EditEngine range with original plain text or a rich edit fragment. Keeps a URL field atomic while mapping Calc expanded browser ranges to and from native EditEngine selections. Inserts all native EditEngine field types through one expanded-offset boundary while preserving hyperlink range selection. Replaces the source selection through EditEngine while synchronizing expanded ranges and retaining adjacent native fields. Synchronizes a native offset-preserving conversion into both browser edit surfaces.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScInputEditEngine",
+        "RemoveAttribs",
+        "CreateTransferable",
+        "PasteText"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/ui/app/inputhdl.cxx",
+      "upstreamSymbols": [
+        "ScInputHandler::EnterHandler",
+        "mpEditEngine->CreateTextObject"
+      ]
+    }
+  }
+}

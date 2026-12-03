@@ -52,9 +52,11 @@ export interface ScChangeActionInfo {
 
 /** Native loaded action shared by the represented tracked change families. */
 export abstract class ScChangeAction<Type extends ScChangeActionType = ScChangeActionType> {
-  private readonly info: ScChangeActionInfo;
+  private readonly info: Omit<ScChangeActionInfo, "comment">;
   private readonly dependents: ScChangeAction[] = [];
   private nextAction: ScChangeAction | undefined;
+  private previousAction: ScChangeAction | undefined;
+  private comment: string;
   private readonly deleted: ScChangeAction[] = [];
   private readonly deletedIn: ScChangeAction[] = [];
 
@@ -63,6 +65,7 @@ export abstract class ScChangeAction<Type extends ScChangeActionType = ScChangeA
     private readonly type: Type,
     info: ScChangeActionInfo,
   ) {
+    this.comment = info.comment;
     this.info = {
       actionNumber: info.actionNumber,
       rejectingNumber: info.rejectingNumber,
@@ -70,7 +73,6 @@ export abstract class ScChangeAction<Type extends ScChangeActionType = ScChangeA
       range: new ScBigRange(info.range),
       user: info.user,
       dateTimeUTC: new DateTime(info.dateTimeUTC),
-      comment: info.comment,
     };
   }
 
@@ -111,7 +113,33 @@ export abstract class ScChangeAction<Type extends ScChangeActionType = ScChangeA
 
   /** Reads the change comment. @returns Comment text. */
   public GetComment(): string {
-    return this.info.comment;
+    return this.comment;
+  }
+
+  /** Sets the comment while preserving action author and time. @param comment - Entered text. @returns Nothing. */
+  public SetComment(comment: string): void {
+    this.comment = comment;
+  }
+
+  /** Applies the original action visibility rules in order. @returns Whether the action has a visible location. */
+  public IsVisible(): boolean {
+    if (
+      this.GetState() === ScChangeActionState.SC_CAS_REJECTED ||
+      this.GetType() === ScChangeActionType.SC_CAT_DELETE_TABS ||
+      this.IsDeletedIn()
+    )
+      return false;
+    return !(this instanceof ScChangeActionContent) || this.IsTopContent();
+  }
+
+  /** Tests the native rejectable root used for review dialog travel. @returns Whether the action is a root. */
+  public IsDialogRoot(): boolean {
+    if (this.GetState() !== ScChangeActionState.SC_CAS_VIRGIN || this.IsDeletedIn()) return false;
+    if (this instanceof ScChangeActionContent) {
+      const next = this.GetNextContent();
+      return !next || next.GetState() === ScChangeActionState.SC_CAS_REJECTED;
+    }
+    return this.GetType() !== ScChangeActionType.SC_CAT_REJECT && this.GetRejectingNumber() === 0;
   }
 
   /** Adds a dependent in the original link-list order. @param action - Resolved dependent action. @returns Nothing. */
@@ -124,6 +152,11 @@ export abstract class ScChangeAction<Type extends ScChangeActionType = ScChangeA
     return this.dependents;
   }
 
+  /** Reads the preceding action in document order. @returns Previous action. */
+  public GetPrev(): ScChangeAction | undefined {
+    return this.previousAction;
+  }
+
   /** Reads the original following action in load order. @returns Following action. */
   public GetNext(): ScChangeAction | undefined {
     return this.nextAction;
@@ -132,6 +165,7 @@ export abstract class ScChangeAction<Type extends ScChangeActionType = ScChangeA
   /** Updates the following action on append. @param action - Following action. @returns Nothing. */
   public SetNext(action: ScChangeAction): void {
     this.nextAction = action;
+    action.previousAction = this;
   }
 
   /** Links one deleted action in both directions. @param action - Deleted action from the track. @returns Nothing. */
@@ -159,6 +193,7 @@ export abstract class ScChangeAction<Type extends ScChangeActionType = ScChangeA
   /** Releases relationships when the originating track is disposed. @returns Nothing. */
   public Dispose(): void {
     this.nextAction = undefined;
+    this.previousAction = undefined;
     this.dependents.length = 0;
     this.deleted.length = 0;
     this.deletedIn.length = 0;
@@ -305,6 +340,11 @@ export class ScChangeActionContent extends ScChangeAction<ScChangeActionType.SC_
     this.newCell.clear();
     this.newCell = copy;
     this.newValue = value;
+  }
+
+  /** Borrows the following content action. @returns Next link if present. */
+  public GetNextContent(): ScChangeActionContent | undefined {
+    return this.next;
   }
 
   /** Borrows the preceding content action. @returns Previous link if present. */

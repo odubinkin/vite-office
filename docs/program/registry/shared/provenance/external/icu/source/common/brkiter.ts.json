@@ -14,7 +14,8 @@
       "buildInstance"
     ],
     "preservedResponsibilities": [
-      "Original ICU stock word construction opens the requested brkitr locale without default-locale fallback, follows the boundaries word resource, opens the original binary rules and retains requested/valid/actual metadata."
+      "Original ICU stock word construction opens the requested brkitr locale without default-locale fallback, follows the boundaries word resource, opens the original binary rules and retains requested/valid/actual metadata.",
+      "Loads the stock sentence engine from the existing pinned ICU binary data and locale selection."
     ],
     "omittedResponsibilities": [
       "The ICU service registration and other iterator modes are outside the consumed word path."
@@ -24,12 +25,24 @@
         {
           "path": "apps/office/src/external/icu/source/common/brkiter.ts",
           "marker": "function createWordInstance"
+        },
+        {
+          "path": "apps/office/src/external/icu/source/common/brkiter.ts",
+          "marker": "createSentenceInstance"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/editeng-transliteration.test.ts",
+          "marker": "testTransliterate %j"
         }
       ],
       "upstream": [
         {
           "path": "vendor/icu-reference/source/common/brkiter.cpp",
           "marker": "createWordInstance"
+        },
+        {
+          "path": "vendor/icu-reference/source/common/brkiter.cpp",
+          "marker": "createSentenceInstance"
         }
       ]
     }

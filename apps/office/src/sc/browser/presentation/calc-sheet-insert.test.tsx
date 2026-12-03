@@ -3,6 +3,11 @@ import { act, cleanup, fireEvent, render, screen, within } from "@testing-librar
 import { afterEach, assert, expect, it } from "vitest";
 import { text, unicode } from "../../../i18nlangtag/source/isolang/isolang.tables";
 import { SfxRequest } from "../../../sfx2/source/control/request";
+import { ScDocShell } from "../../source/ui/docshell/docsh";
+import { decodeCalcDocument, encodeCalcDocument } from "../filter/xml/calc-document-codec";
+import { ScRangeData } from "../../source/core/tool/rangenam";
+import { ScExternalSingleRefToken } from "../../source/core/tool/token.references";
+import { readOdsDocument, writeOdsDocument } from "../../source/filter/xml/xmlwrap";
 import { ScAddress } from "../../inc/address";
 import type { ScDocument } from "../../inc/document";
 import { createCalcSession } from "../composition/calc-module";
@@ -224,4 +229,119 @@ it("routes native typed names and insertion indices with count-based name genera
   );
   expect(names(doc)).toEqual(["sheet1_2", "Sheet1", "Sheet3", "End"]);
   expect(screen.queryByRole("dialog")).toBeNull();
+});
+
+/** Provides an external ODS file with stable table order and a conflicting sheet name. @returns Detached source file. */
+async function sourceFile(): Promise<File> {
+  const shell = new ScDocShell();
+  const doc = shell.GetDocument();
+  try {
+    doc.InsertTab(1, unicode("Later"));
+    doc.SetValue(new ScAddress(0, 0, 0), 13);
+    doc.SetString(new ScAddress(1, 0, 0), unicode("=A1+1"));
+    doc.SetValue(new ScAddress(0, 0, 1), 21);
+    doc.SetString(new ScAddress(2, 0, 0), unicode("=$Later.$A$1+1"));
+    const global = new ScRangeData(doc, "OriginalAmount", new ScAddress());
+    global.CompileRangeData("$Sheet1.$A$1", doc.GetGrammar());
+    expect(doc.GetRangeName()?.insert(global)).toBe(true);
+    doc.SetString(new ScAddress(3, 0, 0), unicode("=OriginalAmount+2"));
+    doc.FetchTable(0)?.SetColWidth(0, 3120);
+    return new File([new Uint8Array(await writeOdsDocument(doc))], "Linked source.ods");
+  } finally {
+    shell.Close();
+  }
+}
+
+it("imports selected source sheets in order and undoes the whole original import", /** Covers native From File dispatch, ordering, names, formulas and history. @returns Completion. */ async () => {
+  const { doc, frame, controller } = mount();
+  const dispatch = frame.GetDispatcher();
+  expect(dispatch.QueryDispatch(".uno:InsertSheetFromFile")?.slot.slotId).toBe(26275);
+  openSheetCommand("Insert Sheet from File…");
+  const dialog = within(await screen.findByRole("dialog", { name: "Insert Sheet" }));
+  expect(dialog.getByRole("radio", { name: "From file" })).toBeChecked();
+  expect(dialog.getByRole("button", { name: "OK" })).toBeDisabled();
+  fireEvent.change(dialog.getByLabelText("Sheet source file"), {
+    target: { files: [await sourceFile()] },
+  });
+  const first = await dialog.findByRole<HTMLOptionElement>("option", { name: "Sheet1" });
+  const second = dialog.getByRole<HTMLOptionElement>("option", { name: "Later" });
+  expect(first.selected).toBe(false);
+  expect(second.selected).toBe(false);
+  second.selected = true;
+  first.selected = true;
+  fireEvent.change(dialog.getByRole("listbox"));
+  fireEvent.click(dialog.getByRole("radio", { name: "After current sheet" }));
+  fireEvent.click(dialog.getByRole("checkbox", { name: "Link" }));
+  await act(
+    /** Applies the selected source sheets from the native dialog. @returns Completion. */ async () => {
+      fireEvent.click(dialog.getByRole("button", { name: "OK" }));
+    },
+  );
+  expect(names(doc)).toEqual(["Sheet1", "Sheet1_2", "Later"]);
+  expect(doc.GetValue(new ScAddress(1, 0, 1))).toBe(14);
+  expect(doc.GetValue(new ScAddress(0, 0, 2))).toBe(21);
+  const external = new ScAddress(2, 0, 1);
+  const formula = doc.GetFormulaCell(external);
+  assert(formula);
+  expect(
+    [...formula.GetCode().Tokens()].some(
+      /** Checks the native absolute external-reference token. @param token - Formula token. @returns Whether external. */
+      (token) => token instanceof ScExternalSingleRefToken,
+    ),
+  ).toBe(true);
+  expect(doc.GetValue(external)).toBe(22);
+  expect(doc.GetValue(new ScAddress(3, 0, 1))).toBe(15);
+  expect(doc.FetchTable(1)?.GetColWidth(0)).toBe(3120);
+  expect(controller.viewData.GetTabNumber()).toBe(1);
+  expect(doc.GetTableCount()).toBe(3);
+  expect(doc.FetchTable(1)?.IsLinked()).toBe(true);
+  expect(doc.FetchTable(2)?.IsLinked()).toBe(true);
+  expect(doc.GetLinkManager().GetLinks()).toHaveLength(1);
+  const ods = await readOdsDocument(await writeOdsDocument(doc));
+  const worker = decodeCalcDocument(structuredClone(encodeCalcDocument(doc)));
+  try {
+    for (const copy of [ods, worker]) {
+      const firstTab = copy.FetchTable(1);
+      const secondTab = copy.FetchTable(2);
+      assert(firstTab && secondTab);
+      expect(text(firstTab.GetLinkTab())).toBe("Sheet1");
+      expect(text(secondTab.GetLinkTab())).toBe("Later");
+      expect(copy.GetValue(external)).toBe(22);
+    }
+  } finally {
+    ods.Dispose();
+    worker.Dispose();
+  }
+  fireEvent.click(screen.getByRole("menuitem", { name: "Edit" }));
+  fireEvent.click(screen.getByRole("menuitem", { name: /^Links to External Files/ }));
+  const links = await screen.findByRole("dialog", { name: "Edit Links" });
+  fireEvent.click(within(links).getByRole("button", { name: "Break Link" }));
+  fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Yes" }));
+  expect(doc.FetchTable(1)?.IsLinked()).toBe(false);
+  expect(doc.FetchTable(2)?.IsLinked()).toBe(false);
+  expect(doc.GetValue(external)).toBe(22);
+  fireEvent.keyDown(links, { key: "Escape" });
+  act(
+    /** Restores the common source sheet descriptor. @returns Nothing. */
+    () => {
+      dispatch.Execute(".uno:Undo");
+    },
+  );
+  expect(doc.FetchTable(1)?.IsLinked()).toBe(true);
+  expect(doc.FetchTable(2)?.IsLinked()).toBe(true);
+  act(
+    /** Undoes the whole original import. @returns Nothing. */ () => {
+      dispatch.Execute(".uno:Undo");
+    },
+  );
+  expect(names(doc)).toEqual(["Sheet1"]);
+  expect(doc.GetLinkManager().GetLinks()).toHaveLength(0);
+  act(
+    /** Replays the captured imported sheets. @returns Nothing. */ () => {
+      dispatch.Execute(".uno:Redo");
+    },
+  );
+  expect(names(doc)).toEqual(["Sheet1", "Sheet1_2", "Later"]);
+  expect(doc.GetValue(new ScAddress(1, 0, 1))).toBe(14);
+  expect(doc.FetchTable(1)?.IsLinked()).toBe(false);
 });

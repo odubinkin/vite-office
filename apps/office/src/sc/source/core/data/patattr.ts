@@ -56,9 +56,13 @@ import { SfxUInt32Item } from "../../../../svl/source/items/intitem";
 import { SvxLanguageItem } from "../../../../editeng/inc/langitem";
 import { LANGUAGE_SYSTEM, type LanguageType } from "../../../../i18nlangtag/inc/lang";
 import { SV_COUNTRY_LANGUAGE_OFFSET } from "../../../../svl/inc/zforlist";
+import { SfxStyleSheetBase } from "../../../../svl/source/items/style-model";
+import { SfxStyleFamily } from "../../../../svl/inc/style-values";
 import type { ScDocument } from "../../../inc/document";
 import { ScInterpreterContext } from "../../../inc/interpretercontext";
 import { ScGlobal } from "../../../inc/global";
+import { MigrateToDocument } from "./patattr.migrate";
+
 /** Original automatic-font color modes from patattr.hxx,co-located with the represented native owner. */
 export enum ScAutoFontColorMode {
   Raw,
@@ -234,6 +238,35 @@ export class CellAttributeHelper {
       else target.add(pattern);
     }
   }
+  /** Binds previously detached patterns with the created name and clears derived format values. @param doc - Workbook with the new style. @param name - Original cell style name. @returns Nothing. */
+  CellStyleCreated(doc: ScDocument, name: OUStringConstReference): void {
+    const group = this.maRegisteredCellAttributes.get(styleNameKey(name));
+    if (!group) return;
+    for (const pattern of group) {
+      if (!pattern.GetStyleSheet()) pattern.UpdateStyleSheet(doc);
+      else pattern.InvalidateCaches();
+    }
+    this.mpLastHit = null;
+  }
+
+  /** Reattaches all registered patterns to the actual style pool after replacement. @param doc - Workbook with the live style pool. @returns Nothing. */
+  UpdateAllStyleSheets(doc: ScDocument): void {
+    const patterns = [...this.maRegisteredCellAttributes.values()].flatMap(
+      /** Copies each bucket before rebuilding the index. @param group - One style bucket. @returns Registered patterns. */
+      (group) => [...group],
+    );
+    this.maRegisteredCellAttributes.clear();
+    this.mpLastHit = null;
+    for (const pattern of patterns) {
+      pattern.UpdateStyleSheet(doc);
+      const key = styleKey(pattern);
+      const group = this.maRegisteredCellAttributes.get(key);
+      if (group) group.add(pattern);
+      else this.maRegisteredCellAttributes.set(key, new Set([pattern]));
+    }
+    this.getDefaultCellAttribute().UpdateStyleSheet(doc);
+  }
+
   /** Original pool teardown preparation preserves owned names and drops itemset parents,then forces the default-pattern path. @returns Nothing. */
   AllStylesToNames(): void {
     for (const group of this.maRegisteredCellAttributes.values())
@@ -586,6 +619,20 @@ export class ScPatternAttr {
     }
     this.InvalidateCaches();
   }
+  /** Resolves the stored style name with the source Standard fallback. @param doc - Workbook style pool owner. @returns Nothing. */
+  UpdateStyleSheet(doc: ScDocument): void {
+    const pool = doc.GetStyleSheetPool();
+    const name = this.moName;
+    if (pool && name) {
+      const style =
+        pool.Find(name, SfxStyleFamily.Para) ?? pool.CreateIterator(SfxStyleFamily.Para).First();
+      if (style instanceof SfxStyleSheetBase) this.SetStyleSheet(style, false);
+      else this.InvalidateCaches();
+    } else {
+      this.SetStyleSheet(this.pStyle, false);
+    }
+  }
+
   /** Original deleted-style transition copies the name before detaching the borrowed style and parent. @returns Nothing. */
   StyleToName(): void {
     if (this.pStyle !== null) {
@@ -774,21 +821,9 @@ export class ScPatternAttr {
     this.InvalidateCacheFor(which);
     this.maLocalSfxItemSet.ClearItem(which);
   }
-  /** Original MigrateToDocument branch without a style/format-exchange/validation service owner. Actual direct SET items move to the destination helper;the native absent-validation-list branch resets its index. @param destination - Actual target document. @param source - Actual source document. @returns Canonical owned migrated pattern. */
+  /** Original MigrateToDocument transfer of the source style, direct items, validation and number-format keys. @param destination - Actual target document. @param source - Actual source document. @returns Canonical owned migrated pattern. */
   MigrateToDocument(destination: ScDocument, source: ScDocument): CellAttributeHolder {
-    if (destination !== source && this.pStyle !== null)
-      throw new Error("Foreign cell-style migration requires native style-pool copying");
-    const next = new ScPatternAttr(destination.getCellAttributeHelper()),
-      items = next.GetItemSetWritable();
-    if (destination !== source) next.SetStyleSheet(null);
-    for (let which = ATTR_PATTERN_START; which <= ATTR_PATTERN_END; ++which) {
-      if (this.maLocalSfxItemSet.GetItemState(which, false) !== SfxItemState.SET) continue;
-      const item = this.maLocalSfxItemSet.GetItemIfSet(which, false) as SfxPoolItem;
-      // No validation-list or format-exchange owner exists in this admitted document slice.
-      // This is the native absent-list/no-exchange branch,not a fabricated service.
-      items.Put(which === 153 ? new SfxUInt32Item(153, 0) : item);
-    }
-    return new CellAttributeHolder(next, true);
+    return MigrateToDocument(this, destination, source);
   }
   /** Original validity check treats mixed selection items as invalid. @returns Both number-format fields are valid. */
   HasValidNumberFormat(): boolean {

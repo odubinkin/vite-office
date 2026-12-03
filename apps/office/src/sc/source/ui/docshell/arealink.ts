@@ -2,6 +2,8 @@
 import { SfxLinkUpdateMode, SvBaseLink } from "../../../../sfx2/source/appl/lnkbase2";
 import { SotClipboardFormatId } from "../../../../sot/inc/formats";
 import { ScRange } from "../../../inc/address";
+import type { ScDocShell } from "./docsh";
+import { ScUndoRemoveAreaLink } from "../undo/undoblk.arealink";
 
 /** Links one external range to its native destination rectangle. */
 export class ScAreaLink extends SvBaseLink {
@@ -18,6 +20,17 @@ export class ScAreaLink extends SvBaseLink {
   ) {
     super(SfxLinkUpdateMode.ONCALL, SotClipboardFormatId.SIMPLE_FILE);
     this.aDestArea = new ScRange(destination);
+  }
+
+  /** Finishes the native break operation independently of the already imported cells. @param shell - Active document shell. @returns Whether the link was detached. */
+  Closed(shell: ScDocShell): boolean {
+    const doc = shell.GetDocument();
+    const manager = doc.GetDocLinkManager().getExistingLinkManager();
+    if (!manager?.Remove(this)) return false;
+    const undo = shell.GetUndoManager();
+    if (undo.GetMaxUndoActionCount() > 0) undo.AddUndoAction(new ScUndoRemoveAreaLink(this));
+    doc.FetchTable(this.aDestArea.aStart.Tab())?.SetStreamValid(false);
+    return true;
   }
 
   /** Reads the source file from the area link. @returns Source document URL. */

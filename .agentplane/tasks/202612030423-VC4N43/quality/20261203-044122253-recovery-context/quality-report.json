@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612030423-VC4N43",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-03T04:41:22.253Z",
+  "verdict": "pass",
+  "summary": "Static array entry follows the original input mode, worksheet selection, initial spill rules, live master/member storage and native history.",
+  "evaluated_sha": "eb2bd963299b25d8f02568f1ed23b09a19ec67f3",
+  "blueprint_digest": "d8a52a24248c475c04a618cd5db763b87efe56a10891eccad373b141ba69467e",
+  "findings": [
+    "The pinned grouped history and redo spill arguments are preserved as CALC-968 and CALC-969."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612030423-VC4N43/README.md",
+    "39 focused Calc tests and Chromium from both editor surfaces, including undo and a preserved spill blocker.",
+    "Typecheck, scoped static quality, capability evidence and 19 production provenance records passed."
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Automatic dynamic array resizing and later spill reconciliation are separate from static matrix input."
+  ]
+}

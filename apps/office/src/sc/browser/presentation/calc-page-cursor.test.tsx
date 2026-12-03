@@ -1,0 +1,146 @@
+/** @fileoverview Native Calc page and visible-screen cursor commands in the mounted workbench. */
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, expect, it, vi } from "vitest";
+import { SfxRequest } from "../../../sfx2/source/control/request";
+import { SfxBoolItem } from "../../../svl/source/items/cenumitm";
+import { SfxInt16Item, SfxInt32Item } from "../../../svl/source/items/intitem";
+import { KEY_SHIFT } from "../../../vcl/keycodes";
+import type { ScTable } from "../../inc/table";
+import { ScSplitPos } from "../../source/ui/view/viewdata";
+import { createCalcSession } from "../composition/calc-module";
+import { CalcWorkbench } from "./calc-workbench";
+
+afterEach(
+  /** Restores DOM measurements after each fixture. @returns Nothing. */ () => {
+    cleanup();
+    vi.restoreAllMocks();
+  },
+);
+
+/** Prepares a measured sheet with source row heights and column widths. @param width - Grid client width. @param height - Grid client height. @returns Session and sheet. */
+function fixture(width: number, height: number) {
+  vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(width);
+  vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(height);
+  const session = createCalcSession();
+  const { controller: c, frame } = session;
+  const doc = c.shell.GetDocument();
+  const table = doc.FetchTable(0) as ScTable;
+  table.SetRowHeightOnly(0, doc.MaxRow(), 300);
+  for (let col = 0; col < 16; ++col) table.SetColWidth(col, 900);
+  c.MeasureViewport(0, 0, width, height);
+  return { session, c, doc, table, dispatch: frame.GetDispatcher() };
+}
+
+it("repaints the new page and preserves the source cursor offset across variable hidden rows", /** Ports the page-key invalidation scenario to the mounted browser viewport and checks both directions. @returns Nothing. */ () => {
+  const { session, c, table, dispatch } = fixture(300, 122);
+  table.SetRowHidden(3, 3, true);
+  table.SetRowHeightOnly(4, 4, 600);
+  c.Select(0, 2);
+  render(<CalcWorkbench {...session} />);
+  const grid = screen.getByRole("grid");
+  fireEvent.keyDown(grid, { key: "PageDown" });
+  expect(c.Address()).toBe("A8");
+  expect(c.viewport.firstRow).toBe(5);
+  expect(grid.scrollTop).toBe(c.viewport.scrollTop);
+  expect(grid.scrollTop).toBeGreaterThan(0);
+  expect(screen.getByRole("gridcell", { name: "A8" })).toBeVisible();
+  fireEvent.keyDown(grid, { key: "PageUp" });
+  expect(c.Address()).toBe("A3");
+  expect(c.viewport.firstRow).toBe(0);
+
+  fireEvent.keyDown(grid, { key: "PageDown" });
+  act(
+    /** Moves to the last then the first fully visible grid row. @returns Nothing. */ () => {
+      dispatch.Execute(".uno:CursorEndOfScreen");
+      expect(c.Address()).toBe("A10");
+      dispatch.Execute(".uno:CursorTopOfScreen");
+      expect(c.Address()).toBe("A6");
+    },
+  );
+  cleanup();
+  session.Close();
+});
+
+it("uses the active normal or frozen pane and keeps the other pane origin", /** Exercises leading normal and trailing frozen geometry and scroll ownership. @returns Nothing. */ () => {
+  const { session, c, dispatch } = fixture(300, 222);
+  c.Select(0, 5);
+  dispatch.Execute(".uno:SplitWindow");
+  c.viewData.SetActivePart(ScSplitPos.SC_SPLIT_TOPLEFT);
+  c.Select(0, 0);
+  render(<CalcWorkbench {...session} />);
+  const grid = screen.getByRole("grid");
+  expect(c.GetCursorPaneSize()[1]).toBe(100);
+  fireEvent.keyDown(grid, { key: "PageDown" });
+  expect(c.Address()).toBe("A6");
+  expect(c.viewport.splitRows?.first).toBe(5);
+  expect(c.viewport.firstRow).toBe(5);
+  expect(c.viewData.GetActivePart()).toBe(ScSplitPos.SC_SPLIT_TOPLEFT);
+  cleanup();
+  session.Close();
+
+  const frozen = fixture(300, 162);
+  frozen.dispatch.ExecuteRequest(new SfxRequest(26184, [new SfxInt32Item(21160, 2)]));
+  frozen.c.Select(0, 2);
+  frozen.c.viewData.SetActivePart(ScSplitPos.SC_SPLIT_BOTTOMLEFT);
+  render(<CalcWorkbench {...frozen.session} />);
+  expect(frozen.c.GetCursorPaneSize()[1]).toBe(99);
+  fireEvent.keyDown(screen.getByRole("grid"), { key: "PageDown" });
+  expect(frozen.c.Address()).toBe("A7");
+  expect(frozen.c.viewport.firstRow).toBe(6);
+  expect(frozen.c.viewport.frozenRows).toMatchObject({ first: 0, last: 1 });
+  act(
+    /** Moves to the frozen leading pane before crossing its boundary. @returns Nothing. */ () => {
+      frozen.c.Select(0, 0);
+    },
+  );
+  expect(frozen.c.GetCursorPaneSize()[1]).toBe(40);
+  fireEvent.keyDown(screen.getByRole("grid"), { key: "PageDown" });
+  expect(frozen.c.Address()).toBe("A3");
+  expect(frozen.c.viewData.GetActivePart()).toBe(ScSplitPos.SC_SPLIT_BOTTOMLEFT);
+  cleanup();
+  frozen.session.Close();
+});
+
+it("dispatches selected pages and preserves the native horizontal RTL direction difference", /** Checks original selection edges, typed repeat and direct page direction in RTL. @returns Nothing. */ () => {
+  const { session, c, doc, dispatch } = fixture(228, 122);
+  doc.SetLayoutRTL(0, true);
+  c.Select(6, 2);
+  render(<CalcWorkbench {...session} />);
+  const grid = screen.getByRole("grid");
+  const marks = c.viewData.GetMarkData();
+  fireEvent.keyDown(grid, { key: "PageDown", altKey: true, shiftKey: true });
+  expect(marks.IsCellMarked(3, 2)).toBe(true);
+  expect(marks.IsCellMarked(7, 2)).toBe(false);
+  expect(c.Address()).toBe("G3");
+  act(
+    /** Resets the marked block at the native active cell. @returns Nothing. */ () => {
+      c.Select(6, 2);
+    },
+  );
+  fireEvent.keyDown(grid, { key: "PageDown", altKey: true });
+  expect(c.Address()).toBe("J3");
+
+  act(
+    /** Sets up native extending selection. @returns Nothing. */ () => {
+      c.GetViewShell().LockModifiers(KEY_SHIFT);
+    },
+  );
+  fireEvent.keyDown(grid, { key: "PageDown" });
+  expect(marks.IsCellMarked(9, 7)).toBe(true);
+  expect(c.Address()).toBe("J3");
+  expect(c.viewport.firstRow).toBe(5);
+  act(
+    /** Sends a typed repeat and an explicit false that overrides the view lock. @returns Nothing. */ () => {
+      c.Select(9, 2);
+      const request = new SfxRequest(5735, [
+        new SfxInt16Item(21160, 2),
+        new SfxBoolItem(21161, false),
+      ]);
+      dispatch.ExecuteRequest(request);
+      expect(request.IsDone()).toBe(true);
+    },
+  );
+  expect(c.Address()).toBe("J13");
+  cleanup();
+  session.Close();
+});

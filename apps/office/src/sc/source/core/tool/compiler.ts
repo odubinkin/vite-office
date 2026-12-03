@@ -26,6 +26,7 @@ import { unicode } from "../../../../i18nlangtag/source/isolang/isolang.tables";
 import { ScRefFlags, ScAddress, ScRange } from "../../../inc/address";
 import { ScTokenArray } from "../../../inc/tokenarray";
 import {
+  RID_STRLIST_FUNCTION_NAMES_ENGLISH,
   RID_STRLIST_FUNCTION_NAMES_ENGLISH_ODFF,
   RID_STRLIST_FUNCTION_NAMES_ENGLISH_OOXML,
   RID_STRLIST_FUNCTION_NAMES_ENGLISH_PODF,
@@ -70,6 +71,7 @@ function createSymbolMap(resource: ReadonlyMap<OpCode, string>): Readonly<Record
       ),
   );
 }
+const nativeSymbols = createSymbolMap(RID_STRLIST_FUNCTION_NAMES_ENGLISH);
 const odffSymbols = createSymbolMap(RID_STRLIST_FUNCTION_NAMES_ENGLISH_ODFF);
 const ooxmlSymbols = createSymbolMap(RID_STRLIST_FUNCTION_NAMES_ENGLISH_OOXML);
 const podfSymbols = createSymbolMap(RID_STRLIST_FUNCTION_NAMES_ENGLISH_PODF);
@@ -627,7 +629,9 @@ export class ScCompiler extends FormulaCompiler {
       ? ooxmlSymbols
       : FormulaGrammar.isPODF(this.meGrammar)
         ? podfSymbols
-        : odffSymbols;
+        : FormulaGrammar.isODFF(this.meGrammar)
+          ? odffSymbols
+          : nativeSymbols;
     const excel = IsExcelReference(this.meGrammar);
     const cellPattern = this.IsR1C1()
       ? referencePatterns.r1c1Reference

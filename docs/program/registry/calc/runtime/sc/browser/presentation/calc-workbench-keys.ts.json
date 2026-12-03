@@ -12,7 +12,16 @@
       "CAP-ba65d1e2-0718-4c50-a1ab-31be6773a0b2",
       "CAP-5e384dbc-6630-444b-bdcc-222b82227148",
       "CAP-8f4e053f-0c52-47a6-af00-2c041ecc41f1",
-      "CAP-1c212fe2-f977-43f3-ac14-864c66aa73d6"
+      "CAP-1c212fe2-f977-43f3-ac14-864c66aa73d6",
+      "CAP-2882252d-7894-4397-a428-077a680107c8",
+      "CAP-79d5b0e7-589c-4d2e-95de-1a290e3db312",
+      "CAP-4258e5a9-8bc1-427d-8117-4c43eaab805e",
+      "CAP-5ca390f7-542e-4825-828f-c959f46767ea",
+      "CAP-d36e0609-b862-4e4b-a12e-388d6070f7af",
+      "CAP-475f4ca0-d865-4492-9a89-4fe4c36b9a0e",
+      "CAP-e3360478-919c-47ea-a6db-654a3b99900b",
+      "CAP-5bd37d15-af7f-47db-b7bb-6da778f50bee",
+      "CAP-58e67f2c-cef0-4969-a6b0-d246a67501e5"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -24,12 +33,24 @@
         "apps/office/src/sc/browser/presentation/calc-recalculation.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-detective-fill.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-cut.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-selection-mode.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-cursor-commands.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-escapement.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-edit-emphasis.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-edit-effects.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-edit-clipboard.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-hyperlink.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-insert-field.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-unicode-notation.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-transliteration.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-input-mode.test.tsx"
       ],
-      "justification": "Projects native workspace accelerators through shared browser Sfx dispatch after editor, grid and modal key admission.",
+      "justification": "Projects native workspace accelerators through shared browser Sfx dispatch after editor, grid and modal key admission. The native Reset Attributes accelerator snapshots the live DOM edit selection before dispatch. Snapshots the true edit selection before dispatching Paste Special and Paste Unformatted and routes user clipboard events to the active editor. Captures the live browser edit selection before dispatching the native hyperlink shortcut. Reads live edit selection before dispatching date and time accelerators. Resolves the English Windows, Linux and macOS accelerators at the edit view without intercepting the inactive worksheet. Dispatches the generated Cycle Case accelerator from the workbook workspace. Routes the original focus key from native grid and edit owners while retaining edit clipboard behavior.",
       "knownViolations": [],
       "localSymbols": [
-        "HandleWorkspaceShortcut"
+        "HandleWorkspaceShortcut",
+        "FindCalcEditShortcut"
       ],
       "sourceResponsibility": "browser-owned",
       "upstreamFile": null,

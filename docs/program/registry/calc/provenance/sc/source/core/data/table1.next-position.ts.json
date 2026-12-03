@@ -1,0 +1,55 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/data/table1.next-position.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/data/table1.next-position.ts",
+          "marker": "GetNextTablePosition"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-input-traversal.test.tsx",
+          "marker": "ports the forward and backward tdf123052 protected worksheet positions"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table1.cxx",
+          "marker": "ScTable::GetNextPos"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table1.cxx",
+          "marker": "ScTable::SkipRow"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table1.cxx",
+          "marker": "ScTable::ValidNextPos"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sc/source/core/data/table1.cxx",
+    "upstreamSymbols": [
+      "ScTable::GetNextPos",
+      "ScTable::SkipRow",
+      "ScTable::ValidNextPos"
+    ],
+    "localSymbols": [
+      "GetNextTablePosition"
+    ],
+    "preservedResponsibilities": [
+      "Walks the original visible, merged, marked and unlocked row and column candidates with native form bounds and wrap order."
+    ],
+    "omittedResponsibilities": [
+      "This source partition covers represented worksheet relative cursor and Tab and Enter navigation."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/core/data/table1.next-position.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Splits the original large native translation unit by responsibility so the TypeScript implementation preserves ownership and stays within independent review and source size limits."
+    }
+  }
+}

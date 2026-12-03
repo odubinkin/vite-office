@@ -33,7 +33,12 @@
       "Binds the original Detective menu slots to the active sheet.",
       "Exposes four original trace slots and their configured accelerators.",
       "Binds the original error, refresh and checked automatic option commands.",
-      "Toggles the checked native mode from the original Tools Detective menu."
+      "Toggles the checked native mode from the original Tools Detective menu.",
+      "Exposes the pinned CTL-enabled direction state and executes the native active sheet toggle for marked tabs.",
+      "Declares the native workbook protection slot identity.",
+      "Declares the tracked comment slot identity.",
+      "Declares the original New and Update slot identities.",
+      "Exposes original checked AutoInput and native column selection state and commands."
     ],
     "omittedResponsibilities": [
       "Object modes,color,drawing-grid aggregation,configuration,window services,view-settings XML persistence and complete parity remain unported."
@@ -87,6 +92,42 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-detective-fill.test.tsx",
           "marker": "chooses the active tool through the native popup and retains it for the view lifetime"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-direction.test.tsx",
+          "marker": "binds the same sheet direction checkbox to Sheet and tab menus and mirrors grid navigation"
+        },
+        {
+          "path": "apps/office/src/sc/sdi/tabvwsh.ts",
+          "marker": "FID_PROTECT_DOC"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbook-protection.test.tsx",
+          "marker": "ports protectSpreadsheet.py"
+        },
+        {
+          "path": "apps/office/src/sc/sdi/tabvwsh.ts",
+          "marker": "FID_CHG_COMMENT"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-change-comment.test.tsx",
+          "marker": "preserves comments applied during travel"
+        },
+        {
+          "path": "apps/office/src/sc/sdi/tabvwsh.ts",
+          "marker": "SID_STYLE_NEW_BY_EXAMPLE"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-style-example.test.tsx",
+          "marker": "creates a cell style from cursor attributes"
+        },
+        {
+          "path": "apps/office/src/sc/sdi/tabvwsh.ts",
+          "marker": ".uno:AutoComplete"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autoinput.test.tsx",
+          "marker": "ports tdf144308"
         }
       ],
       "upstream": [
@@ -137,6 +178,26 @@
         {
           "path": "vendor/libreoffice-reference/sc/sdi/scalc.sdi",
           "marker": "AuditingFillMode SID_DETECTIVE_FILLMODE"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwshf.cxx",
+          "marker": "case FID_TAB_RTL"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/scalc.sdi",
+          "marker": "SfxVoidItem ToolProtectionDocument FID_PROTECT_DOC"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/scalc.sdi",
+          "marker": "SfxVoidItem CommentChange FID_CHG_COMMENT"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sfx2/sdi/sfx.sdi",
+          "marker": "SfxVoidItem StyleNewByExample SID_STYLE_NEW_BY_EXAMPLE"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/scalc.sdi",
+          "marker": "SfxBoolItem AutoComplete FID_AUTOCOMPLETE"
         }
       ]
     },

@@ -1,0 +1,45 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/data/column3.entries.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "GetDataEntries"
+    ],
+    "upstreamPath": "sc/source/core/data/column3.cxx",
+    "upstreamSymbols": [
+      "ScColumn::GetDataEntries"
+    ],
+    "preservedResponsibilities": [
+      "Enumerates sparse native string and edit blocks while excluding the current value and retaining casing precedence."
+    ],
+    "omittedResponsibilities": [
+      "Desktop window, device and wiring services are covered by the current browser adapter when available."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/data/column3.entries.ts",
+          "marker": "GetDataEntries"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autoinput.test.tsx",
+          "marker": "ports tdf144308"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/column3.cxx",
+          "marker": "ScColumn::GetDataEntries"
+        }
+      ]
+    },
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/core/data/column3.entries.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the original column completion path beside its source Calc document or input handler owner."
+    }
+  }
+}

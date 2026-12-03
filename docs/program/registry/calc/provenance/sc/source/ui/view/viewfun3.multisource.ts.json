@@ -1,0 +1,63 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/view/viewfun3.multisource.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "PasteMultiRangesFromClip"
+    ],
+    "upstreamPath": "sc/source/ui/view/viewfun3.cxx",
+    "upstreamSymbols": [
+      "ScViewFunc::PasteMultiRangesFromClip"
+    ],
+    "preservedResponsibilities": [
+      "Resets the destination to compact clipboard dimensions and uses the original matrix, history and row-height owners.",
+      "Runs arithmetic on the compacted disjoint source destination.",
+      "Installs source links in compacted or transposed disjoint clipboard geometry."
+    ],
+    "omittedResponsibilities": [
+      "Broader desktop or alternate view services are outside the represented default Calc browser and shared editing scope."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun3.multisource.ts",
+          "marker": "PasteMultiRangesFromClip"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-disjoint-copy.test.tsx",
+          "marker": "packs row-wise source blocks"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun3.multisource.ts",
+          "marker": "MixDocument(doc, range"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-arithmetic-paste.test.tsx",
+          "marker": "ports testMixData"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun3.multisource.ts",
+          "marker": "asLink && !transpose"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-paste-link.test.tsx",
+          "marker": "ports tdf90101"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx",
+          "marker": "ScViewFunc::PasteMultiRangesFromClip"
+        }
+      ]
+    },
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/ui/view/viewfun3.multisource.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Separates the native multi-source clipboard work within the original document and worksheet module families."
+    }
+  }
+}

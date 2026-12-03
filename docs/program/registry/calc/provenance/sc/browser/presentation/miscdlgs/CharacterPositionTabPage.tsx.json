@@ -1,0 +1,35 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/presentation/miscdlgs/CharacterPositionTabPage.tsx",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/miscdlgs/CharacterPositionTabPage.tsx",
+          "marker": "CharacterPositionTabPage"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-character-dialog.test.tsx",
+          "marker": "opens Character from the cell-edit popup"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/cui/source/tabpages/chardlg.cxx",
+          "marker": "SvxCharPositionPage::FillItemSet"
+        }
+      ]
+    },
+    "status": "local-only",
+    "rationale": "Presents the native position, width scale, metric kerning and optical sizing items over browser form controls.",
+    "responsibilities": [
+      "Presents the native position, width scale, metric kerning and optical sizing items over browser form controls."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Uses browser controls and layout at the native Calc item and command boundaries."
+    }
+  }
+}

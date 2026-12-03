@@ -1,0 +1,52 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/controller/calc-cursor-selection.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-cursor-selection.ts",
+          "marker": "Navigate"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-selection-mode.test.tsx",
+          "marker": "binds the three native selection modes to actual status, cursor, and cell marks"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-cursor-selection.ts",
+          "marker": "NavigatePage"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-page-cursor.test.tsx",
+          "marker": "dispatches selected pages and preserves the native horizontal RTL direction difference"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-cursor-selection.ts",
+          "marker": "TraverseCursor"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-input-traversal.test.tsx",
+          "marker": "returns Enter after Tab to the start column when completing edited input"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-general-options.test.tsx",
+          "marker": "applies native keyboard movement and idle Enter edit mode from the General page"
+        }
+      ]
+    },
+    "status": "local-only",
+    "rationale": "Applies native selection locks to represented relative cursor movement and marked block extension.",
+    "responsibilities": [
+      "Applies native selection locks to represented relative cursor movement and marked block extension.",
+      "Applies page motion through the existing cursor and selection owners and follows the actual resulting endpoint.",
+      "Resumes source traversal after accepted entry and applies the actual selection and cursor state.",
+      "Uses the current application input profile when freshly resolving accepted Enter and Tab input."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Applies native selection locks to represented relative cursor movement and marked block extension."
+    }
+  }
+}

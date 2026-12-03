@@ -1,0 +1,32 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/browser/workflows/calc-formula-workflow.ts",
+    "classification": "browser-adaptation",
+    "state": "foundation",
+    "suite": "calc",
+    "subsystem": "function-wizard",
+    "capabilityIds": [
+      "CAP-ce50981d-b84d-4331-9dfa-413b213bebc4"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/browser/workflows/calc-formula-workflow.ts",
+        "apps/office/src/sc/browser/presentation/calc-function-wizard.test.tsx"
+      ],
+      "justification": "Retains the original formula edit origin and hands a confirmed formula or matrix selection to the existing document input controller.",
+      "knownViolations": [],
+      "localSymbols": [
+        "calcFunctionDialogCommand"
+      ],
+      "sourceResponsibility": "browser-owned",
+      "upstreamFile": null,
+      "upstreamSymbols": []
+    }
+  }
+}

@@ -1,4 +1,5 @@
 /** @fileoverview Scalar/local-reference formula cells with native shared-code ownership, reference subscriptions and logical tracking. Iterative cycles and localized formatting remain unsupported. */
+import { MatrixRange } from "./documen4.spill";
 import { DeleteValidCircleAt } from "../tool/detfunc";
 import {
   SvtListener,
@@ -27,10 +28,11 @@ import { ScCompiler } from "../../../inc/compiler";
 import { ScInterpreter } from "../inc/interpre";
 import { ScMatrix } from "../tool/scmatrix";
 import { ScFormulaResult, type FormulaResultNumber } from "../../../inc/formularesult";
+import { HasRefListExpressibleAsOneReference } from "./formulacell.references";
 import { ScTokenArray } from "../../../inc/tokenarray";
 import { UpdateRefMode, CellType } from "../../../inc/global";
 import type { RefUpdateContext } from "../../../inc/refupdatecontext";
-import { ScAddress, BCA_LISTEN_ALWAYS } from "../../../inc/address";
+import { ScAddress, BCA_LISTEN_ALWAYS, type ScRange } from "../../../inc/address";
 import { StartListeningContext, EndListeningContext } from "../../../inc/listenercontext";
 import type { ScDocument } from "../../../inc/document";
 import { FormulaResultValue } from "../../../inc/formularesult";
@@ -42,7 +44,11 @@ import { SV_COUNTRY_LANGUAGE_OFFSET, SvNumFormatType } from "../../../../svl/inc
 import { OpCode } from "../../../../formula/inc/opcode";
 import { SC_LISTENER_QUERY_FORMULA_GROUP_POS } from "../../../inc/listenerqueryids";
 import { RefQueryFormulaGroup } from "../../../inc/listenerquery";
+import { GetMatrixEdge, type MatrixEdgeCache } from "./formulacell.matrix";
+import type { MatrixEdge } from "../../../inc/types";
 import { TransposeReference } from "./formulacell.transpose";
+import { AdjustCopiedNames } from "./document10.copy-names";
+import { ReadjustAbsolute3DReferences, ReinternStrings } from "../tool/token.clone-reference";
 export { CompareState } from "./formulacellgroup";
 
 /** Original formula-cell matrix discriminator for scalar cells, masters and references. */
@@ -331,9 +337,9 @@ export class ScFormulaCell extends SvtListener<SfxHint> {
     grammar: Grammar,
     matrixMode: ScMatrixMode,
   );
-  /** Original copy-constructor local-reference slice used by Clone;foreign pools,named/external/3D services remain unsupported. @param source - Copied cell. @param rDocument - Original document. @param position - Original position. @returns Cell. */
+  /** Original copy constructor used by Clone across formula and document owners. @param source - Copied cell. @param rDocument - Original document. @param position - Original position. @returns Cell. */
   constructor(source: ScFormulaCell, rDocument: ScDocument, position: ScAddress);
-  /** Binds native ordinary/copy constructor families for the current local-reference slice. @param documentOrCell - Document or source cell. @param positionOrDocument - Position or original document. @param formulaOrPosition - Formula or copied position. @param grammar - Ordinary input grammar. @param matrixMode - Original mode for non-group constructors. @returns Cell. */
+  /** Binds native ordinary and copy constructor families. @param documentOrCell - Document or source cell. @param positionOrDocument - Position or original document. @param formulaOrPosition - Formula or copied position. @param grammar - Ordinary input grammar. @param matrixMode - Original mode for non-group constructors. @returns Cell. */
   constructor(
     documentOrCell: ScDocument | ScFormulaCell,
     positionOrDocument: ScAddress | ScDocument,
@@ -346,8 +352,7 @@ export class ScFormulaCell extends SvtListener<SfxHint> {
       const source = documentOrCell,
         doc = positionOrDocument as ScDocument,
         pos = formulaOrPosition as ScAddress;
-      if ((!doc.IsClipOrUndo() || doc.IsUndo()) && doc.GetPool() !== source.rDocument.GetPool())
-        throw new Error("Formula foreign-document pool conversion is not implemented");
+      const foreign = doc.GetPool() !== source.rDocument.GetPool();
       this.rDocument = doc;
       this.cMatrixFlag = source.cMatrixFlag;
       this.bSpilled = source.bSpilled;
@@ -368,8 +373,17 @@ export class ScFormulaCell extends SvtListener<SfxHint> {
         this.pCode.SetCodeError(FormulaError.NONE);
         this.bCompile = true;
       }
-      if (!doc.IsClipOrUndo() || doc.IsUndo())
-        this.pCode.AdjustAbsoluteRefs(source.rDocument, source.aPos, this.aPos, false);
+      if (!doc.IsClipOrUndo() || doc.IsUndo()) {
+        if (foreign && AdjustCopiedNames(this.pCode, source.rDocument, doc, source.aPos, this.aPos))
+          this.bCompile = true;
+        if (foreign && ReadjustAbsolute3DReferences(this.pCode, source.rDocument, doc, source.aPos))
+          this.bCompile = true;
+        this.pCode.AdjustAbsoluteRefs(source.rDocument, source.aPos, this.aPos, foreign);
+      }
+      if (!doc.IsClipOrUndo() && foreign) {
+        this.pCode.mxSheetLimits = doc.GetSheetLimits();
+        ReinternStrings(this.pCode, doc);
+      }
       // Clipboard and undo copies retain reference flags until the native insertion/update phase.
       const cut =
         source.rDocument.IsClipboard() &&
@@ -513,37 +527,57 @@ export class ScFormulaCell extends SvtListener<SfxHint> {
       }
     return undefined;
   }
+  /** Gets native edge flags from the original position and scan cache. @param cache - Operation-owned array geometry. @returns Boundary flags. */
+  GetMatrixEdge(cache: MatrixEdgeCache): MatrixEdge {
+    return GetMatrixEdge(this.rDocument, this.aPos, this, cache);
+  }
   /** Borrows the calculated result matrix through the actual result owner. @returns Matrix or null. */
   GetMatrix(): ScConstMatrixRef {
     this.MaybeInterpret();
     return this.aResult.GetMatrix();
   }
-  /** Retains an imported spill error without overwriting existing cells. @returns Nothing. */
+  /** Reads the evaluated array dimensions before the view decides whether to expand. @returns Columns and rows or zero for scalar results. */
+  GetResultDimensions(): readonly [number, number] {
+    const matrix = this.GetMatrix();
+    if (!matrix || this.pCode.GetCodeError() !== FormulaError.NONE) return [0, 0];
+    const size = { column: 0, row: 0 };
+    matrix.GetDimensions(size);
+    return [size.column, this.pCode.IsHyperLink() ? 1 : size.row];
+  }
+  /** Records a spill error and retains only the master geometry. @returns Nothing. */
   MarkAsSpilled(): void {
     this.bSpilled = true;
+    this.SetMatColsRows(1, 1);
+    this.rDocument.matrixSpills.expanded.delete(this);
+    if (!this.rDocument.IsClipOrUndo()) this.rDocument.matrixSpills.spilled.add(this);
     this.SetMatrixCachedResult(null, FormulaError.Spill);
   }
-  /** Reports whether a saved spill error still has a blocking cell. @returns Saved spill state that remains applicable. */
+  /** Reports the original tracked spill state. @returns Whether the result is blocked. */
   IsSpilled(): boolean {
-    return (
-      this.HasSpillBlocker() ||
-      (this.bSpilled && !this.bDirty && this.aResult.GetResultError() === FormulaError.Spill)
-    );
+    return this.bSpilled;
   }
-  /** Checks the originally blocked array area before interpreting its master. @returns Whether a cell still prevents spilling. */
-  private HasSpillBlocker(): boolean {
-    if (!this.bSpilled) return false;
-    const dimensions = this.GetMatColsRows();
-    if (!dimensions) return false;
-    const { aPos: pos } = this;
-    const endCol = pos.Col() + dimensions[0] - 1;
-    const endRow = pos.Row() + dimensions[1] - 1;
-    return (
-      (endRow > pos.Row() &&
-        !this.rDocument.IsBlockEmpty(pos.Col(), pos.Row() + 1, pos.Col(), endRow, pos.Tab())) ||
-      (endCol > pos.Col() &&
-        !this.rDocument.IsBlockEmpty(pos.Col() + 1, pos.Row(), endCol, endRow, pos.Tab()))
-    );
+  /** Checks the newly calculated dimensions and queues materialization outside interpreter traversal. @returns Nothing. */
+  private CheckMatrixSpill(): void {
+    if (!this.bSpilled || this.rDocument.GetFormulaCell(this.aPos) !== this) return;
+    const matrix = this.aResult.GetMatrix();
+    const declared = this.GetMatColsRows();
+    if (matrix && declared) {
+      const size = { column: 0, row: 0 };
+      matrix.GetDimensions(size);
+      const [cols, rows] = declared;
+      const range = MatrixRange(this.aPos, [size.column, size.row]);
+      if (
+        (size.column > cols || size.row > rows) &&
+        (!this.rDocument.ValidColRow(range.aEnd.Col(), range.aEnd.Row()) ||
+          this.rDocument.IsMatrixSpillBlocked(range, cols, rows))
+      ) {
+        this.aResult.SetResultError(FormulaError.Spill);
+        return;
+      }
+      this.rDocument.matrixSpills.MarkPendingMatrixResize(this, [size.column, size.row]);
+    }
+    this.bSpilled = false;
+    this.rDocument.matrixSpills.spilled.delete(this);
   }
   /** Checks recursive access to a matrix master. @returns Whether interpreting. */
   IsRunning(): boolean {
@@ -657,11 +691,6 @@ export class ScFormulaCell extends SvtListener<SfxHint> {
   }
   /** Runs the actual interpreter and stores its genuine result token; no display-side evaluation occurs. @returns Whether interpretation ran. */
   Interpret(): boolean {
-    if (this.HasSpillBlocker()) {
-      this.SetMatrixCachedResult(null, FormulaError.Spill);
-      this.rDocument.RemoveFromFormulaTree(this);
-      return true;
-    }
     if (this.bRunning) {
       this.aResult.SetResultError(FormulaError.CircularReference);
       return false;
@@ -680,6 +709,7 @@ export class ScFormulaCell extends SvtListener<SfxHint> {
         try {
           interpreter.Interpret();
           this.aResult.SetToken(interpreter.GetResultToken());
+          this.CheckMatrixSpill();
           const format = interpreter.GetRetFormatType();
           if (this.mbNeedsNumberFormat) {
             let index = interpreter.GetRetFormatIndex();
@@ -750,6 +780,10 @@ export class ScFormulaCell extends SvtListener<SfxHint> {
   /** Sets actual native change-track membership without managing an unported change tracker. @param value - Membership. @returns Nothing. */
   SetInChangeTrack(value: boolean): void {
     this.bInChangeTrack = value;
+  }
+  /** Resolves the source formula reference list when it constitutes one range. @returns Range if admitted. */
+  HasRefListExpressibleAsOneReference(): ScRange | undefined {
+    return HasRefListExpressibleAsOneReference(this.rDocument, this.aPos, this.pCode.RPNTokens());
   }
   /** Original ordinary/context subscriptions for the current normal-document local-reference profile. @param target - Actual document or shared cursor context. @returns Nothing. */
   StartListeningTo(target: ScDocument | StartListeningContext): void {
@@ -872,6 +906,7 @@ export class ScFormulaCell extends SvtListener<SfxHint> {
     this.rDocument.RemoveFromFormulaTrack(this);
     this.rDocument.RemoveFromFormulaTree(this);
     this.rDocument.RemoveSubTotalCell(this);
+    this.rDocument.matrixSpills.Forget(this);
     if (this.mxGroup?.mpTopCell === this) this.mxGroup.mpTopCell = null;
     this.mxGroup = null;
     super.Dispose();

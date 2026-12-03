@@ -23,13 +23,26 @@ export function CalculateValidationFormula(
   pos: ScAddress,
   input: OUStringConstReference,
 ): ScSimpleFormulaResult {
+  const result = CalculateSimpleFormula(doc, pos, input, true);
+  return result.kind === "error" ? { kind: "error" } : result;
+}
+
+/** Calculates the native transient value for the Function Wizard or validation. @param doc - Workbook. @param pos - Original input origin. @param input - Entered formula. @param matrixFormula - Native matrix calculation flag. @returns Transient value or actual formula error. */
+export function CalculateSimpleFormula(
+  doc: ScDocument,
+  pos: ScAddress,
+  input: OUStringConstReference,
+  matrixFormula: boolean,
+):
+  | Exclude<ScSimpleFormulaResult, { kind: "error" }>
+  | { readonly kind: "error"; readonly error: FormulaError } {
   const grammar = doc.GetGrammar();
   /** Compiles the transient formula in matrix mode with the workbook grammar. @param formula - Original or parenthesized source. @returns Owned tokens. */
   function compile(formula: OUStringConstReference): ScTokenArray {
-    const code = new ScCompiler(doc, pos, grammar, true, true).CompileString(formula);
+    const code = new ScCompiler(doc, pos, grammar, true, matrixFormula).CompileString(formula);
     try {
       if (code.GetCodeError() === FormulaError.NONE && code.GetLen())
-        new ScCompiler(doc, pos, code, grammar, true, true).CompileTokenArray();
+        new ScCompiler(doc, pos, code, grammar, true, matrixFormula).CompileTokenArray();
       return code;
     } catch (failure) {
       code.Clear();
@@ -49,7 +62,8 @@ export function CalculateValidationFormula(
         grouped.dispose();
       }
     }
-    if (code.GetCodeError() !== FormulaError.NONE) return { kind: "error" };
+    if (code.GetCodeError() !== FormulaError.NONE)
+      return { kind: "error", error: code.GetCodeError() };
     const interpreter = new ScInterpreter(
       doc.GetFormulaCell(pos),
       doc,
@@ -58,7 +72,7 @@ export function CalculateValidationFormula(
       code,
     );
     try {
-      interpreter.AssertFormulaMatrix();
+      if (matrixFormula) interpreter.AssertFormulaMatrix();
       interpreter.Interpret();
       const token = interpreter.GetResultToken();
       const format = interpreter.GetRetFormatType();
@@ -77,7 +91,8 @@ export function CalculateValidationFormula(
           value.dispose();
         }
       }
-      if (interpreter.GetError() !== FormulaError.NONE) return { kind: "error" };
+      if (interpreter.GetError() !== FormulaError.NONE)
+        return { kind: "error", error: interpreter.GetError() };
       if (token instanceof FormulaDoubleToken)
         return { kind: "number", value: token.GetDouble(), format };
       const value = token instanceof FormulaStringToken ? text(token.GetString().getString()) : "";

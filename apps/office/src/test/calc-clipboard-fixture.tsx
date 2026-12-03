@@ -15,6 +15,8 @@ export function createCalcClipboardFixture() {
       active = undefined;
       restoreClipboard?.();
       restoreClipboard = undefined;
+      localStorage.removeItem("org.openoffice.Office.Calc/Input/ReplaceCellsWarning");
+      localStorage.removeItem("org.openoffice.Office.Calc/Input/EnterPasteMode");
     },
   );
 
@@ -120,5 +122,11 @@ export function createCalcClipboardFixture() {
     return within(screen.getByRole("dialog", { name: "Paste Special" }));
   }
 
-  return { mount, transfer, grid, select, browserClipboard, openPasteSpecial };
+  /** Returns the active workbench command dispatcher. @returns Native Calc dispatcher. */
+  function dispatcher() {
+    if (!active) throw Error("The Calc clipboard fixture is not mounted");
+    return active.frame.GetDispatcher();
+  }
+
+  return { mount, transfer, grid, select, browserClipboard, openPasteSpecial, dispatcher };
 }

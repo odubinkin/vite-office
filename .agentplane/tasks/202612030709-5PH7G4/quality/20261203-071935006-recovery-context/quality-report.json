@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612030709-5PH7G4",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-03T07:19:35.006Z",
+  "verdict": "pass",
+  "summary": "The owned Calc clipboard installs native absolute sheet links, including transposed and compacted source paths.",
+  "evaluated_sha": "5b3d2b4bd78e73501bea7eff232a8f6da6274c8f",
+  "blueprint_digest": "3ccdf3b70a2c2a580ee4a56be6e05f49726cccdcab293a180cedff9965e5d078",
+  "findings": [
+    "79 targeted cases passed across eight files after updating the obsolete context assertion. Chromium verified link creation, source-driven refresh, and Undo/Redo with the system clipboard. Scoped source and pinned evidence checks passed."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612030709-5PH7G4/README.md",
+    "output/calc-next/5PH7G4-targeted.log",
+    "output/calc-next/5PH7G4-context.log",
+    "output/calc-next/5PH7G4-browser.log",
+    "output/calc-next/5PH7G4-provenance.log"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}

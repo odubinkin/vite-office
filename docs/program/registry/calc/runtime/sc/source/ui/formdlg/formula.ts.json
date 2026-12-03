@@ -1,0 +1,37 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/formdlg/formula.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "function-wizard",
+    "capabilityIds": [
+      "CAP-ce50981d-b84d-4331-9dfa-413b213bebc4",
+      "CAP-b3b6f76b-11a7-4d6f-95ea-4cd4974cbc64"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/formdlg/formula.ts",
+        "apps/office/src/sc/browser/presentation/calc-function-wizard.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/formdlg/formula.cxx",
+        "apps/office/src/sc/browser/presentation/calc-functions-sidebar.test.tsx"
+      ],
+      "justification": "Maintains the document-bound formula draft, function selection, reference position, parameters, original result formatting and matrix state for the wizard. Uses the common native function catalog selection while retaining the wizard's own selected category.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScFormulaDlg"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/ui/formdlg/formula.cxx",
+      "upstreamSymbols": [
+        "ScFormulaDlg::ScFormulaDlg"
+      ]
+    }
+  }
+}

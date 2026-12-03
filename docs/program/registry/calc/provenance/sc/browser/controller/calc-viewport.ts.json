@@ -9,7 +9,8 @@
     "responsibilities": [
       "Restores the unsplit first visible cell exactly using an integer scroll offset and publishes actual scroll movement into the current sheet view.",
       "Maps frozen geometry to bounded moving scroll domains using native dimensions and the source split margin. Updates only the available movable axes.",
-      "Restores and scrolls both normal pane pairs independently, using the source splitter margin and retaining exact logical wheel deltas across the integer browser tracks."
+      "Restores and scrolls both normal pane pairs independently, using the source splitter margin and retaining exact logical wheel deltas across the integer browser tracks.",
+      "Supplies the active window dimensions and updates native origins through the correct leading or trailing browser tracks."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -24,6 +25,18 @@
         {
           "path": "apps/office/src/sc/browser/controller/calc-view-controller.test.ts",
           "marker": "restores measured unsplit origins exactly"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-viewport.ts",
+          "marker": "GetCursorPaneSize"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-viewport.ts",
+          "marker": "FollowPageCursor"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-page-cursor.test.tsx",
+          "marker": "uses the active normal or frozen pane and keeps the other pane origin"
         }
       ]
     }

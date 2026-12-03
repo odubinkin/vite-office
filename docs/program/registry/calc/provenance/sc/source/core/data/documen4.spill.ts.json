@@ -1,0 +1,45 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/data/documen4.spill.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "ScMatrixSpillState"
+    ],
+    "upstreamPath": "sc/source/core/data/documen4.cxx",
+    "upstreamSymbols": [
+      "ScDocument::ProcessPendingMatrixResizes"
+    ],
+    "preservedResponsibilities": [
+      "Tracks live masters and defers geometry changes while the interpreter traverses real cells."
+    ],
+    "omittedResponsibilities": [
+      "Broader desktop or alternate view services are outside the represented default Calc browser and shared editing scope."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/data/documen4.spill.ts",
+          "marker": "ScMatrixSpillState"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-spill.test.ts",
+          "marker": "ports testSpillMatrixResolveAfterBlockerDelete"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen4.cxx",
+          "marker": "ScDocument::ProcessPendingMatrixResizes"
+        }
+      ]
+    },
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/core/data/documen4.spill.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Separates matrix spill responsibilities within the source module family while retaining actual workbook and formula ownership."
+    }
+  }
+}

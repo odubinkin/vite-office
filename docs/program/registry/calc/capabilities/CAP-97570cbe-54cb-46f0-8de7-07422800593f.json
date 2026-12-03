@@ -1,0 +1,168 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-97570cbe-54cb-46f0-8de7-07422800593f",
+    "capabilityId": "CAP-97570cbe-54cb-46f0-8de7-07422800593f",
+    "suite": "calc",
+    "subsystem": "worksheet-display-aids",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc exposes active-axis highlighting and hidden-axis markers",
+    "assertions": [
+      "The original two View slots toggle the live application preferences and expose native checked states.",
+      "Accepted Calc View options apply the same axis-highlight setting. Reset and Cancel retain the current application profile.",
+      "Active axes and hidden boundaries use the actual worksheet geometry, including frozen and split panes and RTL.",
+      "Both display preferences remain application-scoped rather than mutating workbook state."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "The sheet paints native-shaped overlays with CSS rectangles and dotted lines. The browser accent color supplies the cursor-axis tint at the platform boundary."
+    },
+    "gaps": [
+      "A separate application color editor and switches to other color schemes remain outside this worksheet display slice."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwsh3.cxx",
+          "marker": "FID_TOGGLECOLROWHIGHLIGHTING"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwshf.cxx",
+          "marker": "FID_TOGGLEHIDDENCOLROW"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/gridwin.cxx",
+          "marker": "UpdateHighlightOverlay"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/gridwin4.cxx",
+          "marker": "DrawHiddenIndicator"
+        },
+        {
+          "path": "vendor/libreoffice-reference/svtools/source/config/colorcfg.cxx",
+          "marker": "EditableColorConfig::SetColorValue"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/uicalc/uicalc2.cxx",
+          "marker": "testTdf107994_MoveActiveCellToFreezePaneSplitterPos"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/officecfg/registry/schema/org/openoffice/Office/Calc.xcs",
+          "marker": "ColumnRowHighlighting"
+        },
+        {
+          "path": "vendor/libreoffice-reference/officecfg/registry/data/org/openoffice/Office/UI.xcu",
+          "marker": "CalcHiddenColRow"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/tpviewpage.ui",
+          "marker": "Column/Row highlighting"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/source/core/tool/viewopti.display.ts",
+          "marker": "ScDisplayCfg"
+        },
+        {
+          "path": "apps/office/src/svtools/source/config/colorcfg.ts",
+          "marker": "ColorConfig"
+        },
+        {
+          "path": "apps/office/src/sc/sdi/tabvwsh.visual-aids.ts",
+          "marker": "createCalcWorksheetAidInterface"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/app/scmod.ts",
+          "marker": "GetDisplayConfig"
+        },
+        {
+          "path": "apps/office/src/sc/inc/scmod.ts",
+          "marker": "ScModule"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/optdlg/tpview.ts",
+          "marker": "ScTpContentOptions"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-view-controller.ts",
+          "marker": "Changed"
+        },
+        {
+          "path": "apps/office/src/sc/browser/composition/calc-module.tsx",
+          "marker": "createCalcSession"
+        },
+        {
+          "path": "apps/office/src/sc/browser/storage/calc-app-options.ts",
+          "marker": "createCalcDisplayProfiles"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-options-workflow.ts",
+          "marker": "CalcOptionsWorkflow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/optdlg/ScCalcOptionsDialog.tsx",
+          "marker": "ScCalcOptionsDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScGridVisualAids.tsx",
+          "marker": "ScGridVisualAids"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScGridOverlays.tsx",
+          "marker": "ScGridOverlays"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScGridWindow.tsx",
+          "marker": "ScGridWindow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbench.tsx",
+          "marker": "CalcWorkbench"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-worksheet-aids.test.tsx",
+          "marker": "tracks the cursor through the native axis highlight command without changing the document"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-worksheet-aids.test.tsx",
+          "marker": "shares the Options draft with the command and keeps Reset and Cancel local"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-worksheet-aids.test.tsx",
+          "marker": "renders one boundary per hidden run across frozen and split panes and mirrors RTL"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-pane-commands.test.tsx",
+          "marker": "ports tdf107994 GoToStart and converts normal and frozen split modes"
+        }
+      ],
+      "docs": [
+        {
+          "path": "docs/program/calc-ui-readiness.md",
+          "marker": "Active-axis highlighting and hidden-axis markers"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-state",
+    "atomicOperation": "calc-worksheet-axis-visual-aids",
+    "scopeLimitations": [
+      "Original desktop worksheet visual aid toggles and the represented browser application profiles."
+    ]
+  }
+}

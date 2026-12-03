@@ -1,5 +1,207 @@
 # Calc UI and ODS implementation critical path
 
+## Font controls during cell entry
+
+Font name, font size, Grow, Shrink and text color use the active cell edit
+selection. A font name targets the selected scripts, and an explicit
+height supplies all three script heights. The size steps use the shared
+font size table and operate on the selected portions or the caret word.
+Color can reuse the recent foreground. The editor and worksheet draw the
+stored family, size and foreground alongside existing rich attributes.
+
+## Character emphasis during cell entry
+
+Bold, Italic, Underline, Single Underline, Double Underline, Overline and
+Strikeout use the native edit selection while entering a cell. The edit
+state starts from the cell pattern and reflects the attributes at the caret
+or in the selection. Text with mixed formatting keeps its character runs
+through input and worksheet painting. Uniform attributes that map to cell
+items are applied after the input action with their original separate Undo
+step.
+
+## Superscript and subscript during cell entry
+
+Format > Text exposes the Calc edit-shell commands while a cell is being
+edited. The document EditEngine owns the selected character attributes and
+the writing position for newly inserted characters. Accepting the input
+stores the resulting EditTextObject and Cancel discards it. Worksheet and
+in-cell edit text project the native escapement height and baseline through
+the browser. Automatic positions use the original no-device fallback.
+The formula input line continues to provide plain text entry and shares the
+text and selection with the cell editor.
+
+## Active-axis highlighting and hidden-axis markers
+
+The View menu exposes the native Column/Row Highlighting and Show Hidden
+Row/Column Indicator commands. Column/row highlighting uses the same
+application preference as the Calc View settings page. The hidden-axis
+indicator reads the application color scheme's visibility and color settings.
+Neither preference becomes part of the workbook's ODF view options or undo
+history.
+
+Worksheet rendering paints the cursor-axis union once in each visible pane and
+one dotted line per hidden run where it meets the following visible cell.
+Frozen and movable split panes use the same clipped axis geometry as cells.
+Sheet RTL reverses the horizontal projection. The browser accent color supplies
+the transparent cursor-axis tint.
+
+## Formula bar Name Box
+
+The editable ScPosWnd range picker lists Manage Names first and shows sorted
+global and sheet-local names from the live workbook. The Navigator and position
+box share valid-reference filtering and the original scope captions. Selection
+uses the normal worksheet navigation path, including relative formulas resolved
+from the current cursor and local names selected on another sheet. Typing can
+also select database ranges, rows, sheets or an explicit address, or define a
+new name from a simple selection. The position text reflects selection bounds
+and the workbook's address convention. The source help tips and focus transfer
+to Manage Names are represented. The original formula-mode recent-functions list
+requires the separate native application function history and catalogue owners.
+
+## Formula bar AutoSum menu
+
+The split Sum control uses the eleven native autosum.ui entries in source order.
+The left segment keeps direct Sum. Popup selection enters the same view and
+input-handler path with the selected opcode, including the source range selection
+and SUBTOTAL formula generation for filtered rows. The formula compiler admits
+the same aggregate names in native, ODF and OOXML grammars. The interpreter
+executes those opcodes over scalar, worksheet-range and matrix operands,
+including SUBTOTAL selectors 1–11 and 101–111. The two-digit subtotal selection
+and single-reference visibility differences are tracked in CALC-948 and CALC-949.
+Matrix argument order can affect an extrema error as described in CALC-950.
+
+## Calc paste options and copy source
+
+Task `202612021217-C3QJR2` connects the General input settings for overwrite
+warnings and Enter paste mode. Paste and Text to Columns read the same
+application warning preference. Turning off the warning in its confirmation
+updates General and persists across sessions, including when the overwrite
+itself is declined.
+
+Copy and Cut set the view's paste flags. When Enter Paste Mode is enabled,
+the grid paints the native dashed source border using the worksheet panes.
+Enter uses the existing clipboard paste path and closes the mode afterward,
+including on a refused overwrite. Escape and editing clear the border while
+the ordinary Paste command remains available. The browser adapter checks the
+current payload before requesting a system clipboard clear.
+
+## Calc General input settings
+
+Task `202612021204-ESN8PW` adds the represented Input Settings group to the
+General page in the Calc Options tree. Enter can move in one of the four
+native directions, stay in the cell, or start editing an idle cell. The
+page also connects reference expansion, simple-selection header highlighting,
+and the position used by Ctrl+Shift data-boundary movement.
+
+The settings use the original slot types and the application Input profile.
+Reset restores the page's initial values, and Cancel discards its draft.
+Applying changes updates the active grid and does not mark the workbook
+modified. The reference policy is supplied to the existing reference update
+owner. Other General groups and administrative read-only policies are outside
+the represented page.
+
+## Worksheet Arrow, Tab and Enter commands
+
+Task `202612021149-B2ZR4R` routes ordinary and Shift arrows through the
+original Calc cursor slots. Tab and Enter use the active worksheet selection,
+the protection attributes, and the source wrap order. Enter uses the source
+default downward direction and returns to the first column of the previous
+Tab sequence when appropriate. The editor resumes the same command after
+the current edit is accepted, including deferred validation.
+
+Typed repetition and explicit selection arguments share the cursor shell
+with the page and boundary commands. The traversal retains the source
+protection asymmetry recorded in CALC-945. Host Scroll Lock remains outside the represented browser settings.
+
+## Worksheet page and screen navigation
+
+Task `202612021138-9ZSVTD` connects Page Up, Page Down, Alt+Page Up,
+Alt+Page Down, and their selection variants to the native Calc cursor slots.
+The viewport supplies the size of the active pane. Calc counts complete cells
+from the cursor or selection edge using the stored dimensions and hidden
+spans, then applies the fixed-follow policy to the pane origin.
+
+The first and last fully visible row commands use the same geometry. The
+browser updates its existing scroll tracks and repaints the projected page.
+Horizontal Page and Select Page retain the pinned RTL direction difference
+recorded in CALC-944. Host Scroll Lock indicators and LibreOfficeKit tile
+invalidation remain outside the browser view contract.
+
+## Worksheet cursor boundaries
+
+Task `202612021125-CCTTZT` connects Home, End, Ctrl+Home, Ctrl+End,
+and Ctrl+Arrow to the original Calc cursor slots, including their
+selection variants. Home uses the fixed splitter on the moving axis.
+End uses the sheet's printable bounds from stored cells, notes, and visible
+cell formatting. Ctrl+Arrow follows contiguous visible cells or jumps to the
+next block and mirrors horizontal movement on right-to-left sheets.
+
+The browser grid owns these shortcuts, and edit controls retain caret motion.
+The commands honor the current worksheet selection lock and typed Sfx
+arguments. The current slice uses the default print setting to suppress
+empty pages. Drawing bounds and sparklines are outside this slice.
+
+## Worksheet selection modes
+
+Task `202612021113-FBNVT3` adds the original Calc Standard, Extending, and
+Adding selection choices to the status bar. F8 toggles the extending mode
+and Shift+F8 toggles the adding mode. The source status slot accepts an
+explicit UInt16 mode or advances the current mode on an argument-free call.
+
+The Calc view supplies independent cell and header selection locks to mouse
+gestures. Relative arrow motion extends the current block or retains previous
+marks, according to the selected mode. Formula pointing keeps the original
+editing position and extends the active reference. Switching sheets follows
+the source reset of the cell lock, including the independent header state
+recorded in CALC-943.
+
+## Calc worksheet status bar
+
+Task `202612021059-DPDSN7` connects the existing document modification state,
+sheet and selection dimensions, page style, calculation mode and selection
+summary to the actual Calc frame. The sheet position opens Navigator. The
+page-style label opens the active page style. The calculation indicator is
+shown when automatic calculation is off and enables it when clicked.
+
+Status functions use the native application bitset and scan marked visible
+cell-store spans across selected sheets. Worksheet errors remain visible
+independently of status bar visibility. View → Status Bar uses an explicit
+native boolean request, preserving the original no-argument behavior recorded
+in CALC-941. The current numeric formatter and error resources provide the
+represented summary strings.
+
+## Worksheet Window and Visual Aids
+
+Task `202612021050-DSH0A7` extends the Calc View options pane with worksheet
+headers, sheet tabs, outline symbols, scrollbars, page breaks, grid modes, and
+pointer selection. The native `ScTpViewItem` applies the accepted draft and
+Reset restores the opened page. The three grid choices respect the current
+sheet's grid visibility and retain explicit cell borders. The worksheet uses
+the document grid color when painting implicit grid lines.
+
+Document view flags use the existing ODF properties. Grid layering, scrollbar
+visibility and the pointer are application layout preferences with native
+configuration names. The Worker transfer retains the full represented view
+state without adding layout profile fields to ODF. The browser's crosshair
+represents the themed pointer, and per-axis scrollbar styling uses the
+WebKit scrollbar API.
+
+## File Properties notebook
+
+Task `202612021033-8JDYH4` connects Calc's File Properties command to SID_DOCINFO.
+The notebook has General, Description, Custom Properties, Font, and Statistics
+pages. The original metadata owner handles accepted description edits, personal
+data reset, and typed custom property changes. The Calc ODS Worker carries the
+metadata and font embedding settings through export and reopen. The
+`UpdatedProperties` argument accepts the original UNO property sequence and
+replaces removable custom properties under its name prefix.
+
+Statistics counts occupied cells and formula groups in the current workbook.
+The page count uses LibreOffice's no-printer branch. The browser notebook
+exposes the available document information and uses ODF lexical input for
+custom numbers, dates, and durations. Native CMIS and desktop-only security
+controls depend on services outside this browser metadata slice.
+
 ## User priority — ordinary ODS, existing-core UI and formula execution
 
 Task `202610210524-5678C0` adds mouse sizing of column and row header boundaries.

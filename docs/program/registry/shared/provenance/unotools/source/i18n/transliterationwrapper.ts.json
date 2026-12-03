@@ -17,7 +17,8 @@
     ],
     "preservedResponsibilities": [
       "Task AQF9AG binds the source IGNORE_CASE wrapper to the native Transliteration_caseignore owner, preserving first-call and language-change module loads, equals/isEqual forwarding, UNO-only failure handling and owned module lifetime.",
-      "Admits prefixes using the original matched lengths from the owned transliteration module."
+      "Admits prefixes using the original matched lengths from the owned transliteration module.",
+      "Routes to each existing single source mode and preserves native first-call locale rules and absolute offset translation."
     ],
     "omittedResponsibilities": [
       "Other transliteration modes, UNO service construction and full LanguageTag identity remain outside this represented path."
@@ -39,6 +40,14 @@
         {
           "path": "apps/office/e2e/calc/xlsx-text-conditions.spec.ts",
           "marker": "preserves the original XLSX quoted text conditions"
+        },
+        {
+          "path": "apps/office/src/unotools/source/i18n/transliterationwrapper.ts",
+          "marker": "transliterate"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/editeng-transliteration.test.ts",
+          "marker": "testTransliterate %j"
         }
       ],
       "upstream": [
@@ -53,6 +62,10 @@
         {
           "path": "sc/qa/unit/subsequent_export_test5.cxx",
           "marker": "testTdf166413"
+        },
+        {
+          "path": "vendor/libreoffice-reference/unotools/source/i18n/transliterationwrapper.cxx",
+          "marker": "TransliterationWrapper::transliterate"
         }
       ]
     }

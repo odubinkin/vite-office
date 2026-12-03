@@ -14,7 +14,7 @@ import {
 import type { ScModule } from "../inc/scmod";
 import type { ScDocShell } from "../source/ui/docshell/docsh";
 import type { ScTabViewShell } from "../source/ui/inc/tabvwsh";
-import { TestHintWindow } from "../source/ui/view/tabview3";
+import { HasAutoFilterButton } from "../source/ui/view/dbfunc.autofilter";
 import type { ScViewData } from "../source/ui/inc/viewdata";
 import { createCalcNumberFormatSlots } from "./formatsh.numformat";
 import type { SfxSlotState } from "../../sfx2/source/control/bindings";
@@ -73,11 +73,18 @@ export const calcNoteEditCommands = [
 ] as const;
 
 export const SID_STYLE_APPLY = 5552;
+/** Original shared Sfx style-by-example slots. */
+export const SID_STYLE_NEW_BY_EXAMPLE = 5555;
+export const SID_STYLE_UPDATE_BY_EXAMPLE = 5556;
 /** Cell format and selection slots at SID_NEW_SLOTS + 105 and +106. */
 export const SID_SCATTR_CELLPROTECTION = 26676;
 export const SID_SELECT_UNPROTECTED_CELLS = 26677;
 /** Original sheet protection slot at EXTRA_MENU_START + 6. */
 export const FID_PROTECT_TABLE = 26314;
+/** Original workbook structure protection slot. */
+export const FID_PROTECT_DOC = 26315;
+/** Original tracked change comment slot. */
+export const FID_CHG_COMMENT = 26259;
 export const SID_DEFINE_PRINTAREA = 26602;
 
 /** Original SID_FORMATPAGE at FORMAT_MENU_START + 17. */
@@ -138,8 +145,10 @@ export interface CalcViewCommandTarget {
   GetViewOptionState(option: CalcViewOption): boolean;
   ExecuteViewOption(option: CalcViewOption, request: SfxRequest): void;
 }
-/** Binds native checked states and request cases to existing Sfx. @returns Actual slots. */
-export function createCalcViewSlots(): SfxSlotDefinition<CalcViewCommandTarget>[] {
+/** Binds native checked states and request cases to existing Sfx. @param openFilter - Actual grid AutoFilter popup host. @returns Actual slots. */
+export function createCalcViewSlots(
+  openFilter?: (position: ScAddress) => void,
+): SfxSlotDefinition<CalcViewCommandTarget>[] {
   const viewOptions = calcViewCommands.map<SfxSlotDefinition<CalcViewCommandTarget>>(
     /** Creates one original slot binding. @param resource - Native command. @returns Slot. */ (
       resource,
@@ -159,6 +168,22 @@ export function createCalcViewSlots(): SfxSlotDefinition<CalcViewCommandTarget>[
   );
   return [
     ...viewOptions,
+    {
+      commandUrl: ".uno:SheetRightToLeft",
+      slotId: 26364,
+      label: "Sheet Right-To-Left",
+      /** Reads the sheet direction under the pinned always-enabled CTL policy. @param target - Active source view. @returns Checked command state. */
+      getState: ({ viewData }) => ({
+        enabled: true,
+        checked: viewData.GetDocument().IsLayoutRTL(viewData.GetTabNumber()),
+      }),
+      /** Flips the original selected tabs using the active direction. @param target - Active source view. @returns Whether applied. */
+      execute: (target) => {
+        if (!target.Commit() || !target.GetViewShell().ToggleSheetRTL()) return false;
+        target.SyncSheetView();
+        return true;
+      },
+    },
     {
       commandUrl: calcToggleNotesCommand.id,
       slotId: calcToggleNotesCommand.slotId,
@@ -226,14 +251,21 @@ export function createCalcViewSlots(): SfxSlotDefinition<CalcViewCommandTarget>[
       slotId: 26610,
       label: "Selection List",
       shortcuts: ["Alt+DOWN"],
-      /** Reads whether the active cell provides a native validation list. @param target - Calc view. @returns Sfx command state. */
-      getState: (target) => ({
-        enabled: TestHintWindow(target.viewData)?.rule.HasSelectionList() ?? false,
+      /** Reads original selection list availability, including same-column text. @param target - Calc view. @returns Sfx command state. */
+      getState: ({ viewData }) => ({
+        enabled: viewData
+          .GetDocument()
+          .HasSelectionData(
+            new ScAddress(viewData.GetCurX(), viewData.GetCurY(), viewData.CurrentTabForData()),
+          ),
       }),
-      /** Opens the native list on the current validated cell. @param target - Calc view. @returns Nothing. */
+      /** Commits active input and opens the native list at the cursor. @param target - Calc view. @returns Nothing. */
       execute: (target) => {
-        const validation = TestHintWindow(target.viewData);
-        if (validation) target.GetViewShell().dataSelect.Open(target.viewData, validation.pos);
+        if (!target.Commit()) return;
+        const data = target.viewData;
+        const position = new ScAddress(data.GetCurX(), data.GetCurY(), data.CurrentTabForData());
+        if (openFilter && HasAutoFilterButton(data.GetDocument(), position)) openFilter(position);
+        else target.GetViewShell().dataSelect.Open(data, position);
       },
     },
     {
@@ -325,6 +357,21 @@ export function createCalcViewSlots(): SfxSlotDefinition<CalcViewCommandTarget>[
       }),
       /** Changes the application preference without an edit. @param target - Active view. @param request - Native slot. @returns Nothing. */
       execute: (target, request) => target.ExecuteDetectiveAuto(request),
+    },
+    {
+      commandUrl: ".uno:AutoComplete",
+      slotId: 26327,
+      label: "AutoInput",
+      /** Reads the original application option. @param target - Active view. @returns Slot state. */
+      getState: ({ scModule }) => ({
+        enabled: true,
+        checked: scModule.GetAppOptions().GetAutoComplete(),
+      }),
+      /** Toggles the independent application preference. @param target - Active view. @param request - Original request. @returns Nothing. */
+      execute: (target, request) => {
+        target.scModule.ExecuteAutoComplete(request);
+        target.SyncSheetView();
+      },
     },
     {
       commandUrl: ".uno:AuditingFillMode",

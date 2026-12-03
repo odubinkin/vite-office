@@ -1,4 +1,5 @@
 /** @fileoverview ScInputHandler input-mode subset from inputhdl.cxx/inputhdl.hxx. Local reference selection uses the actual borrowed browser draft/caret;complete EditEngine,protection,reference dialogs and VCL view synchronization remain unported. */
+import { ScPasteFlags } from "../inc/viewdata";
 import { ScAddress, ScRange, ScRefFlags } from "../../../inc/address";
 import type { ScDocument } from "../../../inc/document";
 import type { ScTabViewShell } from "../inc/tabvwsh";
@@ -6,6 +7,9 @@ import { ESelection } from "../../../../editeng/inc/ESelection";
 import { CalculateFormulaPreview } from "./inputhdl.preview";
 import { SfxDialogController } from "../../../../sfx2/source/dialog/basedlgs";
 import type { ScValidityAlert } from "./inputhdl.validation";
+import { ScColumnAutoInput } from "./inputhdl.autoinput";
+import { ScFormulaAutoInput, type ScInputTip } from "./inputhdl.formula";
+import { ScInputEditEngine } from "./inputhdl.edit";
 import { ScInputMode } from "../../../inc/global";
 /** Borrowed browser edit binding for the active single-line view;this is not a replacement EditEngine or EditView. */
 export interface ScInputReferenceInput {
@@ -14,15 +18,40 @@ export interface ScInputReferenceInput {
   SetSelection(selection: ESelection): void;
   InsertText(text: string, select: boolean): void;
 }
+/** Draft change kinds that affect the original AutoInput handling. */
+export type ScInputTyping = boolean | "backspace";
+
 /** Native mode owner used by the active scalar input binding. */
 export class ScInputHandler {
+  private columnAutoInput: ScColumnAutoInput | undefined;
+  private formulaAutoInput: ScFormulaAutoInput | undefined;
   readonly validityAlerts = new SfxDialogController<ScValidityAlert, boolean>();
   private editGeneration = 0;
+  private editEngine: ScInputEditEngine | null = null;
+  /** Loads the cell's existing rich attributes on the first input view activation. @param doc - Workbook. @param position - Editing cell. @param text - Browser input. @returns Nothing. */
+  LoadEditText(doc: ScDocument, position: ScAddress, text: string): void {
+    const source = doc.GetRefCellValue(position).getEditText();
+    if (source) this.editEngine = new ScInputEditEngine(doc, position, text, source);
+  }
+  /** Borrows or lazily creates the actual edit engine for a character formatting command. @param doc - Workbook. @param position - Original cell. @param text - Current draft. @returns Native rich edit binding. */
+  EnsureEditEngine(doc: ScDocument, position: ScAddress, text: string): ScInputEditEngine {
+    return (this.editEngine ??= new ScInputEditEngine(doc, position, text, null));
+  }
+  /** Returns the active rich text edit binding. @returns Current edit engine, if needed. */
+  GetEditEngine(): ScInputEditEngine | null {
+    return this.editEngine;
+  }
+  /** Drops the previous native rich draft before starting replacement text or leaving input. @returns Nothing. */
+  ClearEditEngine(): void {
+    this.editEngine?.Dispose();
+    this.editEngine = null;
+  }
   private pReferenceInput: ScInputReferenceInput | null = null;
   private pActiveViewSh: ScTabViewShell | null = null;
   private aCursorPos = new ScAddress();
   private bSelIsRef = false;
   private aManualTip = "";
+  private nAutoPar = 0;
   /** Shows the selected or complete native formula edit as quick help. @param doc - Active workbook. @param position - Editing position. @param draft - Current edit. @param selection - UTF-16 endpoints. @returns Nothing. */
   FormulaPreview(
     doc: ScDocument,
@@ -32,10 +61,63 @@ export class ScInputHandler {
   ): void {
     const selected = draft.slice(Math.min(...selection), Math.max(...selection));
     this.aManualTip = CalculateFormulaPreview(doc, position, selected || draft);
+    if (this.aManualTip) this.formulaAutoInput?.ClearTips();
   }
-  /** Borrows the current manual formula preview text. @returns Quick-help text. */
-  GetFormulaPreview(): string {
-    return this.aManualTip;
+  /** Returns native quick help for the active editor. @returns Current manual, formula name and argument tips. */
+  GetInputTips(): readonly ScInputTip[] {
+    if (this.aManualTip) return [{ text: this.aManualTip, below: false }];
+    return this.formulaAutoInput?.GetTips(this.eMode === ScInputMode.SC_INPUT_TOP) ?? [];
+  }
+  /** Dismisses active quick help before the edit's Escape action. @returns Whether a tip was dismissed. */
+  HideInputTip(): boolean {
+    if (this.aManualTip) {
+      this.aManualTip = "";
+      return true;
+    }
+    return this.formulaAutoInput?.HideTip(this.eMode === ScInputMode.SC_INPUT_TOP) ?? false;
+  }
+  /** Applies native formula suggestion and closing parenthesis handling. @param key - Editing key. @returns Whether it was consumed. */
+  FormulaTipKey(key: string): boolean {
+    const input = this.pReferenceInput;
+    if (!input) return false;
+    if (key === "(") this.nAutoPar = 0;
+    if (key === ")") return this.SkipClosingPar(input);
+    if (key !== "Enter" || this.aManualTip) return false;
+    const inserted = this.formulaAutoInput?.PasteFunctionData(input);
+    if (inserted === undefined) return false;
+    if (inserted) this.nAutoPar++;
+    this.SetModified();
+    return true;
+  }
+
+  /** Inserts a selected native function and selects its first argument placeholder. @param name - Function spelling including equals for empty input. @param args - Native argument placeholders. @returns Whether the editor accepted the insertion. */
+  InsertFunction(name: string, args: readonly string[]): boolean {
+    const input = this.pReferenceInput;
+    if (!input) return false;
+    input.InsertText(name + "()", false);
+    const first = args[0];
+    if (first !== undefined) {
+      const start = input.GetSelection().end.nIndex - 1;
+      input.SetSelection(new ESelection(0, start, 0, start));
+      input.InsertText(args.join("; "), true);
+      input.SetSelection(new ESelection(0, start, 0, start + first.length));
+      this.nAutoPar++;
+    }
+    this.SetModified();
+    this.UpdateInputState(input.GetText());
+    return true;
+  }
+
+  /** Advances past a close parenthesis inserted by a native command or AutoInput. @param input - Active editor. @returns Whether the key was consumed. */
+  private SkipClosingPar(input: ScInputReferenceInput): boolean {
+    const selection = input.GetSelection();
+    const caret = selection.end.nIndex;
+    if (!this.nAutoPar || selection.start.nIndex !== caret || input.GetText()[caret] !== ")")
+      return false;
+    input.SetSelection(new ESelection(0, caret + 1, 0, caret + 1));
+    this.nAutoPar--;
+    this.formulaAutoInput?.Refresh(input, false);
+    return true;
   }
   /** Borrows the actual active browser edit view and native edit-origin position. @param input - Browser binding or absent view. @param cursor - Original editing cell. @param view - Actual active native view shell or absent view. @returns Nothing. */
   BindReferenceInput(
@@ -47,6 +129,45 @@ export class ScInputHandler {
     this.pReferenceInput = input;
     this.aCursorPos.assign(cursor);
   }
+  /** Captures the column entries for a new native edit. @param doc - Edited workbook. @param position - Edited cell. @returns Nothing. */
+  GetColData(doc: ScDocument, position: ScAddress): void {
+    const autoInput = (this.columnAutoInput = new ScColumnAutoInput());
+    autoInput.GetColData(doc, position);
+  }
+
+  /** Updates the original formula or scalar AutoInput data after a draft change. @param typed - Native edit key classification. @param recent - Recent function opcodes when AutoInput is enabled. @returns Nothing. */
+  UseAutoInput(typed: ScInputTyping, recent?: readonly number[]): void {
+    const input = this.pReferenceInput;
+    if (!input || !recent) return;
+    if (this.IsFormulaMode()) {
+      this.columnAutoInput?.ResetTravel();
+      const doc = this.pActiveViewSh?.GetViewData().GetDocument();
+      if (doc) {
+        this.formulaAutoInput ??= new ScFormulaAutoInput(doc, recent);
+        this.formulaAutoInput.Refresh(input, !!typed);
+      }
+      return;
+    }
+    this.formulaAutoInput = undefined;
+    if (typed === true) this.columnAutoInput?.UseColData(input);
+    else this.columnAutoInput?.ResetTravel();
+  }
+
+  /** Routes original Ctrl+Tab candidate traversal to the actual edit selection. @param backward - Shift selects reverse travel. @returns Whether consumed. */
+  NextAutoEntry(backward: boolean): boolean {
+    if (this.IsFormulaMode()) return this.formulaAutoInput?.NextFormulaEntry(backward) ?? false;
+    return (
+      !!this.pReferenceInput &&
+      (this.columnAutoInput?.NextAutoEntry(this.pReferenceInput, backward) ?? false)
+    );
+  }
+
+  /** Resolves the accepted scalar spelling against the original candidate set. @param value - Current draft. @returns Resolved draft. */
+  GetExactMatch(value: string): string {
+    if (this.IsFormulaMode() || this.editEngine) return value;
+    return this.columnAutoInput?.GetExactMatch(value) ?? value;
+  }
+
   /** Inserts accepted quick help into the edit, preserving the initial equals for a partial selection. @returns Whether manual quick help consumed Enter. */
   PasteManualTip(): boolean {
     const input = this.pReferenceInput;
@@ -93,6 +214,8 @@ export class ScInputHandler {
   /** Browser caret changes end the native pointer-selection state. @returns Nothing. */
   ReferenceSelectionChanged(): void {
     this.bSelIsRef = false;
+    this.nAutoPar = 0;
+    if (this.pReferenceInput) this.formulaAutoInput?.Refresh(this.pReferenceInput, false);
   }
   /** Original AddRefEntry retains native separator and whole-text trailing-space rules. @returns Nothing. */
   AddRefEntry(): void {
@@ -152,6 +275,9 @@ export class ScInputHandler {
     if (existingContent !== undefined) this.mbEditingExistingContent = existingContent;
     this.aManualTip = "";
     this.bFormulaMode = this.StartsLikeFormula(text);
+    if (this.bFormulaMode && this.pReferenceInput)
+      this.formulaAutoInput?.Refresh(this.pReferenceInput, false);
+    else this.formulaAutoInput = undefined;
     this.bSelIsRef = false;
   }
   /** Reads the lifetime of the current draft for asynchronous native continuations. @returns Draft generation. */
@@ -161,6 +287,10 @@ export class ScInputHandler {
   /** Explicit browser lifecycle projection of native accepted/cancelled/replaced input state resets. @returns Nothing. */
   ResetInputState(): void {
     this.editGeneration++;
+    this.nAutoPar = 0;
+    this.columnAutoInput = undefined;
+    this.formulaAutoInput = undefined;
+    this.ClearEditEngine();
     const alert = this.validityAlerts.GetSnapshot();
     if (alert) this.validityAlerts.Cancel(alert.id);
     this.aManualTip = "";
@@ -187,6 +317,8 @@ export class ScInputHandler {
   }
   /** Changes the mode;native EditEngine/view side effects are outside this bounded mode subset. @param eNewMode - Native input mode. @returns Nothing. */
   SetMode(eNewMode: ScInputMode): void {
+    if (eNewMode !== ScInputMode.SC_INPUT_NONE)
+      this.pActiveViewSh?.GetViewData().SetPasteMode(ScPasteFlags.NONE);
     this.eMode = eNewMode;
   }
   /** Toggles TABLE to TYPE and all other modes to TABLE,as inputhdl.cxx. @returns Nothing. */

@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "delete-sheets",
     "capabilityIds": [
-      "CAP-41bcb812-458d-4739-8c8b-ec0839740593"
+      "CAP-41bcb812-458d-4739-8c8b-ec0839740593",
+      "CAP-79d5b0e7-589c-4d2e-95de-1a290e3db312"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -17,17 +18,22 @@
       "divergenceClass": "B",
       "evidence": [
         "apps/office/src/sc/source/core/data/attarray.visible.ts",
-        "apps/office/src/sc/browser/presentation/calc-sheet-delete.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-sheet-delete.test.tsx",
+        "apps/office/src/sc/source/core/data/table1.cursor.test.ts"
       ],
       "justification": "Scans native attribute runs with the leading visible-run skip semantics.",
       "knownViolations": [],
       "localSymbols": [
-        "GetFirstVisibleAttr"
+        "GetFirstVisibleAttr",
+        "GetLastVisibleAttr",
+        "IsVisibleAttrEqual"
       ],
       "sourceResponsibility": "divergent",
       "upstreamFile": "sc/source/core/data/attarray.cxx",
       "upstreamSymbols": [
-        "ScAttrArray::GetFirstVisibleAttr"
+        "ScAttrArray::GetFirstVisibleAttr",
+        "ScAttrArray::GetLastVisibleAttr",
+        "ScAttrArray::IsVisibleEqual"
       ]
     }
   }

@@ -39,6 +39,7 @@ export class CalcDeleteContentsWorkflow {
   async Execute(request: SfxRequest): Promise<boolean> {
     if (!this.CanUseCells()) return false;
     const view = this.controller.GetViewShell();
+    const pasteMode = view.GetViewData().IsPasteMode();
     const changed = await ExecuteDeleteContents(
       view,
       request,
@@ -57,7 +58,8 @@ export class CalcDeleteContentsWorkflow {
         return result.result;
       },
     );
-    if (changed) this.controller.SyncSheetView();
+    if (changed || (pasteMode && !view.GetViewData().IsPasteMode()))
+      this.controller.SyncSheetView();
     return changed;
   }
 

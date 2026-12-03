@@ -1,0 +1,155 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-475f4ca0-d865-4492-9a89-4fe4c36b9a0e",
+    "capabilityId": "CAP-475f4ca0-d865-4492-9a89-4fe4c36b9a0e",
+    "suite": "calc",
+    "subsystem": "insert-field-and-clock",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc's source Insert Field and clock commands preserve native scalar values and editable dynamic fields",
+    "assertions": [
+      "Idle worksheet clock commands write numeric date and time values with native formatter rules, protection and a single undo group.",
+      "Active edit clock commands replace the live selection with localized source text.",
+      "The native sheet, title and variable-date fields replace the edit selection and persist as fields in ODS.",
+      "The Calc document title evaluates native metadata with a fallback to the shell title."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "The browser projects native field and clock slots through platform key events, caret selection, controlled text and bounded ODS Worker adoption."
+    },
+    "gaps": [
+      "Alternate sheet-view and LibreOfficeKit timezone services and desktop edit-field automation remain outside the represented browser scope."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun6.cxx",
+          "marker": "ScViewFunc::InsertCurrentTime"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/editsh.cxx",
+          "marker": "SID_INSERT_FIELD_DATE_VAR"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/editutil.cxx",
+          "marker": "getDocProperties()->getTitle()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/filter/xml/xmlexprt.cxx",
+          "marker": "text:date-value"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/extras/sceditfieldobj_cell.cxx",
+          "marker": "testEditFieldProperties"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/popupmenu/celledit.xml",
+          "marker": ".uno:InsertFieldMenu"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/framework/browser/accelerators/keymapping.ts",
+          "marker": "[\";\", \"SEMICOLON\"]"
+        },
+        {
+          "path": "apps/office/src/sfx2/source/doc/sfxbasemodel.ts",
+          "marker": "GetExistingDocumentProperties"
+        },
+        {
+          "path": "apps/office/src/sc/browser/filter/xml/ods-worker-client.ts",
+          "marker": "importDocumentMetaXml"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbench-keys.ts",
+          "marker": ".uno:InsertCurrentDate"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-hyperlink-workflow.ts",
+          "marker": ".InsertField("
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-text-workflows.ts",
+          "marker": "createCalcFieldSlots"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-field-workflow.ts",
+          "marker": "createCalcFieldSlots"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/editutil.ts",
+          "marker": "GetExistingDocumentProperties"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/app/inputhdl.edit.ts",
+          "marker": "InsertField"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docfunc.ts",
+          "marker": "SetValueCell"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/operation/Operation.ts",
+          "marker": "SetValue = 8"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/operation/SetValueOperation.ts",
+          "marker": "SetValueOperation"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undocell.ts",
+          "marker": "rVal.getEditText()?.Clone()"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun6.datetime.ts",
+          "marker": "InsertCurrentTime"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-insert-field.test.tsx",
+          "marker": "uses the original Insert Field popup"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-insert-field.test.tsx",
+          "marker": "uses the native date and time shortcuts"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-insert-field.test.tsx",
+          "marker": "follows the source combinations"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-insert-field.test.tsx",
+          "marker": "uses the workbook null date"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-insert-field.test.tsx",
+          "marker": "disables the sheet clock commands"
+        },
+        {
+          "path": "apps/office/src/sc/browser/filter/xml/ods-worker-client.test.ts",
+          "marker": "adopts the native document title metadata"
+        }
+      ],
+      "docs": []
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-state",
+    "atomicOperation": "calc-native-field-and-clock-insertion",
+    "scopeLimitations": [
+      "Calc sheet shortcuts and native input editors in the existing default view."
+    ]
+  }
+}

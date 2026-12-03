@@ -57,6 +57,7 @@ it("opens connected source popup entries and executes group commands without cha
     "Show Sheet…",
     "✓View Grid Lines",
     "Tab Color…",
+    "Sheet Right-To-Left",
   ]);
   expect(within(menu).getByRole("menuitemcheckbox", { name: "View Grid Lines" })).toBeChecked();
   expect(within(menu).getByRole("menuitem", { name: "Delete Sheet…" })).toBeDisabled();

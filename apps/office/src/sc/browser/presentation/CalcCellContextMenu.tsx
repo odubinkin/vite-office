@@ -1,16 +1,19 @@
 /** @fileoverview Native Calc cell popup over the active grid position and shared command presenter. */
 import { useEffect, useState, type RefObject } from "react";
+import { flushSync } from "react-dom";
 import type { BrowserCommandSource } from "../../../framework/browser/presentation/command-surface";
 import type { SfxViewFrame } from "../../../sfx2/source/view/viewfrm";
 import { CommandPopupMenu } from "../../../framework/browser/presentation/CommandPopupMenu";
 import { selectAvailableMenuItems } from "../../../framework/browser/presentation/available-menu-items";
 import {
   calcAuditingPopupItems,
+  calcCellEditPopupItems,
   calcCellPopupItems,
   getCalcPopupCommandResource,
 } from "../../uiconfig/scalc/menubar/menubar";
 import type { CalcViewController } from "../controller/calc-view-controller";
 import { resolveCalcCommandArguments } from "./calc-workbench-keys";
+import { readSelection } from "./cell-input-selection";
 
 /** Connects the cell popup only within this frame's admitted grid.
  * @param props - Active view ports.
@@ -38,6 +41,7 @@ export function CalcCellContextMenu({
     position: { x: number; y: number };
     view: CalcViewController["viewData"];
     auditing: boolean;
+    editing?: boolean;
   }>();
   useEffect(
     /** Binds the native context request to this workspace and its actual grid. @returns Listener cleanup. */
@@ -52,9 +56,39 @@ export function CalcCellContextMenu({
             setPopup({ position: { x, y }, view: controller.viewData, auditing: name === "audit" }),
         );
       }
+      /** Displays the native EditShell popup with the captured browser selection. @param event - Context request. @param editor - Actual editor. @returns Nothing. */
+      function showEdit(event: KeyboardEvent | MouseEvent, editor: HTMLElement): void {
+        if (!controller.inputHandler.IsInputMode()) return;
+        const selection = readSelection(editor);
+        if (selection)
+          flushSync(
+            /** Lets the editor restore its selection before the popup takes focus. @returns Nothing. */ () =>
+              controller.SetInputSelection(...selection),
+          );
+        const bounds = editor.getBoundingClientRect();
+        event.preventDefault();
+        setPopup({
+          position: {
+            x: (event instanceof MouseEvent && event.clientX) || bounds.left,
+            y: (event instanceof MouseEvent && event.clientY) || bounds.bottom,
+          },
+          view: controller.viewData,
+          auditing: false,
+          editing: true,
+        });
+      }
       /** Preserves an existing mark that contains the clicked cell. @param event - Native context request. @returns Nothing. */
       function open(event: MouseEvent): void {
-        if (!(event.target instanceof HTMLElement) || event.target.closest("input,textarea"))
+        if (event.target instanceof HTMLElement) {
+          const editor = event.target.closest<HTMLElement>(
+            '[aria-label^="Edit cell "], [aria-label="Input line"]',
+          );
+          if (editor && controller.inputHandler.IsInputMode()) return showEdit(event, editor);
+        }
+        if (
+          !(event.target instanceof HTMLElement) ||
+          event.target.closest('input,textarea,[contenteditable="plaintext-only"]')
+        )
           return;
         const grid = event.target.closest<HTMLElement>('[role="grid"]');
         if (!grid) return;
@@ -87,7 +121,16 @@ export function CalcCellContextMenu({
           (event.key === "F10" && event.shiftKey)
         ))
           return;
-        if (!(event.target instanceof HTMLElement) || event.target.closest("input,textarea"))
+        if (event.target instanceof HTMLElement) {
+          const editor = event.target.closest<HTMLElement>(
+            '[aria-label^="Edit cell "], [aria-label="Input line"]',
+          );
+          if (editor && controller.inputHandler.IsInputMode()) return showEdit(event, editor);
+        }
+        if (
+          !(event.target instanceof HTMLElement) ||
+          event.target.closest('input,textarea,[contenteditable="plaintext-only"]')
+        )
           return;
         const grid = event.target.closest<HTMLElement>('[role="grid"]');
         if (!grid) return;
@@ -110,20 +153,30 @@ export function CalcCellContextMenu({
     inactive ||
     !popup ||
     popup.view !== controller.viewData ||
-    popup.auditing !== controller.GetViewShell().IsAuditShell()
+    (popup.editing
+      ? !controller.inputHandler.IsInputMode()
+      : popup.auditing !== controller.GetViewShell().IsAuditShell())
   )
     return null;
   return (
     <CommandPopupMenu
-      ariaLabel={popup.auditing ? "Calc Detective context menu" : "Calc cell context menu"}
+      ariaLabel={
+        popup.editing
+          ? "Calc cell edit context menu"
+          : popup.auditing
+            ? "Calc Detective context menu"
+            : "Calc cell context menu"
+      }
       commandSource={source}
       position={popup.position}
       resolveArguments={resolveCalcCommandArguments}
       getCommandResource={getCalcPopupCommandResource}
       items={
-        popup.auditing
-          ? calcAuditingPopupItems
-          : selectAvailableMenuItems(calcCellPopupItems, source)
+        popup.editing
+          ? selectAvailableMenuItems(calcCellEditPopupItems, source)
+          : popup.auditing
+            ? calcAuditingPopupItems
+            : selectAvailableMenuItems(calcCellPopupItems, source)
       }
       onClose={/** Closes the active cell popup. @returns Nothing. */ () => setPopup(undefined)}
     />

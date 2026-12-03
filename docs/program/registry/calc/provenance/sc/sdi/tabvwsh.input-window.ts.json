@@ -1,0 +1,45 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/sdi/tabvwsh.input-window.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "FID_TOGGLEINPUTLINE"
+    ],
+    "upstreamPath": "sc/source/ui/view/tabvwsh3.cxx",
+    "upstreamSymbols": [
+      "case FID_TOGGLEINPUTLINE:"
+    ],
+    "preservedResponsibilities": [
+      "Exposes checked state and boolean visibility requests and delegates the source focus command to the input window."
+    ],
+    "omittedResponsibilities": [
+      "Desktop window, device and wiring services are covered by the current browser adapter when available."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/sdi/tabvwsh.input-window.ts",
+          "marker": "FID_TOGGLEINPUTLINE"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-input-mode.test.tsx",
+          "marker": "toggles the original Formula Bar child"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwsh3.cxx",
+          "marker": "case FID_TOGGLEINPUTLINE:"
+        }
+      ]
+    },
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/sdi/tabvwsh.input-window.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the native view settings transport and focused view-shell slots beside their corresponding Calc modules."
+    }
+  }
+}

@@ -20,3 +20,46 @@ export function GetFirstVisibleAttr(array: ScAttrArray): boolean {
     if ((entries[index] as ScAttrEntry).getScPatternAttr()?.IsVisible()) return true;
   return false;
 }
+
+/** Original GetLastVisibleAttr using the default print option to suppress empty pages. @param array - Actual column attributes. @param lastData - Last occupied row. @param maxRow - Sheet end. @returns Visible attribute endpoint when present. */
+export function GetLastVisibleAttr(
+  array: ScAttrArray,
+  lastData: number,
+  maxRow: number,
+): number | undefined {
+  const entries = array["mvData"];
+  if (!entries.length) return undefined;
+  if (lastData === maxRow) return maxRow;
+  if ((entries.at(-2)?.nEndRow ?? -1) + 1 <= lastData + 1) return undefined;
+  const position: [number] = [0];
+  array["Search"](lastData, position);
+  let result: number | undefined;
+  for (let index = position[0]; index < entries.length;) {
+    let end = index;
+    while (end + 1 < entries.length) {
+      const left = entries[end]?.getScPatternAttr(),
+        right = entries[end + 1]?.getScPatternAttr();
+      if (left !== right && !(left && right && left.IsVisibleEqual(right))) break;
+      ++end;
+    }
+    const startRow = Math.max(lastData + 1, (entries[index - 1]?.nEndRow ?? -1) + 1);
+    const entry = entries[end] as ScAttrEntry;
+    if (entry.nEndRow + 1 - startRow >= 84) break;
+    if (entry.getScPatternAttr()?.IsVisible()) result = entry.nEndRow;
+    index = end + 1;
+  }
+  return result;
+}
+
+/** Compares visual attributes across native row runs. @param left - First attributes. @param right - Second attributes. @param maxRow - Sheet end. @returns Whether every row has visually equal attributes. */
+export function IsVisibleAttrEqual(left: ScAttrArray, right: ScAttrArray, maxRow: number): boolean {
+  const start: [number] = [0],
+    leftEnd: [number] = [maxRow],
+    rightEnd: [number] = [maxRow];
+  for (let row = 0; row <= maxRow; row = Math.min(leftEnd[0], rightEnd[0]) + 1) {
+    const a = left.GetPatternRange(start, leftEnd, row);
+    const b = right.GetPatternRange(start, rightEnd, row);
+    if (a !== b && !(a && b && a.IsVisibleEqual(b))) return false;
+  }
+  return true;
+}

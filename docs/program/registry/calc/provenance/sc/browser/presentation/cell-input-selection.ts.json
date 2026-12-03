@@ -1,0 +1,61 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/presentation/cell-input-selection.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/cell-input-selection.ts",
+          "marker": "setCellInputSelection"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-escapement.test.tsx",
+          "marker": "binds the original menu commands to the current edit selection"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/cell-input-selection.ts",
+          "marker": "HandleAutoInputKey"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autoinput.test.tsx",
+          "marker": "ports tdf144308"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-formula-autoinput.test.tsx",
+          "marker": "ports tdf142031"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/cell-input-selection.ts",
+          "marker": "HandleCalcInputAction"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-function-wizard.test.tsx",
+          "marker": "ports function_wizard.py"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/cell-input-selection.ts",
+          "marker": "InsertCalcInputParagraph"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-input-mode.test.tsx",
+          "marker": "toggles the original Formula Bar child"
+        }
+      ]
+    },
+    "status": "local-only",
+    "rationale": "Maps browser selection ranges to Calc UTF-16 edit coordinates for both input types.",
+    "responsibilities": [
+      "Maps browser selection ranges to Calc UTF-16 edit coordinates for both input types.",
+      "Uses native browser backwards selection and routes Ctrl+Tab to the actual completion owner.",
+      "Routes browser Escape, Enter, parentheses and Ctrl+Tab with the original native selection and priority.",
+      "Reuses the original browser editor selection and formula-bar actions and retains neutral draft callback arity.",
+      "Routes the native Enter modifier combinations using the live UTF-16 edit selection and unchanged commit handoff."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Maps browser selection ranges to Calc UTF-16 edit coordinates for both input types."
+    }
+  }
+}

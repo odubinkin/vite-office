@@ -7,7 +7,13 @@ import type { ScViewFunc } from "./viewfunc";
 import { ScDocument, ScDocumentMode } from "../../../inc/document";
 import { ScPatternAttr } from "../../../inc/patattr";
 import { scMergeResourcesEnglish, scPasteResourcesEnglish } from "../../../inc/globstr";
-import { HasAttrFlags, InsertDeleteFlags, ScPasteFunc, InsCellCmd } from "../../../inc/global";
+import {
+  FillDir,
+  HasAttrFlags,
+  InsertDeleteFlags,
+  ScPasteFunc,
+  InsCellCmd,
+} from "../../../inc/global";
 import { ATTR_VALIDDATA, ATTR_VALUE_FORMAT } from "../../../inc/scitems";
 import { SfxUInt32Item } from "../../../../svl/inc/intitem";
 import type { ScMarkData } from "../../../inc/markdata";
@@ -754,6 +760,7 @@ export function ShowTable(
 export function CanHideTable(view: ScTabView): boolean {
   const data = view.GetViewData(),
     doc = data.GetDocument();
+  if (doc.IsDocProtected()) return false;
   const selected = data.GetMarkData().GetSelectCount();
   let visible = 0;
   for (let tab = 0; tab < doc.GetTableCount(); tab++)
@@ -871,4 +878,63 @@ export function SetValidation(this: ScViewFunc, rule: ScValidationData): boolean
     pattern.Dispose();
     item.Dispose();
   }
+}
+
+/** Reports the native directional GetBlockState checks, including the source matrix edge. @param view - Active Calc view data. @param direction - Requested fill direction. @returns Whether admitted. */
+export function CanFillSimple(view: ScViewData, direction: FillDir): boolean {
+  const range = new ScRange();
+  const type = view.GetSimpleArea(range);
+  if (
+    (type !== ScMarkType.SC_MARK_SIMPLE && type !== ScMarkType.SC_MARK_SIMPLE_FILTERED) ||
+    view.SelectionForbidsCellFill()
+  )
+    return false;
+  const doc = view.GetDocument();
+  const marks = view.GetMarkData();
+  const { aStart, aEnd } = range;
+  let left = aStart.Col(),
+    top = aStart.Row(),
+    right = aEnd.Col(),
+    bottom = aEnd.Row();
+  if (
+    !ScEditableTester.CreateAndTestSelectedBlock(doc, left, top, right, bottom, marks).IsEditable()
+  )
+    return false;
+  switch (direction) {
+    case FillDir.FILL_TO_BOTTOM:
+      if (bottom === 0) return false;
+      bottom = top;
+      break;
+    case FillDir.FILL_TO_RIGHT:
+      if (right === 0) return false;
+      right = left;
+      break;
+    case FillDir.FILL_TO_TOP:
+      if (top === doc.MaxRow()) return false;
+      top = bottom;
+      break;
+    case FillDir.FILL_TO_LEFT:
+      if (left === doc.MaxCol()) return false;
+      left = right;
+      break;
+  }
+  return ScEditableTester.CreateAndTestSelectedBlock(
+    doc,
+    left,
+    top,
+    right,
+    bottom,
+    marks,
+  ).IsEditable();
+}
+
+/** Runs native directional fill over a simple or filtered worksheet block. @param view - Active Calc view data. @param shell - Workbook owner. @param direction - Requested fill direction. @returns Whether filled. */
+export function FillSimple(view: ScViewData, shell: ScDocShell, direction: FillDir): boolean {
+  const range = new ScRange();
+  const type = view.GetSimpleArea(range);
+  if (type !== ScMarkType.SC_MARK_SIMPLE && type !== ScMarkType.SC_MARK_SIMPLE_FILTERED) {
+    shell.ErrorMessage(scMergeResourcesEnglish.STR_NOMULTISELECT);
+    return false;
+  }
+  return shell.GetDocFunc().FillSimple(range, view.GetMarkData(), direction, false);
 }

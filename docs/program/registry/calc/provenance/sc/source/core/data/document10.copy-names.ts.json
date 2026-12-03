@@ -1,0 +1,45 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/data/document10.copy-names.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "CopyAdjustRangeName"
+    ],
+    "upstreamPath": "sc/source/core/data/document10.cxx",
+    "upstreamSymbols": [
+      "ScDocument::CopyAdjustRangeName"
+    ],
+    "preservedResponsibilities": [
+      "Copies and reindexes worksheet-local and workbook-global names and database name tokens."
+    ],
+    "omittedResponsibilities": [
+      "Desktop window, device and wiring services are covered by the current browser adapter when available."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/data/document10.copy-names.ts",
+          "marker": "CopyAdjustRangeName"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
+          "marker": "imports selected source sheets in order"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document10.cxx",
+          "marker": "ScDocument::CopyAdjustRangeName"
+        }
+      ]
+    },
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/core/data/document10.copy-names.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the source responsibilities in the owning Calc package within authored size limits."
+    }
+  }
+}

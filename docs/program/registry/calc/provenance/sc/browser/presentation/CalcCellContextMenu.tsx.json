@@ -8,7 +8,9 @@
     "rationale": "React and DOM present the original cell formatting commands and notebook while the Calc view and formatter retain the selection and item-set owners.",
     "responsibilities": [
       "Mounts the native cell popup graph on the selected grid cell or current marked block.",
-      "Uses the active dispatcher resource to choose the native auditory or cell context menu and positions it from mouse or keyboard input."
+      "Uses the active dispatcher resource to choose the native auditory or cell context menu and positions it from mouse or keyboard input.",
+      "Selects the pinned celledit popup while the native cell edit owns input and captures the browser selection before popup focus.",
+      "Recognizes the top editor when routing edit clipboard commands and restoring its selection."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -27,6 +29,18 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-detective-fill.test.tsx",
           "marker": "chooses the active tool through the native popup and retains it for the view lifetime"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-character-dialog.test.tsx",
+          "marker": "opens Character from the cell-edit popup"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcCellContextMenu.tsx",
+          "marker": "aria-label=\"Input line\""
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-input-mode.test.tsx",
+          "marker": "toggles the original Formula Bar child"
         }
       ]
     }

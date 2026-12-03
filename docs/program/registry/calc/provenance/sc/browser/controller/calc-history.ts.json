@@ -16,7 +16,16 @@
       "Restores native tab selection and per-sheet view state during history reconciliation.",
       "Refreshes Navigator and tab presentation without moving the browser worksheet cursor after rename history.",
       "Reconciles the browser command state through the native tab history view before broadcasting structural changes.",
-      "Restores the valid active worksheet position before the browser observes the history notification."
+      "Restores the valid active worksheet position before the browser observes the history notification.",
+      "Reconciles the native active sheet and repeat target with browser command history and selection.",
+      "Reflects automatic outline history on the active worksheet, including the source redo selection.",
+      "Refreshes the worksheet after native array-formula history.",
+      "Projects native cut and paste history block selection in the live browser view.",
+      "Projects native fill block selection after history and applies Repeat to the currently marked area.",
+      "Refreshes the current worksheet view and Navigator after unlink history.",
+      "Refreshes the Calc view after the original independent link registration and cell history.",
+      "Refreshes the active browser sheet view after native sheet-link history.",
+      "Updates the visible sheet after linked-source history."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -67,6 +76,88 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
           "marker": "inserts a marked group in one action and preserves inter-sheet references in both history directions"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-history.ts",
+          "marker": "RepeatUndoAction"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-direction.test.tsx",
+          "marker": "uses one grouped Flip sheet action and respects original typed and protected behavior"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-history.ts",
+          "marker": "ScUndoAutoOutline"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-outline.test.tsx",
+          "marker": "derives automatic row and column outlines"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-history.ts",
+          "marker": "ScUndoEnterMatrix"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-entry.test.tsx",
+          "marker": "commits a formula-line array"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-history.ts",
+          "marker": "cursorAction instanceof ScUndoCut"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-cut.test.tsx",
+          "marker": "moves a complete matrix and preserves the two native cut"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-fill-simple.test.tsx",
+          "marker": "ports tdf54197 adjacent Ctrl+D"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-history.ts",
+          "marker": "ScUndoRemoveAreaLink"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-links.test.tsx",
+          "marker": "breaks and restores ODS area link registrations"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-history.ts",
+          "marker": "ScUndoUpdateAreaLink"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-external-data.test.tsx",
+          "marker": "loads ODS named ranges in native order"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-history.ts",
+          "marker": "ScUndoRemoveLink"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
+          "marker": "imports selected source sheets in order"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-history.ts",
+          "marker": "ScUndoRefreshLink"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-links.test.tsx",
+          "marker": "ports tdf157897 through Edit Links Update"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undodat.cxx",
+          "marker": "ScUndoAutoOutline::Redo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undoblk.cxx",
+          "marker": "ScUndoEnterMatrix::Undo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undobase.cxx",
+          "marker": "ScBlockUndo::ShowBlock"
         }
       ]
     }

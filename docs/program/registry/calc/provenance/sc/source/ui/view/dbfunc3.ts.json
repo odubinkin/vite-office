@@ -13,7 +13,8 @@
       "ScDBFunc::TestRemoveOutline"
     ],
     "preservedResponsibilities": [
-      "Resolves the original simple selection, full-axis precedence, and outline command availability."
+      "Resolves the original simple selection, full-axis precedence, and outline command availability.",
+      "Uses the enclosing range of the original marks or the entire current worksheet when unmarked."
     ],
     "omittedResponsibilities": [
       "The browser command dispatcher supplies action state and invokes the axis dialog."
@@ -27,12 +28,24 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-sheet-outline.test.tsx",
           "marker": "groups rows through the native radio dialog"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/dbfunc3.ts",
+          "marker": "AutoOutline"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-outline.test.tsx",
+          "marker": "derives automatic row and column outlines"
         }
       ],
       "upstream": [
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/view/dbfunc3.cxx",
           "marker": "ScDBFunc::TestRemoveOutline"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/dbfunc3.cxx",
+          "marker": "ScDBFunc::AutoOutline"
         }
       ]
     }

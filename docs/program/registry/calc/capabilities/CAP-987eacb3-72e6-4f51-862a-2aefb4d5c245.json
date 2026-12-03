@@ -1,0 +1,160 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-987eacb3-72e6-4f51-862a-2aefb4d5c245",
+    "capabilityId": "CAP-987eacb3-72e6-4f51-862a-2aefb4d5c245",
+    "suite": "calc",
+    "subsystem": "workbook-protection",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc protects and unprotects workbook structure through the native Tools command",
+    "assertions": [
+      "The Tools checkbox projects the workbook structure flag independently of sheet protection.",
+      "The workbook supports optional passwords and the native confirmation and incorrect-password prompts.",
+      "Workbook protection gates insert, delete, rename, hide and show while retaining cell editability.",
+      "Document Undo and Redo restore the original verifier, and ODS save preserves the lock."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Browser modal lifecycles adapt the synchronous native password prompt."
+    },
+    "gaps": [
+      "The optional desktop password strength meter and desktop password policy settings are outside the represented browser password prompt."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwsh3.cxx",
+          "marker": "case FID_PROTECT_DOC:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sfx2/source/dialog/passwd.cxx",
+          "marker": "SfxPasswordDialog::PreRun"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwsh3.cxx",
+          "marker": "case FID_PROTECT_DOC:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwshf.cxx",
+          "marker": "if ( !bHasHidden || rDoc.IsDocProtected() || nTabSelCount > 1 )"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/scalc.sdi",
+          "marker": "SfxVoidItem ToolProtectionDocument FID_PROTECT_DOC"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx",
+          "marker": "ScDocFunc::ProtectDocument"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undotab.cxx",
+          "marker": "ScUndoDocProtect::DoProtect"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwsh3.cxx",
+          "marker": "case FID_PROTECT_DOC:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwshf.cxx",
+          "marker": "if ( !bHasHidden || rDoc.IsDocProtected() || nTabSelCount > 1 )"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwshf.cxx",
+          "marker": "if ( nVis<=nTabSelCount || !rDoc.IsDocEditable() )"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfunc.cxx",
+          "marker": "ScViewFunc::ProtectDoc"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/protect/protectSpreadsheet.py",
+          "marker": "test_protect_spreadsheet"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/menubar/menubar.xml",
+          "marker": ".uno:ToolProtectionDocument"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcSheetDialogs.tsx",
+          "marker": "<ScProtectDocumentDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScProtectDocumentDialog.tsx",
+          "marker": "ScProtectDocumentDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-protection-workflow.ts",
+          "marker": ".uno:ToolProtectionDocument"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-workflows.ts",
+          "marker": "if (!view.CanShowTable()) return"
+        },
+        {
+          "path": "apps/office/src/sc/sdi/tabvwsh.ts",
+          "marker": "FID_PROTECT_DOC"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docfunc.ts",
+          "marker": "ProtectDocument("
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undotab.ts",
+          "marker": "class ScUndoDocProtect"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/tabvwsh3.ts",
+          "marker": "ExecProtectDoc("
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/tabvwsh4.ts",
+          "marker": "doc.IsDocProtected() || data.GetMarkData()"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun2.ts",
+          "marker": "if (doc.IsDocProtected()) return false"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfunc.ts",
+          "marker": "ProtectDoc(password"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbook-protection.test.tsx",
+          "marker": "ports protectSpreadsheet.py"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbook-protection.test.tsx",
+          "marker": "applies the passwordless workbook lock"
+        }
+      ],
+      "docs": [
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-988"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-state",
+    "atomicOperation": "calc-workbook-structure-protection",
+    "scopeLimitations": [
+      "Default Calc browser workbook, shared Sfx dispatcher and represented ODS I/O."
+    ]
+  }
+}

@@ -1,0 +1,113 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/view/cellsh4.cursor.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/view/cellsh4.cursor.ts",
+          "marker": "ExecuteCursorBoundary"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-cursor-commands.test.tsx",
+          "marker": "continues the live selection edge across data and honors typed cursor arguments"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/cellsh4.cursor.ts",
+          "marker": "ExecuteCursorScreen"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-page-cursor.test.tsx",
+          "marker": "dispatches selected pages and preserves the native horizontal RTL direction difference"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/cellsh4.cursor.ts",
+          "marker": "ExecuteCursorTraversal"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-input-traversal.test.tsx",
+          "marker": "wraps Tab through marked cells and leaves API Enter relative to the cursor"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-general-options.test.tsx",
+          "marker": "applies the source header highlights and legacy Ctrl+Shift selection positioning"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/cellsh4.cursor.ts",
+          "marker": "MarkMatrixFormula"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-selection.test.tsx",
+          "marker": "selects the original vertical array"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh4.cxx",
+          "marker": "ScCellShell::ExecuteCursor"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh4.cxx",
+          "marker": "ScCellShell::ExecuteCursorSel"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh4.cxx",
+          "marker": "ScCellShell::ExecutePage"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh4.cxx",
+          "marker": "ScCellShell::ExecutePageSel"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh4.cxx",
+          "marker": "case SID_CURSORENDOFSCREEN:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh4.cxx",
+          "marker": "nMovX = -nRepeat"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh4.cxx",
+          "marker": "ScCellShell::ExecuteMove"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh4.cxx",
+          "marker": "case SID_MARKARRAYFORMULA"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sc/source/ui/view/cellsh4.cxx",
+    "upstreamSymbols": [
+      "ScCellShell::ExecuteCursor",
+      "ScCellShell::ExecuteCursorSel",
+      "ScCellShell::ExecutePage",
+      "ScCellShell::ExecutePageSel",
+      "case SID_CURSORENDOFSCREEN:",
+      "nMovX = -nRepeat",
+      "ScCellShell::ExecuteMove"
+    ],
+    "localSymbols": [
+      "ExecuteCursorBoundary",
+      "ExecuteCursorScreen",
+      "ExecuteCursorTraversal"
+    ],
+    "preservedResponsibilities": [
+      "Consumes original typed repetition and selection, with omitted arguments using the existing lock. Endpoint execution uses the same input commit and selection owners.",
+      "Dispatches page and screen movement, preserving typed repetition and lock rules and the selected horizontal RTL direction.",
+      "Consumes typed repetition, request flags and selection locks through the original cursor and traversal operations.",
+      "Feeds the real input profile into the represented native Ctrl-arrow movement requests.",
+      "Supplies the source view operation used by the cell cursor shell."
+    ],
+    "omittedResponsibilities": [
+      "This source partition covers represented row, document and contiguous-data cursor commands and storage."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/ui/view/cellsh4.cursor.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Splits the original large native translation unit by responsibility so the TypeScript implementation preserves ownership and stays within independent review and source size limits."
+    }
+  }
+}

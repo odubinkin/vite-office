@@ -17,9 +17,10 @@
       "divergenceClass": "B",
       "evidence": [
         "apps/office/src/sc/browser/presentation/attrdlg/ScAttrDlg.tsx",
-        "apps/office/src/sc/browser/presentation/calc-format-cells.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-format-cells.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-character-dialog.test.tsx"
       ],
-      "justification": "Presents the native notebook and stages one item-set response.",
+      "justification": "Presents the native notebook and stages one item-set response. Starts on the original Font Effects page when requested by the worksheet Font Effects slot.",
       "knownViolations": [],
       "localSymbols": [
         "ScAttrDlg"

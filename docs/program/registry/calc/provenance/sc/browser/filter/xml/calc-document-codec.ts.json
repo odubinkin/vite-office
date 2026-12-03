@@ -104,6 +104,22 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-detective-refresh.test.tsx",
           "marker": "preserves operation order through Worker and ODS, including an empty recorded cell"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-show-changes.test.tsx",
+          "marker": "keeps the original author, date, comment and selected range filters through ODS and worker transfer"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-options.test.tsx",
+          "marker": "uses the native Window and Visual Aids groups to modify the actual sheet"
+        },
+        {
+          "path": "apps/office/src/sc/browser/filter/xml/calc-document-codec.ts",
+          "marker": "formulaBarLines"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewdata.settings.test.ts",
+          "marker": "persists the signed-short formula bar height"
         }
       ]
     },
@@ -134,7 +150,10 @@
       "The Worker keeps the original storage grammar while serializing the existing formula-token projection as OpenFormula.",
       "Restores validated Detective anchors on the correct transferred sheet drawing page.",
       "Restores validated native arrow pairs on their owning sheets.",
-      "Restores the workbook command list from validated Worker data."
+      "Restores the workbook command list from validated Worker data.",
+      "Restores the original document view state after the worksheet and tracked actions have been decoded.",
+      "Restores the native layout flags from the transferred model alongside the existing view state.",
+      "Restores the native view height before the browser attaches the workbook."
     ],
     "stackDivergence": {
       "kind": "local-infrastructure",

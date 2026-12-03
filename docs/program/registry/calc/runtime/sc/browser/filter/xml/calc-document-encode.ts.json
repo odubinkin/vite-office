@@ -11,7 +11,10 @@
       "CAP-f15476e9-2d48-48f8-9cc5-6c90aa523b01",
       "CAP-57bdccc6-f201-4d90-bbc8-38f8f6c459d7",
       "CAP-5ea6a577-35c1-44b0-a754-ecf52a03abce",
-      "CAP-5a686352-28b1-44f8-8d32-23765199439b"
+      "CAP-5a686352-28b1-44f8-8d32-23765199439b",
+      "CAP-b1e59d6e-84e7-411a-87e8-510506f580d6",
+      "CAP-5d773e34-ce52-4910-b56f-e48be72c5c07",
+      "CAP-58e67f2c-cef0-4969-a6b0-d246a67501e5"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -23,9 +26,12 @@
         "apps/office/src/sc/source/filter/xml/ods.test.ts",
         "apps/office/src/sc/browser/presentation/calc-detective.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-detective-traces.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-detective-refresh.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-detective-refresh.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-show-changes.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-options.test.tsx",
+        "apps/office/src/sc/source/ui/view/viewdata.settings.test.ts"
       ],
-      "justification": "Encodes native Calc workbook state for ODF worker transfer without changing the existing snapshot format.",
+      "justification": "Encodes native Calc workbook state for ODF worker transfer without changing the existing snapshot format. Includes the original primary view height in the detached worker transport.",
       "knownViolations": [],
       "localSymbols": [
         "encodeSteps"

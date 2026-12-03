@@ -96,3 +96,25 @@ it("exports shared file settings with separate linked sheet names and modes", /*
     for (const document of documents) document.Dispose();
   }
 });
+
+it("ports tdf157897 when transferring the same linked print range again", /** Repeats the native transfer used by a linked sheet reload. @returns Completion. */ async () => {
+  const target = await readOdsDocument(fixture(), { baseUrl });
+  const bytes = new Uint8Array(
+    readFileSync("../../vendor/libreoffice-reference/sc/qa/unit/uicalc/data/tdf157897_linked.ods"),
+  );
+  const source = await readOdsDocument(bytes);
+  try {
+    const sheet = target.FetchTable(0);
+    assert(sheet);
+    expect(sheet.GetPrintRangeCount()).toBe(1);
+    const initial = sheet.GetPrintRange(0);
+    assert(initial);
+    expect(target.TransferTab(source, 0, 0)).toBe(true);
+    expect(target.TransferTab(source, 0, 0)).toBe(true);
+    expect(sheet.GetPrintRangeCount()).toBe(1);
+    expect(sheet.GetPrintRange(0)?.equals(initial)).toBe(true);
+  } finally {
+    source.Dispose();
+    target.Dispose();
+  }
+});

@@ -1,5 +1,6 @@
 /** @fileoverview Active-cell validation input help and selection popup in the browser grid. */
 import { useLayoutEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
+import { ScAddress } from "../../inc/address";
 import type { ScViewData } from "../../source/ui/inc/viewdata";
 import { TestHintWindow } from "../../source/ui/view/tabview3";
 import { ExecDataSelect } from "../../source/ui/view/gridwin";
@@ -70,7 +71,8 @@ export function ScValidationOverlay({
     owner?.Subscribe ?? noPopupSubscription,
     owner?.GetSnapshot ?? emptyPopup,
   );
-  const popup = validation && snapshot?.pos.equals(validation.pos) ? snapshot : undefined;
+  const pos = new ScAddress(data.GetCurX(), data.GetCurY(), data.CurrentTabForData());
+  const popup = snapshot?.pos.equals(pos) ? snapshot : undefined;
   const [selected, setSelected] = useState<{ popup: typeof popup; index: number }>();
   const cursor =
     selected && selected.popup === popup ? selected.index : Math.max(0, popup?.selected ?? -1);
@@ -82,12 +84,12 @@ export function ScValidationOverlay({
       const element = hint.current;
       if (element?.parentElement) {
         const position = hintPosition(cell, element.parentElement, element);
-        element.style.left = `${position.x}px`;
+        element.style.insetInlineStart = `${position.x}px`;
         element.style.top = `${position.y}px`;
       }
       if (popup) list.current?.focus({ preventScroll: true });
     },
-    [cell, popup],
+    [cell, popup, rtl],
   );
   useLayoutEffect(
     /** Keeps the keyboard cursor visible in a scrollable list. @returns Nothing. */ () => {
@@ -95,8 +97,7 @@ export function ScValidationOverlay({
     },
     [popup, cursor],
   );
-  if (!validation) return null;
-  const { pos, rule } = validation;
+  if (!validation && !popup) return null;
 
   /** Opens the native filter list popup at this cell. @returns Nothing. */
   function open(): void {
@@ -146,10 +147,10 @@ export function ScValidationOverlay({
     event.stopPropagation();
   }
 
-  const edge = rtl ? Math.max(0, cell.x - 20) : cell.x + cell.width;
+  const edge = cell.x + cell.width;
   return (
     <>
-      {validation.hint && (
+      {validation?.hint && (
         <div
           ref={hint}
           role="note"
@@ -160,7 +161,7 @@ export function ScValidationOverlay({
           {validation.hint.message}
         </div>
       )}
-      {rule.HasSelectionList() && (
+      {validation?.rule.HasSelectionList() && (
         <button
           type="button"
           aria-label="Selection list"
@@ -168,7 +169,7 @@ export function ScValidationOverlay({
           aria-expanded={!!popup}
           aria-controls={popup ? id : undefined}
           className="absolute z-20 h-5 w-5 rounded-sm border border-slate-400 bg-white text-xs"
-          style={{ left: `min(${edge}px, 100% - 1.25rem)`, top: cell.y }}
+          style={{ insetInlineStart: `min(${edge}px, 100% - 1.25rem)`, top: cell.y }}
           onClick={open}
         >
           <span aria-hidden="true">▾</span>
@@ -184,7 +185,7 @@ export function ScValidationOverlay({
           tabIndex={0}
           dir={rtl ? "rtl" : "ltr"}
           className="absolute z-30 max-h-48 min-w-32 overflow-auto rounded border border-slate-300 bg-white py-1 shadow-lg outline-none"
-          style={{ top: cell.y + cell.height, left: `min(${cell.x}px, 100% - 8rem)` }}
+          style={{ top: cell.y + cell.height, insetInlineStart: `min(${cell.x}px, 100% - 8rem)` }}
           onKeyDown={handleKey}
           onBlur={
             /** Closes the list when navigation returns outside. @returns Nothing. */ () =>

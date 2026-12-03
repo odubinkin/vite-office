@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "task_id": "202612031001-0B3GZG",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-03T10:14:59.326Z",
+  "verdict": "pass",
+  "summary": "The native Functions sidebar and its Sfx template insertion meet the approved Calc scope.",
+  "evaluated_sha": "01b5fe80fd6985db7e68c319335fa85916cdbb52",
+  "blueprint_digest": "2191b2ff525ac393a18ce7e943a531b1f1c48181b8d2a1fbd4c542672bea2bf4",
+  "findings": [
+    "The native catalog, required argument stop rule and independent parenthesis tracking are preserved for represented functions. Chromium covers document focus and selection in both editors."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612031001-0B3GZG/README.md",
+    "output/calc-next/0B3GZG-verified-calc.log",
+    "output/calc-next/0B3GZG-shared.log",
+    "output/calc-next/0B3GZG-chromium.log"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}

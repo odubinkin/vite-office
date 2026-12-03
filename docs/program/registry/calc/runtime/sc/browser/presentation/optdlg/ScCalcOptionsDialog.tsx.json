@@ -9,7 +9,10 @@
     "subsystem": "document-calculation-options",
     "capabilityIds": [
       "CAP-ba65d1e2-0718-4c50-a1ab-31be6773a0b2",
-      "CAP-6edf8b17-739a-4a36-8429-4560dc10f34c"
+      "CAP-6edf8b17-739a-4a36-8429-4560dc10f34c",
+      "CAP-5d773e34-ce52-4910-b56f-e48be72c5c07",
+      "CAP-463b5faa-fd4b-4363-928a-a38258a080be",
+      "CAP-97570cbe-54cb-46f0-8de7-07422800593f"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -18,12 +21,15 @@
       "divergenceClass": "B",
       "evidence": [
         "apps/office/src/sc/browser/presentation/optdlg/ScCalcOptionsDialog.tsx",
-        "apps/office/src/sc/browser/presentation/calc-options.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-options.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-general-options.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-worksheet-aids.test.tsx"
       ],
       "justification": "Projects the Calc category tree and source Calculate and Formula widgets into native HTML with staged page and detail responses.",
       "knownViolations": [],
       "localSymbols": [
-        "ScCalcOptionsDialog"
+        "ScCalcOptionsDialog",
+        "ViewPage"
       ],
       "sourceResponsibility": "browser-owned",
       "upstreamFile": null,

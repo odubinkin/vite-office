@@ -1,0 +1,62 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/presentation/ScCellInput.tsx",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScCellInput.tsx",
+          "marker": "ScCellInput"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-escapement.test.tsx",
+          "marker": "binds the original menu commands to the current edit selection"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-edit-effects.test.tsx",
+          "marker": "resets pending caret attributes"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-character-dialog.test.tsx",
+          "marker": "opens Character from the cell-edit popup"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScCellInput.tsx",
+          "marker": "GetInputTyping(native)"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autoinput.test.tsx",
+          "marker": "ports tdf144308"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-formula-autoinput.test.tsx",
+          "marker": "ports tdf142031"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScCellInput.tsx",
+          "marker": "...GetInputTyping(native)"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-function-wizard.test.tsx",
+          "marker": "ports function_wizard.py"
+        }
+      ]
+    },
+    "status": "local-only",
+    "rationale": "Projects the worksheet edit view through the browser's native input, editable region, selection and composition APIs.",
+    "responsibilities": [
+      "Projects the worksheet edit view through the browser's native input, editable region, selection and composition APIs.",
+      "The worksheet edit surface paints the native special text values on individual selectable spans.",
+      "Paints native selection positioning and glyph effects and retains DOM text and caret with browser-measured width.",
+      "Forwards actual inserted browser text without treating composition, deletion and paste as ordinary key input.",
+      "Projects regular keystrokes, backspace and composition from the grid editor to the native input handler.",
+      "Preserves neutral browser edit events and forwards the optional key classification from actual input changes."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Projects the worksheet edit view through the browser's native input, editable region, selection and composition APIs."
+    }
+  }
+}

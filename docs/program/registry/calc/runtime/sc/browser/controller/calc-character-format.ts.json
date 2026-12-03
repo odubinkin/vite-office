@@ -1,0 +1,34 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/browser/controller/calc-character-format.ts",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "cell-edit-emphasis",
+    "capabilityIds": [
+      "CAP-5ca390f7-542e-4825-828f-c959f46767ea",
+      "CAP-4da88084-33e3-4fb2-8c9c-0cb19dcafe55"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/browser/controller/calc-character-format.ts",
+        "apps/office/src/sc/browser/presentation/calc-edit-emphasis.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-edit-font.test.tsx"
+      ],
+      "justification": "Dispatches the existing Calc slot contract through the active EditView or worksheet format shell and publishes native state.",
+      "knownViolations": [],
+      "localSymbols": [
+        "SetCharacterFormat"
+      ],
+      "sourceResponsibility": "browser-owned",
+      "upstreamFile": null,
+      "upstreamSymbols": []
+    }
+  }
+}

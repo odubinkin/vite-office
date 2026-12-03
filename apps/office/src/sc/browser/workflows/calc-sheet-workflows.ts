@@ -1,11 +1,16 @@
 /** @fileoverview Coordinates Calc sheet commands, confirmation dialogs and document-sheet operations. */
 import {
+  CalcStyleExampleWorkflow,
+  createCalcStyleExampleSlots,
+} from "./calc-style-example-workflow";
+import {
   createCalcSheetTabActionSlots,
   type CalcSheetActionDialog,
   type CalcSheetActionDialogResult,
 } from "./calc-delete-sheets-workflow";
 import { confirmCalcScenarioDeletion } from "./calc-scenario-workflow";
-import { CalcCellFormatWorkflow, createCellFormatSlot } from "./calc-cell-format-workflow";
+import { CalcTextWorkflows, createCalcTextSlots } from "./calc-text-workflows";
+import { CalcCellFormatWorkflow, createCellFormatSlots } from "./calc-cell-format-workflow";
 import { CalcAutoFilterWorkflow, createCalcAutoFilterSlots } from "./calc-autofilter-workflow";
 import { CalcClipboardWorkflow } from "./calc-clipboard-workflow";
 import { CalcOptionsWorkflow } from "./calc-options-workflow";
@@ -13,16 +18,21 @@ import {
   CalcDatabaseRangeWorkflow,
   createCalcDatabaseRangeSlots,
 } from "./calc-database-range-workflow";
+import { CalcSidebarController } from "./calc-sidebar";
+import { CalcFormulaWorkflow, createCalcFormulaSlot } from "./calc-formula-workflow";
 import { CalcLabelRangeWorkflow, createCalcLabelRangeSlot } from "./calc-label-range-workflow";
 import {
   CalcDeleteContentsWorkflow,
   createCalcDeleteContentsSlots,
 } from "./calc-delete-contents-workflow";
+import {
+  CalcChangeCommentWorkflow,
+  createCalcChangeCommentSlot,
+} from "./calc-change-comment-workflow";
+import { CalcShowChangesWorkflow, createCalcShowChangesSlot } from "./calc-show-changes-workflow";
 import { CalcMergeWorkflow, createCalcMergeSlots } from "./calc-merge-workflow";
-import { STD_COL_WIDTH, MAX_COL_WIDTH, MAX_ROW_HEIGHT, ScInputMode } from "../../inc/global";
+import { ScInputMode } from "../../inc/global";
 import { ScMetricInputDlg } from "../../source/ui/miscdlgs/mtrindlg";
-import { ScOptionsUtil } from "../../source/core/tool/optutil";
-import { FieldUnit } from "../../../tools/inc/fldunit";
 import { CalcSheetProtectionWorkflow } from "./calc-sheet-protection-workflow";
 import { SfxDialogController } from "../../../sfx2/source/dialog/basedlgs";
 import { SfxInterface } from "../../../sfx2/source/control/objface";
@@ -49,6 +59,7 @@ import {
   type ScOutlineControl,
 } from "../../source/ui/docshell/olinefun";
 import {
+  AutoOutline,
   fullOutlineAxes,
   OutlinePossible,
   simpleOutlineRange,
@@ -94,7 +105,6 @@ export type CalcSheetTabDialog =
   | { readonly kind: "color" }
   | { readonly kind: "group" }
   | { readonly kind: "ungroup" };
-
 /** Source sheet workflow identities. */
 type SheetCommand = keyof typeof calcSheetCommands;
 /** Native manual outline operation identifiers. */
@@ -102,7 +112,6 @@ type OutlineCommand = (typeof calcOutlineCommands)[number]["kind"];
 /** Source name-paste modal result. */
 export type NamePasteResult =
   { readonly kind: "names"; readonly rows: readonly ScRangeNameLine[] } | { readonly kind: "list" };
-
 /** Source Create Names dialog and its follow-up native prompts. */
 export type CreateNamesRequest =
   | { readonly kind: "options"; readonly flags: CreateNameFlags }
@@ -110,7 +119,7 @@ export type CreateNamesRequest =
   | { readonly kind: "invalid" };
 /** Source response to orientation or replacement. */
 export type CreateNamesResult = CreateNameFlags | Exclude<CreateNameAnswer, "cancel">;
-
+import { createCalcDimensionSlots } from "./calc-dimension-workflow";
 /** Session-owned native Go to Sheet request and asynchronous result application. */
 export class CalcSheetWorkflows {
   readonly options: CalcOptionsWorkflow;
@@ -118,10 +127,15 @@ export class CalcSheetWorkflows {
   readonly clipboard: CalcClipboardWorkflow;
   readonly databaseRanges: CalcDatabaseRangeWorkflow;
   readonly labelRanges: CalcLabelRangeWorkflow;
+  readonly functionWizard: CalcFormulaWorkflow;
+  readonly sidebar: CalcSidebarController;
   readonly validation: CalcValidationWorkflow;
   readonly clearContents: CalcDeleteContentsWorkflow;
   readonly merge: CalcMergeWorkflow;
   readonly protection: CalcSheetProtectionWorkflow;
+  readonly styleExample: CalcStyleExampleWorkflow;
+  readonly changeComment: CalcChangeCommentWorkflow;
+  readonly showChanges: CalcShowChangesWorkflow;
   readonly dialogs = new SfxDialogController<
     CalcGoToSheetRequest | CalcSheetActionDialog,
     CalcSheetActionDialogResult
@@ -129,6 +143,7 @@ export class CalcSheetWorkflows {
   readonly tabDialogs = new SfxDialogController<CalcSheetTabDialog, number[] | string>();
   readonly metricDialogs = new SfxDialogController<ScMetricInputDlg, number>();
   readonly pageStyles: CalcPageStyleWorkflow;
+  readonly textCommands: CalcTextWorkflows;
   readonly cellFormat: CalcCellFormatWorkflow;
   /** Borrows the print-area dialog owner for sheet workflow rendering. @returns Current dialog controller. */
   get printDialogs() {
@@ -150,6 +165,15 @@ export class CalcSheetWorkflows {
     readonly controller: CalcViewController,
     private readonly dispatcher: SfxDispatcher,
   ) {
+    this.sidebar = new CalcSidebarController(
+      /** Invalidates the native Sidebar and Function List bindings. @returns Nothing. */ () =>
+        dispatcher.Invalidate("calc-sidebar"),
+    );
+    this.textCommands = new CalcTextWorkflows(
+      controller,
+      /** Admits one native dialog at a time. @returns Availability. */ () =>
+        !this.HasSheetDialog(),
+    );
     this.cellFormat = new CalcCellFormatWorkflow(
       controller,
       /** Checks modal admission. @returns Availability. */ () => !this.HasSheetDialog(),
@@ -190,6 +214,11 @@ export class CalcSheetWorkflows {
       dispatcher,
     );
     this.conditionals = new CalcConditionalWorkflows(controller);
+    this.functionWizard = new CalcFormulaWorkflow(
+      controller,
+      /** Keeps the original modeless child exclusive. @returns Availability. */ () =>
+        !this.HasSheetDialog(),
+    );
     this.databaseRanges = new CalcDatabaseRangeWorkflow(
       controller,
       /** Uses shared sheet dialog admission. @returns Whether the database dialog can open. */ () =>
@@ -205,10 +234,29 @@ export class CalcSheetWorkflows {
       /** Shares validity dialog admission with the other sheet dialogs. @returns Availability. */ () =>
         !this.HasSheetDialog(),
     );
+    this.styleExample = new CalcStyleExampleWorkflow(
+      controller,
+      /** Shares ordinary sheet modal admission. @returns Whether available. */ () =>
+        !this.HasSheetDialog(),
+    );
+    this.changeComment = new CalcChangeCommentWorkflow(
+      controller,
+      /** Shares the Calc modal admission. @returns Whether available. */ () =>
+        !this.HasSheetDialog(),
+    );
+    this.showChanges = new CalcShowChangesWorkflow(
+      controller,
+      /** Admits only one source reference child. @returns Whether available. */ () =>
+        !this.HasSheetDialog(),
+    );
     this.shell = createSfxShell(
       this,
       new SfxInterface<CalcSheetWorkflows>([
-        createCellFormatSlot(),
+        ...createCellFormatSlots(),
+        ...createCalcTextSlots(),
+        createCalcShowChangesSlot(),
+        createCalcChangeCommentSlot(),
+        ...createCalcStyleExampleSlots(),
         ...createValidationSlots(),
         ...createCalcDeleteContentsSlots(),
         ...createCalcMergeSlots(),
@@ -296,6 +344,7 @@ export class CalcSheetWorkflows {
             !this.HasSheetDialog(),
         ),
         createCalcLabelRangeSlot(),
+        createCalcFormulaSlot(),
         ...conditionalFormatCommands.map(
           /** Binds one original conditional-format Sfx command. @param slot - Source command. @returns Slot definition. */ ([
             commandUrl,
@@ -319,31 +368,7 @@ export class CalcSheetWorkflows {
               ) => target.conditionals.ExecuteRequest(kind, request),
           }),
         ),
-        ...(
-          [
-            [".uno:ColumnWidth", 26290, true],
-            [".uno:RowHeight", 26286, false],
-          ] as const
-        ).map(
-          /** Binds the original axis command. @param entry - Source identity. @returns Slot. */ ([
-            commandUrl,
-            slotId,
-            width,
-          ]) => ({
-            commandUrl,
-            slotId,
-            label: width ? "Width" : "Height",
-            getState:
-              /** Excludes simultaneous metric dialogs. @param target - Owner. @returns Availability. */ (
-                target: CalcSheetWorkflows,
-              ) => ({ enabled: !target.HasSheetDialog() }),
-            execute:
-              /** Routes the actual dimension. @param target - Owner. @param request - Source request. @returns Completion. */ (
-                target: CalcSheetWorkflows,
-                request: SfxRequest,
-              ) => target.Dimension(request, width),
-          }),
-        ),
+        ...createCalcDimensionSlots(),
         ...(
           [
             [".uno:HideColumn", 26292, false, true],
@@ -501,33 +526,6 @@ export class CalcSheetWorkflows {
       } finally {
         target.dispose();
       }
-    }
-  }
-  /** Original typed arguments execute immediately;no-argument commands wait for the actual metric dialog. @param request - Native request. @param width - Column versus row dimension. @returns Completion. */
-  private async Dimension(request: SfxRequest, width: boolean): Promise<void> {
-    if (!this.controller.Commit()) return;
-    if (
-      width
-        ? this.controller.ExecuteColumnWidth(request)
-        : this.controller.ExecuteRowHeight(request)
-    )
-      return;
-    const data = this.controller.viewData,
-      dialog = new ScMetricInputDlg(
-        width ? "ColWidthDialog" : "RowHeightDialog",
-        width
-          ? data.GetDocument().GetColWidth(data.GetCurX(), data.GetTabNumber())
-          : data.GetDocument().GetRowHeight(data.GetCurY(), data.GetTabNumber()),
-        width ? STD_COL_WIDTH : data.GetDocument().GetSheetOptimalMinRowHeight(data.GetTabNumber()),
-        ScOptionsUtil.IsMetricSystem() ? FieldUnit.CM : FieldUnit.INCH,
-        2,
-        width ? MAX_COL_WIDTH : MAX_ROW_HEIGHT,
-        2,
-      ),
-      result = await this.metricDialogs.Request(dialog);
-    if (result.kind === "accepted") {
-      if (width) this.controller.CompleteColumnWidth(result.result);
-      else this.controller.CompleteRowHeight(result.result);
     }
   }
   /** Opens the source reference dialog. @returns Whether a name was added. */
@@ -709,20 +707,23 @@ export class CalcSheetWorkflows {
     controller.SyncSheetView();
     return true;
   }
-
   /** Opens the original scenario deletion question. @param name - Selected scenario. @returns Completion. */
   ConfirmScenarioDeletion(name: string): void {
     if (!this.HasSheetDialog()) void confirmCalcScenarioDeletion(this, this.dispatcher, name);
   }
-
   /** Checks whether the sheet workflows already own a modal. @returns Active modal state. */
-  private HasSheetDialog(): boolean {
+  HasSheetDialog(): boolean {
     return Boolean(
+      this.controller.links.IsOpen() ||
+      this.showChanges.IsOpen() ||
+      this.changeComment.IsOpen() ||
+      this.styleExample.dialogs.GetSnapshot() ||
       this.tabDialogs.GetSnapshot() ||
       this.dialogs.GetSnapshot() ||
       this.metricDialogs.GetSnapshot() ||
       this.printDialogs.GetSnapshot() ||
-      this.cellFormat.dialogs.GetSnapshot() ||
+      this.cellFormat.IsOpenDialog() ||
+      this.textCommands.IsOpen() ||
       this.pageStyles.pageStyleDialogs.GetSnapshot() ||
       this.pageStyles.headerFooterDialogs.GetSnapshot() ||
       this.managing ||
@@ -731,6 +732,7 @@ export class CalcSheetWorkflows {
       this.nameDialogs.GetSnapshot() ||
       this.databaseRanges.dialogs.GetSnapshot() ||
       this.labelRanges.dialogs.GetSnapshot() ||
+      this.functionWizard.dialogs.GetSnapshot() ||
       this.validation.dialogs.GetSnapshot() ||
       this.autoFilter.dialogs.GetSnapshot() ||
       this.autoFilter.standard.GetSnapshot() ||
@@ -742,7 +744,6 @@ export class CalcSheetWorkflows {
       this.conditionals.IsOpen(),
     );
   }
-
   /** Applies a level or group button through the active Calc shell. @param control - Native outline window action. @returns Nothing. */
   OutlineControl(control: ScOutlineControl): void {
     const { controller } = this;
@@ -754,7 +755,6 @@ export class CalcSheetWorkflows {
       : undefined;
     applyOutlineControl(controller.shell, view.GetTabNumber(), control, editing);
   }
-
   /** Uses the native FID break state for the active axis. @param columns - Column axis. @param insert - Insert or remove. @returns Enabled. */
   private CanChangePageBreak(columns: boolean, insert: boolean): boolean {
     if (this.HasSheetDialog()) return false;
@@ -765,11 +765,11 @@ export class CalcSheetWorkflows {
     if (!sheet || !index || sheet.IsProtected()) return false;
     return (columns ? sheet.HasColManualBreak(index) : sheet.HasRowManualBreak(index)) !== insert;
   }
-
   /** Calculates source state for the outline commands. @param kind - Source slot. @returns Whether enabled. */
   private CanExecuteOutline(kind: OutlineCommand): boolean {
     if (this.HasSheetDialog()) return false;
     const view = this.controller.viewData;
+    if (kind === "auto") return true;
     if (kind === "group") return !view.GetMarkData().IsMultiMarked();
     if (kind === "clear")
       return !!view.GetDocument().FetchTable(view.GetTabNumber())?.GetOutlineTable();
@@ -779,12 +779,16 @@ export class CalcSheetWorkflows {
       ? TestRemoveOutline(view, range).some(Boolean)
       : OutlinePossible(view, range, kind);
   }
-
   /** Runs the source outline slot and opens an axis choice only when needed. @param kind - Outline command. @param request - Typed value or no-argument command. @returns Completion. */
   private async ExecuteOutline(kind: OutlineCommand, request: SfxRequest): Promise<void> {
     if (!this.controller.Commit()) return;
     const view = this.controller.viewData,
       shell = this.controller.shell;
+    if (kind === "auto") {
+      AutoOutline(view, shell);
+      request.Done();
+      return;
+    }
     const range =
       kind === "clear" ? new ScRange(0, 0, view.GetTabNumber()) : simpleOutlineRange(view);
     if (!range) {
@@ -830,7 +834,6 @@ export class CalcSheetWorkflows {
       request.Done();
     }
   }
-
   /** Queries original view rules and prevents overlapping sheet dialogs. @param kind - Slot identity. @returns Availability. */
   private CanExecuteTab(kind: SheetCommand): boolean {
     if (this.HasSheetDialog()) return false;
@@ -840,7 +843,6 @@ export class CalcSheetWorkflows {
     if (kind === "color") return view.CanSetTabBgColor();
     return true;
   }
-
   /** Runs original typed sheet commands and supplies the async browser dialog when needed. @param kind - Source command. @param request - Actual Sfx slot request. @returns Completion. */
   private async ExecuteTab(kind: SheetCommand, request: SfxRequest): Promise<void> {
     if (!this.controller.Commit()) {
@@ -926,6 +928,7 @@ export class CalcSheetWorkflows {
       }
       const rows = result.result;
       if (kind === "show") {
+        if (!view.CanShowTable()) return;
         const namesToShow = rows.map(
           /** Resolves the original row to the snapshot's sheet name. @param row - Selected row. @returns Name. */
           (row) => names[row] as string,
@@ -943,7 +946,6 @@ export class CalcSheetWorkflows {
     }
     this.controller.SyncSheetView();
   }
-
   /** Supplies source OUString values and releases them after the view operation. @param names - Target sheet names. @returns Nothing. */
   private ShowNamedTables(names: readonly string[]): void {
     const values = names.map(unicode);
@@ -953,7 +955,6 @@ export class CalcSheetWorkflows {
       for (const value of values) value.dispose();
     }
   }
-
   /** Cancels the native async request before the session destroys its document. @returns Nothing. */
   Close(): void {
     this.options.Close();
@@ -965,7 +966,11 @@ export class CalcSheetWorkflows {
     this.conditionals.Close();
     this.databaseRanges.Close();
     this.labelRanges.Close();
+    this.functionWizard.Close();
     this.validation.Close();
+    this.showChanges.Close();
+    this.changeComment.Close();
+    this.styleExample.Close();
     this.managing = undefined;
     this.creatingNames?.abort();
     const createNames = this.createNamesDialogs.GetSnapshot();
@@ -977,6 +982,7 @@ export class CalcSheetWorkflows {
     const name = this.nameDialogs.GetSnapshot();
     if (name) this.nameDialogs.Cancel(name.id);
     this.cellFormat.Close();
+    this.textCommands.Close();
     this.pageStyles.Close();
     const print = this.printDialogs.GetSnapshot();
     if (print) this.printDialogs.Cancel(print.id);

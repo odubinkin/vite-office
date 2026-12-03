@@ -339,15 +339,20 @@ export class ScValueIterator {
 
 /** Traverses native pattern runs in column-major order without allocating columns. */
 export class ScDocAttrIterator {
-  private column = 0;
-  private row = 0;
+  private column: number;
+  private row: number;
 
-  /** Binds one original sheet and its last legal coordinates. @param table - Worksheet. @param maxColumn - Sheet column limit. @param maxRow - Sheet row limit. @returns Attribute iterator. */
+  /** Binds the original worksheet attribute rectangle. @param table - Worksheet. @param maxColumn - Last column. @param maxRow - Last row. @param firstColumn - First column. @param firstRow - First row. @returns Attribute iterator. */
   constructor(
     private readonly table: ScTable,
     private readonly maxColumn: number,
     private readonly maxRow: number,
-  ) {}
+    firstColumn = 0,
+    private readonly firstRow = 0,
+  ) {
+    this.column = firstColumn;
+    this.row = firstRow;
+  }
 
   /** Returns the next complete pattern run on the active column. @returns Column, row span and effective pattern. */
   GetNext() {
@@ -359,7 +364,7 @@ export class ScDocAttrIterator {
     const pattern = this.table.GetColumnData(column).GetPatternRange(first, last, row);
     if (!pattern || last[0] >= this.maxRow) {
       this.column++;
-      this.row = 0;
+      this.row = this.firstRow;
     } else this.row = last[0] + 1;
     return { column, first: row, last: Math.min(last[0], this.maxRow), pattern };
   }

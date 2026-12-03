@@ -1,0 +1,54 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/data/documen2.transfer-tab.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "TransferTab"
+    ],
+    "upstreamPath": "sc/source/core/data/documen2.cxx",
+    "upstreamSymbols": [
+      "ScDocument::TransferTab"
+    ],
+    "preservedResponsibilities": [
+      "Copies content, formats, sheet geometry and print ranges into the inserted sheet.",
+      "Uses the native results-only mask and source calculation policy for value links."
+    ],
+    "omittedResponsibilities": [
+      "Desktop window, device and wiring services are covered by the current browser adapter when available."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/data/documen2.transfer-tab.ts",
+          "marker": "TransferTab"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
+          "marker": "imports selected source sheets in order"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen2.transfer-tab.ts",
+          "marker": "resultsOnly"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-links.test.tsx",
+          "marker": "ports tdf157897 through Edit Links Update"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen2.cxx",
+          "marker": "ScDocument::TransferTab"
+        }
+      ]
+    },
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/core/data/documen2.transfer-tab.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the source responsibilities in the owning Calc package within authored size limits."
+    }
+  }
+}

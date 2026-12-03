@@ -1,4 +1,7 @@
 /** @fileoverview Native document modes, consumed pooled resources and scalar/local-reference storage, attributes and formula tracking. Full construction, formatter and shell services remain unported. */
+import * as changeTrack from "./document.chgtrack";
+import type { ScChangeViewSettings } from "../tool/chgviset";
+import { GetMatrixFormulaRange } from "./document.matrix";
 import { CopyScenario } from "./documen3.scenario";
 import { ScDetectiveRefIter } from "./formulaiter";
 import type { RegexMatcherFactory } from "../../../../unotools/source/i18n/textsearch";
@@ -35,9 +38,7 @@ import { SfxHint, SfxHintId } from "../../../../svl/inc/hint";
 import { SvtScriptType } from "../../../../svl/inc/languageoptions";
 import type { SharedStringPool } from "../../../../svl/inc/sharedstringpool";
 import type { SvtBroadcaster } from "../../../../svl/source/notify/broadcast";
-
 import type { SfxBroadcaster } from "../../../../svl/source/notify/SfxBroadcaster";
-
 import { MAXCOL, MAXROW, ScAddress, ScRange, ValidCol, ValidRow } from "../../../inc/address";
 
 import type { ScChartListenerCollection } from "../../../inc/chartlis";
@@ -68,26 +69,29 @@ import type { ScPoolHelper } from "../inc/poolhelp";
 import type { ScScriptTypeData } from "../inc/scrdata";
 import type { ScDocumentPool } from "./docpool";
 import * as documen2 from "./documen2";
+import { TransferTab } from "./documen2.transfer-tab";
 import * as documentFrame from "./document.frame";
 import * as documen8 from "./documen8";
 import * as documen3 from "./documen3";
 import * as documen4 from "./documen4";
+import { ScMatrixSpillState } from "./documen4.spill";
 import { GetBreakIterator, GetStringScriptType } from "./documen6";
 import * as documen7 from "./documen7";
 import * as documen9 from "./documen9";
+import { CopyMultiRangeFromClip } from "./document.clipboard";
 import * as document10 from "./document10";
 import { ScPrintRangeSaver } from "../tool/prnsave";
 import { ScRangeName } from "../tool/rangenam";
 import * as documentNotes from "./document.notes";
 /** Explicit initial document subset;all supported cells live in its actual sheet/column chain. */
 export class ScDocument {
+  readonly matrixSpills = new ScMatrixSpillState();
   private readonly embeddedFonts = new OdfFontResources();
   private mbEmbedFonts = false;
   private mbEmbedUsedFontsOnly = false;
   private mbEmbedFontScriptLatin = true;
   private mbEmbedFontScriptAsian = true;
   private mbEmbedFontScriptComplex = true;
-
   /** Reads original embedding setting. @returns Whether enabled. */
   IsEmbedFonts(): boolean {
     return this.mbEmbedFonts;
@@ -140,7 +144,6 @@ export class ScDocument {
   GetEmbeddedFonts(): readonly OdfFontResource[] {
     return this.embeddedFonts.GetFonts();
   }
-
   readonly documentProperties = new SfxDocumentProperties();
   GetCondResult = documen4.GetCondResult;
   GetCondColor = documen4.GetCondColor;
@@ -153,38 +156,33 @@ export class ScDocument {
   SetScenarioData = documen3.SetScenarioData;
   SetActiveScenario = documen3.SetActiveScenario;
   CopyScenario = CopyScenario;
+  TransferTab = TransferTab;
   IsDefaultTabBgColor = documen3.IsDefaultTabBgColor;
   GetTabProtection = documen3.GetTabProtection;
   SetTabProtection = documen3.SetTabProtection;
   private pDocProtection: ScDocProtection | undefined;
   private pChangeTrack: ScChangeTrack | undefined;
-
-  /** Borrows the native change track for this workbook. @returns Current change track. */
-  GetChangeTrack(): ScChangeTrack | undefined {
-    return this.pChangeTrack;
+  private pChangeViewSettings: ScChangeViewSettings | undefined;
+  GetChangeTrack = changeTrack.GetChangeTrack;
+  SetChangeTrack = changeTrack.SetChangeTrack;
+  /** Borrows the original document-level change view configuration. @returns Current criteria. */
+  GetChangeViewSettings(): ScChangeViewSettings | undefined {
+    return this.pChangeViewSettings;
   }
-
-  /** Adopts a track owned by this workbook. @param track - Candidate owner. @returns Nothing. */
-  SetChangeTrack(track: ScChangeTrack): void {
-    if (track === this.pChangeTrack || track.GetDocument() !== this) return;
-    this.pChangeTrack?.Dispose();
-    this.pChangeTrack = track;
-  }
-
+  SetChangeViewSettings = changeTrack.SetChangeViewSettings;
   /** Borrows the native workbook protection owner. @returns Workbook protection if present. */
   GetDocProtection(): ScDocProtection | undefined {
     return this.pDocProtection;
   }
-
   /** Copies or clears the native workbook protection owner. @param protection - Source protection. @returns Nothing. */
   SetDocProtection(protection?: ScDocProtection): void {
     this.pDocProtection = protection?.Clone();
   }
-
   /** Tests the protection flag rather than the presence of an owner. @returns Whether protected. */
   IsDocProtected(): boolean {
     return this.pDocProtection?.isProtected() ?? false;
   }
+  DoAutoOutline = documen3.DoAutoOutline;
   DoMergeContents = documen3.DoMergeContents;
   DoEmptyBlock = documen3.DoEmptyBlock;
   DoMerge = documen3.DoMerge;
@@ -221,12 +219,10 @@ export class ScDocument {
   }
   private readonly pDBCollection = new ScDBCollection(this);
   private pConsolidateDlgData: ScConsolidateParam | undefined;
-
   /** Borrows the document's saved consolidation parameters. @returns Owned source description. */
   GetConsolidateDlgData(): ScConsolidateParam | undefined {
     return this.pConsolidateDlgData;
   }
-
   /** Takes ownership of the native saved consolidation parameters. @param data - Imported parameters. @returns Nothing. */
   SetConsolidateDlgData(data: ScConsolidateParam | undefined): void {
     this.pConsolidateDlgData = data;
@@ -264,6 +260,7 @@ export class ScDocument {
   AddCondFormatData = documen7.AddCondFormatData;
   AddUndoTab = documen7.AddUndoTab;
   CopyBlockFromClip = documen7.CopyBlockFromClip;
+  CopyMultiRangeFromClip = CopyMultiRangeFromClip;
   CopyNonFilteredFromClip = documen7.CopyNonFilteredFromClip;
   /** Original source-row query and missing-table sentinel. @param first - First row. @param last - Last row. @param tab - Sheet. @returns Row or signed SCROW maximum. */
   FirstNonFilteredRow(first: number, last: number, tab: number): number {
@@ -356,13 +353,14 @@ export class ScDocument {
     return this.FetchTable(tab)?.getFilterData().countNonFilteredRows(first, last) ?? 0;
   }
   private pValidationList: ScValidationDataList | undefined;
-
   /** Borrows the actual document-owned validation list. @returns Native list, if allocated. */
   GetValidationList(): ScValidationDataList | undefined {
     return this.pValidationList;
   }
-
   GetValidationDataEntries = documen3.GetValidationDataEntries;
+  GetDataEntries = documen3.GetDataEntries;
+  GetFormulaEntries = documen3.GetFormulaEntries;
+  HasSelectionData = documen3.HasSelectionData;
   /** Finds the rule selected by a native cell pattern. @param index - Validation identity. @returns Borrowed rule, if present. */
   GetValidationEntry(index: number): ScValidationData | undefined {
     return this.pValidationList?.GetData(index);
@@ -382,7 +380,6 @@ export class ScDocument {
     list.InsertNew(copy);
     return copy.GetKey();
   }
-
   private eStorageGrammar: Grammar = FormulaGrammar.Grammar.GRAM_ODFF;
   /** Returns the document's ODF formula storage grammar. @returns Native storage grammar. */
   GetStorageGrammar(): Grammar {
@@ -405,7 +402,6 @@ export class ScDocument {
   GetLinkTab = documen3.GetLinkTab;
   GetLinkRefreshDelay = documen3.GetLinkRefreshDelay;
   SetLink = documen3.SetLink;
-
   GetAddressConvention = documen3.GetAddressConvention;
   /** Original documen3 assignment. @param grammar - Convention. @returns Nothing. */
   SetGrammar(grammar: Grammar): void {
@@ -442,6 +438,9 @@ export class ScDocument {
     this.pViewOptions.copy_assign(options);
   }
   GetDataArea = documen7.GetDataArea;
+  GetPrintArea = documen2.GetPrintArea;
+  FindAreaPos = documen2.FindAreaPos;
+  GetNextPos = documen2.GetNextPos;
   ShrinkToUsedDataArea = documen7.ShrinkToUsedDataArea;
   declare private pScriptTypeData: ScScriptTypeData | undefined;
   /** Original lazily owned script service. The actual process-context factory is an explicit borrowed host port;the kernel depends only on XBreakIterator. @param args - Existing real service factory or unavailable host port. @returns Stable borrowed service or empty reference. */
@@ -751,7 +750,7 @@ export class ScDocument {
     }
     this.maSubTotalCells = live;
   }
-
+  TransliterateText = documen8.TransliterateText;
   ApplyPatternAreaTab = document10.ApplyPatternAreaTab;
   ApplySelectionPattern = documen7.ApplySelectionPattern;
   CopyToDocument = documen7.CopyToDocument;
@@ -867,6 +866,9 @@ export class ScDocument {
     this.FetchTable(position.Tab())?.SetFormula(position.Col(), position.Row(), source, grammar);
   }
   SetFormulaCell = document10.SetFormulaCell;
+  InsertMatrixFormula = documen4.InsertMatrixFormula;
+  IsMatrixSpillBlocked = documen4.IsMatrixSpillBlocked;
+  GetMatrixFormulaRange = GetMatrixFormulaRange;
   /** Borrows the actual formula cell, or native null. @param position - Cell. @returns Formula cell or null. */
   GetFormulaCell(position: ScAddress): ScFormulaCell | null {
     return this.FetchTable(position.Tab())?.GetFormulaCell(position.Col(), position.Row()) ?? null;
@@ -912,9 +914,7 @@ export class ScDocument {
   SetNote = documentNotes.SetNote;
   GetOrCreateNote = documentNotes.GetOrCreateNote;
   AddPerson = documentNotes.AddPerson;
-
   GetPersonById = documentNotes.GetPersonById;
-
   /** Borrows the persons in insertion order. @param this - Actual workbook. @returns Native person list. */
   GetPersonList(): readonly ScPersonData[] {
     return this.maPersonList;

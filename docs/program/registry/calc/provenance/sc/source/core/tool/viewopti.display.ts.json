@@ -1,0 +1,55 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/tool/viewopti.display.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/tool/viewopti.display.ts",
+          "marker": "ScDisplayCfg"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/viewopti.display.ts",
+          "marker": "GetColumnRowHighlighting"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/viewopti.display.ts",
+          "marker": "SetColumnRowHighlighting"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-worksheet-aids.test.tsx",
+          "marker": "shares the Options draft with the command and keeps Reset and Cancel local"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/officecfg/registry/schema/org/openoffice/Office/Calc.xcs",
+          "marker": "ColumnRowHighlighting"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "officecfg/registry/schema/org/openoffice/Office/Calc.xcs",
+    "upstreamSymbols": [
+      "ColumnRowHighlighting"
+    ],
+    "localSymbols": [
+      "ScDisplayCfg",
+      "GetColumnRowHighlighting",
+      "SetColumnRowHighlighting"
+    ],
+    "preservedResponsibilities": [
+      "Keeps the original application-scoped active-axis highlighting preference and its default."
+    ],
+    "omittedResponsibilities": [
+      "The represented configuration includes only the consumed worksheet visual aid; unrelated theme, color and view properties remain with their own source owners."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/core/tool/viewopti.display.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Splits the original large native translation unit by responsibility so the TypeScript implementation preserves ownership and stays within independent review and source size limits."
+    }
+  }
+}

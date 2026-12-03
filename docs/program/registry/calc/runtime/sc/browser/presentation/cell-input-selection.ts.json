@@ -1,0 +1,42 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/browser/presentation/cell-input-selection.ts",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "cell-edit-escapement",
+    "capabilityIds": [
+      "CAP-4258e5a9-8bc1-427d-8117-4c43eaab805e",
+      "CAP-4da88084-33e3-4fb2-8c9c-0cb19dcafe55",
+      "CAP-6cf7ced1-ba25-42ca-ac29-a3202d17ce33",
+      "CAP-28f9f0dc-d113-4931-9cf1-b06b6f318b20",
+      "CAP-ce50981d-b84d-4331-9dfa-413b213bebc4",
+      "CAP-58e67f2c-cef0-4969-a6b0-d246a67501e5"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/browser/presentation/cell-input-selection.ts",
+        "apps/office/src/sc/browser/presentation/calc-escapement.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-edit-font.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-autoinput.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-formula-autoinput.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-function-wizard.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-input-mode.test.tsx"
+      ],
+      "justification": "Maps browser selection ranges to Calc UTF-16 edit coordinates for both input types. Uses native browser backwards selection and routes Ctrl+Tab to the actual completion owner. Routes browser Escape, Enter, parentheses and Ctrl+Tab with the original native selection and priority. Reuses the original browser editor selection and formula-bar actions and retains neutral draft callback arity. Routes the native Enter modifier combinations using the live UTF-16 edit selection and unchanged commit handoff.",
+      "knownViolations": [],
+      "localSymbols": [
+        "setCellInputSelection"
+      ],
+      "sourceResponsibility": "browser-owned",
+      "upstreamFile": null,
+      "upstreamSymbols": []
+    }
+  }
+}

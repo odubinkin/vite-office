@@ -1,0 +1,29 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/controller/calc-character-format.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-character-format.ts",
+          "marker": "SetCharacterFormat"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-edit-emphasis.test.tsx",
+          "marker": "formats the live edit selection with inherited and direct emphasis"
+        }
+      ]
+    },
+    "status": "local-only",
+    "rationale": "Dispatches the existing Calc slot contract through the active EditView or worksheet format shell and publishes native state.",
+    "responsibilities": [
+      "Dispatches the existing Calc slot contract through the active EditView or worksheet format shell and publishes native state."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Dispatches the existing Calc slot contract through the active EditView or worksheet format shell and publishes native state."
+    }
+  }
+}

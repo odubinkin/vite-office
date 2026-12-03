@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "task_id": "202612021626-D2SWMT",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-02T16:37:51.899Z",
+  "verdict": "pass",
+  "summary": "Native Calc character insertion, formatting marks and character history work through the worksheet and edit shell.",
+  "evaluated_sha": "66a2d040ebb9f05fdeae6d407c619a31f157f1c0",
+  "blueprint_digest": "17373c1bf4adf0792438d3a1d1d1ef8cefcc13d139b9a05ea59e7c888ab10c6e",
+  "findings": [
+    "Writer bracket selection shares the extracted native browser picker and retains its fixed font. The generated character inventory moved byte-for-byte.",
+    "Focused tests cover edit selection replacement, history removal, all eight marks and the stored ODS font run."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612021626-D2SWMT/README.md",
+    "apps/office/src/sc/browser/presentation/calc-character-map.test.tsx",
+    "output/calc-next/D2SWMT-browser.log"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Separate formula Unicode notation conversion and dynamic field insertion remain distinct source routes."
+  ]
+}

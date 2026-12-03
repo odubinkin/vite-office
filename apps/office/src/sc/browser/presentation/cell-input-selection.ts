@@ -1,0 +1,188 @@
+/** @fileoverview Browser selection offsets for Calc's plain and editable cell input views. */
+import type { KeyboardEvent } from "react";
+import type { OpCode } from "../../../formula/inc/opcode";
+import type { CalcInputAction } from "./ScInputWindow";
+import type { CalcViewController } from "../controller/calc-view-controller";
+import { ScInputMode } from "../../inc/global";
+import type { ScInputTyping } from "../../source/ui/app/inputhdl";
+
+/** Reads the active browser selection as UTF-16 offsets in displayed text. @param editor - Actual in-cell editable region. @param directional - Retain original anchor and focus ordering. @returns Current selection or null when it is outside the editor. */
+export function readSelection(
+  editor: HTMLElement,
+  directional = false,
+): readonly [number, number] | null {
+  if (editor instanceof HTMLInputElement || editor instanceof HTMLTextAreaElement) {
+    const start = editor.selectionStart ?? 0,
+      end = editor.selectionEnd ?? 0;
+    return directional && editor.selectionDirection === "backward" ? [end, start] : [start, end];
+  }
+  const selection = editor.ownerDocument.getSelection();
+  if (!selection?.rangeCount) return null;
+  const range = selection.getRangeAt(0);
+  if (!editor.contains(range.startContainer) || !editor.contains(range.endContainer)) return null;
+  const before = editor.ownerDocument.createRange();
+  before.selectNodeContents(editor);
+  before.setEnd(range.startContainer, range.startOffset);
+  const start = before.toString().length;
+  const end = start + range.toString().length;
+  return directional &&
+    selection.anchorNode === range.endContainer &&
+    selection.anchorOffset === range.endOffset
+    ? [end, start]
+    : [start, end];
+}
+
+/** Restores a native edit selection on either browser input surface. @param editor - Active input element. @param selection - UTF-16 selection. @returns Nothing. */
+export function setCellInputSelection(
+  editor: HTMLElement,
+  [anchor, focus]: readonly [number, number],
+): void {
+  const start = Math.min(anchor, focus),
+    end = Math.max(anchor, focus);
+  if (editor instanceof HTMLInputElement || editor instanceof HTMLTextAreaElement) {
+    editor.setSelectionRange(start, end, anchor > focus ? "backward" : "forward");
+    return;
+  }
+  const doc = editor.ownerDocument;
+  const selection = doc.getSelection();
+  if (!selection) return;
+  const range = doc.createRange();
+  range.selectNodeContents(editor);
+  const walker = doc.createTreeWalker(editor, NodeFilter.SHOW_TEXT);
+  let offset = 0;
+  let started = false;
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const length = node.textContent?.length ?? 0;
+    if (!started && start <= offset + length) {
+      range.setStart(node, Math.max(0, start - offset));
+      started = true;
+    }
+    if (end <= offset + length) {
+      range.setEnd(node, Math.max(0, end - offset));
+      break;
+    }
+    offset += length;
+  }
+  if (!started) range.collapse(false);
+  selection.removeAllRanges();
+  if (anchor > focus && !range.collapsed)
+    selection.setBaseAndExtent(
+      range.endContainer,
+      range.endOffset,
+      range.startContainer,
+      range.startOffset,
+    );
+  else selection.addRange(range);
+}
+
+/** Returns focus to a live Calc editor after a formatting control closes. @param root - Workbench root. @param top - Formula-line edit mode. @param selection - Last native editor selection. @returns Whether the editor was found. */
+export function focusCellInput(
+  root: HTMLElement | null,
+  top: boolean,
+  selection: readonly [number, number],
+): boolean {
+  const input = root?.querySelector<HTMLElement>(
+    top ? '[aria-label="Input line"]' : '[aria-label^="Edit cell "]',
+  );
+  if (!input) return false;
+  input.focus({ preventScroll: true });
+  setCellInputSelection(input, selection);
+  return true;
+}
+
+/** Returns toolbar keyboard focus to the active input or worksheet. @param root - Workbench. @param mode - Current input mode. @param selection - Browser editor selection. @returns Nothing. */
+export function focusCellFormattingTarget(
+  root: HTMLElement | null,
+  mode: ScInputMode,
+  selection: readonly [number, number],
+): void {
+  if (
+    mode === ScInputMode.SC_INPUT_NONE ||
+    !focusCellInput(root, mode === ScInputMode.SC_INPUT_TOP, selection)
+  )
+    root?.querySelector<HTMLElement>('[role="grid"]')?.focus();
+}
+
+/** Maps editing keys to the optional native callback argument. @param event - Browser input event. @returns Typing classification when present. */
+export function GetInputTyping(event: InputEvent): [] | [ScInputTyping] {
+  if (event.isComposing) return [];
+  if (event.inputType === "deleteContentBackward") return ["backspace"];
+  return event.inputType === "insertText" ? [true] : [];
+}
+
+/** Inserts a native edit paragraph for the modifier combination selected by the active view. @param controller - Calc edit owner. @param event - Browser editor key. @returns Whether it inserted a paragraph. */
+export function InsertCalcInputParagraph(
+  controller: CalcViewController,
+  event: KeyboardEvent<HTMLElement>,
+): boolean {
+  if (event.key !== "Enter") return false;
+  const control = event.ctrlKey || event.metaKey;
+  const insert =
+    controller.mode === ScInputMode.SC_INPUT_TOP
+      ? control !== event.shiftKey
+      : control && !event.shiftKey;
+  if (!insert) return false;
+  if (controller.inputHandler.IsReferenceSelection())
+    controller.inputHandler.PrepareReferenceInput();
+  else {
+    const selection = readSelection(event.currentTarget, true);
+    if (selection) controller.SetInputSelection(...selection);
+  }
+  const [anchor, focus] = controller.inputSelection;
+  const start = Math.min(anchor, focus);
+  const end = Math.max(anchor, focus);
+  const draft = controller.inputText;
+  controller.ChangeInput(draft.slice(0, start) + "\n" + draft.slice(end), [start + 1, start + 1]);
+  event.preventDefault();
+  return true;
+}
+
+/** Applies formula tips and candidate travel before ordinary browser editing. @param controller - Active Calc controller. @param event - DOM input key. @returns Whether the key was consumed. */
+export function HandleAutoInputKey(
+  controller: CalcViewController,
+  event: KeyboardEvent<HTMLElement>,
+): boolean {
+  const control = event.ctrlKey || event.metaKey;
+  const cycle = event.key === "Tab" && control && !event.altKey;
+  const formula =
+    !control &&
+    !event.altKey &&
+    (event.key === "Escape" ||
+      (event.key === "Enter" && !event.shiftKey) ||
+      event.key === "(" ||
+      event.key === ")");
+  if (!cycle && !formula) return false;
+  const selection = readSelection(event.currentTarget, true);
+  if (selection) controller.SetInputSelection(...selection);
+  const input = controller.inputHandler;
+  const consumed = cycle
+    ? controller.scModule.GetAppOptions().GetAutoComplete() && input.NextAutoEntry(event.shiftKey)
+    : event.key === "Escape"
+      ? input.HideInputTip()
+      : input.FormulaTipKey(event.key);
+  if (!consumed) return false;
+  event.preventDefault();
+  if (event.key === ")") setCellInputSelection(event.currentTarget, controller.inputSelection);
+  controller.SyncSheetView();
+  return true;
+}
+
+/** Handles the native input-window actions. @param controller - Calc view. @param focusGrid - Restores grid focus. @param action - Native toolbar action. @param code - Optional AutoSum function. @returns Nothing. */
+export function HandleCalcInputAction(
+  controller: CalcViewController,
+  focusGrid: () => void,
+  action: CalcInputAction,
+  code?: OpCode,
+): void {
+  if (action === "cancel") {
+    controller.Cancel();
+    focusGrid();
+  }
+  if (action === "accept") controller.Commit(focusGrid);
+  if (action === "sum") {
+    const selection = controller.AutoSum(code);
+    if (selection) controller.SetInputSelection(...selection);
+    else focusGrid();
+  }
+  if (action === "equals") controller.SetInputSelection(...controller.StartFormula());
+}

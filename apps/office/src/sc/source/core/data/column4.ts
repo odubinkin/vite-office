@@ -1,7 +1,7 @@
 /** @fileoverview Original column4.cxx group-listening block handler,including partial-span backtracking and excess-member teardown. */
 import { ScCellFormat } from "../tool/cellform";
 import { ScRefCellValue } from "../../../inc/cellvalue";
-import type { ScPatternAttr } from "../../../inc/patattr";
+import { CellAttributeHolder, type ScPatternAttr } from "../../../inc/patattr";
 import { ScRange } from "../../../inc/address";
 import type { ScRangeList } from "../../../inc/rangelst";
 import type { ScCondFormatItem, ScProtectionAttr } from "../../../inc/attrib";
@@ -247,6 +247,15 @@ export function CopyOneCellFromClip(
   const source = context.getSingleCell(offset),
     attr = context.getSingleCellAttr(offset),
     length = row2 - row1 + 1;
+  const pattern = context.getSingleCellPattern(offset);
+  if (context.getInsertFlag() & InsertDeleteFlags.ATTRIB && pattern) {
+    const holder = new CellAttributeHolder(pattern);
+    try {
+      this["pAttrArray"].SetPatternArea(row1, row2, holder);
+    } finally {
+      holder.Dispose();
+    }
+  }
   if (source.getType() === CellType.CELLTYPE_FORMULA) {
     this.CloneFormulaCell(block, source.getFormula() as ScFormulaCell, attr, [
       new RowSpan(row1, row2),

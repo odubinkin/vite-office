@@ -15,7 +15,8 @@
       "ScDocument::ClearFormulaTree"
     ],
     "preservedResponsibilities": [
-      "Traverses the original formula tree and recalculates allocated formula blocks in workbook order with the source AutoCalculate policy."
+      "Traverses the original formula tree and recalculates allocated formula blocks in workbook order with the source AutoCalculate policy.",
+      "Drains matrix resizes after the formula traversal releases the actual cell store."
     ],
     "omittedResponsibilities": [
       "Desktop progress bars, formula group parallelism and script callbacks are outside the scalar calculation slice."
@@ -29,6 +30,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-recalculation.test.tsx",
           "marker": "forces the cursor cell as in tdf97897"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen7.calculation.ts",
+          "marker": "ProcessPendingMatrixResizes"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-spill.test.ts",
+          "marker": "ports testSpillMatrixResolveAfterBlockerDelete"
         }
       ],
       "upstream": [

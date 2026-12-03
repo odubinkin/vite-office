@@ -1,0 +1,63 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/view/viewfun3.multirange.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "PasteFromClipToMultiRanges"
+    ],
+    "upstreamPath": "sc/source/ui/view/viewfun3.cxx",
+    "upstreamSymbols": [
+      "ScViewFunc::PasteFromClipToMultiRanges"
+    ],
+    "preservedResponsibilities": [
+      "Snapshots and fills disjoint blocks through the native clipboard, records one undo and reconciles spills.",
+      "Applies arithmetic to native disjoint targets within shared clipboard history.",
+      "Retains the original link choice in history while disjoint targets still receive ordinary copies."
+    ],
+    "omittedResponsibilities": [
+      "Broader desktop or alternate view services are outside the represented default Calc browser and shared editing scope."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun3.multirange.ts",
+          "marker": "PasteFromClipToMultiRanges"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-disjoint-paste.test.tsx",
+          "marker": "tiles one clipboard rectangle over disjoint blocks"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun3.multirange.ts",
+          "marker": "MixDocument(doc, range"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-arithmetic-paste.test.tsx",
+          "marker": "ports testMixData"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun3.multirange.ts",
+          "marker": "options.bAsLink = asLink"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-paste-link.test.tsx",
+          "marker": "ports tdf90101"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx",
+          "marker": "ScViewFunc::PasteFromClipToMultiRanges"
+        }
+      ]
+    },
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/ui/view/viewfun3.multirange.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Separates the native clipboard range checks and the view operation within their respective source module families."
+    }
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/view/tabvwsha.status.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/view/tabvwsha.status.ts",
+          "marker": "GetFunction"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/tabvwsha.status.ts",
+          "marker": "StatusDocPos"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/tabvwsha.status.ts",
+          "marker": "RowColSelCount"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-status-bar.test.tsx",
+          "marker": "projects live Calc status and dispatches native status actions and visibility requests"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwsha.cxx",
+          "marker": "ScTabViewShell::GetFunction"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sc/source/ui/view/tabvwsha.cxx",
+    "upstreamSymbols": [
+      "ScTabViewShell::GetFunction"
+    ],
+    "localSymbols": [
+      "GetFunction",
+      "StatusDocPos",
+      "RowColSelCount"
+    ],
+    "preservedResponsibilities": [
+      "Formats the source selected functions, active sheet position and area dimensions."
+    ],
+    "omittedResponsibilities": [
+      "This source partition covers tracked change display within the existing browser document model."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/ui/view/tabvwsha.status.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Splits the original large native translation unit by responsibility so the TypeScript implementation preserves ownership and stays within independent review and source size limits."
+    }
+  }
+}

@@ -11,7 +11,9 @@
       "CAP-1c4b358a-d58f-4cb3-bd8a-a4aac3aa3bf5",
       "CAP-d9e3bd7a-f47f-4958-81a7-e7ef31935bf3",
       "CAP-8f4e053f-0c52-47a6-af00-2c041ecc41f1",
-      "CAP-8d625630-bc6b-43c1-81b2-e4c58e969c94"
+      "CAP-8d625630-bc6b-43c1-81b2-e4c58e969c94",
+      "CAP-d8d35e19-1896-41c0-877c-fc3d735c711e",
+      "CAP-d8d93859-35ca-4276-8a91-7b3edfc0fa19"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -24,9 +26,11 @@
         "vendor/libreoffice-reference/sc/source/core/data/column3.cxx#CopyCellsFromClipHandler",
         "vendor/libreoffice-reference/sc/source/core/data/column3.cxx#ScColumn::CopyFromClip",
         "apps/office/src/sc/browser/presentation/calc-cut.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-clear-contents.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-clear-contents.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-matrix-clipboard.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-paste-link.test.tsx"
       ],
-      "justification": "Copies typed cell blocks, edit text and original pattern spans through the native clipboard column cursors. The general copy handler observes the native content masks and copies scalar formula results, rich multiline text and hard errors with native cell ownership.",
+      "justification": "Copies typed cell blocks, edit text and original pattern spans through the native clipboard column cursors. The general copy handler observes the native content masks and copies scalar formula results, rich multiline text and hard errors with native cell ownership. Copies complete matrix masters and relative member cells through the original formula adoption path. Links content admitted by the original clipboard scalar masks and visits blank cells for the core All path.",
       "knownViolations": [],
       "localSymbols": [
         "CopyCellsFromClipHandler",

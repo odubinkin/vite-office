@@ -3,7 +3,13 @@ import { expect, it } from "vitest";
 import { createCalcSession } from "../../../browser/composition/calc-module";
 import { ScCellShell } from "./cellsh3";
 import { ScViewFunc } from "./viewfunc";
-import { ScSizeMode, InsertDeleteFlags, TwipsToEvenHMM } from "../../../inc/global";
+import {
+  ScSizeMode,
+  InsertDeleteFlags,
+  TwipsToEvenHMM,
+  STD_COL_WIDTH,
+  STD_EXTRA_WIDTH,
+} from "../../../inc/global";
 import { ScMarkData } from "../../../inc/markdata";
 import { ScRange } from "../../../inc/address";
 import { ColRowSpan } from "../../../inc/columnspanset";
@@ -93,12 +99,9 @@ it("retains disjoint column geometry on original grouped sheets and native histo
     c.Redo();
     expect(c.viewData.GetTabNumber()).toBe(0);
     view.SetWidthOrHeight(true, [], ScSizeMode.SC_SIZE_DIRECT, 0);
-    expect(
-      /** Device-dependent optimal sizing is explicit. @returns Nothing. */ () =>
-        view.SetWidthOrHeight(true, ranges, ScSizeMode.SC_SIZE_OPTIMAL, 10),
-    ).toThrow("explicit geometry");
+    view.SetWidthOrHeight(true, ranges, ScSizeMode.SC_SIZE_OPTIMAL, 10, false);
     view.SetWidthOrHeight(true, ranges, ScSizeMode.SC_SIZE_ORIGINAL, 0, false);
-    expect(doc.GetColWidth(1, 0)).toBe(1800);
+    expect(doc.GetColWidth(1, 0)).toBe(STD_COL_WIDTH - STD_EXTRA_WIDTH + 10);
     const undo = new ScDocument(),
       name = unicode("Snapshot");
     undo.InsertTab(0, name);

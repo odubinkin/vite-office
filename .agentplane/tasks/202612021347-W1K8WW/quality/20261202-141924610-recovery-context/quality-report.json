@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612021347-W1K8WW",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-02T14:19:24.610Z",
+  "verdict": "pass",
+  "summary": "The Calc cell edit lifecycle, two native escapement slots and the browser rendering use the existing pooled EditEngine attributes.",
+  "evaluated_sha": "2d72d6976f736580df025c20d17470c90af83a63",
+  "blueprint_digest": "7a99397be951180d4e84a12bd24cbc2ff53e4f5e8750c3c8c354c12f7a860d0f",
+  "findings": [
+    "Mounted tests and Chromium exercise live selection, caret entry, commit, history, signed input admission and Cancel; existing rich-text filters and current static gates pass."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612021347-W1K8WW/README.md",
+    "87 focused scenarios in 11 suites and real Chromium selection and text rendering."
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}

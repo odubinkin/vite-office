@@ -1,0 +1,35 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/core/tool/subtotal.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "status-bar",
+    "capabilityIds": [
+      "CAP-465027d4-8e47-4223-bfc9-ba0ebbe5d115"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/core/tool/subtotal.ts",
+        "apps/office/src/sc/source/core/data/documen4.selection.test.ts"
+      ],
+      "justification": "Accumulates source status functions and reports original empty and error results.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScFunctionData"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/core/tool/subtotal.cxx",
+      "upstreamSymbols": [
+        "ScFunctionData::update",
+        "ScFunctionData::getResult"
+      ]
+    }
+  }
+}

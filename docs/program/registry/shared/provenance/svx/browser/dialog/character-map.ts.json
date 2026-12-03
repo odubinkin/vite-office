@@ -1,0 +1,39 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/svx/browser/dialog/character-map.ts",
+    "status": "local-only",
+    "rationale": "Uses pinned ICU character names and LibreOffice subsets over the browser glyph map for the Calc and Writer pickers.",
+    "responsibilities": [
+      "Uses pinned ICU character names and LibreOffice subsets over the browser glyph map for the Calc and Writer pickers."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Browser controls use original Calc requests, EditEngine text and item states, browser font inventory, and platform preferences for native character history."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/svx/browser/dialog/character-map.ts",
+          "marker": "SvxCharacterMap"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-character-map.test.tsx",
+          "marker": "inserts a toolbar favorite into the active rich selection"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSearchTwoLinesPage.test.tsx",
+          "marker": "Special Characters"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/svx/source/dialog/charmap.cxx",
+          "marker": "SubsetMap::ApplyCharMap"
+        }
+      ]
+    }
+  }
+}

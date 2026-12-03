@@ -1,0 +1,39 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/sdi/editsh.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "cell-edit-escapement",
+    "capabilityIds": [
+      "CAP-4258e5a9-8bc1-427d-8117-4c43eaab805e",
+      "CAP-e3360478-919c-47ea-a6db-654a3b99900b",
+      "CAP-5bd37d15-af7f-47db-b7bb-6da778f50bee"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/sdi/editsh.ts",
+        "apps/office/src/sc/browser/presentation/calc-escapement.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-unicode-notation.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-transliteration.test.tsx"
+      ],
+      "justification": "Binds original Calc cell edit-shell slots to the active edit selection and Sfx request lifecycle. Registers the original slot 5792 with active EditShell state and native label and English platform shortcut metadata. Gives the nine direct text commands active-editor precedence while retaining the worksheet Cycle Case slot.",
+      "knownViolations": [],
+      "localSymbols": [
+        "createCalcEditShellSlots"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/sdi/editsh.sdi",
+      "upstreamSymbols": [
+        "SID_SET_SUPER_SCRIPT",
+        "SID_SET_SUB_SCRIPT"
+      ]
+    }
+  }
+}

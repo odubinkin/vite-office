@@ -182,32 +182,47 @@ it("retains original handler fallback cursors for genuine unadopted destination 
   sourceDoc.Dispose();
   doc.Dispose();
 });
-it("rejects actual matrix metadata at the admitted scalar clipboard boundary", /** The native precompiled constructor supplies represented matrix metadata without private edits. @returns Nothing. */ () => {
-  const doc = new ScDocument(),
-    clip = new ScDocument(ScDocumentMode.SCDOCMODE_CLIP);
-  doc.InsertTab(0, unicode("Data"));
-  clip.ResetClip(doc, 0);
-  const scalar = new ScFormulaCell(doc, new ScAddress(), unicode("=1"), grammar);
-  clip.SetFormulaCell(
-    new ScAddress(),
-    new ScFormulaCell(
-      doc,
-      new ScAddress(),
-      scalar.GetCode().Clone(),
-      grammar,
-      ScMatrixMode.Reference,
-    ),
-  );
-  scalar.Dispose();
-  const operation = context(doc, clip),
-    source = clip.FetchTable(0) as ScTable;
-  expect(
-    /** Invokes the actual scalar admission boundary. @returns Nothing. */ () =>
-      (doc.FetchTable(0) as ScTable).CopyFromClip(operation, 0, 0, 0, 0, 0, 0, source),
-  ).toThrow("Matrix clipboard copying");
-  operation.Dispose();
-  clip.Dispose();
-  doc.Dispose();
+it("copies a matrix master and its relative member through the native clipboard stores", /** Uses an evaluated workbook matrix and verifies copied ownership. @returns Nothing. */ () => {
+  const doc = new ScDocument();
+  const clip = new ScDocument(ScDocumentMode.SCDOCMODE_CLIP);
+  const pastedOrigin = new ScAddress(1, 0, 0);
+  const pastedMember = new ScAddress(1, 1, 0);
+  const range = new ScRange(0, 0, 0, 0, 1, 0);
+  const formula = unicode("=$C$1:$C$2");
+  try {
+    doc.InsertTab(0, unicode("Data"));
+    doc.SetValue(new ScAddress(2, 0, 0), 2);
+    doc.SetValue(new ScAddress(2, 1, 0), 3);
+    const marks = new ScMarkData(doc.GetSheetLimits());
+    marks.SelectOneTable(0);
+    expect(doc.InsertMatrixFormula(range, marks, formula, grammar)).toBe(true);
+    expect(doc.GetValue(range.aEnd)).toBe(3);
+    clip.ResetClip(doc, 0);
+    doc.CopyToDocument(range, InsertDeleteFlags.CONTENTS, false, clip);
+    const operation = context(doc, clip);
+    try {
+      (doc.FetchTable(0) as ScTable).CopyFromClip(
+        operation,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        clip.FetchTable(0) as ScTable,
+      );
+    } finally {
+      operation.Dispose();
+    }
+    expect(doc.GetFormulaCell(pastedOrigin)?.GetMatColsRows()).toEqual([1, 2]);
+    expect(doc.GetFormulaCell(pastedMember)?.GetMatrixFlag()).toBe(ScMatrixMode.Reference);
+    expect(doc.GetFormulaCell(pastedMember)?.GetMatrixOrigin()?.equals(pastedOrigin)).toBe(true);
+    expect(doc.GetValue(pastedMember)).toBe(3);
+  } finally {
+    formula.dispose();
+    clip.Dispose();
+    doc.Dispose();
+  }
 });
 it("reopens actual ODS bytes after general compiled formula copying", /** Fresh import creates independent native document/group/listener owners. @returns Nothing. */ async () => {
   const doc = new ScDocument(),
@@ -421,10 +436,8 @@ it("preserves native clipboard no-op guards and explicit unported admission boun
   clip.ResetClip(foreign, 0);
   clip.SetClipArea(range);
   clip.SetValue(new ScAddress(), 7);
-  expect(
-    /** Real distinct formatters require the actual unported merge implementation. @returns Nothing. */ () =>
-      doc.CopyFromClip(range, marks, InsertDeleteFlags.CONTENTS, null, clip),
-  ).toThrow("Foreign number-formatter");
+  doc.CopyFromClip(range, marks, InsertDeleteFlags.CONTENTS, null, clip);
+  expect(doc.GetValue(new ScAddress())).toBe(7);
   expect(doc.GetAutoCalc()).toBe(true);
   clip.ResetClip(doc, 0);
   clip.SetClipArea(range);

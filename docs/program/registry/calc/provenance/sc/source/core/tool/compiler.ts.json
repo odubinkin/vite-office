@@ -40,7 +40,8 @@
       "Compiles native named database ranges with their global index, expands the data area for evaluation and restores the name for ODS output.",
       "Accepts the native pre-OpenFormula language with OOo A1 references for ODF named ranges.",
       "Formats the matrix-cell result token through the native matrix string serializer.",
-      "Retains an unqualified unresolved identifier as the original bad-name operand so a removed definition can be restored on Undo."
+      "Retains an unqualified unresolved identifier as the original bad-name operand so a removed definition can be restored on Undo.",
+      "Uses the original native symbol family for UI input while admitting explicit serialized formula grammars."
     ],
     "omittedResponsibilities": [
       "All services outside the explicitly represented numeric formula/arithmetic subset remain unsupported; no broad parity claim.",
@@ -143,6 +144,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-database-range.test.tsx",
           "marker": "edits and removes the database draft transactionally and rebinds formula listeners"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/compiler.ts",
+          "marker": "nativeSymbols"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-formula-autoinput.test.tsx",
+          "marker": "ports tdf142031"
         }
       ],
       "upstream": [
@@ -201,6 +210,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/tool/compiler.cxx",
           "marker": "maRawToken.NewOpCode( ocBad )"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/compiler.cxx",
+          "marker": "ScCompiler::NextNewToken"
         }
       ]
     }

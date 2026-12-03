@@ -1,0 +1,45 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/view/cellsh3.optimal.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "ExecuteOptimalSize"
+    ],
+    "upstreamPath": "sc/source/ui/view/cellsh3.cxx",
+    "upstreamSymbols": [
+      "FID_COL_OPT_WIDTH"
+    ],
+    "preservedResponsibilities": [
+      "Reads the original padding and one-based column request items, including the source remembered extra values."
+    ],
+    "omittedResponsibilities": [
+      "Broader desktop or alternate view services are outside the represented default Calc browser and shared editing scope."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/view/cellsh3.optimal.ts",
+          "marker": "ExecuteOptimalSize"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-optimal-size.test.tsx",
+          "marker": "ports testcommand_SetOptimalColumnWidth"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh3.cxx",
+          "marker": "FID_COL_OPT_WIDTH"
+        }
+      ]
+    },
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/ui/view/cellsh3.optimal.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Separates the optimal dimension responsibility while keeping the original worksheet data and geometry owners."
+    }
+  }
+}

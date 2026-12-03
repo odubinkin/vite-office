@@ -1,0 +1,280 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-6cf7ced1-ba25-42ca-ac29-a3202d17ce33",
+    "capabilityId": "CAP-6cf7ced1-ba25-42ca-ac29-a3202d17ce33",
+    "suite": "calc",
+    "subsystem": "column-autoinput",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc completes column text or opens its original selection list in both browser edit surfaces",
+    "assertions": [
+      "The original AutoInput switch is checked by default and persists in the application profile.",
+      "Sparse text and rich-text column values provide original case-insensitive prefix completion and Ctrl+Tab travel.",
+      "Exact matching restores native casing and embedded line endings on accept.",
+      "Alt+Down uses typed validation lists, ordinary column text or the existing AutoFilter header checklist."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Native HTML edit events, selection and storage host the original state and command owners."
+    },
+    "gaps": [
+      "The original DataPilot field selector remains a separate path outside the browser column text workflow."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabview.cxx",
+          "marker": "ScTabView::StartDataSelect"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/inputhdl.cxx",
+          "marker": "aString = getExactMatch"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/inputhdl.cxx",
+          "marker": "ScInputHandler::GetColData"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/gridwin.cxx",
+          "marker": "ScGridWindow::LaunchAutoFilterMenu"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabview.cxx",
+          "marker": "ScTabView::StartDataSelect"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/inputhdl.cxx",
+          "marker": "ScInputHandler::UseColData"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/inputhdl.cxx",
+          "marker": "ScInputHandler::UseColData"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/inputhdl.cxx",
+          "marker": "ScInputHandler::UseColData"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/gridwin.cxx",
+          "marker": "ScGridWindow::LaunchDataSelectMenu"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/inputhdl.cxx",
+          "marker": "NextAutoEntry( bShift )"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/inputhdl.cxx",
+          "marker": "ScInputHandler::NextAutoEntry"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/appoptio.cxx",
+          "marker": "SCINPUTOPT_AUTOINPUT"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/appoptio.hxx",
+          "marker": "GetAutoComplete() const"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/scalc.sdi",
+          "marker": "SfxVoidItem DataSelect SID_DATA_SELECT"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/scalc.sdi",
+          "marker": "SfxBoolItem AutoComplete FID_AUTOCOMPLETE"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/column3.cxx",
+          "marker": "ScColumn::GetDataEntries"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen3.cxx",
+          "marker": "ScDocument::GetDataEntries"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::HasSelectionData"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/appoptio.cxx",
+          "marker": "SCINPUTOPT_AUTOINPUT"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/inputhdl.cxx",
+          "marker": "ScInputHandler::UseColData"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/inputhdl.cxx",
+          "marker": "ScInputHandler::NextAutoEntry"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/scmod.cxx",
+          "marker": "case FID_AUTOCOMPLETE:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/gridwin.cxx",
+          "marker": "ScGridWindow::LaunchDataSelectMenu"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/uicalc/uicalc.cxx",
+          "marker": "testTdf144308"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/uicalc/uicalc.cxx",
+          "marker": "testTdf98913_auto_complete_multi_line_strings"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/tiledrendering/tiledrendering.cxx",
+          "marker": "testAutoInputStringBlock"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/tiledrendering/tiledrendering.cxx",
+          "marker": "testAutoInputExactMatch"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/menubar/menubar.xml",
+          "marker": ".uno:AutoComplete"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/browser/composition/calc-module.tsx",
+          "marker": "sheetWorkflows.autoFilter.OpenPopup"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-cell-input.ts",
+          "marker": "GetExactMatch(draft)"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-reference-input.ts",
+          "marker": "this.inputHandler.GetColData"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScAutoFilterButton.tsx",
+          "marker": "active?.request.pane === pane"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-autofilter-workflow.ts",
+          "marker": "pane = this.controller.viewData.GetActivePart()"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScCellInput.tsx",
+          "marker": "GetInputTyping(native)"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScGridWindow.tsx",
+          "marker": "typed?: ScInputTyping"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScInputWindow.tsx",
+          "marker": "GetInputTyping(event.nativeEvent as InputEvent)"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScValidationOverlay.tsx",
+          "marker": "snapshot?.pos.equals(pos)"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbench.tsx",
+          "marker": "HandleAutoInputKey"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/cell-input-selection.ts",
+          "marker": "HandleAutoInputKey"
+        },
+        {
+          "path": "apps/office/src/sc/browser/storage/calc-app-options.ts",
+          "marker": "org.openoffice.Office.Calc/Input/AutoInput"
+        },
+        {
+          "path": "apps/office/src/sc/inc/appoptio.ts",
+          "marker": "GetAutoComplete()"
+        },
+        {
+          "path": "apps/office/src/sc/sdi/scalc.ts",
+          "marker": "createCalcViewSlots(openFilter)"
+        },
+        {
+          "path": "apps/office/src/sc/sdi/tabvwsh.ts",
+          "marker": ".uno:AutoComplete"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/column3.entries.ts",
+          "marker": "GetDataEntries"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen3.ts",
+          "marker": "export function GetDataEntries("
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.ts",
+          "marker": "GetDataEntries = documen3.GetDataEntries"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/appoptio.ts",
+          "marker": "override SetAutoComplete"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/app/inputhdl.ts",
+          "marker": "UseAutoInput"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/app/inputhdl.autoinput.ts",
+          "marker": "ScColumnAutoInput"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/app/scmod.ts",
+          "marker": "ExecuteAutoComplete("
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/gridwin.ts",
+          "marker": "doc.GetDataEntries(pos, true)"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autoinput.test.tsx",
+          "marker": "ports tdf144308"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autoinput.test.tsx",
+          "marker": "native partial-prefix"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autoinput.test.tsx",
+          "marker": "native rich string block"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autoinput.test.tsx",
+          "marker": "native keyboard selection list"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autoinput.test.tsx",
+          "marker": "Alt+Down on an AutoFilter header"
+        }
+      ],
+      "docs": [
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-993"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-state",
+    "atomicOperation": "calc-column-autoinput-and-data-select",
+    "scopeLimitations": [
+      "Default Calc worksheet browser, visible column edit views and application input preference."
+    ]
+  }
+}

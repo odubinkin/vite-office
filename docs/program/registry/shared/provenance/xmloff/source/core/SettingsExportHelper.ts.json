@@ -8,19 +8,22 @@
     "upstreamPath": "xmloff/source/core/SettingsExportHelper.cxx",
     "localSymbols": [
       "exportConfigurationSettings",
-      "exportViewSettings"
+      "exportViewSettings",
+      "exportDocumentSettings"
     ],
     "upstreamSymbols": [
       "XMLSettingsExportHelper::exportBool",
       "XMLSettingsExportHelper::exportString",
       "XMLSettingsExportHelper::exportIndexAccess",
-      "XMLSettingsExportHelper::exportInt"
+      "XMLSettingsExportHelper::exportInt",
+      "SettingsExportHelper"
     ],
     "preservedResponsibilities": [
       "Emits boolean configuration items and indexed view map entries containing the represented string properties.",
       "Writes scalar boolean view properties and real named map entries inside the indexed view settings.",
       "Serializes signed integer view properties under the original ODF int type.",
-      "J0Z0KF worksheet pane checkpoint. Named and indexed view properties export explicit native short values while default numeric view items continue to use config int."
+      "J0Z0KF worksheet pane checkpoint. Named and indexed view properties export explicit native short values while default numeric view items continue to use config int.",
+      "Writes native nested view property sets using the original datetime scalar type."
     ],
     "omittedResponsibilities": [
       "Other UNO settings value types, named maps, and additional document-specific groups remain outside the represented serialization."
@@ -42,6 +45,14 @@
         {
           "path": "apps/office/src/xmloff/source/core/DocumentSettingsContext.test.ts",
           "marker": "HorizontalSplitMode"
+        },
+        {
+          "path": "apps/office/src/xmloff/source/core/SettingsExportHelper.ts",
+          "marker": "exportDocumentSettings"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-show-changes.test.tsx",
+          "marker": "keeps the original author, date, comment and selected range filters through ODS and worker transfer"
         }
       ],
       "upstream": [
@@ -60,6 +71,10 @@
         {
           "path": "vendor/libreoffice-reference/xmloff/source/core/SettingsExportHelper.cxx",
           "marker": "XMLSettingsExportHelper::exportInt"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/core/SettingsExportHelper.cxx",
+          "marker": "SettingsExportHelper"
         }
       ]
     }

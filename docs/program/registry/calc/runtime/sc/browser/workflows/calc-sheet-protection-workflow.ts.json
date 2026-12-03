@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "sheet-protection",
     "capabilityIds": [
-      "CAP-c8989bcd-7438-4fd9-bfdf-fdfd61a8255a"
+      "CAP-c8989bcd-7438-4fd9-bfdf-fdfd61a8255a",
+      "CAP-987eacb3-72e6-4f51-862a-2aefb4d5c245"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -17,9 +18,10 @@
       "divergenceClass": "B",
       "evidence": [
         "apps/office/src/sc/browser/workflows/calc-sheet-protection-workflow.ts",
-        "apps/office/src/sc/browser/presentation/calc-sheet-protection.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-sheet-protection.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-workbook-protection.test.tsx"
       ],
-      "justification": "Routes the Calc protection command to its view owner and adapts its prompts to the active browser session.",
+      "justification": "Routes the Calc protection command to its view owner and adapts its prompts to the active browser session. Connects the original checked protection slot to the current workbook and its native prompts.",
       "knownViolations": [],
       "localSymbols": [
         "CalcSheetProtectionWorkflow"

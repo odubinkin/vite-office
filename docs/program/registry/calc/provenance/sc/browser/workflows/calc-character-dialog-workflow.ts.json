@@ -1,0 +1,35 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/workflows/calc-character-dialog-workflow.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-character-dialog-workflow.ts",
+          "marker": "CalcCharacterDialogWorkflow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-character-dialog.test.tsx",
+          "marker": "opens Character from the cell-edit popup"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/editsh.cxx",
+          "marker": "SID_CHAR_DLG_EFFECT"
+        }
+      ]
+    },
+    "status": "local-only",
+    "rationale": "Bridges the original edit shell and worksheet commands to modal presentation and checks the live input before applying accepted items.",
+    "responsibilities": [
+      "Bridges the original edit shell and worksheet commands to modal presentation and checks the live input before applying accepted items."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Uses browser controls and layout at the native Calc item and command boundaries."
+    }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/core/data/documen8.transliteration.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "text-transliteration",
+    "capabilityIds": [
+      "CAP-5bd37d15-af7f-47db-b7bb-6da778f50bee"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/core/data/documen8.transliteration.ts",
+        "apps/office/src/sc/browser/presentation/calc-transliteration.test.tsx",
+        "vendor/libreoffice-reference/sc/source/core/data/documen8.cxx"
+      ],
+      "justification": "Applies conversion to actual selected text cells using script-specific language, native EditEngine objects and literal storage.",
+      "knownViolations": [],
+      "localSymbols": [
+        "TransliterateText"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/core/data/documen8.cxx",
+      "upstreamSymbols": [
+        "ScDocument::TransliterateText"
+      ]
+    }
+  }
+}

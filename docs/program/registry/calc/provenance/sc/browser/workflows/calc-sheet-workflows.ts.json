@@ -21,7 +21,20 @@
       "Registers scenario removal and the native modal admission in the active sheet frame.",
       "Registers the original rename slots and hosts their dialog requests in the worksheet dispatcher.",
       "Registers native sheet deletion and hosts the original question alongside the other active sheet commands.",
-      "Shares the original modal admission and result ownership with the new native insertion and append dialogs."
+      "Shares the original modal admission and result ownership with the new native insertion and append dialogs.",
+      "Registers Show Changes with the existing sheet modal lifecycle, command admission and closure.",
+      "Formats text using the shared modal command slots and the native active worksheet or edit view owner.",
+      "Registers native worksheet and edit hyperlink commands with the Calc dispatcher and modal lifecycle.",
+      "Registers the native hyperlink and character insertion routes in the sheet workflow stack.",
+      "Registers dimension commands on the existing Calc sheet workflow target and shares dialog availability.",
+      "Dispatches original automatic grouping from the Data menu using the existing outline view.",
+      "Rechecks the sheet show admission when the browser dialog completes.",
+      "Registers the cursor-sensitive Calc command and keeps its prompt within the shared modal lifecycle.",
+      "Installs style-by-example commands alongside ordinary cell formatting.",
+      "Routes the original slot through the same Calc document shell and exclusive modeless dialog admission.",
+      "Owns the original Functions deck command state with the active Calc frame and existing sheet dialog admission.",
+      "Includes Edit Links in the worksheet modal owner admission.",
+      "Includes the linked area workflow in Calc modal admission."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -96,6 +109,120 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
           "marker": "inserts three default sheets before the current tab as in native Go to Sheet setup"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-show-changes.test.tsx",
+          "marker": "opens imported change display and reflects the native enabled default and latest content marker"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-character-dialog.test.tsx",
+          "marker": "opens Character from the cell-edit popup"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-text-workflows.ts",
+          "marker": "createCalcHyperlinkSlots"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-hyperlink.test.tsx",
+          "marker": "inserts from the edit popup, copies and opens from the caret"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-workflows.ts",
+          "marker": "createCalcTextSlots"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-character-map.test.tsx",
+          "marker": "inserts a toolbar favorite into the active rich selection"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-workflows.ts",
+          "marker": "createCalcDimensionSlots"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-optimal-size.test.tsx",
+          "marker": "ports testcommand_SetOptimalColumnWidth"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-workflows.ts",
+          "marker": "AutoOutline(view, shell)"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-outline.test.tsx",
+          "marker": "derives automatic row and column outlines"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-workflows.ts",
+          "marker": "if (!view.CanShowTable()) return"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbook-protection.test.tsx",
+          "marker": "ports protectSpreadsheet.py"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-workflows.ts",
+          "marker": "createCalcChangeCommentSlot()"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-change-comment.test.tsx",
+          "marker": "preserves comments applied during travel"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-workflows.ts",
+          "marker": "createCalcStyleExampleSlots()"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-style-example.test.tsx",
+          "marker": "creates a cell style from cursor attributes"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-workflows.ts",
+          "marker": "createCalcFormulaSlot()"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-function-wizard.test.tsx",
+          "marker": "ports function_wizard.py"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-workflows.ts",
+          "marker": "new CalcSidebarController"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-functions-sidebar.test.tsx",
+          "marker": "shows the Functions deck from View"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-workflows.ts",
+          "marker": "HasSheetDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-links.test.tsx",
+          "marker": "breaks and restores ODS area link registrations"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-workflows.ts",
+          "marker": "links.IsOpen()"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-external-data.test.tsx",
+          "marker": "loads ODS named ranges in native order"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/editsh.cxx",
+          "marker": "SID_INSERT_HYPERLINK"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/cellsh.sdi",
+          "marker": "SID_CHARMAP"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh3.cxx",
+          "marker": "ScCellShell::Execute"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwsh3.cxx",
+          "marker": "case SID_AUTO_OUTLINE"
         }
       ]
     }

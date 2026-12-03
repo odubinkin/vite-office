@@ -17,6 +17,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-detective-refresh.test.tsx",
           "marker": "updates the error chain after value edits in the same history action"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undobase.ts",
+          "marker": "ShowBlockRanges"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-cut.test.tsx",
+          "marker": "moves a complete matrix and preserves the two native cut"
         }
       ],
       "upstream": [
@@ -27,6 +35,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/undo/undobase.cxx",
           "marker": "ScUndoManager::~ScUndoManager"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undobase.cxx",
+          "marker": "ScMultiBlockUndo::ShowBlock"
         }
       ]
     },
@@ -41,7 +53,8 @@
       "ScUndoManager"
     ],
     "preservedResponsibilities": [
-      "Attaches automatic drawing refresh to the original undoable edit."
+      "Attaches automatic drawing refresh to the original undoable edit.",
+      "Uses the source tab, first cursor cell and marked blocks after clipboard history."
     ],
     "omittedResponsibilities": [
       "Only the represented Detective responsibilities are ported."

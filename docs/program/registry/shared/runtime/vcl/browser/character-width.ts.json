@@ -1,0 +1,34 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/vcl/browser/character-width.ts",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "shared",
+    "subsystem": "browser-special-text",
+    "capabilityIds": [
+      "CAP-1e53ab36-5de3-4eae-9a9a-ec1202144448",
+      "CAP-96c5bd1b-d2c3-4c5b-b842-f12bb3bed875"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/vcl/browser/character-width.ts",
+        "apps/office/src/sc/browser/presentation/calc-character-dialog.test.tsx",
+        "vcl/source/outdev/text.cxx"
+      ],
+      "justification": "Projects scaled glyph width and advance through browser text layout and a single selectable text layer.",
+      "knownViolations": [],
+      "localSymbols": [
+        "bindCharacterWidth"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": null,
+      "upstreamSymbols": []
+    }
+  }
+}

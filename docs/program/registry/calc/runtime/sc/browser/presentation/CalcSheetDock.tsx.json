@@ -11,7 +11,9 @@
       "CAP-baadca35-ed24-475a-b583-42f53f6c037e",
       "CAP-1c212fe2-f977-43f3-ac14-864c66aa73d6",
       "CAP-b4367895-682f-400e-aecf-effb29aec332",
-      "CAP-53f77d19-396d-46d7-95e7-2695088de024"
+      "CAP-53f77d19-396d-46d7-95e7-2695088de024",
+      "CAP-465027d4-8e47-4223-bfc9-ba0ebbe5d115",
+      "CAP-b3b6f76b-11a7-4d6f-95ea-4cd4974cbc64"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -22,9 +24,11 @@
         "apps/office/src/sc/browser/presentation/CalcSheetDock.tsx",
         "apps/office/src/sc/browser/presentation/calc-number-format-sidebar.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-sheet-rename.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-sheet-rename.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-status-bar.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-functions-sidebar.test.tsx"
       ],
-      "justification": "Mounts the original right-side Properties deck beside the sheet, with initial rail collapse and independent global Sidebar visibility.",
+      "justification": "Mounts the original right-side Properties deck beside the sheet, with initial rail collapse and independent global Sidebar visibility. Binds the native Functions deck and panel focus requests to the same Sidebar as Properties.",
       "knownViolations": [],
       "localSymbols": [
         "CalcSheetDock"

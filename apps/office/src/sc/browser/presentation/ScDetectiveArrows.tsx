@@ -1,7 +1,7 @@
 /** @fileoverview Native Detective arrows and range frames in the grid's physical panes. */
 import type { ScTable } from "../../inc/table";
 import type { ScDetectiveArrow, ScDetectivePoint } from "../../source/core/data/drwlayer";
-import type { CalcGridAxis, CalcPaintBand } from "./calc-grid-axis";
+import { calcGridPaneClip, type CalcGridAxis, type CalcPaintBand } from "./calc-grid-axis";
 
 const alienOffset = (1000 * 96) / 2540;
 
@@ -13,7 +13,6 @@ interface Pane {
   readonly y: CalcPaintBand;
   readonly left: number;
   readonly top: number;
-  readonly rtl: boolean;
 }
 
 /** Projects the original quarter-width, half-height arrow endpoint. @param pane - Native pane. @param point - Cell anchor. @returns Drawing coordinate. */
@@ -28,7 +27,7 @@ function pointAt(pane: Pane, [column, row]: ScDetectivePoint): ScDetectivePoint 
 
 /** Offsets the native other-sheet symbol away from a cell anchor. @param point - Local end. @param pane - Drawing geometry. @param outgoing - Whether the line points to another sheet. @returns Offset endpoint. */
 function alien(point: ScDetectivePoint, pane: Pane, outgoing: boolean): ScDetectivePoint {
-  const dx = (pane.rtl ? -1 : 1) * (outgoing ? 1 : -1) * alienOffset;
+  const dx = (outgoing ? 1 : -1) * alienOffset;
   const x = point[0] + dx;
   const y = point[1] - alienOffset;
   return [x < pane.left ? point[0] - dx : x, y < pane.top ? point[1] + alienOffset : y];
@@ -116,7 +115,11 @@ export function ScDetectiveArrows({
   const [left, top] = inset;
   const rtl = table.IsLayoutRTL();
   return (
-    <div className="pointer-events-none absolute inset-0 z-10" aria-hidden="true">
+    <div
+      className="pointer-events-none absolute inset-0 z-10"
+      aria-hidden="true"
+      style={rtl ? { transform: "scaleX(-1)" } : undefined}
+    >
       {horizontal.bands.flatMap(
         /** Clips to each horizontal pane. @param x - Current column band. @returns Vertical fragments. */
         (x) =>
@@ -127,7 +130,7 @@ export function ScDetectiveArrows({
                 key={`${x.leading}:${y.leading}`}
                 className="absolute inset-0"
                 style={{
-                  clipPath: `inset(${top + y.clipStart}px ${x.clipEnd === undefined ? 0 : `max(0px, 100% - ${left + x.clipEnd}px)`} ${y.clipEnd === undefined ? 0 : `max(0px, 100% - ${top + y.clipEnd}px)`} ${left + x.clipStart}px)`,
+                  clipPath: calcGridPaneClip(inset, x, y),
                 }}
               >
                 {arrows.map(
@@ -136,7 +139,7 @@ export function ScDetectiveArrows({
                     <Connector
                       key={index}
                       arrow={arrow}
-                      pane={{ horizontal, vertical, x, y, left, top, rtl }}
+                      pane={{ horizontal, vertical, x, y, left, top }}
                     />
                   ),
                 )}

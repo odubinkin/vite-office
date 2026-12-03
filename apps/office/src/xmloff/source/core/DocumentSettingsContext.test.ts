@@ -5,8 +5,17 @@ import { text, unicode } from "../../../i18nlangtag/source/isolang/isolang.table
 import { OUString } from "../../../sal/inc/rtl/ustring";
 import { PropertyState } from "../../../udkapi/com/sun/star/beans/PropertyState";
 import { PropertyValue } from "../../../udkapi/com/sun/star/beans/PropertyValue";
-import { XMLDocumentSettingsContext, type ViewSettings } from "./DocumentSettingsContext";
-import { exportConfigurationSettings, exportViewSettings } from "./SettingsExportHelper";
+import {
+  XMLDocumentSettingsContext,
+  type ViewItem,
+  type ViewSettings,
+  type ViewSettingSet,
+} from "./DocumentSettingsContext";
+import {
+  exportConfigurationSettings,
+  exportDocumentSettings,
+  exportViewSettings,
+} from "./SettingsExportHelper";
 import { parseOdfXmlStream, SvXMLImportContext } from "./xmlimp";
 import { ODF_NAMESPACES, XMLToken } from "./xmltoken";
 
@@ -19,6 +28,8 @@ function settingsDocument(settings: string): string {
 /** Parses the shared settings stream and retains copied scalar properties. @param xml - Native XML text. @returns Published view and configuration values. */
 function readSettings(xml: string) {
   let views: ViewSettings | undefined;
+  let viewItems: readonly ViewItem[] = [];
+  let viewSets: readonly ViewSettingSet[] = [];
   const configuration: [string, boolean | string][] = [];
   parseOdfXmlStream(xml, {
     /** Selects the settings document root. @returns Root context. */
@@ -49,6 +60,10 @@ function readSettings(xml: string) {
                 },
                 /** Receives the represented index map. @param values - Parsed views. @returns Nothing. */
                 (values) => (views = values),
+                /** Receives direct view properties. @param values - Parsed properties. @returns Nothing. */
+                (values) => (viewItems = values),
+                /** Receives named view property sets. @param values - Parsed sets. @returns Nothing. */
+                (values) => (viewSets = values),
               )
             : null;
         }
@@ -58,7 +73,7 @@ function readSettings(xml: string) {
     /** Leaves an unrelated root unsupported. @returns Absent context. */
     createUnknownContext: () => null,
   });
-  return { views, configuration };
+  return { views, configuration, viewItems, viewSets };
 }
 
 it("decodes string view records in position order and independent configuration settings", /** Verifies native group QNames, property types and nested content boundaries. @returns Nothing. */ () => {
@@ -137,6 +152,8 @@ it("skips absent native configuration values", /** Exercises typed export admiss
     expect(readSettings(exportConfigurationSettings([value, supported]))).toEqual({
       views: undefined,
       configuration: [["Show & Layout", false]],
+      viewItems: [],
+      viewSets: [],
     });
   } finally {
     supported.dispose();
@@ -171,17 +188,48 @@ it("round-trips escaped view data and distinguishes absent and empty views", /**
   expect(exportViewSettings(views)).toContain(
     'config:name="HorizontalSplitMode" config:type="short">2<',
   );
-  expect(readSettings(exportViewSettings(views))).toEqual({ views, configuration: [] });
-  expect(readSettings(exportViewSettings([]))).toEqual({ views: [], configuration: [] });
+  expect(readSettings(exportViewSettings(views))).toEqual({
+    views,
+    configuration: [],
+    viewItems: [],
+    viewSets: [],
+  });
+  expect(readSettings(exportViewSettings([]))).toEqual({
+    views: [],
+    configuration: [],
+    viewItems: [],
+    viewSets: [],
+  });
   expect(
     readSettings(
       settingsDocument(
         '<c:config-item-set c:name="app:view-settings"><c:config-item-map-indexed c:name="Views"/></c:config-item-set><c:config-item-set c:name="app:view-settings"/>',
       ),
     ),
-  ).toEqual({ views: undefined, configuration: [] });
+  ).toEqual({ views: undefined, configuration: [], viewItems: [], viewSets: [] });
   expect(readSettings(settingsDocument('<c:config-item-set c:name="view-settings"/>'))).toEqual({
     views: undefined,
     configuration: [],
+    viewItems: [],
+    viewSets: [],
+  });
+});
+
+it("round-trips direct view properties and named scalar sets alongside indexed views", /** Exercises the common settings path used by Writer and Calc. @returns Nothing. */ () => {
+  const views = [[["ViewId", "view1"]]] as const;
+  const viewItems = [["ShowRedlineChanges", false]] as const;
+  const viewSets = [["TrackedChangesViewSettings", [["ShowChanges", true]]]] as const;
+
+  expect(readSettings(exportDocumentSettings(views, undefined, viewItems, viewSets))).toEqual({
+    views,
+    configuration: [],
+    viewItems,
+    viewSets,
+  });
+  expect(readSettings(exportDocumentSettings(undefined, undefined, viewItems))).toEqual({
+    views: undefined,
+    configuration: [],
+    viewItems,
+    viewSets: [],
   });
 });

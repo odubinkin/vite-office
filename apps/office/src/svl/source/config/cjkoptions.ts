@@ -9,3 +9,8 @@ export function IsAsianTypographyEnabled(): boolean {
 export function IsVerticalTextEnabled(): boolean {
   return true;
 }
+
+/** Returns the pinned CJK case-map command availability. @returns True because current LibreOffice always enables it. */
+export function IsChangeCaseMapEnabled(): boolean {
+  return true;
+}

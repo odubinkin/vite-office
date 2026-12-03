@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "editable-workspace",
     "capabilityIds": [
-      "CAP-52bb76b0-ff2d-4a8c-86df-79f033c21d86"
+      "CAP-52bb76b0-ff2d-4a8c-86df-79f033c21d86",
+      "CAP-c627495a-2eb1-4af2-996e-984c72937989"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -17,7 +18,8 @@
       "divergenceClass": "B",
       "evidence": [
         "apps/office/src/sc/browser/presentation/namedlg/ScNameDialogs.tsx",
-        "apps/office/src/sc/browser/presentation/calc-named-ranges.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-named-ranges.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-name-box.test.tsx"
       ],
       "justification": "Presents the source name manager and paste dialogs with native HTML controls.",
       "knownViolations": [],

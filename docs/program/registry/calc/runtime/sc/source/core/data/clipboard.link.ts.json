@@ -1,0 +1,35 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/core/data/clipboard.link.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "clipboard",
+    "capabilityIds": [
+      "CAP-d8d93859-35ca-4276-8a91-7b3edfc0fa19"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/core/data/clipboard.link.ts",
+        "apps/office/src/sc/browser/presentation/calc-paste-link.test.tsx",
+        "vendor/libreoffice-reference/sc/source/core/data/column3.cxx"
+      ],
+      "justification": "Constructs an absolute three-dimensional source reference directly in the native formula token array.",
+      "knownViolations": [],
+      "localSymbols": [
+        "CreateClipboardLink"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/core/data/column3.cxx",
+      "upstreamSymbols": [
+        "insertRefCell"
+      ]
+    }
+  }
+}

@@ -1,0 +1,130 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-e3360478-919c-47ea-a6db-654a3b99900b",
+    "capabilityId": "CAP-e3360478-919c-47ea-a6db-654a3b99900b",
+    "suite": "calc",
+    "subsystem": "cell-edit-unicode-notation",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc toggles glyphs and Unicode notation in the original cell edit shell",
+    "assertions": [
+      "The original English Alt+X and macOS Command+Option+X shortcuts route only to live cell editing.",
+      "The source UTF-16 scanner accepts notation and glyphs, including supplementary combining sequences.",
+      "The editor selects its replacement and preserves adjacent EditEngine fields and native document undo."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "The browser projects a shared native cell draft into two edit surfaces and translates DOM UTF-16 offsets and platform accelerators into the pinned source slot."
+    },
+    "gaps": [
+      "Non-English desktop accelerator resources are outside the current English Calc browser interface."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/editsh.cxx",
+          "marker": "SID_UNICODE_NOTATION_TOGGLE"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/editsh.sdi",
+          "marker": "SID_UNICODE_NOTATION_TOGGLE"
+        },
+        {
+          "path": "vendor/libreoffice-reference/i18nutil/source/utility/unicode.cxx",
+          "marker": "ToggleUnicodeCodepoint::ReplacementString"
+        },
+        {
+          "path": "vendor/libreoffice-reference/officecfg/registry/data/org/openoffice/Office/Accelerators.xcu",
+          "marker": "X_MOD1_MOD2"
+        },
+        {
+          "path": "vendor/libreoffice-reference/officecfg/registry/data/org/openoffice/Office/UI/GenericCommands.xcu",
+          "marker": "Toggle Unicode Notation"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sw/qa/extras/uiwriter/uiwriter7.cxx",
+          "marker": "testUnicodeNotationToggle"
+        }
+      ],
+      "docs": []
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/i18nutil/source/utility/unicode.ts",
+          "marker": "class ToggleUnicodeCodepoint"
+        },
+        {
+          "path": "apps/office/src/sc/sdi/editsh.ts",
+          "marker": "commandUrl: \".uno:UnicodeNotationToggle\""
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/editsh.ts",
+          "marker": "function ExecuteUnicodeNotationToggle"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/app/inputhdl.edit.ts",
+          "marker": "ReplaceWithUnicodeNotation"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-cell-input.ts",
+          "marker": "function ToggleUnicodeNotation"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-view-controller.ts",
+          "marker": "ToggleUnicodeNotation = cellInput.ToggleUnicodeNotation"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbench-keys.ts",
+          "marker": "FindCalcEditShortcut"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbench.tsx",
+          "marker": "FindCalcEditShortcut(event, frame)"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-unicode-notation.test.tsx",
+          "marker": "uses Command+Option+X"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-unicode-notation.test.tsx",
+          "marker": "keeps a native adjacent sheet field"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-unicode-notation.test.tsx",
+          "marker": "retains the pinned paragraph-relative scan"
+        },
+        {
+          "path": "apps/office/src/i18nutil/source/utility/unicode-notation.test.ts",
+          "marker": "matches the source regression"
+        }
+      ],
+      "docs": [
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-960"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-961"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-state",
+    "atomicOperation": "calc-cell-unicode-notation",
+    "scopeLimitations": [
+      "Editable Calc cell and input line using the current English browser interface."
+    ]
+  }
+}

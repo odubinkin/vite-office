@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612021149-B2ZR4R",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-02T12:01:08.792Z",
+  "verdict": "pass",
+  "summary": "Calc relative, Enter and Tab movement are connected to the native worksheet and editing paths in the approved scope.",
+  "evaluated_sha": "771fe1a7c83bb5737ca019449af83ddbd630fe55",
+  "blueprint_digest": "2e2e5e65f75c7af5b724908e2f313b4a1db5b4394610802223e2b65f042752af",
+  "findings": [
+    "Pinned protected and marked traversal positions, typed arrows, edit validation and the original adding-mode hiding regression pass."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612021149-B2ZR4R/README.md",
+    "apps/office/src/sc/browser/presentation/calc-input-traversal.test.tsx",
+    "49 targeted scenarios and zero Calc inventory semantic violations"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Two source fixtures were projected to cursor inputs, preserving occupied cells and geometry while dropping drawing content and formula evaluation."
+  ]
+}

@@ -7,7 +7,8 @@
     "localPath": "apps/office/src/sc/browser/presentation/namedlg/ScNameDialogs.tsx",
     "rationale": "Presents the source name manager and paste dialogs with native HTML controls while retaining Calc action order, reference picking, and scope selection.",
     "responsibilities": [
-      "Presents the source name manager and paste dialogs with native HTML controls while retaining Calc action order, reference picking, and scope selection."
+      "Presents the source name manager and paste dialogs with native HTML controls while retaining Calc action order, reference picking, and scope selection.",
+      "Restores original assignment-field focus when Manage Names is activated."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -22,6 +23,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-named-ranges.test.tsx",
           "marker": "ports tdf87474"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-name-box.test.tsx",
+          "marker": "opens the existing Manage Names dialog and cancels its additions through the picker"
         }
       ]
     }

@@ -1,0 +1,35 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/core/data/table2.outline.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "spreadsheet-view-geometry",
+    "capabilityIds": [
+      "CAP-ea0d8ae9-63b1-47f5-95c3-66ad5d57272d"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/core/data/table2.outline.ts",
+        "apps/office/src/sc/browser/presentation/calc-sheet-outline.test.tsx",
+        "vendor/libreoffice-reference/sc/source/core/data/table2.cxx"
+      ],
+      "justification": "Scans sparse formula cells in original axis order and inserts the first eligible group in each summary row or column.",
+      "knownViolations": [],
+      "localSymbols": [
+        "DoAutoOutline"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/core/data/table2.cxx",
+      "upstreamSymbols": [
+        "ScTable::DoAutoOutline"
+      ]
+    }
+  }
+}

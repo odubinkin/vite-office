@@ -2,8 +2,6 @@
 import { ScRange } from "../../../inc/address";
 import { ScDocument, ScDocumentMode } from "../../../inc/document";
 import { HasAttrFlags, InsertDeleteFlags } from "../../../inc/global";
-import { ScHorizontalCellIterator } from "../../../inc/dociter";
-import { ScMatrixMode } from "../../../inc/formulacell";
 import { scMergeResourcesEnglish } from "../../../inc/globstr";
 import { ScMarkData } from "../../../inc/markdata";
 import { ScEditableTester } from "../docshell/editable";
@@ -37,20 +35,6 @@ export function GetCutRange(view: ScViewFunc, showError = false): ScRange | unde
     return undefined;
   }
   if (doc.HasAttrib(range, HasAttrFlags.Merged | HasAttrFlags.Overlapped)) return undefined;
-  const cells = new ScHorizontalCellIterator(
-    doc,
-    data.CurrentTabForData(),
-    range.aStart.Col(),
-    range.aStart.Row(),
-    range.aEnd.Col(),
-    range.aEnd.Row(),
-  );
-  const col: [number] = [0],
-    row: [number] = [0];
-  for (let cell = cells.GetNext(col, row); cell; cell = cells.GetNext(col, row)) {
-    const formula = cell.getFormula();
-    if (formula && formula.GetMatrixFlag() !== ScMatrixMode.NONE) return undefined;
-  }
   return range;
 }
 
@@ -89,6 +73,7 @@ export function CutToClip(this: ScViewFunc, clip: ScDocument): boolean {
     shell.GetUndoManager().AddUndoAction(new ScUndoCut(shell, range, marks, undo));
     ownsUndo = true;
     AdjustBlockHeight(doc, marks, range.aStart.Row(), range.aEnd.Row());
+    shell.ResolveSpilledOutputs();
     shell.SetDocumentModified();
     return true;
   } finally {

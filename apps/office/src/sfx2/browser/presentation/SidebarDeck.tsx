@@ -8,7 +8,7 @@ import {
   type KeyboardEvent,
 } from "react";
 import { flushSync } from "react-dom";
-import { PanelsTopLeft, SlidersHorizontal, X } from "lucide-react";
+import { PanelsTopLeft, SlidersHorizontal, X, type LucideIcon } from "lucide-react";
 import { SidebarFocusContext, SidebarFocusManager } from "./SidebarFocusManager";
 import { SidebarDockingWindow } from "./SidebarDockingWindow";
 
@@ -16,6 +16,15 @@ import { SidebarDockingWindow } from "./SidebarDockingWindow";
 export interface SidebarDeckState {
   readonly styles: boolean;
   readonly open: boolean;
+}
+
+/** Additional deck mounted in the shared activation rail. */
+interface SidebarAlternateDeck {
+  readonly title: string;
+  readonly ariaLabel: string;
+  readonly children: ReactNode;
+  readonly icon?: LucideIcon;
+  readonly retain?: boolean;
 }
 
 /** Supplies one implemented sidebar deck and its owning document client. */
@@ -31,11 +40,8 @@ export interface SidebarDeckProps {
     readonly state: SidebarDeckState;
     readonly change: (state: SidebarDeckState) => void;
   };
-  readonly stylesDeck?: {
-    readonly title: string;
-    readonly ariaLabel: string;
-    readonly children: ReactNode;
-  };
+  readonly stylesDeck?: SidebarAlternateDeck;
+  readonly alternateDeck?: SidebarAlternateDeck;
 }
 
 /** Renders a deck title and activation rail independently of whole-sidebar visibility.
@@ -49,6 +55,7 @@ export interface SidebarDeckProps {
  * @param props.initiallyOpen - Native module startup deck state.
  * @param props.activation - Optional state controlled by the view and its bindings.
  * @param props.stylesDeck - Optional original Styles deck on the same tab bar.
+ * @param props.alternateDeck - Optional module-specific second deck.
  * @returns Sidebar deck chrome and its activation rail.
  */
 export function SidebarDeck({
@@ -60,12 +67,14 @@ export function SidebarDeck({
   selectionLabel = "Sidebar deck selection",
   initiallyOpen = true,
   stylesDeck,
+  alternateDeck,
   activation,
 }: SidebarDeckProps): React.JSX.Element {
   const [localState, setLocalState] = useState({ styles: false, open: initiallyOpen });
   const { styles: showStyles, open: isOpen } = activation?.state ?? localState;
   const setDeck = activation?.change ?? setLocalState;
-  const activeStyles = showStyles ? stylesDeck : undefined;
+  const secondaryDeck = alternateDeck ?? stylesDeck;
+  const activeStyles = showStyles ? secondaryDeck : undefined;
   const contentId = useId();
   const closeRef = useRef<HTMLButtonElement>(null);
   const activationRef = useRef<HTMLButtonElement>(null);
@@ -149,7 +158,7 @@ export function SidebarDeck({
     } else if (event.key === "ArrowUp" || event.key === "ArrowDown") {
       event.preventDefault();
       const next = event.currentTarget === propertiesRef.current ? stylesRef : propertiesRef;
-      (stylesDeck ? next.current : activationRef.current)?.focus();
+      (secondaryDeck ? next.current : activationRef.current)?.focus();
     } else returnToDocument(event);
   }
 
@@ -187,9 +196,24 @@ export function SidebarDeck({
           className="max-h-[32vh] overflow-auto px-2 lg:h-[calc(100%_-_2.5rem)] lg:max-h-none"
           ref={viewportRef}
         >
-          <SidebarFocusContext.Provider value={focusManager}>
-            {activeStyles ? activeStyles.children : children}
-          </SidebarFocusContext.Provider>
+          {secondaryDeck?.retain ? (
+            <>
+              <div hidden={!!activeStyles}>
+                <SidebarFocusContext.Provider value={activeStyles ? undefined : focusManager}>
+                  {children}
+                </SidebarFocusContext.Provider>
+              </div>
+              <div hidden={!activeStyles}>
+                <SidebarFocusContext.Provider value={activeStyles ? focusManager : undefined}>
+                  {secondaryDeck.children}
+                </SidebarFocusContext.Provider>
+              </div>
+            </>
+          ) : (
+            <SidebarFocusContext.Provider value={focusManager}>
+              {activeStyles ? activeStyles.children : children}
+            </SidebarFocusContext.Provider>
+          )}
         </div>
       </div>
       <div
@@ -197,17 +221,17 @@ export function SidebarDeck({
         className="flex w-9 shrink-0 flex-col items-center border-l border-slate-200 bg-slate-50 py-1"
         role="toolbar"
       >
-        {([false, ...(stylesDeck ? [true] : [])] as const).map(
+        {([false, ...(secondaryDeck ? [true] : [])] as const).map(
           /** Renders each original deck tab in rail order. @param styles - Whether this is the Styles tab. @returns Native deck button. */
           (styles) => {
             const active = styles === Boolean(activeStyles);
-            const Icon = styles ? PanelsTopLeft : SlidersHorizontal;
+            const Icon = styles ? (secondaryDeck?.icon ?? PanelsTopLeft) : SlidersHorizontal;
             const ref = styles ? stylesRef : propertiesRef;
             return (
               <button
                 key={String(styles)}
                 aria-controls={contentId}
-                aria-label={styles ? stylesDeck?.title : title}
+                aria-label={styles ? secondaryDeck?.title : title}
                 aria-pressed={active && isOpen}
                 className={`grid size-7 place-items-center rounded ${active && isOpen ? "bg-indigo-100 text-indigo-800" : "hover:bg-slate-100"}`}
                 onClick={

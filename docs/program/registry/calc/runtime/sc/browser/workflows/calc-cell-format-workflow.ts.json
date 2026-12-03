@@ -17,13 +17,14 @@
       "divergenceClass": "B",
       "evidence": [
         "apps/office/src/sc/browser/workflows/calc-cell-format-workflow.ts",
-        "apps/office/src/sc/browser/presentation/calc-format-cells.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-format-cells.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-character-dialog.test.tsx"
       ],
-      "justification": "Routes asynchronous and typed Format Cells requests through native editability and ApplyAttributes.",
+      "justification": "Routes asynchronous and typed Format Cells requests through native editability and ApplyAttributes. Selects the original worksheet Font Effects starting page and admits the active edit shell dialog.",
       "knownViolations": [],
       "localSymbols": [
         "CalcCellFormatWorkflow",
-        "createCellFormatSlot"
+        "createCellFormatSlots"
       ],
       "sourceResponsibility": "browser-owned",
       "upstreamFile": null,

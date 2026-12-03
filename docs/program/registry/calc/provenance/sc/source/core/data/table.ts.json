@@ -48,7 +48,9 @@
       "SetAttrEntries",
       "SetMergedCells",
       "GetNotesInRange",
-      "SetAnonymousDBData"
+      "SetAnonymousDBData",
+      "FindAreaPos",
+      "GetPrintArea"
     ],
     "upstreamSymbols": [
       "ScTable::SetValue",
@@ -109,7 +111,12 @@
       "Limits note range enumeration to allocated columns.",
       "Removes the conditional format ranges in the native sheet paths when clearing cell attributes.",
       "Restores the sheet-local database identity or its absence while replacing the source native owned descriptor.",
-      "Retains lazy worksheet outline ownership without eager allocation."
+      "Retains lazy worksheet outline ownership without eager allocation.",
+      "Retains the constructor-owned native row flags while the change view module resolves worksheet geometry.",
+      "Exposes the bounded source table operations on the real sheet.",
+      "Exposes formula-derived groups on the actual worksheet.",
+      "Dispatches worksheet area deletion to the original represented cell and attribute stores.",
+      "Passes the native deferred deletion broadcasts to each allocated worksheet column."
     ],
     "omittedResponsibilities": [
       "Task76 document/table paste orchestration,source general sparse-sheet copy,UndoToDocument/paste history and EnterBlock/UI are pending. Rich text,notes,sparklines,drawings,3D/matrix,nondefault paste and complete formatter/layout services remain outside this admitted slice."
@@ -315,6 +322,46 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
           "marker": "deletes a hidden scenario from Navigator and restores its cells and references on Undo"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-show-changes.test.tsx",
+          "marker": "paints mirrored structural edges and exposes move origins only under the original reviewed status"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table.ts",
+          "marker": "FindAreaPos"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table.ts",
+          "marker": "GetPrintArea"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table1.cursor.test.ts",
+          "marker": "ports testFindAreaPosVertical with the original hidden row and sparse endpoints"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table.ts",
+          "marker": "DoAutoOutline"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-outline.test.tsx",
+          "marker": "derives automatic row and column outlines"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table.ts",
+          "marker": "flags &= ~InsertDeleteFlags.OBJECTS"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-entry.test.tsx",
+          "marker": "commits a formula-line array"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-disjoint-copy.test.tsx",
+          "marker": "packs row-wise source blocks"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table.ts",
+          "marker": "optional changed-cell accumulator"
         }
       ],
       "upstream": [
@@ -505,6 +552,22 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/table2.cxx",
           "marker": "ScTable::CopyToTable"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table1.cxx",
+          "marker": "ScTable::ScTable"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table1.cxx",
+          "marker": "ScTable::GetPrintArea"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table1.cxx",
+          "marker": "ScTable::FindAreaPos"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table2.cxx",
+          "marker": "ScTable::DoAutoOutline"
         }
       ]
     },

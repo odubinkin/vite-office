@@ -26,7 +26,8 @@
       "Reads the original TableSelected boolean in ODF view settings while retaining the native output omission.",
       "Carries the native HasSheetTabs and IsOutlineSymbolsSet booleans through the primary ODF view sequence.",
       "Persists ShowPageBreaks through the native primary view sequence.",
-      "The primary ODS view carries drawing-grid resolution, subdivisions, snap, visibility and synchronization with native signed XML scalars. It also carries note, author, formula-mark and value-highlighting flags. The named sheet view accepts legacy TabColor while the writer persists the color in the table style."
+      "The primary ODS view carries drawing-grid resolution, subdivisions, snap, visibility and synchronization with native signed XML scalars. It also carries note, author, formula-mark and value-highlighting flags. The named sheet view accepts legacy TabColor while the writer persists the color in the table style.",
+      "Serializes FormulaBarHeight as the original signed short in the primary ODS view settings."
     ],
     "omittedResponsibilities": [
       "Window state, zoom, grid color and other view properties remain outside this mechanism."
@@ -60,6 +61,14 @@
         {
           "path": "apps/office/src/sc/source/ui/view/viewdata.settings.test.ts",
           "marker": "preserves the native ODS drawing grid"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewdata.settings.ts",
+          "marker": "SC_FORMULABARHEIGHT"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewdata.settings.test.ts",
+          "marker": "persists the signed-short formula bar height"
         }
       ],
       "upstream": [
@@ -90,6 +99,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/view/viewdata.cxx",
           "marker": "SC_UNONAME_TABCOLOR"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewdata.cxx",
+          "marker": "SC_FORMULABARHEIGHT"
         }
       ]
     },

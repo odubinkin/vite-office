@@ -19,7 +19,8 @@
         "apps/office/src/sfx2/source/doc/SfxDocumentMetaData.dom.ts",
         "apps/office/src/sfx2/source/doc/SfxDocumentMetaData.dom.test.ts",
         "apps/office/src/offapi/com/sun/star/document/document-properties-types.test.ts",
-        "docs/program/native-metadata-dom-ingestion.md"
+        "docs/program/native-metadata-dom-ingestion.md",
+        "apps/office/src/sc/browser/presentation/calc-document-properties.test.tsx"
       ],
       "justification": "Complete original DocumentProperties/DocumentProperties2/supplier SDK declarations use normal shared CPPUMaker cached types and exact bases. Native Sfx metadata namespace/QName/statistics tables, immediate-child first/all match traversal and first-TEXT_NODE selection retain source spelling, order and actual RTL/UNO reference ownership. The complete original init user-defined ingestion loop uses actual Any temporal/scalar values, source converters and registered PropertyBag, retaining REMOVABLE attributes, invalid value/duplicate/type/argument catch behavior and original numeric-status acceptance. Actual TEST.odt meta.xml from the pinned package executes the original Hinweis/Warnung value assertions with Unicode in native DOM tests and Chromium main/DOM-free Worker. Full original test_misc service/medium/setter/event/clone QA is pending, not a passing full source port. Sfx member lifecycle/DOM updates/lazy bag/listener/storage and final DOCX/XLSX core/shell/UI acceptance remain incomplete. No alternate metadata model, fake service/provider/type/default/value generator or private-state patch is added; physical native ABI/allocator/mutex/shared-memory behavior remains unqualified.",
       "knownViolations": [],
@@ -27,7 +28,8 @@
         "getNodeText",
         "getChildNodeByName",
         "getChildNodeListByName",
-        "readUserDefinedProperties"
+        "readUserDefinedProperties",
+        "parseUserDefinedProperty"
       ],
       "sourceResponsibility": "divergent",
       "upstreamFile": "sfx2/source/doc/SfxDocumentMetaData.cxx",

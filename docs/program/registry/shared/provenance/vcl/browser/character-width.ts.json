@@ -1,0 +1,35 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/vcl/browser/character-width.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/vcl/browser/character-width.ts",
+          "marker": "bindCharacterWidth"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-character-dialog.test.tsx",
+          "marker": "opens Character from the cell-edit popup"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/vcl/source/outdev/text.cxx",
+          "marker": "DrawText"
+        }
+      ]
+    },
+    "status": "local-only",
+    "rationale": "Projects scaled glyph width and advance through browser text layout and a single selectable text layer.",
+    "responsibilities": [
+      "Projects scaled glyph width and advance through browser text layout and a single selectable text layer."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Uses browser controls and layout at the native Calc item and command boundaries."
+    }
+  }
+}

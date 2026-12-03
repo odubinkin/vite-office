@@ -8,15 +8,18 @@
     "upstreamPath": "editeng/source/editeng/impedit5.cxx",
     "localSymbols": [
       "SetParaAttribs",
-      "GetAttribs"
+      "GetAttribs",
+      "RemoveCharAttribs"
     ],
     "upstreamSymbols": [
       "ImpEditEngine::SetParaAttribs",
-      "ImpEditEngine::GetAttribs"
+      "ImpEditEngine::GetAttribs",
+      "ImpEditEngine::RemoveCharAttribs"
     ],
     "preservedResponsibilities": [
       "Paragraph defaults use the original pool conversion for undo, actual item-set mutation, spelling invalidation and paragraph notification order.",
-      "The All selection attribute path merges hard runs with the original paragraph and pool defaults for the annotation Character dialog."
+      "The All selection attribute path merges hard runs with the original paragraph and pool defaults for the annotation Character dialog.",
+      "The non-undo selection removal preserves native paragraph bounds and applies the original paragraph-attribute removal modes."
     ],
     "omittedResponsibilities": [
       "The OnlyHard and paragraph-only selection attribute variants remain outside this slice."
@@ -34,6 +37,14 @@
         {
           "path": "apps/office/src/editeng/source/editeng/native-engine-object.test.ts",
           "marker": "keeps the first paragraph character default"
+        },
+        {
+          "path": "apps/office/src/editeng/source/editeng/impedit5.attributes.ts",
+          "marker": "RemoveCharAttribs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-edit-effects.test.tsx",
+          "marker": "resets pending caret attributes"
         }
       ],
       "upstream": [
@@ -48,6 +59,10 @@
         {
           "path": "editeng/source/editeng/impedit5.cxx",
           "marker": "GetAttribs"
+        },
+        {
+          "path": "editeng/source/editeng/impedit5.cxx",
+          "marker": "ImpEditEngine::RemoveCharAttribs"
         }
       ]
     },

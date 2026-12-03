@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612030354-D9JD3R",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-03T04:03:59.879Z",
+  "verdict": "pass",
+  "summary": "The original AutoOutline menu path uses the current Calc marks, formula references, native groups, visibility, and worksheet history.",
+  "evaluated_sha": "1d8430b161ce87805d56c7b6dca2fa7c0a05e6ea",
+  "blueprint_digest": "6d48ca6efbf2780924f4367992e6cbca0130f79cf1c484f2af1af031d1b65580",
+  "findings": [
+    "The first successful group on a summary row or column matches source behavior and is documented as CALC-966."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612030354-D9JD3R/README.md",
+    "26 scoped tests including formula reduction, existing outlines, ODS round-trip, undo, redo and repeat.",
+    "Chromium displayed and collapsed generated groups. Types, lint, formatting, JSDoc, module boundaries, file size and scoped registry checks passed."
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "The direct UNO outline object method and LibreOfficeKit notifications are outside this browser command scope."
+  ]
+}

@@ -1,0 +1,179 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-31b110a4-2370-4a32-81b4-8cca762ac892",
+    "capabilityId": "CAP-31b110a4-2370-4a32-81b4-8cca762ac892",
+    "suite": "calc",
+    "subsystem": "sheet-direction",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc flips the original sheet layout through native menu and grouped history",
+    "assertions": [
+      "Reports the direction of the active sheet and flips the selected tabs in one Undo action.",
+      "Mirrors native grid layout, controls and logical pane placement in the browser.",
+      "Preserves per-sheet direction across the existing ODS import and export path."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Browser signed RTL scrolling and logical positions represent the original source mirrored window device. Native cell-anchored objects present in the browser follow the resulting mirrored grid."
+    },
+    "gaps": [
+      "The native drawing shape classes and anchor types outside the existing drawing model are outside the verified browser slice."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwshf.cxx",
+          "marker": "case FID_TAB_RTL"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabview.cxx",
+          "marker": "pTabControl->SetSheetLayoutRTL(bLayoutRTL)"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabview4.cxx",
+          "marker": "ScTabView::SetScrollBar"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx",
+          "marker": "ScDocFunc::SetLayoutRTL"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undotab.cxx",
+          "marker": "ScUndoLayoutRTL::Undo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/svl/source/config/ctloptions.cxx",
+          "marker": "SvtCTLOptions::IsCTLFontEnabled"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/scshapetest.cxx",
+          "marker": "testTdf137082_LTR_to_RTL"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/scalc.sdi",
+          "marker": "SfxBoolItem SheetRightToLeft FID_TAB_RTL"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/sdi/tabvwsh.ts",
+          "marker": "createCalcViewSlots"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docfunc.ts",
+          "marker": "SetLayoutRTL"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undotab.ts",
+          "marker": "ScUndoLayoutRTL"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfunc.ts",
+          "marker": "ToggleSheetRTL"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-history.ts",
+          "marker": "History"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-view-controller.ts",
+          "marker": "CanRepeat"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbench.tsx",
+          "marker": "CalcWorkbench"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/use-calc-grid-tracking.ts",
+          "marker": "useCalcGridTracking"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-grid-axis.ts",
+          "marker": "calcGridInlineOffset"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-grid-borders.ts",
+          "marker": "calcGridBorderStyle"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScGridWindow.tsx",
+          "marker": "ScGridWindow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScGridPaneRules.tsx",
+          "marker": "ScGridPaneRules"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScTabControl.tsx",
+          "marker": "ScTabControl"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScHeaderResizeHandle.tsx",
+          "marker": "ScHeaderResizeHandle"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScOutlineWindow.tsx",
+          "marker": "ScOutlineWindow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScScenarioFrames.tsx",
+          "marker": "ScScenarioFrames"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScDetectiveArrows.tsx",
+          "marker": "ScDetectiveArrows"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScDetectiveCircle.tsx",
+          "marker": "ScDetectiveCircle"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScNoteOverlay.tsx",
+          "marker": "useScNoteOverlay"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScValidationOverlay.tsx",
+          "marker": "ScValidationOverlay"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-direction.test.tsx",
+          "marker": "binds the same sheet direction checkbox to Sheet and tab menus and mirrors grid navigation"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-direction.test.tsx",
+          "marker": "uses one grouped Flip sheet action and respects original typed and protected behavior"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-direction.test.tsx",
+          "marker": "preserves the frozen inline start when scrolling an RTL worksheet"
+        }
+      ],
+      "docs": [
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-937"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-state",
+    "atomicOperation": "calc-sheet-direction",
+    "scopeLimitations": [
+      "Covers the worksheet layout and represented grid, panes, note and drawing geometry."
+    ]
+  }
+}

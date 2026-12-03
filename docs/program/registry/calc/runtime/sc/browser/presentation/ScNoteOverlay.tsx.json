@@ -10,7 +10,8 @@
     "capabilityIds": [
       "CAP-0d2cd7a8-7d90-4bde-9811-ba3f72d639d3",
       "CAP-bcb73c6a-178b-4e5e-b348-1b3183bdb882",
-      "CAP-86484811-79a4-4d70-a41d-4aa66ba85573"
+      "CAP-86484811-79a4-4d70-a41d-4aa66ba85573",
+      "CAP-31b110a4-2370-4a32-81b4-8cca762ac892"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -19,7 +20,8 @@
       "divergenceClass": "B",
       "evidence": [
         "apps/office/src/sc/browser/presentation/ScNoteOverlay.tsx",
-        "apps/office/src/sc/browser/presentation/calc-options.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-options.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-sheet-direction.test.tsx"
       ],
       "justification": "Projects the comment caption layer and transient mouse and keyboard help onto HTML grid geometry.",
       "knownViolations": [],

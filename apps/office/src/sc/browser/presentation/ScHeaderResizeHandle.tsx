@@ -2,6 +2,7 @@
 import { useState, type PointerEvent as ReactPointerEvent } from "react";
 import { useWindowTracking } from "../../../vcl/browser/use-window-tracking";
 import { browserPointerStyle } from "../../../vcl/browser/pointer";
+import { HDR_SIZE_OPTIMUM } from "../../source/ui/inc/hdrcont";
 import { PointerStyle } from "../../../vcl/ptrstyle";
 
 /** Original header geometry operations supplied by the document controller. */
@@ -66,10 +67,12 @@ export function ScHeaderResizeHandle({
           grid.focus();
           if (cancelled || !moved) return;
           const entry = (target.parentElement as HTMLElement).getBoundingClientRect();
+          const edge = pointer === undefined ? position : coordinate(pointer);
+          const rtl = width && grid.dir === "rtl";
           let size =
-              (pointer === undefined ? position : coordinate(pointer)) +
-              2 -
-              Math.trunc(width ? entry.left : entry.top),
+              (rtl
+                ? Math.trunc(entry.right) - edge
+                : edge - Math.trunc(width ? entry.left : entry.top)) + 2,
             current = index;
           if (size < 0) {
             let first = 0;
@@ -94,13 +97,21 @@ export function ScHeaderResizeHandle({
         tabIndex={-1}
         className={
           width
-            ? "absolute -right-[5px] top-0 z-[5] h-full w-[11px] touch-none disabled:pointer-events-none"
+            ? "absolute -end-[5px] top-0 z-[5] h-full w-[11px] touch-none disabled:pointer-events-none"
             : "absolute -bottom-[5px] left-0 z-[5] h-[11px] w-full touch-none disabled:pointer-events-none"
         }
         style={{
           cursor: browserPointerStyle(width ? PointerStyle.HSizeBar : PointerStyle.VSizeBar),
         }}
         onPointerDown={start}
+        onDoubleClick={
+          /** Fits the original header range without changing selection. @param event - Double click at the boundary. @returns Nothing. */
+          (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            if (!disabled) sizing.SetEntrySize(width, index, HDR_SIZE_OPTIMUM);
+          }
+        }
         onClick={
           /** A resize target never changes the source selection. @param event - Synthesized click. @returns Nothing. */ (
             event,

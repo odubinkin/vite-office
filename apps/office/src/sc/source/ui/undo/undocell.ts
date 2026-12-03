@@ -16,6 +16,7 @@ import type { ScDetectiveSnapshot } from "../../core/data/drwlayer";
 import type { ScPostIt } from "../../../inc/postit";
 import type { ScDocShell } from "../docshell/docsh";
 import { ScAddress, ScRange } from "../../../inc/address";
+import type { EditTextObject } from "../../../../editeng/inc/editobj";
 import type { ScFormulaCell } from "../../../inc/formulacell";
 import { ScCellValue } from "../../../inc/cellvalue";
 import { CellType } from "../../../inc/global";
@@ -67,10 +68,14 @@ export class ScUndoSetCell extends ScSimpleUndo {
       case CellType.CELLTYPE_STRING:
         doc.SetTextCell(this.maPos, rVal.getSharedString().getString());
         break;
+      case CellType.CELLTYPE_EDIT:
+        doc.SetEditText(this.maPos, rVal.getEditText()?.Clone() ?? null);
+        break;
       case CellType.CELLTYPE_FORMULA:
         doc.SetFormulaCell(this.maPos, (rVal.getFormula() as ScFormulaCell).Clone());
         break;
     }
+    this.rDocShell.ResolveSpilledOutputs();
   }
   /** Original affected-range contract returns a copied cell range. @returns Affected cell. */
   getAffectedRange(): ScRange {
@@ -92,6 +97,7 @@ export class ScUndoEnterData extends ScSimpleUndo {
   private readonly position: ScAddress;
   private readonly source: OUString;
   private readonly oldValue: ScCellValue;
+  private readonly editData: EditTextObject | null;
 
   /** Retains the consumed plain-string action and its original format-presence flag.
    * @param shell - Native document shell.
@@ -99,6 +105,7 @@ export class ScUndoEnterData extends ScSimpleUndo {
    * @param oldValue - Prior value, transferred into history.
    * @param oldFormat - Original direct key or absence.
    * @param source - New input to use on redo.
+   * @param editData - Optional native rich text to store on redo.
    * @returns The history action for the cell input.
    */
   constructor(
@@ -107,8 +114,10 @@ export class ScUndoEnterData extends ScSimpleUndo {
     oldValue: ScCellValue,
     private readonly oldFormat: number | undefined,
     source: OUStringConstReference,
+    editData: EditTextObject | null = null,
   ) {
     super();
+    this.editData = editData?.Clone() ?? null;
     this.position = new ScAddress(position);
     this.oldValue = ScCellValue.move(oldValue);
     this.source = new OUString(source);
@@ -122,6 +131,11 @@ export class ScUndoEnterData extends ScSimpleUndo {
       value.release(doc, this.position);
     } finally {
       value.clear();
+    }
+    this.shell.ResolveSpilledOutputs();
+    if (this.editData) {
+      this.adjustRowHeight();
+      return;
     }
     if (this.oldFormat !== undefined) doc.SetNumberFormat(this.position, this.oldFormat);
     else {
@@ -142,7 +156,10 @@ export class ScUndoEnterData extends ScSimpleUndo {
 
   /** Redoes normal entry through the source document recognizer. @returns Nothing. */
   protected override RedoAction(): void {
-    this.shell.GetDocument().SetString(this.position, this.source);
+    const doc = this.shell.GetDocument();
+    if (this.editData) doc.SetEditText(this.position, this.editData.Clone());
+    else doc.SetString(this.position, this.source);
+    this.shell.ResolveSpilledOutputs();
     this.adjustRowHeight();
   }
 
@@ -165,6 +182,7 @@ export class ScUndoEnterData extends ScSimpleUndo {
   override Dispose(): void {
     this.oldValue.clear();
     this.source.dispose();
+    this.editData?.dispose();
   }
 }
 

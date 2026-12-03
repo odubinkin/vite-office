@@ -58,7 +58,12 @@
       "Original tokenless error ownership sets the code and result error. Original multiline classification comes from the cached formula result.",
       "Removes obsolete validation circles when a stored formula is recomputed.",
       "Updates a moved or stationary formula, snapshots the prior references, and rebinds listeners.",
-      "Recompiles original pending conditional or named formulas after the destination column copy."
+      "Recompiles original pending conditional or named formulas after the destination column copy.",
+      "Evaluates source reference eligibility on the stored formula code and position.",
+      "Calculates the matrix mask using the actual formula origin and position.",
+      "Reports the evaluated native array dimensions and keeps the authored master when initial spill placement is blocked.",
+      "Checks result dimensions of blocked matrices and queues recovery as in the interpreter.",
+      "Adjusts source-pool formula tokens for the actual receiving document."
     ],
     "omittedResponsibilities": [
       "All services outside the explicitly represented numeric formula/arithmetic subset remain unsupported; no broad parity claim.",
@@ -173,6 +178,46 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
           "marker": "switches saved scenarios in the frame and restores two-way content on Undo and Redo"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/formulacell.ts",
+          "marker": "HasRefListExpressibleAsOneReference"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-outline.test.tsx",
+          "marker": "derives automatic row and column outlines"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/formulacell.ts",
+          "marker": "GetMatrixEdge"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-selection.test.tsx",
+          "marker": "selects the original vertical array"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/formulacell.ts",
+          "marker": "GetResultDimensions"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-entry.test.tsx",
+          "marker": "commits a formula-line array"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/formulacell.ts",
+          "marker": "CheckMatrixSpill"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-spill.test.ts",
+          "marker": "ports testSpillMatrixResolveAfterBlockerDelete"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/formulacell.ts",
+          "marker": "ReadjustAbsolute3DReferences"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
+          "marker": "imports selected source sheets in order"
         }
       ],
       "upstream": [
@@ -235,6 +280,22 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/formulacell.cxx",
           "marker": "ScFormulaCell::UpdateCompile"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/formulacell.cxx",
+          "marker": "ScFormulaCell::HasRefListExpressibleAsOneReference"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/formulacell.cxx",
+          "marker": "ScFormulaCell::GetMatrixEdge"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/formulacell.cxx",
+          "marker": "ScFormulaCell::GetResultDimensions"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/formulacell.cxx",
+          "marker": "bShouldCheckSpill"
         }
       ]
     }

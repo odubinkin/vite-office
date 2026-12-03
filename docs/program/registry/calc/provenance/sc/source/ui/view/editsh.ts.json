@@ -1,0 +1,100 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/view/editsh.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/view/editsh.ts",
+          "marker": "ExecuteAttr"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-escapement.test.tsx",
+          "marker": "binds the original menu commands to the current edit selection"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-edit-emphasis.test.tsx",
+          "marker": "formats the live edit selection with inherited and direct emphasis"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/editsh.ts",
+          "marker": "GetEditTextEffect"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-edit-effects.test.tsx",
+          "marker": "resets pending caret attributes"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/editsh.ts",
+          "marker": "function ExecuteUnicodeNotationToggle"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-unicode-notation.test.tsx",
+          "marker": "converts at the in-cell caret"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/editsh.ts",
+          "marker": "ExecuteTransliteration"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-transliteration.test.tsx",
+          "marker": "ports the textCase worksheet matrix"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/editsh.cxx",
+          "marker": "ScEditShell::ExecuteAttr"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/editsh.cxx",
+          "marker": "ScEditShell::GetAttrState"
+        },
+        {
+          "path": "sc/source/ui/view/editsh.cxx",
+          "marker": "ScEditShell::GetAttrState"
+        },
+        {
+          "path": "sc/source/ui/view/editsh.cxx",
+          "marker": "ScEditShell::ExecuteAttr"
+        },
+        {
+          "path": "sc/source/ui/view/editsh.cxx",
+          "marker": "lcl_RemoveAttribs"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/editsh.cxx",
+          "marker": "SID_UNICODE_NOTATION_TOGGLE"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/editsh.cxx",
+          "marker": "ScEditShell::ExecuteTrans"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sc/source/ui/view/editsh.cxx",
+    "upstreamSymbols": [
+      "ScEditShell::ExecuteAttr",
+      "ScEditShell::GetAttrState",
+      "lcl_RemoveAttribs"
+    ],
+    "localSymbols": [
+      "ExecuteAttr",
+      "GetEditTextEffect",
+      "ToggleEditTextEffect",
+      "ResetEditAttributes"
+    ],
+    "preservedResponsibilities": [
+      "Applies native cell edit formatting on actual EditEngine items, including script-sensitive weight and posture, exact line variants, and position toggles.",
+      "EditShell reads mixed boolean effect state, toggles the original pooled character values and resets selection formatting with inherited defaults.",
+      "Preserves the source EditShell's text source, paragraph-relative cursor scan and replacement selection.",
+      "Dispatches the direct source modes to the active native Calc text view."
+    ],
+    "omittedResponsibilities": [
+      "Native VCL layout, active EditView undo and other edit-shell slots are handled by separate slices."
+    ]
+  }
+}

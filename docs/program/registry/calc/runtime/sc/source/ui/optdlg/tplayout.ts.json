@@ -1,0 +1,41 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/optdlg/tplayout.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "general-input-options",
+    "capabilityIds": [
+      "CAP-463b5faa-fd4b-4363-928a-a38258a080be",
+      "CAP-4dbcbe69-7b44-4cd1-be31-29058ed6b5f2"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/optdlg/tplayout.ts",
+        "apps/office/src/sc/browser/presentation/calc-general-options.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-paste-options.test.tsx"
+      ],
+      "justification": "Stages the represented General controls and emits changed native boolean or UInt16 items.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScTpLayoutOptions",
+        "FillItemSet",
+        "SID_SC_INPUT_REPLCELLSWARN"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/ui/optdlg/tpview.cxx",
+      "upstreamSymbols": [
+        "ScTpLayoutOptions::FillItemSet",
+        "ScTpLayoutOptions::Reset",
+        "SID_SC_INPUT_REPLCELLSWARN",
+        "SID_SC_INPUT_ENTER_PASTE_MODE"
+      ]
+    }
+  }
+}

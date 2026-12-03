@@ -1,0 +1,273 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-04c8a37b-6417-45eb-9531-83de1bb53603",
+    "capabilityId": "CAP-04c8a37b-6417-45eb-9531-83de1bb53603",
+    "suite": "calc",
+    "subsystem": "array-formula-spill",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc reconciles spilled matrix formula outputs after worksheet edits",
+    "assertions": [
+      "Removing a blocking cell recalculates the existing master and adds relative matrix references.",
+      "Writing into an unmarked matrix member keeps the new value and collapses the master to a spill error.",
+      "Undo and redo recalculate the actual matrix geometry when they restore or clear a blocker.",
+      "Replacing a materialized matrix master with normal input records the entire original array in history."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "The JS workbook tracks adopted cell identities and drains the pending matrix sizes after traversal. The shell's normal change notification refreshes worksheet cells."
+    },
+    "gaps": [
+      "Dynamic-array formula entry and pivot-output reconciliation are outside this worksheet matrix spill slice.",
+      "The source single-range paste omits shell spill reconciliation."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undoblk3.cxx",
+          "marker": "ScUndoDeleteContents::DoChange"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen4.cxx",
+          "marker": "ScDocument::InsertMatrixFormula"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen4.cxx",
+          "marker": "ScDocument::ProcessPendingMatrixResizes"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen7.cxx",
+          "marker": "ScDocument::CalcFormulaTree"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen7.cxx",
+          "marker": "ScDocument::TrackFormulas"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/document.hxx",
+          "marker": "MarkFormulaSpilled"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documentimport.cxx",
+          "marker": "ScDocumentImport::setMatrixCells"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/formulacell.cxx",
+          "marker": "bShouldCheckSpill"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docfuncutil.cxx",
+          "marker": "DocFuncUtil::demolishMatrixMaster"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docsh5.cxx",
+          "marker": "ScDocShell::ResolveSpilledOutputs"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docsh5.cxx",
+          "marker": "ScDocShell::ResolveSpilledOutputs"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/editable.cxx",
+          "marker": "ScEditableTester::IsEditableOrMatrixCell"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/operation/DeleteCellOperation.cxx",
+          "marker": "DeleteCellOperation::runImplementation"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/operation/DeleteContentOperation.cxx",
+          "marker": "DeleteContentOperation::runImplementation"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/operation/SetFormulaOperation.cxx",
+          "marker": "SetFormulaOperation::runImplementation"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/operation/SetNormalStringOperation.cxx",
+          "marker": "SetNormalStringOperation::runImplementation"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/operation/SetValueOperation.cxx",
+          "marker": "SetValueOperation::runImplementation"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undoblk3.cxx",
+          "marker": "ScUndoDeleteContents::Undo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undocell.cxx",
+          "marker": "ScUndoEnterData::Undo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx",
+          "marker": "ScViewFunc::CutToClip"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/inputhdl.cxx",
+          "marker": "aTester.IsEditableOrMatrixCell"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx",
+          "marker": "ScViewFunc::PostPasteFromClip"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/ucalc_formula2.cxx",
+          "marker": "testSpillMatrixResolveAfterBlockerDelete"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/ucalc_formula2.cxx",
+          "marker": "testSpillMatrixCollapsesOnRefCellEdit"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/ucalc_formula2.cxx",
+          "marker": "testSpillMatrixUndoRedoBlockerDelete"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/ucalc_formula2.cxx",
+          "marker": "testWriteToMasterReplacesWholeMatrix"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/document.hxx",
+          "marker": "ProcessPendingMatrixResizes"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/source/core/data/column.ts",
+          "marker": "matrixSpills.Track"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen4.matrix.ts",
+          "marker": "MarkAsSpilled()"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen4.spill.ts",
+          "marker": "ScMatrixSpillState"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen7.calculation.ts",
+          "marker": "ProcessPendingMatrixResizes"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen7.ts",
+          "marker": "ProcessPendingMatrixResizes"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.ts",
+          "marker": "matrixSpills"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documentimport.ts",
+          "marker": "matrixSpills.Track"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/formulacell.ts",
+          "marker": "CheckMatrixSpill"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docfuncutil.ts",
+          "marker": "DemolishMatrixMaster"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docsh.ts",
+          "marker": "ResolveSpilledOutputs"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docsh5.spill.ts",
+          "marker": "ResolveSpilledOutputs"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/editable.ts",
+          "marker": "IsEditableOrMatrixCell"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/operation/DeleteCellOperation.ts",
+          "marker": "ResolveSpilledOutputs"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/operation/DeleteContentOperation.ts",
+          "marker": "ResolveSpilledOutputs"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/operation/SetFormulaOperation.ts",
+          "marker": "ResolveSpilledOutputs"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/operation/SetNormalStringOperation.ts",
+          "marker": "ResolveSpilledOutputs"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/operation/SetValueOperation.ts",
+          "marker": "ResolveSpilledOutputs"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undoblk3.ts",
+          "marker": "ResolveSpilledOutputs"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undocell.ts",
+          "marker": "ResolveSpilledOutputs"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun3.cut.ts",
+          "marker": "ResolveSpilledOutputs"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfunc.ts",
+          "marker": "IsEditableOrMatrixCell"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun3.multirange.ts",
+          "marker": "shell.ResolveSpilledOutputs"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-spill.test.ts",
+          "marker": "ports testSpillMatrixResolveAfterBlockerDelete"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-spill.test.ts",
+          "marker": "ports testSpillMatrixCollapsesOnRefCellEdit"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-spill.test.ts",
+          "marker": "ports testWriteToMasterReplacesWholeMatrix"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-disjoint-paste.test.tsx",
+          "marker": "reconciles an array after disjoint paste"
+        }
+      ],
+      "docs": [
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-970"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-973"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-state",
+    "atomicOperation": "calc-matrix-spill-reconciliation",
+    "scopeLimitations": [
+      "Matrix formulas in the normal worksheet editor and the represented calculation routes."
+    ]
+  }
+}

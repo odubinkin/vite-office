@@ -7,7 +7,8 @@
     "localPath": "apps/office/src/sc/browser/presentation/ScOutlineWindow.tsx",
     "rationale": "Presents native Calc outline levels, group brackets and toggles over the actual clipped row or column pane geometry.",
     "responsibilities": [
-      "Presents native Calc outline levels, group brackets and toggles over the actual clipped row or column pane geometry."
+      "Presents native Calc outline levels, group brackets and toggles over the actual clipped row or column pane geometry.",
+      "Places represented outline controls in the same inline and block coordinates as the mirrored sheet panes."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -22,6 +23,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-outline-window.test.tsx",
           "marker": "expands an outer group"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-direction.test.tsx",
+          "marker": "preserves the frozen inline start when scrolling an RTL worksheet"
         }
       ]
     }

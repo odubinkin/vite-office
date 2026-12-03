@@ -13,13 +13,72 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-detective-refresh.test.tsx",
           "marker": "replays the cross-sheet arrow after a manual refresh with auto refresh off"
+        },
+        {
+          "path": "apps/office/src/sc/browser/storage/calc-app-options.ts",
+          "marker": "createCalcViewConfig"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-options.test.tsx",
+          "marker": "uses the native Window and Visual Aids groups to modify the actual sheet"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-status-bar.test.tsx",
+          "marker": "projects live Calc status and dispatches native status actions and visibility requests"
+        },
+        {
+          "path": "apps/office/src/sc/browser/storage/calc-app-options.ts",
+          "marker": "createCalcInputConfig"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-general-options.test.tsx",
+          "marker": "applies only accepted General changes and reloads the application profile in a fresh session"
+        },
+        {
+          "path": "apps/office/src/sc/browser/storage/calc-app-options.ts",
+          "marker": "createCalcDisplayProfiles"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-worksheet-aids.test.tsx",
+          "marker": "renders one boundary per hidden run across frozen and split panes and mirrors RTL"
+        },
+        {
+          "path": "apps/office/src/sc/browser/storage/calc-app-options.ts",
+          "marker": "org.openoffice.Office.Calc/Input/AutoInput"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autoinput.test.tsx",
+          "marker": "ports tdf144308"
+        },
+        {
+          "path": "apps/office/src/sc/browser/storage/calc-app-options.ts",
+          "marker": "org.openoffice.Office.Calc/Input/LastFunctions"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-formula-autoinput.test.tsx",
+          "marker": "ports tdf142031"
+        },
+        {
+          "path": "apps/office/src/sc/browser/storage/calc-app-options.ts",
+          "marker": "getFunctionIds"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-function-wizard.test.tsx",
+          "marker": "ports function_wizard.py"
         }
       ]
     },
     "status": "local-only",
     "rationale": "Connects the native Calc input configuration property to the browser storage API while retaining its original default in the absence of a saved value.",
     "responsibilities": [
-      "Connects the native Calc input configuration property to the browser storage API while retaining its original default in the absence of a saved value."
+      "Connects the native Calc input configuration property to the browser storage API while retaining its original default in the absence of a saved value.",
+      "Stores the represented Office.Calc/Layout profile properties independently of the workbook package.",
+      "Persists the actual source multi-function status bitset in the browser application profile.",
+      "Persists core input configuration independently of workbook save and recovery.",
+      "Connects the browser application profile to the retained Calc and svtools configuration owners and source paths.",
+      "Persists the original application preference independently of the workbook.",
+      "Loads typed recent-function configuration from the browser application profile independently of the workbook.",
+      "Stores original recent and favorite function ID lists independently of workbook storage."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

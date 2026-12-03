@@ -1,0 +1,60 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/svtools/source/config/colorcfg.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/svtools/source/config/colorcfg.ts",
+          "marker": "ColorConfig"
+        },
+        {
+          "path": "apps/office/src/svtools/source/config/colorcfg.ts",
+          "marker": "EditableColorConfig"
+        },
+        {
+          "path": "apps/office/src/svtools/source/config/colorcfg.ts",
+          "marker": "GetColorValue"
+        },
+        {
+          "path": "apps/office/src/svtools/source/config/colorcfg.ts",
+          "marker": "SetColorVisibility"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-worksheet-aids.test.tsx",
+          "marker": "renders one boundary per hidden run across frozen and split panes and mirrors RTL"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/svtools/source/config/colorcfg.cxx",
+          "marker": "EditableColorConfig::SetColorValue"
+        },
+        {
+          "path": "vendor/libreoffice-reference/svtools/source/config/colorcfg.cxx",
+          "marker": "CALCHIDDENCOLROW"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "svtools/source/config/colorcfg.cxx",
+    "upstreamSymbols": [
+      "EditableColorConfig::SetColorValue",
+      "CALCHIDDENCOLROW"
+    ],
+    "localSymbols": [
+      "ColorConfig",
+      "EditableColorConfig",
+      "GetColorValue",
+      "SetColorVisibility"
+    ],
+    "preservedResponsibilities": [
+      "Resolves the native hidden-axis scheme color and persists the original visibility flag independently of the workbook."
+    ],
+    "omittedResponsibilities": [
+      "The represented configuration includes only the consumed worksheet visual aid; unrelated theme, color and view properties remain with their own source owners."
+    ]
+  }
+}

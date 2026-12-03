@@ -1,0 +1,36 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sfx2/source/dialog/documentfontsdialog.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "shared",
+    "subsystem": "document-properties",
+    "capabilityIds": [
+      "CAP-89de2ca1-791b-4b66-bc28-3ad850c99393"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sfx2/source/dialog/documentfontsdialog.ts",
+        "apps/office/src/sc/browser/presentation/calc-document-properties.test.tsx"
+      ],
+      "justification": "Stages the five original document Settings properties through a shared font page draft.",
+      "knownViolations": [],
+      "localSymbols": [
+        "SfxDocumentFontsPage",
+        "documentFontFields"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sfx2/source/dialog/documentfontsdialog.cxx",
+      "upstreamSymbols": [
+        "SfxDocumentFontsPage::Reset",
+        "SfxDocumentFontsPage::FillItemSet"
+      ]
+    }
+  }
+}

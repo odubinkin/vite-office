@@ -21,7 +21,7 @@ const namedFamilies: Readonly<Record<string, SfxStyleFamily>> = {
 };
 
 /** Reads native Which IDs and the generic dispatch transport. @param request - Slot request. @param which - Argument identity. @param key - UNO property. @returns Argument value. */
-function readArgument(request: SfxRequest, which: number, key: string): unknown {
+export function ReadStyleArgument(request: SfxRequest, which: number, key: string): unknown {
   const args = request.GetArgs();
   const item = args.find(
     /** Matches a native typed item. @param candidate - Argument item. @returns Match. */
@@ -40,23 +40,29 @@ function readArgument(request: SfxRequest, which: number, key: string): unknown 
     : undefined;
 }
 
-/** Applies an existing cell style and records the native request result. @param view - Tab view shell. @param request - Caller-owned request. @returns Unsigned native result mask. */
-export function ExecStyle(view: ScTabViewShell, request: SfxRequest): number {
-  const pool = view.GetViewData().GetDocument().GetStyleSheetPool();
-  const familyName = readArgument(request, SID_STYLE_FAMILYNAME, "FamilyName");
+/** Resolves the original numeric and named Sfx style families. @param request - Style request. @returns Requested and named families. */
+export function GetStyleRequestFamily(request: SfxRequest) {
+  const familyName = ReadStyleArgument(request, SID_STYLE_FAMILYNAME, "FamilyName");
   const namedFamily =
     typeof familyName === "string" && Object.hasOwn(namedFamilies, familyName)
       ? namedFamilies[familyName]
       : undefined;
-  const family = readArgument(request, SID_STYLE_FAMILY, "Family");
+  const family = ReadStyleArgument(request, SID_STYLE_FAMILY, "Family");
   const resolvedFamily =
     family === undefined
       ? (namedFamily ?? SfxStyleFamily.Para)
       : typeof family === "number" || (typeof family === "string" && /^\d+$/u.test(family))
         ? Number(family)
         : SfxStyleFamily.None;
-  const programmatic = readArgument(request, SID_APPLY_STYLE, "Style");
-  const template = readArgument(request, SID_STYLE_APPLY, "Template");
+  return { namedFamily, resolvedFamily };
+}
+
+/** Applies an existing cell style and records the native request result. @param view - Tab view shell. @param request - Caller-owned request. @returns Unsigned native result mask. */
+export function ExecStyle(view: ScTabViewShell, request: SfxRequest): number {
+  const pool = view.GetViewData().GetDocument().GetStyleSheetPool();
+  const { namedFamily, resolvedFamily } = GetStyleRequestFamily(request);
+  const programmatic = ReadStyleArgument(request, SID_APPLY_STYLE, "Style");
+  const template = ReadStyleArgument(request, SID_STYLE_APPLY, "Template");
   let name = typeof template === "string" ? template : "";
 
   if (

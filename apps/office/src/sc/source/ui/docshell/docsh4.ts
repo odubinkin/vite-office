@@ -1,6 +1,7 @@
 /** @fileoverview Page style setup and application from the native Calc document shell. */
 import type { ScDocument } from "../../../inc/document";
-import { ScAddress } from "../../../inc/address";
+import { ScFlatBoolRowSegments } from "../../core/data/segmenttree";
+import { ScAddress, ScRange } from "../../../inc/address";
 import { SfxHint, SfxHintId } from "../../../../svl/inc/hint";
 import { text, unicode } from "../../../../i18nlangtag/source/isolang/isolang.tables";
 import { OUString } from "../../../../sal/inc/rtl/ustring";
@@ -12,6 +13,32 @@ import type { SfxStyleSheetBase } from "../../../../svl/source/items/style-model
 import type { ScDocShell } from "./docsh";
 import { ScStyleSaveData, ScUndoModifyStyle } from "../undo/undostyl";
 import type { ScStyleDlgRequest, ScStyleDlgResult } from "../styleui/styledlg";
+
+/** Adjusts original used rows and resets deleted style usage before the pool removes it. @param shell - Workbook shell. @param style - Affected cell style. @param removed - Whether the style is being removed. @returns Nothing. */
+export function CellStyleChanged(
+  shell: ScDocShell,
+  style: SfxStyleSheetBase,
+  removed = false,
+): void {
+  const doc = shell.GetDocument();
+  const standard = removed ? doc.GetStyleSheetPool()?.GetDefaultStyle() : null;
+  for (let tab = 0; tab < doc.GetTableCount(); tab++) {
+    const sheet = doc.FetchTable(tab);
+    if (!sheet) continue;
+    const rows = new ScFlatBoolRowSegments(doc.MaxRow());
+    for (let col = 0; col < sheet.GetAllocatedColumnsCount(); col++)
+      sheet.GetColumnData(col).FindStyleSheet(style, rows, standard ?? undefined);
+    const span = { mnRow1: 0, mnRow2: 0, mbValue: false };
+    for (let row = 0; row <= doc.MaxRow() && rows.getRangeData(row, span); row = span.mnRow2 + 1) {
+      if (!span.mbValue) continue;
+      sheet.SetStreamValid(false);
+      shell
+        .GetDocFunc()
+        .AdjustRowHeight(new ScRange(0, row, tab, doc.MaxCol(), span.mnRow2, tab), true, true);
+    }
+  }
+  if (removed) doc.getCellAttributeHelper().CellStyleDeleted(style);
+}
 
 /** Invalidates actual sheets whose layout uses the changed page style. @param shell - Source document shell. @param oldName - Current usage name. @param newName - Name after the transaction. @returns Nothing. */
 export function PageStyleModified(shell: ScDocShell, oldName: string, newName: string): void {

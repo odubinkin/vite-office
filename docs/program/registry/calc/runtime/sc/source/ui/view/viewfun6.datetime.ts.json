@@ -1,0 +1,35 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/view/viewfun6.datetime.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "insert-field-and-clock",
+    "capabilityIds": [
+      "CAP-475f4ca0-d865-4492-9a89-4fe4c36b9a0e"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/view/viewfun6.datetime.ts",
+        "apps/office/src/sc/browser/presentation/calc-insert-field.test.tsx",
+        "sc/source/ui/view/viewfun6.cxx"
+      ],
+      "justification": "Preserves source date/time combinations, cursor format, workbook null date, clear-paste state and grouped value and format undo.",
+      "knownViolations": [],
+      "localSymbols": [
+        "InsertCurrentTime"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/ui/view/viewfun6.cxx",
+      "upstreamSymbols": [
+        "ScViewFunc::InsertCurrentTime"
+      ]
+    }
+  }
+}

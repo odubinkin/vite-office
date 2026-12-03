@@ -1,0 +1,169 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-1c289a93-9679-4ef2-b8e7-bddd400b6fb8",
+    "capabilityId": "CAP-1c289a93-9679-4ef2-b8e7-bddd400b6fb8",
+    "suite": "calc",
+    "subsystem": "external-area-links",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc can inspect and break registered external data area links",
+    "assertions": [
+      "Edit Links uses the current Sfx manager and shows the original ordered file, element, type and status columns.",
+      "Confirmed break removes exactly the chosen file clients and keeps the original destination cell contents.",
+      "Unlink undo restores the recorded external range and registration metadata and redo removes it again.",
+      "Navigator entries share link registration order and navigate to the native destination range.",
+      "The ODS and Worker transports reflect removed and restored link registrations."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Browser modal and table controls project the native link manager and Calc operation owners."
+    },
+    "gaps": [
+      "Source refresh, Change Source and client types beyond registered area-link records require their own source readers and connection operations."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/cui/source/dialogs/linkdlg.cxx",
+          "marker": "SvBaseLinksDlg::SetManager"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sfx2/source/appl/linkmgr2.cxx",
+          "marker": "LinkManager::GetDisplayNames"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwshb.cxx",
+          "marker": "case SID_LINKS:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undoblk3.cxx",
+          "marker": "ScUndoRemoveAreaLink::Undo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/cui/source/dialogs/linkdlg.cxx",
+          "marker": "SvBaseLinksDlg::SvBaseLinksDlg"
+        },
+        {
+          "path": "vendor/libreoffice-reference/cui/source/dialogs/linkdlg.cxx",
+          "marker": "SvBaseLinksDlg::LinksSelectHdl"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/navipi/content.cxx",
+          "marker": "ScContentTree::GetLinkNames"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/arealink.cxx",
+          "marker": "ScAreaLink::Closed"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/calc_tests8/tdf124829_cut_undo_selected_all_cells.py",
+          "marker": "def test_tdf124829_Crash_cutting_undo_sheet_external_links"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/cui/uiconfig/ui/baselinksdialog.ui",
+          "marker": "BaseLinksDialog"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/tabvwsh.sdi",
+          "marker": "SID_LINKS"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/cui/source/dialogs/linkdlg.ts",
+          "marker": "SvBaseLinksDlg"
+        },
+        {
+          "path": "apps/office/src/sfx2/source/appl/linkmgr2.ts",
+          "marker": "GetDisplayNames"
+        },
+        {
+          "path": "apps/office/src/sc/browser/composition/calc-module.tsx",
+          "marker": "createCalcLinksInterface"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-history.ts",
+          "marker": "ScUndoRemoveAreaLink"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-view-controller.ts",
+          "marker": "CalcLinksWorkflow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcSheetDialogs.tsx",
+          "marker": "ScLinksDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScLinksDialog.tsx",
+          "marker": "ScLinksDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/navipi/ScNavigatorDlg.tsx",
+          "marker": "GetLinkNames"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/use-calc-dialog.ts",
+          "marker": "useCalcSecondaryDialogs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-links-workflow.ts",
+          "marker": "createCalcLinksInterface"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-workflows.ts",
+          "marker": "HasSheetDialog"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/arealink.ts",
+          "marker": "Closed"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/navipi/content.ts",
+          "marker": "GetLinkNames"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undoblk.arealink.ts",
+          "marker": "ScUndoRemoveAreaLink"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-links.test.tsx",
+          "marker": "opens the native link list"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-links.test.tsx",
+          "marker": "breaks and restores ODS area link registrations"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-links.test.tsx",
+          "marker": "breaks multiple selected area links"
+        }
+      ],
+      "docs": [
+        {
+          "path": ".agentplane/tasks/202612031228-RMXR8Z/README.md",
+          "marker": "Connect Calc external area links to the Links dialog and Navigator"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-state",
+    "atomicOperation": "calc-external-area-links",
+    "scopeLimitations": [
+      "Registered Calc external data area clients and the existing browser workbook."
+    ]
+  }
+}

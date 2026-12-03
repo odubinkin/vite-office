@@ -1,6 +1,14 @@
 /** @fileoverview Browser hosts for sheet-workflow modal requests. */
+import { NewStyleDialog } from "../../../sfx2/browser/presentation/NewStyleDialog";
+import { DialogHeader } from "../../../framework/browser/presentation/DialogHeader";
+import { SpecialCharacterDialog } from "../../../svx/browser/dialog/SpecialCharacterDialog";
+import { ScHyperlinkDialog } from "./ScHyperlinkDialog";
+import { ScHighlightChgDlg } from "./miscdlgs/ScHighlightChgDlg";
+import { ScFormulaDialog } from "./formdlg/ScFormulaDialog";
 import { ScValidationDlg } from "./dbgui/ScValidationDlg";
 import { ScAttrDlg } from "./attrdlg/ScAttrDlg";
+import { ScCharDlg } from "./miscdlgs/ScCharDlg";
+import { useCalcDialog } from "./use-calc-dialog";
 import { ScImportAsciiDlg } from "./ScImportAsciiDlg";
 import { ScPasteConfirmationDlg } from "./ScPasteConfirmationDlg";
 import { ScInsertContentsDlg } from "./ScInsertContentsDlg";
@@ -26,12 +34,16 @@ import { ScSheetQuestionDlg } from "./ScSheetQuestionDlg";
 import { ScInsertSheetDlg } from "./ScInsertSheetDlg";
 import { ScRenameSheetDlg } from "./ScRenameSheetDlg";
 import { ScGoToTabDlg } from "./ScGoToTabDlg";
+import { ScRedComDialog } from "./ScRedComDialog";
 import { ScProtectSheetDialog } from "./ScProtectSheetDialog";
+import { ScProtectDocumentDialog } from "./ScProtectDocumentDialog";
 import { ScDbNameDlg } from "./dbgui/ScDbNameDlg";
 import { ScSelEntryDlg } from "./dbgui/ScSelEntryDlg";
 import { ScStandardFilterDialogHost } from "./dbgui/ScFilterDlg";
 import { ScAutoFilterHeaderDlg } from "./ScAutoFilterHeaderDlg";
 import { ScDeleteContentsDlg } from "./ScDeleteContentsDlg";
+import { ScLinkedAreaDialog } from "./ScLinkedAreaDialog";
+import { ScLinksDialog } from "./ScLinksDialog";
 import { ScMergeCellsDialog } from "./ScMergeCellsDialog";
 
 /** Requests from the existing native sheet workflow controllers. */
@@ -64,9 +76,13 @@ interface CalcSheetDialogsProps {
     CalcSheetWorkflows["databaseRanges"]["dialogs"]["GetSnapshot"]
   >;
   readonly labelRanges: ReturnType<CalcSheetWorkflows["labelRanges"]["dialogs"]["GetSnapshot"]>;
+  readonly functionDialog: ReturnType<
+    CalcSheetWorkflows["functionWizard"]["dialogs"]["GetSnapshot"]
+  >;
   readonly printDialog: ReturnType<CalcSheetWorkflows["printDialogs"]["GetSnapshot"]>;
   readonly pasteText: ReturnType<CalcSheetWorkflows["clipboard"]["dialogs"]["GetSnapshot"]>;
   readonly optionsDialog: ReturnType<CalcSheetWorkflows["options"]["dialogs"]["GetSnapshot"]>;
+  readonly changeDialog: ReturnType<CalcSheetWorkflows["showChanges"]["dialogs"]["GetSnapshot"]>;
   readonly referenceInput: Ref<ScPrintReferenceInput>;
   readonly onReference: (owner: object, range: ScRange | undefined) => void;
   readonly sheetDialog: ReturnType<CalcSheetWorkflows["dialogs"]["GetSnapshot"]>;
@@ -96,17 +112,132 @@ export function CalcSheetDialogs({
   optionsDialog,
   pasteText,
   printDialog,
+  functionDialog,
+  changeDialog,
   referenceInput,
   onReference,
 }: CalcSheetDialogsProps): React.JSX.Element {
+  const changeCommentDialogs = sheetWorkflows.changeComment.dialogs;
+  const changeComment = useCalcDialog(changeCommentDialogs);
+  const styleDialogs = sheetWorkflows.styleExample.dialogs;
+  const newStyle = useCalcDialog(styleDialogs);
+  const characterMapDialogs = sheetWorkflows.textCommands.characterMap.dialogs;
+  const characterMap = useCalcDialog(characterMapDialogs);
+  const hyperlinkDialogs = sheetWorkflows.textCommands.hyperlinks.dialogs;
+  const hyperlink = useCalcDialog(hyperlinkDialogs);
+  const characterDialogs = sheetWorkflows.cellFormat.characterDialog.dialogs;
+  const character = useCalcDialog(characterDialogs);
+  const links = sheetWorkflows.controller.links;
+  const externalLinks = useCalcDialog(links.dialogs);
+  const externalData = useCalcDialog(links.externalData.dialogs);
   return (
     <>
       <ScAutoFilterHeaderDlg workflow={sheetWorkflows.autoFilter} />
+      {externalData && (
+        <ScLinkedAreaDialog
+          key={externalData.id}
+          load={
+            /** Loads the chosen source document in the detached shell. @param file - Native file selection. @returns Source details. */
+            (file) => links.externalData.Load(externalData.id, file)
+          }
+          onAccept={
+            /** Populates the native link from original names. @param names - Selected source names. @returns Whether inserted. */
+            (names) => links.externalData.Apply(externalData.id, names)
+          }
+          onCancel={
+            /** Releases the native source picker and shell. @returns Nothing. */
+            () => links.externalData.Close()
+          }
+        />
+      )}
+      {externalLinks && (
+        <ScLinksDialog
+          key={externalLinks.id}
+          model={externalLinks.request.model}
+          onBreak={
+            /** Detaches the precise confirmed file clients. @param selected - Registered links. @returns Whether removed. */
+            (selected) => links.BreakLinks(externalLinks.id, selected)
+          }
+          onRefresh={
+            /** Refreshes the selected native sheets from the authorized source bytes. @param selected - File clients. @param files - Picked files. @param action - Native link action. @returns Updated source identifiers. */
+            (selected, files, action) =>
+              links.RefreshLinks(externalLinks.id, selected, files, action)
+          }
+          onClose={
+            /** Closes the active external links modal. @returns Nothing. */
+            () => links.Close()
+          }
+        />
+      )}
       <ScStandardFilterDialogHost
         workflow={sheetWorkflows.autoFilter}
         referenceInput={referenceInput}
         onReference={onReference}
       />
+      {newStyle && (
+        <NewStyleDialog
+          key={newStyle.id}
+          surface="office"
+          names={newStyle.request.names}
+          reservedNames={newStyle.request.reservedNames}
+          header={
+            <DialogHeader
+              title="New Style from Selection"
+              onClose={
+                /** Cancels the style name prompt. @returns Whether active. */
+                () => styleDialogs.Cancel(newStyle.id)
+              }
+            />
+          }
+          getText={
+            /** Uses the browser default English strings. @param _key - Localized string ID. @param fallback - Original English label. @returns Visible label. */
+            (_key, fallback) => fallback
+          }
+          onCancel={
+            /** Dismisses the original name prompt. @returns Whether active. */
+            () => styleDialogs.Cancel(newStyle.id)
+          }
+          onSubmit={
+            /** Sends the accepted native style name. @param name - Accepted name. @returns Whether active. */
+            (name) => styleDialogs.Complete(newStyle.id, name)
+          }
+        />
+      )}
+      {changeComment && (
+        <ScRedComDialog
+          key={changeComment.id}
+          page={changeComment.request}
+          onCancel={
+            /** Discards the current unsubmitted comment. @returns Whether the modal was open. */
+            () => changeCommentDialogs.Cancel(changeComment.id)
+          }
+          onSubmit={
+            /** Completes the current page with its native response. @param result - Action and comment. @returns Whether the modal was open. */
+            (result) => changeCommentDialogs.Complete(changeComment.id, result)
+          }
+        />
+      )}
+      {changeDialog && (
+        <ScHighlightChgDlg
+          key={changeDialog.id}
+          model={changeDialog.request}
+          referenceInput={referenceInput}
+          onReference={
+            /** Updates the native reference selection. @param range - Chosen range. @returns Nothing. */ (
+              range,
+            ) => onReference(changeDialog, range)
+          }
+          onCancel={
+            /** Dismisses the native child window. @returns Nothing. */ () =>
+              sheetWorkflows.showChanges.Close()
+          }
+          onAccept={
+            /** Applies the retained display criteria. @param result - Accepted settings. @returns Nothing. */ (
+              result,
+            ) => sheetWorkflows.showChanges.dialogs.Complete(changeDialog.id, result)
+          }
+        />
+      )}
       {validity && (
         <ScValidationDlg
           key={validity.id}
@@ -128,21 +259,37 @@ export function CalcSheetDialogs({
           }
         />
       )}
-      {protectionDialog && (
-        <ScProtectSheetDialog
-          key={protectionDialog.id}
-          request={protectionDialog.request}
-          onCancel={
-            /** Cancels the current protection dialog. @returns Whether the request was still active. */ () =>
-              sheetWorkflows.protection.dialogs.Cancel(protectionDialog.id)
-          }
-          onSubmit={
-            /** Completes the current protection dialog. @param result - Accepted dialog values. @returns Whether the request was still active. */ (
-              result,
-            ) => sheetWorkflows.protection.dialogs.Complete(protectionDialog.id, result)
-          }
-        />
-      )}
+      {protectionDialog &&
+        (protectionDialog.request.kind === "protect-document" ||
+        protectionDialog.request.kind === "unprotect-document" ? (
+          <ScProtectDocumentDialog
+            key={protectionDialog.id}
+            protect={protectionDialog.request.kind === "protect-document"}
+            onCancel={
+              /** Cancels the workbook password prompt. @returns Whether active. */ () =>
+                sheetWorkflows.protection.dialogs.Cancel(protectionDialog.id)
+            }
+            onSubmit={
+              /** Completes the workbook password prompt. @param password - Entered value. @returns Whether active. */
+              (password) =>
+                sheetWorkflows.protection.dialogs.Complete(protectionDialog.id, password)
+            }
+          />
+        ) : (
+          <ScProtectSheetDialog
+            key={protectionDialog.id}
+            request={protectionDialog.request}
+            onCancel={
+              /** Cancels the current protection dialog. @returns Whether the request was still active. */ () =>
+                sheetWorkflows.protection.dialogs.Cancel(protectionDialog.id)
+            }
+            onSubmit={
+              /** Completes the current protection dialog. @param result - Accepted dialog values. @returns Whether the request was still active. */ (
+                result,
+              ) => sheetWorkflows.protection.dialogs.Complete(protectionDialog.id, result)
+            }
+          />
+        ))}
       {clearContentsDialog && (
         <ScDeleteContentsDlg
           key={clearContentsDialog.id}
@@ -198,6 +345,7 @@ export function CalcSheetDialogs({
       {pasteText?.request.kind === "format" && (
         <ScClipboardFormatDlg
           key={pasteText.id}
+          formats={pasteText.request.formats}
           onAccept={
             /** Completes the current clipboard dialog. @param value - Accepted dialog values. @returns Whether the request was still active. */ (
               value,
@@ -441,6 +589,53 @@ export function CalcSheetDialogs({
           }
         />
       )}
+      {characterMap && (
+        <SpecialCharacterDialog
+          key={characterMap.id}
+          family={characterMap.request}
+          selectFont
+          label={
+            /** Resolves the currently represented Calc English resource. @param _key - Native label key. @param fallback - Source caption. @returns Visible label. */
+            (_key, fallback) => fallback
+          }
+          close={
+            /** Delivers the native selected pair or cancels the dialog request. @param choice - Selected character and font. @returns Nothing. */
+            (choice) => {
+              if (choice) characterMapDialogs.Complete(characterMap.id, choice);
+              else characterMapDialogs.Cancel(characterMap.id);
+            }
+          }
+        />
+      )}
+      {hyperlink && (
+        <ScHyperlinkDialog
+          key={hyperlink.id}
+          initial={hyperlink.request}
+          onCancel={
+            /** Dismisses the current hyperlink request. @returns Nothing. */ () =>
+              hyperlinkDialogs.Cancel(hyperlink.id)
+          }
+          onAccept={
+            /** Submits native hyperlink values. @param result - Completed link. @returns Nothing. */ (
+              result,
+            ) => hyperlinkDialogs.Complete(hyperlink.id, result)
+          }
+        />
+      )}
+      {character && (
+        <ScCharDlg
+          key={character.id}
+          model={character.request}
+          onCancel={
+            /** Cancels the active character request. @returns Nothing. */ () =>
+              characterDialogs.Cancel(character.id)
+          }
+          onSubmit={
+            /** Accepts the active character request. @returns Nothing. */ () =>
+              characterDialogs.Complete(character.id, true)
+          }
+        />
+      )}
       {pageStyleDialog && (
         <ScPageStyleDlg
           key={pageStyleDialog.id}
@@ -597,6 +792,25 @@ export function CalcSheetDialogs({
             ) => {
               sheetWorkflows.dialogs.Complete(sheetDialog.id, name);
             }
+          }
+        />
+      )}
+      {functionDialog && (
+        <ScFormulaDialog
+          key={functionDialog.id}
+          model={functionDialog.request}
+          referenceInput={referenceInput}
+          onReference={
+            /** Sets the active grid reference highlight for this child. @param range - Selected argument range. @returns Nothing. */
+            (range) => onReference(functionDialog, range)
+          }
+          onCancel={
+            /** Cancels the active Function Wizard request. @returns Whether cancellation matched. */
+            () => sheetWorkflows.functionWizard.dialogs.Cancel(functionDialog.id)
+          }
+          onSubmit={
+            /** Returns the original function insertion arguments. @param result - Formula and matrix choice. @returns Whether completion matched. */
+            (result) => sheetWorkflows.functionWizard.dialogs.Complete(functionDialog.id, result)
           }
         />
       )}

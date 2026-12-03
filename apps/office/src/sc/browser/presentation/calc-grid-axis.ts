@@ -1,6 +1,6 @@
 /** @fileoverview Fixed and movable sheet axis geometry at the DOM grid boundary. */
 import { ViewOption } from "../../inc/viewopti";
-import type { ScViewData } from "../../source/ui/view/viewdata";
+import { ScMarkType, type ScViewData } from "../../source/ui/view/viewdata";
 import type { ScTable } from "../../inc/table";
 import { columnAtPixel, columnPixels, visibleColumns } from "./column-geometry";
 import { rowAtPixel, rowPixels, visibleRows } from "./row-geometry";
@@ -198,15 +198,16 @@ export function cellInsets(
   return [near, far];
 }
 
-/** Formats a nonempty clipping rectangle. @param top - Top inset. @param right - Right inset. @param bottom - Bottom inset. @param left - Left inset. @returns Optional CSS clipping rectangle. */
+/** Formats a nonempty clipping rectangle. @param top - Top inset. @param right - Right inset. @param bottom - Bottom inset. @param left - Left inset. @param rtl - Whether to mirror horizontal clipping. @returns Optional CSS clipping rectangle. */
 export function paneClip(
   top: number,
   right: number,
   bottom: number,
   left: number,
+  rtl = false,
 ): string | undefined {
   return top || right || bottom || left
-    ? `inset(${top}px ${right}px ${bottom}px ${left}px)`
+    ? `inset(${top}px ${rtl ? left : right}px ${bottom}px ${rtl ? right : left}px)`
     : undefined;
 }
 
@@ -248,4 +249,39 @@ export function columnLabel(column: number): string {
   for (let value = column + 1; value > 0; value = Math.floor((value - 1) / 26))
     label = String.fromCharCode(65 + ((value - 1) % 26)) + label;
   return label;
+}
+
+/** Locates a browser pointer from the logical start of the worksheet client. @param client - Scroll container. @param x - Client pointer x coordinate. @returns Logical inline offset. */
+export function calcGridInlineOffset(client: HTMLElement, x: number): number {
+  const bounds = client.getBoundingClientRect();
+  const left = bounds.left + client.clientLeft;
+  return client.dir === "rtl" ? left + (client.clientWidth || bounds.width) - x : x - left;
+}
+
+/** Maps positive worksheet offsets to or from the browser's signed RTL scroll track. @param client - Scroll container. @param pixels - Either physical or logical offset. @returns Mirrored offset. */
+export function calcGridScrollX(client: HTMLElement, pixels: number): number {
+  return client.dir === "rtl" ? -pixels : pixels;
+}
+
+/** Clips an overlay to the actual row and column pane. @param inset - Inline and block grid insets. @param x - Column band. @param y - Row band. @param rtl - Mirrored sheet. @returns CSS inset shape. */
+export function calcGridPaneClip(
+  [inline, top]: readonly [number, number],
+  x: CalcPaintBand,
+  y: CalcPaintBand,
+  rtl = false,
+): string {
+  const start = `${inline + x.clipStart}px`;
+  const end = x.clipEnd === undefined ? "0px" : `max(0px, 100% - ${inline + x.clipEnd}px)`;
+  const bottom = y.clipEnd === undefined ? "0px" : `max(0px, 100% - ${top + y.clipEnd}px)`;
+  return `inset(${top + y.clipStart}px ${rtl ? start : end} ${bottom} ${rtl ? end : start})`;
+}
+
+/** Resolves the native column and row header highlight from a simple selection or the current cell. @param view - Active worksheet view. @param enabled - Source HighlightSelection preference. @returns Range to highlight, if present. */
+export function getGridHeaderMark(view: ScViewData, enabled: boolean): ScRange | undefined {
+  if (!enabled) return undefined;
+  const range = new ScRange();
+  const type = view.GetSimpleArea(range);
+  return type === ScMarkType.SC_MARK_SIMPLE || type === ScMarkType.SC_MARK_SIMPLE_FILTERED
+    ? range
+    : undefined;
 }

@@ -1,8 +1,15 @@
 /** @fileoverview Bounded browser scroll track for the active Calc grid window. */
 import { SheetSplitMode } from "../../source/core/data/document.sheet-visibility";
 import type { ScSplitAxisDevice, ScSplitDevice } from "../../source/ui/view/tabview";
+import { GetFixedFollowOrigin } from "../../source/ui/view/tabview.page";
+import type { ScGridWindowSize } from "../../source/ui/view/viewdata.page";
 import type { ScTable } from "../../inc/table";
-import { ScHSplitPos, ScVSplitPos, type ScViewData } from "../../source/ui/view/viewdata";
+import {
+  ScHSplitPos,
+  ScVSplitPos,
+  type ScSplitPos,
+  type ScViewData,
+} from "../../source/ui/view/viewdata";
 import { columnAtPixel, columnPixels } from "../presentation/column-geometry";
 import { rowAtPixel, rowPixels } from "../presentation/row-geometry";
 import {
@@ -137,6 +144,88 @@ export class CalcViewport {
   private verticalAnchor: ScrollAnchor | undefined;
   private leadingX = 0;
   private leadingY = 0;
+  private pageScroll: { left: number; top: number } | undefined;
+
+  /** Returns the active grid part's measured drawable dimensions. @param view - Native view. @returns Active grid width and height. */
+  GetCursorPaneSize(view: ScViewData): ScGridWindowSize {
+    if (!this.client) return [0, 0];
+    const { width, height } = this.client;
+    const { bodyWidth, bodyHeight, frozenColumns, frozenRows, leadingWidth, leadingHeight } =
+      this.Axes(view, width, height);
+    const part = view.GetActivePart();
+    const leftWidth = frozenColumns ? frozenColumns.pixels - 1 : leadingWidth || bodyWidth;
+    const topHeight = frozenRows ? frozenRows.pixels - 1 : leadingHeight || bodyHeight;
+    return [part & 1 ? bodyWidth : leftWidth, part & 2 ? bodyHeight : topHeight];
+  }
+
+  /** Takes a pending scroll-track update for the attached DOM grid. @returns Physical positions when queued. */
+  TakePageScrollPosition(): { left: number; top: number } | undefined {
+    const position = this.pageScroll;
+    this.pageScroll = undefined;
+    return position;
+  }
+
+  /** Aligns the viewport using the native page follow policy and the existing scroll tracks. @param view - Native view. @param old - Cursor before moving. @param target - New cursor or selection endpoint. @returns Whether scroll or pane state changed. */
+  FollowPageCursor(
+    view: ScViewData,
+    old: readonly [number, number],
+    target: readonly [number, number],
+  ): boolean {
+    if (!this.client) return false;
+    const { width, height, left, top } = this.client;
+    const axes = this.Axes(view, width, height);
+    const { table, frozenColumns, frozenRows } = axes;
+    const part = view.GetActivePart();
+    const right = frozenColumns ? Number(target[0] > frozenColumns.last) : part & 1;
+    const bottom = frozenRows ? (target[1] > frozenRows.last ? 2 : 0) : part & 2;
+    const active = (right | bottom) as ScSplitPos;
+    if (active !== part) view.SetActivePart(active);
+    const size = this.GetCursorPaneSize(view);
+    let x = left,
+      y = top,
+      changed = active !== part;
+    for (const axis of [0, 1] as const) {
+      const horizontal = axis === 0;
+      const freeze = horizontal ? frozenColumns : frozenRows;
+      if (freeze && target[axis] <= freeze.last) continue;
+      const leading = horizontal
+        ? !right && this.current.splitColumns
+        : !bottom && this.current.splitRows;
+      const first =
+        (leading ? leading.first : undefined) ??
+        (horizontal ? this.current.firstColumn : this.current.firstRow);
+      const origin = GetFixedFollowOrigin(
+        view,
+        first,
+        old[axis],
+        target[axis],
+        size[axis],
+        horizontal,
+      );
+      if (origin === first) continue;
+      const pixels = horizontal
+        ? columnPixels(table, 0, origin - 1)
+        : rowPixels(table, 0, origin - 1);
+      if (leading) {
+        if (horizontal) this.leadingX = pixels;
+        else this.leadingY = pixels;
+      } else if (horizontal) {
+        const logical = pixels - axes.xBase;
+        this.horizontalAnchor = axes.horizontal.Restore(logical);
+        x = this.horizontalAnchor?.physical ?? axes.horizontal.ToPhysical(logical);
+      } else {
+        const logical = pixels - axes.yBase;
+        this.verticalAnchor = axes.vertical.Restore(logical);
+        y = this.verticalAnchor?.physical ?? axes.vertical.ToPhysical(logical);
+      }
+      changed = true;
+    }
+    if (x !== left || y !== top) {
+      this.Measure(x, y, width, height);
+      this.pageScroll = { left: x, top: y };
+    }
+    return changed;
+  }
 
   /** Supplies the same measured geometry used for painting and scroll tracks. @param view - Native sheet view. @returns Grid device geometry. */
   SplitDevice(view: ScViewData): ScSplitDevice {
@@ -180,6 +269,7 @@ export class CalcViewport {
   Restore(view: ScViewData, width: number, height: number) {
     this.horizontalAnchor = undefined;
     this.verticalAnchor = undefined;
+    this.pageScroll = undefined;
     const layout = view.GetPaneLayout();
     this.leadingX = 0;
     this.leadingY = 0;

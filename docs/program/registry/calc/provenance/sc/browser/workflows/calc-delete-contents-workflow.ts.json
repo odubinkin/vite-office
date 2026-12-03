@@ -17,13 +17,18 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-clear-contents.test.tsx",
           "marker": "routes context menu formatting, typed Flags and the direct Delete key"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-paste-options.test.tsx",
+          "marker": "clears paste mode on Escape and edit without consuming the clipboard"
         }
       ]
     },
     "status": "local-only",
     "rationale": "Registers the original cell deletion slots and opens the Calc modal while accepting a response only for the still owning view and selection.",
     "responsibilities": [
-      "Registers the original cell deletion slots and opens the Calc modal while accepting a response only for the still owning view and selection."
+      "Registers the original cell deletion slots and opens the Calc modal while accepting a response only for the still owning view and selection.",
+      "Publishes cleared paste-mode state even when deletion made no document change."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

@@ -1,0 +1,35 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/view/viewdata.formula-bar.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "formula-bar",
+    "capabilityIds": [
+      "CAP-58e67f2c-cef0-4969-a6b0-d246a67501e5"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/view/viewdata.formula-bar.ts",
+        "apps/office/src/sc/source/ui/view/viewdata.settings.test.ts",
+        "vendor/libreoffice-reference/sc/source/ui/inc/viewdata.hxx"
+      ],
+      "justification": "Transfers and clamps the native settings value when a primary Calc view is detached.",
+      "knownViolations": [],
+      "localSymbols": [
+        "SetDocumentFormulaBarLines"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/ui/inc/viewdata.hxx",
+      "upstreamSymbols": [
+        "void SetFormulaBarLines"
+      ]
+    }
+  }
+}

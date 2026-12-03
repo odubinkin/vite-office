@@ -1,0 +1,60 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/view/tabview.traverse.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/view/tabview.traverse.ts",
+          "marker": "GetInputTraversal"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-input-traversal.test.tsx",
+          "marker": "ports the tdf122232 Tab and Enter sequence from the pinned worksheet"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-general-options.test.tsx",
+          "marker": "moves Enter in every source direction and keeps the explicit API direction"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabview3.cxx",
+          "marker": "ScTabView::FindNextUnprot"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabview3.cxx",
+          "marker": "ScTabView::MoveCursorEnter"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabview3.cxx",
+          "marker": "GetMoveSelection()"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sc/source/ui/view/tabview3.cxx",
+    "upstreamSymbols": [
+      "ScTabView::FindNextUnprot",
+      "ScTabView::MoveCursorEnter",
+      "GetMoveSelection()"
+    ],
+    "localSymbols": [
+      "GetInputTraversal"
+    ],
+    "preservedResponsibilities": [
+      "Resolves form and marked traversal with the native fixed default Enter behavior and the Tab start column.",
+      "Uses native Enter state and direction for interactive movement, preserving the command API path."
+    ],
+    "omittedResponsibilities": [
+      "This source partition covers represented worksheet relative cursor and Tab and Enter navigation."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/ui/view/tabview.traverse.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Splits the original large native translation unit by responsibility so the TypeScript implementation preserves ownership and stays within independent review and source size limits."
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/editeng/source/editeng/editundo.transliteration.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "EditUndoTransliteration"
+    ],
+    "upstreamPath": "editeng/source/editeng/editundo.cxx",
+    "upstreamSymbols": [
+      "EditUndoTransliteration"
+    ],
+    "preservedResponsibilities": [
+      "Implements the original temporary paragraph break while restoring source text and replays the selected transliteration mode."
+    ],
+    "omittedResponsibilities": [
+      "Broader desktop or alternate view services are outside the represented default Calc browser and shared editing scope."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/editeng/source/editeng/editundo.transliteration.ts",
+          "marker": "EditUndoTransliteration"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/editeng-transliteration.test.ts",
+          "marker": "testTransliterate %j"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/editeng/source/editeng/editundo.cxx",
+          "marker": "EditUndoTransliteration"
+        }
+      ]
+    },
+    "filenameDivergence": {
+      "localPath": "apps/office/src/editeng/source/editeng/editundo.transliteration.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Separates the transliteration responsibility within its original native module directory while using the same model and dependencies."
+    }
+  }
+}

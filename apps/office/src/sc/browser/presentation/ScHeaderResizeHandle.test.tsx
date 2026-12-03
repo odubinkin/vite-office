@@ -1,6 +1,7 @@
 /** @fileoverview Native header tracking arithmetic over actual DOM input and the shared VCL tracking lifetime. */
 import { expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
+import { HDR_SIZE_OPTIMUM } from "../../source/ui/inc/hdrcont";
 import { ScHeaderResizeHandle, type ScHeaderSizing } from "./ScHeaderResizeHandle";
 
 /** Mounts a real header/window boundary with deterministic measured platform geometry. @param width - Axis. @param index - Entry index. @param disabled - Active edit view. @returns Actual boundary and observed source operations. */
@@ -40,6 +41,12 @@ function mount(width = true, index = 2, disabled = false) {
 }
 
 for (const width of [true, false]) {
+  it(`fits the ${width ? "column" : "row"} on double-click`, /** DOM double-click supplies the native optimal sentinel. @returns Nothing. */ () => {
+    const { sizing, button, click } = mount(width);
+    fireEvent.doubleClick(button);
+    expect(sizing.SetEntrySize).toHaveBeenCalledExactlyOnceWith(width, 2, HDR_SIZE_OPTIMUM);
+    expect(click).not.toHaveBeenCalled();
+  });
   it(`tracks ${width ? "column" : "row"} preview without changing the model and commits native release coordinates`, /** Accepted release uses the final event and source +2 pixel arithmetic. @returns Nothing. */ () => {
     const { sizing, button, grid, click } = mount(width),
       start = { pointerId: 7, button: 0, clientX: 180, clientY: 215 };

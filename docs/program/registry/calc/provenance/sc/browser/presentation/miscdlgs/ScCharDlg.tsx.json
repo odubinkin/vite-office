@@ -1,0 +1,35 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/presentation/miscdlgs/ScCharDlg.tsx",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/miscdlgs/ScCharDlg.tsx",
+          "marker": "ScCharDlg"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-character-dialog.test.tsx",
+          "marker": "opens Character from the cell-edit popup"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/chardialog.ui",
+          "marker": "CharDialog"
+        }
+      ]
+    },
+    "status": "local-only",
+    "rationale": "Presents the original three native Character tabs with platform modal controls and native item-set changes.",
+    "responsibilities": [
+      "Presents the original three native Character tabs with platform modal controls and native item-set changes."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Uses browser controls and layout at the native Calc item and command boundaries."
+    }
+  }
+}

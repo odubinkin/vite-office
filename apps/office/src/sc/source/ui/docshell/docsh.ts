@@ -1,4 +1,6 @@
 /** @fileoverview Bounded ScDocShell lifecycle,ODS filter and shared Sfx history ownership. Browser primary media use existing Sfx acknowledgement/generation contracts;native drawing/formatting services remain unported. */
+import { UpdateTableLinks } from "./tablink";
+import { ResolveSpilledOutputs } from "./docsh5.spill";
 import { ERRCODE_NONE, ErrCodeMsg } from "../../../../comphelper/inc/errcode";
 import { SvxHorJustifyItem } from "../../../../editeng/inc/justifyitem";
 import { SvxCellHorJustify } from "../../../../editeng/inc/svxenum";
@@ -37,6 +39,8 @@ import { ScAppOptions } from "../../../inc/appoptio";
 import { ScUndoManager } from "../undo/undobase";
 import { SvStream } from "../../../../tools/source/stream/stream";
 import { ScAddress } from "../../../inc/address";
+import type { ScChangeAction } from "../../core/tool/chgtrack";
+import { GetChangeAction } from "./docsh3";
 import {
   SCERR_EXPORT_DATA,
   SCERR_IMPORT_CONNECT,
@@ -183,6 +187,10 @@ export class ScDocShell extends SfxObjectShell {
     }
     document.GetStyleSheetPool()?.LoadStandardCellStyles();
   }
+  /** Borrows the workbook font device used for worksheet sizes. @returns Device when supplied by the platform. */
+  GetSizeDevice(): XlsxReferenceDevice | undefined {
+    return this.xlsxReferenceDevice;
+  }
   /** Creates an accessor for the actual current document. @returns Document model accessor. */
   GetDocumentModelAccessor(): DocumentModelAccessor {
     return new DocumentModelAccessor(this.document);
@@ -191,6 +199,14 @@ export class ScDocShell extends SfxObjectShell {
   GetDocument(): ScDocument {
     return this.document;
   }
+  GetChangeAction = GetChangeAction.bind(null, this);
+
+  /** Sets the original tracked change comment and marks the workbook modified. @param action - Tracked action. @param comment - Entered text. @returns Nothing. */
+  SetChangeComment(action: ScChangeAction, comment: string): void {
+    action.SetComment(comment);
+    this.SetDocumentModified();
+  }
+
   /** Borrows shared action history. @returns History. */
   GetUndoManager(): ScUndoManager {
     return this.undo;
@@ -213,6 +229,10 @@ export class ScDocShell extends SfxObjectShell {
   /** Publishes changed shell state through the native broadcaster. @returns Nothing. */
   private Changed(): void {
     this.Broadcast(new SfxHint(SfxHintId.DocChanged));
+  }
+  /** Reconciles blocked and materialized matrix outputs after a worksheet edit. @returns Nothing. */
+  ResolveSpilledOutputs(): void {
+    ResolveSpilledOutputs(this.document);
   }
   /** Marks a committed model edit and advances the persistence race generation. @returns Nothing. */
   SetDocumentModified(): void {
@@ -311,6 +331,7 @@ export class ScDocShell extends SfxObjectShell {
     SetDocumentShell.call(document, this);
     this.document = document;
     this.CommitObjectStateReplacement(replacement);
+    UpdateTableLinks(document);
     this.ResetError();
     this.undo.Clear();
     if (state.isModified) this.undo.ClearSavePosition();

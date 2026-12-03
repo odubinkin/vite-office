@@ -3,20 +3,21 @@ import { SfxInterface } from "../../../sfx2/source/control/objface";
 import type { SfxRequest } from "../../../sfx2/source/control/request";
 import { createSfxShell } from "../../../sfx2/source/control/shell";
 import { SfxDialogController } from "../../../sfx2/source/dialog/basedlgs";
-import { FID_PROTECT_TABLE } from "../../sdi/tabvwsh";
+import { FID_PROTECT_DOC, FID_PROTECT_TABLE } from "../../sdi/tabvwsh";
 import type {
   ScSheetProtectionResult,
   ScTableProtectionDlg,
 } from "../../source/ui/miscdlgs/protectiondlg";
 import type { CalcViewController } from "../controller/calc-view-controller";
 
-/** Native prompt kind and input resources. */
+/** Native sheet or workbook prompt kind and input resources. */
 export type CalcProtectionDialog =
   | { readonly kind: "protect"; readonly model: ScTableProtectionDlg }
   | { readonly kind: "unprotect" }
+  | { readonly kind: "protect-document" | "unprotect-document" }
   | { readonly kind: "incorrect" };
 
-/** Adapts native sheet protection prompts to one browser session. */
+/** Adapts native sheet and workbook protection prompts to one browser session. */
 export class CalcSheetProtectionWorkflow {
   readonly dialogs = new SfxDialogController<
     CalcProtectionDialog,
@@ -45,6 +46,15 @@ export class CalcSheetProtectionWorkflow {
           /** Forwards the original request. @param workflow - Command owner. @param request - Native request. @returns Whether the model changed. */
           execute: (workflow, request) => workflow.Execute(request),
         },
+        {
+          commandUrl: ".uno:ToolProtectionDocument",
+          slotId: FID_PROTECT_DOC,
+          label: "Protect Spreadsheet Structure",
+          /** Projects the workbook's actual lock flag. @param workflow - Command owner. @returns Slot state. */
+          getState: (workflow) => workflow.GetState(true),
+          /** Forwards the original request. @param workflow - Command owner. @param request - Native request. @returns Whether the model changed. */
+          execute: (workflow, request) => workflow.Execute(request),
+        },
       ]),
     );
   }
@@ -54,25 +64,50 @@ export class CalcSheetProtectionWorkflow {
     return this.pending;
   }
 
-  /** Reads availability and the checked protection flag. @returns Source state. */
-  private GetState() {
+  /** Reads availability and the checked protection flag. @param workbook - Whether the slot targets the workbook. @returns Source state. */
+  private GetState(workbook = false) {
     const { controller } = this;
     const tab = controller.viewData.GetTabNumber();
     const doc = controller.shell.GetDocument();
     return {
-      enabled: !this.closed && !this.pending && this.canOpen() && !!doc.FetchTable(tab),
-      checked: doc.IsTabProtected(tab),
+      enabled:
+        !this.closed && !this.pending && this.canOpen() && (workbook || !!doc.FetchTable(tab)),
+      checked: workbook ? doc.IsDocProtected() : doc.IsTabProtected(tab),
     };
   }
 
-  /** Runs the tab shell request with its original prompts. @param request - Caller-owned command. @returns Whether any sheet changed. */
+  /** Runs the tab shell request with its original prompts. @param request - Caller-owned command. @returns Whether protection changed. */
   private async Execute(request: SfxRequest): Promise<boolean> {
-    if (!this.GetState().enabled) return false;
+    const workbook = request.GetSlot() === FID_PROTECT_DOC;
+    if (!this.GetState(workbook).enabled) return false;
     const { controller } = this;
     const view = controller.GetViewShell();
     this.pending = true;
     try {
-      const changed = await view.ExecProtectTable(request, {
+      const isCurrent =
+        /** Checks whether the same browser document still owns the request. @returns View identity. */
+        () => !this.closed && view === controller.GetViewShell();
+      const showIncorrectPassword =
+        /** Waits for acknowledgement of the native information dialog. @returns Completion. */
+        async () => {
+          await this.dialogs.Request({ kind: "incorrect" });
+        };
+      if (workbook) {
+        return await view.ExecProtectDoc(request, {
+          RequestPassword:
+            /** Opens the native workbook password dialog. @param protect - Whether setting a password. @returns Entered password or cancellation. */
+            async (protect) => {
+              const response = await this.dialogs.Request({
+                kind: protect ? "protect-document" : "unprotect-document",
+              });
+              if (response.kind === "accepted" && typeof response.result === "string")
+                return response.result;
+            },
+          ShowIncorrectPassword: showIncorrectPassword,
+          IsCurrent: isCurrent,
+        });
+      }
+      return await view.ExecProtectTable(request, {
         Configure:
           /** Requests native protection options. @param model - Source dialog. @returns Accepted values. */ async (
             model,
@@ -87,24 +122,18 @@ export class CalcSheetProtectionWorkflow {
             if (response.kind === "accepted" && typeof response.result === "string")
               return response.result;
           },
-        ShowIncorrectPassword:
-          /** Waits for acknowledgement of the native information dialog. @returns Completion. */ async () => {
-            await this.dialogs.Request({ kind: "incorrect" });
-          },
+        ShowIncorrectPassword: showIncorrectPassword,
         CommitInput: /** Completes pending spreadsheet input. @returns Whether committed. */ () =>
           controller.Commit(),
-        IsCurrent:
-          /** Rejects results when the document or session has been replaced. @returns View identity. */ () =>
-            !this.closed && view === controller.GetViewShell(),
+        IsCurrent: isCurrent,
       });
-      return changed;
     } finally {
       this.pending = false;
       if (!this.closed && view === controller.GetViewShell()) controller.SyncSheetView();
     }
   }
 
-  /** Cancels the native sheet dialog during session teardown. @returns Nothing. */
+  /** Cancels the native protection dialog during session teardown. @returns Nothing. */
   Close(): void {
     this.closed = true;
     const active = this.dialogs.GetSnapshot();

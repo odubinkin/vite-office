@@ -44,7 +44,18 @@
       "Draws native arrows separately under each visible pane clip.",
       "Projects the original fill pointer and executes unmodified cell presses without starting ordinary drag or inline editing.",
       "Places AutoFilter header controls inside existing grid cells and their browser hit-testing and focus model.",
-      "Owns scenario painting and suppresses picker input while the worksheet is editing a cell or selecting a reference."
+      "Owns scenario painting and suppresses picker input while the worksheet is editing a cell or selecting a reference.",
+      "Projects the cell grid, sheet headers, pointer hit target, active editor and frozen bands from native logical positions.",
+      "Paints the source tracked-change display in the active worksheet with its existing real grid geometry.",
+      "Projects the native implicit grid layer, grid color, cursor and scrollbar flags onto the actual sheet pane.",
+      "Applies the Native Calc header mark to the corresponding row and column labels without changing cell marks.",
+      "Supplies real view, sheet, and pane geometry to the copy-source overlay.",
+      "Supplies the live active view and sheet to the native-style paint overlays.",
+      "Cells with explicit run effects paint them inline and preserve inherited text decoration. Ordinary cell paint keeps the existing VCL browser raster.",
+      "Uses inline relief and character effects when direct run settings override inherited cell paint.",
+      "Reserves the modified pointer gesture over a URL field before worksheet selection tracking starts.",
+      "Carries the native typing signal through the Calc grid edit surface.",
+      "Displays both native quick-help surfaces beside the actual input cell in the active worksheet pane."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -143,6 +154,58 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
           "marker": "switches saved scenarios in the frame and restores two-way content on Undo and Redo"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-direction.test.tsx",
+          "marker": "binds the same sheet direction checkbox to Sheet and tab menus and mirrors grid navigation"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-show-changes.test.tsx",
+          "marker": "paints mirrored structural edges and exposes move origins only under the original reviewed status"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-options.test.tsx",
+          "marker": "uses the native Window and Visual Aids groups to modify the actual sheet"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-general-options.test.tsx",
+          "marker": "applies the source header highlights and legacy Ctrl+Shift selection positioning"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-paste-options.test.tsx",
+          "marker": "pastes the native copy range on Enter and clears the copy border in both frozen panes"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-worksheet-aids.test.tsx",
+          "marker": "renders one boundary per hidden run across frozen and split panes and mirrors RTL"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-edit-effects.test.tsx",
+          "marker": "resets pending caret attributes"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-character-dialog.test.tsx",
+          "marker": "opens Character from the cell-edit popup"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScGridWindow.tsx",
+          "marker": "hitCalcGridHyperlink"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-hyperlink.test.tsx",
+          "marker": "inserts from the edit popup, copies and opens from the caret"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScGridWindow.tsx",
+          "marker": "typed?: ScInputTyping"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autoinput.test.tsx",
+          "marker": "ports tdf144308"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-formula-autoinput.test.tsx",
+          "marker": "ports tdf142031"
         }
       ],
       "upstream": [
@@ -161,6 +224,10 @@
         {
           "path": "sc/qa/unit/cond_format.cxx",
           "marker": "testTdf164334CondFormatTomorrow"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/gridwin.cxx",
+          "marker": "SC_GM_URLDOWN"
         }
       ]
     }

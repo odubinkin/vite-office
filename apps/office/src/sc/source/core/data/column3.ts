@@ -39,7 +39,7 @@ import {
 } from "../../../inc/mtvfunctions";
 import { SingleColumnSpanSet, RowSpan } from "../../../inc/columnspanset";
 import { ScItemPoolCache } from "../../../inc/poolcach";
-import { MatrixEdge, NoListening, type StartListeningType } from "../../../inc/types";
+import { NoListening, type StartListeningType } from "../../../inc/types";
 import { IsDateCell, type CopyToDocContext } from "../../../inc/clipcontext";
 import type { ScMarkData } from "../../../inc/markdata";
 import { ScMultiSelIter } from "../../../inc/markmulti";
@@ -49,13 +49,11 @@ import { ScPatternAttr, CellAttributeHolder } from "../../../inc/patattr";
 import { CellTextAttr } from "../../../inc/celltextattr";
 import { double_element_callbacks } from "../../../../external/mdds/include/mdds/multi_type_vector/standard_element_blocks";
 import { string_element_callbacks } from "../../../inc/mtvelements";
-import { text } from "../../../../i18nlangtag/source/isolang/isolang.tables";
 import { SingleCellListening } from "../../../inc/types";
 import { InsertDeleteFlags, ScCloneFlags } from "../../../inc/global";
 import type { ScDocument } from "../../../inc/document";
 import { assignBlockPosition } from "./column3.clip";
 import type { SharedStringPool } from "../../../../svl/inc/sharedstringpool";
-import { ScMatrixMode } from "../../../inc/formulacell";
 import { SharedFormulaUtil } from "../../../inc/sharedformula";
 import { FormulaError } from "../../../../formula/inc/errorcodes";
 import type { EditTextObject } from "../../../../editeng/inc/editobj";
@@ -332,14 +330,13 @@ export class CopyByCloneHandler implements BlockFunction {
   /** Copies the native formula or its requested result into the destination. @param row - Row. @param source - Actual formula. @returns Nothing. */
   private cloneFormulaCell(row: number, source: ScFormulaCell): void {
     if (this.mnCopyFlags & InsertDeleteFlags.FORMULA) {
-      if (source.GetMatrixFlag() !== ScMatrixMode.NONE)
-        throw new Error("Matrix document copying is not implemented");
+      const destination = this.mrDestCol.GetDoc();
       const cell = new ScFormulaCell(
         source,
         this.mrDestCol.GetDoc(),
         new ScAddress(this.mrDestCol.GetCol(), row, this.mrDestCol.GetTab()),
       );
-      cell.SetDirtyVar();
+      if (!destination.IsClipboard()) cell.SetDirtyVar();
       this.mrDestCol.SetFormulaCell(
         this.maDestPos,
         row,
@@ -375,16 +372,14 @@ export class CopyByCloneHandler implements BlockFunction {
     if (!(this.mnCopyFlags & InsertDeleteFlags.STRING)) return;
     const string = source.GetString();
     if (string.isEmpty()) return;
-    if (text(string.getString()).includes("\n"))
-      throw new Error("Multiline formula-result copy requires native edit-text storage");
-    this.maDestPos.miCellPos = this.mrDestCol
-      .GetCellStore()
-      .set(
-        this.maDestPos.miCellPos as ReturnType<CellStoreType["begin"]>,
-        row,
-        string,
-        string_element_callbacks,
-      );
+    const cells = this.mrDestCol.GetCellStore();
+    const cursor = this.maDestPos.miCellPos as ReturnType<CellStoreType["begin"]>;
+    if (source.IsMultilineResult()) {
+      const engine = this.mrDestCol.GetDoc().GetEditEngine();
+      engine.SetTextCurrentDefaults(string.getString());
+      const edit = engine.CreateTextObject();
+      if (edit) this.maDestPos.miCellPos = cells.set(cursor, row, edit, edittext_element_callbacks);
+    } else this.maDestPos.miCellPos = cells.set(cursor, row, string, string_element_callbacks);
     this.setDefaultAttrToDest(row);
   }
   /** Stores an admitted numeric cell and resets its text attribute. @param row - Target row. @param value - Source number. @returns Nothing. */
@@ -781,50 +776,6 @@ export function ApplyPattern(this: ScColumn, row: number, pattern: ScPatternAttr
     cache.Dispose();
   }
 }
-/** Original GetBlockMatrixEdges ordinary-cell path reads actual typed blocks and rejects the unported positive matrix-edge family. Source edge-mask/open-edge phases are unreachable for admitted NONE cells. @param this - Actual column. @param first - First row. @param last - Last row. @param mask - Original edge mask. @param noMatrix - Original policy. @returns Native Nothing for genuine nonmatrix content. */
-export function GetBlockMatrixEdges(
-  this: ScColumn,
-  first: number,
-  last: number,
-  mask: MatrixEdge,
-  noMatrix: boolean,
-): MatrixEdge {
-  void mask;
-  void noMatrix;
-  if (!this.GetDoc().ValidRow(first) || !this.GetDoc().ValidRow(last) || first > last)
-    return MatrixEdge.Nothing;
-  const cells = this.GetCellStore(),
-    position = cells.position(first),
-    iterator = position.first;
-  if (first === last) {
-    const node = iterator.get();
-    if (node.type !== element_type_formula) return MatrixEdge.Nothing;
-    const cell = formula_block.at(
-      node.data as base_element_block,
-      position.second,
-    ) as ScFormulaCell;
-    if (cell.GetMatrixFlag() === ScMatrixMode.NONE) return MatrixEdge.Nothing;
-    throw Error("Native matrix edge services are not implemented");
-  }
-  let offset = position.second,
-    row = first;
-  for (; !iterator.equals(cells.end()) && row <= last; iterator.increment(), offset = 0) {
-    const node = iterator.get();
-    if (node.type !== element_type_formula) {
-      row += node.size - offset;
-      continue;
-    }
-    const end = Math.min(node.size, offset + last - row + 1);
-    for (let i = offset; i < end; ++i) {
-      const cell = formula_block.at(node.data as base_element_block, i) as ScFormulaCell;
-      if (cell.GetMatrixFlag() !== ScMatrixMode.NONE)
-        throw Error("Native matrix edge services are not implemented");
-    }
-    row += end - offset;
-  }
-  return MatrixEdge.Nothing;
-}
-
 /** Original actual formula-cell borrow,partitioned unchanged from the facade. @param this - Actual column. @param row - Valid row. @returns Actual formula or null. */
 export function GetFormulaCell(this: ScColumn, row: number): ScFormulaCell | null {
   if (this["maCells"].get_type(row) !== element_type_formula) return null;

@@ -1,4 +1,4 @@
-/** @fileoverview Consumed SetFormulaOperation for the default sheet view and enabled native recording profile;alternate views,spills,painting and disabled-undo services remain unported. */
+/** @fileoverview Consumed SetFormulaOperation for the default sheet view and enabled native recording profile;alternate views,painting and disabled-undo services remain unported. */
 import { Operation, OperationType } from "./Operation";
 import type { ScDocFunc } from "../docshell/docfunc";
 import type { ScDocShell } from "../docshell/docsh";
@@ -38,6 +38,7 @@ export class SetFormulaOperation extends Operation {
       .GetUndoManager()
       .AddUndoAction(new ScUndoSetCell(this.mrDocShell, position, oldValue, newValue));
     if (height) this.mrDocFunc.AdjustRowHeight(new ScRange(position), true, this.mbApi);
+    this.mrDocShell.ResolveSpilledOutputs();
     this.mrDocShell.SetDocumentModified();
     return true;
   }

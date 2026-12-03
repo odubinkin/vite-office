@@ -1,0 +1,45 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/editeng/source/editeng/impedit4.transliteration.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "TransliterateText"
+    ],
+    "upstreamPath": "editeng/source/editeng/impedit4.cxx",
+    "upstreamSymbols": [
+      "ImpEditEngine::TransliterateText"
+    ],
+    "preservedResponsibilities": [
+      "Ports the original cursor, paragraph, word and sentence scans with reverse offset replacement and source edit undo."
+    ],
+    "omittedResponsibilities": [
+      "Broader desktop or alternate view services are outside the represented default Calc browser and shared editing scope."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/editeng/source/editeng/impedit4.transliteration.ts",
+          "marker": "TransliterateText"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/editeng-transliteration.test.ts",
+          "marker": "testTransliterate %j"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/editeng/source/editeng/impedit4.cxx",
+          "marker": "ImpEditEngine::TransliterateText"
+        }
+      ]
+    },
+    "filenameDivergence": {
+      "localPath": "apps/office/src/editeng/source/editeng/impedit4.transliteration.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Separates the transliteration responsibility within its original native module directory while using the same model and dependencies."
+    }
+  }
+}

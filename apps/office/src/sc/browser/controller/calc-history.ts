@@ -6,15 +6,26 @@ import { SfxListUndoAction } from "../../../svl/source/undo/undo";
 import { PositionText } from "./calc-name-box";
 import { ScUndoModifyStyle } from "../../source/ui/undo/undostyl";
 import { UndoFormulaToValue } from "../../source/ui/undo/undoconvert";
+import { ScUndoRefreshLink } from "../../source/ui/undo/undoblk.refresh-link";
+import { ScUndoRemoveLink } from "../../source/ui/undo/undotab.link";
 import { ScUndoDeleteTab } from "../../source/ui/undo/undotab.delete";
 import { ScUndoMakeScenario } from "../../source/ui/undo/undotab.scenario";
 import { ScUndoUseScenario } from "../../source/ui/undo/undoblk.scenario";
 import { ScUndoCopyQuery } from "../../source/ui/undo/undodat.copyquery";
 import { ScUndoAutoFilter, ScUndoQuery } from "../../source/ui/undo/undodat.filter";
-import { ScUndoDBData, ScUndoOutline } from "../../source/ui/undo/undodat";
+import {
+  ScUndoInsertAreaLink,
+  ScUndoRemoveAreaLink,
+  ScUndoUpdateAreaLink,
+} from "../../source/ui/undo/undoblk.arealink";
+import { ScUndoAutoFill } from "../../source/ui/undo/undoblk.autofill";
+import { ScUndoCut } from "../../source/ui/undo/undoblk.cut";
+import { ScUndoEnterMatrix } from "../../source/ui/undo/undoblk.matrix";
+import { ScUndoAutoOutline, ScUndoDBData, ScUndoOutline } from "../../source/ui/undo/undodat";
 import {
   ScUndoShowHideTab,
   ScUndoInsertTables,
+  ScUndoLayoutRTL,
   ScUndoRenameTab,
   ScUndoTabColor,
   ScUndoPrintRange,
@@ -23,6 +34,7 @@ import {
 import { ScUndoAddRangeData, ScUndoAllRangeNames } from "../../source/ui/undo/undorangename";
 import {
   ScUndoIndent,
+  ScUndoPaste,
   ScUndoRemoveMerge,
   ScUndoSelectionStyle,
 } from "../../source/ui/undo/undoblk";
@@ -55,10 +67,21 @@ export function History(this: CalcViewController, redo: boolean): boolean {
   if (!(redo ? this.shell.Redo(restoreView) : this.shell.Undo(restoreView))) return false;
   this.inputHandler.SetMode(ScInputMode.SC_INPUT_NONE);
   this.inputHandler.ResetInputState();
+  if (cursorAction instanceof ScUndoLayoutRTL) cursorAction.RestoreView(this.GetViewShell());
   if (cursorAction instanceof ScUndoUseScenario) cursorAction.RestoreView(this.GetViewShell());
   if (cursorAction instanceof ScUndoCopyQuery) cursorAction.RestoreView(this.GetViewShell(), redo);
-  if (cursorAction instanceof ScUndoOutline) cursorAction.RestoreView(this.GetViewShell(), redo);
+  if (cursorAction instanceof ScUndoOutline || cursorAction instanceof ScUndoAutoOutline)
+    cursorAction.RestoreView(this.GetViewShell(), redo);
   if (cursorAction instanceof UndoFormulaToValue) cursorAction.RestoreView(this.GetViewShell());
+  if (
+    cursorAction instanceof ScUndoAutoFill ||
+    cursorAction instanceof ScUndoCut ||
+    cursorAction instanceof ScUndoPaste
+  ) {
+    cursorAction.RestoreView(this.GetViewShell());
+    this.SyncSheetView();
+    return true;
+  }
   if (cursorAction instanceof ScUndoMerge || cursorAction instanceof ScUndoRemoveMerge) {
     const tab = this.viewData.GetTabNumber();
     const { aStart } = cursorAction.getAffectedRange(tab);
@@ -89,7 +112,15 @@ export function History(this: CalcViewController, redo: boolean): boolean {
     cursorAction instanceof ScUndoMakeScenario ||
     cursorAction instanceof ScUndoDeleteTab ||
     cursorAction instanceof ScUndoInsertTables ||
+    cursorAction instanceof ScUndoLayoutRTL ||
     cursorAction instanceof ScUndoOutline ||
+    cursorAction instanceof ScUndoAutoOutline ||
+    cursorAction instanceof ScUndoEnterMatrix ||
+    cursorAction instanceof ScUndoRemoveAreaLink ||
+    cursorAction instanceof ScUndoRemoveLink ||
+    cursorAction instanceof ScUndoRefreshLink ||
+    cursorAction instanceof ScUndoInsertAreaLink ||
+    cursorAction instanceof ScUndoUpdateAreaLink ||
     cursorAction instanceof UndoFormulaToValue
   ) {
     if (cursorAction instanceof ScUndoWidthOrHeight) {
@@ -124,5 +155,29 @@ export function History(this: CalcViewController, redo: boolean): boolean {
     this.viewData.GetMarkData().assign(cursorAction.GetMarkData());
     this["Changed"]();
   }
+  return true;
+}
+
+/** Queries or repeats native history actions on the active Calc view. @param controller - Active workbook. @param execute - Runs the stored actions if true. @returns Whether this action can repeat. */
+export function RepeatUndoAction(controller: CalcViewController, execute = false): boolean {
+  const action = controller.shell.GetUndoManager().GetRepeatAction();
+  const entries =
+    action instanceof SfxListUndoAction
+      ? Array.from(
+          { length: action.GetActionCount() },
+          /** Reads the original action order. @param _entry - List position. @param index - Source action index. @returns Stored action. */
+          (_entry, index) => action.GetUndoAction(index),
+        )
+      : [action];
+  if (
+    !entries.length ||
+    !entries.every(
+      /** Admits native repeatable actions on this view. @param entry - Stored action. @returns Whether repeatable. */ (
+        entry,
+      ) => entry instanceof ScUndoLayoutRTL || entry instanceof ScUndoAutoFill,
+    )
+  )
+    return false;
+  if (execute) for (const entry of entries) entry.Repeat(controller.GetViewShell());
   return true;
 }

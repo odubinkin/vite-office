@@ -142,7 +142,9 @@ it("recalculates matrix references from their original range and keeps saved spi
     expect(worker.GetValue(new ScAddress(1, 2, 0))).toBe(7);
     reopened = await readOdsDocument(await writeOdsDocument(worker));
     expect(reopened.GetValue(new ScAddress(1, 0, 0))).toBe(40);
-    expect(reopened.GetFormulaCell(new ScAddress(0, 2, 0))?.GetErrCode()).toBe(FormulaError.Spill);
+    const blocked = reopened.GetFormulaCell(new ScAddress(0, 2, 0));
+    expect(blocked?.GetErrCode()).toBe(FormulaError.Spill);
+    expect(blocked?.GetMatColsRows()).toEqual([1, 1]);
     expect(reopened.GetFormulaCell(new ScAddress(1, 2, 0))).toBeNull();
     expect(reopened.GetValue(new ScAddress(1, 2, 0))).toBe(7);
   } finally {

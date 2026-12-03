@@ -1,4 +1,5 @@
 /** @fileoverview Serializes the Calc document model for browser worker transfer and restores its sheets, cells and workbook settings. */
+import { SetDocumentFormulaBarLines } from "../../../source/ui/view/viewdata.formula-bar";
 import { DecodeDetectiveOperations, type CalcDetectiveRecord } from "./calc-detective-codec";
 import type { ScDetectiveArrow } from "../../../source/core/data/drwlayer";
 import {
@@ -6,6 +7,8 @@ import {
   type OdfFontResource,
 } from "../../../../package/source/zippackage/odf-font-resources";
 import { createBrowserRegexMatcher } from "../../../../i18npool/browser/regex-matcher";
+import { ReadChangeViewSettings } from "../../../source/filter/xml/XMLChangeViewSettings";
+import type { ViewItem } from "../../../../xmloff/source/core/DocumentSettingsContext";
 import { decodeCalcChangeTrack, type CalcChangeTrackRecord } from "./calc-change-track-codec";
 import { decodeCalcAreaLink, type CalcAreaLinkRecord } from "./calc-area-link-codec";
 import { SetDatabaseRangeAutoFilterFlags } from "../../../source/filter/xml/xmldrani";
@@ -46,6 +49,7 @@ import {
 } from "../../../inc/tabprotection";
 import { ScDocProtection, ScTableProtection } from "../../../source/core/data/tabprotection";
 import { ScRangeList, type ScRangePairList } from "../../../inc/rangelst";
+import { SetViewLayout } from "../../../source/core/tool/viewopti.layout";
 import { ScAddress, ScRange, ScRangePair } from "../../../inc/address";
 import { ScScenarioFlags } from "../../../inc/global";
 import { ScMF } from "../../../source/core/data/attrib";
@@ -337,6 +341,7 @@ export interface CalcDocumentRecord {
   readonly documentMetaXml?: string;
   readonly docProtection?: ProtectionRecord;
   readonly changeTrack?: CalcChangeTrackRecord;
+  readonly changeViewSettings?: readonly ViewItem[];
   readonly detective?: CalcDetectiveRecord;
   readonly version: 1;
   readonly storageGrammar?: typeof FormulaGrammar.Grammar.GRAM_PODF;
@@ -352,6 +357,7 @@ export interface CalcDocumentRecord {
   readonly databaseRanges?: CalcDatabaseRangesRecord;
   readonly validations?: readonly CalcValidationRecord[];
   readonly visibleTab?: number;
+  readonly formulaBarLines?: number;
   readonly showGrid?: boolean;
   readonly showFormulas?: boolean;
   readonly showHeaders?: boolean;
@@ -359,6 +365,7 @@ export interface CalcDocumentRecord {
   readonly showOutline?: boolean;
   readonly showSheetTabs?: boolean;
   readonly showPageBreaks?: boolean;
+  readonly viewLayout?: readonly boolean[];
   readonly showNotes?: boolean;
   readonly showNoteAuthor?: boolean;
   readonly showFormulasMarks?: boolean;
@@ -579,6 +586,8 @@ function* decodeSteps(record: CalcDocumentRecord): Generator<void, ScDocument> {
         name.dispose();
       }
     }
+    if (record.formulaBarLines !== undefined)
+      SetDocumentFormulaBarLines(document, record.formulaBarLines);
     if (record.visibleTab !== undefined && document.FetchTable(record.visibleTab))
       document.SetVisibleTab(record.visibleTab);
     const view = document.GetViewOptions();
@@ -595,6 +604,7 @@ function* decodeSteps(record: CalcDocumentRecord): Generator<void, ScDocument> {
       view.SetOption(ViewOption.TABCONTROLS, record.showSheetTabs);
     if (typeof record.showPageBreaks === "boolean")
       view.SetOption(ViewOption.PAGEBREAKS, record.showPageBreaks);
+    SetViewLayout(view, record.viewLayout);
     if (typeof record.showNotes === "boolean") view.SetOption(ViewOption.NOTES, record.showNotes);
     if (typeof record.showNoteAuthor === "boolean")
       view.SetOption(ViewOption.NOTEAUTHOR, record.showNoteAuthor);
@@ -949,6 +959,7 @@ function* decodeSteps(record: CalcDocumentRecord): Generator<void, ScDocument> {
       document.SetDocProtection(protection);
     }
     if (record.changeTrack !== undefined) decodeCalcChangeTrack(importer, record.changeTrack);
+    if (record.changeViewSettings) ReadChangeViewSettings(document, record.changeViewSettings);
     if (record.detective !== undefined) DecodeDetectiveOperations(document, record.detective);
     document.SetAutoCalc(record.autoCalculate ?? true);
     complete = true;

@@ -30,7 +30,8 @@
       "The presentation lookup walks the same ordered native conditional indices to resolve the first scale background.",
       "Recompiles existing label-reference tokens and reattaches their data subscriptions after the dialog applies its pair lists.",
       "Owns the native allocation, mutation and clearing of the workbook replay list.",
-      "Updates stored row and column label ranges by the count of inserted sheets."
+      "Updates stored row and column label ranges by the count of inserted sheets.",
+      "Exports the source matrix insertion and spill-check responsibilities on the document core module."
     ],
     "omittedResponsibilities": [
       "Other documen4 mechanisms are outside this module."
@@ -76,6 +77,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
           "marker": "inserts a marked group in one action and preserves inter-sheet references in both history directions"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen4.ts",
+          "marker": "InsertMatrixFormula"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-entry.test.tsx",
+          "marker": "commits a formula-line array"
         }
       ],
       "upstream": [
@@ -106,6 +115,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
           "marker": "ScDocument::InsertTabs"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen4.cxx",
+          "marker": "ScDocument::InsertMatrixFormula"
         }
       ]
     }

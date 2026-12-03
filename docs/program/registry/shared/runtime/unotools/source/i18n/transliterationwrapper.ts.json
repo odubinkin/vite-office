@@ -8,7 +8,8 @@
     "suite": "shared",
     "subsystem": "number-format-input",
     "capabilityIds": [
-      "CAP-5f0f5ed3-9c6d-4ac7-b9fb-250a1f2497ea"
+      "CAP-5f0f5ed3-9c6d-4ac7-b9fb-250a1f2497ea",
+      "CAP-5bd37d15-af7f-47db-b7bb-6da778f50bee"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -22,9 +23,10 @@
         "apps/office/src/sc/source/filter/oox/condformatbuffer.text.test.ts",
         "apps/office/e2e/calc/xlsx-text-conditions.spec.ts",
         "unotools/source/i18n/transliterationwrapper.cxx",
-        "sc/qa/unit/subsequent_export_test5.cxx"
+        "sc/qa/unit/subsequent_export_test5.cxx",
+        "apps/office/src/sc/source/core/tool/editeng-transliteration.test.ts"
       ],
-      "justification": "Task AQF9AG maps the source IGNORE_CASE wrapper path to the already implemented native Transliteration_caseignore module. It preserves first-call loading, current-language reloading, source equals/isEqual forwarding, UNO-only failure handling and owned module lifetime. Other transliteration modes and UNO service construction are outside the represented slice. Admits prefixes using the original matched lengths from the owned transliteration module.",
+      "justification": "Task AQF9AG maps the source IGNORE_CASE wrapper path to the already implemented native Transliteration_caseignore module. It preserves first-call loading, current-language reloading, source equals/isEqual forwarding, UNO-only failure handling and owned module lifetime. Other transliteration modes and UNO service construction are outside the represented slice. Admits prefixes using the original matched lengths from the owned transliteration module. Routes to each existing single source mode and preserves native first-call locale rules and absolute offset translation.",
       "knownViolations": [],
       "localSymbols": [
         "TransliterationWrapper"

@@ -1,0 +1,140 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/app/inputhdl.edit.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/app/inputhdl.edit.ts",
+          "marker": "ScInputEditEngine"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-escapement.test.tsx",
+          "marker": "binds the original menu commands to the current edit selection"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-edit-emphasis.test.tsx",
+          "marker": "formats the live edit selection with inherited and direct emphasis"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/app/inputhdl.edit.ts",
+          "marker": "RemoveAttribs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-edit-effects.test.tsx",
+          "marker": "resets pending caret attributes"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-character-dialog.test.tsx",
+          "marker": "opens Character from the cell-edit popup"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/app/inputhdl.edit.ts",
+          "marker": "ScInputEditEngine"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-edit-clipboard.test.tsx",
+          "marker": "copies and pastes the native formatted substring"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/app/inputhdl.edit.ts",
+          "marker": "CreateTransferable"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/app/inputhdl.edit.ts",
+          "marker": "GetURLFieldAtSelection"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-hyperlink.test.tsx",
+          "marker": "inserts from the edit popup, copies and opens from the caret"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/app/inputhdl.edit.ts",
+          "marker": "InsertField"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-insert-field.test.tsx",
+          "marker": "uses the original Insert Field popup"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/app/inputhdl.edit.ts",
+          "marker": "ReplaceWithUnicodeNotation"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-unicode-notation.test.tsx",
+          "marker": "converts at the in-cell caret"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/app/inputhdl.edit.ts",
+          "marker": "TransliterateText"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-transliteration.test.tsx",
+          "marker": "ports the textCase worksheet matrix"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/inputhdl.cxx",
+          "marker": "ScInputHandler::EnterHandler"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/inputhdl.cxx",
+          "marker": "mpEditEngine->CreateTextObject"
+        },
+        {
+          "path": "editeng/source/editeng/impedit2.cxx",
+          "marker": "ImpEditEngine::CreateTransferable"
+        },
+        {
+          "path": "vendor/libreoffice-reference/editeng/source/editeng/editview.cxx",
+          "marker": "EditView::GetFieldAtSelection"
+        },
+        {
+          "path": "vendor/libreoffice-reference/editeng/source/editeng/editview.cxx",
+          "marker": "EditView::InsertField"
+        },
+        {
+          "path": "vendor/libreoffice-reference/editeng/source/editeng/editview.cxx",
+          "marker": "EditView::InsertText"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/editsh.cxx",
+          "marker": "ScEditShell::ExecuteTrans"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sc/source/ui/app/inputhdl.cxx",
+    "upstreamSymbols": [
+      "ScInputHandler::EnterHandler",
+      "mpEditEngine->CreateTextObject"
+    ],
+    "localSymbols": [
+      "ScInputEditEngine",
+      "RemoveAttribs",
+      "CreateTransferable",
+      "PasteText"
+    ],
+    "preservedResponsibilities": [
+      "Keeps the actual EditEngine draft, tracks effective cell edit defaults and creates the original rich object and common cursor-pattern input payloads.",
+      "The browser cell edit binding invokes EditEngine selection removal followed by Calc default replay.",
+      "Format width and optical sizing remain native rich character items when they cannot be promoted to a cell pattern.",
+      "Captures detached native formatted selections and replaces an exact EditEngine range with original plain text or a rich edit fragment.",
+      "Keeps a URL field atomic while mapping Calc expanded browser ranges to and from native EditEngine selections.",
+      "Inserts all native EditEngine field types through one expanded-offset boundary while preserving hyperlink range selection.",
+      "Replaces the source selection through EditEngine while synchronizing expanded ranges and retaining adjacent native fields.",
+      "Synchronizes a native offset-preserving conversion into both browser edit surfaces."
+    ],
+    "omittedResponsibilities": [
+      "Native interactive undo and device-dependent layout are outside this document edit binding."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/ui/app/inputhdl.edit.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Separates native EditEngine draft handling from the Calc input mode and reference controller."
+    }
+  }
+}

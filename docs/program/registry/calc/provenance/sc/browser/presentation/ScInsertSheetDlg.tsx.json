@@ -13,13 +13,18 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
           "marker": "validates the insert draft and places an after insertion beyond attached scenario sheets"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
+          "marker": "imports selected source sheets in order"
         }
       ]
     },
     "status": "local-only",
     "rationale": "Uses browser form controls for the original position and sheet sections, their count-dependent name and warning.",
     "responsibilities": [
-      "Uses browser form controls for the original position and sheet sections, their count-dependent name and warning."
+      "Uses browser form controls for the original position and sheet sections, their count-dependent name and warning.",
+      "Projects blank and file controls in one native dialog, preserving source order and selection defaults."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

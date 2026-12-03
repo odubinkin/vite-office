@@ -50,7 +50,11 @@
       "Exposes the scenario operation through the existing document-shell owner.",
       "Exposes scenario creation on the existing document-shell boundary.",
       "Exposes scenario property modification on the original document shell.",
-      "Publishes history changes after the worksheet view restores the active tab."
+      "Publishes history changes after the worksheet view restores the active tab.",
+      "Supplies the workbook reference device for measuring display text.",
+      "Exposes matrix-output reconciliation on the live shell.",
+      "Updates a tracked comment as document content without creating a separate Undo action.",
+      "Rebuilds the live link clients from adopted workbook metadata."
     ],
     "omittedResponsibilities": [
       "The browser handles input identity and primary persistence through its existing file workflows."
@@ -156,6 +160,38 @@
         {
           "path": "apps/office/src/sc/source/ui/docshell/docsh.ts",
           "marker": "Redo"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docsh.ts",
+          "marker": "GetSizeDevice"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-optimal-size.test.tsx",
+          "marker": "ports testcommand_SetOptimalColumnWidth"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docsh.ts",
+          "marker": "ResolveSpilledOutputs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-spill.test.ts",
+          "marker": "ports testSpillMatrixResolveAfterBlockerDelete"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docsh.ts",
+          "marker": "SetChangeComment("
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-change-comment.test.tsx",
+          "marker": "preserves comments applied during travel"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docsh.ts",
+          "marker": "UpdateTableLinks"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
+          "marker": "imports selected source sheets in order"
         }
       ],
       "upstream": [
@@ -222,6 +258,22 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/undo/undotab.cxx",
           "marker": "ScUndoDeleteTab::Redo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/sizedev.cxx",
+          "marker": "ScSizeDeviceProvider::ScSizeDeviceProvider"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docsh5.cxx",
+          "marker": "ScDocShell::ResolveSpilledOutputs"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docsh3.cxx",
+          "marker": "ScDocShell::SetChangeComment"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docsh6.cxx",
+          "marker": "ScDocShell::UpdateLinks"
         }
       ]
     }

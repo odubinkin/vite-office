@@ -1,0 +1,58 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/app/inputhdl.autoinput.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "ScColumnAutoInput"
+    ],
+    "upstreamPath": "sc/source/ui/app/inputhdl.cxx",
+    "upstreamSymbols": [
+      "ScInputHandler::NextAutoEntry"
+    ],
+    "preservedResponsibilities": [
+      "Preserves prefix suggestions, suffix selection, directional candidate travel and exact case restoration.",
+      "Shares case-insensitive native prefix handling between column and formula completion."
+    ],
+    "omittedResponsibilities": [
+      "Desktop window, device and wiring services are covered by the current browser adapter when available."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/app/inputhdl.autoinput.ts",
+          "marker": "ScColumnAutoInput"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autoinput.test.tsx",
+          "marker": "ports tdf144308"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/app/inputhdl.autoinput.ts",
+          "marker": "MatchesInputPrefix"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-formula-autoinput.test.tsx",
+          "marker": "ports tdf142031"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/inputhdl.cxx",
+          "marker": "ScInputHandler::NextAutoEntry"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/inputhdl.cxx",
+          "marker": "GetTransliteration().isMatch"
+        }
+      ]
+    },
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/ui/app/inputhdl.autoinput.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the original column completion path beside its source Calc document or input handler owner."
+    }
+  }
+}

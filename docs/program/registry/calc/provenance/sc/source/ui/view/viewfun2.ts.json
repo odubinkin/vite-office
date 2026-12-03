@@ -24,7 +24,9 @@
       "Block74 work in progress connects actual RPN outer-function adjacency,directional AutoSum search with the original20-cell cutoff,sum-of-sums,relative range token output,and nonempty selected-block totals through native SetFormulaOperation. Original StartFormula preserves content-dependent UTF16 selection instead of replacing every cell with a bare equals;browser caret projection runs after controlled render and retains shared Writer styling. NeedHeight queries traverse actual attribute runs and default-column tails. The normal enabled-recording/default-view profile retains real value owners and source manual-calculation behavior. Clipboard EnterBlock/PasteFromClip,grouped formula copies,named database/autofilter collections,SUBTOTAL,nondefault undo/alternate-view/device services remain unported. Browser availability disables contexts requiring those missing services;there is no flat-copy/alternate-evaluator substitute. Broad contract/default/behavior parity remains unverified and the task is not complete.",
       "Complete original static-helper caller audit proves each private AutoSum column/row range has matching endpoint axes. Apart from impossible axis mismatch,the helpers return Sum or convert None to Data;the port omits only these duplicate private conditions and their unreachable None caller outcomes. Real native AutoSum selection,padded/leading/internal-empty spans and grouped history/source tests retain observable behavior. No clipboard fill or SUBTOTAL service is added.",
       "Native default-content PasteFromClip/EnterBlock/EnterAutoSum now use one genuine clipboard formula,original context/store cloning,actual marks,CONTENT/ATTRIB/NOCAPTIONS normalization,real Undo documents,merge refresh,row-height and shared Sfx list/paste history. No repeated EnterData fill,formula reparse,alternate workbook or fake provider is used. Current active normal-sheet enabled-Undo profile preserves source defaults;cut,multi-range paste,positive matrix/merged-source unmerge,filtered paste,nondefault arithmetic/link/transpose/insert,rich input,drawings/UNO/OLE and dialog families remain explicit unavailable boundaries. Source single-cell multi-mark fallback is implemented. Native first-used-sheet HasClipFilteredRows uses actual compressed segments,including all-filtered one-cell ranges that dimension differences cannot detect. Numeric compatibility retains actual General formatter and canonical cached run application;native pure IsCompatible includes same-type equality,so the redundant side-effect-free caller equality test is erased without changing results. Pattern formatter/context overloads admit original default-language branch;nondefault language conversion stays unported. Native ErrorMessage uses pinned resolved English resources and the active browser host for real EndPointer/error presentation,including document replacement;no VCL/gettext service is simulated. Existing SetAllFormulasDirty/getCellAttributeHelper bodies partition unchanged for strict source-size gates. Native rectangular references,styles,Undo/Redo,ODS reopen,full-axis empty content and actual Chromium/Worker execution are tested. Task76 final verification and task74 visible availability/UI acceptance remain pending;no complete parity claim.",
-      "Installs the document-owned rule key through native selection attribute history."
+      "Installs the document-owned rule key through native selection attribute history.",
+      "Gates Hide Sheet on workbook structure protection while preserving the visible-sheet count rule.",
+      "Checks native simple selection, sheet edges, matrix fragments and the existing fill-size limit."
     ],
     "omittedResponsibilities": [
       "Only the consumed responsibilities are represented; full original constructors, UNO/property-map graph, VCL/device/layout and native dialogs remain unverified."
@@ -58,6 +60,22 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-validity-dialog.test.tsx",
           "marker": "creates literal validation for the marked cells and retains its messages through Undo and ODS"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun2.ts",
+          "marker": "if (doc.IsDocProtected()) return false"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbook-protection.test.tsx",
+          "marker": "ports protectSpreadsheet.py"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun2.ts",
+          "marker": "CanFillSimple"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-fill-simple.test.tsx",
+          "marker": "ports tdf54197 adjacent Ctrl+D"
         }
       ],
       "upstream": [
@@ -84,6 +102,14 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx",
           "marker": "ScViewFunc::SetValidation"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwshf.cxx",
+          "marker": "if ( nVis<=nTabSelCount || !rDoc.IsDocEditable() )"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh.cxx",
+          "marker": "case FID_FILL_TO_BOTTOM:"
         }
       ]
     }

@@ -1,0 +1,235 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-5bd37d15-af7f-47db-b7bb-6da778f50bee",
+    "capabilityId": "CAP-5bd37d15-af7f-47db-b7bb-6da778f50bee",
+    "suite": "calc",
+    "subsystem": "text-transliteration",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc source text modes convert marked worksheet cells or the live cell editor",
+    "assertions": [
+      "Generated Format Text menu commands dispatch the native worksheet and edit modes.",
+      "Worksheet conversion uses marked native text cells, retains formulas, rejects protection and records source undo, redo and repeat.",
+      "Direct edit conversion uses the source word, sentence, language and UTF-16 offsets without flattening adjacent attributes or fields.",
+      "The native per-shell cycle runs via Shift+F3 and pinned CJK width and kana commands remain visible."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "The browser connects generated Calc placements and selections to the original edit and worksheet modes. Native UNO text, pooled attributes, sparse cell stores and undo documents remain the data owners."
+    },
+    "gaps": [
+      "Alternate LibreOfficeKit sheet views and browser edit-history commands are outside this scope. The worksheet history and shared EditEngine action are covered."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/i18npool/source/transliteration/transliteration_body.cxx",
+          "marker": "Transliteration_titlecase"
+        },
+        {
+          "path": "vendor/libreoffice-reference/editeng/source/editeng/impedit4.cxx",
+          "marker": "ImpEditEngine::TransliterateText"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen8.cxx",
+          "marker": "ScDocument::TransliterateText"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/operation/TransliterateTextOperation.cxx",
+          "marker": "TransliterateTextOperation::runImplementation"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undoblk.cxx",
+          "marker": "ScUndoTransliterate"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/cellsh.sdi",
+          "marker": "SID_TRANSLITERATE_ROTATE_CASE"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/textCase/textCase.py",
+          "marker": "test_text_case_switch"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/ucalc.cxx",
+          "marker": "testTransliterateText"
+        },
+        {
+          "path": "vendor/libreoffice-reference/editeng/qa/unit/core-test.cxx",
+          "marker": "testTdf148148CaseWhitespaceOnlyTransliteration"
+        }
+      ],
+      "docs": []
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/editeng/source/editeng/editundo.transliteration.ts",
+          "marker": "EditUndoTransliteration"
+        },
+        {
+          "path": "apps/office/src/editeng/source/editeng/impedit.lifecycle.ts",
+          "marker": "GetLanguage"
+        },
+        {
+          "path": "apps/office/src/editeng/source/editeng/impedit4.textobject.ts",
+          "marker": "InsertTextObject"
+        },
+        {
+          "path": "apps/office/src/editeng/source/editeng/impedit4.transliteration.ts",
+          "marker": "TransliterateText"
+        },
+        {
+          "path": "apps/office/src/external/icu/source/common/brkiter.ts",
+          "marker": "createSentenceInstance"
+        },
+        {
+          "path": "apps/office/src/i18npool/source/breakiterator/breakiteratorImpl.ts",
+          "marker": "beginOfSentence"
+        },
+        {
+          "path": "apps/office/src/i18npool/source/breakiterator/breakiterator_unicode.ts",
+          "marker": "endOfSentence"
+        },
+        {
+          "path": "apps/office/src/i18npool/source/transliteration/transliteration_body.ts",
+          "marker": "Transliteration_titlecase"
+        },
+        {
+          "path": "apps/office/src/offapi/com/sun/star/i18n/XBreakIterator.ts",
+          "marker": "beginOfSentence"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-cell-input.ts",
+          "marker": "TransliterateWorksheet"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-view-controller.ts",
+          "marker": "RotateCase"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbench-keys.ts",
+          "marker": "Shift+F3"
+        },
+        {
+          "path": "apps/office/src/sc/sdi/cellsh.transliteration.ts",
+          "marker": "createCalcTransliterationSlots"
+        },
+        {
+          "path": "apps/office/src/sc/sdi/editsh.ts",
+          "marker": "CalcTransliterationCommandTarget"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen8.transliteration.ts",
+          "marker": "TransliterateText"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen8.ts",
+          "marker": "TransliterateText"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.ts",
+          "marker": "TransliterateText"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen6.ts",
+          "marker": "lcl_GetStringScriptType"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/editutil.ts",
+          "marker": "ScEditAttrTester"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/app/inputhdl.edit.ts",
+          "marker": "TransliterateText"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docfunc.ts",
+          "marker": "TransliterateText"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/operation/Operation.ts",
+          "marker": "TransliterateText = 6"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/operation/TransliterateTextOperation.ts",
+          "marker": "TransliterateTextOperation"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undoblk.transliteration.ts",
+          "marker": "ScUndoTransliterate"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/editsh.ts",
+          "marker": "ExecuteTransliteration"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfunc.ts",
+          "marker": "TransliterationMark"
+        },
+        {
+          "path": "apps/office/src/svl/source/config/cjkoptions.ts",
+          "marker": "IsChangeCaseMapEnabled"
+        },
+        {
+          "path": "apps/office/src/unotools/source/i18n/caserotate.ts",
+          "marker": "RotateTransliteration"
+        },
+        {
+          "path": "apps/office/src/unotools/source/i18n/transliterationwrapper.ts",
+          "marker": "transliterate"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-transliteration.test.tsx",
+          "marker": "ports the textCase worksheet matrix"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-transliteration.test.tsx",
+          "marker": "original worksheet cycle"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-transliteration.test.tsx",
+          "marker": "converts the same marked rectangle"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/editeng-transliteration.test.ts",
+          "marker": "testTransliterate %j"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/editeng-transliteration.test.ts",
+          "marker": "title case punctuation and tdf147196"
+        }
+      ],
+      "docs": [
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-962"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-963"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-964"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-state",
+    "atomicOperation": "calc-text-transliteration",
+    "scopeLimitations": [
+      "Calc default worksheet and original cell editor with source native options and English menu resources."
+    ]
+  }
+}

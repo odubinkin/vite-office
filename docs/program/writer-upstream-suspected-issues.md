@@ -7382,6 +7382,7 @@ the change can lose those original attributes. The browser review
 uses the same reset and previous-format application sequence.
 
 - [Original format redline rejection](../../vendor/libreoffice-reference/sw/source/core/doc/DocumentRedlineManager.cxx#L948)
+
 ### WRITER-853 — Reject All in Manage Changes can leave an older stacked change
 
 The dialog collects the currently displayed top-level changes before a
@@ -7431,3 +7432,15 @@ the represented length range.
 
 - [Original text cut and capacity check](../../vendor/libreoffice-reference/sw/source/core/txtnode/ndtxt.cxx#L2611)
 - [Original saved redline move](../../vendor/libreoffice-reference/sw/source/core/doc/docredln.cxx#L2155)
+
+### WRITER-857 — The shared title-case body can duplicate a low surrogate
+
+The pinned Writer title-case path calls the same transliteration body as
+Calc. The body reads the first code point and starts the lowercase tail
+at UTF-16 index one, so a supplementary initial character contributes
+its low surrogate twice. The shared port retains these units and offsets.
+Calc's EditEngine fixture exercises the behavior.
+
+- [Writer's title-case dispatch](../../vendor/libreoffice-reference/sw/source/core/txtnode/txtedt.cxx#L1845)
+- [Shared title-case body](../../vendor/libreoffice-reference/i18npool/source/transliteration/transliteration_body.cxx#L250)
+- [Calc observation](calc-upstream-suspected-issues.md#calc-963-title-case-appends-the-low-surrogate-of-a-supplementary-initial-character-twice)

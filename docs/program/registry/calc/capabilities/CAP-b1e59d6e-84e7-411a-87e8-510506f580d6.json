@@ -1,0 +1,183 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-b1e59d6e-84e7-411a-87e8-510506f580d6",
+    "capabilityId": "CAP-b1e59d6e-84e7-411a-87e8-510506f580d6",
+    "suite": "calc",
+    "subsystem": "change-view",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc shows imported tracked changes and their native document display filters",
+    "assertions": [
+      "Shows the native modeless filter settings window when the actual workbook has a track.",
+      "Admits represented native actions in the proper panes with source date, author, comment, range and status criteria.",
+      "Retains native ODF change display settings through file and worker boundaries."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Browser form controls own the represented selection of filter criteria. Browser pane overlays paint the same native action ranges from the actual workbook settings."
+    },
+    "gaps": [
+      "Author color customization, native rejection warning suffixes, change tooltips and separate recording or review operations are outside this view workflow."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwsh3.cxx",
+          "marker": "case FID_CHG_SHOW"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewutil.cxx",
+          "marker": "ScViewUtil::IsActionShown"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/output.cxx",
+          "marker": "ScOutputData::DrawChangeTrack"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/miscdlgs/highred.cxx",
+          "marker": "ScHighlightChgDlg::Init"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/filter/xml/xmlimprt.cxx",
+          "marker": "ScXMLImport::SetChangeTrackingViewSettings"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/filter/xml/xmlexprt.cxx",
+          "marker": "ScXMLExport::GetChangeTrackViewSettings"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/subsequent_export_test5.cxx",
+          "marker": "testChangesAuthorDate"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/showchangesdialog.ui",
+          "marker": "showchangesdialog|ShowChangesDialog"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/source/core/data/document.chgtrack.ts",
+          "marker": "GetChangeTrack"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.ts",
+          "marker": "ScDocument"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table.ts",
+          "marker": "ScTable"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/chgviset.ts",
+          "marker": "ScChangeViewSettings"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewutil.changes.ts",
+          "marker": "GetChangeMarks"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/miscdlgs/highred.ts",
+          "marker": "ScHighlightChgDlg"
+        },
+        {
+          "path": "apps/office/src/sc/source/filter/xml/XMLChangeViewSettings.ts",
+          "marker": "ReadChangeViewSettings"
+        },
+        {
+          "path": "apps/office/src/sc/source/filter/xml/xmlwrap.ts",
+          "marker": "ScXMLImportWrapper"
+        },
+        {
+          "path": "apps/office/src/sc/browser/filter/xml/calc-document-codec.ts",
+          "marker": "decodeCalcDocument"
+        },
+        {
+          "path": "apps/office/src/sc/browser/filter/xml/calc-document-encode.ts",
+          "marker": "encodeSteps"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-show-changes-workflow.ts",
+          "marker": "CalcShowChangesWorkflow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-workflows.ts",
+          "marker": "CalcSheetWorkflows"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcSheetDialogs.tsx",
+          "marker": "CalcSheetDialogs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbench.tsx",
+          "marker": "CalcWorkbench"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/miscdlgs/ScHighlightChgDlg.tsx",
+          "marker": "ScHighlightChgDlg"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScChangeTrackMarks.tsx",
+          "marker": "ScChangeTrackMarks"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScGridWindow.tsx",
+          "marker": "ScGridWindow"
+        },
+        {
+          "path": "apps/office/src/xmloff/source/core/DocumentSettingsContext.ts",
+          "marker": "XMLDocumentSettingsContext"
+        },
+        {
+          "path": "apps/office/src/xmloff/source/core/SettingsExportHelper.ts",
+          "marker": "exportDocumentSettings"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-show-changes.test.tsx",
+          "marker": "opens imported change display and reflects the native enabled default and latest content marker"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-show-changes.test.tsx",
+          "marker": "keeps the original author, date, comment and selected range filters through ODS and worker transfer"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-show-changes.test.tsx",
+          "marker": "paints mirrored structural edges and exposes move origins only under the original reviewed status"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-show-changes.test.tsx",
+          "marker": "retains the native encoded single-day bound and saved-action filter"
+        }
+      ],
+      "docs": [
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-938"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-939"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-state",
+    "atomicOperation": "calc-show-tracked-changes",
+    "scopeLimitations": [
+      "Existing native change records and document view configuration."
+    ]
+  }
+}

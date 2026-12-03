@@ -4,11 +4,13 @@ import { SfxInterface } from "../../../sfx2/source/control/objface";
 import { createSfxShell, type SfxShell } from "../../../sfx2/source/control/shell";
 import { ScTpCalcOptions } from "../../source/ui/optdlg/tpcalc";
 import { ScTpFormulaOptions } from "../../source/ui/optdlg/tpformula";
+import { ScTpLayoutOptions } from "../../source/ui/optdlg/tplayout";
 import { ScTpContentOptions } from "../../source/ui/optdlg/tpview";
 import type { CalcViewController } from "../controller/calc-view-controller";
 
 /** Native page drafts scoped to one Options request. */
 interface ScOptionsRequest {
+  readonly layout: ScTpLayoutOptions;
   readonly view: ScTpContentOptions;
   readonly calculate: ScTpCalcOptions;
   readonly formula: ScTpFormulaOptions;
@@ -60,7 +62,12 @@ export class CalcOptionsWorkflow {
     if (!this.canOpen() || !this.controller.Commit()) return false;
     const { shell } = this.controller;
     const doc = shell.GetDocument();
-    const view = new ScTpContentOptions(this.controller.viewData.GetOptions());
+    const layout = new ScTpLayoutOptions(this.controller.scModule.GetInputOptions());
+    const display = this.controller.scModule.GetDisplayConfig();
+    const view = new ScTpContentOptions(
+      this.controller.viewData.GetOptions(),
+      display.GetColumnRowHighlighting(),
+    );
     const calculate = new ScTpCalcOptions(doc.GetDocOptions());
     const formula = new ScTpFormulaOptions(
       doc.GetGrammar(),
@@ -68,7 +75,7 @@ export class CalcOptionsWorkflow {
       doc.GetDocOptions().IsWriteCalcConfig(),
     );
     try {
-      const response = await this.dialogs.Request({ view, calculate, formula });
+      const response = await this.dialogs.Request({ layout, view, calculate, formula });
       if (response.kind !== "accepted" || !response.result || shell.GetDocument() !== doc)
         return true;
       const viewChanged = this.controller.scModule.ModifyViewOptions(
@@ -83,7 +90,12 @@ export class CalcOptionsWorkflow {
         formula.GetChangedConfig(),
         formula.GetChangedWriteConfig(),
       );
-      if (viewChanged || calculationChanged) this.controller.SyncSheetView();
+      const inputChanged = this.controller.scModule.ModifyInputOptions(doc, layout.FillItemSet());
+      const highlighting = view.GetChangedColumnRowHighlighting();
+      const displayChanged =
+        highlighting !== undefined && display.SetColumnRowHighlighting(highlighting);
+      if (inputChanged || viewChanged || calculationChanged) this.controller.SyncSheetView();
+      else if (displayChanged) this.controller.Changed();
       return true;
     } finally {
       formula.Dispose();

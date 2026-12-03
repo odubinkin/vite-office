@@ -13,10 +13,20 @@ import {
   sortLanguageChoices,
 } from "../../../../svx/source/dialog/langbox";
 import { FontItalic as I, FontWeight as W } from "../../../../tools/inc/fontenum";
-import { fontGroups as groups, type ScAttrDlg } from "../../../source/ui/attrdlg/attrdlg";
+import { MapUnit } from "../../../../tools/inc/mapunit";
+import { LogicToLogic } from "../../../../vcl/source/outdev/map";
+import { fontGroups as cellFontGroups, type ScAttrDlg } from "../../../source/ui/attrdlg/attrdlg";
 
 /** One native script's attribute owners. */
-type FontGroup = (typeof groups)[number];
+export interface FontGroup {
+  readonly name: string;
+  readonly script: number;
+  readonly font: number;
+  readonly height: number;
+  readonly weight: number;
+  readonly posture: number;
+  readonly language: number;
+}
 
 /** Native style row. */
 interface FontStyle {
@@ -35,12 +45,15 @@ const field = "w-full min-w-0 rounded border border-slate-300 bg-white px-2 py-1
 
 /** Maps a typeface to its script-aware character-name state. */
 interface Props {
-  readonly model: ScAttrDlg;
+  readonly model: Pick<ScAttrDlg, "GetItem" | "GetDefaultItem" | "sample">;
+  readonly groups?: readonly [FontGroup, FontGroup, FontGroup];
+  readonly heightMetric?: MapUnit;
   readonly onChange: (items: readonly SfxPoolItem[]) => void;
 }
 
 /** Owns the original Western controls and two-script notebook. @param props - Native input and output. @returns Font tab. */
 export function FontTabPage(props: Props): React.JSX.Element {
+  const groups = props.groups ?? cellFontGroups;
   const [list, setList] = useState<FontList>();
   const [complex, setComplex] = useState(false);
   const id = useId();
@@ -120,6 +133,7 @@ function FontGroupFields({
   onChange,
   group,
   list,
+  heightMetric = MapUnit.MapTwip,
 }: Props & {
   readonly group: FontGroup;
   readonly list: FontList | undefined;
@@ -131,6 +145,10 @@ function FontGroupFields({
   const weight = model.GetItem<SvxWeightItem>(group.weight)?.GetValue();
   const posture = model.GetItem<SvxPostureItem>(group.posture)?.GetValue();
   const height = model.GetItem<SvxFontHeightItem>(group.height)?.GetHeight();
+  const points =
+    height === undefined
+      ? undefined
+      : Number(LogicToLogic(BigInt(height), heightMetric, MapUnit.MapTwip)) / 20;
   const language = model.GetItem<SvxLanguageItem>(group.language)?.GetLanguage();
   const [languageRows] = useState(
     /** Loads the source language rows for this script. @returns Language rows. */ () => {
@@ -251,14 +269,22 @@ function FontGroupFields({
           step={0.1}
           min={2}
           max={999.9}
-          value={height === undefined ? "" : height / 20}
+          value={points ?? ""}
           onChange={
             /** Stages the chosen size in native twips. @param event - Browser control event. @returns Nothing. */ (
               event,
             ) => {
               const size = event.currentTarget.valueAsNumber;
               if (size >= 2 && size <= 999.9)
-                onChange([new SvxFontHeightItem(Math.round(size * 20), 100, group.height)]);
+                onChange([
+                  new SvxFontHeightItem(
+                    Number(
+                      LogicToLogic(BigInt(Math.round(size * 20)), MapUnit.MapTwip, heightMetric),
+                    ),
+                    100,
+                    group.height,
+                  ),
+                ]);
             }
           }
         />
@@ -298,7 +324,7 @@ function FontGroupFields({
         className="block min-h-10 overflow-hidden rounded border p-2"
         style={{
           fontFamily: family || undefined,
-          fontSize: height === undefined ? undefined : `${height / 20}pt`,
+          fontSize: points === undefined ? undefined : `${points}pt`,
           fontWeight: weight && weight >= W.WEIGHT_BOLD ? "bold" : undefined,
           fontStyle: posture ? "italic" : undefined,
         }}

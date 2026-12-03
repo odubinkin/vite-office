@@ -1,0 +1,32 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/browser/presentation/ScAutoSumMenu.tsx",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "formula-bar-autosum",
+    "capabilityIds": [
+      "CAP-6eb98f98-a0f4-4bfb-ad45-0a03e24addc2"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/browser/presentation/ScAutoSumMenu.tsx",
+        "apps/office/src/sc/browser/presentation/calc-autosum-menu.test.tsx"
+      ],
+      "justification": "Presents the original split-button AutoSum dropdown in the shared browser popup, which owns keyboard navigation, pointer dismissal, and focus restoration.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScAutoSumMenu"
+      ],
+      "sourceResponsibility": "browser-owned",
+      "upstreamFile": null,
+      "upstreamSymbols": []
+    }
+  }
+}

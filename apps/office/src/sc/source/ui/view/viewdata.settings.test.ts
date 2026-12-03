@@ -860,3 +860,32 @@ it("rejects pane records outside the worker graph's native coordinate domains", 
     document.Dispose();
   }
 });
+
+it("persists the signed-short formula bar height through the Worker and native ODS settings", /** Applies the native view limit while preserving the default for older workbooks. @returns Completion. */ async () => {
+  const source = await readOdsDocument(fixture("ods/ManualColWidthRowHeight.ods"));
+  const documents = [source];
+  try {
+    let view = new ScViewData(source);
+    expect(view.GetFormulaBarLines()).toBe(1);
+    ReadUserDataSequence(source, [[["FormulaBarHeight", 14]]]);
+    expect(new ScViewData(source).GetFormulaBarLines()).toBe(1);
+    ReadUserDataSequence(source, [[["FormulaBarHeight", -3, "short"]]]);
+    expect(new ScViewData(source).GetFormulaBarLines()).toBe(1);
+    ReadUserDataSequence(source, [[["FormulaBarHeight", 41, "short"]]]);
+    view = new ScViewData(source);
+    expect(view.GetFormulaBarLines()).toBe(25);
+    view.SetFormulaBarLines(8);
+    const transferred = decodeCalcDocument(structuredClone(encodeCalcDocument(source)));
+    documents.push(transferred);
+    expect(new ScViewData(transferred).GetFormulaBarLines()).toBe(8);
+    const out = await writeOdsXml(transferred);
+    expect(out.files["settings.xml"]).toContain(
+      '<config:config-item config:name="FormulaBarHeight" config:type="short">8</config:config-item>',
+    );
+    const reopened = await readOdsDocument(out);
+    documents.push(reopened);
+    expect(new ScViewData(reopened).GetFormulaBarLines()).toBe(8);
+  } finally {
+    for (const doc of documents) doc.Dispose();
+  }
+});

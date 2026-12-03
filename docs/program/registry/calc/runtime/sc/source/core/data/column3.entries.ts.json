@@ -1,0 +1,35 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/core/data/column3.entries.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "column-autoinput",
+    "capabilityIds": [
+      "CAP-6cf7ced1-ba25-42ca-ac29-a3202d17ce33"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/core/data/column3.entries.ts",
+        "apps/office/src/sc/browser/presentation/calc-autoinput.test.tsx",
+        "vendor/libreoffice-reference/sc/source/core/data/column3.cxx"
+      ],
+      "justification": "Enumerates sparse native string and edit blocks while excluding the current value and retaining casing precedence.",
+      "knownViolations": [],
+      "localSymbols": [
+        "GetDataEntries"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/core/data/column3.cxx",
+      "upstreamSymbols": [
+        "ScColumn::GetDataEntries"
+      ]
+    }
+  }
+}

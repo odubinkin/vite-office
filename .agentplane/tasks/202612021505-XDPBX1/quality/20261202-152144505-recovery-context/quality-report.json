@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612021505-XDPBX1",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-02T15:21:44.505Z",
+  "verdict": "pass",
+  "summary": "Native Calc shadow, contour and direct reset now route through the active edit view and keep worksheet behavior.",
+  "evaluated_sha": "ab47b1e7c098066dab66370d1adcded595162d6c",
+  "blueprint_digest": "51f4a7b675d9685a55c6c39fb180acd0748459ea75bae82c4cfd0900e321ffb2",
+  "findings": [
+    "Selection and caret semantics, overlapping and cross-paragraph reset, inline fields, explicit off values, current CSS paint and native ODS roundtrip were exercised."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612021505-XDPBX1/README.md",
+    "output/calc-next/XDPBX1-calc-final.log",
+    "output/calc-next/XDPBX1-shared-final.log",
+    "output/calc-next/XDPBX1-editor-replay.log",
+    "output/calc-next/XDPBX1-browser-final.json"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
