@@ -9,6 +9,7 @@ import type {
 } from "../../source/uibase/dialog/writer-dialog-controller";
 import type { SwFieldDlgWrapper } from "../../source/uibase/fldui/fldwrap";
 import { WriterCrossReferencesPage } from "./WriterCrossReferencesPage";
+import { WriterDocInfoPage } from "./WriterDocInfoPage";
 import { WriterDialogHeader } from "./WriterDialogHeader";
 import { WriterDocumentFieldEditPage, WriterInputListEditPage } from "./WriterFieldsDialog";
 
@@ -110,6 +111,13 @@ export function WriterEditFieldDialog({
         <WriterDialogHeader title={title} onClose={onClose} />
         {input.page === "reference" ? (
           <WriterCrossReferencesPage
+            owner={owner}
+            active
+            onClose={onClose}
+            edit={{ initial: input.value, onSubmit: accept, renderActions }}
+          />
+        ) : input.page === "docinfo" ? (
+          <WriterDocInfoPage
             owner={owner}
             active
             onClose={onClose}

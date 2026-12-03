@@ -1,0 +1,51 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "status": "mapped",
+    "localPath": "apps/office/src/sw/source/uibase/fldui/flddinf.ts",
+    "upstreamPath": "sw/source/ui/fldui/flddinf.cxx",
+    "localSymbols": [
+      "GetDocInfoCustomProperties",
+      "GetDocInfoFieldEditData",
+      "MakeDocInfoFieldEdit"
+    ],
+    "upstreamSymbols": [
+      "SwFieldDokInfPage::Reset",
+      "SwFieldDokInfPage::FillItemSet"
+    ],
+    "preservedResponsibilities": [
+      "Reads UNO document properties and applies the original DocInformation field edit exchange and fixed-name change detection."
+    ],
+    "omittedResponsibilities": [
+      "Native number-format definition dialog."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/uibase/fldui/flddinf.ts",
+          "marker": "GetDocInfoCustomProperties"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/fldui/flddinf.ts",
+          "marker": "GetDocInfoFieldEditData"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/fldui/flddinf.ts",
+          "marker": "MakeDocInfoFieldEdit"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sw/source/ui/fldui/flddinf.cxx",
+          "marker": "SwFieldDokInfPage::Reset"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/ui/fldui/flddinf.cxx",
+          "marker": "SwFieldDokInfPage::FillItemSet"
+        }
+      ]
+    }
+  }
+}

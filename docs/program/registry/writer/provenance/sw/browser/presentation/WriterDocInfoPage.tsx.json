@@ -1,0 +1,25 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "status": "local-only",
+    "localPath": "apps/office/src/sw/browser/presentation/WriterDocInfoPage.tsx",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterDocInfoPage.tsx",
+          "marker": "WriterDocInfoPage"
+        }
+      ]
+    },
+    "rationale": "Binds the native Type, Select, Format and Fixed content controls to browser form inputs for insertion and editing.",
+    "responsibilities": [
+      "Binds the native Type, Select, Format and Fixed content controls to browser form inputs for insertion and editing."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "React binds existing Writer field parameters to browser form controls."
+    }
+  }
+}

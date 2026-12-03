@@ -4,12 +4,8 @@ import { pageNumberingOptions } from "../../../cui/source/tabpages/page";
 import { SvxNumType as Numbering } from "../../../editeng/inc/svxenum";
 import { useBrowserLocalization } from "../../../framework/browser/localization/browser-localization-context";
 import { text } from "../../../i18nlangtag/source/isolang/isolang.tables";
-import { NfIndexTableOffset as NumberFormat } from "../../../svl/inc/zforlist";
 import { SwChapterFormat } from "../../source/core/fields/chpfld";
-import {
-  SwDocInfoSubType as Info,
-  SwDocStatSubType as Stat,
-} from "../../source/core/fields/docufld";
+import { SwDocStatSubType as Stat } from "../../source/core/fields/docufld";
 import { SwJumpEditFormat } from "../../source/core/fields/docufld.jumpedit";
 import type {
   WriterFieldEditPage,
@@ -24,6 +20,8 @@ import {
 import type { SwDocumentFieldEditData } from "../../source/uibase/fldui/flddok";
 import type { SwFieldDialogPage, SwFieldDlgWrapper } from "../../source/uibase/fldui/fldwrap";
 import { WriterCrossReferencesPage } from "./WriterCrossReferencesPage";
+import { WriterDocInfoPage } from "./WriterDocInfoPage";
+import { fieldNumberFormats } from "./WriterFieldNumberFormats";
 import { WriterDialogHeader } from "./WriterDialogHeader";
 
 /** Native entry identity and displayed text. */
@@ -37,7 +35,6 @@ type FieldDraft = {
   otherwise: string;
   level: number;
   offset: number;
-  fixed: boolean;
   list: WriterFieldEditResult;
 };
 
@@ -57,17 +54,6 @@ const functions: readonly Choice[] = [
   [Type.HiddenText, "Hidden text"],
   [Type.Dropdown, "Input list"],
   [Type.JumpEdit, "Placeholder"],
-];
-const infoTypes: readonly Choice[] = [
-  [Info.Comment, "Comments"],
-  [Info.Create, "Created"],
-  [Info.Keys, "Keywords"],
-  [Info.Print, "Last printed"],
-  [Info.Change, "Modified"],
-  [Info.DocNo, "Revision number"],
-  [Info.Subject, "Subject"],
-  [Info.Title, "Title"],
-  [Info.Edit, "Total editing time"],
 ];
 const statistics: readonly Choice[] = [
   [Stat.Page, "Pages"],
@@ -106,12 +92,6 @@ const placeholderFormats: readonly Choice[] = [
   [SwJumpEditFormat.Graphic, "Image"],
   [SwJumpEditFormat.OLE, "Object"],
 ];
-const stampFormats: readonly Choice[] = [
-  [Info.SubAuthor, "Author"],
-  [Info.SubTime, "Time"],
-  [Info.SubDate, "Date"],
-];
-
 /** Displays a native list of field choices. @param props - Available choices and current selection. @returns List box. */
 function FieldChoices({
   label,
@@ -294,39 +274,6 @@ function InputList({
   );
 }
 
-/** Resolves the locale's represented date and time formats. @param owner - Live Fields child. @param date - Whether to list date formats. @returns Native format keys and captions. */
-function clockFormats(owner: SwFieldDlgWrapper, date: boolean): Choice[] {
-  const cursor = owner.shell.GetCursor();
-  const point = cursor.GetPoint();
-  const offset = point.GetContentIndex();
-  const language = point
-    .GetNode()
-    .GetTextNode()
-    ?.GetLang(offset > 0 && !cursor.HasMark() ? offset - 1 : offset);
-  const formatter = owner.shell.GetDoc().GetNumberFormatter();
-  const offsets = date
-    ? [
-        NumberFormat.NF_DATE_SYSTEM_SHORT,
-        NumberFormat.NF_DATE_SYSTEM_LONG,
-        NumberFormat.NF_DATE_ISO_YYYYMMDD,
-      ]
-    : [
-        NumberFormat.NF_TIME_HHMM,
-        NumberFormat.NF_TIME_HHMMSS,
-        NumberFormat.NF_TIME_HHMMAMPM,
-        NumberFormat.NF_TIME_HHMMSSAMPM,
-      ];
-  return offsets.flatMap(
-    /** Looks up the format's localized representation. @param index - Built-in format identity. @returns A matching choice, if available. */ (
-      index,
-    ) => {
-      const key = formatter.GetFormatIndex(index, language);
-      const entry = formatter.GetEntry(key);
-      return entry ? [[key, text(entry.GetFormatstring())]] : [];
-    },
-  );
-}
-
 /** Presents a notebook page with its field type selection. @param props - Page, child owner and tab identity. @returns Native notebook page. */
 function FieldPage({
   page,
@@ -341,18 +288,7 @@ function FieldPage({
   tabId: string;
   onClose: () => void;
 }>): React.JSX.Element {
-  const types =
-    page === "document"
-      ? documentTypes
-      : page === "functions"
-        ? functions
-        : owner.HasFunctionsPage()
-          ? infoTypes
-          : infoTypes.filter(
-              /** Keeps the native DocInformation choices available in HTML mode. @param choice - Field type and caption. @returns Whether displayed. */ ([
-                value,
-              ]) => value !== Info.Subject && value !== Info.Edit && value !== Info.Print,
-            );
+  const types = page === "document" ? documentTypes : functions;
   const localization = useBrowserLocalization();
   const [type, setType] = useState(
     /** Selects the first available field type for the page. @returns Initial field type. */ () =>
@@ -409,7 +345,6 @@ function FieldOptions({
         ? Number(edit.initial.content) / (type === Type.Date ? 1440 : 1)
         : 0,
     ...(edit && { subtype: edit.initial.subtype, format: edit.initial.format }),
-    fixed: false,
     list: { name: "", items: [] },
   });
 
@@ -423,14 +358,12 @@ function FieldOptions({
   }
 
   const document = page === "document";
-  const docInfo = page === "docinfo";
   const clock = document && (type === Type.Date || type === Type.Time);
   const date = type === Type.Date;
   const heading = document && type === Type.Chapter;
   const continuationType = type === Type.PreviousPage || type === Type.NextPage;
   const pages = document && (type === Type.PageNumber || continuationType);
   const stats = document && type === Type.DocumentStatistics;
-  const stamped = docInfo && (type === Info.Create || type === Info.Change || type === Info.Print);
   const placeholder = page === "functions" && type === Type.JumpEdit;
   const list = page === "functions" && type === Type.Dropdown;
   const conditional = page === "functions" && type === Type.ConditionalText;
@@ -446,13 +379,11 @@ function FieldOptions({
       ? pageNumbers
       : stats
         ? statistics
-        : stamped
-          ? stampFormats
-          : [];
+        : [];
   const subtype = draft.subtype ?? selections[0]?.[0] ?? 0;
   const continuation = pages && (edit ? continuationType : subtype !== Type.PageNumber);
   const choices: readonly Choice[] = clock
-    ? clockFormats(owner, date)
+    ? fieldNumberFormats(owner, date ? "date" : "time")
     : continuation
       ? [...pageFormats, [Numbering.SVX_NUM_CHAR_SPECIAL, "Text"]]
       : pages || stats
@@ -461,11 +392,7 @@ function FieldOptions({
           ? chapterFormats
           : placeholder
             ? placeholderFormats
-            : stamped && subtype !== Info.SubAuthor
-              ? clockFormats(owner, subtype === Info.SubDate)
-              : docInfo && type === Info.Edit
-                ? clockFormats(owner, false)
-                : [];
+            : [];
   const format = draft.format ?? choices[0]?.[0] ?? 0;
   const formats = [...(edit && heading ? chapterFormats.slice(0, 4) : choices)];
   if (
@@ -510,12 +437,6 @@ function FieldOptions({
 
   /** Encodes the controls with SwFieldPage's original parameter split. @returns Parameters for SwFieldMgr. */
   function parameters(): SwInsertFieldData {
-    if (docInfo)
-      return {
-        type: Type.DocumentInfo,
-        subtype: type | (stamped ? subtype : 0) | (draft.fixed ? Info.SubFixed : 0),
-        format,
-      };
     if (clock) return { type, subtype, format, content: String(draft.offset * (date ? 1440 : 1)) };
     if (heading) return { type, format, content: String(draft.level) };
     if (pages)
@@ -581,20 +502,6 @@ function FieldOptions({
             }
           />
         </div>
-        {docInfo && (
-          <label className="flex gap-2">
-            <input
-              type="checkbox"
-              checked={draft.fixed}
-              onChange={
-                /** Toggles fixed document information. @param event - Checkbox change. @returns Nothing. */ (
-                  event,
-                ) => change({ fixed: event.currentTarget.checked })
-              }
-            />
-            Fixed content
-          </label>
-        )}
         {heading && (
           <label className="flex items-center gap-2">
             Up to level:
@@ -824,6 +731,10 @@ export function WriterFieldsDialog({
                     active={pageId === active}
                     onClose={onClose}
                   />
+                </div>
+              ) : pageId === "docinfo" ? (
+                <div role="tabpanel" id={`${id}-panel-docinfo`} aria-labelledby={`${id}-docinfo`}>
+                  <WriterDocInfoPage owner={owner} active={pageId === active} onClose={onClose} />
                 </div>
               ) : (
                 <FieldPage

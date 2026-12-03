@@ -4,7 +4,7 @@ title: "Implement Writer search and replace core and browser UI"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 163
+revision: 164
 origin:
   system: "manual"
 depends_on:
@@ -739,6 +739,18 @@ comments:
     body: |-
       Verified checkpoint: Edit Fields now hosts the existing Document page for Heading, date/time, statistics, and current/previous/next page fields. It initializes the selected format and native parameters from the attached field and applies changes at the same marker through the existing native history. Fixed dates keep the stored serial, and date/time offsets travel in native minutes. Ported tdf143483 using the pinned ODT: the four Heading formats appear in order using Next, and the six original UNO paragraph strings and undo count are retained. Added regressions for date/time travel, statistic subtype/format edits, and page continuation update order. WRITER-836 and WRITER-837 record retained original field-manager behavior. Document information, other field families and the full number-format chooser remain open.
       Targeted Vitest passed 19 tests across seven files. The statistic regression also passed in isolation on the final source. Production build, three resource tests, module boundaries, source tree, source provenance, Writer inventory, JSDoc, file size, scoped ESLint and Prettier, AgentPlane doctor, policy routing and diff checks passed. Doctor reported zero errors and its existing hook readiness warning. This is an open-task checkpoint.
+  -
+    author: "CODER"
+    body: |-
+      Writer UI checkpoint — DocInformation field insertion and editing
+
+      Connects the DocInformation page in Fields and Edit Fields to the existing document-owned DocInfo fields, UNO properties, form choices, number formatter, same-type field travel and field update/undo path. Built-in timestamps offer Author, Date and Time, and available custom properties appear in a native HTML option group. Date and time format choices show formatter-generated samples. The core DocInfo field and system type were extracted from the near-limit docufld.ts under the same core boundary. WRITER-838 and WRITER-839 record the original fixed custom field name and unsupported UNO Time conversion behavior.
+
+      - Command: npm run test:writer -- --maxWorkers 1 --testTimeout 120000 WriterDocInfoPage WriterFieldDialog WriterDocumentFieldEdit WriterCrossReferencesPage WriterFieldInsertion odt-doc-info-fields odt-document-metadata native-annotation-anchor odt-annotation-range
+      - Result: pass. Evidence: 29 tests in 9 files. Scope: attached ODT fields, author/date controls, time format availability, field travel, fixed title edits and undo, custom property choice and insertion, other Fields pages, serialization and annotation code adjacent to the core extraction.
+      - Command: npm run build; npm run check:writer-resources; npm run check:dependencies; npm run check:source-tree; npm run check:source-provenance; npm run check:docs; npm run check:file-size; npm run inventory:parity:writer; scoped ESLint and Prettier; ap doctor; node .agentplane/policy/check-routing.mjs; git diff --check.
+      - Result: pass. Evidence: production build and static checks passed, 3 Writer resource tests passed, and Writer registry reports zero semantic violations. AgentPlane doctor retains the existing hook readiness warning.
+      - Scope boundary: the separate Define Number Format dialog remains unconnected in Writer. The local tests exercise the browser and native model integration. Pinned LibreOffice source supplies the page contract and the existing ODT field QA fixture. The parent remains DOING and the full suite was not run.
 
 events:
   -
@@ -1743,9 +1755,23 @@ events:
     body: |-
       Verified checkpoint: Edit Fields now hosts the existing Document page for Heading, date/time, statistics, and current/previous/next page fields. It initializes the selected format and native parameters from the attached field and applies changes at the same marker through the existing native history. Fixed dates keep the stored serial, and date/time offsets travel in native minutes. Ported tdf143483 using the pinned ODT: the four Heading formats appear in order using Next, and the six original UNO paragraph strings and undo count are retained. Added regressions for date/time travel, statistic subtype/format edits, and page continuation update order. WRITER-836 and WRITER-837 record retained original field-manager behavior. Document information, other field families and the full number-format chooser remain open.
       Targeted Vitest passed 19 tests across seven files. The statistic regression also passed in isolation on the final source. Production build, three resource tests, module boundaries, source tree, source provenance, Writer inventory, JSDoc, file size, scoped ESLint and Prettier, AgentPlane doctor, policy routing and diff checks passed. Doctor reported zero errors and its existing hook readiness warning. This is an open-task checkpoint.
+  -
+    type: "comment"
+    at: "2026-12-03T06:45:02.363Z"
+    author: "CODER"
+    body: |-
+      Writer UI checkpoint — DocInformation field insertion and editing
+
+      Connects the DocInformation page in Fields and Edit Fields to the existing document-owned DocInfo fields, UNO properties, form choices, number formatter, same-type field travel and field update/undo path. Built-in timestamps offer Author, Date and Time, and available custom properties appear in a native HTML option group. Date and time format choices show formatter-generated samples. The core DocInfo field and system type were extracted from the near-limit docufld.ts under the same core boundary. WRITER-838 and WRITER-839 record the original fixed custom field name and unsupported UNO Time conversion behavior.
+
+      - Command: npm run test:writer -- --maxWorkers 1 --testTimeout 120000 WriterDocInfoPage WriterFieldDialog WriterDocumentFieldEdit WriterCrossReferencesPage WriterFieldInsertion odt-doc-info-fields odt-document-metadata native-annotation-anchor odt-annotation-range
+      - Result: pass. Evidence: 29 tests in 9 files. Scope: attached ODT fields, author/date controls, time format availability, field travel, fixed title edits and undo, custom property choice and insertion, other Fields pages, serialization and annotation code adjacent to the core extraction.
+      - Command: npm run build; npm run check:writer-resources; npm run check:dependencies; npm run check:source-tree; npm run check:source-provenance; npm run check:docs; npm run check:file-size; npm run inventory:parity:writer; scoped ESLint and Prettier; ap doctor; node .agentplane/policy/check-routing.mjs; git diff --check.
+      - Result: pass. Evidence: production build and static checks passed, 3 Writer resource tests passed, and Writer registry reports zero semantic violations. AgentPlane doctor retains the existing hook readiness warning.
+      - Scope boundary: the separate Define Number Format dialog remains unconnected in Writer. The local tests exercise the browser and native model integration. Pinned LibreOffice source supplies the page contract and the existing ODT field QA fixture. The parent remains DOING and the full suite was not run.
 
 doc_version: 3
-doc_updated_at: "2026-12-03T06:29:47.275Z"
+doc_updated_at: "2026-12-03T06:45:02.363Z"
 doc_updated_by: "CODER"
 description: "Implement the approved coherent Writer search-and-replace feature from pinned LibreOffice sources: real shared search engine and options, native paragraph/cursor traversal and replacement/history contracts, view-owned search state and dispatch, Find toolbar and Find and Replace dialog with generated upstream command placement and shortcuts. Preserve source semantics and explicit unsupported boundaries; never substitute DOM text search or browser RegExp for ICU contracts. Work only on writer in vite-office-writer; local upstream reading approved, no network or merges. Keep active until approved scope is verified."
 sections:

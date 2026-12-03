@@ -7211,3 +7211,26 @@ that carry this stored format ID.
 
 - [Original page format remapping](../../vendor/libreoffice-reference/sw/source/uibase/fldui/fldmgr.cxx#L1665)
 - [Numbering type identities](../../vendor/libreoffice-reference/offapi/com/sun/star/style/NumberingType.idl)
+
+### WRITER-838 — Editing a fixed custom field keeps its original property name
+
+The DocInformation page considers a custom property name change only when the
+whole subtype equals `Custom`. The fixed-content flag makes that comparison
+false. The field page's update also sets the name only for that exact subtype.
+Selecting a different property with Fixed content checked therefore keeps
+the original name. Writer preserves this behavior.
+
+- [Original change detection](../../vendor/libreoffice-reference/sw/source/ui/fldui/flddinf.cxx#L475)
+- [Original update of the custom property name](../../vendor/libreoffice-reference/sw/source/ui/fldui/fldpage.cxx#L252)
+
+### WRITER-839 — A custom UNO Time field offers formats its expansion cannot apply
+
+The DocInformation page offers time formats for a property of UNO type
+`util::Time`. The field expansion handles Date, DateTime and Duration
+explicitly, then sends other values to the simple string converter. A Time
+struct cannot be converted by that branch, so the field retains its cached
+presentation. Writer preserves the format choices and the expansion behavior.
+
+- [Original Time format selection](../../vendor/libreoffice-reference/sw/source/ui/fldui/flddinf.cxx#L294)
+- [Original custom field expansion](../../vendor/libreoffice-reference/sw/source/core/fields/docufld.cxx#L1138)
+- [Original simple string conversion](../../vendor/libreoffice-reference/stoc/source/typeconv/convert.cxx#L785)
