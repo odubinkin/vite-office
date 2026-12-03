@@ -152,6 +152,10 @@ it("records one dummy for an empty row and one for each empty selected column ce
     expect(f.shell.Undo()).toBe(true);
     expect(first.GetText()).toBe("");
     expect(lower.GetText()).toBe("");
+    expect(f.shell.Redo()).toBe(true);
+    expect(f.shell.Redo()).toBe(true);
+    expect(f.access.GetRedlineTable().entries()).toHaveLength(1);
+    expect(first.GetText()).toBe(CH_TXT_TRACKED_DUMMY_CHAR);
   } finally {
     f.session.Close();
   }

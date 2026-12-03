@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 376
+revision: 377
 origin:
   system: "manual"
 depends_on:
@@ -139,6 +139,18 @@ comments:
       - Ported the original row and column ODT review scenarios, including preservation of the live table until acceptance, successive cell acceptance, Undo/Redo, restored recording flags, hidden row/column/table geometry, empty cell recording and multi-paragraph review. WRITER-850 records retention of the invisible character when a dummy deletion is rejected.
       - 60 targeted Writer tests across seven modules and static build smoke passed with the LibreOffice reference unavailable. The final feature recheck passed eight cases. With the reference restored, 17 table-redline and ODT fixture tests and five generated resource tests passed. TypeScript, formatting, scoped ESLint, JSDoc, authored file size, module boundaries, routing, native Writer WhichId, resource generation freshness, source tree, provenance, Writer inventory parity and doctor passed with the existing managed hook warning. No full suite ran.
       - General text-change recording and its UI toggle, layered insertions in selected cells, nested cell sections, and legacy table models remain open.
+  -
+    author: "CODER"
+    body: |-
+      Writer native text recording checkpoint.
+
+      - Connected the pinned Record checkbox and its typed boolean argument in the Writer command registry and generated resources. Recording state is separate from visibility, is reflected by Sfx, and persists when an ODT is saved before the first change.
+      - Normal typing and paragraph splitting append recorded insertion ranges. Compatible adjacent insertions combine by the original metadata rules. With recording off, an insertion splits a neighboring tracked range around the new untracked text. Delete and Backspace record native text and paragraph ranges, including hidden-deletion traversal and merging adjacent compatible deletions. Deleting the current author's unaccepted inserted text physically cancels the chosen portion. Selection replacement creates its separate insertion and deletion ranges in one history entry.
+      - Preserves the identities of ranges across creation, undo, redo, acceptance and rejection. Applied the same retained range owner to recorded table deletion and surviving portions of a partially reviewed change. Documented WRITER-851, the distinct native overwrite-path FIXME.
+      - Nine feature scenarios cover the native Record menu, keyboard-era insertion and deletion, splitting, hidden edits, range combination, selective cancellation, selection replacement, state-only ODT persistence and exact review replay. The table authorship regression also replays structural recording followed by review.
+      - 4222 cases across nine targeted Writer modules and static build smoke passed without the LibreOffice reference. Scoped formatting and ESLint, TypeScript, JSDoc, file size, dependency boundaries and routing passed. No full suite ran.
+      - Foreign or layered overlap recording, complete paste and import transactions, advanced format tracking, overwrite, and recording-protection or per-view controls remain open.
+      - After restoring the reference, 27 pinned Writer fixture cases, five generated resource tests, source-tree and provenance checks, Writer inventory parity and doctor passed. Doctor retained the existing managed hook warning. The final tracked replacement check also passed all nine feature cases after aligning the caret with SwWrtShell::Insert, which restores the marked range and inserts at the end of the retained deletion.
 
 events:
   -
@@ -280,9 +292,23 @@ events:
       - Ported the original row and column ODT review scenarios, including preservation of the live table until acceptance, successive cell acceptance, Undo/Redo, restored recording flags, hidden row/column/table geometry, empty cell recording and multi-paragraph review. WRITER-850 records retention of the invisible character when a dummy deletion is rejected.
       - 60 targeted Writer tests across seven modules and static build smoke passed with the LibreOffice reference unavailable. The final feature recheck passed eight cases. With the reference restored, 17 table-redline and ODT fixture tests and five generated resource tests passed. TypeScript, formatting, scoped ESLint, JSDoc, authored file size, module boundaries, routing, native Writer WhichId, resource generation freshness, source tree, provenance, Writer inventory parity and doctor passed with the existing managed hook warning. No full suite ran.
       - General text-change recording and its UI toggle, layered insertions in selected cells, nested cell sections, and legacy table models remain open.
+  -
+    type: "comment"
+    at: "2026-12-03T12:46:45.874Z"
+    author: "CODER"
+    body: |-
+      Writer native text recording checkpoint.
+
+      - Connected the pinned Record checkbox and its typed boolean argument in the Writer command registry and generated resources. Recording state is separate from visibility, is reflected by Sfx, and persists when an ODT is saved before the first change.
+      - Normal typing and paragraph splitting append recorded insertion ranges. Compatible adjacent insertions combine by the original metadata rules. With recording off, an insertion splits a neighboring tracked range around the new untracked text. Delete and Backspace record native text and paragraph ranges, including hidden-deletion traversal and merging adjacent compatible deletions. Deleting the current author's unaccepted inserted text physically cancels the chosen portion. Selection replacement creates its separate insertion and deletion ranges in one history entry.
+      - Preserves the identities of ranges across creation, undo, redo, acceptance and rejection. Applied the same retained range owner to recorded table deletion and surviving portions of a partially reviewed change. Documented WRITER-851, the distinct native overwrite-path FIXME.
+      - Nine feature scenarios cover the native Record menu, keyboard-era insertion and deletion, splitting, hidden edits, range combination, selective cancellation, selection replacement, state-only ODT persistence and exact review replay. The table authorship regression also replays structural recording followed by review.
+      - 4222 cases across nine targeted Writer modules and static build smoke passed without the LibreOffice reference. Scoped formatting and ESLint, TypeScript, JSDoc, file size, dependency boundaries and routing passed. No full suite ran.
+      - Foreign or layered overlap recording, complete paste and import transactions, advanced format tracking, overwrite, and recording-protection or per-view controls remain open.
+      - After restoring the reference, 27 pinned Writer fixture cases, five generated resource tests, source-tree and provenance checks, Writer inventory parity and doctor passed. Doctor retained the existing managed hook warning. The final tracked replacement check also passed all nine feature cases after aligning the caret with SwWrtShell::Insert, which restores the marked range and inserts at the end of the retained deletion.
 
 doc_version: 3
-doc_updated_at: "2026-12-03T12:30:24.606Z"
+doc_updated_at: "2026-12-03T12:46:45.874Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:

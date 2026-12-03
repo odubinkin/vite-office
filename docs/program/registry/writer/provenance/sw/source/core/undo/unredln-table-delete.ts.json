@@ -13,7 +13,8 @@
       "SwUndoRedlineDelete"
     ],
     "preservedResponsibilities": [
-      "Retains native redline bounds, document-local section coordinates and the original table format bits as one reversible structural recording operation."
+      "Retains native redline bounds, document-local section coordinates and the original table format bits as one reversible structural recording operation.",
+      "Keeps recorded table range identity stable when subsequent review is also undone and replayed."
     ],
     "omittedResponsibilities": [
       "Recording over existing insertions or layered redlines, nested cell sections, legacy tables, and interactive application-wide recording preferences remain open."
@@ -26,6 +27,10 @@
         },
         {
           "path": "apps/office/src/sw/browser/presentation/native-record-table-deletion.test.tsx",
+          "marker": "@fileoverview"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-record-text-redlines.test.tsx",
           "marker": "@fileoverview"
         }
       ],

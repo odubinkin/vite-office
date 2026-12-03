@@ -6,7 +6,9 @@ import { CH_TXT_TRACKED_DUMMY_CHAR, RES_PRINT } from "../../../inc/hintids";
 import { SwInsertFlags } from "../../../inc/IDocumentContentOperations";
 import { SwPosition } from "../crsr/pam";
 import type { SwTableDeleteRedlines } from "../doc/DocumentRedlineManager-table-delete";
-import { SwRangeRedline, SwRedlineData } from "../doc/docredln";
+import { SwRedlineData } from "../doc/docredln";
+import { SwUndoRedlineEntries } from "./unredln-entries";
+import type { SwRedlineTable } from "../doc/docredln";
 import type { SwTableNode } from "../docnode/node";
 import { GetTextChangesOnly } from "../table/swtable-redline";
 import type { SwTextNode } from "../txtnode/ndtxt";
@@ -35,7 +37,7 @@ export class SwUndoTableDeleteRedline extends SwUndo {
   private readonly previous: (boolean | undefined)[] = [];
   private readonly dummyIndices: number[] = [];
   private readonly ranges: DeletionRange[] = [];
-  private readonly inserted: SwRangeRedline[] = [];
+  private readonly inserted = new SwUndoRedlineEntries();
   private createdParagraph: SwTextNode | undefined;
 
   /** Records original numeric coordinates and native cursor history. @param table - Actual structural table. @param plan - Native format and range plan. @param columns - Whether RES_PRINT belongs to boxes. @param target - Existing paragraph for the post-command caret. @param before - Cursor before recording. @param complete - Whether the command deletes the complete table. @returns Nothing. */
@@ -73,7 +75,7 @@ export class SwUndoTableDeleteRedline extends SwUndo {
     const doc = context.GetDoc(),
       access = doc.GetIDocumentRedlineAccess().GetRedlineTable(),
       nodes = doc.GetNodes();
-    for (const change of this.inserted.splice(0)) if (access.Remove(change)) change.Dispose();
+    this.inserted.Remove(access);
     for (const index of this.dummyIndices)
       (nodes.at(index) as SwTextNode).EraseText(0, CH_TXT_TRACKED_DUMMY_CHAR.length);
     for (const [position, index] of this.markerIndices.entries()) {
@@ -100,21 +102,21 @@ export class SwUndoTableDeleteRedline extends SwUndo {
       this.previous.push(GetTextChangesOnly(format, false));
       format.SetFormatAttr(new SvxPrintItem(RES_PRINT, false));
     }
+    let ordinal = 0;
     for (const index of this.dummyIndices) {
       const node = nodes.at(index) as SwTextNode;
       node.InsertText(CH_TXT_TRACKED_DUMMY_CHAR, 0, SwInsertFlags.NOHINTEXPAND);
-      this.inserted.push(this.CreateRedline(node, 0, node, CH_TXT_TRACKED_DUMMY_CHAR.length));
+      this.InsertRedline(access, ordinal++, node, 0, node, CH_TXT_TRACKED_DUMMY_CHAR.length);
     }
     for (const range of this.ranges)
-      this.inserted.push(
-        this.CreateRedline(
-          nodes.at(range.first) as SwTextNode,
-          range.start,
-          nodes.at(range.last) as SwTextNode,
-          range.end,
-        ),
+      this.InsertRedline(
+        access,
+        ordinal++,
+        nodes.at(range.first) as SwTextNode,
+        range.start,
+        nodes.at(range.last) as SwTextNode,
+        range.end,
       );
-    for (const change of this.inserted) access.Insert(change);
     let target =
       this.caretIndex === undefined ? undefined : (nodes.at(this.caretIndex) as SwTextNode);
     if (!target) {
@@ -133,20 +135,31 @@ export class SwUndoTableDeleteRedline extends SwUndo {
     doc.NotifyModelChange({ kind: "redline-table-changed" });
   }
 
-  /** Copies the timestamp and author shared by all ranges in the native command. @param first - Leading owner. @param start - Leading offset. @param last - Trailing owner. @param end - Trailing offset. @returns New owned redline. */
-  private CreateRedline(
+  /** Releases detached recorded ranges. @returns Nothing. */
+  public override Dispose(): void {
+    this.inserted.Dispose();
+    super.Dispose();
+  }
+
+  /** Reattaches the native range with the timestamp and author of the original command. @param table - Live redline table. @param ordinal - Stable action position. @param first - Leading owner. @param start - Leading offset. @param last - Trailing owner. @param end - Trailing offset. @returns Nothing. */
+  private InsertRedline(
+    table: SwRedlineTable,
+    ordinal: number,
     first: SwTextNode,
     start: number,
     last: SwTextNode,
     end: number,
-  ): SwRangeRedline {
+  ): void {
     const left = new SwPosition(first, start),
       right = new SwPosition(last, end);
     try {
-      return new SwRangeRedline(
-        new SwRedlineData(RedlineType.Delete, this.author, this.timestamp, 0, ""),
-        right,
+      this.inserted.Insert(
+        table,
+        ordinal,
         left,
+        right,
+        /** Creates the original command metadata. @returns Owned metadata. */ () =>
+          new SwRedlineData(RedlineType.Delete, this.author, this.timestamp, 0, ""),
       );
     } finally {
       right.Dispose();

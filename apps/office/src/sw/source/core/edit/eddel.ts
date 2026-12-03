@@ -145,7 +145,7 @@ function createDeleteAction(
 }
 
 /** Collects native temporary selections, splitting only represented flat-table cross-cell spans. @param cursor - Real ring. @returns Independent owned PaMs. */
-function collectDeleteRanges(cursor: SwPaM): SwPaM[] {
+export function collectDeleteRanges(cursor: SwPaM): SwPaM[] {
   const ranges: SwPaM[] = [];
   for (const current of cursor.GetRingContainer()) {
     if (!current.HasMark() || current.GetPoint().compare(current.GetMark()) === 0) continue;

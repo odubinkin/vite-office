@@ -4,6 +4,7 @@ import { RndStdIds } from "../../../../svx/inc/swframetypes";
 import { MakeFlySection } from "../doc/doclay";
 import type { SwFlyFrameFormat } from "../layout/atrfrm";
 import { GetFlyDeletionSource, SwUndoDelLayFormat } from "./undobj1";
+import { SwInsertRedline } from "./unredln-insert";
 import { SwNodeRange } from "../../../inc/ndindex";
 import type { SwNode, SwTableNode } from "../docnode/node";
 import { SwNodeIndex, SwPaM, SwPosition } from "../crsr/pam";
@@ -37,6 +38,7 @@ export class SwUndoInsert extends SwUndo {
   private readonly m_rDoc: SwDoc;
   private insertedFragment: SwTextFragment;
   private readonly insertionItems: SfxItemSet | undefined;
+  private readonly redline: SwInsertRedline | undefined;
 
   /** Creates one insert action before it is first redone. @param paragraph - Target node. @param offset - Insertion start. @param insertedFragment - Inserted native fragment. @param group - Optional grouping class. @param before - Cursor before insertion. @param after - Cursor after insertion. @param m_nInsertFlags - Native insertion mode retained for redo. @param insertionItems - Pending character items for native text insertion;omitted for explicit fragment adapters. @returns Nothing. */
   public constructor(
@@ -54,6 +56,7 @@ export class SwUndoInsert extends SwUndo {
     this.m_rDoc = paragraph.GetDoc();
     this.insertedFragment = CopyUndoFragment(insertedFragment);
     this.insertionItems = insertionItems?.Clone();
+    this.redline = SwInsertRedline.Create(paragraph, offset);
     if (GetUndoFragmentLength(this.insertedFragment) === 0)
       throw new Error("SwUndoInsert requires non-empty text.");
   }
@@ -62,6 +65,8 @@ export class SwUndoInsert extends SwUndo {
   public override Merge(nextAction: SfxUndoAction<SwUndoRedoContext>): boolean {
     if (
       !(nextAction instanceof SwUndoInsert) ||
+      this.redline !== undefined ||
+      nextAction.redline !== undefined ||
       (nextAction.m_nInsertFlags & SwInsertFlags.FORCEHINTEXPAND) !== 0 ||
       this.group === undefined ||
       nextAction.group !== this.group ||
@@ -92,6 +97,7 @@ export class SwUndoInsert extends SwUndo {
   public override Dispose(): void {
     this.insertedFragment.hints.Dispose();
     this.insertionItems?.Dispose();
+    this.redline?.Dispose();
     super.Dispose();
   }
 
@@ -102,35 +108,35 @@ export class SwUndoInsert extends SwUndo {
 
   /** Removes the exact inserted range. @param context - Active Writer context. @returns Nothing. */
   protected override UndoImpl(context: SwUndoRedoContext): void {
+    const node = this.m_rDoc.GetNodes().at(this.m_nNode) as SwTextNode;
+    this.redline?.BeforeUndo(node);
     DeleteUndoRange(
       context.GetDoc(),
-      this.m_rDoc.GetNodes().at(this.m_nNode) as SwTextNode,
+      node,
       this.offset,
       this.offset + GetUndoFragmentLength(this.insertedFragment),
     );
+    this.redline?.AfterUndo(node);
   }
 
-  /** Reinserts native text through owned Update or restores an explicit fragment adapter. @param context - Active Writer context. @returns Nothing. */
+  /** Reinserts native text and appends its original change after updating the live text node. @param context - Active Writer context. @returns Nothing. */
   protected override RedoImpl(context: SwUndoRedoContext): void {
+    const node = GetUndoTextNode(
+      context.GetDoc(),
+      this.m_rDoc.GetNodes().at(this.m_nNode) as SwTextNode,
+    );
+    this.redline?.BeforeInsert(node, this.offset);
+    const length = GetUndoFragmentLength(this.insertedFragment);
     if (this.insertionItems !== undefined) {
-      const node = GetUndoTextNode(
-        context.GetDoc(),
-        this.m_rDoc.GetNodes().at(this.m_nNode) as SwTextNode,
-      );
       const text = this.insertedFragment.text;
       node.InsertText(text, this.offset, this.m_nInsertFlags, this.insertionItems);
       const previous = this.insertedFragment;
       this.insertedFragment = node.CaptureTextFragment(this.offset, this.offset + text.length);
       previous.hints.Dispose();
-      return;
+    } else {
+      ReplaceUndoRange(context.GetDoc(), node, this.offset, this.offset, this.insertedFragment);
     }
-    ReplaceUndoRange(
-      context.GetDoc(),
-      this.m_rDoc.GetNodes().at(this.m_nNode) as SwTextNode,
-      this.offset,
-      this.offset,
-      this.insertedFragment,
-    );
+    this.redline?.AfterInsert(node, this.offset, node, this.offset + length);
   }
 }
 

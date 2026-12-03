@@ -33,6 +33,7 @@ import { SwInsertFlags } from "../../../inc/IDocumentContentOperations";
 import { SfxListUndoAction, type SfxUndoAction } from "../../../../svl/source/undo/undo";
 import type { SwUndoRedoContext } from "../../core/undo/undobj";
 import { SwUndoSplitNode } from "../../core/undo/unspnd";
+import { RecordDeletionAtCursor } from "./delete-redline";
 import { getWriterTypingCharacterClass } from "./delete";
 import type { SwWrtShell } from "./wrtsh1";
 import { GetTableCursorStart } from "../../core/crsr/trvltbl";
@@ -218,7 +219,6 @@ function applyTextAndDirection(
 /** Inserts text at the persistent point, replacing any selection. @param text - Inserted text. @param allowGrouping - Whether typing may merge with the preceding action. @param shell - Actual native cursor, document and history owner. @returns Whether changed. */
 export function InsertAtCursor(shell: SwWrtShell, text: string, allowGrouping: boolean): boolean {
   if (shell.HasReadonlyTableSelection()) return false;
-  const before = shell.CaptureCursorState();
   const cursor = shell.GetCursor();
   const point = cursor.GetPoint();
   const paragraph = point.GetNode() as WriterParagraph;
@@ -226,10 +226,20 @@ export function InsertAtCursor(shell: SwWrtShell, text: string, allowGrouping: b
   if (mark !== undefined) {
     return shell.RunNotificationTransaction(
       /** Brackets native deletion and forced insertion as one shell action. @returns Whether inserted. */ () => {
-        const manager = shell.GetDoc().GetUndoManager();
+        const manager = shell.GetDoc().GetUndoManager(),
+          recording = shell.GetDoc().GetIDocumentRedlineAccess().IsRedlineOn(),
+          replacementEnd = recording ? cursor.End().clone() : undefined;
         manager.StartUndo("Replace");
         try {
           const deleted = DeleteAtCursor(shell, "delete");
+          if (
+            !deleted &&
+            recording &&
+            shell.GetCursor().Start().compare(shell.GetCursor().End()) !== 0
+          )
+            return false;
+          // The native shell restores the marked range and inserts after its tracked deletion.
+          if (replacementEnd?.GetNode().GetTextNode()) shell.SetCursor(replacementEnd);
           const position = shell.GetCursor().GetPoint();
           const target = position.GetNode() as WriterParagraph,
             start = position.GetContentIndex();
@@ -249,12 +259,14 @@ export function InsertAtCursor(shell: SwWrtShell, text: string, allowGrouping: b
             target.GetText().slice(0, start) + text + target.GetText().slice(start),
           );
         } finally {
+          replacementEnd?.Dispose();
           manager.EndUndo();
         }
       },
     );
   }
-  const offset = point.GetContentIndex();
+  const offset = point.GetContentIndex(),
+    before = shell.CaptureCursorState();
   const group = allowGrouping ? getWriterTypingCharacterClass(text) : undefined;
   return applyTextAndDirection(
     shell,
@@ -275,6 +287,12 @@ export function InsertAtCursor(shell: SwWrtShell, text: string, allowGrouping: b
 
 /** Deletes the active selection or one adjacent grapheme. @param direction - Logical direction. @param shell - Actual native cursor, document and history owner. @returns Whether changed. */
 export function DeleteAtCursor(shell: SwWrtShell, direction: SwUndoDeleteDirection): boolean {
+  if (shell.GetDoc().GetIDocumentRedlineAccess().IsRedlineOn())
+    return RecordDeletionAtCursor(
+      shell,
+      direction,
+      direction === "backspace" ? getWriterPreviousGraphemeBoundary : getWriterNextGraphemeBoundary,
+    );
   const before = shell.CaptureCursorState();
   const cursor = shell.GetCursor();
   const point = cursor.GetPoint();
@@ -383,7 +401,13 @@ export function SplitAtCursor(shell: SwWrtShell): boolean {
     const manager = shell.GetDoc().GetUndoManager();
     manager.EnterListAction("Split Paragraph");
     try {
-      DeleteAtCursor(shell, "delete");
+      const selected = cursor.Start().compare(cursor.End()) !== 0;
+      if (
+        !DeleteAtCursor(shell, "delete") &&
+        selected &&
+        shell.GetDoc().GetIDocumentRedlineAccess().IsRedlineOn()
+      )
+        return false;
       SplitParagraph(shell, cursor.GetPoint());
     } finally {
       manager.LeaveListAction();

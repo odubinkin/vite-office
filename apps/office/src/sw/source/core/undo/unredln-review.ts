@@ -3,7 +3,7 @@ import { RedlineFlags } from "../../../inc/IDocumentRedlineAccess";
 import { SwPaM, SwPosition } from "../crsr/pam";
 import type { SwRedlineReviewRange } from "../doc/DocumentRedlineManager-review";
 import { sw_GetJoinFlags } from "../doc/docedt";
-import { SwRangeRedline, SwRedlineData } from "../doc/docredln";
+import { SwUndoRedlineEntries } from "./unredln-entries";
 import { SwUndoTableReview } from "./unredln-table";
 import { SwUndoDelete } from "./undel";
 import {
@@ -22,7 +22,7 @@ class SwUndoRedline extends SwUndo {
   private caret: SwUndoCursorState["point"];
   private readonly tableReview: SwUndoTableReview | undefined;
   private readonly pending: SwUndoCursorState["pendingCharacterItems"];
-  private readonly remainders: SwRangeRedline[] = [];
+  private readonly remainders = new SwUndoRedlineEntries();
 
   /** Captures the native range before changing its ownership or text. @param span - Original redline and covered portion. @param before - Current shell state. @returns Nothing. */
   public constructor(
@@ -83,8 +83,7 @@ class SwUndoRedline extends SwUndo {
   /** Reverses text removal and reconnects the original uncut redline. @param context - Writer undo context. @returns Nothing. */
   protected override UndoImpl(context: SwUndoRedoContext): void {
     const table = context.GetDoc().GetIDocumentRedlineAccess().GetRedlineTable();
-    for (const remainder of this.remainders.splice(0))
-      if (table.Remove(remainder)) remainder.Dispose();
+    this.remainders.Remove(table);
     this.tableReview?.Undo(context);
     this.deletion?.UndoWithContext(context);
     this.original.Restore();
@@ -99,24 +98,20 @@ class SwUndoRedline extends SwUndo {
       end = new SwPosition(last.node, last.offset);
     try {
       this.original.Remove();
+      let index = 0;
       for (const [left, right] of [
         [change.Start(), start],
         [end, change.End()],
       ] as const) {
         if (left.compare(right) >= 0) continue;
-        const data = change.GetRedlineData(),
-          copy = new SwRedlineData(
-            data.GetType(),
-            data.GetAuthor(),
-            data.GetTimeStamp(),
-            data.GetMovedID(),
-            data.GetComment(),
-          ),
-          extra = data.GetExtraData();
-        if (extra) copy.SetExtraData(extra);
-        const remainder = new SwRangeRedline(copy, right, left);
-        this.remainders.push(remainder);
-        table.Insert(remainder);
+        this.remainders.Insert(
+          table,
+          index++,
+          left,
+          right,
+          /** Copies the original change data on first insertion. @returns Owned redline metadata. */ () =>
+            change.GetRedlineData().Clone(),
+        );
       }
       const flags = manager.GetRedlineFlags();
       try {
@@ -150,6 +145,7 @@ class SwUndoRedline extends SwUndo {
 
   /** Releases retained history and the original redline if detached. @returns Nothing. */
   public override Dispose(): void {
+    this.remainders.Dispose();
     this.pending.Dispose();
     this.tableReview?.Dispose();
     this.deletion?.Dispose();

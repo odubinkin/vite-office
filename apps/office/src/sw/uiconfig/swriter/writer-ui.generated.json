@@ -198,6 +198,7 @@
     "toggleSidebar": ".uno:Sidebar",
     "fieldNames": ".uno:Fieldnames",
     "showHiddenParagraphs": ".uno:ShowHiddenParagraphs",
+    "trackChanges": ".uno:TrackChanges",
     "showTrackedChanges": ".uno:ShowTrackedChanges",
     "acceptTrackedChange": ".uno:AcceptTrackedChange",
     "rejectTrackedChange": ".uno:RejectTrackedChange",
@@ -2081,6 +2082,22 @@
       "showsDialog": false,
       "shortcuts": [],
       "slotId": 20242
+    },
+    ".uno:TrackChanges": {
+      "browserOwned": false,
+      "argumentSchema": ["TrackChanges:boolean"],
+      "capabilityId": "CAP-0104",
+      "controlLabel": "Record",
+      "label": "Record",
+      "iconName": "lc_trackchanges.svg",
+      "placements": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/toolbar/standardbar.xml"
+      ],
+      "semantics": "check",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 21825
     },
     ".uno:ShowTrackedChanges": {
       "browserOwned": false,
@@ -4274,6 +4291,14 @@
     },
     {
       "classification": "supported-upstream",
+      "commandUrl": ".uno:TrackChanges",
+      "sources": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/toolbar/standardbar.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
       "commandUrl": ".uno:ShowTrackedChanges",
       "sources": [
         "sw/uiconfig/swriter/menubar/menubar.xml",
@@ -5377,14 +5402,6 @@
       "context": [".uno:EditMenu"],
       "entryKind": "command",
       "sourceUrl": ".uno:SelectTextMode",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:EditMenu", ".uno:ChangesMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:TrackChanges",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
     },
@@ -8368,14 +8385,6 @@
       "classification": "X",
       "context": [],
       "entryKind": "command",
-      "sourceUrl": ".uno:TrackChanges",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/toolbar/standardbar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
       "sourceUrl": ".uno:TrackChangesBar",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/toolbar/standardbar.xml"
@@ -9863,6 +9872,7 @@
           {
             "id": ".uno:ChangesMenu",
             "items": [
+              { "commandUrl": ".uno:TrackChanges", "kind": "command", "visible": true },
               { "commandUrl": ".uno:ShowTrackedChanges", "kind": "command", "visible": true },
               { "kind": "separator" },
               { "commandUrl": ".uno:PreviousTrackedChange", "kind": "command", "visible": true },
@@ -10524,7 +10534,8 @@
       { "commandUrl": ".uno:InsertReferenceField", "kind": "command", "visible": true },
       { "kind": "separator" },
       { "commandUrl": ".uno:InsertAnnotation", "kind": "command", "visible": true },
-      { "commandUrl": ".uno:ShowTrackedChanges", "kind": "command", "visible": false }
+      { "commandUrl": ".uno:ShowTrackedChanges", "kind": "command", "visible": false },
+      { "commandUrl": ".uno:TrackChanges", "kind": "command", "visible": false }
     ],
     "statusbar": [
       { "commandUrl": ".uno:StatePageNumber", "kind": "command", "visible": true },
@@ -10945,12 +10956,6 @@
         "context": [".uno:EditMenu"],
         "entryKind": "command",
         "sourceUrl": ".uno:SelectTextMode"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:EditMenu", ".uno:ChangesMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:TrackChanges"
       },
       {
         "classification": "X",
@@ -13155,12 +13160,6 @@
         "context": [],
         "entryKind": "command",
         "sourceUrl": ".uno:InsertIndexesEntry"
-      },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
-        "sourceUrl": ".uno:TrackChanges"
       },
       {
         "classification": "X",

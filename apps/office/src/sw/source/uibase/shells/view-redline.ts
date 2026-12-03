@@ -1,4 +1,6 @@
 /** @fileoverview Binds Writer direct accept and reject slots to native review ranges and history. */
+import { SfxBoolItem } from "../../../../svl/source/items/cenumitm";
+import { RedlineFlags } from "../../../inc/IDocumentRedlineAccess";
 import { SfxUInt32Item } from "../../../../svl/source/items/intitem";
 import { WRITER_COMMAND_IDS } from "../../../uiconfig/swriter/menubar/menubar-commands";
 import {
@@ -78,4 +80,46 @@ export function createWriterRedlineReviewSlots(): WriterSlotHandler<WriterViewCo
       },
     }),
   );
+}
+
+/** Binds FN_REDLINE_ON to the document's original persistent recording bit. @returns Native checked slot. */
+export function createWriterRedlineRecordingSlot(): WriterSlotHandler<WriterViewCommandTarget> {
+  const id = WRITER_COMMAND_IDS.trackChanges,
+    slot = getWriterSlotId(id);
+  return {
+    id,
+    capabilityId: "CAP-0104",
+    /** Sets the requested recording bit, or toggles it when invoked without an argument. @param context - Active Writer view. @param args - Optional native bool item. @returns Nothing. */
+    execute(context, args) {
+      const doc = context.GetWrtShell().GetDoc(),
+        manager = doc.GetIDocumentRedlineAccess(),
+        flags = manager.GetRedlineFlags(),
+        enabled =
+          args
+            .find(
+              /** Finds the typed recording argument. @param item - Request item. @returns Whether it belongs to this slot. */
+              (item): item is SfxBoolItem => item instanceof SfxBoolItem && item.Which() === slot,
+            )
+            ?.GetValue() ?? (flags & RedlineFlags.On) === 0,
+        next = enabled ? flags | RedlineFlags.On : flags & ~RedlineFlags.On;
+      if (next === flags) return;
+      manager.SetRedlineFlags(next);
+      doc.NotifyModelChange({ kind: "redline-table-changed" });
+    },
+    /** Checks native document editability. @param context - Active Writer view. @returns Whether mode can change. */
+    isEnabled: (context) => !context.GetWrtShell().GetViewOptions().IsReadonly(),
+    /** Reports the original document recording flag. @param context - Active Writer view. @returns Whether recording is checked. */
+    isChecked: (context) =>
+      (context.GetWrtShell().GetDoc().GetIDocumentRedlineAccess().GetRedlineFlags() &
+        RedlineFlags.On) !==
+      0,
+    /** Supplies the same recording state as a native slot item. @param context - Active Writer view. @returns Original boolean state. */
+    getStateValue: (context) =>
+      new SfxBoolItem(
+        slot,
+        (context.GetWrtShell().GetDoc().GetIDocumentRedlineAccess().GetRedlineFlags() &
+          RedlineFlags.On) !==
+          0,
+      ),
+  };
 }

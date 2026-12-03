@@ -7,8 +7,7 @@
     "localPath": "apps/office/src/sw/source/core/doc/DocumentRedlineManager-table-review.ts",
     "upstreamPath": "sw/source/uibase/uiview/view2.cxx",
     "localSymbols": [
-      "CollectTableRedlines",
-      "CanCombine"
+      "CollectTableRedlines"
     ],
     "upstreamSymbols": [
       "FN_REDLINE_ACCEPT_DIRECT",

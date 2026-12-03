@@ -20,9 +20,10 @@
         "apps/office/src/sw/browser/presentation/native-review-redlines.test.tsx",
         "vendor/libreoffice-reference/sw/source/uibase/uiview/view2.cxx",
         "vendor/libreoffice-reference/sw/qa/uitest/trackedChanges/trackedChanges.py",
-        "apps/office/src/sw/browser/presentation/native-review-table-redlines.test.tsx"
+        "apps/office/src/sw/browser/presentation/native-review-table-redlines.test.tsx",
+        "apps/office/src/sw/browser/presentation/native-record-text-redlines.test.tsx"
       ],
-      "justification": "Connects the four native view slots, including typed direct change IDs and optional next-change navigation, to the review range and Writer history. Recording structural changes, review of layered and moved changes, format rejection, comprehensive overlap resolution and the review dialog remain open. Passes selected native table boxes to review and retains typed ID dispatch.",
+      "justification": "Connects the four native view slots, including typed direct change IDs and optional next-change navigation, to the review range and Writer history. Recording structural changes, review of layered and moved changes, format rejection, comprehensive overlap resolution and the review dialog remain open. Passes selected native table boxes to review and retains typed ID dispatch. Binds the native Record toggle and typed boolean argument independently of change visibility.",
       "knownViolations": [],
       "localSymbols": [
         "createWriterRedlineReviewSlots",

@@ -7360,3 +7360,14 @@ sequence.
 
 - [Original empty-cell marker insertion](../../vendor/libreoffice-reference/sw/source/core/frmedt/fetab.cxx#L334)
 - [Original rejection of a deletion](../../vendor/libreoffice-reference/sw/source/core/doc/DocumentRedlineManager.cxx#L847)
+
+### WRITER-851 — Tracked overwrite can record skipped characters as inserted
+
+The native overwrite branch constructs an insertion redline over the
+entire resulting span. Its source FIXME notes that the span can include
+characters skipped during overwrite and that the action has no
+corresponding deletion redline. This is a source observation about the
+separate overwrite path. Ordinary recorded insertion and selection
+replacement use their original insertion and deletion paths.
+
+- [Original overwrite redline construction](../../vendor/libreoffice-reference/sw/source/core/doc/DocumentContentOperationsManager.cxx#L2890)

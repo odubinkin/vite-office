@@ -26,8 +26,7 @@
       "justification": "Resolves the structural row fallback and the contiguous column group by comparable native change metadata. Recording new structural changes, layered review, redlines crossing a removed and surviving section, format rejection, and old-model structural deletion remain unrepresented.",
       "knownViolations": [],
       "localSymbols": [
-        "CollectTableRedlines",
-        "CanCombine"
+        "CollectTableRedlines"
       ],
       "sourceResponsibility": "aligned",
       "upstreamFile": "sw/source/uibase/uiview/view2.cxx",

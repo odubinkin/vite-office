@@ -2,6 +2,8 @@
 import { RedlineType } from "../../../../svx/inc/ctredlin";
 import { SwMoveFlags } from "../../../inc/IDocumentContentOperations";
 import { SwStartNodeType } from "../../../inc/ndtyp";
+import { Duration } from "../../../../tools/source/datetime/duration";
+import { Time } from "../../../../tools/source/datetime/ttime";
 import { DateTime } from "../../../../tools/source/datetime/datetime";
 import { SwNodeIndex, SwPaM, SwPosition } from "../crsr/pam";
 import type { SwTextNode } from "../txtnode/ndtxt";
@@ -126,6 +128,43 @@ export class SwRedlineData {
   /** Borrows the native previous-format payload. @returns Extra data if retained. */
   GetExtraData(): SwRedlineExtraData_FormatColl | undefined {
     return this.m_pExtraData;
+  }
+
+  /** Applies native metadata combination across the one-minute author window. @param other - Adjacent change metadata. @returns Whether the changes combine. */
+  CanCombine(other: SwRedlineData): boolean {
+    const elapsed = new Duration(this.m_aStamp, other.m_aStamp),
+      delta = elapsed.GetTime().GetNSFromTime(),
+      next = this.m_pNext,
+      otherNext = other.m_pNext,
+      extra = this.m_pExtraData,
+      otherExtra = other.m_pExtraData;
+    return (
+      this.m_nAuthor === other.m_nAuthor &&
+      this.m_eType === other.m_eType &&
+      this.m_sComment === other.m_sComment &&
+      this.m_nMovedID === other.m_nMovedID &&
+      elapsed.GetDays() === 0 &&
+      delta >= -Time.nanoSecPerMinute &&
+      delta <= Time.nanoSecPerMinute &&
+      (next && otherNext ? next.CanCombine(otherNext) : next === otherNext) &&
+      (extra && otherExtra
+        ? extra.GetItemSet().Equals(otherExtra.GetItemSet(), true)
+        : extra === otherExtra)
+    );
+  }
+
+  /** Copies the original change stack and its owned format data. @returns Independent redline metadata. */
+  Clone(): SwRedlineData {
+    const copy = new SwRedlineData(
+      this.m_eType,
+      this.m_nAuthor,
+      this.m_aStamp,
+      this.m_nMovedID,
+      this.m_sComment,
+      this.m_pNext?.Clone(),
+    );
+    if (this.m_pExtraData) copy.SetExtraData(this.m_pExtraData);
+    return copy;
   }
 
   /** Releases this change and its complete successor chain. @returns Nothing. */

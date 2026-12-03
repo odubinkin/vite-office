@@ -20,9 +20,10 @@
         "apps/office/src/sw/browser/presentation/native-review-redlines.test.tsx",
         "vendor/libreoffice-reference/sw/source/core/undo/unredln.cxx",
         "vendor/libreoffice-reference/sw/qa/uitest/trackedChanges/trackedChanges.py",
-        "apps/office/src/sw/browser/presentation/native-review-table-redlines.test.tsx"
+        "apps/office/src/sw/browser/presentation/native-review-table-redlines.test.tsx",
+        "apps/office/src/sw/browser/presentation/native-record-text-redlines.test.tsx"
       ],
-      "justification": "Uses original redline ownership, reversible text deletion and native section joins, and retains the unreviewed redline remainders around a partial selection. Recording structural changes, review of layered and moved changes, format rejection, comprehensive overlap resolution and the review dialog remain open. Composes structural marker and physical section history with the original range operations.",
+      "justification": "Uses original redline ownership, reversible text deletion and native section joins, and retains the unreviewed redline remainders around a partial selection. Recording structural changes, review of layered and moved changes, format rejection, comprehensive overlap resolution and the review dialog remain open. Composes structural marker and physical section history with the original range operations. Reattaches the same surviving ranges on redo so a later review resolves their native identity.",
       "knownViolations": [],
       "localSymbols": [
         "SwUndoReviewRedlines",

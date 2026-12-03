@@ -166,3 +166,43 @@ export function addBrowserMenuExtensions(nodes: readonly ResourceNode[]): readon
   }
   return nodes.map(extend);
 }
+
+export const writerTrackedChangesSpecs = [
+  {
+    browserArguments: ["TrackChanges:boolean"],
+    commandUrl: ".uno:TrackChanges",
+    semantics: "check",
+  },
+  { commandUrl: ".uno:ShowTrackedChanges", semantics: "check" },
+  { commandUrl: ".uno:AcceptTrackedChange" },
+  { commandUrl: ".uno:RejectTrackedChange" },
+  { commandUrl: ".uno:AcceptTrackedChangeToNext" },
+  { commandUrl: ".uno:RejectTrackedChangeToNext" },
+  { commandUrl: ".uno:NextTrackedChange" },
+  { commandUrl: ".uno:PreviousTrackedChange" },
+  { commandUrl: ".uno:CommentChangeTracking", showsDialog: true },
+] as const;
+
+export const writerTrackedChangesCommands = {
+  trackChanges: ".uno:TrackChanges",
+  showTrackedChanges: ".uno:ShowTrackedChanges",
+  acceptTrackedChange: ".uno:AcceptTrackedChange",
+  rejectTrackedChange: ".uno:RejectTrackedChange",
+  acceptTrackedChangeToNext: ".uno:AcceptTrackedChangeToNext",
+  rejectTrackedChangeToNext: ".uno:RejectTrackedChangeToNext",
+  nextTrackedChange: ".uno:NextTrackedChange",
+  previousTrackedChange: ".uno:PreviousTrackedChange",
+  commentChangeTracking: ".uno:CommentChangeTracking",
+} as const;
+
+export const writerTrackedChangesCapabilities = {
+  ".uno:TrackChanges": "CAP-0104",
+  ".uno:ShowTrackedChanges": "CAP-0104",
+  ".uno:AcceptTrackedChange": "CAP-0104",
+  ".uno:RejectTrackedChange": "CAP-0104",
+  ".uno:AcceptTrackedChangeToNext": "CAP-0104",
+  ".uno:RejectTrackedChangeToNext": "CAP-0104",
+  ".uno:NextTrackedChange": "CAP-0104",
+  ".uno:PreviousTrackedChange": "CAP-0104",
+  ".uno:CommentChangeTracking": "CAP-0104",
+} as const;

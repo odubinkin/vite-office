@@ -2,7 +2,11 @@
 
 import { createWriterTableConversionSlots } from "./basesh-convert";
 import { createWriterFieldUpdateSlots } from "./basesh";
-import { createWriterRedlineReviewSlots, GetChangeTrackingId } from "./view-redline";
+import {
+  createWriterRedlineRecordingSlot,
+  createWriterRedlineReviewSlots,
+  GetChangeTrackingId,
+} from "./view-redline";
 import { GetCurrRedline, MoveRedline } from "../wrtsh/move-redline";
 import { EditRedlineComment } from "./textfld-redline";
 import type { SfxInterface } from "../../../../sfx2/source/control/objface";
@@ -419,6 +423,7 @@ export function createWriterViewCommandRegistry(
           !context.GetLayout().IsHideRedlines(),
         ),
     },
+    createWriterRedlineRecordingSlot(),
     ...createWriterRedlineReviewSlots(),
     ...([false, true] as const).map<WriterSlotHandler<WriterViewCommandTarget>>(
       /** Creates both native tracked-change travel slots. @param forward - Navigation direction. @returns Slot handler. */

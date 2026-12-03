@@ -22,9 +22,10 @@
         "vendor/libreoffice-reference/sw/source/core/undo/unredln.cxx",
         "vendor/libreoffice-reference/sw/qa/extras/uiwriter/uiwriter10.cxx#testRedlineTableRowDeletionWithExport",
         "vendor/libreoffice-reference/sw/qa/extras/uiwriter/uiwriter10.cxx#testRedlineTableColumnDeletion",
-        "vendor/libreoffice-reference/sw/qa/extras/uiwriter/uiwriter10.cxx#testTdf150673_RedlineTableColumnDeletionWithExport"
+        "vendor/libreoffice-reference/sw/qa/extras/uiwriter/uiwriter10.cxx#testTdf150673_RedlineTableColumnDeletionWithExport",
+        "apps/office/src/sw/browser/presentation/native-record-text-redlines.test.tsx"
       ],
-      "justification": "Retains native redline bounds, document-local section coordinates and the original table format bits as one reversible structural recording operation. Recording over existing insertions or layered redlines, nested cell sections, legacy tables, and interactive application-wide recording preferences remain open.",
+      "justification": "Retains native redline bounds, document-local section coordinates and the original table format bits as one reversible structural recording operation. Recording over existing insertions or layered redlines, nested cell sections, legacy tables, and interactive application-wide recording preferences remain open. Keeps recorded table range identity stable when subsequent review is also undone and replayed.",
       "knownViolations": [],
       "localSymbols": [
         "SwUndoTableDeleteRedline"
