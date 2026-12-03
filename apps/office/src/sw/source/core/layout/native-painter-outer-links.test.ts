@@ -46,16 +46,16 @@ it("native painter marks the first and last physical rows of a middle-row fragme
   expect(f.table.GetTabLines()).toHaveLength(3);
   expect(f.frame.Lower()).toBe(f.rows[1]);
   expect(lines(f.frame)).toEqual([
-    [false, 0, 1, 2, true],
-    [false, 1, 1, 2, false],
-    [false, 2, 1, 2, true],
+    [false, 0, 0, 1, true],
+    [false, 1, 0, 1, false],
+    [false, 2, 0, 1, true],
+    [true, 0, 0, 1, true],
+    [true, 0, 1, 2, true],
     [true, 1, 0, 1, true],
     [true, 1, 1, 2, true],
-    [true, 2, 0, 1, true],
-    [true, 2, 1, 2, true],
   ]);
 });
-it("native painter reads outer flags from reordered actual row links", /** Checks actual physical row ownership while preserving model-index grid coordinates. @returns Nothing. */ () => {
+it("native painter reads outer flags from reordered actual row links", /** Checks border coordinates and outer flags in physical fragment order. @returns Nothing. */ () => {
   const f = fixture(),
     last = f.rows[2] as SwRowFrame;
   last.RemoveFromLayout();
@@ -65,14 +65,14 @@ it("native painter reads outer flags from reordered actual row links", /** Check
     (line) => line[0] === true,
   );
   expect(horizontal).toEqual([
-    [true, 2, 0, 1, true],
-    [true, 2, 1, 2, true],
-    [true, 3, 0, 1, false],
-    [true, 3, 1, 2, false],
-    [true, 0, 0, 1, false],
-    [true, 0, 1, 2, false],
+    [true, 0, 0, 1, true],
+    [true, 0, 1, 2, true],
     [true, 1, 0, 1, false],
     [true, 1, 1, 2, false],
+    [true, 2, 0, 1, false],
+    [true, 2, 1, 2, false],
+    [true, 3, 0, 1, true],
+    [true, 3, 1, 2, true],
   ]);
   expect(f.frame.Lower()).toBe(last);
   expect(last.GetNext()).toBe(f.rows[0]);
