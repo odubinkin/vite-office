@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "task_id": "202612030928-R504PR",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-03T09:58:09.496Z",
+  "verdict": "pass",
+  "summary": "Native Function Wizard, Structure and document integration passed focused Calc, shared and Chromium checks.",
+  "evaluated_sha": "74d726a2e6dca1c18baa2212eab5f301493a36fc",
+  "blueprint_digest": "31696d95928338a4e78dcf7d0f479254b314c5d8bf498e5e7f1ef6559bd5bad9",
+  "findings": [
+    "Template-matched modeless controls preserve category state, native function metadata, formula argument spans, the token structure contract, transient results and accepted worksheet state. CALC-995 records the pinned FAP jump arity behavior."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612030928-R504PR/README.md",
+    "output/calc-next/R504PR-confirmed-calc.log",
+    "output/calc-next/R504PR-shared.log",
+    "output/calc-next/R504PR-chromium.log"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}

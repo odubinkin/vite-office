@@ -4,7 +4,7 @@ title: "Connect the Calc Function Wizard to the formula editor"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 4
+revision: 7
 origin:
   system: "manual"
 depends_on:
@@ -23,11 +23,29 @@ plan_approval:
   updated_by: "ORCHESTRATOR"
   note: null
 verification:
-  state: "pending"
-  updated_at: null
-  updated_by: null
-  note: null
+  state: "ok"
+  updated_at: "2026-12-03T09:57:52.999Z"
+  updated_by: "CODER"
+  note: "149 focused tests passed across 21 files. Chromium passed toolbar and keyboard entry, SUM and IF structure, live result, worksheet pointer reference, accepted formula and cancellation. Typecheck, scoped ESLint, formatting, JSDoc, source boundaries, file sizes, provenance and git checks passed."
   attempts: 0
+quality_review:
+  state: "pass"
+  updated_at: "2026-12-03T09:58:09.496Z"
+  updated_by: "EVALUATOR"
+  note: "Native Function Wizard, Structure and document integration passed focused Calc, shared and Chromium checks."
+  evaluated_sha: "74d726a2e6dca1c18baa2212eab5f301493a36fc"
+  blueprint_digest: "31696d95928338a4e78dcf7d0f479254b314c5d8bf498e5e7f1ef6559bd5bad9"
+  evidence_refs:
+    - ".agentplane/tasks/202612030928-R504PR/README.md"
+    - ".agentplane/tasks/202612030928-R504PR/quality/20261203-095809496-recovery-context/quality-report.json"
+    - ".agentplane/tasks/202612030928-R504PR/quality/20261203-095809496-recovery-context/evaluator-prompt.md"
+    - ".agentplane/tasks/202612030928-R504PR/quality/20261203-095809496-recovery-context/evaluator-opinion.md"
+    - ".agentplane/tasks/202612030928-R504PR/blueprint/resolved-snapshot.json"
+    - "output/calc-next/R504PR-confirmed-calc.log"
+    - "output/calc-next/R504PR-shared.log"
+    - "output/calc-next/R504PR-chromium.log"
+  findings:
+    - "Template-matched modeless controls preserve category state, native function metadata, formula argument spans, the token structure contract, transient results and accepted worksheet state. CALC-995 records the pinned FAP jump arity behavior."
 commit: null
 comments:
   -
@@ -41,8 +59,14 @@ events:
     from: "TODO"
     to: "DOING"
     note: "Start: connect the native Function Wizard and browser formula editor contract."
+  -
+    type: "verify"
+    at: "2026-12-03T09:57:52.999Z"
+    author: "CODER"
+    state: "ok"
+    note: "149 focused tests passed across 21 files. Chromium passed toolbar and keyboard entry, SUM and IF structure, live result, worksheet pointer reference, accepted formula and cancellation. Typecheck, scoped ESLint, formatting, JSDoc, source boundaries, file sizes, provenance and git checks passed."
 doc_version: 3
-doc_updated_at: "2026-12-03T09:29:01.701Z"
+doc_updated_at: "2026-12-03T09:57:53.050Z"
 doc_updated_by: "CODER"
 description: "Use the represented native function catalog and formula evaluator in the pinned LibreOffice Function Wizard workflow, connect the Function Wizard command and button, and restore the optional browser input-change classification contract in the shared editors."
 sections:
@@ -62,11 +86,46 @@ sections:
     3. Compare the final result against ## Scope and record any residual follow-up in ## Findings. Expected: open edges are explicit rather than implicit.
   Verification: |-
     <!-- BEGIN VERIFICATION RESULTS -->
+    ### 2026-12-03T09:57:52.999Z — VERIFY — ok
+
+    By: CODER
+
+    Note: 149 focused tests passed across 21 files. Chromium passed toolbar and keyboard entry, SUM and IF structure, live result, worksheet pointer reference, accepted formula and cancellation. Typecheck, scoped ESLint, formatting, JSDoc, source boundaries, file sizes, provenance and git checks passed.
+    Attempts: 0
+
+    VerifyStepsRef: doc_version=3, doc_updated_at=2026-12-03T09:57:52.390Z, excerpt_hash=sha256:c066e49bc3f8803fb6f7ff04325f9846e957f1d2ce5ab21e720149cc333b5487
+
+    Details:
+
+    BlueprintSnapshotRef:
+    - state: current
+    - path: /Users/odubinkin/Projects/vite-office-calc/.agentplane/tasks/202612030928-R504PR/blueprint/resolved-snapshot.json
+    - old_digest: 31696d95928338a4e78dcf7d0f479254b314c5d8bf498e5e7f1ef6559bd5bad9
+    - current_digest: 31696d95928338a4e78dcf7d0f479254b314c5d8bf498e5e7f1ef6559bd5bad9
+    - route_changed: no
+    - safe_command: agentplane blueprint snapshot 202612030928-R504PR
+
+    DecisionContextRef:
+    - operator_action: run_exact_argv
+    - can_execute_now: true
+    - safe_command: agentplane task verify-show 202612030928-R504PR
+    - diagnostic_command: none
+    - source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+    - freshness: route=computed_local remote=remote_skipped
+    - repeat_allowed: false
+    - repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+    - risks: none
+
     <!-- END VERIFICATION RESULTS -->
   Rollback Plan: |-
     - Revert task-related commit(s).
     - Re-run required checks to confirm rollback safety.
-  Findings: ""
+  Findings: |-
+    - Command `vitest run --config ../../output/calc-next/XDPBX1-vitest.config.ts` for the selected Calc wizard, presenter, AutoInput, reference, input mode, name, recalculation, validation and compiler files. Result pass. Evidence 75 tests passed across 16 files. Includes the native wizard opening, category retention, direct array FIND and paste cases.
+    - Command `vitest run --config vitest.shared.config.ts src/formula/source/core/api/{compiler-arithmetic,compiler-output}.test.ts src/formula/inc/{grammar,token}.test.ts src/unotools/source/i18n/textsearch-helpers.test.ts --testTimeout=90000 --maxWorkers=1`. Result pass. Evidence 74 tests in five shared formula and native search files.
+    - Command `npm run dev --workspace @vite-office/office -- --host 127.0.0.1 --port 4178 --strictPort` with Chromium keyboard and pointer automation. Result pass. Evidence toolbar and Ctrl+F2 opened the same wizard, SUM accepted and evaluated to 8, Structure contained operands, the IF Structure behavior matched CALC-995, range picking inserted A1, and Cancel left the second target cell empty.
+    - Command `npm run typecheck --workspace @vite-office/office -- --incremental` and scoped ESLint, Prettier and JSDoc plus module boundaries, authored file size, provenance and git whitespace checks. Result pass. Evidence 22 source files and 21 runtime provenance records. Capability verification resolved 56 evidence markers.
+    - CALC-995 preserves the pinned IF Structure traversal. The original tdf123479 fixture requires OFFSET and CHAR, which are outside the represented formula catalog. Separate focused tests exercise actual matrix entry and nested formula structure through the existing interpreter and compiler.
 id_source: "generated"
 ---
 ## Summary
@@ -95,6 +154,36 @@ PLANNER fallback scaffold for "Connect the Calc Function Wizard to the formula e
 ## Verification
 
 <!-- BEGIN VERIFICATION RESULTS -->
+### 2026-12-03T09:57:52.999Z — VERIFY — ok
+
+By: CODER
+
+Note: 149 focused tests passed across 21 files. Chromium passed toolbar and keyboard entry, SUM and IF structure, live result, worksheet pointer reference, accepted formula and cancellation. Typecheck, scoped ESLint, formatting, JSDoc, source boundaries, file sizes, provenance and git checks passed.
+Attempts: 0
+
+VerifyStepsRef: doc_version=3, doc_updated_at=2026-12-03T09:57:52.390Z, excerpt_hash=sha256:c066e49bc3f8803fb6f7ff04325f9846e957f1d2ce5ab21e720149cc333b5487
+
+Details:
+
+BlueprintSnapshotRef:
+- state: current
+- path: /Users/odubinkin/Projects/vite-office-calc/.agentplane/tasks/202612030928-R504PR/blueprint/resolved-snapshot.json
+- old_digest: 31696d95928338a4e78dcf7d0f479254b314c5d8bf498e5e7f1ef6559bd5bad9
+- current_digest: 31696d95928338a4e78dcf7d0f479254b314c5d8bf498e5e7f1ef6559bd5bad9
+- route_changed: no
+- safe_command: agentplane blueprint snapshot 202612030928-R504PR
+
+DecisionContextRef:
+- operator_action: run_exact_argv
+- can_execute_now: true
+- safe_command: agentplane task verify-show 202612030928-R504PR
+- diagnostic_command: none
+- source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+- freshness: route=computed_local remote=remote_skipped
+- repeat_allowed: false
+- repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+- risks: none
+
 <!-- END VERIFICATION RESULTS -->
 
 ## Rollback Plan
@@ -103,3 +192,9 @@ PLANNER fallback scaffold for "Connect the Calc Function Wizard to the formula e
 - Re-run required checks to confirm rollback safety.
 
 ## Findings
+
+- Command `vitest run --config ../../output/calc-next/XDPBX1-vitest.config.ts` for the selected Calc wizard, presenter, AutoInput, reference, input mode, name, recalculation, validation and compiler files. Result pass. Evidence 75 tests passed across 16 files. Includes the native wizard opening, category retention, direct array FIND and paste cases.
+- Command `vitest run --config vitest.shared.config.ts src/formula/source/core/api/{compiler-arithmetic,compiler-output}.test.ts src/formula/inc/{grammar,token}.test.ts src/unotools/source/i18n/textsearch-helpers.test.ts --testTimeout=90000 --maxWorkers=1`. Result pass. Evidence 74 tests in five shared formula and native search files.
+- Command `npm run dev --workspace @vite-office/office -- --host 127.0.0.1 --port 4178 --strictPort` with Chromium keyboard and pointer automation. Result pass. Evidence toolbar and Ctrl+F2 opened the same wizard, SUM accepted and evaluated to 8, Structure contained operands, the IF Structure behavior matched CALC-995, range picking inserted A1, and Cancel left the second target cell empty.
+- Command `npm run typecheck --workspace @vite-office/office -- --incremental` and scoped ESLint, Prettier and JSDoc plus module boundaries, authored file size, provenance and git whitespace checks. Result pass. Evidence 22 source files and 21 runtime provenance records. Capability verification resolved 56 evidence markers.
+- CALC-995 preserves the pinned IF Structure traversal. The original tdf123479 fixture requires OFFSET and CHAR, which are outside the represented formula catalog. Separate focused tests exercise actual matrix entry and nested formula structure through the existing interpreter and compiler.
