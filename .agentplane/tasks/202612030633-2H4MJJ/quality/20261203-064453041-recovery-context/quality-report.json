@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612030633-2H4MJJ",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-03T06:44:53.041Z",
+  "verdict": "pass",
+  "summary": "Filtered rectangular copy and paste uses the original range, filter, transpose and history contracts.",
+  "evaluated_sha": "7628690068a636d2bcbc19049affe8d4f1af3f7c",
+  "blueprint_digest": "a152b6ea2aba7eec29bca04f3f583b1a2f04d29681a4fe809ef560b5a1cf7523",
+  "findings": [
+    "69 focused scenarios passed across seven files, and Chromium used the actual Calc AutoFilter, system clipboard, Paste and Undo/Redo controls. All scoped source and pinned provenance checks passed."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612030633-2H4MJJ/README.md",
+    "output/calc-next/2H4MJJ-final-tests.log",
+    "output/calc-next/2H4MJJ-paste-block.log",
+    "output/calc-next/2H4MJJ-browser.log",
+    "output/calc-next/2H4MJJ-provenance.log"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
