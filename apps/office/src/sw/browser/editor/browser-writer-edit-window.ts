@@ -289,6 +289,10 @@ export class BrowserWriterEditWindow {
     /** Translates selection, deletion and table traversal keys to the platform-neutral edit-window owner. @param event - React keyboard event. @returns Nothing. */ (
       event: React.KeyboardEvent<HTMLElement>,
     ): void => {
+      if (this.editWindow.IsKeyInputLocked()) {
+        event.preventDefault();
+        return;
+      }
       const shell = this.editWindow.GetView().GetWrtShell();
       if (shell.GetSelectedFlyFrame()) {
         if (event.key === "Escape") {
@@ -384,6 +388,7 @@ export class BrowserWriterEditWindow {
 
   public readonly HandleCompositionStart =
     /** Starts extended-text input at the synchronized Writer selection. @returns Nothing. */ (): void => {
+      if (this.editWindow.IsKeyInputLocked()) return;
       this.SynchronizeSelection();
       this.suppressNextCommittedInput = false;
       this.editWindow.StartExtTextInput();
@@ -392,12 +397,15 @@ export class BrowserWriterEditWindow {
   public readonly HandleCompositionUpdate =
     /** Updates transient extended text. @param event - React composition event. @returns Nothing. */ (
       event: React.CompositionEvent<HTMLElement>,
-    ): void => this.editWindow.UpdateExtTextInput(event.data);
+    ): void => {
+      if (!this.editWindow.IsKeyInputLocked()) this.editWindow.UpdateExtTextInput(event.data);
+    };
 
   public readonly HandleCompositionEnd =
     /** Commits one extended-text-input action. @param event - React composition event. @returns Nothing. */ (
       event: React.CompositionEvent<HTMLElement>,
     ): void => {
+      if (this.editWindow.IsKeyInputLocked()) return;
       this.suppressNextCommittedInput = true;
       this.editWindow.UpdateExtTextInput(event.data);
       this.editWindow.EndExtTextInput();
@@ -414,6 +422,10 @@ export class BrowserWriterEditWindow {
     /** Writes and deletes the current Writer selection. @param event - React clipboard event. @returns Nothing. */ (
       event: React.ClipboardEvent<HTMLElement>,
     ): void => {
+      if (this.editWindow.IsKeyInputLocked()) {
+        event.preventDefault();
+        return;
+      }
       this.WriteTransfer(event, true);
     };
 
@@ -421,6 +433,10 @@ export class BrowserWriterEditWindow {
     /** Inserts a sanitized native paste at the canonical Writer PaM. @param event - React clipboard event. @returns Nothing. */ (
       event: React.ClipboardEvent<HTMLElement>,
     ): void => {
+      if (this.editWindow.IsKeyInputLocked()) {
+        event.preventDefault();
+        return;
+      }
       if (!this.SynchronizeSelection()) return;
       const paste = readBrowserWriterClipboardPaste(event.clipboardData, this.environment.document);
       event.preventDefault();
@@ -449,6 +465,10 @@ export class BrowserWriterEditWindow {
     /** Places the Writer cursor and inserts sanitized drop data. @param event - React drag event. @returns Nothing. */ (
       event: React.DragEvent<HTMLElement>,
     ): void => {
+      if (this.editWindow.IsKeyInputLocked()) {
+        event.preventDefault();
+        return;
+      }
       this.pointerSelection.Place(event.clientX, event.clientY);
       if (!this.SynchronizeSelection()) return;
       const paste = readBrowserWriterClipboardPaste(event.dataTransfer, this.environment.document);
@@ -753,7 +773,10 @@ export class BrowserWriterEditWindow {
 
   /** Routes one native input intent before browser DOM mutation. @param input - Native input event. @returns Nothing. */
   private HandleBeforeInput(input: InputEvent): void {
-    if (this.editWindow.GetView().GetWrtShell().GetSelectedFlyFrame()) {
+    if (
+      this.editWindow.IsKeyInputLocked() ||
+      this.editWindow.GetView().GetWrtShell().GetSelectedFlyFrame()
+    ) {
       input.preventDefault();
       return;
     }

@@ -81,6 +81,7 @@
     "searchSet": ".uno:SearchSet",
     "replaceSet": ".uno:ReplaceSet",
     "repeatSearch": ".uno:RepeatSearch",
+    "insertFormula": ".uno:InsertFormula",
     "insertTable": ".uno:InsertTable",
     "insertRowDialog": ".uno:InsertRowDialog",
     "insertColumnDialog": ".uno:InsertColumnDialog",
@@ -1215,6 +1216,22 @@
       "showsDialog": false,
       "shortcuts": [],
       "slotId": 20515
+    },
+    ".uno:InsertFormula": {
+      "browserOwned": false,
+      "argumentSchema": ["Formula:SfxStringItem"],
+      "capabilityId": "CAP-0137",
+      "controlLabel": "Edit Formula",
+      "label": "Edit Formula",
+      "placements": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/table.xml",
+        "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
+      ],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": ["F2"],
+      "slotId": 20128
     },
     ".uno:InsertTable": {
       "browserOwned": false,
@@ -3689,6 +3706,15 @@
       "commandUrl": ".uno:SelectTable",
       "sources": [
         "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:InsertFormula",
+      "sources": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/table.xml",
         "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
       ]
     },
@@ -7160,14 +7186,6 @@
       "classification": "X",
       "context": [".uno:TableMenu"],
       "entryKind": "command",
-      "sourceUrl": ".uno:InsertFormula",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:TableMenu"],
-      "entryKind": "command",
       "sourceUrl": ".uno:TableSort",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
@@ -9184,14 +9202,6 @@
       "classification": "X",
       "context": [],
       "entryKind": "command",
-      "sourceUrl": ".uno:InsertFormula",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/table.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
       "sourceUrl": ".uno:AcceptTrackedChange",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/popupmenu/table.xml"
@@ -9401,14 +9411,6 @@
       "context": [],
       "entryKind": "command",
       "sourceUrl": ".uno:AutoSum",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
-      "sourceUrl": ".uno:InsertFormula",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
     },
@@ -10084,6 +10086,8 @@
           { "commandUrl": ".uno:HeadingRowsRepeat", "kind": "command", "visible": true },
           { "commandUrl": ".uno:RowSplit", "kind": "command", "visible": true },
           { "kind": "separator" },
+          { "commandUrl": ".uno:InsertFormula", "kind": "command", "visible": true },
+          { "kind": "separator" },
           { "commandUrl": ".uno:TableDialog", "kind": "command", "visible": true }
         ],
         "kind": "menu",
@@ -10260,6 +10264,7 @@
         "label": "List"
       },
       { "kind": "separator" },
+      { "commandUrl": ".uno:InsertFormula", "kind": "command", "visible": true },
       { "commandUrl": ".uno:InsertAnnotation", "kind": "command", "visible": true },
       { "commandUrl": ".uno:UpdateSelectedField", "kind": "command", "visible": true },
       { "commandUrl": ".uno:ConvertSelectedField", "kind": "command", "visible": true },
@@ -10490,6 +10495,8 @@
       { "kind": "separator" },
       { "commandUrl": ".uno:Protect", "kind": "command", "visible": true },
       { "commandUrl": ".uno:UnsetCellsReadOnly", "kind": "command", "visible": true },
+      { "kind": "separator" },
+      { "commandUrl": ".uno:InsertFormula", "kind": "command", "visible": true },
       { "kind": "separator" },
       { "commandUrl": ".uno:TableDialog", "kind": "command", "visible": true }
     ]
@@ -12372,12 +12379,6 @@
         "classification": "X",
         "context": [".uno:TableMenu"],
         "entryKind": "command",
-        "sourceUrl": ".uno:InsertFormula"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:TableMenu"],
-        "entryKind": "command",
         "sourceUrl": ".uno:TableSort"
       },
       {
@@ -13840,12 +13841,6 @@
         "classification": "X",
         "context": [],
         "entryKind": "command",
-        "sourceUrl": ".uno:InsertFormula"
-      },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
         "sourceUrl": ".uno:AcceptTrackedChange"
       },
       {
@@ -14000,13 +13995,7 @@
         "entryKind": "command",
         "sourceUrl": ".uno:TableSort"
       },
-      { "classification": "X", "context": [], "entryKind": "command", "sourceUrl": ".uno:AutoSum" },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
-        "sourceUrl": ".uno:InsertFormula"
-      }
+      { "classification": "X", "context": [], "entryKind": "command", "sourceUrl": ".uno:AutoSum" }
     ],
     "sw/uiconfig/swriter/popupmenu/frame.xml": [
       {

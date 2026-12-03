@@ -33,6 +33,7 @@ import { SwFlyCommandShell } from "../shells/basesh";
 import { SwTableShell } from "../shells/tabsh";
 import { SwNavigationElement } from "../ribbar/workctrl";
 import { SwFieldDlgWrapper } from "../fldui/fldwrap";
+import { SwInputWindow } from "../ribbar/inputwin";
 import { SwWordCountWrapper } from "../dialog/wordcountwrapper";
 import { FormatPageStatus, GetNavigationPage, type SwNavigationViewport } from "./viewmdi";
 import { SwViewCommandShell } from "../shells/view";
@@ -79,6 +80,7 @@ export class SwView {
   private readonly viewOptions: SwViewOption;
   private readonly wrtShell: SwWrtShell;
   private readonly navigator: SwContentTree;
+  private readonly inputWindow: SwInputWindow;
   private readonly wordCount: SwWordCountWrapper;
   private readonly fieldDialog: SwFieldDlgWrapper;
   private navigatorVisible = false;
@@ -136,6 +138,7 @@ export class SwView {
       /** Publishes the Fields child-window state. @returns Nothing. */ () =>
         this.Invalidate("view"),
     );
+    this.inputWindow = new SwInputWindow(this.wrtShell);
     this.wordCount = new SwWordCountWrapper(
       this.wrtShell,
       /** Invalidates the represented modeless child state. @returns Nothing. */ () =>
@@ -773,6 +776,11 @@ export class SwView {
     this.viewOptions.ToggleStatusBar();
   }
 
+  /** Returns the view-owned formula toolbar. @returns Original input owner. */
+  public GetInputWindow(): SwInputWindow {
+    return this.inputWindow;
+  }
+
   /** Releases view, dispatcher, and document-shell subscriptions at explicit session close. @returns Nothing. */
   public Close(): void {
     const dialog = this.dialogController.GetSnapshot();
@@ -784,6 +792,7 @@ export class SwView {
       dialog?.request.kind === "edit-field"
     )
       this.dialogController.Cancel(dialog.id);
+    this.inputWindow.Close(false);
     this.fieldDialog.Dispose();
     this.releaseMetricView();
     this.editWindow.MouseButtonUp(true);

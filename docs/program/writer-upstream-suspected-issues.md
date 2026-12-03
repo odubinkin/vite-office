@@ -7279,3 +7279,22 @@ still change to Bottom. Writer preserves these checks.
 
 - [Original Writer paragraph default](../../vendor/libreoffice-reference/sw/source/core/bastyp/init.cxx#L364)
 - [Original numeric paragraph alignment check](../../vendor/libreoffice-reference/sw/source/core/table/swtable.cxx#L2380)
+
+### WRITER-844 — Undo can leave a formula result in a cell that was empty
+
+The table number-format undo restores the original cell attributes. Its text
+rollback only inserts saved text if the saved string is nonempty. Undoing a
+direct formula edit of an empty cell can therefore remove the formula while
+leaving its visible result. Writer preserves this behavior.
+
+- [Original table number-format undo](../../vendor/libreoffice-reference/sw/source/core/undo/untbl.cxx#L2198)
+
+### WRITER-845 — Tangent inserts a token the calculator does not recognize
+
+The formula toolbar's Tangent entry has the ID `tag`, which the menu handler
+inserts verbatim. The native calculator recognizes `tan`. Writer preserves
+the menu token and the calculation result for that token.
+
+- [Original Tangent menu item](../../vendor/libreoffice-reference/sw/uiconfig/swriter/ui/inputwinmenu.ui#L339)
+- [Original formula menu handler](../../vendor/libreoffice-reference/sw/source/uibase/ribbar/inputwin.cxx#L318)
+- [Original calculator token](../../vendor/libreoffice-reference/sw/inc/calc.hxx#L88)

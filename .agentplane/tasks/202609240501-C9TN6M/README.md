@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 366
+revision: 367
 origin:
   system: "manual"
 depends_on:
@@ -38,6 +38,16 @@ comments:
       - Quick and counted insertion reuse the document operations and restore the native inner border item in the insertion history group. Ported the four tdf115573 character-formatting cases. The focused tests also cover modal defaults, limits, cancellation, typed requests, native command availability and one-step history.
       - 94 related Writer tests in 11 files and 3 Writer resource model tests passed. Production build, Writer parity registry, source provenance and tree, JSDoc, module boundaries, file size, scoped ESLint and Prettier, policy routing and git diff checks passed. AgentPlane doctor passed with its existing hook shim warning. Graphify refreshed. Per the active Writer goal, no full test suite was run during this checkpoint.
       - The Help button uses the existing browser pattern of in-dialog help. This checkpoint leaves native Help service integration and the broader parity review open.
+  -
+    author: "CODER"
+    body: |-
+      Writer formula toolbar checkpoint.
+
+      - Connected the original InsertFormula command, F2 accelerator, Table menu, table popup and contextual toolbar. The modeless input window uses the native formula item and preserves the editing target while collecting table ranges. Apply executes the same typed slot as direct requests. The browser locks editing input while the bar is open, leaving cell selection available.
+      - The toolbar presents the pinned formula controls, labels and grouped menu entries. Table calculation uses the existing box-format, history and recalculation owners. Text expressions use the original field manager and document expression fields. Added focused interaction, range, cancel, typed field update, undo/redo and source-discrepancy assertions.
+      - Documented WRITER-844 (undo can leave a calculated result in an initially empty cell) and WRITER-845 (the Tangent menu's original tag token is not the calculator's tan token). The source behavior is retained.
+      - 49 focused Writer tests in 8 files and 3 resource-model tests passed. Production build, Writer registry parity, source tree and provenance, JSDoc, dependencies, file-size, scoped lint/format, policy routing and diff checks passed. Graphify updated. Doctor passed with the existing managed-hook readiness warning. No full test suite ran.
+      - The native temporary in-cell draft preview and full dispatcher/ruler lock lifecycle remain outside this checkpoint.
 
 events:
   -
@@ -58,9 +68,21 @@ events:
       - Quick and counted insertion reuse the document operations and restore the native inner border item in the insertion history group. Ported the four tdf115573 character-formatting cases. The focused tests also cover modal defaults, limits, cancellation, typed requests, native command availability and one-step history.
       - 94 related Writer tests in 11 files and 3 Writer resource model tests passed. Production build, Writer parity registry, source provenance and tree, JSDoc, module boundaries, file size, scoped ESLint and Prettier, policy routing and git diff checks passed. AgentPlane doctor passed with its existing hook shim warning. Graphify refreshed. Per the active Writer goal, no full test suite was run during this checkpoint.
       - The Help button uses the existing browser pattern of in-dialog help. This checkpoint leaves native Help service integration and the broader parity review open.
+  -
+    type: "comment"
+    at: "2026-12-03T08:20:59.691Z"
+    author: "CODER"
+    body: |-
+      Writer formula toolbar checkpoint.
+
+      - Connected the original InsertFormula command, F2 accelerator, Table menu, table popup and contextual toolbar. The modeless input window uses the native formula item and preserves the editing target while collecting table ranges. Apply executes the same typed slot as direct requests. The browser locks editing input while the bar is open, leaving cell selection available.
+      - The toolbar presents the pinned formula controls, labels and grouped menu entries. Table calculation uses the existing box-format, history and recalculation owners. Text expressions use the original field manager and document expression fields. Added focused interaction, range, cancel, typed field update, undo/redo and source-discrepancy assertions.
+      - Documented WRITER-844 (undo can leave a calculated result in an initially empty cell) and WRITER-845 (the Tangent menu's original tag token is not the calculator's tan token). The source behavior is retained.
+      - 49 focused Writer tests in 8 files and 3 resource-model tests passed. Production build, Writer registry parity, source tree and provenance, JSDoc, dependencies, file-size, scoped lint/format, policy routing and diff checks passed. Graphify updated. Doctor passed with the existing managed-hook readiness warning. No full test suite ran.
+      - The native temporary in-cell draft preview and full dispatcher/ruler lock lifecycle remain outside this checkpoint.
 
 doc_version: 3
-doc_updated_at: "2026-12-03T08:02:13.087Z"
+doc_updated_at: "2026-12-03T08:20:59.691Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:

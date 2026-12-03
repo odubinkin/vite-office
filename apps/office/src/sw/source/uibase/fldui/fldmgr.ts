@@ -22,6 +22,7 @@ import {
 import { SwJumpEditField, type SwJumpEditFormat } from "../../core/fields/docufld.jumpedit";
 import { SwPageNumberField, SwPageNumSubType } from "../../core/fields/docufld.pagenumber";
 import { SwDateTimeField } from "../../core/fields/flddat";
+import { SwGetExpField, SwGetSetExpType } from "../../core/fields/expfld";
 import { SwDropDownField } from "../../core/fields/flddropdown";
 import type { SwWrtShell } from "../wrtsh/wrtsh1";
 import { InsertField } from "../wrtsh/wrtsh-editing";
@@ -33,6 +34,7 @@ export enum SwFieldTypesEnum {
   Chapter = 4,
   PageNumber = 5,
   DocumentStatistics = 6,
+  Formel = 10,
   HiddenText = 11,
   SetRef = 12,
   GetRef = 13,
@@ -77,6 +79,17 @@ function makeField(shell: SwWrtShell, data: SwInsertFieldData): SwTextOrdinaryFi
   const { type, subtype = 0, name = "", content = "", format = 0, automaticLanguage = true } = data;
   const value = Number.parseInt(content, 10) || 0;
   switch (type) {
+    case SwFieldTypesEnum.Formel:
+      return makeFieldHint(
+        new SwGetExpField(
+          fields.GetGetExpFieldType(),
+          content,
+          SwGetSetExpType.Formula,
+          format,
+          false,
+          "",
+        ),
+      );
     case SwFieldTypesEnum.SetRef:
       return undefined;
     case SwFieldTypesEnum.GetRef:

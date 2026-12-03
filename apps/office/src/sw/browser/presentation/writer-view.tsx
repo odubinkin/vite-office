@@ -13,6 +13,7 @@ import { WriterCommandToolbar } from "./WriterCommandToolbar";
 import { WriterTableObjectBar } from "./WriterTableObjectBar";
 import { WriterFormattingToolbar } from "./WriterFormattingToolbar";
 import { WriterAdvancedFormattingControls } from "./WriterAdvancedFormattingControls";
+import { WriterFormulaToolbar } from "./WriterFormulaToolbar";
 import { WriterDialogPresenter } from "./WriterDialogPresenter";
 import { WriterOptionsDialog } from "./WriterOptionsDialog";
 import { ApplyWriterMetricItemSet } from "../../source/uibase/app/appopt";
@@ -779,6 +780,7 @@ export function WriterWorkbench({
           />
         }
       >
+        <WriterFormulaToolbar view={view} focusDocument={focusDocument} />
         <WriterPlainTextEditor
           {...(onContextPopup === undefined ? {} : { onContextPopup })}
           onNumLabelMouseDown={

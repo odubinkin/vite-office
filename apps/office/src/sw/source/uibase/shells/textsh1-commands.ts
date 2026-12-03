@@ -367,6 +367,17 @@ export function createWriterTextCommandRegistry(
     return state;
   }
   return createWriterInterface([
+    {
+      id: WRITER_COMMAND_IDS.insertFormula,
+      capabilityId: "CAP-0137",
+      /** Toggles the child bar or applies the native Formula string. @param _context - Text shell. @param items - Original request items. @returns Whether handled. */
+      execute: (_context, items) => editShell.GetView().GetInputWindow().Execute(items),
+      /** Admits writable text and table contexts. @returns Whether available. */
+      isEnabled: () => {
+        const input = editShell.GetView().GetInputWindow();
+        return input.GetSnapshot() !== undefined || input.CanInsert();
+      },
+    },
     ...annotation,
     ...createWriterEscapementCommands(target),
     ...(

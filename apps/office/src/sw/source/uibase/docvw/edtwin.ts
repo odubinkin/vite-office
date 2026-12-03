@@ -370,6 +370,11 @@ export class SwEditWin {
     return this.m_rView;
   }
 
+  /** Reports the native Formula Tool Bar's edit-window keyboard lock. @returns Whether document input is locked. */
+  public IsKeyInputLocked(): boolean {
+    return this.m_rView.GetInputWindow().GetSnapshot() !== undefined;
+  }
+
   /** Resolves the current canonical document for the view's persistent layout root. @returns Active Writer document. */
   public GetDoc(): SwDoc {
     return this.m_rView.GetWrtShell().GetDoc();
