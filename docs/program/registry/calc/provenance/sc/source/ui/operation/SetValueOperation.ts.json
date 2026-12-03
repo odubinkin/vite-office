@@ -13,7 +13,8 @@
       "SetValueOperation::runImplementation"
     ],
     "preservedResponsibilities": [
-      "Writes a native cell value with source undo, row-height, and document-modification ordering."
+      "Writes a native cell value with source undo, row-height, and document-modification ordering.",
+      "Reconciles matrix outputs after scalar edits."
     ],
     "omittedResponsibilities": [
       "Represented for the existing document undo and default sheet-view profile, using platform clock and rendering. Desktop UNO notification, alternate sheet views and drawing services remain unverified."
@@ -27,6 +28,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-insert-field.test.tsx",
           "marker": "uses the native date and time shortcuts"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/operation/SetValueOperation.ts",
+          "marker": "ResolveSpilledOutputs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-spill.test.ts",
+          "marker": "ports testSpillMatrixResolveAfterBlockerDelete"
         }
       ],
       "upstream": [

@@ -80,7 +80,7 @@ export function InsertMatrixFormula(
       (tab) => this.IsMatrixSpillBlocked(new ScRange(left, top, tab, lastCol, lastRow, tab)),
     );
     if (blocked) {
-      master.MarkAsSpilled(true);
+      master.MarkAsSpilled();
       return true;
     }
   }

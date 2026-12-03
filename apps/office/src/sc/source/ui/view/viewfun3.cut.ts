@@ -89,6 +89,7 @@ export function CutToClip(this: ScViewFunc, clip: ScDocument): boolean {
     shell.GetUndoManager().AddUndoAction(new ScUndoCut(shell, range, marks, undo));
     ownsUndo = true;
     AdjustBlockHeight(doc, marks, range.aStart.Row(), range.aEnd.Row());
+    shell.ResolveSpilledOutputs();
     shell.SetDocumentModified();
     return true;
   } finally {

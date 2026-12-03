@@ -31,6 +31,7 @@ export function CalcFormulaTree(this: ScDocument, onlyForced: boolean): void {
   } finally {
     this["bAutoCalc"] = oldAutoCalc;
     this["bCalculatingFormulaTree"] = false;
+    this.matrixSpills.ProcessPendingMatrixResizes(this);
   }
 }
 
@@ -63,6 +64,7 @@ export function CalcAll(this: ScDocument): void {
   } finally {
     this["bAutoCalc"] = previous;
     this["bCalculatingFormulaTree"] = inTree;
+    if (!inTree) this.matrixSpills.ProcessPendingMatrixResizes(this);
   }
 }
 

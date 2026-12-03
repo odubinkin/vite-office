@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "spreadsheet-view-geometry",
     "capabilityIds": [
-      "CAP-102d54da-155f-41d1-8318-62583ec0fc2f"
+      "CAP-102d54da-155f-41d1-8318-62583ec0fc2f",
+      "CAP-04c8a37b-6417-45eb-9531-83de1bb53603"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -18,9 +19,10 @@
       "evidence": [
         "apps/office/src/sc/source/core/data/documen4.matrix.ts",
         "apps/office/src/sc/browser/presentation/calc-matrix-entry.test.tsx",
-        "vendor/libreoffice-reference/sc/source/core/data/documen4.cxx"
+        "vendor/libreoffice-reference/sc/source/core/data/documen4.cxx",
+        "apps/office/src/sc/browser/presentation/calc-matrix-spill.test.ts"
       ],
-      "justification": "Inserts actual master and relative member formulas on selected sheets, and checks initial spill blockers.",
+      "justification": "Inserts actual master and relative member formulas on selected sheets, and checks initial spill blockers. Records a single-cell master when inferred entry conflicts with existing cells.",
       "knownViolations": [],
       "localSymbols": [
         "InsertMatrixFormula"

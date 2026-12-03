@@ -1,4 +1,6 @@
 /** @fileoverview Original ScEditableTester block and selected-sheet admission. */
+import type { ScAddress } from "../../../inc/address";
+import { ScMatrixMode } from "../../../inc/formulacell";
 import { scPasteResourcesEnglish } from "../../../inc/globstr";
 import type { ScDocument } from "../../../inc/document";
 import type { ScMarkData } from "../../../inc/markdata";
@@ -83,6 +85,13 @@ export class ScEditableTester {
   /** Original inline editability query. @returns Actual state. */
   IsEditable(): boolean {
     return this.mbIsEditable;
+  }
+  /** Admits typing in a matrix member when fragmentation is the sole restriction. @param doc - Workbook. @param position - Destination cell. @returns Whether a single-cell write is allowed. */
+  IsEditableOrMatrixCell(doc: ScDocument, position: ScAddress): boolean {
+    if (this.mbIsEditable) return true;
+    if (!this.mbOnlyMatrix) return false;
+    const mode = doc.GetFormulaCell(position)?.GetMatrixFlag();
+    return mode === ScMatrixMode.Reference || mode === ScMatrixMode.Formula;
   }
   /** Original inline format-editability query. @returns Actual state. */
   IsFormatEditable(): boolean {

@@ -1,9 +1,39 @@
 /** @fileoverview Native document snapshots for cell, formatting and note deletion history. */
 import { ScDocument, ScDocumentMode } from "../../../inc/document";
-import { ScRange } from "../../../inc/address";
-import type { ScMarkData } from "../../../inc/markdata";
+import { ScRange, type ScAddress } from "../../../inc/address";
+import { ScMarkData } from "../../../inc/markdata";
+import { MatrixRange } from "../../core/data/documen4.spill";
+import type { ScDocFunc } from "./docfunc";
 import { InsertDeleteFlags } from "../../../inc/global";
 import type { ScDeleteObjectsUndo } from "../../core/data/drwlayer";
+
+/** Expands a single selected master to all of its materialized members. @param doc - Workbook. @param marks - Working selection. @returns Whether the selection expanded. */
+export function ExpandSingleMasterToFullMatrix(doc: ScDocument, marks: ScMarkData): boolean {
+  if (!marks.IsMarked() || marks.IsMultiMarked()) return false;
+  const range = marks.GetMarkArea();
+  if (!range.aStart.equals(range.aEnd)) return false;
+  const cell = doc.GetFormulaCell(range.aStart);
+  const size = cell?.GetMatColsRows();
+  if (!size || cell?.IsSpilled() || (size[0] <= 1 && size[1] <= 1)) return false;
+  marks.SetMarkArea(MatrixRange(range.aStart, size));
+  return true;
+}
+
+/** Deletes the entire matrix through normal document history before replacing a multi-cell master. @param functions - Document operations. @param doc - Workbook. @param position - Input target. @param api - API invocation. @returns Nothing. */
+export function DemolishMatrixMaster(
+  functions: ScDocFunc,
+  doc: ScDocument,
+  position: ScAddress,
+  api: boolean,
+): void {
+  const cell = doc.GetFormulaCell(position);
+  const size = cell?.GetMatColsRows();
+  if (!size || cell?.IsSpilled() || (size[0] <= 1 && size[1] <= 1)) return;
+  const marks = new ScMarkData(doc.GetSheetLimits());
+  marks.SelectOneTable(position.Tab());
+  marks.SetMarkArea(new ScRange(position));
+  functions.DeleteContents(marks, InsertDeleteFlags.CONTENTS, true, api);
+}
 
 /** Deletes native drawing objects only when every selected sheet permits it. @param doc - Actual document. @param marks - Active selection. @param range - Selection bounds. @param flags - Requested clear flags. @param multi - Whether the selection is disjoint. @returns Drawing undo records. */
 export function DeleteContentsObjects(

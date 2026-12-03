@@ -51,7 +51,8 @@
       "Exposes scenario creation on the existing document-shell boundary.",
       "Exposes scenario property modification on the original document shell.",
       "Publishes history changes after the worksheet view restores the active tab.",
-      "Supplies the workbook reference device for measuring display text."
+      "Supplies the workbook reference device for measuring display text.",
+      "Exposes matrix-output reconciliation on the live shell."
     ],
     "omittedResponsibilities": [
       "The browser handles input identity and primary persistence through its existing file workflows."
@@ -165,6 +166,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-optimal-size.test.tsx",
           "marker": "ports testcommand_SetOptimalColumnWidth"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docsh.ts",
+          "marker": "ResolveSpilledOutputs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-spill.test.ts",
+          "marker": "ports testSpillMatrixResolveAfterBlockerDelete"
         }
       ],
       "upstream": [
@@ -235,6 +244,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/docshell/sizedev.cxx",
           "marker": "ScSizeDeviceProvider::ScSizeDeviceProvider"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docsh5.cxx",
+          "marker": "ScDocShell::ResolveSpilledOutputs"
         }
       ]
     }

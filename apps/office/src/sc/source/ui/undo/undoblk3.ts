@@ -209,6 +209,7 @@ export class ScUndoDeleteContents extends ScSimpleUndo {
     if (this.flags & InsertDeleteFlags.EDITATTR) flags |= InsertDeleteFlags.STRING;
     this.undo.CopyToDocument(range, flags, this.multi, this.shell.GetDocument(), this.marks);
     for (const drawing of this.drawings) drawing.page.RestoreDetective(drawing.before);
+    this.shell.ResolveSpilledOutputs();
     AdjustBlockHeight(
       this.shell.GetDocument(),
       this.marks,
@@ -227,6 +228,7 @@ export class ScUndoDeleteContents extends ScSimpleUndo {
         this.marks,
       );
     this.marks.MarkToSimple();
+    this.shell.ResolveSpilledOutputs();
     AdjustBlockHeight(
       this.shell.GetDocument(),
       this.marks,

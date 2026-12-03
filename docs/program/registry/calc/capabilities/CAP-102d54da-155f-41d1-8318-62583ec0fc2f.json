@@ -20,7 +20,7 @@
       "rationale": "The keyboard event uses the shared draft lifecycle, and the workbook owns the same master and relative member cells used by its importers."
     },
     "gaps": [
-      "Dynamic-array resize and blocker reconciliation after later edits are outside this static input path."
+      "Dynamic-array formula entry is outside this static input path. Registered spills are reconciled by CAP-04c8a37b-6417-45eb-9531-83de1bb53603."
     ],
     "upstream": {
       "implementation": [

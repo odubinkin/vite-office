@@ -1,0 +1,35 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/docshell/docsh5.spill.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "array-formula-spill",
+    "capabilityIds": [
+      "CAP-04c8a37b-6417-45eb-9531-83de1bb53603"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/docshell/docsh5.spill.ts",
+        "apps/office/src/sc/browser/presentation/calc-matrix-spill.test.ts",
+        "vendor/libreoffice-reference/sc/source/ui/docshell/docsh5.cxx"
+      ],
+      "justification": "Retries blocked results and collapses an expanded matrix that acquired a foreign cell.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ResolveSpilledOutputs"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/ui/docshell/docsh5.cxx",
+      "upstreamSymbols": [
+        "ScDocShell::ResolveSpilledOutputs"
+      ]
+    }
+  }
+}

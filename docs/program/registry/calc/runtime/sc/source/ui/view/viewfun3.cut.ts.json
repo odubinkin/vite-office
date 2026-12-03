@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "clipboard",
     "capabilityIds": [
-      "CAP-8f4e053f-0c52-47a6-af00-2c041ecc41f1"
+      "CAP-8f4e053f-0c52-47a6-af00-2c041ecc41f1",
+      "CAP-04c8a37b-6417-45eb-9531-83de1bb53603"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -17,9 +18,10 @@
       "divergenceClass": "B",
       "evidence": [
         "apps/office/src/sc/source/ui/view/viewfun3.cut.ts",
-        "apps/office/src/sc/browser/presentation/calc-cut.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-cut.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-matrix-spill.test.ts"
       ],
-      "justification": "Checks the single editable source and deletes the admitted range through native Cut history.",
+      "justification": "Checks the single editable source and deletes the admitted range through native Cut history. Retries matrix outputs after cut releases the source contents.",
       "knownViolations": [],
       "localSymbols": [
         "CutToClip"

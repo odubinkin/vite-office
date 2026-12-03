@@ -65,6 +65,7 @@ export class DeleteCellOperation extends Operation {
           ),
         );
     AdjustBlockHeight(doc, this.marks, p.Row(), p.Row());
+    this.shell.ResolveSpilledOutputs();
     this.shell.SetDocumentModified();
     return true;
   }

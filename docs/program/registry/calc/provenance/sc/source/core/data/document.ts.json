@@ -153,7 +153,8 @@
       "Exposes the original document transliteration method without changing document storage.",
       "Exposes the original document automatic outline operation.",
       "Exposes the original Calc document matrix bounds contract.",
-      "Exposes live matrix insertion on the original workbook owner."
+      "Exposes live matrix insertion on the original workbook owner.",
+      "Owns the formula spill, expanded matrix, and pending resize registrations."
     ],
     "omittedResponsibilities": [
       "The browser document text-object slice only admits the consumed operations."
@@ -483,6 +484,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-matrix-entry.test.tsx",
           "marker": "commits a formula-line array"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.ts",
+          "marker": "matrixSpills"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-spill.test.ts",
+          "marker": "ports testSpillMatrixResolveAfterBlockerDelete"
         }
       ],
       "upstream": [
@@ -805,6 +814,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/documen4.cxx",
           "marker": "ScDocument::InsertMatrixFormula"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/document.hxx",
+          "marker": "MarkFormulaSpilled"
         }
       ]
     }

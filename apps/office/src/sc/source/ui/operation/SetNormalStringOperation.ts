@@ -8,6 +8,7 @@ import { DeleteValidCircleAt } from "../../core/tool/detfunc";
 import { ATTR_VALUE_FORMAT } from "../../../inc/scitems";
 import type { ScDocFunc } from "../docshell/docfunc";
 import type { ScDocShell } from "../docshell/docsh";
+import { DemolishMatrixMaster } from "../docshell/docfuncutil";
 import { ScEditableTester } from "../docshell/editable";
 import { ScUndoEnterData } from "../inc/undocell";
 import { Operation, OperationType } from "./Operation";
@@ -51,10 +52,11 @@ export class SetNormalStringOperation extends Operation {
       pos.Col(),
       pos.Row(),
     );
-    if (!editable.IsEditable()) {
+    if (!editable.IsEditableOrMatrixCell(doc, pos)) {
       if (!this.mbApi) this.shell.ErrorMessage(editable.GetMessageId());
       return false;
     }
+    DemolishMatrixMaster(this.docFunc, doc, pos, this.mbApi);
     const oldEdit = doc.GetCellType(pos) === CellType.CELLTYPE_EDIT;
     const oldValue = new ScCellValue();
     oldValue.assign(doc, pos);
@@ -73,6 +75,7 @@ export class SetNormalStringOperation extends Operation {
     if (oldEdit || doc.HasAttrib(range, HasAttrFlags.NeedHeight))
       this.docFunc.AdjustRowHeight(range, true, this.mbApi);
     DeleteValidCircleAt(doc, pos);
+    this.shell.ResolveSpilledOutputs();
     this.shell.SetDocumentModified();
     return true;
   }

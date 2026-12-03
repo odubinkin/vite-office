@@ -20,7 +20,8 @@
       "Native default-content PasteFromClip/EnterBlock/EnterAutoSum now use one genuine clipboard formula,original context/store cloning,actual marks,CONTENT/ATTRIB/NOCAPTIONS normalization,real Undo documents,merge refresh,row-height and shared Sfx list/paste history. No repeated EnterData fill,formula reparse,alternate workbook or fake provider is used. Current active normal-sheet enabled-Undo profile preserves source defaults;cut,multi-range paste,positive matrix/merged-source unmerge,filtered paste,nondefault arithmetic/link/transpose/insert,rich input,drawings/UNO/OLE and dialog families remain explicit unavailable boundaries. Source single-cell multi-mark fallback is implemented. Native first-used-sheet HasClipFilteredRows uses actual compressed segments,including all-filtered one-cell ranges that dimension differences cannot detect. Numeric compatibility retains actual General formatter and canonical cached run application;native pure IsCompatible includes same-type equality,so the redundant side-effect-free caller equality test is erased without changing results. Pattern formatter/context overloads admit original default-language branch;nondefault language conversion stays unported. Native ErrorMessage uses pinned resolved English resources and the active browser host for real EndPointer/error presentation,including document replacement;no VCL/gettext service is simulated. Existing SetAllFormulasDirty/getCellAttributeHelper bodies partition unchanged for strict source-size gates. Native rectangular references,styles,Undo/Redo,ODS reopen,full-axis empty content and actual Chromium/Worker execution are tested. Task76 final verification and task74 visible availability/UI acceptance remain pending;no complete parity claim.",
       "Accumulates the native cell-input test over all selected tabs.",
       "Creates and accumulates the native selection test with the existing shell resource messages.",
-      "Distinguishes matrix fragments from protected cells while retaining format editability."
+      "Distinguishes matrix fragments from protected cells while retaining format editability.",
+      "Admits single-cell editing for rejected matrix members when protected cells are not involved."
     ],
     "omittedResponsibilities": [
       "Unconsumed selection/action factories,positive matrix geometry,read-only/protected/locked/scenario services and full native parity remain unported. No replacement document/backend is introduced."
@@ -50,6 +51,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-matrix-selection.test.tsx",
           "marker": "selects the original vertical array"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/editable.ts",
+          "marker": "IsEditableOrMatrixCell"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-spill.test.ts",
+          "marker": "ports testSpillMatrixResolveAfterBlockerDelete"
         }
       ],
       "upstream": [
@@ -64,6 +73,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/docshell/editable.cxx",
           "marker": "ScEditableTester::GetMessageId"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/editable.cxx",
+          "marker": "ScEditableTester::IsEditableOrMatrixCell"
         }
       ]
     }

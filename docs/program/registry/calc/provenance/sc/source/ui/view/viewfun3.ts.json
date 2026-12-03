@@ -18,7 +18,8 @@
       "Selective content paste follows the native all-content Undo snapshot even when the insertion mask selects one cell type.",
       "Transpose owns a temporary clip for the duration of the regular paste transaction. Geometry, styles, references and history use the normal native owners.",
       "Paste Special reuses the original attribute-only Undo mask and skip-empty clipboard spans with format and content selections.",
-      "Admits the ordinary Cut destination and records the native Move history and reference state."
+      "Admits the ordinary Cut destination and records the native Move history and reference state.",
+      "Reconciles altered cells after the shared paste path."
     ],
     "omittedResponsibilities": [
       "Cut, multi-range, filtered, merged-source and positive matrix paste, nondefault Paste Special modes, global undo enablement, alternate views, drawings and desktop OLE/UNO/window services remain unported."
@@ -52,12 +53,24 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-cut.test.tsx",
           "marker": "moves a range and updates references from formulas inside and outside the source"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun3.ts",
+          "marker": "ResolveSpilledOutputs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-spill.test.ts",
+          "marker": "ports testSpillMatrixResolveAfterBlockerDelete"
         }
       ],
       "upstream": [
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx",
           "marker": "ScViewFunc::PasteFromClip"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx",
+          "marker": "ScViewFunc::PasteFromClipToMultiRanges"
         }
       ]
     }

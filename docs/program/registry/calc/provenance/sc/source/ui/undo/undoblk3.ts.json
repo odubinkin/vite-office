@@ -29,7 +29,8 @@
       "Selection-attribute and delete-contents histories destroy actual owned Undo documents through the common native lifetime chain. The bespoke typed-store clearing/string-pool destruction workaround is removed;real column value destructors release snapshot strings while source-shared pools remain alive.",
       "Restores original content and attribute undo flags from the captured delete operation.",
       "Uses the Calc undo base for attaching drawing changes to block edits.",
-      "Restores both cell and drawing snapshots and replays them through the same undo action."
+      "Restores both cell and drawing snapshots and replays them through the same undo action.",
+      "Reconciles matrix outputs before publishing restored or repeated cell deletions."
     ],
     "omittedResponsibilities": [
       "Only the consumed responsibilities are represented; full original constructors, UNO/property-map graph, VCL/device/layout and native dialogs remain unverified."
@@ -83,6 +84,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-clear-contents.test.tsx",
           "marker": "clears all from the Sheet menu and restores notes and drawing objects with the cells"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undoblk3.ts",
+          "marker": "ResolveSpilledOutputs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-spill.test.ts",
+          "marker": "ports testSpillMatrixResolveAfterBlockerDelete"
         }
       ],
       "upstream": [
@@ -97,6 +106,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/undo/undoblk3.cxx",
           "marker": "ScUndoDeleteContents::DoChange"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undoblk3.cxx",
+          "marker": "ScUndoDeleteContents::Undo"
         }
       ]
     }

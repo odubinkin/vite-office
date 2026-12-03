@@ -61,7 +61,8 @@
       "Recompiles original pending conditional or named formulas after the destination column copy.",
       "Evaluates source reference eligibility on the stored formula code and position.",
       "Calculates the matrix mask using the actual formula origin and position.",
-      "Reports the evaluated native array dimensions and keeps the authored master when initial spill placement is blocked."
+      "Reports the evaluated native array dimensions and keeps the authored master when initial spill placement is blocked.",
+      "Checks result dimensions of blocked matrices and queues recovery as in the interpreter."
     ],
     "omittedResponsibilities": [
       "All services outside the explicitly represented numeric formula/arithmetic subset remain unsupported; no broad parity claim.",
@@ -200,6 +201,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-matrix-entry.test.tsx",
           "marker": "commits a formula-line array"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/formulacell.ts",
+          "marker": "CheckMatrixSpill"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-spill.test.ts",
+          "marker": "ports testSpillMatrixResolveAfterBlockerDelete"
         }
       ],
       "upstream": [
@@ -274,6 +283,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/formulacell.cxx",
           "marker": "ScFormulaCell::GetResultDimensions"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/formulacell.cxx",
+          "marker": "bShouldCheckSpill"
         }
       ]
     }

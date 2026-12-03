@@ -548,6 +548,7 @@ export class ScViewFunc extends ScTabView {
                 old.clear();
               }
               functions.AdjustRowHeight(new ScRange(position), true, false);
+              this.shell.ResolveSpilledOutputs();
               this.shell.SetDocumentModified();
             } else if (!functions.SetNormalString(formatSet, position, source, false)) return false;
           }
@@ -564,16 +565,18 @@ export class ScViewFunc extends ScTabView {
   }
   /** Applies the native selected-sheet input protection test before entering a cell. @param col - Cell column. @param row - Cell row. @returns Whether the write is allowed. */
   CheckCellInput(col: number, row: number): boolean {
-    const tester = ScEditableTester.CreateAndTestSelectedBlock(
-      this.data.GetDocument(),
-      col,
-      row,
-      col,
-      row,
-      this.data.GetMarkData(),
-    );
-    if (!tester.IsEditable()) this.ErrorMessage(tester.GetMessageId());
-    return tester.IsEditable();
+    const doc = this.data.GetDocument();
+    const marks = this.data.GetMarkData();
+    const tester = ScEditableTester.CreateAndTestSelectedBlock(doc, col, row, col, row, marks);
+    const editable =
+      marks.IsMarked() || marks.IsMultiMarked()
+        ? tester.IsEditable()
+        : tester.IsEditableOrMatrixCell(
+            doc,
+            new ScAddress(col, row, this.data.CurrentTabForData()),
+          );
+    if (!editable) this.ErrorMessage(tester.GetMessageId());
+    return editable;
   }
   /** Original GetSelectionFrame consumes marked-frame query or cloned cursor items with non-table distance flags. @returns Actual outer and inner frame items. */
   GetSelectionFrame(): [SvxBoxItem, SvxBoxInfoItem] {

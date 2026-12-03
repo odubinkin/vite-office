@@ -300,6 +300,7 @@ export class ScDocumentImport {
         const position = new ScAddress(col, row, base.Tab());
         this.setFormulaCell(position, CreateMatrixReferenceCell(document, base, position, grammar));
       }
+    document.matrixSpills.Track(master);
     return master;
   }
 

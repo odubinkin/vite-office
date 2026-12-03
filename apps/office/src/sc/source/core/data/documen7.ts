@@ -249,6 +249,7 @@ export function TrackFormulas(this: ScDocument, id: SfxHintId): void {
     this["bHasForcedFormulas"] = true;
     if (this["bAutoCalc"] && !this["bCalculatingFormulaTree"]) this.CalcFormulaTree(true);
   }
+  if (!this["bCalculatingFormulaTree"]) this.matrixSpills.ProcessPendingMatrixResizes(this);
 }
 
 export { CalcAll, CalcFormulaTree } from "./documen7.calculation";

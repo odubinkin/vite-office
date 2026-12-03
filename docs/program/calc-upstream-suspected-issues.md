@@ -9354,3 +9354,15 @@ retains these source entry and redo arguments.
 
 - [Matrix insertion checks blockers only when requested](../../vendor/libreoffice-reference/sc/source/core/data/documen4.cxx#L381)
 - [Matrix redo insertion](../../vendor/libreoffice-reference/sc/source/ui/undo/undoblk.cxx#L2082)
+
+## CALC-970: Collapsing a blocked matrix removes foreign matrix references
+
+The blocker scan compares the origin of each matrix reference with the
+declared master. A reference from another matrix therefore counts as a
+blocker. The collapse loop then deletes every reference cell inside the
+declared range, including the foreign reference that triggered the
+collapse, despite the comment describing only the master's own members.
+Calc retains both source predicates.
+
+- [Blocker ownership test](../../vendor/libreoffice-reference/sc/source/core/data/documen4.cxx#L317)
+- [Collapse reference deletion](../../vendor/libreoffice-reference/sc/source/ui/docshell/docsh5.cxx#L558)

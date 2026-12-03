@@ -75,6 +75,7 @@ export class ScUndoSetCell extends ScSimpleUndo {
         doc.SetFormulaCell(this.maPos, (rVal.getFormula() as ScFormulaCell).Clone());
         break;
     }
+    this.rDocShell.ResolveSpilledOutputs();
   }
   /** Original affected-range contract returns a copied cell range. @returns Affected cell. */
   getAffectedRange(): ScRange {
@@ -131,6 +132,7 @@ export class ScUndoEnterData extends ScSimpleUndo {
     } finally {
       value.clear();
     }
+    this.shell.ResolveSpilledOutputs();
     if (this.editData) {
       this.adjustRowHeight();
       return;
@@ -157,6 +159,7 @@ export class ScUndoEnterData extends ScSimpleUndo {
     const doc = this.shell.GetDocument();
     if (this.editData) doc.SetEditText(this.position, this.editData.Clone());
     else doc.SetString(this.position, this.source);
+    this.shell.ResolveSpilledOutputs();
     this.adjustRowHeight();
   }
 

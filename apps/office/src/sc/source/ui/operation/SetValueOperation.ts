@@ -38,6 +38,7 @@ export class SetValueOperation extends Operation {
         ),
       );
     if (height) this.docFunc.AdjustRowHeight(range, true, this.mbApi);
+    this.shell.ResolveSpilledOutputs();
     this.shell.SetDocumentModified();
     return true;
   }

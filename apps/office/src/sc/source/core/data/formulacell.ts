@@ -1,4 +1,5 @@
 /** @fileoverview Scalar/local-reference formula cells with native shared-code ownership, reference subscriptions and logical tracking. Iterative cycles and localized formatting remain unsupported. */
+import { MatrixRange } from "./documen4.spill";
 import { DeleteValidCircleAt } from "../tool/detfunc";
 import {
   SvtListener,
@@ -75,7 +76,6 @@ export class ScFormulaCell extends SvtListener<SfxHint> {
   private cMatrixFlag: ScMatrixMode = ScMatrixMode.NONE;
   private bDirty = true;
   private bSpilled = false;
-  private spillDimensions: readonly [number, number] | undefined;
   private bCompile = false;
   private bChanged = false;
   private bNeedListening = false;
@@ -355,7 +355,6 @@ export class ScFormulaCell extends SvtListener<SfxHint> {
       this.rDocument = doc;
       this.cMatrixFlag = source.cMatrixFlag;
       this.bSpilled = source.bSpilled;
-      this.spillDimensions = source.spillDimensions;
       this.aPos = new ScAddress(pos);
       this.eTempGrammar = source.eTempGrammar;
       this.nFormatType = source.nFormatType;
@@ -535,36 +534,40 @@ export class ScFormulaCell extends SvtListener<SfxHint> {
     matrix.GetDimensions(size);
     return [size.column, this.pCode.IsHyperLink() ? 1 : size.row];
   }
-  /** Retains a spill error without overwriting blockers. @param collapse - Store the original live one-cell master geometry. @returns Nothing. */
-  MarkAsSpilled(collapse = false): void {
+  /** Records a spill error and retains only the master geometry. @returns Nothing. */
+  MarkAsSpilled(): void {
     this.bSpilled = true;
-    if (collapse) {
-      this.spillDimensions = this.GetMatColsRows();
-      this.SetMatColsRows(1, 1);
-    }
+    this.SetMatColsRows(1, 1);
+    this.rDocument.matrixSpills.expanded.delete(this);
+    if (!this.rDocument.IsClipOrUndo()) this.rDocument.matrixSpills.spilled.add(this);
     this.SetMatrixCachedResult(null, FormulaError.Spill);
   }
-  /** Reports whether a saved spill error still has a blocking cell. @returns Saved spill state that remains applicable. */
+  /** Reports the original tracked spill state. @returns Whether the result is blocked. */
   IsSpilled(): boolean {
-    return (
-      this.HasSpillBlocker() ||
-      (this.bSpilled && !this.bDirty && this.aResult.GetResultError() === FormulaError.Spill)
-    );
+    return this.bSpilled;
   }
-  /** Checks the originally blocked array area before interpreting its master. @returns Whether a cell still prevents spilling. */
-  private HasSpillBlocker(): boolean {
-    if (!this.bSpilled) return false;
-    const dimensions = this.spillDimensions ?? this.GetMatColsRows();
-    if (!dimensions) return false;
-    const { aPos: pos } = this;
-    const endCol = pos.Col() + dimensions[0] - 1;
-    const endRow = pos.Row() + dimensions[1] - 1;
-    return (
-      (endRow > pos.Row() &&
-        !this.rDocument.IsBlockEmpty(pos.Col(), pos.Row() + 1, pos.Col(), endRow, pos.Tab())) ||
-      (endCol > pos.Col() &&
-        !this.rDocument.IsBlockEmpty(pos.Col() + 1, pos.Row(), endCol, endRow, pos.Tab()))
-    );
+  /** Checks the newly calculated dimensions and queues materialization outside interpreter traversal. @returns Nothing. */
+  private CheckMatrixSpill(): void {
+    if (!this.bSpilled || this.rDocument.GetFormulaCell(this.aPos) !== this) return;
+    const matrix = this.aResult.GetMatrix();
+    const declared = this.GetMatColsRows();
+    if (matrix && declared) {
+      const size = { column: 0, row: 0 };
+      matrix.GetDimensions(size);
+      const [cols, rows] = declared;
+      const range = MatrixRange(this.aPos, [size.column, size.row]);
+      if (
+        (size.column > cols || size.row > rows) &&
+        (!this.rDocument.ValidColRow(range.aEnd.Col(), range.aEnd.Row()) ||
+          this.rDocument.IsMatrixSpillBlocked(range, cols, rows))
+      ) {
+        this.aResult.SetResultError(FormulaError.Spill);
+        return;
+      }
+      this.rDocument.matrixSpills.MarkPendingMatrixResize(this, [size.column, size.row]);
+    }
+    this.bSpilled = false;
+    this.rDocument.matrixSpills.spilled.delete(this);
   }
   /** Checks recursive access to a matrix master. @returns Whether interpreting. */
   IsRunning(): boolean {
@@ -678,11 +681,6 @@ export class ScFormulaCell extends SvtListener<SfxHint> {
   }
   /** Runs the actual interpreter and stores its genuine result token; no display-side evaluation occurs. @returns Whether interpretation ran. */
   Interpret(): boolean {
-    if (this.HasSpillBlocker()) {
-      this.SetMatrixCachedResult(null, FormulaError.Spill);
-      this.rDocument.RemoveFromFormulaTree(this);
-      return true;
-    }
     if (this.bRunning) {
       this.aResult.SetResultError(FormulaError.CircularReference);
       return false;
@@ -701,6 +699,7 @@ export class ScFormulaCell extends SvtListener<SfxHint> {
         try {
           interpreter.Interpret();
           this.aResult.SetToken(interpreter.GetResultToken());
+          this.CheckMatrixSpill();
           const format = interpreter.GetRetFormatType();
           if (this.mbNeedsNumberFormat) {
             let index = interpreter.GetRetFormatIndex();
@@ -897,6 +896,7 @@ export class ScFormulaCell extends SvtListener<SfxHint> {
     this.rDocument.RemoveFromFormulaTrack(this);
     this.rDocument.RemoveFromFormulaTree(this);
     this.rDocument.RemoveSubTotalCell(this);
+    this.rDocument.matrixSpills.Forget(this);
     if (this.mxGroup?.mpTopCell === this) this.mxGroup.mpTopCell = null;
     this.mxGroup = null;
     super.Dispose();

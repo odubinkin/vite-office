@@ -13,6 +13,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-cut.test.tsx",
           "marker": "keeps the source when both the platform write or sheet admission refuse Cut"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun3.cut.ts",
+          "marker": "ResolveSpilledOutputs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-spill.test.ts",
+          "marker": "ports testSpillMatrixResolveAfterBlockerDelete"
         }
       ],
       "upstream": [
@@ -31,7 +39,8 @@
       "CutToClip"
     ],
     "preservedResponsibilities": [
-      "Checks the single editable source and deletes the admitted range through native Cut history."
+      "Checks the single editable source and deletes the admitted range through native Cut history.",
+      "Retries matrix outputs after cut releases the source contents."
     ],
     "omittedResponsibilities": [
       "Limited to the represented Calc Cut and same-workbook move owners and supported clipboard selections."

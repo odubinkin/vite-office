@@ -766,6 +766,7 @@ export class ScColumn extends ScColumnData {
       this.maCellTextAttrs.set(row, new CellTextAttr(), celltextattr_element_callbacks);
     }
     this.JoinNewFormulaCell(this.maCells.position(row), cell);
+    if (!this.rDocument.IsClipOrUndo()) this.rDocument.matrixSpills.Track(cell);
     if (this.rDocument.IsClipOrUndo() || this.rDocument.IsInsertingFromOtherDoc())
       return block ? undefined : cell;
     if (listening === ConvertToGroupListening) {

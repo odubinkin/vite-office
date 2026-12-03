@@ -73,6 +73,7 @@ import * as documentFrame from "./document.frame";
 import * as documen8 from "./documen8";
 import * as documen3 from "./documen3";
 import * as documen4 from "./documen4";
+import { ScMatrixSpillState } from "./documen4.spill";
 import { GetBreakIterator, GetStringScriptType } from "./documen6";
 import * as documen7 from "./documen7";
 import * as documen9 from "./documen9";
@@ -82,13 +83,13 @@ import { ScRangeName } from "../tool/rangenam";
 import * as documentNotes from "./document.notes";
 /** Explicit initial document subset;all supported cells live in its actual sheet/column chain. */
 export class ScDocument {
+  readonly matrixSpills = new ScMatrixSpillState();
   private readonly embeddedFonts = new OdfFontResources();
   private mbEmbedFonts = false;
   private mbEmbedUsedFontsOnly = false;
   private mbEmbedFontScriptLatin = true;
   private mbEmbedFontScriptAsian = true;
   private mbEmbedFontScriptComplex = true;
-
   /** Reads original embedding setting. @returns Whether enabled. */
   IsEmbedFonts(): boolean {
     return this.mbEmbedFonts;
@@ -217,7 +218,6 @@ export class ScDocument {
   }
   private readonly pDBCollection = new ScDBCollection(this);
   private pConsolidateDlgData: ScConsolidateParam | undefined;
-
   /** Borrows the document's saved consolidation parameters. @returns Owned source description. */
   GetConsolidateDlgData(): ScConsolidateParam | undefined {
     return this.pConsolidateDlgData;

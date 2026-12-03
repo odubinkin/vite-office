@@ -62,7 +62,8 @@
       "Clears view paste flags through the existing native Delete Contents owner.",
       "Uses the cursor cell when unmarked and retains the original sheet selection otherwise.",
       "Applies measured geometry over selected sheets and ranges with original visibility handling, cursor movement and size history.",
-      "Exposes normal source array entry through the native worksheet view function."
+      "Exposes normal source array entry through the native worksheet view function.",
+      "Allows single-cell matrix input at an unmarked worksheet cursor while preserving selection restrictions."
     ],
     "omittedResponsibilities": [
       "Full native services and device/widget parity remain unported; shared item ownership uses existing JS lifetime rules."
@@ -224,6 +225,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-matrix-entry.test.tsx",
           "marker": "commits a formula-line array"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfunc.ts",
+          "marker": "IsEditableOrMatrixCell"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-spill.test.ts",
+          "marker": "ports testSpillMatrixResolveAfterBlockerDelete"
         }
       ],
       "upstream": [
@@ -302,6 +311,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfunc.cxx",
           "marker": "ScViewFunc::EnterMatrix"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/inputhdl.cxx",
+          "marker": "aTester.IsEditableOrMatrixCell"
         }
       ]
     }

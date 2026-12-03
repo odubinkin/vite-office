@@ -9,7 +9,8 @@
     "subsystem": "editable-workspace",
     "capabilityIds": [
       "CAP-52bb76b0-ff2d-4a8c-86df-79f033c21d86",
-      "CAP-ba65d1e2-0718-4c50-a1ab-31be6773a0b2"
+      "CAP-ba65d1e2-0718-4c50-a1ab-31be6773a0b2",
+      "CAP-04c8a37b-6417-45eb-9531-83de1bb53603"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -20,9 +21,10 @@
         "apps/office/src/sc/source/core/data/documen7.calculation.ts",
         "apps/office/src/sc/browser/presentation/calc-recalculation.test.tsx",
         "vendor/libreoffice-reference/sc/source/core/data/documen7.cxx",
-        "vendor/libreoffice-reference/sc/source/core/data/document.cxx"
+        "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+        "apps/office/src/sc/browser/presentation/calc-matrix-spill.test.ts"
       ],
-      "justification": "Traverses the original formula tree and recalculates allocated formula blocks in workbook order with the source AutoCalculate policy.",
+      "justification": "Traverses the original formula tree and recalculates allocated formula blocks in workbook order with the source AutoCalculate policy. Drains matrix resizes after the formula traversal releases the actual cell store.",
       "knownViolations": [],
       "localSymbols": [
         "CalcFormulaTree",

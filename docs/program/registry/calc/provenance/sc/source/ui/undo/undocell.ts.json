@@ -40,7 +40,8 @@
       "Restores the previous or replacement sheet drawing objects.",
       "Restores represented arrow objects independently of the validation circle layer.",
       "Restores the Detective command list and groups automatic drawing changes with cell edits.",
-      "Restores an owned native edit object when a typed scalar is undone over a rich cell."
+      "Restores an owned native edit object when a typed scalar is undone over a rich cell.",
+      "Reconciles matrix outputs after undo or redo restores a blocker or a member."
     ],
     "omittedResponsibilities": [
       "Full ScSimpleUndo,change tracking,rich text,sheet-view sorting,spill resolution,VCL painting/cursor services and whole undo-module parity remain unported. Current plain text restoration uses real literal SetTextCell without applying number formats."
@@ -102,6 +103,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-insert-field.test.tsx",
           "marker": "uses the original Insert Field popup"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undocell.ts",
+          "marker": "ResolveSpilledOutputs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-spill.test.ts",
+          "marker": "ports testSpillMatrixResolveAfterBlockerDelete"
         }
       ],
       "upstream": [
@@ -140,6 +149,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/undo/undocell.cxx",
           "marker": "rVal.getEditText()->Clone()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undocell.cxx",
+          "marker": "ScUndoEnterData::Undo"
         }
       ]
     }

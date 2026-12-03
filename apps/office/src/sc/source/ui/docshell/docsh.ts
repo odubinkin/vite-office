@@ -1,4 +1,5 @@
 /** @fileoverview Bounded ScDocShell lifecycle,ODS filter and shared Sfx history ownership. Browser primary media use existing Sfx acknowledgement/generation contracts;native drawing/formatting services remain unported. */
+import { ResolveSpilledOutputs } from "./docsh5.spill";
 import { ERRCODE_NONE, ErrCodeMsg } from "../../../../comphelper/inc/errcode";
 import { SvxHorJustifyItem } from "../../../../editeng/inc/justifyitem";
 import { SvxCellHorJustify } from "../../../../editeng/inc/svxenum";
@@ -217,6 +218,10 @@ export class ScDocShell extends SfxObjectShell {
   /** Publishes changed shell state through the native broadcaster. @returns Nothing. */
   private Changed(): void {
     this.Broadcast(new SfxHint(SfxHintId.DocChanged));
+  }
+  /** Reconciles blocked and materialized matrix outputs after a worksheet edit. @returns Nothing. */
+  ResolveSpilledOutputs(): void {
+    ResolveSpilledOutputs(this.document);
   }
   /** Marks a committed model edit and advances the persistence race generation. @returns Nothing. */
   SetDocumentModified(): void {
