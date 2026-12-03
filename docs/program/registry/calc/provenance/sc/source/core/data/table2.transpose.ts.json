@@ -15,7 +15,8 @@
       "ScTable::TransposeColPatterns"
     ],
     "preservedResponsibilities": [
-      "Transposes actual clipboard cell blocks and nondefault pattern runs and rotates each border with its original distance."
+      "Transposes actual clipboard cell blocks and nondefault pattern runs and rotates each border with its original distance.",
+      "Transposes copied values, relative formulas and cell attributes on the original filtered row offsets."
     ],
     "omittedResponsibilities": [
       "Merge, conditional-format range replication, partial filters, notes, drawings and links remain outside this source slice."
@@ -29,6 +30,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-cell-clipboard.test.tsx",
           "marker": "ports testCopyPasteTranspose"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table2.transpose.ts",
+          "marker": "TransposedColumnOffset"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-disjoint-copy.test.tsx",
+          "marker": "packs row-wise source blocks"
         }
       ],
       "upstream": [

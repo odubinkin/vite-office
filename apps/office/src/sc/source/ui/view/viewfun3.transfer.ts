@@ -1,15 +1,18 @@
 /** @fileoverview Source Calc clipboard document and plain text transfer for worksheet selections. */
 import { text } from "../../../../i18nlangtag/source/isolang/isolang.tables";
 import { ScAddress, ScRange } from "../../../inc/address";
+import { ScClipParam } from "../../../inc/clipparam";
 import { ScHorizontalCellIterator } from "../../../inc/dociter";
 import { ScDocument, ScDocumentMode } from "../../../inc/document";
 import type { ScFormulaCell } from "../../../inc/formulacell";
 import { InsertDeleteFlags } from "../../../inc/global";
+import { scMergeResourcesEnglish, scPasteResourcesEnglish } from "../../../inc/globstr";
 import { ScCellFormat } from "../../core/tool/cellform";
 import { ScAsciiOptions } from "../dbgui/asciiopt";
 import { ScImportExport } from "../docshell/impex";
 import type { ScViewData } from "../inc/viewdata";
 import { ScMarkType } from "../inc/viewdata";
+import type { ScViewFunc } from "./viewfunc";
 import { CreateMatrixCopyParam, RestoreMatrixCopyRange } from "./viewfun3.matrix-copy";
 
 /** Native flags represented by the default clipboard cell copy. */
@@ -29,28 +32,7 @@ export function CopyToClipSingleRange(view: ScViewData, cut = false): ScDocument
   const clip = new ScDocument(ScDocumentMode.SCDOCMODE_CLIP);
   try {
     clip.ResetClip(doc, tab);
-    if (doc.GetAutoCalc()) {
-      const cells = new ScHorizontalCellIterator(
-        doc,
-        tab,
-        copyRange.aStart.Col(),
-        copyRange.aStart.Row(),
-        copyRange.aEnd.Col(),
-        copyRange.aEnd.Row(),
-      );
-      const col: [number] = [0],
-        row: [number] = [0];
-      const formulas: ScFormulaCell[] = [];
-      for (let cell = cells.GetNext(col, row); cell; cell = cells.GetNext(col, row)) {
-        const formula = cell.getFormula();
-        if (formula) formulas.push(formula);
-      }
-      // Formula interpretation can resize a spill range. Finish traversal before doing it.
-      for (const formula of formulas) if (formula.GetDirty()) formula.Interpret();
-      for (const formula of formulas) formula.GetErrCode();
-    }
-    doc.CopyToDocument(copyRange, calcCellClipboardFlags, false, clip);
-    if (doc.IsTabProtected(tab)) clip.FetchTable(tab)?.RemoveProtected(copyRange);
+    CopyRangeToClipboard(doc, clip, copyRange);
     RestoreMatrixCopyRange(parameter);
     clip.SetClipParam(parameter);
     return clip;
@@ -60,10 +42,117 @@ export function CopyToClipSingleRange(view: ScViewData, cut = false): ScDocument
   }
 }
 
+/** Copies one source rectangle with the native clipboard cell masks and cached formula results. @param doc - Source workbook. @param clip - Prepared clipboard storage. @param range - Single-sheet rectangle. @returns Nothing. */
+function CopyRangeToClipboard(doc: ScDocument, clip: ScDocument, range: ScRange): void {
+  const tab = range.aStart.Tab();
+  if (doc.GetAutoCalc()) {
+    const cells = new ScHorizontalCellIterator(
+      doc,
+      tab,
+      range.aStart.Col(),
+      range.aStart.Row(),
+      range.aEnd.Col(),
+      range.aEnd.Row(),
+    );
+    const col: [number] = [0],
+      row: [number] = [0];
+    const formulas: ScFormulaCell[] = [];
+    for (let cell = cells.GetNext(col, row); cell; cell = cells.GetNext(col, row)) {
+      const formula = cell.getFormula();
+      if (formula) formulas.push(formula);
+    }
+    // Formula interpretation can resize a spill range. Finish traversal before doing it.
+    for (const formula of formulas) if (formula.GetDirty()) formula.Interpret();
+    for (const formula of formulas) formula.GetErrCode();
+  }
+  doc.CopyToDocument(range, calcCellClipboardFlags, false, clip);
+  if (doc.IsTabProtected(tab)) clip.FetchTable(tab)?.RemoveProtected(range);
+}
+
+/** Captures aligned row or column source blocks without compacting their native clipboard coordinates. @param view - Active worksheet. @returns Owned clipboard when the source geometry is admitted. */
+export function CopyToClipMultiRange(view: ScViewFunc): ScDocument | undefined {
+  const data = view.GetViewData();
+  const doc = data.GetDocument();
+  const marks = data.GetMarkData();
+  const ranges = data.GetMultiArea();
+  if (ranges.size() < 2) return undefined;
+  const parameter = new ScClipParam();
+  parameter.maRanges.assign(ranges);
+  let previous = ranges.front();
+  for (let index = 1; index < ranges.size(); ++index) {
+    const current = ranges.at(index);
+    const [left, top, , right, bottom] = current.GetVars();
+    for (const tab of marks)
+      if (doc.FetchTable(tab)?.HasBlockMatrixFragment(left, top, right, bottom)) {
+        view.ErrorMessage(scPasteResourcesEnglish.STR_MATRIXFRAGMENTERR);
+        return undefined;
+      }
+    const [prevLeft, prevTop, , prevRight, prevBottom] = previous.GetVars();
+    const horizontal = left !== prevLeft;
+    const vertical = top !== prevTop;
+    if (parameter.meDirection === ScClipParam.Unspecified) {
+      if (horizontal) parameter.meDirection = ScClipParam.Column;
+      else if (vertical) parameter.meDirection = ScClipParam.Row;
+    }
+    const column = parameter.meDirection === ScClipParam.Column;
+    if (
+      (column && (vertical || bottom - top !== prevBottom - prevTop)) ||
+      (!column && (horizontal || right - left !== prevRight - prevLeft))
+    ) {
+      view.ErrorMessage(scMergeResourcesEnglish.STR_NOMULTISELECT);
+      return undefined;
+    }
+    previous = current;
+  }
+
+  const clip = new ScDocument(ScDocumentMode.SCDOCMODE_CLIP);
+  try {
+    clip.ResetClip(doc, marks);
+    clip.SetGrammar(doc.GetGrammar());
+    const [, top, , , bottom] = parameter.getWholeRange().GetVars();
+    for (const tab of marks) {
+      if (!clip.FetchTable(tab)) continue;
+      for (const range of ranges) {
+        const area = new ScRange(range);
+        area.aStart.SetTab(tab);
+        area.aEnd.SetTab(tab);
+        CopyRangeToClipboard(doc, clip, area);
+      }
+      CopyClipboardFilteredRows(doc, clip, tab, top, bottom);
+    }
+    clip.SetClipParam(parameter);
+    return clip;
+  } catch (error) {
+    clip.Dispose();
+    throw error;
+  }
+}
+
+/** Copies the source worksheet's filtered runs to the original clipboard coordinates. @param doc - Source workbook. @param clip - Clipboard workbook. @param tab - Source worksheet. @param top - First original row. @param bottom - Last original row. @returns Nothing. */
+function CopyClipboardFilteredRows(
+  doc: ScDocument,
+  clip: ScDocument,
+  tab: number,
+  top: number,
+  bottom: number,
+): void {
+  const run: [number] = [top];
+  for (let row = top; row <= bottom; row = run[0] + 1)
+    if (doc.RowFiltered(row, tab, undefined, run))
+      clip.SetRowFiltered(row, Math.min(bottom, run[0]), tab, true);
+}
+
 /** Renders the original tab-separated text representation, quoting embedded separators and newlines. @param clip - Native transfer data. @param source - Active workbook for displayed values. @returns Portable text. */
 export function ExportClipboardText(clip: ScDocument, source: ScDocument): string {
-  const range = clip.GetClipParam().getWholeRange();
+  const parameter = clip.GetClipParam();
+  const range = parameter.getWholeRange();
   const { aStart, aEnd } = range;
+  if (parameter.isMultiRange()) {
+    let tab = 0;
+    while (tab < clip.GetTableCount() && !clip.FetchTable(tab)) ++tab;
+    aStart.SetTab(tab);
+    aEnd.SetTab(tab);
+  }
   const lastCol: [number] = [aEnd.Col()],
     lastRow: [number] = [aEnd.Row()];
   if (lastCol[0] === clip.MaxCol() || lastRow[0] === clip.MaxRow()) {
@@ -76,6 +165,7 @@ export function ExportClipboardText(clip: ScDocument, source: ScDocument): strin
   const rows: string[] = [];
   const position = new ScAddress(aStart);
   for (let row = aStart.Row(); row <= lastRow[0]; ++row) {
+    if (parameter.isMultiRange() && clip.RowFiltered(row, aStart.Tab())) continue;
     const fields: string[] = [];
     position.SetRow(row);
     for (let col = aStart.Col(); col <= lastCol[0]; ++col) {

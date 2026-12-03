@@ -13,7 +13,8 @@
       "ScDocument::TransposeClip"
     ],
     "preservedResponsibilities": [
-      "Builds a separate native clipboard document, copies range names and applies the original clip parameter transposition."
+      "Builds a separate native clipboard document, copies range names and applies the original clip parameter transposition.",
+      "Transposes stored source selections and combines filtered disjoint row blocks with the original packed offsets."
     ],
     "omittedResponsibilities": [
       "The current transposition service admits one unfiltered copy range with no matrix, drawing, link or cut semantics."
@@ -27,6 +28,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-cell-clipboard.test.tsx",
           "marker": "ports testCopyPasteTranspose"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.transpose.ts",
+          "marker": "filteredRows"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-disjoint-copy.test.tsx",
+          "marker": "packs row-wise source blocks"
         }
       ],
       "upstream": [

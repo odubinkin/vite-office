@@ -50,11 +50,33 @@ function TransposePattern(pattern: ScPatternAttr): ScPatternAttr | undefined {
   return rotated;
 }
 
-/** Transposes nondefault attribute runs, applying the source border permutation. @param column - Source column. @param target - Target clipboard sheet. @param range - Original rectangle. @returns Nothing. */
-function TransposeColPatterns(column: ScColumn, target: ScTable, range: ScRange): void {
+/** Maps one stored source row to the next visible transposed column. @param table - Source sheet. @param tab - Sheet index. @param first - Original starting row. @param row - Source row. @param includeFiltered - Whether to retain filtered rows. @returns Offset or undefined for a filtered row. */
+function TransposedColumnOffset(
+  table: ScTable,
+  tab: number,
+  first: number,
+  row: number,
+  includeFiltered: boolean,
+): number | undefined {
+  if (includeFiltered) return row - first;
+  const doc = table.GetDoc();
+  if (doc.RowFiltered(row, tab)) return undefined;
+  return row === first ? 0 : doc.CountNonFilteredRows(first, row - 1, tab);
+}
+
+/** Transposes nondefault attribute runs, applying the source border permutation. @param column - Source column. @param target - Target clipboard sheet. @param range - Original rectangle. @param source - Source sheet. @param startRow - Combined source row. @param offset - Packed previous rows. @param includeFiltered - Whether to retain filtered rows. @returns Nothing. */
+function TransposeColPatterns(
+  column: ScColumn,
+  target: ScTable,
+  range: ScRange,
+  source: ScTable,
+  startRow: number,
+  offset: number,
+  includeFiltered: boolean,
+): void {
   const first = range.aStart;
   const end = range.aEnd.Row();
-  const row = first.Row() + column.GetCol() - first.Col();
+  const row = startRow + column.GetCol() - first.Col();
   const defaultPattern = column.GetDoc().getCellAttributeHelper().getDefaultCellAttribute();
   const runStart: [number] = [0];
   const runEnd: [number] = [0];
@@ -65,20 +87,31 @@ function TransposeColPatterns(column: ScColumn, target: ScTable, range: ScRange)
     const rotated = TransposePattern(pattern);
     const holder = new CellAttributeHolder(rotated ?? pattern, rotated !== undefined);
     try {
-      for (let from = start; from <= Math.min(end, runEnd[0]); ++from)
-        target.SetPattern(first.Col() + from - first.Row(), row, holder);
+      for (let from = start; from <= Math.min(end, runEnd[0]); ++from) {
+        const col = TransposedColumnOffset(
+          source,
+          target["nTab"],
+          first.Row(),
+          from,
+          includeFiltered,
+        );
+        if (col !== undefined) target.SetPattern(first.Col() + offset + col, row, holder);
+      }
     } finally {
       holder.Dispose();
     }
   }
 }
 
-/** Transposes the source sheet's stored cells and patterns at the original clip origin. @param source - Source clipboard table. @param target - Temporary clipboard table. @param range - Original rectangle. @param flags - Native insertion mask. @returns Nothing. */
+/** Transposes the source sheet's stored cells and patterns at the original clip origin. @param source - Source clipboard table. @param target - Temporary clipboard table. @param range - Original rectangle. @param flags - Native insertion mask. @param startRow - Combined source row. @param offset - Packed previous rows. @param includeFiltered - Whether to retain filtered rows. @returns Nothing. */
 export function TransposeTableClip(
   source: ScTable,
   target: ScTable,
   range: ScRange,
   flags: InsertDeleteFlags,
+  startRow = range.aStart.Row(),
+  offset = 0,
+  includeFiltered = true,
 ): void {
   const doc = target.GetDoc();
   const { aStart, aEnd } = range;
@@ -94,8 +127,10 @@ export function TransposeTableClip(
   const col: [number] = [0];
   const row: [number] = [0];
   for (let cell = cells.GetNext(col, row); cell; cell = cells.GetNext(col, row)) {
-    const x = aStart.Col() + row[0] - aStart.Row();
-    const y = aStart.Row() + col[0] - aStart.Col();
+    const column = TransposedColumnOffset(source, tab, aStart.Row(), row[0], includeFiltered);
+    if (column === undefined) continue;
+    const x = aStart.Col() + offset + column;
+    const y = startRow + col[0] - aStart.Col();
     switch (cell.getType()) {
       case CellType.CELLTYPE_VALUE:
         target.SetValue(x, y, cell.getDouble());
@@ -124,7 +159,8 @@ export function TransposeTableClip(
     const end = source.ClampToAllocatedColumns(aEnd.Col());
     for (let col = aStart.Col(); col <= end; ++col) {
       const column = source.FetchColumn(col);
-      if (column) TransposeColPatterns(column, target, range);
+      if (column)
+        TransposeColPatterns(column, target, range, source, startRow, offset, includeFiltered);
     }
   }
 }

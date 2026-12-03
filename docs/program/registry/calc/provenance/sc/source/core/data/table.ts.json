@@ -115,7 +115,8 @@
       "Retains the constructor-owned native row flags while the change view module resolves worksheet geometry.",
       "Exposes the bounded source table operations on the real sheet.",
       "Exposes formula-derived groups on the actual worksheet.",
-      "Dispatches worksheet area deletion to the original represented cell and attribute stores."
+      "Dispatches worksheet area deletion to the original represented cell and attribute stores.",
+      "Passes the native deferred deletion broadcasts to each allocated worksheet column."
     ],
     "omittedResponsibilities": [
       "Task76 document/table paste orchestration,source general sparse-sheet copy,UndoToDocument/paste history and EnterBlock/UI are pending. Rich text,notes,sparklines,drawings,3D/matrix,nondefault paste and complete formatter/layout services remain outside this admitted slice."
@@ -353,6 +354,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-matrix-entry.test.tsx",
           "marker": "commits a formula-line array"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-disjoint-copy.test.tsx",
+          "marker": "packs row-wise source blocks"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table.ts",
+          "marker": "optional changed-cell accumulator"
         }
       ],
       "upstream": [

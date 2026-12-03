@@ -75,7 +75,6 @@ export class ScTable {
   private aScenarioColor = new Color(COL_LIGHTGRAY.toUInt32());
   private nScenarioFlags = ScScenarioFlags.NONE;
   private aScenarioComment = "";
-
   /** Reports original sheet scenario state. @returns Whether this is a scenario sheet. */
   IsScenario(): boolean {
     return this.bScenario;
@@ -452,13 +451,14 @@ export class ScTable {
   RemoveFlags(...args: Parameters<typeof table2.RemoveFlags>): boolean {
     return table2.RemoveFlags.apply(this, args);
   }
-  /** Original table2.cxx DeleteArea clamps to allocated columns and never mutates the default-column tail. @param firstCol - First column. @param firstRow - First row. @param lastCol - Last column. @param lastRow - Last row. @param flags - Consumed attribute-only flags. @returns Nothing. */
+  /** Original table2.cxx DeleteArea clamps to allocated columns and never mutates the default-column tail. @param firstCol - First column. @param firstRow - First row. @param lastCol - Last column. @param lastRow - Last row. @param flags - Deletion mask. @param broadcast - Original broadcast flag and optional changed-cell accumulator. @returns Nothing. */
   DeleteArea(
     firstCol: number,
     firstRow: number,
     lastCol: number,
     lastRow: number,
     flags: InsertDeleteFlags,
+    ...broadcast: [broadcast?: boolean, spans?: Parameters<ScColumn["DeleteArea"]>[4]]
   ): void {
     flags &= ~InsertDeleteFlags.OBJECTS;
     if (lastCol >= this.aCol.length) lastCol = this.aCol.length - 1;
@@ -468,7 +468,7 @@ export class ScTable {
       this.rDocument.ValidColRow(lastCol, lastRow)
     ) {
       for (let col = firstCol; col <= lastCol; col++)
-        (this.aCol[col] as ScColumn).DeleteArea(firstRow, lastRow, flags);
+        (this.aCol[col] as ScColumn).DeleteArea(firstRow, lastRow, flags, ...broadcast);
       if (flags & InsertDeleteFlags.ATTRIB)
         this.mpCondFormatList?.DeleteArea(firstCol, firstRow, lastCol, lastRow);
     }

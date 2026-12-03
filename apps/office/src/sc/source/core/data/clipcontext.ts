@@ -24,6 +24,7 @@ export function IsClipboardPasteMask(flags: InsertDeleteFlags): boolean {
   return (
     flags === InsertDeleteFlags.ATTRIB ||
     content === InsertDeleteFlags.CONTENTS ||
+    content === (InsertDeleteFlags.CONTENTS & ~InsertDeleteFlags.FORMULA) ||
     (content !== InsertDeleteFlags.NONE && (content & ~scalar) === 0)
   );
 }

@@ -11,7 +11,8 @@
       "CAP-1c4b358a-d58f-4cb3-bd8a-a4aac3aa3bf5",
       "CAP-d9e3bd7a-f47f-4958-81a7-e7ef31935bf3",
       "CAP-8f4e053f-0c52-47a6-af00-2c041ecc41f1",
-      "CAP-d8d35e19-1896-41c0-877c-fc3d735c711e"
+      "CAP-d8d35e19-1896-41c0-877c-fc3d735c711e",
+      "CAP-63e53a7d-3829-4bac-aa51-5e5946e77575"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -25,9 +26,10 @@
         "vendor/libreoffice-reference/sc/source/ui/app/transobj.cxx#ScTransferObj::GetData",
         "vendor/libreoffice-reference/sc/source/ui/view/viewfun5.cxx#ScViewFunc::PasteDataFormatFormattedText",
         "apps/office/src/sc/browser/presentation/calc-cut.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-matrix-clipboard.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-matrix-clipboard.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-disjoint-copy.test.tsx"
       ],
-      "justification": "Captures a same-workbook single-range clipboard document and stages the string transfer through Calc string export and native text import. Task 51SY7G. A protected source sheet strips hidden cell content and converts hidden formulas to values in the actual clipboard document used for native and text transfers. Stores expanded matrix members in the source clipboard and restores the visible copy range.",
+      "justification": "Captures a same-workbook single-range clipboard document and stages the string transfer through Calc string export and native text import. Task 51SY7G. A protected source sheet strips hidden cell content and converts hidden formulas to values in the actual clipboard document used for native and text transfers. Stores expanded matrix members in the source clipboard and restores the visible copy range. Stores aligned disjoint blocks and their filter metadata at source coordinates for the clipboard.",
       "knownViolations": [],
       "localSymbols": [
         "CopyToClipSingleRange",

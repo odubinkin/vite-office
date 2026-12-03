@@ -1,0 +1,65 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/data/document.clipboard.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "CopyMultiRangeFromClip",
+      "NumFmtMergeHandler",
+      "getMarkedTableRange"
+    ],
+    "upstreamPath": "sc/source/core/data/document.cxx",
+    "upstreamSymbols": [
+      "ScDocument::CopyMultiRangeFromClip",
+      "ScDocument::NumFmtMergeHandler::NumFmtMergeHandler",
+      "getMarkedTableRange"
+    ],
+    "preservedResponsibilities": [
+      "Packs genuine source ranges through stored cell owners and starts references and broadcasts after the copy completes."
+    ],
+    "omittedResponsibilities": [
+      "Broader desktop or alternate view services are outside the represented default Calc browser and shared editing scope."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/data/document.clipboard.ts",
+          "marker": "CopyMultiRangeFromClip"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-disjoint-copy.test.tsx",
+          "marker": "packs row-wise source blocks"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.clipboard.ts",
+          "marker": "NumFmtMergeHandler"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.clipboard.ts",
+          "marker": "getMarkedTableRange"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::CopyMultiRangeFromClip"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::NumFmtMergeHandler::NumFmtMergeHandler"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "getMarkedTableRange"
+        }
+      ]
+    },
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/core/data/document.clipboard.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Separates the native multi-source clipboard work within the original document and worksheet module families."
+    }
+  }
+}

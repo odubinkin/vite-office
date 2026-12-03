@@ -20,7 +20,7 @@
       "rationale": "The browser presents the overwrite warning and uses the existing shell change generation to publish a successful clipboard edit."
     },
     "gaps": [
-      "Multiple source ranges and nondefault arithmetic or link operations remain outside this single-source paste profile."
+      "Disjoint clipboard sources dispatch separately through CAP-63e53a7d-3829-4bac-aa51-5e5946e77575. Nondefault arithmetic and link operations remain outside this paste profile."
     ],
     "upstream": {
       "implementation": [

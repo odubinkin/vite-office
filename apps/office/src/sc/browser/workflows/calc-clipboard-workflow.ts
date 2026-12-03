@@ -5,6 +5,7 @@ import { SfxDialogController } from "../../../sfx2/source/dialog/basedlgs";
 import { SfxInterface } from "../../../sfx2/source/control/objface";
 import { createSfxShell, type SfxShell } from "../../../sfx2/source/control/shell";
 import type { SfxDispatcher } from "../../../sfx2/source/control/dispatch";
+import { ScRangeList } from "../../inc/rangelst";
 import { ScAddress, ScRange } from "../../inc/address";
 import type { ScDocument } from "../../inc/document";
 import { scPasteResourcesEnglish } from "../../inc/globstr";
@@ -28,10 +29,12 @@ import {
   ApplyImportedNumberFormats,
   calcCellClipboardFlags,
   ClipboardTextOptions,
+  CopyToClipMultiRange,
   CopyToClipSingleRange,
   ExportClipboardText,
   ImportClipboardText,
 } from "../../source/ui/view/viewfun3.transfer";
+import { GetMultiSourcePasteTarget } from "../../source/ui/view/viewfun3.multisource";
 import { GetMultiRangePasteTargets } from "../../source/ui/view/viewfun3.multirange";
 import { HasOccupiedDestination } from "../../source/ui/view/cliputil.ranges";
 import { GetCutRange } from "../../source/ui/view/viewfun3.cut";
@@ -390,11 +393,9 @@ export class CalcClipboardWorkflow {
 
   /** Checks the source copy selection without allocating a clipboard document. @returns Copy availability. */
   private CanCopy(): boolean {
-    return (
-      this.CanUseCells() &&
-      !this.reading &&
-      this.controller.viewData.GetSimpleArea(new ScRange()) === ScMarkType.SC_MARK_SIMPLE
-    );
+    if (!this.CanUseCells() || this.reading) return false;
+    const type = this.controller.viewData.GetSimpleArea(new ScRange());
+    return type === ScMarkType.SC_MARK_SIMPLE || type === ScMarkType.SC_MARK_MULTI;
   }
 
   /** Checks that the selected range can be removed by a Cut operation. @returns Clipboard command availability. */
@@ -513,7 +514,10 @@ export class CalcClipboardWorkflow {
   private CaptureSelection(cut = false): OwnedTransfer | undefined {
     if (!this.CanCopy()) return undefined;
     const source = this.controller.shell.GetDocument();
-    const clip = CopyToClipSingleRange(this.controller.viewData, cut);
+    const clip =
+      this.controller.viewData.GetSimpleArea(new ScRange()) === ScMarkType.SC_MARK_MULTI
+        ? CopyToClipMultiRange(this.controller.GetViewShell())
+        : CopyToClipSingleRange(this.controller.viewData, cut);
     if (!clip) return undefined;
     try {
       const plainText = ExportClipboardText(clip, source);
@@ -770,6 +774,10 @@ export class CalcClipboardWorkflow {
       }
     }
     const parameter = clip.GetClipParam();
+    if (parameter.isMultiRange())
+      return this.PasteOwned(clip, doc, current, {
+        flags: calcCellClipboardFlags & ~InsertDeleteFlags.FORMULA,
+      });
     if (!parameter.maOriginMatrixRanges.empty()) {
       const view = this.controller.GetViewShell();
       const plan = PrepareOriginMatrixPaste(view, clip);
@@ -808,6 +816,17 @@ export class CalcClipboardWorkflow {
   ): Promise<boolean> {
     if (flags === InsertDeleteFlags.NONE) return false;
     const data = this.controller.viewData;
+    if (clip.GetClipParam().isMultiRange()) {
+      const target = GetMultiSourcePasteTarget(this.controller.GetViewShell(), clip, transpose);
+      if (!target) return false;
+      if (
+        flags & InsertDeleteFlags.CONTENTS &&
+        HasOccupiedDestination(doc, target.marks, new ScRangeList(target.range)) &&
+        (!(await this.ConfirmReplacement()) || !current())
+      )
+        return false;
+      return this.PasteDocument(clip, flags, transpose, skipEmpty);
+    }
     if (data.GetMarkData().IsMultiMarked()) {
       const targets = GetMultiRangePasteTargets(this.controller.GetViewShell(), clip, transpose);
       if (!targets) return false;

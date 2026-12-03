@@ -1,0 +1,35 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/view/viewfun3.multisource.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "clipboard-source",
+    "capabilityIds": [
+      "CAP-63e53a7d-3829-4bac-aa51-5e5946e77575"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/view/viewfun3.multisource.ts",
+        "apps/office/src/sc/browser/presentation/calc-disjoint-copy.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx"
+      ],
+      "justification": "Resets the destination to compact clipboard dimensions and uses the original matrix, history and row-height owners.",
+      "knownViolations": [],
+      "localSymbols": [
+        "PasteMultiRangesFromClip"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/ui/view/viewfun3.cxx",
+      "upstreamSymbols": [
+        "ScViewFunc::PasteMultiRangesFromClip"
+      ]
+    }
+  }
+}

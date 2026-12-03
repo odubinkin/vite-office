@@ -77,6 +77,7 @@ import { ScMatrixSpillState } from "./documen4.spill";
 import { GetBreakIterator, GetStringScriptType } from "./documen6";
 import * as documen7 from "./documen7";
 import * as documen9 from "./documen9";
+import { CopyMultiRangeFromClip } from "./document.clipboard";
 import * as document10 from "./document10";
 import { ScPrintRangeSaver } from "../tool/prnsave";
 import { ScRangeName } from "../tool/rangenam";
@@ -222,7 +223,6 @@ export class ScDocument {
   GetConsolidateDlgData(): ScConsolidateParam | undefined {
     return this.pConsolidateDlgData;
   }
-
   /** Takes ownership of the native saved consolidation parameters. @param data - Imported parameters. @returns Nothing. */
   SetConsolidateDlgData(data: ScConsolidateParam | undefined): void {
     this.pConsolidateDlgData = data;
@@ -260,6 +260,7 @@ export class ScDocument {
   AddCondFormatData = documen7.AddCondFormatData;
   AddUndoTab = documen7.AddUndoTab;
   CopyBlockFromClip = documen7.CopyBlockFromClip;
+  CopyMultiRangeFromClip = CopyMultiRangeFromClip;
   CopyNonFilteredFromClip = documen7.CopyNonFilteredFromClip;
   /** Original source-row query and missing-table sentinel. @param first - First row. @param last - Last row. @param tab - Sheet. @returns Row or signed SCROW maximum. */
   FirstNonFilteredRow(first: number, last: number, tab: number): number {
@@ -352,7 +353,6 @@ export class ScDocument {
     return this.FetchTable(tab)?.getFilterData().countNonFilteredRows(first, last) ?? 0;
   }
   private pValidationList: ScValidationDataList | undefined;
-
   /** Borrows the actual document-owned validation list. @returns Native list, if allocated. */
   GetValidationList(): ScValidationDataList | undefined {
     return this.pValidationList;

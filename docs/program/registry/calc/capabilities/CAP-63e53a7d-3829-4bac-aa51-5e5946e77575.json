@@ -1,0 +1,208 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-63e53a7d-3829-4bac-aa51-5e5946e77575",
+    "capabilityId": "CAP-63e53a7d-3829-4bac-aa51-5e5946e77575",
+    "suite": "calc",
+    "subsystem": "clipboard-source",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc copies aligned disjoint source blocks and pastes them into one packed destination",
+    "assertions": [
+      "The clipboard stores native aligned source ranges and its portable text retains gaps.",
+      "Regular paste packs the selected rows or columns once and uses the original values mask.",
+      "Paste Special supports packed relative formulas, transpose, and skip-empty in the represented workbook clipboard.",
+      "One undo action restores the compact paste rectangle in the supported content profile."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "The browser system clipboard retains its existing workbook identity and separate portable text representation."
+    },
+    "gaps": [
+      "Desktop clipboard formats, link and arithmetic options, and matrix transpose are outside the represented clipboard profile."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cliputil.cxx",
+          "marker": "ScClipUtil::PasteFromClipboard"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cliputil.cxx",
+          "marker": "nFlags &= ~InsertDeleteFlags::FORMULA"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::DeleteArea"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::CopyMultiRangeFromClip"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::TransposeClip"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::CopyMultiRangeFromClip"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::CopyFromClip"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table2.cxx",
+          "marker": "ScTable::DeleteArea"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table2.cxx",
+          "marker": "ScTable::TransposeClip"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx",
+          "marker": "ScViewFunc::PasteMultiRangesFromClip"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx",
+          "marker": "ScViewFunc::CopyToClipMultiRange"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx",
+          "marker": "ScViewFunc::PasteFromClip"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/ucalc_copypaste.cxx",
+          "marker": "testCopyPasteSpecialMultiRangeCol"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/ucalc_copypaste.cxx",
+          "marker": "testCopyPasteSpecialMultiRangeRow"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/ucalc_copypaste.cxx",
+          "marker": "testCopyPasteSpecialMultiRangeRowFilteredTranspose"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/ucalc_copypaste.cxx",
+          "marker": "testCopyPasteSpecialSkipEmptyMultiRangeRow"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/clipparam.hxx",
+          "marker": "getPasteRowSize"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-clipboard-workflow.ts",
+          "marker": "CopyToClipMultiRange"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/clipcontext.ts",
+          "marker": "InsertDeleteFlags.CONTENTS & ~InsertDeleteFlags.FORMULA"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen7.ts",
+          "marker": "Optional changed-cell accumulator"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.clipboard.ts",
+          "marker": "CopyMultiRangeFromClip"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.transpose.ts",
+          "marker": "filteredRows"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.ts",
+          "marker": "CopyMultiRangeFromClip"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document10.ts",
+          "marker": "CompleteClipboardCopy"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table.ts",
+          "marker": "optional changed-cell accumulator"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table2.transpose.ts",
+          "marker": "TransposedColumnOffset"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun3.multisource.ts",
+          "marker": "PasteMultiRangesFromClip"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun3.transfer.ts",
+          "marker": "CopyToClipMultiRange"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun3.ts",
+          "marker": "PasteMultiRangesFromClip"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-disjoint-copy.test.tsx",
+          "marker": "packs row-wise source blocks"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-disjoint-copy.test.tsx",
+          "marker": "preserves relative formulas"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-disjoint-copy.test.tsx",
+          "marker": "retains the filtered-tail sentinel"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-disjoint-copy.test.tsx",
+          "marker": "rejects unaligned source blocks"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-disjoint-copy.test.tsx",
+          "marker": "retains the asymmetric matrix-fragment"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-disjoint-copy.test.tsx",
+          "marker": "retains native content clearing"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-disjoint-copy.test.tsx",
+          "marker": "preserves packed destination cells"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-disjoint-copy.test.tsx",
+          "marker": "packs the remaining rows"
+        }
+      ],
+      "docs": [
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-976"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-977"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-state",
+    "atomicOperation": "calc-clipboard-disjoint-sources",
+    "scopeLimitations": [
+      "Aligned row or column source ranges and the represented native workbook clipboard."
+    ]
+  }
+}

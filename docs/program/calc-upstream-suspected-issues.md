@@ -3778,7 +3778,7 @@ to the readers. Decision: retain the original insertion and lookup behavior.
 
 ## CALC-261: filtered block copying adds the no-row sentinel to its count
 
-Status: surprising helper contract; not a confirmed defect in a defined UI call.
+Status: reachable in the native row-oriented multi-source paste path.
 
 Pinned `sc/source/core/data/FilterData.cxx`, `firstNonFilteredRow`, returns
 `std::numeric_limits<SCROW>::max()` when no eligible row is found. Pinned
@@ -3789,10 +3789,13 @@ It also publishes that sentinel through the source-row output.
 
 For a source cursor of 1 and an entirely filtered range ending at row 5,
 the helper returns 2147483646 and advances the cursor to 2147483647. It does
-not return the five filtered rows in the requested interval. The enclosing
-paste orchestration may prevent such calls; that reachability is not certified.
+not return the five filtered rows in the requested interval. The row-oriented multi-source paste subtracts this count from the
+source block height. A filtered last row can therefore displace later
+selected blocks outside the worksheet. The filtered transpose route
+counts the visible rows separately.
 
-Evidence: the pinned methods and
+Evidence: [packed paste applies the filtered count](../../vendor/libreoffice-reference/sc/source/core/data/document.cxx#L3229), the pinned helpers,
+[disjoint source paste regression](../../apps/office/src/sc/browser/presentation/calc-disjoint-copy.test.tsx) and
 [clipboard-block.test.ts](../../apps/office/src/sc/source/core/data/clipboard-block.test.ts)
 (`retains signed SCROW-max sentinel and its original filtered-row count accumulation`).
 Decision: preserve the original accumulator and output instead of clamping them.
@@ -9422,3 +9425,24 @@ lost. Calc follows the native snapshot and restore ranges.
 - [Disjoint paste snapshots](../../vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx#L1911)
 - [Document snapshot sheet loop](../../vendor/libreoffice-reference/sc/source/core/data/document.cxx#L2232)
 - [Paste Undo iterates selected sheets](../../vendor/libreoffice-reference/sc/source/ui/undo/undoblk.cxx#L1117)
+
+## CALC-976: Multi-range copy checks array fragments starting at the second block
+
+The source initializes its geometry from the first selected block and
+starts the loop at the following block. Matrix-fragment admission is
+inside that loop. The first block can therefore split an array while the
+same fragment in a later block is rejected. Calc retains the source
+loop's admission order.
+
+- [Initial geometry and fragment check](../../vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx#L476)
+
+## CALC-977: Formats-only multi-source paste can clear destination values
+
+The native multi-source copy deletes the destination's contents before
+inserting copied cells whenever Skip Empty Cells is off. It does so
+even if the insertion flags request only attributes. The corresponding
+Undo snapshot then contains only attributes. Calc retains the original
+deletion and snapshot masks for this route.
+
+- [Multi-source pre-delete](../../vendor/libreoffice-reference/sc/source/core/data/document.cxx#L3200)
+- [Multi-source undo snapshot](../../vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx#L1751)

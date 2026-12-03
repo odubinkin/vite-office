@@ -13,7 +13,8 @@
       "Uses the existing clipboard and dialog owners to terminate Enter and share overwrite settings without clearing a stale browser clipboard.",
       "Dispatches Cut, Copy, Paste and Paste Special to the active edit or worksheet command owner.",
       "Routes native clipboard payloads into ordinary origin and member paste or a static Paste Special transfer.",
-      "Uses the original disjoint clipboard branch and one confirmation, publishing a successful edit through the shell generation."
+      "Uses the original disjoint clipboard branch and one confirmation, publishing a successful edit through the shell generation.",
+      "Routes native disjoint clipboard identity into aligned source copy and packed paste with normal source-value semantics."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -76,6 +77,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-disjoint-paste.test.tsx",
           "marker": "tiles one clipboard rectangle over disjoint blocks"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-clipboard-workflow.ts",
+          "marker": "CopyToClipMultiRange"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-disjoint-copy.test.tsx",
+          "marker": "packs row-wise source blocks"
         }
       ],
       "upstream": [

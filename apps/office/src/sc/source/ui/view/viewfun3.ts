@@ -14,6 +14,7 @@ import { TransposeClip } from "../../core/data/document.transpose";
 import { ScRefUndoData } from "../undo/refundo";
 import { ScUndoPaste, ScUndoPasteOptions } from "../undo/undoblk";
 import { AdjustBlockHeight } from "./viewfun2";
+import { PasteMultiRangesFromClip } from "./viewfun3.multisource";
 import { PasteFromClipToMultiRanges } from "./viewfun3.multirange";
 /** Original default-content PasteFromClip through real marks,clipboard,snapshots and history. Enabled Undo and the active normal view are current construction invariants;no fake native service supplies those defaults. Physical paint/OLE/UNO publication is projected by the shell's browser notification. @param this - Actual view. @param flags - Native paste flags. @param clip - Actual clipboard or null. @param operation - Native defaultNONE. @param skipEmpty - Native defaultfalse. @param transpose - Native defaultfalse. @param asLink - Native defaultfalse. @param move - Native defaultINS_NONE. @param undoExtra - Native defaultNONE. @param allowDialogs - Native defaultfalse. @returns Whether pasted. */
 export function PasteFromClip(
@@ -41,13 +42,13 @@ export function PasteFromClip(
   )
     throw Error("Nondefault native paste services are not implemented");
   const parameter = clip.GetClipParam();
-  if (parameter.isMultiRange())
-    throw Error("Native multi-range source paste services are not implemented");
   if (!clip.IsClipboard()) throw Error("Native paste requires a clipboard document");
   // Undo saves complete contents and attributes when the paste affects them.
   const formats = (flags | undoExtra) & F.ATTRIB ? F.ATTRIB : F.NONE;
   const contents = flags & F.CONTENTS ? F.CONTENTS : F.NONE;
   const undoFlags = (contents | formats | F.NOCAPTIONS) as F;
+  if (parameter.isMultiRange())
+    return PasteMultiRangesFromClip.call(this, flags, clip, skipEmpty, transpose, undoFlags);
   if (data.GetMarkData().IsMultiMarked())
     return PasteFromClipToMultiRanges.call(this, flags, clip, skipEmpty, transpose, undoFlags);
   if (parameter.mbCutMode) {
