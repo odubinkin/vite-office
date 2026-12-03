@@ -10,6 +10,8 @@ origin:
 depends_on: []
 tags:
   - "calc"
+  - "code"
+  - "frontend"
 verify: []
 plan_approval:
   state: "approved"
