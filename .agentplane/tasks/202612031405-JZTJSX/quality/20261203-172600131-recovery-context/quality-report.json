@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "task_id": "202612031405-JZTJSX",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-03T17:26:00.131Z",
+  "verdict": "pass",
+  "summary": "Merged Writer and Calc, passed the complete functional evidence and confirmed fast-forward synchronization under the user-approved coverage threshold exception.",
+  "evaluated_sha": "63208006b9c42e158dbb765fb4678af8cc74d1af",
+  "blueprint_digest": "1ce1758324a8d52a0546f75f64872e3b0cf0f0df3a93d5cc4967af805d5acff5",
+  "findings": [
+    "All 2473 application test files were run. The 69 initial functional failures passed targeted reruns. Chromium passed all 693 scenarios across the initial and follow-up runs.",
+    "GitHub main, writer and calc agreed at the published integration commit and all three checkouts preserved their pre-existing working files."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612031405-JZTJSX/README.md",
+    ".agentplane/tmp/JZTJSX/verification-final.md",
+    ".agentplane/tmp/JZTJSX/office-functional-final.log",
+    ".agentplane/tmp/JZTJSX/coverage-baseline-diagnostic.log",
+    ".agentplane/tmp/JZTJSX/e2e-resolved.log",
+    ".agentplane/tmp/JZTJSX/calc-legacy-protection-supported.log"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "The configured 100 percent application threshold remains unmet. The exact aggregate percentage was unmeasured after stopping the full instrumentation under resource contention."
+  ]
+}

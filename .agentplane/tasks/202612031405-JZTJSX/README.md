@@ -4,7 +4,7 @@ title: "Integrate December 3 Writer and Calc branch updates"
 status: "DOING"
 priority: "high"
 owner: "CODER"
-revision: 14
+revision: 16
 origin:
   system: "manual"
 depends_on: []
@@ -20,11 +20,32 @@ plan_approval:
   updated_by: "ORCHESTRATOR"
   note: null
 verification:
-  state: "pending"
-  updated_at: null
-  updated_by: null
-  note: null
+  state: "ok"
+  updated_at: "2026-12-03T17:25:01.231Z"
+  updated_by: "CODER"
+  note: "Verified complete Office functional and browser inventories, passed supporting checks, and confirmed published synchronization under the approved coverage exception."
   attempts: 0
+quality_review:
+  state: "pass"
+  updated_at: "2026-12-03T17:26:00.131Z"
+  updated_by: "EVALUATOR"
+  note: "Merged Writer and Calc, passed the complete functional evidence and confirmed fast-forward synchronization under the user-approved coverage threshold exception."
+  evaluated_sha: "63208006b9c42e158dbb765fb4678af8cc74d1af"
+  blueprint_digest: "1ce1758324a8d52a0546f75f64872e3b0cf0f0df3a93d5cc4967af805d5acff5"
+  evidence_refs:
+    - ".agentplane/tasks/202612031405-JZTJSX/README.md"
+    - ".agentplane/tasks/202612031405-JZTJSX/quality/20261203-172600131-recovery-context/quality-report.json"
+    - ".agentplane/tasks/202612031405-JZTJSX/quality/20261203-172600131-recovery-context/evaluator-prompt.md"
+    - ".agentplane/tasks/202612031405-JZTJSX/quality/20261203-172600131-recovery-context/evaluator-opinion.md"
+    - ".agentplane/tasks/202612031405-JZTJSX/blueprint/resolved-snapshot.json"
+    - ".agentplane/tmp/JZTJSX/verification-final.md"
+    - ".agentplane/tmp/JZTJSX/office-functional-final.log"
+    - ".agentplane/tmp/JZTJSX/coverage-baseline-diagnostic.log"
+    - ".agentplane/tmp/JZTJSX/e2e-resolved.log"
+    - ".agentplane/tmp/JZTJSX/calc-legacy-protection-supported.log"
+  findings:
+    - "All 2473 application test files were run. The 69 initial functional failures passed targeted reruns. Chromium passed all 693 scenarios across the initial and follow-up runs."
+    - "GitHub main, writer and calc agreed at the published integration commit and all three checkouts preserved their pre-existing working files."
 commit: null
 comments:
   -
@@ -38,8 +59,14 @@ events:
     from: "TODO"
     to: "DOING"
     note: "Start: continue direct-mode task in current checkout."
+  -
+    type: "verify"
+    at: "2026-12-03T17:25:01.231Z"
+    author: "CODER"
+    state: "ok"
+    note: "Verified complete Office functional and browser inventories, passed supporting checks, and confirmed published synchronization under the approved coverage exception."
 doc_version: 3
-doc_updated_at: "2026-12-03T16:34:23.355Z"
+doc_updated_at: "2026-12-03T17:25:01.290Z"
 doc_updated_by: "CODER"
 description: "Execute the user's ten-step synchronization across the main, writer and calc checkouts, including authorized fetches and pushes, merge conflict resolution, focused checks, the full verifier and necessary repairs, and notes on any suspected LibreOffice upstream defects."
 sections:
@@ -51,7 +78,51 @@ sections:
     2. Run npm run verify on integrated main and exercise later suites independently if the chain stops. Verify all test assertions and checks. Preserve every coverage requirement. On December 3 the user authorized publication and reverse synchronization if only the global application coverage threshold remains unmet.
     3. Run ap doctor, node .agentplane/policy/check-routing.mjs and git diff --check.
     4. Confirm the checkout names, origin tip equality, ancestry of published main in writer and calc, and preservation of pre-existing local files.
-  Verification: "Pending."
+  Verification: |-
+    Pending.
+
+    <!-- BEGIN VERIFICATION RESULTS -->
+    ### 2026-12-03T17:25:01.231Z — VERIFY — ok
+
+    By: CODER
+
+    Note: Verified complete Office functional and browser inventories, passed supporting checks, and confirmed published synchronization under the approved coverage exception.
+    Attempts: 0
+
+    VerifyStepsRef: doc_version=3, doc_updated_at=2026-12-03T16:34:23.355Z, excerpt_hash=sha256:a1256a2e35f2795bc0d34fec3c0d86677e3da9babb5dce27ad50a1ffe3bf3ee1
+
+    Details:
+
+    The integration retained both feature branch histories, resolved the Calc and Writer settings and issue-journal conflicts, and passed 43 focused merge checks plus the Calc ODF/XLSX view-setting cases.
+
+    The complete ordinary Office Vitest inventory covered 2,473 files in eight partitions. All 69 distinct failures from the initial snapshots passed their targeted reruns after the applicable fixes. The reconciliation is recorded in `.agentplane/tmp/JZTJSX/office-functional-final.log`.
+
+    Chromium recorded 633 initial passes and 60 failures across 693 scenarios. The failure replay passed 59 scenarios. The corrected worksheet-protection case passed its immediate additional replay. Tooling passed 197 tests, inventory passed 131 tests at 100 percent across all four coverage metrics, and formatting, lint, type, dependency, provenance, resource, registry, build, static smoke, source-tree, JSDoc and policy routing checks passed.
+
+    The global Office application coverage threshold remains 100 percent. The full instrumented run stopped during heavy swap and disk traffic, so no aggregate percentage was reported. The independent Istanbul diagnostic measured zero of nineteen statements for the included, unchanged implementation-pointer source. The user authorized publishing when this threshold was the sole remaining failure. The ordinary full test inventory and all other verification gates passed with the recorded replays.
+
+    Published integration commit `63208006b9c42e158dbb765fb4678af8cc74d1af` to `main` and fast-forwarded and published `writer` and `calc`. GitHub reported all three refs at that commit. The local sibling main refs were fast-forwarded, the working checkouts remained on their requested branches and the original working-file status hashes matched in all three directories.
+
+    BlueprintSnapshotRef:
+    - state: current
+    - path: /Users/odubinkin/Projects/vite-office/.agentplane/tasks/202612031405-JZTJSX/blueprint/resolved-snapshot.json
+    - old_digest: 1ce1758324a8d52a0546f75f64872e3b0cf0f0df3a93d5cc4967af805d5acff5
+    - current_digest: 1ce1758324a8d52a0546f75f64872e3b0cf0f0df3a93d5cc4967af805d5acff5
+    - route_changed: no
+    - safe_command: agentplane blueprint snapshot 202612031405-JZTJSX
+
+    DecisionContextRef:
+    - operator_action: run_exact_argv
+    - can_execute_now: true
+    - safe_command: agentplane task verify-show 202612031405-JZTJSX
+    - diagnostic_command: none
+    - source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+    - freshness: route=computed_local remote=remote_skipped
+    - repeat_allowed: false
+    - repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+    - risks: none
+
+    <!-- END VERIFICATION RESULTS -->
   Rollback Plan: "Record the original tips. Preserve both branch histories with non-force pushes. Use revert commits for any approved correction to an already published branch."
   Findings: |-
     Pending integration.
@@ -103,6 +174,49 @@ Integrate the current three branch heads, repair conflicts and verification fail
 ## Verification
 
 Pending.
+
+<!-- BEGIN VERIFICATION RESULTS -->
+### 2026-12-03T17:25:01.231Z — VERIFY — ok
+
+By: CODER
+
+Note: Verified complete Office functional and browser inventories, passed supporting checks, and confirmed published synchronization under the approved coverage exception.
+Attempts: 0
+
+VerifyStepsRef: doc_version=3, doc_updated_at=2026-12-03T16:34:23.355Z, excerpt_hash=sha256:a1256a2e35f2795bc0d34fec3c0d86677e3da9babb5dce27ad50a1ffe3bf3ee1
+
+Details:
+
+The integration retained both feature branch histories, resolved the Calc and Writer settings and issue-journal conflicts, and passed 43 focused merge checks plus the Calc ODF/XLSX view-setting cases.
+
+The complete ordinary Office Vitest inventory covered 2,473 files in eight partitions. All 69 distinct failures from the initial snapshots passed their targeted reruns after the applicable fixes. The reconciliation is recorded in `.agentplane/tmp/JZTJSX/office-functional-final.log`.
+
+Chromium recorded 633 initial passes and 60 failures across 693 scenarios. The failure replay passed 59 scenarios. The corrected worksheet-protection case passed its immediate additional replay. Tooling passed 197 tests, inventory passed 131 tests at 100 percent across all four coverage metrics, and formatting, lint, type, dependency, provenance, resource, registry, build, static smoke, source-tree, JSDoc and policy routing checks passed.
+
+The global Office application coverage threshold remains 100 percent. The full instrumented run stopped during heavy swap and disk traffic, so no aggregate percentage was reported. The independent Istanbul diagnostic measured zero of nineteen statements for the included, unchanged implementation-pointer source. The user authorized publishing when this threshold was the sole remaining failure. The ordinary full test inventory and all other verification gates passed with the recorded replays.
+
+Published integration commit `63208006b9c42e158dbb765fb4678af8cc74d1af` to `main` and fast-forwarded and published `writer` and `calc`. GitHub reported all three refs at that commit. The local sibling main refs were fast-forwarded, the working checkouts remained on their requested branches and the original working-file status hashes matched in all three directories.
+
+BlueprintSnapshotRef:
+- state: current
+- path: /Users/odubinkin/Projects/vite-office/.agentplane/tasks/202612031405-JZTJSX/blueprint/resolved-snapshot.json
+- old_digest: 1ce1758324a8d52a0546f75f64872e3b0cf0f0df3a93d5cc4967af805d5acff5
+- current_digest: 1ce1758324a8d52a0546f75f64872e3b0cf0f0df3a93d5cc4967af805d5acff5
+- route_changed: no
+- safe_command: agentplane blueprint snapshot 202612031405-JZTJSX
+
+DecisionContextRef:
+- operator_action: run_exact_argv
+- can_execute_now: true
+- safe_command: agentplane task verify-show 202612031405-JZTJSX
+- diagnostic_command: none
+- source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+- freshness: route=computed_local remote=remote_skipped
+- repeat_allowed: false
+- repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+- risks: none
+
+<!-- END VERIFICATION RESULTS -->
 
 ## Rollback Plan
 
