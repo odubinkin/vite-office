@@ -1,4 +1,5 @@
 /** @fileoverview Controlled browser composition of ScPosWnd and the ScInputWindow formula/OK-cancel input line. Draft and address transitions belong to the input/view controllers. */
+import { readSelection } from "./cell-input-selection";
 import type { SyntheticEvent, FocusEvent } from "react";
 import type { KeyboardEvent } from "react";
 import type { OpCode } from "../../../formula/inc/opcode";
@@ -19,7 +20,7 @@ export interface ScInputWindowProps {
   readonly preview?: string | undefined;
   readonly editing: boolean;
   readonly enabledActions: ReadonlySet<CalcInputAction>;
-  readonly onInput: (value: string, selection: readonly [number, number]) => void;
+  readonly onInput: (value: string, selection: readonly [number, number], typed?: boolean) => void;
   readonly onInputCommand?: (event: SyntheticEvent<HTMLInputElement>) => void;
   readonly onInputSelection?: (start: number, end: number, text: string) => void;
   readonly onInputFocus: (event: FocusEvent<HTMLInputElement>) => void;
@@ -90,21 +91,22 @@ export function ScInputWindow(props: ScInputWindowProps): React.JSX.Element {
           /** Forwards formula or scalar input. @param event - DOM input. @returns Nothing. */ (
             event,
           ) =>
-            props.onInput(event.target.value, [
-              event.target.selectionStart as number,
-              event.target.selectionEnd as number,
-            ])
+            props.onInput(
+              event.target.value,
+              [event.target.selectionStart as number, event.target.selectionEnd as number],
+              (event.nativeEvent as InputEvent).inputType === "insertText" &&
+                !(event.nativeEvent as InputEvent).isComposing,
+            )
         }
         onCompositionStart={props.onInputCommand}
         onPaste={props.onInputCommand}
         onSelect={
           /** Projects actual UTF16 edit selection to the input owner. @param event - Editor selection. @returns Nothing. */
-          (event) =>
-            props.onInputSelection?.(
-              event.currentTarget.selectionStart as number,
-              event.currentTarget.selectionEnd as number,
-              event.currentTarget.value,
-            )
+          (event) => {
+            const editor = event.currentTarget;
+            const selection = readSelection(editor, true);
+            if (selection) props.onInputSelection?.(...selection, editor.value);
+          }
         }
         onKeyDown={props.onInputKeyDown}
         className={`${officeTextInputClassName} flex-1`}

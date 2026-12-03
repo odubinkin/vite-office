@@ -26,6 +26,7 @@ import { SvxCellHorJustify, SvxCellVerJustify } from "../../../../editeng/inc/sv
 import type { ScMarkData } from "../../../inc/markdata";
 import type { ScPatternStyleReference } from "../../../inc/patattr";
 import { GetCollator } from "../tool/queryentry";
+import { GetDataEntries as GetColumnDataEntries, HasStringCells } from "./column3.entries";
 import type { SfxUInt32Item } from "../../../../svl/inc/intitem";
 import type { ScValidationData, ScValidationListEntry } from "./validat";
 import { TableValidationVisibility } from "./validat.list";
@@ -36,14 +37,22 @@ export function GetCellValidation(doc: ScDocument, pos: ScAddress): ScValidation
   return doc.GetValidationEntry(item?.GetValue() ?? 0);
 }
 
-/** Collects the validation branch of native GetDataEntries at the cursor. @param this - Workbook. @param pos - Validated cell. @returns Entries in native typed order. */
+/** Collects the typed validation entries at the original cursor. @param this - Workbook. @param pos - Validated cell. @returns Validation entries. */
 export function GetValidationDataEntries(
   this: ScDocument,
   pos: ScAddress,
 ): ScValidationListEntry[] {
+  return GetValidationEntries(this, pos) ?? [];
+}
+
+/** Reads a produced native list, including an empty list, distinct from no list. @param doc - Workbook. @param pos - Cursor position. @returns Produced list or absence. */
+function GetValidationEntries(
+  doc: ScDocument,
+  pos: ScAddress,
+): ScValidationListEntry[] | undefined {
   const entries: ScValidationListEntry[] = [];
-  const rule = GetCellValidation(this, pos);
-  if (!rule?.FillSelectionList(entries, pos)) return entries;
+  const rule = GetCellValidation(doc, pos);
+  if (!rule?.FillSelectionList(entries, pos)) return undefined;
   if (rule.GetListType() === TableValidationVisibility.SortedAscending) {
     const numbers = new Set<number>();
     const strings = new Set<string>();
@@ -72,6 +81,30 @@ export function GetValidationDataEntries(
     );
   }
   return entries;
+}
+
+/** Tests native selection-list availability from validation or whole-column text. @param this - Workbook. @param pos - Cursor cell. @returns Whether selection data is available. */
+export function HasSelectionData(this: ScDocument, pos: ScAddress): boolean {
+  if (GetCellValidation(this, pos)?.HasSelectionList()) return true;
+  const column = this.FetchTable(pos.Tab())?.FetchColumn(pos.Col());
+  return column ? HasStringCells(column) : false;
+}
+
+/** Returns either native validation results or the original column text candidates. @param this - Workbook. @param pos - Cursor cell. @param validation - Consult the cell validation first. @returns Native selection entries. */
+export function GetDataEntries(
+  this: ScDocument,
+  pos: ScAddress,
+  validation = false,
+): ScValidationListEntry[] {
+  const entries = validation ? GetValidationEntries(this, pos) : undefined;
+  if (entries) return entries;
+  const column = this.FetchTable(pos.Tab())?.FetchColumn(pos.Col());
+  return column
+    ? GetColumnDataEntries(column, pos.Row()).map(
+        /** Projects one textual value into the native typed list. @param input - Source text. @returns Entry. */
+        (input) => ({ input }),
+      )
+    : [];
 }
 
 /** Sets the document's scenario marker on an existing sheet. @param this - Workbook. @param tab - Sheet index. @param scenario - Original marker. @returns Nothing. */

@@ -110,6 +110,12 @@ export class ScModule {
     shell.SetDocumentModified();
     return true;
   }
+  /** Toggles the original application AutoInput preference. @param request - Original slot request. @returns Nothing. */
+  ExecuteAutoComplete(request: SfxRequest): void {
+    this.appOptions.SetAutoComplete(!this.appOptions.GetAutoComplete());
+    request.Done();
+  }
+
   /** Executes the application-wide automatic Detective option request. @param request - Native optional boolean item. @returns Nothing. */
   ExecuteDetectiveAuto(request: SfxRequest): void {
     const slot = request.GetSlot();

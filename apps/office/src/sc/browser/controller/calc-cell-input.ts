@@ -95,16 +95,21 @@ export function Commit(
   this.shell.EnsureOpen();
   const alerts = this.inputHandler.validityAlerts;
   if (alerts.GetSnapshot()) return false;
-  const value = this.inputText;
+  const draft = this.inputText;
+  const value = this.scModule.GetAppOptions().GetAutoComplete()
+    ? this.inputHandler.GetExactMatch(draft)
+    : draft;
   const pos = this.Position();
   const doc = this.shell.GetDocument();
   const generation = this.inputHandler.GetEditGeneration();
+  const multilineCompletion = draft !== value && /[\r\n]/u.test(value);
 
   const finish =
     /** Completes only the original input session and then resumes keyboard movement. @param accepted - Validation outcome. @returns Whether entry was committed. */ (
       accepted: boolean,
     ): boolean => {
       try {
+        if (accepted && multilineCompletion) this.inputHandler.EnsureEditEngine(doc, pos, value);
         if (!EnterHandler2(this, pos, value, accepted, mode)) return false;
         completed?.();
         return accepted;
@@ -118,7 +123,7 @@ export function Commit(
   try {
     if (!this.inputHandler.IsModified() && !ConvertsFormulaToMatrix(this, pos, mode))
       return finish(true);
-    if (/[\r\n]/u.test(value) && !this.inputHandler.GetEditEngine())
+    if (/[\r\n]/u.test(draft) && !this.inputHandler.GetEditEngine())
       throw new Error("Multiline entry is not supported by the Calc input line.");
     const input = unicode(value);
     try {
@@ -134,7 +139,7 @@ export function Commit(
             this.mode === ScInputMode.SC_INPUT_NONE ||
             this.shell.GetDocument() !== doc ||
             !this.Position().equals(pos) ||
-            this.inputText !== value
+            this.inputText !== draft
           )
             return;
           finish(response.kind === "accepted" && response.result);
@@ -182,11 +187,12 @@ export function ReportDetectiveOverflow(this: CalcViewController): void {
   });
 }
 
-/** Starts actual transient input,optionally replacing the cell text for direct typing. @param this - Controller. @param mode - Inline or formula-line editing. @param replacement - Optional initial direct input. @returns Whether the input was accepted. */
+/** Starts actual transient input,optionally replacing the cell text for direct typing. @param this - Controller. @param mode - Inline or formula-line editing. @param replacement - Optional initial direct input. @param typed - Whether a regular text key began input. @returns Whether the input was accepted. */
 export function StartInput(
   this: CalcViewController,
   mode: Exclude<ScInputMode, ScInputMode.SC_INPUT_NONE>,
   replacement?: string,
+  typed = false,
 ): boolean {
   this.shell.EnsureOpen();
   if (!this.GetViewShell().CheckCellInput(this.viewData.GetCurX(), this.viewData.GetCurY()))
@@ -206,35 +212,41 @@ export function StartInput(
       this.inputText,
       starting ? mode !== ScInputMode.SC_INPUT_TYPE && original.length > 0 : undefined,
     );
-  if (replacement !== undefined) this.inputHandler.SetModified();
+  if (replacement !== undefined) {
+    this.inputHandler.SetModified();
+    this.inputHandler.UseColData(typed && this.scModule.GetAppOptions().GetAutoComplete());
+  }
   this.error = "";
   this["Changed"]();
   return true;
 }
 
-/** Updates the shared editor draft. @param this - Controller. @param value - Draft. @param selection - Browser UTF-16 selection after edit. @returns Nothing. */
+/** Updates the shared editor draft. @param this - Controller. @param value - Draft. @param selection - Browser UTF-16 selection after edit. @param typed - Whether text was typed. @returns Nothing. */
 export function ChangeInput(
   this: CalcViewController,
   value: string,
   selection: readonly [number, number] = [value.length, value.length],
+  typed = false,
 ): void {
   const corrected = this.inputHandler
     .GetEditEngine()
     ?.ReplaceText(this.inputText, value, selection[1]);
-  if (corrected) SetEditedInput.call(this, corrected[0], [corrected[1], corrected[1]]);
-  else SetEditedInput.call(this, value, selection);
+  if (corrected) SetEditedInput.call(this, corrected[0], [corrected[1], corrected[1]], typed);
+  else SetEditedInput.call(this, value, selection, typed);
 }
 
-/** Publishes a draft already updated by the native engine. @param this - Controller. @param value - Expanded text. @param selection - Browser UTF-16 selection. @returns Nothing. */
+/** Publishes a draft already updated by the native engine. @param this - Controller. @param value - Expanded text. @param selection - Browser UTF-16 selection. @param typed - Whether text was typed. @returns Nothing. */
 export function SetEditedInput(
   this: CalcViewController,
   value: string,
   selection: readonly [number, number],
+  typed = false,
 ): void {
   this.inputText = value;
   this.inputSelection = selection;
   this.inputHandler.SetModified();
   this.inputHandler.UpdateInputState(value);
+  this.inputHandler.UseColData(typed && this.scModule.GetAppOptions().GetAutoComplete());
   this.error = "";
   this["Changed"]();
 }

@@ -109,7 +109,7 @@ export interface ScGridWindowProps extends CalcGridHyperlinkProps {
   readonly onEdit: (position: ScAddress) => void;
   readonly onKeyDown: (event: KeyboardEvent<HTMLDivElement>) => void;
   readonly onScroll: (event: UIEvent<HTMLDivElement>) => void;
-  readonly onInput: (value: string, selection: readonly [number, number]) => void;
+  readonly onInput: (value: string, selection: readonly [number, number], typed?: boolean) => void;
   readonly onInputPointerDown?: () => void;
   readonly onInputCommand?: (event: SyntheticEvent<HTMLElement>) => void;
   readonly onInputSelection?: (start: number, end: number, text: string) => void;
@@ -811,6 +811,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                         <ScCellDiagonalBorders pattern={pattern} width={width} height={height} />
                         <ScCellCornerMarks
                           workflow={props.autoFilter}
+                          pane={pane}
                           pattern={pattern}
                           position={position}
                           rtl={sheetRtl}

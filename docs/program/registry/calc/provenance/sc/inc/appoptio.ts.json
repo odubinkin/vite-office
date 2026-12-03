@@ -33,6 +33,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-status-bar.test.tsx",
           "marker": "projects live Calc status and dispatches native status actions and visibility requests"
+        },
+        {
+          "path": "apps/office/src/sc/inc/appoptio.ts",
+          "marker": "GetAutoComplete()"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autoinput.test.tsx",
+          "marker": "ports tdf144308"
         }
       ],
       "upstream": [
@@ -51,6 +59,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/inc/appoptio.hxx",
           "marker": "SetStatusFunc"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/appoptio.hxx",
+          "marker": "GetAutoComplete() const"
         }
       ]
     },
@@ -71,7 +83,8 @@
     ],
     "preservedResponsibilities": [
       "Owns the default-on Calc application preference independently of workbook state.",
-      "Owns the original application status function bitset and base default."
+      "Owns the original application status function bitset and base default.",
+      "Stores the original default-enabled AutoInput preference in the Calc application owner."
     ],
     "omittedResponsibilities": [
       "Only the represented Detective responsibilities are ported."

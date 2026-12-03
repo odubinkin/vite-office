@@ -17,6 +17,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-sheet-direction.test.tsx",
           "marker": "binds the same sheet direction checkbox to Sheet and tab menus and mirrors grid navigation"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScValidationOverlay.tsx",
+          "marker": "snapshot?.pos.equals(pos)"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autoinput.test.tsx",
+          "marker": "ports tdf144308"
         }
       ]
     },
@@ -24,7 +32,8 @@
     "rationale": "Projects active-cell help and the selection list through accessible HTML controls.",
     "responsibilities": [
       "Projects active-cell help and the selection list through accessible HTML controls.",
-      "Presents validation help and selection controls beside the active cell using the correct mirrored inline side."
+      "Presents validation help and selection controls beside the active cell using the correct mirrored inline side.",
+      "Renders the existing Data Select list for ordinary cells and retains the validation-specific disclosure affordance."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

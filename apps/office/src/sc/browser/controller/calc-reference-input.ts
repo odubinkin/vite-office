@@ -5,6 +5,8 @@ import { ScRange, ScAddress } from "../../inc/address";
 import { ScRefType } from "../../source/ui/inc/viewdata";
 /** Borrows the controller's sole draft and native UTF16 selection for the active browser edit view. @param this - Actual controller. @returns Nothing. */
 export function BindReferenceInput(this: CalcViewController): void {
+  if (this.scModule.GetAppOptions().GetAutoComplete())
+    this.inputHandler.GetColData(this.shell.GetDocument(), this.Position());
   this.inputHandler.BindReferenceInput(
     {
       /** Reads the sole actual editor draft. @returns Draft. */ GetText: () => this.inputText,

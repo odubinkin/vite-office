@@ -1,4 +1,5 @@
 /** @fileoverview Consumed Calc SDI slots from scalc.sdi,sc.hrc,sfxsids.hrc and solar.hrc; no local command IDs are invented. */
+import type { ScAddress } from "../inc/address";
 import { createCalcEditShellSlots, type CalcEditShellCommandTarget } from "./editsh";
 import { createCalcCursorSlots } from "./cellsh.cursor";
 import type { CalcCursorCommandTarget } from "../source/ui/view/cellsh4.cursor";
@@ -498,12 +499,13 @@ export const calcUserCommands = [
                                           : ("CAP-52bb76b0-ff2d-4a8c-86df-79f033c21d86" as const),
   }),
 );
-/** Builds actual Sfx slots using original numeric identities and request arguments. @param resolveShortcuts - Optional host configuration projection; native slot handlers remain unchanged. @returns Interface. */
+/** Builds actual Sfx slots using original numeric identities and request arguments. @param resolveShortcuts - Optional host configuration projection; native slot handlers remain unchanged. @param openFilter - Source AutoFilter grid popup host. @returns Interface. */
 export function createCalcInterface(
   resolveShortcuts?: (command: string) => readonly string[] | undefined,
+  openFilter?: (position: ScAddress) => void,
 ): SfxInterface<CalcCommandTarget> {
   const definitions: SfxSlotDefinition<CalcCommandTarget>[] = [
-    ...createCalcViewSlots(),
+    ...createCalcViewSlots(openFilter),
     ...createCalcEditShellSlots(),
     ...createCalcBorderSlots(),
     ...createCalcTextEffectSlots(),

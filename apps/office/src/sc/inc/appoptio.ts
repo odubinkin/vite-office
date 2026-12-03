@@ -5,6 +5,17 @@ import { ScSubTotalFunc } from "./global";
 /** The application-level Detective refresh option. */
 export class ScAppOptions {
   private detectiveAuto = true;
+  private autoComplete = true;
+
+  /** Reads the original AutoInput preference. @returns Whether AutoInput is enabled. */
+  GetAutoComplete(): boolean {
+    return this.autoComplete;
+  }
+
+  /** Sets the original AutoInput preference. @param enabled - New preference. @returns Nothing. */
+  SetAutoComplete(enabled: boolean): void {
+    this.autoComplete = enabled;
+  }
   private statusFunc = 1 << ScSubTotalFunc.SUM;
 
   /** Reads the original status bar function bitset. @returns Unsigned mask. */

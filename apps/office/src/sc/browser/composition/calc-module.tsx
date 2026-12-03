@@ -75,6 +75,10 @@ export function createCalcSession(
           (generated.commands as Readonly<Record<string, { shortcuts: readonly string[] }>>)[
             command
           ]?.shortcuts.map(normalizeCommandShortcut),
+        /** Routes AutoFilter header selection to the original filter popup. @param position - Active cell. @returns Nothing. */
+        (position) => {
+          void sheetWorkflows.autoFilter.OpenPopup(position);
+        },
       ),
     ),
     createSfxShell(controller, createCalcCalculationInterface()),

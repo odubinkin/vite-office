@@ -7,11 +7,21 @@ import { EditableColorConfig } from "../../../svtools/source/config/colorcfg";
 import { ScInputCfg } from "../../source/core/tool/inputopt";
 
 const statusBarFunc = "org.openoffice.Office.Calc/Layout/Other/StatusbarMultiFunction";
+const autoInput = "org.openoffice.Office.Calc/Input/AutoInput";
 const detectiveAuto = "org.openoffice.Office.Calc/Input/DetectiveAuto";
 
 /** Opens the Calc application settings for a workspace. @returns Input configuration with native defaults. */
 export function createCalcAppConfig(): ScAppCfg {
   return new ScAppCfg({
+    /** Reads the original AutoInput flag from browser storage. @returns Saved preference or absence. */
+    getAutoComplete() {
+      const value = getPreference(autoInput);
+      return value === "true" ? true : value === "false" ? false : undefined;
+    },
+    /** Persists AutoInput independently of the workbook. @param enabled - New preference. @returns Nothing. */
+    putAutoComplete(enabled) {
+      setPreference(autoInput, enabled);
+    },
     /** Reads the source status function bitset from the profile. @returns Valid UInt32 override or undefined. */
     getStatusFunc() {
       try {

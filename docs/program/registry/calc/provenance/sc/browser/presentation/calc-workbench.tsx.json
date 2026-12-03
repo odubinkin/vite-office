@@ -62,7 +62,8 @@
       "Provides the grid hyperlink handler and includes the hyperlink dialog in native modal focus routing.",
       "Uses the source standard toolbar character presenter in the Calc frame.",
       "Captures the actual caret or selection before dispatching the source Unicode slot from either input surface.",
-      "Applies the source modifier combination in both editors and continues the native Enter movement."
+      "Applies the source modifier combination in both editors and continues the native Enter movement.",
+      "Wires original completion and keyboard candidate travel into the browser workbench."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -249,6 +250,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-matrix-entry.test.tsx",
           "marker": "commits a formula-line array"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbench.tsx",
+          "marker": "HandleColumnAutoInputKey"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autoinput.test.tsx",
+          "marker": "ports tdf144308"
         }
       ],
       "upstream": [

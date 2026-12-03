@@ -41,6 +41,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-worksheet-aids.test.tsx",
           "marker": "renders one boundary per hidden run across frozen and split panes and mirrors RTL"
+        },
+        {
+          "path": "apps/office/src/sc/browser/storage/calc-app-options.ts",
+          "marker": "org.openoffice.Office.Calc/Input/AutoInput"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autoinput.test.tsx",
+          "marker": "ports tdf144308"
         }
       ]
     },
@@ -51,7 +59,8 @@
       "Stores the represented Office.Calc/Layout profile properties independently of the workbook package.",
       "Persists the actual source multi-function status bitset in the browser application profile.",
       "Persists core input configuration independently of workbook save and recovery.",
-      "Connects the browser application profile to the retained Calc and svtools configuration owners and source paths."
+      "Connects the browser application profile to the retained Calc and svtools configuration owners and source paths.",
+      "Persists the original application preference independently of the workbook."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

@@ -25,6 +25,7 @@ import {
   focusCellFormattingTarget,
   readSelection,
   setCellInputSelection,
+  HandleColumnAutoInputKey,
 } from "./cell-input-selection";
 import { cellPresentation } from "../editor/cell-input";
 import {
@@ -369,6 +370,7 @@ export function CalcWorkbench({
   /** Routes one input key while retaining IME ownership until composition completes. @param event - Input key. @returns Nothing. */
   function inputKey(event: KeyboardEvent<HTMLElement>): void {
     if (event.nativeEvent.isComposing) return;
+    if (HandleColumnAutoInputKey(controller, event)) return;
     const shortcut = FindCalcEditShortcut(event, frame);
     if (shortcut) {
       event.preventDefault();
@@ -515,7 +517,7 @@ export function CalcWorkbench({
     }
     if (!event.ctrlKey && !event.metaKey && !event.altKey && event.key.length === 1) {
       event.preventDefault();
-      controller.StartInput(ScInputMode.SC_INPUT_TYPE, event.key);
+      controller.StartInput(ScInputMode.SC_INPUT_TYPE, event.key, true);
     }
   }
   /** Handles the native input-line action composition. @param action - Available action. @param code - Chosen AutoSum function. @returns Nothing. */
@@ -622,11 +624,12 @@ export function CalcWorkbench({
               )
             }
             onInput={
-              /** Changes the input owner's sole draft. @param value - Draft. @param selection - Actual DOM UTF16 selection. @returns Nothing. */ (
+              /** Changes the input owner's sole draft. @param value - Draft. @param selection - Actual DOM UTF16 selection. @param typed - Whether a text key inserted the value. @returns Nothing. */ (
                 value,
                 selection,
+                typed,
               ) => {
-                controller.ChangeInput(value, selection);
+                controller.ChangeInput(value, selection, typed);
               }
             }
             onInputFocus={
@@ -824,11 +827,12 @@ export function CalcWorkbench({
               }
             }
             onInput={
-              /** Shares one draft with the formula line. @param value - Draft. @param selection - Actual DOM UTF16 selection. @returns Nothing. */ (
+              /** Shares one draft with the formula line. @param value - Draft. @param selection - Actual DOM UTF16 selection. @param typed - Whether a text key inserted the value. @returns Nothing. */ (
                 value,
                 selection,
+                typed,
               ) => {
-                controller.ChangeInput(value, selection);
+                controller.ChangeInput(value, selection, typed);
               }
             }
             onInputPointerDown={

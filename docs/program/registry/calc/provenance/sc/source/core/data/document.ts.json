@@ -155,7 +155,8 @@
       "Exposes the original Calc document matrix bounds contract.",
       "Exposes live matrix insertion on the original workbook owner.",
       "Owns the formula spill, expanded matrix, and pending resize registrations.",
-      "Exposes the native multi-source clipboard operation on its original workbook owner."
+      "Exposes the native multi-source clipboard operation on its original workbook owner.",
+      "Makes selection data available through the original workbook owner and whole-column state query."
     ],
     "omittedResponsibilities": [
       "The browser document text-object slice only admits the consumed operations."
@@ -501,6 +502,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-disjoint-copy.test.tsx",
           "marker": "packs row-wise source blocks"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.ts",
+          "marker": "GetDataEntries = documen3.GetDataEntries"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autoinput.test.tsx",
+          "marker": "ports tdf144308"
         }
       ],
       "upstream": [
@@ -831,6 +840,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
           "marker": "ScDocument::CopyMultiRangeFromClip"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::HasSelectionData"
         }
       ]
     }

@@ -35,7 +35,7 @@ interface ScCellInputProps {
   readonly selection: readonly [number, number] | undefined;
   readonly runs: readonly ScCellTextRun[] | undefined;
   readonly pattern: ScPatternAttr | undefined;
-  readonly onInput: (value: string, selection: readonly [number, number]) => void;
+  readonly onInput: (value: string, selection: readonly [number, number], typed?: boolean) => void;
   readonly onInputPointerDown?: (() => void) | undefined;
   readonly onInputCommand?: ((event: SyntheticEvent<HTMLElement>) => void) | undefined;
   readonly onInputSelection?: ((start: number, end: number, value: string) => void) | undefined;
@@ -237,7 +237,7 @@ export function ScCellInput(props: ScCellInputProps): React.JSX.Element {
         if (!editor || doc.activeElement !== editor || composing.current) return;
         const value = editor.textContent ?? "";
         if (value !== draft) return;
-        const range = readSelection(editor);
+        const range = readSelection(editor, true);
         if (range) onInputSelection?.(...range, value);
       }
       doc.addEventListener("selectionchange", changed);
@@ -246,11 +246,11 @@ export function ScCellInput(props: ScCellInputProps): React.JSX.Element {
     },
     [formatted, draft, onInputSelection],
   );
-  /** Reads native browser input after the DOM has handled composition, deletion or insertion. @param editor - Actual control. @returns Nothing. */
-  function applyInput(editor: HTMLElement): void {
+  /** Reads native browser input after the DOM has handled composition, deletion or insertion. @param editor - Actual control. @param typed - Whether the input event is a regular character. @returns Nothing. */
+  function applyInput(editor: HTMLElement, typed = false): void {
     const value = editor.innerText ?? editor.textContent ?? "";
     lastPaint.current = "";
-    props.onInput(value, readSelection(editor) ?? [value.length, value.length]);
+    props.onInput(value, readSelection(editor) ?? [value.length, value.length], typed);
   }
   if (formatted)
     return (
@@ -263,7 +263,11 @@ export function ScCellInput(props: ScCellInputProps): React.JSX.Element {
         onInput={
           /** Forwards committed browser edits. @param event - Native editor event. @returns Nothing. */
           (event) => {
-            if (!composing.current) applyInput(event.currentTarget);
+            if (!composing.current)
+              applyInput(
+                event.currentTarget,
+                (event.nativeEvent as InputEvent).inputType === "insertText",
+              );
           }
         }
         onCompositionStart={
@@ -296,7 +300,12 @@ export function ScCellInput(props: ScCellInputProps): React.JSX.Element {
         /** Forwards native input text and selection. @param event - Input event. @returns Nothing. */
         (event) => {
           const editor = event.currentTarget;
-          props.onInput(editor.value, [editor.selectionStart ?? 0, editor.selectionEnd ?? 0]);
+          const native = event.nativeEvent as InputEvent;
+          props.onInput(
+            editor.value,
+            [editor.selectionStart ?? 0, editor.selectionEnd ?? 0],
+            native.inputType === "insertText" && !native.isComposing,
+          );
         }
       }
       onPointerDown={props.onInputPointerDown}
@@ -306,11 +315,8 @@ export function ScCellInput(props: ScCellInputProps): React.JSX.Element {
         /** Forwards native input selection. @param event - Selection event. @returns Nothing. */
         (event) => {
           const editor = event.currentTarget;
-          props.onInputSelection?.(
-            editor.selectionStart ?? 0,
-            editor.selectionEnd ?? 0,
-            editor.value,
-          );
+          const selection = readSelection(editor, true);
+          if (selection) props.onInputSelection?.(...selection, editor.value);
         }
       }
       onKeyDown={props.onInputKeyDown}

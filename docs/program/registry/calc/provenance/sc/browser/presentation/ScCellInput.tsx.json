@@ -21,6 +21,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-character-dialog.test.tsx",
           "marker": "opens Character from the cell-edit popup"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScCellInput.tsx",
+          "marker": "inputType === \"insertText\""
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autoinput.test.tsx",
+          "marker": "ports tdf144308"
         }
       ]
     },
@@ -29,7 +37,8 @@
     "responsibilities": [
       "Projects the worksheet edit view through the browser's native input, editable region, selection and composition APIs.",
       "The worksheet edit surface paints the native special text values on individual selectable spans.",
-      "Paints native selection positioning and glyph effects and retains DOM text and caret with browser-measured width."
+      "Paints native selection positioning and glyph effects and retains DOM text and caret with browser-measured width.",
+      "Forwards actual inserted browser text without treating composition, deletion and paste as ordinary key input."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

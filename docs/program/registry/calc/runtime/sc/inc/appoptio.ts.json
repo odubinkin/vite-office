@@ -9,7 +9,8 @@
     "subsystem": "detective",
     "capabilityIds": [
       "CAP-5a686352-28b1-44f8-8d32-23765199439b",
-      "CAP-465027d4-8e47-4223-bfc9-ba0ebbe5d115"
+      "CAP-465027d4-8e47-4223-bfc9-ba0ebbe5d115",
+      "CAP-6cf7ced1-ba25-42ca-ac29-a3202d17ce33"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -19,9 +20,10 @@
       "evidence": [
         "apps/office/src/sc/inc/appoptio.ts",
         "apps/office/src/sc/browser/presentation/calc-detective-refresh.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-status-bar.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-status-bar.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-autoinput.test.tsx"
       ],
-      "justification": "Owns the default-on Calc application preference independently of workbook state.",
+      "justification": "Owns the default-on Calc application preference independently of workbook state. Stores the original default-enabled AutoInput preference in the Calc application owner.",
       "knownViolations": [],
       "localSymbols": [
         "ScAppOptions",

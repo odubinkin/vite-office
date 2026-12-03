@@ -1,5 +1,6 @@
 /** @fileoverview Active-cell validation input help and selection popup in the browser grid. */
 import { useLayoutEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
+import { ScAddress } from "../../inc/address";
 import type { ScViewData } from "../../source/ui/inc/viewdata";
 import { TestHintWindow } from "../../source/ui/view/tabview3";
 import { ExecDataSelect } from "../../source/ui/view/gridwin";
@@ -70,7 +71,8 @@ export function ScValidationOverlay({
     owner?.Subscribe ?? noPopupSubscription,
     owner?.GetSnapshot ?? emptyPopup,
   );
-  const popup = validation && snapshot?.pos.equals(validation.pos) ? snapshot : undefined;
+  const pos = new ScAddress(data.GetCurX(), data.GetCurY(), data.CurrentTabForData());
+  const popup = snapshot?.pos.equals(pos) ? snapshot : undefined;
   const [selected, setSelected] = useState<{ popup: typeof popup; index: number }>();
   const cursor =
     selected && selected.popup === popup ? selected.index : Math.max(0, popup?.selected ?? -1);
@@ -95,8 +97,7 @@ export function ScValidationOverlay({
     },
     [popup, cursor],
   );
-  if (!validation) return null;
-  const { pos, rule } = validation;
+  if (!validation && !popup) return null;
 
   /** Opens the native filter list popup at this cell. @returns Nothing. */
   function open(): void {
@@ -149,7 +150,7 @@ export function ScValidationOverlay({
   const edge = cell.x + cell.width;
   return (
     <>
-      {validation.hint && (
+      {validation?.hint && (
         <div
           ref={hint}
           role="note"
@@ -160,7 +161,7 @@ export function ScValidationOverlay({
           {validation.hint.message}
         </div>
       )}
-      {rule.HasSelectionList() && (
+      {validation?.rule.HasSelectionList() && (
         <button
           type="button"
           aria-label="Selection list"

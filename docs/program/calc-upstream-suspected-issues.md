@@ -9604,3 +9604,13 @@ the original history entry.
 
 - [Original update branch and history flag](../../vendor/libreoffice-reference/sc/source/ui/view/tabvwsha.cxx#L1281)
 - [Style edit history registration](../../vendor/libreoffice-reference/sc/source/ui/view/tabvwsha.cxx#L1776)
+
+## CALC-993: The active cell can enable a selection list that has no entries
+
+The command state checks for any string or edit cell in the column,
+including the active cell. The text collector then excludes the active
+cell. A column whose sole text value is in the active cell enables the
+command without displaying a popup. Calc preserves both decisions.
+
+- [Whole-column selection data check](../../vendor/libreoffice-reference/sc/source/core/data/document.cxx#L3926)
+- [The column collector skips the active cell](../../vendor/libreoffice-reference/sc/source/core/data/column3.cxx#L2929)

@@ -49,6 +49,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-advanced-filter.test.tsx",
           "marker": "ports tdf147830 named Advanced Filter criteria from the pinned workbook"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-autofilter-workflow.ts",
+          "marker": "pane = this.controller.viewData.GetActivePart()"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autoinput.test.tsx",
+          "marker": "ports tdf144308"
         }
       ]
     },
@@ -60,7 +68,8 @@
       "Connects the original color, Top 10 and Bottom 10 menu actions to the live worksheet database and dialog responses.",
       "Accepts original typed date leaves from the browser checklist and routes native date predicates through worksheet query and history.",
       "Routes native modeless reply, source sheet restoration, destination planning and result selection through the Calc browser frame.",
-      "Routes the native Advanced Filter slot and modeless reply through the shared filter execution and sheet restoration."
+      "Routes the native Advanced Filter slot and modeless reply through the shared filter execution and sheet restoration.",
+      "Retains the native active pane when keyboard input opens the existing AutoFilter checklist."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

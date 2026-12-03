@@ -37,7 +37,8 @@
       "Exposes the pinned CTL-enabled direction state and executes the native active sheet toggle for marked tabs.",
       "Declares the native workbook protection slot identity.",
       "Declares the tracked comment slot identity.",
-      "Declares the original New and Update slot identities."
+      "Declares the original New and Update slot identities.",
+      "Exposes original checked AutoInput and native column selection state and commands."
     ],
     "omittedResponsibilities": [
       "Object modes,color,drawing-grid aggregation,configuration,window services,view-settings XML persistence and complete parity remain unported."
@@ -119,6 +120,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-style-example.test.tsx",
           "marker": "creates a cell style from cursor attributes"
+        },
+        {
+          "path": "apps/office/src/sc/sdi/tabvwsh.ts",
+          "marker": ".uno:AutoComplete"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autoinput.test.tsx",
+          "marker": "ports tdf144308"
         }
       ],
       "upstream": [
@@ -185,6 +194,10 @@
         {
           "path": "vendor/libreoffice-reference/sfx2/sdi/sfx.sdi",
           "marker": "SfxVoidItem StyleNewByExample SID_STYLE_NEW_BY_EXAMPLE"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/scalc.sdi",
+          "marker": "SfxBoolItem AutoComplete FID_AUTOCOMPLETE"
         }
       ]
     },

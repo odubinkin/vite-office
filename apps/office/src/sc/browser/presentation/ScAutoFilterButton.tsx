@@ -1,6 +1,7 @@
 /** @fileoverview Browser anchor for the native Calc header AutoFilter popup. */
 import { ChevronDown } from "lucide-react";
 import { useState } from "react";
+import type { ScSplitPos } from "../../source/ui/inc/viewdata";
 import type { ScAddress } from "../../inc/address";
 import type { CalcAutoFilterWorkflow } from "../workflows/calc-autofilter-workflow";
 import { columnLabel } from "./calc-grid-axis";
@@ -11,6 +12,7 @@ import { useCalcDialog } from "./use-calc-dialog";
 export interface ScAutoFilterButtonProps {
   readonly workflow: CalcAutoFilterWorkflow;
   readonly position: ScAddress;
+  readonly pane: ScSplitPos;
   readonly rtl: boolean;
 }
 
@@ -18,16 +20,18 @@ export interface ScAutoFilterButtonProps {
 export function ScAutoFilterButton({
   workflow,
   position,
+  pane,
   rtl,
 }: ScAutoFilterButtonProps): React.JSX.Element {
-  const [anchor, setAnchor] = useState<HTMLButtonElement>();
-  const [id, setId] = useState<number>();
+  const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null);
   const active = useCalcDialog(workflow.popups);
-  const shown = active && active.id === id ? active : undefined;
+  const shown =
+    active?.request.pane === pane && active.request.position.equals(position) ? active : undefined;
   const label = `${columnLabel(position.Col())}${position.Row() + 1}`;
   return (
     <>
       <button
+        ref={setAnchor}
         type="button"
         className="absolute bottom-px z-[4] grid size-[16px] place-items-center rounded-sm border border-slate-300 bg-white text-slate-700"
         style={{ left: rtl ? 1 : undefined, right: rtl ? undefined : 1 }}
@@ -50,11 +54,7 @@ export function ScAutoFilterButton({
           ) => {
             event.stopPropagation();
             if (shown) workflow.popups.Cancel(shown.id);
-            else {
-              setAnchor(event.currentTarget);
-              void workflow.OpenPopup(position);
-              setId(workflow.popups.GetSnapshot()?.id);
-            }
+            else void workflow.OpenPopup(position, pane);
           }
         }
       >

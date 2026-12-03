@@ -10,7 +10,8 @@
     "capabilityIds": [
       "CAP-4258e5a9-8bc1-427d-8117-4c43eaab805e",
       "CAP-5ca390f7-542e-4825-828f-c959f46767ea",
-      "CAP-4da88084-33e3-4fb2-8c9c-0cb19dcafe55"
+      "CAP-4da88084-33e3-4fb2-8c9c-0cb19dcafe55",
+      "CAP-6cf7ced1-ba25-42ca-ac29-a3202d17ce33"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -23,9 +24,10 @@
         "apps/office/src/sc/browser/presentation/calc-edit-emphasis.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-edit-font.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-edit-effects.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-character-dialog.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-character-dialog.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-autoinput.test.tsx"
       ],
-      "justification": "Projects the worksheet edit view through the browser's native input, editable region, selection and composition APIs. The worksheet edit surface paints the native special text values on individual selectable spans. Paints native selection positioning and glyph effects and retains DOM text and caret with browser-measured width.",
+      "justification": "Projects the worksheet edit view through the browser's native input, editable region, selection and composition APIs. The worksheet edit surface paints the native special text values on individual selectable spans. Paints native selection positioning and glyph effects and retains DOM text and caret with browser-measured width. Forwards actual inserted browser text without treating composition, deletion and paste as ordinary key input.",
       "knownViolations": [],
       "localSymbols": [
         "ScCellInput",

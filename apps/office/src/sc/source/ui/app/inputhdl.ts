@@ -7,6 +7,7 @@ import { ESelection } from "../../../../editeng/inc/ESelection";
 import { CalculateFormulaPreview } from "./inputhdl.preview";
 import { SfxDialogController } from "../../../../sfx2/source/dialog/basedlgs";
 import type { ScValidityAlert } from "./inputhdl.validation";
+import { ScColumnAutoInput } from "./inputhdl.autoinput";
 import { ScInputEditEngine } from "./inputhdl.edit";
 import { ScInputMode } from "../../../inc/global";
 /** Borrowed browser edit binding for the active single-line view;this is not a replacement EditEngine or EditView. */
@@ -18,6 +19,7 @@ export interface ScInputReferenceInput {
 }
 /** Native mode owner used by the active scalar input binding. */
 export class ScInputHandler {
+  private columnAutoInput: ScColumnAutoInput | undefined;
   readonly validityAlerts = new SfxDialogController<ScValidityAlert, boolean>();
   private editGeneration = 0;
   private editEngine: ScInputEditEngine | null = null;
@@ -68,6 +70,36 @@ export class ScInputHandler {
     this.pReferenceInput = input;
     this.aCursorPos.assign(cursor);
   }
+  /** Captures the column entries for a new native edit. @param doc - Edited workbook. @param position - Edited cell. @returns Nothing. */
+  GetColData(doc: ScDocument, position: ScAddress): void {
+    const autoInput = (this.columnAutoInput = new ScColumnAutoInput());
+    autoInput.GetColData(doc, position);
+  }
+
+  /** Completes a newly typed scalar draft or resets candidate travel. @param typed - Whether a regular text key produced the change. @returns Nothing. */
+  UseColData(typed: boolean): void {
+    const input = this.pReferenceInput;
+    const autocomplete = this.columnAutoInput;
+    if (!autocomplete) return;
+    if (typed && input && !this.IsFormulaMode()) autocomplete.UseColData(input);
+    else autocomplete.ResetTravel();
+  }
+
+  /** Routes original Ctrl+Tab candidate traversal to the actual edit selection. @param backward - Shift selects reverse travel. @returns Whether consumed. */
+  NextAutoEntry(backward: boolean): boolean {
+    return (
+      !this.IsFormulaMode() &&
+      !!this.pReferenceInput &&
+      (this.columnAutoInput?.NextAutoEntry(this.pReferenceInput, backward) ?? false)
+    );
+  }
+
+  /** Resolves the accepted scalar spelling against the original candidate set. @param value - Current draft. @returns Resolved draft. */
+  GetExactMatch(value: string): string {
+    if (this.IsFormulaMode() || this.editEngine) return value;
+    return this.columnAutoInput?.GetExactMatch(value) ?? value;
+  }
+
   /** Inserts accepted quick help into the edit, preserving the initial equals for a partial selection. @returns Whether manual quick help consumed Enter. */
   PasteManualTip(): boolean {
     const input = this.pReferenceInput;
@@ -182,6 +214,7 @@ export class ScInputHandler {
   /** Explicit browser lifecycle projection of native accepted/cancelled/replaced input state resets. @returns Nothing. */
   ResetInputState(): void {
     this.editGeneration++;
+    this.columnAutoInput = undefined;
     this.ClearEditEngine();
     const alert = this.validityAlerts.GetSnapshot();
     if (alert) this.validityAlerts.Cancel(alert.id);

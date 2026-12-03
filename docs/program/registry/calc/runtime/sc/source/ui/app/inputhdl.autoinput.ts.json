@@ -1,0 +1,35 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/app/inputhdl.autoinput.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "column-autoinput",
+    "capabilityIds": [
+      "CAP-6cf7ced1-ba25-42ca-ac29-a3202d17ce33"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/app/inputhdl.autoinput.ts",
+        "apps/office/src/sc/browser/presentation/calc-autoinput.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/app/inputhdl.cxx"
+      ],
+      "justification": "Preserves prefix suggestions, suffix selection, directional candidate travel and exact case restoration.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScColumnAutoInput"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/ui/app/inputhdl.cxx",
+      "upstreamSymbols": [
+        "ScInputHandler::NextAutoEntry"
+      ]
+    }
+  }
+}

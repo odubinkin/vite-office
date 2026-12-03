@@ -3,6 +3,7 @@ import { normalizeCommandShortcut } from "../../../framework/browser/accelerator
 import { SfxDialogController } from "../../../sfx2/source/dialog/basedlgs";
 import type { SfxSlotDefinition } from "../../../sfx2/source/control/msg";
 import { ScAddress } from "../../inc/address";
+import type { ScSplitPos } from "../../source/ui/inc/viewdata";
 import { ScInputMode, ScQueryOp } from "../../inc/global";
 import { QueryOperation } from "../../source/ui/operation/QueryOperation";
 import { ScSpecialFilterDlg, type ScFilterOutput } from "../../source/ui/dbgui/sfiltdlg";
@@ -34,6 +35,7 @@ import type { CalcViewController } from "../controller/calc-view-controller";
 /** Active header and native checklist state for the browser anchored popup. */
 export interface CalcAutoFilterPopupRequest {
   readonly position: ScAddress;
+  readonly pane: ScSplitPos;
   readonly entries: readonly ScCheckListMember[];
   readonly hasCriterion: boolean;
   readonly colors: readonly ScDBQueryColorItem[];
@@ -189,8 +191,11 @@ export class CalcAutoFilterWorkflow {
     return true;
   }
 
-  /** Opens the source column checklist and applies its accepted criteria. @param position - Filter header position. @returns Whether filtering was applied. */
-  async OpenPopup(position: ScAddress): Promise<boolean> {
+  /** Opens the source column checklist and applies its accepted criteria. @param position - Filter header position. @param pane - Pane hosting the original filter button. @returns Whether filtering was applied. */
+  async OpenPopup(
+    position: ScAddress,
+    pane = this.controller.viewData.GetActivePart(),
+  ): Promise<boolean> {
     const { controller } = this;
     const doc = controller.shell.GetDocument();
     if (
@@ -219,6 +224,7 @@ export class CalcAutoFilterWorkflow {
     const currentColor = item && isQueryColorItem(item) ? item : undefined;
     const response = await this.popups.Request({
       position,
+      pane,
       entries,
       hasCriterion,
       colors,

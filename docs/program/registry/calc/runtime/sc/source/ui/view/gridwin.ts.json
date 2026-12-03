@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "cell-validation",
     "capabilityIds": [
-      "CAP-83295757-d1f5-4a82-b53c-408e68681fab"
+      "CAP-83295757-d1f5-4a82-b53c-408e68681fab",
+      "CAP-6cf7ced1-ba25-42ca-ac29-a3202d17ce33"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -17,9 +18,10 @@
       "divergenceClass": "B",
       "evidence": [
         "apps/office/src/sc/source/ui/view/gridwin.ts",
-        "apps/office/src/sc/browser/presentation/calc-validation.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-validation.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-autoinput.test.tsx"
       ],
-      "justification": "Owns the native list fill, active value matching, and selected label entry.",
+      "justification": "Owns the native list fill, active value matching, and selected label entry. Loads typed validation or ordinary column choices for source Data Select.",
       "knownViolations": [],
       "localSymbols": [
         "LaunchDataSelectMenu"

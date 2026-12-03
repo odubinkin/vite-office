@@ -13,7 +13,8 @@
       "CAP-5a686352-28b1-44f8-8d32-23765199439b",
       "CAP-5d773e34-ce52-4910-b56f-e48be72c5c07",
       "CAP-463b5faa-fd4b-4363-928a-a38258a080be",
-      "CAP-97570cbe-54cb-46f0-8de7-07422800593f"
+      "CAP-97570cbe-54cb-46f0-8de7-07422800593f",
+      "CAP-6cf7ced1-ba25-42ca-ac29-a3202d17ce33"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -29,9 +30,10 @@
         "apps/office/src/sc/browser/presentation/calc-options.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-detective-refresh.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-general-options.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-worksheet-aids.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-worksheet-aids.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-autoinput.test.tsx"
       ],
-      "justification": "Task77 adds normal unmerged local-reference mouse input using actual ScInputHandler selected UTF16 text,ScModule ordered dispatch,ScViewData reference start/end and ScTabView block/function-set owners. Browser formula pointing precedes Commit and preserves the edit origin;ordinary cell dragging retains the active anchor while headers move their native cursor endpoint. Shift extends;Ctrl adds/subtracts native ScMarkData/ScMultiSel selections. This is bounded source-backed foundation work,not full Calc parity. Merged cells,fill/transfer/move,protected/alternate/split views,reference dialogs,external/3D/matrix calculation,EditEngine and complete VCL painting remain unported. Applies the represented Calculate and Formula items to the document, with the source ordering and recalculation triggers.",
+      "justification": "Task77 adds normal unmerged local-reference mouse input using actual ScInputHandler selected UTF16 text,ScModule ordered dispatch,ScViewData reference start/end and ScTabView block/function-set owners. Browser formula pointing precedes Commit and preserves the edit origin;ordinary cell dragging retains the active anchor while headers move their native cursor endpoint. Shift extends;Ctrl adds/subtracts native ScMarkData/ScMultiSel selections. This is bounded source-backed foundation work,not full Calc parity. Merged cells,fill/transfer/move,protected/alternate/split views,reference dialogs,external/3D/matrix calculation,EditEngine and complete VCL painting remain unported. Applies the represented Calculate and Formula items to the document, with the source ordering and recalculation triggers. Toggles and records the original module-wide option.",
       "knownViolations": [],
       "localSymbols": [
         "ScModule",

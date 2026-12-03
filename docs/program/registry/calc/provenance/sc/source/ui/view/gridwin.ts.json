@@ -13,6 +13,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-validation.test.tsx",
           "marker": "shows active-cell validation help and enters a sorted validation-list choice through Calc history"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/gridwin.ts",
+          "marker": "doc.GetDataEntries(pos, true)"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autoinput.test.tsx",
+          "marker": "ports tdf144308"
         }
       ],
       "upstream": [
@@ -35,7 +43,8 @@
       "LaunchDataSelectMenu"
     ],
     "preservedResponsibilities": [
-      "Owns the native list fill, active value matching, and selected label entry."
+      "Owns the native list fill, active value matching, and selected label entry.",
+      "Loads typed validation or ordinary column choices for source Data Select."
     ],
     "omittedResponsibilities": [
       "Weld and LibreOfficeKit window services."

@@ -53,7 +53,8 @@
       "Supplies the live active view and sheet to the native-style paint overlays.",
       "Cells with explicit run effects paint them inline and preserve inherited text decoration. Ordinary cell paint keeps the existing VCL browser raster.",
       "Uses inline relief and character effects when direct run settings override inherited cell paint.",
-      "Reserves the modified pointer gesture over a URL field before worksheet selection tracking starts."
+      "Reserves the modified pointer gesture over a URL field before worksheet selection tracking starts.",
+      "Carries the native typing signal through the Calc grid edit surface."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -192,6 +193,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-hyperlink.test.tsx",
           "marker": "inserts from the edit popup, copies and opens from the caret"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScGridWindow.tsx",
+          "marker": "typed?: boolean"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autoinput.test.tsx",
+          "marker": "ports tdf144308"
         }
       ],
       "upstream": [

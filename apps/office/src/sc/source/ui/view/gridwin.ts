@@ -9,16 +9,17 @@ import type { ScViewData } from "../inc/viewdata";
 export function LaunchDataSelectMenu(data: ScViewData, pos: ScAddress) {
   const doc = data.GetDocument();
   const rule = GetCellValidation(doc, pos);
-  if (!rule?.HasSelectionList()) return undefined;
-  const entries = doc.GetValidationDataEntries(pos);
-  const choices = rule.IsIgnoreBlank()
-    ? entries
-    : entries.filter(
-        /** Omits blanks only when the rule disallows empty cells. @param entry - List entry. @returns Whether to retain it. */ (
-          entry,
-        ) => !!entry.input,
-      );
+  const entries = doc.GetDataEntries(pos, true);
+  const choices =
+    rule && !rule.IsIgnoreBlank()
+      ? entries.filter(
+          /** Omits blanks only when the rule disallows empty cells. @param entry - List entry. @returns Whether to retain it. */ (
+            entry,
+          ) => !!entry.input,
+        )
+      : entries;
   if (!choices.length) return undefined;
+  if (!rule) return { choices, selected: -1 };
   const cell = doc.GetRefCellValue(pos);
   const number = cell.hasNumeric()
     ? (cell.getFormula()?.GetValue() ?? cell.getDouble())

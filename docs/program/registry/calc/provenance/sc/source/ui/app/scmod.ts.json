@@ -33,7 +33,8 @@
       "Owns the typed option slot and its application-level default.",
       "Combines the original view item and Calc module defaults with the current window and document settings.",
       "Applies typed input items at the source module and supplies the reference policy to the actual worksheet.",
-      "Borrows the application display and color owners independently of the default view document options."
+      "Borrows the application display and color owners independently of the default view document options.",
+      "Toggles and records the original module-wide option."
     ],
     "omittedResponsibilities": [
       "Complete owner implementations and the unsupported services listed in the bounded foundation note remain unported."
@@ -95,6 +96,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-worksheet-aids.test.tsx",
           "marker": "shares the Options draft with the command and keeps Reset and Cancel local"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/app/scmod.ts",
+          "marker": "ExecuteAutoComplete("
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autoinput.test.tsx",
+          "marker": "ports tdf144308"
         }
       ],
       "upstream": [
@@ -125,6 +134,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/app/scmod.cxx",
           "marker": "SID_SC_INPUT_MARK_HEADER"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/scmod.cxx",
+          "marker": "case FID_AUTOCOMPLETE:"
         }
       ]
     }

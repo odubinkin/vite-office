@@ -13,13 +13,22 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
           "marker": "draws native header buttons and filters several columns with undo and ODS persistence"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScAutoFilterButton.tsx",
+          "marker": "active?.request.pane === pane"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autoinput.test.tsx",
+          "marker": "ports tdf144308"
         }
       ]
     },
     "status": "local-only",
     "rationale": "Projects an actual Calc filter flag as a focusable header button anchored to its browser grid cell and pane.",
     "responsibilities": [
-      "Projects an actual Calc filter flag as a focusable header button anchored to its browser grid cell and pane."
+      "Projects an actual Calc filter flag as a focusable header button anchored to its browser grid cell and pane.",
+      "Anchors the checklist to the same pane and cell for mouse and native keyboard activation."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

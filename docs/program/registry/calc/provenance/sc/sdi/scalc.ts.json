@@ -58,7 +58,8 @@
       "Registers the original Cell popup on the ordinary sheet interface so active shells can supersede it.",
       "Includes the boundary command family in the active Calc interface.",
       "Reset Attributes retains the source Ctrl+M accelerator on both desktop platform bindings.",
-      "Registers the original automatic outline slot and source label."
+      "Registers the original automatic outline slot and source label.",
+      "Connects the native document selection and header filter commands through the view slot table."
     ],
     "omittedResponsibilities": [
       "Full native menus,formatting/sidebar/status services,clipboard,rich/multiline cells,functions/ranges/cross-sheet references and locale-aware number formats remain outside this current-core slice.",
@@ -143,6 +144,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-sheet-outline.test.tsx",
           "marker": "derives automatic row and column outlines"
+        },
+        {
+          "path": "apps/office/src/sc/sdi/scalc.ts",
+          "marker": "createCalcViewSlots(openFilter)"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-autoinput.test.tsx",
+          "marker": "ports tdf144308"
         }
       ],
       "upstream": [
@@ -173,6 +182,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/sdi/scalc.sdi",
           "marker": "SfxVoidItem AutoOutline"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/scalc.sdi",
+          "marker": "SfxVoidItem DataSelect SID_DATA_SELECT"
         }
       ]
     }
