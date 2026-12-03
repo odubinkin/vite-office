@@ -16,7 +16,8 @@
     ],
     "preservedResponsibilities": [
       "Transposes actual clipboard cell blocks and nondefault pattern runs and rotates each border with its original distance.",
-      "Transposes copied values, relative formulas and cell attributes on the original filtered row offsets."
+      "Transposes copied values, relative formulas and cell attributes on the original filtered row offsets.",
+      "Swaps merge dimensions with native source clamping and strips old overlap flags for the later refresh."
     ],
     "omittedResponsibilities": [
       "Merge, conditional-format range replication, partial filters, notes, drawings and links remain outside this source slice."
@@ -38,6 +39,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-disjoint-copy.test.tsx",
           "marker": "packs row-wise source blocks"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table2.transpose.ts",
+          "marker": "merge.GetRowMerge()"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-merged-clipboard.test.tsx",
+          "marker": "pastes a copied merge"
         }
       ],
       "upstream": [

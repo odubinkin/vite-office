@@ -9480,3 +9480,25 @@ coordinate contracts of the native deletion and copy.
 
 - [Column pre-delete reads original source spans](../../vendor/libreoffice-reference/sc/source/core/data/column4.cxx#L152)
 - [Document copy filters source row runs](../../vendor/libreoffice-reference/sc/source/core/data/document.cxx#L2874)
+
+## CALC-981: Pasting only numbers from a merged range can split the destination merge
+
+The rectangular paste checks the source merge and destination overlap
+before the insertion mask is applied. It can unmerge the destination
+even when the clipboard command requests numbers only. The subsequent
+paste does not reinstall the source merge because attributes are excluded.
+The native list action still groups the unmerge with the paste.
+
+- [Destination unmerge precedes mask-based copying](../../vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx#L1400)
+- [The actual insertion uses the requested mask](../../vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx#L1498)
+
+## CALC-982: Clipboard overlap checks all selected sheets but unmerges only the start sheet
+
+The rectangular paste preflight tests for overlap across selected sheets.
+When it finds any, it opens the attribute iterator on the start sheet
+only. A merge on another selected sheet can therefore trigger unmerge
+processing on the start sheet but is not scanned by that processing.
+Calc retains the scope of both source operations.
+
+- [Overlap query over selected tabs](../../vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx#L1007)
+- [The unmerge iterator is bound to the start sheet](../../vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx#L1401)

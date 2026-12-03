@@ -1,6 +1,6 @@
 /** @fileoverview Native temporary Calc clipboard transposition. */
 import type { ScDocument } from "../../../inc/document";
-import { HasAttrFlags, type InsertDeleteFlags } from "../../../inc/global";
+import type { InsertDeleteFlags } from "../../../inc/global";
 import { ScClipParam } from "./clipparam";
 import { TransposeTableClip } from "./table2.transpose";
 
@@ -18,8 +18,6 @@ export function TransposeClip(
   if (source.mbCutMode || asLink)
     throw Error("Nondefault native clipboard transposition is not implemented");
   const range = source.getWholeRange();
-  if (this.HasAttrib(range, HasAttrFlags.Merged))
-    throw Error("Transposition of merged source areas is not implemented");
 
   target.ResetClip(this, null);
   target.SetGrammar(this.GetGrammar());

@@ -10,7 +10,8 @@
     "capabilityIds": [
       "CAP-1c4b358a-d58f-4cb3-bd8a-a4aac3aa3bf5",
       "CAP-d9e3bd7a-f47f-4958-81a7-e7ef31935bf3",
-      "CAP-63e53a7d-3829-4bac-aa51-5e5946e77575"
+      "CAP-63e53a7d-3829-4bac-aa51-5e5946e77575",
+      "CAP-e3ac51ef-12fa-4c78-9979-c02f8aa50e99"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -21,9 +22,10 @@
         "apps/office/src/sc/source/core/data/table2.transpose.ts#TransposeTableClip",
         "apps/office/src/sc/browser/presentation/calc-cell-clipboard.test.tsx",
         "vendor/libreoffice-reference/sc/source/core/data/table2.cxx#ScTable::TransposeClip",
-        "apps/office/src/sc/browser/presentation/calc-disjoint-copy.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-disjoint-copy.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-merged-clipboard.test.tsx"
       ],
-      "justification": "Transposes actual clipboard cell blocks and nondefault pattern runs and rotates each border with its original distance. Transposes copied values, relative formulas and cell attributes on the original filtered row offsets.",
+      "justification": "Transposes actual clipboard cell blocks and nondefault pattern runs and rotates each border with its original distance. Transposes copied values, relative formulas and cell attributes on the original filtered row offsets. Swaps merge dimensions with native source clamping and strips old overlap flags for the later refresh.",
       "knownViolations": [],
       "localSymbols": [
         "TransposeTableClip",

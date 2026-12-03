@@ -20,7 +20,7 @@
       "rationale": "The browser clipboard supplies the original document identity and its asynchronous confirmation resumes the same native paste with accepted geometry."
     },
     "gaps": [
-      "Merged source ranges, link operations and arithmetic paste are outside the represented rectangular filter profile."
+      "Link operations and arithmetic paste are outside the represented rectangular filter profile."
     ],
     "upstream": {
       "implementation": [

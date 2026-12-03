@@ -15,7 +15,8 @@
     "preservedResponsibilities": [
       "Builds a separate native clipboard document, copies range names and applies the original clip parameter transposition.",
       "Transposes stored source selections and combines filtered disjoint row blocks with the original packed offsets.",
-      "Transposes visible rows of a rectangular clipboard through the same source table owner."
+      "Transposes visible rows of a rectangular clipboard through the same source table owner.",
+      "Routes merged clipboard attributes through the original native table transpose."
     ],
     "omittedResponsibilities": [
       "The current transposition service admits one unfiltered copy range with no matrix, drawing, link or cut semantics."
@@ -45,6 +46,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-filtered-clipboard.test.tsx",
           "marker": "ports filtered rectangular copy"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-merged-clipboard.test.tsx",
+          "marker": "pastes a copied merge"
         }
       ],
       "upstream": [

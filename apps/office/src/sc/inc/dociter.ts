@@ -1,5 +1,6 @@
-/** @fileoverview Native dociter.hxx boundary for the supported row-major nonempty-cell iterator. */
+/** @fileoverview Native dociter.hxx boundary for Calc cell, attribute, and row-height iterators. */
 export {
+  ScDocAttrIterator,
   ScDocRowHeightUpdater,
   ScHorizontalCellIterator,
   ScValueIterator,

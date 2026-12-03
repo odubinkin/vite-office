@@ -218,11 +218,8 @@ it("keeps nondefault paste families explicit and reports actual sheet overflow t
   const pattern = new ScPatternAttr(doc.getCellAttributeHelper());
   pattern.ItemSetPut(new ScMergeAttr(2, 2));
   clip.ApplyPattern(0, 0, 0, pattern);
-  expect(
-    /** Genuine source merge envelope requires the unported overlap/unmerge family. @returns Paste result. */ () =>
-      view.PasteFromClip(F.CONTENTS, clip),
-  ).toThrow("merged-source");
-  expect(shell.GetUndoManager().GetUndoActionCount()).toBe(0);
+  expect(view.PasteFromClip(F.CONTENTS, clip)).toBe(true);
+  expect(shell.GetUndoManager().GetUndoActionCount()).toBe(1);
   pattern.Dispose();
   clip.Dispose();
   shell.Close();

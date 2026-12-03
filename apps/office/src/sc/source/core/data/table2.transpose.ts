@@ -4,7 +4,7 @@ import { SfxItemState } from "../../../../svl/inc/itemset";
 import { ScAddress, type ScRange } from "../../../inc/address";
 import { CellType, InsertDeleteFlags } from "../../../inc/global";
 import { ATTR_BORDER, ATTR_MERGE, ATTR_MERGE_FLAG } from "../../../inc/scitems";
-import { ScMergeFlagAttr, ScMF } from "../../../inc/attrib";
+import { ScMergeAttr, ScMergeFlagAttr, ScMF } from "../../../inc/attrib";
 import type { ScColumn } from "../../../inc/column";
 import { ScFormulaCell, ScMatrixMode } from "../../../inc/formulacell";
 import { ScHorizontalCellIterator } from "../../../inc/dociter";
@@ -18,8 +18,12 @@ const rotatedEdges = [
   [SvxBoxItemLine.RIGHT, SvxBoxItemLine.BOTTOM],
 ] as const;
 
-/** Rotates hard borders and clears the original overlap flags. @param pattern - Source cell pattern. @returns Owned replacement when a change is needed. */
-function TransposePattern(pattern: ScPatternAttr): ScPatternAttr | undefined {
+/** Rotates hard borders and merge dimensions and clears the original overlap flags. @param pattern - Source cell pattern. @param maxWidth - Original remaining column span. @param maxHeight - Original remaining row span. @returns Owned replacement when a change is needed. */
+function TransposePattern(
+  pattern: ScPatternAttr,
+  maxWidth: number,
+  maxHeight: number,
+): ScPatternAttr | undefined {
   const set = pattern.GetItemSet();
   if (
     [ATTR_BORDER, ATTR_MERGE, ATTR_MERGE_FLAG].every(
@@ -30,9 +34,10 @@ function TransposePattern(pattern: ScPatternAttr): ScPatternAttr | undefined {
   )
     return undefined;
   const border = pattern.GetItem(ATTR_BORDER) as SvxBoxItem;
+  const merge = pattern.GetItem(ATTR_MERGE) as ScMergeAttr;
   const flags = pattern.GetItem(ATTR_MERGE_FLAG) as ScMergeFlagAttr;
   const hasBorder = border.GetTop() || border.GetBottom() || border.GetLeft() || border.GetRight();
-  if (!hasBorder && !flags.IsOverlapped()) return undefined;
+  if (!hasBorder && !merge.IsMerged() && !flags.IsOverlapped()) return undefined;
   const rotated = new ScPatternAttr(pattern);
   if (hasBorder) {
     const box = new SvxBoxItem(ATTR_BORDER);
@@ -42,6 +47,13 @@ function TransposePattern(pattern: ScPatternAttr): ScPatternAttr | undefined {
     }
     rotated.ItemSetPut(box);
   }
+  if (merge.IsMerged())
+    rotated.ItemSetPut(
+      new ScMergeAttr(
+        Math.min(merge.GetRowMerge(), maxWidth),
+        Math.min(merge.GetColMerge(), maxHeight),
+      ),
+    );
   if (flags.IsOverlapped()) {
     const other = flags.GetValue() & ~(ScMF.Hor | ScMF.Ver);
     if (other) rotated.ItemSetPut(new ScMergeFlagAttr(other));
@@ -84,10 +96,16 @@ function TransposeColPatterns(
     const pattern = column.GetPatternRange(runStart, runEnd, start);
     if (!pattern) return;
     if (pattern === defaultPattern) continue;
-    const rotated = TransposePattern(pattern);
+    const last = Math.min(end, runEnd[0]);
+    const doc = source.GetDoc();
+    const rotated = TransposePattern(
+      pattern,
+      doc.MaxCol() + 1 - (last - first.Row()),
+      doc.MaxRow() + 1 - (column.GetCol() - first.Col()),
+    );
     const holder = new CellAttributeHolder(rotated ?? pattern, rotated !== undefined);
     try {
-      for (let from = start; from <= Math.min(end, runEnd[0]); ++from) {
+      for (let from = start; from <= last; ++from) {
         const col = TransposedColumnOffset(
           source,
           target["nTab"],

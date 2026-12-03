@@ -38,6 +38,7 @@ export function CopyToClipSingleRange(view: ScViewData, cut = false): ScDocument
     CopyClipboardFilteredRows(doc, clip, tab, 0, copyRange.aEnd.Row());
     RestoreMatrixCopyRange(parameter);
     clip.SetClipParam(parameter);
+    clip.ExtendMergeRange(copyRange, true);
     return clip;
   } catch (error) {
     clip.Dispose();

@@ -3,7 +3,7 @@ import type { ScViewFunc } from "./viewfunc";
 import { ScDocument, ScDocumentMode } from "../../../inc/document";
 import { ScRange } from "../../../inc/address";
 import { ScRangeList } from "../../../inc/rangelst";
-import { InsertDeleteFlags as F, ScPasteFunc, InsCellCmd } from "../../../inc/global";
+import { HasAttrFlags, InsertDeleteFlags as F, ScPasteFunc, InsCellCmd } from "../../../inc/global";
 import { scPasteResourcesEnglish as R } from "../../../inc/globstr";
 import { ScEditableTester } from "../inc/editable";
 import { IsClipboardPasteMask } from "../../../inc/clipcontext";
@@ -14,6 +14,9 @@ import { AdjustBlockHeight } from "./viewfun2";
 import { PasteMultiRangesFromClip } from "./viewfun3.multisource";
 import { PasteFromClipToMultiRanges } from "./viewfun3.multirange";
 import { GetSingleRangePasteTarget } from "./viewfun3.target";
+import { ScDocAttrIterator } from "../../../inc/dociter";
+import { ATTR_MERGE, ATTR_MERGE_FLAG } from "../../../inc/scitems";
+import type { ScMergeAttr, ScMergeFlagAttr } from "../../../inc/attrib";
 /** Original default-content PasteFromClip through real marks,clipboard,snapshots and history. Enabled Undo and the active normal view are current construction invariants;no fake native service supplies those defaults. Physical paint/OLE/UNO publication is projected by the shell's browser notification. @param this - Actual view. @param flags - Native paste flags. @param clip - Actual clipboard or null. @param operation - Native defaultNONE. @param skipEmpty - Native defaultfalse. @param transpose - Native defaultfalse. @param asLink - Native defaultfalse. @param move - Native defaultINS_NONE. @param undoExtra - Native defaultNONE. @param allowDialogs - Native defaultfalse. @param largerConfirmed - Browser continuation after the native larger-clipboard question. @returns Whether pasted. */
 export function PasteFromClip(
   this: ScViewFunc,
@@ -151,7 +154,6 @@ function PastePrepared(
     this.ErrorMessage(tester.GetMessageId());
     return false;
   }
-  if (clipOver) throw Error("Native merged-source overlap/unmerge services are not implemented");
   const colInfo = startRow === 0 && endRow === doc.MaxRow(),
     rowInfo = startCol === 0 && endCol === doc.MaxCol();
   const undo = new ScDocument(ScDocumentMode.SCDOCMODE_UNDO);
@@ -160,6 +162,37 @@ function PastePrepared(
   let actionOwnsUndo = false;
   manager.EnterListAction(cut ? "Move" : "Copy");
   try {
+    if (clipOver) {
+      const right = undoEndCol[0],
+        bottom = undoEndRow[0];
+      let overlap = false;
+      for (const tab of filteredMark) {
+        if (
+          doc.HasAttrib(
+            new ScRange(startCol, startRow, tab, right, bottom, tab),
+            HasAttrFlags.Overlapped,
+          )
+        ) {
+          overlap = true;
+          break;
+        }
+      }
+      const table = overlap ? doc.FetchTable(startTab) : undefined;
+      if (table) {
+        const iter = new ScDocAttrIterator(table, right, bottom, startCol, startRow);
+        for (let run = iter.GetNext(); run; run = iter.GetNext()) {
+          const pattern = run.pattern;
+          if (!pattern) continue;
+          const merge = pattern.GetItem(ATTR_MERGE) as ScMergeAttr;
+          const flags = pattern.GetItem(ATTR_MERGE_FLAG) as ScMergeFlagAttr;
+          if (!merge.IsMerged() && !flags.IsOverlapped()) continue;
+          const range = new ScRange(run.column, run.first, startTab);
+          doc.ExtendOverlapped(range);
+          doc.ExtendMergeRange(range, true);
+          shell.GetDocFunc().UnmergeCells(range, true);
+        }
+      }
+    }
     undo.InitUndoSelected(doc, filteredMark, colInfo, rowInfo);
     doc.CopyToDocument(
       startCol,
