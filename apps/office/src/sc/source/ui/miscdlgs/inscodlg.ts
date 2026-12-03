@@ -7,6 +7,7 @@ export interface ScInsertContentsState {
   readonly flags: F;
   readonly skipEmpty: boolean;
   readonly transpose: boolean;
+  readonly asLink: boolean;
   readonly operation: ScPasteFunc;
 }
 
@@ -24,6 +25,7 @@ export const defaultPasteSpecial: ScInsertContentsState = {
   flags: values,
   skipEmpty: false,
   transpose: false,
+  asLink: false,
   operation: ScPasteFunc.NONE,
 };
 
@@ -45,5 +47,5 @@ export const pasteSpecialPresets: readonly { label: string; selection: ScInsertC
 
 /** Gets the native insertion mask from the active All or individual content checks. @param state - Current dialog options. @returns Insertion flags. */
 export function GetInsContentsCmdBits(state: ScInsertContentsState): F {
-  return state.all ? ((F.CONTENTS | F.ATTRIB) as F) : state.flags;
+  return state.all ? (state.asLink ? F.ALL : F.CONTENTS | F.ATTRIB) : state.flags;
 }

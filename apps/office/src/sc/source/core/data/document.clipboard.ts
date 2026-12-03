@@ -63,7 +63,7 @@ export function CompleteClipboardCopy(
   }
 }
 
-/** Packs the original sparse source ranges into one contiguous worksheet block. @param this - Destination workbook. @param position - Native paste cursor. @param marks - Worksheet selection and destination range. @param flags - Clipboard insertion flags. @param clip - Original clipboard document. @param includeFiltered - Retains filtered source rows when requested. @param skipEmpty - Preserves old cells under empty source cells. @returns Nothing. */
+/** Packs the original sparse source ranges into one contiguous worksheet block. @param this - Destination workbook. @param position - Native paste cursor. @param marks - Worksheet selection and destination range. @param flags - Clipboard insertion flags. @param clip - Original clipboard document. @param includeFiltered - Retains filtered source rows when requested. @param skipEmpty - Preserves old cells under empty source cells. @param asLink - Inserts source references. @returns Nothing. */
 export function CopyMultiRangeFromClip(
   this: ScDocument,
   position: ScAddress,
@@ -72,6 +72,7 @@ export function CopyMultiRangeFromClip(
   clip: ScDocument,
   includeFiltered = false,
   skipEmpty = false,
+  asLink = false,
 ): void {
   if (this.IsClipboard() || !clip.IsClipboard() || !clip.GetTableCount()) return;
   const parameter = clip.GetClipParam();
@@ -90,7 +91,7 @@ export function CopyMultiRangeFromClip(
         const bottom = top + parameter.getPasteRowSize(clip, includeFiltered) - 1;
         this.DeleteArea(left, top, right, bottom, marks, InsertDeleteFlags.CONTENTS, false, spans);
       }
-      context = new CopyFromClipContext(this, null, clip, flags, false, skipEmpty);
+      context = new CopyFromClipContext(this, null, clip, flags, asLink, skipEmpty);
       context.setTabRange(...getMarkedTableRange(this, marks));
       for (const range of parameter.maRanges) {
         const [startCol, startRow, , endCol, endRow] = range.GetVars();

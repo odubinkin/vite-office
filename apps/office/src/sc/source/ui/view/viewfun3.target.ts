@@ -16,11 +16,12 @@ interface SingleRangePasteTarget {
   readonly error?: string;
 }
 
-/** Computes the original clipboard destination and any required larger-source confirmation. @param data - Worksheet view. @param clip - Clipboard source. @param transpose - Whether the caller is previewing transposed clipboard dimensions. @returns Destination range, working marks and filtered row runs. */
+/** Computes the original clipboard destination and any required larger-source confirmation. @param data - Worksheet view. @param clip - Clipboard source. @param transpose - Whether the caller is previewing transposed clipboard dimensions. @param asLink - Native reference mode. @returns Destination range, working marks and filtered row runs. */
 export function GetSingleRangePasteTarget(
   data: ScViewData,
   clip: ScDocument,
   transpose = false,
+  asLink = false,
 ): SingleRangePasteTarget | undefined {
   const doc = data.GetDocument();
   const activeMarks = data.GetMarkData();
@@ -40,6 +41,14 @@ export function GetSingleRangePasteTarget(
   let error: string | undefined;
   const fragments = new ScRangeList();
 
+  if (filtered && asLink)
+    return {
+      range,
+      marks,
+      destinations: null,
+      needsConfirmation,
+      error: R.STR_MSSG_PASTEFROMCLIP_0,
+    };
   if (!activeMarks.IsMarked()) {
     const col = data.GetCurX(),
       row = data.GetCurY(),

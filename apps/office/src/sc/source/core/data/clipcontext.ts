@@ -4,6 +4,7 @@ import type { ScDocument } from "../../../inc/document";
 import type { ScColumn } from "../../../inc/column";
 import type { ScPatternAttr } from "../../../inc/patattr";
 import type { ScAddress } from "../../../inc/address";
+import { CreateClipboardLink } from "./clipboard.link";
 import { ScCellValue } from "../../../inc/cellvalue";
 import { CellTextAttr } from "../../../inc/celltextattr";
 import { ColumnSpanSet, type SpanAction } from "../../../inc/columnspanset";
@@ -82,7 +83,10 @@ export class CopyFromClipContext extends ClipContextBase {
     private readonly mbSkipEmptyCells: boolean,
   ) {
     super(mrDestDoc);
-    if (!IsClipboardPasteMask(mnInsertFlag) || mbAsLink)
+    if (
+      !IsClipboardPasteMask(mnInsertFlag) &&
+      !(mbAsLink && mnInsertFlag === InsertDeleteFlags.ALL)
+    )
       throw new Error("Nondefault clipboard paste context is not implemented");
   }
   /** Original sheet span setter. @param first - First sheet. @param last - Last sheet. @returns Nothing. */
@@ -211,7 +215,9 @@ export class CopyFromClipContext extends ClipContextBase {
     const offset = position.Col() - this.mpClipDoc.GetClipParam().getWholeRange().aStart.Col(),
       attr = column.GetCellTextAttr(position.Row());
     if (attr) this.getSingleCellAttr(offset).assign(attr);
-    this.getSingleCell(offset).assign(this.mpClipDoc, position);
+    const target = this.getSingleCell(offset);
+    if (this.mbAsLink) target.set(CreateClipboardLink(this.mpClipDoc, position, position));
+    else target.assign(this.mpClipDoc, position);
   }
   /** Releases native owned copied cell alternatives at operation end. @returns Nothing. */
   Dispose(): void {

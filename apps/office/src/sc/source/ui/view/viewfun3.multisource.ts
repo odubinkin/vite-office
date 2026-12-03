@@ -64,7 +64,7 @@ export function GetMultiSourcePasteTarget(
   return { position, range, marks };
 }
 
-/** Applies the original packed paste and its single native history action. @param this - Worksheet. @param flags - Actual insertion mask. @param clip - Aligned source clipboard. @param skipEmpty - Keeps destination cells opposite empty source cells. @param transpose - Original transpose option. @param undoFlags - Normalized snapshot mask. @param operation - Native arithmetic command. @returns Whether the clipboard was applied. */
+/** Applies the original packed paste and its single native history action. @param this - Worksheet. @param flags - Actual insertion mask. @param clip - Aligned source clipboard. @param skipEmpty - Keeps destination cells opposite empty source cells. @param transpose - Original transpose option. @param undoFlags - Normalized snapshot mask. @param operation - Native arithmetic command. @param asLink - Native reference mode. @param transposeFlags - Original flags before unsupported copy bits are removed. @returns Whether the clipboard was applied. */
 export function PasteMultiRangesFromClip(
   this: ScViewFunc,
   flags: F,
@@ -73,6 +73,8 @@ export function PasteMultiRangesFromClip(
   transpose: boolean,
   undoFlags: F,
   operation = ScPasteFunc.NONE,
+  asLink = false,
+  transposeFlags = flags,
 ): boolean {
   const target = GetMultiSourcePasteTarget(this, clip, transpose);
   if (!target) return false;
@@ -87,7 +89,7 @@ export function PasteMultiRangesFromClip(
   try {
     if (transpose) {
       transformed = new ScDocument(ScDocumentMode.SCDOCMODE_CLIP);
-      TransposeClip.call(clip, transformed, flags, false, false);
+      TransposeClip.call(clip, transformed, transposeFlags, asLink, false);
     }
     undo = new ScDocument(ScDocumentMode.SCDOCMODE_UNDO);
     undo.InitUndoSelected(
@@ -99,7 +101,16 @@ export function PasteMultiRangesFromClip(
     doc.CopyToDocument(range, undoFlags, false, undo, marks);
     mix = CreateMixDocument(doc, flags, operation, [range], marks);
     this.MarkRange(range, false);
-    doc.CopyMultiRangeFromClip(position, marks, flags, transformed ?? clip, false, skipEmpty);
+    const copyFlags = asLink && transpose ? flags | F.FORMULA : flags;
+    doc.CopyMultiRangeFromClip(
+      position,
+      marks,
+      copyFlags,
+      transformed ?? clip,
+      false,
+      skipEmpty,
+      asLink && !transpose,
+    );
     if (mix) MixDocument(doc, range, operation, skipEmpty, mix);
     AdjustBlockHeight(doc, marks, range.aStart.Row(), range.aEnd.Row());
 
@@ -107,6 +118,7 @@ export function PasteMultiRangesFromClip(
     options.nFunction = operation;
     options.bSkipEmptyCells = skipEmpty;
     options.bTranspose = transpose;
+    options.bAsLink = asLink;
     manager.EnterListAction("Copy");
     try {
       manager.AddUndoAction(

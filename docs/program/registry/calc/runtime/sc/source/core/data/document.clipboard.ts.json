@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "clipboard-source",
     "capabilityIds": [
-      "CAP-63e53a7d-3829-4bac-aa51-5e5946e77575"
+      "CAP-63e53a7d-3829-4bac-aa51-5e5946e77575",
+      "CAP-d8d93859-35ca-4276-8a91-7b3edfc0fa19"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -18,9 +19,10 @@
       "evidence": [
         "apps/office/src/sc/source/core/data/document.clipboard.ts",
         "apps/office/src/sc/browser/presentation/calc-disjoint-copy.test.tsx",
-        "vendor/libreoffice-reference/sc/source/core/data/document.cxx"
+        "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+        "apps/office/src/sc/browser/presentation/calc-paste-link.test.tsx"
       ],
-      "justification": "Packs genuine source ranges through stored cell owners and starts references and broadcasts after the copy completes.",
+      "justification": "Packs genuine source ranges through stored cell owners and starts references and broadcasts after the copy completes. Carries the native link mode through the compacted disjoint source clipboard.",
       "knownViolations": [],
       "localSymbols": [
         "CopyMultiRangeFromClip",

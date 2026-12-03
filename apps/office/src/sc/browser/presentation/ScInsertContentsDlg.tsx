@@ -174,7 +174,15 @@ export function ScInsertContentsDlg({ initial, onRespond }: Props): React.JSX.El
           <fieldset className={fieldClass}>
             <legend>Options</legend>
             <label className={labelClass}>
-              <input type="checkbox" disabled />
+              <input
+                type="checkbox"
+                checked={state.asLink}
+                onChange={
+                  /** Selects whether native paste installs references. @param event - Checkbox change. @returns Nothing. */ (
+                    event,
+                  ) => setState({ ...state, asLink: event.target.checked })
+                }
+              />
               As Link
             </label>
             <label className={labelClass}>

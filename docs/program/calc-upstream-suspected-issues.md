@@ -9522,3 +9522,33 @@ as its left operand and zero as its right operand. Calc preserves that
 ordering for the other noncommutative operation as well.
 
 - [Empty source branch in the native mix handler](../../vendor/libreoffice-reference/sc/source/core/data/column3.cxx#L1872)
+
+## CALC-985: Transposed All links can omit cells in a consecutive empty source run
+
+The transpose handler visits each row of an empty block. With All and
+As Link enabled, it calls the link helper with the first source row of
+the block on every iteration. An unfiltered empty run of multiple rows
+therefore creates only the reference to its first row. Calc keeps the
+source run address and iteration order.
+
+- [Empty block link writes the run start](../../vendor/libreoffice-reference/sc/source/core/data/table2.cxx#L991)
+
+## CALC-986: Paste as Link into disjoint targets uses ordinary cell copies
+
+The disjoint destination handler receives the link request and stores it
+in the Undo options, then passes false for the actual clipboard copy.
+The resulting cells do not reference the original source addresses.
+Calc preserves that destination-specific call contract.
+
+- [Disjoint target copy explicitly disables link mode](../../vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx#L1943)
+- [Undo options retain the requested link mode](../../vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx#L1986)
+
+## CALC-987: Single-row link pastes can link empty cells with a selective mask
+
+The optimized single-row paste constructs source references before the
+ordinary content mask checks. An allocated empty source cell in that row
+can therefore become a link without All enabled, while the ordinary
+clipboard scan skips empty cells. Calc preserves that optimization order.
+
+- [Single-row context builds the link before inspecting source content](../../vendor/libreoffice-reference/sc/source/core/data/clipcontext.cxx#L196)
+- [Ordinary content scan skips empty cells first](../../vendor/libreoffice-reference/sc/source/core/data/column3.cxx#L1275)

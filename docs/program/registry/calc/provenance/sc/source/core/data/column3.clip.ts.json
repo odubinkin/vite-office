@@ -19,7 +19,8 @@
       "The general copy handler observes the native content masks and copies scalar formula results, rich multiline text and hard errors with native cell ownership.",
       "Retains cell notes when moving ordinary cells through the clipboard document.",
       "Removes copied source conditional keys so the destination rule owners can assign sheet-local keys.",
-      "Copies complete matrix masters and relative member cells through the original formula adoption path."
+      "Copies complete matrix masters and relative member cells through the original formula adoption path.",
+      "Links content admitted by the original clipboard scalar masks and visits blank cells for the core All path."
     ],
     "omittedResponsibilities": [
       "Notes, sparklines, copy-as-link, filtered masks and nondefault clone families remain outside the active copy slice."
@@ -61,6 +62,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-matrix-clipboard.test.tsx",
           "marker": "ports testTdf166791_PasteArrayOriginCellRefShifting"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/column3.clip.ts",
+          "marker": "InsertRefCell"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-paste-link.test.tsx",
+          "marker": "ports tdf90101"
         }
       ],
       "upstream": [

@@ -20,7 +20,7 @@
       "rationale": "The existing browser clipboard identity and native worksheet attributes drive the Calc grid and its history."
     },
     "gaps": [
-      "Matrix transpose, link paste, and desktop drawing clipboard services are outside this scenario."
+      "Matrix transpose and desktop drawing clipboard services are outside this scenario."
     ],
     "upstream": {
       "implementation": [

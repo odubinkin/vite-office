@@ -26,7 +26,8 @@
       "Task76 clone-copy progress: Original CopyToDocContext uses the genuine destination cursor cache and native start-listening default true;no replacement document state is introduced.",
       "Native single-row pattern preparation retains borrowed ScPatternAttr pointers independently of owned cell values and text metadata;vector resize preserves retained pointers,initializes newly grown slots to null and discards truncated slots without disposing the source patterns. The original get/set bounds assertions remain explicit browser errors.",
       "Selective Paste admits the original scalar flags and distinguishes date and time by the stored source number format.",
-      "Admits the original default multi-source paste mask after formula insertion is removed."
+      "Admits the original default multi-source paste mask after formula insertion is removed.",
+      "Installs the original absolute reference before scalar admission in the single-row path."
     ],
     "omittedResponsibilities": [
       "Task76 document/table paste orchestration,source general sparse-sheet copy,UndoToDocument/paste history and EnterBlock/UI are pending. Rich text,notes,sparklines,drawings,3D/matrix,nondefault paste and complete formatter/layout services remain outside this admitted slice."
@@ -56,6 +57,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-disjoint-copy.test.tsx",
           "marker": "packs row-wise source blocks"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/clipcontext.ts",
+          "marker": "CreateClipboardLink"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-paste-link.test.tsx",
+          "marker": "ports tdf90101"
         }
       ],
       "upstream": [
@@ -78,6 +87,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/view/cliputil.cxx",
           "marker": "nFlags &= ~InsertDeleteFlags::FORMULA"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/clipcontext.cxx",
+          "marker": "CopyFromClipContext::setSingleCell"
         }
       ]
     }

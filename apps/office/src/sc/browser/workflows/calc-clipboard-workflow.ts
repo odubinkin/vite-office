@@ -85,6 +85,7 @@ interface OwnedTransfer extends Transfer {
 interface OwnedPasteOptions {
   readonly flags?: InsertDeleteFlags;
   readonly transpose?: boolean;
+  readonly asLink?: boolean;
   readonly operation?: ScPasteFunc;
   readonly skipEmpty?: boolean;
 }
@@ -253,6 +254,28 @@ export class CalcClipboardWorkflow {
             ) => workflow.Paste({ kind: "owned", flags }),
         }),
       ),
+      {
+        commandUrl: ".uno:PasteAsLink",
+        slotId: 5809,
+        label: "Paste As Link",
+        getState:
+          /** Admits the original owned cell clipboard. @param workflow - Calc clipboard. @returns Native slot state. */ (
+            workflow,
+          ) => ({ enabled: workflow.CanPasteOwned() }),
+        execute:
+          /** Routes VSFD and the native As Link parameter through internal paste. @param workflow - Calc clipboard. @returns Clipboard completion. */ (
+            workflow,
+          ) =>
+            workflow.Paste({
+              kind: "owned",
+              flags:
+                InsertDeleteFlags.VALUE |
+                InsertDeleteFlags.STRING |
+                InsertDeleteFlags.FORMULA |
+                InsertDeleteFlags.DATETIME,
+              asLink: true,
+            }),
+      },
       {
         commandUrl: ".uno:PasteTransposed",
         slotId: 5808,
@@ -754,12 +777,14 @@ export class CalcClipboardWorkflow {
       skipEmpty: selection.skipEmpty,
       transpose: selection.transpose,
       operation: accepted ? selection.operation : this.special.operation,
+      asLink: selection.asLink,
     };
     return accepted
       ? {
           flags: GetInsContentsCmdBits(selection),
           transpose: selection.transpose,
           operation: selection.operation,
+          asLink: selection.asLink,
           skipEmpty: selection.skipEmpty,
         }
       : undefined;
@@ -818,6 +843,7 @@ export class CalcClipboardWorkflow {
     {
       flags = calcCellClipboardFlags,
       transpose = false,
+      asLink = false,
       operation = ScPasteFunc.NONE,
       skipEmpty = false,
     }: OwnedPasteOptions = {},
@@ -834,7 +860,7 @@ export class CalcClipboardWorkflow {
         (!(await this.ConfirmReplacement()) || !current())
       )
         return false;
-      return this.PasteDocument(clip, flags, transpose, skipEmpty, operation);
+      return this.PasteDocument(clip, flags, transpose, skipEmpty, operation, asLink);
     }
     if (data.GetMarkData().IsMultiMarked()) {
       const targets = GetMultiRangePasteTargets(this.controller.GetViewShell(), clip, transpose);
@@ -846,10 +872,10 @@ export class CalcClipboardWorkflow {
         (!(await this.ConfirmReplacement()) || !current())
       )
         return false;
-      return this.PasteDocument(clip, flags, transpose, skipEmpty, operation);
+      return this.PasteDocument(clip, flags, transpose, skipEmpty, operation, asLink);
     }
     if (data.SelectionForbidsPaste(clip)) return false;
-    const target = GetSingleRangePasteTarget(data, clip, transpose);
+    const target = GetSingleRangePasteTarget(data, clip, transpose, asLink);
     if (!target) return false;
     if (target.needsConfirmation && (!(await this.Confirm("larger")) || !current())) return false;
     if (target.error) {
@@ -870,6 +896,7 @@ export class CalcClipboardWorkflow {
       transpose,
       skipEmpty,
       operation,
+      asLink,
       target.needsConfirmation,
     );
   }
@@ -890,13 +917,14 @@ export class CalcClipboardWorkflow {
     return response.result.accepted;
   }
 
-  /** Pastes a native clip and publishes the resulting selection. @param clip - Actual clipboard document. @param flags - Original insertion mask. @param transpose - Original transpose flag. @param skipEmpty - Original skip-empty option. @param operation - Native paste arithmetic. @param largerConfirmed - Whether the larger selection question was accepted. @returns Whether pasted. */
+  /** Pastes a native clip and publishes the resulting selection. @param clip - Actual clipboard document. @param flags - Original insertion mask. @param transpose - Original transpose flag. @param skipEmpty - Original skip-empty option. @param operation - Native paste arithmetic. @param asLink - Native reference mode. @param largerConfirmed - Whether the larger selection question was accepted. @returns Whether pasted. */
   private PasteDocument(
     clip: ScDocument,
     flags: InsertDeleteFlags,
     transpose: boolean,
     skipEmpty: boolean,
     operation: ScPasteFunc,
+    asLink: boolean,
     largerConfirmed = false,
   ): boolean {
     const { shell } = this.controller;
@@ -909,7 +937,7 @@ export class CalcClipboardWorkflow {
         operation,
         skipEmpty,
         transpose,
-        false,
+        asLink,
         InsCellCmd.INS_NONE,
         InsertDeleteFlags.NONE,
         false,

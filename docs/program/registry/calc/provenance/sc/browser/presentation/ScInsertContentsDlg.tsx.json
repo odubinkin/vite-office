@@ -8,7 +8,8 @@
     "rationale": "Projects the source Paste Special groups and quick presets through native HTML form controls in Calc.",
     "responsibilities": [
       "Projects the source Paste Special groups and quick presets through native HTML form controls in Calc.",
-      "Connects the native Operations radio group to the dialog selection."
+      "Connects the native Operations radio group to the dialog selection.",
+      "Enables the existing native As Link checkbox for owned worksheet clipboard transfers."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -31,12 +32,24 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-arithmetic-paste.test.tsx",
           "marker": "ports testMixData"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScInsertContentsDlg.tsx",
+          "marker": "state.asLink"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-paste-link.test.tsx",
+          "marker": "ports tdf90101"
         }
       ],
       "upstream": [
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/miscdlgs/inscodlg.cxx",
           "marker": "ScInsertContentsDlg::SetFormulaCmdBits"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/miscdlgs/inscodlg.cxx",
+          "marker": "mxBtnLink"
         }
       ]
     }

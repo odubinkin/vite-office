@@ -15,8 +15,7 @@ export function TransposeClip(
   const source = this.GetClipParam();
   if (!this.IsClipboard() || !target.IsClipboard())
     throw Error("TransposeClip requires native clipboard documents");
-  if (source.mbCutMode || asLink)
-    throw Error("Nondefault native clipboard transposition is not implemented");
+  if (source.mbCutMode) throw Error("Nondefault native clipboard transposition is not implemented");
   const range = source.getWholeRange();
 
   target.ResetClip(this, null);
@@ -45,6 +44,7 @@ export function TransposeClip(
           startRow,
           offset,
           includeFiltered,
+          asLink,
         );
     }
     if (filteredRows) offset += this.CountNonFilteredRows(area.aStart.Row(), area.aEnd.Row(), tab);

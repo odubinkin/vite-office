@@ -16,7 +16,8 @@
       "Uses the original disjoint clipboard branch and one confirmation, publishing a successful edit through the shell generation.",
       "Routes native disjoint clipboard identity into aligned source copy and packed paste with normal source-value semantics.",
       "The browser uses native rectangular destination geometry and passes explicit confirmation to the shared clipboard command.",
-      "Passes arithmetic choices into native paste and preserves the source overwrite-admission rule."
+      "Passes arithmetic choices into native paste and preserves the source overwrite-admission rule.",
+      "Dispatches the original paste-as-link slot and VSFD mask through browser clipboard ownership."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -103,6 +104,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-arithmetic-paste.test.tsx",
           "marker": "ports testMixData"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-clipboard-workflow.ts",
+          "marker": ".uno:PasteAsLink"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-paste-link.test.tsx",
+          "marker": "ports tdf90101"
         }
       ],
       "upstream": [
@@ -113,6 +122,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx",
           "marker": "nFunction == ScPasteFunc::NONE"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "case SID_PASTE_AS_LINK:"
         }
       ]
     }

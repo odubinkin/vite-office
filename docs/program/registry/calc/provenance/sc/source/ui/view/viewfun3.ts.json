@@ -24,7 +24,8 @@
       "Selects the native multi-source route before checking for disjoint destination marks.",
       "Copies fitted and filtered browser destination ranges through the original paste and grouped history owners.",
       "Records the original active-sheet unmerge and the subsequent paste in one native list action.",
-      "Mixes the complete rectangular destination into grouped native history."
+      "Mixes the complete rectangular destination into grouped native history.",
+      "Selects the native link or pretransformed-link insertion pathway and preserves grouped history."
     ],
     "omittedResponsibilities": [
       "Cut, multi-range, filtered, merged-source and positive matrix paste, nondefault Paste Special modes, global undo enablement, alternate views, drawings and desktop OLE/UNO/window services remain unported."
@@ -106,6 +107,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-arithmetic-paste.test.tsx",
           "marker": "ports testMixData"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun3.ts",
+          "marker": "transposedLink"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-paste-link.test.tsx",
+          "marker": "ports tdf90101"
         }
       ],
       "upstream": [
@@ -120,6 +129,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx",
           "marker": "rDoc.MixDocument( aUserRange"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx",
+          "marker": "copy all content (TransClipDoc contains only formula)"
         }
       ]
     }

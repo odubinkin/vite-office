@@ -12,7 +12,8 @@
       "CAP-d9e3bd7a-f47f-4958-81a7-e7ef31935bf3",
       "CAP-63e53a7d-3829-4bac-aa51-5e5946e77575",
       "CAP-b3e818e7-b49b-4a73-9d6b-2829e7e26a27",
-      "CAP-e3ac51ef-12fa-4c78-9979-c02f8aa50e99"
+      "CAP-e3ac51ef-12fa-4c78-9979-c02f8aa50e99",
+      "CAP-d8d93859-35ca-4276-8a91-7b3edfc0fa19"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -25,9 +26,10 @@
         "vendor/libreoffice-reference/sc/source/core/data/document.cxx#ScDocument::TransposeClip",
         "apps/office/src/sc/browser/presentation/calc-disjoint-copy.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-filtered-clipboard.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-merged-clipboard.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-merged-clipboard.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-paste-link.test.tsx"
       ],
-      "justification": "Builds a separate native clipboard document, copies range names and applies the original clip parameter transposition. Transposes stored source selections and combines filtered disjoint row blocks with the original packed offsets. Transposes visible rows of a rectangular clipboard through the same source table owner. Routes merged clipboard attributes through the original native table transpose.",
+      "justification": "Builds a separate native clipboard document, copies range names and applies the original clip parameter transposition. Transposes stored source selections and combines filtered disjoint row blocks with the original packed offsets. Transposes visible rows of a rectangular clipboard through the same source table owner. Routes merged clipboard attributes through the original native table transpose. Passes native link intent through the clipboard transpose before final insertion.",
       "knownViolations": [],
       "localSymbols": [
         "TransposeClip"

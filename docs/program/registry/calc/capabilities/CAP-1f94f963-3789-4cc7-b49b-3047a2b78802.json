@@ -20,7 +20,7 @@
       "rationale": "The browser dialog uses native radio controls and forwards its enum through the existing owned clipboard command."
     },
     "gaps": [
-      "Paste as link and cell-shift modes have separate native services outside this operation."
+      "Cell-shift modes have separate native services outside this operation."
     ],
     "upstream": {
       "implementation": [

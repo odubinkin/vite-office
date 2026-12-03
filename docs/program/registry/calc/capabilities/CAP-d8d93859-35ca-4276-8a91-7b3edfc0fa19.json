@@ -1,0 +1,240 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-d8d93859-35ca-4276-8a91-7b3edfc0fa19",
+    "capabilityId": "CAP-d8d93859-35ca-4276-8a91-7b3edfc0fa19",
+    "suite": "calc",
+    "subsystem": "clipboard",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc Paste as Link inserts live absolute references through its owned worksheet clipboard",
+    "assertions": [
+      "The As Link checkbox and original Paste As Link slot generate worksheet-qualified references.",
+      "Linked formulas recalculate when original cells change and undo and redo together.",
+      "Transpose, filtered rows and aligned disjoint sources preserve original linked source coordinates.",
+      "The single-row and disjoint destination paths retain original empty and link decisions."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "The existing browser clipboard identity resolves the workbook-owned transfer in place of the desktop clipboard."
+    },
+    "gaps": [
+      "External-document DDE and the desktop transfer-service formats are outside the represented owned clipboard route."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/column3.cxx",
+          "marker": "insertRefCell"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/clipcontext.cxx",
+          "marker": "CopyFromClipContext::setSingleCell"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/column3.cxx",
+          "marker": "CopyCellsFromClipHandler"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/column4.cxx",
+          "marker": "ScColumn::CopyOneCellFromClip"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::CopyMultiRangeFromClip"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::TransposeClip"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document10.cxx",
+          "marker": "ScDocument::CopyOneCellFromClip"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table2.cxx",
+          "marker": "void setLink"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/miscdlgs/inscodlg.cxx",
+          "marker": "TestModes"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/miscdlgs/inscodlg.cxx",
+          "marker": "mxBtnLink"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "case SID_PASTE_AS_LINK:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx",
+          "marker": "copy all content (TransClipDoc contains only formula)"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx",
+          "marker": "bMarkIsFiltered && (eMoveMode != INS_NONE || bAsLink)"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx",
+          "marker": "ScViewFunc::PasteMultiRangesFromClip"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx",
+          "marker": "ScViewFunc::PasteFromClipToMultiRanges"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/ucalc_copypaste.cxx",
+          "marker": "testCopyPasteAsLink"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/ucalc_copypaste.cxx",
+          "marker": "testCopyPasteSpecialAsLinkFilteredTranspose"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/ucalc_copypaste.cxx",
+          "marker": "testCopyPasteSpecialAllAsLinkFilteredTranspose"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/ucalc_copypaste.cxx",
+          "marker": "testCopyPasteSpecialMultiRangeRowAsLinkTranspose"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/uicalc/uicalc.cxx",
+          "marker": "testPasteAsLink"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/officecfg/registry/data/org/openoffice/Office/UI/CalcCommands.xcu",
+          "marker": ".uno:PasteAsLink"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/source/core/data/clipboard.link.ts",
+          "marker": "CreateClipboardLink"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/clipcontext.ts",
+          "marker": "CreateClipboardLink"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/column3.clip.ts",
+          "marker": "InsertRefCell"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/column4.ts",
+          "marker": "context.getSingleCellPattern"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.clipboard.ts",
+          "marker": "flags, asLink, skipEmpty"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.transpose.ts",
+          "marker": "asLink,"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document10.ts",
+          "marker": "context.isAsLink()"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table2.transpose.ts",
+          "marker": "TransposeLinkColumn"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/miscdlgs/inscodlg.ts",
+          "marker": "asLink: false"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScInsertContentsDlg.tsx",
+          "marker": "state.asLink"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-clipboard-workflow.ts",
+          "marker": ".uno:PasteAsLink"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun3.ts",
+          "marker": "transposedLink"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun3.target.ts",
+          "marker": "filtered && asLink"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun3.multisource.ts",
+          "marker": "asLink && !transpose"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun3.multirange.ts",
+          "marker": "options.bAsLink = asLink"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-paste-link.test.tsx",
+          "marker": "ports tdf90101"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-paste-link.test.tsx",
+          "marker": "pastes absolute links"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-paste-link.test.tsx",
+          "marker": "transposes filtered source"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-paste-link.test.tsx",
+          "marker": "retains the original empty-run"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-paste-link.test.tsx",
+          "marker": "rejects an already marked"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-paste-link.test.tsx",
+          "marker": "keeps the native unlinking"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-paste-link.test.tsx",
+          "marker": "links empty cells"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-paste-link.test.tsx",
+          "marker": "links compacted"
+        }
+      ],
+      "docs": [
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-985"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-986"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-987"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-state",
+    "atomicOperation": "calc-paste-as-link",
+    "scopeLimitations": [
+      "Owned worksheet clipboard in the active document and represented browser format profile."
+    ]
+  }
+}

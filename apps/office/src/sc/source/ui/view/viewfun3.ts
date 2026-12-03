@@ -36,13 +36,14 @@ export function PasteFromClip(
   const data = this.GetViewData();
   if (data.SelectionForbidsPaste(clip)) return false;
   if (
-    !IsClipboardPasteMask(flags) ||
+    (!IsClipboardPasteMask(flags) && !(asLink && flags === F.ALL)) ||
     (undoExtra !== F.NONE && undoExtra !== F.ATTRIB) ||
-    asLink ||
     move !== InsCellCmd.INS_NONE ||
     allowDialogs
   )
     throw Error("Nondefault native paste services are not implemented");
+  const transposeFlags = flags;
+  if (asLink && flags === F.ALL) flags = F.CONTENTS | F.ATTRIB;
   const parameter = clip.GetClipParam();
   if (!clip.IsClipboard()) throw Error("Native paste requires a clipboard document");
   // Undo saves complete contents and attributes when the paste affects them.
@@ -58,6 +59,8 @@ export function PasteFromClip(
       transpose,
       undoFlags,
       operation,
+      asLink,
+      transposeFlags,
     );
   if (data.GetMarkData().IsMultiMarked())
     return PasteFromClipToMultiRanges.call(
@@ -68,6 +71,7 @@ export function PasteFromClip(
       transpose,
       undoFlags,
       operation,
+      asLink,
     );
   if (parameter.mbCutMode) {
     if (
@@ -96,6 +100,7 @@ export function PasteFromClip(
       undoFlags,
       largerConfirmed,
       operation,
+      asLink,
     );
 
   const range = parameter.getWholeRange();
@@ -107,7 +112,7 @@ export function PasteFromClip(
   }
   const transformed = new ScDocument(ScDocumentMode.SCDOCMODE_CLIP);
   try {
-    TransposeClip.call(clip, transformed, flags, false, false);
+    TransposeClip.call(clip, transformed, transposeFlags, asLink, false);
     return PastePrepared.call(
       this,
       flags,
@@ -117,13 +122,14 @@ export function PasteFromClip(
       undoFlags,
       largerConfirmed,
       operation,
+      asLink,
     );
   } finally {
     transformed.Dispose();
   }
 }
 
-/** Applies the source-ready clipboard through the original paste transaction. @param this - Active view. @param flags - Native insertion flags. @param clip - Prepared clipboard. @param skipEmpty - Preserve destination cells under empty source cells. @param transpose - Original transposition flag for Undo. @param undoFlags - Normalized clipboard snapshot mask. @param largerConfirmed - Whether the host accepted a larger source. @param operation - Native arithmetic command. @returns Whether pasted. */
+/** Applies the source-ready clipboard through the original paste transaction. @param this - Active view. @param flags - Native insertion flags. @param clip - Prepared clipboard. @param skipEmpty - Preserve destination cells under empty source cells. @param transpose - Original transposition flag for Undo. @param undoFlags - Normalized clipboard snapshot mask. @param largerConfirmed - Whether the host accepted a larger source. @param operation - Native arithmetic command. @param asLink - Native reference mode. @returns Whether pasted. */
 function PastePrepared(
   this: ScViewFunc,
   flags: F,
@@ -133,8 +139,9 @@ function PastePrepared(
   undoFlags: F,
   largerConfirmed: boolean,
   operation: ScPasteFunc,
+  asLink: boolean,
 ): boolean {
-  const target = GetSingleRangePasteTarget(this.GetViewData(), clip);
+  const target = GetSingleRangePasteTarget(this.GetViewData(), clip, false, asLink);
   if (!target) return false;
   if (target.needsConfirmation && !largerConfirmed)
     throw Error("Native larger-clipboard confirmation dialog was not accepted");
@@ -238,17 +245,21 @@ function PastePrepared(
     this.InitOwnBlockMode(user);
     marks.SetMarkArea(user);
     const keepEmpty = operation === ScPasteFunc.NONE && skipEmpty;
+    const transposedLink = asLink && transpose;
+    const copyFlags = transposedLink
+      ? (flags & F.CONTENTS ? F.CONTENTS : F.NONE) | (flags & F.ATTRIB)
+      : flags;
     doc.CopyFromClip(
       user,
       filteredMark,
-      flags,
+      copyFlags,
       referenceUndo?.original ?? null,
       clip,
       true,
-      false,
-      cut,
-      keepEmpty,
-      destinations,
+      asLink && !transpose,
+      cut || transposedLink,
+      keepEmpty && !transposedLink,
+      asLink ? null : destinations,
     );
     if (mix) MixDocument(doc, user, operation, keepEmpty, mix);
     referenceUndo?.CaptureMovedReferences(doc);
@@ -260,6 +271,7 @@ function PastePrepared(
     options.nFunction = operation;
     options.bSkipEmptyCells = keepEmpty;
     options.bTranspose = transpose;
+    options.bAsLink = asLink;
     const action = new ScUndoPaste(
       shell,
       new ScRangeList(

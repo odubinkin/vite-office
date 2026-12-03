@@ -15,7 +15,8 @@
     ],
     "preservedResponsibilities": [
       "Models the original Paste Special content selection, registry defaults and four clipboard quick presets.",
-      "Retains the native None default and numeric operation identity."
+      "Retains the native None default and numeric operation identity.",
+      "Stores the current Paste Special link option and its default."
     ],
     "omittedResponsibilities": [
       "Installation registry persistence and the nonrepresented drawing, link, arithmetic and shift modes remain outside this slice."
@@ -37,6 +38,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-arithmetic-paste.test.tsx",
           "marker": "ports testMixData"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/miscdlgs/inscodlg.ts",
+          "marker": "asLink: false"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-paste-link.test.tsx",
+          "marker": "ports tdf90101"
         }
       ],
       "upstream": [
@@ -55,6 +64,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/miscdlgs/inscodlg.cxx",
           "marker": "ScInsertContentsDlg::GetFormulaCmdBits"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/miscdlgs/inscodlg.cxx",
+          "marker": "TestModes"
         }
       ]
     }

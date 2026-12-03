@@ -17,7 +17,8 @@
     "preservedResponsibilities": [
       "Transposes actual clipboard cell blocks and nondefault pattern runs and rotates each border with its original distance.",
       "Transposes copied values, relative formulas and cell attributes on the original filtered row offsets.",
-      "Swaps merge dimensions with native source clamping and strips old overlap flags for the later refresh."
+      "Swaps merge dimensions with native source clamping and strips old overlap flags for the later refresh.",
+      "Uses source row order and the native All-mode start address for consecutive empty runs."
     ],
     "omittedResponsibilities": [
       "Merge, conditional-format range replication, partial filters, notes, drawings and links remain outside this source slice."
@@ -47,6 +48,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-merged-clipboard.test.tsx",
           "marker": "pastes a copied merge"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table2.transpose.ts",
+          "marker": "TransposeLinkColumn"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-paste-link.test.tsx",
+          "marker": "ports tdf90101"
         }
       ],
       "upstream": [
@@ -61,6 +70,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/qa/unit/ucalc_copypaste.cxx",
           "marker": "testCopyPasteTranspose"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table2.cxx",
+          "marker": "void setLink"
         }
       ]
     },

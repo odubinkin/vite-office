@@ -1,6 +1,9 @@
 /** @fileoverview Original Calc clipboard cell and attribute transposition in table2.cxx. */
 import { SvxBoxItem, SvxBoxItemLine } from "../../../../editeng/source/items/frmitems";
 import { SfxItemState } from "../../../../svl/inc/itemset";
+import { CreateClipboardLink } from "./clipboard.link";
+import { ParseBlock } from "../../../inc/mtvfunctions";
+import { element_type_empty } from "../../../inc/mtvelements";
 import { ScAddress, type ScRange } from "../../../inc/address";
 import { CellType, InsertDeleteFlags } from "../../../inc/global";
 import { ATTR_BORDER, ATTR_MERGE, ATTR_MERGE_FLAG } from "../../../inc/scitems";
@@ -121,7 +124,49 @@ function TransposeColPatterns(
   }
 }
 
-/** Transposes the source sheet's stored cells and patterns at the original clip origin. @param source - Source clipboard table. @param target - Temporary clipboard table. @param range - Original rectangle. @param flags - Native insertion mask. @param startRow - Combined source row. @param offset - Packed previous rows. @param includeFiltered - Whether to retain filtered rows. @returns Nothing. */
+/** Transposes actual clipboard source rows into absolute worksheet references. @param source - Clipboard source column. @param table - Source sheet. @param target - Transposed sheet. @param range - Source area. @param startRow - Combined first row. @param offset - Packed preceding rows. @param includeFiltered - Whether to retain filtered rows. @param linkEmpty - Whether the native All mask is used. @returns Nothing. */
+function TransposeLinkColumn(
+  source: ScColumn,
+  table: ScTable,
+  target: ScTable,
+  range: ScRange,
+  startRow: number,
+  offset: number,
+  includeFiltered: boolean,
+  linkEmpty: boolean,
+): void {
+  const first = range.aStart;
+  const tab = target["nTab"];
+  const doc = target.GetDoc();
+  const y = startRow + source.GetCol() - first.Col();
+  const store = source.GetCellStore();
+  ParseBlock(
+    store.cbegin(),
+    store,
+    {
+      /** Transfers an occupied block or the original All-mode empty block. @param node - Actual source run. @param local - Start inside run. @param length - Run length after clipping. @returns Nothing. */
+      call(node, local, length) {
+        const empty = node.type === element_type_empty;
+        if (empty && !linkEmpty) return;
+        const top = node.position + local;
+        for (let row = top; row < top + length; ++row) {
+          const column = TransposedColumnOffset(table, tab, first.Row(), row, includeFiltered);
+          if (column === undefined) continue;
+          // The native empty-run overload uses the run start rather than its current row.
+          const sourceRow = empty ? top : row;
+          const x = first.Col() + offset + column + sourceRow - row;
+          if (!doc.ValidColRow(x, y)) continue;
+          const address = new ScAddress(source.GetCol(), sourceRow, tab);
+          target.SetFormulaCell(x, y, CreateClipboardLink(doc, address, new ScAddress(x, y, tab)));
+        }
+      },
+    },
+    first.Row(),
+    range.aEnd.Row(),
+  );
+}
+
+/** Transposes the source sheet's stored cells and patterns at the original clip origin. @param source - Source clipboard table. @param target - Temporary clipboard table. @param range - Original rectangle. @param flags - Native insertion mask. @param startRow - Combined source row. @param offset - Packed previous rows. @param includeFiltered - Whether to retain filtered rows. @param asLink - Whether to install absolute source references. @returns Nothing. */
 export function TransposeTableClip(
   source: ScTable,
   target: ScTable,
@@ -130,51 +175,69 @@ export function TransposeTableClip(
   startRow = range.aStart.Row(),
   offset = 0,
   includeFiltered = true,
+  asLink = false,
 ): void {
   const doc = target.GetDoc();
   const { aStart, aEnd } = range;
   const tab = target["nTab"];
-  const cells = new ScHorizontalCellIterator(
-    source.GetDoc(),
-    tab,
-    aStart.Col(),
-    aStart.Row(),
-    aEnd.Col(),
-    aEnd.Row(),
-  );
-  const col: [number] = [0];
-  const row: [number] = [0];
-  for (let cell = cells.GetNext(col, row); cell; cell = cells.GetNext(col, row)) {
-    const column = TransposedColumnOffset(source, tab, aStart.Row(), row[0], includeFiltered);
-    if (column === undefined) continue;
-    const x = aStart.Col() + offset + column;
-    const y = startRow + col[0] - aStart.Col();
-    switch (cell.getType()) {
-      case CellType.CELLTYPE_VALUE:
-        target.SetValue(x, y, cell.getDouble());
-        break;
-      case CellType.CELLTYPE_STRING: {
-        const string = cell.getSharedString();
-        if (string) target.SetRawString(x, y, string);
-        break;
-      }
-      case CellType.CELLTYPE_EDIT:
-        target.SetEditText(x, y, cell.getEditText()?.Clone() ?? null);
-        break;
-      case CellType.CELLTYPE_FORMULA: {
-        const formula = cell.getFormula();
-        if (!formula) break;
-        if (formula.GetMatrixFlag() !== ScMatrixMode.NONE)
-          throw Error("Transposition of matrix clipboard cells is not implemented");
-        const rotated = new ScFormulaCell(formula, doc, new ScAddress(x, y, tab));
-        rotated.TransposeReference();
-        target.SetFormulaCell(x, y, rotated);
-        break;
+  const end = source.ClampToAllocatedColumns(aEnd.Col());
+  if (asLink) {
+    for (let col = aStart.Col(); col <= end; ++col) {
+      const column = source.FetchColumn(col);
+      if (column)
+        TransposeLinkColumn(
+          column,
+          source,
+          target,
+          range,
+          startRow,
+          offset,
+          includeFiltered,
+          flags === InsertDeleteFlags.ALL,
+        );
+    }
+  } else {
+    const cells = new ScHorizontalCellIterator(
+      source.GetDoc(),
+      tab,
+      aStart.Col(),
+      aStart.Row(),
+      aEnd.Col(),
+      aEnd.Row(),
+    );
+    const col: [number] = [0];
+    const row: [number] = [0];
+    for (let cell = cells.GetNext(col, row); cell; cell = cells.GetNext(col, row)) {
+      const column = TransposedColumnOffset(source, tab, aStart.Row(), row[0], includeFiltered);
+      if (column === undefined) continue;
+      const x = aStart.Col() + offset + column;
+      const y = startRow + col[0] - aStart.Col();
+      switch (cell.getType()) {
+        case CellType.CELLTYPE_VALUE:
+          target.SetValue(x, y, cell.getDouble());
+          break;
+        case CellType.CELLTYPE_STRING: {
+          const string = cell.getSharedString();
+          if (string) target.SetRawString(x, y, string);
+          break;
+        }
+        case CellType.CELLTYPE_EDIT:
+          target.SetEditText(x, y, cell.getEditText()?.Clone() ?? null);
+          break;
+        case CellType.CELLTYPE_FORMULA: {
+          const formula = cell.getFormula();
+          if (!formula) break;
+          if (formula.GetMatrixFlag() !== ScMatrixMode.NONE)
+            throw Error("Transposition of matrix clipboard cells is not implemented");
+          const rotated = new ScFormulaCell(formula, doc, new ScAddress(x, y, tab));
+          rotated.TransposeReference();
+          target.SetFormulaCell(x, y, rotated);
+          break;
+        }
       }
     }
   }
   if (flags & InsertDeleteFlags.ATTRIB) {
-    const end = source.ClampToAllocatedColumns(aEnd.Col());
     for (let col = aStart.Col(); col <= end; ++col) {
       const column = source.FetchColumn(col);
       if (column)

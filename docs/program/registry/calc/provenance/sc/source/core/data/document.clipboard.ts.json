@@ -17,7 +17,8 @@
       "getMarkedTableRange"
     ],
     "preservedResponsibilities": [
-      "Packs genuine source ranges through stored cell owners and starts references and broadcasts after the copy completes."
+      "Packs genuine source ranges through stored cell owners and starts references and broadcasts after the copy completes.",
+      "Carries the native link mode through the compacted disjoint source clipboard."
     ],
     "omittedResponsibilities": [
       "Broader desktop or alternate view services are outside the represented default Calc browser and shared editing scope."
@@ -39,6 +40,14 @@
         {
           "path": "apps/office/src/sc/source/core/data/document.clipboard.ts",
           "marker": "getMarkedTableRange"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.clipboard.ts",
+          "marker": "flags, asLink, skipEmpty"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-paste-link.test.tsx",
+          "marker": "ports tdf90101"
         }
       ],
       "upstream": [

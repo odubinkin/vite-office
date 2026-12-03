@@ -1,4 +1,5 @@
 /** @fileoverview General Calc clipboard transfer of cells, formats and text metadata. */
+import { CreateClipboardLink } from "./clipboard.link";
 import { CopyCellNotesToDocument } from "./column2";
 import { ScAddress } from "../../../inc/address";
 import type { ScColumn } from "../../../inc/column";
@@ -105,6 +106,18 @@ export class CopyCellsFromClipHandler implements BlockFunction {
     );
   }
 
+  /** Inserts an absolute formula referring to the original sheet cell. @param sourceRow - Original source row. @returns Nothing. */
+  InsertRefCell(sourceRow: number): void {
+    const row = sourceRow + this.mnRowOffset;
+    const original = new ScAddress(this.source.GetCol(), sourceRow, this.source.GetTab());
+    const target = new ScAddress(this.mnCol, row, this.mnTab);
+    this.destination.SetFormulaCell(
+      this.maDestBlockPos,
+      row,
+      CreateClipboardLink(this.destination.GetDoc(), original, target),
+    );
+  }
+
   /** Copies a plain string, re-interning it only when document pools differ. @param row - Destination row. @param source - Shared source string. @returns Nothing. */
   private CopyString(row: number, source: SharedStringConstReference): void {
     const interned = this.mpSharedStringPool?.intern(source.getString());
@@ -121,7 +134,12 @@ export class CopyCellsFromClipHandler implements BlockFunction {
     const row = first + this.mnRowOffset;
     const doc = this.destination.GetDoc();
     const position = new ScAddress(this.mnCol, row, this.mnTab);
+    const link = this.context.isAsLink();
     if (flags & InsertDeleteFlags.FORMULA) {
+      if (link) {
+        this.InsertRefCell(first);
+        return;
+      }
       this.destination.SetFormulaCell(
         this.maDestBlockPos,
         row,
@@ -134,6 +152,10 @@ export class CopyCellsFromClipHandler implements BlockFunction {
     const error = source.GetErrCode();
     if (error !== FormulaError.NONE) {
       if (flags & InsertDeleteFlags.VALUE) {
+        if (link) {
+          this.InsertRefCell(first);
+          return;
+        }
         const cell = new ScFormulaCell(doc, position);
         cell.SetErrCode(error);
         this.destination.SetFormulaCell(this.maDestBlockPos, row, cell);
@@ -142,12 +164,15 @@ export class CopyCellsFromClipHandler implements BlockFunction {
     }
     if (source.IsEmptyDisplayedAsString()) return;
     if (source.IsValue()) {
-      if (this.CopyNumber(first))
-        this.destination.SetValue(this.maDestBlockPos, row, source.GetValue());
+      if (this.CopyNumber(first)) {
+        if (link) this.InsertRefCell(first);
+        else this.destination.SetValue(this.maDestBlockPos, row, source.GetValue());
+      }
     } else if (flags & InsertDeleteFlags.STRING) {
       const string = source.GetString();
       if (string.isEmpty()) return;
-      if (source.IsMultilineResult()) {
+      if (link) this.InsertRefCell(first);
+      else if (source.IsMultilineResult()) {
         const engine = doc.GetEditEngine();
         engine.SetTextCurrentDefaults(string.getString());
         this.destination.SetEditText(row, engine.CreateTextObject());
@@ -162,24 +187,36 @@ export class CopyCellsFromClipHandler implements BlockFunction {
     const flags = this.context.getInsertFlag();
     switch (node.type) {
       case element_type_numeric:
-        for (let index = 0; index < size; ++index)
-          if (this.CopyNumber(first + index))
+        for (let index = 0; index < size; ++index) {
+          const row = first + index;
+          if (!this.CopyNumber(row)) continue;
+          if (this.context.isAsLink()) this.InsertRefCell(row);
+          else
             this.destination.SetValue(
               this.maDestBlockPos,
-              first + index + this.mnRowOffset,
+              row + this.mnRowOffset,
               numeric_block.at(node.data as base_element_block, offset + index),
             );
+        }
         break;
       case element_type_string:
         if (flags & InsertDeleteFlags.STRING)
-          for (let index = 0; index < size; ++index)
-            this.CopyString(
-              first + index + this.mnRowOffset,
-              string_block.at(node.data as base_element_block, offset + index),
-            );
+          for (let index = 0; index < size; ++index) {
+            const row = first + index;
+            if (this.context.isAsLink()) this.InsertRefCell(row);
+            else
+              this.CopyString(
+                row + this.mnRowOffset,
+                string_block.at(node.data as base_element_block, offset + index),
+              );
+          }
         break;
       case element_type_edittext:
         if (!(flags & InsertDeleteFlags.STRING)) return;
+        if (this.context.isAsLink()) {
+          for (let index = 0; index < size; ++index) this.InsertRefCell(first + index);
+          return;
+        }
         for (let index = 0; index < size; ++index) {
           const edit = edittext_block.at(node.data as base_element_block, offset + index);
           this.destination.SetEditText(first + index + this.mnRowOffset, edit?.Clone() ?? null);
@@ -279,7 +316,9 @@ export function CopyFromClip(
     ),
     sourceCells = source.GetCellStore();
   try {
-    ParseBlock(sourceCells.cbegin(), sourceCells, cells, first - delta, last - delta);
+    if (context.isAsLink() && flags === InsertDeleteFlags.ALL) {
+      for (let row = first; row <= last; ++row) cells.InsertRefCell(row - delta);
+    } else ParseBlock(sourceCells.cbegin(), sourceCells, cells, first - delta, last - delta);
   } finally {
     cells.Dispose();
   }

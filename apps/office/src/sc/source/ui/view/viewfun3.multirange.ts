@@ -54,7 +54,7 @@ export function GetMultiRangePasteTargets(
   return { marks, ranges };
 }
 
-/** Replays a single copied range at each destination and records one native paste action. @param this - Worksheet view. @param flags - Clipboard payload mask. @param clip - Actual clipboard. @param skipEmpty - Preserves destination cells under empty source cells. @param transpose - Whether transpose was requested. @param undoFlags - Normalized clipboard snapshot mask. @param operation - Native arithmetic command. @returns Original return value, false even after a successful edit. */
+/** Replays a single copied range at each destination and records one native paste action. @param this - Worksheet view. @param flags - Clipboard payload mask. @param clip - Actual clipboard. @param skipEmpty - Preserves destination cells under empty source cells. @param transpose - Whether transpose was requested. @param undoFlags - Normalized clipboard snapshot mask. @param operation - Native arithmetic command. @param asLink - Original option retained for history. @returns Original return value, false even after a successful edit. */
 export function PasteFromClipToMultiRanges(
   this: ScViewFunc,
   flags: F,
@@ -63,6 +63,7 @@ export function PasteFromClipToMultiRanges(
   transpose: boolean,
   undoFlags: F,
   operation = ScPasteFunc.NONE,
+  asLink = false,
 ): false {
   const targets = GetMultiRangePasteTargets(this, clip, transpose);
   if (!targets) return false;
@@ -87,6 +88,7 @@ export function PasteFromClipToMultiRanges(
 
     const options = new ScUndoPasteOptions();
     options.nFunction = operation;
+    options.bAsLink = asLink;
     options.bSkipEmptyCells = skipEmpty;
     manager.EnterListAction("Copy");
     try {

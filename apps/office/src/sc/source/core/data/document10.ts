@@ -198,7 +198,11 @@ export function CopyOneCellFromClip(
   row2: number,
 ): boolean {
   const clip = context.getClipDoc();
-  if (clip.GetClipParam().mbCutMode || context.getInsertFlag() !== InsertDeleteFlags.CONTENTS)
+  if (
+    clip.GetClipParam().mbCutMode ||
+    (context.getInsertFlag() !== InsertDeleteFlags.CONTENTS &&
+      !(context.isAsLink() && context.getInsertFlag() & InsertDeleteFlags.CONTENTS))
+  )
     return false;
   const range = clip.GetClipParam().getWholeRange();
   if (range.aStart.Row() !== range.aEnd.Row()) return false;
@@ -218,7 +222,8 @@ export function CopyOneCellFromClip(
     context.setSingleCellPattern(offset, clip.GetPattern(source));
     const column = table.FetchColumn(source.Col());
     if (!column) throw Error("Clipboard source column assertion");
-    if (column.GetCellType(source.Row()) === CellType.CELLTYPE_EDIT) return false;
+    if (!context.isAsLink() && column.GetCellType(source.Row()) === CellType.CELLTYPE_EDIT)
+      return false;
     UpdateScriptTypes.call(column, source.Row(), source.Row());
     context.setSingleCell(source, column);
   }
@@ -370,7 +375,10 @@ export function CopyFromClip(
     clip.GetClipArea(cols, rows, includeFiltered);
     width += cols[0];
     height += rows[0];
-    let deletion = flags;
+    let deletion =
+      asLink && flags === InsertDeleteFlags.ALL
+        ? InsertDeleteFlags.CONTENTS | InsertDeleteFlags.ATTRIB
+        : flags;
     if (flags & InsertDeleteFlags.CONTENTS) deletion |= InsertDeleteFlags.FORMULA;
     if (
       (flags & (InsertDeleteFlags.CONTENTS | InsertDeleteFlags.ADDNOTES)) ===
