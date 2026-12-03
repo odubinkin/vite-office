@@ -32,7 +32,10 @@ test("Calc preserves frozen panes and the moved cursor through its file controls
   await page.reload();
   await open.click();
   await page.getByRole("tab", { name: "In browser" }).click();
-  await page.getByRole("button", { name: "Cursor view copy", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "Open", exact: true })
+    .getByRole("button", { name: "Cursor view copy", exact: true })
+    .click();
   await expect(name).toHaveValue("F11");
   await name.fill("D7");
   await name.press("Enter");
@@ -140,7 +143,10 @@ test("Calc restores unsplit XLSX viewport origins independently of the cursor", 
   await page.reload();
   await open.click();
   await page.getByRole("tab", { name: "In browser" }).click();
-  await page.getByRole("button", { name: "Unsplit origins copy", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "Open", exact: true })
+    .getByRole("button", { name: "Unsplit origins copy", exact: true })
+    .click();
   await expect(firstCell).toHaveAttribute("aria-label", "E31");
   await page.getByRole("tab", { name: "S&P", exact: true }).click();
   await expect(firstCell).toHaveAttribute("aria-label", scrolled);
@@ -277,7 +283,10 @@ test("Calc restores the XLSX sheet grid setting in the browser", /** Ports the i
   await page.reload();
   await open.click();
   await page.getByRole("tab", { name: "In browser" }).click();
-  await page.getByRole("button", { name: "tdf126541_GridOff", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "Open", exact: true })
+    .getByRole("button", { name: "tdf126541_GridOff", exact: true })
+    .click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(cell).toHaveAttribute("style", hiddenBorder);
 
@@ -347,7 +356,10 @@ test("Calc imports and exports XLSX with row and column headers hidden", /** Che
   await page.reload();
   await open.click();
   await page.getByRole("tab", { name: "In browser" }).click();
-  await page.getByRole("button", { name: "Hidden headers", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "Open", exact: true })
+    .getByRole("button", { name: "Hidden headers", exact: true })
+    .click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(columnHeaders).toHaveCount(0);
 
@@ -414,7 +426,10 @@ test("Calc opens the pinned XLSX with external names and exports its caches", /*
   await page.reload();
   await open.click();
   await page.getByRole("tab", { name: "In browser" }).click();
-  await page.getByRole("button", { name: "External cache copy", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "Open", exact: true })
+    .getByRole("button", { name: "External cache copy", exact: true })
+    .click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(tabs.getByRole("tab")).toHaveCount(1);
   await expect(cell).toHaveText("Alla fakturor ska i detta flöde");
@@ -478,7 +493,10 @@ test("Calc opens and recalculates the original tdf70455 workbook", /** Ports the
   await page.reload();
   await open.click();
   await page.getByRole("tab", { name: "In browser" }).click();
-  await page.getByRole("button", { name: "Dynamic range copy", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "Open", exact: true })
+    .getByRole("button", { name: "Dynamic range copy", exact: true })
+    .click();
   await expect(result).toHaveText("€780.00");
 
   const download = page.waitForEvent("download");

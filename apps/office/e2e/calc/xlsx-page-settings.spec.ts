@@ -48,7 +48,10 @@ test("Calc keeps XLSX print geometry through browser storage and a mobile reopen
   await page.reload();
   await open.click();
   await page.getByRole("tab", { name: "In browser" }).click();
-  await page.getByRole("button", { name: "Print layout copy", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "Open", exact: true })
+    .getByRole("button", { name: "Print layout copy", exact: true })
+    .click();
   await expect(cell).toHaveText("Start");
 
   const pending = page.waitForEvent("download");
@@ -108,7 +111,10 @@ test("opens the unmodified tdf58243 workbook and preserves the named reference e
   await page.reload();
   await open.click();
   await page.getByRole("tab", { name: "In browser" }).click();
-  await page.getByRole("button", { name: "Reference error copy", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "Open", exact: true })
+    .getByRole("button", { name: "Reference error copy", exact: true })
+    .click();
   await expect(cell).toHaveText("NOM");
 
   const pending = page.waitForEvent("download");
@@ -173,7 +179,10 @@ test("recalculates the original tdf167019 formulas after browser storage reopen"
   await page.reload();
   await open.click();
   await page.getByRole("tab", { name: "In browser" }).click();
-  await page.getByRole("button", { name: "Conditional values copy", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "Open", exact: true })
+    .getByRole("button", { name: "Conditional values copy", exact: true })
+    .click();
   await expect(minimum).toHaveText("117");
   await expect(conditional).toHaveCSS("background-color", "rgb(204, 0, 0)");
   await expect(conditional).toHaveCSS("color", "rgb(255, 255, 255)");
@@ -226,7 +235,10 @@ test("opens and preserves the original tdf170298 dynamic names and formatting", 
   await page.reload();
   await open.click();
   await page.getByRole("tab", { name: "In browser" }).click();
-  await page.getByRole("button", { name: "Dynamic date copy", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "Open", exact: true })
+    .getByRole("button", { name: "Dynamic date copy", exact: true })
+    .click();
   await expect(dateCell).toHaveCSS("background-color", "rgb(0, 176, 80)");
 
   const downloaded = page.waitForEvent("download");

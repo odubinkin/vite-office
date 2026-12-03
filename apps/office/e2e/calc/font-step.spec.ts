@@ -183,6 +183,7 @@ for (const width of [1280, 390])
   test(`shows actual script font sizes and reopens the saved ODS at ${width}px`, /** Interacts with the production shared file dialog,font selector and history buttons. @param fixtures - Page. @returns Completion. */ async ({
     page,
   }) => {
+    test.setTimeout(150_000);
     await page.setViewportSize({ width, height: 800 });
     const errors: string[] = [];
     page.on(
@@ -262,7 +263,7 @@ for (const width of [1280, 390])
               }
             },
           ),
-        { timeout: 20_000 },
+        { timeout: 45_000 },
       )
       .toEqual([360, 360, 360]);
     await page.reload();

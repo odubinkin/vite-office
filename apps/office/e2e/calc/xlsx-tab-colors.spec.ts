@@ -56,7 +56,10 @@ test("Calc keeps worksheet colors across XLSX, browser storage and a mobile reop
   await page.reload();
   await open.click();
   await page.getByRole("tab", { name: "In browser" }).click();
-  await page.getByRole("button", { name: "Colored sheets copy", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "Open", exact: true })
+    .getByRole("button", { name: "Colored sheets copy", exact: true })
+    .click();
   await expect(red).toHaveAttribute("aria-current", "page");
   await expect(red).toHaveCSS("box-shadow", /rgb\(255, 0, 0\).*inset/u);
   await expect(yellow).toHaveCSS("background-color", "rgb(42, 96, 153)");

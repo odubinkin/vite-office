@@ -132,7 +132,10 @@ test("Calc keeps legacy worksheet protection in the saved document and ODS downl
 
   await page.reload();
   await open.click();
-  await page.getByRole("button", { name: "Legacy sheet", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "Open", exact: true })
+    .getByRole("button", { name: "Legacy sheet", exact: true })
+    .click();
   await expect(page.getByText("Legacy sheet", { exact: true })).toBeVisible();
   const download = page.waitForEvent("download");
   await page.getByRole("menuitem", { name: "File" }).click();

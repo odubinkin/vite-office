@@ -26,7 +26,10 @@ test("paints and reopens the original XLSX color scale", /** Checks the native r
   await page.reload();
   await open.click();
   await page.getByRole("tab", { name: "In browser" }).click();
-  await page.getByRole("button", { name: "tdf155321", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "Open", exact: true })
+    .getByRole("button", { name: "tdf155321", exact: true })
+    .click();
   await expect(green).toHaveCSS("background-color", "rgb(99, 190, 123)");
 
   const pending = page.waitForEvent("download");

@@ -39,7 +39,10 @@ test("opens and downloads XLSX with live reference-backed conditional fills", /*
   await page.reload();
   await open.click();
   await page.getByRole("tab", { name: "In browser" }).click();
-  await page.getByRole("button", { name: "tdf120749", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "Open", exact: true })
+    .getByRole("button", { name: "tdf120749", exact: true })
+    .click();
   await expect(first).toHaveCSS("background-color", "rgb(255, 255, 0)");
   await expect(third).toHaveCSS("background-color", "rgb(255, 0, 0)");
 

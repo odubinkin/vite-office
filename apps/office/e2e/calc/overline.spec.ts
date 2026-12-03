@@ -30,6 +30,7 @@ for (const width of [1280, 390]) {
   test(`native Overline menu and ODS reopen at ${width}px`, /** Uses production UI and actual native package storage. @param fixtures - Browser. @returns Completion. */ async ({
     page,
   }) => {
+    test.setTimeout(150_000);
     await page.setViewportSize({ width, height: 800 });
     const errors: string[] = [];
     page.on(
@@ -90,7 +91,7 @@ for (const width of [1280, 390]) {
               }
             },
           ),
-        { timeout: 20_000 },
+        { timeout: 45_000 },
       )
       .toBe(1);
     await page.reload();

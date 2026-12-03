@@ -10,6 +10,8 @@ const labels = [
   "Undo",
   "Redo",
   "AutoFilter",
+  "Symbol",
+  "Hyperlink",
   "Comment",
   "Headers and Footers",
   "Print Area",
@@ -50,7 +52,7 @@ for (const viewport of [
     ).toEqual(labels);
     for (let index = 0; index < labels.length; index++) {
       const button = buttons.nth(index);
-      await expect(button.locator("svg")).toHaveCount(1);
+      await expect(button.locator("svg")).toHaveCount(labels[index] === "Symbol" ? 2 : 1);
       if (labels[index] === "Undo" || labels[index] === "Redo") await expect(button).toBeDisabled();
       else await expect(button).toBeEnabled();
     }
@@ -70,7 +72,10 @@ for (const viewport of [
     );
     expect(geometry.width).toBeLessThanOrEqual(viewport.width);
     expect(geometry.body).toBeLessThanOrEqual(viewport.width);
-    for (const width of geometry.buttons) expect(width).toBe(28);
+    for (const [index, width] of geometry.buttons.entries()) {
+      if (labels[index] === "Symbol") expect(width).toBeGreaterThan(28);
+      else expect(width).toBe(28);
+    }
     if (viewport.width === 390) {
       expect(geometry.content).toBeGreaterThan(geometry.width);
       const lastButton = buttons.last();

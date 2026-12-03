@@ -98,7 +98,10 @@ test("Calc scrolls both pairs of normal XLSX panes independently", /** Verifies 
   await page.reload();
   await open.click();
   await page.getByRole("tab", { name: "In browser" }).click();
-  await page.getByRole("button", { name: "Normal split saved", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "Open", exact: true })
+    .getByRole("button", { name: "Normal split saved", exact: true })
+    .click();
   await expect(firstCell(grid, 0)).toHaveAttribute("aria-label", first);
   await expect(firstCell(grid, 3)).toHaveAttribute("aria-label", second);
   await expect(grid).toHaveAttribute("aria-activedescendant", /-1$/u);

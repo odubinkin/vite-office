@@ -54,7 +54,10 @@ test("Calc evaluates and round-trips a tomorrow date rule through the existing f
   await page.reload();
   await open.click();
   await page.getByRole("tab", { name: "In browser" }).click();
-  await page.getByRole("button", { name: "Tomorrow condition", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "Open", exact: true })
+    .getByRole("button", { name: "Tomorrow condition", exact: true })
+    .click();
   await expect(cell).toHaveCSS("background-color", "rgb(204, 0, 0)");
 
   const pending = page.waitForEvent("download");
