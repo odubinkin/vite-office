@@ -1,10 +1,11 @@
 ---
 id: "202612030726-DVTJQC"
 title: "Connect Calc workbook structure protection"
-status: "DOING"
+result_summary: "Connected Calc workbook structure protection to the native Tools command and existing document ownership."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -44,11 +45,16 @@ quality_review:
     - "output/calc-next/DVTJQC-provenance.log"
   findings:
     - "48 focused tests and Chromium cover native prompts, invalid-password completion, sheet structure admission, cell editability, verifier history and ODS reopen."
-commit: null
+commit:
+  hash: "7b30e1126a66781d452405af71ebb899eae9d903"
+  message: "✨ DVTJQC calc: connect workbook structure protection"
 comments:
   -
     author: "CODER"
     body: "Start: Connect the workbook protection dispatch, password workflow, structural state and history to the existing source model."
+  -
+    author: "CODER"
+    body: "Verified: 48 focused tests and Chromium cover workbook protection, original prompt and request behavior, sheet admission, Undo/Redo and ODS reopen."
 events:
   -
     type: "status"
@@ -63,8 +69,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "48 focused tests passed across 11 files. Chromium passed the workbook password, confirmation, wrong-password and Undo/Redo flow. Typecheck, scoped lint, format, JSDoc, boundaries, size, registry markers and diff passed."
+  -
+    type: "status"
+    at: "2026-12-03T07:37:07.878Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 48 focused tests and Chromium cover workbook protection, original prompt and request behavior, sheet admission, Undo/Redo and ODS reopen."
 doc_version: 3
-doc_updated_at: "2026-12-03T07:35:29.488Z"
+doc_updated_at: "2026-12-03T07:37:07.878Z"
 doc_updated_by: "CODER"
 description: "Expose the existing Calc workbook protection owner through the native Tools command, password dialog, structural sheet admission and document undo, and verify document persistence."
 sections:
