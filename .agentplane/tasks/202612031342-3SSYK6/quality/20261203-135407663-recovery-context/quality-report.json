@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "task_id": "202612031342-3SSYK6",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-03T13:54:07.663Z",
+  "verdict": "pass",
+  "summary": "The native linked-sheet Update and Change Source operations run through the actual workbook shell and file readers, with both modes, persistence and history verified.",
+  "evaluated_sha": "2191385ce96cec06468c862c0a977897147799b5",
+  "blueprint_digest": "92d5de182010e39810a570a6008fa291cdae6ddee1e125d137c7c35e8f08679a",
+  "findings": [
+    "Mounted tests cover tdf157897, multiline value-link results, source mismatch, missing-sheet errors, undo and redo, and source metadata on export."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612031342-3SSYK6/README.md",
+    "output/calc-next/refresh-final-tests.log",
+    "output/calc-next/refresh-print-retest.log",
+    "output/calc-next/refresh-provenance.log"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "The browser requires a user-selected local source. Automatic loading and area-link structural updates are separate."
+  ]
+}
