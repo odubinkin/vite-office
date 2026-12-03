@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "task_id": "202612030518-K73DD8",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-03T05:31:12.485Z",
+  "verdict": "pass",
+  "summary": "The native cut, move and history boundaries now admit whole matrices and restore the corresponding worksheet blocks.",
+  "evaluated_sha": "10d9dd452a7f18225d68927a75d1ed8e023dfe8c",
+  "blueprint_digest": "bdb11bb7a6b2dd44edbc4e923d5faf44079f1b3cb7022f3e71487bae6838807d",
+  "findings": [
+    "Master and member references survive same-sheet and cross-sheet moves, dependent formulas follow the moved block, and tested whole-array history restores selection. The original live Cut and single-range paste spill timing is recorded."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612030518-K73DD8/README.md",
+    "output/calc-next/K73DD8-tests-final.log",
+    "output/calc-next/K73DD8-provenance.log"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}

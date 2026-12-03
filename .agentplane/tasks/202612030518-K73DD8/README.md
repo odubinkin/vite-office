@@ -4,7 +4,7 @@ title: "Connect whole-matrix cut and worksheet paste history"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 6
+revision: 8
 origin:
   system: "manual"
 depends_on: []
@@ -21,11 +21,28 @@ plan_approval:
   updated_by: "ORCHESTRATOR"
   note: null
 verification:
-  state: "pending"
-  updated_at: null
-  updated_by: null
-  note: null
+  state: "ok"
+  updated_at: "2026-12-03T05:31:05.083Z"
+  updated_by: "CODER"
+  note: "107 targeted tests across 13 files passed. Chromium confirmed real Cut/Paste, moved formulas and selection through both history actions. Typecheck, scoped checks, boundaries, size and source provenance passed."
   attempts: 0
+quality_review:
+  state: "pass"
+  updated_at: "2026-12-03T05:31:12.485Z"
+  updated_by: "EVALUATOR"
+  note: "The native cut, move and history boundaries now admit whole matrices and restore the corresponding worksheet blocks."
+  evaluated_sha: "10d9dd452a7f18225d68927a75d1ed8e023dfe8c"
+  blueprint_digest: "bdb11bb7a6b2dd44edbc4e923d5faf44079f1b3cb7022f3e71487bae6838807d"
+  evidence_refs:
+    - ".agentplane/tasks/202612030518-K73DD8/README.md"
+    - ".agentplane/tasks/202612030518-K73DD8/quality/20261203-053112485-recovery-context/quality-report.json"
+    - ".agentplane/tasks/202612030518-K73DD8/quality/20261203-053112485-recovery-context/evaluator-prompt.md"
+    - ".agentplane/tasks/202612030518-K73DD8/quality/20261203-053112485-recovery-context/evaluator-opinion.md"
+    - ".agentplane/tasks/202612030518-K73DD8/blueprint/resolved-snapshot.json"
+    - "output/calc-next/K73DD8-tests-final.log"
+    - "output/calc-next/K73DD8-provenance.log"
+  findings:
+    - "Master and member references survive same-sheet and cross-sheet moves, dependent formulas follow the moved block, and tested whole-array history restores selection. The original live Cut and single-range paste spill timing is recorded."
 commit: null
 comments:
   -
@@ -39,8 +56,14 @@ events:
     from: "TODO"
     to: "DOING"
     note: "Start: admit and move whole matrices through the native worksheet cut path."
+  -
+    type: "verify"
+    at: "2026-12-03T05:31:05.083Z"
+    author: "CODER"
+    state: "ok"
+    note: "107 targeted tests across 13 files passed. Chromium confirmed real Cut/Paste, moved formulas and selection through both history actions. Typecheck, scoped checks, boundaries, size and source provenance passed."
 doc_version: 3
-doc_updated_at: "2026-12-03T05:30:54.943Z"
+doc_updated_at: "2026-12-03T05:31:05.190Z"
 doc_updated_by: "CODER"
 description: "Use native matrix fragment admission and the existing transfer/reference owners for cut and paste of whole arrays. Verify same-sheet and cross-sheet moves, tracked dependencies, source and destination history, and spill state."
 sections:
@@ -58,6 +81,36 @@ sections:
     3. Run typecheck, scoped lint/format/JSDoc, boundaries, file size and scoped registry/provenance checks.
   Verification: |-
     <!-- BEGIN VERIFICATION RESULTS -->
+    ### 2026-12-03T05:31:05.083Z — VERIFY — ok
+
+    By: CODER
+
+    Note: 107 targeted tests across 13 files passed. Chromium confirmed real Cut/Paste, moved formulas and selection through both history actions. Typecheck, scoped checks, boundaries, size and source provenance passed.
+    Attempts: 0
+
+    VerifyStepsRef: doc_version=3, doc_updated_at=2026-12-03T05:30:54.943Z, excerpt_hash=sha256:1fbf296baba289b12ae03df59a05db76c86c66e955ee3da198d081d586f377ae
+
+    Details:
+
+    BlueprintSnapshotRef:
+    - state: current
+    - path: /Users/odubinkin/Projects/vite-office-calc/.agentplane/tasks/202612030518-K73DD8/blueprint/resolved-snapshot.json
+    - old_digest: bdb11bb7a6b2dd44edbc4e923d5faf44079f1b3cb7022f3e71487bae6838807d
+    - current_digest: bdb11bb7a6b2dd44edbc4e923d5faf44079f1b3cb7022f3e71487bae6838807d
+    - route_changed: no
+    - safe_command: agentplane blueprint snapshot 202612030518-K73DD8
+
+    DecisionContextRef:
+    - operator_action: run_exact_argv
+    - can_execute_now: true
+    - safe_command: agentplane task verify-show 202612030518-K73DD8
+    - diagnostic_command: none
+    - source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+    - freshness: route=computed_local remote=remote_skipped
+    - repeat_allowed: false
+    - repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+    - risks: none
+
     <!-- END VERIFICATION RESULTS -->
   Rollback Plan: |-
     - Revert task-related commit(s).
@@ -106,6 +159,36 @@ Use the original editable-selection test for whole-matrix cuts. Route the existi
 ## Verification
 
 <!-- BEGIN VERIFICATION RESULTS -->
+### 2026-12-03T05:31:05.083Z — VERIFY — ok
+
+By: CODER
+
+Note: 107 targeted tests across 13 files passed. Chromium confirmed real Cut/Paste, moved formulas and selection through both history actions. Typecheck, scoped checks, boundaries, size and source provenance passed.
+Attempts: 0
+
+VerifyStepsRef: doc_version=3, doc_updated_at=2026-12-03T05:30:54.943Z, excerpt_hash=sha256:1fbf296baba289b12ae03df59a05db76c86c66e955ee3da198d081d586f377ae
+
+Details:
+
+BlueprintSnapshotRef:
+- state: current
+- path: /Users/odubinkin/Projects/vite-office-calc/.agentplane/tasks/202612030518-K73DD8/blueprint/resolved-snapshot.json
+- old_digest: bdb11bb7a6b2dd44edbc4e923d5faf44079f1b3cb7022f3e71487bae6838807d
+- current_digest: bdb11bb7a6b2dd44edbc4e923d5faf44079f1b3cb7022f3e71487bae6838807d
+- route_changed: no
+- safe_command: agentplane blueprint snapshot 202612030518-K73DD8
+
+DecisionContextRef:
+- operator_action: run_exact_argv
+- can_execute_now: true
+- safe_command: agentplane task verify-show 202612030518-K73DD8
+- diagnostic_command: none
+- source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+- freshness: route=computed_local remote=remote_skipped
+- repeat_allowed: false
+- repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+- risks: none
+
 <!-- END VERIFICATION RESULTS -->
 
 ## Rollback Plan
