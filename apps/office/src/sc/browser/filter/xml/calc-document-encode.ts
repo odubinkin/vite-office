@@ -1,4 +1,5 @@
 /** @fileoverview Captures Calc workbook state for transfer to the ODF worker. */
+import { GetDocumentFormulaBarLines } from "../../../source/ui/view/viewdata.formula-bar";
 import { EncodeDetectiveOperations } from "./calc-detective-codec";
 import { WriteChangeViewSettings } from "../../../source/filter/xml/XMLChangeViewSettings";
 import { encodeCalcChangeTrack } from "./calc-change-track-codec";
@@ -515,6 +516,7 @@ export function* encodeSteps(document: ScDocument): Generator<void, CalcDocument
     ...(externalFiles.length ? { externalFiles } : {}),
     ...(areaLinks.length ? { areaLinks } : {}),
     ...(persons.length ? { persons } : {}),
+    formulaBarLines: GetDocumentFormulaBarLines(document),
     ...(document.GetVisibleTab() ? { visibleTab: document.GetVisibleTab() } : {}),
     ...(view.GetOption(ViewOption.GRID) ? {} : { showGrid: false }),
     ...(view.GetOption(ViewOption.FORMULAS) ? { showFormulas: true } : {}),

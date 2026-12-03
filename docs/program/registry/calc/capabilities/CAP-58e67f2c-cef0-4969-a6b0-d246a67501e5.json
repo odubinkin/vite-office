@@ -1,0 +1,197 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-58e67f2c-cef0-4969-a6b0-d246a67501e5",
+    "capabilityId": "CAP-58e67f2c-cef0-4969-a6b0-d246a67501e5",
+    "suite": "calc",
+    "subsystem": "formula-bar",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc shows, focuses and resizes the native formula bar and edits multiline cells",
+    "assertions": [
+      "Formula Bar reports its checked frame child state and accepts explicit native visibility arguments.",
+      "Focus Input Line opens the top edit view at the end of the draft when the formula bar is visible.",
+      "The original one-line initial height expands to six lines and retains the previous expanded height after manual resize.",
+      "Native modifier Enter inserts a paragraph in the current edit view and preserves formula and rich cell input semantics.",
+      "The native FormulaBarHeight signed short survives ODS and detached worker transport."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "The browser textarea and pointer capture host the original Calc input modes and line count."
+    },
+    "gaps": [
+      "The pinned tdf54197 input-line refresh case depends on the Fill Down command family."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwsh3.cxx",
+          "marker": "case FID_TOGGLEINPUTLINE:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/inputhdl.cxx",
+          "marker": "ScInputHandler::EnterHandler2"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/inputwin.cxx",
+          "marker": "ScInputWindow::SwitchToTextWin"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/inputwin.cxx",
+          "marker": "ScInputWindow::ScInputWindow"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewdata.cxx",
+          "marker": "ScViewData::WriteUserDataSequence"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewdata.cxx",
+          "marker": "ScViewData::ReadUserDataSequence"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/inputhdl.cxx",
+          "marker": "ScInputHandler::KeyInput"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/inputwin.cxx",
+          "marker": "ScInputBarGroup::NumLinesChanged"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/inputwin.cxx",
+          "marker": "ScInputWindow::MouseMove"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh4.cxx",
+          "marker": "case SID_FOCUS_INPUTLINE:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewdata.cxx",
+          "marker": "SC_FORMULABARHEIGHT"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/inc/viewdata.hxx",
+          "marker": "void SetFormulaBarLines"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/inputLine/tdf67346.py",
+          "marker": "def test_tdf67346_undo_paste_text_input_line"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/officecfg/registry/data/org/openoffice/Office/Accelerators.xcu",
+          "marker": "F2_SHIFT_MOD1"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/browser/composition/calc-module.tsx",
+          "marker": "createCalcInputWindowInterface"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-cell-input.ts",
+          "marker": "EnsureEditEngine"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-input-window.ts",
+          "marker": "SwitchToTextWin"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-view-controller.ts",
+          "marker": "new CalcInputWindow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/filter/xml/calc-document-encode.ts",
+          "marker": "formulaBarLines"
+        },
+        {
+          "path": "apps/office/src/sc/browser/filter/xml/calc-document-codec.ts",
+          "marker": "formulaBarLines"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcCellContextMenu.tsx",
+          "marker": "aria-label=\"Input line\""
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScInputWindow.tsx",
+          "marker": "aria-expanded={expanded}"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScInputBarResize.tsx",
+          "marker": "setPointerCapture"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbench-keys.ts",
+          "marker": ".uno:FocusInputLine"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbench.tsx",
+          "marker": "GetFocusRevision"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/cell-input-selection.ts",
+          "marker": "InsertCalcInputParagraph"
+        },
+        {
+          "path": "apps/office/src/sc/sdi/tabvwsh.input-window.ts",
+          "marker": "FID_TOGGLEINPUTLINE"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewdata.settings.ts",
+          "marker": "SC_FORMULABARHEIGHT"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewdata.ts",
+          "marker": "GetFormulaBarLines"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewdata.formula-bar.ts",
+          "marker": "SetDocumentFormulaBarLines"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-input-mode.test.tsx",
+          "marker": "toggles the original Formula Bar child"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-input-mode.test.tsx",
+          "marker": "expands and resizes the native input view"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-input-mode.test.tsx",
+          "marker": "uses native paragraphs for modifier Enter"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-edit-clipboard.test.tsx",
+          "marker": "ports tdf67346 copy from the focused input line"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewdata.settings.test.ts",
+          "marker": "persists the signed-short formula bar height"
+        }
+      ],
+      "docs": [
+        {
+          "path": ".agentplane/tasks/202612031018-GXF9J7/README.md",
+          "marker": "Connect the native Calc formula bar view and multiline editor"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-state",
+    "atomicOperation": "calc-formula-bar",
+    "scopeLimitations": [
+      "Formula bar frame visibility, focus, sizing, and the represented Calc cell and formula editor."
+    ]
+  }
+}

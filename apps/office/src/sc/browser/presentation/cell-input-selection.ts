@@ -11,7 +11,7 @@ export function readSelection(
   editor: HTMLElement,
   directional = false,
 ): readonly [number, number] | null {
-  if (editor instanceof HTMLInputElement) {
+  if (editor instanceof HTMLInputElement || editor instanceof HTMLTextAreaElement) {
     const start = editor.selectionStart ?? 0,
       end = editor.selectionEnd ?? 0;
     return directional && editor.selectionDirection === "backward" ? [end, start] : [start, end];
@@ -39,7 +39,7 @@ export function setCellInputSelection(
 ): void {
   const start = Math.min(anchor, focus),
     end = Math.max(anchor, focus);
-  if (editor instanceof HTMLInputElement) {
+  if (editor instanceof HTMLInputElement || editor instanceof HTMLTextAreaElement) {
     editor.setSelectionRange(start, end, anchor > focus ? "backward" : "forward");
     return;
   }
@@ -108,6 +108,33 @@ export function GetInputTyping(event: InputEvent): [] | [ScInputTyping] {
   if (event.isComposing) return [];
   if (event.inputType === "deleteContentBackward") return ["backspace"];
   return event.inputType === "insertText" ? [true] : [];
+}
+
+/** Inserts a native edit paragraph for the modifier combination selected by the active view. @param controller - Calc edit owner. @param event - Browser editor key. @returns Whether it inserted a paragraph. */
+export function InsertCalcInputParagraph(
+  controller: CalcViewController,
+  event: KeyboardEvent<HTMLElement>,
+): boolean {
+  if (event.key !== "Enter") return false;
+  const control = event.ctrlKey || event.metaKey;
+  const insert =
+    controller.mode === ScInputMode.SC_INPUT_TOP
+      ? control !== event.shiftKey
+      : control && !event.shiftKey;
+  if (!insert) return false;
+  if (controller.inputHandler.IsReferenceSelection())
+    controller.inputHandler.PrepareReferenceInput();
+  else {
+    const selection = readSelection(event.currentTarget, true);
+    if (selection) controller.SetInputSelection(...selection);
+  }
+  const [anchor, focus] = controller.inputSelection;
+  const start = Math.min(anchor, focus);
+  const end = Math.max(anchor, focus);
+  const draft = controller.inputText;
+  controller.ChangeInput(draft.slice(0, start) + "\n" + draft.slice(end), [start + 1, start + 1]);
+  event.preventDefault();
+  return true;
 }
 
 /** Applies formula tips and candidate travel before ordinary browser editing. @param controller - Active Calc controller. @param event - DOM input key. @returns Whether the key was consumed. */

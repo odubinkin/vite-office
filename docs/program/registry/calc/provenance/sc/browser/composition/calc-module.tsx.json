@@ -21,7 +21,8 @@
       "Opens application profiles as part of the actual Calc session composition.",
       "Installs both worksheet display slots and opens the persisted application profiles.",
       "Routes the original AutoFilter header selection path to the existing checklist popup host.",
-      "Connects native Sidebar and function insertion slots to the active Calc frame and current sheet workflow."
+      "Connects native Sidebar and function insertion slots to the active Calc frame and current sheet workflow.",
+      "Registers the original formula bar visibility and focus slots in the active browser frame."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -96,6 +97,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-functions-sidebar.test.tsx",
           "marker": "shows the Functions deck from View"
+        },
+        {
+          "path": "apps/office/src/sc/browser/composition/calc-module.tsx",
+          "marker": "createCalcInputWindowInterface"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-input-mode.test.tsx",
+          "marker": "toggles the original Formula Bar child"
         }
       ]
     }

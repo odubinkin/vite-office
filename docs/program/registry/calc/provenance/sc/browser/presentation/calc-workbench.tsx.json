@@ -65,7 +65,8 @@
       "Applies the source modifier combination in both editors and continues the native Enter movement.",
       "Wires original completion and keyboard candidate travel into the browser workbench.",
       "Attaches native formula completion and quick help to the two spreadsheet editing surfaces.",
-      "Connects the native formula child to the active worksheet reference selection and modeless overlay."
+      "Connects the native formula child to the active worksheet reference selection and modeless overlay.",
+      "Projects top editor focus requests and the current native view height using the existing controlled workbench."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -272,6 +273,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-function-wizard.test.tsx",
           "marker": "ports function_wizard.py"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbench.tsx",
+          "marker": "GetFocusRevision"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-input-mode.test.tsx",
+          "marker": "toggles the original Formula Bar child"
         }
       ],
       "upstream": [

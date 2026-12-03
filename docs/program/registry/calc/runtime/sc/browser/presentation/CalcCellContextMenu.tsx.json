@@ -10,7 +10,8 @@
     "capabilityIds": [
       "CAP-d618abf2-35e0-42c3-acf1-88c8a5f16811",
       "CAP-5e384dbc-6630-444b-bdcc-222b82227148",
-      "CAP-4258e5a9-8bc1-427d-8117-4c43eaab805e"
+      "CAP-4258e5a9-8bc1-427d-8117-4c43eaab805e",
+      "CAP-58e67f2c-cef0-4969-a6b0-d246a67501e5"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -22,9 +23,10 @@
         "apps/office/src/sc/browser/presentation/calc-format-cells.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-detective-fill.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-escapement.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-character-dialog.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-character-dialog.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-input-mode.test.tsx"
       ],
-      "justification": "Mounts the native cell popup graph on the selected grid cell or current marked block. Selects the pinned celledit popup while the native cell edit owns input and captures the browser selection before popup focus.",
+      "justification": "Mounts the native cell popup graph on the selected grid cell or current marked block. Selects the pinned celledit popup while the native cell edit owns input and captures the browser selection before popup focus. Recognizes the top editor when routing edit clipboard commands and restoring its selection.",
       "knownViolations": [],
       "localSymbols": [
         "CalcCellContextMenu"

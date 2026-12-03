@@ -12,7 +12,19 @@ import {
 } from "../../../framework/browser/presentation/command-surface";
 import { calcFunctionDialogCommand } from "../workflows/calc-formula-workflow";
 import { ScAutoSumMenu } from "./ScAutoSumMenu";
-import { Sigma, Equal, X, Check, SquareFunction, type LucideIcon } from "lucide-react";
+import {
+  Sigma,
+  Equal,
+  X,
+  Check,
+  SquareFunction,
+  ChevronDown,
+  ChevronUp,
+  type LucideIcon,
+} from "lucide-react";
+import type { CalcInputWindow } from "../controller/calc-input-window";
+import { FORMULA_BAR_MIN_LINES } from "../../source/ui/view/viewdata.formula-bar";
+import { FORMULA_BAR_LINE_HEIGHT, ScInputBarResize } from "./ScInputBarResize";
 import {
   officeToolbarButtonClassName,
   officeTextInputClassName,
@@ -22,6 +34,8 @@ export type CalcInputAction = "sum" | "equals" | "cancel" | "accept";
 /** Controller-owned input and command state. */
 export interface ScInputWindowProps {
   readonly commandSource?: BrowserCommandSource;
+  readonly inputWindow?: CalcInputWindow;
+  readonly lines?: number;
   readonly positionBox: React.ReactNode;
   readonly inputText: string;
   readonly inputTips?: readonly ScInputTip[] | undefined;
@@ -32,14 +46,17 @@ export interface ScInputWindowProps {
     selection: readonly [number, number],
     typed?: ScInputTyping,
   ) => void;
-  readonly onInputCommand?: (event: SyntheticEvent<HTMLInputElement>) => void;
+  readonly onInputCommand?: (event: SyntheticEvent<HTMLTextAreaElement>) => void;
   readonly onInputSelection?: (start: number, end: number, text: string) => void;
-  readonly onInputFocus: (event: FocusEvent<HTMLInputElement>) => void;
-  readonly onInputKeyDown: (event: KeyboardEvent<HTMLInputElement>) => void;
+  readonly onInputFocus: (event: FocusEvent<HTMLTextAreaElement>) => void;
+  readonly onInputKeyDown: (event: KeyboardEvent<HTMLTextAreaElement>) => void;
   readonly onAction: (action: CalcInputAction, code?: OpCode) => void;
 }
 /** Renders source input-window controls, replacing sum/equals with cancel/accept in native editing mode. @param props - Controlled input-line bindings. @returns Calc formula bar. */
-export function ScInputWindow(props: ScInputWindowProps): React.JSX.Element {
+export function ScInputWindow(props: ScInputWindowProps): React.JSX.Element | null {
+  const { inputWindow, lines = FORMULA_BAR_MIN_LINES } = props;
+  if (inputWindow && !inputWindow.IsVisible()) return null;
+  const expanded = lines > FORMULA_BAR_MIN_LINES;
   const controls: readonly (readonly [CalcInputAction, string, LucideIcon])[] = props.editing
     ? [
         ["cancel", "Cancel input", X],
@@ -53,7 +70,7 @@ export function ScInputWindow(props: ScInputWindowProps): React.JSX.Element {
     <div
       role="group"
       aria-label="Formula bar"
-      className="relative flex min-h-9 shrink-0 items-center gap-1 border-b border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-700"
+      className="relative flex min-h-9 shrink-0 items-start gap-1 border-b border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-700"
     >
       {props.positionBox}
       {props.commandSource?.QueryCommand(calcFunctionDialogCommand) && (
@@ -98,9 +115,12 @@ export function ScInputWindow(props: ScInputWindowProps): React.JSX.Element {
         ),
       )}
       <div className="relative min-w-0 flex-1">
-        <input
+        <textarea
           aria-label="Input line"
           value={props.inputText}
+          rows={lines}
+          wrap={expanded ? "soft" : "off"}
+          style={{ height: 32 + (lines - FORMULA_BAR_MIN_LINES) * FORMULA_BAR_LINE_HEIGHT }}
           onFocus={props.onInputFocus}
           onChange={
             /** Forwards formula or scalar input. @param event - DOM input. @returns Nothing. */ (
@@ -123,12 +143,37 @@ export function ScInputWindow(props: ScInputWindowProps): React.JSX.Element {
             }
           }
           onKeyDown={props.onInputKeyDown}
-          className={`${officeTextInputClassName} w-full`}
+          className={`${officeTextInputClassName} block w-full resize-none py-[5px] leading-5`}
         />
         {props.inputTips?.length ? (
           <ScInputTips tips={props.inputTips} style={{ insetInlineStart: 0, top: 0 }} />
         ) : null}
       </div>
+      {inputWindow && (
+        <>
+          <button
+            type="button"
+            aria-label={expanded ? "Collapse formula bar" : "Expand formula bar"}
+            aria-expanded={expanded}
+            className={officeToolbarButtonClassName}
+            onMouseDown={
+              /** Keeps the current selection while changing the viewport. @param event - Pointer. @returns Nothing. */
+              (event) => event.preventDefault()
+            }
+            onClick={
+              /** Toggles the native input line height. @returns Nothing. */
+              () => inputWindow.ToggleLines()
+            }
+          >
+            {expanded ? (
+              <ChevronUp aria-hidden="true" size={16} />
+            ) : (
+              <ChevronDown aria-hidden="true" size={16} />
+            )}
+          </button>
+          <ScInputBarResize {...{ lines, inputWindow }} />
+        </>
+      )}
     </div>
   );
 }

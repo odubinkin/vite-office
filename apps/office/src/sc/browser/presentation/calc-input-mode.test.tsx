@@ -157,3 +157,112 @@ it("keeps inspection out of Undo and records changed-and-reverted input through 
   expect(c.inputHandler.IsModified()).toBe(false);
   s.Close();
 });
+
+it("toggles the original Formula Bar child and preserves the active edit when closing it", /** Checks slot arguments, caret handoff and frame visibility. @returns Nothing. */ () => {
+  const s = fixture();
+  const dispatcher = s.frame.GetDispatcher();
+  const grid = screen.getByRole("grid");
+  expect(dispatcher.QueryDispatch(".uno:InputLineVisible")?.slot.slotId).toBe(26241);
+  expect(dispatcher.QueryDispatch(".uno:FocusInputLine")?.slot.slotId).toBe(26089);
+  expect(dispatcher.QueryState(".uno:InputLineVisible").checked).toBe(true);
+  fireEvent.click(screen.getByRole("menuitem", { name: "View" }));
+  fireEvent.click(screen.getByRole("menuitemcheckbox", { name: "Formula Bar" }));
+  expect(screen.queryByRole("textbox", { name: "Input line" })).toBeNull();
+  expect(dispatcher.QueryState(".uno:InputLineVisible").checked).toBe(false);
+  fireEvent.keyDown(grid, { key: "F2", ctrlKey: true, shiftKey: true });
+  expect(s.controller.mode).toBe(ScInputMode.SC_INPUT_NONE);
+
+  act(
+    /** Applies an explicit typed frame setting. @returns Nothing. */ () => {
+      dispatcher.Execute(".uno:InputLineVisible", true);
+    },
+  );
+  fireEvent.keyDown(grid, { key: "F2", ctrlKey: true, shiftKey: true });
+  const line = screen.getByRole<HTMLTextAreaElement>("textbox", { name: "Input line" });
+  expect(line).toHaveFocus();
+  fireEvent.change(line, { target: { value: "draft" } });
+  act(
+    /** Moves the shared caret before detaching the top editor. @returns Nothing. */ () => {
+      s.controller.SetInputSelection(1, 3);
+      dispatcher.Execute(".uno:InputLineVisible", false);
+    },
+  );
+  expect(screen.queryByRole("textbox", { name: "Input line" })).toBeNull();
+  const inline = screen.getByRole<HTMLInputElement>("textbox", { name: "Edit cell A1" });
+  expect(inline).toHaveFocus();
+  expect(inline).toHaveValue("draft");
+  expect([inline.selectionStart, inline.selectionEnd]).toEqual([1, 3]);
+  act(
+    /** Reopens the frame child without committing the cell. @returns Nothing. */ () => {
+      dispatcher.Execute(".uno:InputLineVisible", true);
+    },
+  );
+  fireEvent.keyDown(inline, { key: "F2", ctrlKey: true, shiftKey: true });
+  const reopened = screen.getByRole<HTMLTextAreaElement>("textbox", { name: "Input line" });
+  expect(reopened).toHaveFocus();
+  expect([reopened.selectionStart, reopened.selectionEnd]).toEqual([5, 5]);
+  expect(s.controller.shell.GetUndoManager().GetUndoActionCount()).toBe(0);
+  s.Close();
+});
+
+it("expands and resizes the native input view while retaining the directional selection", /** Exercises the remembered expanded height and in-place browser edit control. @returns Nothing. */ () => {
+  const s = fixture();
+  const line = screen.getByRole<HTMLTextAreaElement>("textbox", { name: "Input line" });
+  fireEvent.focus(line);
+  fireEvent.change(line, { target: { value: "alpha beta" } });
+  line.setSelectionRange(1, 4, "backward");
+  expect(line.rows).toBe(1);
+  fireEvent.click(screen.getByRole("button", { name: "Expand formula bar" }));
+  expect(screen.getByRole("textbox", { name: "Input line" })).toBe(line);
+  expect(line.rows).toBe(6);
+  expect([line.selectionStart, line.selectionEnd, line.selectionDirection]).toEqual([
+    1,
+    4,
+    "backward",
+  ]);
+  const splitter = screen.getByRole("separator", { name: "Resize formula bar" });
+  fireEvent.keyDown(splitter, { key: "ArrowDown" });
+  expect(s.controller.viewData.GetFormulaBarLines()).toBe(7);
+  fireEvent.click(screen.getByRole("button", { name: "Collapse formula bar" }));
+  expect(line.rows).toBe(1);
+  fireEvent.click(screen.getByRole("button", { name: "Expand formula bar" }));
+  expect(line.rows).toBe(7);
+  expect(line).toHaveValue("alpha beta");
+  s.Close();
+});
+
+it("uses native paragraphs for modifier Enter and keeps multiline formulas as formulas", /** Checks top Shift+Enter, in-cell Ctrl+Enter, normal commit, and native cell representation. @returns Nothing. */ () => {
+  const s = fixture();
+  const controller = s.controller;
+  const doc = controller.shell.GetDocument();
+  const top = screen.getByRole<HTMLTextAreaElement>("textbox", { name: "Input line" });
+  fireEvent.focus(top);
+  fireEvent.change(top, { target: { value: "alpha beta" } });
+  top.setSelectionRange(5, 6);
+  fireEvent.keyDown(top, { key: "Enter", shiftKey: true });
+  expect(top).toHaveValue("alpha\nbeta");
+  expect(top.selectionStart).toBe(6);
+  expect(controller.mode).toBe(ScInputMode.SC_INPUT_TOP);
+  fireEvent.keyDown(top, { key: "Enter" });
+  expect(doc.GetRefCellValue(new ScAddress()).getEditText()).toBeTruthy();
+
+  fireEvent.focus(top);
+  fireEvent.change(top, { target: { value: "=1+2" } });
+  top.setSelectionRange(3, 3);
+  fireEvent.keyDown(top, { key: "Enter", ctrlKey: true });
+  expect(top).toHaveValue("=1+\n2");
+  fireEvent.keyDown(top, { key: "Enter" });
+  expect(doc.GetFormulaCell(new ScAddress(0, 1, 0))).toBeTruthy();
+  expect(doc.GetValue(new ScAddress(0, 1, 0))).toBe(3);
+
+  const grid = screen.getByRole("grid");
+  fireEvent.keyDown(grid, { key: "F2" });
+  const inline = screen.getByRole("textbox", { name: "Edit cell A3" });
+  fireEvent.change(inline, { target: { value: "first" } });
+  fireEvent.keyDown(inline, { key: "Enter", ctrlKey: true });
+  expect(controller.Input()).toBe("first\n");
+  expect(controller.mode).toBe(ScInputMode.SC_INPUT_TABLE);
+  fireEvent.keyDown(screen.getByRole("textbox", { name: "Edit cell A3" }), { key: "Enter" });
+  expect(doc.GetRefCellValue(new ScAddress(0, 2, 0)).getEditText()).toBeTruthy();
+  s.Close();
+});

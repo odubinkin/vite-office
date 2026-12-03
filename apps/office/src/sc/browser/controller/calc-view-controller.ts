@@ -1,4 +1,5 @@
 /** @fileoverview Browser input/viewport binding for the current scalar Calc model. Actual cells,marks,formula evaluation and undo stacks remain with native-shaped owners. */
+import { CalcInputWindow } from "./calc-input-window";
 import type { ScPaneCommand } from "../../source/ui/view/tabview";
 import { ScMarkData } from "../../inc/markdata";
 import { ScViewUtil } from "../../source/ui/view/viewutil";
@@ -291,6 +292,7 @@ export class CalcViewController {
   private viewShell: ScTabViewShell;
   private readonly detachShell: () => void;
   readonly inputHandler = new ScInputHandler();
+  readonly inputWindow = new CalcInputWindow(this);
   /** Exposes the canonical native input mode. @returns Mode. */
   get mode(): ScInputMode {
     return this.inputHandler.GetMode();

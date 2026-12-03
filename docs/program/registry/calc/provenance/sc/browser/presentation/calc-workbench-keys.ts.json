@@ -18,7 +18,8 @@
       "Captures the live browser edit selection before dispatching the native hyperlink shortcut.",
       "Reads live edit selection before dispatching date and time accelerators.",
       "Resolves the English Windows, Linux and macOS accelerators at the edit view without intercepting the inactive worksheet.",
-      "Dispatches the generated Cycle Case accelerator from the workbook workspace."
+      "Dispatches the generated Cycle Case accelerator from the workbook workspace.",
+      "Routes the original focus key from native grid and edit owners while retaining edit clipboard behavior."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -93,6 +94,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-transliteration.test.tsx",
           "marker": "ports the textCase worksheet matrix"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbench-keys.ts",
+          "marker": ".uno:FocusInputLine"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-input-mode.test.tsx",
+          "marker": "toggles the original Formula Bar child"
         }
       ],
       "upstream": [

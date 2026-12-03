@@ -21,6 +21,7 @@ import {
   SheetSplitMode,
   type SheetPaneLayout,
 } from "../../core/data/document.sheet-visibility";
+import { GetDocumentFormulaBarLines, SetDocumentFormulaBarLines } from "./viewdata.formula-bar";
 /** Native viewdata.hxx pane identities; the supported unsplit view starts bottom-left. */
 export const ScSplitPos = {
   SC_SPLIT_TOPLEFT: 0,
@@ -261,9 +262,20 @@ export class ScViewData {
   private readonly maMarkData: ScMarkData;
   private readonly maTabData: (ScViewDataTable | undefined)[] = [new ScViewDataTable()];
   private mnTabNumber = 0;
+  private nFormulaBarLines: number;
+
+  /** Reads the formula bar height for this view. @returns Number of visible lines. */
+  GetFormulaBarLines(): number {
+    return this.nFormulaBarLines;
+  }
+  /** Changes the native view height and updates saved view settings. @param lines - Requested number of lines. @returns Nothing. */
+  SetFormulaBarLines(lines: number): void {
+    this.nFormulaBarLines = SetDocumentFormulaBarLines(this.mrDoc, lines);
+  }
   private pThisTab = this.maTabData[0] as ScViewDataTable;
   /** Uses the real document limits and native initial selected tab0. @param mrDoc - Borrowed canonical document. @returns View data. */
   constructor(private readonly mrDoc: ScDocument) {
+    this.nFormulaBarLines = GetDocumentFormulaBarLines(mrDoc);
     this.maOptions = new ScViewOptions(mrDoc.GetViewOptions());
     this.pThisTab.bShowGrid = mrDoc.GetSheetShowGrid(0);
     this.maMarkData = new ScMarkData(mrDoc.GetSheetLimits());

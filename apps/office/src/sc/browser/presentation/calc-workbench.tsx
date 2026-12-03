@@ -21,6 +21,7 @@ import { ViewOption } from "../../inc/viewopti";
 import { inputTextRuns } from "../editor/cell-text-runs";
 import {
   focusCellInput,
+  InsertCalcInputParagraph,
   focusCellFormattingTarget,
   readSelection,
   setCellInputSelection,
@@ -175,7 +176,8 @@ export function CalcWorkbench({
   const cursorColumn = view.GetCurX(),
     cursorRow = view.GetCurY(),
     activeTab = view.GetTabNumber(),
-    inputMode = controller.mode;
+    inputMode = controller.mode,
+    inputFocusRevision = controller.inputWindow.GetFocusRevision();
   const [selectionStart, selectionEnd] = controller.inputSelection;
   const editRuns =
     inputMode === ScInputMode.SC_INPUT_TOP
@@ -230,7 +232,7 @@ export function CalcWorkbench({
         );
       }
     },
-    [controller, selectionStart, selectionEnd, controller.inputText, inputMode],
+    [controller, selectionStart, selectionEnd, controller.inputText, inputMode, inputFocusRevision],
   );
   useLayoutEffect(
     /** Restores the first visible cells when a sheet or document is attached. @returns Nothing. */ () => {
@@ -372,7 +374,8 @@ export function CalcWorkbench({
   /** Routes one input key while retaining IME ownership until composition completes. @param event - Input key. @returns Nothing. */
   function inputKey(event: KeyboardEvent<HTMLElement>): void {
     if (event.nativeEvent.isComposing) return;
-    if (HandleAutoInputKey(controller, event)) return;
+    if (HandleAutoInputKey(controller, event) || InsertCalcInputParagraph(controller, event))
+      return;
     const shortcut = FindCalcEditShortcut(event, frame);
     if (shortcut) {
       event.preventDefault();
@@ -593,6 +596,8 @@ export function CalcWorkbench({
           />
           <ScInputWindow
             commandSource={source}
+            inputWindow={controller.inputWindow}
+            lines={view.GetFormulaBarLines()}
             positionBox={<ScPosWnd {...{ controller, commandSource: source, focusGrid }} />}
             inputText={controller.Input()}
             inputTips={
@@ -635,7 +640,8 @@ export function CalcWorkbench({
                 end,
                 value,
               ) => {
-                if (value === controller.Input()) controller.SetInputSelection(start, end);
+                if (controller.mode === ScInputMode.SC_INPUT_TOP && value === controller.Input())
+                  controller.SetInputSelection(start, end);
               }
             }
             onInputKeyDown={inputKey}
@@ -836,7 +842,12 @@ export function CalcWorkbench({
                 end,
                 value,
               ) => {
-                if (value === controller.Input()) controller.SetInputSelection(start, end);
+                if (
+                  controller.inputHandler.IsInputMode() &&
+                  !controller.inputHandler.IsTopMode() &&
+                  value === controller.Input()
+                )
+                  controller.SetInputSelection(start, end);
               }
             }
             onInputKeyDown={inputKey}

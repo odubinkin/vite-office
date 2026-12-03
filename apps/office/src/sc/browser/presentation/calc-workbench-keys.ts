@@ -11,7 +11,7 @@ import { IsCalcCursorSlot } from "../../sdi/cellsh.cursor";
 import type { CalcViewController } from "../controller/calc-view-controller";
 import { readSelection } from "./cell-input-selection";
 
-const editControls = '[aria-label^="Edit cell "], input[aria-label="Input line"]';
+const editControls = '[aria-label^="Edit cell "], [aria-label="Input line"]';
 const unicodeNotationCommand = ".uno:UnicodeNotationToggle";
 const nativeClipboardKeys = new Set([".uno:Cut", ".uno:Copy", ".uno:Paste"]);
 
@@ -72,15 +72,16 @@ export function HandleCellClipboard(
   modal: boolean,
 ): void {
   const target = event.target as HTMLElement;
-  if (modal || event.defaultPrevented) return;
+  const clipboard = event.clipboardData;
+  if (modal || event.defaultPrevented || !clipboard) return;
   const editor = target.closest<HTMLElement>(editControls);
   if (editor && workflow.edit.CanExecute()) {
     const selection = readSelection(editor);
     if (selection) workflow.SetEditClipboardSelection(...selection);
     const handled =
       event.type === "paste"
-        ? workflow.edit.PasteEvent(event.clipboardData)
-        : workflow.edit.CopyEvent(event.clipboardData, event.type === "cut");
+        ? workflow.edit.PasteEvent(clipboard)
+        : workflow.edit.CopyEvent(clipboard, event.type === "cut");
     if (handled) event.preventDefault();
     return;
   }
@@ -91,10 +92,10 @@ export function HandleCellClipboard(
     return;
   const handled =
     event.type === "cut"
-      ? workflow.CutEvent(event.clipboardData)
+      ? workflow.CutEvent(clipboard)
       : event.type === "copy"
-        ? workflow.CopyEvent(event.clipboardData)
-        : workflow.PasteEvent(event.clipboardData);
+        ? workflow.CopyEvent(clipboard)
+        : workflow.PasteEvent(clipboard);
   if (handled) event.preventDefault();
 }
 
@@ -160,6 +161,7 @@ export function FindCalcEditShortcut(
 }
 
 const editSelectionShortcuts = new Set([
+  ".uno:FocusInputLine",
   ".uno:Bold",
   ".uno:Italic",
   ".uno:Underline",

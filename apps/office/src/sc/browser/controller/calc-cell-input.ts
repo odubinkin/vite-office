@@ -110,7 +110,8 @@ export function Commit(
       accepted: boolean,
     ): boolean => {
       try {
-        if (accepted && multilineCompletion) this.inputHandler.EnsureEditEngine(doc, pos, value);
+        if (accepted && multilineCompletion)
+          this.inputHandler.EnsureEditEngine(doc, pos, draft).ReplaceText(draft, value);
         if (!EnterHandler2(this, pos, value, accepted, mode)) return false;
         completed?.();
         return accepted;
@@ -124,8 +125,6 @@ export function Commit(
   try {
     if (!this.inputHandler.IsModified() && !ConvertsFormulaToMatrix(this, pos, mode))
       return finish(true);
-    if (/[\r\n]/u.test(draft) && !this.inputHandler.GetEditEngine())
-      throw new Error("Multiline entry is not supported by the Calc input line.");
     const input = unicode(value);
     try {
       const outcome = CheckInputValidation(doc, pos, input);
@@ -166,8 +165,6 @@ export function EnterString(this: CalcViewController, value: string, dontCommit 
     return false;
   if (dontCommit) return true;
   try {
-    if (/[\r\n]/u.test(value))
-      throw new Error("Multiline entry is not supported by the Calc input line.");
     return EnterHandler2(this, this.Position(), value, true);
   } catch (error) {
     this.error = (error as Error).message;
@@ -204,10 +201,17 @@ export function StartInput(
   if (starting || replacement !== undefined)
     this.inputSelection = [this.inputText.length, this.inputText.length];
   if (starting) BindReferenceInput.call(this);
-  if (replacement !== undefined) this.inputHandler.ClearEditEngine();
-  else if (starting)
+  if (replacement !== undefined) {
+    this.inputHandler.ClearEditEngine();
+    if (/[\r\n]/u.test(replacement))
+      this.inputHandler.EnsureEditEngine(this.shell.GetDocument(), this.Position(), replacement);
+  } else if (starting)
     this.inputHandler.LoadEditText(this.shell.GetDocument(), this.Position(), original);
-  this.inputHandler.SetMode(mode);
+  this.inputHandler.SetMode(
+    mode === ScInputMode.SC_INPUT_TOP && !this.inputWindow.IsVisible()
+      ? ScInputMode.SC_INPUT_TABLE
+      : mode,
+  );
   if (starting || replacement !== undefined)
     this.inputHandler.UpdateInputState(
       this.inputText,
@@ -229,9 +233,11 @@ export function ChangeInput(
   selection: readonly [number, number] = [value.length, value.length],
   typed: ScInputTyping = false,
 ): void {
-  const corrected = this.inputHandler
-    .GetEditEngine()
-    ?.ReplaceText(this.inputText, value, selection[1]);
+  if (this.mode === ScInputMode.SC_INPUT_NONE) return;
+  const engine = /[\r\n]/u.test(value)
+    ? this.inputHandler.EnsureEditEngine(this.shell.GetDocument(), this.Position(), this.inputText)
+    : this.inputHandler.GetEditEngine();
+  const corrected = engine?.ReplaceText(this.inputText, value, selection[1]);
   if (corrected) SetEditedInput.call(this, corrected[0], [corrected[1], corrected[1]], typed);
   else SetEditedInput.call(this, value, selection, typed);
 }

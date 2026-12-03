@@ -12,7 +12,8 @@
       "Copies native arrow anchors through the Worker transport.",
       "Transfers the ordered operation list with the workbook.",
       "Transfers native viewing properties with the loaded workbook over the existing document Worker boundary.",
-      "Transfers the original window and grid paint flags across the existing Worker model boundary."
+      "Transfers the original window and grid paint flags across the existing Worker model boundary.",
+      "Includes the original primary view height in the detached worker transport."
     ],
     "stackDivergence": {
       "kind": "local-infrastructure",
@@ -55,6 +56,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-options.test.tsx",
           "marker": "uses the native Window and Visual Aids groups to modify the actual sheet"
+        },
+        {
+          "path": "apps/office/src/sc/browser/filter/xml/calc-document-encode.ts",
+          "marker": "formulaBarLines"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewdata.settings.test.ts",
+          "marker": "persists the signed-short formula bar height"
         }
       ]
     }

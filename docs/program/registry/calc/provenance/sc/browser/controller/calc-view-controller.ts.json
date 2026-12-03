@@ -71,7 +71,8 @@
       "Owns per-view source case rotation and repeats eligible native worksheet transliterations.",
       "Repeats the source derivation against the current worksheet and marks.",
       "Projects matrix marks to the existing selection owner while preserving the active cell.",
-      "Repeats the source array formula at the actual current selection."
+      "Repeats the source array formula at the actual current selection.",
+      "Owns the browser frame child alongside the shared native input handler and view data."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -306,6 +307,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-matrix-entry.test.tsx",
           "marker": "commits a formula-line array"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-view-controller.ts",
+          "marker": "new CalcInputWindow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-input-mode.test.tsx",
+          "marker": "toggles the original Formula Bar child"
         }
       ],
       "upstream": [

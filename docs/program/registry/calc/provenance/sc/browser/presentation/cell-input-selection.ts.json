@@ -33,6 +33,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-function-wizard.test.tsx",
           "marker": "ports function_wizard.py"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/cell-input-selection.ts",
+          "marker": "InsertCalcInputParagraph"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-input-mode.test.tsx",
+          "marker": "toggles the original Formula Bar child"
         }
       ]
     },
@@ -42,7 +50,8 @@
       "Maps browser selection ranges to Calc UTF-16 edit coordinates for both input types.",
       "Uses native browser backwards selection and routes Ctrl+Tab to the actual completion owner.",
       "Routes browser Escape, Enter, parentheses and Ctrl+Tab with the original native selection and priority.",
-      "Reuses the original browser editor selection and formula-bar actions and retains neutral draft callback arity."
+      "Reuses the original browser editor selection and formula-bar actions and retains neutral draft callback arity.",
+      "Routes the native Enter modifier combinations using the live UTF-16 edit selection and unchanged commit handoff."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

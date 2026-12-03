@@ -81,7 +81,7 @@ export function CalcCellContextMenu({
       function open(event: MouseEvent): void {
         if (event.target instanceof HTMLElement) {
           const editor = event.target.closest<HTMLElement>(
-            '[aria-label^="Edit cell "], input[aria-label="Input line"]',
+            '[aria-label^="Edit cell "], [aria-label="Input line"]',
           );
           if (editor && controller.inputHandler.IsInputMode()) return showEdit(event, editor);
         }
@@ -123,7 +123,7 @@ export function CalcCellContextMenu({
           return;
         if (event.target instanceof HTMLElement) {
           const editor = event.target.closest<HTMLElement>(
-            '[aria-label^="Edit cell "], input[aria-label="Input line"]',
+            '[aria-label^="Edit cell "], [aria-label="Input line"]',
           );
           if (editor && controller.inputHandler.IsInputMode()) return showEdit(event, editor);
         }

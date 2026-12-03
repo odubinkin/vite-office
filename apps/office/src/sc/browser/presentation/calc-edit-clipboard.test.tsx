@@ -251,3 +251,33 @@ it("preserves fields from native selection and discards a paste after the edit g
     fixture.Dispose();
   }
 });
+
+it("ports tdf67346 copy from the focused input line, paste into the grid and undo", /** Moves focus through the native accelerator and transfers the displayed source text. @returns Nothing. */ () => {
+  const controller = mount();
+  const doc = controller.shell.GetDocument();
+  const grid = screen.getByRole("grid");
+  act(
+    /** Enters the original test word. @returns Nothing. */ () => {
+      controller.EnterString("Apple");
+    },
+  );
+  fireEvent.keyDown(grid, { key: "F2", ctrlKey: true, shiftKey: true });
+  const line = screen.getByRole<HTMLTextAreaElement>("textbox", { name: "Input line" });
+  expect(line).toHaveFocus();
+  expect(line.selectionStart).toBe(5);
+  line.select();
+  const clipboard = transfer();
+  expect(fireEvent.copy(line, { clipboardData: clipboard })).toBe(false);
+  expect(clipboard.getData("text/plain")).toBe("Apple");
+  fireEvent.keyDown(line, { key: "Escape" });
+  act(
+    /** Selects the destination cell. @returns Nothing. */ () => {
+      controller.Select(0, 1);
+    },
+  );
+  expect(fireEvent.paste(grid, { clipboardData: clipboard })).toBe(false);
+  expect(screen.getByRole("textbox", { name: "Input line" })).toHaveValue("Apple");
+  fireEvent.keyDown(grid, { key: "z", ctrlKey: true });
+  expect(screen.getByRole("textbox", { name: "Input line" })).toHaveValue("");
+  expect(cellPresentation(doc, new ScAddress()).text).toBe("Apple");
+});

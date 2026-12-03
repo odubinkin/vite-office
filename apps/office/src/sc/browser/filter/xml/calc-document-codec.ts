@@ -1,4 +1,5 @@
 /** @fileoverview Serializes the Calc document model for browser worker transfer and restores its sheets, cells and workbook settings. */
+import { SetDocumentFormulaBarLines } from "../../../source/ui/view/viewdata.formula-bar";
 import { DecodeDetectiveOperations, type CalcDetectiveRecord } from "./calc-detective-codec";
 import type { ScDetectiveArrow } from "../../../source/core/data/drwlayer";
 import {
@@ -356,6 +357,7 @@ export interface CalcDocumentRecord {
   readonly databaseRanges?: CalcDatabaseRangesRecord;
   readonly validations?: readonly CalcValidationRecord[];
   readonly visibleTab?: number;
+  readonly formulaBarLines?: number;
   readonly showGrid?: boolean;
   readonly showFormulas?: boolean;
   readonly showHeaders?: boolean;
@@ -584,6 +586,8 @@ function* decodeSteps(record: CalcDocumentRecord): Generator<void, ScDocument> {
         name.dispose();
       }
     }
+    if (record.formulaBarLines !== undefined)
+      SetDocumentFormulaBarLines(document, record.formulaBarLines);
     if (record.visibleTab !== undefined && document.FetchTable(record.visibleTab))
       document.SetVisibleTab(record.visibleTab);
     const view = document.GetViewOptions();

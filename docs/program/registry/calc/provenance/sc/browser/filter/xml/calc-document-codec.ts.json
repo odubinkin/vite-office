@@ -112,6 +112,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-options.test.tsx",
           "marker": "uses the native Window and Visual Aids groups to modify the actual sheet"
+        },
+        {
+          "path": "apps/office/src/sc/browser/filter/xml/calc-document-codec.ts",
+          "marker": "formulaBarLines"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewdata.settings.test.ts",
+          "marker": "persists the signed-short formula bar height"
         }
       ]
     },
@@ -144,7 +152,8 @@
       "Restores validated native arrow pairs on their owning sheets.",
       "Restores the workbook command list from validated Worker data.",
       "Restores the original document view state after the worksheet and tracked actions have been decoded.",
-      "Restores the native layout flags from the transferred model alongside the existing view state."
+      "Restores the native layout flags from the transferred model alongside the existing view state.",
+      "Restores the native view height before the browser attaches the workbook."
     ],
     "stackDivergence": {
       "kind": "local-infrastructure",
