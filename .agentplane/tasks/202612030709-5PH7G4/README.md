@@ -1,10 +1,11 @@
 ---
 id: "202612030709-5PH7G4"
 title: "Connect Calc Paste as Link for the owned worksheet clipboard"
-status: "DOING"
+result_summary: "Calc connects native Paste as Link controls and worksheet references with transpose, disjoint clipboard paths, and grouped Undo."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -45,11 +46,16 @@ quality_review:
     - "output/calc-next/5PH7G4-provenance.log"
   findings:
     - "79 targeted cases passed across eight files after updating the obsolete context assertion. Chromium verified link creation, source-driven refresh, and Undo/Redo with the system clipboard. Scoped source and pinned evidence checks passed."
-commit: null
+commit:
+  hash: "5b3d2b4bd78e73501bea7eff232a8f6da6274c8f"
+  message: "✨ 5PH7G4 calc: connect Paste As Link to worksheet clipboard"
 comments:
   -
     author: "CODER"
     body: "Start: Connect the native owned clipboard link formula path and its selected dialog and worksheet history."
+  -
+    author: "CODER"
+    body: "Verified: 79 targeted cases, Chromium live clipboard references and history, typecheck and scoped provenance passed."
 events:
   -
     type: "status"
@@ -64,8 +70,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "79 unique targeted scenarios passed after refreshing one obsolete link-guard expectation. Chromium verified linked source edits and history. Typecheck and scoped source checks passed."
+  -
+    type: "status"
+    at: "2026-12-03T07:22:15.822Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 79 targeted cases, Chromium live clipboard references and history, typecheck and scoped provenance passed."
 doc_version: 3
-doc_updated_at: "2026-12-03T07:19:22.247Z"
+doc_updated_at: "2026-12-03T07:22:15.824Z"
 doc_updated_by: "CODER"
 description: "Connect the native link option and slot, absolute sheet references, transposed and disjoint clipboard paths, history and source-specific filter and empty-cell behavior."
 sections:
