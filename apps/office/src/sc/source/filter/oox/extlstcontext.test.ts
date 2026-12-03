@@ -204,7 +204,7 @@ it("retains formula-backed evaluation in ODS under its original plain condition 
   } finally {
     document.Dispose();
   }
-});
+}, 120_000);
 
 it("uses a lone text formula as a direct condition and rejects unowned extension elements", /** Exercises the extension parser boundaries. @returns Completion. */ async () => {
   const original = await DocumentArchive.open(

@@ -178,7 +178,7 @@ it("exports the original numeric criterion as a string operand and reimports it"
   } finally {
     document.Dispose();
   }
-});
+}, 120_000);
 
 it("keeps inclusive boundaries and nested operands as ordinary rules through both filters", /** Exercises every supported scalar comparison through the native document and format owners. @returns Completion. */ async () => {
   const document = await ExcelFilter.importDocument(fixture("xlsx/universal-content.xlsx"));

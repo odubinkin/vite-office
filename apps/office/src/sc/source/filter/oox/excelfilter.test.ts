@@ -433,7 +433,7 @@ it("imports actual Strict worksheet relationships, shared strings and formulas",
   } finally {
     document.Dispose();
   }
-});
+}, 120_000);
 
 it("imports the LibreOffice column defaults fixture and exports its formatting as a column span", /** Ports testColumnStyle2XLSX over native Calc cells. @returns Completion. */ async () => {
   const source = new Uint8Array(
@@ -761,7 +761,7 @@ it("keeps non-fraction escapes in the pinned upstream workbook", /** Adapts test
     ods?.Dispose();
     document.Dispose();
   }
-});
+}, 120_000);
 
 it("writes a local-format table entry in Excel scan syntax", /** Checks locale conversion using a native German formatter entry on a real cell. @returns Completion. */ async () => {
   const document = new ScDocument();

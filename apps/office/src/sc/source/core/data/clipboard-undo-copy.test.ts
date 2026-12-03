@@ -251,7 +251,7 @@ it("copies and restores a real long formula group with native bulk teardown and 
   doc.Dispose();
 }, 20000);
 
-it("clones matrix metadata while retaining the multiline result storage boundary", /** Actual formula metadata and string results reach their native copy alternatives. @returns Nothing. */ () => {
+it("clones matrix metadata and copies multiline results as edit text", /** Checks the native formula and rich-text copy alternatives. @returns Nothing. */ () => {
   const doc = document(),
     source = column(doc, 0),
     target = column(doc, 1),
@@ -269,12 +269,16 @@ it("clones matrix metadata while retaining the multiline result storage boundary
   expect(target.GetFormulaCell(0)?.GetMatColsRows()).toEqual([1, 1]);
   source.SetFormula(1, unicode('="a\nb"'), grammar);
   target.SetValue(1, 8);
-  expect(
-    /** The native rich result alternative requires EditText storage. @returns Nothing. */ () =>
-      source.CopyToColumn(context, 1, 1, InsertDeleteFlags.STRING, false, target),
-  ).toThrow("Multiline");
+  source.CopyToColumn(context, 1, 1, InsertDeleteFlags.STRING, false, target);
   expect(target.GetValue(0)).toBe(1);
-  expect(target.GetValue(1)).toBe(8);
+  expect(target.GetCellType(1)).toBe(CellType.CELLTYPE_EDIT);
+  const value = doc
+    .GetRefCellValue(new ScAddress(1, 1, 0))
+    .getEditText()
+    ?.GetText();
+  if (!value) throw new Error("Missing multiline edit text");
+  expect(text(value)).toBe("a\nb");
+  value.dispose();
   doc.Dispose();
 });
 

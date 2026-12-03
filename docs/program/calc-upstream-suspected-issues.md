@@ -3714,6 +3714,16 @@ The source-bound context test observes the cached owner through public lookup
 without consuming its uninitialized iterators. Managed allocation does not
 simulate native allocator failure or physical mutex behavior.
 
+The integration replay reached this case through `ScColumn::DeleteBeforeCopyFromClip`
+in `sc/source/core/data/column4.cxx`. The first call targeted a column with no
+destination sheet and returned early. After the sheet was inserted, calling
+again with the same paste context and content deletion enabled reached cell
+storage with an uninitialized cursor. The TypeScript replay threw while
+converting an undefined cursor offset to `BigInt`. The test clears the
+operation cache after inserting the sheet so the separate flag boundary uses
+an initialized cursor. This reproducer concerns reuse of a paste context
+across a sheet topology change. Native execution of that sequence remains unverified.
+
 ## CALC-258: unspecified parameter classifications stop returning Value after slot six
 
 Reference: `sc/source/core/tool/parclass.cxx`, the assumptions above `pRawData`

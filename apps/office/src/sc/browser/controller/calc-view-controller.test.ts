@@ -181,7 +181,7 @@ it("preserves failed input,cursor marks,sheets and physical/logical viewport ind
   expect(c.GoToAddress()).toBe(false);
   c.ChangeAddress("");
   expect(c.GoToAddress()).toBe(false);
-  c.StartInput(ScInputMode.SC_INPUT_TABLE, "a\nb");
+  c.StartInput(ScInputMode.SC_INPUT_TABLE, "=UNPORTED(A1)");
   expect(c.Commit()).toBe(false);
   const pos = c.Address();
   expect(c.Select(0, 0)).toBe(false);
@@ -190,9 +190,6 @@ it("preserves failed input,cursor marks,sheets and physical/logical viewport ind
   c.InsertSheet();
   expect(c.Address()).toBe(pos);
   expect(doc.GetTableCount()).toBe(1);
-  c.Cancel();
-  c.StartInput(ScInputMode.SC_INPUT_TABLE, "=UNPORTED(A1)");
-  expect(c.Commit()).toBe(false);
   c.Cancel();
   const refused = vi.spyOn(doc, "InsertTab").mockReturnValueOnce(false);
   c.InsertSheet();

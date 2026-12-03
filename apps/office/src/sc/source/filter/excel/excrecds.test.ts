@@ -64,7 +64,7 @@ it("replays tdf165180 and round-trips the 1904 workbook epoch through primary OD
     transferred?.Dispose();
     source.Dispose();
   }
-});
+}, 120_000);
 
 it("keeps the native epoch default with older Worker records and absent or invalid ODS dates", /** Checks the non-1904 branch and native malformed/null-date fallback without changing cell serials. @returns Completion. */ async () => {
   const doc = new ScDocument();

@@ -190,9 +190,10 @@ it("keeps original pre-delete cursor early return and rejects unavailable flag s
   context.setDeleteFlag(InsertDeleteFlags.CONTENTS);
   column.DeleteBeforeCopyFromClip(context, column, spans);
   doc.InsertTab(0, unicode("Data"));
+  context.getBlockPositionSet().clear();
   const adopted = (doc.FetchTable(0) as ScTable).CreateColumnIfNotExists(0);
   doc.SetValue(new ScAddress(), 17);
-  context.setDeleteFlag(InsertDeleteFlags.ALL);
+  context.setDeleteFlag(InsertDeleteFlags.OBJECTS);
   expect(
     /** Exercises the genuine unsupported mask boundary. @returns Nothing. */ () =>
       adopted.DeleteBeforeCopyFromClip(context, column, spans),

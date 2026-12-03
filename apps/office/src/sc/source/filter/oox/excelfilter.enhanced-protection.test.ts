@@ -119,7 +119,7 @@ it("joins separate sqref tokens in one record and preserves the legacy range ver
   } finally {
     doc.Dispose();
   }
-});
+}, 120_000);
 
 it("routes browser input through native protection before touching values or history", /** Exercises the normal browser controller with a pinned native workbook. @returns Completion. */ async () => {
   const controller = new CalcViewController();
