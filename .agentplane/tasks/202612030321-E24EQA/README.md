@@ -1,10 +1,11 @@
 ---
 id: "202612030321-E24EQA"
 title: "Connect Calc optimal row height and column width"
-status: "DOING"
+result_summary: "Connected source optimal worksheet geometry and header sizing"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -44,11 +45,16 @@ quality_review:
     - "Scoped provenance and capability evidence, types, formatting, lint, JSDoc, boundaries and size checks passed."
   findings:
     - "Ported the source selection and hidden-dimension regressions and exercised the native row-size history."
-commit: null
+commit:
+  hash: "5407e0396547effcc28b6dbab0e062ff7db7cbaf"
+  message: "✨ E24EQA calc: connect source optimal dimensions"
 comments:
   -
     author: "CODER"
     body: "Start: Connect the source optimal worksheet sizing and metric dialogs over native geometry and history."
+  -
+    author: "CODER"
+    body: "Verified: source optimal row and column slots, shared metric dialogs and header fit with 42 targeted tests and Chromium."
 events:
   -
     type: "status"
@@ -63,8 +69,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "42 targeted Calc tests across nine modules passed. Chromium exercised both optimal metric menu dialogs and native column-boundary auto-fit. Types, lint, formatting, JSDoc, size, module boundaries, provenance and capability evidence passed."
+  -
+    type: "status"
+    at: "2026-12-03T03:52:51.277Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: source optimal row and column slots, shared metric dialogs and header fit with 42 targeted tests and Chromium."
 doc_version: 3
-doc_updated_at: "2026-12-03T03:51:05.832Z"
+doc_updated_at: "2026-12-03T03:52:51.278Z"
 doc_updated_by: "CODER"
 description: "Connect source optimal size commands, metric dialogs and header double click to the worksheet sizing owners. Preserve selection, source default padding, hidden and filtered behavior, typed arguments and geometry undo. Implement the necessary browser measurement adapter and source tests."
 sections:
