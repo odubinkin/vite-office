@@ -1,10 +1,11 @@
 ---
 id: "202612031037-37DDVB"
 title: "Connect the native Calc directional fill commands"
-status: "DOING"
+result_summary: "Connected all four original Calc directional fill commands, preserving selected sheet origins, visible-axis simple fill, source formulas and attributes, input line synchronization and native history."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on:
@@ -46,11 +47,16 @@ quality_review:
     - "output/calc-next/fill-provenance.log"
   findings:
     - "The mounted tests cover the original dependency, hidden-row, and input-line regressions. Chromium verified the live edit and focus routes."
-commit: null
+commit:
+  hash: "1ba1d996d374cb65ff7289ca4c0679034e6c8465"
+  message: "✨ 37DDVB calc: connect native directional fill"
 comments:
   -
     author: "CODER"
     body: "Start: continue direct-mode task in current checkout."
+  -
+    author: "CODER"
+    body: "Verified: 20 final targeted cases, the broader related cases with the one timed-out test passing on rerun, real Chromium keyboard/menu fill and Undo, and static and provenance checks."
 events:
   -
     type: "status"
@@ -65,8 +71,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "20 final targeted cases passed including three pinned regressions, shared formula spans, source ownership, and matrix and protection guards. The broader run passed 80 cases and its one timeout passed on rerun. Chromium verified Ctrl+D, live input line, actual Sheet menu, grid focus and Undo. Office static and provenance checks passed."
+  -
+    type: "status"
+    at: "2026-12-03T12:25:58.030Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 20 final targeted cases, the broader related cases with the one timed-out test passing on rerun, real Chromium keyboard/menu fill and Undo, and static and provenance checks."
 doc_version: 3
-doc_updated_at: "2026-12-03T12:24:38.203Z"
+doc_updated_at: "2026-12-03T12:25:58.031Z"
 doc_updated_by: "CODER"
 description: "Connect Fill Down, Up, Right and Left to the pinned FillSimple operation, original worksheet slot state, marked-sheet ranges, relative cell references and one-step undo/redo. Refresh the input line after a fill and verify pinned Calc regressions."
 sections:
