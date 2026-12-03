@@ -149,3 +149,20 @@ export const resourcePaths = [
   "sw/uiconfig/swriter/statusbar/statusbar.xml",
   "sw/uiconfig/swriter/popupmenu/insertfield.xml",
 ] as const;
+
+/** Adds explicitly browser-owned commands and the bounded style collection without changing upstream command identity. @param nodes - Generated upstream menu nodes. @returns Extended menu nodes. */
+export function addBrowserMenuExtensions(nodes: readonly ResourceNode[]): readonly ResourceNode[] {
+  /** Applies browser extensions recursively while retaining generated order. @param node - Generated node. @returns Extended node. */
+  function extend(node: ResourceNode): ResourceNode {
+    if (node.kind !== "menu") return node;
+    let items: readonly ResourceNode[] = node.items.map(extend);
+    if (node.id === ".uno:FormatStylesMenu")
+      items = [
+        { commandUrl: ".uno:StyleApply", kind: "command", visible: true },
+        { kind: "separator" },
+        ...items,
+      ];
+    return { ...node, items };
+  }
+  return nodes.map(extend);
+}

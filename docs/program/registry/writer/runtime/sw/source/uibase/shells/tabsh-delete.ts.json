@@ -1,0 +1,37 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/uibase/shells/tabsh-delete.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "editing-view",
+    "capabilityIds": [
+      "CAP-0137"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/sw/source/uibase/shells/tabsh-delete.ts",
+        "apps/office/src/sw/browser/presentation/native-delete-table-area.test.tsx",
+        "vendor/libreoffice-reference/sw/source/uibase/shells/tabsh.cxx",
+        "vendor/libreoffice-reference/sw/qa/uitest/table/tdf115572.py"
+      ],
+      "justification": "Connects the native row and column deletion slots to the editing shell and reports availability through Sfx bindings. Tracked structural deletion, DDE tables, internal formula references and native chart update hooks remain outside this represented physical new-model path.",
+      "knownViolations": [],
+      "localSymbols": [
+        "tableDeleteSlot"
+      ],
+      "sourceResponsibility": "aligned",
+      "upstreamFile": "sw/source/uibase/shells/tabsh.cxx",
+      "upstreamSymbols": [
+        "FN_TABLE_DELETE_ROW",
+        "FN_TABLE_DELETE_COL"
+      ]
+    }
+  }
+}

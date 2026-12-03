@@ -19,7 +19,7 @@ import {
   collectResourceCommands,
   expandWriterPopupController,
   validateGeneratedClosure,
-  type ResourceNode,
+  addBrowserMenuExtensions,
   macroPaths,
   resourcePaths,
   sdiPaths,
@@ -221,6 +221,8 @@ const specs: readonly CommandSpec[] = [
   { commandUrl: ".uno:AlignRowBottom", declarationOnly: true },
   { commandUrl: ".uno:ObjectAlign" },
   { commandUrl: ".uno:DeleteTable" },
+  { commandUrl: ".uno:DeleteRows" },
+  { commandUrl: ".uno:DeleteColumns" },
   { commandUrl: ".uno:Protect" },
   { commandUrl: ".uno:UnsetCellsReadOnly" },
   { commandUrl: ".uno:SetRowHeight", showsDialog: true },
@@ -379,6 +381,8 @@ const commandAliases = {
   frameAlignRowBottom: ".uno:AlignRowBottom",
   objectAlign: ".uno:ObjectAlign",
   deleteTable: ".uno:DeleteTable",
+  deleteRows: ".uno:DeleteRows",
+  deleteColumns: ".uno:DeleteColumns",
   protectCells: ".uno:Protect",
   unprotectCells: ".uno:UnsetCellsReadOnly",
   tableRowHeight: ".uno:TableRowHeight",
@@ -583,6 +587,8 @@ const commandCapabilities: Readonly<Record<string, `CAP-${string}`>> = {
   ".uno:AlignRowBottom": "CAP-0112",
   ".uno:ObjectAlign": "CAP-0112",
   ".uno:DeleteTable": "CAP-0137",
+  ".uno:DeleteRows": "CAP-0137",
+  ".uno:DeleteColumns": "CAP-0137",
   ".uno:Protect": "CAP-0137",
   ".uno:UnsetCellsReadOnly": "CAP-0137",
   ".uno:TableRowHeight": "CAP-0137",
@@ -979,20 +985,3 @@ for (const [index, text] of (
 if (process.argv.includes("--check")) {
   assertGeneratedResourceFresh(await readFile(outputPath, "utf8"), generated);
 } else await writeFile(outputPath, generated);
-
-/** Adds explicitly browser-owned commands and the bounded style collection without changing upstream command identity. @param nodes - Generated upstream menu nodes. @returns Extended menu nodes. */
-function addBrowserMenuExtensions(nodes: readonly ResourceNode[]): readonly ResourceNode[] {
-  /** Applies browser extensions recursively while retaining generated order. @param node - Generated node. @returns Extended node. */
-  function extend(node: ResourceNode): ResourceNode {
-    if (node.kind !== "menu") return node;
-    let items: readonly ResourceNode[] = node.items.map(extend);
-    if (node.id === ".uno:FormatStylesMenu")
-      items = [
-        { commandUrl: ".uno:StyleApply", kind: "command", visible: true },
-        { kind: "separator" },
-        ...items,
-      ];
-    return { ...node, items };
-  }
-  return nodes.map(extend);
-}

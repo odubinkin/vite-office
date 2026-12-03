@@ -162,6 +162,8 @@
     "frameAlignRowBottom": ".uno:AlignRowBottom",
     "objectAlign": ".uno:ObjectAlign",
     "deleteTable": ".uno:DeleteTable",
+    "deleteRows": ".uno:DeleteRows",
+    "deleteColumns": ".uno:DeleteColumns",
     "protectCells": ".uno:Protect",
     "unprotectCells": ".uno:UnsetCellsReadOnly",
     "tableRowHeight": ".uno:TableRowHeight",
@@ -3077,6 +3079,40 @@
       "shortcuts": [],
       "slotId": 20529
     },
+    ".uno:DeleteRows": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0137",
+      "controlLabel": "Delete Rows",
+      "label": "Delete Rows",
+      "iconName": "lc_deleterows.svg",
+      "placements": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/table.xml",
+        "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
+      ],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 20503
+    },
+    ".uno:DeleteColumns": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0137",
+      "controlLabel": "Delete Columns",
+      "label": "Delete Columns",
+      "iconName": "lc_deletecolumns.svg",
+      "placements": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/table.xml",
+        "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
+      ],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 20504
+    },
     ".uno:Protect": {
       "browserOwned": false,
       "argumentSchema": [],
@@ -4626,6 +4662,24 @@
     {
       "classification": "supported-upstream",
       "commandUrl": ".uno:DeleteTable",
+      "sources": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/table.xml",
+        "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:DeleteRows",
+      "sources": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/table.xml",
+        "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:DeleteColumns",
       "sources": [
         "sw/uiconfig/swriter/menubar/menubar.xml",
         "sw/uiconfig/swriter/popupmenu/table.xml",
@@ -7186,22 +7240,6 @@
     },
     {
       "classification": "X",
-      "context": [".uno:TableMenu", ".uno:TableDeleteMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:DeleteRows",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:TableMenu", ".uno:TableDeleteMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:DeleteColumns",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
       "context": [".uno:TableMenu", ".uno:TableAutoFitMenu"],
       "entryKind": "command",
       "sourceUrl": ".uno:SetMinimalColumnWidth",
@@ -8978,22 +9016,6 @@
     },
     {
       "classification": "X",
-      "context": [".uno:TableDeleteMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:DeleteRows",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/table.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:TableDeleteMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:DeleteColumns",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/table.xml"
-    },
-    {
-      "classification": "X",
       "context": [".uno:TableAutoFitMenu"],
       "entryKind": "command",
       "sourceUrl": ".uno:SetMinimalColumnWidth",
@@ -9351,22 +9373,6 @@
       "sourceUrl": ".uno:InsertCaptionDialog",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/popupmenu/table.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
-      "sourceUrl": ".uno:DeleteRows",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
-      "sourceUrl": ".uno:DeleteColumns",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
     },
     {
       "classification": "X",
@@ -10082,7 +10088,11 @@
           },
           {
             "id": ".uno:TableDeleteMenu",
-            "items": [{ "commandUrl": ".uno:DeleteTable", "kind": "command", "visible": true }],
+            "items": [
+              { "commandUrl": ".uno:DeleteRows", "kind": "command", "visible": true },
+              { "commandUrl": ".uno:DeleteColumns", "kind": "command", "visible": true },
+              { "commandUrl": ".uno:DeleteTable", "kind": "command", "visible": true }
+            ],
             "kind": "menu",
             "label": "Delete"
           },
@@ -10257,7 +10267,11 @@
       },
       {
         "id": ".uno:TableDeleteMenu",
-        "items": [{ "commandUrl": ".uno:DeleteTable", "kind": "command", "visible": true }],
+        "items": [
+          { "commandUrl": ".uno:DeleteRows", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:DeleteColumns", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:DeleteTable", "kind": "command", "visible": true }
+        ],
         "kind": "menu",
         "label": "Delete"
       },
@@ -10523,6 +10537,8 @@
       { "commandUrl": ".uno:InsertColumnsBefore", "kind": "command", "visible": true },
       { "commandUrl": ".uno:InsertColumnsAfter", "kind": "command", "visible": true },
       { "kind": "separator" },
+      { "commandUrl": ".uno:DeleteRows", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:DeleteColumns", "kind": "command", "visible": true },
       { "commandUrl": ".uno:DeleteTable", "kind": "command", "visible": true },
       { "kind": "separator" },
       { "commandUrl": ".uno:EntireCell", "kind": "command", "visible": true },
@@ -12350,18 +12366,6 @@
       },
       {
         "classification": "X",
-        "context": [".uno:TableMenu", ".uno:TableDeleteMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:DeleteRows"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:TableMenu", ".uno:TableDeleteMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:DeleteColumns"
-      },
-      {
-        "classification": "X",
         "context": [".uno:TableMenu", ".uno:TableAutoFitMenu"],
         "entryKind": "command",
         "sourceUrl": ".uno:SetMinimalColumnWidth"
@@ -13644,18 +13648,6 @@
       },
       {
         "classification": "X",
-        "context": [".uno:TableDeleteMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:DeleteRows"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:TableDeleteMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:DeleteColumns"
-      },
-      {
-        "classification": "X",
         "context": [".uno:TableAutoFitMenu"],
         "entryKind": "command",
         "sourceUrl": ".uno:SetMinimalColumnWidth"
@@ -13926,18 +13918,6 @@
       }
     ],
     "sw/uiconfig/swriter/toolbar/tableobjectbar.xml": [
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
-        "sourceUrl": ".uno:DeleteRows"
-      },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
-        "sourceUrl": ".uno:DeleteColumns"
-      },
       {
         "classification": "X",
         "context": [],

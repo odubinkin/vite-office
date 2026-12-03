@@ -13,6 +13,8 @@ import {
   FunctionSquare,
   Combine,
   Split,
+  Rows2,
+  Columns2,
 } from "lucide-react";
 import {
   CommandToolbarItems,
@@ -31,6 +33,8 @@ const icons = new Map<string, CommandIcon>([
   [".uno:InsertRowsAfter", ArrowDownToLine],
   [".uno:InsertColumnsBefore", ArrowLeftToLine],
   [".uno:InsertColumnsAfter", ArrowRightToLine],
+  [".uno:DeleteRows", Rows2],
+  [".uno:DeleteColumns", Columns2],
   [".uno:EntireCell", Square],
   [".uno:SelectTable", Table2],
   [".uno:TableDialog", TableProperties],

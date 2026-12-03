@@ -5,6 +5,7 @@ import { SfxRequest } from "../../../../sfx2/source/control/request";
 import { createSfxShell, type SfxShell } from "../../../../sfx2/source/control/shell";
 import { createWriterInterface, getWriterSlotId } from "../../../sdi/swriter";
 import { WRITER_COMMAND_IDS } from "../../../uiconfig/swriter/menubar/menubar-commands";
+import { tableDeleteSlot } from "./tabsh-delete";
 import { CanSplitCells, ExecuteSplitCells } from "./tabsh-split-cells";
 import type { SwWrtShell } from "../wrtsh/wrtsh1";
 import type { SwFEShell } from "../../core/frmedt/fetab";
@@ -67,7 +68,6 @@ import { RES_BOXATR_FORMAT, RES_BOXATR_VALUE } from "../../../inc/hintids";
 import { SwTableBoxNumFormat, SwTableBoxValue } from "../../core/attr/cellatr";
 import type { WriterDialogController } from "../dialog/writer-dialog-controller";
 import { importBoxProperties } from "../../filter/xml/xmlimpit";
-
 /** Represented table-property inputs in native twips; original model owners remain in the shell. */
 export interface SwTableProperties {
   readonly name?: string;
@@ -89,7 +89,6 @@ export interface SwTableProperties {
   readonly layoutSplit?: boolean;
   readonly rowSplit?: boolean;
 }
-
 /** Captures the represented native table-properties border input over the source selection scope. @param shell - Original editing shell. @returns Owned native input items. */
 export function TableParamToItemSet(shell: SwFEShell): SfxItemSet {
   const value = new SfxItemSet(shell.GetDoc().GetAttrPool(), [
@@ -531,6 +530,10 @@ export class SwTableShell {
           /** Tests the current native table selection for protected cells. @returns Whether available. */
           isEnabled: () => this.wrtShell.CanUnProtectCells(),
         },
+        ...[WRITER_COMMAND_IDS.deleteRows, WRITER_COMMAND_IDS.deleteColumns].map(
+          tableDeleteSlot,
+          this.wrtShell,
+        ),
         {
           id: WRITER_COMMAND_IDS.deleteTable,
           capabilityId: "CAP-0137",

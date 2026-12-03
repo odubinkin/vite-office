@@ -332,22 +332,29 @@ function PrepareDelBox(lines: readonly SwTableLine[], box: SwTableBox, row: numb
   }
 }
 
+/** Preserves surviving borders and row spans before physical removal. @param lines - Original lines. @param removed - Expanded native selection. @returns Nothing. */
+export function PrepareDelBoxes(
+  lines: readonly SwTableLine[],
+  removed: ReadonlySet<SwTableBox>,
+): void {
+  for (const [row, line] of lines.entries()) {
+    let left = 0;
+    for (const box of line.GetTabBoxes()) {
+      if (removed.has(box)) SaveUpperLowerBorder(lines, row, box, left, removed);
+      left += box.GetFrameFormat().GetFrameSize().GetWidth();
+    }
+  }
+  for (const [row, line] of lines.entries())
+    for (const box of line.GetTabBoxes()) if (removed.has(box)) PrepareDelBox(lines, box, row);
+}
+
 /** Deletes redundant cell sections or wholly covered lines in reverse node order. @param table - Table owner. @param merge - Prepared native operation. @returns Nothing. */
 export function NewMerge(table: SwTable, merge: SwPreparedMerge): void {
   table.SetHTMLTableLayout(null);
   const target = merge.master.GetParagraphs()[0] as SwTextNode,
     lines = table.GetTabLines(),
     nodes = target.GetNodes();
-  for (const [row, line] of lines.entries()) {
-    let left = 0;
-    for (const box of line.GetTabBoxes()) {
-      if (merge.removed.has(box)) SaveUpperLowerBorder(lines, row, box, left, merge.removed);
-      left += box.GetFrameFormat().GetFrameSize().GetWidth();
-    }
-  }
-  for (const [row, line] of lines.entries())
-    for (const box of line.GetTabBoxes())
-      if (merge.removed.has(box)) PrepareDelBox(lines, box, row);
+  PrepareDelBoxes(lines, merge.removed);
   for (const line of [...lines].reverse()) {
     const boxes = [...line.GetTabBoxes()];
     const removed = boxes.filter(

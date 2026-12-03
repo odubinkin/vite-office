@@ -214,7 +214,7 @@ function KillEmptyFrameFormat(format: SwFrameFormat): void {
 }
 
 /** Retains table attributes only, corresponding to native SaveTable's represented flat-grid slice. */
-class SaveTable {
+export class SaveTable {
   private readonly tableSet: SfxItemSet;
   private readonly lines;
   private readonly rowFormats: SfxItemSet[] = [];

@@ -6,6 +6,7 @@ import type { SwTableNode } from "../docnode/node";
 import { SwNodes } from "../docnode/nodes";
 import type { SwTextNode } from "../txtnode/ndtxt";
 import {
+  createWriterCollapsedCursorState,
   SwUndo,
   SwUndoSaveContent,
   type SwUndoCursorState,
@@ -42,11 +43,14 @@ export class SwUndoDeleteTable extends SwUndo {
   private createdParagraph: SwTextNode | undefined;
 
   /** Stores the native table and the original cursor used by this deletion. @param table - Selected table node. @param before - Actual cursor before the command. @returns Nothing. */
-  public constructor(
-    private readonly table: SwTableNode,
-    before: SwUndoCursorState,
-  ) {
-    super("Delete Table", before, before);
+  public constructor(table: SwTableNode, before: SwUndoCursorState) {
+    const after = createWriterCollapsedCursorState(
+      before.point.node,
+      before.point.offset,
+      before.pendingCharacterItems,
+    );
+    super("Delete Table", before, after);
+    after.pendingCharacterItems.Dispose();
     this.document = table.GetDoc();
     this.position = table.GetIndex();
   }
@@ -55,17 +59,18 @@ export class SwUndoDeleteTable extends SwUndo {
   protected override RedoImpl(context: SwUndoRedoContext): void {
     const doc = context.GetDoc();
     const nodes = doc.GetNodes();
-    const parent = this.table.StartOfSectionNode();
-    const sectionEnd = this.table.EndOfSectionNode();
+    const table = nodes.at(this.position) as SwTableNode;
+    const parent = table.StartOfSectionNode();
+    const sectionEnd = table.EndOfSectionNode();
     const following = nodes.at(sectionEnd.GetIndex() + 1);
     const forward = new SwPosition(sectionEnd);
-    const backward = new SwPosition(this.table);
+    const backward = new SwPosition(table);
     const range = new SwPaM(forward, backward);
     try {
       const next = SwNodes.GoNext(forward)?.GetTextNode() ?? undefined;
       const previous = SwNodes.GoPrevious(backward)?.GetTextNode() ?? undefined;
       const onlyContent =
-        parent.GetIndex() + 1 === this.table.GetIndex() && following === parent.EndOfSectionNode();
+        parent.GetIndex() + 1 === table.GetIndex() && following === parent.EndOfSectionNode();
       const outerTable = parent.FindTableNode();
       const preferPrevious =
         previous !== undefined &&
@@ -77,14 +82,14 @@ export class SwUndoDeleteTable extends SwUndo {
         target = nodes.MakeTextNode(following, doc.GetDfltTextFormatColl());
         this.createdParagraph = target;
       }
-      this.content.Save(this.table);
-      this.position = this.table.GetIndex();
+      this.content.Save(table);
+      this.position = table.GetIndex();
       forward.Assign(target, 0);
       PaMCorrAbs(range, forward);
       this.sectionId = doc
         .GetUndoManager()
         .GetUndoNodes()
-        .RetainSection(nodes.DetachTableSection(this.table, target));
+        .RetainSection(nodes.DetachTableSection(table, target));
       this.SetAfterCursorPosition(forward);
     } finally {
       range.Dispose();

@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 372
+revision: 373
 origin:
   system: "manual"
 depends_on:
@@ -98,6 +98,16 @@ comments:
       - WRITER-847 records the pinned dialog’s visible format controls in the reverse direction and the delimiter-only effect of acceptance.
       - 146 targeted Writer cases in 14 modules and five UI resource tests passed with the local LibreOffice reference hidden. The production build and static smoke also passed. Restored the reference and verified source tree, provenance, Writer resources and inventory parity. Calc resource freshness, scoped formatting and ESLint, dependencies, file size, JSDoc, routing and doctor passed with the existing managed-hook warning. Refreshed Graphify. No full test suite ran.
       - Native DDE, chart-detachment hooks, complete content metadata and redline merge-flag reconstruction remain unrepresented. The represented tracked range coordinates are preserved.
+  -
+    author: "CODER"
+    body: |-
+      Writer Delete Rows and Delete Columns checkpoint.
+
+      - Connected the pinned Writer table-shell slots and their default menubar, table context menu and table object toolbar placements. Availability uses the native expanded selection and protects read-only or protected cells. This checkpoint admits the physical new-model path with change recording disabled.
+      - Implemented logical column expansion, native neighbour width reclamation, superfluous-row selection, and shared border and row-span repair. Partial deletion and whole-table deletion retain native sections with undo, restore original section contents, marks, attributes and cursor range, and resolve the live table by numeric position on redo.
+      - Ported the two tdf115572 formatting scenarios. Eight focused cases also exercise signed row-span promotion, original nested nodes and marks, protected expansion, complete deletion, and undo/redo after insertion has recreated the table.
+      - 117 Writer cases across 18 related modules, five resource-model tests, and the static production build passed with the LibreOffice reference unavailable. A final feature check passed all eight cases after the cursor and shell-boundary adjustments. TypeScript, scoped ESLint and Prettier, JSDoc, file size, module boundaries, routing, Writer resource freshness, provenance, source tree, Writer inventory parity and doctor passed. Doctor retained the existing managed-hook warning. No full test suite ran.
+      - Tracked structural deletion, legacy table models, formula reference rewriting and chart notifications remain open.
 
 events:
   -
@@ -190,9 +200,21 @@ events:
       - WRITER-847 records the pinned dialog’s visible format controls in the reverse direction and the delimiter-only effect of acceptance.
       - 146 targeted Writer cases in 14 modules and five UI resource tests passed with the local LibreOffice reference hidden. The production build and static smoke also passed. Restored the reference and verified source tree, provenance, Writer resources and inventory parity. Calc resource freshness, scoped formatting and ESLint, dependencies, file size, JSDoc, routing and doctor passed with the existing managed-hook warning. Refreshed Graphify. No full test suite ran.
       - Native DDE, chart-detachment hooks, complete content metadata and redline merge-flag reconstruction remain unrepresented. The represented tracked range coordinates are preserved.
+  -
+    type: "comment"
+    at: "2026-12-03T10:32:20.081Z"
+    author: "CODER"
+    body: |-
+      Writer Delete Rows and Delete Columns checkpoint.
+
+      - Connected the pinned Writer table-shell slots and their default menubar, table context menu and table object toolbar placements. Availability uses the native expanded selection and protects read-only or protected cells. This checkpoint admits the physical new-model path with change recording disabled.
+      - Implemented logical column expansion, native neighbour width reclamation, superfluous-row selection, and shared border and row-span repair. Partial deletion and whole-table deletion retain native sections with undo, restore original section contents, marks, attributes and cursor range, and resolve the live table by numeric position on redo.
+      - Ported the two tdf115572 formatting scenarios. Eight focused cases also exercise signed row-span promotion, original nested nodes and marks, protected expansion, complete deletion, and undo/redo after insertion has recreated the table.
+      - 117 Writer cases across 18 related modules, five resource-model tests, and the static production build passed with the LibreOffice reference unavailable. A final feature check passed all eight cases after the cursor and shell-boundary adjustments. TypeScript, scoped ESLint and Prettier, JSDoc, file size, module boundaries, routing, Writer resource freshness, provenance, source tree, Writer inventory parity and doctor passed. Doctor retained the existing managed-hook warning. No full test suite ran.
+      - Tracked structural deletion, legacy table models, formula reference rewriting and chart notifications remain open.
 
 doc_version: 3
-doc_updated_at: "2026-12-03T10:16:48.823Z"
+doc_updated_at: "2026-12-03T10:32:20.081Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:
