@@ -4,7 +4,7 @@ title: "Connect Calc optimal row height and column width"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 6
+revision: 8
 origin:
   system: "manual"
 depends_on: []
@@ -22,11 +22,28 @@ plan_approval:
   updated_by: "ORCHESTRATOR"
   note: null
 verification:
-  state: "pending"
-  updated_at: null
-  updated_by: null
-  note: null
+  state: "ok"
+  updated_at: "2026-12-03T03:51:05.762Z"
+  updated_by: "CODER"
+  note: "42 targeted Calc tests across nine modules passed. Chromium exercised both optimal metric menu dialogs and native column-boundary auto-fit. Types, lint, formatting, JSDoc, size, module boundaries, provenance and capability evidence passed."
   attempts: 0
+quality_review:
+  state: "pass"
+  updated_at: "2026-12-03T03:51:17.017Z"
+  updated_by: "EVALUATOR"
+  note: "Original optimal size commands and header gestures reach worksheet geometry with source default padding, selected spans, visibility and history."
+  evaluated_sha: "5407e0396547effcc28b6dbab0e062ff7db7cbaf"
+  blueprint_digest: "b6c4e115be20322766380f9b504b04c77d6de502473b185a1ed87165ad224771"
+  evidence_refs:
+    - ".agentplane/tasks/202612030321-E24EQA/README.md"
+    - ".agentplane/tasks/202612030321-E24EQA/quality/20261203-035117017-recovery-context/quality-report.json"
+    - ".agentplane/tasks/202612030321-E24EQA/quality/20261203-035117017-recovery-context/evaluator-prompt.md"
+    - ".agentplane/tasks/202612030321-E24EQA/quality/20261203-035117017-recovery-context/evaluator-opinion.md"
+    - ".agentplane/tasks/202612030321-E24EQA/blueprint/resolved-snapshot.json"
+    - "42 Vitest assertions and local Playwright Chromium: column A from 85 to 476 CSS pixels and both Format dialogs opened."
+    - "Scoped provenance and capability evidence, types, formatting, lint, JSDoc, boundaries and size checks passed."
+  findings:
+    - "Ported the source selection and hidden-dimension regressions and exercised the native row-size history."
 commit: null
 comments:
   -
@@ -40,8 +57,14 @@ events:
     from: "TODO"
     to: "DOING"
     note: "Start: Connect the source optimal worksheet sizing and metric dialogs over native geometry and history."
+  -
+    type: "verify"
+    at: "2026-12-03T03:51:05.762Z"
+    author: "CODER"
+    state: "ok"
+    note: "42 targeted Calc tests across nine modules passed. Chromium exercised both optimal metric menu dialogs and native column-boundary auto-fit. Types, lint, formatting, JSDoc, size, module boundaries, provenance and capability evidence passed."
 doc_version: 3
-doc_updated_at: "2026-12-03T03:50:56.707Z"
+doc_updated_at: "2026-12-03T03:51:05.832Z"
 doc_updated_by: "CODER"
 description: "Connect source optimal size commands, metric dialogs and header double click to the worksheet sizing owners. Preserve selection, source default padding, hidden and filtered behavior, typed arguments and geometry undo. Implement the necessary browser measurement adapter and source tests."
 sections:
@@ -59,6 +82,36 @@ sections:
     3. Verify types, scoped lint and formatting, module boundaries, file sizes and provenance. Record source differences.
   Verification: |-
     <!-- BEGIN VERIFICATION RESULTS -->
+    ### 2026-12-03T03:51:05.762Z — VERIFY — ok
+
+    By: CODER
+
+    Note: 42 targeted Calc tests across nine modules passed. Chromium exercised both optimal metric menu dialogs and native column-boundary auto-fit. Types, lint, formatting, JSDoc, size, module boundaries, provenance and capability evidence passed.
+    Attempts: 0
+
+    VerifyStepsRef: doc_version=3, doc_updated_at=2026-12-03T03:50:56.707Z, excerpt_hash=sha256:d52a7f4c5b21a1fbb8f19bca1b64376a4bb8d8a93973938cf30b80d483afa980
+
+    Details:
+
+    BlueprintSnapshotRef:
+    - state: current
+    - path: /Users/odubinkin/Projects/vite-office-calc/.agentplane/tasks/202612030321-E24EQA/blueprint/resolved-snapshot.json
+    - old_digest: b6c4e115be20322766380f9b504b04c77d6de502473b185a1ed87165ad224771
+    - current_digest: b6c4e115be20322766380f9b504b04c77d6de502473b185a1ed87165ad224771
+    - route_changed: no
+    - safe_command: agentplane blueprint snapshot 202612030321-E24EQA
+
+    DecisionContextRef:
+    - operator_action: run_exact_argv
+    - can_execute_now: true
+    - safe_command: agentplane task verify-show 202612030321-E24EQA
+    - diagnostic_command: none
+    - source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+    - freshness: route=computed_local remote=remote_skipped
+    - repeat_allowed: false
+    - repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+    - risks: none
+
     <!-- END VERIFICATION RESULTS -->
   Rollback Plan: |-
     - Revert task-related commit(s).
@@ -97,6 +150,36 @@ Implement native optimal column and row sizing using the existing metric, sheet 
 ## Verification
 
 <!-- BEGIN VERIFICATION RESULTS -->
+### 2026-12-03T03:51:05.762Z — VERIFY — ok
+
+By: CODER
+
+Note: 42 targeted Calc tests across nine modules passed. Chromium exercised both optimal metric menu dialogs and native column-boundary auto-fit. Types, lint, formatting, JSDoc, size, module boundaries, provenance and capability evidence passed.
+Attempts: 0
+
+VerifyStepsRef: doc_version=3, doc_updated_at=2026-12-03T03:50:56.707Z, excerpt_hash=sha256:d52a7f4c5b21a1fbb8f19bca1b64376a4bb8d8a93973938cf30b80d483afa980
+
+Details:
+
+BlueprintSnapshotRef:
+- state: current
+- path: /Users/odubinkin/Projects/vite-office-calc/.agentplane/tasks/202612030321-E24EQA/blueprint/resolved-snapshot.json
+- old_digest: b6c4e115be20322766380f9b504b04c77d6de502473b185a1ed87165ad224771
+- current_digest: b6c4e115be20322766380f9b504b04c77d6de502473b185a1ed87165ad224771
+- route_changed: no
+- safe_command: agentplane blueprint snapshot 202612030321-E24EQA
+
+DecisionContextRef:
+- operator_action: run_exact_argv
+- can_execute_now: true
+- safe_command: agentplane task verify-show 202612030321-E24EQA
+- diagnostic_command: none
+- source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+- freshness: route=computed_local remote=remote_skipped
+- repeat_allowed: false
+- repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+- risks: none
+
 <!-- END VERIFICATION RESULTS -->
 
 ## Rollback Plan

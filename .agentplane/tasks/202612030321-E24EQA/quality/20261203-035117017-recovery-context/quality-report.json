@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612030321-E24EQA",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-03T03:51:17.017Z",
+  "verdict": "pass",
+  "summary": "Original optimal size commands and header gestures reach worksheet geometry with source default padding, selected spans, visibility and history.",
+  "evaluated_sha": "5407e0396547effcc28b6dbab0e062ff7db7cbaf",
+  "blueprint_digest": "b6c4e115be20322766380f9b504b04c77d6de502473b185a1ed87165ad224771",
+  "findings": [
+    "Ported the source selection and hidden-dimension regressions and exercised the native row-size history."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612030321-E24EQA/README.md",
+    "42 Vitest assertions and local Playwright Chromium: column A from 85 to 476 CSS pixels and both Format dialogs opened.",
+    "Scoped provenance and capability evidence, types, formatting, lint, JSDoc, boundaries and size checks passed."
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Canvas text advances and browser segmentation do not provide complete native printer metrics or EditEngine line breaking."
+  ]
+}
