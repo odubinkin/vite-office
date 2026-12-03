@@ -1,10 +1,11 @@
 ---
 id: "202612030408-95K4KN"
 title: "Connect Calc array formula selection and matrix edit boundaries"
-status: "DOING"
+result_summary: "Connected array formula selection and native matrix boundaries"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -41,11 +42,16 @@ quality_review:
     - "Chromium imported the upstream matrix.ods and selected B1:B10 from B3 using both the Edit menu and Ctrl+/."
   findings:
     - "The source marked-block offset distinction is retained and recorded in CALC-967. The command keeps the active cell and the saved document state."
-commit: null
+commit:
+  hash: "c563211856a6f83fc66e32718e958e5b256bcc3e"
+  message: "✨ 95K4KN calc: connect array formula selection and boundaries"
 comments:
   -
     author: "CODER"
     body: "Start: connect original Calc matrix selection and complete-array edit guards."
+  -
+    author: "CODER"
+    body: "Verified: native Calc matrix selection and edit boundaries with 42 targeted tests and Chromium against the pinned matrix workbook."
 events:
   -
     type: "status"
@@ -60,8 +66,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "37 Calc and five shared keymapping tests passed, with the matrix selection integration rechecked after final request completion. Chromium verified the menu and Ctrl+/ on the pinned matrix.ods. Types, format, lint, JSDoc, boundaries, file size and scoped provenance passed."
+  -
+    type: "status"
+    at: "2026-12-03T04:22:09.478Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: native Calc matrix selection and edit boundaries with 42 targeted tests and Chromium against the pinned matrix workbook."
 doc_version: 3
-doc_updated_at: "2026-12-03T04:20:18.587Z"
+doc_updated_at: "2026-12-03T04:22:09.478Z"
 doc_updated_by: "CODER"
 description: "Connect the source Select Array Formula menu and accelerator to Calc matrix origins and ranges. Port native matrix edge recovery, rectangle and marked range editability and matrix-specific error handling so complete blocks can be edited through existing operations. Verify imported matrices, selection semantics, clipboard/edit admission and unaffected ordinary formulas."
 sections:
