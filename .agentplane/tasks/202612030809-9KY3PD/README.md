@@ -1,10 +1,11 @@
 ---
 id: "202612030809-9KY3PD"
 title: "Connect Calc column text completion and selection list"
-status: "DOING"
+result_summary: "Connected Calc native column text suggestion and selection through the UI and retained the independent AutoInput preference."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -45,11 +46,16 @@ quality_review:
     - "output/calc-next/9KY3PD-provenance.log"
   findings:
     - "Focused fixtures cover original typed prefixes, line ends, application persistence, list ordering and AutoFilter pane selection. Chromium confirms the selected suffix and keyboard traversal."
-commit: null
+commit:
+  hash: "31fe9e3788d55c399c3f12797ed8e8e9bbaafda6"
+  message: "✨ 9KY3PD calc: connect column AutoInput and selection list"
 comments:
   -
     author: "CODER"
     body: "Start: connect native column text completion and selection list behavior."
+  -
+    author: "CODER"
+    body: "Verified: 60 focused tests and Chromium cover original AutoInput, validation, filter list and browser edit behavior."
 events:
   -
     type: "status"
@@ -64,8 +70,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "60 unique focused tests passed across 11 Calc files, plus Chromium native input and candidate selection. Typecheck, scoped lint, formatting, JSDoc, boundaries, size, registry and diff passed."
+  -
+    type: "status"
+    at: "2026-12-03T08:52:36.211Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 60 focused tests and Chromium cover original AutoInput, validation, filter list and browser edit behavior."
 doc_version: 3
-doc_updated_at: "2026-12-03T08:51:19.289Z"
+doc_updated_at: "2026-12-03T08:52:36.212Z"
 doc_updated_by: "CODER"
 description: "Connect the native AutoComplete preference and browser edit views to source column text candidates, and restore the original column fallback for the Data Select popup."
 sections:
