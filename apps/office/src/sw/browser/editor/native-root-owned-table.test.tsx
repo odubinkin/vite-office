@@ -82,8 +82,8 @@ it("borrowed renderer JSX failure never destroys its original root-owned hierarc
   ) as SwTabFrame;
   const row = frame.Lower();
   expect(
-    /** Calls actual renderer with borrowed original frame and missing device text. @returns Table JSX. */ () =>
-      WriterEditableTable({ table: f.table, nativeFrame: frame, paragraphs: new Map() }),
+    /** Renders the table with its borrowed frame and missing device text. @returns Render result. */ () =>
+      render(<WriterEditableTable table={f.table} nativeFrame={frame} paragraphs={new Map()} />),
   ).toThrow("no connected paragraph projection");
   expect(frame.IsInDtor()).toBe(false);
   expect(frame.Lower()).toBe(row);

@@ -88,8 +88,8 @@ it("mounted native table paint sees exactly one existing row and cell hierarchy"
 it("missing native paragraph projection releases the sole renderer-owned hierarchy", /** Checks successful painter construction followed by JSX failure does not leak or duplicate clients. @returns Nothing. */ () => {
   const f = fixture();
   expect(
-    /** Invokes actual renderer with a missing device projection. @returns Table. */ () =>
-      WriterEditableTable({ table: f.table, paragraphs: new Map() }),
+    /** Renders the actual table with a missing device projection. @returns Render result. */ () =>
+      render(<WriterEditableTable table={f.table} paragraphs={new Map()} />),
   ).toThrow("no connected paragraph projection");
   expect(clients(f.row.GetFrameFormat())).toEqual([f.row]);
   for (const box of f.row.GetTabBoxes()) expect(clients(box.GetFrameFormat())).toEqual([box]);
@@ -102,8 +102,8 @@ it("native painter insertion failure releases only the renderer-owned graph", /*
     },
   );
   expect(
-    /** Invokes the production renderer's native finally path. @returns Table. */ () =>
-      WriterEditableTable({ table: f.table, paragraphs: new Map() }),
+    /** Invokes the production renderer's native finally path. @returns Render result. */ () =>
+      render(<WriterEditableTable table={f.table} paragraphs={new Map()} />),
   ).toThrow("Border device unavailable");
   expect(clients(f.row.GetFrameFormat())).toEqual([f.row]);
   for (const box of f.row.GetTabBoxes()) expect(clients(box.GetFrameFormat())).toEqual([box]);

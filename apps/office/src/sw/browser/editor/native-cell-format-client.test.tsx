@@ -139,8 +139,8 @@ it("main table projection failure releases original linked cell clients before a
     const row = doc.nodes.AppendTableRow(table, 2),
       boxes = [...row.GetTabBoxes()];
     expect(
-      /** Invokes actual main JSX with a missing native text projection. @returns Table element. */ () =>
-        WriterEditableTable({ table, paragraphs: new Map() }),
+      /** Renders the actual table with a missing native text projection. @returns Render result. */ () =>
+        render(<WriterEditableTable table={table} paragraphs={new Map()} />),
     ).toThrow("no connected paragraph projection");
     for (const box of boxes) {
       checkClients(box);

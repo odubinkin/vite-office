@@ -194,8 +194,8 @@ it("render failure releases native temporary row clients before preserving the o
     const row = doc.nodes.AppendTableRow(table, 1),
       format = row.GetFrameFormat();
     expect(
-      /** Invokes actual JSX construction with a missing native projection. @returns Table element. */ () =>
-        WriterEditableTable({ table, paragraphs: new Map() }),
+      /** Renders the actual table with a missing native projection. @returns Render result. */ () =>
+        render(<WriterEditableTable table={table} paragraphs={new Map()} />),
     ).toThrow("no connected paragraph projection");
     const clients: unknown[] = [];
     for (const client of new SwIterator(SwClient, format)) {
