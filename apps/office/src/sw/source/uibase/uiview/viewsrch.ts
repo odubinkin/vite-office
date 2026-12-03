@@ -1,5 +1,7 @@
 /** @fileoverview Writer view search dispatch over the native model cursor and replacement history. */
 import { IsTableTextHiddenByRedlines } from "../../core/table/swtable-redline";
+import { FindHiddenBodyFallback, IsHiddenByParaField } from "../../core/text/txtfrm";
+import { GetRedlineMerge } from "../../core/text/redlnitr";
 import { GetLayoutFlyAnchor } from "../../core/layout/frmtool";
 import { SID_ATTR_PARA_KEEP, SID_ATTR_PARA_MODEL } from "../../../../editeng/inc/editids";
 import {
@@ -170,11 +172,13 @@ function getSearchFlyAnchor(section: SwStartNode): SwNode | undefined {
   }
 }
 
-/** Admits body paragraphs, connected text frames, and active page stories. @param document - Current native model. @param pageStories - Visible page-story sections. @returns Admission for the represented profile. */
+/** Admits body paragraphs, connected text frames, and active page stories. @param document - Current native model. @param pageStories - Visible page-story sections. @param hideParagraphs - Whether fields can hide text frames in this view. @returns Admission for the represented profile. */
 function createSearchNodeFilter(
   document: SwDoc,
   pageStories: ReadonlySet<SwStartNode>,
+  hideParagraphs: boolean,
 ): SwSearchNodeFilter {
+  const fallback = hideParagraphs ? FindHiddenBodyFallback(document) : undefined;
   const bodyStart = document.nodes.GetEndOfContent().StartOfSectionNode();
   const visibility = new Map<SwStartNode, boolean>();
   return /** Follows native anchor ownership to a visible document story. @param node - Candidate paragraph. @returns Whether the layout represents it. */ (
@@ -184,6 +188,13 @@ function createSearchNodeFilter(
     let visible = false;
     for (let owner: SwNode | undefined = node; owner;) {
       if (owner.IsInHiddenSection() || IsTableTextHiddenByRedlines(owner)) break;
+      if (hideParagraphs) {
+        const text = owner.GetTextNode();
+        if (text) {
+          const merged = GetRedlineMerge(text);
+          if ((merged?.first ?? text) !== fallback && IsHiddenByParaField(text, merged)) break;
+        }
+      }
       if (owner.GetIndex() > bodyStart.GetIndex()) {
         visible = true;
         break;
@@ -757,7 +768,12 @@ export class SwViewSearch {
       item.styleSearch && !attributeMode
         ? (this.GetParaStyle(item.searchStyle) ?? document.GetDfltTextFormatColl())
         : undefined;
-    const acceptsNode = createSearchNodeFilter(document, this.pageStories);
+    const viewOptions = this.shell.GetViewOptions();
+    const acceptsNode = createSearchNodeFilter(
+      document,
+      this.pageStories,
+      !viewOptions.IsShowHiddenPara() && !viewOptions.IsFieldName(),
+    );
     const replaceAll = command === SvxSearchCmd.REPLACE_ALL;
     const searchSet = new SfxItemSet(document.GetAttrPool(), WRITER_SEARCH_ATTR_WHICH_RANGES);
     const replaceSet = new SfxItemSet(document.GetAttrPool(), WRITER_SEARCH_ATTR_WHICH_RANGES);

@@ -33,7 +33,6 @@ export class SwViewOption {
   private readonly m_aColorConfig = new SwViewColors(SwViewOption.s_aInitialColorConfig);
   private m_bReadonly = false;
   private m_bIsPagePreview = false;
-  private showHiddenPara = false;
   private fieldName = false;
   private horizontalRulerVisible = true;
   private verticalRulerVisible = true;
@@ -42,10 +41,11 @@ export class SwViewOption {
   private postIts = true;
   private resolvedPostIts = true;
 
-  /** Creates view options with one bindings invalidation callback. @param changed - State-change callback. @param baselineGridVisible - Initial baseline-grid preference. @returns Nothing. */
+  /** Creates view options with one bindings invalidation callback. @param changed - State-change callback. @param baselineGridVisible - Initial baseline-grid preference. @param showHiddenPara - Initial hidden-paragraph preference. @returns Nothing. */
   public constructor(
     private readonly changed: () => void,
     private baselineGridVisible = false,
+    private showHiddenPara = false,
   ) {}
 
   /** Copies the initial color configuration for subsequently created views. @param colors - Native color values. @returns Nothing. */

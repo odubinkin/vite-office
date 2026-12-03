@@ -159,6 +159,7 @@
     "scrollToNext": ".uno:ScrollToNext",
     "toggleVerticalRuler": ".uno:VRuler",
     "toggleSidebar": ".uno:Sidebar",
+    "showHiddenParagraphs": ".uno:ShowHiddenParagraphs",
     "showTrackedChanges": ".uno:ShowTrackedChanges",
     "nextTrackedChange": ".uno:NextTrackedChange",
     "previousTrackedChange": ".uno:PreviousTrackedChange",
@@ -258,6 +259,7 @@
     { "capabilityId": "CAP-0104", "commandUrl": ".uno:VRuler" },
     { "capabilityId": "CAP-0104", "commandUrl": ".uno:Sidebar" },
     { "capabilityId": "CAP-0112", "commandUrl": ".uno:DesignerDialog" },
+    { "capabilityId": "CAP-0104", "commandUrl": ".uno:ShowHiddenParagraphs" },
     { "capabilityId": "CAP-0104", "commandUrl": ".uno:ShowTrackedChanges" },
     { "capabilityId": "CAP-0104", "commandUrl": ".uno:NextTrackedChange" },
     { "capabilityId": "CAP-0104", "commandUrl": ".uno:PreviousTrackedChange" },
@@ -1501,6 +1503,18 @@
       "showsDialog": false,
       "shortcuts": ["Ctrl+F5", "Meta+F5"],
       "slotId": 10336
+    },
+    ".uno:ShowHiddenParagraphs": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0104",
+      "controlLabel": "Field Hidden Paragraphs",
+      "label": "Field Hidden Paragraphs",
+      "placements": ["sw/uiconfig/swriter/menubar/menubar.xml"],
+      "semantics": "check",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 20242
     },
     ".uno:ShowTrackedChanges": {
       "browserOwned": false,
@@ -3362,6 +3376,11 @@
     },
     {
       "classification": "supported-upstream",
+      "commandUrl": ".uno:ShowHiddenParagraphs",
+      "sources": ["sw/uiconfig/swriter/menubar/menubar.xml"]
+    },
+    {
+      "classification": "supported-upstream",
       "commandUrl": ".uno:ShowTrackedChanges",
       "sources": [
         "sw/uiconfig/swriter/menubar/menubar.xml",
@@ -4763,14 +4782,6 @@
       "context": [".uno:ViewMenu"],
       "entryKind": "command",
       "sourceUrl": ".uno:Fieldnames",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:ViewMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:ShowHiddenParagraphs",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
     },
@@ -9402,6 +9413,8 @@
           { "commandUrl": ".uno:ShowAnnotations", "kind": "command", "visible": true },
           { "commandUrl": ".uno:ShowResolvedAnnotations", "kind": "command", "visible": true },
           { "kind": "separator" },
+          { "commandUrl": ".uno:ShowHiddenParagraphs", "kind": "command", "visible": true },
+          { "kind": "separator" },
           { "commandUrl": ".uno:Sidebar", "kind": "command", "visible": true },
           { "commandUrl": ".uno:DesignerDialog", "kind": "command", "visible": true },
           { "commandUrl": ".uno:Navigator", "kind": "command", "visible": true }
@@ -10565,12 +10578,6 @@
         "context": [".uno:ViewMenu"],
         "entryKind": "command",
         "sourceUrl": ".uno:Fieldnames"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:ViewMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:ShowHiddenParagraphs"
       },
       {
         "classification": "X",

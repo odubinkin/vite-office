@@ -3,6 +3,9 @@ import { readFileSync } from "node:fs";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { assert, expect, it, vi } from "vitest";
 import { WRITER_COMMAND_IDS } from "../../uiconfig/swriter/menubar/menubar-commands";
+import { SfxRequest } from "../../../sfx2/source/control/request";
+import { getWriterSlotId } from "../../sdi/swriter";
+import { ODF_NAMESPACES } from "../../../xmloff/source/core/xmltoken";
 import { SfxBoolItem } from "../../../svl/source/items/cenumitm";
 import { RES_KEEP, RES_PARATR_ADJUST } from "../../inc/hintids";
 import { SvxAdjust, SvxAdjustItem } from "../../../editeng/inc/adjustitem";
@@ -433,6 +436,68 @@ it("excludes hidden ODF sections from page layout and search while preserving th
       document.GetTables()[0]?.GetTabLines()[0]?.GetTabBoxes()[0]?.GetParagraphs()[0]?.GetText(),
     ).toBe("needle hidden cell");
     expect(page.getByText("found shown cell")).toBeVisible();
+  } finally {
+    workbench.unmount();
+    session.Close();
+  }
+});
+
+it("searches field-hidden paragraphs only when the View command reveals them", /** Exercises native slot state, live layout and search with conditional paragraph fields. @returns Nothing. */ () => {
+  localStorage.removeItem(SEARCH_OPTIONS_KEY);
+  const metadata = { title: "Search in field-hidden paragraphs" };
+  const namespaces = `xmlns:office="${ODF_NAMESPACES.office}" xmlns:text="${ODF_NAMESPACES.text}" xmlns:ooow="${ODF_NAMESPACES.ooow}"`;
+  const hide = '<text:hidden-paragraph text:condition="ooow:TRUE"/>';
+  const { document } = importWriterXml(
+    undefined,
+    `<office:document-content ${namespaces}><office:body><office:text>
+        <text:p>needle hidden${hide}</text:p>
+        <text:p>needle visible</text:p>
+      </office:text></office:body></office:document-content>`,
+    metadata,
+  );
+  const session = createWriterDocumentSession();
+  session.docShell.ReplaceDocument(document, session.docShell.GetDocumentState(), {
+    kind: "untitled",
+    name: metadata.title,
+  });
+  const workbench = render(<WriterWorkbench isActive view={session.view} />);
+  try {
+    const page = within(screen.getByRole("document", { name: "Page 1" }));
+    const view = screen.getByRole("menuitem", { name: "View" });
+    const command = WRITER_COMMAND_IDS.showHiddenParagraphs;
+    const generation = session.docShell.GetContentGeneration();
+    expect(page.queryByText(/needle hidden/u)).toBeNull();
+    expect(page.getByText("needle visible")).toBeVisible();
+
+    fireEvent.click(view);
+    const show = screen.getByRole("menuitemcheckbox", { name: "Field Hidden Paragraphs" });
+    expect(show).toHaveAttribute("aria-checked", "false");
+    fireEvent.click(show);
+    expect(session.view.QueryState(command)).toMatchObject({ checked: true, enabled: true });
+    expect(page.getByText(/needle hidden/u)).toBeVisible();
+    expect(session.docShell.GetContentGeneration()).toBe(generation);
+
+    fireEvent.keyDown(window, { key: "h", ctrlKey: true });
+    const dialog = within(screen.getByRole("dialog", { name: "Find and Replace" }));
+    fireEvent.change(dialog.getByLabelText("Find"), { target: { value: "needle" } });
+    fireEvent.click(dialog.getByRole("button", { name: "Find All" }));
+    expect(dialog.getByRole("status")).toHaveTextContent("2 results");
+
+    const slot = getWriterSlotId(command);
+    act(
+      /** Turns off the option through the native boolean request while Find and Replace stays open. @returns Nothing. */ () => {
+        session.view
+          .GetViewFrame()
+          .GetDispatcher()
+          .ExecuteRequest(new SfxRequest(slot, [new SfxBoolItem(slot, false)]));
+      },
+    );
+    expect(session.view.QueryState(command)).toMatchObject({ checked: false });
+    expect(page.queryByText(/needle hidden/u)).toBeNull();
+    fireEvent.change(dialog.getByLabelText("Replace with"), { target: { value: "found" } });
+    fireEvent.click(dialog.getByRole("button", { name: "Replace All" }));
+    expect(document.paragraphs[0]?.GetText()).toContain("needle hidden");
+    expect(document.paragraphs[1]?.GetText()).toBe("found visible");
   } finally {
     workbench.unmount();
     session.Close();

@@ -117,6 +117,7 @@ export class SwView {
     this.viewOptions = new SwViewOption(
       /** Invalidates view-option slot state. @returns Nothing. */ () => this.Invalidate("view"),
       pref.IsBaselineGridVisible(),
+      pref.IsShowHiddenPara(),
     );
     this.wrtShell = new SwWrtShell(
       docShell,
@@ -493,6 +494,12 @@ export class SwView {
     this.module.GetUsrPref(false).SetBaselineGridVisible(visible);
     this.viewOptions.SetBaselineGridVisible(visible);
   }
+  /** Applies FN_VIEW_HIDDEN_PARA to the current view and Writer content preferences. @param visible - New visibility. @returns Nothing. */
+  public SetShowHiddenPara(visible: boolean): void {
+    this.module.GetUsrPref(false).SetShowHiddenPara(visible);
+    this.viewOptions.SetShowHiddenPara(visible);
+  }
+
   /** Returns vertical-ruler command state. @returns Visibility. */
   public IsVerticalRulerVisible(): boolean {
     return this.viewOptions.IsVerticalRulerVisible();

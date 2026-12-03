@@ -135,12 +135,13 @@ export function WriterWorkbench({
     presentationStore.GetSnapshot,
     presentationStore.GetSnapshot,
   );
+  const showHiddenPara = snapshot.paragraphSpacingSettings.showHiddenPara;
   useEffect(
-    /** Persists the native baseline grid preference outside the document. @returns Nothing. */
+    /** Persists view preferences outside the document. @returns Nothing. */
     () => {
       services?.layoutPreferences?.Save(view.GetModule().GetUsrPref(false));
     },
-    [services, snapshot.isBaselineGridVisible, view],
+    [services, snapshot.isBaselineGridVisible, showHiddenPara, view],
   );
   const searchOwner = view.GetSearch();
   const searchFeedback = useSyncExternalStore(
@@ -173,8 +174,8 @@ export function WriterWorkbench({
         ) => ({
           ...previous,
           [surface]: {
-            search: text,
             ...draft,
+            search: text,
             revision: (previous[surface]?.revision ?? 0) + 1,
             feedback: previous[surface] ? previous[surface]?.feedback : feedback,
           },

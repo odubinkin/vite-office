@@ -16,7 +16,8 @@ import { SwHiddenParaField } from "../../core/fields/docufld";
 import { CollectTextFlyFrames } from "../../core/layout/flycnt";
 import { SwRootFrame } from "../../core/layout/newfrm";
 import { SwFrame } from "../../core/layout/wsfrm";
-import { DEFAULT_SW_TEXT_FRAME_SETTINGS } from "../../core/text/txtfrm";
+import { DEFAULT_SW_TEXT_FRAME_SETTINGS, IsHiddenByParaField } from "../../core/text/txtfrm";
+import { MergedPara } from "../../core/text/redlnitr";
 import { readOdtDocument } from "./swxml";
 import { writeOdtDocument } from "./wrtxml";
 import { importWriterXml } from "./xmlimp";
@@ -162,6 +163,40 @@ it("keeps original hidden body frames at zero height and preserves a visible car
     ).toEqual([false, true]);
   } finally {
     SwFrame.DestroyFrame(layout);
+    document.Dispose();
+  }
+});
+
+it("uses hidden paragraph fields from the visible extents of a redline merge", /** Checks deleted point fields and equal-weight precedence across original nodes. @returns Nothing. */ () => {
+  const ns = `xmlns:office="${ODF_NAMESPACES.office}" xmlns:text="${ODF_NAMESPACES.text}" xmlns:ooow="${ODF_NAMESPACES.ooow}"`;
+  const document = importWriterXml(
+    undefined,
+    `<office:document-content ${ns}><office:body><office:text>
+      <text:p>A<text:hidden-paragraph text:condition="ooow:FALSE"/></text:p>
+      <text:p>B<text:hidden-paragraph text:condition="ooow:TRUE"/></text:p>
+    </office:text></office:body></office:document-content>`,
+    metadata,
+  ).document;
+  try {
+    document.getIDocumentFieldsAccess().UpdateExpFields();
+    const [first, last] = document.paragraphs;
+    assert(first && last);
+    expect(last.IsHiddenByParaField()).toBe(true);
+    const fieldOffset = first.GetpSwpHints()?.GetOrdinaryFields()[0]?.GetStart();
+    assert(fieldOffset !== undefined);
+    const nonFirstNodes = new Set([last]);
+    const visible = { node: first, start: 0, end: first.Len() };
+    const hidden = { node: last, start: 0, end: last.Len() };
+    expect(
+      IsHiddenByParaField(first, new MergedPara(first, last, [visible, hidden], nonFirstNodes)),
+    ).toBe(false);
+    expect(
+      IsHiddenByParaField(
+        first,
+        new MergedPara(first, last, [{ ...visible, end: fieldOffset }, hidden], nonFirstNodes),
+      ),
+    ).toBe(true);
+  } finally {
     document.Dispose();
   }
 });

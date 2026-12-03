@@ -1,6 +1,6 @@
 /** @fileoverview Writer text-frame fragments over visible Writer paragraphs, after browser line layout. */
 
-import { GetRedlineMerges, type MergedPara } from "./redlnitr";
+import { GetRedlineMerge, GetRedlineMerges, type MergedPara } from "./redlnitr";
 import type { SwModify } from "../../../inc/calbck";
 import type { SwModelHint } from "../../../inc/hints";
 import { SwFormatLineNumber } from "../../../inc/fmtline";
@@ -9,6 +9,8 @@ import type { SwLineNumberInfoValue } from "../../../inc/lineinfo";
 import type { SwPageFrame } from "../layout/newfrm";
 import type { SwDoc } from "../doc/doc";
 import type { SwTextNode } from "../txtnode/ndtxt";
+import { SwHiddenParaField } from "../fields/docufld";
+import { IsTableTextHiddenByRedlines } from "../table/swtable-redline";
 import { SwContentFrame } from "../layout/ssfrm";
 import { SwFrameType, type SwFrame } from "../layout/wsfrm";
 import { SvxULSpaceItem } from "../../../../editeng/source/items/frmitems";
@@ -126,6 +128,23 @@ export interface SwTextFrameInput {
   readonly register?: SwRegisterMetrics & { readonly naturalHeight: number };
 }
 
+/** Resolves hidden-paragraph fields in the visible extents of the text frame. @param node - Text node for an unmerged frame. @param merged - Active redline merge, if any. @returns Whether fields hide the frame. */
+export function IsHiddenByParaField(node: SwTextNode, merged?: MergedPara): boolean {
+  if (!merged) return node.IsHiddenByParaField();
+  let hidden = false;
+  for (const { node: owner, start, end } of merged.extents) {
+    for (const hint of owner.GetpSwpHints()?.GetOrdinaryFields() ?? []) {
+      if (hint.GetStart() < start || hint.GetStart() >= end) continue;
+      const field = hint.GetAttr().GetField();
+      if (!(field instanceof SwHiddenParaField)) continue;
+      // A visible field takes precedence over a hiding field of the same type.
+      if (!field.IsHidden()) return false;
+      hidden = true;
+    }
+  }
+  return hidden;
+}
+
 /** Identifies the first body content kept visible when fields hide every body text frame. @param document - Native document. @returns First body text node, including table content, or absence. */
 export function FindHiddenBodyFallback(document: SwDoc): SwTextNode | undefined {
   const nodes = document.GetNodes();
@@ -134,8 +153,10 @@ export function FindHiddenBodyFallback(document: SwDoc): SwTextNode | undefined 
   let first: SwTextNode | undefined;
   for (let index = nodes.GetEndOfExtras().GetIndex() + 1; index < end; index++) {
     const text = entries[index]?.GetTextNode();
-    if (!text || text.IsInHiddenSection()) continue;
-    if (!text.IsHiddenByParaField()) return undefined;
+    if (!text || text.IsInHiddenSection() || IsTableTextHiddenByRedlines(text)) continue;
+    const merged = GetRedlineMerge(text);
+    if (merged && merged.first !== text) continue;
+    if (!IsHiddenByParaField(text, merged)) return undefined;
     first ??= text;
   }
   return first;
@@ -176,7 +197,9 @@ export function createSwTextFrameInputs(
         id: measurement.id,
         ...(sectionHidden ? { sectionHidden: true } : {}),
         ...(sectionHidden ||
-        (hideParagraphs && properties !== fallback && properties.IsHiddenByParaField())
+        (hideParagraphs &&
+          (merged?.first ?? node) !== fallback &&
+          IsHiddenByParaField(node, merged))
           ? { hidden: true }
           : {}),
         lines: measurement.lines,

@@ -4,7 +4,7 @@ title: "Implement Writer search and replace core and browser UI"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 152
+revision: 153
 origin:
   system: "manual"
 depends_on:
@@ -656,6 +656,18 @@ comments:
   -
     author: "CODER"
     body: "Verified checkpoint: connected the model's stored ODF section visibility to Writer page formatting, table placement, mounted page story and fly content, search admission, and the existing word count. One effective visibility query follows enclosing sections, matching SwSection::CalcHiddenFlag. Search excludes sections without layout frames and anchored content as in the pinned pam.cxx GetNode traversal. The mounted regression checks nested hidden text and a hidden table, a conditionally displayed section, page-break and table order, four Find All matches and four replacements, and preservation of the hidden model content. The existing ODF section and frame round-trip suites also passed. Dynamic evaluation of section condition expressions and whole-document section insertion constraints remain outside this checkpoint. Targeted Writer command: npm run test:writer -- --maxWorkers 1 --testTimeout 60000 WriterSearchRanges odt-text-sections odt-hidden-paragraph native-search-replace WriterWordCount WriterRedlineAnchors WriterGotoPage WriterPageStories odt-frame-anchor. Result: 75 passed across nine suites, plus build, three Writer resource tests, module boundaries, source tree, provenance, JSDoc, file size, lint, formatting, policy routing and doctor. No full-suite run. The broader search task remains open."
+  -
+    author: "CODER"
+    body: |-
+      Verified checkpoint: Connect the pinned FN_VIEW_HIDDEN_PARA boolean execute/state contract and View menu placement to SwViewOption and the native Writer/Content NonprintingCharacter/HiddenParagraph preference. Share frame field visibility between layout and search, including visible redline extents, the first-body fallback and fly anchor admission. Correct query handoff when the Find Bar refocuses the existing dialog. Source references: sw/source/uibase/uiview/view0.cxx, sw/source/uibase/config/usrpref.cxx, sw/source/core/text/txtfrm.cxx and sw/source/core/crsr/pam.cxx. No new suspected upstream issue was observed.
+
+      - Command: npm run test:writer -- --maxWorkers 1 WriterSearchRanges WriterSearchRedlines WriterMenuBar WriterSearchPreferences odt-hidden-paragraph native-search-replace writer-layout-preferences-store native-metric-preferences
+      - Result: pass, 102 tests in 8 files. Evidence: .graphify/writer-hidden-paragraph-tests-final.log. Scope: live menu and native bool request, visibility, Find All and Replace All, ODF persistence and merged field visibility, browser preference storage and the existing search dialog focus regression. The initial merged fixture relied on layout to update field expressions; it now invokes the native expression update explicitly.
+      - Commands: npm run build; npm run check:writer-resources; npm run check:dependencies; npm run check:source-tree; npm run check:source-provenance; npm run check:docs; npm run check:file-size; scoped ESLint and Prettier; git diff --check; ap doctor; node .agentplane/policy/check-routing.mjs. Result: pass. Existing bundle and hook-shim warnings remain.
+      - Command: npx playwright test --config apps/office/playwright.config.ts --project writer --workers 1 writer-search.spec.ts -g 'restores editor focus and undoes all replacements together'
+      - Result: environment blocked before the test executed. Evidence: .graphify/writer-hidden-paragraph-browser.log, missing local Playwright Chromium headless shell. Mounted React coverage ran in the targeted suite.
+      - This is a checkpoint under the active search task. No full-suite test run was performed per the current user instruction.
+
 events:
   -
     type: "status"
@@ -1554,8 +1566,22 @@ events:
     at: "2026-12-03T03:18:06.713Z"
     author: "CODER"
     body: "Verified checkpoint: connected the model's stored ODF section visibility to Writer page formatting, table placement, mounted page story and fly content, search admission, and the existing word count. One effective visibility query follows enclosing sections, matching SwSection::CalcHiddenFlag. Search excludes sections without layout frames and anchored content as in the pinned pam.cxx GetNode traversal. The mounted regression checks nested hidden text and a hidden table, a conditionally displayed section, page-break and table order, four Find All matches and four replacements, and preservation of the hidden model content. The existing ODF section and frame round-trip suites also passed. Dynamic evaluation of section condition expressions and whole-document section insertion constraints remain outside this checkpoint. Targeted Writer command: npm run test:writer -- --maxWorkers 1 --testTimeout 60000 WriterSearchRanges odt-text-sections odt-hidden-paragraph native-search-replace WriterWordCount WriterRedlineAnchors WriterGotoPage WriterPageStories odt-frame-anchor. Result: 75 passed across nine suites, plus build, three Writer resource tests, module boundaries, source tree, provenance, JSDoc, file size, lint, formatting, policy routing and doctor. No full-suite run. The broader search task remains open."
+  -
+    type: "comment"
+    at: "2026-12-03T03:44:33.149Z"
+    author: "CODER"
+    body: |-
+      Verified checkpoint: Connect the pinned FN_VIEW_HIDDEN_PARA boolean execute/state contract and View menu placement to SwViewOption and the native Writer/Content NonprintingCharacter/HiddenParagraph preference. Share frame field visibility between layout and search, including visible redline extents, the first-body fallback and fly anchor admission. Correct query handoff when the Find Bar refocuses the existing dialog. Source references: sw/source/uibase/uiview/view0.cxx, sw/source/uibase/config/usrpref.cxx, sw/source/core/text/txtfrm.cxx and sw/source/core/crsr/pam.cxx. No new suspected upstream issue was observed.
+
+      - Command: npm run test:writer -- --maxWorkers 1 WriterSearchRanges WriterSearchRedlines WriterMenuBar WriterSearchPreferences odt-hidden-paragraph native-search-replace writer-layout-preferences-store native-metric-preferences
+      - Result: pass, 102 tests in 8 files. Evidence: .graphify/writer-hidden-paragraph-tests-final.log. Scope: live menu and native bool request, visibility, Find All and Replace All, ODF persistence and merged field visibility, browser preference storage and the existing search dialog focus regression. The initial merged fixture relied on layout to update field expressions; it now invokes the native expression update explicitly.
+      - Commands: npm run build; npm run check:writer-resources; npm run check:dependencies; npm run check:source-tree; npm run check:source-provenance; npm run check:docs; npm run check:file-size; scoped ESLint and Prettier; git diff --check; ap doctor; node .agentplane/policy/check-routing.mjs. Result: pass. Existing bundle and hook-shim warnings remain.
+      - Command: npx playwright test --config apps/office/playwright.config.ts --project writer --workers 1 writer-search.spec.ts -g 'restores editor focus and undoes all replacements together'
+      - Result: environment blocked before the test executed. Evidence: .graphify/writer-hidden-paragraph-browser.log, missing local Playwright Chromium headless shell. Mounted React coverage ran in the targeted suite.
+      - This is a checkpoint under the active search task. No full-suite test run was performed per the current user instruction.
+
 doc_version: 3
-doc_updated_at: "2026-12-03T03:18:06.713Z"
+doc_updated_at: "2026-12-03T03:44:33.149Z"
 doc_updated_by: "CODER"
 description: "Implement the approved coherent Writer search-and-replace feature from pinned LibreOffice sources: real shared search engine and options, native paragraph/cursor traversal and replacement/history contracts, view-owned search state and dispatch, Find toolbar and Find and Replace dialog with generated upstream command placement and shortcuts. Preserve source semantics and explicit unsupported boundaries; never substitute DOM text search or browser RegExp for ICU contracts. Work only on writer in vite-office-writer; local upstream reading approved, no network or merges. Keep active until approved scope is verified."
 sections:

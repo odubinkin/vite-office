@@ -334,6 +334,28 @@ export function createWriterViewCommandRegistry(
       isEnabled: (): boolean => target.CanShowStylesSidebar(),
     },
     {
+      id: WRITER_COMMAND_IDS.showHiddenParagraphs,
+      capabilityId: "CAP-0104",
+      /** Applies FN_VIEW_HIDDEN_PARA as a toggle or explicit visibility. @param context - Active view. @param args - Native request items. @returns Nothing. */
+      execute(context, args): void {
+        const slot = getWriterSlotId(WRITER_COMMAND_IDS.showHiddenParagraphs);
+        const state = args.find(
+          /** Finds the visibility argument for this slot. @param item - Request item. @returns Whether it is the native state. */
+          (item): item is SfxBoolItem => item instanceof SfxBoolItem && item.Which() === slot,
+        );
+        const options = context.GetWrtShell().GetViewOptions();
+        context.SetShowHiddenPara(state?.GetValue() ?? !options.IsShowHiddenPara());
+      },
+      /** Reflects the view option in the menu. @param context - Active view. @returns Checked state. */
+      isChecked: (context) => context.GetWrtShell().GetViewOptions().IsShowHiddenPara(),
+      /** Supplies the native visibility item to the dispatcher. @param context - Active view. @returns Slot state item. */
+      getStateValue: (context) =>
+        new SfxBoolItem(
+          getWriterSlotId(WRITER_COMMAND_IDS.showHiddenParagraphs),
+          context.GetWrtShell().GetViewOptions().IsShowHiddenPara(),
+        ),
+    },
+    {
       id: WRITER_COMMAND_IDS.showTrackedChanges,
       capabilityId: "CAP-0104",
       /** Applies the native FN_REDLINE_SHOW argument, with the generated toggle as the default. @param context - Active view. @param args - Original slot items. @returns Nothing. */

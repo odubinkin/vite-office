@@ -123,7 +123,7 @@ import {
   projectShownRedlines,
   projectWriterSelection,
 } from "./writer-redline-projection";
-import { FindHiddenBodyFallback } from "../../source/core/text/txtfrm";
+import { FindHiddenBodyFallback, IsHiddenByParaField } from "../../source/core/text/txtfrm";
 import type { SwViewOption } from "../../inc/viewopt";
 import {
   projectWriterListMarker,
@@ -338,10 +338,12 @@ export class WriterViewProjection {
       /** Selects connected text owners across body and cell sections. @param node - Actual node. @returns Whether text. */
       (node): node is SwTextNode => node instanceof SwTextNode,
     );
+    const merges = GetRedlineMerges(document, nodes);
     const textNodes = nodes.map(
       /** Projects one canonical text node. @param node - Live node. @returns Frozen primitive paragraph. */ (
         node,
       ) => {
+        const merged = merges.get(node);
         const list = projectWriterParagraphList(node);
         const bulletChar =
           list.kind === "bullet"
@@ -532,9 +534,9 @@ export class WriterViewProjection {
           numRuleName: node.GetNumRuleName(),
           nodeIndex: node.GetIndex(),
           ...(hideParagraphs &&
-          node !== hiddenBodyFallback &&
           !bodyNodeSet.has(node) &&
-          node.IsHiddenByParaField()
+          (merged?.first ?? node) !== hiddenBodyFallback &&
+          IsHiddenByParaField(node, merged)
             ? { hiddenByParaField: true }
             : {}),
           runs: projectShownRedlines(node, projectTextPortions(node, hyphenation.hyphen)),
@@ -548,7 +550,6 @@ export class WriterViewProjection {
         });
       },
     );
-    const merges = GetRedlineMerges(document, nodes);
     const projected = projectRedlineParagraphs(nodes, textNodes, merges);
     const paragraphs = bodyNodes.map(
       /** Looks up body slots for the native formatter. @param node - Original owner. @returns Display paragraph. */

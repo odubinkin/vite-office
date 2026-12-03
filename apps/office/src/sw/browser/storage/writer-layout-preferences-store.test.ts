@@ -2,6 +2,7 @@
 import { afterEach, expect, it, vi } from "vitest";
 import {
   WriterLayoutPreferenceStore,
+  WRITER_CONTENT_PREFERENCES_KEY,
   WRITER_LAYOUT_PREFERENCES_KEY as key,
 } from "./writer-layout-preferences-store";
 import { SwMasterUsrPref } from "../../source/uibase/config/usrpref";
@@ -136,4 +137,25 @@ it("retains modified state when actual storage rejects a write and tolerates ina
     /** Attempts the real platform save. @returns Nothing. */ () => store.Save(preferences),
   ).toThrow("quota");
   expect(preferences.IsMetricModified()).toBe(true);
+});
+
+it("persists the native hidden paragraph preference in Writer Content", /** Checks the default, reopening and unrelated content preferences. @returns Nothing. */ () => {
+  const property = "NonprintingCharacter/HiddenParagraph";
+  const store = new WriterLayoutPreferenceStore(localStorage);
+  const preferences = new SwMasterUsrPref();
+  localStorage.setItem(WRITER_CONTENT_PREFERENCES_KEY, JSON.stringify({ future: true }));
+  store.Load(preferences);
+  expect(preferences.IsShowHiddenPara()).toBe(false);
+
+  preferences.SetShowHiddenPara(true);
+  store.Save(preferences);
+  expect(JSON.parse(String(localStorage.getItem(WRITER_CONTENT_PREFERENCES_KEY)))).toEqual({
+    future: true,
+    [property]: true,
+  });
+
+  const reopened = new SwMasterUsrPref();
+  store.Load(reopened);
+  expect(reopened.IsShowHiddenPara()).toBe(true);
+  expect(reopened.IsContentModified()).toBe(false);
 });
