@@ -9,7 +9,13 @@ import { SfxRequest } from "../../../sfx2/source/control/request";
 import { getWriterSlotId } from "../../sdi/swriter";
 import { ODF_NAMESPACES } from "../../../xmloff/source/core/xmltoken";
 import { SfxBoolItem } from "../../../svl/source/items/cenumitm";
-import { RES_KEEP, RES_PARATR_ADJUST } from "../../inc/hintids";
+import {
+  RES_CHRATR_WEIGHT,
+  RES_KEEP,
+  RES_PARATR_ADJUST,
+  RES_TXTATR_FIELD,
+} from "../../inc/hintids";
+import { SvxWeightItem } from "../../../editeng/source/items/textitem";
 import { SvxAdjust, SvxAdjustItem } from "../../../editeng/inc/adjustitem";
 import { SearchAttrItemList } from "../../../svx/source/dialog/srchdlg";
 import { SvxSearchCmd } from "../../../svl/inc/srchitem";
@@ -17,7 +23,10 @@ import { SwPosition } from "../../source/core/crsr/pam";
 import { importWriterXml } from "../../source/filter/xml/xmlimp";
 import { writeOdtXml } from "../../source/filter/xml/wrtxml";
 import { readOdtDocument } from "../../source/filter/xml/swxml";
-import { SwDocInfoSubType } from "../../source/core/fields/docufld";
+import { SwDocInfoField, SwDocInfoSubType } from "../../source/core/fields/docufld";
+import { SwDateTimeField } from "../../source/core/fields/flddat";
+import { SwFormatField } from "../../inc/fmtfld";
+import { SwTextField } from "../../inc/txtfld";
 import { SwFormatPageDesc } from "../../source/core/attr/fmtpdsc";
 import { createWriterDocumentSession } from "../composition/writer-module";
 import { WRITER_CONTENT_PREFERENCES_KEY } from "../storage/writer-layout-preferences-store";
@@ -785,6 +794,165 @@ it("unlocks transient metadata fields through F9 and keeps fixed fields intact",
     expect(field.GetSubType() & SwDocInfoSubType.SubSoftFixed).toBe(0);
   } finally {
     workbench.unmount();
+    session.Close();
+  }
+});
+
+it("converts an inserted fixed date to text and restores the field in one undo", /** Ports test_tdf45946_convert_selected_field through the pinned menus and original Home key. @returns Nothing. */ () => {
+  const session = createWriterDocumentSession();
+  const shell = session.view.GetWrtShell();
+  const document = shell.GetDoc();
+  const paragraph = shell.GetActiveParagraph();
+  const workbench = render(<WriterWorkbench isActive view={session.view} />);
+  try {
+    fireEvent.click(screen.getByRole("menuitem", { name: "Insert" }));
+    fireEvent.keyDown(screen.getByRole("menuitem", { name: "Field" }), {
+      key: "ArrowRight",
+    });
+    fireEvent.click(screen.getByRole("menuitem", { name: "Date (fixed)" }));
+    const dateField = paragraph.GetpSwpHints()?.GetOrdinaryFields()[0]?.GetAttr().GetField();
+    assert(dateField instanceof SwDateTimeField);
+    expect(dateField.IsDate()).toBe(true);
+    expect(dateField.IsFixed()).toBe(true);
+    expect(paragraph.GetText()).toBe(CH_TXTATR_BREAKWORD);
+    const displayed = dateField.Expand();
+    const marker = new SwPosition(paragraph, 0);
+    const end = new SwPosition(paragraph, 1);
+    try {
+      act(
+        /** Formats the original one-character field. @returns Nothing. */ () => {
+          shell.SetPaM(end, marker);
+          session.view.Execute(WRITER_COMMAND_IDS.bold);
+        },
+      );
+    } finally {
+      marker.Dispose();
+      end.Dispose();
+    }
+    const page = screen.getByRole("document", { name: "Page 1" });
+    const editor = within(page).getByRole("textbox");
+    expect(fireEvent.keyDown(editor, { key: "Home" })).toBe(false);
+    expect(shell.GetCursor().GetPoint().GetContentIndex()).toBe(0);
+
+    fireEvent.click(screen.getByRole("menuitem", { name: "Tools" }));
+    fireEvent.keyDown(screen.getByRole("menuitem", { name: "Update" }), { key: "ArrowRight" });
+    const convert = screen.getByRole("menuitem", { name: "Convert Field To Text" });
+    expect(convert).toBeEnabled();
+    fireEvent.click(convert);
+    expect(paragraph.GetText()).toBe(displayed);
+    expect(paragraph.GetpSwpHints()?.GetOrdinaryFields() ?? []).toHaveLength(0);
+    expect(document.GetUndoManager().GetUndoActionCount()).toBe(3);
+    const lastItems = paragraph.GetCharacterItemsAt(displayed.length - 1);
+    try {
+      expect((lastItems.Get(RES_CHRATR_WEIGHT) as SvxWeightItem).GetBoolValue()).toBe(true);
+    } finally {
+      lastItems.Dispose();
+    }
+
+    act(
+      /** Restores the date field through native history. @returns Dispatch result. */ () =>
+        session.view.Execute(WRITER_COMMAND_IDS.undo),
+    );
+    expect(paragraph.GetText()).toBe(CH_TXTATR_BREAKWORD);
+    expect(paragraph.GetpSwpHints()?.GetOrdinaryFields()[0]?.GetAttr().GetField().Expand()).toBe(
+      displayed,
+    );
+    expect(shell.GetCursor().GetPoint().GetContentIndex()).toBe(0);
+
+    act(
+      /** Repeats the conversion through native history. @returns Dispatch result. */ () =>
+        session.view.Execute(WRITER_COMMAND_IDS.redo),
+    );
+    expect(paragraph.GetText()).toBe(displayed);
+    expect(paragraph.GetpSwpHints()?.GetOrdinaryFields() ?? []).toHaveLength(0);
+  } finally {
+    workbench.unmount();
+    session.Close();
+  }
+});
+
+it.each([
+  [WRITER_COMMAND_IDS.insertDateFieldVar, true, false],
+  [WRITER_COMMAND_IDS.insertTimeField, false, true],
+  [WRITER_COMMAND_IDS.insertTimeFieldVar, false, false],
+] as const)(
+  "inserts %s with its native subtype",
+  /** Tests the remaining date and time slots. @param command - Native UNO command. @param date - Expected calendar subtype. @param fixed - Expected fixed subtype. @returns Nothing. */ (
+    command,
+    date,
+    fixed,
+  ) => {
+    const session = createWriterDocumentSession();
+    try {
+      expect(session.view.Execute(command)).toMatchObject({ status: "executed", value: true });
+      const paragraph = session.view.GetWrtShell().GetActiveParagraph();
+      const field = paragraph.GetpSwpHints()?.GetOrdinaryFields()[0]?.GetAttr().GetField();
+      assert(field instanceof SwDateTimeField);
+      expect(field.IsFixed()).toBe(fixed);
+      expect(field.IsDate()).toBe(date);
+    } finally {
+      session.Close();
+    }
+  },
+);
+
+it("replaces a selection across paragraphs with one date field", /** Exercises the original selection deletion and field insertion as a single undo command. @returns Nothing. */ () => {
+  const session = createWriterDocumentSession();
+  const shell = session.view.GetWrtShell();
+  shell.Insert("first");
+  shell.SplitNode();
+  shell.Insert("second");
+  const [first, second] = shell.GetDoc().paragraphs;
+  assert(first);
+  assert(second);
+  const start = new SwPosition(first, 2);
+  const end = new SwPosition(second, 3);
+  try {
+    shell.SetPaM(end, start);
+    expect(session.view.Execute(WRITER_COMMAND_IDS.insertDateField)).toMatchObject({
+      status: "executed",
+      value: true,
+    });
+    expect(shell.GetDoc().paragraphs).toHaveLength(1);
+    expect(shell.GetActiveParagraph().GetText()).toBe(`fi${CH_TXTATR_BREAKWORD}ond`);
+    expect(shell.GetActiveParagraph().GetpSwpHints()?.GetOrdinaryFields()).toHaveLength(1);
+    session.view.Execute(WRITER_COMMAND_IDS.undo);
+    expect(shell.GetDoc().paragraphs).toHaveLength(2);
+    expect(first.GetText()).toBe("first");
+    expect(second.GetText()).toBe("second");
+  } finally {
+    start.Dispose();
+    end.Dispose();
+    session.Close();
+  }
+});
+
+it("removes the marker of an empty field and restores it on undo", /** Exercises the empty-expansion native DeleteAndJoin branch. @returns Nothing. */ () => {
+  const session = createWriterDocumentSession();
+  const shell = session.view.GetWrtShell();
+  const document = shell.GetDoc();
+  const node = shell.GetActiveParagraph();
+  const type = document.getIDocumentFieldsAccess().GetDocInfoFieldType();
+  const field = new SwDocInfoField(type, SwDocInfoSubType.Title | SwDocInfoSubType.SubFixed, "");
+  const start = new SwPosition(node, 0);
+  try {
+    expect(node.InsertHint(new SwTextField(new SwFormatField(field, RES_TXTATR_FIELD), 0))).toBe(
+      true,
+    );
+    start.Assign(node, 0);
+    shell.SetCursor(start);
+    expect(node.GetpSwpHints()?.GetDocInfoFields()[0]?.GetAttr().GetField().Expand()).toBe("");
+    expect(session.view.Execute(WRITER_COMMAND_IDS.convertSelectedField)).toMatchObject({
+      status: "executed",
+      value: true,
+    });
+    expect(node.GetText()).toBe("");
+    expect(node.GetpSwpHints()?.GetOrdinaryFields() ?? []).toHaveLength(0);
+    session.view.Execute(WRITER_COMMAND_IDS.undo);
+    expect(node.GetText()).toBe(CH_TXTATR_BREAKWORD);
+    expect(node.GetpSwpHints()?.GetDocInfoFields()).toHaveLength(1);
+  } finally {
+    start.Dispose();
     session.Close();
   }
 });

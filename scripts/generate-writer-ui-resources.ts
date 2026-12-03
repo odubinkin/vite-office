@@ -23,7 +23,10 @@ import {
   validateGeneratedClosure,
   type ResourceNode,
   macroPaths,
+  resourcePaths,
   sdiPaths,
+  writerInsertFieldPopup,
+  writerUpdateCapabilities,
   writerUpdateCommands,
   writerUpdateSpecs,
 } from "./writer-ui-resource-model";
@@ -42,6 +45,7 @@ interface CommandSpec {
   readonly internalLabel?: string;
   readonly popupLabelProperty?: "ContextLabel";
   readonly showsDialog?: boolean;
+  readonly preferWriterCatalog?: boolean;
   readonly semantics?: "action" | "check" | "radio";
   readonly sourceUrl?: string;
 }
@@ -427,9 +431,7 @@ const commandAliases = {
 } as const;
 
 const commandCapabilities: Readonly<Record<string, `CAP-${string}`>> = {
-  [writerUpdateCommands.repaginate]: "CAP-0104",
-  [writerUpdateCommands.updateSelectedField]: "CAP-0111",
-  [writerUpdateCommands.updateFields]: "CAP-0111",
+  ...writerUpdateCapabilities,
   ".uno:AddDirect": "CAP-0114",
   ".uno:Bold": "CAP-0109",
   ".uno:SuperScript": "CAP-0109",
@@ -694,20 +696,6 @@ const inventoryAliasNames = [
   "unorderedList",
 ] as const;
 
-const resourcePaths = [
-  "sw/uiconfig/swriter/menubar/menubar.xml",
-  "sw/uiconfig/swriter/toolbar/standardbar.xml",
-  "sw/uiconfig/swriter/toolbar/textobjectbar.xml",
-  "sw/uiconfig/swriter/toolbar/numobjectbar.xml",
-  "sw/uiconfig/swriter/popupmenu/text.xml",
-  "sw/uiconfig/swriter/popupmenu/table.xml",
-  "sw/uiconfig/swriter/toolbar/tableobjectbar.xml",
-  "sw/uiconfig/swriter/popupmenu/frame.xml",
-  "sw/uiconfig/swriter/popupmenu/graphic.xml",
-  "sw/uiconfig/swriter/popupmenu/anchor.xml",
-  "sw/uiconfig/swriter/statusbar/statusbar.xml",
-] as const;
-
 const [genericCommands, writerCommands, accelerators, writerStrings, ...remainingTexts] =
   await Promise.all([
     readFile(
@@ -748,17 +736,19 @@ const commands = Object.fromEntries(
       spec,
     ) => {
       const sourceUrl = spec.sourceUrl ?? spec.commandUrl;
+      const labelCatalogs = spec.preferWriterCatalog
+        ? [writerCommands, genericCommands]
+        : [genericCommands, writerCommands];
       const label =
         spec.browserLabel ??
         spec.internalLabel ??
-        findEnglishLabel(spec.commandUrl, genericCommands, writerCommands);
+        findEnglishLabel(spec.commandUrl, ...labelCatalogs);
       const popupLabel =
         spec.browserLabel === undefined
           ? findEnglishLabelProperty(
               spec.commandUrl,
               spec.popupLabelProperty ?? "PopupLabel",
-              genericCommands,
-              writerCommands,
+              ...labelCatalogs,
             )
           : undefined;
       const shortcuts =
@@ -867,12 +857,20 @@ const anchorPopup = {
   ),
   items: resourceGraphs[resourcePaths[9]]?.nodes ?? [],
 } as const;
+const insertField = writerInsertFieldPopup(
+  resourceGraphs[resourcePaths[11]]?.nodes ?? [],
+  stripMnemonic(findEnglishLabel(".uno:InsertFieldCtrl", genericCommands, writerCommands)),
+);
 const augmentedMenu = addBrowserMenuExtensions(
-  expandWriterPopupController(menuGraph.nodes, anchorPopup),
+  expandWriterPopupController(
+    expandWriterPopupController(menuGraph.nodes, anchorPopup),
+    insertField,
+  ),
 );
 const surfaces = {
   menubar: augmentedMenu,
   numobjectbar: resourceGraphs[resourcePaths[3]]?.nodes ?? [],
+  popupInsertField: insertField.items,
   popupText: resourceGraphs[resourcePaths[4]]?.nodes ?? [],
   popupTable: resourceGraphs[resourcePaths[5]]?.nodes ?? [],
   popupFrame: expandWriterPopupController(

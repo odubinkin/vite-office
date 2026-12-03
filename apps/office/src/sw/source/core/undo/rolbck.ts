@@ -7,7 +7,12 @@ import { SwFormatCharFormat } from "../txtnode/fmtatr2";
 import { SwClient, type SwModify } from "../../../inc/calbck";
 import { SwFormat } from "../attr/format";
 import type { SwModelHint } from "../../../inc/hints";
-import { RES_BOXATR_FORMULA, RES_BOXATR_VALUE, RES_TXTATR_ANNOTATION } from "../../../inc/hintids";
+import {
+  RES_BOXATR_FORMULA,
+  RES_BOXATR_VALUE,
+  RES_TXTATR_ANNOTATION,
+  RES_TXTATR_FIELD,
+} from "../../../inc/hintids";
 import { SetAttrMode } from "../../../inc/swtypes";
 import type { SwDoc } from "../doc/doc";
 import type { SwBookmark } from "../doc/docbm";
@@ -22,7 +27,12 @@ import type { SfxPoolItem } from "../../../../svl/source/items/poolitem";
 import { SfxItemSet } from "../../../../svl/source/items/itemset";
 import { SwContentNode, SwTableNode, type SwNode, type SwNodeType } from "../docnode/node";
 import type { SwFormatColl, SwTextFormatColl } from "../doc/fmtcol";
-import { isAnnotationTextField, SwTextField } from "../../../inc/txtfld";
+import {
+  isAnnotationTextField,
+  isOrdinaryTextField,
+  SwTextField,
+  type SwTextFieldValue,
+} from "../../../inc/txtfld";
 import type { SwTextFlyCnt } from "../../../inc/txtflcnt";
 import { SwUndoDelLayFormat } from "./undobj1";
 import { RndStdIds } from "../../../../svx/inc/swframetypes";
@@ -282,21 +292,20 @@ export class SwHistorySetText extends SwHistoryHint {
   }
 }
 
-/** Retains a native annotation field and its optional range for text history. */
+/** Retains a native text field and an optional annotation range for text history. */
 export class SwHistorySetTextField extends SwHistoryHint {
-  private readonly field: ReturnType<SwTextField["GetAttr"]>;
-  private readonly offset: number;
+  private readonly field: SwTextField<SwTextFieldValue>;
   private readonly markRange: SwUndRng | undefined;
 
   /** Captures the field and its annotation mark before the point is erased. @param hint - Attached field. @param nodeIndex - Field anchor node index. @returns History entry. */
   public constructor(
-    hint: SwTextField,
+    hint: SwTextField<SwTextFieldValue>,
     private readonly nodeIndex: number,
   ) {
     super(HISTORY_HINT.HSTRY_SETTXTFLDHNT);
+    this.field = hint.Copy(hint.GetStart());
+    if (!isAnnotationTextField(hint)) return;
     const format = hint.GetAttr();
-    this.field = format.Clone();
-    this.offset = hint.GetStart();
     const mark = format
       .GetField()
       .GetTyp()
@@ -317,19 +326,24 @@ export class SwHistorySetTextField extends SwHistoryHint {
   public override SetInDoc(doc: SwDoc): void {
     const node = doc.GetNodes().at(this.nodeIndex);
     if (!(node instanceof SwTextNode)) return;
-    const existing = node.GetpSwpHints()?.GetTextAttrForCharAt(this.offset, RES_TXTATR_ANNOTATION);
-    const format = existing?.GetAttr() ?? this.field.Clone();
-    if (existing && format.GetField().GetPostItId() !== this.field.GetField().GetPostItId())
+    const offset = this.field.GetStart();
+    if (!isAnnotationTextField(this.field)) {
+      if (node.GetpSwpHints()?.GetTextAttrForCharAt(offset, RES_TXTATR_FIELD)) return;
+      const restored = this.field.Copy(offset);
+      if (isOrdinaryTextField(restored)) node.InsertHint(restored, SetAttrMode.NOTXTATRCHR);
+      return;
+    }
+    const saved = this.field.GetAttr();
+    const existing = node.GetpSwpHints()?.GetTextAttrForCharAt(offset, RES_TXTATR_ANNOTATION);
+    const format = existing?.GetAttr() ?? saved.Clone();
+    if (existing && format.GetField().GetPostItId() !== saved.GetField().GetPostItId())
       throw new Error(
         "Writer annotation history encountered a different field at the restored anchor.",
       );
-    if (
-      !existing &&
-      !node.InsertHint(new SwTextField(format, this.offset), SetAttrMode.NOTXTATRCHR)
-    )
+    if (!existing && !node.InsertHint(new SwTextField(format, offset), SetAttrMode.NOTXTATRCHR))
       return;
     if (!this.markRange) return;
-    const point = new SwPosition(node, this.offset);
+    const point = new SwPosition(node, offset);
     const range = new SwPaM(point);
     try {
       this.markRange.SetPaM(range);
@@ -342,7 +356,7 @@ export class SwHistorySetTextField extends SwHistoryHint {
 
   /** Releases the retained field value. @returns Nothing. */
   public override Dispose(): void {
-    this.field.Dispose();
+    this.field.GetAttr().Dispose();
   }
 }
 /** Original reset history retains family and exact coordinates, never the inserted item. */
@@ -550,7 +564,7 @@ export class SwHistory {
       const hint = hints.Get(index),
         attrStart = hint.GetStart();
       if (attrStart > end) break;
-      if (isAnnotationTextField(hint)) {
+      if (isAnnotationTextField(hint) || isOrdinaryTextField(hint)) {
         if (copyFields && start <= attrStart && attrStart < end)
           this.m_SwpHstry.push(new SwHistorySetTextField(hint, nodeIndex));
         continue;

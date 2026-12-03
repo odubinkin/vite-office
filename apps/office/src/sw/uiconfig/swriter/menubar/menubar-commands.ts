@@ -145,6 +145,10 @@ export const writerMenuCommandIds = writerMenuPlacements.flatMap(
 
 /** Supported native popup graphs generated in pinned resource order, sharing the existing recursive placement adapter. */
 const writerPopupPlacements = new Map<string, readonly WriterMenuItemPlacement[]>([
+  [
+    "insertfield",
+    adaptItems(generated.surfaces.popupInsertField as unknown as readonly GeneratedMenuNode[]),
+  ],
   ["text", adaptItems(generated.surfaces.popupText as unknown as readonly GeneratedMenuNode[])],
   ["table", adaptItems(generated.surfaces.popupTable as unknown as readonly GeneratedMenuNode[])],
   [

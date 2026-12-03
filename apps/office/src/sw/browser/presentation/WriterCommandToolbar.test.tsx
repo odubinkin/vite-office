@@ -1,5 +1,5 @@
 /** @fileoverview Shared office icon extraction preserves actual Writer toolbar visuals and resource order. */
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { expect, it } from "vitest";
 import { createWriterDocumentSession } from "../composition/writer-module";
 import { createBrowserCommandSource } from "../../../framework/browser/presentation/command-surface";
@@ -60,6 +60,37 @@ it("preserves Writer standard toolbar source order and original Lucide symbols",
           .querySelector(`svg.lucide-${icon}`),
       ).not.toBeNull();
     }
+  } finally {
+    cleanup();
+    session.Close();
+  }
+});
+
+it("opens the original Insert Field toolbar popup and dispatches its native slots", /** Exercises the resource controller and standard toolbar bindings. @returns Nothing. */ () => {
+  const session = createWriterDocumentSession();
+  try {
+    render(
+      <WriterCommandToolbar
+        commandSource={createBrowserCommandSource(session.view.GetViewFrame())}
+        resolveArguments={/** Field slots have no arguments. @returns Undefined. */ () => undefined}
+        onInsertTable={/** Not exercised here. @returns Nothing. */ () => undefined}
+        onTableMoreOptions={/** Not exercised here. @returns Nothing. */ () => undefined}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Field" }));
+    const popup = screen.getByRole("menu", { name: "Field" });
+    const items = within(popup).getAllByRole("menuitem");
+    expect(
+      items.map(
+        /** Queries the original resource item label. @param item - Rendered entry. @returns Text label. */ (
+          item,
+        ) => item.textContent,
+      ),
+    ).toEqual(["Date (fixed)", "Date (variable)", "Time (fixed)", "Time (variable)"]);
+    fireEvent.click(within(popup).getByRole("menuitem", { name: "Time (variable)" }));
+    expect(screen.queryByRole("menu", { name: "Field" })).toBeNull();
+    const node = session.view.GetWrtShell().GetActiveParagraph();
+    expect(node.GetpSwpHints()?.GetOrdinaryFields()).toHaveLength(1);
   } finally {
     cleanup();
     session.Close();

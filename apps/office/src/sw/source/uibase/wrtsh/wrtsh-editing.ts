@@ -2,6 +2,8 @@
 
 import { SwPosition, SwPaM, type WriterTextRange } from "../../core/crsr/pam";
 import type { SwFormatField } from "../../../inc/fmtfld";
+import type { SwTextOrdinaryField } from "../../../inc/txtfld";
+import { SwpHints } from "../../core/txtnode/ndhints";
 import type { SwPostItField } from "../../core/fields/docufld";
 import { SwUndoInsAnnotation } from "../../core/undo/unattr-field";
 import {
@@ -34,7 +36,12 @@ import type { SwWrtShell } from "./wrtsh1";
 import { GetTableCursorStart } from "../../core/crsr/trvltbl";
 import { SwUndoDeleteTable } from "../../core/undo/undel-table";
 import { SvxFirstLineIndentItem } from "../../../../editeng/inc/lrspitem";
-import { RES_FRAMEDIR, RES_MARGIN_FIRSTLINE, RES_TXTATR_ANNOTATION } from "../../../inc/hintids";
+import {
+  CH_TXTATR_BREAKWORD,
+  RES_FRAMEDIR,
+  RES_MARGIN_FIRSTLINE,
+  RES_TXTATR_ANNOTATION,
+} from "../../../inc/hintids";
 
 import { pasteWriterTransfer, type WriterPasteDocument } from "../dochdl/swdtflvr";
 
@@ -374,6 +381,45 @@ export function SplitAtCursor(shell: SwWrtShell): boolean {
   }
   SplitParagraph(shell, cursor.GetPoint());
   return true;
+}
+
+/** Inserts an ordinary field, replacing any current text selection as one command. @param shell - Current Writer shell. @param field - Detached field hint at offset zero. @returns Whether inserted. */
+export function InsertField(shell: SwWrtShell, field: SwTextOrdinaryField): boolean {
+  if (shell.HasReadonlyTableSelection()) return false;
+  const doc = shell.GetDoc();
+  const cursor = shell.GetCursor();
+  const selection =
+    cursor.IsMultiSelection() || (cursor.HasMark() && cursor.Start().compare(cursor.End()) !== 0);
+  const undo = doc.GetUndoManager();
+  return shell.RunNotificationTransaction(
+    /** Uses the native selection deletion before inserting a single field item. @returns Whether inserted. */ () => {
+      const record = undo.DoesUndo();
+      if (record) undo.StartUndo("Insert field");
+      try {
+        if (selection && !shell.DelRight()) return false;
+        const point = shell.GetCursor().GetPoint();
+        const node = point.GetNode().GetTextNode();
+        if (!node) return false;
+        const offset = point.GetContentIndex();
+        const pending = shell.GetPendingCharacterItems();
+        const hints = new SwpHints(doc.GetAttrPool());
+        const owner = hints.createItemHints(1, pending, node.GetSwAttrSet());
+        try {
+          owner.Insert(field);
+          return shell.ReplaceRange(
+            { node, start: offset, end: offset },
+            { text: CH_TXTATR_BREAKWORD, hints: owner },
+          );
+        } finally {
+          owner.Dispose();
+          hints.Dispose();
+          pending.Dispose();
+        }
+      } finally {
+        if (record) undo.EndUndo();
+      }
+    },
+  );
 }
 
 /** Replaces one same-paragraph range with a native Writer text fragment. @param range - Target range. @param replacement - Inserted native fragment. @param shell - Actual native cursor, document and history owner. @returns Whether changed. */

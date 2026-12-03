@@ -3,17 +3,23 @@
  * LibreOffice `sw/source/core/doc/DocumentContentOperationsManager.cxx` ownership boundary.
  */
 
+import { SwUndoDelete } from "../undo/undel";
+import type { SwUndoCursorState } from "../undo/undobj";
+import { SwStartNodeType } from "../../../inc/ndtyp";
+import { SwChapterField } from "../fields/chpfld";
+import { SwPageNumberField } from "../fields/docufld.pagenumber";
+import { SwGetExpField, SwSetExpField } from "../fields/expfld";
 import type { SwRootFrame } from "../layout/newfrm";
 import { InsertItemSet } from "./DocumentContentOperationsManager.attr";
 import { SetAttrMode } from "../../../inc/swtypes";
-import { SwUndoReplace } from "../undo/unins";
+import { SwUndoInsert, SwUndoReplace } from "../undo/unins";
 import { SwInsertFlags, SwMoveFlags } from "../../../inc/IDocumentContentOperations";
 import { PaMCorrAbs } from "./doccorr";
 import { DelBookmarks } from "./docbm";
 import { SwNodeIndex } from "../crsr/pam";
 import { SwFormatAnchor } from "../../../inc/fmtanchr";
 import { SwFormatField } from "../../../inc/fmtfld";
-import { SwTextField } from "../../../inc/txtfld";
+import { SwTextField, isOrdinaryTextField, type SwTextFieldValue } from "../../../inc/txtfld";
 import { SwTextAnnotationField } from "../../../inc/txtannotationfld";
 import { SwTextFlyCnt } from "../../../inc/txtflcnt";
 import type { SwPostItField } from "../fields/docufld";
@@ -31,9 +37,11 @@ import { RndStdIds } from "../../../../svx/inc/swframetypes";
 import { MakeFlySection_ } from "./doclay";
 import type { SwFlyFrameFormat } from "../layout/atrfrm";
 import {
+  CH_TXTATR_BREAKWORD,
   RES_ANCHOR,
   RES_PARATR_LIST_ID,
   RES_PARATR_LIST_ISCOUNTED,
+  WRITER_CHARACTER_WHICH_RANGES,
   WRITER_TEXT_NODE_WHICH_RANGES,
   RES_PAGEDESC,
   RES_BREAK,
@@ -224,6 +232,122 @@ export class DocumentContentOperationsManager {
     const node = this.GetTextNode(position, "insertion");
     node.InsertText(text, position.GetContentIndex(), mode);
     return true;
+  }
+
+  /** Implements SwDoc::ConvertFieldToText with the registered field marker and native content undo. @param hint - Attached text field. @param captureCursor - Snapshot of the active shell boundaries. @returns Whether content changed. */
+  public ConvertFieldToText(
+    hint: SwTextField<SwTextFieldValue>,
+    captureCursor: () => SwUndoCursorState,
+  ): boolean {
+    if (!isOrdinaryTextField(hint)) return false;
+    const node = hint.GetTextNode();
+    if (!node || node.GetDoc() !== this.document) return false;
+    const field = hint.GetAttr().GetField();
+    const inHeaderFooter =
+      node.FindStartNodeByType(SwStartNodeType.SwHeaderStartNode) !== null ||
+      node.FindStartNodeByType(SwStartNodeType.SwFooterStartNode) !== null;
+    if (
+      inHeaderFooter &&
+      (field instanceof SwPageNumberField ||
+        field instanceof SwChapterField ||
+        field instanceof SwGetExpField ||
+        field instanceof SwSetExpField)
+    )
+      return false;
+
+    const offset = hint.GetStart();
+    const fields = this.document.getIDocumentFieldsAccess();
+    const undo = this.document.GetUndoManager();
+    const record = undo.DoesUndo();
+    return this.document.RunModelTransaction(
+      /** Keeps expansion insertion and marker deletion in one document action. @returns Whether converted. */ () => {
+        fields.LockExpFields();
+        if (record) undo.StartUndo("Convert field to text");
+        const end = new SwPosition(node, offset + 1);
+        try {
+          const expansion = field.Expand();
+          if (expansion.length !== 0) {
+            const before = record ? captureCursor() : undefined;
+            try {
+              this.InsertString(end, expansion);
+              if (before) {
+                const after = captureCursor();
+                const items = new SfxItemSet(
+                  this.document.GetAttrPool(),
+                  WRITER_CHARACTER_WHICH_RANGES,
+                );
+                const fragment = node.CaptureTextFragment(
+                  offset + 1,
+                  offset + 1 + expansion.length,
+                );
+                try {
+                  undo.AddUndoAction(
+                    new SwUndoInsert(
+                      node,
+                      offset + 1,
+                      fragment,
+                      undefined,
+                      before,
+                      after,
+                      SwInsertFlags.EMPTYEXPAND,
+                      items,
+                    ),
+                  );
+                } finally {
+                  fragment.hints.Dispose();
+                  items.Dispose();
+                  after.pendingCharacterItems.Dispose();
+                }
+              }
+            } finally {
+              before?.pendingCharacterItems.Dispose();
+            }
+          }
+
+          const start = new SwPosition(node, offset);
+          const markerEnd = new SwPosition(node, offset + 1);
+          const marker = new SwPaM(markerEnd, start);
+          const before = record ? captureCursor() : undefined;
+          const deletion =
+            before &&
+            new SwUndoDelete(
+              node,
+              offset,
+              CH_TXTATR_BREAKWORD,
+              "delete",
+              undefined,
+              before,
+              before,
+            );
+          try {
+            if (!this.DeleteAndJoin(marker)) {
+              deletion?.Dispose();
+              return false;
+            }
+            if (deletion) {
+              const after = captureCursor();
+              try {
+                deletion.SetAfterDelete(after);
+                undo.AddUndoAction(deletion);
+              } finally {
+                after.pendingCharacterItems.Dispose();
+              }
+            }
+            this.document.GetDocumentStateManager().SetModified();
+            return true;
+          } finally {
+            before?.pendingCharacterItems.Dispose();
+            marker.Dispose();
+            markerEnd.Dispose();
+            start.Dispose();
+          }
+        } finally {
+          end.Dispose();
+          if (record) undo.EndUndo();
+          fields.UnlockExpFields();
+        }
+      },
+    );
   }
 
   /** Appends an empty paragraph with the source AppendNode successor policy; import callers retain the same style and no text hints. @param position - Current text position, updated to the new paragraph. @returns Success. */

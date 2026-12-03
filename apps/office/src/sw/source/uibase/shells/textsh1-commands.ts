@@ -1,5 +1,19 @@
 /** @fileoverview Keeps native textsh1 command registration under the mandatory source-size limit. */
 import { createInsertFrameSlot, createInsertFrameInteractSlot } from "../frmdlg/frmmgr";
+import { LANGUAGE_HUNGARIAN } from "../../../../i18nlangtag/inc/lang";
+import { NfIndexTableOffset, SvNumFormatType } from "../../../../svl/inc/zforlist";
+import { SwDateTimeSubType } from "../../../inc/fldbas";
+import { SwFormatField } from "../../../inc/fmtfld";
+import { SwTextField } from "../../../inc/txtfld";
+import { SwStartNodeType } from "../../../inc/ndtyp";
+import { SwChapterField } from "../../core/fields/chpfld";
+import { SwPostItField } from "../../core/fields/docufld";
+import { SwJumpEditField } from "../../core/fields/docufld.jumpedit";
+import { SwPageNumberField } from "../../core/fields/docufld.pagenumber";
+import { SwGetExpField, SwSetExpField } from "../../core/fields/expfld";
+import { SwDateTimeField } from "../../core/fields/flddat";
+import { SwGetRefField } from "../../core/fields/reffld";
+import { InsertField } from "../wrtsh/wrtsh-editing";
 import { UpdateOneField } from "../../core/edit/edfld";
 import { IsProtectedRange } from "../../core/crsr/trvltbl";
 import { createWriterHistorySlots } from "./basesh";
@@ -29,6 +43,7 @@ import { SID_ATTR_BORDER_INNER } from "../../../../svx/inc/svxids";
 import { SvxCrossedOutItem } from "../../../../editeng/inc/crossedoutitem";
 import {
   RES_CHRATR_CROSSEDOUT,
+  RES_TXTATR_FIELD,
   RES_PARATR_NUMRULE,
   WRITER_CHARACTER_WHICH_RANGES,
 } from "../../../inc/hintids";
@@ -87,6 +102,58 @@ export function applyBookmarkOperation(
     );
   const [start, end] = mark.GetMarkStartEnd();
   return target.SetPaM(start, mark.IsExpanded() ? end : undefined);
+}
+
+/** Resolves the field allowed by FN_CONVERT_SEL_FIELD GetState. @param shell - Active text-shell target. @returns The attached supported field. */
+function getConvertibleField(shell: SwTextShellTarget) {
+  if (shell.GetViewOptions().IsReadonly() || IsProtectedRange(shell.GetCursor())) return undefined;
+  const hint = shell.GetView().GetWrtShell().GetTextFieldAtCursor();
+  const node = hint?.GetTextNode();
+  if (!hint || !node) return undefined;
+  const field = hint.GetAttr().GetField();
+  if (
+    field instanceof SwPostItField ||
+    field instanceof SwSetExpField ||
+    field instanceof SwJumpEditField
+  )
+    return undefined;
+  const headerFooter =
+    node.FindStartNodeByType(SwStartNodeType.SwHeaderStartNode) !== null ||
+    node.FindStartNodeByType(SwStartNodeType.SwFooterStartNode) !== null;
+  return headerFooter &&
+    (field instanceof SwPageNumberField ||
+      field instanceof SwChapterField ||
+      field instanceof SwGetExpField ||
+      field instanceof SwGetRefField)
+    ? undefined
+    : hint;
+}
+
+/** Inserts an original fixed or live calendar/clock field through the current selection. @param target - Active text shell target. @param subtype - Original date/time flags. @returns Whether the field was inserted. */
+function InsertDateTimeField(target: SwTextShellTarget, subtype: SwDateTimeSubType): boolean {
+  const shell = target.GetView().GetWrtShell();
+  const cursor = shell.GetCursor();
+  const point = cursor.GetPoint();
+  const node = point.GetNode().GetTextNode();
+  if (!node) return false;
+  const offset = point.GetContentIndex();
+  const document = shell.GetDoc();
+  const isDate = (subtype & SwDateTimeSubType.Date) !== 0;
+  const formatter = document.GetNumberFormatter();
+  const language = node.GetLang(offset);
+  const format =
+    isDate && language === LANGUAGE_HUNGARIAN
+      ? formatter.GetFormatIndex(NfIndexTableOffset.NF_DATE_SYSTEM_LONG, language)
+      : formatter.GetStandardFormat(
+          isDate ? SvNumFormatType.DATE : SvNumFormatType.TIME,
+          node.GetLang(offset > 0 && !cursor.HasMark() ? offset - 1 : offset),
+        );
+  const field = new SwDateTimeField(
+    document.getIDocumentFieldsAccess().GetDateTimeFieldType(),
+    subtype,
+    format,
+  );
+  return InsertField(shell, new SwTextField(new SwFormatField(field, RES_TXTATR_FIELD), 0));
 }
 
 /** Creates the active SwWrtShell command registry. @param target - Persistent Writer editing shell. @param dialogController - Writer-owned dialog lifecycle. @param annotation - Original annotation slots. @param editShell - Native selection measurement. @returns Validated immutable descriptors. */
@@ -350,6 +417,52 @@ export function createWriterTextCommandRegistry(
         !IsProtectedRange(editShell.GetCursor()) &&
         editShell.GetView().GetWrtShell().GetTextFieldAtCursor() !== undefined,
     },
+    {
+      id: WRITER_COMMAND_IDS.convertSelectedField,
+      capabilityId: "CAP-0111",
+      /** Converts the live field through the original document command. @returns Whether converted. */
+      execute: () => {
+        const hint = getConvertibleField(editShell);
+        const shell = editShell.GetView().GetWrtShell();
+        if (!hint) return false;
+        return shell.RunNotificationTransaction(
+          /** Groups the model and shell cursor notifications for the field conversion. @returns Whether converted. */ () => {
+            const changed = shell
+              .GetDoc()
+              .ConvertFieldToText(
+                hint,
+                /** Reads the active registered cursor for the undo boundary. @returns Current cursor. */ () =>
+                  shell.CaptureCursorState(),
+              );
+            if (changed) shell.NotifySelectionChanged();
+            return changed;
+          },
+        );
+      },
+      /** Reads the native selected field kind and section restrictions. @returns Whether enabled. */
+      isEnabled: () => getConvertibleField(editShell) !== undefined,
+    },
+    ...(
+      [
+        [WRITER_COMMAND_IDS.insertDateField, SwDateTimeSubType.Date | SwDateTimeSubType.Fixed],
+        [WRITER_COMMAND_IDS.insertDateFieldVar, SwDateTimeSubType.Date],
+        [WRITER_COMMAND_IDS.insertTimeField, SwDateTimeSubType.Time | SwDateTimeSubType.Fixed],
+        [WRITER_COMMAND_IDS.insertTimeFieldVar, SwDateTimeSubType.Time],
+      ] as const
+    ).map(
+      /** Binds the native Date/Time slot pair to its original subtype. @param entry - Command and subtype. @returns Field insertion slot. */ ([
+        id,
+        subtype,
+      ]) => ({
+        id,
+        capabilityId: "CAP-0111" as const,
+        /** Inserts the field selected by the original slot. @returns Whether inserted. */
+        execute: () => InsertDateTimeField(editShell, subtype),
+        /** Restricts field insertion to writable text. @returns Whether enabled. */
+        isEnabled: () =>
+          !editShell.GetViewOptions().IsReadonly() && !IsProtectedRange(editShell.GetCursor()),
+      }),
+    ),
     ...createWriterHistorySlots(target),
     {
       id: WRITER_COMMAND_IDS.strikeout,

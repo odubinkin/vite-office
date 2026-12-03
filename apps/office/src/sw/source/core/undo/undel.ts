@@ -172,9 +172,10 @@ export class SwUndoDelete extends SwUndo {
     return true;
   }
 
-  /** Records the actual completed delete point, including the outer sequential cell command's final caret. @param position - Current native point after deletion. @returns Nothing. */
-  public SetAfterDelete(position: SwPosition): void {
-    this.SetAfterCursorPosition(position);
+  /** Records the completed deletion cursor. @param position - Current native point or full shell cursor after deletion. @returns Nothing. */
+  public SetAfterDelete(position: SwPosition | SwUndoCursorState): void {
+    if (position instanceof SwPosition) this.SetAfterCursorPosition(position);
+    else this.SetAfterCursor(position);
     this.afterRecorded = true;
   }
 

@@ -576,6 +576,13 @@ export class SwDoc {
   public GetDocumentContentOperationsManager(): DocumentContentOperationsManager {
     return this.contentOperationsManager;
   }
+  /** Converts one attached field to its expansion through document content operations. @param hint - Original text field. @param captureCursor - Active cursor snapshot. @returns Whether converted. */
+  public ConvertFieldToText(
+    hint: Parameters<DocumentContentOperationsManager["ConvertFieldToText"]>[0],
+    captureCursor: Parameters<DocumentContentOperationsManager["ConvertFieldToText"]>[1],
+  ): boolean {
+    return this.contentOperationsManager.ConvertFieldToText(hint, captureCursor);
+  }
   /** Returns the document-owned bookmark and soft-break position manager. @returns Mark access. */
   public GetIDocumentMarkAccess(): DocumentMarkAccess {
     return this.markAccess;

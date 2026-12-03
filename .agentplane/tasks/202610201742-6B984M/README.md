@@ -4,7 +4,7 @@ title: "Implement Writer search and replace core and browser UI"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 156
+revision: 157
 origin:
   system: "manual"
 depends_on:
@@ -695,6 +695,14 @@ comments:
       - Result: pass, 110 tests in 11 files. Evidence: .graphify/writer-update-fields-tests-final.log. Scope: selected live time field, backward field selection, undo, manual versus automatic metadata updates, F9 dispatch, field persistence and page layout, and related Writer menu, field, search and pagination regressions.
       - Commands: npm run typecheck; npm run build; npm run check:writer-resources; npm run check:dependencies; npm run check:source-tree; npm run check:source-provenance; npm run check:docs; npm run check:file-size; scoped ESLint and Prettier; git diff --check; ap doctor; node .agentplane/policy/check-routing.mjs; npm run inventory:parity:writer. Result: pass. Existing bundle and hook-shim warnings remain. Writer inventory reports zero semantic violations.
       - The parent remains active. Only targeted tests were run.
+  -
+    author: "CODER"
+    body: |-
+      Writer field command checkpoint. Connect the four native fixed and variable Date/Time slots to the Insert → Field resource and the standard toolbar's dropdown-only controller. Native command labels come from the Writer catalog where the generic Time Field label differs. Use the formatter's standard DATE/TIME format at the edit cursor and the Hungarian long date override. Replace the selected text through the normal Writer delete and insert group.
+
+      Convert Selected Field now uses the native Tools → Update, text and table context menus, and accelerator. The slot follows textfld.cxx eligibility for the represented ordinary fields. SwDoc::ConvertFieldToText from doc.cxx locks expression updates and inserts the expansion before deleting the field marker. Original SwUndoInsert and SwUndoDelete history restore the field and its text formatting. SwHistorySetTextField now retains ordinary fields as well as annotations.
+
+      Verification: ported sw/qa/uitest/writer_tests8/tdf45946.py through the mounted Insert and Tools menus, Home, formatted conversion, undo and redo. Added empty-field deletion, cross-paragraph selection replacement, subtype, and toolbar resource regressions. Checked 10 focused Writer suites with 1,764 distinct cases across the initial run and the successful 19-case rerun of both affected UI suites. Build, Writer resource generation and resource tests, tool typecheck, module boundaries, source topology and provenance, JSDoc, size checks, scoped ESLint and Prettier, Writer inventory, and AgentPlane routing passed. AgentPlane doctor reported the pre-existing managed shim compatibility warning and no errors. Refreshed Graphify with the existing Python 3.14.10 environment. The full suite was not run.
 
 events:
   -
@@ -1641,9 +1649,19 @@ events:
       - Result: pass, 110 tests in 11 files. Evidence: .graphify/writer-update-fields-tests-final.log. Scope: selected live time field, backward field selection, undo, manual versus automatic metadata updates, F9 dispatch, field persistence and page layout, and related Writer menu, field, search and pagination regressions.
       - Commands: npm run typecheck; npm run build; npm run check:writer-resources; npm run check:dependencies; npm run check:source-tree; npm run check:source-provenance; npm run check:docs; npm run check:file-size; scoped ESLint and Prettier; git diff --check; ap doctor; node .agentplane/policy/check-routing.mjs; npm run inventory:parity:writer. Result: pass. Existing bundle and hook-shim warnings remain. Writer inventory reports zero semantic violations.
       - The parent remains active. Only targeted tests were run.
+  -
+    type: "comment"
+    at: "2026-12-03T04:45:49.395Z"
+    author: "CODER"
+    body: |-
+      Writer field command checkpoint. Connect the four native fixed and variable Date/Time slots to the Insert → Field resource and the standard toolbar's dropdown-only controller. Native command labels come from the Writer catalog where the generic Time Field label differs. Use the formatter's standard DATE/TIME format at the edit cursor and the Hungarian long date override. Replace the selected text through the normal Writer delete and insert group.
+
+      Convert Selected Field now uses the native Tools → Update, text and table context menus, and accelerator. The slot follows textfld.cxx eligibility for the represented ordinary fields. SwDoc::ConvertFieldToText from doc.cxx locks expression updates and inserts the expansion before deleting the field marker. Original SwUndoInsert and SwUndoDelete history restore the field and its text formatting. SwHistorySetTextField now retains ordinary fields as well as annotations.
+
+      Verification: ported sw/qa/uitest/writer_tests8/tdf45946.py through the mounted Insert and Tools menus, Home, formatted conversion, undo and redo. Added empty-field deletion, cross-paragraph selection replacement, subtype, and toolbar resource regressions. Checked 10 focused Writer suites with 1,764 distinct cases across the initial run and the successful 19-case rerun of both affected UI suites. Build, Writer resource generation and resource tests, tool typecheck, module boundaries, source topology and provenance, JSDoc, size checks, scoped ESLint and Prettier, Writer inventory, and AgentPlane routing passed. AgentPlane doctor reported the pre-existing managed shim compatibility warning and no errors. Refreshed Graphify with the existing Python 3.14.10 environment. The full suite was not run.
 
 doc_version: 3
-doc_updated_at: "2026-12-03T04:21:11.357Z"
+doc_updated_at: "2026-12-03T04:45:49.395Z"
 doc_updated_by: "CODER"
 description: "Implement the approved coherent Writer search-and-replace feature from pinned LibreOffice sources: real shared search engine and options, native paragraph/cursor traversal and replacement/history contracts, view-owned search state and dispatch, Find toolbar and Find and Replace dialog with generated upstream command placement and shortcuts. Preserve source semantics and explicit unsupported boundaries; never substitute DOM text search or browser RegExp for ICU contracts. Work only on writer in vite-office-writer; local upstream reading approved, no network or merges. Keep active until approved scope is verified."
 sections:

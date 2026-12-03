@@ -52,6 +52,7 @@ export class DocumentFieldsManager {
   private readonly getRef: SwGetRefFieldType;
   private readonly docInfo: SwDocInfoFieldType;
   private readonly dateTime: SwDateTimeFieldType;
+  private expFieldsLock = 0;
 
   /** Creates the system field types for this document. @param document - Actual Writer model. @returns The initialized DocumentFieldsManager instance. */
   public constructor(private readonly document: SwDoc) {
@@ -232,8 +233,19 @@ export class DocumentFieldsManager {
     return true;
   }
 
+  /** Suspends expression updates during one document operation. @returns Nothing. */
+  public LockExpFields(): void {
+    this.expFieldsLock++;
+  }
+
+  /** Releases one nested expression field lock. @returns Nothing. */
+  public UnlockExpFields(): void {
+    if (this.expFieldsLock !== 0) this.expFieldsLock--;
+  }
+
   /** Updates the native expression fields in document order. @param layout - Current Writer layout. @param selected - Optional single field requested by the edit shell. @returns Nothing. */
   public UpdateExpFields(layout?: SwRootFrame, selected?: SwTextFieldValue): void {
+    if (this.expFieldsLock !== 0) return;
     const calculator = new SwCalc();
     const strings = new Map<string, string>();
     for (const type of this.users.values()) {
