@@ -300,6 +300,7 @@ export class SwXGetReferenceField {
 /** Native descriptor for the represented document information services. */
 export class SwXDocInfoField {
   private fixed = false;
+  private softFixed = false;
   private name = "";
   private date = false;
   private automaticLanguage = true;
@@ -317,6 +318,9 @@ export class SwXDocInfoField {
     switch (property) {
       case "IsFixed":
         this.fixed = scalar(input, "bool") as boolean;
+        break;
+      case "IsSoftFixed":
+        this.softFixed = scalar(input, "bool") as boolean;
         break;
       case "CurrentPresentation":
         this.presentation = stringValue(input);
@@ -363,7 +367,9 @@ export class SwXDocInfoField {
         (this.date ? SwDocInfoSubType.SubDate : SwDocInfoSubType.SubTime);
     const field = new SwDocInfoField(
       type,
-      subtype | (this.fixed ? SwDocInfoSubType.SubFixed : 0),
+      subtype |
+        (this.fixed ? SwDocInfoSubType.SubFixed : 0) |
+        (this.softFixed ? SwDocInfoSubType.SubSoftFixed : 0),
       undefined,
       this.format,
       this.name,

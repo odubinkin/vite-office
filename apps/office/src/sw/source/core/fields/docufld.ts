@@ -203,6 +203,7 @@ export enum SwDocInfoSubType {
   SubTime = 0x0200,
   SubDate = 0x0300,
   SubFixed = 0x1000,
+  SubSoftFixed = 0x2000,
 }
 
 /** Native DocInfo subtypes admitted from the represented UNO services. */
@@ -462,7 +463,7 @@ export class SwDocInfoField implements SwField<SwDocInfoField> {
   /** Initializes the original expansion from document properties. @param type - System field type. @param subtype - Native subtype and flags. @param content - Stored presentation. @param format - Document number-format key. @param name - Custom property name. @returns The initialized SwDocInfoField instance. */
   public constructor(
     private readonly type: SwDocInfoFieldType,
-    private readonly subtype: number,
+    private subtype: number,
     content?: string,
     private readonly format = 0,
     private readonly name = "",
@@ -482,7 +483,12 @@ export class SwDocInfoField implements SwField<SwDocInfoField> {
 
   /** Reads whether the native field retains its authored presentation. @returns Fixed flag. */
   public IsFixed(): boolean {
-    return Boolean(this.subtype & SwDocInfoSubType.SubFixed);
+    return Boolean(this.subtype & (SwDocInfoSubType.SubFixed | SwDocInfoSubType.SubSoftFixed));
+  }
+
+  /** Applies the native subtype flags to the current field. @param subtype - Current mode, including transient flags. @returns Nothing. */
+  public SetSubType(subtype: number): void {
+    this.subtype = subtype;
   }
 
   /** Reads the original number-format key. @returns Document format. */

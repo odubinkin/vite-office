@@ -12,6 +12,23 @@ export abstract class SwViewShell extends ViewRing<SwViewShell> {
   public abstract GetDoc(): SwDoc;
   /** Actual represented layout query. @returns Native layout. */
   public abstract GetLayout(): SwRootFrame;
+  /** Refreshes the represented document fields in the context of this view's layout. @param setModified - Whether the original command marks the document modified. @returns Nothing. */
+  public UpdateFields(setModified = true): void {
+    const layout = this.GetLayout();
+    const document = this.GetDoc();
+    document.RunModelTransaction(
+      /** Coalesces field updates and reformatting with the view's original document state. @returns Nothing. */ () => {
+        document.getIDocumentFieldsAccess().UpdateFields(layout, setModified);
+        layout.Invalidate();
+      },
+    );
+  }
+
+  /** Calculates the current root from retained device measurements. @returns Nothing. */
+  public CalcLayout(): void {
+    this.GetLayout().Calc();
+  }
+
   /** Joins the document's actual view ring after shell construction. Explicit rebind supports the existing persistent browser shell across New/Open; native desktop shells keep their document identity for life. @param doc - Actual current document. @returns Nothing. */
   protected BindViewDocument(doc: SwDoc): void {
     if (this.boundDocument === doc) return;

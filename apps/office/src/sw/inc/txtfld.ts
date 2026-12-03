@@ -108,6 +108,22 @@ export type SwTextOrdinaryField =
   | SwTextGetExpField
   | SwTextUserField;
 
+/** Field values addressed by the document field-update owner. */
+export type SwTextFieldValue =
+  ReturnType<ReturnType<SwTextOrdinaryField["GetAttr"]>["GetField"]> | SwPostItField;
+
+/** Looks up the field or annotation at its native marker. @param node - Original text owner. @param offset - UTF-16 marker position. @returns Attached text field. */
+export function GetTextFieldAtPos(
+  node: SwTextNode,
+  offset: number,
+): SwTextField<SwTextFieldValue> | undefined {
+  const hints = node.GetpSwpHints();
+  return (
+    hints?.GetTextAttrForCharAt(offset, RES_TXTATR_FIELD) ??
+    hints?.GetTextAttrForCharAt(offset, RES_TXTATR_ANNOTATION)
+  );
+}
+
 /** Identifies the original annotation subclass contract without treating other fields as comments. @param hint - Indexed hint. @returns Whether this is an attached annotation attribute. */
 export function isAnnotationTextField(hint: unknown): hint is SwTextField {
   return hint instanceof SwTextField && hint.Which() === RES_TXTATR_ANNOTATION;

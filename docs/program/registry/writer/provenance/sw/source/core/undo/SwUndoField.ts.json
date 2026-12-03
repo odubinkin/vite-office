@@ -1,0 +1,40 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "status": "mapped",
+    "localPath": "apps/office/src/sw/source/core/undo/SwUndoField.ts",
+    "upstreamPath": "sw/source/core/undo/SwUndoField.cxx",
+    "localSymbols": [
+      "SwUndoFieldFromDoc"
+    ],
+    "upstreamSymbols": [
+      "SwUndoFieldFromDoc::UndoImpl"
+    ],
+    "preservedResponsibilities": [
+      "Retains field value copies and native text-anchor positions, replaying updates through the original document field manager."
+    ],
+    "omittedResponsibilities": [
+      "Other native field update argument profiles and unsupported field types are outside this represented path."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/core/undo/SwUndoField.ts",
+          "marker": "SwUndoFieldFromDoc"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSearchRanges.test.tsx",
+          "marker": "updates the selected Writer time field at its original position"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/undo/SwUndoField.cxx",
+          "marker": "SwUndoFieldFromDoc::UndoImpl"
+        }
+      ]
+    }
+  }
+}

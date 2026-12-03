@@ -70,7 +70,7 @@ export function decodeDocInfoFields(
       !Number.isInteger(record.subtype) ||
       record.subtype < 0 ||
       record.subtype > 0xffff ||
-      !supported.has(record.subtype & ~SwDocInfoSubType.SubFixed)
+      !supported.has(record.subtype & ~(SwDocInfoSubType.SubFixed | SwDocInfoSubType.SubSoftFixed))
     )
       throw new Error("Stored Writer document information field is invalid.");
     const format =

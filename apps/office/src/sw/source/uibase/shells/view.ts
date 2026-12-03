@@ -1,5 +1,6 @@
 /** @fileoverview Owns the supported Writer view-shell execute/state handlers. */
 
+import { createWriterFieldUpdateSlots } from "./basesh";
 import { GetCurrRedline, MoveRedline } from "../wrtsh/move-redline";
 import { EditRedlineComment } from "./textfld-redline";
 import type { SfxInterface } from "../../../../sfx2/source/control/objface";
@@ -59,6 +60,7 @@ export function createWriterViewCommandRegistry(
     /** Reads lifecycle command availability. @returns True outside a pending medium operation. */ (): boolean =>
       !target.IsStoragePending();
   return createWriterInterface([
+    ...createWriterFieldUpdateSlots(target.GetWrtShell()),
     {
       id: WRITER_COMMAND_IDS.searchOn,
       capabilityId: "CAP-0111",

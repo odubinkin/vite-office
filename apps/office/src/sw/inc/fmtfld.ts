@@ -9,7 +9,7 @@ import { RES_TXTATR_ANNOTATION } from "./hintids";
 /** Nonshareable pooled field format with a borrowed text-attribute backlink. */
 export class SwFormatField<Field extends SwField<Field> = SwPostItField> extends SfxPoolItem {
   private textField: SwTextField<Field> | undefined;
-  private readonly field: Field | undefined;
+  private field: Field | undefined;
 
   /** Creates the native empty default or copies a real field into its own item. @param fieldOrWhich - Borrowed field or native default identity. @param which - Identity of the attached field family. @param destination - Optional target document. @returns The initialized SwFormatField instance. */
   constructor(
@@ -27,6 +27,13 @@ export class SwFormatField<Field extends SwField<Field> = SwPostItField> extends
   GetField(): Field {
     if (!this.field) throw new Error("Writer default field item has no attached field.");
     return this.field;
+  }
+
+  /** Replaces the stored field value while retaining its original text-attribute owner. @param field - Borrowed source field. @returns Nothing. */
+  SetField(field: Field): void {
+    const copy = field.Copy();
+    this.field?.Dispose();
+    this.field = copy;
   }
 
   /** Reads the native attribute backlink. @returns Owning hint or undefined. */

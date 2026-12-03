@@ -1,5 +1,7 @@
 /** @fileoverview Keeps native textsh1 command registration under the mandatory source-size limit. */
 import { createInsertFrameSlot, createInsertFrameInteractSlot } from "../frmdlg/frmmgr";
+import { UpdateOneField } from "../../core/edit/edfld";
+import { IsProtectedRange } from "../../core/crsr/trvltbl";
 import { createWriterHistorySlots } from "./basesh";
 import { SfxBoolItem } from "../../../../svl/inc/eitem";
 import { SwNumRuleItem } from "../../core/para/paratr";
@@ -336,6 +338,17 @@ export function createWriterTextCommandRegistry(
       isEnabled:
         /** Reads native preceding-list search availability. @returns Whether eligible. */ () =>
           target.CanContinueNumbering(),
+    },
+    {
+      id: WRITER_COMMAND_IDS.updateSelectedField,
+      capabilityId: "CAP-0111",
+      /** Updates the active field through the original edit shell. @returns Whether a field was updated. */
+      execute: () => UpdateOneField(editShell.GetView().GetWrtShell()),
+      /** Admits a writable single field at the shell cursor. @returns Whether enabled. */
+      isEnabled: () =>
+        !editShell.GetViewOptions().IsReadonly() &&
+        !IsProtectedRange(editShell.GetCursor()) &&
+        editShell.GetView().GetWrtShell().GetTextFieldAtCursor() !== undefined,
     },
     ...createWriterHistorySlots(target),
     {

@@ -248,7 +248,8 @@ export function projectParagraphMarkers(
       /** Projects native document information at its point marker. @param hint - Actual field hint. @returns ODF field portion. */
       (hint): XMLTextParagraphMarker => {
         const field = hint.GetAttr().GetField();
-        const subtype = field.GetSubType() & ~SwDocInfoSubType.SubFixed;
+        const flags = field.GetSubType();
+        const subtype = flags & ~(SwDocInfoSubType.SubFixed | SwDocInfoSubType.SubSoftFixed);
         const mapping = docInfoFields.find(
           /** Matches the native service selected by the subtype. @param entry - ODF service mapping. @returns Whether matched. */
           ([, , service, , date]) => {
@@ -270,7 +271,7 @@ export function projectParagraphMarkers(
           kind: "doc-info-field",
           offset: hint.GetStart(),
           element: mapping[1],
-          fixed: field.IsFixed(),
+          fixed: Boolean(flags & SwDocInfoSubType.SubFixed),
           presentation: field.Expand(),
           ...(styleName ? { styleName } : {}),
           ...(custom ? { name: field.GetName() } : {}),

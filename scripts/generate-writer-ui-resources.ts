@@ -22,6 +22,10 @@ import {
   expandWriterPopupController,
   validateGeneratedClosure,
   type ResourceNode,
+  macroPaths,
+  sdiPaths,
+  writerUpdateCommands,
+  writerUpdateSpecs,
 } from "./writer-ui-resource-model";
 
 /** One supported command and any explicit browser-bound divergence. */
@@ -46,6 +50,7 @@ const upstreamRoot = "vendor/libreoffice-reference";
 const acceleratorPath = "officecfg/registry/data/org/openoffice/Office/Accelerators.xcu";
 const outputPath = "apps/office/src/sw/uiconfig/swriter/writer-ui.generated.json";
 const specs: readonly CommandSpec[] = [
+  ...writerUpdateSpecs,
   { commandUrl: ".uno:OptionsTreeDialog", showsDialog: true },
   { commandUrl: ".uno:LeftRightParaMargin", browserLabel: "Paragraph Indent" },
   { commandUrl: ".uno:ULSpacing", browserLabel: "Paragraph Spacing" },
@@ -242,6 +247,7 @@ const specs: readonly CommandSpec[] = [
 ];
 
 const commandAliases = {
+  ...writerUpdateCommands,
   paragraphMargins: ".uno:LeftRightParaMargin",
   paragraphSpacing: ".uno:ULSpacing",
   optionsDialog: ".uno:OptionsTreeDialog",
@@ -421,6 +427,9 @@ const commandAliases = {
 } as const;
 
 const commandCapabilities: Readonly<Record<string, `CAP-${string}`>> = {
+  [writerUpdateCommands.repaginate]: "CAP-0104",
+  [writerUpdateCommands.updateSelectedField]: "CAP-0111",
+  [writerUpdateCommands.updateFields]: "CAP-0111",
   ".uno:AddDirect": "CAP-0114",
   ".uno:Bold": "CAP-0109",
   ".uno:SuperScript": "CAP-0109",
@@ -664,6 +673,7 @@ const inventoryAliasNames = [
   "toggleVerticalRuler",
   "toggleSidebar",
   "manageStyles",
+  ...(Object.keys(writerUpdateCommands) as (keyof typeof writerUpdateCommands)[]),
   "fieldNames",
   "showHiddenParagraphs",
   "showTrackedChanges",
@@ -698,14 +708,6 @@ const resourcePaths = [
   "sw/uiconfig/swriter/statusbar/statusbar.xml",
 ] as const;
 
-const sdiPaths = ["sw/sdi/swriter.sdi", "sfx2/sdi/sfx.sdi", "svx/sdi/svx.sdi"] as const;
-const macroPaths = [
-  "include/svl/solar.hrc",
-  "include/sfx2/sfxsids.hrc",
-  "include/svx/svxids.hrc",
-  "include/editeng/editids.hrc",
-  "sw/inc/cmdid.h",
-] as const;
 const [genericCommands, writerCommands, accelerators, writerStrings, ...remainingTexts] =
   await Promise.all([
     readFile(
@@ -761,7 +763,7 @@ const commands = Object.fromEntries(
           : undefined;
       const shortcuts =
         spec.browserLabel === undefined
-          ? findShortcuts(spec.commandUrl, accelerators, "com.sun.star.text.TextDocument")
+          ? findShortcuts(sourceUrl, accelerators, "com.sun.star.text.TextDocument")
           : [];
       const placements: string[] = resourcePaths.filter(
         /** Detects a command placement in an upstream resource. @param _path - Resource path. @param index - Resource index. @returns Whether placed. */ (

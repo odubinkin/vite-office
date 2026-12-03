@@ -1,4 +1,5 @@
 /** @fileoverview Owns native table-cell shell traversal from LibreOffice trvltbl.cxx. */
+import { GetTextFieldAtPos, type SwTextField, type SwTextFieldValue } from "../../../inc/txtfld";
 import { SwViewShell } from "../view/viewsh";
 import type { SwFrameFormat } from "../layout/atrfrm";
 import { SwTableBoxStartNode, SwTableNode, type SwNode, type SwStartNode } from "../docnode/node";
@@ -368,6 +369,18 @@ export abstract class SwCursorShell extends SwViewShell {
       }
     }
     return false;
+  }
+
+  /** Resolves a field at a collapsed caret or a selection covering its single marker. @returns Current field hint or absence. */
+  public GetTextFieldAtCursor(): SwTextField<SwTextFieldValue> | undefined {
+    const cursor = this.GetCursor();
+    if (cursor.IsMultiSelection() || cursor instanceof SwTableCursor) return undefined;
+    const start = cursor.Start(),
+      end = cursor.End(),
+      node = start.GetNode().GetTextNode();
+    if (!node || end.GetNode() !== node || end.GetContentIndex() - start.GetContentIndex() > 1)
+      return undefined;
+    return GetTextFieldAtPos(node, start.GetContentIndex());
   }
 
   /** Returns native editing cursors, materializing selected full-cell rings by default. @param makeTableCursor - Refresh boxes after displayed endpoint movement. @returns Current ordinary editing cursor. */

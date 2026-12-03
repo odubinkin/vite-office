@@ -1,4 +1,6 @@
 /** @fileoverview Pinned Writer dialog ranges and synthetic page-model criteria. */
+import { initializeLibXml2 } from "../../../external/libxml2/libxml2";
+import { unicode } from "../../../i18nlangtag/source/isolang/isolang.tables";
 import { readFileSync } from "node:fs";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { assert, expect, it, vi } from "vitest";
@@ -13,7 +15,9 @@ import { SearchAttrItemList } from "../../../svx/source/dialog/srchdlg";
 import { SvxSearchCmd } from "../../../svl/inc/srchitem";
 import { SwPosition } from "../../source/core/crsr/pam";
 import { importWriterXml } from "../../source/filter/xml/xmlimp";
+import { writeOdtXml } from "../../source/filter/xml/wrtxml";
 import { readOdtDocument } from "../../source/filter/xml/swxml";
+import { SwDocInfoSubType } from "../../source/core/fields/docufld";
 import { SwFormatPageDesc } from "../../source/core/attr/fmtpdsc";
 import { createWriterDocumentSession } from "../composition/writer-module";
 import { WRITER_CONTENT_PREFERENCES_KEY } from "../storage/writer-layout-preferences-store";
@@ -668,5 +672,119 @@ it("toggles Field Names and relayouts the original hidden fly paragraph", /** Po
     session.Close();
     localStorage.removeItem(queryKey);
     localStorage.removeItem(WRITER_CONTENT_PREFERENCES_KEY);
+  }
+});
+
+it("updates the selected Writer time field at its original position", /** Ports testUpdateSelectedField with a controlled clock and original ODF time field. @returns Nothing. */ () => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date(2026, 10, 19, 12, 0, 0));
+  const { office, text } = ODF_NAMESPACES;
+  const title = "Update selected time";
+  const { document } = importWriterXml(
+    undefined,
+    `<office:document-content xmlns:office="${office}" xmlns:text="${text}"><office:body><office:text><text:p><text:time/></text:p></office:text></office:body></office:document-content>`,
+    { title },
+  );
+  const session = createWriterDocumentSession();
+  session.docShell.ReplaceDocument(document, session.docShell.GetDocumentState(), {
+    kind: "untitled",
+    name: title,
+  });
+  const shell = session.view.GetWrtShell();
+  const paragraph = document.paragraphs[0];
+  assert(paragraph);
+  const marker = new SwPosition(paragraph, 0);
+  const end = new SwPosition(paragraph, 1);
+  const workbench = render(<WriterWorkbench isActive view={session.view} />);
+  try {
+    act(
+      /** Selects the original one-unit field backward. @returns Whether selection changed. */ () =>
+        shell.SetPaM(marker, end),
+    );
+    const page = screen.getByRole("document", { name: "Page 1" });
+    const before = page.querySelector("[data-writer-field-expansion]")?.textContent;
+    expect(before).toBeTruthy();
+    vi.setSystemTime(new Date(2026, 10, 19, 12, 0, 2));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Tools" }));
+    const update = screen.getByRole("menuitem", { name: "Update" });
+    fireEvent.keyDown(update, { key: "ArrowRight" });
+    const command = screen.getByRole("menuitem", { name: "Update Selected Field" });
+    expect(command).toBeEnabled();
+    fireEvent.click(command);
+    expect(page.querySelector("[data-writer-field-expansion]")?.textContent).not.toBe(before);
+    expect(paragraph.GetText()).toBe(CH_TXTATR_BREAKWORD);
+    expect(shell.GetCursor().GetPoint().GetContentIndex()).toBe(0);
+    expect(shell.GetCursor().GetMark().GetContentIndex()).toBe(1);
+    expect(document.GetUndoManager().GetUndoActionCount()).toBe(1);
+    act(
+      /** Replays the native field action without removing the marker. @returns Dispatch result. */ () =>
+        session.view.Execute(WRITER_COMMAND_IDS.undo),
+    );
+    expect(paragraph.GetText()).toBe(CH_TXTATR_BREAKWORD);
+  } finally {
+    workbench.unmount();
+    marker.Dispose();
+    end.Dispose();
+    session.Close();
+    vi.useRealTimers();
+  }
+});
+
+it("unlocks transient metadata fields through F9 and keeps fixed fields intact", /** Exercises the native distinction between automatic dispatch, explicit refresh, and page layout. @returns Completion. */ async () => {
+  await initializeLibXml2();
+  const { office, text } = ODF_NAMESPACES;
+  const title = "Current title";
+  const { document } = importWriterXml(
+    undefined,
+    `<office:document-content xmlns:office="${office}" xmlns:text="${text}"><office:body><office:text>
+      <text:p><text:title>Old value</text:title></text:p>
+      <text:p><text:title text:fixed="true">Fixed value</text:title></text:p>
+    </office:text></office:body></office:document-content>`,
+    { title },
+  );
+  const liveTitle = unicode(title);
+  try {
+    document.documentProperties.GetDocumentProperties().setTitle(liveTitle);
+  } finally {
+    liveTitle.dispose();
+  }
+  const field = document.paragraphs[0]?.GetpSwpHints()?.GetDocInfoFields()[0]?.GetAttr().GetField();
+  assert(field);
+  field.SetSubType(field.GetSubType() | SwDocInfoSubType.SubSoftFixed);
+  field.SetExpansion("Imported title");
+  const saved = writeOdtXml(document, { title }).files["content.xml"];
+  expect(saved).toContain("<text:title>Imported title</text:title>");
+  expect(saved).toContain('<text:title text:fixed="true">Fixed value</text:title>');
+  const session = createWriterDocumentSession();
+  session.docShell.ReplaceDocument(document, session.docShell.GetDocumentState(), {
+    kind: "untitled",
+    name: title,
+  });
+  const workbench = render(<WriterWorkbench isActive view={session.view} />);
+  try {
+    const page = within(screen.getByRole("document", { name: "Page 1" }));
+    expect(page.getByText("Imported title")).toBeVisible();
+    expect(page.getByText("Fixed value")).toBeVisible();
+    const calc = vi.spyOn(session.view.GetLayout(), "Calc");
+    const generation = session.docShell.GetContentGeneration();
+    act(
+      /** Refreshes layout independently of document field changes. @returns Dispatch state. */ () =>
+        session.view.Execute(WRITER_COMMAND_IDS.repaginate),
+    );
+    expect(calc).toHaveBeenCalled();
+    expect(session.docShell.GetContentGeneration()).toBe(generation);
+
+    act(
+      /** Runs the automatic, argument-free refresh. @returns Dispatch state. */ () =>
+        session.view.Execute(WRITER_COMMAND_IDS.updateFields),
+    );
+    expect(page.getByText("Imported title")).toBeVisible();
+    fireEvent.keyDown(window, { key: "F9" });
+    expect(page.getByText(title)).toBeVisible();
+    expect(page.getByText("Fixed value")).toBeVisible();
+    expect(field.GetSubType() & SwDocInfoSubType.SubSoftFixed).toBe(0);
+  } finally {
+    workbench.unmount();
+    session.Close();
   }
 });

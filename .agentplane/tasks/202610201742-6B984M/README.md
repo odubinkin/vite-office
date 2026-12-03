@@ -4,7 +4,7 @@ title: "Implement Writer search and replace core and browser UI"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 155
+revision: 156
 origin:
   system: "manual"
 depends_on:
@@ -686,6 +686,15 @@ comments:
       - Result: pass, 109 tests in 18 files. Evidence: .graphify/writer-fieldnames-tests-final.log. Scope: mounted menu, shortcut and dialog, pinned fly visibility, named field values and page stories, original cursor coordinates, field exports and the affected preferences and search paths.
       - Commands: npm run build; npm run check:writer-resources; npm run check:dependencies; npm run check:source-tree; npm run check:source-provenance; npm run check:docs; npm run check:file-size; scoped ESLint and Prettier; git diff --check; ap doctor; node .agentplane/policy/check-routing.mjs; npm run inventory:parity:writer. Result: pass. Existing bundle and hook-shim warnings remain. Writer inventory reports zero semantic violations. No intentional upstream divergence was introduced in supported command execution or defaults and no new suspected upstream issue was observed.
       - This is a checkpoint under the active Writer search task. Only targeted tests ran.
+  -
+    author: "CODER"
+    body: |-
+      Verified checkpoint: Connect the upstream Tools > Update submenu entries for Page Formatting, Update Selected Field, and Update Fields plus the pinned F9 accelerator. The automatic field-refresh path retains transiently fixed DocInfo values, and an explicit update unlocks them without unlocking ordinary fixed values. Soft fixation survives the in-memory Worker transfer and is not encoded as a fixed ODF field. Single-field updates retain the native text marker, cursor range and undo entry through the document field-update owner. Page Formatting recalculates the active root without marking the document modified. Pinned references: sw/source/uibase/shells/basesh.cxx, sw/source/uibase/shells/textfld.cxx, sw/source/core/edit/edfld.cxx, sw/source/core/doc/DocumentFieldsManager.cxx, sw/source/core/undo/SwUndoField.cxx, and sw/qa/uibase/shells/shells.cxx::testUpdateSelectedField. Broad Update All, the separate bulk field-content argument profile and UNO refresh listeners remain unrepresented. No suspected upstream defect was found in the ported branches.
+
+      - Command: npm run test:writer -- --maxWorkers 1 WriterSearchRanges WriterMenuBar WriterSearchPreferences WriterSearchRedlines odt-date-time-fields odt-doc-info-fields odt-variable-fields odt-hidden-paragraph odt-page-number-fields native-search-replace newfrm.test
+      - Result: pass, 110 tests in 11 files. Evidence: .graphify/writer-update-fields-tests-final.log. Scope: selected live time field, backward field selection, undo, manual versus automatic metadata updates, F9 dispatch, field persistence and page layout, and related Writer menu, field, search and pagination regressions.
+      - Commands: npm run typecheck; npm run build; npm run check:writer-resources; npm run check:dependencies; npm run check:source-tree; npm run check:source-provenance; npm run check:docs; npm run check:file-size; scoped ESLint and Prettier; git diff --check; ap doctor; node .agentplane/policy/check-routing.mjs; npm run inventory:parity:writer. Result: pass. Existing bundle and hook-shim warnings remain. Writer inventory reports zero semantic violations.
+      - The parent remains active. Only targeted tests were run.
 
 events:
   -
@@ -1621,9 +1630,20 @@ events:
       - Result: pass, 109 tests in 18 files. Evidence: .graphify/writer-fieldnames-tests-final.log. Scope: mounted menu, shortcut and dialog, pinned fly visibility, named field values and page stories, original cursor coordinates, field exports and the affected preferences and search paths.
       - Commands: npm run build; npm run check:writer-resources; npm run check:dependencies; npm run check:source-tree; npm run check:source-provenance; npm run check:docs; npm run check:file-size; scoped ESLint and Prettier; git diff --check; ap doctor; node .agentplane/policy/check-routing.mjs; npm run inventory:parity:writer. Result: pass. Existing bundle and hook-shim warnings remain. Writer inventory reports zero semantic violations. No intentional upstream divergence was introduced in supported command execution or defaults and no new suspected upstream issue was observed.
       - This is a checkpoint under the active Writer search task. Only targeted tests ran.
+  -
+    type: "comment"
+    at: "2026-12-03T04:21:11.357Z"
+    author: "CODER"
+    body: |-
+      Verified checkpoint: Connect the upstream Tools > Update submenu entries for Page Formatting, Update Selected Field, and Update Fields plus the pinned F9 accelerator. The automatic field-refresh path retains transiently fixed DocInfo values, and an explicit update unlocks them without unlocking ordinary fixed values. Soft fixation survives the in-memory Worker transfer and is not encoded as a fixed ODF field. Single-field updates retain the native text marker, cursor range and undo entry through the document field-update owner. Page Formatting recalculates the active root without marking the document modified. Pinned references: sw/source/uibase/shells/basesh.cxx, sw/source/uibase/shells/textfld.cxx, sw/source/core/edit/edfld.cxx, sw/source/core/doc/DocumentFieldsManager.cxx, sw/source/core/undo/SwUndoField.cxx, and sw/qa/uibase/shells/shells.cxx::testUpdateSelectedField. Broad Update All, the separate bulk field-content argument profile and UNO refresh listeners remain unrepresented. No suspected upstream defect was found in the ported branches.
+
+      - Command: npm run test:writer -- --maxWorkers 1 WriterSearchRanges WriterMenuBar WriterSearchPreferences WriterSearchRedlines odt-date-time-fields odt-doc-info-fields odt-variable-fields odt-hidden-paragraph odt-page-number-fields native-search-replace newfrm.test
+      - Result: pass, 110 tests in 11 files. Evidence: .graphify/writer-update-fields-tests-final.log. Scope: selected live time field, backward field selection, undo, manual versus automatic metadata updates, F9 dispatch, field persistence and page layout, and related Writer menu, field, search and pagination regressions.
+      - Commands: npm run typecheck; npm run build; npm run check:writer-resources; npm run check:dependencies; npm run check:source-tree; npm run check:source-provenance; npm run check:docs; npm run check:file-size; scoped ESLint and Prettier; git diff --check; ap doctor; node .agentplane/policy/check-routing.mjs; npm run inventory:parity:writer. Result: pass. Existing bundle and hook-shim warnings remain. Writer inventory reports zero semantic violations.
+      - The parent remains active. Only targeted tests were run.
 
 doc_version: 3
-doc_updated_at: "2026-12-03T04:06:59.853Z"
+doc_updated_at: "2026-12-03T04:21:11.357Z"
 doc_updated_by: "CODER"
 description: "Implement the approved coherent Writer search-and-replace feature from pinned LibreOffice sources: real shared search engine and options, native paragraph/cursor traversal and replacement/history contracts, view-owned search state and dispatch, Find toolbar and Find and Replace dialog with generated upstream command placement and shortcuts. Preserve source semantics and explicit unsupported boundaries; never substitute DOM text search or browser RegExp for ICU contracts. Work only on writer in vite-office-writer; local upstream reading approved, no network or merges. Keep active until approved scope is verified."
 sections:
