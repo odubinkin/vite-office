@@ -1,0 +1,46 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "status": "mapped",
+    "localPath": "apps/office/src/sw/source/uibase/utlui/numfmtlb.ts",
+    "upstreamPath": "sw/source/uibase/utlui/numfmtlb.cxx",
+    "localSymbols": [
+      "GetFieldNumberFormats"
+    ],
+    "upstreamSymbols": [
+      "SwNumFormatBase::SetFormatType",
+      "SwNumFormatBase::SetDefFormat",
+      "SwNumFormatBase::CallSelectHdl"
+    ],
+    "preservedResponsibilities": [
+      "Lists the original format ranges and sample values and supplies the standard key, language and category options used when opening the number-format dialog."
+    ],
+    "omittedResponsibilities": [
+      "Writer table and unrepresented variable field number-format entry points."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/uibase/utlui/numfmtlb.ts",
+          "marker": "GetFieldNumberFormats"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/utlui/numfmtlb.cxx",
+          "marker": "SwNumFormatBase::SetFormatType"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/utlui/numfmtlb.cxx",
+          "marker": "SwNumFormatBase::SetDefFormat"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/utlui/numfmtlb.cxx",
+          "marker": "SwNumFormatBase::CallSelectHdl"
+        }
+      ]
+    }
+  }
+}

@@ -4,7 +4,7 @@ title: "Implement Writer search and replace core and browser UI"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 164
+revision: 165
 origin:
   system: "manual"
 depends_on:
@@ -751,6 +751,22 @@ comments:
       - Command: npm run build; npm run check:writer-resources; npm run check:dependencies; npm run check:source-tree; npm run check:source-provenance; npm run check:docs; npm run check:file-size; npm run inventory:parity:writer; scoped ESLint and Prettier; ap doctor; node .agentplane/policy/check-routing.mjs; git diff --check.
       - Result: pass. Evidence: production build and static checks passed, 3 Writer resource tests passed, and Writer registry reports zero semantic violations. AgentPlane doctor retains the existing hook readiness warning.
       - Scope boundary: the separate Define Number Format dialog remains unconnected in Writer. The local tests exercise the browser and native model integration. Pinned LibreOffice source supplies the page contract and the existing ODT field QA fixture. The parent remains DOING and the full suite was not run.
+  -
+    author: "CODER"
+    body: |-
+      Writer UI checkpoint — Format Number for document and document information fields
+
+      The Writer field format list now invokes the original Additional formats action through a single-tab modal. Writer and Calc share the CUI Numbers controls and the existing SvxNumberFormatShell. The native Writer number-format range, preview, standard-format and locale inputs are under uibase/utlui/numfmtlb. The field page and field manager exchange the format key and automatic-language flag; the accepted edit uses the existing field update and undo boundary. WRITER-840 records the observed source behavior when the nested dialog returns only the automatic-language item and the field format remains unselected.
+
+      - Command: npm run test:writer -- --maxWorkers 1 --testTimeout 120000 WriterDocInfoPage WriterFieldDialog WriterDocumentFieldEdit WriterFieldInsertion odt-doc-info-fields odt-date-time-fields.
+      - Result: pass, 20 tests across 6 files. Scope: modeless date field insertion, wrong-category format rejection, new timestamp format with explicit language, field undo, staged addition rollback and modal dismissal/focus, unchanged nested acceptance, field/ODT consumers.
+      - Command: from apps/office, ../../node_modules/.bin/vitest run --config ../../.graphify/writer-numfmt-calc.config.ts --maxWorkers 1 --testTimeout 120000 calc-format-cells calc-number-format.
+      - Result: pass, 29 tests across 3 files. Scope: existing Calc Numbers page, number formats and sidebar. The stock configuration denied an existing symlinked vendor PNG in this checkout; the local ignored verification config retains symlinks during resolution. No tracked test configuration changed.
+      - Command: npm run test:shared -- --maxWorkers 1 --testTimeout 120000 numfmtsh.
+      - Result: pass, 3 tests. Scope: shared format catalog and shell lifecycle.
+      - Command: npm run build; npm run check:writer-resources; npm run check:source-provenance; npm run check:source-tree; npm run check:docs; npm run check:dependencies; npm run check:file-size; npm run inventory:parity:calc; npm run inventory:parity:writer; npm run inventory:parity:shared; scoped ESLint and Prettier; git diff --check; ap doctor; node .agentplane/policy/check-routing.mjs.
+      - Result: pass. Scope: production bundle, Writer UI resources, changed source and registry evidence, project gates. AgentPlane doctor retains its existing hook readiness warning.
+      - Scope boundary: Writer table and variable field number-format entry points are outside this checkpoint. Full test suites were not run. The parent remains in direct execution.
 
 events:
   -
@@ -1769,9 +1785,27 @@ events:
       - Command: npm run build; npm run check:writer-resources; npm run check:dependencies; npm run check:source-tree; npm run check:source-provenance; npm run check:docs; npm run check:file-size; npm run inventory:parity:writer; scoped ESLint and Prettier; ap doctor; node .agentplane/policy/check-routing.mjs; git diff --check.
       - Result: pass. Evidence: production build and static checks passed, 3 Writer resource tests passed, and Writer registry reports zero semantic violations. AgentPlane doctor retains the existing hook readiness warning.
       - Scope boundary: the separate Define Number Format dialog remains unconnected in Writer. The local tests exercise the browser and native model integration. Pinned LibreOffice source supplies the page contract and the existing ODT field QA fixture. The parent remains DOING and the full suite was not run.
+  -
+    type: "comment"
+    at: "2026-12-03T06:59:16.630Z"
+    author: "CODER"
+    body: |-
+      Writer UI checkpoint — Format Number for document and document information fields
+
+      The Writer field format list now invokes the original Additional formats action through a single-tab modal. Writer and Calc share the CUI Numbers controls and the existing SvxNumberFormatShell. The native Writer number-format range, preview, standard-format and locale inputs are under uibase/utlui/numfmtlb. The field page and field manager exchange the format key and automatic-language flag; the accepted edit uses the existing field update and undo boundary. WRITER-840 records the observed source behavior when the nested dialog returns only the automatic-language item and the field format remains unselected.
+
+      - Command: npm run test:writer -- --maxWorkers 1 --testTimeout 120000 WriterDocInfoPage WriterFieldDialog WriterDocumentFieldEdit WriterFieldInsertion odt-doc-info-fields odt-date-time-fields.
+      - Result: pass, 20 tests across 6 files. Scope: modeless date field insertion, wrong-category format rejection, new timestamp format with explicit language, field undo, staged addition rollback and modal dismissal/focus, unchanged nested acceptance, field/ODT consumers.
+      - Command: from apps/office, ../../node_modules/.bin/vitest run --config ../../.graphify/writer-numfmt-calc.config.ts --maxWorkers 1 --testTimeout 120000 calc-format-cells calc-number-format.
+      - Result: pass, 29 tests across 3 files. Scope: existing Calc Numbers page, number formats and sidebar. The stock configuration denied an existing symlinked vendor PNG in this checkout; the local ignored verification config retains symlinks during resolution. No tracked test configuration changed.
+      - Command: npm run test:shared -- --maxWorkers 1 --testTimeout 120000 numfmtsh.
+      - Result: pass, 3 tests. Scope: shared format catalog and shell lifecycle.
+      - Command: npm run build; npm run check:writer-resources; npm run check:source-provenance; npm run check:source-tree; npm run check:docs; npm run check:dependencies; npm run check:file-size; npm run inventory:parity:calc; npm run inventory:parity:writer; npm run inventory:parity:shared; scoped ESLint and Prettier; git diff --check; ap doctor; node .agentplane/policy/check-routing.mjs.
+      - Result: pass. Scope: production bundle, Writer UI resources, changed source and registry evidence, project gates. AgentPlane doctor retains its existing hook readiness warning.
+      - Scope boundary: Writer table and variable field number-format entry points are outside this checkpoint. Full test suites were not run. The parent remains in direct execution.
 
 doc_version: 3
-doc_updated_at: "2026-12-03T06:45:02.363Z"
+doc_updated_at: "2026-12-03T06:59:16.630Z"
 doc_updated_by: "CODER"
 description: "Implement the approved coherent Writer search-and-replace feature from pinned LibreOffice sources: real shared search engine and options, native paragraph/cursor traversal and replacement/history contracts, view-owned search state and dispatch, Find toolbar and Find and Replace dialog with generated upstream command placement and shortcuts. Preserve source semantics and explicit unsupported boundaries; never substitute DOM text search or browser RegExp for ICU contracts. Work only on writer in vite-office-writer; local upstream reading approved, no network or merges. Keep active until approved scope is verified."
 sections:

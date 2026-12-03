@@ -7234,3 +7234,15 @@ presentation. Writer preserves the format choices and the expansion behavior.
 - [Original Time format selection](../../vendor/libreoffice-reference/sw/source/ui/fldui/flddinf.cxx#L294)
 - [Original custom field expansion](../../vendor/libreoffice-reference/sw/source/core/fields/docufld.cxx#L1138)
 - [Original simple string conversion](../../vendor/libreoffice-reference/stoc/source/typeconv/convert.cxx#L785)
+
+### WRITER-840 — Accepting the number format dialog unchanged leaves the field format unselected
+
+The field format control clears its selection before opening Format Number.
+The Numbers page omits the output format item when its final key matches
+the initial standard key. The page still emits the automatic-language
+item, so the dialog returns OK. The field format control restores a
+selection only if the format item is present. Writer preserves the empty
+selection in this case and restores the standard format on Cancel.
+
+- [Original field format dialog exchange](../../vendor/libreoffice-reference/sw/source/uibase/utlui/numfmtlb.cxx#L394)
+- [Original Numbers page change test](../../vendor/libreoffice-reference/cui/source/tabpages/numfmt.cxx#L667)

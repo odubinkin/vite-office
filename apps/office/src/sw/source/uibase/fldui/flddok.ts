@@ -23,6 +23,7 @@ export interface SwDocumentFieldEditData {
     | Type.NextPage;
   readonly subtype: number;
   readonly format: number;
+  readonly automaticLanguage?: boolean;
   readonly content: string;
 }
 
@@ -48,6 +49,7 @@ export function GetDocumentFieldEditData(field: SwDocumentField): SwDocumentFiel
       type: date ? Type.Date : Type.Time,
       subtype: field.IsFixed() ? 0 : 1,
       format,
+      automaticLanguage: field.IsAutomaticLanguage(),
       content: String(offset),
     };
   }
@@ -108,7 +110,7 @@ export function MakeDocumentFieldEdit(
     const replacement = new SwDateTimeField(field.GetTyp(), subtype, data.format);
     replacement.SetValue(field.GetValue());
     replacement.SetOffset(value);
-    replacement.SetAutomaticLanguage(field.IsAutomaticLanguage());
+    replacement.SetAutomaticLanguage(data.automaticLanguage ?? field.IsAutomaticLanguage());
     return replacement;
   }
   if (field instanceof SwDocStatField)

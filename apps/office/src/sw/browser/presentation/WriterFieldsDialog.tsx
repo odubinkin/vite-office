@@ -3,7 +3,6 @@ import { useEffect, useId, useRef, useState } from "react";
 import { pageNumberingOptions } from "../../../cui/source/tabpages/page";
 import { SvxNumType as Numbering } from "../../../editeng/inc/svxenum";
 import { useBrowserLocalization } from "../../../framework/browser/localization/browser-localization-context";
-import { text } from "../../../i18nlangtag/source/isolang/isolang.tables";
 import { SwChapterFormat } from "../../source/core/fields/chpfld";
 import { SwDocStatSubType as Stat } from "../../source/core/fields/docufld";
 import { SwJumpEditFormat } from "../../source/core/fields/docufld.jumpedit";
@@ -21,7 +20,8 @@ import type { SwDocumentFieldEditData } from "../../source/uibase/fldui/flddok";
 import type { SwFieldDialogPage, SwFieldDlgWrapper } from "../../source/uibase/fldui/fldwrap";
 import { WriterCrossReferencesPage } from "./WriterCrossReferencesPage";
 import { WriterDocInfoPage } from "./WriterDocInfoPage";
-import { fieldNumberFormats } from "./WriterFieldNumberFormats";
+import { WriterFieldNumberFormatList } from "./WriterFieldNumberFormatList";
+import { GetFieldNumberFormats } from "../../source/uibase/utlui/numfmtlb";
 import { WriterDialogHeader } from "./WriterDialogHeader";
 
 /** Native entry identity and displayed text. */
@@ -29,7 +29,8 @@ type Choice = readonly [number, string];
 /** State of the currently selected field type controls. */
 type FieldDraft = {
   subtype?: number;
-  format?: number | undefined;
+  format?: number | null | undefined;
+  automaticLanguage: boolean;
   name: string;
   content: string;
   otherwise: string;
@@ -345,6 +346,7 @@ function FieldOptions({
         ? Number(edit.initial.content) / (type === Type.Date ? 1440 : 1)
         : 0,
     ...(edit && { subtype: edit.initial.subtype, format: edit.initial.format }),
+    automaticLanguage: edit?.initial.automaticLanguage ?? true,
     list: { name: "", items: [] },
   });
 
@@ -382,37 +384,38 @@ function FieldOptions({
         : [];
   const subtype = draft.subtype ?? selections[0]?.[0] ?? 0;
   const continuation = pages && (edit ? continuationType : subtype !== Type.PageNumber);
-  const choices: readonly Choice[] = clock
-    ? fieldNumberFormats(owner, date ? "date" : "time")
-    : continuation
-      ? [...pageFormats, [Numbering.SVX_NUM_CHAR_SPECIAL, "Text"]]
-      : pages || stats
-        ? pageFormats
-        : heading
-          ? chapterFormats
-          : placeholder
-            ? placeholderFormats
-            : [];
-  const format = draft.format ?? choices[0]?.[0] ?? 0;
+  const numberFormats = clock
+    ? GetFieldNumberFormats(owner, date ? "date" : "time", draft.format, false, true)
+    : undefined;
+  const choices: readonly Choice[] = continuation
+    ? [...pageFormats, [Numbering.SVX_NUM_CHAR_SPECIAL, "Text"]]
+    : pages || stats
+      ? pageFormats
+      : heading
+        ? chapterFormats
+        : placeholder
+          ? placeholderFormats
+          : [];
+  const format = numberFormats
+    ? (numberFormats.selected ?? 0)
+    : (draft.format ?? choices[0]?.[0] ?? 0);
   const formats = [...(edit && heading ? chapterFormats.slice(0, 4) : choices)];
   if (
     edit &&
+    !clock &&
     !formats.some(
       /** Checks whether the format is a regular page choice. @param choice - Native format option. @returns Whether available. */ ([
         id,
       ]) => id === format,
     )
   ) {
-    const entry = clock ? owner.shell.GetDoc().GetNumberFormatter().GetEntry(format) : undefined;
     formats.push([
       format,
-      entry
-        ? text(entry.GetFormatstring())
-        : heading && format === SwChapterFormat.NumberNoPrePostAndTitle
-          ? "Heading number without separator and contents"
-          : format === Numbering.SVX_NUM_NUMBER_NONE
-            ? "None"
-            : String(format),
+      heading && format === SwChapterFormat.NumberNoPrePostAndTitle
+        ? "Heading number without separator and contents"
+        : format === Numbering.SVX_NUM_NUMBER_NONE
+          ? "None"
+          : String(format),
     ]);
   }
   const pageText = continuation && format === Numbering.SVX_NUM_CHAR_SPECIAL;
@@ -425,6 +428,7 @@ function FieldOptions({
         type: edit.initial.type,
         subtype,
         format,
+        ...(clock && { automaticLanguage: draft.automaticLanguage }),
         content: clock
           ? String(draft.offset * (date ? 1440 : 1))
           : heading
@@ -437,7 +441,14 @@ function FieldOptions({
 
   /** Encodes the controls with SwFieldPage's original parameter split. @returns Parameters for SwFieldMgr. */
   function parameters(): SwInsertFieldData {
-    if (clock) return { type, subtype, format, content: String(draft.offset * (date ? 1440 : 1)) };
+    if (clock)
+      return {
+        type,
+        subtype,
+        format,
+        content: String(draft.offset * (date ? 1440 : 1)),
+        automaticLanguage: draft.automaticLanguage,
+      };
     if (heading) return { type, format, content: String(draft.level) };
     if (pages)
       return {
@@ -491,16 +502,29 @@ function FieldOptions({
                 )
             }
           />
-          <FieldChoices
-            label="Format"
-            value={format}
-            choices={formats}
-            onChange={
-              /** Chooses the native formatting key. @param value - Selected format. @returns Nothing. */ (
-                value,
-              ) => change({ format: value })
-            }
-          />
+          {numberFormats ? (
+            <WriterFieldNumberFormatList
+              formats={numberFormats}
+              automatic={draft.automaticLanguage}
+              onChange={
+                /** Retains the selected format and locale mode. @param format - Format key. @param automaticLanguage - Locale mode. @returns Nothing. */ (
+                  format,
+                  automaticLanguage,
+                ) => change({ format, automaticLanguage })
+              }
+            />
+          ) : (
+            <FieldChoices
+              label="Format"
+              value={format}
+              choices={formats}
+              onChange={
+                /** Chooses the native formatting key. @param value - Selected format. @returns Nothing. */ (
+                  value,
+                ) => change({ format: value })
+              }
+            />
+          )}
         </div>
         {heading && (
           <label className="flex items-center gap-2">

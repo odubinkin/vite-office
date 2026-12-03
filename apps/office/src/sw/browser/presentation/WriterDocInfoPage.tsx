@@ -9,7 +9,8 @@ import {
 } from "../../source/uibase/fldui/flddinf";
 import { SwFieldTypesEnum } from "../../source/uibase/fldui/fldmgr";
 import type { SwFieldDlgWrapper } from "../../source/uibase/fldui/fldwrap";
-import { docInfoNumberFormats } from "./WriterFieldNumberFormats";
+import { WriterFieldNumberFormatList } from "./WriterFieldNumberFormatList";
+import { GetFieldNumberFormats } from "../../source/uibase/utlui/numfmtlb";
 
 const standardTypes = [
   [Info.Comment, "Comments"],
@@ -58,9 +59,17 @@ export function WriterDocInfoPage({
   const localization = useBrowserLocalization();
   const document = owner.shell.GetDoc();
   const initial = edit?.initial;
-  const [draft, setDraft] = useState<SwDocInfoFieldEditData>(
-    initial ?? { subtype: Info.Comment, format: 0, name: "" },
-  );
+  const [draft, setDraft] = useState<{
+    subtype: number;
+    name: string;
+    format: number | null | undefined;
+    automaticLanguage: boolean;
+  }>({
+    subtype: initial?.subtype ?? Info.Comment,
+    name: initial?.name ?? "",
+    format: initial?.format || undefined,
+    automaticLanguage: initial?.automaticLanguage ?? true,
+  });
   const type = draft.subtype & Info.LowerMask;
   const custom = type === Info.Custom;
   const properties = active && (!edit || custom) ? GetDocInfoCustomProperties(document) : [];
@@ -86,20 +95,22 @@ export function WriterDocInfoPage({
         ? "date"
         : undefined;
   const originalDisplay = (initial?.subtype ?? 0) & Info.SubMask;
-  const { choices: formats, selected: format } =
+  const formats =
     formatKind && active
-      ? docInfoNumberFormats(
+      ? GetFieldNumberFormats(
           owner,
           formatKind,
           draft.format,
           stamped && originalDisplay === display,
+          !custom,
         )
-      : { choices: [], selected: 0 };
+      : undefined;
   const fixed = Boolean(draft.subtype & Info.SubFixed);
   const value = {
     subtype: type | (stamped ? display : 0) | (fixed ? Info.SubFixed : 0),
-    format,
+    format: formats?.selected ?? 0,
     name: draft.name,
+    automaticLanguage: draft.automaticLanguage,
   };
   const field = (custom ? property !== undefined : types.length > 0)
     ? ({ page: "docinfo", value } as const)
@@ -138,7 +149,11 @@ export function WriterDocInfoPage({
                     subtype:
                       (userDefined ? Info.Custom : Number(selected)) |
                       ((initial?.subtype ?? draft.subtype) & Info.SubFixed),
-                    format: initial?.name === selected.slice("custom:".length) ? initial.format : 0,
+                    format:
+                      initial?.name === selected.slice("custom:".length)
+                        ? initial.format || undefined
+                        : undefined,
+                    automaticLanguage: draft.automaticLanguage,
                     name: userDefined ? selected.slice("custom:".length) : "",
                   });
                 }
@@ -176,7 +191,7 @@ export function WriterDocInfoPage({
                   setDraft({
                     ...draft,
                     subtype: (draft.subtype & ~Info.SubMask) | selected,
-                    format: originalDisplay === selected ? (initial?.format ?? 0) : 0,
+                    format: originalDisplay === selected ? initial?.format || undefined : undefined,
                   });
                 }
               }
@@ -184,22 +199,23 @@ export function WriterDocInfoPage({
               {stamped && displays.map(option)}
             </select>
           </label>
-          <label className="grid min-w-0 gap-1">
-            Format
-            <select
-              size={6}
-              className={framed}
-              disabled={formats.length === 0}
-              value={format}
+          {formats ? (
+            <WriterFieldNumberFormatList
+              formats={formats}
+              automatic={draft.automaticLanguage}
               onChange={
-                /** Selects a document number-format key. @param event - Selection. @returns Nothing. */ (
-                  event,
-                ) => setDraft({ ...draft, format: Number(event.currentTarget.value) })
+                /** Retains the selected document number format and locale mode. @param format - Format key. @param automaticLanguage - Locale mode. @returns Nothing. */ (
+                  format,
+                  automaticLanguage,
+                ) => setDraft({ ...draft, format, automaticLanguage })
               }
-            >
-              {formats.map(option)}
-            </select>
-          </label>
+            />
+          ) : (
+            <label className="grid min-w-0 gap-1">
+              Format
+              <select size={6} className={framed} disabled />
+            </label>
+          )}
         </div>
         <label className="flex gap-2">
           <input

@@ -1,6 +1,9 @@
 /** @fileoverview Exercises the native document information page with attached ODT fields. */
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { assert, expect, it } from "vitest";
+import { LANGUAGE_ENGLISH_US } from "../../../i18nlangtag/inc/lang";
+import { text, unicode } from "../../../i18nlangtag/source/isolang/isolang.tables";
+import { NUMBERFORMAT_ENTRY_NOT_FOUND } from "../../../svl/inc/zforlist";
 import {
   createManifestProperty,
   createManifestXml,
@@ -171,6 +174,86 @@ it("inserts a typed user property and preserves upstream fixed-name edit behavio
     expect(delivery?.GetFormat()).toBeGreaterThan(0);
     expect(delivery?.Expand()).toBe("2020-02-08");
   } finally {
+    close();
+  }
+});
+
+it("defines a timestamp format in the nested Numbers dialog and saves the explicit language", /** Exercises the DocInformation format exchange and native undo. @returns Completion. */ async () => {
+  const { document, fields, open, close, session } = await mountDocument("<text:initial-creator/>");
+  try {
+    const [created] = fields;
+    assert(created);
+    open(created.GetStart(), Commands.editField);
+    choose(editor().getByRole("listbox", { name: "Select" }), "Date");
+    const formatList = editor().getByRole("listbox", { name: "Format" });
+    choose(formatList, "Additional formats…");
+    const child = within(screen.getByRole("dialog", { name: "Format Number" }));
+    const categories = within(child.getByRole("listbox", { name: "Category" })).getAllByRole(
+      "option",
+    );
+    expect(categories).toHaveLength(1);
+    expect(categories[0]).toHaveTextContent("Date");
+    const locale = child.getByRole("combobox", { name: "Locale" });
+    expect(locale).toHaveValue("automatic");
+    fireEvent.change(locale, { target: { value: String(LANGUAGE_ENGLISH_US) } });
+    const code = child.getByRole("textbox", { name: "Format Code" });
+    fireEvent.change(code, { target: { value: 'YYYY-MM-DD" checkpoint"' } });
+    fireEvent.click(child.getByRole("button", { name: "OK" }));
+    expect(screen.queryByRole("dialog", { name: "Format Number" })).toBeNull();
+    await clickAction("OK");
+    const field = created.GetAttr().GetField();
+    const numberFormat = document.GetNumberFormatter().GetEntry(field.GetFormat());
+    assert(numberFormat);
+    expect(numberFormat.GetLanguage()).toBe(LANGUAGE_ENGLISH_US);
+    expect(text(numberFormat.GetFormatstring())).toBe('YYYY-MM-DD" checkpoint"');
+    expect(field.IsAutomaticLanguage()).toBe(false);
+    expect(field.Expand()).toBe("2020-02-07 checkpoint");
+    act(
+      /** Restores the native pre-edit creation author field. @returns Nothing. */ () => {
+        session.view.Execute(Commands.undo);
+      },
+    );
+    expect(created.GetAttr().GetField().Expand()).toBe("Creator");
+  } finally {
+    close();
+  }
+});
+
+it("cancels a staged number format and restores the parent field editor", /** Verifies native add-list rollback and keyboard dismissal. @returns Completion. */ async () => {
+  const { document, fields, open, close } = await mountDocument("<text:creation-date/>");
+  const picture = unicode('YYYY-MM-DD" discarded"');
+  try {
+    const [created] = fields;
+    assert(created);
+    open(created.GetStart(), Commands.editField);
+    const parentFormat = editor().getByRole("listbox", { name: "Format" });
+    choose(parentFormat, "Additional formats…");
+    const child = within(screen.getByRole("dialog", { name: "Format Number" }));
+    fireEvent.change(child.getByRole("combobox", { name: "Locale" }), {
+      target: { value: String(LANGUAGE_ENGLISH_US) },
+    });
+    const code = child.getByRole("textbox", { name: "Format Code" });
+    fireEvent.change(code, { target: { value: text(picture) } });
+    fireEvent.click(child.getByRole("button", { name: "Add" }));
+    const formatter = document.GetNumberFormatter();
+    expect(formatter.GetEntryKey(picture, LANGUAGE_ENGLISH_US)).not.toBe(
+      NUMBERFORMAT_ENTRY_NOT_FOUND,
+    );
+    fireEvent.keyDown(code, { key: "Escape" });
+    await act(/** Waits for pending focus restoration. @returns Completion. */ async () => {});
+    expect(screen.queryByRole("dialog", { name: "Format Number" })).toBeNull();
+    expect(parentFormat).toHaveFocus();
+    expect(formatter.GetEntryKey(picture, LANGUAGE_ENGLISH_US)).toBe(NUMBERFORMAT_ENTRY_NOT_FOUND);
+    choose(parentFormat, "Additional formats…");
+    fireEvent.click(
+      within(screen.getByRole("dialog", { name: "Format Number" })).getByRole("button", {
+        name: "OK",
+      }),
+    );
+    expect(parentFormat).toHaveValue("");
+    await clickAction("Cancel");
+  } finally {
+    picture.dispose();
     close();
   }
 });

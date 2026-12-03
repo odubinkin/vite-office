@@ -1,0 +1,39 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/uibase/utlui/numfmtlb.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "command-shell",
+    "capabilityIds": [
+      "CAP-0111"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/sw/source/uibase/utlui/numfmtlb.ts#GetFieldNumberFormats",
+        "apps/office/src/sw/browser/presentation/WriterDocInfoPage.test.tsx",
+        "vendor/libreoffice-reference/sw/source/uibase/utlui/numfmtlb.cxx#SwNumFormatBase::SetFormatType",
+        "vendor/libreoffice-reference/sw/source/uibase/utlui/numfmtlb.cxx#SwNumFormatBase::SetDefFormat",
+        "vendor/libreoffice-reference/sw/source/uibase/utlui/numfmtlb.cxx#SwNumFormatBase::CallSelectHdl"
+      ],
+      "justification": "Lists the original format ranges and sample values and supplies the standard key, language and category options used when opening the number-format dialog.",
+      "knownViolations": [],
+      "localSymbols": [
+        "GetFieldNumberFormats"
+      ],
+      "upstreamSymbols": [
+        "SwNumFormatBase::SetFormatType",
+        "SwNumFormatBase::SetDefFormat",
+        "SwNumFormatBase::CallSelectHdl"
+      ],
+      "sourceResponsibility": "unverified",
+      "upstreamFile": "sw/source/uibase/utlui/numfmtlb.cxx"
+    }
+  }
+}

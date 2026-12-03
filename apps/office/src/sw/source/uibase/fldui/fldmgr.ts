@@ -52,6 +52,7 @@ export interface SwInsertFieldData {
   readonly name?: string;
   readonly content?: string;
   readonly format?: number;
+  readonly automaticLanguage?: boolean;
 }
 
 /** Original separator used by the Input list field page to transfer its choices. */
@@ -73,7 +74,7 @@ function makeFieldHint<Field extends SwField<Field>>(field: Field): SwTextField<
 /** Resolves the document system type, native parameters and field anchor. @param shell - Original editing shell. @param data - Native page output. @returns Detached field hint. */
 function makeField(shell: SwWrtShell, data: SwInsertFieldData): SwTextOrdinaryField | undefined {
   const fields = shell.GetDoc().getIDocumentFieldsAccess();
-  const { type, subtype = 0, name = "", content = "", format = 0 } = data;
+  const { type, subtype = 0, name = "", content = "", format = 0, automaticLanguage = true } = data;
   const value = Number.parseInt(content, 10) || 0;
   switch (type) {
     case SwFieldTypesEnum.SetRef:
@@ -105,6 +106,7 @@ function makeField(shell: SwWrtShell, data: SwInsertFieldData): SwTextOrdinaryFi
         dateTime | (subtype === 1 ? SwDateTimeSubType.None : SwDateTimeSubType.Fixed),
         format,
       );
+      field.SetAutomaticLanguage(automaticLanguage);
       field.SetOffset(value >= -2147483648 && value <= 2147483647 ? value : 0);
       return makeFieldHint(field);
     }
@@ -147,10 +149,17 @@ function makeField(shell: SwWrtShell, data: SwInsertFieldData): SwTextOrdinaryFi
           format as SvxNumType,
         ),
       );
-    case SwFieldTypesEnum.DocumentInfo:
-      return makeFieldHint(
-        new SwDocInfoField(fields.GetDocInfoFieldType(), subtype, undefined, format, name),
+    case SwFieldTypesEnum.DocumentInfo: {
+      const field = new SwDocInfoField(
+        fields.GetDocInfoFieldType(),
+        subtype,
+        undefined,
+        format,
+        name,
       );
+      field.SetAutomaticLanguage(automaticLanguage);
+      return makeFieldHint(field);
+    }
     case SwFieldTypesEnum.JumpEdit:
       return makeFieldHint(
         new SwJumpEditField(

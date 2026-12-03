@@ -13,7 +13,12 @@ import { SwDocInfoField, SwDocInfoSubType } from "../../core/fields/docufld";
 export type SwDocInfoFormatKind = "date" | "time" | "datetime";
 
 /** Native parameters exchanged with the document information page. */
-export type SwDocInfoFieldEditData = Readonly<{ subtype: number; format: number; name: string }>;
+export type SwDocInfoFieldEditData = Readonly<{
+  subtype: number;
+  format: number;
+  name: string;
+  automaticLanguage?: boolean;
+}>;
 
 /** One custom document property and its available number format category. */
 type CustomProperty = Readonly<{ name: string; formatKind?: SwDocInfoFormatKind }>;
@@ -61,7 +66,12 @@ export function GetDocInfoCustomProperties(document: SwDoc): CustomProperty[] {
 
 /** Reads the initial values shown by the original field page. @param field - Attached value. @returns Page parameters. */
 export function GetDocInfoFieldEditData(field: SwDocInfoField): SwDocInfoFieldEditData {
-  return { subtype: field.GetSubType(), format: field.GetFormat(), name: field.GetName() };
+  return {
+    subtype: field.GetSubType(),
+    format: field.GetFormat(),
+    name: field.GetName(),
+    automaticLanguage: field.IsAutomaticLanguage(),
+  };
 }
 
 /** Applies the original page's change test to a detached copy. @param field - Attached field. @param edited - Submitted page parameters. @returns Replacement when the edit changes the original field. */
@@ -82,5 +92,6 @@ export function MakeDocInfoFieldEdit(
   if (subtype === SwDocInfoSubType.Custom) result.SetName(name);
   result.SetSubType(subtype);
   result.SetFormat(format);
+  result.SetAutomaticLanguage(edited.automaticLanguage ?? field.IsAutomaticLanguage());
   return result;
 }

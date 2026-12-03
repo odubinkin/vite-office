@@ -61,7 +61,7 @@
     "local": {
       "implementation": [
         {
-          "path": "apps/office/src/sc/browser/presentation/attrdlg/NumberFormatTabPage.tsx",
+          "path": "apps/office/src/cui/browser/tabpages/NumberFormatTabPage.tsx",
           "marker": "function addFormat"
         },
         {

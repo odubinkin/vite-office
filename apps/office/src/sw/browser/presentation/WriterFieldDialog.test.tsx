@@ -2,7 +2,7 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { assert, expect, it } from "vitest";
 import { initializeLibXml2 } from "../../../external/libxml2/libxml2";
-import { unicode } from "../../../i18nlangtag/source/isolang/isolang.tables";
+import { text, unicode } from "../../../i18nlangtag/source/isolang/isolang.tables";
 import { GetTextFieldAtPos } from "../../inc/txtfld";
 import { SwDropDownField } from "../../source/core/fields/flddropdown";
 import { SwDateTimeField } from "../../source/core/fields/flddat";
@@ -118,11 +118,27 @@ it("inserts live dates and document information through the original notebook pa
     fireEvent.change(fields.getByRole("spinbutton", { name: "Offset in days" }), {
       target: { value: "2" },
     });
+    const formats = fields.getByRole("listbox", { name: "Format" });
+    const additional = within(formats).getByRole<HTMLOptionElement>("option", {
+      name: "Additional formats…",
+    });
+    fireEvent.change(formats, { target: { value: additional.value } });
+    const numbers = within(screen.getByRole("dialog", { name: "Format Number" }));
+    const code = numbers.getByRole("textbox", { name: "Format Code" });
+    fireEvent.change(code, { target: { value: "0.000000" } });
+    fireEvent.click(numbers.getByRole("button", { name: "Add" }));
+    expect(code).toHaveFocus();
+    expect(numbers.getByRole("listbox", { name: "Format" })).not.toHaveValue("0.000000");
+    fireEvent.change(code, { target: { value: 'YYYY-MM-DD" inserted"' } });
+    fireEvent.click(numbers.getByRole("button", { name: "OK" }));
     fireEvent.click(fields.getByRole("button", { name: "Insert" }));
     const paragraph = view.GetWrtShell().GetActiveParagraph();
     const date = GetTextFieldAtPos(paragraph, 0)?.GetAttr().GetField();
-    expect(date).toBeInstanceOf(SwDateTimeField);
-    expect((date as SwDateTimeField).GetOffset()).toBe(2880);
+    assert(date instanceof SwDateTimeField);
+    expect(date.GetOffset()).toBe(2880);
+    const dateFormat = view.GetWrtShell().GetDoc().GetNumberFormatter().GetEntry(date.GetFormat());
+    assert(dateFormat);
+    expect(text(dateFormat.GetFormatstring())).toBe('YYYY-MM-DD" inserted"');
 
     fireEvent.click(fields.getByRole("tab", { name: "DocInformation" }));
     const types = fields.getByRole("listbox", { name: "Type" });

@@ -1,0 +1,25 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "status": "local-only",
+    "localPath": "apps/office/src/sw/browser/presentation/WriterFormatNumberDialog.tsx",
+    "rationale": "Hosts the shared Numbers page for Writer fields and forwards its accepted format, locale selection and format-shell changes.",
+    "responsibilities": [
+      "Hosts the shared Numbers page for Writer fields and forwards its accepted format, locale selection and format-shell changes."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Binds the native format shell to standard browser controls."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterFormatNumberDialog.tsx",
+          "marker": "WriterFormatNumberDialog"
+        }
+      ]
+    }
+  }
+}

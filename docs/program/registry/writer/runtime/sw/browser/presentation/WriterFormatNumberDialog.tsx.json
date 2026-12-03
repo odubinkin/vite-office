@@ -2,7 +2,7 @@
   "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
   "baselineTag": "libreoffice-26.8.0.2",
   "record": {
-    "path": "apps/office/src/sw/browser/presentation/WriterFieldNumberFormats.ts",
+    "path": "apps/office/src/sw/browser/presentation/WriterFormatNumberDialog.tsx",
     "classification": "browser-adaptation",
     "state": "active",
     "suite": "writer",
@@ -16,15 +16,14 @@
       "defaultStatus": "not-applicable",
       "divergenceClass": "B",
       "evidence": [
-        "apps/office/src/sw/browser/presentation/WriterFieldNumberFormats.ts#fieldNumberFormats",
-        "apps/office/src/sw/browser/presentation/WriterFieldNumberFormats.ts#docInfoNumberFormats",
-        "apps/office/src/sw/browser/presentation/WriterDocInfoPage.test.tsx"
+        "apps/office/src/sw/browser/presentation/WriterFormatNumberDialog.tsx#WriterFormatNumberDialog",
+        "apps/office/src/sw/browser/presentation/WriterDocInfoPage.test.tsx",
+        "vendor/libreoffice-reference/sw/source/ui/chrdlg/tblnumfm.cxx#SwNumFormatDlg::SwNumFormatDlg"
       ],
-      "justification": "Presents locale-aware field format choices and native DocInformation sample values using the document formatter.",
+      "justification": "Hosts the shared Numbers page for Writer fields and forwards its accepted format, locale selection and format-shell changes.",
       "knownViolations": [],
       "localSymbols": [
-        "fieldNumberFormats",
-        "docInfoNumberFormats"
+        "WriterFormatNumberDialog"
       ],
       "sourceResponsibility": "browser-owned",
       "upstreamFile": null,
