@@ -1,10 +1,11 @@
 ---
 id: "202612030928-R504PR"
 title: "Connect the Calc Function Wizard to the formula editor"
-status: "DOING"
+result_summary: "Connected the native Calc Function Wizard, application function preferences and modeless worksheet reference editing."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 7
+revision: 8
 origin:
   system: "manual"
 depends_on:
@@ -46,11 +47,16 @@ quality_review:
     - "output/calc-next/R504PR-chromium.log"
   findings:
     - "Template-matched modeless controls preserve category state, native function metadata, formula argument spans, the token structure contract, transient results and accepted worksheet state. CALC-995 records the pinned FAP jump arity behavior."
-commit: null
+commit:
+  hash: "74d726a2e6dca1c18baa2212eab5f301493a36fc"
+  message: "✨ R504PR calc: connect the native Function Wizard"
 comments:
   -
     author: "CODER"
     body: "Start: connect the native Function Wizard and browser formula editor contract."
+  -
+    author: "CODER"
+    body: "Verified: 149 targeted tests, Chromium keyboard and pointer scenarios, and repository checks passed."
 events:
   -
     type: "status"
@@ -65,8 +71,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "149 focused tests passed across 21 files. Chromium passed toolbar and keyboard entry, SUM and IF structure, live result, worksheet pointer reference, accepted formula and cancellation. Typecheck, scoped ESLint, formatting, JSDoc, source boundaries, file sizes, provenance and git checks passed."
+  -
+    type: "status"
+    at: "2026-12-03T09:59:21.215Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 149 targeted tests, Chromium keyboard and pointer scenarios, and repository checks passed."
 doc_version: 3
-doc_updated_at: "2026-12-03T09:57:53.050Z"
+doc_updated_at: "2026-12-03T09:59:21.215Z"
 doc_updated_by: "CODER"
 description: "Use the represented native function catalog and formula evaluator in the pinned LibreOffice Function Wizard workflow, connect the Function Wizard command and button, and restore the optional browser input-change classification contract in the shared editors."
 sections:
