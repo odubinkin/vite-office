@@ -200,6 +200,7 @@
     "showHiddenParagraphs": ".uno:ShowHiddenParagraphs",
     "trackChanges": ".uno:TrackChanges",
     "showTrackedChanges": ".uno:ShowTrackedChanges",
+    "acceptTrackedChanges": ".uno:AcceptTrackedChanges",
     "acceptTrackedChange": ".uno:AcceptTrackedChange",
     "rejectTrackedChange": ".uno:RejectTrackedChange",
     "acceptAllTrackedChanges": ".uno:AcceptAllTrackedChanges",
@@ -2116,6 +2117,19 @@
       "showsDialog": false,
       "shortcuts": [],
       "slotId": 21826
+    },
+    ".uno:AcceptTrackedChanges": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0104",
+      "controlLabel": "Manage",
+      "label": "Manage",
+      "iconName": "lc_accepttrackedchanges.svg",
+      "placements": ["sw/uiconfig/swriter/menubar/menubar.xml"],
+      "semantics": "check",
+      "showsDialog": true,
+      "shortcuts": [],
+      "slotId": 21829
     },
     ".uno:AcceptTrackedChange": {
       "browserOwned": false,
@@ -4337,6 +4351,11 @@
     },
     {
       "classification": "supported-upstream",
+      "commandUrl": ".uno:AcceptTrackedChanges",
+      "sources": ["sw/uiconfig/swriter/menubar/menubar.xml"]
+    },
+    {
+      "classification": "supported-upstream",
       "commandUrl": ".uno:AcceptTrackedChange",
       "sources": [
         "sw/uiconfig/swriter/menubar/menubar.xml",
@@ -5442,14 +5461,6 @@
       "context": [".uno:EditMenu"],
       "entryKind": "command",
       "sourceUrl": ".uno:SelectTextMode",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:EditMenu", ".uno:ChangesMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:AcceptTrackedChanges",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
     },
@@ -9899,6 +9910,7 @@
               { "commandUrl": ".uno:TrackChanges", "kind": "command", "visible": true },
               { "commandUrl": ".uno:ShowTrackedChanges", "kind": "command", "visible": true },
               { "kind": "separator" },
+              { "commandUrl": ".uno:AcceptTrackedChanges", "kind": "command", "visible": true },
               { "commandUrl": ".uno:PreviousTrackedChange", "kind": "command", "visible": true },
               { "commandUrl": ".uno:NextTrackedChange", "kind": "command", "visible": true },
               { "commandUrl": ".uno:AcceptTrackedChange", "kind": "command", "visible": true },
@@ -10982,12 +10994,6 @@
         "context": [".uno:EditMenu"],
         "entryKind": "command",
         "sourceUrl": ".uno:SelectTextMode"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:EditMenu", ".uno:ChangesMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:AcceptTrackedChanges"
       },
       {
         "classification": "X",

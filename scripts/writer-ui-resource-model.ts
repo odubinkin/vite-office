@@ -174,6 +174,7 @@ export const writerTrackedChangesSpecs = [
     semantics: "check",
   },
   { commandUrl: ".uno:ShowTrackedChanges", semantics: "check" },
+  { commandUrl: ".uno:AcceptTrackedChanges", semantics: "check", showsDialog: true },
   { commandUrl: ".uno:AcceptTrackedChange" },
   { commandUrl: ".uno:RejectTrackedChange" },
   { commandUrl: ".uno:AcceptAllTrackedChanges" },
@@ -188,6 +189,7 @@ export const writerTrackedChangesSpecs = [
 export const writerTrackedChangesCommands = {
   trackChanges: ".uno:TrackChanges",
   showTrackedChanges: ".uno:ShowTrackedChanges",
+  acceptTrackedChanges: ".uno:AcceptTrackedChanges",
   acceptTrackedChange: ".uno:AcceptTrackedChange",
   rejectTrackedChange: ".uno:RejectTrackedChange",
   acceptAllTrackedChanges: ".uno:AcceptAllTrackedChanges",
@@ -202,6 +204,7 @@ export const writerTrackedChangesCommands = {
 export const writerTrackedChangesCapabilities = {
   ".uno:TrackChanges": "CAP-0104",
   ".uno:ShowTrackedChanges": "CAP-0104",
+  ".uno:AcceptTrackedChanges": "CAP-0104",
   ".uno:AcceptTrackedChange": "CAP-0104",
   ".uno:RejectTrackedChange": "CAP-0104",
   ".uno:AcceptAllTrackedChanges": "CAP-0104",

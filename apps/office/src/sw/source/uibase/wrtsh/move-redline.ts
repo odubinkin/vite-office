@@ -17,7 +17,7 @@ export function GetCurrRedline(shell: SwWrtShell): SwRangeRedline | undefined {
 }
 
 /** Checks that the native projected endpoints can be selected in the current layout. @param cursor - Proposed working cursor. @returns Whether the document shell can enter the range. */
-function CanSelectRedline(cursor: SwCursor): boolean {
+export function CanSelectRedline(cursor: SwCursor): boolean {
   const start = cursor.Start().GetNode();
   const end = cursor.End().GetNode();
   return (

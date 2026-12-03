@@ -190,12 +190,13 @@ class SwUndoRedline extends SwUndo {
 export class SwUndoReviewRedlines extends SwUndo {
   private readonly children: SwUndoRedline[] = [];
 
-  /** Records the original shell range and the requested review intervals. @param ranges - Changes in source order. @param accept - Whether to accept or reject. @param state - Original shell state. @param scope - Native cell selection or document traversal mode. @returns Nothing. */
+  /** Records the original shell range and the requested review intervals. @param ranges - Changes in source order. @param accept - Whether to accept or reject. @param state - Original shell state. @param scope - Native cell selection, dialog or document traversal mode. @param groupCount - Number of top-level dialog rows in the undo label. @returns Nothing. */
   public constructor(
     private readonly ranges: readonly SwRedlineReviewRange[],
     private readonly accept: boolean,
     private readonly state: SwUndoCursorState,
-    private readonly scope: boolean | "document" = false,
+    private readonly scope: boolean | "document" | "dialog" = false,
+    groupCount = 0,
   ) {
     const after = createWriterCollapsedCursorState(
       state.point.node,
@@ -205,7 +206,7 @@ export class SwUndoReviewRedlines extends SwUndo {
     const count =
       scope === "document"
         ? state.point.node.GetDoc().GetIDocumentRedlineAccess().GetRedlineTable().entries().length
-        : 0;
+        : groupCount;
     super(
       count > 1
         ? `${accept ? "Accept" : "Reject"} change: ${count} changes`
@@ -256,6 +257,20 @@ export class SwUndoReviewRedlines extends SwUndo {
           );
           if (!range) break;
           this.Review({ ...range, reconcileOverlaps }, model);
+        }
+      } else if (this.scope === "dialog") {
+        for (const requested of this.ranges) {
+          const change = requested.change;
+          if (!changes.includes(change)) continue;
+          const range = ResolveRedlineReviewRange(
+            change,
+            this.accept,
+            change.Start(),
+            change.End(),
+            requested.reconcileOverlaps,
+            false,
+          );
+          if (range) this.Review(range, model);
         }
       } else {
         const inTable = this.ranges.some(

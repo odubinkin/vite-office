@@ -857,12 +857,14 @@ describe("WriterMenuBar" /** Groups Writer menu and clipboard integration tests.
     fireEvent.keyDown(editMenu, { key: "ArrowDown" });
     expect(screen.getByRole("menuitem", { name: "Cut" })).toHaveFocus();
     fireEvent.keyDown(screen.getByRole("menuitem", { name: "Cut" }), { key: "End" });
-    expect(screen.getByRole("menuitem", { name: "Hyperlink…" })).toHaveAttribute(
-      "data-popup-highlighted",
-      "true",
-    );
-    expect(editMenu).toHaveFocus();
-    fireEvent.keyDown(editMenu, { key: "ArrowUp" });
+    for (const name of ["Fields…", "Hyperlink…"]) {
+      expect(screen.getByRole("menuitem", { name })).toHaveAttribute(
+        "data-popup-highlighted",
+        "true",
+      );
+      expect(editMenu).toHaveFocus();
+      fireEvent.keyDown(editMenu, { key: "ArrowUp" });
+    }
     for (const name of ["Comment", "Track Changes", "Go to Page…", "Find and Replace…", "Find"]) {
       const item = screen.getByRole("menuitem", { name });
       expect(item).toHaveFocus();

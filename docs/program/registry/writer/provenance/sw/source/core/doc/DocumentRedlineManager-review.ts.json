@@ -19,7 +19,7 @@
       "Admits supported whole-document reviews and revalidates the last live change, including a lower insertion or deletion layer exposed on rejection."
     ],
     "omittedResponsibilities": [
-      "Recording structural changes, review of unsupported layers and moved changes, format rejection, structural and stored-section overlap resolution and the review dialog remain open."
+      "Review of unsupported layers and moved changes, format rejection, and structural and stored-section overlap resolution remain open."
     ],
     "evidence": {
       "local": [

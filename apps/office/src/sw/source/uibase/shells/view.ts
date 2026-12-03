@@ -423,6 +423,20 @@ export function createWriterViewCommandRegistry(
           !context.GetLayout().IsHideRedlines(),
         ),
     },
+    {
+      id: WRITER_COMMAND_IDS.acceptTrackedChanges,
+      capabilityId: "CAP-0104",
+      /** Toggles the original modeless child. @param context - Writer view. @returns Whether toggled. */
+      execute: (context) => context.GetRedlineAcceptChild().Toggle(),
+      /** Reflects the child-window state. @param context - Writer view. @returns Whether open. */
+      isChecked: (context) => context.GetRedlineAcceptChild().IsOpen(),
+      /** Returns the original SfxBoolItem state. @param context - Writer view. @returns Checked-state item. */
+      getStateValue: (context) =>
+        new SfxBoolItem(
+          getWriterSlotId(WRITER_COMMAND_IDS.acceptTrackedChanges),
+          context.GetRedlineAcceptChild().IsOpen(),
+        ),
+    },
     createWriterRedlineRecordingSlot(),
     ...createWriterRedlineReviewSlots(),
     ...([false, true] as const).map<WriterSlotHandler<WriterViewCommandTarget>>(

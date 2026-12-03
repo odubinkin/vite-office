@@ -7382,3 +7382,27 @@ the change can lose those original attributes. This observation concerns
 the native rejection branch.
 
 - [Original format redline rejection](../../vendor/libreoffice-reference/sw/source/core/doc/DocumentRedlineManager.cxx#L948)
+### WRITER-853 — Reject All in Manage Changes can leave an older stacked change
+
+The dialog collects the currently displayed top-level changes before a
+review action and does not add a layer newly exposed by rejection to
+that batch. The upstream regression test contains a FIXME for the second
+Reject All click needed to clear the resulting insertion. The browser
+dialog preserves the displayed-list snapshot. The document-wide
+Reject All command instead traverses the live table until it is empty.
+
+- [Original dialog review loop](../../vendor/libreoffice-reference/sw/source/uibase/misc/redlndlg.cxx#L1095)
+- [Upstream two-click regression scenario](../../vendor/libreoffice-reference/sw/qa/uitest/trackedChanges/trackedChanges.py#L509)
+
+### WRITER-854 — Since Saving in Manage Changes uses the retained filter date
+
+Writer delegates date filtering to the shared redline table. Selecting
+Since Saving disables both date inputs, but the lower bound remains the
+first input's retained timestamp. That input starts at the time the
+filter page is constructed. Unlike Calc's tracked-action filter, this
+Writer path does not look up a save marker. The browser dialog preserves
+the retained-input comparison.
+
+- [Original date cutoff and filter defaults](../../vendor/libreoffice-reference/svx/source/dialog/ctredlin.cxx#L184)
+- [Original date condition handler](../../vendor/libreoffice-reference/svx/source/dialog/ctredlin.cxx#L785)
+- [Original Calc saved-action check](../../vendor/libreoffice-reference/sc/source/ui/view/viewutil.cxx#L192)

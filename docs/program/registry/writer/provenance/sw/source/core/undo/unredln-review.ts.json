@@ -21,7 +21,7 @@
       "Reviews whole-document changes from the end of the live table with a single cursor and undo group, reconciling independent overlaps and retaining both original and revealed change identities."
     ],
     "omittedResponsibilities": [
-      "Recording structural changes, review of unsupported layers and moved changes, format rejection, structural and stored-section overlap resolution and the review dialog remain open."
+      "Review of unsupported layers and moved changes, format rejection, and structural and stored-section overlap resolution remain open."
     ],
     "evidence": {
       "local": [

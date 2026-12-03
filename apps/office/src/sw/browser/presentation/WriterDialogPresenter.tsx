@@ -18,6 +18,7 @@ import { WriterSplitCellsDialog } from "./WriterSplitCellsDialog";
 import { WriterInsertRowColumnDialog } from "./WriterInsertRowColumnDialog";
 import { WriterFormatNumberDialog } from "./WriterFormatNumberDialog";
 import { WriterEditFieldDialog } from "./WriterEditFieldDialog";
+import { WriterManageChangesDialog } from "./WriterManageChangesDialog";
 import { WriterWordCountDialog } from "./WriterWordCount";
 import { WriterGotoPageDialog } from "./WriterGotoPageDialog";
 import { WriterRedlineCommentDialog } from "./WriterRedlineCommentDialog";
@@ -57,7 +58,9 @@ export function WriterDialogPresenter({
 }>): React.JSX.Element {
   const localization = useBrowserLocalization();
   const wordCount = view.GetWordCount(),
-    fieldDialog = view.GetFieldDialog();
+    fieldDialog = view.GetFieldDialog(),
+    redlineChild = view.GetRedlineAcceptChild();
+  const redlineComment = request?.request.kind === "redline-comment" ? request.request : undefined;
   const listRequest = request?.request.kind === "list-style" ? request.request : undefined;
   const namedPageRequest =
     request?.request.kind === "page-style" ? request.request.organizer : undefined;
@@ -69,6 +72,22 @@ export function WriterDialogPresenter({
   const frameStyleRequest = request?.request.kind === "frame-style" ? request.request : undefined;
   return (
     <>
+      {redlineChild.IsOpen() && (
+        <WriterManageChangesDialog
+          owner={redlineChild}
+          onClose={
+            /** Closes Manage Changes and restores document focus. @returns Nothing. */ () => {
+              redlineChild.Toggle();
+              focusDocument();
+            }
+          }
+          onEditComment={
+            /** Opens the original context-menu comment request. @param row - Selected change. @returns Whether the comment was accepted. */ (
+              row,
+            ) => redlineChild.EditComment(row, controller)
+          }
+        />
+      )}
       {fieldDialog?.IsOpen() && (
         <WriterFieldsDialog
           owner={fieldDialog}
@@ -239,22 +258,22 @@ export function WriterDialogPresenter({
           }
         />
       )}
-      {request?.request.kind === "redline-comment" && (
+      {request && redlineComment && (
         <WriterRedlineCommentDialog
           key={request.id}
-          initial={request.request.initial}
-          travel={request.request.travel}
+          initial={redlineComment.initial}
+          travel={redlineComment.travel}
           onCancel={
             /** Cancels the current note and returns document focus. @returns Nothing. */ () => {
               controller.Cancel(request.id);
-              focusDocument();
+              if (!redlineComment.initial.hideAuthor) focusDocument();
             }
           }
           onSubmit={
             /** Accepts the current note and returns document focus. @param text - Native dialog text. @returns Nothing. */
             (text) => {
               controller.Complete(request.id, { text });
-              focusDocument();
+              if (!redlineComment.initial.hideAuthor) focusDocument();
             }
           }
         />

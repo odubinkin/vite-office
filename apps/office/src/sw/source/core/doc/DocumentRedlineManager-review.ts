@@ -94,13 +94,14 @@ export function HasIndependentRedlineOverlaps(entries: readonly SwRangeRedline[]
   return false;
 }
 
-/** Applies the shared native acceptance and rejection interval checks. @param change - Original redline. @param accept - Review direction. @param first - Leading reviewed endpoint. @param last - Trailing reviewed endpoint. @param reconcileOverlaps - Whether the bulk action owns all affected changes. @returns Actual review operation or absence. */
+/** Applies the shared native acceptance and rejection interval checks. @param change - Original redline. @param accept - Review direction. @param first - Leading reviewed endpoint. @param last - Trailing reviewed endpoint. @param reconcileOverlaps - Whether the bulk action owns all affected changes. @param allLayers - Whether rejection must also admit exposed earlier layers. @returns Actual review operation or absence. */
 export function ResolveRedlineReviewRange(
   change: SwRangeRedline,
   accept: boolean,
   first = change.Start(),
   last = change.End(),
   reconcileOverlaps = false,
+  allLayers = true,
 ): SwRedlineReviewRange | undefined {
   const data = change.GetRedlineData(),
     type = data.GetType(),
@@ -120,7 +121,7 @@ export function ResolveRedlineReviewRange(
   if (
     (type !== RedlineType.Insert && type !== RedlineType.Delete && !(formatting && accept)) ||
     data.GetMovedID() ||
-    (data.GetNext() && !SupportsReviewStack(change, accept)) ||
+    (data.GetNext() && allLayers && !SupportsReviewStack(change, accept)) ||
     (!accept && type === RedlineType.Delete && data.GetExtraData()) ||
     change.GetContentIdx() ||
     change.IsDeleteLastPara() ||

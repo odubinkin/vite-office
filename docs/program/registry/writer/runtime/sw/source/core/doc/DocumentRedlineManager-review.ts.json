@@ -23,7 +23,7 @@
         "apps/office/src/sw/browser/presentation/native-review-table-redlines.test.tsx",
         "apps/office/src/sw/browser/presentation/native-review-all-redlines.test.tsx"
       ],
-      "justification": "Resolves the native selection or explicit change ID, clips selected text-boundary ranges, and chooses the retention or deletion operation. Recording structural changes, review of unsupported layers and moved changes, format rejection, structural and stored-section overlap resolution and the review dialog remain open. Admits cell selections and groups existing structural changes when the caret is outside the changed text. Admits supported whole-document reviews and revalidates the last live change, including a lower insertion or deletion layer exposed on rejection.",
+      "justification": "Resolves the native selection or explicit change ID, clips selected text-boundary ranges, and chooses the retention or deletion operation. Review of unsupported layers and moved changes, format rejection, and structural and stored-section overlap resolution remain open. Admits cell selections and groups existing structural changes when the caret is outside the changed text. Admits supported whole-document reviews and revalidates the last live change, including a lower insertion or deletion layer exposed on rejection.",
       "knownViolations": [],
       "localSymbols": [
         "CollectRedlineReview"

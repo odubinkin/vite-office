@@ -82,6 +82,7 @@ export interface WriterRedlineCommentState {
   readonly stamp: DateTime;
   readonly previous: boolean;
   readonly next: boolean;
+  readonly hideAuthor?: boolean;
 }
 
 /** A tracked-change comment request owned by the original Writer text shell. */
@@ -89,7 +90,7 @@ interface WriterRedlineCommentRequest {
   readonly kind: "redline-comment";
   readonly commandUrl: string;
   readonly initial: WriterRedlineCommentState;
-  readonly travel: (text: string, forward: boolean) => WriterRedlineCommentState | undefined;
+  readonly travel?: (text: string, forward: boolean) => WriterRedlineCommentState | undefined;
 }
 
 /** Page values of the attached field before and after editing. */
@@ -536,13 +537,13 @@ export class WriterDialogController {
   /** Presents the original tracked-change comment dialog. @param initial - Native author, time and comment. @param travel - Native shell's travel handler. @returns Accepted comment including an empty value, or absence on cancellation. */
   public async RequestRedlineComment(
     initial: WriterRedlineCommentState,
-    travel: WriterRedlineCommentRequest["travel"],
+    travel?: WriterRedlineCommentRequest["travel"],
   ): Promise<string | undefined> {
     const completion = await this.controller.Request({
       kind: "redline-comment",
       commandUrl: WRITER_COMMAND_IDS.commentChangeTracking,
       initial,
-      travel,
+      ...(travel && { travel }),
     });
     return completion.kind === "accepted"
       ? (completion.result as WriterRedlineCommentResult).text

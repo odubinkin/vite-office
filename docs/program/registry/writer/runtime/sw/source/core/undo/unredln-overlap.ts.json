@@ -23,7 +23,7 @@
         "vendor/libreoffice-reference/sw/qa/uitest/trackedChanges/trackedChanges.py#test_reject_all_deletes_all_redlines",
         "vendor/libreoffice-reference/sw/qa/uitest/table/tdf146145.py#test_tdf155344"
       ],
-      "justification": "Retains the original identities and intervals of concurrently clipped or consumed redlines during a physical review operation. Structural nontext spans and stored deletion sections, moved changes, formatting rejection, recording protection and the modeless review dialog remain open.",
+      "justification": "Retains the original identities and intervals of concurrently clipped or consumed redlines during a physical review operation. Structural nontext spans and stored deletion sections, moved changes, formatting rejection and recording protection remain open.",
       "knownViolations": [],
       "localSymbols": [
         "SwUndoReviewOverlaps"

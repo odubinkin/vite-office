@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 378
+revision: 379
 origin:
   system: "manual"
 depends_on:
@@ -162,6 +162,16 @@ comments:
       - WRITER-852 records the source FIXME for rejecting an imported formatting change without earlier direct attributes. Formatting rejection itself, moved changes, stored deletion sections, recording protection and the modeless review dialog remain open.
 
       Verification passed for 71 targeted Writer cases across eight modules and static build smoke with the reference unavailable. After restoring the reference, 17 selected ODT and table fixture cases and five resource tests passed. Scoped formatting and ESLint, TypeScript, JSDoc, file size, module boundaries, routing, Writer resources, source tree, provenance, Writer inventory parity, and doctor passed. Doctor reported the existing managed hook readiness warning. Graphify refreshed using the existing local Python 3.14.10. No full suite ran.
+  -
+    author: "CODER"
+    body: |-
+      Writer modeless Manage Changes checkpoint.
+
+      - Connected FN_REDLINE_ACCEPT to the live Writer child window with checked state and original initial selection. The List and Filter pages use the native change table, source sort and date behavior, structural groups, stacked changes, and the native cursor ring for multiple selections.
+      - Selected and filtered-list review follows tree order, resolves each registered range when used, and creates one native history action. The dialog uses the original single-change comment request with no author or travel controls. Document-wide review remains a separate slot and traversal.
+      - Ported the initial selection, native decisions, layered deletion, and grouped row assertions. Added filter, context comment, date and multi-range behavior coverage. WRITER-853 records the two-click nested rejection sequence and WRITER-854 records the retained date in Since Saving.
+      - Verification passed for 72 targeted Writer cases without the LibreOffice reference, plus two separately run pinned fixtures and five Writer resource tests. The existing Writer menu keyboard test now expects the previously shipped Fields placement and its repaired traversal passed again. Static build smoke, scoped Prettier and ESLint, TypeScript, JSDoc, file size, module boundaries, routing, Writer source tree, provenance and inventory parity passed. Doctor reported the existing managed hook readiness warning. Graphify refreshed with the existing Python 3.14 environment. No full suite ran.
+      - The broad runtime audit remains open. Format rejection, recording protection, moved and stored redline review, and the automatic-format review variant remain outside the represented dialog operations.
 
 events:
   -
@@ -330,9 +340,21 @@ events:
       - WRITER-852 records the source FIXME for rejecting an imported formatting change without earlier direct attributes. Formatting rejection itself, moved changes, stored deletion sections, recording protection and the modeless review dialog remain open.
 
       Verification passed for 71 targeted Writer cases across eight modules and static build smoke with the reference unavailable. After restoring the reference, 17 selected ODT and table fixture cases and five resource tests passed. Scoped formatting and ESLint, TypeScript, JSDoc, file size, module boundaries, routing, Writer resources, source tree, provenance, Writer inventory parity, and doctor passed. Doctor reported the existing managed hook readiness warning. Graphify refreshed using the existing local Python 3.14.10. No full suite ran.
+  -
+    type: "comment"
+    at: "2026-12-03T13:30:01.691Z"
+    author: "CODER"
+    body: |-
+      Writer modeless Manage Changes checkpoint.
+
+      - Connected FN_REDLINE_ACCEPT to the live Writer child window with checked state and original initial selection. The List and Filter pages use the native change table, source sort and date behavior, structural groups, stacked changes, and the native cursor ring for multiple selections.
+      - Selected and filtered-list review follows tree order, resolves each registered range when used, and creates one native history action. The dialog uses the original single-change comment request with no author or travel controls. Document-wide review remains a separate slot and traversal.
+      - Ported the initial selection, native decisions, layered deletion, and grouped row assertions. Added filter, context comment, date and multi-range behavior coverage. WRITER-853 records the two-click nested rejection sequence and WRITER-854 records the retained date in Since Saving.
+      - Verification passed for 72 targeted Writer cases without the LibreOffice reference, plus two separately run pinned fixtures and five Writer resource tests. The existing Writer menu keyboard test now expects the previously shipped Fields placement and its repaired traversal passed again. Static build smoke, scoped Prettier and ESLint, TypeScript, JSDoc, file size, module boundaries, routing, Writer source tree, provenance and inventory parity passed. Doctor reported the existing managed hook readiness warning. Graphify refreshed with the existing Python 3.14 environment. No full suite ran.
+      - The broad runtime audit remains open. Format rejection, recording protection, moved and stored redline review, and the automatic-format review variant remain outside the represented dialog operations.
 
 doc_version: 3
-doc_updated_at: "2026-12-03T12:59:04.426Z"
+doc_updated_at: "2026-12-03T13:30:01.691Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:

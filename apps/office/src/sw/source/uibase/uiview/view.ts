@@ -32,6 +32,7 @@ import { SwAnnotationShell } from "../shells/annotsh";
 import { SwFlyCommandShell } from "../shells/basesh";
 import { SwTableShell } from "../shells/tabsh";
 import { SwNavigationElement } from "../ribbar/workctrl";
+import { SwRedlineAcceptChild } from "../misc/redlndlg";
 import { SwFieldDlgWrapper } from "../fldui/fldwrap";
 import { SwInputWindow } from "../ribbar/inputwin";
 import { SwWordCountWrapper } from "../dialog/wordcountwrapper";
@@ -81,6 +82,7 @@ export class SwView {
   private readonly wrtShell: SwWrtShell;
   private readonly navigator: SwContentTree;
   private readonly inputWindow: SwInputWindow;
+  private readonly redlineAcceptChild: SwRedlineAcceptChild;
   private readonly wordCount: SwWordCountWrapper;
   private readonly fieldDialog: SwFieldDlgWrapper;
   private navigatorVisible = false;
@@ -136,6 +138,11 @@ export class SwView {
     this.fieldDialog = new SwFieldDlgWrapper(
       this.wrtShell,
       /** Publishes the Fields child-window state. @returns Nothing. */ () =>
+        this.Invalidate("view"),
+    );
+    this.redlineAcceptChild = new SwRedlineAcceptChild(
+      this.wrtShell,
+      /** Publishes the Manage Changes child-window state. @returns Nothing. */ () =>
         this.Invalidate("view"),
     );
     this.inputWindow = new SwInputWindow(this.wrtShell);
@@ -270,6 +277,11 @@ export class SwView {
   /** Returns the modeless word-count child and its status-line state owner. @returns Current Writer word-count wrapper. */
   public GetWordCount(): SwWordCountWrapper {
     return this.wordCount;
+  }
+
+  /** Returns the native modeless Manage Changes child. @returns Current Writer change review child. */
+  public GetRedlineAcceptChild(): SwRedlineAcceptChild {
+    return this.redlineAcceptChild;
   }
 
   /** Returns the native modeless Fields child for this view. @returns Fields owner. */

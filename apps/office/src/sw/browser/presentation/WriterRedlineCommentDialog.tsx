@@ -33,7 +33,7 @@ export function WriterRedlineCommentDialog({
   onCancel,
 }: Readonly<{
   initial: WriterRedlineCommentState;
-  travel: (text: string, forward: boolean) => WriterRedlineCommentState | undefined;
+  travel?: ((text: string, forward: boolean) => WriterRedlineCommentState | undefined) | undefined;
   onSubmit: (text: string) => void;
   onCancel: () => void;
 }>): React.JSX.Element {
@@ -50,7 +50,7 @@ export function WriterRedlineCommentDialog({
 
   /** Saves and traverses through the native shell before replacing the input buffer. @param forward - True to visit the next change. @returns Nothing. */
   function move(forward: boolean): void {
-    const next = travel(text, forward);
+    const next = travel?.(text, forward);
     if (!next) return;
     setState(next);
     setText(next.text);
@@ -88,7 +88,7 @@ export function WriterRedlineCommentDialog({
         <div className="writer-dialog-content">
           <fieldset className="grid gap-2">
             <legend>Contents</legend>
-            <p className="text-sm">{formatLastEdit(state)}</p>
+            {!state.hideAuthor && <p className="text-sm">{formatLastEdit(state)}</p>}
             <label className="grid gap-1 text-sm">
               Text
               <textarea
