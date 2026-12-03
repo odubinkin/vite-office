@@ -64,6 +64,19 @@ export class SfxDispatcher {
   private readonly listeners = new Set<() => void>();
   private readonly shells: SfxShell[] = [];
   private version = 0;
+  private locked = false;
+
+  /** Disables slot status and execution for this frame while a native child owns input. @param locked - Whether to lock. @returns Nothing. */
+  public Lock(locked: boolean): void {
+    if (this.locked === locked) return;
+    this.locked = locked;
+    this.Invalidate("dispatcher-lock");
+  }
+
+  /** Reads the original dispatcher's lock state. @returns Whether slots are locked. */
+  public IsLocked(): boolean {
+    return this.locked;
+  }
 
   /** Pushes one shell to the top of the stack. @param shell - Active shell. @returns Nothing. */
   public Push(shell: SfxShell): void {
@@ -87,6 +100,7 @@ export class SfxDispatcher {
 
   /** Selects the first original nonempty popup in native top-to-bottom order and invokes final browser presentation once. Native global/parent dispatchers, quiet mode and UNO/vcl popup execution remain unrepresented. @param execute - Final resource presenter corresponding to native resource-name ExecutePopup overload. @returns Nothing. */
   public ExecutePopup(execute: (resourceName: string) => void): void {
+    if (this.IsLocked()) return;
     let level = 0,
       shell: SfxShell | undefined;
     while ((shell = this.GetShell(level++)) !== undefined) {
@@ -135,6 +149,7 @@ export class SfxDispatcher {
   public ExecuteRequest(request: SfxRequest): CommandDispatchResult<unknown> {
     const command = this.QuerySlot(request.GetSlot());
     if (command === undefined) return { commandId: `slot:${request.GetSlot()}`, status: "missing" };
+    if (this.IsLocked()) return { commandId: command.slot.commandUrl, status: "disabled" };
     const result = command.execute(request);
     if (
       result.status === "executed" &&
@@ -151,6 +166,7 @@ export class SfxDispatcher {
 
   /** Queries command state through the same active slot used for execution. @param commandUrl - Canonical command URL. @returns Slot state. */
   public QueryState(commandUrl: string): SfxSlotState {
+    if (this.IsLocked()) return { enabled: false };
     const state = this.QueryDispatch(commandUrl)?.getState();
     if (state === undefined) return { enabled: false };
     return deriveParameterizedSlotState(commandUrl, state, parseCommandUrlArguments(commandUrl));

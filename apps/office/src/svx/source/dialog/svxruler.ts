@@ -68,6 +68,12 @@ export class SvxRuler extends Ruler {
     super(horizontal);
   }
 
+  /** Changes the native ruler's active state while a Writer child owns input. @param active - Whether ruler interactions are active. @returns Nothing. */
+  public SetActive(active = true): void {
+    if (active) this.Activate();
+    else this.Deactivate();
+  }
+
   /** Owns a value copy and updates represented borders/device state. @param item - Borrowed native column item. @param frame - Borrowed current frame/device values. @returns Nothing. */
   public Update(item: SvxColumnItem, frame: SvxRulerFrame): void {
     this.mxColumnItem = item.Clone();

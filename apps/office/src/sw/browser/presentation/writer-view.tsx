@@ -116,7 +116,9 @@ export function WriterWorkbench({
   autosave,
 }: WriterWorkbenchProps): React.JSX.Element {
   const localization = useBrowserLocalization();
-  const editingHostRef = useRef<HTMLElement | null>(null);
+  const input = view.GetInputWindow(),
+    editingHostRef = useRef<HTMLElement | null>(null);
+  const formulaOpen = useSyncExternalStore(input.Subscribe, input.IsOpen, input.IsOpen);
   useWriterPageViewport(view, editingHostRef);
   const documentRuler = useRef<WriterRulerDocumentDrag | null>(null);
   const presentationStore = useMemo(
@@ -425,7 +427,6 @@ export function WriterWorkbench({
       );
     }
   }
-
   /** Resolves the rename collision with the editable alternative, repeating the prompt for another occupied name. @param requestedTitle - User-entered alternative. @returns Completion. */
   async function saveRenamedDocumentAs(requestedTitle: string): Promise<void> {
     const store = services?.odtStore;
@@ -455,7 +456,6 @@ export function WriterWorkbench({
       setRenameBusy(false);
     }
   }
-
   /** Overwrites the selected conflicting record with the active Writer model. @returns Completion. */
   async function overwriteRenamedDocument(): Promise<void> {
     const store = services?.odtStore;
@@ -483,7 +483,6 @@ export function WriterWorkbench({
     },
     [localization, view],
   );
-
   const getLocalizedMenuLabel = useCallback(
     /** Localizes an original generated menu for both presentation surfaces. @param id - Native menu identity. @param fallback - Resource label. @returns Localized label. */ (
       id: string,
@@ -491,7 +490,6 @@ export function WriterWorkbench({
     ) => localization.GetText(`writer.menu.${id}.label`, fallback),
     [localization],
   );
-
   useCommandShortcuts({
     dispatcher: view.GetViewFrame().GetDispatcher(),
     executeCommand: commandSource.Execute,
@@ -504,7 +502,8 @@ export function WriterWorkbench({
     fileDialogKind === undefined &&
     tableDialog === undefined &&
     tableSizeDialog === undefined &&
-    !lineNumberingDialog;
+    !lineNumberingDialog &&
+    !formulaOpen;
   const [onContextPopup, contextMenu] = useWriterContextMenu(
     isInputEnabled,
     commandSource,
@@ -548,7 +547,6 @@ export function WriterWorkbench({
         );
       },
   });
-
   const sizingDialogProps = {
     unit: snapshot.metricUnit,
     /** Discards either unaccepted native size draft. @returns Nothing. */
@@ -715,6 +713,7 @@ export function WriterWorkbench({
         }
         rulers={
           <WriterRulers
+            active={!formulaOpen}
             unitData={snapshot.horizontalRulerUnitData}
             documentDragRef={documentRuler}
             documentOwner={activeDocument}
@@ -835,6 +834,7 @@ export function WriterWorkbench({
           verticalRuler={
             snapshot.isVerticalRulerVisible ? (
               <WriterVerticalRuler
+                active={!formulaOpen}
                 unitData={snapshot.verticalRulerUnitData}
                 onPageChange={
                   /** Commits a vertical-ruler margin gesture. @param edge - Dragged edge. @param delta - Twip delta. @returns Nothing. */

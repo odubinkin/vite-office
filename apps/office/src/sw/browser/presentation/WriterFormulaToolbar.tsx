@@ -1,11 +1,8 @@
 /** @fileoverview Projects the original Writer input window's controls and function menu. */
 import { useLayoutEffect, useRef, useSyncExternalStore } from "react";
 import { Check, FunctionSquare, X } from "lucide-react";
-import { SfxStringItem } from "../../../svl/source/items/stritem";
-import { getWriterSlotId } from "../../sdi/swriter";
 import { UpdateFormulaRange } from "../../source/uibase/ribbar/inputwin";
 import type { SwView } from "../../source/uibase/uiview/view";
-import { WRITER_COMMAND_IDS } from "../../uiconfig/swriter/menubar/menubar-commands";
 
 const functions = [
   ["Sum", "sum"],
@@ -66,6 +63,7 @@ export function WriterFormulaToolbar({
   const entry = useRef<HTMLInputElement>(null);
   const menu = useRef<HTMLDetailsElement>(null);
   const initial = current?.initial;
+  const range = current?.range;
   useLayoutEffect(
     /** Focuses the original formula text field at the end of the draft. @returns Nothing. */ () => {
       if (!entry.current || initial === undefined) return;
@@ -79,18 +77,19 @@ export function WriterFormulaToolbar({
   useLayoutEffect(
     /** Replaces the current angle-bracket reference as table selection changes. @returns Nothing. */ () => {
       const input = entry.current;
-      if (!input || current?.range === undefined) return;
+      if (!input || range === undefined) return;
       const { value, caret } = UpdateFormulaRange(
         input.value,
         input.selectionStart ?? 0,
         input.selectionEnd ?? 0,
-        current.range,
+        range,
       );
       input.value = value;
+      owner.SetDraft(value);
       input.focus();
       input.setSelectionRange(caret, caret);
     },
-    [current],
+    [owner, range],
   );
   if (!current) return null;
 
@@ -102,10 +101,7 @@ export function WriterFormulaToolbar({
 
   /** Dispatches the native formula item after removing the display prefix. @returns Nothing. */
   function apply(): void {
-    const formula = (entry.current?.value ?? "").replace(/^ +| +$/gu, "").replace(/^=/u, "");
-    view.Execute(WRITER_COMMAND_IDS.insertFormula, [
-      new SfxStringItem(getWriterSlotId(WRITER_COMMAND_IDS.insertFormula), formula),
-    ]);
+    owner.ApplyFormula();
     focusDocument();
   }
 
@@ -114,6 +110,7 @@ export function WriterFormulaToolbar({
     const input = entry.current;
     if (!input) return;
     input.setRangeText(token + " ", input.selectionStart ?? 0, input.selectionEnd ?? 0, "end");
+    owner.SetDraft(input.value);
     if (menu.current) menu.current.open = false;
     input.focus();
   }
@@ -206,6 +203,11 @@ export function WriterFormulaToolbar({
       <input
         ref={entry}
         aria-label="Formula Text"
+        onChange={
+          /** Tracks the edited entry in the target cell preview. @param event - Native entry edit. @returns Nothing. */ (
+            event,
+          ) => owner.SetDraft(event.currentTarget.value)
+        }
         className="min-w-0 flex-1 rounded border px-2 py-1 font-mono"
       />
     </form>

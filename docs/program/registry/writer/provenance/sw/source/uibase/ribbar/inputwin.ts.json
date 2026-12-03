@@ -17,10 +17,11 @@
       "InputEdit::UpdateRange"
     ],
     "preservedResponsibilities": [
-      "Opens and restores the original editing target, collects native box selections, updates the current angle-bracket reference and applies the typed Formula item."
+      "Opens and restores the original editing target, collects native box selections, updates the current angle-bracket reference and applies the typed Formula item.",
+      "Updates a view-owned cell preview and releases the dispatcher and both rulers before applying or cancelling the typed formula."
     ],
     "omittedResponsibilities": [
-      "Temporary in-cell preview by editing native document text, dispatcher and ruler locking."
+      "The browser renders the draft without temporarily deleting the native cell contents. Native ruler controller rebinding and asynchronous dispatcher request replay remain unrepresented."
     ],
     "evidence": {
       "local": [

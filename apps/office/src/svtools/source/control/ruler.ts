@@ -220,6 +220,7 @@ export abstract class Ruler {
   private mnDragPos = 0;
   private mnStartDragPos = 0;
   private startDevicePosition = 0;
+  private mbActive = true;
   private mbDrag = false;
   private mbDragCanceled = false;
 
@@ -239,7 +240,7 @@ export abstract class Ruler {
     nTolerance = 0,
     modifier = 0,
   ): boolean {
-    if (this.mbDrag) return false;
+    if (!this.mbActive || this.mbDrag) return false;
     const hit = this.ImplDocHitTest(point, eDragType, nTolerance);
     if (hit === undefined) return false;
     this.meDragType = eDragType;
@@ -274,6 +275,22 @@ export abstract class Ruler {
     this.EndDrag();
     this.ResetDrag();
     return true;
+  }
+
+  /** Allows document gestures and position lines on the native ruler. @returns Nothing. */
+  public Activate(): void {
+    this.mbActive = true;
+  }
+
+  /** Suspends gestures and ends the existing track without applying it. @returns Nothing. */
+  public Deactivate(): void {
+    this.mbActive = false;
+    this.CancelDrag();
+  }
+
+  /** Reads native ruler input admission. @returns Whether active. */
+  public IsActive(): boolean {
+    return this.mbActive;
   }
 
   /** Cancels the current source-owned ruler capture. @returns Nothing. */

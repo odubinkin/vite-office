@@ -20,6 +20,8 @@ export interface SwInputWindowSnapshot {
   readonly initial: string;
   readonly position: string;
   readonly range?: string;
+  readonly draft?: string;
+  readonly box?: SwTableBox;
 }
 
 /** Resolves a source box name from the table's root and nested coordinates. @param box - Original box. @returns External table reference. */
@@ -73,6 +75,10 @@ export class SwInputWindow {
   public readonly GetSnapshot =
     /** Returns the active formula bar state. @returns Current child state. */ () => this.snapshot;
 
+  public readonly IsOpen =
+    /** Reads the formula toolbar lifetime without subscribing to draft changes. @returns Whether open. */ () =>
+      this.snapshot !== undefined;
+
   public readonly Subscribe =
     /** Publishes native child state to the presenter. @param listener - Browser subscriber. @returns Cleanup callback. */ (
       listener: () => void,
@@ -125,7 +131,16 @@ export class SwInputWindow {
         : stored instanceof SwTableBoxFormula
           ? stored.GetFormula()
           : "";
-    this.snapshot = { initial: "=" + current, position: box ? GetBoxName(box) : "Text formula" };
+    const initial = "=" + current;
+    this.snapshot = {
+      initial,
+      position: box ? GetBoxName(box) : "Text formula",
+      ...(box && !(field instanceof SwGetExpField) ? { box } : {}),
+    };
+    const view = this.shell.GetView();
+    view.GetHRuler().SetActive(false);
+    view.GetVRuler().SetActive(false);
+    view.GetViewFrame().GetDispatcher().Lock(true);
     this.lastRange = this.GetBoxRange();
     this.selectionSubscription = this.shell.Subscribe(
       /** Collects new range picks and discards a detached document's child. @param hint - Native change. @returns Nothing. */ (
@@ -148,6 +163,26 @@ export class SwInputWindow {
     return true;
   }
 
+  /** Updates the formula text supplied to the target cell preview. @param draft - Original formula text including its display prefix. @returns Nothing. */
+  public SetDraft(draft: string): void {
+    if (!this.snapshot || this.snapshot.draft === draft) return;
+    this.snapshot = { ...this.snapshot, draft };
+    this.Notify();
+  }
+
+  /** Restores the cursor and unlocks the frame before issuing the typed formula request. @returns Whether the slot applied the formula. */
+  public ApplyFormula(): boolean {
+    if (!this.snapshot) return false;
+    const slot = WRITER_COMMAND_IDS.insertFormula;
+    const formula = (this.snapshot.draft ?? this.snapshot.initial)
+      .replace(/^ +| +$/gu, "")
+      .replace(/^=/u, "");
+    const view = this.shell.GetView();
+    this.Close(true);
+    const result = view.Execute(slot, [new SfxStringItem(getWriterSlotId(slot), formula)]);
+    return result.status === "executed" && result.value === true;
+  }
+
   /** Closes the bar and, for ordinary close or apply, restores the saved native target. @param restore - Whether to restore the original selection. @returns Nothing. */
   public Close(restore: boolean): void {
     if (!this.snapshot) return;
@@ -161,6 +196,10 @@ export class SwInputWindow {
       this.point?.Dispose();
       this.mark?.Dispose();
       this.point = this.mark = undefined;
+      const view = this.shell.GetView();
+      view.GetHRuler().SetActive();
+      view.GetVRuler().SetActive();
+      view.GetViewFrame().GetDispatcher().Lock(false);
       this.Notify();
     }
   }

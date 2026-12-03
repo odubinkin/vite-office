@@ -7,6 +7,8 @@ import { VertOrientation } from "../../../offapi/com/sun/star/text/VertOrientati
 
 import { SwRowFrame, SwCellFrame } from "../../source/core/layout/tabfrm";
 
+import { useContext } from "react";
+import { WriterFormulaPreviewContext } from "./writer-formula-preview-context";
 import type { SwTable } from "../../source/core/table/swtable";
 import { isInProtectedTable } from "../../source/core/crsr/trvltbl";
 import { SwTableNode } from "../../source/core/docnode/node";
@@ -90,6 +92,7 @@ export type RenderAnchoredFrames = (nodeIndex: number, availableWidth: number) =
   retainParagraphElement?: (id: string, element: HTMLElement | null) => void;
   renderAnchoredFrames?: RenderAnchoredFrames | undefined;
 }>): React.JSX.Element | null {
+  const formula = useContext(WriterFormulaPreviewContext);
   const nativeTable = nativeFrame ?? new SwTabFrame(table);
   try {
     const firstFrame = nativeTable.Lower() as SwRowFrame | undefined;
@@ -347,6 +350,19 @@ export type RenderAnchoredFrames = (nodeIndex: number, availableWidth: number) =
                             );
                           },
                         );
+                        const displayedContent =
+                          formula?.box === cell ? (
+                            <bdi
+                              dir="ltr"
+                              contentEditable={false}
+                              data-writer-formula-preview
+                              className="whitespace-pre-wrap"
+                            >
+                              {formula.draft ?? "\u00a0"}
+                            </bdi>
+                          ) : (
+                            content
+                          );
                         const CellTag = rowIndex < table.GetRowsToRepeat() ? "th" : "td";
                         return (
                           <CellTag
@@ -425,10 +441,10 @@ export type RenderAnchoredFrames = (nodeIndex: number, availableWidth: number) =
                                   ...boxStyle,
                                 }}
                               >
-                                {content}
+                                {displayedContent}
                               </div>
                             ) : (
-                              content
+                              displayedContent
                             )}
                           </CellTag>
                         );

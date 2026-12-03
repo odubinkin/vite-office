@@ -2,8 +2,17 @@
 import { findWriterFlyAnchorPosition, findWriterFlyFrameAnchor } from "./writer-fly-anchor";
 import { writerPageBorderStyle } from "./frame-decoration";
 import { writerPageBackgroundStyle } from "./page-background";
-import { WriterBaselineGrid, WriterPageTextGrid } from "./WriterTextGrid";
-import { Fragment, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { WriterBaselineGrid, WriterPageTextGrid, WriterPrintPageStyles } from "./WriterTextGrid";
+import {
+  Fragment,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import type { ReactNode, RefObject } from "react";
 import { createPortal } from "react-dom";
 import { WriterRulerLaneContext } from "../presentation/writer-ruler-lane-context";
@@ -21,6 +30,7 @@ import { CalcFlyTablePrintWidth } from "../../source/core/layout/fly";
 import { PreparePageStories } from "../../source/core/layout/hffrm";
 import { WriterFloatingGraphic } from "./WriterFloatingGraphic";
 import { WriterEditableTable } from "./WriterEditableTable";
+import { WriterFormulaPreviewContext } from "./writer-formula-preview-context";
 import type { WriterCursorSelection } from "./writer-selection-types";
 import type { WriterPageDescriptorValue } from "../../source/core/layout/pagedesc";
 import type {
@@ -71,7 +81,13 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
   const rulerLane = useContext(WriterRulerLaneContext);
   const localRootElement = useRef<HTMLElement | null>(null);
   const rootElement = props.editingHostRef ?? localRootElement;
-  const shell = props.editWindow.GetView().GetWrtShell();
+  const shell = props.editWindow.GetView().GetWrtShell(),
+    formula = props.editWindow.GetView().GetInputWindow();
+  const formulaPreview = useSyncExternalStore(
+    formula.Subscribe,
+    formula.GetSnapshot,
+    formula.GetSnapshot,
+  );
   useLayoutEffect(
     /** Supplies original caret and painted object positions for native navigation. @returns Device cleanup. */
     () =>
@@ -515,6 +531,8 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
       modelRevision,
       measurementRoot,
       measurementRevision,
+      formulaPreview?.box,
+      formulaPreview?.draft,
       props.pageDescriptor,
       props.pageDescriptors,
       props.paragraphs,
@@ -585,7 +603,6 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
         : undefined,
     [controller, measuredLines, props.additionalSelections, props.paragraphs],
   );
-
   useEffect(
     /** Installs the edit-window native event boundary. @returns Listener cleanup. */
     function subscribeEditWindow(): () => void {
@@ -593,21 +610,9 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
     },
     [controller, rootElement],
   );
-
   return (
-    <>
-      <style media="print">
-        {"[data-writer-fly-no-print] { display: none !important; }"}
-        {pages
-          .map(
-            /** map handles this value. @param page - Input 1. @param index - Input 2. @returns The result. */ (
-              page,
-              index,
-            ) =>
-              `@page writer-page-${index + 1} { size: ${page.descriptor.width / 20}pt ${page.descriptor.height / 20}pt; margin: 0; } [data-writer-page="${index + 1}"] { page: writer-page-${index + 1}; }`,
-          )
-          .join("\n")}
-      </style>
+    <WriterFormulaPreviewContext.Provider value={formulaPreview}>
+      <WriterPrintPageStyles pages={pages} />
       {props.verticalRuler && rulerLane.lane
         ? createPortal(
             <div
@@ -948,7 +953,7 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
           ),
         )}
       </article>
-    </>
+    </WriterFormulaPreviewContext.Provider>
   );
 }
 

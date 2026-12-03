@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 367
+revision: 368
 origin:
   system: "manual"
 depends_on:
@@ -48,6 +48,15 @@ comments:
       - Documented WRITER-844 (undo can leave a calculated result in an initially empty cell) and WRITER-845 (the Tangent menu's original tag token is not the calculator's tan token). The source behavior is retained.
       - 49 focused Writer tests in 8 files and 3 resource-model tests passed. Production build, Writer registry parity, source tree and provenance, JSDoc, dependencies, file-size, scoped lint/format, policy routing and diff checks passed. Graphify updated. Doctor passed with the existing managed-hook readiness warning. No full test suite ran.
       - The native temporary in-cell draft preview and full dispatcher/ruler lock lifecycle remain outside this checkpoint.
+  -
+    author: "CODER"
+    body: |-
+      Writer formula preview and input-lock checkpoint.
+
+      - The source formula input window now drives the original target cell preview, the view frame's dispatcher lock and both ruler active states. The browser carries the draft through the visible and measured table render trees without changing canonical cell text or adding temporary undo entries. Opening the toolbar presents a blank cell preview until the first edit, matching the native deletion and entry set_text notification ordering.
+      - Applying a formula releases the lock and restores the original cursor before dispatching the typed item. Cancelling or replacing the document clears the preview and returns the dispatcher and rulers to their ordinary state.
+      - 102 focused Writer tests across 10 files, 41 related shared tests across 4 files and 3 Writer resource tests passed. Production build, Writer registry parity, provenance and source-tree checks, module boundaries, JSDoc, file-size, scoped ESLint and Prettier, policy routing and Git whitespace checks passed. AgentPlane doctor passed with its existing hook-shim readiness warning. Graphify refreshed. No full suite was run.
+      - Native deferred replay of asynchronous requests and ruler controller rebinding remain outside the represented paths. Browser cell preview does not require the native temporary document mutation and undo cleanup.
 
 events:
   -
@@ -80,9 +89,20 @@ events:
       - Documented WRITER-844 (undo can leave a calculated result in an initially empty cell) and WRITER-845 (the Tangent menu's original tag token is not the calculator's tan token). The source behavior is retained.
       - 49 focused Writer tests in 8 files and 3 resource-model tests passed. Production build, Writer registry parity, source tree and provenance, JSDoc, dependencies, file-size, scoped lint/format, policy routing and diff checks passed. Graphify updated. Doctor passed with the existing managed-hook readiness warning. No full test suite ran.
       - The native temporary in-cell draft preview and full dispatcher/ruler lock lifecycle remain outside this checkpoint.
+  -
+    type: "comment"
+    at: "2026-12-03T09:04:33.612Z"
+    author: "CODER"
+    body: |-
+      Writer formula preview and input-lock checkpoint.
+
+      - The source formula input window now drives the original target cell preview, the view frame's dispatcher lock and both ruler active states. The browser carries the draft through the visible and measured table render trees without changing canonical cell text or adding temporary undo entries. Opening the toolbar presents a blank cell preview until the first edit, matching the native deletion and entry set_text notification ordering.
+      - Applying a formula releases the lock and restores the original cursor before dispatching the typed item. Cancelling or replacing the document clears the preview and returns the dispatcher and rulers to their ordinary state.
+      - 102 focused Writer tests across 10 files, 41 related shared tests across 4 files and 3 Writer resource tests passed. Production build, Writer registry parity, provenance and source-tree checks, module boundaries, JSDoc, file-size, scoped ESLint and Prettier, policy routing and Git whitespace checks passed. AgentPlane doctor passed with its existing hook-shim readiness warning. Graphify refreshed. No full suite was run.
+      - Native deferred replay of asynchronous requests and ruler controller rebinding remain outside the represented paths. Browser cell preview does not require the native temporary document mutation and undo cleanup.
 
 doc_version: 3
-doc_updated_at: "2026-12-03T08:20:59.691Z"
+doc_updated_at: "2026-12-03T09:04:33.612Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:
