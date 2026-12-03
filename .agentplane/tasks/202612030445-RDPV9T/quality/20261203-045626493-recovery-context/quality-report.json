@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "task_id": "202612030445-RDPV9T",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-03T04:56:26.493Z",
+  "verdict": "pass",
+  "summary": "The matrix spill state reaches normal worksheet edits and history with pinned source behavior.",
+  "evaluated_sha": "ad89e746f97dcadd0db8b363d6744ea3273268cd",
+  "blueprint_digest": "fcf5965924ecbb74403effc00bfdd988cbc38b04bbd94c6cd244abcc4d584fcd",
+  "findings": [
+    "Deleting a blocker rebuilds actual matrix reference cells, typing into a reference collapses the output, and undo/redo reproduce both states. Static marked input remains fixed."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612030445-RDPV9T/README.md",
+    "output/calc-next/RDPV9T-tests.log",
+    "output/calc-next/RDPV9T-provenance.log"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
