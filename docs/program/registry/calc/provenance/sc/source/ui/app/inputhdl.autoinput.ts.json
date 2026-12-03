@@ -13,7 +13,8 @@
       "ScInputHandler::NextAutoEntry"
     ],
     "preservedResponsibilities": [
-      "Preserves prefix suggestions, suffix selection, directional candidate travel and exact case restoration."
+      "Preserves prefix suggestions, suffix selection, directional candidate travel and exact case restoration.",
+      "Shares case-insensitive native prefix handling between column and formula completion."
     ],
     "omittedResponsibilities": [
       "Desktop window, device and wiring services are covered by the current browser adapter when available."
@@ -27,12 +28,24 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-autoinput.test.tsx",
           "marker": "ports tdf144308"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/app/inputhdl.autoinput.ts",
+          "marker": "MatchesInputPrefix"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-formula-autoinput.test.tsx",
+          "marker": "ports tdf142031"
         }
       ],
       "upstream": [
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/app/inputhdl.cxx",
           "marker": "ScInputHandler::NextAutoEntry"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/inputhdl.cxx",
+          "marker": "GetTransliteration().isMatch"
         }
       ]
     },

@@ -1,0 +1,35 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/core/data/funcdesc.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "formula-autoinput",
+    "capabilityIds": [
+      "CAP-28f9f0dc-d113-4931-9cf1-b06b6f318b20"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/core/data/funcdesc.ts",
+        "apps/office/src/sc/browser/presentation/calc-formula-autoinput.test.tsx",
+        "vendor/libreoffice-reference/sc/source/core/data/funcdesc.cxx"
+      ],
+      "justification": "Builds native signatures and active-argument descriptions from original function metadata.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScFuncDesc"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/core/data/funcdesc.cxx",
+      "upstreamSymbols": [
+        "ScFuncDesc::getSignature"
+      ]
+    }
+  }
+}

@@ -8,6 +8,7 @@ import { CalculateFormulaPreview } from "./inputhdl.preview";
 import { SfxDialogController } from "../../../../sfx2/source/dialog/basedlgs";
 import type { ScValidityAlert } from "./inputhdl.validation";
 import { ScColumnAutoInput } from "./inputhdl.autoinput";
+import { ScFormulaAutoInput, type ScInputTip } from "./inputhdl.formula";
 import { ScInputEditEngine } from "./inputhdl.edit";
 import { ScInputMode } from "../../../inc/global";
 /** Borrowed browser edit binding for the active single-line view;this is not a replacement EditEngine or EditView. */
@@ -17,9 +18,13 @@ export interface ScInputReferenceInput {
   SetSelection(selection: ESelection): void;
   InsertText(text: string, select: boolean): void;
 }
+/** Draft change kinds that affect the original AutoInput handling. */
+export type ScInputTyping = boolean | "backspace";
+
 /** Native mode owner used by the active scalar input binding. */
 export class ScInputHandler {
   private columnAutoInput: ScColumnAutoInput | undefined;
+  private formulaAutoInput: ScFormulaAutoInput | undefined;
   readonly validityAlerts = new SfxDialogController<ScValidityAlert, boolean>();
   private editGeneration = 0;
   private editEngine: ScInputEditEngine | null = null;
@@ -55,10 +60,31 @@ export class ScInputHandler {
   ): void {
     const selected = draft.slice(Math.min(...selection), Math.max(...selection));
     this.aManualTip = CalculateFormulaPreview(doc, position, selected || draft);
+    if (this.aManualTip) this.formulaAutoInput?.ClearTips();
   }
-  /** Borrows the current manual formula preview text. @returns Quick-help text. */
-  GetFormulaPreview(): string {
-    return this.aManualTip;
+  /** Returns native quick help for the active editor. @returns Current manual, formula name and argument tips. */
+  GetInputTips(): readonly ScInputTip[] {
+    if (this.aManualTip) return [{ text: this.aManualTip, below: false }];
+    return this.formulaAutoInput?.GetTips(this.eMode === ScInputMode.SC_INPUT_TOP) ?? [];
+  }
+  /** Dismisses active quick help before the edit's Escape action. @returns Whether a tip was dismissed. */
+  HideInputTip(): boolean {
+    if (this.aManualTip) {
+      this.aManualTip = "";
+      return true;
+    }
+    return this.formulaAutoInput?.HideTip(this.eMode === ScInputMode.SC_INPUT_TOP) ?? false;
+  }
+  /** Applies native formula suggestion, closing parenthesis and quick-help keys. @param key - Editing key. @returns Whether it was consumed. */
+  FormulaTipKey(key: string): boolean {
+    const input = this.pReferenceInput;
+    const autoInput = this.formulaAutoInput;
+    if (!input || !autoInput) return false;
+    if (key === "(") autoInput.ResetAutoPar();
+    if (key === ")") return autoInput.SkipClosingPar(input);
+    if (key !== "Enter" || this.aManualTip || !autoInput.PasteFunctionData(input)) return false;
+    this.SetModified();
+    return true;
   }
   /** Borrows the actual active browser edit view and native edit-origin position. @param input - Browser binding or absent view. @param cursor - Original editing cell. @param view - Actual active native view shell or absent view. @returns Nothing. */
   BindReferenceInput(
@@ -76,19 +102,28 @@ export class ScInputHandler {
     autoInput.GetColData(doc, position);
   }
 
-  /** Completes a newly typed scalar draft or resets candidate travel. @param typed - Whether a regular text key produced the change. @returns Nothing. */
-  UseColData(typed: boolean): void {
+  /** Updates the original formula or scalar AutoInput data after a draft change. @param typed - Native edit key classification. @param recent - Recent function opcodes when AutoInput is enabled. @returns Nothing. */
+  UseAutoInput(typed: ScInputTyping, recent?: readonly number[]): void {
     const input = this.pReferenceInput;
-    const autocomplete = this.columnAutoInput;
-    if (!autocomplete) return;
-    if (typed && input && !this.IsFormulaMode()) autocomplete.UseColData(input);
-    else autocomplete.ResetTravel();
+    if (!input || !recent) return;
+    if (this.IsFormulaMode()) {
+      this.columnAutoInput?.ResetTravel();
+      const doc = this.pActiveViewSh?.GetViewData().GetDocument();
+      if (doc) {
+        this.formulaAutoInput ??= new ScFormulaAutoInput(doc, recent);
+        this.formulaAutoInput.Refresh(input, !!typed);
+      }
+      return;
+    }
+    this.formulaAutoInput = undefined;
+    if (typed === true) this.columnAutoInput?.UseColData(input);
+    else this.columnAutoInput?.ResetTravel();
   }
 
   /** Routes original Ctrl+Tab candidate traversal to the actual edit selection. @param backward - Shift selects reverse travel. @returns Whether consumed. */
   NextAutoEntry(backward: boolean): boolean {
+    if (this.IsFormulaMode()) return this.formulaAutoInput?.NextFormulaEntry(backward) ?? false;
     return (
-      !this.IsFormulaMode() &&
       !!this.pReferenceInput &&
       (this.columnAutoInput?.NextAutoEntry(this.pReferenceInput, backward) ?? false)
     );
@@ -146,6 +181,10 @@ export class ScInputHandler {
   /** Browser caret changes end the native pointer-selection state. @returns Nothing. */
   ReferenceSelectionChanged(): void {
     this.bSelIsRef = false;
+    if (this.pReferenceInput && this.formulaAutoInput) {
+      this.formulaAutoInput.ResetAutoPar();
+      this.formulaAutoInput.Refresh(this.pReferenceInput, false);
+    }
   }
   /** Original AddRefEntry retains native separator and whole-text trailing-space rules. @returns Nothing. */
   AddRefEntry(): void {
@@ -205,6 +244,9 @@ export class ScInputHandler {
     if (existingContent !== undefined) this.mbEditingExistingContent = existingContent;
     this.aManualTip = "";
     this.bFormulaMode = this.StartsLikeFormula(text);
+    if (this.bFormulaMode && this.pReferenceInput)
+      this.formulaAutoInput?.Refresh(this.pReferenceInput, false);
+    else this.formulaAutoInput = undefined;
     this.bSelIsRef = false;
   }
   /** Reads the lifetime of the current draft for asynchronous native continuations. @returns Draft generation. */
@@ -215,6 +257,7 @@ export class ScInputHandler {
   ResetInputState(): void {
     this.editGeneration++;
     this.columnAutoInput = undefined;
+    this.formulaAutoInput = undefined;
     this.ClearEditEngine();
     const alert = this.validityAlerts.GetSnapshot();
     if (alert) this.validityAlerts.Cancel(alert.id);

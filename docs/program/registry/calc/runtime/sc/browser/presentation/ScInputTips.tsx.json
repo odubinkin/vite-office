@@ -1,0 +1,32 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/browser/presentation/ScInputTips.tsx",
+    "classification": "browser-adaptation",
+    "state": "foundation",
+    "suite": "calc",
+    "subsystem": "formula-autoinput",
+    "capabilityIds": [
+      "CAP-28f9f0dc-d113-4931-9cf1-b06b6f318b20"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/browser/presentation/ScInputTips.tsx",
+        "apps/office/src/sc/browser/presentation/calc-formula-autoinput.test.tsx"
+      ],
+      "justification": "Renders original primary and secondary quick-help popovers with the application tooltip appearance and supports simultaneous grid tips.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScInputTips"
+      ],
+      "sourceResponsibility": "browser-owned",
+      "upstreamFile": null,
+      "upstreamSymbols": []
+    }
+  }
+}

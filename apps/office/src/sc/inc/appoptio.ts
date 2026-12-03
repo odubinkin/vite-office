@@ -1,11 +1,29 @@
 /** @fileoverview Represented Calc application settings shared across documents in a Calc host. */
 
+import { OpCode } from "../../formula/inc/opcode";
 import { ScSubTotalFunc } from "./global";
 
 /** The application-level Detective refresh option. */
 export class ScAppOptions {
   private detectiveAuto = true;
   private autoComplete = true;
+  private lastFunctions: readonly number[] = [
+    OpCode.ocSum,
+    OpCode.ocAverage,
+    OpCode.ocMin,
+    OpCode.ocMax,
+    OpCode.ocIf,
+  ];
+
+  /** Borrows native recently used function IDs in application configuration order. @returns Native IDs. */
+  GetLRUFuncList(): readonly number[] {
+    return this.lastFunctions;
+  }
+
+  /** Copies original configured recently used function IDs. @param ids - Configured function IDs. @returns Nothing. */
+  SetLRUFuncList(ids: readonly number[]): void {
+    this.lastFunctions = [...ids];
+  }
 
   /** Reads the original AutoInput preference. @returns Whether AutoInput is enabled. */
   GetAutoComplete(): boolean {

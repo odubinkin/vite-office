@@ -9614,3 +9614,13 @@ command without displaying a popup. Calc preserves both decisions.
 
 - [Whole-column selection data check](../../vendor/libreoffice-reference/sc/source/core/data/document.cxx#L3926)
 - [The column collector skips the active cell](../../vendor/libreoffice-reference/sc/source/core/data/column3.cxx#L2929)
+
+## CALC-994: Formula completion omits names scoped to the current sheet
+
+The compiler resolves a sheet-local name before looking in the workbook's
+name collection. Formula AutoInput enumerates the workbook collection, so
+a valid sheet-local name can evaluate successfully and be absent from the
+completion list. Calc preserves the original completion scope.
+
+- [Names collected for formula completion](../../vendor/libreoffice-reference/sc/source/core/data/documen3.cxx#L1691)
+- [Formula name lookup with local precedence](../../vendor/libreoffice-reference/sc/source/core/tool/compiler.cxx#L3799)

@@ -25,7 +25,7 @@ import {
   focusCellFormattingTarget,
   readSelection,
   setCellInputSelection,
-  HandleColumnAutoInputKey,
+  HandleAutoInputKey,
 } from "./cell-input-selection";
 import { cellPresentation } from "../editor/cell-input";
 import {
@@ -370,7 +370,7 @@ export function CalcWorkbench({
   /** Routes one input key while retaining IME ownership until composition completes. @param event - Input key. @returns Nothing. */
   function inputKey(event: KeyboardEvent<HTMLElement>): void {
     if (event.nativeEvent.isComposing) return;
-    if (HandleColumnAutoInputKey(controller, event)) return;
+    if (HandleAutoInputKey(controller, event)) return;
     const shortcut = FindCalcEditShortcut(event, frame);
     if (shortcut) {
       event.preventDefault();
@@ -610,9 +610,9 @@ export function CalcWorkbench({
             commandSource={source}
             positionBox={<ScPosWnd {...{ controller, commandSource: source, focusGrid }} />}
             inputText={controller.Input()}
-            preview={
+            inputTips={
               inputMode === ScInputMode.SC_INPUT_TOP
-                ? controller.inputHandler.GetFormulaPreview()
+                ? controller.inputHandler.GetInputTips()
                 : undefined
             }
             editing={controller.mode !== ScInputMode.SC_INPUT_NONE}
@@ -736,9 +736,9 @@ export function CalcWorkbench({
             inputText={controller.inputText}
             inputSelection={controller.inputSelection}
             inputRuns={editRuns}
-            preview={
+            inputTips={
               inputMode !== ScInputMode.SC_INPUT_TOP
-                ? controller.inputHandler.GetFormulaPreview()
+                ? controller.inputHandler.GetInputTips()
                 : undefined
             }
             getCell={

@@ -7,6 +7,8 @@ export interface ScAppInputConfig {
   getStatusFunc?(): number | undefined;
   /** Stores the native selection mask. @param mask - New UInt32 value. @returns Nothing. */
   putStatusFunc?(mask: number): void;
+  /** Reads the native recently used function IDs. @returns Configured IDs or absence. */
+  getLastFunctions?(): readonly number[] | undefined;
   /** Reads the original Input/AutoInput property. @returns Saved flag. */
   getAutoComplete?(): boolean | undefined;
   /** Stores the original Input/AutoInput property. @param enabled - New preference. @returns Nothing. */
@@ -22,6 +24,8 @@ export class ScAppCfg extends ScAppOptions {
   /** Reads the configuration over the native defaults. @param input - Platform configuration access. @returns App configuration. */
   constructor(private readonly input: ScAppInputConfig) {
     super();
+    const lastFunctions = input.getLastFunctions?.();
+    if (lastFunctions) this.SetLRUFuncList(lastFunctions);
     const autoComplete = input.getAutoComplete?.();
     if (autoComplete !== undefined) super.SetAutoComplete(autoComplete);
     const enabled = input.getDetectiveAuto();

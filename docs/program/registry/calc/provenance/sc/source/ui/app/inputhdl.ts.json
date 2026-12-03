@@ -32,7 +32,8 @@
       "Retains native manual quick help and inserts an accepted preview into the actual edit selection.",
       "Owns the validation alert for one draft and cancels it when that draft resets.",
       "Disables view paste mode during ordinary edit activation.",
-      "Owns the original column candidate lifecycle for both edit surfaces."
+      "Owns the original column candidate lifecycle for both edit surfaces.",
+      "Owns the native formula candidate lifecycle and dispatch alongside scalar AutoInput, reference selection and manual quick help."
     ],
     "omittedResponsibilities": [
       "Complete native EditEngine,active VCL views,protection,external/3D reference editing,autocomplete,multiline and full SetMode/synchronization services remain unported. Local single-line OOO reference insertion,selection replacement,equals protection and continuation are now represented."
@@ -65,11 +66,15 @@
         },
         {
           "path": "apps/office/src/sc/source/ui/app/inputhdl.ts",
-          "marker": "UseColData(typed"
+          "marker": "UseAutoInput"
         },
         {
           "path": "apps/office/src/sc/browser/presentation/calc-autoinput.test.tsx",
           "marker": "ports tdf144308"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-formula-autoinput.test.tsx",
+          "marker": "ports tdf142031"
         }
       ],
       "upstream": [
@@ -96,6 +101,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/app/inputhdl.cxx",
           "marker": "ScInputHandler::UseColData"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/inputhdl.cxx",
+          "marker": "ScInputHandler::GetFormulaData"
         }
       ]
     }

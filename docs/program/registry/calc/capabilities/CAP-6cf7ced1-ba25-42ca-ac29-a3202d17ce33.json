@@ -20,7 +20,7 @@
       "rationale": "Native HTML edit events, selection and storage host the original state and command owners."
     },
     "gaps": [
-      "The formula-name completion tooltip and DataPilot field selector are separate upstream paths outside the browser column text workflow."
+      "The original DataPilot field selector remains a separate path outside the browser column text workflow."
     ],
     "upstream": {
       "implementation": [
@@ -166,15 +166,15 @@
         },
         {
           "path": "apps/office/src/sc/browser/presentation/ScCellInput.tsx",
-          "marker": "inputType === \"insertText\""
+          "marker": "GetInputTyping(native)"
         },
         {
           "path": "apps/office/src/sc/browser/presentation/ScGridWindow.tsx",
-          "marker": "typed?: boolean"
+          "marker": "typed?: ScInputTyping"
         },
         {
           "path": "apps/office/src/sc/browser/presentation/ScInputWindow.tsx",
-          "marker": "inputType === \"insertText\""
+          "marker": "GetInputTyping(event.nativeEvent as InputEvent)"
         },
         {
           "path": "apps/office/src/sc/browser/presentation/ScValidationOverlay.tsx",
@@ -182,11 +182,11 @@
         },
         {
           "path": "apps/office/src/sc/browser/presentation/calc-workbench.tsx",
-          "marker": "HandleColumnAutoInputKey"
+          "marker": "HandleAutoInputKey"
         },
         {
           "path": "apps/office/src/sc/browser/presentation/cell-input-selection.ts",
-          "marker": "HandleColumnAutoInputKey"
+          "marker": "HandleAutoInputKey"
         },
         {
           "path": "apps/office/src/sc/browser/storage/calc-app-options.ts",
@@ -222,7 +222,7 @@
         },
         {
           "path": "apps/office/src/sc/source/ui/app/inputhdl.ts",
-          "marker": "UseColData(typed"
+          "marker": "UseAutoInput"
         },
         {
           "path": "apps/office/src/sc/source/ui/app/inputhdl.autoinput.ts",

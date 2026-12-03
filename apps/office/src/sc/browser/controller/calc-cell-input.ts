@@ -1,4 +1,5 @@
 /** @fileoverview Browser input activation and commit through the native Calc view function. */
+import type { ScInputTyping } from "../../source/ui/app/inputhdl";
 import type { TransliterationFlags } from "../../../i18nutil/inc/transliteration";
 import { ScEditableTester } from "../../source/ui/docshell/editable";
 import { ScValidErrorStyle } from "../../source/core/data/validat";
@@ -214,8 +215,8 @@ export function StartInput(
     );
   if (replacement !== undefined) {
     this.inputHandler.SetModified();
-    this.inputHandler.UseColData(typed && this.scModule.GetAppOptions().GetAutoComplete());
   }
+  if (starting || replacement !== undefined) UpdateAutoInput.call(this, typed);
   this.error = "";
   this["Changed"]();
   return true;
@@ -226,7 +227,7 @@ export function ChangeInput(
   this: CalcViewController,
   value: string,
   selection: readonly [number, number] = [value.length, value.length],
-  typed = false,
+  typed: ScInputTyping = false,
 ): void {
   const corrected = this.inputHandler
     .GetEditEngine()
@@ -240,15 +241,24 @@ export function SetEditedInput(
   this: CalcViewController,
   value: string,
   selection: readonly [number, number],
-  typed = false,
+  typed: ScInputTyping = false,
 ): void {
   this.inputText = value;
   this.inputSelection = selection;
   this.inputHandler.SetModified();
   this.inputHandler.UpdateInputState(value);
-  this.inputHandler.UseColData(typed && this.scModule.GetAppOptions().GetAutoComplete());
+  UpdateAutoInput.call(this, typed);
   this.error = "";
   this["Changed"]();
+}
+
+/** Passes active AutoInput configuration to the native editor. @param this - Controller. @param typed - Actual input event. @returns Nothing. */
+function UpdateAutoInput(this: CalcViewController, typed: ScInputTyping): void {
+  const options = this.scModule.GetAppOptions();
+  this.inputHandler.UseAutoInput(
+    typed,
+    options.GetAutoComplete() ? options.GetLRUFuncList() : undefined,
+  );
 }
 
 /** Queries native edit shell state. @param this - Controller. @param mode - Writing position. @returns Checked state or disabled. */

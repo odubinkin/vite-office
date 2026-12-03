@@ -49,6 +49,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-autoinput.test.tsx",
           "marker": "ports tdf144308"
+        },
+        {
+          "path": "apps/office/src/sc/browser/storage/calc-app-options.ts",
+          "marker": "org.openoffice.Office.Calc/Input/LastFunctions"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-formula-autoinput.test.tsx",
+          "marker": "ports tdf142031"
         }
       ]
     },
@@ -60,7 +68,8 @@
       "Persists the actual source multi-function status bitset in the browser application profile.",
       "Persists core input configuration independently of workbook save and recovery.",
       "Connects the browser application profile to the retained Calc and svtools configuration owners and source paths.",
-      "Persists the original application preference independently of the workbook."
+      "Persists the original application preference independently of the workbook.",
+      "Loads typed recent-function configuration from the browser application profile independently of the workbook."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

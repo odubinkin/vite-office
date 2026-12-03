@@ -156,7 +156,8 @@
       "Exposes live matrix insertion on the original workbook owner.",
       "Owns the formula spill, expanded matrix, and pending resize registrations.",
       "Exposes the native multi-source clipboard operation on its original workbook owner.",
-      "Makes selection data available through the original workbook owner and whole-column state query."
+      "Makes selection data available through the original workbook owner and whole-column state query.",
+      "Exposes original formula completion entries through the workbook owner."
     ],
     "omittedResponsibilities": [
       "The browser document text-object slice only admits the consumed operations."
@@ -510,6 +511,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-autoinput.test.tsx",
           "marker": "ports tdf144308"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.ts",
+          "marker": "GetFormulaEntries = documen3.GetFormulaEntries"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-formula-autoinput.test.tsx",
+          "marker": "ports tdf142031"
         }
       ],
       "upstream": [
@@ -844,6 +853,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
           "marker": "ScDocument::HasSelectionData"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen3.cxx",
+          "marker": "ScDocument::GetFormulaEntries"
         }
       ]
     }

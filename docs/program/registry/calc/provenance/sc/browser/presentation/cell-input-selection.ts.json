@@ -16,11 +16,15 @@
         },
         {
           "path": "apps/office/src/sc/browser/presentation/cell-input-selection.ts",
-          "marker": "HandleColumnAutoInputKey"
+          "marker": "HandleAutoInputKey"
         },
         {
           "path": "apps/office/src/sc/browser/presentation/calc-autoinput.test.tsx",
           "marker": "ports tdf144308"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-formula-autoinput.test.tsx",
+          "marker": "ports tdf142031"
         }
       ]
     },
@@ -28,7 +32,8 @@
     "rationale": "Maps browser selection ranges to Calc UTF-16 edit coordinates for both input types.",
     "responsibilities": [
       "Maps browser selection ranges to Calc UTF-16 edit coordinates for both input types.",
-      "Uses native browser backwards selection and routes Ctrl+Tab to the actual completion owner."
+      "Uses native browser backwards selection and routes Ctrl+Tab to the actual completion owner.",
+      "Routes browser Escape, Enter, parentheses and Ctrl+Tab with the original native selection and priority."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

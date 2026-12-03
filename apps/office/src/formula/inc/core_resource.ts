@@ -169,3 +169,9 @@ export const RID_STRLIST_FUNCTION_NAMES_ENGLISH_OOXML: ReadonlyMap<OpCode, strin
   [OpCode.ocPow, "^"],
   [OpCode.ocNegSub, "-"],
 ]);
+
+/** Native English UI names for the represented formula compiler opcodes. */
+export const RID_STRLIST_FUNCTION_NAMES_ENGLISH: ReadonlyMap<OpCode, string> = new Map([
+  ...RID_STRLIST_FUNCTION_NAMES_ENGLISH_PODF,
+  [OpCode.ocRandomNV, "RAND.NV"],
+]);

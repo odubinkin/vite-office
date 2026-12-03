@@ -10,7 +10,8 @@
     "capabilityIds": [
       "CAP-5a686352-28b1-44f8-8d32-23765199439b",
       "CAP-465027d4-8e47-4223-bfc9-ba0ebbe5d115",
-      "CAP-6cf7ced1-ba25-42ca-ac29-a3202d17ce33"
+      "CAP-6cf7ced1-ba25-42ca-ac29-a3202d17ce33",
+      "CAP-28f9f0dc-d113-4931-9cf1-b06b6f318b20"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -21,9 +22,10 @@
         "apps/office/src/sc/source/core/tool/appoptio.ts",
         "apps/office/src/sc/browser/presentation/calc-detective-refresh.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-status-bar.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-autoinput.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-autoinput.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-formula-autoinput.test.tsx"
       ],
-      "justification": "Loads and commits the existing Calc input preference through the configured platform storage. Loads and saves the native input profile value through the existing application configuration boundary.",
+      "justification": "Loads and commits the existing Calc input preference through the configured platform storage. Loads and saves the native input profile value through the existing application configuration boundary. Reads the original recent-function profile value over the pinned native defaults.",
       "knownViolations": [],
       "localSymbols": [
         "ScAppCfg"

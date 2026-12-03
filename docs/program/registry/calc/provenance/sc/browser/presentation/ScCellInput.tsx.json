@@ -24,11 +24,15 @@
         },
         {
           "path": "apps/office/src/sc/browser/presentation/ScCellInput.tsx",
-          "marker": "inputType === \"insertText\""
+          "marker": "GetInputTyping(native)"
         },
         {
           "path": "apps/office/src/sc/browser/presentation/calc-autoinput.test.tsx",
           "marker": "ports tdf144308"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-formula-autoinput.test.tsx",
+          "marker": "ports tdf142031"
         }
       ]
     },
@@ -38,7 +42,8 @@
       "Projects the worksheet edit view through the browser's native input, editable region, selection and composition APIs.",
       "The worksheet edit surface paints the native special text values on individual selectable spans.",
       "Paints native selection positioning and glyph effects and retains DOM text and caret with browser-measured width.",
-      "Forwards actual inserted browser text without treating composition, deletion and paste as ordinary key input."
+      "Forwards actual inserted browser text without treating composition, deletion and paste as ordinary key input.",
+      "Projects regular keystrokes, backspace and composition from the grid editor to the native input handler."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

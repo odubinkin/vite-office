@@ -63,7 +63,8 @@
       "Uses the source standard toolbar character presenter in the Calc frame.",
       "Captures the actual caret or selection before dispatching the source Unicode slot from either input surface.",
       "Applies the source modifier combination in both editors and continues the native Enter movement.",
-      "Wires original completion and keyboard candidate travel into the browser workbench."
+      "Wires original completion and keyboard candidate travel into the browser workbench.",
+      "Attaches native formula completion and quick help to the two spreadsheet editing surfaces."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -253,11 +254,15 @@
         },
         {
           "path": "apps/office/src/sc/browser/presentation/calc-workbench.tsx",
-          "marker": "HandleColumnAutoInputKey"
+          "marker": "HandleAutoInputKey"
         },
         {
           "path": "apps/office/src/sc/browser/presentation/calc-autoinput.test.tsx",
           "marker": "ports tdf144308"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-formula-autoinput.test.tsx",
+          "marker": "ports tdf142031"
         }
       ],
       "upstream": [

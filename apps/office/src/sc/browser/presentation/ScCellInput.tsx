@@ -1,4 +1,5 @@
 /** @fileoverview Browser edit controls for the worksheet's active Calc EditView. */
+import type { ScInputTyping } from "../../source/ui/app/inputhdl";
 import {
   useLayoutEffect,
   useMemo,
@@ -24,7 +25,7 @@ import { ScAutoFontColorMode } from "../../source/core/data/patattr";
 import { cellFontColor } from "./calc-cell-text-layout";
 
 import { FontLineStyle, FontStrikeout } from "../../../tools/inc/fontenum";
-import { readSelection, setCellInputSelection } from "./cell-input-selection";
+import { GetInputTyping, readSelection, setCellInputSelection } from "./cell-input-selection";
 
 /** Actual worksheet editor bindings. */
 interface ScCellInputProps {
@@ -35,7 +36,11 @@ interface ScCellInputProps {
   readonly selection: readonly [number, number] | undefined;
   readonly runs: readonly ScCellTextRun[] | undefined;
   readonly pattern: ScPatternAttr | undefined;
-  readonly onInput: (value: string, selection: readonly [number, number], typed?: boolean) => void;
+  readonly onInput: (
+    value: string,
+    selection: readonly [number, number],
+    typed?: ScInputTyping,
+  ) => void;
   readonly onInputPointerDown?: (() => void) | undefined;
   readonly onInputCommand?: ((event: SyntheticEvent<HTMLElement>) => void) | undefined;
   readonly onInputSelection?: ((start: number, end: number, value: string) => void) | undefined;
@@ -247,7 +252,7 @@ export function ScCellInput(props: ScCellInputProps): React.JSX.Element {
     [formatted, draft, onInputSelection],
   );
   /** Reads native browser input after the DOM has handled composition, deletion or insertion. @param editor - Actual control. @param typed - Whether the input event is a regular character. @returns Nothing. */
-  function applyInput(editor: HTMLElement, typed = false): void {
+  function applyInput(editor: HTMLElement, typed: ScInputTyping = false): void {
     const value = editor.innerText ?? editor.textContent ?? "";
     lastPaint.current = "";
     props.onInput(value, readSelection(editor) ?? [value.length, value.length], typed);
@@ -264,10 +269,7 @@ export function ScCellInput(props: ScCellInputProps): React.JSX.Element {
           /** Forwards committed browser edits. @param event - Native editor event. @returns Nothing. */
           (event) => {
             if (!composing.current)
-              applyInput(
-                event.currentTarget,
-                (event.nativeEvent as InputEvent).inputType === "insertText",
-              );
+              applyInput(event.currentTarget, GetInputTyping(event.nativeEvent as InputEvent));
           }
         }
         onCompositionStart={
@@ -304,7 +306,7 @@ export function ScCellInput(props: ScCellInputProps): React.JSX.Element {
           props.onInput(
             editor.value,
             [editor.selectionStart ?? 0, editor.selectionEnd ?? 0],
-            native.inputType === "insertText" && !native.isComposing,
+            GetInputTyping(native),
           );
         }
       }

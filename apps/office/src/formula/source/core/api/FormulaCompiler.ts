@@ -19,6 +19,7 @@ import { SvNumFormatType } from "../../../../svl/inc/zforlist";
 
 import { FormulaGrammar, type Grammar } from "../../../inc/grammar";
 import {
+  RID_STRLIST_FUNCTION_NAMES_ENGLISH,
   RID_STRLIST_FUNCTION_NAMES_ENGLISH_ODFF,
   RID_STRLIST_FUNCTION_NAMES_ENGLISH_OOXML,
   RID_STRLIST_FUNCTION_NAMES_ENGLISH_PODF,
@@ -247,9 +248,11 @@ export class FormulaCompiler {
     const symbols =
       this.meGrammar === FormulaGrammar.Grammar.GRAM_OOXML
         ? RID_STRLIST_FUNCTION_NAMES_ENGLISH_OOXML
-        : this.meGrammar === FormulaGrammar.Grammar.GRAM_PODF
+        : FormulaGrammar.isPODF(this.meGrammar)
           ? RID_STRLIST_FUNCTION_NAMES_ENGLISH_PODF
-          : RID_STRLIST_FUNCTION_NAMES_ENGLISH_ODFF;
+          : FormulaGrammar.isODFF(this.meGrammar)
+            ? RID_STRLIST_FUNCTION_NAMES_ENGLISH_ODFF
+            : RID_STRLIST_FUNCTION_NAMES_ENGLISH;
     const symbol = symbols.get(op);
     if (symbol === undefined) throw new Error("Formula output opcode is not implemented");
     return symbol;

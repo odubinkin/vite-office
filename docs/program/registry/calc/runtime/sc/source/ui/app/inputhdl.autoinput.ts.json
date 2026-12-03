@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "column-autoinput",
     "capabilityIds": [
-      "CAP-6cf7ced1-ba25-42ca-ac29-a3202d17ce33"
+      "CAP-6cf7ced1-ba25-42ca-ac29-a3202d17ce33",
+      "CAP-28f9f0dc-d113-4931-9cf1-b06b6f318b20"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -18,9 +19,10 @@
       "evidence": [
         "apps/office/src/sc/source/ui/app/inputhdl.autoinput.ts",
         "apps/office/src/sc/browser/presentation/calc-autoinput.test.tsx",
-        "vendor/libreoffice-reference/sc/source/ui/app/inputhdl.cxx"
+        "vendor/libreoffice-reference/sc/source/ui/app/inputhdl.cxx",
+        "apps/office/src/sc/browser/presentation/calc-formula-autoinput.test.tsx"
       ],
-      "justification": "Preserves prefix suggestions, suffix selection, directional candidate travel and exact case restoration.",
+      "justification": "Preserves prefix suggestions, suffix selection, directional candidate travel and exact case restoration. Shares case-insensitive native prefix handling between column and formula completion.",
       "knownViolations": [],
       "localSymbols": [
         "ScColumnAutoInput"

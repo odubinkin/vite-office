@@ -2,6 +2,7 @@
 import type { KeyboardEvent } from "react";
 import type { CalcViewController } from "../controller/calc-view-controller";
 import { ScInputMode } from "../../inc/global";
+import type { ScInputTyping } from "../../source/ui/app/inputhdl";
 
 /** Reads the active browser selection as UTF-16 offsets in displayed text. @param editor - Actual in-cell editable region. @param directional - Retain original anchor and focus ordering. @returns Current selection or null when it is outside the editor. */
 export function readSelection(
@@ -100,22 +101,40 @@ export function focusCellFormattingTarget(
     root?.querySelector<HTMLElement>('[role="grid"]')?.focus();
 }
 
-/** Applies native candidate travel before the browser's ordinary Tab path. @param controller - Active Calc controller. @param event - DOM input key. @returns Whether the key was consumed. */
-export function HandleColumnAutoInputKey(
+/** Maps DOM events to the original AutoInput key classifications. @param event - Browser input event. @returns Native edit key classification. */
+export function GetInputTyping(event: InputEvent): ScInputTyping {
+  if (event.isComposing) return false;
+  return event.inputType === "deleteContentBackward"
+    ? "backspace"
+    : event.inputType === "insertText";
+}
+
+/** Applies formula tips and candidate travel before ordinary browser editing. @param controller - Active Calc controller. @param event - DOM input key. @returns Whether the key was consumed. */
+export function HandleAutoInputKey(
   controller: CalcViewController,
   event: KeyboardEvent<HTMLElement>,
 ): boolean {
-  if (
-    event.key !== "Tab" ||
-    !(event.ctrlKey || event.metaKey) ||
-    event.altKey ||
-    !controller.scModule.GetAppOptions().GetAutoComplete()
-  )
-    return false;
+  const control = event.ctrlKey || event.metaKey;
+  const cycle = event.key === "Tab" && control && !event.altKey;
+  const formula =
+    !control &&
+    !event.altKey &&
+    (event.key === "Escape" ||
+      (event.key === "Enter" && !event.shiftKey) ||
+      event.key === "(" ||
+      event.key === ")");
+  if (!cycle && !formula) return false;
   const selection = readSelection(event.currentTarget, true);
   if (selection) controller.SetInputSelection(...selection);
-  if (!controller.inputHandler.NextAutoEntry(event.shiftKey)) return false;
+  const input = controller.inputHandler;
+  const consumed = cycle
+    ? controller.scModule.GetAppOptions().GetAutoComplete() && input.NextAutoEntry(event.shiftKey)
+    : event.key === "Escape"
+      ? input.HideInputTip()
+      : input.FormulaTipKey(event.key);
+  if (!consumed) return false;
   event.preventDefault();
+  if (event.key === ")") setCellInputSelection(event.currentTarget, controller.inputSelection);
   controller.SyncSheetView();
   return true;
 }

@@ -161,7 +161,6 @@ export class ScDocument {
   SetTabProtection = documen3.SetTabProtection;
   private pDocProtection: ScDocProtection | undefined;
   private pChangeTrack: ScChangeTrack | undefined;
-
   private pChangeViewSettings: ScChangeViewSettings | undefined;
   GetChangeTrack = changeTrack.GetChangeTrack;
   SetChangeTrack = changeTrack.SetChangeTrack;
@@ -359,6 +358,7 @@ export class ScDocument {
   }
   GetValidationDataEntries = documen3.GetValidationDataEntries;
   GetDataEntries = documen3.GetDataEntries;
+  GetFormulaEntries = documen3.GetFormulaEntries;
   HasSelectionData = documen3.HasSelectionData;
   /** Finds the rule selected by a native cell pattern. @param index - Validation identity. @returns Borrowed rule, if present. */
   GetValidationEntry(index: number): ScValidationData | undefined {
@@ -402,7 +402,6 @@ export class ScDocument {
   GetLinkTab = documen3.GetLinkTab;
   GetLinkRefreshDelay = documen3.GetLinkRefreshDelay;
   SetLink = documen3.SetLink;
-
   GetAddressConvention = documen3.GetAddressConvention;
   /** Original documen3 assignment. @param grammar - Convention. @returns Nothing. */
   SetGrammar(grammar: Grammar): void {

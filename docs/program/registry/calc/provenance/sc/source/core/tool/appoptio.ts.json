@@ -25,6 +25,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-autoinput.test.tsx",
           "marker": "ports tdf144308"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/appoptio.ts",
+          "marker": "getLastFunctions"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-formula-autoinput.test.tsx",
+          "marker": "ports tdf142031"
         }
       ],
       "upstream": [
@@ -47,6 +55,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/tool/appoptio.cxx",
           "marker": "SCINPUTOPT_AUTOINPUT"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/appoptio.cxx",
+          "marker": "SCINPUTOPT_LASTFUNCS"
         }
       ]
     },
@@ -64,7 +76,8 @@
     "preservedResponsibilities": [
       "Loads and commits the existing Calc input preference through the configured platform storage.",
       "Loads the native layout multi-function defaults and persists an accepted application bitset.",
-      "Loads and saves the native input profile value through the existing application configuration boundary."
+      "Loads and saves the native input profile value through the existing application configuration boundary.",
+      "Reads the original recent-function profile value over the pinned native defaults."
     ],
     "omittedResponsibilities": [
       "Only the represented Detective responsibilities are ported."

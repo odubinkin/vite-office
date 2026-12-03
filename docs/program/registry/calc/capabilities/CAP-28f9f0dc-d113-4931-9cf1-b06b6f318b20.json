@@ -1,0 +1,248 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-28f9f0dc-d113-4931-9cf1-b06b6f318b20",
+    "capabilityId": "CAP-28f9f0dc-d113-4931-9cf1-b06b6f318b20",
+    "suite": "calc",
+    "subsystem": "formula-autoinput",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc offers native function and workbook-name suggestions and argument quick help during formula editing",
+    "assertions": [
+      "The native AutoInput profile controls completion in the formula bar and worksheet editor.",
+      "The original recent function IDs precede the represented function names, workbook names, database names and labels.",
+      "Control+Tab cycles suggestions. Enter accepts the candidate and applies native parenthesis handling.",
+      "The native active argument marker, signature and description appear for represented functions."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Native HTML controls host the same formula draft, cursor navigation, and two source quick-help positions."
+    },
+    "gaps": [
+      "Function completion and quick help are limited to the current English compiler catalog and the represented EDATE add-in."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/formula/inc/core_resource.hrc",
+          "marker": "RID_STRLIST_FUNCTION_NAMES_ENGLISH[]"
+        },
+        {
+          "path": "vendor/libreoffice-reference/formula/source/core/api/FormulaCompiler.cxx",
+          "marker": "FormulaCompiler::GetFinalOpCodeMap"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/inputhdl.cxx",
+          "marker": "ScInputHandler::UseFormulaData"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/inputhdl.cxx",
+          "marker": "ScInputHandler::KeyInput"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/inputhdl.cxx",
+          "marker": "ScInputHandler::ShowTipBelow"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/inputhdl.cxx",
+          "marker": "eMode != SC_INPUT_TOP"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/inputhdl.cxx",
+          "marker": "ScInputHandler::ShowTip"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/inputhdl.cxx",
+          "marker": "ScInputHandler::PasteFunctionData"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/inputhdl.cxx",
+          "marker": "case KEY_ESCAPE"
+        },
+        {
+          "path": "vendor/libreoffice-reference/officecfg/registry/schema/org/openoffice/Office/Calc.xcs",
+          "marker": "oor:name=\"LastFunctions\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/appoptio.hxx",
+          "marker": "GetLRUFuncList() const"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/appoptio.cxx",
+          "marker": "SCINPUTOPT_LASTFUNCS"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/compiler.cxx",
+          "marker": "ScCompiler::NextNewToken"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen3.cxx",
+          "marker": "ScDocument::GetFormulaEntries"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen3.cxx",
+          "marker": "ScDocument::GetFormulaEntries"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/funcdesc.cxx",
+          "marker": "ScFuncDesc::getSignature"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/scfuncs.hrc",
+          "marker": "Returns the sum of all arguments."
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/inputhdl.cxx",
+          "marker": "GetTransliteration().isMatch"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/inputhdl.cxx",
+          "marker": "ScInputHandler::GetFormulaData"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/inputhdl.cxx",
+          "marker": "ScInputHandler::NextFormulaEntry"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/inputLine/tdf142031.py",
+          "marker": "def test_tdf142031"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/globstr.hrc",
+          "marker": "STR_FUNCTIONS_FOUND"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/formula/inc/core_resource.ts",
+          "marker": "RID_STRLIST_FUNCTION_NAMES_ENGLISH:"
+        },
+        {
+          "path": "apps/office/src/formula/source/core/api/FormulaCompiler.ts",
+          "marker": "FormulaGrammar.isODFF(this.meGrammar)"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-cell-input.ts",
+          "marker": "UpdateAutoInput"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScCellInput.tsx",
+          "marker": "GetInputTyping(native)"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScGridWindow.tsx",
+          "marker": "typed?: ScInputTyping"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScInputWindow.tsx",
+          "marker": "GetInputTyping(event.nativeEvent as InputEvent)"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScInputTips.tsx",
+          "marker": "ScInputTips"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbench.tsx",
+          "marker": "HandleAutoInputKey"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/cell-input-selection.ts",
+          "marker": "HandleAutoInputKey"
+        },
+        {
+          "path": "apps/office/src/sc/browser/storage/calc-app-options.ts",
+          "marker": "org.openoffice.Office.Calc/Input/LastFunctions"
+        },
+        {
+          "path": "apps/office/src/sc/inc/appoptio.ts",
+          "marker": "GetLRUFuncList"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/appoptio.ts",
+          "marker": "getLastFunctions"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/compiler.ts",
+          "marker": "nativeSymbols"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.ts",
+          "marker": "GetFormulaEntries = documen3.GetFormulaEntries"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen3.ts",
+          "marker": "GetFormulaEntries"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/funcdesc.ts",
+          "marker": "ScFuncDesc"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/funcdesc.data.ts",
+          "marker": "ScFunctionResources"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/app/inputhdl.autoinput.ts",
+          "marker": "MatchesInputPrefix"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/app/inputhdl.ts",
+          "marker": "UseAutoInput"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/app/inputhdl.formula.ts",
+          "marker": "ScFormulaAutoInput"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-formula-autoinput.test.tsx",
+          "marker": "ports tdf142031"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-formula-autoinput.test.tsx",
+          "marker": "cycles native candidates"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-formula-autoinput.test.tsx",
+          "marker": "refreshes argument help"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-formula-autoinput.test.tsx",
+          "marker": "collects native database"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-formula-autoinput.test.tsx",
+          "marker": "applies the original recent"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-formula-autoinput.test.tsx",
+          "marker": "honors the disabled native"
+        }
+      ],
+      "docs": [
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-994"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-state",
+    "atomicOperation": "calc-formula-autoinput-and-argument-tips",
+    "scopeLimitations": [
+      "Default Calc worksheet browser and its two edit surfaces, with represented English formula tokens and defined document names."
+    ]
+  }
+}

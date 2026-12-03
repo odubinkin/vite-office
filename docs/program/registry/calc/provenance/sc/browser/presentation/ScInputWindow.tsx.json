@@ -13,7 +13,8 @@
       "Final74 browser regression exposed a real input-focus race after ODS open:controlled layout re-applied the native end caret after browser select-all,so replacement appended to existing text. Source ScTextWnd::GetFocus delegates to WeldEditView without resetting selection. The presenter now records actual browser-owned TOP focus for that layout transaction and preserves its selection;programmatic native Formula/AutoSum/reference focus still projects native caret/ranges. Already-TOP programmatic focus does not restart native input. No timer,heuristic text rewrite or second editor model is introduced. Actual DOM select-all replacement/history regression and existing native argument/reference selection tests pass.",
       "Pairs the native Sum button and dropdown while retaining the formula editing controls.",
       "Composes the real ScPosWnd at the original formula bar position.",
-      "Uses the same actual AutoInput draft and native input classification for the formula bar text path."
+      "Uses the same actual AutoInput draft and native input classification for the formula bar text path.",
+      "Uses the browser formula bar draft and selection with the native primary quick-help position."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -43,11 +44,15 @@
         },
         {
           "path": "apps/office/src/sc/browser/presentation/ScInputWindow.tsx",
-          "marker": "inputType === \"insertText\""
+          "marker": "GetInputTyping(event.nativeEvent as InputEvent)"
         },
         {
           "path": "apps/office/src/sc/browser/presentation/calc-autoinput.test.tsx",
           "marker": "ports tdf144308"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-formula-autoinput.test.tsx",
+          "marker": "ports tdf142031"
         }
       ]
     }

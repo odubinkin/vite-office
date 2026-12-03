@@ -33,7 +33,8 @@
       "Applies the document validation list ordering and duplicate removal rules.",
       "Traverses workbook reference owners in move mode and updates stored Detective operation positions.",
       "Dispatches grouping to the worksheet owning the source formula rectangle.",
-      "Preserves validation precedence and the original ordinary text fallback."
+      "Preserves validation precedence and the original ordinary text fallback.",
+      "Collects workbook names, named database ranges and original text from row and column labels."
     ],
     "omittedResponsibilities": [
       "Non-copy reference engines, full document copy/paste undo orchestration and absent native service families remain unported."
@@ -87,6 +88,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-autoinput.test.tsx",
           "marker": "ports tdf144308"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen3.ts",
+          "marker": "GetFormulaEntries"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-formula-autoinput.test.tsx",
+          "marker": "ports tdf142031"
         }
       ],
       "upstream": [
@@ -113,6 +122,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/documen3.cxx",
           "marker": "ScDocument::DoAutoOutline"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen3.cxx",
+          "marker": "ScDocument::GetFormulaEntries"
         }
       ]
     }

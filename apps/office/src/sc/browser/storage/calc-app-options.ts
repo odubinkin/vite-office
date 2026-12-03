@@ -7,12 +7,25 @@ import { EditableColorConfig } from "../../../svtools/source/config/colorcfg";
 import { ScInputCfg } from "../../source/core/tool/inputopt";
 
 const statusBarFunc = "org.openoffice.Office.Calc/Layout/Other/StatusbarMultiFunction";
+const lastFunctions = "org.openoffice.Office.Calc/Input/LastFunctions";
 const autoInput = "org.openoffice.Office.Calc/Input/AutoInput";
 const detectiveAuto = "org.openoffice.Office.Calc/Input/DetectiveAuto";
 
 /** Opens the Calc application settings for a workspace. @returns Input configuration with native defaults. */
 export function createCalcAppConfig(): ScAppCfg {
   return new ScAppCfg({
+    /** Reads the original LastFunctions list from the browser application profile. @returns Valid IDs or absence. */
+    getLastFunctions() {
+      const value = getPreference(lastFunctions);
+      if (value === null || !/^\s*(?:\d+\s*)*$/u.test(value)) return undefined;
+      const ids = value.trim().split(/\s+/u).filter(Boolean).map(Number);
+      return ids.every(
+        /** Validates the native UInt16 function ID. @param id - Configured integer. @returns Validity. */
+        (id) => id <= 0xffff,
+      )
+        ? ids
+        : undefined;
+    },
     /** Reads the original AutoInput flag from browser storage. @returns Saved preference or absence. */
     getAutoComplete() {
       const value = getPreference(autoInput);

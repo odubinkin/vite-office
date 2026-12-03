@@ -15,7 +15,8 @@
       "Publishes one native edit selection and draft through the common worksheet and input-line browser input owner.",
       "Dispatches to the actual worksheet or active draft and applies the source input-handler refresh rule.",
       "Routes the validated source draft in matrix mode and treats an unchanged scalar formula as a matrix conversion.",
-      "Applies native case correction and multiline acceptance in the shared edit commit path."
+      "Applies native case correction and multiline acceptance in the shared edit commit path.",
+      "Updates original AutoInput state against the sole shared edit draft and current native application configuration."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -82,6 +83,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-autoinput.test.tsx",
           "marker": "ports tdf144308"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-cell-input.ts",
+          "marker": "UpdateAutoInput"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-formula-autoinput.test.tsx",
+          "marker": "ports tdf142031"
         }
       ],
       "upstream": [

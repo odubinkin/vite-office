@@ -1,4 +1,7 @@
 /** @fileoverview Controlled browser rendering of ScGridWindow headers, visible cells and inline input; canonical cell/selection/input state stays with the view controller. */
+import type { ScInputTip } from "../../source/ui/app/inputhdl.formula";
+import { ScInputTips } from "./ScInputTips";
+import type { ScInputTyping } from "../../source/ui/app/inputhdl";
 import { useWindowTracking } from "../../../vcl/browser/use-window-tracking";
 import {
   createCalcGridFrames,
@@ -98,7 +101,7 @@ export interface ScGridWindowProps extends CalcGridHyperlinkProps {
   readonly inputText: string;
   readonly inputSelection?: readonly [number, number];
   readonly inputRuns?: readonly ScCellTextRun[] | undefined;
-  readonly preview?: string | undefined;
+  readonly inputTips?: readonly ScInputTip[] | undefined;
   readonly getCell: (position: ScAddress) => CalcCellPresentation;
   readonly onSelect: (position: ScAddress, event: PointerEvent<HTMLDivElement>) => void;
   readonly onHeader: (
@@ -109,7 +112,11 @@ export interface ScGridWindowProps extends CalcGridHyperlinkProps {
   readonly onEdit: (position: ScAddress) => void;
   readonly onKeyDown: (event: KeyboardEvent<HTMLDivElement>) => void;
   readonly onScroll: (event: UIEvent<HTMLDivElement>) => void;
-  readonly onInput: (value: string, selection: readonly [number, number], typed?: boolean) => void;
+  readonly onInput: (
+    value: string,
+    selection: readonly [number, number],
+    typed?: ScInputTyping,
+  ) => void;
   readonly onInputPointerDown?: () => void;
   readonly onInputCommand?: (event: SyntheticEvent<HTMLElement>) => void;
   readonly onInputSelection?: (start: number, end: number, text: string) => void;
@@ -957,15 +964,13 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
         rtl={sheetRtl}
         showBreaks={viewData.GetOptions().GetOption(ViewOption.PAGEBREAKS)}
       />
-      {editing && editorStyle && props.preview && (
-        <span
-          role="tooltip"
-          className="pointer-events-none absolute z-30 translate-y-full rounded border border-slate-300 bg-white px-2 py-1 shadow"
+      {editing && editorStyle && props.inputTips?.length ? (
+        <ScInputTips
+          tips={props.inputTips}
           style={{ [inline]: editorStyle[inline], top: editorStyle.top }}
-        >
-          {props.preview}
-        </span>
-      )}
+          height={Number(editorStyle.height)}
+        />
+      ) : null}
       {editing && (
         <ScCellInput
           label={`Edit cell ${columnLabel(column)}${row + 1}`}

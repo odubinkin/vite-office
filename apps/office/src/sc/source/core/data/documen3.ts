@@ -30,6 +30,9 @@ import { GetDataEntries as GetColumnDataEntries, HasStringCells } from "./column
 import type { SfxUInt32Item } from "../../../../svl/inc/intitem";
 import type { ScValidationData, ScValidationListEntry } from "./validat";
 import { TableValidationVisibility } from "./validat.list";
+import { text } from "../../../../i18nlangtag/source/isolang/isolang.tables";
+import { GetString as GetEditString } from "../tool/editutil";
+import { ScHorizontalCellIterator } from "./dociter";
 
 /** Reads the document-owned rule through the effective cell pattern. @param doc - Workbook. @param pos - Cursor. @returns Borrowed rule. */
 export function GetCellValidation(doc: ScDocument, pos: ScAddress): ScValidationData | undefined {
@@ -492,4 +495,68 @@ export function SetLink(
 /** Dispatches automatic grouping to the source sheet. @param this - Workbook document. @param range - Source worksheet bounds. @returns Nothing. */
 export function DoAutoOutline(this: ScDocument, range: ScRange): void {
   this.FetchTable(range.aStart.Tab())?.DoAutoOutline(range);
+}
+
+/** Original formula candidate categories in the native typed-set sort order. */
+export enum ScFormulaEntryType {
+  Recent = 1,
+  Function,
+  Name,
+  DbName,
+  Header,
+}
+
+/** Original workbook name participating in formula completion. */
+export interface ScFormulaEntry {
+  readonly name: string;
+  readonly type: ScFormulaEntryType;
+}
+
+/** Reads textual cells in the original labeled header rectangle. @param doc - Workbook owner. @param range - Header range. @param names - Current header candidates. @returns Nothing. */
+function CollectHeaderLabels(doc: ScDocument, range: ScRange, names: Set<string>): void {
+  const { aStart: first, aEnd: last } = range;
+  const col: [number] = [0],
+    row: [number] = [0];
+  for (let tab = first.Tab(); tab <= last.Tab() && tab < doc.GetTableCount(); tab++) {
+    if (!doc.FetchTable(tab)) continue;
+    const iterator = new ScHorizontalCellIterator(
+      doc,
+      tab,
+      first.Col(),
+      first.Row(),
+      last.Col(),
+      last.Row(),
+    );
+    for (let cell = iterator.GetNext(col, row); cell; cell = iterator.GetNext(col, row)) {
+      if (!cell.hasString()) continue;
+      const shared = cell.getSharedString() ?? cell.getFormula()?.GetString();
+      if (shared) {
+        names.add(text(shared.getString()));
+        continue;
+      }
+      const edit = cell.getEditText();
+      if (!edit) continue;
+      const value = GetEditString(edit, doc);
+      try {
+        names.add(text(value));
+      } finally {
+        value.dispose();
+      }
+    }
+  }
+}
+
+/** Collects original workbook-scoped range names, database names, and row or column labels. @param this - Workbook. @returns Formula entries. */
+export function GetFormulaEntries(this: ScDocument): ScFormulaEntry[] {
+  const entries: ScFormulaEntry[] = [];
+  for (const named of this.GetRangeName() ?? [])
+    entries.push({ name: named.name, type: ScFormulaEntryType.Name });
+  for (const named of this.GetDBCollection().getNamedDBs())
+    entries.push({ name: named.GetName(), type: ScFormulaEntryType.DbName });
+  const labels = new Set<string>();
+  for (const ranges of [this.GetColNameRanges(), this.GetRowNameRanges()])
+    for (let i = 0; i < ranges.size(); i++)
+      CollectHeaderLabels(this, ranges.at(i).GetRange(0), labels);
+  for (const name of labels) entries.push({ name, type: ScFormulaEntryType.Header });
+  return entries;
 }

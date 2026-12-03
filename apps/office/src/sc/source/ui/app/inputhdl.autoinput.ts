@@ -12,7 +12,7 @@ function RemoveLineEnd(value: string): string {
 }
 
 /** Tests one prefix with the original case-insensitive transliteration service. @param prefix - Actual input. @param value - Original candidate. @returns Whether it matches. */
-function matchesPrefix(prefix: string, value: string): boolean {
+export function MatchesInputPrefix(prefix: string, value: string): boolean {
   const start = unicode(prefix),
     candidate = unicode(value);
   try {
@@ -55,7 +55,7 @@ export class ScColumnAutoInput {
     if (!value || selection.end.nIndex !== value.length) return;
     const matches = this.entries.filter(
       /** Looks up matching column candidates with the original transliterator. @param candidate - Column text. @returns Match. */
-      (candidate) => matchesPrefix(value, candidate),
+      (candidate) => MatchesInputPrefix(value, candidate),
     );
     const first = matches[0];
     if (!first) return;
@@ -65,7 +65,7 @@ export class ScColumnAutoInput {
     if (matches.length > 1) {
       this.matches = matches;
       length = Math.min(first.length, last.length);
-      while (length > value.length && !matchesPrefix(first.slice(0, length), last)) length--;
+      while (length > value.length && !MatchesInputPrefix(first.slice(0, length), last)) length--;
     }
     this.SelectSuffix(input, first.slice(0, length), value.length, value.length);
   }

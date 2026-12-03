@@ -1,5 +1,8 @@
 /** @fileoverview Controlled browser composition of ScPosWnd and the ScInputWindow formula/OK-cancel input line. Draft and address transitions belong to the input/view controllers. */
-import { readSelection } from "./cell-input-selection";
+import type { ScInputTip } from "../../source/ui/app/inputhdl.formula";
+import { ScInputTips } from "./ScInputTips";
+import type { ScInputTyping } from "../../source/ui/app/inputhdl";
+import { GetInputTyping, readSelection } from "./cell-input-selection";
 import type { SyntheticEvent, FocusEvent } from "react";
 import type { KeyboardEvent } from "react";
 import type { OpCode } from "../../../formula/inc/opcode";
@@ -17,10 +20,14 @@ export interface ScInputWindowProps {
   readonly commandSource?: BrowserCommandSource;
   readonly positionBox: React.ReactNode;
   readonly inputText: string;
-  readonly preview?: string | undefined;
+  readonly inputTips?: readonly ScInputTip[] | undefined;
   readonly editing: boolean;
   readonly enabledActions: ReadonlySet<CalcInputAction>;
-  readonly onInput: (value: string, selection: readonly [number, number], typed?: boolean) => void;
+  readonly onInput: (
+    value: string,
+    selection: readonly [number, number],
+    typed?: ScInputTyping,
+  ) => void;
   readonly onInputCommand?: (event: SyntheticEvent<HTMLInputElement>) => void;
   readonly onInputSelection?: (start: number, end: number, text: string) => void;
   readonly onInputFocus: (event: FocusEvent<HTMLInputElement>) => void;
@@ -83,42 +90,38 @@ export function ScInputWindow(props: ScInputWindowProps): React.JSX.Element {
           </div>
         ),
       )}
-      <input
-        aria-label="Input line"
-        value={props.inputText}
-        onFocus={props.onInputFocus}
-        onChange={
-          /** Forwards formula or scalar input. @param event - DOM input. @returns Nothing. */ (
-            event,
-          ) =>
-            props.onInput(
-              event.target.value,
-              [event.target.selectionStart as number, event.target.selectionEnd as number],
-              (event.nativeEvent as InputEvent).inputType === "insertText" &&
-                !(event.nativeEvent as InputEvent).isComposing,
-            )
-        }
-        onCompositionStart={props.onInputCommand}
-        onPaste={props.onInputCommand}
-        onSelect={
-          /** Projects actual UTF16 edit selection to the input owner. @param event - Editor selection. @returns Nothing. */
-          (event) => {
-            const editor = event.currentTarget;
-            const selection = readSelection(editor, true);
-            if (selection) props.onInputSelection?.(...selection, editor.value);
+      <div className="relative min-w-0 flex-1">
+        <input
+          aria-label="Input line"
+          value={props.inputText}
+          onFocus={props.onInputFocus}
+          onChange={
+            /** Forwards formula or scalar input. @param event - DOM input. @returns Nothing. */ (
+              event,
+            ) =>
+              props.onInput(
+                event.target.value,
+                [event.target.selectionStart as number, event.target.selectionEnd as number],
+                GetInputTyping(event.nativeEvent as InputEvent),
+              )
           }
-        }
-        onKeyDown={props.onInputKeyDown}
-        className={`${officeTextInputClassName} flex-1`}
-      />
-      {props.preview && (
-        <span
-          role="tooltip"
-          className="absolute left-48 top-full z-30 rounded border border-slate-300 bg-white px-2 py-1 shadow"
-        >
-          {props.preview}
-        </span>
-      )}
+          onCompositionStart={props.onInputCommand}
+          onPaste={props.onInputCommand}
+          onSelect={
+            /** Projects actual UTF16 edit selection to the input owner. @param event - Editor selection. @returns Nothing. */
+            (event) => {
+              const editor = event.currentTarget;
+              const selection = readSelection(editor, true);
+              if (selection) props.onInputSelection?.(...selection, editor.value);
+            }
+          }
+          onKeyDown={props.onInputKeyDown}
+          className={`${officeTextInputClassName} w-full`}
+        />
+        {props.inputTips?.length ? (
+          <ScInputTips tips={props.inputTips} style={{ insetInlineStart: 0, top: 0 }} />
+        ) : null}
+      </div>
     </div>
   );
 }
