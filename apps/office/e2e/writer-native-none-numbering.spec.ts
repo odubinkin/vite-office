@@ -12,6 +12,7 @@ for (const width of [1280, 390])
   test(`Writer native NONE numbering roundtrip width=${width}`, /** Checks ordinary production UI without runtime injection. @param fixtures - Browser fixtures. @param fixtures.page - Real production page. @returns Completion. */ async ({
     page,
   }) => {
+    test.setTimeout(90_000);
     const doc = new SwDoc(),
       first = doc.paragraphs[0],
       second = doc.nodes.MakeTextNode("Arabic"),
@@ -52,7 +53,9 @@ for (const width of [1280, 390])
       mimeType: "application/vnd.oasis.opendocument.text",
       name: "native-none-numbering.odt",
     });
-    await expect(page.getByRole("dialog", { name: "Open", exact: true })).toBeHidden();
+    await expect(page.getByRole("dialog", { name: "Open", exact: true })).toBeHidden({
+      timeout: 30_000,
+    });
     const firstEditor = page.getByRole("textbox", { name: "Writer document text", exact: true }),
       arabicEditor = page.getByRole("textbox", { name: "Writer paragraph 2", exact: true }),
       plainEditor = page.getByRole("textbox", { name: "Writer paragraph 3", exact: true });

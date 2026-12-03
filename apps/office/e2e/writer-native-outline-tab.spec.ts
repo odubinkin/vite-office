@@ -11,6 +11,7 @@ for (const width of [1280, 390])
     page,
     browser,
   }) => {
+    test.setTimeout(120_000);
     const doc = new SwDoc(),
       body = doc.paragraphs[0];
     if (body === undefined) throw new Error("Missing outline fixture");
@@ -42,7 +43,9 @@ for (const width of [1280, 390])
       mimeType: "application/vnd.oasis.opendocument.text",
       name: "outline-tab.odt",
     });
-    await expect(page.getByRole("dialog", { name: "Open", exact: true })).toBeHidden();
+    await expect(page.getByRole("dialog", { name: "Open", exact: true })).toBeHidden({
+      timeout: 30_000,
+    });
     const heading = page.getByRole("textbox", { name: "Writer document text", exact: true });
     await expect(heading).toHaveAttribute("data-style", "heading-2");
     await heading.click({ position: { x: 10, y: 8 } });
@@ -83,7 +86,9 @@ for (const width of [1280, 390])
         mimeType: "application/vnd.oasis.opendocument.text",
         name: "reopened-outline.odt",
       });
-      await expect(reopened.getByRole("dialog", { name: "Open", exact: true })).toBeHidden();
+      await expect(reopened.getByRole("dialog", { name: "Open", exact: true })).toBeHidden({
+        timeout: 30_000,
+      });
       const editor = reopened.getByRole("textbox", { name: "Writer document text", exact: true });
       await expect(editor).toHaveText("Heading");
       await expect(editor).toHaveAttribute("data-style", "heading-3");

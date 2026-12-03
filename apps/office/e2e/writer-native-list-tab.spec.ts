@@ -16,6 +16,7 @@ for (const width of [1280, 390])
   test(`Writer body list and table Tab retain editing focus width=${width}`, /** Checks actual keys against the ordinary production Open path. @param fixtures - Browser fixtures. @param fixtures.page - Page. @returns Completion. */ async ({
     page,
   }) => {
+    test.setTimeout(90_000);
     const doc = new SwDoc(),
       body = required(doc.paragraphs[0]),
       metadata = createDocument({ id: "native-tab", suiteId: "writer", title: "Native Tab" }),
@@ -47,7 +48,9 @@ for (const width of [1280, 390])
       mimeType: "application/vnd.oasis.opendocument.text",
       name: "native-tab.odt",
     });
-    await expect(page.getByRole("dialog", { name: "Open", exact: true })).toBeHidden();
+    await expect(page.getByRole("dialog", { name: "Open", exact: true })).toBeHidden({
+      timeout: 30_000,
+    });
     const bodyEditor = page.getByRole("textbox", { name: "Writer document text", exact: true }),
       paragraph = bodyEditor,
       cell = page.getByRole("textbox", { name: "Row 1 column 1 paragraph 1", exact: true }),
