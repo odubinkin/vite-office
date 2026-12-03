@@ -1,10 +1,11 @@
 ---
 id: "202612030423-VC4N43"
 title: "Connect Calc matrix formula entry and history"
-status: "DOING"
+result_summary: "Connected Calc matrix formula entry and original history"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -41,11 +42,16 @@ quality_review:
     - "Typecheck, scoped static quality, capability evidence and 19 production provenance records passed."
   findings:
     - "The pinned grouped history and redo spill arguments are preserved as CALC-968 and CALC-969."
-commit: null
+commit:
+  hash: "eb2bd963299b25d8f02568f1ed23b09a19ec67f3"
+  message: "✨ VC4N43 calc: connect matrix formula entry and history"
 comments:
   -
     author: "CODER"
     body: "Start: connect live matrix entry through the native input and worksheet operation."
+  -
+    author: "CODER"
+    body: "Verified: native matrix formula entry, spill admission, worksheet history and 39 targeted Calc tests."
 events:
   -
     type: "status"
@@ -60,8 +66,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "39 targeted Calc tests passed. Chromium verified inline and formula-line matrix entry, undo, inferred result areas and an occupied spill blocker. Typecheck, lint, format, JSDoc, boundaries, file size and 19 production provenance records passed."
+  -
+    type: "status"
+    at: "2026-12-03T04:44:26.834Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: native matrix formula entry, spill admission, worksheet history and 39 targeted Calc tests."
 doc_version: 3
-doc_updated_at: "2026-12-03T04:41:05.394Z"
+doc_updated_at: "2026-12-03T04:44:26.834Z"
 doc_updated_by: "CODER"
 description: "Connect the native matrix input mode in the grid and input line to Calc formula evaluation and matrix storage. Port source explicit and inferred matrix areas, initial spill checking, grouped worksheet and edit admission, native history, and the unmodified formula conversion regression. Verify the keyboard workflow and ODS persistence."
 sections:
