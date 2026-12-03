@@ -14,7 +14,8 @@
       "CAP-4dbcbe69-7b44-4cd1-be31-29058ed6b5f2",
       "CAP-d8d35e19-1896-41c0-877c-fc3d735c711e",
       "CAP-ef68af38-eea6-4b0b-8e9f-de21dce1cb47",
-      "CAP-63e53a7d-3829-4bac-aa51-5e5946e77575"
+      "CAP-63e53a7d-3829-4bac-aa51-5e5946e77575",
+      "CAP-b3e818e7-b49b-4a73-9d6b-2829e7e26a27"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -29,9 +30,10 @@
         "apps/office/src/sc/browser/presentation/calc-edit-clipboard.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-matrix-clipboard.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-disjoint-paste.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-disjoint-copy.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-disjoint-copy.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-filtered-clipboard.test.tsx"
       ],
-      "justification": "Routes real browser clipboard and menu events to source slots, native clipboard documents and paste confirmations. Paste Only uses the original Text, Number and Formula slots and requires a current in-workbook clipboard identity. Dispatches Cut, Copy, Paste and Paste Special to the active edit or worksheet command owner. Routes native clipboard payloads into ordinary origin and member paste or a static Paste Special transfer. Uses the original disjoint clipboard branch and one confirmation, publishing a successful edit through the shell generation. Routes native disjoint clipboard identity into aligned source copy and packed paste with normal source-value semantics.",
+      "justification": "Routes real browser clipboard and menu events to source slots, native clipboard documents and paste confirmations. Paste Only uses the original Text, Number and Formula slots and requires a current in-workbook clipboard identity. Dispatches Cut, Copy, Paste and Paste Special to the active edit or worksheet command owner. Routes native clipboard payloads into ordinary origin and member paste or a static Paste Special transfer. Uses the original disjoint clipboard branch and one confirmation, publishing a successful edit through the shell generation. Routes native disjoint clipboard identity into aligned source copy and packed paste with normal source-value semantics. The browser uses native rectangular destination geometry and passes explicit confirmation to the shared clipboard command.",
       "knownViolations": [],
       "localSymbols": [
         "CalcClipboardWorkflow",

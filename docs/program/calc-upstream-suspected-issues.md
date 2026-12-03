@@ -9446,3 +9446,37 @@ deletion and snapshot masks for this route.
 
 - [Multi-source pre-delete](../../vendor/libreoffice-reference/sc/source/core/data/document.cxx#L3200)
 - [Multi-source undo snapshot](../../vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx#L1751)
+
+## CALC-978: Rectangular paste can warn about occupied filtered destination cells
+
+The original rectangular paste checks the complete worksheet rectangle for
+replacement. The later native document copy visits only the working list
+of visible destination ranges. Cells populated exclusively in filtered
+rows therefore trigger the overwrite warning even though those cells
+retain their contents. Calc preserves the warning geometry and copy geometry.
+
+- [Overwrite uses the complete display rectangle](../../vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx#L1344)
+- [Document copy receives the visible destination ranges](../../vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx#L1498)
+
+## CALC-979: A larger-source confirmation can leave the filtered destination too short
+
+Native rectangular paste asks for confirmation when the visible destination
+has fewer rows than the clipboard. After acceptance it adjusts the filtered
+selection only when its physical height is at most the clipboard height.
+If the physical range is taller, only the visible rows in the existing
+range receive data, even when fewer than the clipboard contains. Calc
+preserves the separate visible-row and physical-height tests.
+
+- [Larger-source confirmation and physical height guard](../../vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx#L1250)
+
+## CALC-980: Skip Empty can clear a destination opposite a packed empty cell
+
+During rectangular paste with Skip Empty, the column pre-delete step reads
+the occupied spans in the original clipboard coordinates, including
+filtered rows. The subsequent copy compacts visible rows. A filtered
+populated cell can therefore clear a destination that eventually
+corresponds to an empty visible source cell. Calc preserves the order and
+coordinate contracts of the native deletion and copy.
+
+- [Column pre-delete reads original source spans](../../vendor/libreoffice-reference/sc/source/core/data/column4.cxx#L152)
+- [Document copy filters source row runs](../../vendor/libreoffice-reference/sc/source/core/data/document.cxx#L2874)

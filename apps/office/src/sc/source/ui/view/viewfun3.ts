@@ -1,13 +1,10 @@
-/** @fileoverview Native PasteFromClip copy orchestration for active normal sheets with unfiltered single clipboard ranges and enabled Undo. The native disjoint-target path shares its history flags and clipboard owner. */
+/** @fileoverview Native PasteFromClip copy orchestration for active normal sheets with single clipboard ranges and enabled Undo. The native disjoint-target path shares its history flags and clipboard owner. */
 import type { ScViewFunc } from "./viewfunc";
 import { ScDocument, ScDocumentMode } from "../../../inc/document";
-import { ScMarkData } from "../../../inc/markdata";
 import { ScRange } from "../../../inc/address";
 import { ScRangeList } from "../../../inc/rangelst";
 import { InsertDeleteFlags as F, ScPasteFunc, InsCellCmd } from "../../../inc/global";
 import { scPasteResourcesEnglish as R } from "../../../inc/globstr";
-import { ScMarkType } from "../inc/viewdata";
-import { ScViewUtil } from "./viewutil";
 import { ScEditableTester } from "../inc/editable";
 import { IsClipboardPasteMask } from "../../../inc/clipcontext";
 import { TransposeClip } from "../../core/data/document.transpose";
@@ -16,7 +13,8 @@ import { ScUndoPaste, ScUndoPasteOptions } from "../undo/undoblk";
 import { AdjustBlockHeight } from "./viewfun2";
 import { PasteMultiRangesFromClip } from "./viewfun3.multisource";
 import { PasteFromClipToMultiRanges } from "./viewfun3.multirange";
-/** Original default-content PasteFromClip through real marks,clipboard,snapshots and history. Enabled Undo and the active normal view are current construction invariants;no fake native service supplies those defaults. Physical paint/OLE/UNO publication is projected by the shell's browser notification. @param this - Actual view. @param flags - Native paste flags. @param clip - Actual clipboard or null. @param operation - Native defaultNONE. @param skipEmpty - Native defaultfalse. @param transpose - Native defaultfalse. @param asLink - Native defaultfalse. @param move - Native defaultINS_NONE. @param undoExtra - Native defaultNONE. @param allowDialogs - Native defaultfalse. @returns Whether pasted. */
+import { GetSingleRangePasteTarget } from "./viewfun3.target";
+/** Original default-content PasteFromClip through real marks,clipboard,snapshots and history. Enabled Undo and the active normal view are current construction invariants;no fake native service supplies those defaults. Physical paint/OLE/UNO publication is projected by the shell's browser notification. @param this - Actual view. @param flags - Native paste flags. @param clip - Actual clipboard or null. @param operation - Native defaultNONE. @param skipEmpty - Native defaultfalse. @param transpose - Native defaultfalse. @param asLink - Native defaultfalse. @param move - Native defaultINS_NONE. @param undoExtra - Native defaultNONE. @param allowDialogs - Native defaultfalse. @param largerConfirmed - Browser continuation after the native larger-clipboard question. @returns Whether pasted. */
 export function PasteFromClip(
   this: ScViewFunc,
   flags: F,
@@ -28,6 +26,7 @@ export function PasteFromClip(
   move = InsCellCmd.INS_NONE,
   undoExtra = F.NONE,
   allowDialogs = false,
+  largerConfirmed = false,
 ): boolean {
   if (!clip) return false;
   const data = this.GetViewData();
@@ -68,9 +67,8 @@ export function PasteFromClip(
     )
       return false;
   }
-  if (clip.HasClipFilteredRows())
-    throw Error("Native filtered-source unmerge services are not implemented");
-  if (!transpose) return PastePrepared.call(this, flags, clip, skipEmpty, false, undoFlags);
+  if (!transpose)
+    return PastePrepared.call(this, flags, clip, skipEmpty, false, undoFlags, largerConfirmed);
 
   const range = parameter.getWholeRange();
   const columns = range.aEnd.Col() - range.aStart.Col();
@@ -82,13 +80,21 @@ export function PasteFromClip(
   const transformed = new ScDocument(ScDocumentMode.SCDOCMODE_CLIP);
   try {
     TransposeClip.call(clip, transformed, flags, false, false);
-    return PastePrepared.call(this, flags, transformed, skipEmpty, true, undoFlags);
+    return PastePrepared.call(
+      this,
+      flags,
+      transformed,
+      skipEmpty,
+      true,
+      undoFlags,
+      largerConfirmed,
+    );
   } finally {
     transformed.Dispose();
   }
 }
 
-/** Applies the source-ready clipboard through the original paste transaction. @param this - Active view. @param flags - Native insertion flags. @param clip - Prepared clipboard. @param skipEmpty - Preserve destination cells under empty source cells. @param transpose - Original transposition flag for Undo. @param undoFlags - Normalized clipboard snapshot mask. @returns Whether pasted. */
+/** Applies the source-ready clipboard through the original paste transaction. @param this - Active view. @param flags - Native insertion flags. @param clip - Prepared clipboard. @param skipEmpty - Preserve destination cells under empty source cells. @param transpose - Original transposition flag for Undo. @param undoFlags - Normalized clipboard snapshot mask. @param largerConfirmed - Whether the host accepted a larger source. @returns Whether pasted. */
 function PastePrepared(
   this: ScViewFunc,
   flags: F,
@@ -96,66 +102,26 @@ function PastePrepared(
   skipEmpty: boolean,
   transpose: boolean,
   undoFlags: F,
+  largerConfirmed: boolean,
 ): boolean {
-  const data = this.GetViewData(),
-    marks = data.GetMarkData();
-  const clipX: [number] = [0],
-    clipY: [number] = [0],
-    destX: [number] = [0],
-    destY: [number] = [0];
-  clip.GetClipArea(clipX, clipY, true);
-  clip.GetClipArea(destX, destY, false);
+  const target = GetSingleRangePasteTarget(this.GetViewData(), clip);
+  if (!target) return false;
+  if (target.needsConfirmation && !largerConfirmed)
+    throw Error("Native larger-clipboard confirmation dialog was not accepted");
+  if (target.error) {
+    this.ErrorMessage(target.error);
+    return false;
+  }
+  const { range: user, marks: filteredMark, destinations } = target;
+  const [startCol, startRow, startTab, endCol, endRow, endTab] = user.GetVars();
+  const data = this.GetViewData();
   const doc = data.GetDocument(),
-    shell = this["shell"],
-    manager = shell.GetUndoManager();
-  const markRange = new ScRange(),
-    filteredMark = new ScMarkData(marks);
-  const type = data.GetSimpleArea(markRange, filteredMark);
-  // The prior multi-mark guard and actual GetSimpleArea implementation admit only SIMPLE/SIMPLE_FILTERED here.
-  if (type === ScMarkType.SC_MARK_SIMPLE_FILTERED)
-    throw Error("Native filtered destination mark services are not implemented");
-  if (!marks.IsMarked()) {
-    markRange.assign(
-      new ScRange(
-        data.GetCurX(),
-        data.GetCurY(),
-        data.CurrentTabForData(),
-        data.GetCurX() + destX[0],
-        data.GetCurY() + destY[0],
-        data.CurrentTabForData(),
-      ),
-    );
-    if (ScViewUtil.HasFiltered(markRange, doc))
-      throw Error("Native filtered destination mark services are not implemented");
-    filteredMark.SetMarkArea(markRange);
-  } else {
-    const range = filteredMark.GetMarkArea();
-    if (range.aEnd.Col() - range.aStart.Col() < destX[0]) {
-      range.aEnd.SetCol(range.aStart.Col() + destX[0]);
-      filteredMark.SetMarkArea(range);
-    }
-  }
-  const startCol = markRange.aStart.Col(),
-    startRow = markRange.aStart.Row(),
-    startTab = markRange.aStart.Tab();
-  let endCol = markRange.aEnd.Col(),
-    endRow = markRange.aEnd.Row();
-  const endTab = markRange.aEnd.Tab(),
-    extraX = endCol - startCol,
-    extraY = endRow - startRow;
-  if ((extraX !== 0 && extraX < destX[0]) || (extraY !== 0 && extraY < destY[0]))
-    throw Error("Native larger-clipboard confirmation dialog is not implemented");
-  if (extraX <= destX[0]) endCol = startCol + destX[0];
-  if (extraY <= destY[0]) {
-    endRow = startRow + destY[0];
-    if (endRow > markRange.aEnd.Row()) {
-      markRange.assign(new ScRange(startCol, startRow, startTab, endCol, endRow, endTab));
-      if (ScViewUtil.HasFiltered(markRange, doc))
-        throw Error("Native filtered destination mark services are not implemented");
-      filteredMark.SetMarkArea(markRange);
-    }
-  }
-  const user = new ScRange(startCol, startRow, startTab, endCol, endRow, endTab);
+    marks = data.GetMarkData(),
+    shell = this["shell"];
+  const manager = shell.GetUndoManager();
+  const clipX: [number] = [0],
+    clipY: [number] = [0];
+  clip.GetClipArea(clipX, clipY, true);
   const clipStartX: [number] = [0],
     clipStartY: [number] = [0];
   clip.GetClipStart(clipStartX, clipStartY);
@@ -219,6 +185,7 @@ function PastePrepared(
       false,
       cut,
       skipEmpty,
+      destinations,
     );
     referenceUndo?.CaptureMovedReferences(doc);
     const refreshedCol: [number] = [endCol],

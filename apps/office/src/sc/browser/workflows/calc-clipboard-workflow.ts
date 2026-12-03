@@ -38,7 +38,7 @@ import { GetMultiSourcePasteTarget } from "../../source/ui/view/viewfun3.multiso
 import { GetMultiRangePasteTargets } from "../../source/ui/view/viewfun3.multirange";
 import { HasOccupiedDestination } from "../../source/ui/view/cliputil.ranges";
 import { GetCutRange } from "../../source/ui/view/viewfun3.cut";
-import { ScViewUtil } from "../../source/ui/view/viewutil";
+import { GetSingleRangePasteTarget } from "../../source/ui/view/viewfun3.target";
 import type { CalcViewController } from "../controller/calc-view-controller";
 import { CalcEditClipboard, editRichFormat, type EditClipboardFormat } from "./calc-edit-clipboard";
 import {
@@ -395,7 +395,11 @@ export class CalcClipboardWorkflow {
   private CanCopy(): boolean {
     if (!this.CanUseCells() || this.reading) return false;
     const type = this.controller.viewData.GetSimpleArea(new ScRange());
-    return type === ScMarkType.SC_MARK_SIMPLE || type === ScMarkType.SC_MARK_MULTI;
+    return (
+      type === ScMarkType.SC_MARK_SIMPLE ||
+      type === ScMarkType.SC_MARK_SIMPLE_FILTERED ||
+      type === ScMarkType.SC_MARK_MULTI
+    );
   }
 
   /** Checks that the selected range can be removed by a Cut operation. @returns Clipboard command availability. */
@@ -838,53 +842,22 @@ export class CalcClipboardWorkflow {
         return false;
       return this.PasteDocument(clip, flags, transpose, skipEmpty);
     }
-    const range = new ScRange();
-    if (data.GetSimpleArea(range) !== ScMarkType.SC_MARK_SIMPLE || data.SelectionForbidsPaste(clip))
-      return false;
-
-    const marks = data.GetMarkData();
-    const [startCol, startRow] = [range.aStart.Col(), range.aStart.Row()];
-    const extraCols = range.aEnd.Col() - startCol;
-    const extraRows = range.aEnd.Row() - startRow;
-    const cols: [number] = [0],
-      rows: [number] = [0];
-    clip.GetClipArea(transpose ? rows : cols, transpose ? cols : rows, false);
-    const enlarge =
-      marks.IsMarked() &&
-      ((extraCols > 0 && extraCols < cols[0]) || (extraRows > 0 && extraRows < rows[0]));
-    if (enlarge && (!(await this.Confirm("larger")) || !current())) return false;
-
-    const endCol = startCol + Math.max(extraCols, cols[0]);
-    const endRow = startRow + Math.max(extraRows, rows[0]);
-    range.aEnd.SetCol(endCol);
-    range.aEnd.SetRow(endRow);
-    if (!doc.ValidCol(endCol) || !doc.ValidRow(endRow)) {
-      this.controller.shell.ErrorMessage(scPasteResourcesEnglish.STR_PASTE_FULL);
+    if (data.SelectionForbidsPaste(clip)) return false;
+    const target = GetSingleRangePasteTarget(data, clip, transpose);
+    if (!target) return false;
+    if (target.needsConfirmation && (!(await this.Confirm("larger")) || !current())) return false;
+    if (target.error) {
+      this.controller.shell.ErrorMessage(target.error);
       return false;
     }
-    if (ScViewUtil.HasFiltered(range, doc)) return false;
     if (
       flags & InsertDeleteFlags.CONTENTS &&
-      this.controller.scModule.GetInputOptions().GetReplaceCellsWarn() &&
-      [...marks].some(
-        /** Checks for occupied cells before paste can overwrite a destination sheet. @param tab - Destination sheet index. @returns Whether the destination block contains data. */ (
-          tab,
-        ) => !doc.IsBlockEmpty(startCol, startRow, endCol, endRow, tab),
-      ) &&
-      (!(await this.Confirm("replace")) || !current())
+      HasOccupiedDestination(doc, target.marks, new ScRangeList(target.range)) &&
+      (!(await this.ConfirmReplacement()) || !current())
     )
       return false;
 
-    if (!enlarge) return this.PasteDocument(clip, flags, transpose, skipEmpty);
-    const previous = new ScMarkData(marks);
-    let pasted = false;
-    try {
-      marks.SetMarkArea(range);
-      pasted = this.PasteDocument(clip, flags, transpose, skipEmpty);
-      return pasted;
-    } finally {
-      if (!pasted) marks.assign(previous);
-    }
+    return this.PasteDocument(clip, flags, transpose, skipEmpty, target.needsConfirmation);
   }
 
   /** Collects a native confirmation and the application input preference. @param kind - Active warning. @returns Whether to proceed. */
@@ -903,18 +876,30 @@ export class CalcClipboardWorkflow {
     return response.result.accepted;
   }
 
-  /** Pastes a native clip and publishes the resulting selection. @param clip - Actual clipboard document. @param flags - Original insertion mask. @param transpose - Original transpose flag. @param skipEmpty - Original skip-empty option. @returns Whether pasted. */
+  /** Pastes a native clip and publishes the resulting selection. @param clip - Actual clipboard document. @param flags - Original insertion mask. @param transpose - Original transpose flag. @param skipEmpty - Original skip-empty option. @param largerConfirmed - Whether the larger selection question was accepted. @returns Whether pasted. */
   private PasteDocument(
     clip: ScDocument,
     flags: InsertDeleteFlags,
     transpose: boolean,
     skipEmpty: boolean,
+    largerConfirmed = false,
   ): boolean {
     const { shell } = this.controller;
     const generation = shell.GetContentGeneration();
     const ok = this.controller
       .GetViewShell()
-      .PasteFromClip(flags, clip, ScPasteFunc.NONE, skipEmpty, transpose);
+      .PasteFromClip(
+        flags,
+        clip,
+        ScPasteFunc.NONE,
+        skipEmpty,
+        transpose,
+        false,
+        InsCellCmd.INS_NONE,
+        InsertDeleteFlags.NONE,
+        false,
+        largerConfirmed,
+      );
     const applied = ok || generation !== shell.GetContentGeneration();
     if (applied) this.controller.SyncSheetView();
     return applied;

@@ -14,7 +14,8 @@
       "Dispatches Cut, Copy, Paste and Paste Special to the active edit or worksheet command owner.",
       "Routes native clipboard payloads into ordinary origin and member paste or a static Paste Special transfer.",
       "Uses the original disjoint clipboard branch and one confirmation, publishing a successful edit through the shell generation.",
-      "Routes native disjoint clipboard identity into aligned source copy and packed paste with normal source-value semantics."
+      "Routes native disjoint clipboard identity into aligned source copy and packed paste with normal source-value semantics.",
+      "The browser uses native rectangular destination geometry and passes explicit confirmation to the shared clipboard command."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -85,6 +86,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-disjoint-copy.test.tsx",
           "marker": "packs row-wise source blocks"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-clipboard-workflow.ts",
+          "marker": "GetSingleRangePasteTarget"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-filtered-clipboard.test.tsx",
+          "marker": "ports filtered rectangular copy"
         }
       ],
       "upstream": [

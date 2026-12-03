@@ -22,7 +22,9 @@ export const calcCellClipboardFlags = (InsertDeleteFlags.CONTENTS |
 /** Captures the source cells without moving the cursor or changing the live sheet. @param view - Active view. @param cut - Original cut mode. @returns Owned clipboard document, or no supported selection. */
 export function CopyToClipSingleRange(view: ScViewData, cut = false): ScDocument | undefined {
   const range = new ScRange();
-  if (view.GetSimpleArea(range) !== ScMarkType.SC_MARK_SIMPLE) return undefined;
+  const type = view.GetSimpleArea(range);
+  if (type !== ScMarkType.SC_MARK_SIMPLE && type !== ScMarkType.SC_MARK_SIMPLE_FILTERED)
+    return undefined;
   const doc = view.GetDocument();
   const tab = view.CurrentTabForData();
   range.aStart.SetTab(tab);
@@ -33,6 +35,7 @@ export function CopyToClipSingleRange(view: ScViewData, cut = false): ScDocument
   try {
     clip.ResetClip(doc, tab);
     CopyRangeToClipboard(doc, clip, copyRange);
+    CopyClipboardFilteredRows(doc, clip, tab, 0, copyRange.aEnd.Row());
     RestoreMatrixCopyRange(parameter);
     clip.SetClipParam(parameter);
     return clip;
@@ -165,7 +168,7 @@ export function ExportClipboardText(clip: ScDocument, source: ScDocument): strin
   const rows: string[] = [];
   const position = new ScAddress(aStart);
   for (let row = aStart.Row(); row <= lastRow[0]; ++row) {
-    if (parameter.isMultiRange() && clip.RowFiltered(row, aStart.Tab())) continue;
+    if (!parameter.mbCutMode && clip.RowFiltered(row, aStart.Tab())) continue;
     const fields: string[] = [];
     position.SetRow(row);
     for (let col = aStart.Col(); col <= lastCol[0]; ++col) {

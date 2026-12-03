@@ -173,35 +173,17 @@ it("keeps nondefault paste families explicit and reports actual sheet overflow t
   expect(view.PasteFromClip(F.CONTENTS, clip)).toBe(false);
   clip.SetClipArea(new ScRange());
   clip.GetClipParam().maRanges.push_back(new ScRange(2, 2, 0, 2, 2, 0));
-  expect(
-    /** Actual multi-range source. @returns Paste result. */ () =>
-      view.PasteFromClip(F.CONTENTS, clip),
-  ).toThrow("multi-range paste");
+  expect(view.PasteFromClip(F.CONTENTS, clip)).toBe(false);
   clip.SetClipArea(new ScRange());
   const marks = data.GetMarkData();
   marks.SetMultiMarkArea(new ScRange(), true);
   marks.SetMultiMarkArea(new ScRange(2, 2, 0, 2, 2, 0), true);
-  expect(
-    /** Actual disjoint destination. @returns Paste result. */ () =>
-      view.PasteFromClip(F.CONTENTS, clip),
-  ).toThrow("multi-range paste");
+  doc.SetRowFiltered(2, 2, 0, true);
+  expect(view.PasteFromClip(F.CONTENTS, clip)).toBe(false);
+  doc.SetRowFiltered(2, 2, 0, false);
   marks.ResetMark();
-  clip.SetRowFiltered(0, 0, 0, true);
-  expect(
-    /** Actual filtered source geometry. @returns Paste result. */ () =>
-      view.PasteFromClip(F.CONTENTS, clip),
-  ).toThrow("filtered-source");
-  clip.SetRowFiltered(0, 0, 0, false);
   doc.SetRowFiltered(0, 0, 0, true);
-  expect(
-    /** Actual cursor destination filter. @returns Paste result. */ () =>
-      view.PasteFromClip(F.CONTENTS, clip),
-  ).toThrow("filtered destination");
-  marks.SetMarkArea(new ScRange());
-  expect(
-    /** Actual marked destination filter. @returns Paste result. */ () =>
-      view.PasteFromClip(F.CONTENTS, clip),
-  ).toThrow("filtered destination");
+  expect(view.PasteFromClip(F.CONTENTS, clip)).toBe(false);
   doc.SetRowFiltered(0, 0, 0, false);
   marks.SetMarkArea(new ScRange(0, 0, 0, 1, 1, 0));
   clip.SetClipArea(new ScRange(0, 0, 0, 2, 2, 0));
@@ -335,10 +317,16 @@ it("checks filtered rows newly introduced by original destination expansion", /*
   const clip = clipboard(doc, new ScRange(0, 0, 0, 0, 1, 0));
   data.GetMarkData().SetMarkArea(new ScRange());
   doc.SetRowFiltered(1, 1, 0, true);
-  expect(
-    /** Actual expansion reaches the unsupported filtered-mark family before any document copy. @returns Paste result. */ () =>
-      view.PasteFromClip(F.CONTENTS, clip),
-  ).toThrow("filtered destination");
+  const errors: string[] = [];
+  view.SetErrorMessageHandler(
+    /** Captures the source's failed-fit feedback for a marked destination. @param message - Resolved resource. @returns Nothing. */ (
+      message,
+    ) => {
+      errors.push(message);
+    },
+  );
+  expect(view.PasteFromClip(F.CONTENTS, clip)).toBe(false);
+  expect(errors).toEqual([R.STR_PASTE_FULL]);
   expect(shell.GetUndoManager().GetUndoActionCount()).toBe(0);
   clip.Dispose();
   shell.Close();

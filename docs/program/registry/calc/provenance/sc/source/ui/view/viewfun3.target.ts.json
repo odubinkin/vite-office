@@ -1,0 +1,45 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/view/viewfun3.target.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "GetSingleRangePasteTarget"
+    ],
+    "upstreamPath": "sc/source/ui/view/viewfun3.cxx",
+    "upstreamSymbols": [
+      "ScViewFunc::PasteFromClip"
+    ],
+    "preservedResponsibilities": [
+      "Preserves the rectangular display and history extent alongside the sequence of visible destination ranges and native confirmation geometry."
+    ],
+    "omittedResponsibilities": [
+      "Broader desktop or alternate view services are outside the represented default Calc browser and shared editing scope."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun3.target.ts",
+          "marker": "GetSingleRangePasteTarget"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-filtered-clipboard.test.tsx",
+          "marker": "ports filtered rectangular copy"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx",
+          "marker": "ScViewFunc::PasteFromClip"
+        }
+      ]
+    },
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/ui/view/viewfun3.target.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Partitions the rectangular destination calculation from the native worksheet paste command so the asynchronous browser confirmation can use the same geometry."
+    }
+  }
+}

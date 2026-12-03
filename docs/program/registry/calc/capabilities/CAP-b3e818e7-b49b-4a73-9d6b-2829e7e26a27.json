@@ -1,0 +1,172 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-b3e818e7-b49b-4a73-9d6b-2829e7e26a27",
+    "capabilityId": "CAP-b3e818e7-b49b-4a73-9d6b-2829e7e26a27",
+    "suite": "calc",
+    "subsystem": "clipboard",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc copies and pastes rectangular ranges containing filtered rows",
+    "assertions": [
+      "The browser Copy command stores original source coordinates and exposes visible rows as text.",
+      "Regular Paste, Paste Special, and Paste Transposed omit filtered source rows in the represented copy profile.",
+      "The view shares the native destination list, overwrite envelope, and larger-source question geometry.",
+      "One native Undo action restores the complete destination rectangle and retains its existing filter state."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "The browser clipboard supplies the original document identity and its asynchronous confirmation resumes the same native paste with accepted geometry."
+    },
+    "gaps": [
+      "Merged source ranges, link operations and arithmetic paste are outside the represented rectangular filter profile."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cliputil.cxx",
+          "marker": "ScClipUtil::PasteFromClipboard"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::TransposeClip"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx",
+          "marker": "ScViewFunc::CopyToClip"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx",
+          "marker": "ScViewFunc::PasteFromClip"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx",
+          "marker": "ScViewFunc::PasteFromClip"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::CopyNonFilteredFromClip"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::CopyFromClip"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table2.cxx",
+          "marker": "ScTable::CopyToClip"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewutil.cxx",
+          "marker": "ScViewUtil::FitToUnfilteredRows"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/ucalc_copypaste.cxx",
+          "marker": "testCopyPasteSpecialFiltered"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/ucalc_copypaste.cxx",
+          "marker": "testCopyPasteSpecialFilteredTranspose"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/ucalc_copypaste.cxx",
+          "marker": "testCopyPasteSpecialSkipEmptyFiltered"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/document.hxx",
+          "marker": "the overall encompassing range"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-clipboard-workflow.ts",
+          "marker": "GetSingleRangePasteTarget"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.transpose.ts",
+          "marker": "TransposeTableClip"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun3.transfer.ts",
+          "marker": "CopyClipboardFilteredRows"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun3.target.ts",
+          "marker": "GetSingleRangePasteTarget"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun3.ts",
+          "marker": "GetSingleRangePasteTarget"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-filtered-clipboard.test.tsx",
+          "marker": "ports filtered rectangular copy"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-filtered-clipboard.test.tsx",
+          "marker": "ports filtered rectangular transpose"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-filtered-clipboard.test.tsx",
+          "marker": "ports filtered rectangular Skip Empty"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-filtered-clipboard.test.tsx",
+          "marker": "uses visible destination runs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-filtered-clipboard.test.tsx",
+          "marker": "preserves the native whole-tail"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-filtered-clipboard.test.tsx",
+          "marker": "fits an unmarked paste"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-filtered-clipboard.test.tsx",
+          "marker": "keeps the physical destination extent"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-filtered-clipboard.test.tsx",
+          "marker": "retains the native uncompressed"
+        }
+      ],
+      "docs": [
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-283"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-978"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-979"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-980"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-state",
+    "atomicOperation": "calc-clipboard-filtered-rectangles",
+    "scopeLimitations": [
+      "Rectangular worksheet source with the represented clipboard content and attribute masks."
+    ]
+  }
+}
