@@ -1,12 +1,21 @@
 /** @fileoverview Browser presentation of the native Insert Sheet dialog. */
-import { useId, useState, type FormEvent, type KeyboardEvent } from "react";
+import {
+  useId,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type FormEvent,
+  type KeyboardEvent,
+} from "react";
 import { DialogHeader } from "../../../framework/browser/presentation/DialogHeader";
 import { unicode } from "../../../i18nlangtag/source/isolang/isolang.tables";
 import { ValidTabName } from "../../source/core/data/document.sheet-names";
 import type {
   CalcInsertSheetDialog,
   CalcInsertSheetResult,
+  CalcInsertSheetSource,
 } from "../workflows/calc-insert-sheet-workflow";
+import { calcSourceFileAccept } from "../workflows/calc-source-file";
 import { ScInvalidSheetNameWarning } from "./ScRenameSheetDlg";
 
 /** Renders the native position and sheet sections with browser form controls. @param props - Original insertion request and reply. @returns Sheet insertion form. */
@@ -24,12 +33,48 @@ export function ScInsertSheetDlg({
   const [before, setBefore] = useState(true);
   const [count, setCount] = useState(String(request.count));
   const [name, setName] = useState(request.name);
+  const picker = useRef<HTMLInputElement>(null);
+  const sequence = useRef(0);
+  const [fromFile, setFromFile] = useState(request.fromFile);
+  const [source, setSource] = useState<CalcInsertSheetSource>();
+  const [selected, setSelected] = useState<number[]>([]);
+  const [linked, setLinked] = useState(false);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState("");
   const [warning, setWarning] = useState(false);
   const single = Number(count) === 1;
+
+  /** Opens the browser-selected workbook and follows native single-row selection. @param event - File input change. @returns Completion. */
+  async function browse(event: ChangeEvent<HTMLInputElement>): Promise<void> {
+    const file = event.currentTarget.files?.[0];
+    event.currentTarget.value = "";
+    if (!file) return;
+    const serial = ++sequence.current;
+    setPending(true);
+    setError("");
+    setSource(undefined);
+    setSelected([]);
+    try {
+      const result = await request.load(file);
+      if (serial !== sequence.current || !result) return;
+      setSource(result);
+      if (result.sheets.length === 1 && result.sheets[0]) setSelected([result.sheets[0].index]);
+    } catch (err) {
+      if (serial === sequence.current)
+        setError(err instanceof Error ? err.message : "Unable to load the source spreadsheet.");
+    } finally {
+      if (serial === sequence.current) setPending(false);
+    }
+  }
 
   /** Applies the original syntactic sheet-name check before accepting the dialog. @param event - Native form submit. @returns Nothing. */
   function accept(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
+    if (fromFile) {
+      if (!pending && selected.length && selected.length <= request.maximum)
+        onAccept({ before, sheets: selected, link: linked });
+      return;
+    }
     if (single) {
       const value = unicode(name);
       try {
@@ -99,7 +144,15 @@ export function ScInsertSheetDlg({
           <fieldset className="grid gap-2">
             <legend className="mb-2 font-medium">Sheet</legend>
             <label className="flex items-center gap-2">
-              <input type="radio" name={sourceName} defaultChecked />
+              <input
+                type="radio"
+                name={sourceName}
+                checked={!fromFile}
+                onChange={
+                  /** Enables the native blank sheet options. @returns Nothing. */ () =>
+                    setFromFile(false)
+                }
+              />
               New sheet
             </label>
             <label className="ml-6 flex items-center justify-between gap-3">
@@ -109,6 +162,7 @@ export function ScInsertSheetDlg({
                 min={1}
                 max={request.maximum}
                 required
+                disabled={fromFile}
                 value={count}
                 className="w-24 rounded border border-slate-300 px-2 py-1"
                 onChange={
@@ -125,7 +179,7 @@ export function ScInsertSheetDlg({
             <label className="ml-6 flex items-center justify-between gap-3">
               Name
               <input
-                disabled={!single}
+                disabled={fromFile || !single}
                 value={single ? name : "Sheet..."}
                 className="min-w-0 flex-1 rounded border border-slate-300 px-2 py-1"
                 onChange={
@@ -136,33 +190,90 @@ export function ScInsertSheetDlg({
               />
             </label>
             <label className="flex items-center gap-2">
-              <input type="radio" name={sourceName} disabled />
+              <input
+                type="radio"
+                name={sourceName}
+                checked={fromFile}
+                onChange={
+                  /** Enables the native file options. @returns Nothing. */ () => setFromFile(true)
+                }
+              />
               From file
             </label>
             <div className="ml-6 flex gap-3">
               <select
                 aria-label="Tables in file"
                 multiple
-                disabled
+                disabled={!fromFile || pending}
+                value={selected.map(String)}
+                onChange={
+                  /** Reads selected sheets in original file order. @param event - List selection. @returns Nothing. */ (
+                    event,
+                  ) => setSelected(Array.from(event.currentTarget.selectedOptions, sheetIndex))
+                }
                 className="h-16 min-w-0 flex-1 rounded border border-slate-300"
-              />
+              >
+                {source?.sheets.map(
+                  /** Displays the original source document order. @param sheet - Source table. @returns Source table option. */ (
+                    sheet,
+                  ) => (
+                    <option key={sheet.index} value={sheet.index}>
+                      {sheet.name}
+                    </option>
+                  ),
+                )}
+              </select>
               <div className="grid content-start gap-2">
-                <button type="button" className="office-dialog-secondary" disabled>
+                <input
+                  type="file"
+                  hidden
+                  aria-label="Sheet source file"
+                  accept={calcSourceFileAccept}
+                  ref={picker}
+                  onChange={browse}
+                />
+                <button
+                  type="button"
+                  className="office-dialog-secondary"
+                  disabled={!fromFile}
+                  onClick={
+                    /** Opens the platform picker from the user's click. @returns Nothing. */ () =>
+                      picker.current?.click()
+                  }
+                >
                   Browse…
                 </button>
                 <label className="flex items-center gap-2">
-                  <input type="checkbox" disabled />
+                  <input
+                    type="checkbox"
+                    disabled={!fromFile}
+                    checked={linked}
+                    onChange={
+                      /** Retains the native Link flag. @param event - Link choice. @returns Nothing. */ (
+                        event,
+                      ) => setLinked(event.currentTarget.checked)
+                    }
+                  />
                   Link
                 </label>
               </div>
             </div>
+            {fromFile && source && <p className="ml-6 truncate">{source.path}</p>}
+            {fromFile && pending && <p role="status">Loading source…</p>}
+            {fromFile && error && <p role="alert">{error}</p>}
           </fieldset>
         </div>
         <div className="office-dialog-actions">
           <button type="button" className="office-dialog-secondary" onClick={onCancel}>
             Cancel
           </button>
-          <button type="submit" className="office-dialog-primary">
+          <button
+            type="submit"
+            className="office-dialog-primary"
+            disabled={
+              fromFile && (pending || !selected.length || selected.length > request.maximum)
+            }
+          >
             OK
           </button>
         </div>
@@ -176,4 +287,9 @@ export function ScInsertSheetDlg({
       )}
     </>
   );
+}
+
+/** Extracts one native table index from the browser selection. @param option - Selected source table. @returns Sheet index. */
+function sheetIndex(option: HTMLOptionElement): number {
+  return Number(option.value);
 }

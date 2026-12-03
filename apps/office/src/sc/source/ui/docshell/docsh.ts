@@ -1,4 +1,5 @@
 /** @fileoverview Bounded ScDocShell lifecycle,ODS filter and shared Sfx history ownership. Browser primary media use existing Sfx acknowledgement/generation contracts;native drawing/formatting services remain unported. */
+import { UpdateTableLinks } from "./tablink";
 import { ResolveSpilledOutputs } from "./docsh5.spill";
 import { ERRCODE_NONE, ErrCodeMsg } from "../../../../comphelper/inc/errcode";
 import { SvxHorJustifyItem } from "../../../../editeng/inc/justifyitem";
@@ -330,6 +331,7 @@ export class ScDocShell extends SfxObjectShell {
     SetDocumentShell.call(document, this);
     this.document = document;
     this.CommitObjectStateReplacement(replacement);
+    UpdateTableLinks(document);
     this.ResetError();
     this.undo.Clear();
     if (state.isModified) this.undo.ClearSavePosition();

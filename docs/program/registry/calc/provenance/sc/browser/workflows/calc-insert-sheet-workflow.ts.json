@@ -13,13 +13,22 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
           "marker": "routes native typed names and insertion indices with count-based name generation"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-insert-sheet-workflow.ts",
+          "marker": "FID_INS_TABLE_EXT"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
+          "marker": "imports selected source sheets in order"
         }
       ]
     },
     "status": "local-only",
     "rationale": "Adapts native Insert and Add slot parameters and the existing modal controller to actual source sheet operations.",
     "responsibilities": [
-      "Adapts native Insert and Add slot parameters and the existing modal controller to actual source sheet operations."
+      "Adapts native Insert and Add slot parameters and the existing modal controller to actual source sheet operations.",
+      "Routes the native file slot and the blank/file choice through the original worksheet dialog."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

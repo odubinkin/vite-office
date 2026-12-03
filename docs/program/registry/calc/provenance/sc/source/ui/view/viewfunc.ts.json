@@ -65,7 +65,8 @@
       "Exposes normal source array entry through the native worksheet view function.",
       "Allows single-cell matrix input at an unmarked worksheet cursor while preserving selection restrictions.",
       "Forwards native protect and unprotect view operations to the document function.",
-      "Applies the original cursor or mark through the worksheet view."
+      "Applies the original cursor or mark through the worksheet view.",
+      "Attaches the native import to the actual worksheet view."
     ],
     "omittedResponsibilities": [
       "Full native services and device/widget parity remain unported; shared item ownership uses existing JS lifetime rules."
@@ -251,6 +252,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-fill-simple.test.tsx",
           "marker": "ports tdf54197 adjacent Ctrl+D"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfunc.ts",
+          "marker": "ImportTables"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
+          "marker": "imports selected source sheets in order"
         }
       ],
       "upstream": [
@@ -341,6 +350,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx",
           "marker": "void ScViewFunc::FillSimple("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx",
+          "marker": "ScViewFunc::ImportTables"
         }
       ]
     }

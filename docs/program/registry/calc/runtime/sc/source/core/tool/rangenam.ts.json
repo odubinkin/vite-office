@@ -10,7 +10,8 @@
     "capabilityIds": [
       "CAP-1d1d48a3-5a10-4373-876c-fa5f18a62db9",
       "CAP-57eeb3af-7a38-4cd0-bd2d-f90bc94a6b98",
-      "CAP-53f77d19-396d-46d7-95e7-2695088de024"
+      "CAP-53f77d19-396d-46d7-95e7-2695088de024",
+      "CAP-ccdd7726-8dab-4a85-9e97-ff83e6cc02a9"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -23,9 +24,10 @@
         "vendor/libreoffice-reference/sc/source/core/tool/rangenam.cxx",
         "apps/office/src/sc/browser/presentation/calc-named-ranges.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-sheet-rename.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-sheet-rename.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx"
       ],
-      "justification": "Native name storage owns indexed token arrays, validates identifier and reference syntax, and supports admission by scope and stable index.",
+      "justification": "Native name storage owns indexed token arrays, validates identifier and reference syntax, and supports admission by scope and stable index. Constructs the existing range definition in the receiving owner.",
       "knownViolations": [],
       "localSymbols": [
         "ScRangeData",

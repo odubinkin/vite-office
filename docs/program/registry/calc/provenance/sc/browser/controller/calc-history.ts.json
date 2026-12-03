@@ -23,7 +23,8 @@
       "Projects native cut and paste history block selection in the live browser view.",
       "Projects native fill block selection after history and applies Repeat to the currently marked area.",
       "Refreshes the current worksheet view and Navigator after unlink history.",
-      "Refreshes the Calc view after the original independent link registration and cell history."
+      "Refreshes the Calc view after the original independent link registration and cell history.",
+      "Refreshes the active browser sheet view after native sheet-link history."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -126,6 +127,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-external-data.test.tsx",
           "marker": "loads ODS named ranges in native order"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-history.ts",
+          "marker": "ScUndoRemoveLink"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
+          "marker": "imports selected source sheets in order"
         }
       ],
       "upstream": [

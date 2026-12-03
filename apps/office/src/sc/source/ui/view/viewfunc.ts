@@ -1,4 +1,5 @@
 /** @fileoverview Consumed native ScViewFunc selection formatting,frame operations and explicit sheet geometry;device/rich-edit/alternate-view services remain unported. */
+import { ImportTables } from "./viewfun2.import-tables";
 import { FillSimple } from "./viewfun2";
 import type { EditTextObject } from "../../../../editeng/inc/editobj";
 import { ScCellValue } from "../../../inc/cellvalue";
@@ -220,6 +221,8 @@ export class ScViewFunc extends ScTabView {
       },
     );
   }
+
+  ImportTables = ImportTables;
 
   /** Inserts ordered blank worksheets and records one group action. @param tab - First sheet index. @param count - Number of new sheets. @returns Whether inserted. */
   InsertTables(tab: number, count: number): boolean {

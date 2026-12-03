@@ -1,6 +1,7 @@
 /** @fileoverview Native External Data dialog over a browser-selected detached spreadsheet. */
 import { useRef, useState } from "react";
 import { DialogHeader } from "../../../framework/browser/presentation/DialogHeader";
+import { calcSourceFileAccept } from "../workflows/calc-source-file";
 import type { CalcExternalDataFile } from "../workflows/calc-external-data";
 
 /** Projects the source URL, Browse, available ranges, interval and native dialog replies. @param props - Original command request. @returns External Data dialog. */
@@ -86,7 +87,7 @@ export function ScLinkedAreaDialog({
           </label>
           <input
             type="file"
-            accept=".ods,.xlsx,.csv"
+            accept={calcSourceFileAccept}
             hidden
             aria-label="External data source file"
             ref={picker}

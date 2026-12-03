@@ -47,6 +47,8 @@ import { RefQueryFormulaGroup } from "../../../inc/listenerquery";
 import { GetMatrixEdge, type MatrixEdgeCache } from "./formulacell.matrix";
 import type { MatrixEdge } from "../../../inc/types";
 import { TransposeReference } from "./formulacell.transpose";
+import { AdjustCopiedNames } from "./document10.copy-names";
+import { ReadjustAbsolute3DReferences, ReinternStrings } from "../tool/token.clone-reference";
 export { CompareState } from "./formulacellgroup";
 
 /** Original formula-cell matrix discriminator for scalar cells, masters and references. */
@@ -335,9 +337,9 @@ export class ScFormulaCell extends SvtListener<SfxHint> {
     grammar: Grammar,
     matrixMode: ScMatrixMode,
   );
-  /** Original copy-constructor local-reference slice used by Clone;foreign pools,named/external/3D services remain unsupported. @param source - Copied cell. @param rDocument - Original document. @param position - Original position. @returns Cell. */
+  /** Original copy constructor used by Clone across formula and document owners. @param source - Copied cell. @param rDocument - Original document. @param position - Original position. @returns Cell. */
   constructor(source: ScFormulaCell, rDocument: ScDocument, position: ScAddress);
-  /** Binds native ordinary/copy constructor families for the current local-reference slice. @param documentOrCell - Document or source cell. @param positionOrDocument - Position or original document. @param formulaOrPosition - Formula or copied position. @param grammar - Ordinary input grammar. @param matrixMode - Original mode for non-group constructors. @returns Cell. */
+  /** Binds native ordinary and copy constructor families. @param documentOrCell - Document or source cell. @param positionOrDocument - Position or original document. @param formulaOrPosition - Formula or copied position. @param grammar - Ordinary input grammar. @param matrixMode - Original mode for non-group constructors. @returns Cell. */
   constructor(
     documentOrCell: ScDocument | ScFormulaCell,
     positionOrDocument: ScAddress | ScDocument,
@@ -350,8 +352,7 @@ export class ScFormulaCell extends SvtListener<SfxHint> {
       const source = documentOrCell,
         doc = positionOrDocument as ScDocument,
         pos = formulaOrPosition as ScAddress;
-      if ((!doc.IsClipOrUndo() || doc.IsUndo()) && doc.GetPool() !== source.rDocument.GetPool())
-        throw new Error("Formula foreign-document pool conversion is not implemented");
+      const foreign = doc.GetPool() !== source.rDocument.GetPool();
       this.rDocument = doc;
       this.cMatrixFlag = source.cMatrixFlag;
       this.bSpilled = source.bSpilled;
@@ -372,8 +373,17 @@ export class ScFormulaCell extends SvtListener<SfxHint> {
         this.pCode.SetCodeError(FormulaError.NONE);
         this.bCompile = true;
       }
-      if (!doc.IsClipOrUndo() || doc.IsUndo())
-        this.pCode.AdjustAbsoluteRefs(source.rDocument, source.aPos, this.aPos, false);
+      if (!doc.IsClipOrUndo() || doc.IsUndo()) {
+        if (foreign && AdjustCopiedNames(this.pCode, source.rDocument, doc, source.aPos, this.aPos))
+          this.bCompile = true;
+        if (foreign && ReadjustAbsolute3DReferences(this.pCode, source.rDocument, doc, source.aPos))
+          this.bCompile = true;
+        this.pCode.AdjustAbsoluteRefs(source.rDocument, source.aPos, this.aPos, foreign);
+      }
+      if (!doc.IsClipOrUndo() && foreign) {
+        this.pCode.mxSheetLimits = doc.GetSheetLimits();
+        ReinternStrings(this.pCode, doc);
+      }
       // Clipboard and undo copies retain reference flags until the native insertion/update phase.
       const cut =
         source.rDocument.IsClipboard() &&

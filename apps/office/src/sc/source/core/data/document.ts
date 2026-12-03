@@ -69,6 +69,7 @@ import type { ScPoolHelper } from "../inc/poolhelp";
 import type { ScScriptTypeData } from "../inc/scrdata";
 import type { ScDocumentPool } from "./docpool";
 import * as documen2 from "./documen2";
+import { TransferTab } from "./documen2.transfer-tab";
 import * as documentFrame from "./document.frame";
 import * as documen8 from "./documen8";
 import * as documen3 from "./documen3";
@@ -143,7 +144,6 @@ export class ScDocument {
   GetEmbeddedFonts(): readonly OdfFontResource[] {
     return this.embeddedFonts.GetFonts();
   }
-
   readonly documentProperties = new SfxDocumentProperties();
   GetCondResult = documen4.GetCondResult;
   GetCondColor = documen4.GetCondColor;
@@ -156,6 +156,7 @@ export class ScDocument {
   SetScenarioData = documen3.SetScenarioData;
   SetActiveScenario = documen3.SetActiveScenario;
   CopyScenario = CopyScenario;
+  TransferTab = TransferTab;
   IsDefaultTabBgColor = documen3.IsDefaultTabBgColor;
   GetTabProtection = documen3.GetTabProtection;
   SetTabProtection = documen3.SetTabProtection;
@@ -379,7 +380,6 @@ export class ScDocument {
     list.InsertNew(copy);
     return copy.GetKey();
   }
-
   private eStorageGrammar: Grammar = FormulaGrammar.Grammar.GRAM_ODFF;
   /** Returns the document's ODF formula storage grammar. @returns Native storage grammar. */
   GetStorageGrammar(): Grammar {

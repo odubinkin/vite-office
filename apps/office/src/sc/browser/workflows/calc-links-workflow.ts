@@ -4,6 +4,8 @@ import { SfxInterface } from "../../../sfx2/source/control/objface";
 import type { SvBaseLink } from "../../../sfx2/source/appl/lnkbase2";
 import { SfxDialogController } from "../../../sfx2/source/dialog/basedlgs";
 import type { ScDocument } from "../../inc/document";
+import { ScTableLink } from "../../source/ui/docshell/tablink";
+import { ScUndoRemoveLink } from "../../source/ui/undo/undotab.link";
 import { ScAreaLink } from "../../source/ui/docshell/arealink";
 import { CalcExternalDataWorkflow } from "./calc-external-data";
 import type { CalcViewController } from "../controller/calc-view-controller";
@@ -47,18 +49,27 @@ export class CalcLinksWorkflow {
     return true;
   }
 
-  /** Detaches confirmed area links in the active document and marks metadata modified once. @param id - Request identity. @param links - Confirmed registered clients. @returns Whether any link was removed. */
+  /** Detaches confirmed external data and sheet links in the active document and marks metadata modified once. @param id - Request identity. @param links - Confirmed registered clients. @returns Whether any link was removed. */
   BreakLinks(id: number, links: readonly SvBaseLink[]): boolean {
     const active = this.dialogs.GetSnapshot();
     const shell = this.controller.shell;
     if (active?.id !== id || active.request.document !== shell.GetDocument()) return false;
     const manager = active.request.document.GetLinkManager();
     const selected = manager.GetLinks().filter(
-      /** Keeps native registration order and only closes live selected area links. @param link - Registered client. @returns Whether selected and supported. */
-      (link): link is ScAreaLink => link instanceof ScAreaLink && links.includes(link),
+      /** Keeps native registration order and only closes live selected file links. @param link - Registered client. @returns Whether selected and supported. */
+      (link): link is ScAreaLink | ScTableLink =>
+        (link instanceof ScAreaLink || link instanceof ScTableLink) && links.includes(link),
     );
     if (!selected.length) return false;
-    for (const link of selected) link.Closed(shell);
+    const history = shell.GetUndoManager();
+    for (const link of selected) {
+      if (link instanceof ScAreaLink) link.Closed(shell);
+      else {
+        const action = new ScUndoRemoveLink(active.request.document, link.file);
+        action.Remove(shell);
+        if (history.GetMaxUndoActionCount() > 0) history.AddUndoAction(action);
+      }
+    }
     shell.SetDocumentModified();
     return true;
   }

@@ -53,7 +53,8 @@
       "Publishes history changes after the worksheet view restores the active tab.",
       "Supplies the workbook reference device for measuring display text.",
       "Exposes matrix-output reconciliation on the live shell.",
-      "Updates a tracked comment as document content without creating a separate Undo action."
+      "Updates a tracked comment as document content without creating a separate Undo action.",
+      "Rebuilds the live link clients from adopted workbook metadata."
     ],
     "omittedResponsibilities": [
       "The browser handles input identity and primary persistence through its existing file workflows."
@@ -183,6 +184,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-change-comment.test.tsx",
           "marker": "preserves comments applied during travel"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docsh.ts",
+          "marker": "UpdateTableLinks"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
+          "marker": "imports selected source sheets in order"
         }
       ],
       "upstream": [
@@ -261,6 +270,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docsh3.cxx",
           "marker": "ScDocShell::SetChangeComment"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docsh6.cxx",
+          "marker": "ScDocShell::UpdateLinks"
         }
       ]
     }

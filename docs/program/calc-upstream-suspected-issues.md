@@ -7047,17 +7047,17 @@ code. Calc preserves this ODF behavior.
 - [Native cache float import](https://github.com/LibreOffice/core/blob/9bc445578031fecf56086729d8e4940c77e14d65/sc/source/filter/xml/xmlexternaltabi.cxx#L253-L261)
 - [Calc regression](../../apps/office/src/sc/source/filter/xml/xmlexternaltabi.test.ts)
 
-### CALC-748 — A numeric external matrix operand supplies empty text to concatenation
+### CALC-748 — Numeric matrix text depends on the GetString overload
 
-`ScInterpreter::GetString` formats an external scalar number through
-`GetStringFromDouble`. For an external range it calls `GetStringFromMatrix`,
-which reads the top-left matrix element as a string. `ScMatrixImpl::GetString`
-diagnoses numeric access and returns an empty string when the number carries
-no error. Concatenating a numeric external range therefore contributes no
-text. Calc retains this distinction.
+The context-free `ScMatrixImpl::GetString` diagnoses numeric access and
+returns an empty string when the number carries no error. The overload
+receiving `ScInterpreterContext` formats the number with the native input-line
+formatter. `ScInterpreter::GetStringFromMatrix` uses the contextual overload,
+so concatenating an external range starting with the number 5 and the literal
+`!` yields `5!`. Calc retains this overload selection.
 
-- [Native external string operands](https://github.com/LibreOffice/core/blob/9bc445578031fecf56086729d8e4940c77e14d65/sc/source/core/tool/interpr4.cxx#L2436-L2483)
-- [Native matrix string access](https://github.com/LibreOffice/core/blob/9bc445578031fecf56086729d8e4940c77e14d65/sc/source/core/tool/scmatrix.cxx#L694-L724)
+- [Native external string operands](../../vendor/libreoffice-reference/sc/source/core/tool/interpr4.cxx#L2436)
+- [Native matrix string overloads](../../vendor/libreoffice-reference/sc/source/core/tool/scmatrix.cxx#L694)
 - [Calc regression](../../apps/office/src/sc/source/core/tool/external-reference-formula.test.ts)
 
 ### CALC-749 — Exact horizontal and vertical matrix lookups treat blank keys differently
@@ -9658,3 +9658,15 @@ when the locale block has no space. It still records the changed key in the
 exchange table. Calc preserves that ordering for clients of the exchange table.
 
 - [Original formatter merge](../../vendor/libreoffice-reference/svl/source/numbers/zforlist.cxx#L3871)
+
+## CALC-998: Redo of sheet import restores cells without restoring the source-sheet link
+
+The import operation registers the source file and assigns link settings to each
+inserted sheet. Its undo action captures worksheet cells, tab color, scenario
+metadata and protection in the redo document. Its redo path creates new sheets
+and restores those fields. The source-sheet descriptor is absent from both
+history passes. Calc preserves the native redo path. A save before undo still
+records the original linked sheet source.
+
+- [Native source link registration](../../vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx#L2805)
+- [Native import undo and redo](../../vendor/libreoffice-reference/sc/source/ui/undo/undotab.cxx#L1021)

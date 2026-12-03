@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "external-area-links",
     "capabilityIds": [
-      "CAP-123c796e-6078-454a-b9b7-d422eb4d044c"
+      "CAP-123c796e-6078-454a-b9b7-d422eb4d044c",
+      "CAP-ccdd7726-8dab-4a85-9e97-ff83e6cc02a9"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -17,9 +18,10 @@
       "divergenceClass": "B",
       "evidence": [
         "apps/office/src/sc/browser/presentation/ScLinkedAreaDialog.tsx",
-        "apps/office/src/sc/browser/presentation/calc-external-data.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-external-data.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx"
       ],
-      "justification": "Displays the native source, range, interval and response controls using browser inputs.",
+      "justification": "Displays the native source, range, interval and response controls using browser inputs. Shares the detached Calc source picker formats.",
       "knownViolations": [],
       "localSymbols": [
         "ScLinkedAreaDialog"

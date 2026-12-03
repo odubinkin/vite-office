@@ -1,5 +1,4 @@
 /** @fileoverview Browser source-file acquisition for the native Calc External Data command. */
-import { createDocument } from "../../../sfx2/source/doc/objsh";
 import { SfxDialogController } from "../../../sfx2/source/dialog/basedlgs";
 import { ScRange } from "../../inc/address";
 import type { ScDocument } from "../../inc/document";
@@ -8,6 +7,7 @@ import { ScDocShell } from "../../source/ui/docshell/docsh";
 import { InsertAreaLink } from "../../source/ui/docshell/arealink.insert";
 import { UpdateSourceRanges } from "../../source/ui/miscdlgs/linkarea";
 import { ScMarkType } from "../../source/ui/view/viewdata";
+import { GetCalcSourceFileReference, OpenCalcSourceFile } from "./calc-source-file";
 import type { CalcViewController } from "../controller/calc-view-controller";
 
 /** Original worksheet destination captured when the external source dialog opens. */
@@ -74,43 +74,17 @@ export class CalcExternalDataWorkflow {
     this.source?.Close();
     this.source = undefined;
     this.file = undefined;
-    const name = file.name;
-    let filterId: string;
-    let mediaType: string;
-    if (/\.ods$/i.test(name)) {
-      filterId = "calc8";
-      mediaType = ScDocShell.ODS_MEDIA_TYPE;
-    } else if (/\.xlsx$/i.test(name)) {
-      filterId = ScDocShell.XLSX_FILTER_NAME;
-      mediaType = ScDocShell.XLSX_MEDIA_TYPE;
-    } else if (/\.csv$/i.test(name)) {
-      filterId = ScDocShell.CSV_FILTER_NAME;
-      mediaType = ScDocShell.CSV_MEDIA_TYPE;
-    } else throw new Error("Choose an ODS, XLSX, or CSV source file.");
-
-    const shell = new ScDocShell();
+    const shell = await OpenCalcSourceFile(file);
     try {
-      const bytes = new Uint8Array(await file.arrayBuffer());
-      await shell.Open(
-        bytes,
-        createDocument({ id: crypto.randomUUID(), suiteId: "calc", title: name }),
-        {
-          kind: "input",
-          name,
-          filterId,
-          mediaType,
-          ...(filterId === ScDocShell.CSV_FILTER_NAME && { filterOptions: "DETECT,34,DETECT" }),
-          source: { kind: "external", reference: file },
-        },
-      );
       if (this.generation !== generation || this.dialogs.GetSnapshot()?.id !== id) return undefined;
+      const medium = shell.GetMedium();
       const ranges = UpdateSourceRanges(
         shell.GetDocument(),
-        filterId === ScDocShell.CSV_FILTER_NAME,
+        medium.filterId === ScDocShell.CSV_FILTER_NAME,
       );
       this.source = shell;
-      this.file = encodeURIComponent(name);
-      return { fileName: name, ranges };
+      this.file = GetCalcSourceFileReference(file.name);
+      return { fileName: file.name, ranges };
     } finally {
       if (shell !== this.source) shell.Close();
     }

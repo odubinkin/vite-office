@@ -7,7 +7,8 @@
     "status": "local-only",
     "rationale": "Holds a detached native shell and obtains source bytes through the browser file picker and native filters. The browser lifecycle retains the native Calc command and data owners.",
     "responsibilities": [
-      "Holds a detached native shell and obtains source bytes through the browser file picker and native filters."
+      "Holds a detached native shell and obtains source bytes through the browser file picker and native filters.",
+      "Retains the native detached source shell behind the shared browser loader."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -22,6 +23,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-external-data.test.tsx",
           "marker": "loads ODS named ranges in native order"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-external-data.ts",
+          "marker": "OpenCalcSourceFile"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
+          "marker": "imports selected source sheets in order"
         }
       ]
     }

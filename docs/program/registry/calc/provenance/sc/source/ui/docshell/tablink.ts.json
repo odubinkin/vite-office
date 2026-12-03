@@ -1,0 +1,45 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/docshell/tablink.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "UpdateTableLinks"
+    ],
+    "upstreamPath": "sc/source/ui/docshell/docsh6.cxx",
+    "upstreamSymbols": [
+      "ScDocShell::UpdateLinks"
+    ],
+    "preservedResponsibilities": [
+      "Groups registered worksheet source links by workbook and removes unused clients."
+    ],
+    "omittedResponsibilities": [
+      "Desktop window, device and wiring services are covered by the current browser adapter when available."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/tablink.ts",
+          "marker": "UpdateTableLinks"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
+          "marker": "imports selected source sheets in order"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docsh6.cxx",
+          "marker": "ScDocShell::UpdateLinks"
+        }
+      ]
+    },
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/ui/docshell/tablink.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the source responsibilities in the owning Calc package within authored size limits."
+    }
+  }
+}

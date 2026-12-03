@@ -25,7 +25,8 @@
     "preservedResponsibilities": [
       "Native name storage owns indexed token arrays, validates identifier and reference syntax, and supports admission by scope and stable index.",
       "Reindexes named expressions during scenario sheet insertion or deletion and localizes copied formula names.",
-      "Distinguishes valid native cell references from other name definitions when populating Navigator."
+      "Distinguishes valid native cell references from other name definitions when populating Navigator.",
+      "Constructs the existing range definition in the receiving owner."
     ],
     "omittedResponsibilities": [
       "Structural modification of existing names and advanced formula types remain open."
@@ -63,6 +64,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-sheet-rename.test.tsx",
           "marker": "ports the native Navigator rename assertions for sheets, local scopes and comments"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/rangenam.ts",
+          "marker": "Clone"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
+          "marker": "imports selected source sheets in order"
         }
       ],
       "upstream": [
@@ -85,6 +94,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/tool/rangenam.cxx",
           "marker": "ScRangeData::IsValidReference"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/rangenam.cxx",
+          "marker": "ScRangeData::ScRangeData"
         }
       ]
     }

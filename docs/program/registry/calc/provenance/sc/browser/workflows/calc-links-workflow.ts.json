@@ -8,7 +8,8 @@
     "rationale": "Routes native slot admission and confirmed removal through the current document's live link manager. The browser lifecycle retains the native Calc command and data owners.",
     "responsibilities": [
       "Routes native slot admission and confirmed removal through the current document's live link manager.",
-      "Dispatches original SID_EXTERNAL_SOURCE on the current worksheet."
+      "Dispatches original SID_EXTERNAL_SOURCE on the current worksheet.",
+      "Closes registered source clients with the native reversible sheet unlink operation."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -31,6 +32,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-external-data.test.tsx",
           "marker": "loads ODS named ranges in native order"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-links-workflow.ts",
+          "marker": "ScUndoRemoveLink"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
+          "marker": "imports selected source sheets in order"
         }
       ]
     }

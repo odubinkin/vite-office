@@ -7,7 +7,8 @@
     "status": "local-only",
     "rationale": "Displays the native source, range, interval and response controls using browser inputs. The browser lifecycle retains the native Calc command and data owners.",
     "responsibilities": [
-      "Displays the native source, range, interval and response controls using browser inputs."
+      "Displays the native source, range, interval and response controls using browser inputs.",
+      "Shares the detached Calc source picker formats."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -22,6 +23,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-external-data.test.tsx",
           "marker": "loads ODS named ranges in native order"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScLinkedAreaDialog.tsx",
+          "marker": "calcSourceFileAccept"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
+          "marker": "imports selected source sheets in order"
         }
       ]
     }
