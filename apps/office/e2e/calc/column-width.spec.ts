@@ -118,7 +118,10 @@ for (const width of [1280, 390]) {
       .toBe(1440);
     await page.reload();
     await page.getByRole("button", { name: "Open", exact: true }).click();
-    await page.getByRole("button", { name: "Column geometry", exact: true }).click();
+    await page
+      .getByRole("dialog", { name: "Open", exact: true })
+      .getByRole("button", { name: "Column geometry", exact: true })
+      .click();
     await expect(cell).toHaveText("Column geometry");
     await expect(cell).toHaveCSS("width", "96px");
     await page.screenshot({ path: test.info().outputPath(`column-reopened-${width}.png`) });

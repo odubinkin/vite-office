@@ -91,7 +91,10 @@ for (const width of [1280, 390]) {
       .toBe(0);
     await page.reload();
     await page.getByRole("button", { name: "Open", exact: true }).click();
-    await page.getByRole("button", { name: "Clear formatting", exact: true }).click();
+    await page
+      .getByRole("dialog", { name: "Open", exact: true })
+      .getByRole("button", { name: "Clear formatting", exact: true })
+      .click();
     await expect(cell).toHaveText("Clear formatting");
     await expect(cell).toHaveCSS("font-weight", "400");
     await page.screenshot({ path: test.info().outputPath(`clear-reopened-${width}.png`) });

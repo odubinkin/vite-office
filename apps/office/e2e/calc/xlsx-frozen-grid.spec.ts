@@ -121,7 +121,10 @@ test("Calc keeps the frozen XLSX rows and columns stationary while scrolling", /
   await page.reload();
   await page.getByRole("button", { name: "Open", exact: true }).click();
   await page.getByRole("tab", { name: "In browser" }).click();
-  await page.getByRole("button", { name: "Scrolled frozen worksheet", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "Open", exact: true })
+    .getByRole("button", { name: "Scrolled frozen worksheet", exact: true })
+    .click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect.poll(movingOrigin).toBe(origin);
   await expect(name).toHaveValue("A1");

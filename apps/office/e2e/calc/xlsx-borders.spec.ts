@@ -28,6 +28,7 @@ test("Calc retains themed XLSX borders through browser storage and mobile reopen
   await page.getByRole("button", { name: "Open", exact: true }).click();
   await page.getByRole("tab", { name: "In browser" }).click();
   await page
+    .getByRole("dialog", { name: "Open", exact: true })
     .getByRole("button", { name: "Test_ThemeColor_Text_Background_Border", exact: true })
     .click();
   await expect(cell).toHaveCSS("border-top-color", "rgb(62, 136, 83)");

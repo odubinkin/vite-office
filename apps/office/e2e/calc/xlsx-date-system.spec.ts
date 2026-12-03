@@ -60,7 +60,10 @@ for (const representation of ["serial", "ISO date"] as const)
     await page.reload();
     await page.getByRole("button", { name: "Open", exact: true }).click();
     await page.getByRole("tab", { name: "In browser" }).click();
-    await page.getByRole("button", { name: "tdf165180_date1904", exact: true }).click();
+    await page
+      .getByRole("dialog", { name: "Open", exact: true })
+      .getByRole("button", { name: "tdf165180_date1904", exact: true })
+      .click();
     await showDateCell();
     if (representation === "ISO date") {
       await expect(page.getByText("TRUE", { exact: true })).toBeVisible();

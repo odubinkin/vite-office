@@ -216,7 +216,10 @@ test("Calc restores the XLSX active sheet when several sheets are visible", /** 
   await page.reload();
   await page.getByRole("button", { name: "Open", exact: true }).click();
   await page.getByRole("tab", { name: "In browser" }).click();
-  await page.getByRole("button", { name: "Active view copy", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "Open", exact: true })
+    .getByRole("button", { name: "Active view copy", exact: true })
+    .click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(activeSheet).toHaveAttribute("aria-current", "page");
   await expect(cell).toHaveText("42");

@@ -44,7 +44,10 @@ test("Calc retains XLSX manual page breaks across browser storage and download",
   await page.reload();
   await page.getByRole("button", { name: "Open", exact: true }).click();
   await page.getByRole("tab", { name: "In browser" }).click();
-  await page.getByRole("button", { name: "page-breaks", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "Open", exact: true })
+    .getByRole("button", { name: "page-breaks", exact: true })
+    .click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   const finished = page.waitForEvent("download");
   await page.getByRole("menuitem", { name: "File" }).click();

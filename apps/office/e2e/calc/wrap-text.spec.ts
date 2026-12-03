@@ -93,7 +93,10 @@ for (const width of [1280, 390]) {
       .toEqual([true, 1440]);
     await page.reload();
     await page.getByRole("button", { name: "Open", exact: true }).click();
-    await page.getByRole("button", { name: "Native wrapping", exact: true }).click();
+    await page
+      .getByRole("dialog", { name: "Open", exact: true })
+      .getByRole("button", { name: "Native wrapping", exact: true })
+      .click();
     await expect(button).toHaveAttribute("aria-pressed", "true");
     await expect(cell).toHaveCSS("white-space", "pre-wrap");
     await expect(cell).toHaveCSS("height", "96px");

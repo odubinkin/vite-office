@@ -22,7 +22,10 @@ test("Calc keeps the scoped Print Titles definition through browser storage", /*
   await page.reload();
   await page.getByRole("button", { name: "Open", exact: true }).click();
   await page.getByRole("tab", { name: "In browser" }).click();
-  await page.getByRole("button", { name: "tdf115159", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "Open", exact: true })
+    .getByRole("button", { name: "tdf115159", exact: true })
+    .click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
 
   const complete = page.waitForEvent("download");

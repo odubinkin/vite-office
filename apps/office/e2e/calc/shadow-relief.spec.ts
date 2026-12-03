@@ -121,7 +121,10 @@ for (const width of [1280, 390]) {
       .toBe(true);
     await page.reload();
     await page.getByRole("button", { name: "Open", exact: true }).click();
-    await page.getByRole("button", { name: "Shadow text", exact: true }).click();
+    await page
+      .getByRole("dialog", { name: "Open", exact: true })
+      .getByRole("button", { name: "Shadow text", exact: true })
+      .click();
     await expect(filter).toHaveCount(1);
     await page.getByRole("menuitem", { name: "Format", exact: true }).click();
     await page.getByRole("menuitem", { name: "Text", exact: true }).click();

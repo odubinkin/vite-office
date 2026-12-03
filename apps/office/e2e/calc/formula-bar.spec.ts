@@ -100,7 +100,10 @@ for (const width of [1280, 390])
       .toEqual({ value: 16, formula: "=SUM(B3:B4)" });
     await page.reload();
     await page.getByRole("button", { name: "Open", exact: true }).click();
-    await page.getByRole("button", { name: "Block totals", exact: true }).click();
+    await page
+      .getByRole("dialog", { name: "Open", exact: true })
+      .getByRole("button", { name: "Block totals", exact: true })
+      .click();
     await expect(grid.getByRole("gridcell", { name: /^B5(?:\s|$)/ })).toHaveText("16");
     await name.fill("B5");
     await name.press("Enter");

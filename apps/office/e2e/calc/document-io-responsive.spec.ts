@@ -141,7 +141,10 @@ test("large ODS import, XML reopen, save and external export keep servicing UI t
   await page.reload();
   await page.getByRole("button", { name: "Open", exact: true }).click();
   await startProbe(page);
-  await page.getByRole("button", { name: "large-table", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "Open", exact: true })
+    .getByRole("button", { name: "large-table", exact: true })
+    .click();
   await expect(page.getByRole("dialog")).toHaveCount(0, { timeout: 60_000 });
   await expect(input).toHaveValue("Updated words");
   const reopening = await stopProbe(page);

@@ -36,7 +36,10 @@ test("Calc preserves XLSX escaped text through browser storage and download", /*
   await page.reload();
   await page.getByRole("button", { name: "Open", exact: true }).click();
   await page.getByRole("tab", { name: "In browser" }).click();
-  await page.getByRole("button", { name: "escape-unicode", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "Open", exact: true })
+    .getByRole("button", { name: "escape-unicode", exact: true })
+    .click();
   await expect(page.getByRole("dialog")).toHaveCount(0, { timeout: 15000 });
 
   const bytes = await downloadXlsx(page);
@@ -81,7 +84,10 @@ test("Calc preserves formatted XLSX runs through primary ODS and download", /** 
   await page.reload();
   await page.getByRole("button", { name: "Open", exact: true }).click();
   await page.getByRole("tab", { name: "In browser" }).click();
-  await page.getByRole("button", { name: "preserve_space", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "Open", exact: true })
+    .getByRole("button", { name: "preserve_space", exact: true })
+    .click();
   await expect(page.getByRole("dialog")).toHaveCount(0, { timeout: 15000 });
   const first = await downloadXlsx(page);
 
@@ -125,7 +131,10 @@ test("Calc preserves XLSX theme references after opening the primary ODS copy", 
   await page.reload();
   await page.getByRole("button", { name: "Open", exact: true }).click();
   await page.getByRole("tab", { name: "In browser" }).click();
-  await page.getByRole("button", { name: "CalcThemeTest", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "Open", exact: true })
+    .getByRole("button", { name: "CalcThemeTest", exact: true })
+    .click();
   await expect(page.getByRole("dialog")).toHaveCount(0, { timeout: 15000 });
   const archive = await DocumentArchive.open(new Uint8Array(await downloadXlsx(page)));
   expect(await archive.readTextEntry("xl/theme/theme1.xml")).toContain(

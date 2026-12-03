@@ -267,7 +267,10 @@ for (const width of [1280, 390])
       .toEqual([360, 360, 360]);
     await page.reload();
     await page.getByRole("button", { name: "Open", exact: true }).click();
-    await page.getByRole("button", { name: "Script sizes", exact: true }).click();
+    await page
+      .getByRole("dialog", { name: "Open", exact: true })
+      .getByRole("button", { name: "Script sizes", exact: true })
+      .click();
     await expect(size).toHaveValue("18 pt");
     for (const text of ["A", "漢", "ش"])
       await expect(a1.getByText(text, { exact: true })).toHaveCSS("font-size", "24px");

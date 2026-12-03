@@ -95,7 +95,10 @@ for (const width of [1280, 390]) {
       .toBe(1);
     await page.reload();
     await page.getByRole("button", { name: "Open", exact: true }).click();
-    await page.getByRole("button", { name: "Overline text", exact: true }).click();
+    await page
+      .getByRole("dialog", { name: "Open", exact: true })
+      .getByRole("button", { name: "Overline text", exact: true })
+      .click();
     await expect(glyph).toHaveCSS("text-decoration-line", "overline");
     await page.getByRole("menuitem", { name: "Format", exact: true }).click();
     await page.getByRole("menuitem", { name: "Text", exact: true }).click();
