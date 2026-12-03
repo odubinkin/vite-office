@@ -235,6 +235,19 @@ export function createCalcCursorSlots(): SfxSlotDefinition<CalcCursorCommandTarg
       ),
   );
   return [
+    {
+      commandUrl: ".uno:SelectArrayFormula",
+      slotId: 26560,
+      label: "Select Array Formula",
+      shortcuts: ["Ctrl+DIVIDE", "Meta+DIVIDE"],
+      execute:
+        /** Selects the matrix through the active grid shell. @param target - Calc view. @param request - Source cursor request. @returns Whether the action was admitted. */
+        (target, request) => {
+          const accepted = target.MarkMatrixFormula();
+          if (accepted) request.Done();
+          return accepted;
+        },
+    },
     ...paired,
     ...traversalCommands.map(
       /** Binds source input movement. @param command - Native traversal command. @returns Slot. */ (
@@ -276,9 +289,12 @@ export function createCalcCursorSlots(): SfxSlotDefinition<CalcCursorCommandTarg
 
 /** Identifies the native slots whose keyboard owner is the grid. @param id - Numeric slot. @returns Whether this is a boundary command. */
 export function IsCalcCursorSlot(id: number): boolean {
-  return commands.some(
-    /** Matches either form of a native cursor slot. @param command - Source record. @returns Match. */ (
-      command,
-    ) => command.id === id || command.selected === id,
+  return (
+    id === 26560 ||
+    commands.some(
+      /** Matches either form of a native cursor slot. @param command - Source record. @returns Match. */ (
+        command,
+      ) => command.id === id || command.selected === id,
+    )
   );
 }

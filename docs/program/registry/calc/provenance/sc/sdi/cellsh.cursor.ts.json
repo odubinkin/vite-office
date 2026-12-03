@@ -33,6 +33,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-input-traversal.test.tsx",
           "marker": "routes arrow repeats and Shift selection through the native Sfx requests"
+        },
+        {
+          "path": "apps/office/src/sc/sdi/cellsh.cursor.ts",
+          "marker": ".uno:SelectArrayFormula"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-selection.test.tsx",
+          "marker": "selects the original vertical array"
         }
       ],
       "upstream": [
@@ -67,6 +75,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/sdi/cellsh.sdi",
           "marker": "SID_NEXT_UNPROTECT"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/scalc.sdi",
+          "marker": "SfxVoidItem SelectArrayFormula"
         }
       ]
     },
@@ -89,7 +101,8 @@
     "preservedResponsibilities": [
       "Registers native cell shell boundary slots with the standard and selected command IDs and remaps the keyboard modifiers to browser keys.",
       "Binds the native page, selection and screen slots to the current cell shell.",
-      "Binds the original arrow, selected arrow, protected Tab and Enter slot IDs and keyboard mappings."
+      "Binds the original arrow, selected arrow, protected Tab and Enter slot IDs and keyboard mappings.",
+      "Registers the source matrix selection slot and original divide accelerator."
     ],
     "omittedResponsibilities": [
       "This source partition covers represented row, document and contiguous-data cursor commands and storage."

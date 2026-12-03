@@ -1,0 +1,45 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/data/document.matrix.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "GetMatrixFormulaRange"
+    ],
+    "upstreamPath": "sc/source/core/data/document.cxx",
+    "upstreamSymbols": [
+      "ScDocument::GetMatrixFormulaRange"
+    ],
+    "preservedResponsibilities": [
+      "Finds the actual matrix master and complete worksheet range without evaluating the formula."
+    ],
+    "omittedResponsibilities": [
+      "Broader desktop or alternate view services are outside the represented default Calc browser and shared editing scope."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/data/document.matrix.ts",
+          "marker": "GetMatrixFormulaRange"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-selection.test.tsx",
+          "marker": "selects the original vertical array"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::GetMatrixFormulaRange"
+        }
+      ]
+    },
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/core/data/document.matrix.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Separates the original native matrix boundary responsibility while retaining the actual worksheet and formula owners."
+    }
+  }
+}

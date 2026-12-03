@@ -33,6 +33,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-general-options.test.tsx",
           "marker": "applies the source header highlights and legacy Ctrl+Shift selection positioning"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/cellsh4.cursor.ts",
+          "marker": "MarkMatrixFormula"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-selection.test.tsx",
+          "marker": "selects the original vertical array"
         }
       ],
       "upstream": [
@@ -63,6 +71,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh4.cxx",
           "marker": "ScCellShell::ExecuteMove"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh4.cxx",
+          "marker": "case SID_MARKARRAYFORMULA"
         }
       ]
     },
@@ -86,7 +98,8 @@
       "Consumes original typed repetition and selection, with omitted arguments using the existing lock. Endpoint execution uses the same input commit and selection owners.",
       "Dispatches page and screen movement, preserving typed repetition and lock rules and the selected horizontal RTL direction.",
       "Consumes typed repetition, request flags and selection locks through the original cursor and traversal operations.",
-      "Feeds the real input profile into the represented native Ctrl-arrow movement requests."
+      "Feeds the real input profile into the represented native Ctrl-arrow movement requests.",
+      "Supplies the source view operation used by the cell cursor shell."
     ],
     "omittedResponsibilities": [
       "This source partition covers represented row, document and contiguous-data cursor commands and storage."

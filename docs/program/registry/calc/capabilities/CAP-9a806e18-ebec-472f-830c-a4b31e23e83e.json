@@ -1,0 +1,205 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-9a806e18-ebec-472f-830c-a4b31e23e83e",
+    "capabilityId": "CAP-9a806e18-ebec-472f-830c-a4b31e23e83e",
+    "suite": "calc",
+    "subsystem": "array-formula-selection",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc selects complete stored matrix formula ranges and distinguishes partial array edits",
+    "assertions": [
+      "Select Array Formula runs from the original Edit menu and divide accelerator.",
+      "The view retains the current cell and the source worksheet remains unchanged by selection.",
+      "Matrix master bounds can be recovered from contiguous actual reference cells with the same origin.",
+      "The native block and marked checks report array fragments and permit format-only edits.",
+      "Clearing an entire selected array supports the existing undo operation and restores the master, members and dimensions."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "The browser maps native slash to the framework's canonical accelerator and uses the existing worksheet mark projection."
+    },
+    "gaps": [
+      "Live matrix formula entry and replacing an individual dynamic spill reference by direct typing belong to a separate input path."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/vcl/unx/gtk3/gtkframe.cxx",
+          "marker": "GDK_KEY_KP_Divide"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabview3.cxx",
+          "marker": "ScTabView::MarkMatrixFormula"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/globstr.hrc",
+          "marker": "STR_MATRIXFRAGMENTERR"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/scalc.sdi",
+          "marker": "SfxVoidItem SelectArrayFormula"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/column.cxx",
+          "marker": "ScColumn::HasSelectionMatrixFragment"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/column.cxx",
+          "marker": "ScColumn::HasSelectionMatrixFragment"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/column.cxx",
+          "marker": "CopyToColumn"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::GetMatrixFormulaRange"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::GetMatrixFormulaRange"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/formulacell.cxx",
+          "marker": "ScFormulaCell::GetMatrixEdge"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/formulacell.cxx",
+          "marker": "ScFormulaCell::GetMatrixEdge"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table2.cxx",
+          "marker": "ScTable::HasBlockMatrixFragment"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table2.cxx",
+          "marker": "ScTable::HasSelectionMatrixFragment"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/editable.cxx",
+          "marker": "ScEditableTester::GetMessageId"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh4.cxx",
+          "marker": "case SID_MARKARRAYFORMULA"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabview3.cxx",
+          "marker": "ScTabView::MarkMatrixFormula"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/test/source/sheet/xsheetcellcursor.cxx",
+          "marker": "testCollapseToCurrentArray"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/officecfg/registry/data/org/openoffice/Office/Accelerators.xcu",
+          "marker": ".uno:SelectArrayFormula"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/framework/browser/accelerators/keymapping.ts",
+          "marker": "\"DIVIDE\""
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-view-controller.ts",
+          "marker": "MarkMatrixFormula"
+        },
+        {
+          "path": "apps/office/src/sc/inc/globstr.ts",
+          "marker": "STR_MATRIXFRAGMENTERR"
+        },
+        {
+          "path": "apps/office/src/sc/sdi/cellsh.cursor.ts",
+          "marker": ".uno:SelectArrayFormula"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/column.matrix.ts",
+          "marker": "HasSelectionMatrixFragment"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/column.ts",
+          "marker": "HasSelectionMatrixFragment"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/column3.ts",
+          "marker": "destination.IsUndo()"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.matrix.ts",
+          "marker": "GetMatrixFormulaRange"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.ts",
+          "marker": "GetMatrixFormulaRange"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/formulacell.matrix.ts",
+          "marker": "GetMatrixEdge"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/formulacell.ts",
+          "marker": "GetMatrixEdge"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table2.matrix.ts",
+          "marker": "HasBlockMatrixFragment"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table2.ts",
+          "marker": "HasSelectionMatrixFragment"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/editable.ts",
+          "marker": "STR_MATRIXFRAGMENTERR"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/cellsh4.cursor.ts",
+          "marker": "MarkMatrixFormula"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/tabview3.ts",
+          "marker": "MarkMatrixFormula"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-selection.test.tsx",
+          "marker": "selects the original vertical array"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/paste-editability.test.ts",
+          "marker": "recognizes imported array edges"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/paste-editability.test.ts",
+          "marker": "preserves the marked formula scan offset"
+        }
+      ],
+      "docs": [
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-967"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-state",
+    "atomicOperation": "calc-matrix-selection",
+    "scopeLimitations": [
+      "Existing imported or stored matrix formulas in the browser worksheet."
+    ]
+  }
+}

@@ -39,7 +39,7 @@ import {
 } from "../../../inc/mtvfunctions";
 import { SingleColumnSpanSet, RowSpan } from "../../../inc/columnspanset";
 import { ScItemPoolCache } from "../../../inc/poolcach";
-import { MatrixEdge, NoListening, type StartListeningType } from "../../../inc/types";
+import { NoListening, type StartListeningType } from "../../../inc/types";
 import { IsDateCell, type CopyToDocContext } from "../../../inc/clipcontext";
 import type { ScMarkData } from "../../../inc/markdata";
 import { ScMultiSelIter } from "../../../inc/markmulti";
@@ -332,7 +332,12 @@ export class CopyByCloneHandler implements BlockFunction {
   /** Copies the native formula or its requested result into the destination. @param row - Row. @param source - Actual formula. @returns Nothing. */
   private cloneFormulaCell(row: number, source: ScFormulaCell): void {
     if (this.mnCopyFlags & InsertDeleteFlags.FORMULA) {
-      if (source.GetMatrixFlag() !== ScMatrixMode.NONE)
+      const destination = this.mrDestCol.GetDoc();
+      if (
+        source.GetMatrixFlag() !== ScMatrixMode.NONE &&
+        !destination.IsUndo() &&
+        !this.source.GetDoc().IsUndo()
+      )
         throw new Error("Matrix document copying is not implemented");
       const cell = new ScFormulaCell(
         source,
@@ -781,50 +786,6 @@ export function ApplyPattern(this: ScColumn, row: number, pattern: ScPatternAttr
     cache.Dispose();
   }
 }
-/** Original GetBlockMatrixEdges ordinary-cell path reads actual typed blocks and rejects the unported positive matrix-edge family. Source edge-mask/open-edge phases are unreachable for admitted NONE cells. @param this - Actual column. @param first - First row. @param last - Last row. @param mask - Original edge mask. @param noMatrix - Original policy. @returns Native Nothing for genuine nonmatrix content. */
-export function GetBlockMatrixEdges(
-  this: ScColumn,
-  first: number,
-  last: number,
-  mask: MatrixEdge,
-  noMatrix: boolean,
-): MatrixEdge {
-  void mask;
-  void noMatrix;
-  if (!this.GetDoc().ValidRow(first) || !this.GetDoc().ValidRow(last) || first > last)
-    return MatrixEdge.Nothing;
-  const cells = this.GetCellStore(),
-    position = cells.position(first),
-    iterator = position.first;
-  if (first === last) {
-    const node = iterator.get();
-    if (node.type !== element_type_formula) return MatrixEdge.Nothing;
-    const cell = formula_block.at(
-      node.data as base_element_block,
-      position.second,
-    ) as ScFormulaCell;
-    if (cell.GetMatrixFlag() === ScMatrixMode.NONE) return MatrixEdge.Nothing;
-    throw Error("Native matrix edge services are not implemented");
-  }
-  let offset = position.second,
-    row = first;
-  for (; !iterator.equals(cells.end()) && row <= last; iterator.increment(), offset = 0) {
-    const node = iterator.get();
-    if (node.type !== element_type_formula) {
-      row += node.size - offset;
-      continue;
-    }
-    const end = Math.min(node.size, offset + last - row + 1);
-    for (let i = offset; i < end; ++i) {
-      const cell = formula_block.at(node.data as base_element_block, i) as ScFormulaCell;
-      if (cell.GetMatrixFlag() !== ScMatrixMode.NONE)
-        throw Error("Native matrix edge services are not implemented");
-    }
-    row += end - offset;
-  }
-  return MatrixEdge.Nothing;
-}
-
 /** Original actual formula-cell borrow,partitioned unchanged from the facade. @param this - Actual column. @param row - Valid row. @returns Actual formula or null. */
 export function GetFormulaCell(this: ScColumn, row: number): ScFormulaCell | null {
   if (this["maCells"].get_type(row) !== element_type_formula) return null;

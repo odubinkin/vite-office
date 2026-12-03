@@ -253,6 +253,15 @@ export class ScTabView {
     this.InitBlockMode(range.aStart.Col(), range.aStart.Row(), range.aStart.Tab());
     this.MarkCursor(range.aEnd.Col(), range.aEnd.Row(), range.aEnd.Tab());
   }
+  /** Marks the native matrix containing the cursor and leaves the cursor in place. @returns Whether the view was marked. */
+  MarkMatrixFormula(): boolean {
+    const data = this.aViewData;
+    const position = new ScAddress(data.GetCurX(), data.GetCurY(), data.CurrentTabForData());
+    const matrix = new ScRange();
+    if (!data.GetDocument().GetMatrixFormulaRange(position, matrix)) return false;
+    this.MarkRange(matrix, false);
+    return true;
+  }
   /** Original MarkDataArea normal-grid path. @param includeCursor - Native include-old flag,default true. @returns Nothing. */
   MarkDataArea(includeCursor = true): void {
     const tab = this.aViewData.GetTabNumber(),

@@ -69,7 +69,8 @@
       "Select All routes to the edit-text selection when the Calc edit shell owns input.",
       "Connects the original edit-only operation to the controller's shared native draft.",
       "Owns per-view source case rotation and repeats eligible native worksheet transliterations.",
-      "Repeats the source derivation against the current worksheet and marks."
+      "Repeats the source derivation against the current worksheet and marks.",
+      "Projects matrix marks to the existing selection owner while preserving the active cell."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -288,6 +289,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-sheet-outline.test.tsx",
           "marker": "derives automatic row and column outlines"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-view-controller.ts",
+          "marker": "MarkMatrixFormula"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-selection.test.tsx",
+          "marker": "selects the original vertical array"
         }
       ],
       "upstream": [
@@ -314,6 +323,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/undo/undodat.cxx",
           "marker": "ScUndoAutoOutline::Repeat"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabview3.cxx",
+          "marker": "ScTabView::MarkMatrixFormula"
         }
       ]
     }

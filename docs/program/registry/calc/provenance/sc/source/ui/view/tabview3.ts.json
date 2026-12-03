@@ -41,7 +41,8 @@
       "Exposes native cell selection admission and relative movement through the existing active view, including its original merge cursor state.",
       "Shares native block and reference movement in the current view and shell.",
       "Resolves input help and list visibility from the current cell pattern.",
-      "Applies native cell and header locks, preserves actual marks when moving in Add mode and resets the cell engine when switching sheets."
+      "Applies native cell and header locks, preserves actual marks when moving in Add mode and resets the cell engine when switching sheets.",
+      "Marks the matrix without moving the active cursor."
     ],
     "omittedResponsibilities": [
       "The current core supports visible/unmerged local-reference and normal selection profiles. Hidden sheets,alternate/split/protected views,fill/transfer,VCL drawing/window/focus services and whole-module parity remain unported.",
@@ -92,6 +93,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-selection-mode.test.tsx",
           "marker": "locks native cell and header gestures while preserving the original sheet-switch lock lifetime"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/tabview3.ts",
+          "marker": "MarkMatrixFormula"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-selection.test.tsx",
+          "marker": "selects the original vertical array"
         }
       ],
       "upstream": [
@@ -146,6 +155,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/view/tabview3.cxx",
           "marker": "ScTabView::SetTabNo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabview3.cxx",
+          "marker": "ScTabView::MarkMatrixFormula"
         }
       ]
     }

@@ -52,9 +52,10 @@ it.each([
   ["[", "BRACKETLEFT"],
   ["]", "BRACKETRIGHT"],
   ["ArrowDown", "DOWN"],
+  ["/", "DIVIDE"],
 ])(
   "keeps browser %s aligned with original VCL %s",
-  /** Original source key names and real browser characters must resolve the same native font-size slot. @param key - DOM logical key. @param native - Source keycode name. @returns Nothing. */ (
+  /** Original source key names and real browser characters must resolve the same native accelerator. @param key - DOM logical key. @param native - Source keycode name. @returns Nothing. */ (
     key,
     native,
   ) => {

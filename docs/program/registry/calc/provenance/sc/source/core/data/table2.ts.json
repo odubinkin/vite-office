@@ -70,7 +70,8 @@
       "Tests protected attribute runs in actual multi-mark spans, preserving selection holes and the source tab coordinates in enhanced exceptions.",
       "Restores notes separately from ordinary cell transfer when caption copying is enabled.",
       "Clones the captured conditional formats into the destination, including when Cut removed the source formatting.",
-      "Transfers the original outline metadata with row and column flags during native table copying."
+      "Transfers the original outline metadata with row and column flags during native table copying.",
+      "Checks actual marked matrix selections after worksheet protection."
     ],
     "omittedResponsibilities": [
       "Range-dependent conditional-format visual entry families and their deduplication predicate,foreign style-pool copying,names/database/outline/sparkline/caption owners and complete table services remain unported. Full document paste/history/EnterBlock and AutoSum acceptance remain pending."
@@ -156,6 +157,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
           "marker": "deletes a hidden scenario from Navigator and restores its cells and references on Undo"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table2.ts",
+          "marker": "HasSelectionMatrixFragment"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-selection.test.tsx",
+          "marker": "selects the original vertical array"
         }
       ],
       "upstream": [
@@ -218,6 +227,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/table2.cxx",
           "marker": "ScTable::CopyToTable"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table2.cxx",
+          "marker": "ScTable::HasSelectionMatrixFragment"
         }
       ]
     }

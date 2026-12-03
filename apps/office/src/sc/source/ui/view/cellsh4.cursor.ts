@@ -13,6 +13,7 @@ import type { ScGridWindowSize } from "./viewdata.page";
 export interface CalcCursorCommandTarget {
   readonly scModule: ScModule;
   Commit(): boolean;
+  MarkMatrixFormula(): boolean;
   TraverseCursor(horizontal: boolean, reverse: boolean, api: boolean): boolean;
   GetViewShell(): ScTabViewShell;
   GetCursorPaneSize(): ScGridWindowSize;

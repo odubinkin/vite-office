@@ -1,6 +1,7 @@
 /** @fileoverview Native document modes, consumed pooled resources and scalar/local-reference storage, attributes and formula tracking. Full construction, formatter and shell services remain unported. */
 import * as changeTrack from "./document.chgtrack";
 import type { ScChangeViewSettings } from "../tool/chgviset";
+import { GetMatrixFormulaRange } from "./document.matrix";
 import { CopyScenario } from "./documen3.scenario";
 import { ScDetectiveRefIter } from "./formulaiter";
 import type { RegexMatcherFactory } from "../../../../unotools/source/i18n/textsearch";
@@ -169,12 +170,10 @@ export class ScDocument {
     return this.pChangeViewSettings;
   }
   SetChangeViewSettings = changeTrack.SetChangeViewSettings;
-
   /** Borrows the native workbook protection owner. @returns Workbook protection if present. */
   GetDocProtection(): ScDocProtection | undefined {
     return this.pDocProtection;
   }
-
   /** Copies or clears the native workbook protection owner. @param protection - Source protection. @returns Nothing. */
   SetDocProtection(protection?: ScDocProtection): void {
     this.pDocProtection = protection?.Clone();
@@ -869,6 +868,7 @@ export class ScDocument {
     this.FetchTable(position.Tab())?.SetFormula(position.Col(), position.Row(), source, grammar);
   }
   SetFormulaCell = document10.SetFormulaCell;
+  GetMatrixFormulaRange = GetMatrixFormulaRange;
   /** Borrows the actual formula cell, or native null. @param position - Cell. @returns Formula cell or null. */
   GetFormulaCell(position: ScAddress): ScFormulaCell | null {
     return this.FetchTable(position.Tab())?.GetFormulaCell(position.Col(), position.Row()) ?? null;

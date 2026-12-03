@@ -43,6 +43,8 @@ import { SV_COUNTRY_LANGUAGE_OFFSET, SvNumFormatType } from "../../../../svl/inc
 import { OpCode } from "../../../../formula/inc/opcode";
 import { SC_LISTENER_QUERY_FORMULA_GROUP_POS } from "../../../inc/listenerqueryids";
 import { RefQueryFormulaGroup } from "../../../inc/listenerquery";
+import { GetMatrixEdge, type MatrixEdgeCache } from "./formulacell.matrix";
+import type { MatrixEdge } from "../../../inc/types";
 import { TransposeReference } from "./formulacell.transpose";
 export { CompareState } from "./formulacellgroup";
 
@@ -513,6 +515,10 @@ export class ScFormulaCell extends SvtListener<SfxHint> {
         return origin.IsValid() ? origin : undefined;
       }
     return undefined;
+  }
+  /** Gets native edge flags from the original position and scan cache. @param cache - Operation-owned array geometry. @returns Boundary flags. */
+  GetMatrixEdge(cache: MatrixEdgeCache): MatrixEdge {
+    return GetMatrixEdge(this.rDocument, this.aPos, this, cache);
   }
   /** Borrows the calculated result matrix through the actual result owner. @returns Matrix or null. */
   GetMatrix(): ScConstMatrixRef {

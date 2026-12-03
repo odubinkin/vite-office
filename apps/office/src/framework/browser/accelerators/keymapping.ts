@@ -33,6 +33,7 @@ const keyAliases = new Map([
   [" ", "SPACE"],
   ["+", "ADD"],
   ["*", "MULTIPLY"],
+  ["/", "DIVIDE"],
   ["`", "QUOTELEFT"],
   ["[", "BRACKETLEFT"],
   ["]", "BRACKETRIGHT"],

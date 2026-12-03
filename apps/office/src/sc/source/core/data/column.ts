@@ -10,6 +10,7 @@ import {
 import type { ColumnSpanSet } from "../../../inc/columnspanset";
 import * as column2 from "./column2";
 import * as column3 from "./column3";
+import * as matrix from "./column.matrix";
 import * as columnInput from "./column3.input";
 import * as columnFormula from "./column3.formula";
 import * as column4 from "./column4";
@@ -403,12 +404,8 @@ export class ScColumn extends ScColumnData {
   ApplyAttr(...args: Parameters<typeof column3.ApplyAttr>): void {
     column3.ApplyAttr.apply(this, args);
   }
-  /** Original column matrix-boundary query for admitted ordinary cells. @param args - Row bounds,edge mask and matrix policy. @returns Actual native edge flags. */
-  GetBlockMatrixEdges(
-    ...args: Parameters<typeof column3.GetBlockMatrixEdges>
-  ): import("../../../inc/types").MatrixEdge {
-    return column3.GetBlockMatrixEdges.apply(this, args);
-  }
+  GetBlockMatrixEdges = matrix.GetBlockMatrixEdges;
+  HasSelectionMatrixFragment = matrix.HasSelectionMatrixFragment;
   /** Original whole-group teardown with optional native row outputs. @param args - Original context,bounds and outputs. @returns Nothing. */
   EndListeningFormulaCells(...args: Parameters<typeof column4.EndListeningFormulaCells>): void {
     column4.EndListeningFormulaCells.apply(this, args);

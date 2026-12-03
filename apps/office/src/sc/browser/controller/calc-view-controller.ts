@@ -545,6 +545,15 @@ export class CalcViewController {
     this.Changed();
     return true;
   }
+  /** Projects the source array selection and retains the active cell. @returns Whether the command was admitted. */
+  MarkMatrixFormula(): boolean {
+    if (!this.Commit()) return false;
+    if (this.viewShell.MarkMatrixFormula()) {
+      this.anchor = new ScAddress(this.viewData.GetMarkData().GetMarkArea().aStart);
+      this.Changed();
+    }
+    return true;
+  }
   /** Executes original no-argument row selection after accepting the current input. @returns Whether selection was admitted. */
   MarkRows(): boolean {
     if (!this.Commit()) return false;

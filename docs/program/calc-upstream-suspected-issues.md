@@ -9318,3 +9318,16 @@ and stopping condition.
 
 - [Row and column outline scans](../../vendor/libreoffice-reference/sc/source/core/data/table2.cxx#L4116)
 - [Formula scan stops at the first matching element](../../vendor/libreoffice-reference/sc/inc/mtvfunctions.hxx#L400)
+
+## CALC-967: Matrix fragment checks advance differently in marked selections
+
+When a marked row interval starts partway through a formula storage
+block, the marked-selection scan advances its logical row by the block
+end index, including the initial offset. The rectangular block scan
+advances by the number of rows it visited and subtracts that offset.
+The marked-selection path can therefore skip a later matrix and admit
+a selection that the corresponding rectangle rejects. Calc retains
+both source paths and their distinct outcomes.
+
+- [Rectangular matrix edge scan](../../vendor/libreoffice-reference/sc/source/core/data/column.cxx#L114)
+- [Marked selection matrix fragment scan](../../vendor/libreoffice-reference/sc/source/core/data/column.cxx#L195)

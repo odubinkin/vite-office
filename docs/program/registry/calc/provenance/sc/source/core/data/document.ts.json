@@ -151,7 +151,8 @@
       "Publishes the printable and data-area queries on the document owner.",
       "Exposes native cursor traversal on the real document owner.",
       "Exposes the original document transliteration method without changing document storage.",
-      "Exposes the original document automatic outline operation."
+      "Exposes the original document automatic outline operation.",
+      "Exposes the original Calc document matrix bounds contract."
     ],
     "omittedResponsibilities": [
       "The browser document text-object slice only admits the consumed operations."
@@ -465,6 +466,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-sheet-outline.test.tsx",
           "marker": "derives automatic row and column outlines"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.ts",
+          "marker": "GetMatrixFormulaRange"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-selection.test.tsx",
+          "marker": "selects the original vertical array"
         }
       ],
       "upstream": [
@@ -779,6 +788,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/documen3.cxx",
           "marker": "ScDocument::DoAutoOutline"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::GetMatrixFormulaRange"
         }
       ]
     }
