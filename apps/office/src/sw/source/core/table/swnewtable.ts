@@ -384,3 +384,216 @@ export function NewMerge(table: SwTable, merge: SwPreparedMerge): void {
     }
   }
 }
+
+/** Expands the original selection through every signed continuation of its master boxes. @param table - Original table. @param boxes - Selected boxes. @returns Connected masters, each once. */
+export function SplitBoxMasters(
+  table: SwTable,
+  boxes: readonly SwTableBox[],
+): readonly SwTableBox[] {
+  const lines = table.GetTabLines(),
+    masters = new Set<SwTableBox>();
+  for (const box of boxes) {
+    const row = lines.indexOf(box.GetUpper() as SwTableLine);
+    if (row < 0) return [];
+    const master = FindStartOfRowSpan(lines, box, row).box;
+    if (master.getRowSpan() <= 0) return [];
+    masters.add(master);
+  }
+  return [...masters];
+}
+
+/** Finds physical continuations using LibreOffice's cumulative left border. @param table - Original table. @param master - Positive-span box. @returns Master and its signed continuations. */
+export function GetAllMergedBoxes(table: SwTable, master: SwTableBox): readonly SwTableBox[] {
+  const left = Box2LeftBorder(master),
+    lines = table.GetTabLines(),
+    row = lines.indexOf(master.GetUpper() as SwTableLine),
+    boxes = [master];
+  for (let i = 1; i < master.getRowSpan(); ++i) {
+    const box = LeftBorder2Box(left, lines[row + i]);
+    if (box) boxes.push(box);
+  }
+  return boxes;
+}
+
+/** Inserts covered rows before opening the selected masters, as InsertSpannedRow does. @param table - Actual table. @param row - Original row. @param count - Additional rows. @returns Nothing. */
+function InsertSpannedRow(table: SwTable, row: number, count: number): void {
+  table.SetHTMLTableLayout(null);
+  const lines = table.GetTabLines(),
+    source = lines[row] as SwTableLine,
+    nodes = table.GetTableNode().GetNodes(),
+    size = source.GetFrameSize();
+  if (size.GetHeightSizeType() !== SwFrameSize.Variable) {
+    size.SetHeight(Math.max(1, Math.trunc(size.GetHeight() / (count + 1))));
+    source.ClaimFrameFormat().SetFormatAttr(size);
+  }
+  size.Dispose();
+  for (let i = 1; i <= count; ++i) {
+    const section = nodes.PrepareTableRow(table, source);
+    for (const [column, box] of section.line.GetTabBoxes().entries()) {
+      const original = source.GetTabBoxes()[column] as SwTableBox;
+      const border = original.GetBox();
+      if (border.GetTop()) {
+        border.SetLine(undefined, SvxBoxItemLine.TOP);
+        box.ClaimFrameFormat().SetFormatAttr(border);
+      }
+      border.Dispose();
+      box.setRowSpan(-Math.abs(original.getRowSpan()) - count + i);
+    }
+    nodes.InsertTableRow(table, section, row + i);
+  }
+  let distance = 0;
+  let goOn: boolean;
+  do {
+    goOn = false;
+    for (const box of (lines[row - distance] as SwTableLine).GetTabBoxes()) {
+      const span = box.getRowSpan();
+      if (Math.abs(span) <= distance) continue;
+      if (span < 0) goOn = true;
+      box.setRowSpan(span + Math.sign(span) * count);
+    }
+    ++distance;
+  } while (goOn && distance <= row);
+}
+
+/** Calculates native line insertions for a split by row count. @param table - Actual owner. @param masters - Selected master boxes. @param parts - Requested final cell count. @returns Original row indices and insertion counts. */
+function SophisticatedFillLineIndices(
+  table: SwTable,
+  masters: readonly SwTableBox[],
+  parts: number,
+): readonly (readonly [number, number])[] {
+  const lines = table.GetTabLines(),
+    offsets: [number, number][] = [];
+  let short = masters.flatMap(
+    /** Collects spans requiring additional rows. @param box - Selected master. @returns End and span. */ (
+      box,
+    ) => {
+      const span = box.getRowSpan();
+      return span < parts
+        ? [{ end: lines.indexOf(box.GetUpper() as SwTableLine) + span, span }]
+        : [];
+    },
+  );
+  let correction = 1;
+  while (short.length) {
+    let end = Infinity,
+      span = 0;
+    for (const cell of short) {
+      if (cell.end < end) {
+        end = cell.end;
+        span = cell.span;
+      } else if (cell.end === end) span = Math.max(span, cell.span);
+    }
+    const count = parts - span;
+    offsets.push([end - correction, count]);
+    correction += count;
+    short = short.filter(
+      /** Advances other master ends and drops completed spans. @param cell - Pending interval. @returns Whether more rows are required. */ (
+        cell,
+      ) => {
+        if (cell.end === end) return false;
+        if (cell.end - cell.span < end) cell.span += count;
+        cell.end += count;
+        return cell.span < parts;
+      },
+    );
+  }
+  return offsets;
+}
+
+/** Installs the native equal-height row boundaries from the pre-edit layout measurements. @param table - Actual owner. @param masters - Selected masters. @param parts - Requested count. @param heights - Original row heights in twips. @returns Nothing. */
+function CalculateSplitLineHeights(
+  table: SwTable,
+  masters: readonly SwTableBox[],
+  parts: number,
+  heights: readonly number[],
+): void {
+  const lines = table.GetTabLines(),
+    cumulative = [0],
+    splitLines = new Set<number>();
+  for (const height of heights) cumulative.push((cumulative.at(-1) as number) + height);
+  let first = lines.length,
+    last = 0;
+  for (const box of masters) {
+    const start = lines.indexOf(box.GetUpper() as SwTableLine),
+      end = start + box.getRowSpan(),
+      base = cumulative[start] as number,
+      height = (cumulative[end] as number) - base;
+    first = Math.min(first, start);
+    last = Math.max(last, end);
+    for (let part = 1; part < parts; ++part)
+      splitLines.add(base + Math.trunc((part * height) / parts));
+  }
+  const boundaries = [...splitLines].sort(
+    /** Sorts physical split coordinates in reading order. @param a - First boundary. @param b - Second boundary. @returns Ordering. */ (
+      a,
+      b,
+    ) => a - b,
+  );
+  let row = first,
+    split = 0,
+    previous = cumulative[first] as number;
+  /** Applies one native minimum-height segment. @param bottom - Physical segment endpoint. @returns Nothing. */
+  function setHeight(bottom: number): void {
+    const line = lines[row++] as SwTableLine,
+      size = line.GetFrameSize();
+    size.SetHeightSizeType(SwFrameSize.Minimum);
+    size.SetHeight(bottom - previous);
+    line.ClaimFrameFormat().SetFormatAttr(size);
+    size.Dispose();
+    previous = bottom;
+  }
+  for (let i = first + 1; i <= last; ++i) {
+    const bottom = cumulative[i] as number;
+    while (split < boundaries.length && (boundaries[split] as number) < bottom) {
+      const boundary = boundaries[split++] as number;
+      if (boundary <= previous) continue;
+      InsertSpannedRow(table, row, 1);
+      setHeight(boundary);
+    }
+    if (boundaries[split] === bottom) ++split;
+    setHeight(bottom);
+  }
+}
+
+/** Opens each selected master into contiguous row-span groups, preserving all original cell nodes. @param table - Actual table. @param masters - Selected master cells. @param additional - Additional cells per master. @param heights - Original measured row heights for a proportional split. @returns Whether the table changed. */
+export function NewSplitRow(
+  table: SwTable,
+  masters: readonly SwTableBox[],
+  additional: number,
+  heights?: readonly number[],
+): boolean {
+  const parts = additional + 1;
+  if (heights) CalculateSplitLineHeights(table, masters, parts, heights);
+  else {
+    const offsets = SophisticatedFillLineIndices(table, masters, parts);
+    for (let i = offsets.length - 1; i >= 0; --i) {
+      const [row, count] = offsets[i] as readonly [number, number];
+      InsertSpannedRow(table, row, count);
+    }
+  }
+  for (const master of masters) {
+    const boxes = GetAllMergedBoxes(table, master),
+      count = Math.min(boxes.length, parts);
+    if (count < 2) continue;
+    const cumulative = [0];
+    if (heights)
+      for (const box of boxes)
+        cumulative.push(
+          (cumulative.at(-1) as number) +
+            (box.GetUpper() as SwTableLine).GetFrameFormat().GetFrameSize().GetHeight(),
+        );
+    let index = 0;
+    for (let part = 1; part <= count; ++part) {
+      let end = Math.trunc((part * boxes.length) / count);
+      if (heights && part < count) {
+        const threshold = Math.trunc((part * (cumulative.at(-1) as number)) / count);
+        end = index + 1;
+        while (end < boxes.length - (count - part) && (cumulative[end] as number) < threshold)
+          ++end;
+      }
+      (boxes[index] as SwTableBox).setRowSpan(end - index);
+      while (++index < end) (boxes[index] as SwTableBox).setRowSpan(index - end);
+    }
+  }
+  return true;
+}

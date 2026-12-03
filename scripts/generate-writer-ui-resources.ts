@@ -1,5 +1,4 @@
 /** @fileoverview Generates the supported Writer UI resource subset from the pinned LibreOffice checkout. */
-
 import { readFile, readdir, writeFile } from "node:fs/promises";
 import { format } from "prettier";
 import {
@@ -35,7 +34,6 @@ import {
   writerTableNumberCommands,
   writerTableNumberSpecs,
 } from "./writer-table-number-resources";
-
 const upstreamRoot = "vendor/libreoffice-reference";
 const acceleratorPath = "officecfg/registry/data/org/openoffice/Office/Accelerators.xcu";
 const outputPath = "apps/office/src/sw/uiconfig/swriter/writer-ui.generated.json";
@@ -86,6 +84,7 @@ const specs: readonly CommandSpec[] = [
   { commandUrl: ".uno:EntireColumn", showsDialog: false },
   { commandUrl: ".uno:SelectTable", showsDialog: false },
   { commandUrl: ".uno:MergeCells" },
+  { commandUrl: ".uno:SplitCell", showsDialog: true },
   { commandUrl: ".uno:InsertFormula" },
   { commandUrl: ".uno:InsertTable", showsDialog: true },
   { commandUrl: ".uno:InsertRowDialog", showsDialog: true },
@@ -241,7 +240,6 @@ const specs: readonly CommandSpec[] = [
   { commandUrl: ".uno:Undo" },
   { commandUrl: ".uno:DefaultBullet", semantics: "radio" },
 ];
-
 const commandAliases = {
   ...writerUpdateCommands,
   ...writerTableNumberCommands,
@@ -299,6 +297,7 @@ const commandAliases = {
   replaceSet: ".uno:ReplaceSet",
   repeatSearch: ".uno:RepeatSearch",
   mergeCells: ".uno:MergeCells",
+  splitCell: ".uno:SplitCell",
   insertFormula: ".uno:InsertFormula",
   insertTable: ".uno:InsertTable",
   insertRowDialog: ".uno:InsertRowDialog",
@@ -463,6 +462,7 @@ const commandCapabilities: Readonly<Record<string, `CAP-${string}`>> = {
   ".uno:EntireColumn": "CAP-0137",
   ".uno:SelectTable": "CAP-0137",
   ".uno:MergeCells": "CAP-0137",
+  ".uno:SplitCell": "CAP-0137",
   ".uno:InsertFormula": "CAP-0137",
   ".uno:InsertTable": "CAP-0137",
   ".uno:InsertRowDialog": "CAP-0137",

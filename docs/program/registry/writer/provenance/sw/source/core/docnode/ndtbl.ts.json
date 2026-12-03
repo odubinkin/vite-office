@@ -176,6 +176,10 @@
         {
           "path": "apps/office/src/sw/source/uibase/uiview/view-navigation.test.ts",
           "marker": "projects native table protection and unprotects the named table with undo"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-split-cells.test.tsx",
+          "marker": "@fileoverview"
         }
       ],
       "upstream": [
@@ -278,6 +282,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/docnode/ndtbl.cxx",
           "marker": "SwDoc::HasTableAnyProtection"
+        },
+        {
+          "path": "sw/source/core/docnode/ndtbl.cxx",
+          "marker": "SwDoc::SplitTable"
         }
       ]
     },
@@ -297,7 +305,8 @@
       "lcl_transferTableBreaks",
       "GetUniqueTableName",
       "SwInsertRowsColsArgs",
-      "MergeTable"
+      "MergeTable",
+      "SplitTable"
     ],
     "omittedResponsibilities": [
       "Complete native ndtbl graph mutation, vertical/RTL/merged/nested/protected/split-row and full parity remain unverified.",
@@ -328,7 +337,8 @@
       "Delegates physical compound rectangles to the original new-table selection, preparation and deletion mechanisms.",
       "TextToTable moves complete nested table sections into their final Writer cells while retaining every inner node and section identity.",
       "Preserves reverse sorted-box status and table or selection unprotect through native attribute history.",
-      "Records the original grid, native content moves and deleted sections before publishing the successful merge."
+      "Records the original grid, native content moves and deleted sections before publishing the successful merge.",
+      "SplitCell uses the native selected box owners and original count and direction. Structural undo restores signed spans and independent format ownership, then re-enters document splitting on redo. Legacy table models, native formula-reference rewriting and chart/autoformat/field-dirty hooks remain unrepresented. Physical layout is limited to the browser’s represented table frames."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/core/docnode/ndtbl.cxx",
@@ -340,7 +350,8 @@
       "SwNodes::InsertTable",
       "lcl_transferTableBreaks",
       "SwDoc::GetUniqueTableName",
-      "SwDoc::MergeTable"
+      "SwDoc::MergeTable",
+      "SwDoc::SplitTable"
     ]
   },
   "legacyOrder": 176

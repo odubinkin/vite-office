@@ -49,7 +49,14 @@ import { toInt32 } from "../../../../o3tl/inc/string_view";
 import { HoriOrientation } from "../../../../offapi/com/sun/star/text/HoriOrientation";
 import { RedlineFlags } from "../../../inc/IDocumentRedlineAccess";
 import { TableMergeErr } from "../../../inc/tblenum";
-import { CollectBoxSelection, NewMerge, PrepareMerge } from "../table/swnewtable";
+import { SplitCol } from "../doc/tblrwcl";
+import {
+  CollectBoxSelection,
+  NewMerge,
+  NewSplitRow,
+  PrepareMerge,
+  SplitBoxMasters,
+} from "../table/swnewtable";
 
 /** Original document merge boundary for a rectangular new-model selection. @param doc - Native document. @param pam - Actual cell selection. @param before - Optional editing-shell cursor. @returns Native merge result. */
 export function MergeTable(doc: SwDoc, pam: SwPaM, before?: SwUndoCursorState): TableMergeErr {
@@ -884,6 +891,83 @@ export function UnProtectSwTableCells(
         nodeIndex: table.GetTableNode().GetIndex(),
       });
       return true;
+    },
+  );
+}
+
+/** Original cell split arguments plus the editing selection and measured row heights. */
+export type SwSplitTableArgs = [
+  boxes: readonly SwTableBox[],
+  vertical: boolean,
+  count: number,
+  sameHeight: boolean,
+  cursor?: SwUndoCursorState,
+  heights?: readonly number[],
+];
+
+/** Original document cell splitting entry point with numeric new-box undo. @param doc - Native document. @param args - Selected cells, split axis, count, proportional mode and optional original cursor and row heights. @returns Whether admitted. */
+export function SplitTable(doc: SwDoc, ...args: SwSplitTableArgs): boolean {
+  const [boxes, vertical, count, sameHeight, cursor, heights] = args;
+  const table = boxes[0]?.GetStartNode().FindTableNode()?.GetTable();
+  if (
+    !table?.IsNewModel() ||
+    table.GetTableNode().GetDoc() !== doc ||
+    !Number.isInteger(count) ||
+    count < 1 ||
+    count >= 0xffff
+  )
+    return false;
+  const masters = SplitBoxMasters(table, boxes);
+  if (!masters.length) return false;
+  const measured =
+    sameHeight && heights?.length === table.GetTabLines().length ? heights : undefined;
+  return doc.RunModelTransaction(
+    /** Saves the original structure and publishes only the changed table. @returns Whether admitted. */ () => {
+      const manager = doc.GetUndoManager(),
+        enabled = manager.DoesUndo();
+      const original = enabled ? [...table.GetTabSortBoxes()] : [];
+      const fallback = masters[0]?.GetParagraphs()[0];
+      let before = cursor;
+      if (enabled && !cursor && fallback) {
+        const items = fallback.GetCharacterItemsAt(0);
+        try {
+          before = createWriterCollapsedCursorState(fallback, 0, items);
+        } finally {
+          items.Dispose();
+        }
+      }
+      const action =
+        enabled && before
+          ? new SwUndoTableNdsChg(table, boxes, before, count, false, vertical, {
+              sameHeight,
+              ...(measured ? { heights: measured } : {}),
+            })
+          : undefined;
+      let changed: boolean;
+      manager.DoUndo(false);
+      try {
+        changed = vertical
+          ? SplitCol(table, masters, count)
+          : NewSplitRow(table, masters, count, measured);
+      } catch (error) {
+        action?.Dispose();
+        throw error;
+      } finally {
+        manager.DoUndo(enabled);
+        if (before !== cursor) before?.pendingCharacterItems.Dispose();
+      }
+      if (action && before) {
+        action.SaveNewBoxes(table, original, before === cursor ? before : undefined);
+        manager.AddUndoAction(action);
+      }
+      if (changed) {
+        doc.GetDocumentStateManager().SetModified();
+        doc.NotifyModelChange({
+          kind: "node-content-changed",
+          nodeIndex: table.GetTableNode().GetIndex(),
+        });
+      }
+      return changed;
     },
   );
 }

@@ -71,6 +71,8 @@ import {
   InsertSwTableColumns,
   InsertSwTableRows,
   MergeTable,
+  SplitTable,
+  type SwSplitTableArgs,
   HasSwTableAnyProtection,
   UnProtectSwTableCells,
 } from "../docnode/ndtbl";
@@ -110,9 +112,7 @@ import { createStyleManager } from "./swstylemanager";
 import type { IStyleAccess } from "../../../inc/istyleaccess";
 import { SwTextFormatColl, type WriterParagraphStyle } from "./fmtcol";
 import { RES_PARATR_LIST_BEGIN, RES_PARATR_LIST_END } from "../../../inc/hintids";
-
 import { SwNumRule, SwNumRuleType } from "./number";
-
 import { SwModule } from "../../uibase/app/swmodule";
 import {
   ChgNumRuleFormats,
@@ -615,6 +615,10 @@ export class SwDoc {
   public MergeTable(range: SwPaM, before?: SwUndoCursorState): TableMergeErr {
     return MergeTable(this, range, before);
   }
+  /** Splits selected cells through native document history. @param args - Original split selection, axis, count and optional layout. @returns Whether admitted. */
+  public SplitTable(...args: SwSplitTableArgs): boolean {
+    return SplitTable(this, ...args);
+  }
   /** Routes a model mutation to the state manager without making SwDoc a broadcaster. @param hint - Model delta. @returns Nothing. */
   public NotifyModelChange(hint: SwAtomicModelHint): void {
     this.stateManager.NotifyModelChange(hint);
@@ -910,12 +914,10 @@ export class SwDoc {
     this.toxTypes.push(added);
     return added;
   }
-
   /** Inserts a native contents index with its ODF descriptor. @param before - Native paragraph boundary. @param descriptor - Original index values. @returns Connected section. */
   public InsertTableOf(before: SwNode, descriptor: SwTOXBase): SwSectionNode {
     return InsertTableOf(this, before, descriptor);
   }
-
   /** Allocates the original first available section name. @param requested - Requested document name. @returns Unique section identity. */
   public GetUniqueSectionName(requested?: string): string {
     const names = new Set<string>();

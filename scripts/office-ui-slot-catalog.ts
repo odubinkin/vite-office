@@ -23,7 +23,7 @@ export function findArgumentSchema(
   for (const catalog of catalogs) {
     const match = catalog.match(
       new RegExp(
-        `^\\S+\\s+${escapeRegExp(commandName)}\\s+[A-Z][A-Z0-9_]+\\s*(?:\\(([^\\n]*)\\))?`,
+        `^\\S+\\s+${escapeRegExp(commandName)}\\s+[A-Z][A-Z0-9_]+\\s*(?:\\(([^)]*)\\))?`,
         "m",
       ),
     );

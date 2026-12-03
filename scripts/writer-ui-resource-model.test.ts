@@ -9,6 +9,8 @@ import {
   validateRegisteredCommandClosure,
 } from "./writer-ui-resource-model";
 
+import { findArgumentSchema } from "./office-ui-slot-catalog";
+
 const resource = `<menu:menubar menu:id="menubar">
   <menu:menu menu:id=".uno:FileMenu"><menu:menupopup>
     <menu:menuitem menu:id=".uno:Open"/>
@@ -21,6 +23,16 @@ const resource = `<menu:menubar menu:id="menubar">
 </menu:menubar>`;
 
 describe("Writer UI resource model", /** Defines generator contract tests. @returns Nothing. */ () => {
+  it("reads the source multiline SplitCell argument declaration", /** Verifies native dispatch resources retain all typed parameters. @returns Nothing. */ () => {
+    expect(
+      findArgumentSchema(".uno:SplitCell", [
+        "SfxVoidItem SplitCell FN_TABLE_SPLIT_CELLS\n" +
+          "(SfxInt32Item Amount FN_TABLE_SPLIT_CELLS,SfxBoolItem Horizontal FN_PARAM_1,\n" +
+          " SfxBoolItem Proportional FN_PARAM_2)\n[",
+      ]),
+    ).toEqual(["Amount:SfxInt32Item", "Horizontal:SfxBoolItem", "Proportional:SfxBoolItem"]);
+  });
+
   it("preserves nested supported order and classifies every filtered entry as X", /** Verifies graph projection and exclusions. @returns Nothing. */ () => {
     const graph = buildResourceGraph(
       resource,

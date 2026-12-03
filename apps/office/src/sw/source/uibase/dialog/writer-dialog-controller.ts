@@ -261,6 +261,8 @@ export type WriterDialogRequest =
   | WriterPageDialogRequest
   | Readonly<{ kind: "edit-field"; commandUrl: string; input: WriterFieldEditInput }>
   | Readonly<{ kind: "insert-row-column"; commandUrl: string; column: boolean }>
+  | Readonly<{ kind: "split-cells"; commandUrl: string; input: WriterSplitCellsInput }>
+  | Readonly<{ kind: "split-cells-error"; commandUrl: string }>
   | Readonly<{ kind: "table-number-format"; commandUrl: string; input: SwNumFormatDialogInput }>
   | WriterParagraphDialogRequest
   | Readonly<{
@@ -300,6 +302,20 @@ export interface WriterInsertRowColumnResult {
   readonly after: boolean;
 }
 
+/** Input from the native Writer shell to the shared split-cell dialog. */
+export interface WriterSplitCellsInput {
+  readonly maxVertical: number;
+  readonly tableVertical: boolean;
+  readonly defaultVertical: boolean;
+}
+
+/** Native SvxSplitTableDlg result. Directions are logical to the table. */
+export interface WriterSplitCellsResult {
+  readonly count: number;
+  readonly horizontal: boolean;
+  readonly proportional: boolean;
+}
+
 /** Every accepted result supported by the Writer dialog presenter. */
 export type WriterDialogResult =
   | Readonly<{ name: string }>
@@ -307,6 +323,7 @@ export type WriterDialogResult =
   | WriterBookmarkDialogResult
   | WriterBreakDialogResult
   | WriterInsertRowColumnResult
+  | WriterSplitCellsResult
   | Readonly<{ page: number }>
   | Readonly<{ format: number }>
   | WriterPageDialogResult
@@ -590,6 +607,28 @@ export class WriterDialogController {
     return completion.kind === "accepted" && "after" in completion.result
       ? completion.result
       : undefined;
+  }
+
+  /** Opens the native shared split-cell dialog. @param input - Geometry and preference. @returns Accepted native split values. */
+  public async RequestSplitCells(
+    input: WriterSplitCellsInput,
+  ): Promise<WriterSplitCellsResult | undefined> {
+    const completion = await this.controller.Request({
+      kind: "split-cells",
+      commandUrl: WRITER_COMMAND_IDS.splitCell,
+      input,
+    });
+    return completion.kind === "accepted" && "proportional" in completion.result
+      ? completion.result
+      : undefined;
+  }
+
+  /** Displays the native ERR_TBLSPLIT_ERROR information message. @returns Nothing. */
+  public async ShowSplitCellsError(): Promise<void> {
+    await this.controller.Request({
+      kind: "split-cells-error",
+      commandUrl: WRITER_COMMAND_IDS.splitCell,
+    });
   }
 
   /** Opens the table shell's native number format dialog. @param input - Actual cell format and preview value. @returns Accepted format key, if changed. */

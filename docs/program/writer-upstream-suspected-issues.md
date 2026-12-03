@@ -7298,3 +7298,15 @@ the menu token and the calculation result for that token.
 - [Original Tangent menu item](../../vendor/libreoffice-reference/sw/uiconfig/swriter/ui/inputwinmenu.ui#L339)
 - [Original formula menu handler](../../vendor/libreoffice-reference/sw/source/uibase/ribbar/inputwin.cxx#L318)
 - [Original calculator token](../../vendor/libreoffice-reference/sw/inc/calc.hxx#L88)
+
+### WRITER-846 — A split can yield fewer cells when selected spans end on the same row
+
+A horizontal split by count groups selected cells by the row at which their
+spans end. The allocation uses the longest span in the group to determine how
+many rows to insert, then drops all entries with that end row. For a two-row
+cell and an adjacent single-row cell ending together, requesting three parts
+adds one row. The shorter cell has only two rows available when the split
+applies. Writer preserves the source allocation.
+
+- [Original row allocation](../../vendor/libreoffice-reference/sw/source/core/table/swnewtable.cxx#L1279)
+- [Original split count clamp](../../vendor/libreoffice-reference/sw/source/core/table/swnewtable.cxx#L1134)

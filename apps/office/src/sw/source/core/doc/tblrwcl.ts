@@ -1,4 +1,6 @@
 /** @fileoverview Native tblrwcl.cxx content-box traversal and border preservation for flat table deletion. */
+import { SwFormatFrameSize, SwFrameSize } from "../../../inc/fmtfsize";
+import { GetAllMergedBoxes } from "../table/swnewtable";
 import type { SwTable, SwTableBox, SwTableLine } from "../table/swtable";
 import { SvxBoxItemLine } from "../../../../editeng/source/items/frmitems";
 import type { SvxBorderLine } from "../../../../editeng/source/items/borderline";
@@ -136,4 +138,51 @@ export function SaveLeftRightBorder(box: SwTableBox, line: SwTableLine): void {
     return;
   if (next?.GetSttIdx()) SetBoxBorder(next, SvxBoxItemLine.LEFT, border);
   else if (previous?.GetSttIdx()) SetBoxBorder(previous, SvxBoxItemLine.RIGHT, border);
+}
+
+/** Splits native boxes along the column axis, including covered boxes of selected spans. @param table - Actual table. @param masters - Selected master boxes. @param additional - Additional cells per box. @returns Whether the split was admitted. */
+export function SplitCol(
+  table: SwTable,
+  masters: readonly SwTableBox[],
+  additional: number,
+): boolean {
+  table.SetHTMLTableLayout(null);
+  const nodes = table.GetTableNode().GetNodes();
+  const expanded = masters.flatMap(
+    /** Expands through native covered rows. @param box - Selected master. @returns Physical boxes. */ (
+      box,
+    ) => GetAllMergedBoxes(table, box),
+  );
+  for (const box of expanded) {
+    const width = box.GetFrameFormat().GetFrameSize().GetWidth();
+    const partWidth = Math.trunc(width / (additional + 1));
+    if (partWidth < 10) continue;
+    const line = box.GetUpper() as SwTableLine,
+      column = line.GetTabBoxes().indexOf(box),
+      border = box.GetBox(),
+      hadRight = border.GetRight() !== undefined;
+    if (hadRight) border.SetLine(undefined, SvxBoxItemLine.RIGHT);
+    for (let i = 1; i <= additional; ++i) {
+      const section = nodes.PrepareTableBox(table, box);
+      const last = i === additional;
+      const size = new SwFormatFrameSize(
+        SwFrameSize.Variable,
+        last ? width - additional * partWidth : partWidth,
+        0,
+      );
+      section.box.setRowSpan(box.getRowSpan());
+      const format = section.box.ClaimFrameFormat();
+      format.SetFormatAttr(size);
+      size.Dispose();
+      if (hadRight && !last) format.SetFormatAttr(border);
+      nodes.InsertTableBox(table, line, section, column + i);
+    }
+    const size = new SwFormatFrameSize(SwFrameSize.Variable, partWidth, 0),
+      format = box.ClaimFrameFormat();
+    format.SetFormatAttr(size);
+    size.Dispose();
+    if (hadRight) format.SetFormatAttr(border);
+    border.Dispose();
+  }
+  return true;
 }

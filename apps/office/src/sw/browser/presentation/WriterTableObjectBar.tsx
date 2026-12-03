@@ -12,6 +12,7 @@ import {
   AlignEndVertical,
   FunctionSquare,
   Combine,
+  Split,
 } from "lucide-react";
 import {
   CommandToolbarItems,
@@ -35,6 +36,7 @@ const icons = new Map<string, CommandIcon>([
   [".uno:TableDialog", TableProperties],
   [".uno:InsertFormula", FunctionSquare],
   [".uno:MergeCells", Combine],
+  [".uno:SplitCell", Split],
   [".uno:CellVertTop", AlignStartVertical],
   [".uno:CellVertCenter", AlignCenterVertical],
   [".uno:CellVertBottom", AlignEndVertical],

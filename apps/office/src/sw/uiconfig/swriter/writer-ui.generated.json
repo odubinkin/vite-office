@@ -82,6 +82,7 @@
     "replaceSet": ".uno:ReplaceSet",
     "repeatSearch": ".uno:RepeatSearch",
     "mergeCells": ".uno:MergeCells",
+    "splitCell": ".uno:SplitCell",
     "insertFormula": ".uno:InsertFormula",
     "insertTable": ".uno:InsertTable",
     "insertRowDialog": ".uno:InsertRowDialog",
@@ -1088,7 +1089,12 @@
     },
     ".uno:InsertAnnotation": {
       "browserOwned": false,
-      "argumentSchema": [],
+      "argumentSchema": [
+        "Text:SvxPostItTextItem",
+        "Html:SvxPostItTextItem",
+        "Author:SvxPostItAuthorItem",
+        "Date:SvxPostItDateItem"
+      ],
       "capabilityId": "CAP-0111",
       "controlLabel": "Comment",
       "label": "Comment",
@@ -1140,7 +1146,7 @@
     },
     ".uno:InsertPagebreak": {
       "browserOwned": false,
-      "argumentSchema": [],
+      "argumentSchema": ["PageStyleName:SfxStringItem"],
       "capabilityId": "CAP-0112",
       "controlLabel": "Page Break",
       "label": "Page Break",
@@ -1234,6 +1240,27 @@
       "showsDialog": false,
       "shortcuts": [],
       "slotId": 20506
+    },
+    ".uno:SplitCell": {
+      "browserOwned": false,
+      "argumentSchema": [
+        "Amount:SfxInt32Item",
+        "Horizontal:SfxBoolItem",
+        "Proportional:SfxBoolItem"
+      ],
+      "capabilityId": "CAP-0137",
+      "controlLabel": "Split Cells",
+      "label": "Split Cells",
+      "iconName": "lc_splitcell.svg",
+      "placements": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/table.xml",
+        "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
+      ],
+      "semantics": "action",
+      "showsDialog": true,
+      "shortcuts": [],
+      "slotId": 20505
     },
     ".uno:InsertFormula": {
       "browserOwned": false,
@@ -2154,7 +2181,7 @@
     },
     ".uno:ReplyComment": {
       "browserOwned": false,
-      "argumentSchema": [],
+      "argumentSchema": ["Id:SvxPostItIdItem", "Text:SvxPostItTextItem", "Html:SvxPostItTextItem"],
       "capabilityId": "CAP-0111",
       "controlLabel": "Reply Comment",
       "label": "Reply Comment",
@@ -3730,6 +3757,15 @@
     {
       "classification": "supported-upstream",
       "commandUrl": ".uno:MergeCells",
+      "sources": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/table.xml",
+        "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:SplitCell",
       "sources": [
         "sw/uiconfig/swriter/menubar/menubar.xml",
         "sw/uiconfig/swriter/popupmenu/table.xml",
@@ -7149,14 +7185,6 @@
       "classification": "X",
       "context": [".uno:TableMenu"],
       "entryKind": "command",
-      "sourceUrl": ".uno:SplitCell",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:TableMenu"],
-      "entryKind": "command",
       "sourceUrl": ".uno:MergeTable",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
@@ -8931,14 +8959,6 @@
     },
     {
       "classification": "X",
-      "context": [],
-      "entryKind": "command",
-      "sourceUrl": ".uno:SplitCell",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/table.xml"
-    },
-    {
-      "classification": "X",
       "context": [".uno:TableDeleteMenu"],
       "entryKind": "command",
       "sourceUrl": ".uno:DeleteRows",
@@ -9326,14 +9346,6 @@
       "context": [],
       "entryKind": "command",
       "sourceUrl": ".uno:DeleteColumns",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
-      "sourceUrl": ".uno:SplitCell",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
     },
@@ -10081,6 +10093,7 @@
           },
           { "kind": "separator" },
           { "commandUrl": ".uno:MergeCells", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:SplitCell", "kind": "command", "visible": true },
           { "kind": "separator" },
           { "commandUrl": ".uno:Protect", "kind": "command", "visible": true },
           { "commandUrl": ".uno:UnsetCellsReadOnly", "kind": "command", "visible": true },
@@ -10199,6 +10212,7 @@
       { "kind": "separator" },
       { "commandUrl": ".uno:UnsetCellsReadOnly", "kind": "command", "visible": true },
       { "commandUrl": ".uno:MergeCells", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:SplitCell", "kind": "command", "visible": true },
       {
         "id": ".uno:TableInsertMenu",
         "items": [
@@ -10489,6 +10503,7 @@
       { "commandUrl": ".uno:SelectTable", "kind": "command", "visible": true },
       { "kind": "separator" },
       { "commandUrl": ".uno:MergeCells", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:SplitCell", "kind": "command", "visible": true },
       { "kind": "separator" },
       { "commandUrl": ".uno:CellVertTop", "kind": "command", "visible": true },
       { "commandUrl": ".uno:CellVertCenter", "kind": "command", "visible": true },
@@ -12339,12 +12354,6 @@
         "classification": "X",
         "context": [".uno:TableMenu"],
         "entryKind": "command",
-        "sourceUrl": ".uno:SplitCell"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:TableMenu"],
-        "entryKind": "command",
         "sourceUrl": ".uno:MergeTable"
       },
       {
@@ -13625,12 +13634,6 @@
       },
       {
         "classification": "X",
-        "context": [],
-        "entryKind": "command",
-        "sourceUrl": ".uno:SplitCell"
-      },
-      {
-        "classification": "X",
         "context": [".uno:TableDeleteMenu"],
         "entryKind": "command",
         "sourceUrl": ".uno:DeleteRows"
@@ -13924,12 +13927,6 @@
         "context": [],
         "entryKind": "command",
         "sourceUrl": ".uno:DeleteColumns"
-      },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
-        "sourceUrl": ".uno:SplitCell"
       },
       {
         "classification": "X",

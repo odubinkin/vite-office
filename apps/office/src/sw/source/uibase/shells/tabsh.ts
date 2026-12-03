@@ -5,6 +5,7 @@ import { SfxRequest } from "../../../../sfx2/source/control/request";
 import { createSfxShell, type SfxShell } from "../../../../sfx2/source/control/shell";
 import { createWriterInterface, getWriterSlotId } from "../../../sdi/swriter";
 import { WRITER_COMMAND_IDS } from "../../../uiconfig/swriter/menubar/menubar-commands";
+import { CanSplitCells, ExecuteSplitCells } from "./tabsh-split-cells";
 import type { SwWrtShell } from "../wrtsh/wrtsh1";
 import type { SwFEShell } from "../../core/frmedt/fetab";
 import { SwFormatHoriOrient } from "../../../inc/fmtornt";
@@ -550,6 +551,15 @@ export class SwTableShell {
             this.wrtShell.IsTableMode() &&
             !this.wrtShell.GetViewOptions().IsReadonly() &&
             !this.wrtShell.HasReadonlyTableSelection(),
+        },
+        {
+          id: WRITER_COMMAND_IDS.splitCell,
+          capabilityId: "CAP-0137",
+          /** Consumes native SDI arguments or opens SvxSplitTableDlg. @param _context - Slot owner. @param _items - Request arguments. @param request - Original dispatch. @returns Whether the split was admitted. */
+          execute: (_context: unknown, _items: readonly SfxPoolItem[], request: SfxRequest) =>
+            ExecuteSplitCells(this.wrtShell, this.dialogs, request),
+          /** Applies the native protected-cursor disable flag. @returns Whether available. */
+          isEnabled: () => CanSplitCells(this.wrtShell),
         },
         ...[WRITER_COMMAND_IDS.insertRowDialog, WRITER_COMMAND_IDS.insertColumnDialog].map(
           /** Routes explicit insertion dialog commands to the active table shell. @param id - Native slot. @returns Handler. */ (

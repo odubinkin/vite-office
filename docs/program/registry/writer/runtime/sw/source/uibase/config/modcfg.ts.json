@@ -20,17 +20,21 @@
         "vendor/libreoffice-reference/sw/source/uibase/config/modcfg.cxx#SwTableConfig::SwTableConfig",
         "vendor/libreoffice-reference/sw/source/uibase/config/modcfg.cxx#SwTableConfig::Load",
         "vendor/libreoffice-reference/sw/source/uibase/config/modcfg.cxx#SwTableConfig::ImplCommit",
-        "apps/office/src/sw/browser/presentation/WriterTableNumberFormatDialog.test.tsx"
+        "apps/office/src/sw/browser/presentation/WriterTableNumberFormatDialog.test.tsx",
+        "apps/office/src/sw/browser/presentation/native-split-cells.test.tsx",
+        "vendor/libreoffice-reference/sw/source/uibase/config/modcfg.cxx#SplitVerticalByDefault"
       ],
-      "justification": "Owns the three Table/Input numeric settings with separate Writer and Writer/Web defaults and configuration paths.",
+      "justification": "Owns the three Table/Input numeric settings with separate Writer and Writer/Web defaults and configuration paths. Remembers the last confirmed split direction separately for Writer and Writer/Web. The source default is false.",
       "knownViolations": [],
       "localSymbols": [
-        "SwTableConfig"
+        "SwTableConfig",
+        "IsSplitVerticalByDefault"
       ],
       "upstreamSymbols": [
         "SwTableConfig::SwTableConfig",
         "SwTableConfig::Load",
-        "SwTableConfig::ImplCommit"
+        "SwTableConfig::ImplCommit",
+        "SplitVerticalByDefault"
       ],
       "sourceResponsibility": "unverified",
       "upstreamFile": "sw/source/uibase/config/modcfg.cxx"

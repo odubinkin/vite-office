@@ -242,6 +242,13 @@ class SaveTable {
         }
         return {
           formatIndex: index,
+          spans: row
+            .GetTabBoxes()
+            .map(
+              /** Saves the signed grid row span. @param box - Original box. @returns Signed span. */ (
+                box,
+              ) => box.getRowSpan(),
+            ),
           boxes: row.GetTabBoxes().map(
             /** Saves a shared native box item set once. @param box - Original box. @returns Saved format index. */ (
               box,
@@ -313,13 +320,19 @@ class SaveTable {
               restored = boxFormats[index] as SwNativeTableBoxFormat;
             previous.CallSwClientNotify(new MoveTableBoxHint(restored, box));
             box.RegisterToModify(restored);
+            box.setRowSpan(saved.spans[column] as number);
             KillEmptyFrameFormat(previous);
           },
         );
       },
     );
   }
-  /** Releases the merge history's separately owned table, row and cell item sets. @returns Nothing. */
+  /** Returns the original box count in a stored row. @param row - Original row index. @returns Original cell count. */
+  public GetBoxCount(row: number): number {
+    return this.lines[row]?.boxes.length ?? 0;
+  }
+
+  /** Releases the separately owned table, row and cell item sets. @returns Nothing. */
   public Dispose(): void {
     this.tableSet.Dispose();
     for (const items of this.rowFormats) items.Dispose();
@@ -380,7 +393,7 @@ export class SwUndoTableNdsChg extends SwUndo {
   private readonly beforeAttributes: SaveTable;
   private insertedNodes: { index: number; nodeCount: number }[] = [];
   private customAfter = false;
-  /** Captures numeric selection and original formats before mutation. @param table - Actual table. @param selection - Original selected boxes. @param before - Original cursor. @param count - Native count. @param behind - Trailing edge. @param columnMode - Native column insertion action. @returns Nothing. */
+  /** Captures numeric selection and original formats before mutation. @param table - Actual table. @param selection - Original selected boxes. @param before - Original cursor. @param count - Native count. @param behind - Trailing edge. @param columnMode - Native column insertion or split axis. @param split - Optional split mode and original proportional heights. @returns Nothing. */
   public constructor(
     table: SwTable,
     selection: readonly SwTableBox[],
@@ -388,8 +401,9 @@ export class SwUndoTableNdsChg extends SwUndo {
     private readonly count: number,
     private readonly behind: boolean,
     private readonly columnMode = false,
+    private readonly split?: { readonly sameHeight: boolean; readonly heights?: readonly number[] },
   ) {
-    super(columnMode ? "Insert Column" : "Insert Row", before, before);
+    super(split ? "Split Cells" : columnMode ? "Insert Column" : "Insert Row", before, before);
     this.m_nSttNode = table.GetTableNode().GetIndex();
     this.beforeNode = before.point.node.GetIndex();
     this.beforeContent = before.point.offset;
@@ -398,6 +412,11 @@ export class SwUndoTableNdsChg extends SwUndo {
       (box) => box.GetStartNode().GetIndex(),
     );
     this.beforeAttributes = new SaveTable(table);
+  }
+  /** Releases the saved native table formats. @returns Nothing. */
+  public override Dispose(): void {
+    this.beforeAttributes.Dispose();
+    super.Dispose();
   }
   /** Reports actual inserted node extents without retaining their sections. @returns Node units. */
   public override GetPayloadSize(): number {
@@ -477,7 +496,16 @@ export class SwUndoTableNdsChg extends SwUndo {
         /** Captures temporary original identities for new-box discovery. @param line - Row. @returns Actual cells. */
         (line) => line.GetTabBoxes(),
       );
-    if (this.columnMode) doc.InsertCol(selected, this.count, this.behind);
+    if (this.split)
+      doc.SplitTable(
+        selected,
+        this.columnMode,
+        this.count,
+        this.split.sameHeight,
+        undefined,
+        this.split.heights,
+      );
+    else if (this.columnMode) doc.InsertCol(selected, this.count, this.behind);
     else doc.InsertRow(selected, this.count, this.behind);
     this.SaveNewBoxes(table, originalBoxes);
   }
@@ -510,7 +538,7 @@ export class SwUndoTableNdsChg extends SwUndo {
     if (after !== undefined) {
       this.customAfter = true;
       this.SetAfterCursor(after);
-    } else if (!this.customAfter) {
+    } else if (!this.customAfter && this.insertedNodes.length > 0) {
       const first = table
         .GetTableNode()
         .GetNodes()
@@ -525,7 +553,6 @@ export class SwUndoTableMerge extends SwUndo {
   private readonly tableIndex: number;
   private readonly selection: SwUndRng;
   private readonly saved: SaveTable;
-  private readonly spans: readonly (readonly number[])[];
   private readonly moves: { row: number; column: number; start: number; count: number }[] = [];
   private removed: readonly (readonly number[])[] = [];
   private masterIndex = 0;
@@ -536,20 +563,6 @@ export class SwUndoTableMerge extends SwUndo {
     this.tableIndex = table.GetTableNode().GetIndex();
     this.selection = new SwUndRng(range);
     this.saved = new SaveTable(table);
-    this.spans = table
-      .GetTabLines()
-      .map(
-        /** Records the original signed spans. @param line - Source row. @returns Row spans. */ (
-          line,
-        ) =>
-          line
-            .GetTabBoxes()
-            .map(
-              /** Reads the original model value. @param box - Source cell. @returns Signed span. */ (
-                box,
-              ) => box.getRowSpan(),
-            ),
-      );
   }
 
   /** Releases saved table attributes and inherited cursor state. @returns Nothing. */
@@ -633,7 +646,7 @@ export class SwUndoTableMerge extends SwUndo {
     for (const [row, columns] of this.removed.entries()) {
       if (!columns.length) continue;
       const existing = table.GetTabLines()[row];
-      const wholeRow = columns.length === this.spans[row]?.length;
+      const wholeRow = columns.length === this.saved.GetBoxCount(row);
       const line = wholeRow ? new SwTableLine(masterLine.GetFrameFormat()) : existing;
       if (!line) throw new Error("Writer merge undo requires a surviving line.");
       const rowBoundary =
@@ -670,9 +683,6 @@ export class SwUndoTableMerge extends SwUndo {
         range.Dispose();
       }
     }
-    for (const [row, spans] of this.spans.entries())
-      for (const [column, span] of spans.entries())
-        this.GetRestoredBox(table, row, column).setRowSpan(span);
     this.saved.RestoreAttr(table);
     doc.NotifyModelChange({ kind: "node-content-changed", nodeIndex: this.tableIndex });
   }

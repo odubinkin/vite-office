@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 369
+revision: 370
 origin:
   system: "manual"
 depends_on:
@@ -67,6 +67,16 @@ comments:
       - Ported the represented tdf87199, tdf117601 and two tdf76636 structural assertions. Added native target identity, repeated undo/redo, nested content and bookmark, mounted colspan and ODT reopen checks.
       - 85 targeted Writer tests in 11 files, the five merge tests again after the invariant corrections, and three resource model tests passed. Production build, Writer registry parity, source tree and provenance, JSDoc, module boundaries, file-size, scoped ESLint/Prettier, policy routing and diff checks passed. AgentPlane doctor passed with its existing hook-shim readiness warning. Graphify refreshed. No full suite ran.
       - Legacy table-model merging, internal formula reference conversion and native chart notification around cell merges remain outside this checkpoint.
+  -
+    author: "CODER"
+    body: |-
+      Writer Split Cells checkpoint.
+
+      - Connected FN_TABLE_SPLIT_CELLS to the native Table menu, table popup and contextual toolbar. Preserves the Amount, Horizontal and Proportional SDI arguments, protected-cursor admission, minimum cell width information and Writer/WriterWeb’s independent remembered direction. The browser dialog has the original Split and Direction groups and native HTML controls.
+      - The document uses selected native boxes. The new-model horizontal split inserts covered rows and divides signed spans by native row count or measured physical heights. The vertical split subdivides original widths, keeps the trailing remainder and right border and includes covered cells. Undo uses SwUndoTableNdsChg, SaveTable and numeric new-box extents; redo re-enters document split.
+      - WRITER-846 records and tests LibreOffice's shared-end row allocation, including the shorter span receiving fewer parts than requested.
+      - 149 distinct targeted Writer cases passed. In the upstream-absent pass, 148 completed and the existing ODT testVerticallyMergedCellBorder failed on its pinned fixture path. The fixture-dependent scenario passed separately after the source reference was restored. Four UI resource tests passed. The upstream-absent production build and subsequent static smoke passed. Scoped format and lint, dependency, JSDoc, file-size, policy routing, Writer and Calc resource freshness, source tree, provenance and Writer inventory parity passed. AgentPlane doctor retained only its existing shim readiness warning. The Writer Graphify index was refreshed. No full suite ran.
+      - Legacy table models, native formula-reference rewriting and chart, autoformat and field-dirty hooks around splitting remain unrepresented. Physical layout is limited to the browser’s represented table frames.
 
 events:
   -
@@ -122,9 +132,21 @@ events:
       - Ported the represented tdf87199, tdf117601 and two tdf76636 structural assertions. Added native target identity, repeated undo/redo, nested content and bookmark, mounted colspan and ODT reopen checks.
       - 85 targeted Writer tests in 11 files, the five merge tests again after the invariant corrections, and three resource model tests passed. Production build, Writer registry parity, source tree and provenance, JSDoc, module boundaries, file-size, scoped ESLint/Prettier, policy routing and diff checks passed. AgentPlane doctor passed with its existing hook-shim readiness warning. Graphify refreshed. No full suite ran.
       - Legacy table-model merging, internal formula reference conversion and native chart notification around cell merges remain outside this checkpoint.
+  -
+    type: "comment"
+    at: "2026-12-03T09:42:03.551Z"
+    author: "CODER"
+    body: |-
+      Writer Split Cells checkpoint.
+
+      - Connected FN_TABLE_SPLIT_CELLS to the native Table menu, table popup and contextual toolbar. Preserves the Amount, Horizontal and Proportional SDI arguments, protected-cursor admission, minimum cell width information and Writer/WriterWeb’s independent remembered direction. The browser dialog has the original Split and Direction groups and native HTML controls.
+      - The document uses selected native boxes. The new-model horizontal split inserts covered rows and divides signed spans by native row count or measured physical heights. The vertical split subdivides original widths, keeps the trailing remainder and right border and includes covered cells. Undo uses SwUndoTableNdsChg, SaveTable and numeric new-box extents; redo re-enters document split.
+      - WRITER-846 records and tests LibreOffice's shared-end row allocation, including the shorter span receiving fewer parts than requested.
+      - 149 distinct targeted Writer cases passed. In the upstream-absent pass, 148 completed and the existing ODT testVerticallyMergedCellBorder failed on its pinned fixture path. The fixture-dependent scenario passed separately after the source reference was restored. Four UI resource tests passed. The upstream-absent production build and subsequent static smoke passed. Scoped format and lint, dependency, JSDoc, file-size, policy routing, Writer and Calc resource freshness, source tree, provenance and Writer inventory parity passed. AgentPlane doctor retained only its existing shim readiness warning. The Writer Graphify index was refreshed. No full suite ran.
+      - Legacy table models, native formula-reference rewriting and chart, autoformat and field-dirty hooks around splitting remain unrepresented. Physical layout is limited to the browser’s represented table frames.
 
 doc_version: 3
-doc_updated_at: "2026-12-03T09:21:56.068Z"
+doc_updated_at: "2026-12-03T09:42:03.551Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:

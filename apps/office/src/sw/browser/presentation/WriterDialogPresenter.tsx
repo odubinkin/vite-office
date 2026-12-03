@@ -11,6 +11,7 @@ import type {
 } from "../../source/uibase/dialog/writer-dialog-controller";
 import type { FieldUnit } from "../../../tools/inc/fldunit";
 import { WriterFieldsDialog } from "./WriterFieldsDialog";
+import { WriterSplitCellsDialog } from "./WriterSplitCellsDialog";
 import { WriterInsertRowColumnDialog } from "./WriterInsertRowColumnDialog";
 import { WriterFormatNumberDialog } from "./WriterFormatNumberDialog";
 import { WriterEditFieldDialog } from "./WriterEditFieldDialog";
@@ -103,6 +104,22 @@ export function WriterDialogPresenter({
           column={request.request.column}
           onClose={
             /** Completes insertion and returns focus to the Writer document. @param result - Dialog output. @returns Nothing. */ (
+              result,
+            ) => {
+              if (result === undefined) controller.Cancel(request.id);
+              else controller.Complete(request.id, result);
+              focusDocument();
+            }
+          }
+        />
+      )}
+      {(request?.request.kind === "split-cells" ||
+        request?.request.kind === "split-cells-error") && (
+        <WriterSplitCellsDialog
+          key={request.id}
+          {...(request.request.kind === "split-cells" ? { input: request.request.input } : {})}
+          onClose={
+            /** Resolves the split request and restores the document's focus. @param result - Accepted split values. @returns Nothing. */ (
               result,
             ) => {
               if (result === undefined) controller.Cancel(request.id);

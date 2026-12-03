@@ -12,6 +12,7 @@ export class SwTableConfig {
   private numberRecognition: boolean;
   private numberFormatRecognition: boolean;
   private alignment = false;
+  private splitVerticalByDefault = false;
 
   /** Loads the pinned schema defaults and any stored values. @param web - Writer/Web mode. @param configuration - Optional platform configuration. @returns Table preferences. */
   public constructor(
@@ -36,6 +37,21 @@ export class SwTableConfig {
       this.numberFormatRecognition,
     );
     this.alignment = configuration.Get(this.prefix + "Alignment", this.alignment);
+    this.splitVerticalByDefault = configuration.Get(
+      this.prefix + "SplitVerticalByDefault",
+      this.splitVerticalByDefault,
+    );
+  }
+
+  /** Reads the original Writer or Writer/Web split direction preference. @returns Whether to default to the vertical split. */
+  public IsSplitVerticalByDefault(): boolean {
+    return this.splitVerticalByDefault;
+  }
+
+  /** Persists the last confirmed split direction in the original application preference. @param value - Vertical split direction. @returns Nothing. */
+  public SetSplitVerticalByDefault(value: boolean): void {
+    this.splitVerticalByDefault = value;
+    this.configuration?.Put(this.prefix + "SplitVerticalByDefault", value);
   }
 
   /** Reads whether input into a cell is recognized as numeric. @returns Number recognition state. */

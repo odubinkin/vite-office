@@ -5,6 +5,8 @@ export const FN_TABLE_REP = 20499 as const;
 export const FN_TABLE_SET_VERT_ALIGN = 20588 as const;
 /** Original Character dialog Page argument, FN_PARAM +60. */
 export const FN_PARAM_1 = 21160 as const;
+/** Original shared Writer secondary argument WhichId. */
+export const FN_PARAM_2 = 21161 as const;
 /** Native list argument identifying the bulk field-content update profile. */
 export const FN_PARAM_3 = 21162 as const;
 /** Native field refresh argument for unlocking transient DocInfo values. */
