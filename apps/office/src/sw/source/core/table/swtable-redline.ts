@@ -158,6 +158,20 @@ export function IsTableDeleted(table: SwTable): boolean {
   );
 }
 
+/** Checks whether any row or cell has a structural deletion. @param table - Original table. @returns Whether some table frames can be hidden by review. */
+export function HasDeletedRowOrCell(table: SwTable): boolean {
+  const position = { value: 0 };
+  return table.GetTabLines().some(
+    /** Tests both native row and column deletion representations. @param line - Original row. @returns Whether the row or one of its cells is deleted. */
+    (line) =>
+      line.IsDeleted(position) ||
+      line.GetTabBoxes().some(
+        /** Tests the structural marker on the original box. @param box - Physical cell. @returns Whether structurally deleted. */
+        (box) => GetTableBoxRedlineType(box) === RedlineType.Delete,
+      ),
+  );
+}
+
 /** Tests table frame admission in the hidden-redline view. @param table - Original table. @returns Whether its frames are omitted. */
 export function IsTableHiddenByRedlines(table: SwTable): boolean {
   return (

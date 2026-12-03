@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 377
+revision: 378
 origin:
   system: "manual"
 depends_on:
@@ -151,6 +151,17 @@ comments:
       - 4222 cases across nine targeted Writer modules and static build smoke passed without the LibreOffice reference. Scoped formatting and ESLint, TypeScript, JSDoc, file size, dependency boundaries and routing passed. No full suite ran.
       - Foreign or layered overlap recording, complete paste and import transactions, advanced format tracking, overwrite, and recording-protection or per-view controls remain open.
       - After restoring the reference, 27 pinned Writer fixture cases, five generated resource tests, source-tree and provenance checks, Writer inventory parity and doctor passed. Doctor retained the existing managed hook warning. The final tracked replacement check also passed all nine feature cases after aligning the caret with SwWrtShell::Insert, which restores the marked range and inserts at the end of the retained deletion.
+  -
+    author: "CODER"
+    body: |-
+      Writer whole-document accept and reject checkpoint.
+
+      - Connected the native Accept All Tracked Changes and Reject All Tracked Changes resources through the document-shell interface. The operation starts at the last live redline, uses one native grouped Undo entry, preserves the active cursor, and temporarily exposes hidden deleted rows or columns before restoring their view setting.
+      - The shared resolver can accept represented formatting redlines and replay supported stacked insertion and deletion decisions. Bulk review re-reads the actual live table after each operation. Physical decisions preserve the original identities and coordinates of consumed or trimmed independent overlaps through Undo and Redo. The normal disjoint table avoids per-change overlap scans.
+      - Nine feature scenarios port overlapping accept/reject, lower-layer replay and hidden table review, and check complete overlap consumption, cross-paragraph endpoints, original grouped history and cursor state, and the generated Track Changes menu.
+      - WRITER-852 records the source FIXME for rejecting an imported formatting change without earlier direct attributes. Formatting rejection itself, moved changes, stored deletion sections, recording protection and the modeless review dialog remain open.
+
+      Verification passed for 71 targeted Writer cases across eight modules and static build smoke with the reference unavailable. After restoring the reference, 17 selected ODT and table fixture cases and five resource tests passed. Scoped formatting and ESLint, TypeScript, JSDoc, file size, module boundaries, routing, Writer resources, source tree, provenance, Writer inventory parity, and doctor passed. Doctor reported the existing managed hook readiness warning. Graphify refreshed using the existing local Python 3.14.10. No full suite ran.
 
 events:
   -
@@ -306,9 +317,22 @@ events:
       - 4222 cases across nine targeted Writer modules and static build smoke passed without the LibreOffice reference. Scoped formatting and ESLint, TypeScript, JSDoc, file size, dependency boundaries and routing passed. No full suite ran.
       - Foreign or layered overlap recording, complete paste and import transactions, advanced format tracking, overwrite, and recording-protection or per-view controls remain open.
       - After restoring the reference, 27 pinned Writer fixture cases, five generated resource tests, source-tree and provenance checks, Writer inventory parity and doctor passed. Doctor retained the existing managed hook warning. The final tracked replacement check also passed all nine feature cases after aligning the caret with SwWrtShell::Insert, which restores the marked range and inserts at the end of the retained deletion.
+  -
+    type: "comment"
+    at: "2026-12-03T12:59:04.426Z"
+    author: "CODER"
+    body: |-
+      Writer whole-document accept and reject checkpoint.
+
+      - Connected the native Accept All Tracked Changes and Reject All Tracked Changes resources through the document-shell interface. The operation starts at the last live redline, uses one native grouped Undo entry, preserves the active cursor, and temporarily exposes hidden deleted rows or columns before restoring their view setting.
+      - The shared resolver can accept represented formatting redlines and replay supported stacked insertion and deletion decisions. Bulk review re-reads the actual live table after each operation. Physical decisions preserve the original identities and coordinates of consumed or trimmed independent overlaps through Undo and Redo. The normal disjoint table avoids per-change overlap scans.
+      - Nine feature scenarios port overlapping accept/reject, lower-layer replay and hidden table review, and check complete overlap consumption, cross-paragraph endpoints, original grouped history and cursor state, and the generated Track Changes menu.
+      - WRITER-852 records the source FIXME for rejecting an imported formatting change without earlier direct attributes. Formatting rejection itself, moved changes, stored deletion sections, recording protection and the modeless review dialog remain open.
+
+      Verification passed for 71 targeted Writer cases across eight modules and static build smoke with the reference unavailable. After restoring the reference, 17 selected ODT and table fixture cases and five resource tests passed. Scoped formatting and ESLint, TypeScript, JSDoc, file size, module boundaries, routing, Writer resources, source tree, provenance, Writer inventory parity, and doctor passed. Doctor reported the existing managed hook readiness warning. Graphify refreshed using the existing local Python 3.14.10. No full suite ran.
 
 doc_version: 3
-doc_updated_at: "2026-12-03T12:46:45.874Z"
+doc_updated_at: "2026-12-03T12:59:04.426Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:

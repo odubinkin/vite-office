@@ -17,6 +17,7 @@ export interface SwRedlineReviewRange {
   readonly last: SwUndoCursorPosition;
   readonly removeText: boolean;
   readonly structural: boolean;
+  readonly reconcileOverlaps?: boolean;
 }
 
 /** Resolve cursor, selection, or explicit ID to independently reviewable text redlines. @param manager - Native document manager. @param cursor - Current shell range. @param accept - Whether to accept the change. @param id - Optional native change ID. @param cells - Native table selection when active. @returns Review ranges in source order. */
@@ -59,41 +60,105 @@ export function CollectRedlineReview(
   const result: SwRedlineReviewRange[] = [];
   for (const change of candidates) {
     const first = textSelection && change.Start().compare(start) < 0 ? start : change.Start(),
-      last = textSelection && change.End().compare(end) > 0 ? end : change.End(),
-      type = change.GetRedlineData().GetType(),
-      removeText = accept ? type === RedlineType.Delete : type === RedlineType.Insert,
-      box = first.GetNode().GetTableBox(),
-      row = box?.GetUpper(),
-      structural = !!(
+      last = textSelection && change.End().compare(end) > 0 ? end : change.End();
+    const review = ResolveRedlineReviewRange(change, accept, first, last);
+    if (!review) return [];
+    result.push(review);
+  }
+  return result;
+}
+
+/** Validates the native whole-document request before exposing it to a command. @param manager - Actual document manager. @param accept - Whether to accept all changes. @returns Whether the represented changes are reviewable. */
+export function CanReviewAllRedlines(manager: DocumentRedlineManager, accept: boolean): boolean {
+  const entries = manager.GetRedlineTable().entries();
+  return (
+    entries.length > 0 &&
+    entries.every(
+      /** Checks complete source redlines and all exposed rejection layers. @param change - Original table entry. @returns Whether it can be reviewed. */
+      (change) =>
+        ResolveRedlineReviewRange(change, accept, change.Start(), change.End(), true) !== undefined,
+    )
+  );
+}
+
+/** Checks the ordered live table for independently overlapping nonempty ranges. @param entries - Ordered native change ranges. @returns Whether physical review needs overlap history. */
+export function HasIndependentRedlineOverlaps(entries: readonly SwRangeRedline[]): boolean {
+  let right: SwPosition | undefined;
+  for (const change of entries) {
+    const start = change.Start(),
+      end = change.End();
+    if (start.compare(end) >= 0) continue;
+    if (right && start.compare(right) < 0) return true;
+    right = end;
+  }
+  return false;
+}
+
+/** Applies the shared native acceptance and rejection interval checks. @param change - Original redline. @param accept - Review direction. @param first - Leading reviewed endpoint. @param last - Trailing reviewed endpoint. @param reconcileOverlaps - Whether the bulk action owns all affected changes. @returns Actual review operation or absence. */
+export function ResolveRedlineReviewRange(
+  change: SwRangeRedline,
+  accept: boolean,
+  first = change.Start(),
+  last = change.End(),
+  reconcileOverlaps = false,
+): SwRedlineReviewRange | undefined {
+  const data = change.GetRedlineData(),
+    type = data.GetType(),
+    formatting =
+      type === RedlineType.Format ||
+      type === RedlineType.FmtColl ||
+      type === RedlineType.ParagraphFormat,
+    removeText = accept ? type === RedlineType.Delete : type === RedlineType.Insert,
+    box = first.GetNode().GetTableBox(),
+    row = box?.GetUpper(),
+    structural =
+      !formatting &&
+      !!(
         (box && GetTextChangesOnly(box.GetFrameFormat()) === false) ||
         (row && GetTextChangesOnly(row.GetFrameFormat()) === false)
       );
-    if (
-      (type !== RedlineType.Insert && type !== RedlineType.Delete) ||
-      change.GetRedlineData().GetNext() ||
-      change.GetRedlineData().GetMovedID() ||
-      change.GetContentIdx() ||
-      change.IsDeleteLastPara() ||
-      !change.HasMark() ||
-      first.compare(last) >= 0 ||
-      !IsReviewableTextRange(first, last) ||
-      (removeText &&
-        table.some(
-          /** Guards other registered changes which would require overlap or stack reconciliation. @param other - Existing change. @returns Whether text removal touches it. */
-          (other) =>
-            other !== change && other.Start().compare(last) < 0 && first.compare(other.End()) < 0,
-        ))
+  if (
+    (type !== RedlineType.Insert && type !== RedlineType.Delete && !(formatting && accept)) ||
+    data.GetMovedID() ||
+    (data.GetNext() && !SupportsReviewStack(change, accept)) ||
+    (!accept && type === RedlineType.Delete && data.GetExtraData()) ||
+    change.GetContentIdx() ||
+    change.IsDeleteLastPara() ||
+    (!formatting && (!change.HasMark() || first.compare(last) >= 0)) ||
+    !IsReviewableTextRange(first, last)
+  )
+    return undefined;
+  const entries = first.GetNode().GetDoc().GetIDocumentRedlineAccess().GetRedlineTable().entries();
+  if (
+    removeText &&
+    !reconcileOverlaps &&
+    entries.some(
+      /** Checks independent stored ranges against this physical change. @param other - Existing redline. @returns Whether the ranges intersect. */
+      (other) =>
+        other !== change && other.Start().compare(last) < 0 && first.compare(other.End()) < 0,
     )
-      return [];
-    result.push({
-      change,
-      first: { node: first.GetNode() as SwTextNode, offset: first.GetContentIndex() },
-      last: { node: last.GetNode() as SwTextNode, offset: last.GetContentIndex() },
-      removeText,
-      structural,
-    });
+  )
+    return undefined;
+  return {
+    change,
+    first: { node: first.GetNode() as SwTextNode, offset: first.GetContentIndex() },
+    last: { node: last.GetNode() as SwTextNode, offset: last.GetContentIndex() },
+    removeText,
+    structural,
+    reconcileOverlaps,
+  };
+}
+
+/** Checks successive native layers that a bulk rejection may expose. @param change - Original range. @param accept - Review direction. @returns Whether all exposed layers are represented. */
+function SupportsReviewStack(change: SwRangeRedline, accept: boolean): boolean {
+  if (accept) return true;
+  for (let data = change.GetRedlineData().GetNext(); data; data = data.GetNext()) {
+    if (data.GetMovedID() || data.GetExtraData()) return false;
+    const type = data.GetType();
+    if (type === RedlineType.Insert) return true;
+    if (type !== RedlineType.Delete) return false;
   }
-  return result;
+  return true;
 }
 
 /** Checks supported native text boundaries. @param first - Native start. @param last - Native end. @returns Whether this is ordinary editable text. */

@@ -1,4 +1,5 @@
 /** @fileoverview Ports the supported StyleApply request boundary from pinned sw/source/uibase/app/docst.cxx. */
+import { createWriterDocRedlineSlots } from "./docsh-redline";
 import { findCharacterStyle } from "../../core/doc/docfmt";
 import { GetParagraphListStyleNames } from "../../core/doc/poolfmt-num";
 import {
@@ -237,6 +238,7 @@ export function execStyleSheet(
 export function createWriterDocStyleInterface(): SfxInterface<SwDocShell> {
   const resource = getWriterCommandResource(WRITER_COMMAND_IDS.styleApply);
   return new SfxInterface([
+    ...createWriterDocRedlineSlots(),
     {
       commandUrl: characterStyleCommand,
       slotId: SID_STYLE_FAMILY1,

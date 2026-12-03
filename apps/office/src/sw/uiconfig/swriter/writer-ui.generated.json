@@ -202,6 +202,8 @@
     "showTrackedChanges": ".uno:ShowTrackedChanges",
     "acceptTrackedChange": ".uno:AcceptTrackedChange",
     "rejectTrackedChange": ".uno:RejectTrackedChange",
+    "acceptAllTrackedChanges": ".uno:AcceptAllTrackedChanges",
+    "rejectAllTrackedChanges": ".uno:RejectAllTrackedChanges",
     "acceptTrackedChangeToNext": ".uno:AcceptTrackedChangeToNext",
     "rejectTrackedChangeToNext": ".uno:RejectTrackedChangeToNext",
     "nextTrackedChange": ".uno:NextTrackedChange",
@@ -2150,6 +2152,34 @@
       "showsDialog": false,
       "shortcuts": [],
       "slotId": 21838
+    },
+    ".uno:AcceptAllTrackedChanges": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0104",
+      "controlLabel": "Accept All",
+      "label": "Accept All",
+      "popupLabel": "Accept All Changes",
+      "iconName": "lc_acceptalltrackedchanges.svg",
+      "placements": ["sw/uiconfig/swriter/menubar/menubar.xml"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 21843
+    },
+    ".uno:RejectAllTrackedChanges": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0104",
+      "controlLabel": "Reject All",
+      "label": "Reject All",
+      "popupLabel": "Reject All Changes",
+      "iconName": "lc_rejectalltrackedchanges.svg",
+      "placements": ["sw/uiconfig/swriter/menubar/menubar.xml"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 21844
     },
     ".uno:AcceptTrackedChangeToNext": {
       "browserOwned": false,
@@ -4325,6 +4355,16 @@
     },
     {
       "classification": "supported-upstream",
+      "commandUrl": ".uno:AcceptAllTrackedChanges",
+      "sources": ["sw/uiconfig/swriter/menubar/menubar.xml"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:RejectAllTrackedChanges",
+      "sources": ["sw/uiconfig/swriter/menubar/menubar.xml"]
+    },
+    {
+      "classification": "supported-upstream",
       "commandUrl": ".uno:AcceptTrackedChangeToNext",
       "sources": ["sw/uiconfig/swriter/menubar/menubar.xml"]
     },
@@ -5410,22 +5450,6 @@
       "context": [".uno:EditMenu", ".uno:ChangesMenu"],
       "entryKind": "command",
       "sourceUrl": ".uno:AcceptTrackedChanges",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:EditMenu", ".uno:ChangesMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:AcceptAllTrackedChanges",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:EditMenu", ".uno:ChangesMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:RejectAllTrackedChanges",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
     },
@@ -9883,12 +9907,14 @@
                 "kind": "command",
                 "visible": true
               },
+              { "commandUrl": ".uno:AcceptAllTrackedChanges", "kind": "command", "visible": true },
               { "commandUrl": ".uno:RejectTrackedChange", "kind": "command", "visible": true },
               {
                 "commandUrl": ".uno:RejectTrackedChangeToNext",
                 "kind": "command",
                 "visible": true
               },
+              { "commandUrl": ".uno:RejectAllTrackedChanges", "kind": "command", "visible": true },
               { "kind": "separator" },
               { "commandUrl": ".uno:CommentChangeTracking", "kind": "command", "visible": true }
             ],
@@ -10962,18 +10988,6 @@
         "context": [".uno:EditMenu", ".uno:ChangesMenu"],
         "entryKind": "command",
         "sourceUrl": ".uno:AcceptTrackedChanges"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:EditMenu", ".uno:ChangesMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:AcceptAllTrackedChanges"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:EditMenu", ".uno:ChangesMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:RejectAllTrackedChanges"
       },
       {
         "classification": "X",

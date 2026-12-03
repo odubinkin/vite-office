@@ -7371,3 +7371,14 @@ separate overwrite path. Ordinary recorded insertion and selection
 replacement use their original insertion and deletion paths.
 
 - [Original overwrite redline construction](../../vendor/libreoffice-reference/sw/source/core/doc/DocumentContentOperationsManager.cxx#L2890)
+
+### WRITER-852 — Rejecting a format change can discard earlier direct formatting
+
+The native rejection branch for a character formatting redline first
+resets direct attributes over the recorded range. It applies stored
+previous formatting when that payload exists. The source FIXME notes
+that when earlier direct formatting was unavailable from ODF, rejecting
+the change can lose those original attributes. This observation concerns
+the native rejection branch.
+
+- [Original format redline rejection](../../vendor/libreoffice-reference/sw/source/core/doc/DocumentRedlineManager.cxx#L948)
