@@ -18,7 +18,8 @@
       "CAP-53f77d19-396d-46d7-95e7-2695088de024",
       "CAP-41bcb812-458d-4739-8c8b-ec0839740593",
       "CAP-091d9c7b-af2f-4fa4-b665-63b1251ff389",
-      "CAP-31b110a4-2370-4a32-81b4-8cca762ac892"
+      "CAP-31b110a4-2370-4a32-81b4-8cca762ac892",
+      "CAP-ea0d8ae9-63b1-47f5-95c3-66ad5d57272d"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -35,9 +36,10 @@
         "apps/office/src/sc/browser/presentation/calc-sheet-rename.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-sheet-delete.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-sheet-direction.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-sheet-direction.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-sheet-outline.test.tsx"
       ],
-      "justification": "Projects native Undo and Redo into the active browser sheet, cursor and mark state after the document action runs. Browser viewport and input state remain with the existing Calc view controller.",
+      "justification": "Projects native Undo and Redo into the active browser sheet, cursor and mark state after the document action runs. Browser viewport and input state remain with the existing Calc view controller. Reflects automatic outline history on the active worksheet, including the source redo selection.",
       "knownViolations": [],
       "localSymbols": [
         "History",

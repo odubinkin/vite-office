@@ -179,11 +179,11 @@ export class ScDocument {
   SetDocProtection(protection?: ScDocProtection): void {
     this.pDocProtection = protection?.Clone();
   }
-
   /** Tests the protection flag rather than the presence of an owner. @returns Whether protected. */
   IsDocProtected(): boolean {
     return this.pDocProtection?.isProtected() ?? false;
   }
+  DoAutoOutline = documen3.DoAutoOutline;
   DoMergeContents = documen3.DoMergeContents;
   DoEmptyBlock = documen3.DoEmptyBlock;
   DoMerge = documen3.DoMerge;

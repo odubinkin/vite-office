@@ -31,7 +31,8 @@
       "Resolves native sheet protection through ScDocument and delegates to the table.",
       "Dispatches native GetTabBgColor, SetTabBgColor and IsDefaultTabBgColor to the corresponding sheet with the original COL_AUTO fallback.",
       "Applies the document validation list ordering and duplicate removal rules.",
-      "Traverses workbook reference owners in move mode and updates stored Detective operation positions."
+      "Traverses workbook reference owners in move mode and updates stored Detective operation positions.",
+      "Dispatches grouping to the worksheet owning the source formula rectangle."
     ],
     "omittedResponsibilities": [
       "Non-copy reference engines, full document copy/paste undo orchestration and absent native service families remain unported."
@@ -69,6 +70,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-cut.test.tsx",
           "marker": "cuts and moves a formula with a cross-sheet Detective arrow"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen3.ts",
+          "marker": "DoAutoOutline"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-outline.test.tsx",
+          "marker": "derives automatic row and column outlines"
         }
       ],
       "upstream": [
@@ -91,6 +100,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/documen3.cxx",
           "marker": "ScDocument::UpdateReference"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen3.cxx",
+          "marker": "ScDocument::DoAutoOutline"
         }
       ]
     }

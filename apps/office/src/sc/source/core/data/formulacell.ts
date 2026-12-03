@@ -27,10 +27,11 @@ import { ScCompiler } from "../../../inc/compiler";
 import { ScInterpreter } from "../inc/interpre";
 import { ScMatrix } from "../tool/scmatrix";
 import { ScFormulaResult, type FormulaResultNumber } from "../../../inc/formularesult";
+import { HasRefListExpressibleAsOneReference } from "./formulacell.references";
 import { ScTokenArray } from "../../../inc/tokenarray";
 import { UpdateRefMode, CellType } from "../../../inc/global";
 import type { RefUpdateContext } from "../../../inc/refupdatecontext";
-import { ScAddress, BCA_LISTEN_ALWAYS } from "../../../inc/address";
+import { ScAddress, BCA_LISTEN_ALWAYS, type ScRange } from "../../../inc/address";
 import { StartListeningContext, EndListeningContext } from "../../../inc/listenercontext";
 import type { ScDocument } from "../../../inc/document";
 import { FormulaResultValue } from "../../../inc/formularesult";
@@ -750,6 +751,10 @@ export class ScFormulaCell extends SvtListener<SfxHint> {
   /** Sets actual native change-track membership without managing an unported change tracker. @param value - Membership. @returns Nothing. */
   SetInChangeTrack(value: boolean): void {
     this.bInChangeTrack = value;
+  }
+  /** Resolves the source formula reference list when it constitutes one range. @returns Range if admitted. */
+  HasRefListExpressibleAsOneReference(): ScRange | undefined {
+    return HasRefListExpressibleAsOneReference(this.rDocument, this.aPos, this.pCode.RPNTokens());
   }
   /** Original ordinary/context subscriptions for the current normal-document local-reference profile. @param target - Actual document or shared cursor context. @returns Nothing. */
   StartListeningTo(target: ScDocument | StartListeningContext): void {

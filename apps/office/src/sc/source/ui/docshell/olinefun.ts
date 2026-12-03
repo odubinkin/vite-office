@@ -2,7 +2,12 @@
 import { ScRange } from "../../../inc/address";
 import type { ScTable } from "../../../inc/table";
 import type { ScOutlineArray, ScOutlineEntry } from "../../core/data/olinetab";
-import { ScOutlineUndoState, ScUndoOutline, type OutlineSpan } from "../undo/undodat";
+import {
+  ScOutlineUndoState,
+  ScUndoAutoOutline,
+  ScUndoOutline,
+  type OutlineSpan,
+} from "../undo/undodat";
 import type { ScDocShell } from "./docsh";
 
 /** Reads inclusive native selection endpoints on one axis. @param range - Actual simple range. @param columns - Column axis. @returns Span. */
@@ -257,4 +262,29 @@ function finish(
     .GetUndoManager()
     .AddUndoAction(new ScUndoOutline(new ScRange(range), label, before, after, mark));
   shell.SetDocumentModified();
+}
+
+/** Replaces native groups with formula-derived groups after expanding the previous outline. @param shell - Workbook owner. @param range - Source worksheet bounds. @param record - Whether to record the user action. @returns Whether the sheet exists and was updated. */
+export function AutoOutline(shell: ScDocShell, range: ScRange, record = true): boolean {
+  const doc = shell.GetDocument();
+  const sheet = doc.FetchTable(range.aStart.Tab());
+  if (!sheet) return false;
+  const old = sheet.GetOutlineTable();
+  const columns = old ? levelZeroSpans(old.GetColArray()) : [];
+  const rows = old ? levelZeroSpans(old.GetRowArray()) : [];
+  const before = record ? new ScOutlineUndoState(sheet, columns, rows) : undefined;
+  if (old) {
+    for (const span of columns) setOutlineVisibility(sheet, true, span, true);
+    for (const span of rows) setOutlineVisibility(sheet, false, span, true);
+    sheet.SetOutlineTable();
+    sheet.InvalidatePageBreaks();
+  }
+  doc.DoAutoOutline(range);
+  if (before)
+    shell
+      .GetUndoManager()
+      .AddUndoAction(new ScUndoAutoOutline(new ScRange(range), before, AutoOutline));
+  sheet.SetStreamValid(false);
+  shell.SetDocumentModified();
+  return true;
 }

@@ -17,7 +17,8 @@
       "Refreshes Navigator and tab presentation without moving the browser worksheet cursor after rename history.",
       "Reconciles the browser command state through the native tab history view before broadcasting structural changes.",
       "Restores the valid active worksheet position before the browser observes the history notification.",
-      "Reconciles the native active sheet and repeat target with browser command history and selection."
+      "Reconciles the native active sheet and repeat target with browser command history and selection.",
+      "Reflects automatic outline history on the active worksheet, including the source redo selection."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -76,6 +77,20 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-sheet-direction.test.tsx",
           "marker": "uses one grouped Flip sheet action and respects original typed and protected behavior"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-history.ts",
+          "marker": "ScUndoAutoOutline"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-outline.test.tsx",
+          "marker": "derives automatic row and column outlines"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undodat.cxx",
+          "marker": "ScUndoAutoOutline::Redo"
         }
       ]
     }

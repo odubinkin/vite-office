@@ -95,6 +95,43 @@ export class ScUndoOutline extends SfxUndoAction<ScDocShell> {
   }
 }
 
+/** Restores the previous outline and rederives automatic groups on redo. */
+export class ScUndoAutoOutline extends ScSimpleUndo {
+  /** Captures the source rectangle and previous outline. @param range - Original worksheet bounds. @param before - Previous outline visibility. @param apply - Source outline document function. @returns History action. */
+  constructor(
+    private readonly range: ScRange,
+    private readonly before: ScOutlineUndoState,
+    private readonly apply: (shell: ScDocShell, range: ScRange, record: boolean) => boolean,
+  ) {
+    super();
+  }
+
+  /** Restores the previous outline and its hidden entries. @param shell - Workbook owner. @returns Nothing. */
+  protected override UndoAction(shell: ScDocShell): void {
+    const sheet = shell.GetDocument().FetchTable(this.range.aStart.Tab());
+    if (!sheet) return;
+    this.before.Restore(sheet);
+    sheet.SetStreamValid(false);
+  }
+
+  /** Runs the original derivation over the same source bounds. @param shell - Workbook owner. @returns Nothing. */
+  protected override RedoAction(shell: ScDocShell): void {
+    this.apply(shell, this.range, false);
+  }
+
+  /** Shows the affected sheet and selects the original rectangle after redo. @param view - Active view. @param redo - Whether replaying. @returns Nothing. */
+  RestoreView(view: ScTabViewShell, redo: boolean): void {
+    const tab = this.range.aStart.Tab();
+    if (view.GetViewData().GetTabNumber() !== tab) view.SetTabNo(tab);
+    if (redo) view.MarkRange(this.range, false);
+  }
+
+  /** Returns the original history caption. @returns Undo label. */
+  override GetComment(): string {
+    return "AutoOutline";
+  }
+}
+
 /** Stores the original and accepted database definitions in one source action. */
 export class ScUndoDBData extends ScSimpleUndo {
   /** Owns both collections, formula spellings. @param before - Previous collection. @param after - Accepted collection. @param formulas - Hybrid formula text. @returns Undo action. */

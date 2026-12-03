@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "editable-workspace",
     "capabilityIds": [
-      "CAP-52bb76b0-ff2d-4a8c-86df-79f033c21d86"
+      "CAP-52bb76b0-ff2d-4a8c-86df-79f033c21d86",
+      "CAP-ea0d8ae9-63b1-47f5-95c3-66ad5d57272d"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -20,7 +21,7 @@
         "apps/office/src/sc/browser/presentation/calc-sheet-outline.test.tsx",
         "vendor/libreoffice-reference/sc/source/ui/view/dbfunc3.cxx"
       ],
-      "justification": "Resolves the original simple selection, full-axis precedence, and outline command availability.",
+      "justification": "Resolves the original simple selection, full-axis precedence, and outline command availability. Uses the enclosing range of the original marks or the entire current worksheet when unmarked.",
       "knownViolations": [],
       "localSymbols": [
         "TestRemoveOutline"

@@ -54,9 +54,7 @@ import type {
 } from "../../../inc/patattr";
 import type { ScItemPoolCache } from "../../../inc/poolcach";
 import type { SetFormulaDirtyContext } from "../../../inc/refupdatecontext";
-
 import { ScFlatUInt16RowSegments } from "../../../inc/segmenttree";
-
 import {
   SetFormulaCell as adoptFormulaCell,
   GetFormulaCell as GetFormulaCellFragment,
@@ -65,6 +63,7 @@ import {
 } from "./table.formula-admission";
 import * as table1 from "./table1";
 import * as table2 from "./table2";
+import { DoAutoOutline } from "./table2.outline";
 import * as table5 from "./table5";
 import * as table7 from "./table7";
 /** Original ColumnDataApply callable contract. */
@@ -196,6 +195,7 @@ export class ScTable {
   SetProtection = table5.SetProtection;
   declare private pOutlineTable: ScOutlineTable | undefined;
   GetOutlineTable = table1.GetOutlineTable;
+  DoAutoOutline = DoAutoOutline;
   finalizeOutlineImport = table7.finalizeOutlineImport;
   HasMultipleDataCells = table7.HasMultipleDataCells;
   ApplySelectionStyle = table2.ApplySelectionStyle;

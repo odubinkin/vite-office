@@ -168,8 +168,9 @@ export const calcPaneCommands = [
   { id: ".uno:FreezePanes", label: "Freeze Panes", slotId: 26070, kind: "cursor" },
   { id: ".uno:SplitWindow", label: "Split Window", slotId: 26069, kind: "split" },
 ] as const;
-/** Source cell-shell and view-shell manual outline slots. */
+/** Source cell-shell and view-shell outline slots. */
 export const calcOutlineCommands = [
+  { id: ".uno:AutoOutline", slotId: 26342, label: "AutoOutline", kind: "auto" },
   { id: ".uno:Group", slotId: 26355, label: "Group", kind: "group" },
   { id: ".uno:Ungroup", slotId: 26356, label: "Ungroup", kind: "ungroup" },
   { id: ".uno:HideDetail", slotId: 26353, label: "Hide Details", kind: "hide" },

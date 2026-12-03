@@ -26,7 +26,8 @@
       "Formats text using the shared modal command slots and the native active worksheet or edit view owner.",
       "Registers native worksheet and edit hyperlink commands with the Calc dispatcher and modal lifecycle.",
       "Registers the native hyperlink and character insertion routes in the sheet workflow stack.",
-      "Registers dimension commands on the existing Calc sheet workflow target and shares dialog availability."
+      "Registers dimension commands on the existing Calc sheet workflow target and shares dialog availability.",
+      "Dispatches original automatic grouping from the Data menu using the existing outline view."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -133,6 +134,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-optimal-size.test.tsx",
           "marker": "ports testcommand_SetOptimalColumnWidth"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-workflows.ts",
+          "marker": "AutoOutline(view, shell)"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-outline.test.tsx",
+          "marker": "derives automatic row and column outlines"
         }
       ],
       "upstream": [
@@ -147,6 +156,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh3.cxx",
           "marker": "ScCellShell::Execute"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwsh3.cxx",
+          "marker": "case SID_AUTO_OUTLINE"
         }
       ]
     }

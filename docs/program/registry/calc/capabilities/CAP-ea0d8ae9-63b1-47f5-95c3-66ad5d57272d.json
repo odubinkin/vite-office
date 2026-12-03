@@ -1,0 +1,180 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-ea0d8ae9-63b1-47f5-95c3-66ad5d57272d",
+    "capabilityId": "CAP-ea0d8ae9-63b1-47f5-95c3-66ad5d57272d",
+    "suite": "calc",
+    "subsystem": "spreadsheet-view-geometry",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc Data AutoOutline derives native worksheet groups from formula references",
+    "assertions": [
+      "The Data Group and Outline menu dispatches automatic grouping without a modal dialog.",
+      "The formula RPN reference list must be contiguous on an axis, and qualifying formulas are scanned in source order.",
+      "The command expands and replaces existing groups while retaining filtered rows, records undo and rederives on redo.",
+      "The resulting groups are stored by existing ODS worksheet outline owners."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "The browser reuses the existing worksheet outline header projection. The outline history captures affected compressed visibility runs."
+    },
+    "gaps": [
+      "LibreOfficeKit view notifications and the native UNO outline object entry point are outside the represented Calc menu path."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undodat.cxx",
+          "marker": "ScUndoAutoOutline::Redo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undodat.cxx",
+          "marker": "ScUndoAutoOutline::Repeat"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwsh3.cxx",
+          "marker": "case SID_AUTO_OUTLINE"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/scalc.sdi",
+          "marker": "SfxVoidItem AutoOutline"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen3.cxx",
+          "marker": "ScDocument::DoAutoOutline"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen3.cxx",
+          "marker": "ScDocument::DoAutoOutline"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/formulacell.cxx",
+          "marker": "ScFormulaCell::HasRefListExpressibleAsOneReference"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/formulacell.cxx",
+          "marker": "ScFormulaCell::HasRefListExpressibleAsOneReference"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table2.cxx",
+          "marker": "ScTable::DoAutoOutline"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table2.cxx",
+          "marker": "ScTable::DoAutoOutline"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/olinefun.cxx",
+          "marker": "ScOutlineDocFunc::AutoOutline"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undodat.cxx",
+          "marker": "ScUndoAutoOutline::Undo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/dbfunc3.cxx",
+          "marker": "ScDBFunc::AutoOutline"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/subsequent_filters_test2.cxx",
+          "marker": "testOutlineODS"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/menubar/menubar.xml",
+          "marker": ".uno:AutoOutline"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-history.ts",
+          "marker": "ScUndoAutoOutline"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-view-controller.ts",
+          "marker": "ScUndoAutoOutline"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-workflows.ts",
+          "marker": "AutoOutline(view, shell)"
+        },
+        {
+          "path": "apps/office/src/sc/sdi/scalc.ts",
+          "marker": ".uno:AutoOutline"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen3.ts",
+          "marker": "DoAutoOutline"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.ts",
+          "marker": "DoAutoOutline"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/formulacell.references.ts",
+          "marker": "HasRefListExpressibleAsOneReference"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/formulacell.ts",
+          "marker": "HasRefListExpressibleAsOneReference"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table.ts",
+          "marker": "DoAutoOutline"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table2.outline.ts",
+          "marker": "DoAutoOutline"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/olinefun.ts",
+          "marker": "AutoOutline"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undodat.ts",
+          "marker": "ScUndoAutoOutline"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/dbfunc3.ts",
+          "marker": "AutoOutline"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-outline.test.tsx",
+          "marker": "derives automatic row and column outlines"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-outline.test.tsx",
+          "marker": "scans the enclosing selection"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sheet-outline.test.tsx",
+          "marker": "combines consecutive RPN references"
+        }
+      ],
+      "docs": [
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-966"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-state",
+    "atomicOperation": "calc-automatic-outline",
+    "scopeLimitations": [
+      "Native browser worksheet command with existing Calc reference tokens and outline controls."
+    ]
+  }
+}

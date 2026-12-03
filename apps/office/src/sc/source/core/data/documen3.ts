@@ -455,3 +455,8 @@ export function SetLink(
 ): void {
   this.FetchTable(sheet)?.SetLink(mode, doc, filter, options, tab, delay);
 }
+
+/** Dispatches automatic grouping to the source sheet. @param this - Workbook document. @param range - Source worksheet bounds. @returns Nothing. */
+export function DoAutoOutline(this: ScDocument, range: ScRange): void {
+  this.FetchTable(range.aStart.Tab())?.DoAutoOutline(range);
+}

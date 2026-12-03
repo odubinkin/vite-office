@@ -9306,3 +9306,15 @@ slot stores the converted twips. Calc preserves the mismatch.
 
 - [Original typed row-height and dialog paths](../../vendor/libreoffice-reference/sc/source/ui/view/cellsh3.cxx#L645)
 - [Original typed column-width path](../../vendor/libreoffice-reference/sc/source/ui/view/cellsh3.cxx#L750)
+
+## CALC-966: AutoOutline uses the first accepted formula on each summary row or column
+
+The formula scan stops after the first successful group insertion for
+each row when deriving row groups, and for each column when deriving
+column groups. Two formulas on the same summary column can refer to
+different disjoint spans and only the earlier formula supplies a group.
+The same rule applies across a summary row. Calc preserves this order
+and stopping condition.
+
+- [Row and column outline scans](../../vendor/libreoffice-reference/sc/source/core/data/table2.cxx#L4116)
+- [Formula scan stops at the first matching element](../../vendor/libreoffice-reference/sc/inc/mtvfunctions.hxx#L400)

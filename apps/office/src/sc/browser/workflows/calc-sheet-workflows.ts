@@ -49,6 +49,7 @@ import {
   type ScOutlineControl,
 } from "../../source/ui/docshell/olinefun";
 import {
+  AutoOutline,
   fullOutlineAxes,
   OutlinePossible,
   simpleOutlineRange,
@@ -728,6 +729,7 @@ export class CalcSheetWorkflows {
   private CanExecuteOutline(kind: OutlineCommand): boolean {
     if (this.HasSheetDialog()) return false;
     const view = this.controller.viewData;
+    if (kind === "auto") return true;
     if (kind === "group") return !view.GetMarkData().IsMultiMarked();
     if (kind === "clear")
       return !!view.GetDocument().FetchTable(view.GetTabNumber())?.GetOutlineTable();
@@ -742,6 +744,11 @@ export class CalcSheetWorkflows {
     if (!this.controller.Commit()) return;
     const view = this.controller.viewData,
       shell = this.controller.shell;
+    if (kind === "auto") {
+      AutoOutline(view, shell);
+      request.Done();
+      return;
+    }
     const range =
       kind === "clear" ? new ScRange(0, 0, view.GetTabNumber()) : simpleOutlineRange(view);
     if (!range) {

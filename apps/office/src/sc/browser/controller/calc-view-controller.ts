@@ -12,6 +12,8 @@ import { RotateTransliteration } from "../../../unotools/source/i18n/caserotate"
 import { ScUndoTransliterate } from "../../source/ui/undo/undoblk.transliteration";
 import { ScUndoSelectionStyle } from "../../source/ui/undo/undoblk";
 import { History, RepeatSheetLayout } from "./calc-history";
+import { ScUndoAutoOutline } from "../../source/ui/undo/undodat";
+import { AutoOutline } from "../../source/ui/view/dbfunc3";
 import type { ScInputCfg } from "../../source/core/tool/inputopt";
 import type { ScAppOptions } from "../../inc/appoptio";
 import type { ScViewCfg } from "../../source/core/tool/viewopti.layout";
@@ -113,6 +115,7 @@ export class CalcViewController {
     return (
       action instanceof ScUndoSelectionStyle ||
       action instanceof ScUndoTransliterate ||
+      action instanceof ScUndoAutoOutline ||
       RepeatSheetLayout(this)
     );
   }
@@ -122,7 +125,9 @@ export class CalcViewController {
     const repeated =
       action instanceof ScUndoSelectionStyle || action instanceof ScUndoTransliterate
         ? action.Repeat(this.viewShell)
-        : RepeatSheetLayout(this, true);
+        : action instanceof ScUndoAutoOutline
+          ? AutoOutline(this.viewData, this.shell)
+          : RepeatSheetLayout(this, true);
     if (!repeated) return false;
     this.SyncSheetView();
     return true;
