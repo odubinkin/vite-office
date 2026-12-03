@@ -5,7 +5,7 @@ import { SfxRequest } from "../../../../sfx2/source/control/request";
 import { createSfxShell, type SfxShell } from "../../../../sfx2/source/control/shell";
 import { createWriterInterface, getWriterSlotId } from "../../../sdi/swriter";
 import { WRITER_COMMAND_IDS } from "../../../uiconfig/swriter/menubar/menubar-commands";
-import { tableDeleteSlot } from "./tabsh-delete";
+import { CanDeleteTable, tableDeleteSlot } from "./tabsh-delete";
 import { CanSplitCells, ExecuteSplitCells } from "./tabsh-split-cells";
 import type { SwWrtShell } from "../wrtsh/wrtsh1";
 import type { SwFEShell } from "../../core/frmedt/fetab";
@@ -540,9 +540,7 @@ export class SwTableShell {
           /** Removes the active table through native structural history. @returns Whether it was removed. */
           execute: () => this.wrtShell.DeleteTable(),
           /** Admits deletion only in a writable table. @returns Whether available. */
-          isEnabled: () =>
-            this.wrtShell.IsCursorInTable() !== undefined &&
-            !this.wrtShell.GetViewOptions().IsReadonly(),
+          isEnabled: () => CanDeleteTable(this.wrtShell),
         },
         {
           id: WRITER_COMMAND_IDS.mergeCells,

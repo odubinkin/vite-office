@@ -19,6 +19,7 @@ import {
   type SwUndoDeleteDirection,
 } from "../../core/undo/undel";
 import { createWriterInsertTextAction } from "../../core/edit/editsh";
+import { DeleteTableSelection } from "../../core/frmedt/fetab-delete";
 import { createWriterDeleteSelectionOperation } from "../../core/edit/eddel";
 import {
   createWriterReadFragmentAction,
@@ -76,6 +77,8 @@ export function DeleteCurrentTable(shell: SwWrtShell): boolean {
   const table = shell.IsCursorInTable();
   if (!table || shell.GetViewOptions().IsReadonly() || !GetTableCursorStart(table, false))
     return false;
+  if (table.GetDoc().GetIDocumentRedlineAccess().IsRedlineOn())
+    return DeleteTableSelection(shell, false, true);
   const before = shell.CaptureCursorState();
   try {
     return shell.ApplyAction(new SwUndoDeleteTable(table, before));

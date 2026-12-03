@@ -1,0 +1,56 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "status": "mapped",
+    "localPath": "apps/office/src/sw/source/core/doc/DocumentRedlineManager-table-delete.ts",
+    "upstreamPath": "sw/source/core/docnode/ndtbl1.cxx",
+    "localSymbols": [
+      "CollectTableDeleteRedlines",
+      "CollectUntrackedCellRanges"
+    ],
+    "upstreamSymbols": [
+      "SwDoc::HasRowNotTracked",
+      "SwDoc::SetRowNotTracked",
+      "CH_TXT_TRACKED_DUMMY_CHAR"
+    ],
+    "preservedResponsibilities": [
+      "Selects native row and cell tracking flags, adds the source empty-row or empty-cell placeholder plan, and preserves existing content deletions."
+    ],
+    "omittedResponsibilities": [
+      "Recording over existing insertions or layered redlines, nested cell sections, legacy tables, and interactive application-wide recording preferences remain open."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/core/doc/DocumentRedlineManager-table-delete.ts",
+          "marker": "CollectTableDeleteRedlines"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-record-table-deletion.test.tsx",
+          "marker": "@fileoverview"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "sw/source/core/docnode/ndtbl1.cxx",
+          "marker": "SwDoc::HasRowNotTracked"
+        },
+        {
+          "path": "sw/source/core/docnode/ndtbl1.cxx",
+          "marker": "SwDoc::SetRowNotTracked"
+        },
+        {
+          "path": "sw/source/core/docnode/ndtbl1.cxx",
+          "marker": "CH_TXT_TRACKED_DUMMY_CHAR"
+        }
+      ]
+    },
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sw/source/core/doc/DocumentRedlineManager-table-delete.ts",
+      "rationale": "Separates native table deletion recording from the neighboring redline and table operations in a TypeScript module to preserve the authored source file size limit.",
+      "stackNecessity": "responsibility-split"
+    }
+  }
+}

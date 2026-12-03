@@ -134,12 +134,12 @@ export function IsDeletedTableLine(row: SwTableLine, redlinePos?: { value: numbe
   );
 }
 
-/** Tests table frame admission for deleted tables and entire deleted row sets. @param table - Original table. @returns Whether the hidden-redline view omits it. */
-export function IsTableHiddenByRedlines(table: SwTable): boolean {
+/** Checks whether a table is structurally deleted independently of the current view. @param table - Original table. @returns Whether the table is deleted. */
+export function IsTableDeleted(table: SwTable): boolean {
   const node = table.GetTableNode();
   const access = node.GetDoc().GetIDocumentRedlineAccess();
   const redlines = access.GetRedlineTable().entries();
-  if (!access.IsHideRedlines() || !redlines.length) return false;
+  if (!redlines.length) return false;
   const first = node.GetIndex(),
     last = node.EndOfSectionIndex();
   for (const change of redlines) {
@@ -155,6 +155,14 @@ export function IsTableHiddenByRedlines(table: SwTable): boolean {
   return table.GetTabLines().every(
     /** Tests original line or column deletion in model order. @param line - Model row. @returns Whether omitted. */
     (line) => IsDeletedTableLine(line, position),
+  );
+}
+
+/** Tests table frame admission in the hidden-redline view. @param table - Original table. @returns Whether its frames are omitted. */
+export function IsTableHiddenByRedlines(table: SwTable): boolean {
+  return (
+    table.GetTableNode().GetDoc().GetIDocumentRedlineAccess().IsHideRedlines() &&
+    IsTableDeleted(table)
   );
 }
 

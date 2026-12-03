@@ -4,7 +4,7 @@ import type { SwNode } from "../docnode/node";
 import { RedlineFlags } from "../../../inc/IDocumentRedlineAccess";
 import { FindAtPosition, SelectRedline } from "./DocumentRedlineManager-navigation";
 import type { SwPaM, SwPosition } from "../crsr/pam";
-import { SwRedlineTable, type SwRangeRedline } from "./docredln";
+import { InsertRedlineAuthor, SwRedlineTable, type SwRangeRedline } from "./docredln";
 import type { SwDoc } from "./doc";
 
 /** Document-owned redline table and tracking flags. */
@@ -85,6 +85,16 @@ export class DocumentRedlineManager {
   /** Reads native recording and visibility flags. @returns Current flag mask. */
   GetRedlineFlags(): RedlineFlags {
     return this.meRedlineFlags;
+  }
+
+  /** Reads the native recording mode excluding an active ignore guard. @returns Whether edits are tracked. */
+  IsRedlineOn(): boolean {
+    return (this.meRedlineFlags & (RedlineFlags.On | RedlineFlags.Ignore)) === RedlineFlags.On;
+  }
+
+  /** Resolves the native default author for the current browser user profile. @returns Module author index. */
+  GetRedlineAuthor(): number {
+    return InsertRedlineAuthor("Unknown Author");
   }
 
   /** Stores the represented document flags. @param flags - Original flag mask. @returns Nothing. */

@@ -19,9 +19,10 @@
       "evidence": [
         "apps/office/src/sw/source/core/doc/DocumentRedlineManager.ts",
         "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts",
-        "vendor/libreoffice-reference/sw/source/core/doc/DocumentRedlineManager.cxx"
+        "vendor/libreoffice-reference/sw/source/core/doc/DocumentRedlineManager.cxx",
+        "apps/office/src/sw/browser/presentation/native-record-table-deletion.test.tsx"
       ],
-      "justification": "Owns the document table and recording flags. Applies the original two hide passes for represented deletions and restores the save visibility and Undo state. Desktop editing, compatibility modes, complex visibility transitions and notifications remain outside this slice.",
+      "justification": "Owns the document table and recording flags. Applies the original two hide passes for represented deletions and restores the save visibility and Undo state. Complete ordinary text recording, compatibility modes and complex visibility transitions remain outside this slice. Exposes native recording admission and resolves the original Unknown Author default when the browser user profile has no identity.",
       "knownViolations": [],
       "localSymbols": [
         "DocumentRedlineManager"

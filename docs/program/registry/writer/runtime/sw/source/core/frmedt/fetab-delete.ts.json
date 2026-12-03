@@ -19,9 +19,10 @@
         "apps/office/src/sw/source/core/frmedt/fetab-delete.ts",
         "apps/office/src/sw/browser/presentation/native-delete-table-area.test.tsx",
         "vendor/libreoffice-reference/sw/source/core/frmedt/fetab.cxx",
-        "vendor/libreoffice-reference/sw/qa/uitest/table/tdf115572.py"
+        "vendor/libreoffice-reference/sw/qa/uitest/table/tdf115572.py",
+        "apps/office/src/sw/browser/presentation/native-record-table-deletion.test.tsx"
       ],
-      "justification": "Resolves row and column expansion, protects the current selection and parks the caret in surviving native cell content. Tracked structural deletion, DDE tables, internal formula references and native chart update hooks remain outside this represented physical new-model path.",
+      "justification": "Resolves row and column expansion, protects the current selection and parks the caret in surviving native cell content. DDE tables, internal formula references and native chart update hooks remain outside this represented new-model path. Selects native recorded row, column and whole-table deletion when recording is active and relocates the caret away from hidden changes.",
       "knownViolations": [],
       "localSymbols": [
         "GetTableDeleteSelection",

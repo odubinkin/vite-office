@@ -18,3 +18,13 @@ export function tableDeleteSlot(
     isEnabled: () => GetTableDeleteSelection(this, columns) !== undefined,
   };
 }
+
+/** Checks the current table and the original recorded whole-table deletion mode. @param shell - Active Writer shell. @returns Whether the table can be deleted. */
+export function CanDeleteTable(shell: SwWrtShell): boolean {
+  return (
+    shell.IsCursorInTable() !== undefined &&
+    !shell.GetViewOptions().IsReadonly() &&
+    (!shell.GetDoc().GetIDocumentRedlineAccess().IsRedlineOn() ||
+      GetTableDeleteSelection(shell, false, true) !== undefined)
+  );
+}

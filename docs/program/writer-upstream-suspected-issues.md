@@ -7349,3 +7349,14 @@ source fallback.
 
 - [Original structural review finalization](../../vendor/libreoffice-reference/sw/source/core/doc/DocumentRedlineManager.cxx#L510)
 - [Original unrecorded fallback](../../vendor/libreoffice-reference/sw/source/core/table/swtable.cxx#L1903)
+
+### WRITER-850 — Rejecting an empty cell deletion can retain an invisible joiner
+
+Writer inserts U+200D so an empty tracked column cell has a deletion
+range. Rejecting that deletion clears the structural tracking flag and
+removes the redline while retaining its text. The resulting cell looks
+empty but the joiner remains in the text model. Writer preserves this
+sequence.
+
+- [Original empty-cell marker insertion](../../vendor/libreoffice-reference/sw/source/core/frmedt/fetab.cxx#L334)
+- [Original rejection of a deletion](../../vendor/libreoffice-reference/sw/source/core/doc/DocumentRedlineManager.cxx#L847)

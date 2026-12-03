@@ -1,0 +1,42 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/core/doc/DocumentRedlineManager-table-delete.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "editing-view",
+    "capabilityIds": [
+      "CAP-0104",
+      "CAP-0137"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/sw/source/core/doc/DocumentRedlineManager-table-delete.ts",
+        "apps/office/src/sw/browser/presentation/native-record-table-deletion.test.tsx",
+        "vendor/libreoffice-reference/sw/source/core/docnode/ndtbl1.cxx",
+        "vendor/libreoffice-reference/sw/qa/extras/uiwriter/uiwriter10.cxx#testRedlineTableRowDeletionWithExport",
+        "vendor/libreoffice-reference/sw/qa/extras/uiwriter/uiwriter10.cxx#testRedlineTableColumnDeletion",
+        "vendor/libreoffice-reference/sw/qa/extras/uiwriter/uiwriter10.cxx#testTdf150673_RedlineTableColumnDeletionWithExport"
+      ],
+      "justification": "Selects native row and cell tracking flags, adds the source empty-row or empty-cell placeholder plan, and preserves existing content deletions. Recording over existing insertions or layered redlines, nested cell sections, legacy tables, and interactive application-wide recording preferences remain open.",
+      "knownViolations": [],
+      "localSymbols": [
+        "CollectTableDeleteRedlines",
+        "CollectUntrackedCellRanges"
+      ],
+      "sourceResponsibility": "aligned",
+      "upstreamFile": "sw/source/core/docnode/ndtbl1.cxx",
+      "upstreamSymbols": [
+        "SwDoc::HasRowNotTracked",
+        "SwDoc::SetRowNotTracked",
+        "CH_TXT_TRACKED_DUMMY_CHAR"
+      ]
+    }
+  }
+}

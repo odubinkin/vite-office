@@ -1,0 +1,45 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "status": "mapped",
+    "localPath": "apps/office/src/sw/source/core/undo/unredln-table-delete.ts",
+    "upstreamPath": "sw/source/core/undo/unredln.cxx",
+    "localSymbols": [
+      "SwUndoTableDeleteRedline"
+    ],
+    "upstreamSymbols": [
+      "SwUndoRedlineDelete"
+    ],
+    "preservedResponsibilities": [
+      "Retains native redline bounds, document-local section coordinates and the original table format bits as one reversible structural recording operation."
+    ],
+    "omittedResponsibilities": [
+      "Recording over existing insertions or layered redlines, nested cell sections, legacy tables, and interactive application-wide recording preferences remain open."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/core/undo/unredln-table-delete.ts",
+          "marker": "SwUndoTableDeleteRedline"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-record-table-deletion.test.tsx",
+          "marker": "@fileoverview"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "sw/source/core/undo/unredln.cxx",
+          "marker": "SwUndoRedlineDelete"
+        }
+      ]
+    },
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sw/source/core/undo/unredln-table-delete.ts",
+      "rationale": "Separates native table deletion recording from the neighboring redline and table operations in a TypeScript module to preserve the authored source file size limit.",
+      "stackNecessity": "responsibility-split"
+    }
+  }
+}

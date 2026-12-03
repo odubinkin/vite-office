@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 375
+revision: 376
 origin:
   system: "manual"
 depends_on:
@@ -129,6 +129,16 @@ comments:
       - Ported the review behavior of tdf146145 and tdf147182 to the native table model. Nine targeted scenarios cover row removal and retention, explicit column IDs, same-author column grouping, whole-table removal, real table selection, fallback marker behavior and repeated Undo/Redo. A mounted test also accepts a tracked row in the pinned changed_table_rows.fodt through the menu and restores the rendered row.
       - 971 Writer cases across seven related modules and static build smoke passed without the LibreOffice reference. The structural feature and pinned table fixture pass contained 15 cases, including nine from the upstream-absent run. Five Writer resource tests, generator freshness, source tree, provenance, Writer inventory parity, TypeScript, scoped ESLint and Prettier, JSDoc, file size, module boundaries, routing and doctor passed. Doctor reported the existing managed hook compatibility warning. No full test suite ran.
       - Authoring new tracked table deletions, legacy table models, layered and moved changes, and redlines crossing from a removed into a surviving section remain open.
+  -
+    author: "CODER"
+    body: |-
+      Writer structural table deletion recording checkpoint.
+
+      - The native Delete Rows, Delete Columns and Delete Table slots use the active document recording state. While recording, they retain the model cells, set the native row or box RES_PRINT tracking marker, create cell-local deletion redlines, and move the caret to visible text when deleted changes are hidden. Normal physical deletion continues through the original table history.
+      - The recording action retains original format bits, range coordinates and author/timestamp data. It restores the previous model through Undo and recreates the same native change on Redo. Empty rows use a single U+200D sentinel in their first selected cell and empty column cells get their own sentinel. Existing disjoint text deletions stay owned by their original redlines.
+      - Ported the original row and column ODT review scenarios, including preservation of the live table until acceptance, successive cell acceptance, Undo/Redo, restored recording flags, hidden row/column/table geometry, empty cell recording and multi-paragraph review. WRITER-850 records retention of the invisible character when a dummy deletion is rejected.
+      - 60 targeted Writer tests across seven modules and static build smoke passed with the LibreOffice reference unavailable. The final feature recheck passed eight cases. With the reference restored, 17 table-redline and ODT fixture tests and five generated resource tests passed. TypeScript, formatting, scoped ESLint, JSDoc, authored file size, module boundaries, routing, native Writer WhichId, resource generation freshness, source tree, provenance, Writer inventory parity and doctor passed with the existing managed hook warning. No full suite ran.
+      - General text-change recording and its UI toggle, layered insertions in selected cells, nested cell sections, and legacy table models remain open.
 
 events:
   -
@@ -258,9 +268,21 @@ events:
       - Ported the review behavior of tdf146145 and tdf147182 to the native table model. Nine targeted scenarios cover row removal and retention, explicit column IDs, same-author column grouping, whole-table removal, real table selection, fallback marker behavior and repeated Undo/Redo. A mounted test also accepts a tracked row in the pinned changed_table_rows.fodt through the menu and restores the rendered row.
       - 971 Writer cases across seven related modules and static build smoke passed without the LibreOffice reference. The structural feature and pinned table fixture pass contained 15 cases, including nine from the upstream-absent run. Five Writer resource tests, generator freshness, source tree, provenance, Writer inventory parity, TypeScript, scoped ESLint and Prettier, JSDoc, file size, module boundaries, routing and doctor passed. Doctor reported the existing managed hook compatibility warning. No full test suite ran.
       - Authoring new tracked table deletions, legacy table models, layered and moved changes, and redlines crossing from a removed into a surviving section remain open.
+  -
+    type: "comment"
+    at: "2026-12-03T12:30:24.606Z"
+    author: "CODER"
+    body: |-
+      Writer structural table deletion recording checkpoint.
+
+      - The native Delete Rows, Delete Columns and Delete Table slots use the active document recording state. While recording, they retain the model cells, set the native row or box RES_PRINT tracking marker, create cell-local deletion redlines, and move the caret to visible text when deleted changes are hidden. Normal physical deletion continues through the original table history.
+      - The recording action retains original format bits, range coordinates and author/timestamp data. It restores the previous model through Undo and recreates the same native change on Redo. Empty rows use a single U+200D sentinel in their first selected cell and empty column cells get their own sentinel. Existing disjoint text deletions stay owned by their original redlines.
+      - Ported the original row and column ODT review scenarios, including preservation of the live table until acceptance, successive cell acceptance, Undo/Redo, restored recording flags, hidden row/column/table geometry, empty cell recording and multi-paragraph review. WRITER-850 records retention of the invisible character when a dummy deletion is rejected.
+      - 60 targeted Writer tests across seven modules and static build smoke passed with the LibreOffice reference unavailable. The final feature recheck passed eight cases. With the reference restored, 17 table-redline and ODT fixture tests and five generated resource tests passed. TypeScript, formatting, scoped ESLint, JSDoc, authored file size, module boundaries, routing, native Writer WhichId, resource generation freshness, source tree, provenance, Writer inventory parity and doctor passed with the existing managed hook warning. No full suite ran.
+      - General text-change recording and its UI toggle, layered insertions in selected cells, nested cell sections, and legacy table models remain open.
 
 doc_version: 3
-doc_updated_at: "2026-12-03T12:19:07.009Z"
+doc_updated_at: "2026-12-03T12:30:24.606Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:

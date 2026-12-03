@@ -14,10 +14,11 @@
       "FN_TABLE_DELETE_COL"
     ],
     "preservedResponsibilities": [
-      "Connects the native row and column deletion slots to the editing shell and reports availability through Sfx bindings."
+      "Connects the native row and column deletion slots to the editing shell and reports availability through Sfx bindings.",
+      "Uses the original slot state to admit recorded table deletions and reuses the active editing-shell command."
     ],
     "omittedResponsibilities": [
-      "Tracked structural deletion, DDE tables, internal formula references and native chart update hooks remain outside this represented physical new-model path."
+      "DDE tables, internal formula references and native chart update hooks remain outside this represented physical new-model path."
     ],
     "evidence": {
       "local": [
@@ -27,6 +28,10 @@
         },
         {
           "path": "apps/office/src/sw/browser/presentation/native-delete-table-area.test.tsx",
+          "marker": "@fileoverview"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-record-table-deletion.test.tsx",
           "marker": "@fileoverview"
         }
       ],
