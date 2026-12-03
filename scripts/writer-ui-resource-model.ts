@@ -23,6 +23,7 @@ export function expandWriterPopupController(
 export const writerUpdateCommands = {
   convertSelectedField: ".uno:ConvertSelectedField",
   insertField: ".uno:InsertField",
+  insertReferenceField: ".uno:InsertReferenceField",
   editField: ".uno:FieldDialog",
   insertFieldCtrl: ".uno:InsertFieldCtrl",
   insertPageNumberField: ".uno:InsertPageNumberField",
@@ -60,6 +61,11 @@ export const writerUpdateSpecs = [
     showsDialog: true,
     semantics: "check",
   },
+  {
+    commandUrl: writerUpdateCommands.insertReferenceField,
+    preferWriterCatalog: true,
+    showsDialog: true,
+  },
   { commandUrl: writerUpdateCommands.editField, preferWriterCatalog: true, showsDialog: true },
   { commandUrl: writerUpdateCommands.convertSelectedField },
   { commandUrl: writerUpdateCommands.insertPageNumberField, preferWriterCatalog: true },
@@ -84,6 +90,7 @@ export const writerUpdateSpecs = [
 /** Capability owners for the supported field and page commands. */
 export const writerUpdateCapabilities = {
   [writerUpdateCommands.insertField]: "CAP-0111",
+  [writerUpdateCommands.insertReferenceField]: "CAP-0111",
   [writerUpdateCommands.editField]: "CAP-0111",
   [writerUpdateCommands.insertFieldCtrl]: "CAP-0111",
   [writerUpdateCommands.convertSelectedField]: "CAP-0111",

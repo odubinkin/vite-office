@@ -1,8 +1,15 @@
 /** @fileoverview SwFieldMgr construction of the represented native Writer field types. */
 import { SvxNumType } from "../../../../editeng/inc/svxenum";
 import { SwDateTimeSubType, type SwField } from "../../../inc/fldbas";
+import { RefFieldFormat } from "../../../inc/reffld";
+import { ReferencesSubtype } from "../../../inc/reffldsubtype";
+
+import { SwFormatRefMark, SwTextRefMark } from "../../core/txtnode/atrref";
+import { SwpHints } from "../../core/txtnode/ndhints";
+import { SwUndoAttrRefMark } from "../../core/undo/unattr";
+import { SwGetRefField } from "../../core/fields/reffld";
 import { SwFormatField } from "../../../inc/fmtfld";
-import { RES_TXTATR_FIELD } from "../../../inc/hintids";
+import { CH_TXTATR_INWORD, RES_TXTATR_FIELD } from "../../../inc/hintids";
 import { SwTextField, type SwTextOrdinaryField } from "../../../inc/txtfld";
 import { SwChapterField, type SwChapterFormat } from "../../core/fields/chpfld";
 import {
@@ -27,6 +34,8 @@ export enum SwFieldTypesEnum {
   PageNumber = 5,
   DocumentStatistics = 6,
   HiddenText = 11,
+  SetRef = 12,
+  GetRef = 13,
   HiddenParagraph = 17,
   DocumentInfo = 18,
   ConditionalText = 27,
@@ -62,11 +71,31 @@ function makeFieldHint<Field extends SwField<Field>>(field: Field): SwTextField<
 }
 
 /** Resolves the document system type, native parameters and field anchor. @param shell - Original editing shell. @param data - Native page output. @returns Detached field hint. */
-function makeField(shell: SwWrtShell, data: SwInsertFieldData): SwTextOrdinaryField {
+function makeField(shell: SwWrtShell, data: SwInsertFieldData): SwTextOrdinaryField | undefined {
   const fields = shell.GetDoc().getIDocumentFieldsAccess();
   const { type, subtype = 0, name = "", content = "", format = 0 } = data;
   const value = Number.parseInt(content, 10) || 0;
   switch (type) {
+    case SwFieldTypesEnum.SetRef:
+      return undefined;
+    case SwFieldTypesEnum.GetRef:
+      if (
+        subtype !== ReferencesSubtype.SetRefAttr &&
+        subtype !== ReferencesSubtype.Bookmark &&
+        subtype !== ReferencesSubtype.SequenceField
+      )
+        return undefined;
+      return makeFieldHint(
+        new SwGetRefField(fields.GetReferenceFieldType(), {
+          name,
+          source: subtype,
+          format: format as RefFieldFormat,
+          sequenceNumber: value & 0xffff,
+          language: "",
+          flags: 0,
+          presentation: "",
+        }),
+      );
     case SwFieldTypesEnum.Date:
     case SwFieldTypesEnum.Time: {
       const dateTime =
@@ -164,5 +193,43 @@ function makeField(shell: SwWrtShell, data: SwInsertFieldData): SwTextOrdinaryFi
 
 /** Inserts one field at the active cursor through native text and history ownership. @param shell - Current Writer shell. @param data - Dialog or command parameters. @returns Whether inserted. */
 export function InsertFieldFromData(shell: SwWrtShell, data: SwInsertFieldData): boolean {
-  return InsertField(shell, makeField(shell, data));
+  if (data.type === SwFieldTypesEnum.SetRef) return SetReference(shell, data.name ?? "");
+  const hint = makeField(shell, data);
+  return hint !== undefined && InsertField(shell, hint);
+}
+
+/** Tests native named-mark admission for the represented text selections. @param shell - Editing shell. @param name - Proposed reference name. @returns Whether a mark can be inserted. */
+export function CanInsertRefMark(shell: SwWrtShell, name: string): boolean {
+  const cursor = shell.GetCursor();
+  const start = cursor.Start().GetNode();
+  return (
+    name !== "" &&
+    !shell.GetDoc().GetRefMark(name) &&
+    !cursor.IsMultiSelection() &&
+    !shell.HasReadonlyTableSelection() &&
+    start === cursor.End().GetNode() &&
+    start.GetTextNode() !== undefined
+  );
+}
+
+/** Places a native range or point reference mark without replacing selected content. @param shell - Editing shell. @param name - New reference name. @returns Whether inserted. */
+function SetReference(shell: SwWrtShell, name: string): boolean {
+  if (!CanInsertRefMark(shell, name)) return false;
+  const cursor = shell.GetCursor();
+  if (cursor.Start().compare(cursor.End()) !== 0)
+    return shell.ApplyAction(new SwUndoAttrRefMark(name, cursor, shell.CaptureCursorState()));
+  const point = cursor.GetPoint();
+  const node = point.GetNode().GetTextNode();
+  if (!node) return false;
+  const offset = point.GetContentIndex();
+  const hints = new SwpHints(shell.GetDoc().GetAttrPool());
+  try {
+    hints.Insert(new SwTextRefMark(new SwFormatRefMark(name), 0));
+    return shell.ReplaceRange(
+      { node, start: offset, end: offset },
+      { text: CH_TXTATR_INWORD, hints },
+    );
+  } finally {
+    hints.Dispose();
+  }
 }

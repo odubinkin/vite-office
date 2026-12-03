@@ -2,6 +2,7 @@
 
 import { SwPosition, SwPaM, type WriterTextRange } from "../../core/crsr/pam";
 import type { SwFormatField } from "../../../inc/fmtfld";
+import { SwGetRefField } from "../../core/fields/reffld";
 import type { SwTextOrdinaryField } from "../../../inc/txtfld";
 import { SwpHints } from "../../core/txtnode/ndhints";
 import type { SwPostItField } from "../../core/fields/docufld";
@@ -401,6 +402,9 @@ export function InsertField(shell: SwWrtShell, field: SwTextOrdinaryField): bool
         const node = point.GetNode().GetTextNode();
         if (!node) return false;
         const offset = point.GetContentIndex();
+        const value = field.GetAttr().GetField();
+        if (value instanceof SwGetRefField)
+          value.UpdateField(shell.GetLayout(), node.GetLang(offset === 0 ? 0 : offset - 1));
         const pending = shell.GetPendingCharacterItems();
         const hints = new SwpHints(doc.GetAttrPool());
         const owner = hints.createItemHints(1, pending, node.GetSwAttrSet());

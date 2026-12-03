@@ -504,6 +504,15 @@ export function createWriterTextCommandRegistry(
       }),
     ),
     {
+      id: WRITER_COMMAND_IDS.insertReferenceField,
+      capabilityId: "CAP-0111",
+      execute:
+        /** Shows the Cross-references page in the native Fields child. @returns Whether shown. */ () =>
+          fieldDialog().ShowReferencePage(),
+      isEnabled: /** Admits the reference notebook in text mode. @returns Whether enabled. */ () =>
+        canToggleFields() && fieldDialog().HasFunctionsPage(),
+    },
+    {
       id: WRITER_COMMAND_IDS.editField,
       capabilityId: "CAP-0111",
       execute: /** Opens the selected field's editor. @returns Whether the field changed. */ () =>

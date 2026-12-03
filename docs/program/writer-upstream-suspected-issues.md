@@ -7165,3 +7165,15 @@ multiple entries. Writer preserves the original transfer and parsing.
 - [Original list serialization](../../vendor/libreoffice-reference/sw/source/ui/fldui/fldfunc.cxx#L556)
 - [Original insertion tokenization](../../vendor/libreoffice-reference/sw/source/uibase/fldui/fldmgr.cxx#L1515)
 - [Original editing tokenization](../../vendor/libreoffice-reference/sw/source/uibase/fldui/fldmgr.cxx#L1719)
+
+### WRITER-834 — Distinct sequence targets can share one cross-reference list entry
+
+The cross-reference page identifies a sequence list row by the expanded
+paragraph text. If that text compares equal to an earlier entry, the native
+sequence list keeps only the first sequence number. Two different caption
+fields with equivalent displayed captions can therefore appear as one
+target. Writer retains the first matching entry.
+
+- [Original caption list construction](../../vendor/libreoffice-reference/sw/source/core/fields/expfld.cxx#L619)
+- [Original caption collation and duplicate suppression](../../vendor/libreoffice-reference/sw/source/core/fields/expfld.cxx#L731)
+- [Sequence target selection by caption text](../../vendor/libreoffice-reference/sw/source/ui/fldui/fldref.cxx#L1179)

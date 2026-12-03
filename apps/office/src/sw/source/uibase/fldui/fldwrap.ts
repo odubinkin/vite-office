@@ -7,7 +7,7 @@ import type { SwWrtShell } from "../wrtsh/wrtsh1";
 import { DB_DELIM, InsertFieldFromData, splitFieldList, type SwInsertFieldData } from "./fldmgr";
 
 /** Represented pages in the original Fields notebook. */
-export type SwFieldDialogPage = "document" | "functions" | "docinfo";
+export type SwFieldDialogPage = "document" | "ref" | "functions" | "docinfo";
 
 /** Per-view owner of the native Fields child window. */
 export class SwFieldDlgWrapper {
@@ -44,7 +44,18 @@ export class SwFieldDlgWrapper {
 
   /** Retains the active notebook page across openings. @param page - Selected notebook page. @returns Nothing. */
   SetPage(page: SwFieldDialogPage): void {
+    if (this.page === page) return;
     this.page = page;
+    this.changed();
+  }
+
+  /** Shows the reference page in the existing child or opens it there. @returns Whether activated. */
+  ShowReferencePage(): boolean {
+    if (!this.HasFunctionsPage()) return false;
+    this.page = "ref";
+    this.open = true;
+    this.changed();
+    return true;
   }
 
   /** Resolves the source HTML-mode restriction on the Functions page. @returns Whether the page is available. */

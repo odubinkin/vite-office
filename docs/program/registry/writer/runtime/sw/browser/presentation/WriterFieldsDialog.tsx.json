@@ -19,7 +19,7 @@
         "apps/office/src/sw/browser/presentation/WriterFieldsDialog.tsx#WriterFieldsDialog",
         "apps/office/src/sw/browser/presentation/WriterFieldDialog.test.tsx"
       ],
-      "justification": "Presents the Document, Functions and DocInformation pages and the modal Input list editor with browser controls.",
+      "justification": "Presents the Document, Cross-references, Functions and DocInformation pages and the modal Input list editor with browser controls.",
       "knownViolations": [],
       "localSymbols": [
         "WriterFieldsDialog"

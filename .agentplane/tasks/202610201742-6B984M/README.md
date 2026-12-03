@@ -4,7 +4,7 @@ title: "Implement Writer search and replace core and browser UI"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 160
+revision: 161
 origin:
   system: "manual"
 depends_on:
@@ -724,6 +724,11 @@ comments:
     body: |-
       Verified checkpoint: connected Writer's More Fields menu and toolbox slots to a per-view modeless Fields child. The represented Document, Functions and DocInformation pages submit native type, subtype, name, content and format parameters through the shared field manager. The Input list editor opens separately for the attached field and applies changes through native history. Ported the pinned sw/qa/uitest/fieldDialog/insertField.py flow, including insertion while the child stays open, list editing and undo, and exercised live date offset and fixed title insertion from the menu. WRITER-833 preserves the original delimiter collision. Cross-references, Variables, Database and editing other field families remain open.
       The focused Writer run passed 19 tests in seven files, and the two dialog scenarios passed again after the final style changes. The generated resources passed three tests. Build, dependency, source tree, provenance, Writer inventory, documentation, size, scoped lint/format, routing and diff checks passed. AgentPlane doctor reported zero errors and the existing hook readiness warning. The Writer graph was refreshed with the installed Python 3.14.10 environment. No full suite run or parent task closure.
+  -
+    author: "CODER"
+    body: |-
+      Verified checkpoint: connected Writer's native InsertReferenceField slot to the modeless Cross-references page, including activation in the existing child. The represented page lists and filters native reference marks, bookmarks and sequence captions, submits the targeted source and format to SwFieldMgr, and creates point and single-paragraph range marks through Writer undo/redo. Reference fields compute their initial result in the editing shell, and named references now use the native layout path for unstyled and styled page numbering. Ported tdf135938 and added ranged mark/field history and sequence target regressions. WRITER-834 records original caption-list duplicate suppression. The remaining reference sources, some formats, multi-paragraph mark creation and the reference-field editing dialog remain open.
+      Targeted Vitest passed 16 tests in seven files after an earlier run exceeded the default timeout under host load. The final command used one worker, a 150000 ms test timeout and a 120000 ms hook timeout as run flags. Production build, three resource tests, boundaries, source tree, provenance, Writer inventory, docs, file size, scoped lint and formatting, AgentPlane doctor, policy routing and diff checks passed. Doctor reported the existing hook readiness warning and no errors. This checkpoint does not close the parent task.
 
 events:
   -
@@ -1707,9 +1712,16 @@ events:
     body: |-
       Verified checkpoint: connected Writer's More Fields menu and toolbox slots to a per-view modeless Fields child. The represented Document, Functions and DocInformation pages submit native type, subtype, name, content and format parameters through the shared field manager. The Input list editor opens separately for the attached field and applies changes through native history. Ported the pinned sw/qa/uitest/fieldDialog/insertField.py flow, including insertion while the child stays open, list editing and undo, and exercised live date offset and fixed title insertion from the menu. WRITER-833 preserves the original delimiter collision. Cross-references, Variables, Database and editing other field families remain open.
       The focused Writer run passed 19 tests in seven files, and the two dialog scenarios passed again after the final style changes. The generated resources passed three tests. Build, dependency, source tree, provenance, Writer inventory, documentation, size, scoped lint/format, routing and diff checks passed. AgentPlane doctor reported zero errors and the existing hook readiness warning. The Writer graph was refreshed with the installed Python 3.14.10 environment. No full suite run or parent task closure.
+  -
+    type: "comment"
+    at: "2026-12-03T06:04:30.374Z"
+    author: "CODER"
+    body: |-
+      Verified checkpoint: connected Writer's native InsertReferenceField slot to the modeless Cross-references page, including activation in the existing child. The represented page lists and filters native reference marks, bookmarks and sequence captions, submits the targeted source and format to SwFieldMgr, and creates point and single-paragraph range marks through Writer undo/redo. Reference fields compute their initial result in the editing shell, and named references now use the native layout path for unstyled and styled page numbering. Ported tdf135938 and added ranged mark/field history and sequence target regressions. WRITER-834 records original caption-list duplicate suppression. The remaining reference sources, some formats, multi-paragraph mark creation and the reference-field editing dialog remain open.
+      Targeted Vitest passed 16 tests in seven files after an earlier run exceeded the default timeout under host load. The final command used one worker, a 150000 ms test timeout and a 120000 ms hook timeout as run flags. Production build, three resource tests, boundaries, source tree, provenance, Writer inventory, docs, file size, scoped lint and formatting, AgentPlane doctor, policy routing and diff checks passed. Doctor reported the existing hook readiness warning and no errors. This checkpoint does not close the parent task.
 
 doc_version: 3
-doc_updated_at: "2026-12-03T05:37:24.194Z"
+doc_updated_at: "2026-12-03T06:04:30.374Z"
 doc_updated_by: "CODER"
 description: "Implement the approved coherent Writer search-and-replace feature from pinned LibreOffice sources: real shared search engine and options, native paragraph/cursor traversal and replacement/history contracts, view-owned search state and dispatch, Find toolbar and Find and Replace dialog with generated upstream command placement and shortcuts. Preserve source semantics and explicit unsupported boundaries; never substitute DOM text search or browser RegExp for ICU contracts. Work only on writer in vite-office-writer; local upstream reading approved, no network or merges. Keep active until approved scope is verified."
 sections:

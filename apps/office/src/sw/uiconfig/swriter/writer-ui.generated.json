@@ -3,6 +3,7 @@
   "commandAliases": {
     "convertSelectedField": ".uno:ConvertSelectedField",
     "insertField": ".uno:InsertField",
+    "insertReferenceField": ".uno:InsertReferenceField",
     "editField": ".uno:FieldDialog",
     "insertFieldCtrl": ".uno:InsertFieldCtrl",
     "insertPageNumberField": ".uno:InsertPageNumberField",
@@ -279,6 +280,7 @@
     { "capabilityId": "CAP-0112", "commandUrl": ".uno:DesignerDialog" },
     { "capabilityId": "CAP-0111", "commandUrl": ".uno:ConvertSelectedField" },
     { "capabilityId": "CAP-0111", "commandUrl": ".uno:InsertField" },
+    { "capabilityId": "CAP-0111", "commandUrl": ".uno:InsertReferenceField" },
     { "capabilityId": "CAP-0111", "commandUrl": ".uno:FieldDialog" },
     { "capabilityId": "CAP-0111", "commandUrl": ".uno:InsertFieldCtrl" },
     { "capabilityId": "CAP-0111", "commandUrl": ".uno:InsertPageNumberField" },
@@ -355,6 +357,22 @@
       "showsDialog": true,
       "shortcuts": ["Ctrl+F2", "Meta+F2"],
       "slotId": 20308
+    },
+    ".uno:InsertReferenceField": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0111",
+      "controlLabel": "Cross-reference",
+      "label": "Cross-reference",
+      "iconName": "lc_insertreferencefield.svg",
+      "placements": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/toolbar/standardbar.xml"
+      ],
+      "semantics": "action",
+      "showsDialog": true,
+      "shortcuts": ["Ctrl+Shift+R", "Meta+Shift+R"],
+      "slotId": 20313
     },
     ".uno:FieldDialog": {
       "browserOwned": false,
@@ -3126,6 +3144,14 @@
     },
     {
       "classification": "supported-upstream",
+      "commandUrl": ".uno:InsertReferenceField",
+      "sources": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/toolbar/standardbar.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
       "commandUrl": ".uno:FieldDialog",
       "sources": [
         "sw/uiconfig/swriter/menubar/menubar.xml",
@@ -5574,14 +5600,6 @@
       "classification": "X",
       "context": [".uno:InsertMenu"],
       "entryKind": "command",
-      "sourceUrl": ".uno:InsertReferenceField",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:InsertMenu"],
-      "entryKind": "command",
       "sourceUrl": ".uno:InsertSymbol",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
@@ -7950,14 +7968,6 @@
       "classification": "X",
       "context": [],
       "entryKind": "command",
-      "sourceUrl": ".uno:InsertReferenceField",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/toolbar/standardbar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
       "sourceUrl": ".uno:InsertIndexesEntry",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/toolbar/standardbar.xml"
@@ -9729,6 +9739,7 @@
           { "kind": "separator" },
           { "commandUrl": ".uno:HyperlinkDialog", "kind": "command", "visible": true },
           { "commandUrl": ".uno:InsertBookmark", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:InsertReferenceField", "kind": "command", "visible": true },
           { "kind": "separator" },
           {
             "id": ".uno:InsertFieldCtrl",
@@ -10246,6 +10257,7 @@
       { "kind": "separator" },
       { "commandUrl": ".uno:HyperlinkDialog", "kind": "command", "visible": true },
       { "commandUrl": ".uno:InsertBookmark", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:InsertReferenceField", "kind": "command", "visible": true },
       { "kind": "separator" },
       { "commandUrl": ".uno:InsertAnnotation", "kind": "command", "visible": true },
       { "commandUrl": ".uno:ShowTrackedChanges", "kind": "command", "visible": false }
@@ -11207,12 +11219,6 @@
         "context": [".uno:InsertMenu"],
         "entryKind": "command",
         "sourceUrl": ".uno:InsertCaptionDialog"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:InsertMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:InsertReferenceField"
       },
       {
         "classification": "X",
@@ -12961,12 +12967,6 @@
         "context": [],
         "entryKind": "command",
         "sourceUrl": ".uno:InsertEndnote"
-      },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
-        "sourceUrl": ".uno:InsertReferenceField"
       },
       {
         "classification": "X",

@@ -19,6 +19,7 @@ import {
   type SwInsertFieldData,
 } from "../../source/uibase/fldui/fldmgr";
 import type { SwFieldDialogPage, SwFieldDlgWrapper } from "../../source/uibase/fldui/fldwrap";
+import { WriterCrossReferencesPage } from "./WriterCrossReferencesPage";
 import { WriterDialogHeader } from "./WriterDialogHeader";
 
 /** Native entry identity and displayed text. */
@@ -636,16 +637,14 @@ export function WriterFieldsDialog({
   owner: SwFieldDlgWrapper;
   onClose: () => void;
 }>): React.JSX.Element {
-  const [page, setPage] = useState(
-    /** Restores the last selected page for this view. @returns Retained page. */ () =>
-      owner.GetPage(),
-  );
+  const page = owner.GetPage();
   const id = useId();
   const localization = useBrowserLocalization();
   const title = localization.GetText("writer.fields.title", "Fields");
   const pages: readonly (readonly [SwFieldDialogPage, string])[] = owner.HasFunctionsPage()
     ? [
         ["document", "Document"],
+        ["ref", "Cross-references"],
         ["functions", "Functions"],
         ["docinfo", "DocInformation"],
       ]
@@ -703,7 +702,6 @@ export function WriterFieldsDialog({
                 onClick={
                   /** Activates and retains this page. @returns Nothing. */ () => {
                     owner.SetPage(pageId);
-                    setPage(pageId);
                   }
                 }
                 onKeyDown={
@@ -716,7 +714,6 @@ export function WriterFieldsDialog({
                     if (next === undefined) return;
                     event.preventDefault();
                     owner.SetPage(next);
-                    setPage(next);
                     window.document.getElementById(`${id}-${next}`)?.focus();
                   }
                 }
@@ -731,13 +728,23 @@ export function WriterFieldsDialog({
             pageId,
           ]) => (
             <div key={pageId} hidden={pageId !== active}>
-              <FieldPage
-                page={pageId}
-                owner={owner}
-                panelId={`${id}-panel-${pageId}`}
-                tabId={`${id}-${pageId}`}
-                onClose={onClose}
-              />
+              {pageId === "ref" ? (
+                <div role="tabpanel" id={`${id}-panel-ref`} aria-labelledby={`${id}-ref`}>
+                  <WriterCrossReferencesPage
+                    owner={owner}
+                    active={pageId === active}
+                    onClose={onClose}
+                  />
+                </div>
+              ) : (
+                <FieldPage
+                  page={pageId}
+                  owner={owner}
+                  panelId={`${id}-panel-${pageId}`}
+                  tabId={`${id}-${pageId}`}
+                  onClose={onClose}
+                />
+              )}
             </div>
           ),
         )}

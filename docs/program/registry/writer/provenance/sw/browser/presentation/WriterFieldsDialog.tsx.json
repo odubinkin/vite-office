@@ -12,9 +12,9 @@
       ]
     },
     "localPath": "apps/office/src/sw/browser/presentation/WriterFieldsDialog.tsx",
-    "rationale": "Presents the Document, Functions and DocInformation pages and the modal Input list editor with browser controls.",
+    "rationale": "Presents the Document, Cross-references, Functions and DocInformation pages and the modal Input list editor with browser controls.",
     "responsibilities": [
-      "Presents the Document, Functions and DocInformation pages and the modal Input list editor with browser controls."
+      "Presents the Document, Cross-references, Functions and DocInformation pages and the modal Input list editor with browser controls."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

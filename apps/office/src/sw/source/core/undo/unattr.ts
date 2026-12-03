@@ -33,6 +33,8 @@ import {
   WRITER_CHARACTER_WHICH_RANGES,
 } from "../../../inc/hintids";
 import { getTextFormatCollNodes } from "../doc/docfmt";
+import { DestroyTextNodeAttribute } from "../txtnode/thints-insert";
+import { SwFormatRefMark, SwTextRefMark } from "../txtnode/atrref";
 import { SwpHints } from "../txtnode/ndhints";
 import { setCharacterItems } from "../txtnode/ndhints-font";
 import { InsertCharFormat } from "../doc/DocumentContentOperationsManager.attr";
@@ -58,6 +60,51 @@ import {
   type SwUndoCursorState,
   type SwUndoRedoContext,
 } from "./undobj";
+
+/** Native SwUndoAttr reference-mark branch. Point marks use dummy-character insertion history. */
+export class SwUndoAttrRefMark extends SwUndo {
+  /** Records the range receiving the mark. @param name - Original reference name. @param range - Native range. @param cursor - Selection retained by the edit. @returns Nothing. */
+  constructor(
+    private readonly name: string,
+    range: SwPaM,
+    cursor: SwUndoCursorState,
+  ) {
+    super("Set Reference", cursor, cursor);
+    this.range = new SwUndRng(range);
+  }
+
+  private readonly range: SwUndRng;
+
+  /** Removes only the named range attribute. @param context - Writer history context. @returns Nothing. */
+  protected override UndoImpl(context: SwUndoRedoContext): void {
+    const document = context.GetDoc();
+    const hint = document.GetRefMark(this.name)?.GetTextRefMark();
+    const node = hint?.GetTextNode();
+    const hints = node?.GetpSwpHints();
+    if (!node || !hint || !hints) return;
+    hints.DeleteAtPos(hints.GetIndexOf(hint));
+    DestroyTextNodeAttribute(hint);
+    document.NotifyModelChange({ kind: "attribute-set-changed", nodeIndex: node.GetIndex() });
+    document.getIDocumentFieldsAccess().GetReferenceFieldType().UpdateGetReferences();
+  }
+
+  /** Restores the named attribute without replacing its text. @param context - Writer history context. @returns Nothing. */
+  protected override RedoImpl(context: SwUndoRedoContext): void {
+    const document = context.GetDoc();
+    const node = document.GetNodes().at(this.range.m_nSttNode).GetTextNode();
+    if (
+      !node?.InsertHint(
+        new SwTextRefMark(
+          new SwFormatRefMark(this.name),
+          this.range.m_nSttContent,
+          this.range.m_nEndContent,
+        ),
+      )
+    )
+      throw new Error("Writer could not create the reference mark.");
+    document.getIDocumentFieldsAccess().GetReferenceFieldType().UpdateGetReferences();
+  }
+}
 
 /** Native RES_CHRFMT reset history for StyleApply's full-node range, separate from collection history. */
 export class SwUndoResetAttr extends SwUndo {
