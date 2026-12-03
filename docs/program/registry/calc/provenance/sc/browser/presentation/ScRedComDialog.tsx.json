@@ -1,0 +1,29 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/presentation/ScRedComDialog.tsx",
+    "status": "local-only",
+    "rationale": "Presents original action description, attribution, comment text and navigation with browser controls.",
+    "responsibilities": [
+      "Presents original action description, attribution, comment text and navigation with browser controls."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Uses the browser modal and native HTML textarea."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScRedComDialog.tsx",
+          "marker": "ScRedComDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-change-comment.test.tsx",
+          "marker": "preserves comments applied during travel"
+        }
+      ]
+    }
+  }
+}

@@ -21,6 +21,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-show-changes.test.tsx",
           "marker": "paints mirrored structural edges and exposes move origins only under the original reviewed status"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewutil.changes.ts",
+          "marker": "export function IsActionShown("
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-change-comment.test.tsx",
+          "marker": "preserves comments applied during travel"
         }
       ],
       "upstream": [
@@ -41,7 +49,8 @@
       "GetChangeAuthors"
     ],
     "preservedResponsibilities": [
-      "Distributes native visible actions and move origins to the actual sheet and matches the accepted filters."
+      "Distributes native visible actions and move origins to the actual sheet and matches the accepted filters.",
+      "Shares original display filters between change marks and comment dialog travel."
     ],
     "omittedResponsibilities": [
       "This source partition covers tracked change display within the existing browser document model."

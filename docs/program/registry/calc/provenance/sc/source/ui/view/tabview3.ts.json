@@ -42,7 +42,8 @@
       "Shares native block and reference movement in the current view and shell.",
       "Resolves input help and list visibility from the current cell pattern.",
       "Applies native cell and header locks, preserves actual marks when moving in Add mode and resets the cell engine when switching sheets.",
-      "Marks the matrix without moving the active cursor."
+      "Marks the matrix without moving the active cursor.",
+      "Sets the native cursor to the marked range start with merged-cell adjustment."
     ],
     "omittedResponsibilities": [
       "The current core supports visible/unmerged local-reference and normal selection profiles. Hidden sheets,alternate/split/protected views,fill/transfer,VCL drawing/window/focus services and whole-module parity remain unported.",
@@ -101,6 +102,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-matrix-selection.test.tsx",
           "marker": "selects the original vertical array"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/tabview3.ts",
+          "marker": "if (setCursor)"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-change-comment.test.tsx",
+          "marker": "preserves comments applied during travel"
         }
       ],
       "upstream": [

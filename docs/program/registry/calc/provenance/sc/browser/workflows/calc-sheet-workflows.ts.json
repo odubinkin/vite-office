@@ -28,7 +28,8 @@
       "Registers the native hyperlink and character insertion routes in the sheet workflow stack.",
       "Registers dimension commands on the existing Calc sheet workflow target and shares dialog availability.",
       "Dispatches original automatic grouping from the Data menu using the existing outline view.",
-      "Rechecks the sheet show admission when the browser dialog completes."
+      "Rechecks the sheet show admission when the browser dialog completes.",
+      "Registers the cursor-sensitive Calc command and keeps its prompt within the shared modal lifecycle."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -151,6 +152,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-workbook-protection.test.tsx",
           "marker": "ports protectSpreadsheet.py"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-workflows.ts",
+          "marker": "createCalcChangeCommentSlot()"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-change-comment.test.tsx",
+          "marker": "preserves comments applied during travel"
         }
       ],
       "upstream": [

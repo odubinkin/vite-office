@@ -245,13 +245,22 @@ export class ScTabView {
     if (!marks.GetMarkedRanges().Contains(position)) this.DoneBlockMode(true);
   }
 
-  /** Original MarkRange no-cursor normal-grid path;device alignment and cursor-setting path remain unported. @param range - Native rectangle. @param _setCursor - Supported source false branch. @param continueMarks - Preserve existing blocks as native multi marks. @returns Nothing. */
-  MarkRange(range: ScRange, _setCursor: false, continueMarks = false): void {
-    void _setCursor;
+  /** Marks a range through the original normal-grid cursor and block owners. @param range - Native rectangle. @param setCursor - Move the cursor to the selection start. @param continueMarks - Preserve existing blocks as native multi marks. @returns Nothing. */
+  MarkRange(range: ScRange, setCursor: boolean, continueMarks = false): void {
     this.SetTabNo(range.aStart.Tab());
     this.DoneBlockMode(continueMarks);
     this.InitBlockMode(range.aStart.Col(), range.aStart.Row(), range.aStart.Tab());
     this.MarkCursor(range.aEnd.Col(), range.aEnd.Row(), range.aEnd.Tab());
+    if (setCursor) {
+      const doc = this.aViewData.GetDocument();
+      const [col, row] = doc.SkipOverlapped(
+        range.aStart.Col(),
+        range.aStart.Row(),
+        range.aStart.Tab(),
+      );
+      this.aViewData.ResetOldCursor();
+      this.SetCursor(col, row);
+    }
   }
   /** Marks the native matrix containing the cursor and leaves the cursor in place. @returns Whether the view was marked. */
   MarkMatrixFormula(): boolean {

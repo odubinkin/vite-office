@@ -23,6 +23,14 @@
         {
           "path": "apps/office/src/sc/source/filter/xml/ods-tracked-cell-content.test.ts",
           "marker": "testChangesAuthorDate"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/chgtrack.ts",
+          "marker": "IsDialogRoot()"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-change-comment.test.tsx",
+          "marker": "preserves comments applied during travel"
         }
       ],
       "upstream": [
@@ -49,6 +57,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/tool/chgtrack.cxx",
           "marker": "ScChangeTrack::AddLoadedGenerated"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/chgtrack.cxx",
+          "marker": "ScChangeAction::IsDialogRoot"
         }
       ]
     },
@@ -64,7 +76,8 @@
     "preservedResponsibilities": [
       "Owns loaded content actions, the old and new cell values, action order and dependency links.",
       "Owns loaded row, column and sheet insertion actions together with the preserved content snapshots.",
-      "Owns loaded deletion and movement actions, original cutoffs and separate generated cell snapshots."
+      "Owns loaded deletion and movement actions, original cutoffs and separate generated cell snapshots.",
+      "Provides native action visibility, original document order, eligible dialog roots and mutable comment text."
     ],
     "omittedResponsibilities": [
       "Interactive change recording, accept/reject commands and desktop notification are outside this slice."

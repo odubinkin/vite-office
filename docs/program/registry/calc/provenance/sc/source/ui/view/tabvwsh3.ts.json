@@ -14,7 +14,8 @@
     ],
     "preservedResponsibilities": [
       "Routes the original sheet protection slot and BoolItem request, including source asynchronous completion and guarded workbook identity.",
-      "Executes native optional-password requests and preserves the original BoolItem completion."
+      "Executes native optional-password requests and preserves the original BoolItem completion.",
+      "Executes the original typed comment or modal path and completes the request."
     ],
     "omittedResponsibilities": [
       "The workbook structure protection command is independent."
@@ -36,6 +37,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-workbook-protection.test.tsx",
           "marker": "ports protectSpreadsheet.py"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/tabvwsh3.ts",
+          "marker": "ExecChangeComment("
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-change-comment.test.tsx",
+          "marker": "preserves comments applied during travel"
         }
       ],
       "upstream": [
@@ -46,6 +55,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwsh3.cxx",
           "marker": "case FID_PROTECT_DOC:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwsh3.cxx",
+          "marker": "case FID_CHG_COMMENT:"
         }
       ]
     }

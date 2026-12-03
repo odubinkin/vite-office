@@ -80,6 +80,8 @@ export const SID_SELECT_UNPROTECTED_CELLS = 26677;
 export const FID_PROTECT_TABLE = 26314;
 /** Original workbook structure protection slot. */
 export const FID_PROTECT_DOC = 26315;
+/** Original tracked change comment slot. */
+export const FID_CHG_COMMENT = 26259;
 export const SID_DEFINE_PRINTAREA = 26602;
 
 /** Original SID_FORMATPAGE at FORMAT_MENU_START + 17. */

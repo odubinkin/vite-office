@@ -35,7 +35,8 @@
       "Binds the original error, refresh and checked automatic option commands.",
       "Toggles the checked native mode from the original Tools Detective menu.",
       "Exposes the pinned CTL-enabled direction state and executes the native active sheet toggle for marked tabs.",
-      "Declares the native workbook protection slot identity."
+      "Declares the native workbook protection slot identity.",
+      "Declares the tracked comment slot identity."
     ],
     "omittedResponsibilities": [
       "Object modes,color,drawing-grid aggregation,configuration,window services,view-settings XML persistence and complete parity remain unported."
@@ -101,6 +102,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-workbook-protection.test.tsx",
           "marker": "ports protectSpreadsheet.py"
+        },
+        {
+          "path": "apps/office/src/sc/sdi/tabvwsh.ts",
+          "marker": "FID_CHG_COMMENT"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-change-comment.test.tsx",
+          "marker": "preserves comments applied during travel"
         }
       ],
       "upstream": [
@@ -159,6 +168,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/sdi/scalc.sdi",
           "marker": "SfxVoidItem ToolProtectionDocument FID_PROTECT_DOC"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/scalc.sdi",
+          "marker": "SfxVoidItem CommentChange FID_CHG_COMMENT"
         }
       ]
     },

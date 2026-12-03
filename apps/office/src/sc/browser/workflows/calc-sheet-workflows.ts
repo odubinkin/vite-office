@@ -19,6 +19,10 @@ import {
   CalcDeleteContentsWorkflow,
   createCalcDeleteContentsSlots,
 } from "./calc-delete-contents-workflow";
+import {
+  CalcChangeCommentWorkflow,
+  createCalcChangeCommentSlot,
+} from "./calc-change-comment-workflow";
 import { CalcShowChangesWorkflow, createCalcShowChangesSlot } from "./calc-show-changes-workflow";
 import { CalcMergeWorkflow, createCalcMergeSlots } from "./calc-merge-workflow";
 import { ScInputMode } from "../../inc/global";
@@ -121,6 +125,7 @@ export class CalcSheetWorkflows {
   readonly clearContents: CalcDeleteContentsWorkflow;
   readonly merge: CalcMergeWorkflow;
   readonly protection: CalcSheetProtectionWorkflow;
+  readonly changeComment: CalcChangeCommentWorkflow;
   readonly showChanges: CalcShowChangesWorkflow;
   readonly dialogs = new SfxDialogController<
     CalcGoToSheetRequest | CalcSheetActionDialog,
@@ -211,6 +216,11 @@ export class CalcSheetWorkflows {
       /** Shares validity dialog admission with the other sheet dialogs. @returns Availability. */ () =>
         !this.HasSheetDialog(),
     );
+    this.changeComment = new CalcChangeCommentWorkflow(
+      controller,
+      /** Shares the Calc modal admission. @returns Whether available. */ () =>
+        !this.HasSheetDialog(),
+    );
     this.showChanges = new CalcShowChangesWorkflow(
       controller,
       /** Admits only one source reference child. @returns Whether available. */ () =>
@@ -222,6 +232,7 @@ export class CalcSheetWorkflows {
         ...createCellFormatSlots(),
         ...createCalcTextSlots(),
         createCalcShowChangesSlot(),
+        createCalcChangeCommentSlot(),
         ...createValidationSlots(),
         ...createCalcDeleteContentsSlots(),
         ...createCalcMergeSlots(),
@@ -679,6 +690,7 @@ export class CalcSheetWorkflows {
   HasSheetDialog(): boolean {
     return Boolean(
       this.showChanges.IsOpen() ||
+      this.changeComment.IsOpen() ||
       this.tabDialogs.GetSnapshot() ||
       this.dialogs.GetSnapshot() ||
       this.metricDialogs.GetSnapshot() ||
@@ -928,6 +940,7 @@ export class CalcSheetWorkflows {
     this.labelRanges.Close();
     this.validation.Close();
     this.showChanges.Close();
+    this.changeComment.Close();
     this.managing = undefined;
     this.creatingNames?.abort();
     const createNames = this.createNamesDialogs.GetSnapshot();

@@ -28,6 +28,7 @@ import {
   type ScMyDeleted,
   type ScMyFormulaInfo,
 } from "./XMLChangeTrackingImportHelper";
+import { ScXMLContentContext } from "./xmlconti";
 import type { ScXMLImport } from "./xmlimprt";
 import type { CellTextParagraph } from "./xmlexprt.celltext";
 
@@ -435,18 +436,6 @@ function readBigRange(attributes: FastAttributeList): ScBigRange {
     BigInt(row ?? attributes.getAsInteger(X.TABLE_END_ROW) ?? 0),
     BigInt(tab ?? attributes.getAsInteger(X.TABLE_END_TABLE) ?? 0),
   );
-}
-
-/** Accumulates the original direct character callbacks. */
-class ScXMLContentContext extends SvXMLImportContext {
-  /** Captures text without another owner. @param append - Character receiver. @returns The initialized ScXMLContentContext instance. */
-  public constructor(private readonly append: (text: string) => void) {
-    super();
-  }
-  /** Appends source characters. @param value - Source text. @returns Nothing. */
-  public override characters(value: string): void {
-    this.append(value);
-  }
 }
 
 /** Reads the original change author, UTC date and ordered comment paragraphs. */

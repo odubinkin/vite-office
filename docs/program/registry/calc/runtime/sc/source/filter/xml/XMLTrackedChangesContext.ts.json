@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "ods-content-filter",
     "capabilityIds": [
-      "CAP-5ed786f7-f652-4f48-ac2a-86fafe2b8fa1"
+      "CAP-5ed786f7-f652-4f48-ac2a-86fafe2b8fa1",
+      "CAP-28eb6471-6554-4eec-8449-ab3cdb57df11"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -18,9 +19,10 @@
       "evidence": [
         "apps/office/src/sc/source/filter/xml/XMLTrackedChangesContext.ts",
         "apps/office/src/sc/source/filter/xml/ods-tracked-cell-content.test.ts",
-        "vendor/libreoffice-reference/sc/source/filter/xml/XMLTrackedChangesContext.cxx"
+        "vendor/libreoffice-reference/sc/source/filter/xml/XMLTrackedChangesContext.cxx",
+        "apps/office/src/sc/browser/presentation/calc-change-comment.test.tsx"
       ],
-      "justification": "Imports native change information, action identifiers, previous cells and dependency IDs. Interactive change operations are outside this parser. Decodes original scalar, formula and formatted previous-cell payloads with a first-paragraph fast path. Imports row, column and sheet insertion axes and follows the original rejection dispatch into an incomplete move action. Imports original deletion sequences, movement ranges, inline historical cells and both cutoff spellings.",
+      "justification": "Imports native change information, action identifiers, previous cells and dependency IDs. Interactive change operations are outside this parser. Decodes original scalar, formula and formatted previous-cell payloads with a first-paragraph fast path. Imports row, column and sheet insertion axes and follows the original rejection dispatch into an incomplete move action. Imports original deletion sequences, movement ranges, inline historical cells and both cutoff spellings. Reads original action metadata and comment paragraphs through the plain Calc content context.",
       "knownViolations": [],
       "localSymbols": [
         "ScXMLTrackedChangesContext",

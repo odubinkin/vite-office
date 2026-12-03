@@ -38,6 +38,8 @@ import { ScAppOptions } from "../../../inc/appoptio";
 import { ScUndoManager } from "../undo/undobase";
 import { SvStream } from "../../../../tools/source/stream/stream";
 import { ScAddress } from "../../../inc/address";
+import type { ScChangeAction } from "../../core/tool/chgtrack";
+import { GetChangeAction } from "./docsh3";
 import {
   SCERR_EXPORT_DATA,
   SCERR_IMPORT_CONNECT,
@@ -196,6 +198,14 @@ export class ScDocShell extends SfxObjectShell {
   GetDocument(): ScDocument {
     return this.document;
   }
+  GetChangeAction = GetChangeAction.bind(null, this);
+
+  /** Sets the original tracked change comment and marks the workbook modified. @param action - Tracked action. @param comment - Entered text. @returns Nothing. */
+  SetChangeComment(action: ScChangeAction, comment: string): void {
+    action.SetComment(comment);
+    this.SetDocumentModified();
+  }
+
   /** Borrows shared action history. @returns History. */
   GetUndoManager(): ScUndoManager {
     return this.undo;

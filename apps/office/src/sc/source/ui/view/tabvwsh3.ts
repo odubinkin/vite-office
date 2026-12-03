@@ -1,7 +1,11 @@
 /** @fileoverview Calc tab shell execution for native sheet protection and syntax view state. */
 import { SfxRequest } from "../../../../sfx2/source/control/request";
 import { SfxBoolItem } from "../../../../svl/source/items/cenumitm";
-import { FID_PROTECT_DOC, FID_PROTECT_TABLE } from "../../../sdi/tabvwsh";
+import { SfxStringItem } from "../../../../svl/source/items/stritem";
+import { ScAddress } from "../../../inc/address";
+import type { ScDocShell } from "../docshell/docsh";
+import type { ScChangeAction } from "../../core/tool/chgtrack";
+import { FID_CHG_COMMENT, FID_PROTECT_DOC, FID_PROTECT_TABLE } from "../../../sdi/tabvwsh";
 import { ScTableProtectionDlg, type ScSheetProtectionResult } from "../miscdlgs/protectiondlg";
 import type { ScTabViewShell } from "./tabvwsh4";
 
@@ -17,6 +21,36 @@ export function ToggleSyntax(view: ScTabViewShell, request: SfxRequest): void {
   data.SetSyntaxMode(enabled);
   request.AppendItem(new SfxBoolItem(slot, enabled));
   request.Done();
+}
+
+/** Finds the action at the native cursor for slot state and execution. @param view - Active tab shell. @param shell - Document shell. @returns Selected change action. */
+export function GetCursorChangeAction(
+  view: ScTabViewShell,
+  shell: ScDocShell,
+): ScChangeAction | undefined {
+  const data = view.GetViewData();
+  return shell.GetChangeAction(
+    new ScAddress(data.GetCurX(), data.GetCurY(), data.CurrentTabForData()),
+  );
+}
+
+/** Executes the original comment slot with a typed item or the modal dialog. @param view - Active tab shell. @param shell - Document shell. @param request - Native request. @param executeDialog - Opens the original comment dialog. @returns Whether an action handled the request. */
+export async function ExecChangeComment(
+  view: ScTabViewShell,
+  shell: ScDocShell,
+  request: SfxRequest,
+  executeDialog: (action: ScChangeAction) => Promise<void>,
+): Promise<boolean> {
+  const action = GetCursorChangeAction(view, shell);
+  if (!action) return false;
+  const argument = request.GetArgs().find(
+    /** Matches the original Comment parameter. @param item - Native argument. @returns Whether it matches. */
+    (item) => item.Which() === FID_CHG_COMMENT,
+  );
+  if (argument instanceof SfxStringItem) shell.SetChangeComment(action, argument.GetValue());
+  else await executeDialog(action);
+  request.Done();
+  return true;
 }
 
 /** View-owned boundary for the native workbook password prompts. */

@@ -31,6 +31,7 @@ import { ScSheetQuestionDlg } from "./ScSheetQuestionDlg";
 import { ScInsertSheetDlg } from "./ScInsertSheetDlg";
 import { ScRenameSheetDlg } from "./ScRenameSheetDlg";
 import { ScGoToTabDlg } from "./ScGoToTabDlg";
+import { ScRedComDialog } from "./ScRedComDialog";
 import { ScProtectSheetDialog } from "./ScProtectSheetDialog";
 import { ScProtectDocumentDialog } from "./ScProtectDocumentDialog";
 import { ScDbNameDlg } from "./dbgui/ScDbNameDlg";
@@ -107,6 +108,8 @@ export function CalcSheetDialogs({
   referenceInput,
   onReference,
 }: CalcSheetDialogsProps): React.JSX.Element {
+  const changeCommentDialogs = sheetWorkflows.changeComment.dialogs;
+  const changeComment = useCalcDialog(changeCommentDialogs);
   const characterMapDialogs = sheetWorkflows.textCommands.characterMap.dialogs;
   const characterMap = useCalcDialog(characterMapDialogs);
   const hyperlinkDialogs = sheetWorkflows.textCommands.hyperlinks.dialogs;
@@ -121,6 +124,20 @@ export function CalcSheetDialogs({
         referenceInput={referenceInput}
         onReference={onReference}
       />
+      {changeComment && (
+        <ScRedComDialog
+          key={changeComment.id}
+          page={changeComment.request}
+          onCancel={
+            /** Discards the current unsubmitted comment. @returns Whether the modal was open. */
+            () => changeCommentDialogs.Cancel(changeComment.id)
+          }
+          onSubmit={
+            /** Completes the current page with its native response. @param result - Action and comment. @returns Whether the modal was open. */
+            (result) => changeCommentDialogs.Complete(changeComment.id, result)
+          }
+        />
+      )}
       {changeDialog && (
         <ScHighlightChgDlg
           key={changeDialog.id}

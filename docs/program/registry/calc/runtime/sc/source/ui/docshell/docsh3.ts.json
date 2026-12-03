@@ -1,0 +1,35 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/docshell/docsh3.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "change-tracking",
+    "capabilityIds": [
+      "CAP-28eb6471-6554-4eec-8449-ab3cdb57df11"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/docshell/docsh3.ts",
+        "apps/office/src/sc/browser/presentation/calc-change-comment.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/docshell/docsh3.cxx"
+      ],
+      "justification": "Finds the last visible change action including structural deletion edges and move origins.",
+      "knownViolations": [],
+      "localSymbols": [
+        "GetChangeAction"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/ui/docshell/docsh3.cxx",
+      "upstreamSymbols": [
+        "ScDocShell::GetChangeAction"
+      ]
+    }
+  }
+}

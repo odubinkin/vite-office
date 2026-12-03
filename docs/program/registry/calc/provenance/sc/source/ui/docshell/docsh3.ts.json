@@ -1,0 +1,40 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/docshell/docsh3.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "GetChangeAction"
+    ],
+    "upstreamPath": "sc/source/ui/docshell/docsh3.cxx",
+    "upstreamSymbols": [
+      "ScDocShell::GetChangeAction"
+    ],
+    "preservedResponsibilities": [
+      "Finds the last visible change action including structural deletion edges and move origins."
+    ],
+    "omittedResponsibilities": [
+      "Desktop window, device and wiring services are covered by the current browser adapter when available."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docsh3.ts",
+          "marker": "function GetChangeAction"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-change-comment.test.tsx",
+          "marker": "preserves comments applied during travel"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docsh3.cxx",
+          "marker": "ScDocShell::GetChangeAction"
+        }
+      ]
+    }
+  }
+}

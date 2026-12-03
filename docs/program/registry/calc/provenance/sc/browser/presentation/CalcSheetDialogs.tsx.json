@@ -25,7 +25,8 @@
       "Passes the actual selected edit transfer formats to the Calc Paste Special dialog.",
       "Projects the active Calc hyperlink request into the workbench dialog surface.",
       "Opens the shared character picker for the typed Calc modal request.",
-      "Hosts the native workbook password requests beside sheet protection in the Calc modal lifecycle."
+      "Hosts the native workbook password requests beside sheet protection in the Calc modal lifecycle.",
+      "Hosts the original comment request in the existing Calc modal lifecycle."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -128,6 +129,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-workbook-protection.test.tsx",
           "marker": "ports protectSpreadsheet.py"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcSheetDialogs.tsx",
+          "marker": "<ScRedComDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-change-comment.test.tsx",
+          "marker": "preserves comments applied during travel"
         }
       ],
       "upstream": [

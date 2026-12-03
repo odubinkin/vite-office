@@ -84,8 +84,8 @@ export function DescribeChange(doc: ScDocument, action: ScChangeAction): string 
   }
 }
 
-/** Checks the original eligibility before projecting any structural range. @param action - Tracked action. @param doc - Workbook. @param settings - Source filters. @param lastSaved - Last saved action. @param matchComment - Compiled search. @returns Whether the change is shown. */
-function IsActionShown(
+/** Tests the original view criteria for both visible marks and comment navigation. @param action - Tracked action. @param doc - Workbook. @param settings - Source filters. @param lastSaved - Last saved action. @param matchComment - Compiled search. @returns Whether the change is shown. */
+export function IsActionShown(
   action: ScChangeAction,
   doc: ScDocument,
   settings: ScChangeViewSettings,
@@ -94,13 +94,6 @@ function IsActionShown(
 ): boolean {
   const state = action.GetState();
   const id = action.GetActionNumber();
-  if (
-    state === State.SC_CAS_REJECTED ||
-    action.GetType() === Type.SC_CAT_DELETE_TABS ||
-    action.IsDeletedIn()
-  )
-    return false;
-  if (action instanceof ScChangeActionContent && !action.IsTopContent()) return false;
   const rejecting = action.GetRejectingNumber() !== 0;
   if (
     rejecting ? !settings.showRejected : state === State.SC_CAS_ACCEPTED && !settings.showAccepted
@@ -132,7 +125,10 @@ export function GetChangeMarks(doc: ScDocument, tab: number): ScChangeMark[] {
     const big = action.GetBigRange();
     const moved = action instanceof ScChangeActionMove ? action.GetFromRange() : undefined;
     if (big.aStart.Tab() !== sheet && moved?.aStart.Tab() !== sheet) continue;
-    if (!IsActionShown(action, doc, settings, track.GetLastSavedActionNumber(), matchComment))
+    if (
+      !action.IsVisible() ||
+      !IsActionShown(action, doc, settings, track.GetLastSavedActionNumber(), matchComment)
+    )
       continue;
     const type = action.GetType();
     const id = action.GetActionNumber();

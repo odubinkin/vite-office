@@ -9563,3 +9563,24 @@ unchanged document.
 
 - [Workbook unlock request completion](../../vendor/libreoffice-reference/sc/source/ui/view/tabvwsh3.cxx#L1548)
 - [Document password verification](../../vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx#L1996)
+
+## CALC-989: Cancelling the change comment dialog keeps edits committed during navigation
+
+Previous and Next apply the edited comment before selecting a different
+action. Cancel discards the draft for the current action and keeps edits
+already applied during navigation. These comment updates have no dedicated
+Undo action. Calc preserves both behaviors.
+
+- [Navigation commits the current comment](../../vendor/libreoffice-reference/sc/source/ui/miscdlgs/redcom.cxx#L149)
+- [Document comment update and native Undo note](../../vendor/libreoffice-reference/sc/source/ui/docshell/docsh3.cxx#L643)
+
+## CALC-990: Inline line breaks and tabs disappear when an ODS change comment is reopened
+
+The change tracking exporter writes an entire comment into one paragraph.
+It represents tabs and line breaks with inline ODF elements. The plain
+content import context expands spaces and skips those two inline elements.
+A comment therefore loses them on an ODS roundtrip. Paragraph boundaries in
+imported comments still supply line breaks. Calc preserves this behavior.
+
+- [Original change comment serialization](../../vendor/libreoffice-reference/sc/source/filter/xml/XMLChangeTrackingExportHelper.cxx#L125)
+- [Original inline element handling](../../vendor/libreoffice-reference/sc/source/filter/xml/xmlconti.cxx#L39)

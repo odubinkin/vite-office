@@ -1,0 +1,188 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-28eb6471-6554-4eec-8449-ab3cdb57df11",
+    "capabilityId": "CAP-28eb6471-6554-4eec-8449-ab3cdb57df11",
+    "suite": "calc",
+    "subsystem": "change-tracking",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc edits comments on loaded tracked changes using the original browser command and dialog",
+    "assertions": [
+      "The comment command resolves the last visible change at the cursor.",
+      "The typed slot and native dialog update the comment without changing author or timestamp.",
+      "Previous and Next apply the current comment, filter review roots and select the destination change.",
+      "Existing ODS and worker flows retain the changed comment with the native inline import rules."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "The original Sfx modal uses native browser dialog controls and asynchronous response handling."
+    },
+    "gaps": [
+      "The default browser profile represents loaded change histories and has no shared desktop review service."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/miscdlgs/redcom.cxx",
+          "marker": "ScRedComDialog::Execute"
+        },
+        {
+          "path": "vendor/libreoffice-reference/cui/uiconfig/ui/comment.ui",
+          "marker": "id=\"CommentDialog\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwsh3.cxx",
+          "marker": "case FID_CHG_COMMENT:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwsha.cxx",
+          "marker": "case FID_CHG_COMMENT:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/scalc.sdi",
+          "marker": "SfxVoidItem CommentChange FID_CHG_COMMENT"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/chgtrack.cxx",
+          "marker": "ScChangeAction::IsDialogRoot"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docsh3.cxx",
+          "marker": "ScDocShell::SetChangeComment"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docsh3.cxx",
+          "marker": "ScDocShell::GetChangeAction"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/miscdlgs/redcom.cxx",
+          "marker": "ScRedComDialog::FindPrev"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabview3.cxx",
+          "marker": "ScTabView::MarkRange"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwsh3.cxx",
+          "marker": "case FID_CHG_COMMENT:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewutil.cxx",
+          "marker": "ScViewUtil::IsActionShown"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/filter/xml/XMLTrackedChangesContext.cxx",
+          "marker": "ScXMLChangeInfoContext::createFastChildContext"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/filter/xml/xmlconti.cxx",
+          "marker": "ScXMLContentContext::createFastChildContext"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/subsequent_export_test5.cxx",
+          "marker": "testChangesAuthorDate"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/menubar/menubar.xml",
+          "marker": ".uno:CommentChange"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcSheetDialogs.tsx",
+          "marker": "<ScRedComDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScRedComDialog.tsx",
+          "marker": "ScRedComDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-change-comment-workflow.ts",
+          "marker": ".uno:CommentChange"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-workflows.ts",
+          "marker": "createCalcChangeCommentSlot()"
+        },
+        {
+          "path": "apps/office/src/sc/sdi/tabvwsh.ts",
+          "marker": "FID_CHG_COMMENT"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/chgtrack.ts",
+          "marker": "IsDialogRoot()"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docsh.ts",
+          "marker": "SetChangeComment("
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docsh3.ts",
+          "marker": "function GetChangeAction"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/miscdlgs/redcom.ts",
+          "marker": "class ScRedComDialog"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/tabview3.ts",
+          "marker": "if (setCursor)"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/tabvwsh3.ts",
+          "marker": "ExecChangeComment("
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewutil.changes.ts",
+          "marker": "export function IsActionShown("
+        },
+        {
+          "path": "apps/office/src/sc/source/filter/xml/XMLTrackedChangesContext.ts",
+          "marker": "new ScXMLContentContext("
+        },
+        {
+          "path": "apps/office/src/sc/source/filter/xml/xmlconti.ts",
+          "marker": "ScXMLContentContext"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-change-comment.test.tsx",
+          "marker": "preserves comments applied during travel"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-change-comment.test.tsx",
+          "marker": "keeps cursor admission separate"
+        }
+      ],
+      "docs": [
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-989"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-990"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-state",
+    "atomicOperation": "calc-tracked-change-comment",
+    "scopeLimitations": [
+      "Loaded default Calc browser workbooks, native tracked action and represented ODS/worker I/O."
+    ]
+  }
+}

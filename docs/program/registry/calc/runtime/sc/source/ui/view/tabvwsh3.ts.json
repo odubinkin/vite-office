@@ -9,7 +9,8 @@
     "subsystem": "sheet-protection",
     "capabilityIds": [
       "CAP-c8989bcd-7438-4fd9-bfdf-fdfd61a8255a",
-      "CAP-987eacb3-72e6-4f51-862a-2aefb4d5c245"
+      "CAP-987eacb3-72e6-4f51-862a-2aefb4d5c245",
+      "CAP-28eb6471-6554-4eec-8449-ab3cdb57df11"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -20,9 +21,10 @@
         "apps/office/src/sc/source/ui/view/tabvwsh3.ts",
         "apps/office/src/sc/browser/presentation/calc-sheet-protection.test.tsx",
         "vendor/libreoffice-reference/sc/source/ui/view/tabvwsh3.cxx#ScTabViewShell::ExecProtectTable",
-        "apps/office/src/sc/browser/presentation/calc-workbook-protection.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-workbook-protection.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-change-comment.test.tsx"
       ],
-      "justification": "Routes the original sheet protection slot and BoolItem request, including source asynchronous completion and guarded workbook identity. Executes native optional-password requests and preserves the original BoolItem completion.",
+      "justification": "Routes the original sheet protection slot and BoolItem request, including source asynchronous completion and guarded workbook identity. Executes native optional-password requests and preserves the original BoolItem completion. Executes the original typed comment or modal path and completes the request.",
       "knownViolations": [],
       "localSymbols": [
         "ExecProtectTable"
