@@ -4,7 +4,8 @@ import { ScEditableTester } from "../../source/ui/docshell/editable";
 import { ScValidErrorStyle } from "../../source/core/data/validat";
 import type { ScAddress } from "../../inc/address";
 import type { CalcViewController } from "./calc-view-controller";
-import { ScInputMode } from "../../inc/global";
+import { ScEnterMode, ScInputMode } from "../../inc/global";
+import { ScMatrixMode } from "../../inc/formulacell";
 import { unicode } from "../../../i18nlangtag/source/isolang/isolang.tables";
 import type { SvxEscapement } from "../../../editeng/inc/svxenum";
 import {
@@ -19,22 +20,34 @@ import { BindReferenceInput } from "./calc-reference-input";
 import { AdjustBlockHeight } from "../../source/ui/view/viewfun2";
 import { CheckInputValidation } from "../../source/ui/app/inputhdl.validation";
 
-/** Completes one draft after the native validation decision. @param controller - Active view controller. @param pos - Original input cell. @param value - Edited text. @param accepted - Whether the value reaches Calc. @returns Whether editing finished. */
+/** Completes one draft after the native validation decision. @param controller - Active view controller. @param pos - Original input cell. @param value - Edited text. @param accepted - Whether the value reaches Calc. @param mode - Native input mode. @returns Whether editing finished. */
 function EnterHandler2(
   controller: CalcViewController,
   pos: ScAddress,
   value: string,
   accepted: boolean,
+  mode = ScEnterMode.NORMAL,
 ): boolean {
-  if (accepted && controller.inputHandler.IsModified()) {
+  if (
+    accepted &&
+    (controller.inputHandler.IsModified() || ConvertsFormulaToMatrix(controller, pos, mode))
+  ) {
     const view = controller.GetViewShell();
     const doc = controller.shell.GetDocument();
     const data = controller.inputHandler.GetEditEngine()?.CreateInputData(doc);
-    const input = unicode(value);
+    const source =
+      mode === ScEnterMode.MATRIX && value.startsWith("{=") && value.endsWith("}")
+        ? value.slice(1, -1)
+        : value;
+    const input = unicode(source);
     try {
       const entered = controller.shell.RunDocumentEditGroup(
         /** Accepts the input before applying the source cursor-attribute operation and its separate undo. @returns Whether input reached the document. */ () => {
-          if (!view.EnterData(pos.Col(), pos.Row(), pos.Tab(), input, data?.rich)) return false;
+          const written =
+            mode === ScEnterMode.MATRIX
+              ? view.EnterMatrix(input, doc.GetGrammar())
+              : view.EnterData(pos.Col(), pos.Row(), pos.Tab(), input, data?.rich);
+          if (!written) return false;
           if (data?.pattern) {
             view.ApplySelectionPattern(data.pattern, true);
             const marks = controller.viewData.GetMarkData();
@@ -57,8 +70,24 @@ function EnterHandler2(
   return true;
 }
 
-/** Validates and commits the shared grid or input-line draft. @param this - Actual controller. @param completed - Cursor action after the draft is applied or dismissed. @returns Whether immediate input was accepted. */
-export function Commit(this: CalcViewController, completed?: () => void): boolean {
+/** Recognizes the source unmodified ordinary-to-array conversion. @param controller - Active Calc view. @param pos - Edited cell. @param mode - Requested input mode. @returns Whether to treat the draft as a modification. */
+function ConvertsFormulaToMatrix(
+  controller: CalcViewController,
+  pos: ScAddress,
+  mode: ScEnterMode,
+): boolean {
+  return (
+    mode === ScEnterMode.MATRIX &&
+    controller.shell.GetDocument().GetFormulaCell(pos)?.GetMatrixFlag() === ScMatrixMode.NONE
+  );
+}
+
+/** Validates and commits the shared grid or input-line draft. @param this - Actual controller. @param completed - Cursor action after the draft is applied or dismissed. @param mode - Native input mode. @returns Whether immediate input was accepted. */
+export function Commit(
+  this: CalcViewController,
+  completed?: () => void,
+  mode = ScEnterMode.NORMAL,
+): boolean {
   if (this.mode === ScInputMode.SC_INPUT_NONE) {
     completed?.();
     return true;
@@ -76,7 +105,7 @@ export function Commit(this: CalcViewController, completed?: () => void): boolea
       accepted: boolean,
     ): boolean => {
       try {
-        if (!EnterHandler2(this, pos, value, accepted)) return false;
+        if (!EnterHandler2(this, pos, value, accepted, mode)) return false;
         completed?.();
         return accepted;
       } catch (error) {
@@ -87,7 +116,8 @@ export function Commit(this: CalcViewController, completed?: () => void): boolea
     };
 
   try {
-    if (!this.inputHandler.IsModified()) return finish(true);
+    if (!this.inputHandler.IsModified() && !ConvertsFormulaToMatrix(this, pos, mode))
+      return finish(true);
     if (/[\r\n]/u.test(value) && !this.inputHandler.GetEditEngine())
       throw new Error("Multiline entry is not supported by the Calc input line.");
     const input = unicode(value);

@@ -53,7 +53,8 @@
       "Routes the native document insertion and original single-sheet history.",
       "Applies the actual direction on each sheet and records the native operation without changing sheet protection.",
       "Dispatches source typed numeric cell writes through SetValueOperation.",
-      "Dispatches the original document function through the concrete transliteration operation."
+      "Dispatches the original document function through the concrete transliteration operation.",
+      "Dispatches array entry through the original concrete document operation."
     ],
     "omittedResponsibilities": [
       "Full native services and device/widget parity remain unported; shared item ownership uses existing JS lifetime rules."
@@ -167,6 +168,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-transliteration.test.tsx",
           "marker": "ports the textCase worksheet matrix"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docfunc.ts",
+          "marker": "new EnterMatrixOperation"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-entry.test.tsx",
+          "marker": "commits a formula-line array"
         }
       ],
       "upstream": [
@@ -225,6 +234,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx",
           "marker": "ScDocFunc::TransliterateText"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx",
+          "marker": "ScDocFunc::EnterMatrix"
         }
       ]
     }

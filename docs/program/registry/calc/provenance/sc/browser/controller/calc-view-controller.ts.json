@@ -70,7 +70,8 @@
       "Connects the original edit-only operation to the controller's shared native draft.",
       "Owns per-view source case rotation and repeats eligible native worksheet transliterations.",
       "Repeats the source derivation against the current worksheet and marks.",
-      "Projects matrix marks to the existing selection owner while preserving the active cell."
+      "Projects matrix marks to the existing selection owner while preserving the active cell.",
+      "Repeats the source array formula at the actual current selection."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -297,6 +298,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-matrix-selection.test.tsx",
           "marker": "selects the original vertical array"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-view-controller.ts",
+          "marker": "ScUndoEnterMatrix"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-entry.test.tsx",
+          "marker": "commits a formula-line array"
         }
       ],
       "upstream": [
@@ -327,6 +336,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/view/tabview3.cxx",
           "marker": "ScTabView::MarkMatrixFormula"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undoblk.cxx",
+          "marker": "ScUndoEnterMatrix::Repeat"
         }
       ]
     }

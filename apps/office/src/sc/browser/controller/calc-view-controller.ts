@@ -9,6 +9,7 @@ import * as referenceInput from "./calc-reference-input";
 import { GoToAddress, PositionText } from "./calc-name-box";
 import * as cellInput from "./calc-cell-input";
 import { RotateTransliteration } from "../../../unotools/source/i18n/caserotate";
+import { ScUndoEnterMatrix } from "../../source/ui/undo/undoblk.matrix";
 import { ScUndoTransliterate } from "../../source/ui/undo/undoblk.transliteration";
 import { ScUndoSelectionStyle } from "../../source/ui/undo/undoblk";
 import { History, RepeatSheetLayout } from "./calc-history";
@@ -115,6 +116,7 @@ export class CalcViewController {
     return (
       action instanceof ScUndoSelectionStyle ||
       action instanceof ScUndoTransliterate ||
+      action instanceof ScUndoEnterMatrix ||
       action instanceof ScUndoAutoOutline ||
       RepeatSheetLayout(this)
     );
@@ -123,7 +125,9 @@ export class CalcViewController {
   Repeat(): boolean {
     const action = this.shell.GetUndoManager().GetRepeatAction();
     const repeated =
-      action instanceof ScUndoSelectionStyle || action instanceof ScUndoTransliterate
+      action instanceof ScUndoSelectionStyle ||
+      action instanceof ScUndoTransliterate ||
+      action instanceof ScUndoEnterMatrix
         ? action.Repeat(this.viewShell)
         : action instanceof ScUndoAutoOutline
           ? AutoOutline(this.viewData, this.shell)

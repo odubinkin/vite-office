@@ -13,7 +13,8 @@
       "Publishes one native edit selection replacement without reconstructing the native text object from the DOM.",
       "Publishes the native expanded draft when a platform text edit touches a URL field atomically.",
       "Publishes one native edit selection and draft through the common worksheet and input-line browser input owner.",
-      "Dispatches to the actual worksheet or active draft and applies the source input-handler refresh rule."
+      "Dispatches to the actual worksheet or active draft and applies the source input-handler refresh rule.",
+      "Routes the validated source draft in matrix mode and treats an unchanged scalar formula as a matrix conversion."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -64,6 +65,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-transliteration.test.tsx",
           "marker": "ports the textCase worksheet matrix"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-cell-input.ts",
+          "marker": "ConvertsFormulaToMatrix"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-entry.test.tsx",
+          "marker": "commits a formula-line array"
         }
       ],
       "upstream": [
@@ -78,6 +87,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwsha.cxx",
           "marker": "ScTabViewShell::UpdateInputHandler"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/inputhdl.cxx",
+          "marker": "ScInputHandler::EnterHandler2"
         }
       ]
     }

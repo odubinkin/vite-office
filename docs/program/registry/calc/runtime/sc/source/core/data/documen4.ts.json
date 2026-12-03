@@ -10,7 +10,8 @@
     "capabilityIds": [
       "CAP-df5573ca-0907-47d8-a385-6cd7af847f1d",
       "CAP-5a686352-28b1-44f8-8d32-23765199439b",
-      "CAP-091d9c7b-af2f-4fa4-b665-63b1251ff389"
+      "CAP-091d9c7b-af2f-4fa4-b665-63b1251ff389",
+      "CAP-102d54da-155f-41d1-8318-62583ec0fc2f"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -23,9 +24,10 @@
         "apps/office/src/sc/source/filter/oox/excelfilter.page-settings.test.ts",
         "apps/office/src/sc/source/filter/oox/condformatbuffer.colorscale.test.ts",
         "apps/office/src/sc/source/core/tool/detdata.test.ts",
-        "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-matrix-entry.test.tsx"
       ],
-      "justification": "Hands conditional rules to their native sheet and resolves the first matching style through a cell's format indexes. Other documen4 mechanisms are outside this module. The presentation lookup walks the same ordered native conditional indices to resolve the first scale background. Recompiles existing label-reference tokens and reattaches their data subscriptions after the dialog applies its pair lists.",
+      "justification": "Hands conditional rules to their native sheet and resolves the first matching style through a cell's format indexes. Other documen4 mechanisms are outside this module. The presentation lookup walks the same ordered native conditional indices to resolve the first scale background. Recompiles existing label-reference tokens and reattaches their data subscriptions after the dialog applies its pair lists. Exports the source matrix insertion and spill-check responsibilities on the document core module.",
       "knownViolations": [],
       "localSymbols": [
         "AddCondFormat",

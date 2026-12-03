@@ -71,7 +71,8 @@
       "Restores notes separately from ordinary cell transfer when caption copying is enabled.",
       "Clones the captured conditional formats into the destination, including when Cut removed the source formatting.",
       "Transfers the original outline metadata with row and column flags during native table copying.",
-      "Checks actual marked matrix selections after worksheet protection."
+      "Checks actual marked matrix selections after worksheet protection.",
+      "Projects the original history copy mask onto the cell parameters without routing drawing objects into the column store."
     ],
     "omittedResponsibilities": [
       "Range-dependent conditional-format visual entry families and their deduplication predicate,foreign style-pool copying,names/database/outline/sparkline/caption owners and complete table services remain unported. Full document paste/history/EnterBlock and AutoSum acceptance remain pending."
@@ -165,6 +166,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-matrix-selection.test.tsx",
           "marker": "selects the original vertical array"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table2.ts",
+          "marker": "const cellFlags"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-entry.test.tsx",
+          "marker": "commits a formula-line array"
         }
       ],
       "upstream": [

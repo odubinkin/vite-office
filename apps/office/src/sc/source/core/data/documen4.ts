@@ -15,6 +15,7 @@ import type { ScDocument } from "../../../inc/document";
 import type { ScStyleSheetPool } from "../../../inc/stlpool";
 import { ScDetOpList, type ScDetOpData } from "../tool/detdata";
 export type { ScDetOpList };
+export { InsertMatrixFormula, IsMatrixSpillBlocked } from "./documen4.matrix";
 import { ATTR_CONDITIONAL } from "../../../inc/scitems";
 
 /** Hands an owned conditional format to its sheet. @param this - Native document. @param format - New format. @param tab - Destination sheet. @returns Assigned index or zero. */

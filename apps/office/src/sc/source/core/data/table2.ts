@@ -365,8 +365,9 @@ export function CopyToTable(
       0,
       target["aDefaultColData"]["pAttrArray"],
     );
-  if (flags !== InsertDeleteFlags.NONE) {
-    const temporary = flags & ~(InsertDeleteFlags.NOTE | InsertDeleteFlags.ADDNOTES),
+  const cellFlags = flags & ~InsertDeleteFlags.OBJECTS;
+  if (cellFlags !== InsertDeleteFlags.NONE) {
+    const temporary = cellFlags & ~(InsertDeleteFlags.NOTE | InsertDeleteFlags.ADDNOTES),
       grouping = new DelayFormulaGroupingSwitch(target.GetDoc(), true);
     try {
       target.CreateColumnIfNotExists(this.ClampToAllocatedColumns(col2));
@@ -375,7 +376,7 @@ export function CopyToTable(
           context,
           row1,
           row2,
-          toUndo ? flags : temporary,
+          toUndo ? cellFlags : temporary,
           marked,
           target.CreateColumnIfNotExists(col),
           marks,

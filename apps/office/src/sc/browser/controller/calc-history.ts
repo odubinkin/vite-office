@@ -11,6 +11,7 @@ import { ScUndoMakeScenario } from "../../source/ui/undo/undotab.scenario";
 import { ScUndoUseScenario } from "../../source/ui/undo/undoblk.scenario";
 import { ScUndoCopyQuery } from "../../source/ui/undo/undodat.copyquery";
 import { ScUndoAutoFilter, ScUndoQuery } from "../../source/ui/undo/undodat.filter";
+import { ScUndoEnterMatrix } from "../../source/ui/undo/undoblk.matrix";
 import { ScUndoAutoOutline, ScUndoDBData, ScUndoOutline } from "../../source/ui/undo/undodat";
 import {
   ScUndoShowHideTab,
@@ -95,6 +96,7 @@ export function History(this: CalcViewController, redo: boolean): boolean {
     cursorAction instanceof ScUndoLayoutRTL ||
     cursorAction instanceof ScUndoOutline ||
     cursorAction instanceof ScUndoAutoOutline ||
+    cursorAction instanceof ScUndoEnterMatrix ||
     cursorAction instanceof UndoFormulaToValue
   ) {
     if (cursorAction instanceof ScUndoWidthOrHeight) {

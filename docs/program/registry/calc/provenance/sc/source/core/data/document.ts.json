@@ -152,7 +152,8 @@
       "Exposes native cursor traversal on the real document owner.",
       "Exposes the original document transliteration method without changing document storage.",
       "Exposes the original document automatic outline operation.",
-      "Exposes the original Calc document matrix bounds contract."
+      "Exposes the original Calc document matrix bounds contract.",
+      "Exposes live matrix insertion on the original workbook owner."
     ],
     "omittedResponsibilities": [
       "The browser document text-object slice only admits the consumed operations."
@@ -474,6 +475,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-matrix-selection.test.tsx",
           "marker": "selects the original vertical array"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.ts",
+          "marker": "InsertMatrixFormula"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-entry.test.tsx",
+          "marker": "commits a formula-line array"
         }
       ],
       "upstream": [
@@ -792,6 +801,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
           "marker": "ScDocument::GetMatrixFormulaRange"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen4.cxx",
+          "marker": "ScDocument::InsertMatrixFormula"
         }
       ]
     }

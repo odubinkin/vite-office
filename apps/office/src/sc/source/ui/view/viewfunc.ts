@@ -60,6 +60,8 @@ import { ScPatternAttr, type ScPatternStyleReference } from "../../../inc/patatt
 import { ScUndoSelectionStyle } from "../undo/undoblk";
 import { createDeleteContentsUndoDoc } from "../docshell/docfuncutil";
 import type { TransliterationFlags } from "../../../../i18nutil/inc/transliteration";
+import type { Grammar } from "../../../../formula/inc/grammar";
+import { EnterMatrix } from "./viewfunc.matrix";
 import { GetOptimalColWidth, SetOptimalRowHeight, ShowFilteredRows } from "./viewfunc.optimal";
 import { ScMarkData } from "../../../inc/markdata";
 import { ScRange, ScAddress } from "../../../inc/address";
@@ -555,6 +557,10 @@ export class ScViewFunc extends ScTabView {
         }
       },
     );
+  }
+  /** Enters an original matrix formula at the current range. @param formula - Source text. @param grammar - Workbook grammar. @returns Whether the operation succeeded. */
+  EnterMatrix(formula: OUStringConstReference, grammar: Grammar): boolean {
+    return EnterMatrix(this, this.shell, formula, grammar);
   }
   /** Applies the native selected-sheet input protection test before entering a cell. @param col - Cell column. @param row - Cell row. @returns Whether the write is allowed. */
   CheckCellInput(col: number, row: number): boolean {

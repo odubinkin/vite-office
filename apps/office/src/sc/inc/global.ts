@@ -73,6 +73,13 @@ export enum InsertDeleteFlags {
   AUTOFILL = 0x4977,
 }
 
+/** Native input handler commit modes. */
+export enum ScEnterMode {
+  NORMAL = 0,
+  BLOCK = 1,
+  MATRIX = 2,
+}
+
 /** Original standard row-height correction in twips. */
 export const STD_ROWHEIGHT_DIFF = 23;
 

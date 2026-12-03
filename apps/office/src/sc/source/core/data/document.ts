@@ -38,9 +38,7 @@ import { SfxHint, SfxHintId } from "../../../../svl/inc/hint";
 import { SvtScriptType } from "../../../../svl/inc/languageoptions";
 import type { SharedStringPool } from "../../../../svl/inc/sharedstringpool";
 import type { SvtBroadcaster } from "../../../../svl/source/notify/broadcast";
-
 import type { SfxBroadcaster } from "../../../../svl/source/notify/SfxBroadcaster";
-
 import { MAXCOL, MAXROW, ScAddress, ScRange, ValidCol, ValidRow } from "../../../inc/address";
 
 import type { ScChartListenerCollection } from "../../../inc/chartlis";
@@ -868,6 +866,8 @@ export class ScDocument {
     this.FetchTable(position.Tab())?.SetFormula(position.Col(), position.Row(), source, grammar);
   }
   SetFormulaCell = document10.SetFormulaCell;
+  InsertMatrixFormula = documen4.InsertMatrixFormula;
+  IsMatrixSpillBlocked = documen4.IsMatrixSpillBlocked;
   GetMatrixFormulaRange = GetMatrixFormulaRange;
   /** Borrows the actual formula cell, or native null. @param position - Cell. @returns Formula cell or null. */
   GetFormulaCell(position: ScAddress): ScFormulaCell | null {

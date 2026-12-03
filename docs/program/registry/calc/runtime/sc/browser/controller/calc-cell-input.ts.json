@@ -14,7 +14,8 @@
       "CAP-5ca390f7-542e-4825-828f-c959f46767ea",
       "CAP-d36e0609-b862-4e4b-a12e-388d6070f7af",
       "CAP-e3360478-919c-47ea-a6db-654a3b99900b",
-      "CAP-5bd37d15-af7f-47db-b7bb-6da778f50bee"
+      "CAP-5bd37d15-af7f-47db-b7bb-6da778f50bee",
+      "CAP-102d54da-155f-41d1-8318-62583ec0fc2f"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -34,9 +35,10 @@
         "apps/office/src/sc/browser/presentation/calc-edit-clipboard.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-hyperlink.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-unicode-notation.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-transliteration.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-transliteration.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-matrix-entry.test.tsx"
       ],
-      "justification": "Task77 adds normal unmerged local-reference mouse input using actual ScInputHandler selected UTF16 text,ScModule ordered dispatch,ScViewData reference start/end and ScTabView block/function-set owners. Browser formula pointing precedes Commit and preserves the edit origin;ordinary cell dragging retains the active anchor while headers move their native cursor endpoint. Shift extends;Ctrl adds/subtracts native ScMarkData/ScMultiSel selections. This is bounded source-backed foundation work,not full Calc parity. Merged cells,fill/transfer/move,protected/alternate/split views,reference dialogs,external/3D/matrix calculation,EditEngine and complete VCL painting remain unported. React binds the sole controller draft and DOM caret,uses shared Writer/VCL pointer capture and styling,and paints reference rectangles separately from ordinary native marks. Browser viewport/physical scroll mapping and repeat capture are platform adaptations;desktop scroll acceleration and complete range-finder parsing remain unported. Rechecks editability before preparing or committing changes to the selected sheets. Publishes one native edit selection replacement without reconstructing the native text object from the DOM. Publishes the native expanded draft when a platform text edit touches a URL field atomically. Publishes one native edit selection and draft through the common worksheet and input-line browser input owner. Dispatches to the actual worksheet or active draft and applies the source input-handler refresh rule.",
+      "justification": "Task77 adds normal unmerged local-reference mouse input using actual ScInputHandler selected UTF16 text,ScModule ordered dispatch,ScViewData reference start/end and ScTabView block/function-set owners. Browser formula pointing precedes Commit and preserves the edit origin;ordinary cell dragging retains the active anchor while headers move their native cursor endpoint. Shift extends;Ctrl adds/subtracts native ScMarkData/ScMultiSel selections. This is bounded source-backed foundation work,not full Calc parity. Merged cells,fill/transfer/move,protected/alternate/split views,reference dialogs,external/3D/matrix calculation,EditEngine and complete VCL painting remain unported. React binds the sole controller draft and DOM caret,uses shared Writer/VCL pointer capture and styling,and paints reference rectangles separately from ordinary native marks. Browser viewport/physical scroll mapping and repeat capture are platform adaptations;desktop scroll acceleration and complete range-finder parsing remain unported. Rechecks editability before preparing or committing changes to the selected sheets. Publishes one native edit selection replacement without reconstructing the native text object from the DOM. Publishes the native expanded draft when a platform text edit touches a URL field atomically. Publishes one native edit selection and draft through the common worksheet and input-line browser input owner. Dispatches to the actual worksheet or active draft and applies the source input-handler refresh rule. Routes the validated source draft in matrix mode and treats an unchanged scalar formula as a matrix conversion.",
       "knownViolations": [],
       "localSymbols": [
         "Commit",

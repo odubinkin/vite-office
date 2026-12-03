@@ -9331,3 +9331,26 @@ both source paths and their distinct outcomes.
 
 - [Rectangular matrix edge scan](../../vendor/libreoffice-reference/sc/source/core/data/column.cxx#L114)
 - [Marked selection matrix fragment scan](../../vendor/libreoffice-reference/sc/source/core/data/column.cxx#L195)
+
+## CALC-968: Grouped matrix entry records history for the active block only
+
+The live matrix operation installs a master and members on each marked
+sheet. It builds the undo document from the view's original range,
+which can name just the active sheet even when other sheets are
+grouped. Redo explicitly marks only that range's first sheet. Calc
+retains the source distinction between live group insertion and the
+recorded range.
+
+- [Matrix entry snapshot and insertion](../../vendor/libreoffice-reference/sc/source/ui/operation/EnterMatrixOperation.cxx#L74)
+- [Matrix redo marks one sheet](../../vendor/libreoffice-reference/sc/source/ui/undo/undoblk.cxx#L2072)
+
+## CALC-969: Matrix redo omits the automatic spill check
+
+An inferred input area checks for occupied cells before filling matrix
+members. Undo records the area and source formula, while redo invokes
+matrix insertion with the default spill check disabled. Redo can
+therefore overwrite a cell that blocked the initial spill. Calc
+retains these source entry and redo arguments.
+
+- [Matrix insertion checks blockers only when requested](../../vendor/libreoffice-reference/sc/source/core/data/documen4.cxx#L381)
+- [Matrix redo insertion](../../vendor/libreoffice-reference/sc/source/ui/undo/undoblk.cxx#L2082)

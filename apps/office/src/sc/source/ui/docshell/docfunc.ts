@@ -39,6 +39,8 @@ import type { OUStringConstReference } from "../../../../sal/inc/rtl/ustring";
 import { ReplaceNoteTextOperation } from "../operation/ReplaceNoteTextOperation";
 import { SetNormalStringOperation } from "../operation/SetNormalStringOperation";
 import { SetValueOperation } from "../operation/SetValueOperation";
+import type { Grammar } from "../../../../formula/inc/grammar";
+import { EnterMatrixOperation } from "../operation/EnterMatrixOperation";
 import { SetFormulaOperation } from "../operation/SetFormulaOperation";
 import type { ScFormulaCell } from "../../../inc/formulacell";
 import { RowHeightContext } from "../../../inc/rowheightcontext";
@@ -254,6 +256,24 @@ export class ScDocFunc {
 
   /** Borrows the actual shell. @param shell - Document owner. @returns Function owner. */
   constructor(private readonly shell: ScDocShell) {}
+
+  /** Runs the native array entry operation over the marked worksheet block. @param range - Original selection. @param marks - Selected worksheets. @param formula - Input formula. @param grammar - Source grammar. @param checkForSpill - Whether the area was inferred. @returns Whether the operation wrote an array. */
+  EnterMatrix(
+    range: ScRange,
+    marks: ScMarkData,
+    formula: OUStringConstReference,
+    grammar: Grammar,
+    checkForSpill: boolean,
+  ): boolean {
+    return new EnterMatrixOperation(
+      this.shell,
+      range,
+      marks,
+      formula,
+      grammar,
+      checkForSpill,
+    ).run();
+  }
 
   /** Dispatches native transliteration over worksheet marks. @param marks - Original marks. @param mode - Native transliteration. @param api - Silent operation. @returns Whether the source operation was admitted. */
   TransliterateText(marks: ScMarkData, mode: TransliterationFlags, api: boolean): boolean {

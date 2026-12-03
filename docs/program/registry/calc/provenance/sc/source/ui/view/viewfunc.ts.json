@@ -61,7 +61,8 @@
       "Uses the opposite active direction for every selected worksheet and one native Undo list action.",
       "Clears view paste flags through the existing native Delete Contents owner.",
       "Uses the cursor cell when unmarked and retains the original sheet selection otherwise.",
-      "Applies measured geometry over selected sheets and ranges with original visibility handling, cursor movement and size history."
+      "Applies measured geometry over selected sheets and ranges with original visibility handling, cursor movement and size history.",
+      "Exposes normal source array entry through the native worksheet view function."
     ],
     "omittedResponsibilities": [
       "Full native services and device/widget parity remain unported; shared item ownership uses existing JS lifetime rules."
@@ -215,6 +216,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-optimal-size.test.tsx",
           "marker": "ports testcommand_SetOptimalColumnWidth"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfunc.ts",
+          "marker": "EnterMatrix"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-entry.test.tsx",
+          "marker": "commits a formula-line array"
         }
       ],
       "upstream": [
@@ -289,6 +298,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfunc.cxx",
           "marker": "ScViewFunc::SetWidthOrHeight"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfunc.cxx",
+          "marker": "ScViewFunc::EnterMatrix"
         }
       ]
     }

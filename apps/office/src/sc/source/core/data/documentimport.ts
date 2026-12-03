@@ -29,7 +29,7 @@ import {
   string_element_callbacks,
   type ColumnBlockPosition,
 } from "../../../inc/mtvelements";
-import { ScSingleRefData } from "../../../inc/refdata";
+import { CreateMatrixReferenceCell } from "./documen4.matrix";
 import { SharedFormulaUtil } from "../../../inc/sharedformula";
 import { ScTokenArray } from "../../../inc/tokenarray";
 import { ScExternalSingleRefToken, ScExternalDoubleRefToken } from "../tool/token";
@@ -298,14 +298,7 @@ export class ScDocumentImport {
     for (let col = base.Col(); col <= end.Col(); col++)
       for (let row = col === base.Col() ? base.Row() + 1 : base.Row(); row <= end.Row(); row++) {
         const position = new ScAddress(col, row, base.Tab());
-        const reference = new ScSingleRefData();
-        reference.InitAddressRel(document, base, position);
-        const tokens = new ScTokenArray(document);
-        tokens.AddMatrixSingleReference(reference);
-        this.setFormulaCell(
-          position,
-          new ScFormulaCell(document, position, tokens, grammar, ScMatrixMode.Reference),
-        );
+        this.setFormulaCell(position, CreateMatrixReferenceCell(document, base, position, grammar));
       }
     return master;
   }

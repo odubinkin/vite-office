@@ -75,6 +75,7 @@ export class ScFormulaCell extends SvtListener<SfxHint> {
   private cMatrixFlag: ScMatrixMode = ScMatrixMode.NONE;
   private bDirty = true;
   private bSpilled = false;
+  private spillDimensions: readonly [number, number] | undefined;
   private bCompile = false;
   private bChanged = false;
   private bNeedListening = false;
@@ -354,6 +355,7 @@ export class ScFormulaCell extends SvtListener<SfxHint> {
       this.rDocument = doc;
       this.cMatrixFlag = source.cMatrixFlag;
       this.bSpilled = source.bSpilled;
+      this.spillDimensions = source.spillDimensions;
       this.aPos = new ScAddress(pos);
       this.eTempGrammar = source.eTempGrammar;
       this.nFormatType = source.nFormatType;
@@ -525,9 +527,21 @@ export class ScFormulaCell extends SvtListener<SfxHint> {
     this.MaybeInterpret();
     return this.aResult.GetMatrix();
   }
-  /** Retains an imported spill error without overwriting existing cells. @returns Nothing. */
-  MarkAsSpilled(): void {
+  /** Reads the evaluated array dimensions before the view decides whether to expand. @returns Columns and rows or zero for scalar results. */
+  GetResultDimensions(): readonly [number, number] {
+    const matrix = this.GetMatrix();
+    if (!matrix || this.pCode.GetCodeError() !== FormulaError.NONE) return [0, 0];
+    const size = { column: 0, row: 0 };
+    matrix.GetDimensions(size);
+    return [size.column, this.pCode.IsHyperLink() ? 1 : size.row];
+  }
+  /** Retains a spill error without overwriting blockers. @param collapse - Store the original live one-cell master geometry. @returns Nothing. */
+  MarkAsSpilled(collapse = false): void {
     this.bSpilled = true;
+    if (collapse) {
+      this.spillDimensions = this.GetMatColsRows();
+      this.SetMatColsRows(1, 1);
+    }
     this.SetMatrixCachedResult(null, FormulaError.Spill);
   }
   /** Reports whether a saved spill error still has a blocking cell. @returns Saved spill state that remains applicable. */
@@ -540,7 +554,7 @@ export class ScFormulaCell extends SvtListener<SfxHint> {
   /** Checks the originally blocked array area before interpreting its master. @returns Whether a cell still prevents spilling. */
   private HasSpillBlocker(): boolean {
     if (!this.bSpilled) return false;
-    const dimensions = this.GetMatColsRows();
+    const dimensions = this.spillDimensions ?? this.GetMatColsRows();
     if (!dimensions) return false;
     const { aPos: pos } = this;
     const endCol = pos.Col() + dimensions[0] - 1;

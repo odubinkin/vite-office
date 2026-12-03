@@ -1,0 +1,45 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/view/viewfunc.matrix.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "EnterMatrix"
+    ],
+    "upstreamPath": "sc/source/ui/view/viewfunc.cxx",
+    "upstreamSymbols": [
+      "ScViewFunc::EnterMatrix"
+    ],
+    "preservedResponsibilities": [
+      "Derives an inferred matrix area only when unmarked and submits the actual source selection and spill option."
+    ],
+    "omittedResponsibilities": [
+      "Broader desktop or alternate view services are outside the represented default Calc browser and shared editing scope."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfunc.matrix.ts",
+          "marker": "EnterMatrix"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-entry.test.tsx",
+          "marker": "commits a formula-line array"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfunc.cxx",
+          "marker": "ScViewFunc::EnterMatrix"
+        }
+      ]
+    },
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/ui/view/viewfunc.matrix.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Separates the matrix entry responsibility within the original source module family while retaining actual document and formula ownership."
+    }
+  }
+}

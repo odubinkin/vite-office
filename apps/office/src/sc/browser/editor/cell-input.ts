@@ -17,6 +17,7 @@ const errorSymbols = new Map<number, string>([
   [FormulaError.NoCode, "#NULL!"],
   [FormulaError.NoName, "#NAME?"],
   [FormulaError.IllegalFPOperation, "#NUM!"],
+  [FormulaError.Spill, "#SPILL!"],
 ]);
 /** Projects source English error symbols or STR_ERROR_STR plus native code. @param error - Actual error. @returns Display text. */
 function errorText(error: FormulaError): string {

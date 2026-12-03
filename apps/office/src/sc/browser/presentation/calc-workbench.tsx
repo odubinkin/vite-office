@@ -7,7 +7,7 @@ import { columnAtPixel, columnPixels } from "./column-geometry";
 import { rowAtPixel, rowPixels } from "./row-geometry";
 import type { OpCode } from "../../../formula/inc/opcode";
 import { ColorConfigEntry } from "../../../svtools/source/config/colorcfg";
-import { ScInputMode } from "../../inc/global";
+import { ScEnterMode, ScInputMode } from "../../inc/global";
 import {
   useState,
   useCallback,
@@ -436,12 +436,14 @@ export function CalcWorkbench({
     }
     if (event.key === "Enter" || event.key === "Tab") {
       event.preventDefault();
-      const command = gridCommand(event);
+      const matrix = event.key === "Enter" && event.shiftKey && (event.ctrlKey || event.metaKey);
+      const command = matrix ? ".uno:JumpToNextCell" : gridCommand(event);
       controller.Commit(
         /** Continues native Enter or Tab movement after the input decision. @returns Nothing. */ () => {
           if (command) frame.GetDispatcher().Execute(command);
           focusGrid();
         },
+        matrix ? ScEnterMode.MATRIX : ScEnterMode.NORMAL,
       );
     }
   }

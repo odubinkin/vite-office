@@ -1,0 +1,244 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-102d54da-155f-41d1-8318-62583ec0fc2f",
+    "capabilityId": "CAP-102d54da-155f-41d1-8318-62583ec0fc2f",
+    "suite": "calc",
+    "subsystem": "array-formula-entry",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc enters a static array formula through the source matrix input mode",
+    "assertions": [
+      "Ctrl+Shift+Enter dispatches the source matrix entry from grid drafts and the formula line.",
+      "Unmarked input uses the evaluated array size and protects existing contents from the initial spill.",
+      "Explicit rectangular marks and grouped sheets receive real matrix masters and relative members.",
+      "Native array history restores the original block and reexecutes the source redo and repeat."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "The keyboard event uses the shared draft lifecycle, and the workbook owns the same master and relative member cells used by its importers."
+    },
+    "gaps": [
+      "Dynamic-array resize and blocker reconciliation after later edits are outside this static input path."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/inputhdl.cxx",
+          "marker": "ScInputHandler::EnterHandler2"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undoblk.cxx",
+          "marker": "ScUndoEnterMatrix::Undo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undoblk.cxx",
+          "marker": "ScUndoEnterMatrix::Repeat"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/formulacell.cxx",
+          "marker": "ScFormulaCell::MarkAsSpilled"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/inputhdl.cxx",
+          "marker": "ScEnterMode::MATRIX"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/global.hxx",
+          "marker": "enum class ScEnterMode"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table2.cxx",
+          "marker": "ScTable::DeleteArea"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table2.cxx",
+          "marker": "ScTable::CopyToTable"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen4.cxx",
+          "marker": "ScDocument::InsertMatrixFormula"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen4.cxx",
+          "marker": "ScDocument::InsertMatrixFormula"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen4.cxx",
+          "marker": "ScDocument::InsertMatrixFormula"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documentimport.cxx",
+          "marker": "ScDocumentImport::setMatrixCells"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/formulacell.cxx",
+          "marker": "ScFormulaCell::GetResultDimensions"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx",
+          "marker": "ScDocFunc::EnterMatrix"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/operation/EnterMatrixOperation.cxx",
+          "marker": "EnterMatrixOperation::runImplementation"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/inc/operation/OperationType.hxx",
+          "marker": "EnterMatrix"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undoblk.cxx",
+          "marker": "ScUndoEnterMatrix::Redo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfunc.cxx",
+          "marker": "ScViewFunc::EnterMatrix"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfunc.cxx",
+          "marker": "ScViewFunc::EnterMatrix"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/ucalc_formula2.cxx",
+          "marker": "testSpillErrorAutoExpand"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/ucalc_formula2.cxx",
+          "marker": "testSpillErrorAutoExpandEmpty"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/helper/qahelper.cxx",
+          "marker": "ScModelTestBase::insertArrayToCell"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/global.hxx",
+          "marker": "enum class ScEnterMode"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-cell-input.ts",
+          "marker": "ConvertsFormulaToMatrix"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-history.ts",
+          "marker": "ScUndoEnterMatrix"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-view-controller.ts",
+          "marker": "ScUndoEnterMatrix"
+        },
+        {
+          "path": "apps/office/src/sc/browser/editor/cell-input.ts",
+          "marker": "\"#SPILL!\""
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbench.tsx",
+          "marker": "ScEnterMode.MATRIX"
+        },
+        {
+          "path": "apps/office/src/sc/inc/global.ts",
+          "marker": "ScEnterMode"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table.ts",
+          "marker": "flags &= ~InsertDeleteFlags.OBJECTS"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table2.ts",
+          "marker": "const cellFlags"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen4.matrix.ts",
+          "marker": "InsertMatrixFormula"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen4.ts",
+          "marker": "InsertMatrixFormula"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.ts",
+          "marker": "InsertMatrixFormula"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documentimport.ts",
+          "marker": "CreateMatrixReferenceCell"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/formulacell.ts",
+          "marker": "GetResultDimensions"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docfunc.ts",
+          "marker": "new EnterMatrixOperation"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/operation/EnterMatrixOperation.ts",
+          "marker": "EnterMatrixOperation"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/operation/Operation.ts",
+          "marker": "EnterMatrix = 28"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undoblk.matrix.ts",
+          "marker": "ScUndoEnterMatrix"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfunc.matrix.ts",
+          "marker": "EnterMatrix"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfunc.ts",
+          "marker": "EnterMatrix"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-entry.test.tsx",
+          "marker": "commits a formula-line array"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-entry.test.tsx",
+          "marker": "ports testSpillErrorAutoExpandEmpty"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-entry.test.tsx",
+          "marker": "converts an unchanged ordinary formula"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-entry.test.tsx",
+          "marker": "retains the source active-tab history"
+        }
+      ],
+      "docs": [
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-968"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-969"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-state",
+    "atomicOperation": "calc-matrix-entry",
+    "scopeLimitations": [
+      "Static array entry through the normal worksheet editor and represented Calc formulas."
+    ]
+  }
+}

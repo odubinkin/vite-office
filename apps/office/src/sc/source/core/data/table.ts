@@ -11,7 +11,6 @@ import type { ScTableProtection } from "./tabprotection";
 import { ScRangeName } from "../tool/rangenam";
 import { SetAllFormulasDirty as dirtyFormulas } from "./table.formula-admission";
 import type { EditTextObject } from "../../../../editeng/inc/editobj";
-
 import { FormulaError } from "../../../../formula/inc/errorcodes";
 import type { Grammar } from "../../../../formula/inc/grammar";
 import { OUString, type OUStringConstReference } from "../../../../sal/inc/rtl/ustring";
@@ -461,6 +460,7 @@ export class ScTable {
     lastRow: number,
     flags: InsertDeleteFlags,
   ): void {
+    flags &= ~InsertDeleteFlags.OBJECTS;
     if (lastCol >= this.aCol.length) lastCol = this.aCol.length - 1;
     if (lastRow > this.rDocument.MaxRow()) lastRow = this.rDocument.MaxRow();
     if (

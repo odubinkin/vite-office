@@ -1,0 +1,45 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/data/documen4.matrix.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "InsertMatrixFormula"
+    ],
+    "upstreamPath": "sc/source/core/data/documen4.cxx",
+    "upstreamSymbols": [
+      "ScDocument::InsertMatrixFormula"
+    ],
+    "preservedResponsibilities": [
+      "Inserts actual master and relative member formulas on selected sheets, and checks initial spill blockers."
+    ],
+    "omittedResponsibilities": [
+      "Broader desktop or alternate view services are outside the represented default Calc browser and shared editing scope."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/data/documen4.matrix.ts",
+          "marker": "InsertMatrixFormula"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-entry.test.tsx",
+          "marker": "commits a formula-line array"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen4.cxx",
+          "marker": "ScDocument::InsertMatrixFormula"
+        }
+      ]
+    },
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/core/data/documen4.matrix.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Separates the matrix entry responsibility within the original source module family while retaining actual document and formula ownership."
+    }
+  }
+}
