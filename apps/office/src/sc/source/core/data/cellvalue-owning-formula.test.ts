@@ -109,10 +109,20 @@ it("clones cached results and dirty state without listeners and preserves the na
   expect(relocated.GetValue()).toBe(6);
   expect(relocated.GetDirty()).toBe(false);
   relocated.Dispose();
-  expect(
-    /** Unsupported foreign document copy is explicit. @returns Cell. */ () =>
-      new ScFormulaCell(snapshot, fixture(), b),
-  ).toThrow(/foreign-document/);
+  const foreignDoc = fixture(),
+    foreignCopy = new ScFormulaCell(snapshot, foreignDoc, b);
+  expect(foreignCopy.GetCode()).not.toBe(snapshot.GetCode());
+  foreignDoc.SetValue(a, 7);
+  expect(foreignCopy.GetValue()).toBe(6);
+  expect(foreignCopy.GetDirty()).toBe(false);
+  foreignDoc.SetFormulaCell(b, foreignCopy);
+  expect(foreignDoc.GetValue(b)).toBe(14);
+  foreignDoc.SetValue(a, 11);
+  expect(foreignCopy.GetDirty()).toBe(true);
+  expect(foreignDoc.GetValue(b)).toBe(22);
+  expect(doc.GetFormulaCell(b)).toBe(dirty);
+  expect(dirty.GetCode().GetCodeError()).toBe(FormulaError.NoName);
+  foreignDoc.Dispose();
   snapshot.Dispose();
   healed.Dispose();
   empty.Dispose();

@@ -4,6 +4,7 @@ import { CalcViewController } from "../../../browser/controller/calc-view-contro
 import { ScTabView } from "../inc/tabview";
 import { ScAddress, ScRange } from "../../../inc/address";
 import { ScInputMode } from "../../../inc/global";
+import { ScTableProtection } from "../../core/data/tabprotection";
 it("retains original block initialization,bounds,negative conversion and externally changed marks", /** Direct native method contracts include source diagnostic fallback and Own transition. @returns Nothing. */ () => {
   const c = new CalcViewController(),
     v = new ScTabView(c.viewData),
@@ -124,9 +125,15 @@ it("routes actual browser pointer failure,header references,keyboard reference m
     doc = c.shell.GetDocument();
   c.MovePointer(new ScAddress());
   c.EndPointer();
-  c.StartInput(ScInputMode.SC_INPUT_TYPE, "bad\ntext");
-  expect(c.StartPointer(new ScAddress())).toBe(false);
+  expect(c.StartInput(ScInputMode.SC_INPUT_TYPE, "draft")).toBe(true);
+  const protection = new ScTableProtection();
+  protection.setProtected(true);
+  doc.SetTabProtection(0, protection);
+  expect(c.StartPointer(new ScAddress(1, 1, 0))).toBe(false);
+  expect(c.Address()).toBe("A1");
+  expect(c.Input()).toBe("draft");
   c.Cancel();
+  doc.SetTabProtection(0);
   c.viewData.GetMarkData().SetMarkArea(new ScRange(0, 0, 0, 1, 1, 0));
   c.StartPointer(new ScAddress(2, 2, 0), true);
   c.EndPointer();
