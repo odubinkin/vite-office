@@ -30,7 +30,10 @@ test("Writer preserves a DOCX table headline through browser storage and mobile 
   await page.reload();
   await open.click();
   await page.getByRole("tab", { name: "In browser" }).click();
-  await page.getByRole("button", { name: "tdf64264", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "Open", exact: true })
+    .getByRole("button", { name: "tdf64264", exact: true })
+    .click();
   await expect(heading.first()).toBeVisible();
 
   const pending = page.waitForEvent("download");
@@ -107,7 +110,10 @@ test("Writer uses the named first-row flag when opening a DOCX table style", /**
   await page.reload();
   await open.click();
   await page.getByRole("tab", { name: "In browser" }).click();
-  await page.getByRole("button", { name: "First row on", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "Open", exact: true })
+    .getByRole("button", { name: "First row on", exact: true })
+    .click();
   await expect(headings.first()).toBeVisible();
 
   const pending = page.waitForEvent("download");

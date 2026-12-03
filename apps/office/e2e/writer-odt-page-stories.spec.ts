@@ -28,7 +28,10 @@ test("Writer retains ODT page stories through browser storage and download", /**
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole("button", { name: "Open" }).click();
   await page.getByRole("tab", { name: "In browser" }).click();
-  await page.getByRole("button", { name: "SimpleFirstLeftRight", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "Open", exact: true })
+    .getByRole("button", { name: "SimpleFirstLeftRight", exact: true })
+    .click();
   await expect(page.getByRole("textbox", { name: "Writer document text" }).first()).toContainText(
     "Para 1",
   );
@@ -76,7 +79,10 @@ test("Writer opens an original DOCX with a footer and retains it in browser stor
   await page.reload();
   await page.getByRole("button", { name: "Open" }).click();
   await page.getByRole("tab", { name: "In browser" }).click();
-  await page.getByRole("button", { name: "NumberedList", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "Open", exact: true })
+    .getByRole("button", { name: "NumberedList", exact: true })
+    .click();
   await expect(page.getByRole("columnheader", { name: "Instructions" })).toBeVisible();
 
   const pending = page.waitForEvent("download");
@@ -153,7 +159,10 @@ test("Writer retains DOCX character spacing through browser reopen and DOCX down
   await page.reload();
   await page.getByRole("button", { name: "Open" }).click();
   await page.getByRole("tab", { name: "In browser" }).click();
-  await page.getByRole("button", { name: "Manual-spacing", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "Open", exact: true })
+    .getByRole("button", { name: "Manual-spacing", exact: true })
+    .click();
   await expect(expanded).toHaveCSS("letter-spacing", "2px");
 
   const pending = page.waitForEvent("download");
@@ -219,7 +228,10 @@ test("Writer opens a DOCX with a floating picture in the header", /** Imports a 
   await page.reload();
   await page.getByRole("button", { name: "Open" }).click();
   await page.getByRole("tab", { name: "In browser" }).click();
-  await page.getByRole("button", { name: "Floating-letterhead", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "Open", exact: true })
+    .getByRole("button", { name: "Floating-letterhead", exact: true })
+    .click();
   await expect(body).toContainText("Body");
   await expect(image).toBeVisible();
 });
@@ -249,7 +261,10 @@ test("Writer opens, saves and downloads the original n783638 inline picture", /*
   await page.reload();
   await page.getByRole("button", { name: "Open" }).click();
   await page.getByRole("tab", { name: "In browser" }).click();
-  await page.getByRole("button", { name: "n783638", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "Open", exact: true })
+    .getByRole("button", { name: "n783638", exact: true })
+    .click();
   await expect(pictures).toHaveCount(2, { timeout: 15000 });
   await expect(pictures.first()).toBeVisible();
   await expect(pictures.last()).toBeVisible();

@@ -26,7 +26,10 @@ test("Writer preserves a DOCX internal link and bookmark through browser storage
   await page.reload();
   await page.getByRole("button", { name: "Open", exact: true }).click();
   await page.getByRole("tab", { name: "In browser" }).click();
-  await page.getByRole("button", { name: "fdo69548", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "Open", exact: true })
+    .getByRole("button", { name: "fdo69548", exact: true })
+    .click();
   await expect(link).toHaveAttribute("href", "#this is a bookmark");
   const finished = page.waitForEvent("download");
   await page.getByRole("menuitem", { name: "File" }).click();
@@ -75,7 +78,10 @@ test("Writer preserves a ranged bookmark in stored ODT and reopened DOCX", /** D
   await page.reload();
   await page.getByRole("button", { name: "Open", exact: true }).click();
   await page.getByRole("tab", { name: "In browser" }).click();
-  await page.getByRole("button", { name: "tdf65955_2", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "Open", exact: true })
+    .getByRole("button", { name: "tdf65955_2", exact: true })
+    .click();
   await expect(editor).toHaveText("foo bar");
   const download = page.waitForEvent("download");
   await page.getByRole("menuitem", { name: "File", exact: true }).click();
@@ -132,7 +138,10 @@ test("Writer preserves overlapping bookmarks and the paragraph mark through brow
   await page.reload();
   await page.getByRole("button", { name: "Open", exact: true }).click();
   await page.getByRole("tab", { name: "In browser" }).click();
-  await page.getByRole("button", { name: "fdo85542", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "Open", exact: true })
+    .getByRole("button", { name: "fdo85542", exact: true })
+    .click();
   await expect(editor).toHaveText("AAABBCCCDDD");
   const download = page.waitForEvent("download");
   await page.getByRole("menuitem", { name: "File", exact: true }).click();
@@ -175,7 +184,10 @@ test("Writer renders the paragraph mark color on the DOCX list label after brows
   await page.reload();
   await page.getByRole("button", { name: "Open", exact: true }).click();
   await page.getByRole("tab", { name: "In browser" }).click();
-  await page.getByRole("button", { name: "paragraph-marker-formatted-run", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "Open", exact: true })
+    .getByRole("button", { name: "paragraph-marker-formatted-run", exact: true })
+    .click();
   await expect(label).toHaveCSS("color", "rgb(0, 128, 0)");
   await expect(label).toHaveCSS("font-weight", "400");
   await expect(run).toHaveCSS("font-weight", "700");

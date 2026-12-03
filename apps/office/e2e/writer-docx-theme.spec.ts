@@ -29,7 +29,10 @@ test("Writer preserves themed text across primary ODT and DOCX download", /** Ex
   await page.reload();
   await page.getByRole("button", { name: "Open" }).click();
   await page.getByRole("tab", { name: "In browser" }).click();
-  await page.getByRole("button", { name: "ThemeColorInHeading", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "Open", exact: true })
+    .getByRole("button", { name: "ThemeColorInHeading", exact: true })
+    .click();
   await expect(editor).toContainText("Heading 1");
 
   const finished = page.waitForEvent("download");
@@ -215,7 +218,10 @@ test("Writer keeps the DOCX tab grid through local ODT and DOCX download", /** E
   await page.reload();
   await page.getByRole("button", { name: "Open" }).click();
   await page.getByRole("tab", { name: "In browser" }).click();
-  await page.getByRole("button", { name: "fdo80902", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "Open", exact: true })
+    .getByRole("button", { name: "fdo80902", exact: true })
+    .click();
   await expect(tab).toHaveCount(1);
 
   const finished = page.waitForEvent("download");
@@ -267,7 +273,10 @@ test("Writer keeps inherited and cleared DOCX tab positions on the ruler", /** O
   await page.reload();
   await page.getByRole("button", { name: "Open" }).click();
   await page.getByRole("tab", { name: "In browser" }).click();
-  await page.getByRole("button", { name: "tdf63561_clearTabs", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "Open", exact: true })
+    .getByRole("button", { name: "tdf63561_clearTabs", exact: true })
+    .click();
   await expect(tabs).toHaveCount(5);
 
   const finished = page.waitForEvent("download");
@@ -336,7 +345,10 @@ test("Writer keeps Word page borders and shadow through local storage and downlo
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole("button", { name: "Open" }).click();
   await page.getByRole("tab", { name: "In browser" }).click();
-  await page.getByRole("button", { name: "page-border-shadow", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "Open", exact: true })
+    .getByRole("button", { name: "page-border-shadow", exact: true })
+    .click();
   await expect(editor).toContainText("Page border");
   const finished = page.waitForEvent("download");
   await page.getByRole("menuitem", { name: "File" }).click();
@@ -383,7 +395,10 @@ test("Writer preserves Word header-relative borders and body placement", /** Exe
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole("button", { name: "Open" }).click();
   await page.getByRole("tab", { name: "In browser" }).click();
-  await page.getByRole("button", { name: "header-border", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "Open", exact: true })
+    .getByRole("button", { name: "header-border", exact: true })
+    .click();
   await expect(firstPage).toContainText("Some text here.");
   await expect(firstPage).toHaveCSS("padding-top", "60px");
 

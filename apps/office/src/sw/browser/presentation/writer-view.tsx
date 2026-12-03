@@ -586,7 +586,6 @@ export function WriterWorkbench({
           )
         }
         documentTitle={snapshot.documentState.title}
-        fileDialogOpen={fileDialogKind !== undefined && services !== undefined}
         findToolbar={findbar && renderSearch(false, findbar)}
         numberingToolbar={
           (view.GetWrtShell().GetSelectionType() & SelectionType.NumberList) !== 0 ? (

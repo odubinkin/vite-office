@@ -27,7 +27,10 @@ test("preserves Word table style fills through browser storage and the downloade
   await page.reload();
   await open.click();
   await page.getByRole("tab", { name: "In browser" }).click();
-  await page.getByRole("button", { name: "tdf138020_undefined_firstCol", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "Open", exact: true })
+    .getByRole("button", { name: "tdf138020_undefined_firstCol", exact: true })
+    .click();
   await expect(cell).toHaveCSS("background-color", "rgb(217, 242, 208)");
 
   const pending = page.waitForEvent("download");

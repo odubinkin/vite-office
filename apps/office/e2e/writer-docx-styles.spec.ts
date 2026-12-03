@@ -55,7 +55,10 @@ test("Writer preserves the original Strict numbering indent after browser restor
   await page.reload();
   await page.getByRole("button", { name: "Open" }).click();
   await page.getByRole("tab", { name: "In browser" }).click();
-  await page.getByRole("button", { name: "tdf82065_Ind_start_strict", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "Open", exact: true })
+    .getByRole("button", { name: "tdf82065_Ind_start_strict", exact: true })
+    .click();
   await expect(editor).toContainText("RTL with indent");
 
   const pendingDownload = page.waitForEvent("download");
@@ -92,7 +95,10 @@ test("Writer downloads and reopens the named styles from a DOCX", /** Verifies t
   await page.reload();
   await page.getByRole("button", { name: "Open" }).click();
   await page.getByRole("tab", { name: "In browser" }).click();
-  await page.getByRole("button", { name: "tdf138345_charStyleHighlight", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "Open", exact: true })
+    .getByRole("button", { name: "tdf138345_charStyleHighlight", exact: true })
+    .click();
   await expect(editor).toHaveText("An orange background is so nice.");
 
   const finished = page.waitForEvent("download");
@@ -228,7 +234,10 @@ test("Writer paints a floating DOCX header picture after opening and restoring i
   await page.reload();
   await page.getByRole("button", { name: "Open" }).click();
   await page.getByRole("tab", { name: "In browser" }).click();
-  await page.getByRole("button", { name: "floating-header", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "Open", exact: true })
+    .getByRole("button", { name: "floating-header", exact: true })
+    .click();
   await expectPicture();
 });
 
@@ -255,7 +264,10 @@ test("Writer opens and downloads the original tdf134114 square-wrapped pictures"
   await page.reload();
   await open.click();
   await page.getByRole("tab", { name: "In browser" }).click();
-  await page.getByRole("button", { name: "tdf134114_allowOverlap", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "Open", exact: true })
+    .getByRole("button", { name: "tdf134114_allowOverlap", exact: true })
+    .click();
   await expect(pictures).toHaveCount(2);
 
   const pending = page.waitForEvent("download");
