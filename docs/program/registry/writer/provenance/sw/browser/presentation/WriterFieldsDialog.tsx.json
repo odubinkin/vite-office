@@ -1,0 +1,25 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterFieldsDialog.tsx",
+          "marker": "WriterFieldsDialog"
+        }
+      ]
+    },
+    "localPath": "apps/office/src/sw/browser/presentation/WriterFieldsDialog.tsx",
+    "rationale": "Presents the Document, Functions and DocInformation pages and the modal Input list editor with browser controls.",
+    "responsibilities": [
+      "Presents the Document, Functions and DocInformation pages and the modal Input list editor with browser controls."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "React renders the original field controls using standard browser form controls."
+    },
+    "status": "local-only"
+  }
+}

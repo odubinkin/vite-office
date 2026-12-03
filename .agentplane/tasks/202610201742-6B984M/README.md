@@ -4,7 +4,7 @@ title: "Implement Writer search and replace core and browser UI"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 159
+revision: 160
 origin:
   system: "manual"
 depends_on:
@@ -719,6 +719,11 @@ comments:
       The represented numbering examples retain their native list order. The core numbering provider uses the existing NativeNumberSupplier and NumberText path for ordinal and spelled-out formats, native digit substitution and the pinned Devanagari letter series. Extended ODF identifiers round-trip through the existing XML numbering converter. Source and runtime registry records identify the supported portion without promoting parity for the remaining native numbering families or UNO enumeration services.
 
       Ported the full input sequence of sw/qa/uitest/writer_tests6/tdf125104_change_page_numbering_to_1st_2nd_3rd.py through the mounted Page Style dialog. The regression verifies ordinal display, reopening and cancelling, Devanagari letters and digits, undo/redo and an ODT round-trip. The final focused scenario passed after retaining the supplier like the source provider. The ten related Writer suites passed 27 cases and the seven shared suites passed 104 cases. Production build, module boundaries, Writer resources, JSDoc, size, source topology and provenance, shared inventory, scoped lint and policy routing passed. AgentPlane doctor reported its existing hook-shim compatibility warning and no errors. No full suite was run.
+  -
+    author: "CODER"
+    body: |-
+      Verified checkpoint: connected Writer's More Fields menu and toolbox slots to a per-view modeless Fields child. The represented Document, Functions and DocInformation pages submit native type, subtype, name, content and format parameters through the shared field manager. The Input list editor opens separately for the attached field and applies changes through native history. Ported the pinned sw/qa/uitest/fieldDialog/insertField.py flow, including insertion while the child stays open, list editing and undo, and exercised live date offset and fixed title insertion from the menu. WRITER-833 preserves the original delimiter collision. Cross-references, Variables, Database and editing other field families remain open.
+      The focused Writer run passed 19 tests in seven files, and the two dialog scenarios passed again after the final style changes. The generated resources passed three tests. Build, dependency, source tree, provenance, Writer inventory, documentation, size, scoped lint/format, routing and diff checks passed. AgentPlane doctor reported zero errors and the existing hook readiness warning. The Writer graph was refreshed with the installed Python 3.14.10 environment. No full suite run or parent task closure.
 
 events:
   -
@@ -1695,9 +1700,16 @@ events:
       The represented numbering examples retain their native list order. The core numbering provider uses the existing NativeNumberSupplier and NumberText path for ordinal and spelled-out formats, native digit substitution and the pinned Devanagari letter series. Extended ODF identifiers round-trip through the existing XML numbering converter. Source and runtime registry records identify the supported portion without promoting parity for the remaining native numbering families or UNO enumeration services.
 
       Ported the full input sequence of sw/qa/uitest/writer_tests6/tdf125104_change_page_numbering_to_1st_2nd_3rd.py through the mounted Page Style dialog. The regression verifies ordinal display, reopening and cancelling, Devanagari letters and digits, undo/redo and an ODT round-trip. The final focused scenario passed after retaining the supplier like the source provider. The ten related Writer suites passed 27 cases and the seven shared suites passed 104 cases. Production build, module boundaries, Writer resources, JSDoc, size, source topology and provenance, shared inventory, scoped lint and policy routing passed. AgentPlane doctor reported its existing hook-shim compatibility warning and no errors. No full suite was run.
+  -
+    type: "comment"
+    at: "2026-12-03T05:37:24.194Z"
+    author: "CODER"
+    body: |-
+      Verified checkpoint: connected Writer's More Fields menu and toolbox slots to a per-view modeless Fields child. The represented Document, Functions and DocInformation pages submit native type, subtype, name, content and format parameters through the shared field manager. The Input list editor opens separately for the attached field and applies changes through native history. Ported the pinned sw/qa/uitest/fieldDialog/insertField.py flow, including insertion while the child stays open, list editing and undo, and exercised live date offset and fixed title insertion from the menu. WRITER-833 preserves the original delimiter collision. Cross-references, Variables, Database and editing other field families remain open.
+      The focused Writer run passed 19 tests in seven files, and the two dialog scenarios passed again after the final style changes. The generated resources passed three tests. Build, dependency, source tree, provenance, Writer inventory, documentation, size, scoped lint/format, routing and diff checks passed. AgentPlane doctor reported zero errors and the existing hook readiness warning. The Writer graph was refreshed with the installed Python 3.14.10 environment. No full suite run or parent task closure.
 
 doc_version: 3
-doc_updated_at: "2026-12-03T05:13:39.337Z"
+doc_updated_at: "2026-12-03T05:37:24.194Z"
 doc_updated_by: "CODER"
 description: "Implement the approved coherent Writer search-and-replace feature from pinned LibreOffice sources: real shared search engine and options, native paragraph/cursor traversal and replacement/history contracts, view-owned search state and dispatch, Find toolbar and Find and Replace dialog with generated upstream command placement and shortcuts. Preserve source semantics and explicit unsupported boundaries; never substitute DOM text search or browser RegExp for ICU contracts. Work only on writer in vite-office-writer; local upstream reading approved, no network or merges. Keep active until approved scope is verified."
 sections:

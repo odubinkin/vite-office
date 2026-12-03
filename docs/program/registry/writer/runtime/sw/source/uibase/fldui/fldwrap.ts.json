@@ -1,0 +1,35 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/uibase/fldui/fldwrap.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "command-shell",
+    "capabilityIds": [
+      "CAP-0111"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/sw/source/uibase/fldui/fldwrap.ts#SwFieldDlgWrapper",
+        "apps/office/src/sw/browser/presentation/WriterFieldDialog.test.tsx",
+        "vendor/libreoffice-reference/sw/source/uibase/fldui/fldwrap.cxx#SwFieldDlgWrapper"
+      ],
+      "justification": "Owns the Fields child window visibility and connects insertion and editing to the live Writer shell.",
+      "knownViolations": [],
+      "localSymbols": [
+        "SwFieldDlgWrapper"
+      ],
+      "sourceResponsibility": "unverified",
+      "upstreamFile": "sw/source/uibase/fldui/fldwrap.cxx",
+      "upstreamSymbols": [
+        "SwFieldDlgWrapper"
+      ]
+    }
+  }
+}

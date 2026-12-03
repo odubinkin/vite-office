@@ -22,6 +22,8 @@ export function expandWriterPopupController(
 /** Original Writer update commands represented by the current field and page-formatting owners. */
 export const writerUpdateCommands = {
   convertSelectedField: ".uno:ConvertSelectedField",
+  insertField: ".uno:InsertField",
+  editField: ".uno:FieldDialog",
   insertFieldCtrl: ".uno:InsertFieldCtrl",
   insertPageNumberField: ".uno:InsertPageNumberField",
   insertPageCountField: ".uno:InsertPageCountField",
@@ -52,6 +54,13 @@ export const macroPaths = [
 /** Pinned menu and accelerator URLs for the supported Writer update commands. */
 export const writerUpdateSpecs = [
   { commandUrl: writerUpdateCommands.insertFieldCtrl },
+  {
+    commandUrl: writerUpdateCommands.insertField,
+    preferWriterCatalog: true,
+    showsDialog: true,
+    semantics: "check",
+  },
+  { commandUrl: writerUpdateCommands.editField, preferWriterCatalog: true, showsDialog: true },
   { commandUrl: writerUpdateCommands.convertSelectedField },
   { commandUrl: writerUpdateCommands.insertPageNumberField, preferWriterCatalog: true },
   { commandUrl: writerUpdateCommands.insertPageCountField, preferWriterCatalog: true },
@@ -74,6 +83,8 @@ export const writerUpdateSpecs = [
 
 /** Capability owners for the supported field and page commands. */
 export const writerUpdateCapabilities = {
+  [writerUpdateCommands.insertField]: "CAP-0111",
+  [writerUpdateCommands.editField]: "CAP-0111",
   [writerUpdateCommands.insertFieldCtrl]: "CAP-0111",
   [writerUpdateCommands.convertSelectedField]: "CAP-0111",
   [writerUpdateCommands.insertPageNumberField]: "CAP-0111",

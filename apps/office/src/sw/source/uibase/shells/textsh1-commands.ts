@@ -3,24 +3,15 @@ import { createInsertFrameSlot, createInsertFrameInteractSlot } from "../frmdlg/
 import { LANGUAGE_HUNGARIAN } from "../../../../i18nlangtag/inc/lang";
 import { NfIndexTableOffset, SvNumFormatType } from "../../../../svl/inc/zforlist";
 import { SwDateTimeSubType } from "../../../inc/fldbas";
-import { SwFormatField } from "../../../inc/fmtfld";
-import { SwTextField } from "../../../inc/txtfld";
 import { SwStartNodeType } from "../../../inc/ndtyp";
 import { SwChapterField } from "../../core/fields/chpfld";
 import { SvxNumType } from "../../../../editeng/inc/svxenum";
-import {
-  SwDocInfoField,
-  SwDocInfoSubType,
-  SwDocStatField,
-  SwDocStatSubType,
-  SwPostItField,
-} from "../../core/fields/docufld";
+import { SwDocInfoSubType, SwDocStatSubType, SwPostItField } from "../../core/fields/docufld";
 import { SwJumpEditField } from "../../core/fields/docufld.jumpedit";
-import { SwPageNumberField, SwPageNumSubType } from "../../core/fields/docufld.pagenumber";
+import { SwPageNumberField } from "../../core/fields/docufld.pagenumber";
 import { SwGetExpField, SwSetExpField } from "../../core/fields/expfld";
-import { SwDateTimeField } from "../../core/fields/flddat";
 import { SwGetRefField } from "../../core/fields/reffld";
-import { InsertField } from "../wrtsh/wrtsh-editing";
+import { InsertFieldFromData, SwFieldTypesEnum } from "../fldui/fldmgr";
 import { UpdateOneField } from "../../core/edit/edfld";
 import { IsProtectedRange } from "../../core/crsr/trvltbl";
 import { createWriterHistorySlots } from "./basesh";
@@ -51,7 +42,6 @@ import { SID_ATTR_BORDER_INNER } from "../../../../svx/inc/svxids";
 import { SvxCrossedOutItem } from "../../../../editeng/inc/crossedoutitem";
 import {
   RES_CHRATR_CROSSEDOUT,
-  RES_TXTATR_FIELD,
   RES_PARATR_NUMRULE,
   WRITER_CHARACTER_WHICH_RANGES,
 } from "../../../inc/hintids";
@@ -146,20 +136,11 @@ function GetFieldCursorLanguage(node: SwTextNode, cursor: SwPaM): number {
 /** Inserts a current page number or one of the two page count fields. @param target - Active text shell. @param subtype - Count subtype, absent for the page number. @returns Whether inserted. */
 function InsertPageField(target: SwTextShellTarget, subtype?: SwDocStatSubType): boolean {
   const shell = target.GetView().GetWrtShell();
-  const fields = shell.GetDoc().getIDocumentFieldsAccess();
-  const format = SvxNumType.SVX_NUM_PAGEDESC;
-  if (subtype !== undefined) {
-    const field = new SwDocStatField(fields.GetDocStatFieldType(), subtype, format);
-    return InsertField(shell, new SwTextField(new SwFormatField(field, RES_TXTATR_FIELD), 0));
-  }
-  const field = new SwPageNumberField(
-    fields.GetPageNumberFieldType(),
-    SwPageNumSubType.Random,
-    format,
-    0,
-    "",
-  );
-  return InsertField(shell, new SwTextField(new SwFormatField(field, RES_TXTATR_FIELD), 0));
+  return InsertFieldFromData(shell, {
+    type: subtype === undefined ? SwFieldTypesEnum.PageNumber : SwFieldTypesEnum.DocumentStatistics,
+    ...(subtype === undefined ? {} : { subtype }),
+    format: SvxNumType.SVX_NUM_PAGEDESC,
+  });
 }
 
 /** Inserts one live document information field from the standard Field menu. @param target - Active text shell. @param subtype - Original DocInfo subtype and flags. @returns Whether inserted. */
@@ -171,13 +152,7 @@ function InsertDocInfoField(target: SwTextShellTarget, subtype: SwDocInfoSubType
   const doc = shell.GetDoc();
   const language = GetFieldCursorLanguage(node, cursor);
   const format = doc.GetNumberFormatter().GetStandardFormat(SvNumFormatType.TEXT, language);
-  const field = new SwDocInfoField(
-    doc.getIDocumentFieldsAccess().GetDocInfoFieldType(),
-    subtype,
-    undefined,
-    format,
-  );
-  return InsertField(shell, new SwTextField(new SwFormatField(field, RES_TXTATR_FIELD), 0));
+  return InsertFieldFromData(shell, { type: SwFieldTypesEnum.DocumentInfo, subtype, format });
 }
 
 /** Inserts an original fixed or live calendar/clock field through the current selection. @param target - Active text shell target. @param subtype - Original date/time flags. @returns Whether the field was inserted. */
@@ -199,12 +174,11 @@ function InsertDateTimeField(target: SwTextShellTarget, subtype: SwDateTimeSubTy
           isDate ? SvNumFormatType.DATE : SvNumFormatType.TIME,
           GetFieldCursorLanguage(node, cursor),
         );
-  const field = new SwDateTimeField(
-    document.getIDocumentFieldsAccess().GetDateTimeFieldType(),
-    subtype,
+  return InsertFieldFromData(shell, {
+    type: isDate ? SwFieldTypesEnum.Date : SwFieldTypesEnum.Time,
+    subtype: subtype & SwDateTimeSubType.Fixed ? 0 : 1,
     format,
-  );
-  return InsertField(shell, new SwTextField(new SwFormatField(field, RES_TXTATR_FIELD), 0));
+  });
 }
 
 /** Creates the active SwWrtShell command registry. @param target - Persistent Writer editing shell. @param dialogController - Writer-owned dialog lifecycle. @param annotation - Original annotation slots. @param editShell - Native selection measurement. @returns Validated immutable descriptors. */
@@ -214,6 +188,13 @@ export function createWriterTextCommandRegistry(
   annotation: readonly WriterSlotHandler<SwTextShell>[],
   editShell: SwTextShellTarget,
 ): SfxInterface<SwTextShell> {
+  const fieldDialog =
+    /** Resolves the Fields child after the view creates its editing shell. @returns Fields child. */ () =>
+      editShell.GetView().GetFieldDialog();
+  const canToggleFields =
+    /** Protects the modeless child while a modal request is active. @returns Whether enabled. */ () =>
+      dialogController.GetSnapshot() === undefined && fieldDialog().CanInsert();
+
   /** Binds a field slot to its native factory and protected-cursor state. @param id - Original command URL. @param insert - Field insertion handler. @param subtype - Field subtype. @returns Descriptor. */
   function fieldSlot<Subtype>(
     id: string,
@@ -508,6 +489,28 @@ export function createWriterTextCommandRegistry(
       },
       /** Reads the native selected field kind and section restrictions. @returns Whether enabled. */
       isEnabled: () => getConvertibleField(editShell) !== undefined,
+    },
+    ...[WRITER_COMMAND_IDS.insertField, WRITER_COMMAND_IDS.insertFieldCtrl].map(
+      /** Binds the native menu and toolbox slots to the same modeless child. @param id - Original slot URL. @returns Slot descriptor. */ (
+        id,
+      ): WriterSlotHandler<SwTextShell> => ({
+        id,
+        capabilityId: "CAP-0111",
+        execute: /** Toggles the Fields child. @returns Whether handled. */ () =>
+          fieldDialog().Toggle(),
+        isEnabled: canToggleFields,
+        isChecked: /** Reads the modeless child state. @returns Whether open. */ () =>
+          fieldDialog().IsOpen(),
+      }),
+    ),
+    {
+      id: WRITER_COMMAND_IDS.editField,
+      capabilityId: "CAP-0111",
+      execute: /** Opens the selected field's editor. @returns Whether the field changed. */ () =>
+        fieldDialog().Edit(dialogController),
+      isEnabled:
+        /** Admits a writable supported field at the cursor. @returns Whether enabled. */ () =>
+          canToggleFields() && fieldDialog().CanEdit(),
     },
     fieldSlot(WRITER_COMMAND_IDS.insertPageNumberField, InsertPageField, undefined),
     fieldSlot(WRITER_COMMAND_IDS.insertPageCountField, InsertPageField, SwDocStatSubType.Page),

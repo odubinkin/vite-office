@@ -10,6 +10,8 @@ import type {
   WriterDialogSnapshot,
 } from "../../source/uibase/dialog/writer-dialog-controller";
 import type { FieldUnit } from "../../../tools/inc/fldunit";
+import { WriterFieldsDialog, WriterEditInputListDialog } from "./WriterFieldsDialog";
+import type { SwFieldDlgWrapper } from "../../source/uibase/fldui/fldwrap";
 import { WriterWordCountDialog } from "./WriterWordCount";
 import type { SwWordCountWrapper } from "../../source/uibase/dialog/wordcountwrapper";
 import { WriterGotoPageDialog } from "./WriterGotoPageDialog";
@@ -37,6 +39,7 @@ export function WriterDialogPresenter({
   onBookmarkOperation,
   focusDocument,
   wordCount,
+  fieldDialog,
 }: Readonly<{
   controller: WriterDialogController;
   request: WriterDialogSnapshot;
@@ -45,6 +48,7 @@ export function WriterDialogPresenter({
   onBookmarkOperation: (result: WriterBookmarkDialogResult) => void;
   focusDocument: () => void;
   wordCount?: SwWordCountWrapper;
+  fieldDialog?: SwFieldDlgWrapper;
 }>): React.JSX.Element {
   const localization = useBrowserLocalization();
   const listRequest = request?.request.kind === "list-style" ? request.request : undefined;
@@ -58,6 +62,37 @@ export function WriterDialogPresenter({
   const frameStyleRequest = request?.request.kind === "frame-style" ? request.request : undefined;
   return (
     <>
+      {fieldDialog?.IsOpen() && (
+        <WriterFieldsDialog
+          owner={fieldDialog}
+          onClose={
+            /** Closes the Fields child and restores document focus. @returns Nothing. */ () => {
+              fieldDialog.Close();
+              focusDocument();
+            }
+          }
+        />
+      )}
+      {request?.request.kind === "edit-field" && (
+        <WriterEditInputListDialog
+          key={request.id}
+          initial={request.request.input}
+          onSubmit={
+            /** Completes the original field editor request. @param value - Edited input list. @returns Nothing. */ (
+              value,
+            ) => {
+              controller.Complete(request.id, value);
+              focusDocument();
+            }
+          }
+          onClose={
+            /** Cancels the field editor and restores document focus. @returns Nothing. */ () => {
+              controller.Cancel(request.id);
+              focusDocument();
+            }
+          }
+        />
+      )}
       {wordCount?.IsOpen() && (
         <WriterWordCountDialog
           values={wordCount.GetValues()}

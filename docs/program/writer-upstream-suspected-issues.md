@@ -7154,3 +7154,14 @@ initial creator and an empty First Author field. Writer preserves this check.
 
 - [Original First Author slot mapping](../../vendor/libreoffice-reference/sw/source/uibase/shells/textfld.cxx#L827)
 - [Original stamp validation before author expansion](../../vendor/libreoffice-reference/sw/source/core/fields/docufld.cxx#L1003)
+
+### WRITER-833 — Input list entries containing ÿ are split into multiple choices
+
+The Functions page serializes the entries with U+00FF as a delimiter and
+passes the string to SwFieldMgr. Insertion and editing split at every
+occurrence of the delimiter. A single entry containing ÿ therefore becomes
+multiple entries. Writer preserves the original transfer and parsing.
+
+- [Original list serialization](../../vendor/libreoffice-reference/sw/source/ui/fldui/fldfunc.cxx#L556)
+- [Original insertion tokenization](../../vendor/libreoffice-reference/sw/source/uibase/fldui/fldmgr.cxx#L1515)
+- [Original editing tokenization](../../vendor/libreoffice-reference/sw/source/uibase/fldui/fldmgr.cxx#L1719)

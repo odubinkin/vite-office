@@ -32,6 +32,7 @@ import { SwAnnotationShell } from "../shells/annotsh";
 import { SwFlyCommandShell } from "../shells/basesh";
 import { SwTableShell } from "../shells/tabsh";
 import { SwNavigationElement } from "../ribbar/workctrl";
+import { SwFieldDlgWrapper } from "../fldui/fldwrap";
 import { SwWordCountWrapper } from "../dialog/wordcountwrapper";
 import { FormatPageStatus, GetNavigationPage, type SwNavigationViewport } from "./viewmdi";
 import { SwViewCommandShell } from "../shells/view";
@@ -79,6 +80,7 @@ export class SwView {
   private readonly wrtShell: SwWrtShell;
   private readonly navigator: SwContentTree;
   private readonly wordCount: SwWordCountWrapper;
+  private readonly fieldDialog: SwFieldDlgWrapper;
   private navigatorVisible = false;
   private sidebarDeck = { styles: false, open: true };
   private stylesFamily: SfxStyleFamily | undefined;
@@ -128,6 +130,11 @@ export class SwView {
       this.layout,
       this.viewOptions,
       this,
+    );
+    this.fieldDialog = new SwFieldDlgWrapper(
+      this.wrtShell,
+      /** Publishes the Fields child-window state. @returns Nothing. */ () =>
+        this.Invalidate("view"),
     );
     this.wordCount = new SwWordCountWrapper(
       this.wrtShell,
@@ -260,6 +267,11 @@ export class SwView {
   /** Returns the modeless word-count child and its status-line state owner. @returns Current Writer word-count wrapper. */
   public GetWordCount(): SwWordCountWrapper {
     return this.wordCount;
+  }
+
+  /** Returns the native modeless Fields child for this view. @returns Fields owner. */
+  public GetFieldDialog(): SwFieldDlgWrapper {
+    return this.fieldDialog;
   }
 
   /** Returns the native session-wide navigator move type. @returns Current navigation element. */
@@ -768,9 +780,11 @@ export class SwView {
       dialog?.request.kind === "delete-comments" ||
       dialog?.request.kind === "character" ||
       dialog?.request.kind === "go-to-page" ||
-      dialog?.request.kind === "page-style"
+      dialog?.request.kind === "page-style" ||
+      dialog?.request.kind === "edit-field"
     )
       this.dialogController.Cancel(dialog.id);
+    this.fieldDialog.Close();
     this.releaseMetricView();
     this.editWindow.MouseButtonUp(true);
     this.horizontalRuler.CancelDrag();
