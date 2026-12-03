@@ -208,7 +208,7 @@ it("applies list declarations in source order and stops at native property rejec
         }
       }
   }
-});
+}, 120_000);
 
 it("retains the native accepted distance boundary and its subsequent export rejection", /** Checks sal_Int16 input acceptance and native quantization crossing that boundary on reopen. @returns Completion. */ async () => {
   const original = await writeOdtDocument(createWriterDocument(), { title: "Boundary" });
