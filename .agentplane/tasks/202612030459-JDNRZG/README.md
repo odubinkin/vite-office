@@ -4,7 +4,7 @@ title: "Connect Calc partial-matrix clipboard copy and paste"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 6
+revision: 8
 origin:
   system: "manual"
 depends_on: []
@@ -19,11 +19,29 @@ plan_approval:
   updated_by: "ORCHESTRATOR"
   note: null
 verification:
-  state: "pending"
-  updated_at: null
-  updated_by: null
-  note: null
+  state: "ok"
+  updated_at: "2026-12-03T05:15:14.728Z"
+  updated_by: "CODER"
+  note: "136 targeted tests across 18 suites passed after obsolete matrix rejection expectations were migrated. Chromium verified system clipboard copy/paste, relative formulas, Undo/Redo and Paste Special. Typecheck, lint/format/JSDoc, module and size gates, and pinned provenance passed."
   attempts: 0
+quality_review:
+  state: "pass"
+  updated_at: "2026-12-03T05:15:24.348Z"
+  updated_by: "EVALUATOR"
+  note: "The native clipboard carries matrix overlap through worksheet copy, paste, Paste Special and block history."
+  evaluated_sha: "0f8e9f73f61609a98115cb4643c179beead2aaeb"
+  blueprint_digest: "9fac5bf9ec8f814ba864f40f32553826915cd00280b29989364d3ed61e0fce1c"
+  evidence_refs:
+    - ".agentplane/tasks/202612030459-JDNRZG/README.md"
+    - ".agentplane/tasks/202612030459-JDNRZG/quality/20261203-051524348-recovery-context/quality-report.json"
+    - ".agentplane/tasks/202612030459-JDNRZG/quality/20261203-051524348-recovery-context/evaluator-prompt.md"
+    - ".agentplane/tasks/202612030459-JDNRZG/quality/20261203-051524348-recovery-context/evaluator-opinion.md"
+    - ".agentplane/tasks/202612030459-JDNRZG/blueprint/resolved-snapshot.json"
+    - "output/calc-next/JDNRZG-tests.log"
+    - "output/calc-next/JDNRZG-core-final.log"
+    - "output/calc-next/JDNRZG-provenance.log"
+  findings:
+    - "The original selection and expanded ranges are preserved where needed, actual relative tokens reconstruct origins, and values-only special paste uses the captured cells. Source repeat asymmetry is documented."
 commit: null
 comments:
   -
@@ -37,8 +55,14 @@ events:
     from: "TODO"
     to: "DOING"
     note: "Start: connect native partial matrix clipboard ranges to the worksheet copy and paste workflows."
+  -
+    type: "verify"
+    at: "2026-12-03T05:15:14.728Z"
+    author: "CODER"
+    state: "ok"
+    note: "136 targeted tests across 18 suites passed after obsolete matrix rejection expectations were migrated. Chromium verified system clipboard copy/paste, relative formulas, Undo/Redo and Paste Special. Typecheck, lint/format/JSDoc, module and size gates, and pinned provenance passed."
 doc_version: 3
-doc_updated_at: "2026-12-03T05:15:05.354Z"
+doc_updated_at: "2026-12-03T05:15:14.827Z"
 doc_updated_by: "CODER"
 description: "Connect the existing ScClipParam matrix-range metadata to worksheet copy, ordinary owned paste, the Paste Special dialog, and history. Follow the pinned ScViewFunc and ScClipUtil behavior for source and destination fragments and reuse native cell and range services."
 sections:
@@ -56,6 +80,36 @@ sections:
     3. Run typecheck, scoped lint/format/JSDoc, boundaries, file size and provenance/registry checks.
   Verification: |-
     <!-- BEGIN VERIFICATION RESULTS -->
+    ### 2026-12-03T05:15:14.728Z — VERIFY — ok
+
+    By: CODER
+
+    Note: 136 targeted tests across 18 suites passed after obsolete matrix rejection expectations were migrated. Chromium verified system clipboard copy/paste, relative formulas, Undo/Redo and Paste Special. Typecheck, lint/format/JSDoc, module and size gates, and pinned provenance passed.
+    Attempts: 0
+
+    VerifyStepsRef: doc_version=3, doc_updated_at=2026-12-03T05:15:05.354Z, excerpt_hash=sha256:68b24989e758c025c849fc5deed553daaf6be0f7906547b91b539873d573524b
+
+    Details:
+
+    BlueprintSnapshotRef:
+    - state: current
+    - path: /Users/odubinkin/Projects/vite-office-calc/.agentplane/tasks/202612030459-JDNRZG/blueprint/resolved-snapshot.json
+    - old_digest: 9fac5bf9ec8f814ba864f40f32553826915cd00280b29989364d3ed61e0fce1c
+    - current_digest: 9fac5bf9ec8f814ba864f40f32553826915cd00280b29989364d3ed61e0fce1c
+    - route_changed: no
+    - safe_command: agentplane blueprint snapshot 202612030459-JDNRZG
+
+    DecisionContextRef:
+    - operator_action: run_exact_argv
+    - can_execute_now: true
+    - safe_command: agentplane task verify-show 202612030459-JDNRZG
+    - diagnostic_command: none
+    - source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+    - freshness: route=computed_local remote=remote_skipped
+    - repeat_allowed: false
+    - repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+    - risks: none
+
     <!-- END VERIFICATION RESULTS -->
   Rollback Plan: |-
     - Revert task-related commit(s).
@@ -104,6 +158,36 @@ Classify partial array copy using ScClipParam origin/non-origin ranges. Connect 
 ## Verification
 
 <!-- BEGIN VERIFICATION RESULTS -->
+### 2026-12-03T05:15:14.728Z — VERIFY — ok
+
+By: CODER
+
+Note: 136 targeted tests across 18 suites passed after obsolete matrix rejection expectations were migrated. Chromium verified system clipboard copy/paste, relative formulas, Undo/Redo and Paste Special. Typecheck, lint/format/JSDoc, module and size gates, and pinned provenance passed.
+Attempts: 0
+
+VerifyStepsRef: doc_version=3, doc_updated_at=2026-12-03T05:15:05.354Z, excerpt_hash=sha256:68b24989e758c025c849fc5deed553daaf6be0f7906547b91b539873d573524b
+
+Details:
+
+BlueprintSnapshotRef:
+- state: current
+- path: /Users/odubinkin/Projects/vite-office-calc/.agentplane/tasks/202612030459-JDNRZG/blueprint/resolved-snapshot.json
+- old_digest: 9fac5bf9ec8f814ba864f40f32553826915cd00280b29989364d3ed61e0fce1c
+- current_digest: 9fac5bf9ec8f814ba864f40f32553826915cd00280b29989364d3ed61e0fce1c
+- route_changed: no
+- safe_command: agentplane blueprint snapshot 202612030459-JDNRZG
+
+DecisionContextRef:
+- operator_action: run_exact_argv
+- can_execute_now: true
+- safe_command: agentplane task verify-show 202612030459-JDNRZG
+- diagnostic_command: none
+- source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+- freshness: route=computed_local remote=remote_skipped
+- repeat_allowed: false
+- repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+- risks: none
+
 <!-- END VERIFICATION RESULTS -->
 
 ## Rollback Plan
