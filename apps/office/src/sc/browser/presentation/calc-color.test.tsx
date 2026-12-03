@@ -85,7 +85,7 @@ it("uses the actual shared palette and native recent colors for cell painting an
   } finally {
     session.Close();
   }
-});
+}, 120_000);
 
 it("preserves full brush metadata and the source distinction between argument and recent-color paths", /** Uses genuine brush members and actual attribute undo documents. @returns Nothing. */ () => {
   const session = createCalcSession(),

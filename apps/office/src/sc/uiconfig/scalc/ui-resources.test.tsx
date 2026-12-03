@@ -130,6 +130,8 @@ it("retains the complete standardbar resource and projects connected controls wi
     ".uno:Undo",
     ".uno:Redo",
     ".uno:DataFilterAutoFilter",
+    ".uno:CharmapControl",
+    ".uno:HyperlinkDialog",
     ".uno:InsertAnnotation",
     ".uno:EditHeaderAndFooter",
     ".uno:DefinePrintArea",
@@ -155,8 +157,9 @@ it("retains the complete standardbar resource and projects connected controls wi
       index,
     ) => {
       expect(button.querySelector("svg")).not.toBeNull();
-      expect(button).toHaveClass("size-7", "shrink-0");
       const id = connectedIds[index];
+      if (id === ".uno:CharmapControl") expect(button).toHaveAttribute("aria-haspopup", "dialog");
+      else expect(button).toHaveClass("size-7", "shrink-0");
       if (id === ".uno:Undo" || id === ".uno:Redo" || id === ".uno:Paste")
         expect(button).toBeDisabled();
       else expect(button).toBeEnabled();

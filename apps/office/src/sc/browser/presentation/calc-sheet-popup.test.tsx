@@ -116,7 +116,7 @@ it("supports native keyboard invocation,Escape,outside focus and blank-strip con
   expect(screen.queryByRole("menu", { name: "Calc sheet context menu" })).not.toBeInTheDocument();
   s.Close();
 });
-it("keeps formula and modal requests out of the popup and retains rejected unselected input", /** Admission follows original formula state and real current-core parsing failures. @returns Completion. */ async () => {
+it("keeps formula and modal requests out of the popup and commits a multiline draft before switching sheets", /** Checks native formula guards, multiline entry and popup ownership. @returns Completion. */ async () => {
   const s = fixture(),
     c = s.controller,
     tab = screen.getByRole("tab", { name: "Sheet1" });
@@ -135,25 +135,21 @@ it("keeps formula and modal requests out of the popup and retains rejected unsel
   );
   fireEvent.contextMenu(tab);
   expect(screen.queryByRole("menu", { name: "Calc sheet context menu" })).not.toBeInTheDocument();
+  const editedCell = c.Position();
   act(
-    /** Establishes unsupported nonformula text for unselected-sheet commit refusal. @returns Nothing. */ () => {
+    /** Starts a native multiline text edit on the active sheet. @returns Nothing. */ () => {
       c.Cancel();
       c.StartInput(ScInputMode.SC_INPUT_TABLE, "a\nb");
     },
   );
-  fireEvent.contextMenu(tab);
-  expect(screen.queryByRole("menu", { name: "Calc sheet context menu" })).not.toBeInTheDocument();
+  expect(c.PrepareSheetContextMenu(99)).toBe(false);
   expect(c.viewData.GetTabNumber()).toBe(2);
   expect(c.Input()).toBe("a\nb");
-  expect(c.PrepareSheetContextMenu(99)).toBe(false);
-  act(
-    /** Commits plain input before a native unselected context switch. @returns Nothing. */ () => {
-      c.Cancel();
-      c.StartInput(ScInputMode.SC_INPUT_TYPE, "42");
-    },
-  );
   fireEvent.contextMenu(tab);
   expect(c.viewData.GetTabNumber()).toBe(0);
+  expect(c.shell.GetDocument().GetRefCellValue(editedCell).getEditText()?.GetParagraphCount()).toBe(
+    2,
+  );
   expect(screen.getByRole("menu", { name: "Calc sheet context menu" })).toBeInTheDocument();
   await act(
     /** Opens the actual shared file dialog while the popup owns focus. @returns Completion. */ async () => {

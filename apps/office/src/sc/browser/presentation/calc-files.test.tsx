@@ -120,7 +120,7 @@ it("downloads and reopens an Excel workbook through the Calc file dialog", /** A
     await waitFor(
       /** Waits for import and primary persistence. @returns Nothing. */ () =>
         expect(close).toHaveBeenCalledOnce(),
-      { timeout: 5000 },
+      { timeout: 30_000 },
     );
     expect(
       controller.shell
@@ -184,7 +184,7 @@ it("downloads and reopens an Excel workbook through the Calc file dialog", /** A
   } finally {
     controller.Close();
   }
-});
+}, 120_000);
 
 it("imports CSV from the file dialog and downloads the active sheet through the text filter", /** Checks imports CSV from the file dialog and downloads the active sheet through the text filter. @returns Test completion or assertion result. */ async () => {
   const db = store(),

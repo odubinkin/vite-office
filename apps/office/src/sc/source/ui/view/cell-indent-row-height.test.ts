@@ -154,10 +154,13 @@ it("manual sizing skips filtered visibility while explicit show clears both flag
     c.ShowRows(false);
     expect(doc.RowHidden(0, 0)).toBe(true);
     expect(c.viewData.GetCurY()).toBe(3);
+    expect(c.viewData.GetMarkData().IsMarked()).toBe(false);
+    expect(c.viewData.GetMarkData().IsMultiMarked()).toBe(false);
     c.Undo();
     expect(doc.RowHidden(0, 0)).toBe(false);
     expect(doc.RowFiltered(1, 0)).toBe(true);
     c.Redo();
+    c.viewData.GetMarkData().SetMarkArea(new ScRange(0, 0, 0, 0, 2, 0));
     c.ShowRows(true);
     expect(doc.RowHidden(1, 0)).toBe(false);
     expect(doc.RowFiltered(1, 0)).toBe(false);
