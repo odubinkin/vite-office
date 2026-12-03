@@ -11,7 +11,10 @@ import {
   SwDocStatSubType as Stat,
 } from "../../source/core/fields/docufld";
 import { SwJumpEditFormat } from "../../source/core/fields/docufld.jumpedit";
-import type { WriterFieldEditResult } from "../../source/uibase/dialog/writer-dialog-controller";
+import type {
+  WriterFieldEditPage,
+  WriterFieldEditResult,
+} from "../../source/uibase/dialog/writer-dialog-controller";
 import {
   CONDITIONAL_FIELD_SEPARATOR,
   DB_DELIM,
@@ -753,82 +756,43 @@ export function WriterFieldsDialog({
   );
 }
 
-/** Shows the modal editor for an attached Input list field. @param props - Current list and modal actions. @returns Edit Fields dialog. */
-export function WriterEditInputListDialog({
+/** Displays the input list page inside the native field editor. @param props - Current list and edit actions. @returns Edit Fields page. */
+export function WriterInputListEditPage({
   initial,
   onSubmit,
-  onClose,
+  renderActions,
 }: Readonly<{
   initial: WriterFieldEditResult;
-  onSubmit: (value: WriterFieldEditResult) => void;
-  onClose: () => void;
+  onSubmit: (value: WriterFieldEditPage) => void;
+  renderActions: (value: WriterFieldEditPage) => React.JSX.Element;
 }>): React.JSX.Element {
   const [value, setValue] = useState(initial);
-  const localization = useBrowserLocalization();
-  const title = localization.GetText("writer.edit-fields.title", "Edit Fields");
-  const content = useRef<HTMLElement>(null);
-  useEffect(
-    /** Moves focus into the editable list when the modal opens. @returns Nothing. */ () => {
-      content.current?.querySelector("input")?.focus();
-    },
-    [],
-  );
-
+  const page = { page: "dropdown", value } as const;
   return (
-    <div
-      className="fixed inset-0 z-50 grid place-items-center bg-black/30"
-      data-writer-modal="true"
-    >
-      <section
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
-        data-writer-modal-panel="true"
-        ref={content}
-        className={`w-[min(30rem,calc(100vw-2rem))] ${panel}`}
-        onKeyDown={
-          /** Cancels editing on Escape. @param event - Dialog key event. @returns Nothing. */ (
-            event,
-          ) => {
-            if (event.key === "Escape") {
-              event.stopPropagation();
-              onClose();
-            }
-          }
+    <form
+      className="writer-dialog-form"
+      onSubmit={
+        /** Returns the current list to the editing shell. @param event - Form submission. @returns Nothing. */ (
+          event,
+        ) => {
+          event.preventDefault();
+          onSubmit(page);
         }
-      >
-        <WriterDialogHeader title={title} onClose={onClose} />
-        <form
-          className="writer-dialog-form"
-          onSubmit={
-            /** Returns the current list to the editing shell. @param event - Form submission. @returns Nothing. */ (
-              event,
-            ) => {
-              event.preventDefault();
-              onSubmit(value);
-            }
-          }
-        >
-          <div className="writer-dialog-content">
-            <div className="grid grid-cols-3 gap-2">
-              <FieldChoices
-                label="Type"
-                choices={[[Type.Dropdown, "Input list"]]}
-                value={Type.Dropdown}
-              />
-              <FieldChoices label="Select" choices={[]} />
-              <FieldChoices label="Format" choices={[]} />
-            </div>
-            <InputList value={value} onChange={setValue} />
-          </div>
-          <div className="writer-dialog-actions">
-            <button type="button" className={button} onClick={onClose}>
-              Cancel
-            </button>
-            <button className="writer-dialog-primary">OK</button>
-          </div>
-        </form>
-      </section>
-    </div>
+      }
+    >
+      <div className="writer-dialog-content">
+        <div className="grid grid-cols-3 gap-2">
+          <FieldChoices
+            label="Type"
+            choices={[[Type.Dropdown, "Input list"]]}
+            value={Type.Dropdown}
+          />
+          <FieldChoices label="Select" choices={[]} />
+          <FieldChoices label="Format" choices={[]} />
+        </div>
+        <InputList value={value} onChange={setValue} />
+      </div>
+      {renderActions(page)}
+    </form>
   );
 }

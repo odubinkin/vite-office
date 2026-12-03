@@ -22,7 +22,7 @@ import { SwJumpEditFieldType } from "../fields/docufld.jumpedit";
 import { SwDropDownFieldType } from "../fields/flddropdown";
 import { SwChapterFieldType } from "../fields/chpfld";
 import { SwPageNumberFieldType } from "../fields/docufld.pagenumber";
-import { SwGetRefFieldType } from "../fields/reffld";
+import { SwGetRefField, SwGetRefFieldType } from "../fields/reffld";
 import { SwDateTimeFieldType } from "../fields/flddat";
 import { SwCalc } from "../bastyp/calc";
 import { SwTableCalcPara } from "../fields/cellfml";
@@ -228,6 +228,7 @@ export class DocumentFieldsManager {
     )
       this.UpdateExpFields(layout, field);
     if (field instanceof SwDocInfoField) field.Expand();
+    if (field instanceof SwGetRefField) field.UpdateField(layout, node.GetLang(hint.GetStart()));
     layout?.Invalidate(node.GetIndex());
     this.document.NotifyModelChange({ kind: "node-content-changed", nodeIndex: node.GetIndex() });
     return true;

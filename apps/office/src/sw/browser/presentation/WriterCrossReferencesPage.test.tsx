@@ -15,9 +15,9 @@ function references() {
   return within(screen.getByRole("tabpanel", { name: "Cross-references" }));
 }
 
-/** Selects an option by its native displayed label. @param label - List box name. @param choice - Option name. @returns Nothing. */
-function choose(label: string, choice: string): void {
-  const list = references().getByRole("listbox", { name: label });
+/** Selects an option by its native displayed label. @param label - List box name. @param choice - Option name. @param page - Current fields page. @returns Nothing. */
+function choose(label: string, choice: string, page = references()): void {
+  const list = page.getByRole("listbox", { name: label });
   const option = within(list).getByRole<HTMLOptionElement>("option", { name: choice });
   fireEvent.change(list, { target: { value: option.value } });
 }
@@ -134,7 +134,7 @@ it("creates a ranged reference mark with native undo and inserts referenced text
   }
 });
 
-it("uses the native sequence identity selected by caption", /** Verifies that a caption list entry points to the exact sequence field. @returns Nothing. */ () => {
+it("uses the native sequence identity selected by caption", /** Verifies the exact sequence identity and native edit acceptance. @returns Completion. */ async () => {
   const session = createWriterDocumentSession();
   const { view } = session;
   const ns = `xmlns:office="${ODF_NAMESPACES.office}" xmlns:text="${ODF_NAMESPACES.text}" xmlns:ooow="${ODF_NAMESPACES.ooow}"`;
@@ -182,6 +182,118 @@ it("uses the native sequence identity selected by caption", /** Verifies that a 
       format: RefFieldFormat.Numbering,
     });
     expect(field.Expand()).toBe("2");
+    fireEvent.click(references().getByRole("button", { name: "Close" }));
+    const hint = document.paragraphs[0]?.GetpSwpHints()?.GetReferenceFields()[0];
+    assert(hint);
+    openField(session.view, hint.GetStart());
+    const modal = editFields();
+    expect(modal.getByRole("textbox", { name: "Name" })).toHaveValue("Example 2: second");
+    const undo = document.GetUndoManager();
+    const count = undo.GetUndoActionCount();
+    await act(
+      /** Accepts the already selected sequence. @returns Completion. */ async () => {
+        fireEvent.click(modal.getByRole("button", { name: "OK" }));
+      },
+    );
+    expect(undo.GetUndoActionCount()).toBe(count + 1);
+  } finally {
+    mounted.unmount();
+    session.Close();
+  }
+});
+
+/** Returns the current attached field page. @returns Modal UI queries. */
+function editFields() {
+  return within(screen.getByRole("dialog", { name: "Edit Fields" }));
+}
+
+/** Opens the native field command at a current paragraph marker. @param view - Active Writer view. @param offset - Marker offset. @returns Nothing. */
+function openField(
+  view: ReturnType<typeof createWriterDocumentSession>["view"],
+  offset: number,
+): void {
+  const shell = view.GetWrtShell();
+  const point = new SwPosition(shell.GetActiveParagraph(), offset);
+  try {
+    act(
+      /** Moves through the native cursor and dispatches the modal editor. @returns Nothing. */ () => {
+        shell.SetPaM(point);
+        expect(view.Execute(Commands.editField).status).toBe("executed");
+      },
+    );
+  } finally {
+    point.Dispose();
+  }
+}
+
+it("edits a reference in place and applies its draft when traveling to the next reference", /** Checks same-type travel, cancellation of the next draft, and native undo/redo. @returns Completion. */ async () => {
+  const session = createWriterDocumentSession();
+  const { view } = session;
+  const ns = `xmlns:office="${ODF_NAMESPACES.office}" xmlns:text="${ODF_NAMESPACES.text}"`;
+  const { document } = importWriterXml(
+    `<office:document-styles ${ns}/>`,
+    `<office:document-content ${ns}><office:body><office:text>
+      <text:p><text:reference-ref text:ref-name="Old" text:reference-format="text">Alpha</text:reference-ref>
+      <text:drop-down><text:label text:value="Other type"/></text:drop-down>
+      <text:reference-ref text:ref-name="Missing" text:reference-format="text">Unresolved</text:reference-ref></text:p>
+      <text:p><text:reference-mark-start text:name="Old"/>Alpha<text:reference-mark-end text:name="Old"/></text:p>
+      <text:p><text:bookmark-start text:name="Destination"/>Beta<text:bookmark-end text:name="Destination"/></text:p>
+    </office:text></office:body></office:document-content>`,
+    { title: "Editable references" },
+  );
+  session.docShell.ReplaceDocument(document, session.docShell.GetDocumentState(), {
+    kind: "untitled",
+    name: "Editable references",
+  });
+  const mounted = render(<WriterWorkbench isActive view={view} />);
+  try {
+    const [first, second] = document.paragraphs[0]?.GetpSwpHints()?.GetReferenceFields() ?? [];
+    assert(first && second);
+    openField(view, first.GetStart());
+    let modal = editFields();
+    expect(modal.getByRole("textbox", { name: "Name" })).toHaveValue("Old");
+    expect(modal.queryByRole("option", { name: "Set Reference" })).toBeNull();
+    expect(modal.getByRole("button", { name: "Previous field of same type" })).toBeDisabled();
+    choose("Type", "Bookmarks", modal);
+    choose("Selection", "Destination", modal);
+    choose("Refer using:", "Page number (styled)", modal);
+    await act(
+      /** Applies the draft and travels to the next reference past the intervening Input list. @returns Completion. */ async () => {
+        fireEvent.click(modal.getByRole("button", { name: "Next field of same type" }));
+      },
+    );
+    expect(first.GetAttr().GetField().GetData()).toMatchObject({
+      name: "Destination",
+      source: ReferencesSubtype.Bookmark,
+      format: RefFieldFormat.AsPageStyle,
+    });
+    modal = editFields();
+    expect(modal.getByRole("textbox", { name: "Name" })).toHaveValue("Missing");
+    expect(modal.getByRole("button", { name: "Next field of same type" })).toBeDisabled();
+    fireEvent.change(modal.getByRole("textbox", { name: "Name" }), { target: { value: "Old" } });
+    await act(
+      /** Cancels the draft on the second field only. @returns Completion. */ async () => {
+        fireEvent.click(modal.getByRole("button", { name: "Cancel" }));
+      },
+    );
+    expect(second.GetAttr().GetField().GetData().name).toBe("Missing");
+    act(
+      /** Restores the original field at its retained marker. @returns Nothing. */ () => {
+        view.Execute(Commands.undo);
+      },
+    );
+    expect(first.GetAttr().GetField().GetData()).toMatchObject({
+      name: "Old",
+      format: RefFieldFormat.Content,
+    });
+    expect(first.GetAttr().GetField().Expand()).toBe("Alpha");
+    act(
+      /** Reapplies the accepted change with native history. @returns Nothing. */ () => {
+        view.Execute(Commands.redo);
+      },
+    );
+    expect(first.GetAttr().GetField().GetData().name).toBe("Destination");
+    expect(first.GetAttr().GetField().Expand()).toBe("1");
   } finally {
     mounted.unmount();
     session.Close();

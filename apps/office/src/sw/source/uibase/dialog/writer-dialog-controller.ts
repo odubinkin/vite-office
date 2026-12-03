@@ -10,6 +10,7 @@ import type { RndStdIds } from "../../../../svx/inc/swframetypes";
 import type { SwFramePageInput } from "../../ui/frmdlg/frmpage";
 import type { SwWrapPageInput } from "../../ui/frmdlg/wrap";
 import type { WriterPageDescriptorValue } from "../../core/layout/pagedesc";
+import type { SwReferenceFieldEditData } from "../fldui/fldref";
 import type { WriterParagraphFormatValue } from "../shells/textsh1";
 
 /** Hyperlink child-window request initialized entirely by the Writer shell. */
@@ -85,6 +86,21 @@ interface WriterRedlineCommentRequest {
   readonly commandUrl: string;
   readonly initial: WriterRedlineCommentState;
   readonly travel: (text: string, forward: boolean) => WriterRedlineCommentState | undefined;
+}
+
+/** Page values of the attached field before and after editing. */
+export type WriterFieldEditPage =
+  | Readonly<{ page: "dropdown"; value: WriterFieldEditResult }>
+  | Readonly<{ page: "reference"; value: SwReferenceFieldEditData }>;
+
+/** Current field page and availability of the native travel buttons. */
+export type WriterFieldEditInput = WriterFieldEditPage &
+  Readonly<{ previous: boolean; next: boolean }>;
+
+/** Acceptance or travel with the edited value, if the page allows acceptance. */
+export interface WriterFieldEditSubmission {
+  readonly action: "accept" | "previous" | "next";
+  readonly field?: WriterFieldEditPage;
 }
 
 /** Every Writer child-window request supported by the browser presenter. */
@@ -238,7 +254,7 @@ export type WriterDialogRequest =
   | Readonly<{ kind: "list-style"; commandUrl: string; template: WriterListStyleTemplateRequest }>
   | Readonly<{ kind: "go-to-page"; commandUrl: string; current: number; count: number }>
   | WriterPageDialogRequest
-  | Readonly<{ kind: "edit-field"; commandUrl: string; input: WriterFieldEditResult }>
+  | Readonly<{ kind: "edit-field"; commandUrl: string; input: WriterFieldEditInput }>
   | WriterParagraphDialogRequest
   | Readonly<{
       kind: "character-style";
@@ -280,7 +296,7 @@ export type WriterDialogResult =
   | Readonly<{ page: number }>
   | WriterPageDialogResult
   | WriterParagraphDialogResult
-  | WriterFieldEditResult
+  | WriterFieldEditSubmission
   | WriterQueryResult
   | WriterRedlineCommentResult
   | WriterFramePropertiesResult
@@ -531,17 +547,17 @@ export class WriterDialogController {
     return completion.kind === "accepted" ? (completion.result as WriterQueryResult) : undefined;
   }
 
-  /** Opens the original editing dialog with the attached Input list data. @param input - Original field values. @returns Accepted list values or cancellation. */
+  /** Opens the original editing dialog with the attached field data. @param input - Original page values and travel state. @returns Acceptance, travel or cancellation. */
   public async RequestFieldEdit(
-    input: WriterFieldEditResult,
-  ): Promise<WriterFieldEditResult | undefined> {
+    input: WriterFieldEditInput,
+  ): Promise<WriterFieldEditSubmission | undefined> {
     const completion = await this.controller.Request({
       kind: "edit-field",
       commandUrl: WRITER_COMMAND_IDS.editField,
       input,
     });
     return completion.kind === "accepted"
-      ? (completion.result as WriterFieldEditResult)
+      ? (completion.result as WriterFieldEditSubmission)
       : undefined;
   }
 

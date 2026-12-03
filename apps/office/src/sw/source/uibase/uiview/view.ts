@@ -784,7 +784,7 @@ export class SwView {
       dialog?.request.kind === "edit-field"
     )
       this.dialogController.Cancel(dialog.id);
-    this.fieldDialog.Close();
+    this.fieldDialog.Dispose();
     this.releaseMetricView();
     this.editWindow.MouseButtonUp(true);
     this.horizontalRuler.CancelDrag();

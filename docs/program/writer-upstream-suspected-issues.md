@@ -7177,3 +7177,14 @@ target. Writer retains the first matching entry.
 - [Original caption list construction](../../vendor/libreoffice-reference/sw/source/core/fields/expfld.cxx#L619)
 - [Original caption collation and duplicate suppression](../../vendor/libreoffice-reference/sw/source/core/fields/expfld.cxx#L731)
 - [Sequence target selection by caption text](../../vendor/libreoffice-reference/sw/source/ui/fldui/fldref.cxx#L1179)
+
+### WRITER-835 — Accepting an unchanged sequence reference can add an undo action
+
+The cross-reference page marks an edit as modified when the selected sequence
+has the same sequence number as the attached field. This triggers the field
+manager update even if the reference target and format are unchanged.
+The document field manager records the update in undo. Writer retains this
+behavior when the original sequence is present and selected.
+
+- [Original sequence edit modification condition](../../vendor/libreoffice-reference/sw/source/ui/fldui/fldref.cxx#L1193)
+- [Original document field update and undo](../../vendor/libreoffice-reference/sw/source/core/doc/DocumentFieldsManager.cxx#L513)

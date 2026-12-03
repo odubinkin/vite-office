@@ -1,9 +1,17 @@
 /** @fileoverview The represented SwFieldRefPage target lists and format choices. */
 import { RefFieldFormat } from "../../../inc/reffld";
 import { ReferencesSubtype } from "../../../inc/reffldsubtype";
+import type { SwGetRefFieldData } from "../../core/fields/reffld";
 import type { SwDoc } from "../../core/doc/doc";
 import { GetTextNodeExpandedText } from "../../core/txtnode/ndtxt-hints";
 import { SwFieldTypesEnum, type SwInsertFieldData } from "./fldmgr";
+
+/** Native GetRef edit parameters with the sequence selected in the dialog, if any. */
+export type SwReferenceFieldEditData = Pick<
+  SwGetRefFieldData,
+  "name" | "source" | "format" | "sequenceNumber"
+> &
+  Readonly<{ selectedSequence?: boolean }>;
 
 /** Identity and visible label for one target within a reference source. */
 export interface SwFieldReferenceTarget {
@@ -153,4 +161,60 @@ export function GetReferenceFieldData(
         content: source.sequenceName === undefined ? "" : target,
         format,
       };
+}
+
+/** Retains a deleted category so an attached sequence reference can still be edited. @param sources - Live types. @param field - Original reference parameters. @returns Available edit types. */
+export function GetReferenceEditSources(
+  sources: readonly SwFieldReferenceSource[],
+  field: SwReferenceFieldEditData,
+): readonly SwFieldReferenceSource[] {
+  const available = sources.filter(
+    /** Excludes the creation-only Set Reference type. @param source - Insertion type. @returns Whether editable. */ (
+      source,
+    ) => !source.set,
+  );
+  if (
+    field.source === ReferencesSubtype.SequenceField &&
+    !available.some(
+      /** Locates the original category, including one with no visible targets. @param source - Current type. @returns Whether found. */ (
+        source,
+      ) => source.sequenceName === field.name,
+    )
+  )
+    available.push({
+      id: GetReferenceSourceId(field),
+      label: field.name,
+      sequenceName: field.name,
+      source: field.source,
+      targets: [],
+    });
+  return available;
+}
+
+/** Identifies the matching page type for one attached field. @param field - Original reference. @returns Source identity. */
+export function GetReferenceSourceId(field: SwReferenceFieldEditData): string {
+  if (field.source === ReferencesSubtype.SequenceField) return `sequence:${field.name}`;
+  return field.source === ReferencesSubtype.Bookmark ? "bookmark" : "reference";
+}
+
+/** Supplies the native caption of a retained format even outside the insertion choices. @param format - Stored field format. @returns Original displayed format. */
+export function GetReferenceFormatLabel(format: RefFieldFormat): string {
+  switch (format) {
+    case RefFieldFormat.UpDown:
+      return "“Above”/“Below”";
+    case RefFieldFormat.Number:
+      return "Number";
+    case RefFieldFormat.NumberNoContext:
+      return "Number (no context)";
+    case RefFieldFormat.NumberFullContext:
+      return "Number (full context)";
+    default:
+      return (
+        sequenceFormats.find(
+          /** Finds the resource label for the stored format. @param option - Native format. @returns Whether matched. */ ([
+            id,
+          ]) => id === format,
+        )?.[1] ?? ""
+      );
+  }
 }

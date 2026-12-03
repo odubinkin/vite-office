@@ -4,7 +4,7 @@ title: "Implement Writer search and replace core and browser UI"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 161
+revision: 162
 origin:
   system: "manual"
 depends_on:
@@ -729,6 +729,11 @@ comments:
     body: |-
       Verified checkpoint: connected Writer's native InsertReferenceField slot to the modeless Cross-references page, including activation in the existing child. The represented page lists and filters native reference marks, bookmarks and sequence captions, submits the targeted source and format to SwFieldMgr, and creates point and single-paragraph range marks through Writer undo/redo. Reference fields compute their initial result in the editing shell, and named references now use the native layout path for unstyled and styled page numbering. Ported tdf135938 and added ranged mark/field history and sequence target regressions. WRITER-834 records original caption-list duplicate suppression. The remaining reference sources, some formats, multi-paragraph mark creation and the reference-field editing dialog remain open.
       Targeted Vitest passed 16 tests in seven files after an earlier run exceeded the default timeout under host load. The final command used one worker, a 150000 ms test timeout and a 120000 ms hook timeout as run flags. Production build, three resource tests, boundaries, source tree, provenance, Writer inventory, docs, file size, scoped lint and formatting, AgentPlane doctor, policy routing and diff checks passed. Doctor reported the existing hook readiness warning and no errors. This checkpoint does not close the parent task.
+  -
+    author: "CODER"
+    body: |-
+      Verified checkpoint: opened the native Edit Fields modal for attached GetRef fields, reusing the Cross-references page. It restores the native source, format and target identity, including a missing target. User acceptance updates the original marker through the document field manager and recomputes its presentation on edit and undo/redo. The shared modal also hosts Input list fields and applies the current draft before previous/next travel to the same native field type. The view lifetime guard prevents late completion after shell teardown. WRITER-835 records why accepting an unchanged selected sequence can create an undo action. Additional reference source families, formats and full mixed-story travel order remain open.
+      The final targeted Vitest run passed 18 tests in seven files, including selection by caption, unchanged sequence acceptance, missing target initialization, same-type travel past an intervening field, cancellation and undo/redo. Build, generated resources (three tests), dependency boundaries, source tree, corrected source provenance, Writer inventory, documentation and size checks, scoped ESLint and Prettier, policy routing and staged diff check passed. AgentPlane doctor reported no errors and the existing hook readiness warning. No full suite run or parent-task closure.
 
 events:
   -
@@ -1719,9 +1724,16 @@ events:
     body: |-
       Verified checkpoint: connected Writer's native InsertReferenceField slot to the modeless Cross-references page, including activation in the existing child. The represented page lists and filters native reference marks, bookmarks and sequence captions, submits the targeted source and format to SwFieldMgr, and creates point and single-paragraph range marks through Writer undo/redo. Reference fields compute their initial result in the editing shell, and named references now use the native layout path for unstyled and styled page numbering. Ported tdf135938 and added ranged mark/field history and sequence target regressions. WRITER-834 records original caption-list duplicate suppression. The remaining reference sources, some formats, multi-paragraph mark creation and the reference-field editing dialog remain open.
       Targeted Vitest passed 16 tests in seven files after an earlier run exceeded the default timeout under host load. The final command used one worker, a 150000 ms test timeout and a 120000 ms hook timeout as run flags. Production build, three resource tests, boundaries, source tree, provenance, Writer inventory, docs, file size, scoped lint and formatting, AgentPlane doctor, policy routing and diff checks passed. Doctor reported the existing hook readiness warning and no errors. This checkpoint does not close the parent task.
+  -
+    type: "comment"
+    at: "2026-12-03T06:19:01.690Z"
+    author: "CODER"
+    body: |-
+      Verified checkpoint: opened the native Edit Fields modal for attached GetRef fields, reusing the Cross-references page. It restores the native source, format and target identity, including a missing target. User acceptance updates the original marker through the document field manager and recomputes its presentation on edit and undo/redo. The shared modal also hosts Input list fields and applies the current draft before previous/next travel to the same native field type. The view lifetime guard prevents late completion after shell teardown. WRITER-835 records why accepting an unchanged selected sequence can create an undo action. Additional reference source families, formats and full mixed-story travel order remain open.
+      The final targeted Vitest run passed 18 tests in seven files, including selection by caption, unchanged sequence acceptance, missing target initialization, same-type travel past an intervening field, cancellation and undo/redo. Build, generated resources (three tests), dependency boundaries, source tree, corrected source provenance, Writer inventory, documentation and size checks, scoped ESLint and Prettier, policy routing and staged diff check passed. AgentPlane doctor reported no errors and the existing hook readiness warning. No full suite run or parent-task closure.
 
 doc_version: 3
-doc_updated_at: "2026-12-03T06:04:30.374Z"
+doc_updated_at: "2026-12-03T06:19:01.690Z"
 doc_updated_by: "CODER"
 description: "Implement the approved coherent Writer search-and-replace feature from pinned LibreOffice sources: real shared search engine and options, native paragraph/cursor traversal and replacement/history contracts, view-owned search state and dispatch, Find toolbar and Find and Replace dialog with generated upstream command placement and shortcuts. Preserve source semantics and explicit unsupported boundaries; never substitute DOM text search or browser RegExp for ICU contracts. Work only on writer in vite-office-writer; local upstream reading approved, no network or merges. Keep active until approved scope is verified."
 sections:

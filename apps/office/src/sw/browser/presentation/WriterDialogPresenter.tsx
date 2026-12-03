@@ -10,7 +10,8 @@ import type {
   WriterDialogSnapshot,
 } from "../../source/uibase/dialog/writer-dialog-controller";
 import type { FieldUnit } from "../../../tools/inc/fldunit";
-import { WriterFieldsDialog, WriterEditInputListDialog } from "./WriterFieldsDialog";
+import { WriterFieldsDialog } from "./WriterFieldsDialog";
+import { WriterEditFieldDialog } from "./WriterEditFieldDialog";
 import type { SwFieldDlgWrapper } from "../../source/uibase/fldui/fldwrap";
 import { WriterWordCountDialog } from "./WriterWordCount";
 import type { SwWordCountWrapper } from "../../source/uibase/dialog/wordcountwrapper";
@@ -73,16 +74,17 @@ export function WriterDialogPresenter({
           }
         />
       )}
-      {request?.request.kind === "edit-field" && (
-        <WriterEditInputListDialog
+      {request?.request.kind === "edit-field" && fieldDialog && (
+        <WriterEditFieldDialog
           key={request.id}
-          initial={request.request.input}
+          owner={fieldDialog}
+          input={request.request.input}
           onSubmit={
-            /** Completes the original field editor request. @param value - Edited input list. @returns Nothing. */ (
+            /** Completes the current field page request. @param value - Edit submission. @returns Nothing. */ (
               value,
             ) => {
               controller.Complete(request.id, value);
-              focusDocument();
+              if (value.action === "accept") focusDocument();
             }
           }
           onClose={

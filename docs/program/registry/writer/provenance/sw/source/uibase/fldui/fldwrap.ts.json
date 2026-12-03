@@ -16,7 +16,7 @@
       "Owns the Fields child window visibility and connects insertion and editing to the live Writer shell."
     ],
     "omittedResponsibilities": [
-      "Variables and Database pages and editing of other field families."
+      "Variables and Database pages and editing beyond the represented Input list and reference fields."
     ],
     "evidence": {
       "local": [
