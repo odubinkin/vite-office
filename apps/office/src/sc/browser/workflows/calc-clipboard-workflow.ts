@@ -32,6 +32,8 @@ import {
   ExportClipboardText,
   ImportClipboardText,
 } from "../../source/ui/view/viewfun3.transfer";
+import { GetMultiRangePasteTargets } from "../../source/ui/view/viewfun3.multirange";
+import { HasOccupiedDestination } from "../../source/ui/view/cliputil.ranges";
 import { GetCutRange } from "../../source/ui/view/viewfun3.cut";
 import { ScViewUtil } from "../../source/ui/view/viewutil";
 import type { CalcViewController } from "../controller/calc-view-controller";
@@ -452,19 +454,20 @@ export class CalcClipboardWorkflow {
     if (!this.CanRead()) return false;
     const { shell, viewData } = this.controller;
     const doc = shell.GetDocument();
-    return (
-      this.owned?.source === doc &&
-      !this.owned.clip.GetClipParam().mbCutMode &&
-      doc.IsBlockEditable(
-        viewData.CurrentTabForData(),
-        viewData.GetCurX(),
-        viewData.GetCurY(),
-        viewData.GetCurX(),
-        viewData.GetCurY(),
-      ) &&
-      viewData.GetSimpleArea(new ScRange()) === ScMarkType.SC_MARK_SIMPLE &&
-      !viewData.SelectionForbidsPaste(this.owned.clip)
-    );
+    const owned = this.owned;
+    if (owned?.source !== doc || owned.clip.GetClipParam().mbCutMode) return false;
+    const marks = viewData.GetMarkData();
+    const editable = marks.IsMultiMarked()
+      ? doc.IsSelectionEditable(marks)
+      : viewData.GetSimpleArea(new ScRange()) === ScMarkType.SC_MARK_SIMPLE &&
+        doc.IsBlockEditable(
+          viewData.CurrentTabForData(),
+          viewData.GetCurX(),
+          viewData.GetCurY(),
+          viewData.GetCurX(),
+          viewData.GetCurY(),
+        );
+    return editable && !viewData.SelectionForbidsPaste(owned.clip);
   }
 
   /** Replaces the successfully published clipboard identity and enables copy-source painting. @param transfer - Current transfer. @returns Nothing. */
@@ -805,6 +808,17 @@ export class CalcClipboardWorkflow {
   ): Promise<boolean> {
     if (flags === InsertDeleteFlags.NONE) return false;
     const data = this.controller.viewData;
+    if (data.GetMarkData().IsMultiMarked()) {
+      const targets = GetMultiRangePasteTargets(this.controller.GetViewShell(), clip, transpose);
+      if (!targets) return false;
+      if (
+        flags & InsertDeleteFlags.CONTENTS &&
+        HasOccupiedDestination(doc, targets.marks, targets.ranges) &&
+        (!(await this.ConfirmReplacement()) || !current())
+      )
+        return false;
+      return this.PasteDocument(clip, flags, transpose, skipEmpty);
+    }
     const range = new ScRange();
     if (data.GetSimpleArea(range) !== ScMarkType.SC_MARK_SIMPLE || data.SelectionForbidsPaste(clip))
       return false;
@@ -877,10 +891,13 @@ export class CalcClipboardWorkflow {
     transpose: boolean,
     skipEmpty: boolean,
   ): boolean {
+    const { shell } = this.controller;
+    const generation = shell.GetContentGeneration();
     const ok = this.controller
       .GetViewShell()
       .PasteFromClip(flags, clip, ScPasteFunc.NONE, skipEmpty, transpose);
-    if (ok) this.controller.SyncSheetView();
-    return ok;
+    const applied = ok || generation !== shell.GetContentGeneration();
+    if (applied) this.controller.SyncSheetView();
+    return applied;
   }
 }

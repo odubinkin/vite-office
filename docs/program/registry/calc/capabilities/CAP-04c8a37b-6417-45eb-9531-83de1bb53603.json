@@ -21,7 +21,7 @@
     },
     "gaps": [
       "Dynamic-array formula entry and pivot-output reconciliation are outside this worksheet matrix spill slice.",
-      "The source single-range paste omits shell spill reconciliation. The multi-range clipboard branch is outside the represented worksheet path."
+      "The source single-range paste omits shell spill reconciliation."
     ],
     "upstream": {
       "implementation": [
@@ -108,6 +108,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/app/inputhdl.cxx",
           "marker": "aTester.IsEditableOrMatrixCell"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx",
+          "marker": "ScViewFunc::PostPasteFromClip"
         }
       ],
       "tests": [
@@ -220,6 +224,10 @@
         {
           "path": "apps/office/src/sc/source/ui/view/viewfunc.ts",
           "marker": "IsEditableOrMatrixCell"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun3.multirange.ts",
+          "marker": "shell.ResolveSpilledOutputs"
         }
       ],
       "tests": [
@@ -234,6 +242,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-matrix-spill.test.ts",
           "marker": "ports testWriteToMasterReplacesWholeMatrix"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-disjoint-paste.test.tsx",
+          "marker": "reconciles an array after disjoint paste"
         }
       ],
       "docs": [

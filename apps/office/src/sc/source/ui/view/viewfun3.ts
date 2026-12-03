@@ -1,4 +1,4 @@
-/** @fileoverview Native PasteFromClip copy orchestration for active normal sheets with unfiltered single clipboard ranges and enabled Undo. Nondefault paste,matrix/drawing/database/window and multi-range service families remain explicit boundaries. */
+/** @fileoverview Native PasteFromClip copy orchestration for active normal sheets with unfiltered single clipboard ranges and enabled Undo. The native disjoint-target path shares its history flags and clipboard owner. */
 import type { ScViewFunc } from "./viewfunc";
 import { ScDocument, ScDocumentMode } from "../../../inc/document";
 import { ScMarkData } from "../../../inc/markdata";
@@ -14,6 +14,7 @@ import { TransposeClip } from "../../core/data/document.transpose";
 import { ScRefUndoData } from "../undo/refundo";
 import { ScUndoPaste, ScUndoPasteOptions } from "../undo/undoblk";
 import { AdjustBlockHeight } from "./viewfun2";
+import { PasteFromClipToMultiRanges } from "./viewfun3.multirange";
 /** Original default-content PasteFromClip through real marks,clipboard,snapshots and history. Enabled Undo and the active normal view are current construction invariants;no fake native service supplies those defaults. Physical paint/OLE/UNO publication is projected by the shell's browser notification. @param this - Actual view. @param flags - Native paste flags. @param clip - Actual clipboard or null. @param operation - Native defaultNONE. @param skipEmpty - Native defaultfalse. @param transpose - Native defaultfalse. @param asLink - Native defaultfalse. @param move - Native defaultINS_NONE. @param undoExtra - Native defaultNONE. @param allowDialogs - Native defaultfalse. @returns Whether pasted. */
 export function PasteFromClip(
   this: ScViewFunc,
@@ -40,9 +41,15 @@ export function PasteFromClip(
   )
     throw Error("Nondefault native paste services are not implemented");
   const parameter = clip.GetClipParam();
-  if (parameter.isMultiRange() || data.GetMarkData().IsMultiMarked())
-    throw Error("Native multi-range paste services are not implemented");
+  if (parameter.isMultiRange())
+    throw Error("Native multi-range source paste services are not implemented");
   if (!clip.IsClipboard()) throw Error("Native paste requires a clipboard document");
+  // Undo saves complete contents and attributes when the paste affects them.
+  const formats = (flags | undoExtra) & F.ATTRIB ? F.ATTRIB : F.NONE;
+  const contents = flags & F.CONTENTS ? F.CONTENTS : F.NONE;
+  const undoFlags = (contents | formats | F.NOCAPTIONS) as F;
+  if (data.GetMarkData().IsMultiMarked())
+    return PasteFromClipToMultiRanges.call(this, flags, clip, skipEmpty, transpose, undoFlags);
   if (parameter.mbCutMode) {
     if (
       transpose ||
@@ -62,7 +69,7 @@ export function PasteFromClip(
   }
   if (clip.HasClipFilteredRows())
     throw Error("Native filtered-source unmerge services are not implemented");
-  if (!transpose) return PastePrepared.call(this, flags, clip, skipEmpty, false, undoExtra);
+  if (!transpose) return PastePrepared.call(this, flags, clip, skipEmpty, false, undoFlags);
 
   const range = parameter.getWholeRange();
   const columns = range.aEnd.Col() - range.aStart.Col();
@@ -74,27 +81,23 @@ export function PasteFromClip(
   const transformed = new ScDocument(ScDocumentMode.SCDOCMODE_CLIP);
   try {
     TransposeClip.call(clip, transformed, flags, false, false);
-    return PastePrepared.call(this, flags, transformed, skipEmpty, true, undoExtra);
+    return PastePrepared.call(this, flags, transformed, skipEmpty, true, undoFlags);
   } finally {
     transformed.Dispose();
   }
 }
 
-/** Applies the source-ready clipboard through the original paste transaction. @param this - Active view. @param flags - Native insertion flags. @param clip - Prepared clipboard. @param skipEmpty - Preserve destination cells under empty source cells. @param transpose - Original transposition flag for Undo. @param undoExtra - Additional snapshot flags. @returns Whether pasted. */
+/** Applies the source-ready clipboard through the original paste transaction. @param this - Active view. @param flags - Native insertion flags. @param clip - Prepared clipboard. @param skipEmpty - Preserve destination cells under empty source cells. @param transpose - Original transposition flag for Undo. @param undoFlags - Normalized clipboard snapshot mask. @returns Whether pasted. */
 function PastePrepared(
   this: ScViewFunc,
   flags: F,
   clip: ScDocument,
   skipEmpty: boolean,
   transpose: boolean,
-  undoExtra: F,
+  undoFlags: F,
 ): boolean {
   const data = this.GetViewData(),
     marks = data.GetMarkData();
-  // The original Undo saves all content because a typed insert can replace a different cell type.
-  const formats = (flags | undoExtra) & F.ATTRIB ? F.ATTRIB : F.NONE;
-  const contents = flags & F.CONTENTS ? F.CONTENTS : F.NONE;
-  const undoFlags = (contents | formats | F.NOCAPTIONS) as F;
   const clipX: [number] = [0],
     clipY: [number] = [0],
     destX: [number] = [0],

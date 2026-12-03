@@ -20,7 +20,7 @@
       "rationale": "Browser clipboard identity chooses a native Calc clipboard document; existing workbook and dialog owners carry the source operation semantics."
     },
     "gaps": [
-      "Multi-range clipboard flows, desktop transfer formats, and dynamic-array master entry are outside this single-sheet matrix clipboard slice."
+      "Multi-range clipboard sources, desktop transfer formats, and dynamic-array master entry are outside this single-sheet matrix clipboard slice."
     ],
     "upstream": {
       "implementation": [

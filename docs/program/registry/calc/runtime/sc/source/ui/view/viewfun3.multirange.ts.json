@@ -1,0 +1,35 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/view/viewfun3.multirange.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "clipboard-destination",
+    "capabilityIds": [
+      "CAP-ef68af38-eea6-4b0b-8e9f-de21dce1cb47"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/view/viewfun3.multirange.ts",
+        "apps/office/src/sc/browser/presentation/calc-disjoint-paste.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx"
+      ],
+      "justification": "Snapshots and fills disjoint blocks through the native clipboard, records one undo and reconciles spills.",
+      "knownViolations": [],
+      "localSymbols": [
+        "PasteFromClipToMultiRanges"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/ui/view/viewfun3.cxx",
+      "upstreamSymbols": [
+        "ScViewFunc::PasteFromClipToMultiRanges"
+      ]
+    }
+  }
+}

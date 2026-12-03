@@ -1,0 +1,128 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-ef68af38-eea6-4b0b-8e9f-de21dce1cb47",
+    "capabilityId": "CAP-ef68af38-eea6-4b0b-8e9f-de21dce1cb47",
+    "suite": "calc",
+    "subsystem": "clipboard-destination",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc pastes a single clipboard range into disjoint worksheet selections",
+    "assertions": [
+      "Regular and special paste use one copied block to fill each disjoint destination of compatible dimensions.",
+      "Shapes that do not tile and destinations with filtered rows are rejected before mutation.",
+      "A single overwrite confirmation and one undo action serve all targets.",
+      "Post-paste reconciliation follows the native route, including its original return value and grouped snapshot behavior."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "The browser presents the overwrite warning and uses the existing shell change generation to publish a successful clipboard edit."
+    },
+    "gaps": [
+      "Multiple source ranges and nondefault arithmetic or link operations remain outside this single-source paste profile."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cliputil.cxx",
+          "marker": "ScClipUtil::PasteFromClipboard"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cliputil.cxx",
+          "marker": "ScClipUtil::CheckDestRanges"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx",
+          "marker": "ScViewFunc::PasteFromClip"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx",
+          "marker": "ScViewFunc::PasteFromClipToMultiRanges"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/ucalc_copypaste.cxx",
+          "marker": "testCopyPasteSpecial"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/ucalc_copypaste.cxx",
+          "marker": "testCopyPasteSpecialSkipEmpty"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/globstr.hrc",
+          "marker": "STR_MSSG_PASTEFROMCLIP_0"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-clipboard-workflow.ts",
+          "marker": "GetMultiRangePasteTargets"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/cliputil.ranges.ts",
+          "marker": "CheckDestRanges"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun3.ts",
+          "marker": "PasteFromClipToMultiRanges"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun3.multirange.ts",
+          "marker": "PasteFromClipToMultiRanges"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-disjoint-paste.test.tsx",
+          "marker": "tiles one clipboard rectangle"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-disjoint-paste.test.tsx",
+          "marker": "rejects shapes that cannot tile"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-disjoint-paste.test.tsx",
+          "marker": "keeps empty source cells"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-disjoint-paste.test.tsx",
+          "marker": "reconciles an array after disjoint paste"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-disjoint-paste.test.tsx",
+          "marker": "rejects a filtered target row"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-disjoint-paste.test.tsx",
+          "marker": "preserves the original active-sheet snapshot"
+        }
+      ],
+      "docs": [
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-974"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-975"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-state",
+    "atomicOperation": "calc-clipboard-disjoint-destinations",
+    "scopeLimitations": [
+      "Single-range native clipboard transfers and represented worksheet paste special options."
+    ]
+  }
+}

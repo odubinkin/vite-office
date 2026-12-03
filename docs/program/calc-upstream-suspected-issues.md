@@ -9399,3 +9399,26 @@ runs. Calc retains this distinction for the single-range path.
 
 - [Single-range paste returns](../../vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx#L1667)
 - [Paste-to-multiple-ranges reconciliation](../../vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx#L2032)
+
+## CALC-974: Successful disjoint-destination paste returns false
+
+The single-source paste-to-multiple-ranges branch updates the workbook,
+records its history action and runs the post-paste hook, then returns
+false. Calc preserves that return value. The browser uses the existing
+shell change generation to publish an applied clipboard action.
+
+- [Multi-range paste return](../../vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx#L2005)
+- [Clipboard caller](../../vendor/libreoffice-reference/sc/source/ui/view/cliputil.cxx#L391)
+
+## CALC-975: Disjoint paste Undo snapshots only the marked range's sheet
+
+The native destination loop applies the paste to every selected sheet.
+Its undo document has slots for all selected sheets, but each snapshot
+uses the original block's sheet endpoints, and the document copy loop
+only visits those endpoints. Undo clears the pasted destinations on all
+selected sheets, so a pre-existing value on an uncaptured sheet can be
+lost. Calc follows the native snapshot and restore ranges.
+
+- [Disjoint paste snapshots](../../vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx#L1911)
+- [Document snapshot sheet loop](../../vendor/libreoffice-reference/sc/source/core/data/document.cxx#L2232)
+- [Paste Undo iterates selected sheets](../../vendor/libreoffice-reference/sc/source/ui/undo/undoblk.cxx#L1117)

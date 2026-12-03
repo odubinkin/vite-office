@@ -12,7 +12,8 @@
       "Dispatches the original Cut command and transfers system clipboard ownership before replacing the workbook source.",
       "Uses the existing clipboard and dialog owners to terminate Enter and share overwrite settings without clearing a stale browser clipboard.",
       "Dispatches Cut, Copy, Paste and Paste Special to the active edit or worksheet command owner.",
-      "Routes native clipboard payloads into ordinary origin and member paste or a static Paste Special transfer."
+      "Routes native clipboard payloads into ordinary origin and member paste or a static Paste Special transfer.",
+      "Uses the original disjoint clipboard branch and one confirmation, publishing a successful edit through the shell generation."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -67,6 +68,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-matrix-clipboard.test.tsx",
           "marker": "ports testTdf166791_PasteArrayOriginCellRefShifting"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-clipboard-workflow.ts",
+          "marker": "GetMultiRangePasteTargets"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-disjoint-paste.test.tsx",
+          "marker": "tiles one clipboard rectangle over disjoint blocks"
         }
       ],
       "upstream": [
