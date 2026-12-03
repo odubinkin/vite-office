@@ -61,7 +61,6 @@ export class ScFormulaAutoInput {
   private readonly characters = new Set<string>();
   private matches: readonly ScFormulaCandidate[] = [];
   private argumentsTip = "";
-  private autoPar = 0;
 
   /** Loads formula names and the original recent/function/name entry groups. @param doc - Workbook. @param recent - Recent function opcodes. @returns AutoInput data. */
   constructor(doc: ScDocument, recent: readonly number[]) {
@@ -146,10 +145,10 @@ export class ScFormulaAutoInput {
     return true;
   }
 
-  /** Inserts the accepted formula word and optional parentheses into the native selection. @param input - Current editor. @returns Whether a candidate was accepted. */
-  PasteFunctionData(input: ScInputReferenceInput): boolean {
+  /** Inserts the accepted formula word and optional parentheses into the native selection. @param input - Current editor. @returns Whether parentheses were inserted, or undefined without a candidate. */
+  PasteFunctionData(input: ScInputReferenceInput): boolean | undefined {
     const selected = this.matches[0];
-    if (!selected) return false;
+    if (!selected) return undefined;
     const value = input.GetText();
     const selection = input.GetSelection();
     selection.Adjust();
@@ -165,26 +164,8 @@ export class ScFormulaAutoInput {
     if (addPar) {
       const caret = start + selected.name.length + 1;
       input.SetSelection(new ESelection(0, caret, 0, caret));
-      this.autoPar++;
     }
     this.Refresh(input, false);
-    return true;
-  }
-
-  /** Ends native auto-parenthesis behavior after an explicit opening parenthesis or caret move. @returns Nothing. */
-  ResetAutoPar(): void {
-    this.autoPar = 0;
-  }
-
-  /** Advances past a closing parenthesis inserted by completion. @param input - Current editor. @returns Whether the typed closer was consumed. */
-  SkipClosingPar(input: ScInputReferenceInput): boolean {
-    const selection = input.GetSelection();
-    const { nIndex: caret } = selection.end;
-    if (!this.autoPar || selection.start.nIndex !== caret || input.GetText()[caret] !== ")")
-      return false;
-    input.SetSelection(new ESelection(0, caret + 1, 0, caret + 1));
-    this.autoPar--;
-    this.Refresh(input, false);
-    return true;
+    return addPar;
   }
 }

@@ -1,0 +1,32 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/browser/sidebar/ScFunctionWin.tsx",
+    "classification": "browser-adaptation",
+    "state": "foundation",
+    "suite": "calc",
+    "subsystem": "functions-sidebar",
+    "capabilityIds": [
+      "CAP-b3b6f76b-11a7-4d6f-95ea-4cd4974cbc64"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/browser/sidebar/ScFunctionWin.tsx",
+        "apps/office/src/sc/browser/presentation/calc-functions-sidebar.test.tsx"
+      ],
+      "justification": "Renders the native category tree, catalog, descriptions, search and selected function activation through Sfx.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScFunctionWin"
+      ],
+      "sourceResponsibility": "browser-owned",
+      "upstreamFile": null,
+      "upstreamSymbols": []
+    }
+  }
+}

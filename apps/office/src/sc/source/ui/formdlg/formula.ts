@@ -5,7 +5,6 @@ import {
   type FormulaSpan,
 } from "../../../../formula/source/ui/dlg/FormulaHelper";
 import { text, unicode } from "../../../../i18nlangtag/source/isolang/isolang.tables";
-import { TextSearch } from "../../../../unotools/source/i18n/textsearch";
 import { FormulaError } from "../../../../formula/inc/errorcodes";
 import { FormulaGrammar } from "../../../../formula/inc/grammar";
 import { ScFuncDesc, ScFunctionList } from "../../core/data/funcdesc";
@@ -15,35 +14,19 @@ import type { ScModule } from "../app/scmod";
 import { CalculateSimpleFormula } from "../../core/data/simpleformulacalc";
 import { OUString } from "../../../../sal/inc/rtl/ustring";
 import { LANGUAGE_SYSTEM } from "../../../../i18nlangtag/inc/lang";
+import { GetFunctionList, ALL_FUNCTION_CATEGORY } from "./function-list";
 import { ScGlobal } from "../../../inc/global";
 import { GetFormulaStructure, type ScFormulaTreeNode } from "./formula.structure";
 
-/** Category choices in the source FuncPage and ScFunctionMgr order. */
-export const ScFunctionCategories = [
-  "Last Used",
-  "Favorites",
-  "All",
-  "Database",
-  "Date&Time",
-  "Financial",
-  "Information",
-  "Logical",
-  "Mathematical",
-  "Array",
-  "Statistical",
-  "Spreadsheet",
-  "Text",
-  "Add-in",
-] as const;
+export { ScFunctionCategories } from "./function-list";
 
-const ALL_CATEGORY = 2;
 const nativeFunctions = new Map(
   ScFunctionList.map(
     /** Indexes actual represented function names. @param description - Function metadata. @returns Catalog entry. */
     (description) => [description.name, description] as const,
   ),
 );
-let rememberedCategory = ALL_CATEGORY;
+let rememberedCategory = ALL_FUNCTION_CATEGORY;
 
 /** Native result passed back to the Calc view when the dialog accepts. */
 export interface ScFormulaDialogResult {
@@ -121,38 +104,7 @@ export class ScFormulaDlg {
 
   /** Lists the source category or the matching represented function names. @param query - Search entry contents. @param similar - Similarity search mode. @returns Displayed descriptors. */
   GetFunctions(query: string, similar: boolean): readonly ScFuncDesc[] {
-    const options = this.module.GetAppOptions();
-    const index = this.category;
-    if (index === 0)
-      return options.GetLRUFuncList().flatMap(
-        /** Resolves available functions in native history order. @param id - Stored opcode. @returns Represented function. */
-        (id) =>
-          ScFunctionList.filter(
-            /** Matches the application-wide stored function ID. @param entry - Native descriptor. @returns Whether selected. */
-            (entry) => entry.opcode === id,
-          ),
-      );
-    const find = query.trim().toUpperCase();
-    const results: { entry: ScFuncDesc; score: [number, number] }[] = [];
-    for (const entry of ScFunctionList) {
-      if (index === 1 && !options.GetFavouritesList().has(entry.opcode)) continue;
-      if (index > ALL_CATEGORY && entry.category !== index - ALL_CATEGORY) continue;
-      const score: [number, number] = [0, 0];
-      if (find && index !== 1 && !MatchFunctionName(entry.name, find, similar, score)) continue;
-      results.push({ entry, score });
-    }
-    return results
-      .sort(
-        /** Orders the composite native search scores and then the function names. @param left - First result. @param right - Second result. @returns Sort order. */
-        (left, right) =>
-          left.score[0] - right.score[0] ||
-          left.score[1] - right.score[1] ||
-          left.entry.name.localeCompare(right.entry.name),
-      )
-      .map(
-        /** Reads the ordered descriptor. @param result - Ranked match. @returns Native function. */
-        (result) => result.entry,
-      );
+    return GetFunctionList(this.module.GetAppOptions(), this.category, query, similar);
   }
 
   /** Selects a source descriptor before inserting it. @param description - Selected function. @returns Nothing. */
@@ -233,7 +185,7 @@ export class ScFormulaDlg {
     this.selection = { start: call.start, end: call.end };
     this.currentCall = call;
     this.selectionDesc = this.GetActiveFunction();
-    if (this.selectionDesc) this.category = this.selectionDesc.category + ALL_CATEGORY;
+    if (this.selectionDesc) this.category = this.selectionDesc.category + ALL_FUNCTION_CATEGORY;
   }
 
   /** Navigates to the previous or next call in expression order. @param back - Backward navigation. @returns Whether the selection changed. */
@@ -298,24 +250,6 @@ export class ScFormulaDlg {
       caret,
       caret,
     );
-  }
-}
-
-/** Applies the original literal or weighted function name search. @param name - Native function. @param query - Uppercase search text. @param similar - Whether weighted search is enabled. @param score - Native output scores. @returns Whether to display the function. */
-function MatchFunctionName(
-  name: string,
-  query: string,
-  similar: boolean,
-  score: [number, number],
-): boolean {
-  if (!similar) return name.includes(query) || query.includes(name);
-  const source = unicode(name),
-    key = unicode(query);
-  try {
-    return TextSearch.SimilaritySearch(source, key, score);
-  } finally {
-    source.dispose();
-    key.dispose();
   }
 }
 

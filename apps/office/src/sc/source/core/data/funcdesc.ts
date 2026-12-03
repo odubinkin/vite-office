@@ -50,6 +50,24 @@ export class ScFuncDesc {
     );
   }
 
+  /** Reads the argument description shown in the Functions sidebar. @param separator - Native argument separator. @returns Original parameter list. */
+  GetParamList(separator: string): string {
+    return this.GetSignature(separator).slice(this.name.length + 2, -2);
+  }
+
+  /** Builds the native SID_INS_FUNCTION parameter tokens up to the first optional argument. @returns Inserted argument placeholders. */
+  GetInsertParameters(): readonly string[] {
+    const first = this.parameters[0];
+    if (!first) return [];
+    const result = [first[0].trim().replaceAll(" ", "_")];
+    if (this.parameters.length === this.repeating) return result;
+    for (const [label, , optional] of this.parameters.slice(1)) {
+      if (optional) break;
+      result.push(label.trim().replaceAll(" ", "_"));
+    }
+    return result;
+  }
+
   /** Formats the original signature, with Calc's optional active argument marker. @param separator - Native grammar argument separator. @param active - Zero-based current argument. @returns Function signature. */
   GetSignature(separator: string, active = -1): string {
     if (!this.parameters.length) return this.name + "()";

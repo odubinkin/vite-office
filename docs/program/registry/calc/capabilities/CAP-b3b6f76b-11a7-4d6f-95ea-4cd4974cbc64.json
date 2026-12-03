@@ -1,0 +1,184 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-b3b6f76b-11a7-4d6f-95ea-4cd4974cbc64",
+    "capabilityId": "CAP-b3b6f76b-11a7-4d6f-95ea-4cd4974cbc64",
+    "suite": "calc",
+    "subsystem": "functions-sidebar",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc shows the original Functions Sidebar and inserts native function templates into the active editor",
+    "assertions": [
+      "View Function List opens the Functions panel from a hidden Sidebar and focuses the search.",
+      "The original profile histories, favorites, categories and weighted search supply the current catalog.",
+      "Function activation selects the native first argument placeholder and leaves the worksheet draft uncommitted.",
+      "The shared Sidebar keeps its Properties and Navigator behavior and retains the Functions filter across deck changes."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "The native browser category, search and tree controls host the original Calc selection and Sfx insertion owners."
+    },
+    "gaps": [
+      "The function catalog covers represented Calc functions. The panel Help control requires the desktop Help provider."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sfx2/source/sidebar/SidebarController.cxx",
+          "marker": "SidebarController::SwitchToDeck"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwsha.cxx",
+          "marker": "case FID_FUNCTION_BOX:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/officecfg/registry/data/org/openoffice/Office/UI/Sidebar.xcu",
+          "marker": "ScFunctionsDeck"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/formdlg/dwfunctr.cxx",
+          "marker": "ScFunctionWin::DoEnter"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "case SID_INS_FUNCTION:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwsha.cxx",
+          "marker": "case FID_FUNCTION_BOX:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwsha.cxx",
+          "marker": "case FID_FUNCTION_BOX:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "aArgStr.append"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/inputhdl.cxx",
+          "marker": "ScInputHandler::InsertFunction"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/inputhdl.cxx",
+          "marker": "ScInputHandler::PasteFunctionData"
+        },
+        {
+          "path": "vendor/libreoffice-reference/formula/source/ui/dlg/funcpage.cxx",
+          "marker": "FuncPage::UpdateFunctionList"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/formdlg/dwfunctr.cxx",
+          "marker": "ScFunctionWin::UpdateFunctionList"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/function_wizard/tdf104487.py",
+          "marker": "def test_tdf104487_remember_function_category"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/functionpanel.ui",
+          "marker": "FunctionPanel"
+        },
+        {
+          "path": "vendor/libreoffice-reference/officecfg/registry/data/org/openoffice/Office/UI/Sidebar.xcu",
+          "marker": "ScFunctionsDeck"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sfx2/browser/presentation/SidebarDeck.tsx",
+          "marker": "alternateDeck"
+        },
+        {
+          "path": "apps/office/src/sc/browser/composition/calc-module.tsx",
+          "marker": "sheetWorkflows.sidebar"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcSheetDock.tsx",
+          "marker": "ScFunctionWin"
+        },
+        {
+          "path": "apps/office/src/sc/browser/sidebar/ScFunctionWin.tsx",
+          "marker": "ScFunctionWin"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-function-insertion.ts",
+          "marker": "CreateInsertFunctionSlot"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-workflows.ts",
+          "marker": "new CalcSidebarController"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sidebar.ts",
+          "marker": "FUNCTION_BOX_COMMAND"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/funcdesc.ts",
+          "marker": "GetInsertParameters"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/app/inputhdl.ts",
+          "marker": "InsertFunction"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/app/inputhdl.formula.ts",
+          "marker": "PasteFunctionData"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/formdlg/formula.ts",
+          "marker": "GetFunctionList"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/formdlg/function-list.ts",
+          "marker": "GetFunctionList"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-functions-sidebar.test.tsx",
+          "marker": "shows the Functions deck from View"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-functions-sidebar.test.tsx",
+          "marker": "inserts native fixed and variadic placeholders"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-functions-sidebar.test.tsx",
+          "marker": "uses favorite functions"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-functions-sidebar.test.tsx",
+          "marker": "selects the first fixed argument"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-functions-sidebar.test.tsx",
+          "marker": "replaces transient TYPE input"
+        }
+      ],
+      "docs": [
+        {
+          "path": ".agentplane/tasks/202612031001-0B3GZG/README.md",
+          "marker": "Connect the Calc Functions sidebar and native function insertion"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-state",
+    "atomicOperation": "calc-functions-sidebar-insertion",
+    "scopeLimitations": [
+      "Represented functions, the active Calc worksheet, and existing browser Sidebar focus and docking."
+    ]
+  }
+}

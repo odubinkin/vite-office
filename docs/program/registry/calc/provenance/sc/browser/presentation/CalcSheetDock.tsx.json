@@ -11,7 +11,8 @@
       "Hosts the separate Navigator child next to the browser sheet and sidebar.",
       "Routes the Navigator deletion confirmation through the shared workbook workflow.",
       "Hosts the renamed workbook Navigator and preserves its mode while hiding inactive contents.",
-      "Keeps Navigator and Properties in the sheet dock alongside the frame-owned status bar."
+      "Keeps Navigator and Properties in the sheet dock alongside the frame-owned status bar.",
+      "Binds the native Functions deck and panel focus requests to the same Sidebar as Properties."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -42,6 +43,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-status-bar.test.tsx",
           "marker": "projects live Calc status and dispatches native status actions and visibility requests"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcSheetDock.tsx",
+          "marker": "ScFunctionWin"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-functions-sidebar.test.tsx",
+          "marker": "shows the Functions deck from View"
         }
       ]
     }

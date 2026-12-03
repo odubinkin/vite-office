@@ -51,6 +51,7 @@ export class ScInputHandler {
   private aCursorPos = new ScAddress();
   private bSelIsRef = false;
   private aManualTip = "";
+  private nAutoPar = 0;
   /** Shows the selected or complete native formula edit as quick help. @param doc - Active workbook. @param position - Editing position. @param draft - Current edit. @param selection - UTF-16 endpoints. @returns Nothing. */
   FormulaPreview(
     doc: ScDocument,
@@ -75,15 +76,47 @@ export class ScInputHandler {
     }
     return this.formulaAutoInput?.HideTip(this.eMode === ScInputMode.SC_INPUT_TOP) ?? false;
   }
-  /** Applies native formula suggestion, closing parenthesis and quick-help keys. @param key - Editing key. @returns Whether it was consumed. */
+  /** Applies native formula suggestion and closing parenthesis handling. @param key - Editing key. @returns Whether it was consumed. */
   FormulaTipKey(key: string): boolean {
     const input = this.pReferenceInput;
-    const autoInput = this.formulaAutoInput;
-    if (!input || !autoInput) return false;
-    if (key === "(") autoInput.ResetAutoPar();
-    if (key === ")") return autoInput.SkipClosingPar(input);
-    if (key !== "Enter" || this.aManualTip || !autoInput.PasteFunctionData(input)) return false;
+    if (!input) return false;
+    if (key === "(") this.nAutoPar = 0;
+    if (key === ")") return this.SkipClosingPar(input);
+    if (key !== "Enter" || this.aManualTip) return false;
+    const inserted = this.formulaAutoInput?.PasteFunctionData(input);
+    if (inserted === undefined) return false;
+    if (inserted) this.nAutoPar++;
     this.SetModified();
+    return true;
+  }
+
+  /** Inserts a selected native function and selects its first argument placeholder. @param name - Function spelling including equals for empty input. @param args - Native argument placeholders. @returns Whether the editor accepted the insertion. */
+  InsertFunction(name: string, args: readonly string[]): boolean {
+    const input = this.pReferenceInput;
+    if (!input) return false;
+    input.InsertText(name + "()", false);
+    const first = args[0];
+    if (first !== undefined) {
+      const start = input.GetSelection().end.nIndex - 1;
+      input.SetSelection(new ESelection(0, start, 0, start));
+      input.InsertText(args.join("; "), true);
+      input.SetSelection(new ESelection(0, start, 0, start + first.length));
+      this.nAutoPar++;
+    }
+    this.SetModified();
+    this.UpdateInputState(input.GetText());
+    return true;
+  }
+
+  /** Advances past a close parenthesis inserted by a native command or AutoInput. @param input - Active editor. @returns Whether the key was consumed. */
+  private SkipClosingPar(input: ScInputReferenceInput): boolean {
+    const selection = input.GetSelection();
+    const caret = selection.end.nIndex;
+    if (!this.nAutoPar || selection.start.nIndex !== caret || input.GetText()[caret] !== ")")
+      return false;
+    input.SetSelection(new ESelection(0, caret + 1, 0, caret + 1));
+    this.nAutoPar--;
+    this.formulaAutoInput?.Refresh(input, false);
     return true;
   }
   /** Borrows the actual active browser edit view and native edit-origin position. @param input - Browser binding or absent view. @param cursor - Original editing cell. @param view - Actual active native view shell or absent view. @returns Nothing. */
@@ -181,10 +214,8 @@ export class ScInputHandler {
   /** Browser caret changes end the native pointer-selection state. @returns Nothing. */
   ReferenceSelectionChanged(): void {
     this.bSelIsRef = false;
-    if (this.pReferenceInput && this.formulaAutoInput) {
-      this.formulaAutoInput.ResetAutoPar();
-      this.formulaAutoInput.Refresh(this.pReferenceInput, false);
-    }
+    this.nAutoPar = 0;
+    if (this.pReferenceInput) this.formulaAutoInput?.Refresh(this.pReferenceInput, false);
   }
   /** Original AddRefEntry retains native separator and whole-text trailing-space rules. @returns Nothing. */
   AddRefEntry(): void {
@@ -256,6 +287,7 @@ export class ScInputHandler {
   /** Explicit browser lifecycle projection of native accepted/cancelled/replaced input state resets. @returns Nothing. */
   ResetInputState(): void {
     this.editGeneration++;
+    this.nAutoPar = 0;
     this.columnAutoInput = undefined;
     this.formulaAutoInput = undefined;
     this.ClearEditEngine();

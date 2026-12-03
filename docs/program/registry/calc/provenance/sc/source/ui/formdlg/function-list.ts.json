@@ -1,0 +1,45 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/formdlg/function-list.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "GetFunctionList"
+    ],
+    "upstreamPath": "sc/source/ui/formdlg/dwfunctr.cxx",
+    "upstreamSymbols": [
+      "ScFunctionWin::UpdateFunctionList"
+    ],
+    "preservedResponsibilities": [
+      "Shares the source category filters and literal or weighted search between the Calc Functions panel and the Function Wizard."
+    ],
+    "omittedResponsibilities": [
+      "Desktop window, device and wiring services are covered by the current browser adapter when available."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/formdlg/function-list.ts",
+          "marker": "GetFunctionList"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-functions-sidebar.test.tsx",
+          "marker": "shows the Functions deck from View"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/formdlg/dwfunctr.cxx",
+          "marker": "ScFunctionWin::UpdateFunctionList"
+        }
+      ]
+    },
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/ui/formdlg/function-list.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps native catalog selection shared by the function wizard and sidebar beside the original Calc form dialogs."
+    }
+  }
+}

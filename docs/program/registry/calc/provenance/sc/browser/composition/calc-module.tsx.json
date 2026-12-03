@@ -20,7 +20,8 @@
       "Registers the original worksheet status fields on the active Calc frame.",
       "Opens application profiles as part of the actual Calc session composition.",
       "Installs both worksheet display slots and opens the persisted application profiles.",
-      "Routes the original AutoFilter header selection path to the existing checklist popup host."
+      "Routes the original AutoFilter header selection path to the existing checklist popup host.",
+      "Connects native Sidebar and function insertion slots to the active Calc frame and current sheet workflow."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -87,6 +88,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-autoinput.test.tsx",
           "marker": "ports tdf144308"
+        },
+        {
+          "path": "apps/office/src/sc/browser/composition/calc-module.tsx",
+          "marker": "sheetWorkflows.sidebar"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-functions-sidebar.test.tsx",
+          "marker": "shows the Functions deck from View"
         }
       ]
     }

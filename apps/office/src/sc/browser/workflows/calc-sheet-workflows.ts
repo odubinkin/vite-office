@@ -18,6 +18,7 @@ import {
   CalcDatabaseRangeWorkflow,
   createCalcDatabaseRangeSlots,
 } from "./calc-database-range-workflow";
+import { CalcSidebarController } from "./calc-sidebar";
 import { CalcFormulaWorkflow, createCalcFormulaSlot } from "./calc-formula-workflow";
 import { CalcLabelRangeWorkflow, createCalcLabelRangeSlot } from "./calc-label-range-workflow";
 import {
@@ -127,6 +128,7 @@ export class CalcSheetWorkflows {
   readonly databaseRanges: CalcDatabaseRangeWorkflow;
   readonly labelRanges: CalcLabelRangeWorkflow;
   readonly functionWizard: CalcFormulaWorkflow;
+  readonly sidebar: CalcSidebarController;
   readonly validation: CalcValidationWorkflow;
   readonly clearContents: CalcDeleteContentsWorkflow;
   readonly merge: CalcMergeWorkflow;
@@ -163,6 +165,10 @@ export class CalcSheetWorkflows {
     readonly controller: CalcViewController,
     private readonly dispatcher: SfxDispatcher,
   ) {
+    this.sidebar = new CalcSidebarController(
+      /** Invalidates the native Sidebar and Function List bindings. @returns Nothing. */ () =>
+        dispatcher.Invalidate("calc-sidebar"),
+    );
     this.textCommands = new CalcTextWorkflows(
       controller,
       /** Admits one native dialog at a time. @returns Availability. */ () =>

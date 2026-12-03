@@ -84,8 +84,10 @@ export function createCalcSession(
     createSfxShell(controller, createCalcCalculationInterface()),
     createSfxShell(controller, createCalcWorksheetAidInterface()),
     createCalcSidebarShell(
-      /** Refreshes the active Sidebar child and View menu state. @returns Nothing. */
-      () => frame.GetDispatcher().Invalidate("calc-sidebar"),
+      sheetWorkflows.sidebar,
+      controller,
+      /** Disables function insertion when another sheet child owns reference input. @returns Availability. */ () =>
+        !sheetWorkflows.HasSheetDialog(),
       generated.commands[SIDEBAR_COMMAND].shortcuts.map(normalizeCommandShortcut),
       generated.commands[NAVIGATOR_COMMAND].shortcuts.map(normalizeCommandShortcut),
     ),
