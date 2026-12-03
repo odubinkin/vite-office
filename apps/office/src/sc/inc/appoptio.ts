@@ -7,6 +7,7 @@ import { ScSubTotalFunc } from "./global";
 export class ScAppOptions {
   private detectiveAuto = true;
   private autoComplete = true;
+  private favourites: ReadonlySet<number> = new Set();
   private lastFunctions: readonly number[] = [
     OpCode.ocSum,
     OpCode.ocAverage,
@@ -23,6 +24,16 @@ export class ScAppOptions {
   /** Copies original configured recently used function IDs. @param ids - Configured function IDs. @returns Nothing. */
   SetLRUFuncList(ids: readonly number[]): void {
     this.lastFunctions = [...ids];
+  }
+
+  /** Borrows the native application-wide favorite function set. @returns Favorite IDs. */
+  GetFavouritesList(): ReadonlySet<number> {
+    return this.favourites;
+  }
+
+  /** Copies the source favorite function set. @param ids - Favorite function IDs. @returns Nothing. */
+  SetFavouritesList(ids: ReadonlySet<number>): void {
+    this.favourites = new Set(ids);
   }
 
   /** Reads the original AutoInput preference. @returns Whether AutoInput is enabled. */

@@ -1,22 +1,53 @@
 /** @fileoverview Native English function descriptions and argument signatures for the represented Calc formula catalog. */
 import { OpCode } from "../../../../formula/inc/opcode";
-import { ScFunctionResources, type ScFunctionResource } from "./funcdesc.data";
+import {
+  ScFunctionResources,
+  type ScFunctionParameter,
+  type ScFunctionResource,
+} from "./funcdesc.data";
 
 /** Native function description used by Calc's arguments and function-name tips. */
 export class ScFuncDesc {
   readonly opcode: OpCode;
   readonly name: string;
   readonly description: string;
+  readonly category: number;
   private readonly parameters: ScFunctionResource[3];
   private readonly repeating: number;
 
   /** Adopts one compiled function's native resources. @param resource - Original descriptor fields. @returns Function descriptor. */
-  constructor([opcode, name, description, parameters, repeating]: ScFunctionResource) {
+  constructor([opcode, name, description, parameters, repeating, category]: ScFunctionResource) {
     this.opcode = opcode;
     this.name = name;
     this.description = description;
     this.parameters = parameters;
     this.repeating = repeating;
+    this.category = category;
+  }
+
+  /** Returns the initial displayed argument count. @returns Fixed parameters and the first variadic group. */
+  GetParameterCount(): number {
+    return this.parameters.length;
+  }
+
+  /** Returns the native number of arguments in a repeated group. @returns Repeat width. */
+  GetVarArgs(): number {
+    return this.repeating;
+  }
+
+  /** Reads an argument in the expanded native edit dialog. @param index - Actual argument position. @returns Label, description and optional flag. */
+  GetParameter(index: number): ScFunctionParameter | undefined {
+    const fixed = this.parameters.length - this.repeating;
+    if (index < fixed || !this.repeating) return this.parameters[index];
+    const relative = index - fixed;
+    const parameter = this.parameters[fixed + (relative % this.repeating)];
+    return (
+      parameter && [
+        parameter[0] + (Math.floor(relative / this.repeating) + 1),
+        parameter[1],
+        parameter[2],
+      ]
+    );
   }
 
   /** Formats the original signature, with Calc's optional active argument marker. @param separator - Native grammar argument separator. @param active - Zero-based current argument. @returns Function signature. */
@@ -63,9 +94,10 @@ export const ScFunctionList: readonly ScFuncDesc[] = [
     "EDATE",
     "Returns the serial number of the date that is a specified number of months before or after the start date",
     [
-      ["Start date", "The start date"],
-      ["Months", "Number of months before or after the start date"],
+      ["Start date", "The start date", false],
+      ["Months", "Number of months before or after the start date", false],
     ],
     0,
+    11,
   ]),
 ];

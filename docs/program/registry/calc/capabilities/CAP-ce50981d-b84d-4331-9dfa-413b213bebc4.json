@@ -1,0 +1,276 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-ce50981d-b84d-4331-9dfa-413b213bebc4",
+    "capabilityId": "CAP-ce50981d-b84d-4331-9dfa-413b213bebc4",
+    "suite": "calc",
+    "subsystem": "function-wizard",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc opens the native modeless Function Wizard and commits confirmed functions into the worksheet",
+    "assertions": [
+      "The original command and Ctrl+F2 shortcut and formula-bar button open the same modeless function dialog.",
+      "The native category list, retained category, favorites and recent settings drive browsing and function insertion.",
+      "The workbook evaluates preview and structure expressions without mutating the edited cell during the dialog.",
+      "The original pointer range, dialog cancellation, native matrix flag and accepted formula flow through the active Calc view."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Native HTML editors, selector and modeless sheet reference controls host the original function description, calculation and dispatch owners."
+    },
+    "gaps": [
+      "The function catalog and structure cover the represented compiler scope. The tdf123479 fixture depends on OFFSET and CHAR, which are outside the current Calc formula catalog."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/formula/source/ui/dlg/FormulaHelper.cxx",
+          "marker": "FormulaHelper::GetFunctionStart"
+        },
+        {
+          "path": "vendor/libreoffice-reference/formula/source/core/api/FormulaCompiler.cxx",
+          "marker": "FormulaCompiler::EnableJumpCommandReorder"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/reffact.cxx",
+          "marker": "ScFormulaDlgWrapper"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/inputhdl.cxx",
+          "marker": "ScInputHandler::KeyInput"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/inputwin.cxx",
+          "marker": "SID_OPENDLG_FUNCTION"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/formdlg/formula.cxx",
+          "marker": "ScFormulaDlg::SetReference"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/inputwin.cxx",
+          "marker": "ScInputWindow::ScInputWindow"
+        },
+        {
+          "path": "vendor/libreoffice-reference/formula/uiconfig/ui/formuladialog.ui",
+          "marker": "FormulaDialog"
+        },
+        {
+          "path": "vendor/libreoffice-reference/officecfg/registry/schema/org/openoffice/Office/Calc.xcs",
+          "marker": "oor:name=\"FavouriteFunctions\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh3.cxx",
+          "marker": "case SID_OPENDLG_FUNCTION:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/formdlg/formula.cxx",
+          "marker": "ScFormulaDlg::dispatch"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/appoptio.hxx",
+          "marker": "GetFavouritesList"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/appoptio.cxx",
+          "marker": "SCINPUTOPT_FAVOURITEFUNCS"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/funcdesc.cxx",
+          "marker": "ID_FUNCTION_GRP_MATH"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/funcdesc.cxx",
+          "marker": "ScFuncDesc::getParameterName"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/simpleformulacalc.cxx",
+          "marker": "ScSimpleFormulaCalculator::Calculate"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr4.cxx",
+          "marker": "ScInterpreter::GetStringFromMatrix"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/inputhdl.cxx",
+          "marker": "ScInputHandler::ShowArgumentsTip"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/scmod.cxx",
+          "marker": "ScModule::InsertEntryToLRUList"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/formdlg/formula.cxx",
+          "marker": "ScFormulaDlg::ScFormulaDlg"
+        },
+        {
+          "path": "vendor/libreoffice-reference/formula/source/ui/dlg/formula.cxx",
+          "marker": "FormulaDlg_Impl::MakeTree"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/function_wizard/function_wizard.py",
+          "marker": "def test_open_function_wizard"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/function_wizard/tdf104487.py",
+          "marker": "def test_tdf104487_remember_function_category"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/function_wizard/tdf132173.py",
+          "marker": "def test_tdf132173"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/function_wizard/tdf37864.py",
+          "marker": "def test_tdf37864"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/formula/uiconfig/ui/functionpage.ui",
+          "marker": "FunctionPage"
+        },
+        {
+          "path": "vendor/libreoffice-reference/formula/uiconfig/ui/formuladialog.ui",
+          "marker": "formuladialog|array"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/formula/source/ui/dlg/FormulaHelper.ts",
+          "marker": "GetFunctionCalls"
+        },
+        {
+          "path": "apps/office/src/formula/source/core/api/FormulaCompiler.ts",
+          "marker": "EnableJumpCommandReorder"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcSheetDialogs.tsx",
+          "marker": "ScFormulaDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScCellInput.tsx",
+          "marker": "...GetInputTyping(native)"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScInputWindow.tsx",
+          "marker": "ScFunctionWizardButton"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbench.tsx",
+          "marker": "sheetWorkflows.functionWizard.dialogs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/cell-input-selection.ts",
+          "marker": "HandleCalcInputAction"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/formdlg/ScFormulaDialog.tsx",
+          "marker": "ScFormulaDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/storage/calc-app-options.ts",
+          "marker": "getFunctionIds"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-workflows.ts",
+          "marker": "createCalcFormulaSlot()"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-formula-workflow.ts",
+          "marker": "calcFunctionDialogCommand"
+        },
+        {
+          "path": "apps/office/src/sc/inc/appoptio.ts",
+          "marker": "GetFavouritesList"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/appoptio.ts",
+          "marker": "putFavouriteFunctions"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/funcdesc.data.ts",
+          "marker": "ScFunctionParameter"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/funcdesc.ts",
+          "marker": "GetParameter"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/simpleformulacalc.ts",
+          "marker": "CalculateSimpleFormula"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr4.ts",
+          "marker": "GetStringFromMatrix"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/app/inputhdl.formula.ts",
+          "marker": "GetFunctionCalls"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/app/scmod.ts",
+          "marker": "InsertEntryToLRUList"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/formdlg/formula.ts",
+          "marker": "ScFormulaDlg"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/formdlg/formula.structure.ts",
+          "marker": "GetFormulaStructure"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-function-wizard.test.tsx",
+          "marker": "ports function_wizard.py"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-function-wizard.test.tsx",
+          "marker": "selects an actual function"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-function-wizard.test.tsx",
+          "marker": "keeps an existing formula"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-function-wizard.test.tsx",
+          "marker": "ports the tdf132173"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-function-wizard.test.tsx",
+          "marker": "ports the tdf37864"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-function-wizard.test.tsx",
+          "marker": "uses the formula wizard Array"
+        }
+      ],
+      "docs": [
+        {
+          "path": ".agentplane/tasks/202612030928-R504PR/README.md",
+          "marker": "Connect the Calc Function Wizard to the formula editor"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-995"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-state",
+    "atomicOperation": "calc-function-wizard",
+    "scopeLimitations": [
+      "Represented function names, single active workbook, and existing worksheet reference pointing and clipboard input surfaces."
+    ]
+  }
+}

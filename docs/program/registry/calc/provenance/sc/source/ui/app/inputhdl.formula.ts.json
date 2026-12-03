@@ -13,7 +13,8 @@
       "ScInputHandler::NextFormulaEntry"
     ],
     "preservedResponsibilities": [
-      "Resolves native candidate priorities, quote and caret admission, candidate travel, acceptance, parentheses, and argument tips."
+      "Resolves native candidate priorities, quote and caret admission, candidate travel, acceptance, parentheses, and argument tips.",
+      "Uses the shared original formula argument boundary helper for existing completion quick help."
     ],
     "omittedResponsibilities": [
       "Desktop window, device and wiring services are covered by the current browser adapter when available."
@@ -27,12 +28,24 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-formula-autoinput.test.tsx",
           "marker": "ports tdf142031"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/app/inputhdl.formula.ts",
+          "marker": "GetFunctionCalls"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-function-wizard.test.tsx",
+          "marker": "ports function_wizard.py"
         }
       ],
       "upstream": [
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/app/inputhdl.cxx",
           "marker": "ScInputHandler::NextFormulaEntry"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/inputhdl.cxx",
+          "marker": "ScInputHandler::ShowArgumentsTip"
         }
       ]
     },

@@ -13,7 +13,8 @@
       "ScFuncDesc::getSignature"
     ],
     "preservedResponsibilities": [
-      "Builds native signatures and active-argument descriptions from original function metadata."
+      "Builds native signatures and active-argument descriptions from original function metadata.",
+      "Projects original function parameters and repeat groups to the active argument editor."
     ],
     "omittedResponsibilities": [
       "Desktop window, device and wiring services are covered by the current browser adapter when available."
@@ -27,12 +28,24 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-formula-autoinput.test.tsx",
           "marker": "ports tdf142031"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/funcdesc.ts",
+          "marker": "GetParameter"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-function-wizard.test.tsx",
+          "marker": "ports function_wizard.py"
         }
       ],
       "upstream": [
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/funcdesc.cxx",
           "marker": "ScFuncDesc::getSignature"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/funcdesc.cxx",
+          "marker": "ScFuncDesc::getParameterName"
         }
       ]
     }

@@ -56,7 +56,8 @@
       "Routes database range tokens through the derived formula compiler before RPN evaluation.",
       "Emits a native ocBad operand into the original RPN so database removal keeps the original formula spelling and evaluation error.",
       "Compiles the statistical and counting opcodes through the shared native variable-argument parser.",
-      "Uses native English formula spelling for the original UI grammar and retains the source resource families for storage."
+      "Uses native English formula spelling for the original UI grammar and retains the source resource families for storage.",
+      "Preserves native scalar execution RPN and emits original FAP function tokens for the wizard structure tree."
     ],
     "omittedResponsibilities": [
       "All opcode families and services outside the scalar token subset, including text scanning, function calls, II and matrix compilation; complete upstream QA is not executed.",
@@ -163,6 +164,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-formula-autoinput.test.tsx",
           "marker": "ports tdf142031"
+        },
+        {
+          "path": "apps/office/src/formula/source/core/api/FormulaCompiler.ts",
+          "marker": "EnableJumpCommandReorder"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-function-wizard.test.tsx",
+          "marker": "ports function_wizard.py"
         }
       ],
       "upstream": [
@@ -253,6 +262,10 @@
         {
           "path": "vendor/libreoffice-reference/formula/source/core/api/FormulaCompiler.cxx",
           "marker": "FormulaCompiler::GetFinalOpCodeMap"
+        },
+        {
+          "path": "vendor/libreoffice-reference/formula/source/core/api/FormulaCompiler.cxx",
+          "marker": "FormulaCompiler::EnableJumpCommandReorder"
         }
       ]
     }

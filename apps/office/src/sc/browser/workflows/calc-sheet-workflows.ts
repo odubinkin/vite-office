@@ -18,6 +18,7 @@ import {
   CalcDatabaseRangeWorkflow,
   createCalcDatabaseRangeSlots,
 } from "./calc-database-range-workflow";
+import { CalcFormulaWorkflow, createCalcFormulaSlot } from "./calc-formula-workflow";
 import { CalcLabelRangeWorkflow, createCalcLabelRangeSlot } from "./calc-label-range-workflow";
 import {
   CalcDeleteContentsWorkflow,
@@ -125,6 +126,7 @@ export class CalcSheetWorkflows {
   readonly clipboard: CalcClipboardWorkflow;
   readonly databaseRanges: CalcDatabaseRangeWorkflow;
   readonly labelRanges: CalcLabelRangeWorkflow;
+  readonly functionWizard: CalcFormulaWorkflow;
   readonly validation: CalcValidationWorkflow;
   readonly clearContents: CalcDeleteContentsWorkflow;
   readonly merge: CalcMergeWorkflow;
@@ -206,6 +208,11 @@ export class CalcSheetWorkflows {
       dispatcher,
     );
     this.conditionals = new CalcConditionalWorkflows(controller);
+    this.functionWizard = new CalcFormulaWorkflow(
+      controller,
+      /** Keeps the original modeless child exclusive. @returns Availability. */ () =>
+        !this.HasSheetDialog(),
+    );
     this.databaseRanges = new CalcDatabaseRangeWorkflow(
       controller,
       /** Uses shared sheet dialog admission. @returns Whether the database dialog can open. */ () =>
@@ -331,6 +338,7 @@ export class CalcSheetWorkflows {
             !this.HasSheetDialog(),
         ),
         createCalcLabelRangeSlot(),
+        createCalcFormulaSlot(),
         ...conditionalFormatCommands.map(
           /** Binds one original conditional-format Sfx command. @param slot - Source command. @returns Slot definition. */ ([
             commandUrl,
@@ -717,6 +725,7 @@ export class CalcSheetWorkflows {
       this.nameDialogs.GetSnapshot() ||
       this.databaseRanges.dialogs.GetSnapshot() ||
       this.labelRanges.dialogs.GetSnapshot() ||
+      this.functionWizard.dialogs.GetSnapshot() ||
       this.validation.dialogs.GetSnapshot() ||
       this.autoFilter.dialogs.GetSnapshot() ||
       this.autoFilter.standard.GetSnapshot() ||
@@ -950,6 +959,7 @@ export class CalcSheetWorkflows {
     this.conditionals.Close();
     this.databaseRanges.Close();
     this.labelRanges.Close();
+    this.functionWizard.Close();
     this.validation.Close();
     this.showChanges.Close();
     this.changeComment.Close();

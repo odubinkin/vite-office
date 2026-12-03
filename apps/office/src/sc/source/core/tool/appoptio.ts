@@ -9,6 +9,12 @@ export interface ScAppInputConfig {
   putStatusFunc?(mask: number): void;
   /** Reads the native recently used function IDs. @returns Configured IDs or absence. */
   getLastFunctions?(): readonly number[] | undefined;
+  /** Persists the native recently used function IDs. @param ids - Current configuration. @returns Nothing. */
+  putLastFunctions?(ids: readonly number[]): void;
+  /** Reads the original saved favorite function IDs. @returns Configured IDs or absence. */
+  getFavouriteFunctions?(): readonly number[] | undefined;
+  /** Persists the original favorite function IDs. @param ids - Favorite function IDs. @returns Nothing. */
+  putFavouriteFunctions?(ids: ReadonlySet<number>): void;
   /** Reads the original Input/AutoInput property. @returns Saved flag. */
   getAutoComplete?(): boolean | undefined;
   /** Stores the original Input/AutoInput property. @param enabled - New preference. @returns Nothing. */
@@ -25,13 +31,27 @@ export class ScAppCfg extends ScAppOptions {
   constructor(private readonly input: ScAppInputConfig) {
     super();
     const lastFunctions = input.getLastFunctions?.();
-    if (lastFunctions) this.SetLRUFuncList(lastFunctions);
+    if (lastFunctions) super.SetLRUFuncList(lastFunctions);
+    const favourites = input.getFavouriteFunctions?.();
+    if (favourites) super.SetFavouritesList(new Set(favourites));
     const autoComplete = input.getAutoComplete?.();
     if (autoComplete !== undefined) super.SetAutoComplete(autoComplete);
     const enabled = input.getDetectiveAuto();
     if (enabled !== undefined) super.SetDetectiveAuto(enabled);
     // ScAppCfg's shipped layout profile enables the Average and Sum bits.
     super.SetStatusFunc(input.getStatusFunc?.() ?? 514);
+  }
+
+  /** Applies and commits native function history. @param ids - Original recent function IDs. @returns Nothing. */
+  override SetLRUFuncList(ids: readonly number[]): void {
+    super.SetLRUFuncList(ids);
+    this.input.putLastFunctions?.(this.GetLRUFuncList());
+  }
+
+  /** Applies and commits native favorite functions. @param ids - Configured favorites. @returns Nothing. */
+  override SetFavouritesList(ids: ReadonlySet<number>): void {
+    super.SetFavouritesList(ids);
+    this.input.putFavouriteFunctions?.(this.GetFavouritesList());
   }
 
   /** Applies and commits the original AutoInput preference. @param enabled - New option value. @returns Nothing. */

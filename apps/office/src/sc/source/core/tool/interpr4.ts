@@ -12,7 +12,7 @@ import {
 import { ScCalcConfig } from "../../../inc/calcconfig";
 import { CellType, ScGlobal, SubtotalFlags } from "../../../inc/global";
 import { SvNumFormatType } from "../../../../svl/inc/zforlist";
-import type { OUStringConstReference } from "../../../../sal/inc/rtl/ustring";
+import { OUString, type OUStringConstReference } from "../../../../sal/inc/rtl/ustring";
 import { ScRefCellValue } from "../../../inc/cellvalue";
 import {
   ScSingleRefToken,
@@ -290,18 +290,11 @@ export class ScInterpreter {
         if (value instanceof FormulaStringToken) return text(value.GetString().getString());
         return "";
       }
-      case StackVar.svExternalDoubleRef: {
-        const matrix = this.PopExternalDoubleRef();
-        if (!matrix) return "";
-        const value = matrix.Get(0, 0);
-        try {
-          if (value.nType === ScMatValType.String) return text(value.GetString().getString());
-          this.SetError(value.GetError());
-          return "";
-        } finally {
-          value.dispose();
-        }
-      }
+      case StackVar.svExternalDoubleRef:
+        return this.GetStringFromMatrix(this.PopExternalDoubleRef());
+      case StackVar.svMatrix:
+        this.pStack.pop();
+        return this.GetStringFromMatrix((token as ScMatrixToken).GetMatrix());
       case StackVar.svDouble:
         return this.GetStringFromDouble(this.GetDouble());
       case StackVar.svString:
@@ -316,6 +309,38 @@ export class ScInterpreter {
         this.PopError();
         this.SetError(FormulaError.IllegalArgument);
         return "";
+    }
+  }
+  /** Reads the top-left scalar string from a native matrix argument. @param matrix - Actual matrix. @returns Original string coercion. */
+  private GetStringFromMatrix(matrix: ScMatrix | null | undefined): string {
+    if (!matrix) return "";
+    const value = matrix.Get(0, 0);
+    try {
+      if (value.nType === ScMatValType.String) return text(value.GetString().getString());
+      if (ScMatrix.IsEmptyPathType(value.nType)) {
+        const key = this.mrContext
+          .GetFormatTable()
+          .GetStandardFormat(SvNumFormatType.LOGICAL, ScGlobal.eLnge);
+        const output = new OUString();
+        try {
+          this.mrContext.NFGetOutputString(0, key, output, [null], false);
+          return text(output);
+        } finally {
+          output.dispose();
+        }
+      }
+      if (ScMatrix.IsNonValueType(value.nType)) return "";
+      const error = value.GetError();
+      if (error === FormulaError.NONE) return this.GetStringFromDouble(value.fVal);
+      this.SetError(error);
+      const symbol = ScGlobal.GetErrorString(error);
+      try {
+        return text(symbol);
+      } finally {
+        symbol.dispose();
+      }
+    } finally {
+      value.dispose();
     }
   }
   /** Pushes the interned native text result or the existing interpreter error. @param value - Result text. @returns Nothing. */

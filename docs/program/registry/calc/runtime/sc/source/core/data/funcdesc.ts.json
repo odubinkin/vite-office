@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "formula-autoinput",
     "capabilityIds": [
-      "CAP-28f9f0dc-d113-4931-9cf1-b06b6f318b20"
+      "CAP-28f9f0dc-d113-4931-9cf1-b06b6f318b20",
+      "CAP-ce50981d-b84d-4331-9dfa-413b213bebc4"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -18,9 +19,10 @@
       "evidence": [
         "apps/office/src/sc/source/core/data/funcdesc.ts",
         "apps/office/src/sc/browser/presentation/calc-formula-autoinput.test.tsx",
-        "vendor/libreoffice-reference/sc/source/core/data/funcdesc.cxx"
+        "vendor/libreoffice-reference/sc/source/core/data/funcdesc.cxx",
+        "apps/office/src/sc/browser/presentation/calc-function-wizard.test.tsx"
       ],
-      "justification": "Builds native signatures and active-argument descriptions from original function metadata.",
+      "justification": "Builds native signatures and active-argument descriptions from original function metadata. Projects original function parameters and repeat groups to the active argument editor.",
       "knownViolations": [],
       "localSymbols": [
         "ScFuncDesc"

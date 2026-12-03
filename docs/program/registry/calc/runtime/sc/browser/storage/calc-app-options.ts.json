@@ -14,7 +14,8 @@
       "CAP-463b5faa-fd4b-4363-928a-a38258a080be",
       "CAP-97570cbe-54cb-46f0-8de7-07422800593f",
       "CAP-6cf7ced1-ba25-42ca-ac29-a3202d17ce33",
-      "CAP-28f9f0dc-d113-4931-9cf1-b06b6f318b20"
+      "CAP-28f9f0dc-d113-4931-9cf1-b06b6f318b20",
+      "CAP-ce50981d-b84d-4331-9dfa-413b213bebc4"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -29,9 +30,10 @@
         "apps/office/src/sc/browser/presentation/calc-general-options.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-worksheet-aids.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-autoinput.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-formula-autoinput.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-formula-autoinput.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-function-wizard.test.tsx"
       ],
-      "justification": "Connects the native Calc input configuration property to the browser storage API while retaining its original default in the absence of a saved value. Persists the original application preference independently of the workbook. Loads typed recent-function configuration from the browser application profile independently of the workbook.",
+      "justification": "Connects the native Calc input configuration property to the browser storage API while retaining its original default in the absence of a saved value. Persists the original application preference independently of the workbook. Loads typed recent-function configuration from the browser application profile independently of the workbook. Stores original recent and favorite function ID lists independently of workbook storage.",
       "knownViolations": [],
       "localSymbols": [
         "createCalcAppConfig",

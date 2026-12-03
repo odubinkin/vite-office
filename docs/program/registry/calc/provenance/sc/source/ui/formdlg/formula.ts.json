@@ -1,0 +1,40 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/formdlg/formula.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "ScFormulaDlg"
+    ],
+    "upstreamPath": "sc/source/ui/formdlg/formula.cxx",
+    "upstreamSymbols": [
+      "ScFormulaDlg::ScFormulaDlg"
+    ],
+    "preservedResponsibilities": [
+      "Maintains the document-bound formula draft, function selection, reference position, parameters, original result formatting and matrix state for the wizard."
+    ],
+    "omittedResponsibilities": [
+      "Desktop window, device and wiring services are covered by the current browser adapter when available."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/formdlg/formula.ts",
+          "marker": "ScFormulaDlg"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-function-wizard.test.tsx",
+          "marker": "ports function_wizard.py"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/formdlg/formula.cxx",
+          "marker": "ScFormulaDlg::ScFormulaDlg"
+        }
+      ]
+    }
+  }
+}

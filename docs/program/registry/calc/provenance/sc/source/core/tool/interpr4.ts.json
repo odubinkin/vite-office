@@ -50,7 +50,8 @@
       "Produces matrix results from double references according to the native matrix mode.",
       "Forces native matrix result behavior for transient input formulas.",
       "Produces the original NoName outcome from a surviving bad-name operand at interpretation time.",
-      "Dispatches the statistical and counting opcodes with native error-aware handling for COUNT and COUNTA."
+      "Dispatches the statistical and counting opcodes with native error-aware handling for COUNT and COUNTA.",
+      "Coerces the native scalar matrix element for text functions and preserves source numeric, empty, and error handling."
     ],
     "omittedResponsibilities": [
       "All services outside the explicitly represented numeric formula/arithmetic subset remain unsupported; no broad parity claim."
@@ -152,6 +153,14 @@
         {
           "path": "apps/office/src/sc/source/core/tool/statistical-aggregate-formula.test.ts",
           "marker": "ports TestFormula::testFuncCOUNT scalar and range inputs"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr4.ts",
+          "marker": "GetStringFromMatrix"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-function-wizard.test.tsx",
+          "marker": "ports function_wizard.py"
         }
       ],
       "upstream": [
@@ -242,6 +251,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr4.cxx",
           "marker": "IsErrFunc"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr4.cxx",
+          "marker": "ScInterpreter::GetStringFromMatrix"
         }
       ]
     }

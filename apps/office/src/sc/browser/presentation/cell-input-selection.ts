@@ -1,5 +1,7 @@
 /** @fileoverview Browser selection offsets for Calc's plain and editable cell input views. */
 import type { KeyboardEvent } from "react";
+import type { OpCode } from "../../../formula/inc/opcode";
+import type { CalcInputAction } from "./ScInputWindow";
 import type { CalcViewController } from "../controller/calc-view-controller";
 import { ScInputMode } from "../../inc/global";
 import type { ScInputTyping } from "../../source/ui/app/inputhdl";
@@ -101,12 +103,11 @@ export function focusCellFormattingTarget(
     root?.querySelector<HTMLElement>('[role="grid"]')?.focus();
 }
 
-/** Maps DOM events to the original AutoInput key classifications. @param event - Browser input event. @returns Native edit key classification. */
-export function GetInputTyping(event: InputEvent): ScInputTyping {
-  if (event.isComposing) return false;
-  return event.inputType === "deleteContentBackward"
-    ? "backspace"
-    : event.inputType === "insertText";
+/** Maps editing keys to the optional native callback argument. @param event - Browser input event. @returns Typing classification when present. */
+export function GetInputTyping(event: InputEvent): [] | [ScInputTyping] {
+  if (event.isComposing) return [];
+  if (event.inputType === "deleteContentBackward") return ["backspace"];
+  return event.inputType === "insertText" ? [true] : [];
 }
 
 /** Applies formula tips and candidate travel before ordinary browser editing. @param controller - Active Calc controller. @param event - DOM input key. @returns Whether the key was consumed. */
@@ -137,4 +138,24 @@ export function HandleAutoInputKey(
   if (event.key === ")") setCellInputSelection(event.currentTarget, controller.inputSelection);
   controller.SyncSheetView();
   return true;
+}
+
+/** Handles the native input-window actions. @param controller - Calc view. @param focusGrid - Restores grid focus. @param action - Native toolbar action. @param code - Optional AutoSum function. @returns Nothing. */
+export function HandleCalcInputAction(
+  controller: CalcViewController,
+  focusGrid: () => void,
+  action: CalcInputAction,
+  code?: OpCode,
+): void {
+  if (action === "cancel") {
+    controller.Cancel();
+    focusGrid();
+  }
+  if (action === "accept") controller.Commit(focusGrid);
+  if (action === "sum") {
+    const selection = controller.AutoSum(code);
+    if (selection) controller.SetInputSelection(...selection);
+    else focusGrid();
+  }
+  if (action === "equals") controller.SetInputSelection(...controller.StartFormula());
 }

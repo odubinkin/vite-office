@@ -14,7 +14,8 @@
       "Pairs the native Sum button and dropdown while retaining the formula editing controls.",
       "Composes the real ScPosWnd at the original formula bar position.",
       "Uses the same actual AutoInput draft and native input classification for the formula bar text path.",
-      "Uses the browser formula bar draft and selection with the native primary quick-help position."
+      "Uses the browser formula bar draft and selection with the native primary quick-help position.",
+      "Shows the original button beside the position box and binds it to the active Sfx Function Wizard command."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -53,6 +54,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-formula-autoinput.test.tsx",
           "marker": "ports tdf142031"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScInputWindow.tsx",
+          "marker": "ScFunctionWizardButton"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-function-wizard.test.tsx",
+          "marker": "ports function_wizard.py"
         }
       ]
     }

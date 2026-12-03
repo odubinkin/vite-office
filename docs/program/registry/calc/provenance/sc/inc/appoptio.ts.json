@@ -49,6 +49,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-formula-autoinput.test.tsx",
           "marker": "ports tdf142031"
+        },
+        {
+          "path": "apps/office/src/sc/inc/appoptio.ts",
+          "marker": "GetFavouritesList"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-function-wizard.test.tsx",
+          "marker": "ports function_wizard.py"
         }
       ],
       "upstream": [
@@ -75,6 +83,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/inc/appoptio.hxx",
           "marker": "GetLRUFuncList() const"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/appoptio.hxx",
+          "marker": "GetFavouritesList"
         }
       ]
     },
@@ -97,7 +109,8 @@
       "Owns the default-on Calc application preference independently of workbook state.",
       "Owns the original application status function bitset and base default.",
       "Stores the original default-enabled AutoInput preference in the Calc application owner.",
-      "Owns the original recent function IDs, defaults and copies inside Calc application options."
+      "Owns the original recent function IDs, defaults and copies inside Calc application options.",
+      "Retains the original application-scoped favorite function identity set."
     ],
     "omittedResponsibilities": [
       "Only the represented Detective responsibilities are ported."

@@ -133,6 +133,26 @@ export class ScModule {
   GetAppOptions(): ScAppOptions {
     return this.appOptions;
   }
+  /** Moves the selected function to the front of native wizard history. @param id - Original function index. @returns Nothing. */
+  InsertEntryToLRUList(id: number): void {
+    if (!id) return;
+    const options = this.GetAppOptions();
+    const recent = options.GetLRUFuncList().slice(0, 10);
+    const index = recent.indexOf(id);
+    if (index >= 0) recent.splice(index, 1);
+    recent.unshift(id);
+    options.SetLRUFuncList(recent.slice(0, 10));
+  }
+
+  /** Sets the original application-wide favorite function flag. @param id - Original function index. @param insert - Whether to add the favorite. @returns Nothing. */
+  InsertOrEraseFavouritesListEntry(id: number, insert: boolean): void {
+    const options = this.GetAppOptions();
+    const favourites = new Set(options.GetFavouritesList());
+    if (insert) favourites.add(id);
+    else favourites.delete(id);
+    options.SetFavouritesList(favourites);
+  }
+
   /** Borrows the native input configuration's live options. @returns Input options. */
   GetInputOptions(): ScInputOptions {
     return this.inputOptions.GetOptions();

@@ -1,4 +1,5 @@
 /** @fileoverview ScInputHandler formula completion and argument quick help from inputhdl.cxx. */
+import { GetFunctionCalls } from "../../../../formula/source/ui/dlg/FormulaHelper";
 import { ESelection } from "../../../../editeng/inc/ESelection";
 import type { ScDocument } from "../../../inc/document";
 import { ScFormulaEntryType, type ScFormulaEntry } from "../../core/data/documen3";
@@ -15,13 +16,6 @@ export interface ScInputTip {
 /** One typed formula-name entry and its optional function descriptor. */
 interface ScFormulaCandidate extends ScFormulaEntry {
   readonly function?: ScFuncDesc;
-}
-
-/** Tracks the active argument within one open call, grouping or array. */
-interface ScFormulaArgument {
-  readonly function?: ScFuncDesc | undefined;
-  readonly end: ")" | "}";
-  index: number;
 }
 
 const functions = new Map(
@@ -51,32 +45,12 @@ function GetOpenQuote(text: string): string {
 
 /** Locates the nearest recognized call and its parameter at the current caret. @param text - Formula prefix. @param separator - Original argument separator. @returns Argument quick help. */
 function ShowArgumentsTip(text: string, separator: string): string {
-  const levels: ScFormulaArgument[] = [];
-  let quote = "";
-  for (let i = 0; i < text.length; i++) {
-    const char = text[i];
-    if (quote) {
-      if (char === quote) quote = "";
-    } else if (char === '"' || char === "'") {
-      quote = char;
-    } else if (char === "(") {
-      const name = /[\p{L}\p{N}._]+\s*$/u.exec(text.slice(0, i))?.[0].trimEnd();
-      levels.push({
-        end: ")",
-        function: name ? functions.get(name.toUpperCase()) : undefined,
-        index: 0,
-      });
-    } else if (char === "{") {
-      levels.push({ end: "}", index: 0 });
-    } else {
-      const current = levels.at(-1);
-      if (current?.end === char) levels.pop();
-      else if (current?.end === ")" && char === separator) current.index++;
-    }
-  }
-  for (let i = levels.length - 1; i >= 0; i--) {
-    const level = levels[i];
-    if (level?.function) return level.function.GetSignature(separator, level.index);
+  const calls = GetFunctionCalls(text, separator);
+  for (let i = calls.length - 1; i >= 0; i--) {
+    const call = calls[i];
+    if (!call || call.closed) continue;
+    const entry = functions.get(call.name.toUpperCase());
+    if (entry) return entry.GetSignature(separator, call.arguments.length - 1);
   }
   return "";
 }

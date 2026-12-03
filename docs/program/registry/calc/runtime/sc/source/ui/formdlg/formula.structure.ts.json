@@ -1,0 +1,35 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/formdlg/formula.structure.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "function-wizard",
+    "capabilityIds": [
+      "CAP-ce50981d-b84d-4331-9dfa-413b213bebc4"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/formdlg/formula.structure.ts",
+        "apps/office/src/sc/browser/presentation/calc-function-wizard.test.tsx",
+        "vendor/libreoffice-reference/formula/source/ui/dlg/formula.cxx"
+      ],
+      "justification": "Builds Structure nodes from actual original formula token output and maps source call positions for editing.",
+      "knownViolations": [],
+      "localSymbols": [
+        "GetFormulaStructure"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "formula/source/ui/dlg/formula.cxx",
+      "upstreamSymbols": [
+        "FormulaDlg_Impl::MakeTree"
+      ]
+    }
+  }
+}

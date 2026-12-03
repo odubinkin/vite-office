@@ -4,6 +4,7 @@ import { DialogHeader } from "../../../framework/browser/presentation/DialogHead
 import { SpecialCharacterDialog } from "../../../svx/browser/dialog/SpecialCharacterDialog";
 import { ScHyperlinkDialog } from "./ScHyperlinkDialog";
 import { ScHighlightChgDlg } from "./miscdlgs/ScHighlightChgDlg";
+import { ScFormulaDialog } from "./formdlg/ScFormulaDialog";
 import { ScValidationDlg } from "./dbgui/ScValidationDlg";
 import { ScAttrDlg } from "./attrdlg/ScAttrDlg";
 import { ScCharDlg } from "./miscdlgs/ScCharDlg";
@@ -73,6 +74,9 @@ interface CalcSheetDialogsProps {
     CalcSheetWorkflows["databaseRanges"]["dialogs"]["GetSnapshot"]
   >;
   readonly labelRanges: ReturnType<CalcSheetWorkflows["labelRanges"]["dialogs"]["GetSnapshot"]>;
+  readonly functionDialog: ReturnType<
+    CalcSheetWorkflows["functionWizard"]["dialogs"]["GetSnapshot"]
+  >;
   readonly printDialog: ReturnType<CalcSheetWorkflows["printDialogs"]["GetSnapshot"]>;
   readonly pasteText: ReturnType<CalcSheetWorkflows["clipboard"]["dialogs"]["GetSnapshot"]>;
   readonly optionsDialog: ReturnType<CalcSheetWorkflows["options"]["dialogs"]["GetSnapshot"]>;
@@ -106,6 +110,7 @@ export function CalcSheetDialogs({
   optionsDialog,
   pasteText,
   printDialog,
+  functionDialog,
   changeDialog,
   referenceInput,
   onReference,
@@ -746,6 +751,25 @@ export function CalcSheetDialogs({
             ) => {
               sheetWorkflows.dialogs.Complete(sheetDialog.id, name);
             }
+          }
+        />
+      )}
+      {functionDialog && (
+        <ScFormulaDialog
+          key={functionDialog.id}
+          model={functionDialog.request}
+          referenceInput={referenceInput}
+          onReference={
+            /** Sets the active grid reference highlight for this child. @param range - Selected argument range. @returns Nothing. */
+            (range) => onReference(functionDialog, range)
+          }
+          onCancel={
+            /** Cancels the active Function Wizard request. @returns Whether cancellation matched. */
+            () => sheetWorkflows.functionWizard.dialogs.Cancel(functionDialog.id)
+          }
+          onSubmit={
+            /** Returns the original function insertion arguments. @param result - Formula and matrix choice. @returns Whether completion matched. */
+            (result) => sheetWorkflows.functionWizard.dialogs.Complete(functionDialog.id, result)
           }
         />
       )}

@@ -64,7 +64,8 @@
       "Captures the actual caret or selection before dispatching the source Unicode slot from either input surface.",
       "Applies the source modifier combination in both editors and continues the native Enter movement.",
       "Wires original completion and keyboard candidate travel into the browser workbench.",
-      "Attaches native formula completion and quick help to the two spreadsheet editing surfaces."
+      "Attaches native formula completion and quick help to the two spreadsheet editing surfaces.",
+      "Connects the native formula child to the active worksheet reference selection and modeless overlay."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -263,6 +264,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-formula-autoinput.test.tsx",
           "marker": "ports tdf142031"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbench.tsx",
+          "marker": "sheetWorkflows.functionWizard.dialogs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-function-wizard.test.tsx",
+          "marker": "ports function_wizard.py"
         }
       ],
       "upstream": [

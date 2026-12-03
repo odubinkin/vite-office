@@ -25,6 +25,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-formula-autoinput.test.tsx",
           "marker": "ports tdf142031"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/cell-input-selection.ts",
+          "marker": "HandleCalcInputAction"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-function-wizard.test.tsx",
+          "marker": "ports function_wizard.py"
         }
       ]
     },
@@ -33,7 +41,8 @@
     "responsibilities": [
       "Maps browser selection ranges to Calc UTF-16 edit coordinates for both input types.",
       "Uses native browser backwards selection and routes Ctrl+Tab to the actual completion owner.",
-      "Routes browser Escape, Enter, parentheses and Ctrl+Tab with the original native selection and priority."
+      "Routes browser Escape, Enter, parentheses and Ctrl+Tab with the original native selection and priority.",
+      "Reuses the original browser editor selection and formula-bar actions and retains neutral draft callback arity."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

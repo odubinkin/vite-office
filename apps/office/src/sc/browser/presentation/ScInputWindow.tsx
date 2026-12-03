@@ -6,9 +6,13 @@ import { GetInputTyping, readSelection } from "./cell-input-selection";
 import type { SyntheticEvent, FocusEvent } from "react";
 import type { KeyboardEvent } from "react";
 import type { OpCode } from "../../../formula/inc/opcode";
-import type { BrowserCommandSource } from "../../../framework/browser/presentation/command-surface";
+import {
+  useBrowserCommandState,
+  type BrowserCommandSource,
+} from "../../../framework/browser/presentation/command-surface";
+import { calcFunctionDialogCommand } from "../workflows/calc-formula-workflow";
 import { ScAutoSumMenu } from "./ScAutoSumMenu";
-import { Sigma, Equal, X, Check, type LucideIcon } from "lucide-react";
+import { Sigma, Equal, X, Check, SquareFunction, type LucideIcon } from "lucide-react";
 import {
   officeToolbarButtonClassName,
   officeTextInputClassName,
@@ -52,6 +56,9 @@ export function ScInputWindow(props: ScInputWindowProps): React.JSX.Element {
       className="relative flex min-h-9 shrink-0 items-center gap-1 border-b border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-700"
     >
       {props.positionBox}
+      {props.commandSource?.QueryCommand(calcFunctionDialogCommand) && (
+        <ScFunctionWizardButton source={props.commandSource} />
+      )}
       {controls.map(
         /** Renders one source-mode action. @param control - Action identity, accessible label and glyph. @returns Button. */ ([
           action,
@@ -102,7 +109,7 @@ export function ScInputWindow(props: ScInputWindowProps): React.JSX.Element {
               props.onInput(
                 event.target.value,
                 [event.target.selectionStart as number, event.target.selectionEnd as number],
-                GetInputTyping(event.nativeEvent as InputEvent),
+                ...GetInputTyping(event.nativeEvent as InputEvent),
               )
           }
           onCompositionStart={props.onInputCommand}
@@ -123,5 +130,35 @@ export function ScInputWindow(props: ScInputWindowProps): React.JSX.Element {
         ) : null}
       </div>
     </div>
+  );
+}
+
+/** Projects the original Function Wizard button beside the position box. @param props - Native frame command source. @returns Bound function button. */
+function ScFunctionWizardButton({
+  source,
+}: {
+  readonly source: BrowserCommandSource;
+}): React.JSX.Element {
+  const command = calcFunctionDialogCommand;
+  const state = useBrowserCommandState(source, command);
+  return (
+    <button
+      type="button"
+      aria-label="Function Wizard"
+      className={officeToolbarButtonClassName}
+      disabled={!state.enabled}
+      onMouseDown={
+        /** Keeps the formula edit selection until the native command opens. @param event - Native pointer. @returns Nothing. */
+        (event) => event.preventDefault()
+      }
+      onClick={
+        /** Dispatches the source formula wizard command. @returns Nothing. */
+        () => {
+          source.Execute(command);
+        }
+      }
+    >
+      <SquareFunction aria-hidden="true" size={17} />
+    </button>
   );
 }

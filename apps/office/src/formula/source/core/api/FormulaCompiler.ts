@@ -9,6 +9,7 @@ import {
   FormulaStringOpToken,
   FormulaErrorToken,
   FormulaExternalToken,
+  FormulaFAPToken,
   FormulaSpaceToken,
   StackVar,
 } from "../../../inc/token";
@@ -267,6 +268,12 @@ export class FormulaCompiler {
     }
     return result + '"';
   }
+  private mbJumpCommandReorder = true;
+  /** Selects jump lowering for calculation or ordinary calls for the native formula wizard tree. @param enabled - Whether to create jump branches. @returns Nothing. */
+  EnableJumpCommandReorder(enabled: boolean): void {
+    this.mbJumpCommandReorder = enabled;
+  }
+
   /** Preserves the original empty virtual base operation; Calc supplies its reference convention. @param token - Reference token. @returns Empty base fragment. */
   protected CreateStringFromSingleRef(token: FormulaToken): string {
     void token;
@@ -551,7 +558,7 @@ export class FormulaCompiler {
     } else if (op === OpCode.ocMissing || op === OpCode.ocBad) {
       this.PutCode(this.mpToken);
       this.NextToken();
-    } else if (op === OpCode.ocIf || op === OpCode.ocIfError || op === OpCode.ocIfNA) {
+    } else if (this.mbJumpCommandReorder && isOpCodeJumpCommand(op)) {
       this.CompileIf(this.mpToken as FormulaJumpToken);
     } else if (
       logical ||
@@ -572,6 +579,7 @@ export class FormulaCompiler {
         this.NextToken();
       }
     } else if (
+      (!this.mbJumpCommandReorder && isOpCodeJumpCommand(op)) ||
       op === OpCode.ocSqrt ||
       op === OpCode.ocIsError ||
       op === OpCode.ocIsErr ||
@@ -621,7 +629,7 @@ export class FormulaCompiler {
       op === OpCode.ocVLookup ||
       op === OpCode.ocHLookup
     ) {
-      const functionToken = this.mpToken as FormulaByteToken | FormulaExternalToken;
+      const functionToken = this.mpToken;
       let terminal = this.NextToken(),
         noParameters = false;
       if (terminal === OpCode.ocOpen) {
@@ -647,8 +655,12 @@ export class FormulaCompiler {
       }
       if (terminal !== OpCode.ocClose) this.SetError(FormulaError.PairExpected);
       else this.NextToken();
-      functionToken.SetByte(parameterCount);
-      this.PutCode(functionToken);
+      if (!this.mbJumpCommandReorder && functionToken instanceof FormulaJumpToken)
+        this.PutCode(new FormulaFAPToken(op, parameterCount, functionToken));
+      else {
+        (functionToken as FormulaByteToken | FormulaExternalToken).SetByte(parameterCount);
+        this.PutCode(functionToken);
+      }
     } else if (op === OpCode.ocOpen) {
       this.NextToken();
       if (this.Expression() !== OpCode.ocClose) this.SetError(FormulaError.PairExpected);

@@ -33,6 +33,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-formula-autoinput.test.tsx",
           "marker": "ports tdf142031"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/appoptio.ts",
+          "marker": "putFavouriteFunctions"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-function-wizard.test.tsx",
+          "marker": "ports function_wizard.py"
         }
       ],
       "upstream": [
@@ -59,6 +67,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/tool/appoptio.cxx",
           "marker": "SCINPUTOPT_LASTFUNCS"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/appoptio.cxx",
+          "marker": "SCINPUTOPT_FAVOURITEFUNCS"
         }
       ]
     },
@@ -77,7 +89,8 @@
       "Loads and commits the existing Calc input preference through the configured platform storage.",
       "Loads the native layout multi-function defaults and persists an accepted application bitset.",
       "Loads and saves the native input profile value through the existing application configuration boundary.",
-      "Reads the original recent-function profile value over the pinned native defaults."
+      "Reads the original recent-function profile value over the pinned native defaults.",
+      "Reads and writes original recent and favorite function IDs through the application configuration."
     ],
     "omittedResponsibilities": [
       "Only the represented Detective responsibilities are ported."

@@ -5,7 +5,6 @@ import { getBrowserShortcut } from "../../../framework/browser/accelerators/keym
 import type { ScTable } from "../../inc/table";
 import { columnAtPixel, columnPixels } from "./column-geometry";
 import { rowAtPixel, rowPixels } from "./row-geometry";
-import type { OpCode } from "../../../formula/inc/opcode";
 import { ColorConfigEntry } from "../../../svtools/source/config/colorcfg";
 import { ScEnterMode, ScInputMode } from "../../inc/global";
 import {
@@ -26,6 +25,7 @@ import {
   readSelection,
   setCellInputSelection,
   HandleAutoInputKey,
+  HandleCalcInputAction,
 } from "./cell-input-selection";
 import { cellPresentation } from "../editor/cell-input";
 import {
@@ -108,7 +108,9 @@ export function CalcWorkbench({
   const validity = useCalcDialog(sheetWorkflows.validation.dialogs);
   const validityAlert = useCalcDialog(controller.inputHandler.validityAlerts);
   const filterDialog = useCalcDialog(sheetWorkflows.autoFilter.standard);
+  const functionDialog = useCalcDialog(sheetWorkflows.functionWizard.dialogs);
   const referenceDialog =
+    functionDialog ??
     filterDialog ??
     printDialog ??
     condEditor ??
@@ -520,23 +522,6 @@ export function CalcWorkbench({
       controller.StartInput(ScInputMode.SC_INPUT_TYPE, event.key, true);
     }
   }
-  /** Handles the native input-line action composition. @param action - Available action. @param code - Chosen AutoSum function. @returns Nothing. */
-  function inputAction(action: CalcInputAction, code?: OpCode): void {
-    if (action === "cancel") {
-      controller.Cancel();
-      focusGrid();
-    }
-    if (action === "accept") controller.Commit(focusGrid);
-    if (action === "sum") {
-      const selection = controller.AutoSum(code);
-      if (selection) controller.SetInputSelection(selection[0], selection[1]);
-      else focusGrid();
-    }
-    if (action === "equals") {
-      const selection = controller.StartFormula();
-      controller.SetInputSelection(selection[0], selection[1]);
-    }
-  }
   return (
     <section
       {...getCalcWorkspaceEventHandlers(
@@ -654,7 +639,10 @@ export function CalcWorkbench({
               }
             }
             onInputKeyDown={inputKey}
-            onAction={inputAction}
+            onAction={
+              /** Routes an input-window action through the actual Calc view. @param action - Native toolbar action. @param code - Optional AutoSum function. @returns Nothing. */
+              (action, code) => HandleCalcInputAction(controller, focusGrid, action, code)
+            }
           />
         </div>
         <CalcSheetDock {...{ commandSource: source, sheetWorkflows, focusDocument: focusGrid }}>
@@ -982,6 +970,7 @@ export function CalcWorkbench({
           optionsDialog,
           pasteText,
           printDialog,
+          functionDialog,
         }}
         changeDialog={changeDialog}
         referenceInput={printInput}

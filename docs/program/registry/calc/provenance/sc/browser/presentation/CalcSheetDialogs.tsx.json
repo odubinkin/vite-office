@@ -27,7 +27,8 @@
       "Opens the shared character picker for the typed Calc modal request.",
       "Hosts the native workbook password requests beside sheet protection in the Calc modal lifecycle.",
       "Hosts the original comment request in the existing Calc modal lifecycle.",
-      "Presents the original shared Sfx naming modal in Calc."
+      "Presents the original shared Sfx naming modal in Calc.",
+      "Hosts the original Calc modeless formula child in the worksheet's shared reference dialog surface."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -146,6 +147,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-style-example.test.tsx",
           "marker": "creates a cell style from cursor attributes"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcSheetDialogs.tsx",
+          "marker": "ScFormulaDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-function-wizard.test.tsx",
+          "marker": "ports function_wizard.py"
         }
       ],
       "upstream": [

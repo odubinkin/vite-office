@@ -13,7 +13,8 @@
       "Returns the sum of all arguments."
     ],
     "preservedResponsibilities": [
-      "Ports the original English descriptions and parameter metadata for the represented formula catalog."
+      "Ports the original English descriptions and parameter metadata for the represented formula catalog.",
+      "Carries source function category and optional parameter metadata together with the current English catalog."
     ],
     "omittedResponsibilities": [
       "Desktop window, device and wiring services are covered by the current browser adapter when available."
@@ -27,12 +28,24 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-formula-autoinput.test.tsx",
           "marker": "ports tdf142031"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/funcdesc.data.ts",
+          "marker": "ScFunctionParameter"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-function-wizard.test.tsx",
+          "marker": "ports function_wizard.py"
         }
       ],
       "upstream": [
         {
           "path": "vendor/libreoffice-reference/sc/inc/scfuncs.hrc",
           "marker": "Returns the sum of all arguments."
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/funcdesc.cxx",
+          "marker": "ID_FUNCTION_GRP_MATH"
         }
       ]
     },

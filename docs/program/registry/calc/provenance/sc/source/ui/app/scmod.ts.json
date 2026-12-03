@@ -34,7 +34,8 @@
       "Combines the original view item and Calc module defaults with the current window and document settings.",
       "Applies typed input items at the source module and supplies the reference policy to the actual worksheet.",
       "Borrows the application display and color owners independently of the default view document options.",
-      "Toggles and records the original module-wide option."
+      "Toggles and records the original module-wide option.",
+      "Maintains original recent and favorite function settings for the Calc application."
     ],
     "omittedResponsibilities": [
       "Complete owner implementations and the unsupported services listed in the bounded foundation note remain unported."
@@ -104,6 +105,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-autoinput.test.tsx",
           "marker": "ports tdf144308"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/app/scmod.ts",
+          "marker": "InsertEntryToLRUList"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-function-wizard.test.tsx",
+          "marker": "ports function_wizard.py"
         }
       ],
       "upstream": [
@@ -138,6 +147,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/app/scmod.cxx",
           "marker": "case FID_AUTOCOMPLETE:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/scmod.cxx",
+          "marker": "ScModule::InsertEntryToLRUList"
         }
       ]
     }

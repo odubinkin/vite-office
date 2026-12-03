@@ -251,11 +251,11 @@ export function ScCellInput(props: ScCellInputProps): React.JSX.Element {
     },
     [formatted, draft, onInputSelection],
   );
-  /** Reads native browser input after the DOM has handled composition, deletion or insertion. @param editor - Actual control. @param typed - Whether the input event is a regular character. @returns Nothing. */
-  function applyInput(editor: HTMLElement, typed: ScInputTyping = false): void {
+  /** Reads native browser input after the DOM has handled composition, deletion or insertion. @param editor - Actual control. @param typing - Optional native key classification. @returns Nothing. */
+  function applyInput(editor: HTMLElement, typing: ReturnType<typeof GetInputTyping> = []): void {
     const value = editor.innerText ?? editor.textContent ?? "";
     lastPaint.current = "";
-    props.onInput(value, readSelection(editor) ?? [value.length, value.length], typed);
+    props.onInput(value, readSelection(editor) ?? [value.length, value.length], ...typing);
   }
   if (formatted)
     return (
@@ -306,7 +306,7 @@ export function ScCellInput(props: ScCellInputProps): React.JSX.Element {
           props.onInput(
             editor.value,
             [editor.selectionStart ?? 0, editor.selectionEnd ?? 0],
-            GetInputTyping(native),
+            ...GetInputTyping(native),
           );
         }
       }

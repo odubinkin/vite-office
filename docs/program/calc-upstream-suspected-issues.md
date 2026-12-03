@@ -9624,3 +9624,16 @@ completion list. Calc preserves the original completion scope.
 
 - [Names collected for formula completion](../../vendor/libreoffice-reference/sc/source/core/data/documen3.cxx#L1691)
 - [Formula name lookup with local precedence](../../vendor/libreoffice-reference/sc/source/core/tool/compiler.cxx#L3799)
+
+## CALC-995: The Function Wizard Structure tree consumes one argument for an IF jump token
+
+The wizard compiler emits an ordinary FAP token with the argument count.
+The token's parameter count query takes the jump opcode branch before
+reading that count. The Structure tree consumes one child while walking
+RPN backward. For `=IF(1;"a;b";"c")`, the IF node consumes the final
+argument. The formula editor and calculation still use all three
+arguments. Calc preserves the token query and tree traversal.
+
+- [Original FAP token construction](../../vendor/libreoffice-reference/formula/source/core/api/FormulaCompiler.cxx#L2001)
+- [Original jump opcode parameter count](../../vendor/libreoffice-reference/formula/source/core/api/token.cxx#L96)
+- [Original Structure tree traversal](../../vendor/libreoffice-reference/formula/source/ui/dlg/formula.cxx#L592)
