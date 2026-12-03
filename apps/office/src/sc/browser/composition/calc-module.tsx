@@ -22,6 +22,7 @@ import { BrowserSfxDispatcher } from "../../../framework/browser/dispatch/browse
 import { connectCalcAuditingShell } from "../controller/calc-audit-mode";
 import { CalcViewController } from "../controller/calc-view-controller";
 import { createCalcCalculationInterface } from "../../sdi/docsh";
+import { createCalcLinksInterface } from "../workflows/calc-links-workflow";
 import { createCalcFillInterface } from "../../sdi/cellsh.fill";
 import { createCalcInputWindowInterface } from "../../sdi/tabvwsh.input-window";
 import { createCalcWorksheetAidInterface } from "../../sdi/tabvwsh.visual-aids";
@@ -86,6 +87,13 @@ export function createCalcSession(
     createSfxShell(controller, createCalcCalculationInterface()),
     createSfxShell(controller, createCalcWorksheetAidInterface()),
     createSfxShell(controller, createCalcInputWindowInterface()),
+    createSfxShell(
+      controller,
+      createCalcLinksInterface(
+        /** Admits the frame modal while the native sheet dialog owner is idle. @returns Whether available. */
+        () => !sheetWorkflows.HasSheetDialog(),
+      ),
+    ),
     createSfxShell(
       controller,
       createCalcFillInterface(

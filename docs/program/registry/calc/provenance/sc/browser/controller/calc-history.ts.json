@@ -21,7 +21,8 @@
       "Reflects automatic outline history on the active worksheet, including the source redo selection.",
       "Refreshes the worksheet after native array-formula history.",
       "Projects native cut and paste history block selection in the live browser view.",
-      "Projects native fill block selection after history and applies Repeat to the currently marked area."
+      "Projects native fill block selection after history and applies Repeat to the currently marked area.",
+      "Refreshes the current worksheet view and Navigator after unlink history."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -108,6 +109,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-fill-simple.test.tsx",
           "marker": "ports tdf54197 adjacent Ctrl+D"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-history.ts",
+          "marker": "ScUndoRemoveAreaLink"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-links.test.tsx",
+          "marker": "breaks and restores ODS area link registrations"
         }
       ],
       "upstream": [

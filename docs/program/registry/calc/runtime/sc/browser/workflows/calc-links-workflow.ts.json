@@ -1,0 +1,32 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/browser/workflows/calc-links-workflow.ts",
+    "classification": "browser-adaptation",
+    "state": "foundation",
+    "suite": "calc",
+    "subsystem": "external-area-links",
+    "capabilityIds": [
+      "CAP-1c289a93-9679-4ef2-b8e7-bddd400b6fb8"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/browser/workflows/calc-links-workflow.ts",
+        "apps/office/src/sc/browser/presentation/calc-links.test.tsx"
+      ],
+      "justification": "Routes native slot admission and confirmed removal through the current document's live link manager.",
+      "knownViolations": [],
+      "localSymbols": [
+        "createCalcLinksInterface"
+      ],
+      "sourceResponsibility": "browser-owned",
+      "upstreamFile": null,
+      "upstreamSymbols": []
+    }
+  }
+}

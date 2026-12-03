@@ -1,0 +1,40 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/cui/source/dialogs/linkdlg.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "SvBaseLinksDlg"
+    ],
+    "upstreamPath": "cui/source/dialogs/linkdlg.cxx",
+    "upstreamSymbols": [
+      "SvBaseLinksDlg::SetManager"
+    ],
+    "preservedResponsibilities": [
+      "Projects registered file clients, source text, type and source availability in manager order."
+    ],
+    "omittedResponsibilities": [
+      "Desktop window, device and wiring services are covered by the current browser adapter when available."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/cui/source/dialogs/linkdlg.ts",
+          "marker": "SvBaseLinksDlg"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-links.test.tsx",
+          "marker": "breaks and restores ODS area link registrations"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/cui/source/dialogs/linkdlg.cxx",
+          "marker": "SvBaseLinksDlg::SetManager"
+        }
+      ]
+    }
+  }
+}

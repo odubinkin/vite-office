@@ -25,6 +25,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-sheet-rename.test.tsx",
           "marker": "ports the native Navigator rename assertions for sheets, local scopes and comments"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/navipi/ScNavigatorDlg.tsx",
+          "marker": "GetLinkNames"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-links.test.tsx",
+          "marker": "breaks and restores ODS area link registrations"
         }
       ]
     },
@@ -33,7 +41,8 @@
     "responsibilities": [
       "Switches from the sheet content tree to the scenario list and routes scenario sheet navigation to its original base sheet.",
       "Routes scenario deletion confirmation from the active Navigator mode.",
-      "Projects live sheet names, local range labels and comment previews and activates native targets."
+      "Projects live sheet names, local range labels and comment previews and activates native targets.",
+      "Shows ordered native area names and visits the stored destination through the worksheet position owner."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

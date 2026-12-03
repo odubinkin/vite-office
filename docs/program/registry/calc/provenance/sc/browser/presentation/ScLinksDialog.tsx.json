@@ -1,0 +1,29 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/presentation/ScLinksDialog.tsx",
+    "status": "local-only",
+    "rationale": "Projects the native list, source details, file-link update state and unlink confirmation with browser controls. The browser lifecycle retains the native Calc command and data owners.",
+    "responsibilities": [
+      "Projects the native list, source details, file-link update state and unlink confirmation with browser controls."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Uses the original browser editor, selection and application storage boundaries."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScLinksDialog.tsx",
+          "marker": "ScLinksDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-links.test.tsx",
+          "marker": "breaks and restores ODS area link registrations"
+        }
+      ]
+    }
+  }
+}

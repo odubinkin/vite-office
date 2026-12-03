@@ -11,6 +11,7 @@ import { ScUndoMakeScenario } from "../../source/ui/undo/undotab.scenario";
 import { ScUndoUseScenario } from "../../source/ui/undo/undoblk.scenario";
 import { ScUndoCopyQuery } from "../../source/ui/undo/undodat.copyquery";
 import { ScUndoAutoFilter, ScUndoQuery } from "../../source/ui/undo/undodat.filter";
+import { ScUndoRemoveAreaLink } from "../../source/ui/undo/undoblk.arealink";
 import { ScUndoAutoFill } from "../../source/ui/undo/undoblk.autofill";
 import { ScUndoCut } from "../../source/ui/undo/undoblk.cut";
 import { ScUndoEnterMatrix } from "../../source/ui/undo/undoblk.matrix";
@@ -109,6 +110,7 @@ export function History(this: CalcViewController, redo: boolean): boolean {
     cursorAction instanceof ScUndoOutline ||
     cursorAction instanceof ScUndoAutoOutline ||
     cursorAction instanceof ScUndoEnterMatrix ||
+    cursorAction instanceof ScUndoRemoveAreaLink ||
     cursorAction instanceof UndoFormulaToValue
   ) {
     if (cursorAction instanceof ScUndoWidthOrHeight) {

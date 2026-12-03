@@ -45,7 +45,8 @@ export const allowedEdges = new Map([
   // its actual JavaScript host binding links the same pinned SDK standard-library facade under external/libcxx.
   ["cppuhelper", new Set(["cppu", "external", "o3tl", "sal", "udkapi"])],
   // CUI numpages.cxx constructs VCL Font values and uses SDK VertOrientation; Library_cui.mk links vcl and admits the SDK API.
-  ["cui", new Set(["editeng", "offapi", "svl", "svx", "tools", "vcl"])],
+  // Original CUI linkdlg.cxx consumes the Sfx link manager and file links from Library_cui.
+  ["cui", new Set(["editeng", "offapi", "sfx2", "svl", "svx", "tools", "vcl"])],
   // Desktop appinit.cxx uses the process factory and CPPU bootstrap; the browser binds linked constructors, including stocservices.component TypeConverter.
   [
     "desktop",

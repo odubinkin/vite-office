@@ -9,7 +9,8 @@
     "responsibilities": [
       "The browser workbench subscribes to existing Sfx and browser file dialog stores through React, reusing their immutable request snapshots for modal inertness, focus routing, and active grid reference selection.",
       "Subscribes the workbench to the active cell-edit formatting and hyperlink dialogs.",
-      "Includes the character picker in the existing Calc modal ownership check."
+      "Includes the character picker in the existing Calc modal ownership check.",
+      "Includes Edit Links in the existing modal worksheet input gate."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -36,6 +37,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-character-map.test.tsx",
           "marker": "inserts a toolbar favorite into the active rich selection"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-links.test.tsx",
+          "marker": "breaks and restores ODS area link registrations"
         }
       ],
       "upstream": [

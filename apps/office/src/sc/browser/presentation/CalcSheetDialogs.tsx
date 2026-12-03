@@ -42,6 +42,7 @@ import { ScSelEntryDlg } from "./dbgui/ScSelEntryDlg";
 import { ScStandardFilterDialogHost } from "./dbgui/ScFilterDlg";
 import { ScAutoFilterHeaderDlg } from "./ScAutoFilterHeaderDlg";
 import { ScDeleteContentsDlg } from "./ScDeleteContentsDlg";
+import { ScLinksDialog } from "./ScLinksDialog";
 import { ScMergeCellsDialog } from "./ScMergeCellsDialog";
 
 /** Requests from the existing native sheet workflow controllers. */
@@ -125,9 +126,25 @@ export function CalcSheetDialogs({
   const hyperlink = useCalcDialog(hyperlinkDialogs);
   const characterDialogs = sheetWorkflows.cellFormat.characterDialog.dialogs;
   const character = useCalcDialog(characterDialogs);
+  const links = sheetWorkflows.controller.links;
+  const externalLinks = useCalcDialog(links.dialogs);
   return (
     <>
       <ScAutoFilterHeaderDlg workflow={sheetWorkflows.autoFilter} />
+      {externalLinks && (
+        <ScLinksDialog
+          key={externalLinks.id}
+          model={externalLinks.request.model}
+          onBreak={
+            /** Detaches the precise confirmed file clients. @param selected - Registered links. @returns Whether removed. */
+            (selected) => links.BreakLinks(externalLinks.id, selected)
+          }
+          onClose={
+            /** Closes the active external links modal. @returns Nothing. */
+            () => links.Close()
+          }
+        />
+      )}
       <ScStandardFilterDialogHost
         workflow={sheetWorkflows.autoFilter}
         referenceInput={referenceInput}

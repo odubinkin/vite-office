@@ -28,7 +28,8 @@
       "Hosts the native workbook password requests beside sheet protection in the Calc modal lifecycle.",
       "Hosts the original comment request in the existing Calc modal lifecycle.",
       "Presents the original shared Sfx naming modal in Calc.",
-      "Hosts the original Calc modeless formula child in the worksheet's shared reference dialog surface."
+      "Hosts the original Calc modeless formula child in the worksheet's shared reference dialog surface.",
+      "Mounts the original link list as a modal bound to the current workbook."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -155,6 +156,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-function-wizard.test.tsx",
           "marker": "ports function_wizard.py"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcSheetDialogs.tsx",
+          "marker": "ScLinksDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-links.test.tsx",
+          "marker": "breaks and restores ODS area link registrations"
         }
       ],
       "upstream": [

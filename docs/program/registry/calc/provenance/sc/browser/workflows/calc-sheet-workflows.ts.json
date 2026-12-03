@@ -32,7 +32,8 @@
       "Registers the cursor-sensitive Calc command and keeps its prompt within the shared modal lifecycle.",
       "Installs style-by-example commands alongside ordinary cell formatting.",
       "Routes the original slot through the same Calc document shell and exclusive modeless dialog admission.",
-      "Owns the original Functions deck command state with the active Calc frame and existing sheet dialog admission."
+      "Owns the original Functions deck command state with the active Calc frame and existing sheet dialog admission.",
+      "Includes Edit Links in the worksheet modal owner admission."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -187,6 +188,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-functions-sidebar.test.tsx",
           "marker": "shows the Functions deck from View"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-workflows.ts",
+          "marker": "HasSheetDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-links.test.tsx",
+          "marker": "breaks and restores ODS area link registrations"
         }
       ],
       "upstream": [

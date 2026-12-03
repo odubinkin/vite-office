@@ -21,6 +21,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-sheet-rename.test.tsx",
           "marker": "ports the native Navigator rename assertions for sheets, local scopes and comments"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/navipi/content.ts",
+          "marker": "GetLinkNames"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-links.test.tsx",
+          "marker": "breaks and restores ODS area link registrations"
         }
       ],
       "upstream": [
@@ -35,6 +43,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/navipi/content.cxx",
           "marker": "ScContentTree::GetNoteStrings"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/navipi/content.cxx",
+          "marker": "ScContentTree::GetLinkNames"
         }
       ]
     },
@@ -51,7 +63,8 @@
       "GetNoteStrings"
     ],
     "preservedResponsibilities": [
-      "Collects original Navigator sheets, scoped range references and notes."
+      "Collects original Navigator sheets, scoped range references and notes.",
+      "Enumerates the same area clients that are visible in the native linked-areas category."
     ],
     "omittedResponsibilities": [
       "This source partition covers sheet rename within the existing browser document model."

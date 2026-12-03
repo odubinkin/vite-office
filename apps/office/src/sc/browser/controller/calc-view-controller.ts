@@ -1,4 +1,5 @@
 /** @fileoverview Browser input/viewport binding for the current scalar Calc model. Actual cells,marks,formula evaluation and undo stacks remain with native-shaped owners. */
+import { CalcLinksWorkflow } from "../workflows/calc-links-workflow";
 import { CalcInputWindow } from "./calc-input-window";
 import type { ScPaneCommand } from "../../source/ui/view/tabview";
 import { ScMarkData } from "../../inc/markdata";
@@ -293,6 +294,7 @@ export class CalcViewController {
   private readonly detachShell: () => void;
   readonly inputHandler = new ScInputHandler();
   readonly inputWindow = new CalcInputWindow(this);
+  readonly links = new CalcLinksWorkflow(this);
   /** Exposes the canonical native input mode. @returns Mode. */
   get mode(): ScInputMode {
     return this.inputHandler.GetMode();
@@ -376,6 +378,7 @@ export class CalcViewController {
     this.detachShell = shell.Subscribe(
       /** Rebinds only when the canonical model identity changes. @returns Nothing. */ () => {
         if (this.viewData.GetDocument() !== shell.GetDocument()) {
+          this.links.Close();
           this.viewShell = new ScTabViewShell(shell, this.scModule);
           this.BindViewErrorMessage();
           this.viewData = this.viewShell.GetViewData();
@@ -917,6 +920,7 @@ export class CalcViewController {
   }
   /** Releases shell/frame subscriber resources on workspace closure. @returns Nothing. */
   Close(): void {
+    this.links.Close();
     this.inputHandler.ResetInputState();
     this.shell.SetErrorMessageHandler();
     this.detachShell();

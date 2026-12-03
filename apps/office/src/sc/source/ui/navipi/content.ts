@@ -3,6 +3,7 @@ import { text } from "../../../../i18nlangtag/source/isolang/isolang.tables";
 import { ScRange } from "../../../inc/address";
 import type { ScDocument } from "../../../inc/document";
 import type { NoteEntry } from "../../../inc/postit";
+import { ScAreaLink } from "../docshell/arealink";
 
 /** One sheet in the native Navigator, including scenario entries routed to their base tab. */
 export interface ScNavigatorSheet {
@@ -41,4 +42,13 @@ export function GetNoteStrings(doc: ScDocument): NoteEntry[] {
   const notes: NoteEntry[] = [];
   for (let tab = 0; tab < doc.GetTableCount(); tab++) doc.GetAllNoteEntries(tab, notes);
   return notes;
+}
+
+/** Enumerates the linked area entries in native registration order. @param doc - Active workbook. @returns Native linked areas. */
+export function GetLinkNames(doc: ScDocument): readonly ScAreaLink[] {
+  const links = doc.GetDocLinkManager().getExistingLinkManager()?.GetLinks() ?? [];
+  return links.filter(
+    /** Includes only areas from the shared link manager. @param link - Registered client. @returns Whether it owns an area. */
+    (link): link is ScAreaLink => link instanceof ScAreaLink,
+  );
 }

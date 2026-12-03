@@ -1,0 +1,79 @@
+/** @fileoverview Binds native Calc SID_LINKS to the live workbook's area links. */
+import { SvBaseLinksDlg } from "../../../cui/source/dialogs/linkdlg";
+import { SfxInterface } from "../../../sfx2/source/control/objface";
+import type { SvBaseLink } from "../../../sfx2/source/appl/lnkbase2";
+import { SfxDialogController } from "../../../sfx2/source/dialog/basedlgs";
+import type { ScDocument } from "../../inc/document";
+import { ScAreaLink } from "../../source/ui/docshell/arealink";
+import type { CalcViewController } from "../controller/calc-view-controller";
+
+/** Native document-bound Links dialog request. */
+interface CalcLinksRequest {
+  readonly document: ScDocument;
+  readonly model: SvBaseLinksDlg;
+}
+
+/** Owns edit-link modal lifecycle and applies confirmed break operations. */
+export class CalcLinksWorkflow {
+  readonly dialogs = new SfxDialogController<CalcLinksRequest, boolean>();
+
+  /** Borrows the active workbook controller. @param controller - Worksheet session. @returns Workflow. */
+  constructor(private readonly controller: CalcViewController) {}
+
+  /** Checks the original registered link command state. @returns Whether the workbook has links. */
+  HasLinks(): boolean {
+    return !!this.controller.viewData
+      .GetDocument()
+      .GetDocLinkManager()
+      .getExistingLinkManager()
+      ?.GetLinks().length;
+  }
+
+  /** Opens the source dialog for this document's registered clients. @returns Whether handled. */
+  async Open(): Promise<boolean> {
+    if (this.dialogs.GetSnapshot() || !this.HasLinks() || !this.controller.Commit()) return false;
+    const document = this.controller.viewData.GetDocument();
+    const model = new SvBaseLinksDlg(document.GetLinkManager());
+    await this.dialogs.Request({ document, model });
+    return true;
+  }
+
+  /** Detaches confirmed area links in the active document and marks metadata modified once. @param id - Request identity. @param links - Confirmed registered clients. @returns Whether any link was removed. */
+  BreakLinks(id: number, links: readonly SvBaseLink[]): boolean {
+    const active = this.dialogs.GetSnapshot();
+    const shell = this.controller.shell;
+    if (active?.id !== id || active.request.document !== shell.GetDocument()) return false;
+    const manager = active.request.document.GetLinkManager();
+    const selected = manager.GetLinks().filter(
+      /** Keeps native registration order and only closes live selected area links. @param link - Registered client. @returns Whether selected and supported. */
+      (link): link is ScAreaLink => link instanceof ScAreaLink && links.includes(link),
+    );
+    if (!selected.length) return false;
+    for (const link of selected) link.Closed(shell);
+    shell.SetDocumentModified();
+    return true;
+  }
+
+  /** Cancels an outstanding request during workbook replacement or disposal. @returns Nothing. */
+  Close(): void {
+    const active = this.dialogs.GetSnapshot();
+    if (active) this.dialogs.Cancel(active.id);
+  }
+}
+
+/** Installs native SID_LINKS with active document admission. @param canOpen - Current modal availability. @returns Slot interface. */
+export function createCalcLinksInterface(canOpen: () => boolean): SfxInterface<CalcViewController> {
+  return new SfxInterface<CalcViewController>([
+    {
+      commandUrl: ".uno:EditLinks",
+      slotId: 26060,
+      label: "Links to External Files",
+      getState:
+        /** Reads the original link-manager slot state. @param target - Active workbook. @returns Command state. */
+        ({ links }) => ({ enabled: canOpen() && links.HasLinks() }),
+      execute:
+        /** Opens the existing document link manager. @param target - Active workbook. @returns Completion. */
+        ({ links }) => links.Open(),
+    },
+  ]);
+}
