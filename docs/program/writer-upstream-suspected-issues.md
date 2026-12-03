@@ -7258,3 +7258,24 @@ sequence.
 
 - [Original application of the box item set](../../vendor/libreoffice-reference/sw/source/core/docnode/ndtbl.cxx#L4499)
 - [Original table number format redo](../../vendor/libreoffice-reference/sw/source/core/undo/untbl.cxx#L2268)
+
+### WRITER-842 — Redo can apply a detected number format with recognition disabled
+
+Leaving an edited table cell with Number recognition disabled preserves the
+typed text. The cell check nevertheless creates an automatic-format undo
+action and records the detected numeric key before choosing the text key.
+Redo uses that recorded key and can convert text such as `009` to `9`.
+Writer preserves this sequence.
+
+- [Original cell check and history capture](../../vendor/libreoffice-reference/sw/source/core/docnode/ndtbl.cxx#L4384)
+- [Original automatic number format redo](../../vendor/libreoffice-reference/sw/source/core/undo/untbl.cxx#L2319)
+
+### WRITER-843 — Numeric alignment skips the default paragraph-start alignment
+
+Writer's default paragraph adjustment is ParaStart. Automatic numeric
+alignment changes only Left and Block to Right, leaving paragraphs with the
+default adjustment aligned at their start. The cell's vertical alignment can
+still change to Bottom. Writer preserves these checks.
+
+- [Original Writer paragraph default](../../vendor/libreoffice-reference/sw/source/core/bastyp/init.cxx#L364)
+- [Original numeric paragraph alignment check](../../vendor/libreoffice-reference/sw/source/core/table/swtable.cxx#L2380)

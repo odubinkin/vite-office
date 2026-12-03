@@ -7,28 +7,44 @@
     "localPath": "apps/office/src/sw/source/ui/config/optpage.ts",
     "upstreamPath": "sw/source/ui/config/optpage.cxx",
     "localSymbols": [
-      "SwContentOptPage"
+      "SwContentOptPage",
+      "SwTableOptionsTabPage"
     ],
     "upstreamSymbols": [
-      "SwContentOptPage::FillItemSet"
+      "SwContentOptPage::FillItemSet",
+      "SwTableOptionsTabPage::Reset",
+      "SwTableOptionsTabPage::FillItemSet"
     ],
     "preservedResponsibilities": [
-      "TaskXBHM4Z: Original View page metric catalogs,Reset and saved/global selected-index comparisons;other View settings and WriterWeb UI are not represented."
+      "TaskXBHM4Z: Original View page metric catalogs,Reset and saved/global selected-index comparisons;other View settings and WriterWeb UI are not represented.",
+      "Resets and commits the three native controls for numeric input in tables."
     ],
     "omittedResponsibilities": [
-      "Only the explicitly consumed measurement responsibilities are represented;full native module and broad parity remain unverified."
+      "Other Table and View settings and the Writer/Web options UI."
     ],
     "evidence": {
       "local": [
         {
           "path": "apps/office/src/sw/source/ui/config/optpage.ts",
           "marker": "SwContentOptPage"
+        },
+        {
+          "path": "apps/office/src/sw/source/ui/config/optpage.ts",
+          "marker": "SwTableOptionsTabPage"
         }
       ],
       "upstream": [
         {
           "path": "vendor/libreoffice-reference/sw/source/ui/config/optpage.cxx",
           "marker": "SwContentOptPage::FillItemSet"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/ui/config/optpage.cxx",
+          "marker": "SwTableOptionsTabPage::Reset"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/ui/config/optpage.cxx",
+          "marker": "SwTableOptionsTabPage::FillItemSet"
         }
       ]
     }

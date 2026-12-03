@@ -20,19 +20,23 @@
         "apps/office/src/sw/source/core/table/swtable.numformat.ts#BoxAttributeChanged",
         "apps/office/src/sw/browser/presentation/WriterTableNumberFormatDialog.test.tsx",
         "vendor/libreoffice-reference/sw/source/core/table/swtable.cxx#SwTableBox::IsValidNumTextNd",
-        "vendor/libreoffice-reference/sw/source/core/table/swtable.cxx#SwTableBoxFormat::BoxAttributeChanged"
+        "vendor/libreoffice-reference/sw/source/core/table/swtable.cxx#SwTableBoxFormat::BoxAttributeChanged",
+        "apps/office/src/sw/source/core/table/swtable.numformat.ts#HasNumContent",
+        "vendor/libreoffice-reference/sw/source/core/table/swtable.cxx#SwTableBox::HasNumContent"
       ],
-      "justification": "Converts an admitted numeric text paragraph after a box attribute change and retains the document-owned value and format color.",
+      "justification": "Converts an admitted numeric text paragraph after a box attribute change and retains the document-owned value and format color. Recognizes cell contents, including percent input, and applies the native horizontal and vertical alignment rules.",
       "knownViolations": [],
       "localSymbols": [
         "FindNumTextNode",
-        "BoxAttributeChanged"
+        "BoxAttributeChanged",
+        "HasNumContent"
       ],
       "sourceResponsibility": "unverified",
       "upstreamFile": "sw/source/core/table/swtable.cxx",
       "upstreamSymbols": [
         "SwTableBox::IsValidNumTextNd",
-        "SwTableBoxFormat::BoxAttributeChanged"
+        "SwTableBoxFormat::BoxAttributeChanged",
+        "SwTableBox::HasNumContent"
       ]
     }
   }

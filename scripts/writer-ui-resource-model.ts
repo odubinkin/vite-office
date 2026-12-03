@@ -1,4 +1,24 @@
 /** @fileoverview Compatibility exports for the Writer generator over shared office resource helpers. */
+
+/** One supported command and any explicit browser-bound divergence. */
+export interface CommandSpec {
+  readonly acceleratorOnly?: boolean;
+  readonly declarationOnly?: boolean;
+  readonly sidebarOnly?: boolean;
+  readonly inlineLabelId?: string;
+  readonly browserArguments?: readonly string[];
+  readonly browserControlLabel?: string;
+  readonly browserLabel?: string;
+  readonly browserSlotId?: number;
+  readonly commandUrl: string;
+  readonly internalLabel?: string;
+  readonly popupLabelProperty?: "ContextLabel";
+  readonly showsDialog?: boolean;
+  readonly preferWriterCatalog?: boolean;
+  readonly semantics?: "action" | "check" | "radio";
+  readonly sourceUrl?: string;
+}
+
 export * from "./office-ui-resource-model";
 
 import type { ResourceNode } from "./office-ui-resource-model";

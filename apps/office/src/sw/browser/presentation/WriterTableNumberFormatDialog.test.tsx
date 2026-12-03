@@ -1,7 +1,20 @@
 /** @fileoverview Exercises the native Writer table number format command, selection and history. */
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { assert, expect, it } from "vitest";
-import { RES_BOXATR_FORMAT, RES_BOXATR_FORMULA, RES_BOXATR_VALUE } from "../../inc/hintids";
+import { SvxAdjust } from "../../../editeng/inc/svxenum";
+import { SvxAdjustItem } from "../../../editeng/source/items/paraitem.adjust";
+import { SfxStringItem } from "../../../svl/source/items/stritem";
+import { getWriterSlotId } from "../../sdi/swriter";
+import { SwFormatVertOrient } from "../../inc/fmtornt";
+import { VertOrientation } from "../../../offapi/com/sun/star/text/VertOrientation";
+import { WriterOptionsDialog } from "./WriterOptionsDialog";
+import {
+  RES_BOXATR_FORMAT,
+  RES_BOXATR_FORMULA,
+  RES_BOXATR_VALUE,
+  RES_PARATR_ADJUST,
+  RES_VERT_ORIENT,
+} from "../../inc/hintids";
 import {
   SwTableBoxFormula,
   SwTableBoxNumFormat,
@@ -176,6 +189,148 @@ it("retains the native redo behavior for format-only changes to a formula cell",
     ).toBeUndefined();
     expect(cell.GetParagraphs()[0]?.GetText()).toBe("2.00");
   } finally {
+    mounted.unmount();
+    session.Close();
+  }
+});
+
+it("applies a preset from the table toolbar and a typed native format item", /** Uses the original Writer command surfaces and locale-aware formatter. @returns Nothing. */ () => {
+  const { session, shell, table, mounted } = insertTable();
+  try {
+    const cell = table.GetTabLines()[0]?.GetTabBoxes()[0];
+    const node = cell?.GetParagraphs()[0];
+    assert(cell && node);
+    node.SetText("1234.5");
+    const button = screen.getByRole("button", { name: /Number Format: Decimal/ });
+    fireEvent.click(button);
+    expect(node.GetText()).toBe("1,234.50");
+    act(
+      /** Sends the original NumberFormat string slot item. @returns Nothing. */ () => {
+        expect(
+          session.view.Execute(Commands.numberFormat, [
+            new SfxStringItem(getWriterSlotId(Commands.numberFormat), '0.0" kg"'),
+          ]),
+        ).toMatchObject({ status: "executed", value: true });
+      },
+    );
+    expect(node.GetText()).toBe("1234.5 kg");
+    expect(shell.GetDoc().GetUndoManager().GetUndoAction()?.GetComment()).toBe("Number Format");
+  } finally {
+    mounted.unmount();
+    session.Close();
+  }
+});
+
+it("uses the Table options and menu state when recognizing the last edited cell", /** Checks draft application, deferred input conversion and optional table alignment. @returns Nothing. */ () => {
+  const { session, shell, doc, table, mounted } = insertTable();
+  const config = doc.GetTableConfig();
+  const recognition = config.IsInsTableFormatNum();
+  const alignment = config.IsInsTableAlignNum();
+  const formatRecognition = config.IsInsTableChangeNumFormat();
+  config.SetInsTableFormatNum(false);
+  config.SetInsTableAlignNum(false);
+  const options = render(
+    <WriterOptionsDialog
+      view={session.view}
+      onClose={
+        /** Keeps the component mounted until explicit test cleanup. @returns Nothing. */ () => {}
+      }
+      onApply={/** Leaves unrelated metric settings unchanged. @returns Nothing. */ () => {}}
+    />,
+  );
+  try {
+    expect(session.view.QueryState(Commands.tableNumberRecognition).checked).toBe(false);
+    fireEvent.click(screen.getByRole("treeitem", { name: "Table" }));
+    const panel = within(screen.getByRole("region", { name: "Writer Table options" }));
+    const number = panel.getByRole("checkbox", { name: "Number recognition" });
+    const align = panel.getByRole("checkbox", { name: "Alignment" });
+    expect(align).toBeDisabled();
+    fireEvent.click(number);
+    expect(align).toBeEnabled();
+    fireEvent.click(align);
+    expect(config.IsInsTableFormatNum()).toBe(false);
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+    expect(session.view.QueryState(Commands.tableNumberRecognition).checked).toBe(true);
+    expect(config.IsInsTableAlignNum()).toBe(true);
+    options.unmount();
+
+    const cell = table.GetTabLines()[0]?.GetTabBoxes()[0];
+    const node = cell?.GetParagraphs()[0];
+    assert(cell && node);
+    node.SetAttr(new SvxAdjustItem(SvxAdjust.Left, RES_PARATR_ADJUST));
+    cell.ClaimFrameFormat().SetFormatAttr(new SwFormatVertOrient(0, VertOrientation.TOP));
+    doc.GetUndoManager().Clear();
+    act(
+      /** Keeps the unprocessed spelling until the cursor leaves its cell. @returns Nothing. */ () => {
+        expect(shell.Insert("007")).toBe(true);
+      },
+    );
+    expect(node.GetText()).toBe("007");
+    expect(
+      cell.GetFrameFormat().GetAttrSet().GetItemIfSet(RES_BOXATR_VALUE, false),
+    ).toBeUndefined();
+    act(
+      /** Moves the native cursor to the next cell. @returns Nothing. */ () => {
+        expect(shell.GoNextCell()).toBe(true);
+      },
+    );
+    expect(node.GetText()).toBe("7");
+    expect(node.GetParagraphAlignment()).toBe("right");
+    const orientation = cell.GetFrameFormat().GetAttrSet().GetItemIfSet(RES_VERT_ORIENT, false);
+    assert(orientation instanceof SwFormatVertOrient);
+    expect(orientation.GetVertOrient()).toBe(VertOrientation.BOTTOM);
+    act(
+      /** Undoes the cell-format update independently of typing. @returns Nothing. */ () => {
+        expect(shell.Undo()).toBe(true);
+      },
+    );
+    expect(node.GetText()).toBe("007");
+    expect(
+      cell.GetFrameFormat().GetAttrSet().GetItemIfSet(RES_BOXATR_VALUE, false),
+    ).toBeUndefined();
+  } finally {
+    options.unmount();
+    config.SetInsTableFormatNum(recognition);
+    config.SetInsTableChangeNumFormat(formatRecognition);
+    config.SetInsTableAlignNum(alignment);
+    mounted.unmount();
+    session.Close();
+  }
+});
+
+it("preserves the original recognition-off redo of a typed number", /** Verifies the native automatic history's detected format path. @returns Nothing. */ () => {
+  const { session, shell, doc, table, mounted } = insertTable();
+  const config = doc.GetTableConfig();
+  const recognition = config.IsInsTableFormatNum();
+  try {
+    config.SetInsTableFormatNum(false);
+    const cell = table.GetTabLines()[0]?.GetTabBoxes()[0];
+    const node = cell?.GetParagraphs()[0];
+    assert(cell && node);
+    doc.GetUndoManager().Clear();
+    act(
+      /** Leaves an edited cell with automatic recognition switched off. @returns Nothing. */ () => {
+        expect(shell.Insert("009")).toBe(true);
+        expect(shell.GoNextCell()).toBe(true);
+      },
+    );
+    expect(node.GetText()).toBe("009");
+    expect(
+      cell.GetFrameFormat().GetAttrSet().GetItemIfSet(RES_BOXATR_VALUE, false),
+    ).toBeUndefined();
+    expect(doc.GetUndoManager().GetUndoAction()?.GetComment()).toBe("Automatic Number Format");
+    act(
+      /** Replays the numeric history recorded on leaving the cell. @returns Nothing. */ () => {
+        expect(shell.Undo()).toBe(true);
+        expect(shell.Redo()).toBe(true);
+      },
+    );
+    expect(node.GetText()).toBe("9");
+    expect(cell.GetFrameFormat().GetAttrSet().GetItemIfSet(RES_BOXATR_VALUE, false)).toEqual(
+      new SwTableBoxValue(9),
+    );
+  } finally {
+    config.SetInsTableFormatNum(recognition);
     mounted.unmount();
     session.Close();
   }

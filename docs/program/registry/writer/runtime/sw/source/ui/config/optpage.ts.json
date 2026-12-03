@@ -8,7 +8,8 @@
     "suite": "writer",
     "subsystem": "measurement-preferences",
     "capabilityIds": [
-      "CAP-8957da57-63f2-4989-8f91-9bb0b4c6c033"
+      "CAP-8957da57-63f2-4989-8f91-9bb0b4c6c033",
+      "CAP-0137"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -17,17 +18,24 @@
       "divergenceClass": "none",
       "evidence": [
         "apps/office/src/sw/source/ui/config/optpage.ts#SwContentOptPage",
-        "vendor/libreoffice-reference/sw/source/ui/config/optpage.cxx#SwContentOptPage::FillItemSet"
+        "vendor/libreoffice-reference/sw/source/ui/config/optpage.cxx#SwContentOptPage::FillItemSet",
+        "apps/office/src/sw/source/ui/config/optpage.ts#SwTableOptionsTabPage",
+        "vendor/libreoffice-reference/sw/source/ui/config/optpage.cxx#SwTableOptionsTabPage::Reset",
+        "vendor/libreoffice-reference/sw/source/ui/config/optpage.cxx#SwTableOptionsTabPage::FillItemSet",
+        "apps/office/src/sw/browser/presentation/WriterTableNumberFormatDialog.test.tsx"
       ],
-      "justification": "TaskXBHM4Z bounded source measurement projection. Original View page metric catalogs,Reset and saved/global selected-index comparisons;other View settings and WriterWeb UI are not represented.",
+      "justification": "TaskXBHM4Z bounded source measurement projection. Original View page metric catalogs,Reset and saved/global selected-index comparisons;other View settings and WriterWeb UI are not represented. Resets and commits the three native controls for numeric input in tables.",
       "knownViolations": [],
       "localSymbols": [
-        "SwContentOptPage"
+        "SwContentOptPage",
+        "SwTableOptionsTabPage"
       ],
       "sourceResponsibility": "unverified",
       "upstreamFile": "sw/source/ui/config/optpage.cxx",
       "upstreamSymbols": [
-        "SwContentOptPage::FillItemSet"
+        "SwContentOptPage::FillItemSet",
+        "SwTableOptionsTabPage::Reset",
+        "SwTableOptionsTabPage::FillItemSet"
       ]
     }
   }

@@ -1,0 +1,46 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "status": "mapped",
+    "localPath": "apps/office/src/sw/source/uibase/config/modcfg.ts",
+    "upstreamPath": "sw/source/uibase/config/modcfg.cxx",
+    "localSymbols": [
+      "SwTableConfig"
+    ],
+    "upstreamSymbols": [
+      "SwTableConfig::SwTableConfig",
+      "SwTableConfig::Load",
+      "SwTableConfig::ImplCommit"
+    ],
+    "preservedResponsibilities": [
+      "Owns the three Table/Input numeric settings with separate Writer and Writer/Web defaults and configuration paths."
+    ],
+    "omittedResponsibilities": [
+      "Table insertion and movement settings."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/uibase/config/modcfg.ts",
+          "marker": "SwTableConfig"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/config/modcfg.cxx",
+          "marker": "SwTableConfig::SwTableConfig"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/config/modcfg.cxx",
+          "marker": "SwTableConfig::Load"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/config/modcfg.cxx",
+          "marker": "SwTableConfig::ImplCommit"
+        }
+      ]
+    }
+  }
+}

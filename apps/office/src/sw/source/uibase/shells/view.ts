@@ -62,6 +62,27 @@ export function createWriterViewCommandRegistry(
   return createWriterInterface([
     ...createWriterFieldUpdateSlots(target.GetWrtShell()),
     {
+      id: WRITER_COMMAND_IDS.tableNumberRecognition,
+      capabilityId: "CAP-0137",
+      /** Updates the original module preference from an explicit Boolean item or toggles it. @param context - Active view. @param items - Native command items. @returns Nothing. */
+      execute(context, items): void {
+        const config = context.GetWrtShell().GetDoc().GetTableConfig();
+        const slot = getWriterSlotId(WRITER_COMMAND_IDS.tableNumberRecognition);
+        const item = items.find(
+          /** Reads the native Boolean slot argument. @param candidate - Pool item. @returns Whether it sets recognition. */ (
+            candidate,
+          ) => candidate instanceof SfxBoolItem && candidate.Which() === slot,
+        );
+        config.SetInsTableFormatNum(
+          item instanceof SfxBoolItem ? item.GetValue() : !config.IsInsTableFormatNum(),
+        );
+      },
+      /** Reports the mode-specific application setting. @param context - Active view. @returns Whether recognition is active. */
+      isChecked: (context) => context.GetWrtShell().GetDoc().GetTableConfig().IsInsTableFormatNum(),
+      /** Preserves the original command's readonly admission. @param context - Active view. @returns Whether available. */
+      isEnabled: (context) => !context.GetWrtShell().GetViewOptions().IsReadonly(),
+    },
+    {
       id: WRITER_COMMAND_IDS.searchOn,
       capabilityId: "CAP-0111",
       /** Requests selection initialization for the modeless dialog. @param context - Active view. @returns Nothing. */

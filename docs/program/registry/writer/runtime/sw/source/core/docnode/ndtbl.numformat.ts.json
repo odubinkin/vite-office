@@ -18,17 +18,21 @@
       "evidence": [
         "apps/office/src/sw/source/core/docnode/ndtbl.numformat.ts#SetTableBoxFormulaAttrs",
         "apps/office/src/sw/browser/presentation/WriterTableNumberFormatDialog.test.tsx",
-        "vendor/libreoffice-reference/sw/source/core/docnode/ndtbl.cxx#SwDoc::SetTableBoxFormulaAttrs"
+        "vendor/libreoffice-reference/sw/source/core/docnode/ndtbl.cxx#SwDoc::SetTableBoxFormulaAttrs",
+        "apps/office/src/sw/source/core/docnode/ndtbl.numformat.ts#ChkBoxNumFormat",
+        "vendor/libreoffice-reference/sw/source/core/docnode/ndtbl.cxx#SwDoc::ChkBoxNumFormat"
       ],
-      "justification": "Records the original cell-number history before applying the box item set and resolving mutually exclusive formula and value inputs.",
+      "justification": "Records the original cell-number history before applying the box item set and resolving mutually exclusive formula and value inputs. Checks the last edited cell for numeric input, applies the configured format rules and refreshes table fields.",
       "knownViolations": [],
       "localSymbols": [
-        "SetTableBoxFormulaAttrs"
+        "SetTableBoxFormulaAttrs",
+        "ChkBoxNumFormat"
       ],
       "sourceResponsibility": "unverified",
       "upstreamFile": "sw/source/core/docnode/ndtbl.cxx",
       "upstreamSymbols": [
-        "SwDoc::SetTableBoxFormulaAttrs"
+        "SwDoc::SetTableBoxFormulaAttrs",
+        "SwDoc::ChkBoxNumFormat"
       ]
     }
   }

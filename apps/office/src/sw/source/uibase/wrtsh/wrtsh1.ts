@@ -924,13 +924,13 @@ export class SwWrtShell extends SwFEShell {
   private NavigateHistory(navigate: () => boolean): boolean {
     return this.RunNotificationTransaction(
       /** Adds cursor invalidation to the parent transaction. @returns Whether navigation occurred. */ () => {
+        this.ClearTableBoxContent();
         const changed = navigate();
         if (changed) this.NotifySelection();
         return changed;
       },
     );
   }
-
   /** Captures point, mark direction, active paragraph, and pending attributes for one action boundary. @returns Complete cursor state. */
   public CaptureCursorState(): SwUndoCursorState {
     const point = this.getShellCursor().GetPoint();
@@ -986,13 +986,12 @@ export class SwWrtShell extends SwFEShell {
       point.Dispose();
     }
   }
-
   /** Publishes shell-local selection state invalidation. @returns Nothing. */
   private NotifySelection(): void {
     this.tableCursor?.NewTableSelection();
+    this.CheckTableBoxContent();
     this.CallSwClientNotify({ kind: "cursor-selection-changed" });
   }
 }
-
 /** Exposes the current shell history type for command-state tests without duplicating ownership. */
 export type SwWrtShellHistory = UndoManager;

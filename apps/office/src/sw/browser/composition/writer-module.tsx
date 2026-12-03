@@ -99,8 +99,8 @@ const QUERY_DELETE_ALL_COMMENTS = "org.openoffice.Office.Common/Misc/QueryDelete
 /** Native field-code warning preference, true by default. */
 const QUERY_SHOW_FIELD_NAME = "org.openoffice.Office.Common/Misc/QueryShowFieldName";
 
-/** Reads a Common/Misc boolean preference. @param key - Native property path. @param fallback - Schema default. @returns Whether to show a query. */
-function readQueryPreference(key: string, fallback: boolean): boolean {
+/** Reads a browser-backed Boolean preference. @param key - Native property path. @param fallback - Schema default. @returns Effective preference. */
+function readBooleanPreference(key: string, fallback: boolean): boolean {
   try {
     const value = globalThis.localStorage.getItem(key);
     return value === "true" || (value !== "false" && fallback);
@@ -109,8 +109,8 @@ function readQueryPreference(key: string, fallback: boolean): boolean {
   }
 }
 
-/** Stores a Common/Misc boolean preference. @param key - Native property path. @param value - Query visibility. @returns Nothing. */
-function writeQueryPreference(key: string, value: boolean): void {
+/** Stores a browser-backed Boolean preference. @param key - Native property path. @param value - New preference. @returns Nothing. */
+function writeBooleanPreference(key: string, value: boolean): void {
   try {
     globalThis.localStorage.setItem(key, String(value));
   } catch {
@@ -127,18 +127,20 @@ export function createWriterBrowserSessionServices(): WriterSessionServices {
           layoutPreferences: new WriterLayoutPreferenceStore(globalThis.localStorage),
           searchOptions: new WriterSearchOptionsStore(globalThis.localStorage),
           navigatorConfiguration: new WriterNavigatorConfigurationStore(globalThis.localStorage),
+          tableConfiguration: { Get: readBooleanPreference, Put: writeBooleanPreference },
           commentDeleteConfiguration: {
             /** Reads the original shared query setting. @returns Whether to confirm deletion. */
-            GetQueryDeleteAllComments: () => readQueryPreference(QUERY_DELETE_ALL_COMMENTS, false),
+            GetQueryDeleteAllComments: () =>
+              readBooleanPreference(QUERY_DELETE_ALL_COMMENTS, false),
             /** Updates the original shared query setting. @param value - Whether to confirm deletion. @returns Nothing. */
             SetQueryDeleteAllComments: (value) =>
-              writeQueryPreference(QUERY_DELETE_ALL_COMMENTS, value),
+              writeBooleanPreference(QUERY_DELETE_ALL_COMMENTS, value),
           },
           fieldNameConfiguration: {
             /** Reads the original field-code query setting. @returns Whether to confirm entering the mode. */
-            GetQueryShowFieldName: () => readQueryPreference(QUERY_SHOW_FIELD_NAME, true),
+            GetQueryShowFieldName: () => readBooleanPreference(QUERY_SHOW_FIELD_NAME, true),
             /** Updates the original field-code query setting. @param value - Whether to confirm entering the mode. @returns Nothing. */
-            SetQueryShowFieldName: (value) => writeQueryPreference(QUERY_SHOW_FIELD_NAME, value),
+            SetQueryShowFieldName: (value) => writeBooleanPreference(QUERY_SHOW_FIELD_NAME, value),
           },
         }),
     copyRichText,
@@ -207,6 +209,8 @@ export function createWriterDocumentSession(
     { kind: "untitled", name: "Untitled Writer Document" },
     odtFilter,
   );
+  if (services.tableConfiguration)
+    SwModule.get().SetTableConfiguration(services.tableConfiguration);
   const view = new SwView(
     docShell,
     module,

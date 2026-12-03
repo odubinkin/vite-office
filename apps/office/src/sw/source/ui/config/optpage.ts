@@ -1,4 +1,5 @@
 /** @fileoverview Original SwContentOptPage metric catalog,Reset and FillItemSet subset over real SfxUInt16Items;React replaces weld combo boxes. */
+import type { SwTableConfig } from "../../uibase/config/modcfg";
 import { FieldUnit as F } from "../../../../tools/inc/fldunit";
 import { SfxUInt16Item } from "../../../../svl/source/items/intitem";
 import type { SfxItemSet } from "../../../../svl/source/items/itemset";
@@ -77,5 +78,48 @@ export class SwContentOptPage {
       }
     }
     return changed;
+  }
+}
+
+/** Table/Input checkbox identities owned by the original Options page. */
+export type SwTableInputOption = "recognition" | "format" | "alignment";
+
+/** Retains the three native numeric-input controls and writes only changed settings. */
+export class SwTableOptionsTabPage {
+  private saved!: Record<SwTableInputOption, boolean>;
+  private draft!: Record<SwTableInputOption, boolean>;
+
+  /** Loads the module's Table/Input settings. @param config - Original Writer or Writer/Web preference owner. @returns Table options page. */
+  public constructor(private readonly config: SwTableConfig) {
+    this.Reset();
+  }
+
+  /** Restores the last applied preferences. @returns Nothing. */
+  public Reset(): void {
+    this.saved = {
+      recognition: this.config.IsInsTableFormatNum(),
+      format: this.config.IsInsTableChangeNumFormat(),
+      alignment: this.config.IsInsTableAlignNum(),
+    };
+    this.draft = { ...this.saved };
+  }
+
+  /** Reads a draft numeric input option. @param option - Source control. @returns Checkbox state. */
+  public GetOption(option: SwTableInputOption): boolean {
+    return this.draft[option];
+  }
+
+  /** Updates only the native checkbox draft. @param option - Source control. @param value - Checked state. @returns Nothing. */
+  public SetOption(option: SwTableInputOption, value: boolean): void {
+    this.draft[option] = value;
+  }
+
+  /** Applies the changed Table/Input preferences as the original page does. @returns Nothing. */
+  public FillItemSet(): void {
+    const { recognition, format, alignment } = this.draft;
+    if (recognition !== this.saved.recognition) this.config.SetInsTableFormatNum(recognition);
+    if (format !== this.saved.format) this.config.SetInsTableChangeNumFormat(format);
+    if (alignment !== this.saved.alignment) this.config.SetInsTableAlignNum(alignment);
+    this.Reset();
   }
 }

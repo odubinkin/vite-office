@@ -4,7 +4,7 @@ title: "Implement Writer search and replace core and browser UI"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 166
+revision: 167
 origin:
   system: "manual"
 depends_on:
@@ -783,6 +783,15 @@ comments:
       - Command: npm run build; npm run check:writer-resources; npm run check:source-provenance; npm run check:source-tree; npm run check:docs; npm run check:dependencies; npm run check:file-size; npm run inventory:parity:writer; scoped ESLint and Prettier; git diff --check; ap doctor; node .agentplane/policy/check-routing.mjs.
       - Result: pass. Scope: production bundle, resource generation, provenance, registry and static checks. AgentPlane doctor retained the existing hook readiness warning.
       - Remaining source scope: automatic number recognition and alignment preference, and complete redline record and restoration during numeric text conversion. The parent remains in direct execution. Full suites were not run.
+  -
+    author: "CODER"
+    body: |-
+      Writer table numeric-input checkpoint.
+
+      - Connected the original Table Number Recognition Boolean slot, the preset format dispatch and the three numeric-input controls from the Table options page. Used the original format/item owners, preference keys and Writer/WriterWeb schema defaults.
+      - Numeric edits are reconciled when the caret leaves the cell or during primary save/export. The format history retains the recognized key and native item-reset rules. WRITER-842 and WRITER-843 record the pinned redo and paragraph alignment behavior and preserve the original logic.
+      - Targeted verification passed: 95 Writer tests in 11 files and 3 resource model tests. Production build, Writer registry validation, source provenance and tree, module boundaries, JSDoc, file-size, scoped ESLint and Prettier, policy routing and git diff checks passed. Graphify refreshed successfully with Python 3.14.10. AgentPlane doctor passed with the existing hook-shim readiness warning. No full suite was run.
+      - Native redline reconstruction during automatic number conversion, chart refresh and richer clipboard entry points remain outside this checkpoint.
 
 events:
   -
@@ -1837,9 +1846,20 @@ events:
       - Command: npm run build; npm run check:writer-resources; npm run check:source-provenance; npm run check:source-tree; npm run check:docs; npm run check:dependencies; npm run check:file-size; npm run inventory:parity:writer; scoped ESLint and Prettier; git diff --check; ap doctor; node .agentplane/policy/check-routing.mjs.
       - Result: pass. Scope: production bundle, resource generation, provenance, registry and static checks. AgentPlane doctor retained the existing hook readiness warning.
       - Remaining source scope: automatic number recognition and alignment preference, and complete redline record and restoration during numeric text conversion. The parent remains in direct execution. Full suites were not run.
+  -
+    type: "comment"
+    at: "2026-12-03T07:35:53.253Z"
+    author: "CODER"
+    body: |-
+      Writer table numeric-input checkpoint.
+
+      - Connected the original Table Number Recognition Boolean slot, the preset format dispatch and the three numeric-input controls from the Table options page. Used the original format/item owners, preference keys and Writer/WriterWeb schema defaults.
+      - Numeric edits are reconciled when the caret leaves the cell or during primary save/export. The format history retains the recognized key and native item-reset rules. WRITER-842 and WRITER-843 record the pinned redo and paragraph alignment behavior and preserve the original logic.
+      - Targeted verification passed: 95 Writer tests in 11 files and 3 resource model tests. Production build, Writer registry validation, source provenance and tree, module boundaries, JSDoc, file-size, scoped ESLint and Prettier, policy routing and git diff checks passed. Graphify refreshed successfully with Python 3.14.10. AgentPlane doctor passed with the existing hook-shim readiness warning. No full suite was run.
+      - Native redline reconstruction during automatic number conversion, chart refresh and richer clipboard entry points remain outside this checkpoint.
 
 doc_version: 3
-doc_updated_at: "2026-12-03T07:13:36.118Z"
+doc_updated_at: "2026-12-03T07:35:53.253Z"
 doc_updated_by: "CODER"
 description: "Implement the approved coherent Writer search-and-replace feature from pinned LibreOffice sources: real shared search engine and options, native paragraph/cursor traversal and replacement/history contracts, view-owned search state and dispatch, Find toolbar and Find and Replace dialog with generated upstream command placement and shortcuts. Preserve source semantics and explicit unsupported boundaries; never substitute DOM text search or browser RegExp for ICU contracts. Work only on writer in vite-office-writer; local upstream reading approved, no network or merges. Keep active until approved scope is verified."
 sections:

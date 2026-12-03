@@ -15,10 +15,11 @@
       "SwUndoTableNumFormat::RedoImpl"
     ],
     "preservedResponsibilities": [
-      "Restores the original cell format and admitted paragraph history and replays the original item-presence rules."
+      "Restores the original cell format and admitted paragraph history and replays the original item-presence rules.",
+      "Replays the original detected-format branch for automatic number formatting."
     ],
     "omittedResponsibilities": [
-      "Redline reconstruction and the clear-format path used by automatic numeric recognition."
+      "Redline reconstruction during number-format history."
     ],
     "filenameDivergence": {
       "localPath": "apps/office/src/sw/source/core/undo/untbl.numformat.ts",

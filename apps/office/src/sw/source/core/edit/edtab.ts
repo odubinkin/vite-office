@@ -5,6 +5,7 @@ import { SwTextNode } from "../txtnode/ndtxt";
 import type { SwTable, SwTableBoxFormat } from "../table/swtable";
 import type { SwInsertTableOptions } from "../../../inc/itabenum";
 import type { SwFrameFormat } from "../layout/atrfrm";
+import { RES_BOXATR_FORMULA } from "../../../inc/hintids";
 import type { SfxItemSet } from "../../../../svl/source/items/itemset";
 import { SetTableBoxFormulaAttrs } from "../docnode/ndtbl.numformat";
 import { FindNumTextNode } from "../table/swtable.numformat";
@@ -61,6 +62,7 @@ export abstract class SwEditShell extends SwNumberingEditShell {
   /** Applies the number formats as the original grouped table edit. @param items - Explicit box items. @returns Whether applied. */
   public SetTableBoxFormulaAttrs(items: SfxItemSet): boolean {
     if (!this.CanSetTableBoxFormulaAttrs()) return false;
+    if (items.GetItemIfSet(RES_BOXATR_FORMULA, false)) this.ClearTableBoxContent();
     const doc = this.GetDoc();
     const boxes = this.GetTableBoxSelection();
     return this.RunNotificationTransaction(

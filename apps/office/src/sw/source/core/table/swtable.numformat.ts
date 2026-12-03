@@ -1,8 +1,13 @@
 /** @fileoverview Table box numeric text and format transitions from swtable.cxx. */
+import { SvxAdjustItem } from "../../../../editeng/source/items/paraitem.adjust";
+import { SvxAdjust } from "../../../../editeng/inc/svxenum";
+import { VertOrientation } from "../../../../offapi/com/sun/star/text/VertOrientation";
+import { SwFormatVertOrient } from "../../../inc/fmtornt";
 import { SvxColorItem } from "../../../../editeng/source/items/textitem.color";
 import { text, unicode } from "../../../../i18nlangtag/source/isolang/isolang.tables";
 import { OUString } from "../../../../sal/inc/rtl/ustring";
 import { SvNumFormatType } from "../../../../svl/inc/zforlist";
+import type { SvNumberFormatter } from "../../../../svl/source/numbers/zforlist.formatter";
 import type { Color } from "../../../../tools/inc/color";
 import {
   CH_TXTATR_BREAKWORD,
@@ -10,6 +15,8 @@ import {
   RES_BOXATR_FORMAT,
   RES_BOXATR_VALUE,
   RES_CHRATR_COLOR,
+  RES_PARATR_ADJUST,
+  RES_VERT_ORIENT,
   RES_TXTATR_ANNOTATION,
   RES_TXTATR_FIELD,
   RES_TXTATR_WITHEND_END,
@@ -86,6 +93,73 @@ function ChangeNumberColor(box: SwTableBox, node: SwTextNode, color: Color | nul
   box.SetSaveNumFormatColor(color ?? undefined);
 }
 
+/** Recognizes the numeric contents, preserving the native percent-input conversion. @param node - Eligible paragraph. @param formatter - Document formatter. @param format - Requested or current format. @returns Recognized number and type key. */
+export function HasNumContent(
+  node: SwTextNode,
+  formatter: SvNumberFormatter,
+  format: number,
+): { key: number; value: number } | undefined {
+  const raw = node
+    .GetText()
+    .replaceAll(CH_TXTATR_INWORD, "")
+    .replaceAll(CH_TXTATR_BREAKWORD, "")
+    .trim();
+  if (node.Len() > 308 || !raw) return undefined;
+  const source = unicode(raw);
+  const detected: [number] = [format];
+  const parsed: [number] = [0];
+  try {
+    if (formatter.GetType(format) === SvNumFormatType.PERCENT) {
+      const general: [number] = [0];
+      if (
+        formatter.IsNumberFormat(source, general, parsed) &&
+        formatter.GetType(general[0]) === SvNumFormatType.NUMBER
+      ) {
+        const percent = unicode(raw + "%");
+        try {
+          return formatter.IsNumberFormat(percent, detected, parsed)
+            ? { key: detected[0], value: parsed[0] }
+            : undefined;
+        } finally {
+          percent.dispose();
+        }
+      }
+    }
+    return formatter.IsNumberFormat(source, detected, parsed)
+      ? { key: detected[0], value: parsed[0] }
+      : undefined;
+  } finally {
+    source.dispose();
+  }
+}
+
+/** Applies native numeric or text alignment when enabled in Table/Input. @param box - Current box. @param node - Numeric paragraph. @param toText - Whether this is a number-to-text conversion. @returns Nothing. */
+function ChangeNumberAlignment(box: SwTableBox, node: SwTextNode, toText: boolean): void {
+  const frame = box.GetFrameFormat();
+  if (!frame.GetDoc().GetTableConfig().IsInsTableAlignNum()) return;
+  const adjust = toText
+    ? node.GetpSwAttrSet()?.GetItemIfSet(RES_PARATR_ADJUST, false)
+    : node.GetAttr(RES_PARATR_ADJUST);
+  if (adjust instanceof SvxAdjustItem) {
+    const old = adjust.GetAdjust();
+    if (toText ? old === SvxAdjust.Right : old === SvxAdjust.Left || old === SvxAdjust.Block) {
+      const next = adjust.Clone();
+      next.SetAdjust(toText ? SvxAdjust.Left : SvxAdjust.Right);
+      node.SetAttr(next);
+    }
+  }
+  const orient = frame.GetAttrSet().GetItemIfSet(RES_VERT_ORIENT);
+  const previous = orient instanceof SwFormatVertOrient ? orient.GetVertOrient() : undefined;
+  if (
+    toText
+      ? previous === VertOrientation.BOTTOM
+      : previous === undefined || previous === VertOrientation.TOP
+  )
+    frame.SetFormatAttr(
+      new SwFormatVertOrient(0, toText ? VertOrientation.TOP : VertOrientation.BOTTOM),
+    );
+}
+
 /** Applies the native table box format transition to its cached number and visible text. @param box - Actual cell. @param previous - Previous format key. @param format - Accepted native key. @param newFormula - Whether a new formula triggered the change. @returns Nothing. */
 export function BoxAttributeChanged(
   box: SwTableBox,
@@ -122,53 +196,30 @@ export function BoxAttributeChanged(
         }
       }
       ChangeNumberColor(box, node, color[0]);
+      ChangeNumberAlignment(box, node, true);
       return;
     }
     const cached = owner.GetAttrSet().GetItemIfSet(RES_BOXATR_VALUE, false);
-    let value = cached instanceof SwTableBoxValue ? cached.GetValue() : undefined;
-    if (value === undefined && node.Len()) {
-      const raw = node
-        .GetText()
-        .replaceAll(CH_TXTATR_INWORD, "")
-        .replaceAll(CH_TXTATR_BREAKWORD, "")
-        .trim();
-      const source = unicode(raw);
+    const value =
+      cached instanceof SwTableBoxValue
+        ? cached.GetValue()
+        : HasNumContent(node, formatter, format)?.value;
+    if (value !== undefined && !(cached instanceof SwTableBoxValue)) {
+      owner.LockModify();
       try {
-        const detected: [number] = [format];
-        const parsed: [number] = [0];
-        if (formatter.GetType(format) === SvNumFormatType.PERCENT) {
-          const general: [number] = [0];
-          if (
-            formatter.IsNumberFormat(source, general, parsed) &&
-            formatter.GetType(general[0]) === SvNumFormatType.NUMBER
-          ) {
-            const percent = unicode(raw + "%");
-            try {
-              if (formatter.IsNumberFormat(percent, detected, parsed)) value = parsed[0];
-            } finally {
-              percent.dispose();
-            }
-          }
-        }
-        if (value === undefined && formatter.IsNumberFormat(source, detected, parsed))
-          value = parsed[0];
+        owner.SetFormatAttr(new SwTableBoxValue(value));
       } finally {
-        source.dispose();
-      }
-      if (value !== undefined) {
-        owner.LockModify();
-        try {
-          owner.SetFormatAttr(new SwTableBoxValue(value));
-        } finally {
-          owner.UnlockModify();
-        }
+        owner.UnlockModify();
       }
     }
     if (value === undefined) {
       const wasText = previous === getSwDefaultTextFormat() || formatter.IsTextFormat(previous);
       if (node.Len() && wasText && !formatter.IsUserDefined(format))
         owner.ResetFormatAttr(RES_BOXATR_FORMAT);
-      else ChangeNumberColor(box, node, null);
+      else {
+        ChangeNumberColor(box, node, null);
+        ChangeNumberAlignment(box, node, false);
+      }
       return;
     }
     if (value !== Number.MAX_VALUE) formatter.GetOutputString(value, format, output, color);
@@ -177,6 +228,7 @@ export function BoxAttributeChanged(
       node,
       value === Number.MAX_VALUE ? "** Expression is faulty **" : text(output),
     );
+    ChangeNumberAlignment(box, node, false);
   } finally {
     output.dispose();
   }

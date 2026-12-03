@@ -8,17 +8,20 @@
     "upstreamPath": "sw/source/core/table/swtable.cxx",
     "localSymbols": [
       "FindNumTextNode",
-      "BoxAttributeChanged"
+      "BoxAttributeChanged",
+      "HasNumContent"
     ],
     "upstreamSymbols": [
       "SwTableBox::IsValidNumTextNd",
-      "SwTableBoxFormat::BoxAttributeChanged"
+      "SwTableBoxFormat::BoxAttributeChanged",
+      "SwTableBox::HasNumContent"
     ],
     "preservedResponsibilities": [
-      "Converts an admitted numeric text paragraph after a box attribute change and retains the document-owned value and format color."
+      "Converts an admitted numeric text paragraph after a box attribute change and retains the document-owned value and format color.",
+      "Recognizes cell contents, including percent input, and applies the native horizontal and vertical alignment rules."
     ],
     "omittedResponsibilities": [
-      "Native redline reconstruction, automatic numeric alignment preference and unrepresented point items."
+      "Native redline reconstruction and unrepresented point items."
     ],
     "filenameDivergence": {
       "localPath": "apps/office/src/sw/source/core/table/swtable.numformat.ts",
@@ -34,6 +37,10 @@
         {
           "path": "apps/office/src/sw/source/core/table/swtable.numformat.ts",
           "marker": "BoxAttributeChanged"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/table/swtable.numformat.ts",
+          "marker": "HasNumContent"
         }
       ],
       "upstream": [
@@ -44,6 +51,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/table/swtable.cxx",
           "marker": "SwTableBoxFormat::BoxAttributeChanged"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/table/swtable.cxx",
+          "marker": "SwTableBox::HasNumContent"
         }
       ]
     }

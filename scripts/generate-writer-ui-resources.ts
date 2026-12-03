@@ -29,32 +29,20 @@ import {
   writerUpdateCapabilities,
   writerUpdateCommands,
   writerUpdateSpecs,
+  type CommandSpec,
 } from "./writer-ui-resource-model";
-
-/** One supported command and any explicit browser-bound divergence. */
-interface CommandSpec {
-  readonly acceleratorOnly?: boolean;
-  readonly declarationOnly?: boolean;
-  readonly sidebarOnly?: boolean;
-  readonly inlineLabelId?: string;
-  readonly browserArguments?: readonly string[];
-  readonly browserControlLabel?: string;
-  readonly browserLabel?: string;
-  readonly browserSlotId?: number;
-  readonly commandUrl: string;
-  readonly internalLabel?: string;
-  readonly popupLabelProperty?: "ContextLabel";
-  readonly showsDialog?: boolean;
-  readonly preferWriterCatalog?: boolean;
-  readonly semantics?: "action" | "check" | "radio";
-  readonly sourceUrl?: string;
-}
+import {
+  writerTableNumberCapabilities,
+  writerTableNumberCommands,
+  writerTableNumberSpecs,
+} from "./writer-table-number-resources";
 
 const upstreamRoot = "vendor/libreoffice-reference";
 const acceleratorPath = "officecfg/registry/data/org/openoffice/Office/Accelerators.xcu";
 const outputPath = "apps/office/src/sw/uiconfig/swriter/writer-ui.generated.json";
 const specs: readonly CommandSpec[] = [
   ...writerUpdateSpecs,
+  ...writerTableNumberSpecs,
   { commandUrl: ".uno:OptionsTreeDialog", showsDialog: true },
   { commandUrl: ".uno:LeftRightParaMargin", browserLabel: "Paragraph Indent" },
   { commandUrl: ".uno:ULSpacing", browserLabel: "Paragraph Spacing" },
@@ -253,6 +241,7 @@ const specs: readonly CommandSpec[] = [
 
 const commandAliases = {
   ...writerUpdateCommands,
+  ...writerTableNumberCommands,
   paragraphMargins: ".uno:LeftRightParaMargin",
   paragraphSpacing: ".uno:ULSpacing",
   optionsDialog: ".uno:OptionsTreeDialog",
@@ -433,6 +422,7 @@ const commandAliases = {
 
 const commandCapabilities: Readonly<Record<string, `CAP-${string}`>> = {
   ...writerUpdateCapabilities,
+  ...writerTableNumberCapabilities,
   ".uno:AddDirect": "CAP-0114",
   ".uno:Bold": "CAP-0109",
   ".uno:SuperScript": "CAP-0109",

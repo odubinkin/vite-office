@@ -3,6 +3,8 @@ import { GetTextFieldAtPos, type SwTextField, type SwTextFieldValue } from "../.
 import { SwViewShell } from "../view/viewsh";
 import type { SwFrameFormat } from "../layout/atrfrm";
 import { SwTableBoxStartNode, SwTableNode, type SwNode, type SwStartNode } from "../docnode/node";
+import { ChkBoxNumFormat } from "../docnode/ndtbl.numformat";
+import { RES_BOXATR_FORMULA } from "../../../inc/hintids";
 import { SectionType } from "../docnode/section";
 import { SwCursor, SwTableCursor } from "./swcrsr";
 import { SwTable, type SwTableBox } from "../table/swtable";
@@ -13,7 +15,7 @@ import type { SwUndoCursorState } from "../undo/undobj";
 import type { SwTableLine } from "../table/swtable";
 import { SwRootFrame } from "../layout/newfrm";
 import { SwViewOption } from "../../../inc/viewopt";
-import type { SwPaM, SwPosition } from "./pam";
+import { SwPosition, type SwPaM } from "./pam";
 
 /** Reads a represented frame's inherited content-protection bit. @param format - Native layout format. @returns Whether its content is protected. */
 export function isContentProtected(format: SwFrameFormat | undefined): boolean {
@@ -167,6 +169,84 @@ export abstract class SwCursorShell extends SwViewShell {
   protected cursor!: SwCursor;
   protected tableCursor: SwTableCursor | undefined;
   private stackCursor: SwCursor | undefined;
+  private tableBoxContent: SwTableBox | undefined;
+  private autoUpdateCells = true;
+
+  /** Enables the native shell's cell-content update mode independently of recognition settings. @param enabled - Whether leaving an edited cell checks its contents. @returns Nothing. */
+  public SetAutoUpdateCells(enabled: boolean): void {
+    this.autoUpdateCells = enabled;
+  }
+
+  /** Records the edited cell without interpreting incomplete input at the caret. @param position - Position after a text edit. @returns Nothing. */
+  public SaveTableBoxContent(position = this.cursor.GetPoint()): void {
+    if (this.IsTableMode() || !this.autoUpdateCells) return;
+    const box = position.GetNode().GetTableBox() ?? undefined;
+    const previous = this.tableBoxContent?.GetSttNd();
+    if (box !== this.tableBoxContent && previous) {
+      const pending = new SwPosition(previous);
+      try {
+        this.CheckTableBoxContent(pending);
+      } finally {
+        pending.Dispose();
+      }
+    }
+    this.tableBoxContent = box;
+  }
+
+  /** Clears the pending cell before restoring history or applying a new formula. @returns Nothing. */
+  public ClearTableBoxContent(): void {
+    this.tableBoxContent = undefined;
+  }
+
+  /** Commits the pending cell at an explicit document-shell action boundary. @returns Whether a cell was checked. */
+  public EndAllTableBoxEdit(): boolean {
+    return this.CheckTableBoxContent(this.cursor.GetPoint());
+  }
+
+  /** Reconciles a dirty cell once the cursor leaves it. @param position - Optional forced box position. @returns Whether a cell was checked. */
+  public CheckTableBoxContent(position?: SwPosition): boolean {
+    const tracked = this.tableBoxContent;
+    if (!tracked || !this.autoUpdateCells || this.IsTableMode()) return false;
+    const box = position ? position.GetNode().GetTableBox() : tracked;
+    const start = box?.GetSttNd();
+    if (!start || !box || start.GetTableBox() !== box) {
+      this.ClearTableBoxContent();
+      return false;
+    }
+    const nodes = box.GetContentNodes();
+    if (
+      !position &&
+      nodes.length === 1 &&
+      (this.cursor.HasMark() ||
+        this.cursor.IsMultiSelection() ||
+        this.cursor.GetPoint().GetNode().GetTableBox() === box)
+    )
+      return false;
+    const paragraph = nodes[0]?.GetTextNode();
+    if (this.GetViewOptions().IsReadonly() || !paragraph || IsProtectedContent(paragraph)) {
+      this.ClearTableBoxContent();
+      return false;
+    }
+    if (
+      paragraph.GetText() === "** Expression is faulty **" &&
+      box.GetFrameFormat().GetAttrSet().GetItemIfSet(RES_BOXATR_FORMULA, false)
+    )
+      return false;
+    this.ClearTableBoxContent();
+    const doc = this.GetDoc();
+    return doc.RunModelTransaction(
+      /** Runs the original document format check as a cursor-associated edit. @returns Whether checked. */ () => {
+        const cursor = this.CaptureCursorState();
+        try {
+          ChkBoxNumFormat(box, cursor);
+          return true;
+        } finally {
+          cursor.pendingCharacterItems.Dispose();
+        }
+      },
+    );
+  }
+
   /** Clears all native saved cursor positions before a user movement. @returns Nothing. */
   public ResetCursorStack(): void {
     while (this.stackCursor !== undefined) this.Pop(PopMode.DeleteStack);

@@ -3,6 +3,7 @@ import { SfxItemSet } from "../../../../svl/source/items/itemset";
 import { RES_BOXATR_FORMAT, RES_BOXATR_FORMULA, RES_BOXATR_VALUE } from "../../../inc/hintids";
 import { RedlineFlags } from "../../../inc/IDocumentRedlineAccess";
 import type { Color } from "../../../../tools/inc/color";
+import { getSwDefaultTextFormat, SwTableBoxNumFormat, SwTableBoxValue } from "../attr/cellatr";
 import type { SwTableBox } from "../table/swtable";
 import { FindNumTextNode } from "../table/swtable.numformat";
 import { SwContentIndex } from "../bastyp/index";
@@ -13,7 +14,9 @@ import { SwUndo, type SwUndoCursorState, type SwUndoRedoContext } from "./undobj
 export class SwUndoTableNumFormat extends SwUndo {
   private readonly start: number;
   private readonly attrs: SfxItemSet;
-  private readonly accepted: SfxItemSet;
+  private readonly accepted: SfxItemSet | undefined;
+  private recognizedFormat = getSwDefaultTextFormat();
+  private recognizedValue = 0;
   private readonly paragraphIndex: number | undefined;
   private readonly oldText: string;
   private readonly history = new SwHistory();
@@ -21,12 +24,12 @@ export class SwUndoTableNumFormat extends SwUndo {
   private readonly userColor: Color | undefined;
 
   /** Captures cell item and paragraph state using native history. @param box - Original box. @param items - Number format request. @param cursor - Live shell selection. @returns Nothing. */
-  public constructor(box: SwTableBox, items: SfxItemSet, cursor: SwUndoCursorState) {
+  public constructor(box: SwTableBox, items: SfxItemSet | undefined, cursor: SwUndoCursorState) {
     super("Number Format", cursor, cursor);
     this.start = box.GetSttIdx();
     this.attrs = box.GetFrameFormat().GetAttrSet().Clone();
-    this.accepted = items.Clone();
-    const paragraph = FindNumTextNode(box);
+    this.accepted = items?.Clone();
+    const paragraph = FindNumTextNode(box, items === undefined);
     this.paragraphIndex = paragraph?.GetIndex();
     this.oldText = paragraph?.GetText() ?? "";
     this.numberColor = box.GetSaveNumFormatColor();
@@ -37,6 +40,12 @@ export class SwUndoTableNumFormat extends SwUndo {
       const direct = paragraph.GetpSwAttrSet();
       if (direct) this.history.CopyFormatAttr(direct, index);
     }
+  }
+
+  /** Retains the detected key and value before the prior cell format is considered. @param format - Detected format key. @param value - Recognized number. @returns Nothing. */
+  public SetNumFormat(format: number, value: number): void {
+    this.recognizedFormat = format;
+    this.recognizedValue = value;
   }
 
   /** Recreates the original cell format and restores the retained numeric paragraph. @param context - Active document history. @returns Nothing. */
@@ -75,10 +84,21 @@ export class SwUndoTableNumFormat extends SwUndo {
     const box = doc.GetNodes().at(this.start).GetTableBox();
     if (!box) return;
     const frame = box.ClaimFrameFormat();
+    if (!this.accepted && this.recognizedFormat === getSwDefaultTextFormat()) {
+      frame.SetFormatAttr(new SwTableBoxNumFormat());
+      frame.ResetFormatAttr(RES_BOXATR_FORMAT, RES_BOXATR_VALUE);
+      return;
+    }
+    const items =
+      this.accepted ?? new SfxItemSet(doc.GetAttrPool(), [[RES_BOXATR_FORMAT, RES_BOXATR_VALUE]]);
+    if (!this.accepted) {
+      items.Put(new SwTableBoxNumFormat(this.recognizedFormat));
+      items.Put(new SwTableBoxValue(this.recognizedValue));
+    }
     frame.LockModify();
     try {
       for (const which of [RES_BOXATR_FORMULA, RES_BOXATR_FORMAT, RES_BOXATR_VALUE])
-        if (!this.accepted.GetItemIfSet(which, false)) frame.ResetFormatAttr(which);
+        if (!items.GetItemIfSet(which, false)) frame.ResetFormatAttr(which);
     } finally {
       frame.UnlockModify();
     }
@@ -86,11 +106,12 @@ export class SwUndoTableNumFormat extends SwUndo {
     const flags = redlines.GetRedlineFlags();
     redlines.SetRedlineFlags(flags & ~RedlineFlags.Ignore);
     try {
-      frame.SetFormatAttrSet(this.accepted);
+      frame.SetFormatAttrSet(items);
     } finally {
       redlines.SetRedlineFlags(flags);
+      if (!this.accepted) items.Dispose();
     }
-    if (this.accepted.GetItemIfSet(RES_BOXATR_FORMULA, false))
+    if (this.accepted?.GetItemIfSet(RES_BOXATR_FORMULA, false))
       doc
         .getIDocumentFieldsAccess()
         .UpdateTableFields(box.GetStartNode()?.FindTableNode()?.GetTable());
@@ -100,7 +121,7 @@ export class SwUndoTableNumFormat extends SwUndo {
   public override Dispose(): void {
     this.history.Dispose();
     this.attrs.Dispose();
-    this.accepted.Dispose();
+    this.accepted?.Dispose();
     super.Dispose();
   }
 }

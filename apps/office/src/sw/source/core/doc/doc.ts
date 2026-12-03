@@ -599,6 +599,10 @@ export class SwDoc {
   public getIDocumentListItems(): DocumentListItemsManager {
     return this.listItemsManager;
   }
+  /** Borrows the native number recognition and alignment preferences for this document mode. @returns Writer table input settings. */
+  public GetTableConfig() {
+    return SwModule.get().GetTableConfig(this.GetDocumentSettingManager().get("HTML_MODE"));
+  }
   /** Returns settings ownership. @returns Settings manager. */
   public GetDocumentSettingManager(): DocumentSettingManager {
     return this.settingManager;

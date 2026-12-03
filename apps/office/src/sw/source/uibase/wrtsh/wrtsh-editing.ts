@@ -176,7 +176,11 @@ function applyTextAndDirection(
   execute?: (context: SwUndoRedoContext) => void,
 ): boolean {
   const item = GetAutoParagraphDirectionItem(node, text);
-  if (item === undefined) return shell.ApplyAction(action, tryMerge, execute);
+  if (item === undefined) {
+    const changed = shell.ApplyAction(action, tryMerge, execute);
+    if (changed) shell.SaveTableBoxContent();
+    return changed;
+  }
   return shell.RunNotificationTransaction(
     /** Groups direction with the text edit so undo restores both. @returns Whether changed. */
     () => {
@@ -198,6 +202,7 @@ function applyTextAndDirection(
         } finally {
           state.pendingCharacterItems.Dispose();
         }
+        if (changed) shell.SaveTableBoxContent();
         return changed;
       } finally {
         manager.EndUndo();
@@ -310,7 +315,9 @@ export function DeleteAtCursor(shell: SwWrtShell, direction: SwUndoDeleteDirecti
           selection.Dispose();
         }
       }
-      return shell.ApplyAction(operation.action, false, operation.execute);
+      const changed = shell.ApplyAction(operation.action, false, operation.execute);
+      if (changed) shell.SaveTableBoxContent();
+      return changed;
     }
     if (target === undefined && (mark === undefined || point.compare(mark) === 0)) return false;
     const endpoint = direction === "backspace" ? cursor.Start() : cursor.End();
@@ -510,9 +517,10 @@ export function PasteAtCursor(shell: SwWrtShell, paste: WriterPasteDocument): bo
 export function PastePlainText(shell: SwWrtShell, text: string): boolean {
   const before = shell.CaptureCursorState();
   const operation = createWriterReadTextOperation(shell.GetCursor(), text, before);
-  return operation === undefined
-    ? false
-    : shell.ApplyAction(operation.action, false, operation.execute);
+  if (operation === undefined) return false;
+  const changed = shell.ApplyAction(operation.action, false, operation.execute);
+  if (changed) shell.SaveTableBoxContent();
+  return changed;
 }
 
 /** Splits one paragraph at a canonical position. @param position - Split point. @param shell - Actual native cursor, document and history owner. @returns New trailing paragraph. */

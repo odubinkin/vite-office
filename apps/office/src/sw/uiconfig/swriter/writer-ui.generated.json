@@ -19,6 +19,15 @@
     "repaginate": ".uno:Repaginate",
     "updateSelectedField": ".uno:UpdateSelectedField",
     "updateFields": ".uno:UpdateFields",
+    "tableNumberRecognition": ".uno:TableNumberRecognition",
+    "numberFormat": ".uno:NumberFormat",
+    "numberFormatStandard": ".uno:NumberFormatStandard",
+    "numberFormatDecimal": ".uno:NumberFormatDecimal",
+    "numberFormatScientific": ".uno:NumberFormatScientific",
+    "numberFormatDate": ".uno:NumberFormatDate",
+    "numberFormatTime": ".uno:NumberFormatTime",
+    "numberFormatCurrency": ".uno:NumberFormatCurrency",
+    "numberFormatPercent": ".uno:NumberFormatPercent",
     "paragraphMargins": ".uno:LeftRightParaMargin",
     "paragraphSpacing": ".uno:ULSpacing",
     "optionsDialog": ".uno:OptionsTreeDialog",
@@ -575,6 +584,119 @@
       "showsDialog": false,
       "shortcuts": ["F9"],
       "slotId": 20126
+    },
+    ".uno:TableNumberRecognition": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0137",
+      "controlLabel": "Number Recognition",
+      "label": "Number Recognition",
+      "placements": ["sw/uiconfig/swriter/menubar/menubar.xml"],
+      "semantics": "check",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 20252
+    },
+    ".uno:NumberFormat": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0137",
+      "controlLabel": "Number Format",
+      "label": "Number Format",
+      "placements": ["sw/uiconfig/swriter/toolbar/tableobjectbar.xml", "sw/sdi/swriter.sdi"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 21720
+    },
+    ".uno:NumberFormatStandard": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0137",
+      "controlLabel": "Number Format: Standard",
+      "label": "Number Format: Standard",
+      "iconName": "lc_numberformatstandard.svg",
+      "placements": ["sw/uiconfig/swriter/toolbar/tableobjectbar.xml"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 21721
+    },
+    ".uno:NumberFormatDecimal": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0137",
+      "controlLabel": "Number Format: Decimal",
+      "label": "Number Format: Decimal",
+      "iconName": "lc_numberformatdecimal.svg",
+      "placements": ["sw/uiconfig/swriter/toolbar/tableobjectbar.xml"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 21723
+    },
+    ".uno:NumberFormatScientific": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0137",
+      "controlLabel": "Number Format: Exponential",
+      "label": "Number Format: Exponential",
+      "iconName": "lc_numberformatscientific.svg",
+      "placements": ["sw/sdi/swriter.sdi"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 21724
+    },
+    ".uno:NumberFormatDate": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0137",
+      "controlLabel": "Number Format: Date",
+      "label": "Number Format: Date",
+      "placements": ["sw/uiconfig/swriter/toolbar/tableobjectbar.xml"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 21725
+    },
+    ".uno:NumberFormatTime": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0137",
+      "controlLabel": "Number Format: Time",
+      "label": "Number Format: Time",
+      "iconName": "lc_numberformattime.svg",
+      "placements": ["sw/sdi/swriter.sdi"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 21726
+    },
+    ".uno:NumberFormatCurrency": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0137",
+      "controlLabel": "Number Format: Currency",
+      "label": "Number Format: Currency",
+      "placements": ["sw/uiconfig/swriter/toolbar/tableobjectbar.xml"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 21727
+    },
+    ".uno:NumberFormatPercent": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0137",
+      "controlLabel": "Number Format: Percent",
+      "label": "Number Format: Percent",
+      "iconName": "lc_numberformatpercent.svg",
+      "placements": ["sw/uiconfig/swriter/toolbar/tableobjectbar.xml"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 21728
     },
     ".uno:OptionsTreeDialog": {
       "browserOwned": false,
@@ -3253,6 +3375,51 @@
       "classification": "supported-upstream",
       "commandUrl": ".uno:UpdateFields",
       "sources": ["sw/uiconfig/swriter/menubar/menubar.xml"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:TableNumberRecognition",
+      "sources": ["sw/uiconfig/swriter/menubar/menubar.xml"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:NumberFormat",
+      "sources": ["sw/uiconfig/swriter/toolbar/tableobjectbar.xml", "sw/sdi/swriter.sdi"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:NumberFormatStandard",
+      "sources": ["sw/uiconfig/swriter/toolbar/tableobjectbar.xml"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:NumberFormatDecimal",
+      "sources": ["sw/uiconfig/swriter/toolbar/tableobjectbar.xml"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:NumberFormatScientific",
+      "sources": ["sw/sdi/swriter.sdi"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:NumberFormatDate",
+      "sources": ["sw/uiconfig/swriter/toolbar/tableobjectbar.xml"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:NumberFormatTime",
+      "sources": ["sw/sdi/swriter.sdi"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:NumberFormatCurrency",
+      "sources": ["sw/uiconfig/swriter/toolbar/tableobjectbar.xml"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:NumberFormatPercent",
+      "sources": ["sw/uiconfig/swriter/toolbar/tableobjectbar.xml"]
     },
     {
       "classification": "supported-upstream",
@@ -6935,14 +7102,6 @@
     },
     {
       "classification": "X",
-      "context": [".uno:TableMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:TableNumberRecognition",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
       "context": [".uno:TableMenu", ".uno:TableConvertMenu"],
       "entryKind": "command",
       "sourceUrl": ".uno:ConvertTextToTable",
@@ -9209,46 +9368,6 @@
       "classification": "X",
       "context": [],
       "entryKind": "command",
-      "sourceUrl": ".uno:NumberFormatStandard",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
-      "sourceUrl": ".uno:NumberFormatCurrency",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
-      "sourceUrl": ".uno:NumberFormatPercent",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
-      "sourceUrl": ".uno:NumberFormatDecimal",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
-      "sourceUrl": ".uno:NumberFormatDate",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
       "sourceUrl": ".uno:InsertCaptionDialog",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
@@ -9942,6 +10061,7 @@
           { "commandUrl": ".uno:UnsetCellsReadOnly", "kind": "command", "visible": true },
           { "kind": "separator" },
           { "commandUrl": ".uno:TableNumberFormatDialog", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:TableNumberRecognition", "kind": "command", "visible": true },
           { "kind": "separator" },
           { "commandUrl": ".uno:HeadingRowsRepeat", "kind": "command", "visible": true },
           { "commandUrl": ".uno:RowSplit", "kind": "command", "visible": true },
@@ -10341,6 +10461,11 @@
       { "commandUrl": ".uno:CellVertCenter", "kind": "command", "visible": true },
       { "commandUrl": ".uno:CellVertBottom", "kind": "command", "visible": true },
       { "kind": "separator" },
+      { "commandUrl": ".uno:NumberFormatStandard", "kind": "command", "visible": false },
+      { "commandUrl": ".uno:NumberFormatCurrency", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:NumberFormatPercent", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:NumberFormatDecimal", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:NumberFormatDate", "kind": "command", "visible": false },
       { "commandUrl": ".uno:TableNumberFormatDialog", "kind": "command", "visible": true },
       { "kind": "separator" },
       { "commandUrl": ".uno:Protect", "kind": "command", "visible": true },
@@ -12219,12 +12344,6 @@
       },
       {
         "classification": "X",
-        "context": [".uno:TableMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:TableNumberRecognition"
-      },
-      {
-        "classification": "X",
         "context": [".uno:TableMenu", ".uno:TableConvertMenu"],
         "entryKind": "command",
         "sourceUrl": ".uno:ConvertTextToTable"
@@ -13872,36 +13991,6 @@
         "context": [],
         "entryKind": "command",
         "sourceUrl": ".uno:FrameLineColor"
-      },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
-        "sourceUrl": ".uno:NumberFormatStandard"
-      },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
-        "sourceUrl": ".uno:NumberFormatCurrency"
-      },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
-        "sourceUrl": ".uno:NumberFormatPercent"
-      },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
-        "sourceUrl": ".uno:NumberFormatDecimal"
-      },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
-        "sourceUrl": ".uno:NumberFormatDate"
       },
       {
         "classification": "X",

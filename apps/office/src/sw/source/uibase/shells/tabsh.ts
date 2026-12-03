@@ -46,8 +46,13 @@ import { SfxStringItem } from "../../../../svl/source/items/stritem";
 import { SfxInt32Item, SfxUInt32Item, SfxUInt16Item } from "../../../../svl/source/items/intitem";
 import { SwTableFUNC } from "../table/tablemgr";
 import type { SfxPoolItem } from "../../../../svl/source/items/poolitem";
+import { unicode } from "../../../../i18nlangtag/source/isolang/isolang.tables";
 import { LANGUAGE_DONTKNOW } from "../../../../i18nlangtag/inc/lang";
-import { SvNumFormatType } from "../../../../svl/inc/zforlist";
+import {
+  NUMBERFORMAT_ENTRY_NOT_FOUND,
+  NfIndexTableOffset,
+  SvNumFormatType,
+} from "../../../../svl/inc/zforlist";
 import { RES_BOXATR_FORMAT, RES_BOXATR_VALUE } from "../../../inc/hintids";
 import { SwTableBoxNumFormat, SwTableBoxValue } from "../../core/attr/cellatr";
 import type { WriterDialogController } from "../dialog/writer-dialog-controller";
@@ -333,6 +338,16 @@ function ApplyExplicitTableProperties(shell: SwFEShell, value: SwTableProperties
   );
 }
 
+const tableNumberCategories: Readonly<Record<string, number>> = {
+  [WRITER_COMMAND_IDS.numberFormatStandard]: SvNumFormatType.NUMBER,
+  [WRITER_COMMAND_IDS.numberFormatDecimal]: SvNumFormatType.NUMBER,
+  [WRITER_COMMAND_IDS.numberFormatScientific]: SvNumFormatType.SCIENTIFIC,
+  [WRITER_COMMAND_IDS.numberFormatDate]: SvNumFormatType.DATE,
+  [WRITER_COMMAND_IDS.numberFormatTime]: SvNumFormatType.TIME,
+  [WRITER_COMMAND_IDS.numberFormatCurrency]: SvNumFormatType.CURRENCY,
+  [WRITER_COMMAND_IDS.numberFormatPercent]: SvNumFormatType.PERCENT,
+};
+
 /** Native table context owns represented row insertion slots and state. */
 export class SwTableShell {
   private readonly commandShell: SfxShell;
@@ -344,6 +359,19 @@ export class SwTableShell {
     this.commandShell = createSfxShell(
       this,
       createWriterInterface([
+        ...[WRITER_COMMAND_IDS.numberFormat, ...Object.keys(tableNumberCategories)].map(
+          /** Registers the native string and preset formatting slots. @param id - Writer slot. @returns Slot handler. */ (
+            id,
+          ) => ({
+            id,
+            capabilityId: "CAP-0137" as const,
+            /** Applies a preset or the original typed format argument. @param _context - Slot owner. @param items - Native request items. @returns Whether applied. */
+            execute: (_context: unknown, items: readonly SfxPoolItem[]) =>
+              this.ExecNumberFormat(id, items),
+            /** Mirrors protection-sensitive native slot admission. @returns Whether available. */
+            isEnabled: () => this.wrtShell.CanSetTableBoxFormulaAttrs(),
+          }),
+        ),
         {
           id: WRITER_COMMAND_IDS.tableNumberFormatDialog,
           capabilityId: "CAP-0137",
@@ -709,6 +737,54 @@ export class SwTableShell {
     );
   }
 
+  /** Applies the original table format slot in the cursor's language. @param id - Source command. @param items - Optional format code item. @returns Whether applied. */
+  private ExecNumberFormat(id: string, items: readonly SfxPoolItem[]): boolean {
+    if (!this.wrtShell.CanSetTableBoxFormulaAttrs()) return false;
+    const formatter = this.wrtShell.GetDoc().GetNumberFormatter();
+    const point = this.wrtShell.GetCursor().GetPoint();
+    const language =
+      point.GetNode().GetTextNode()?.GetLang(point.GetContentIndex()) ?? LANGUAGE_DONTKNOW;
+    if (id !== WRITER_COMMAND_IDS.numberFormat) {
+      const type = tableNumberCategories[id];
+      if (type === undefined) return false;
+      const offset =
+        id === WRITER_COMMAND_IDS.numberFormatDecimal ? NfIndexTableOffset.NF_NUMBER_1000DEC2 : 0;
+      return this.ApplyNumberFormat(formatter.GetStandardFormat(type, language) + offset);
+    }
+    const slot = getWriterSlotId(id);
+    const item = items.find(
+      /** Reads the native NumberFormat string item. @param input - Request argument. @returns Whether it carries the format code. */ (
+        input,
+      ) => input instanceof SfxStringItem && input.Which() === slot,
+    );
+    if (!(item instanceof SfxStringItem)) return false;
+    const code = unicode(item.GetValue());
+    try {
+      const key: [number] = [formatter.GetEntryKey(code, language)];
+      if (
+        key[0] === NUMBERFORMAT_ENTRY_NOT_FOUND &&
+        !formatter.PutEntry(code, [0], [SvNumFormatType.ALL], key, language)
+      )
+        return false;
+      return this.ApplyNumberFormat(key[0]);
+    } finally {
+      code.dispose();
+    }
+  }
+
+  /** Applies the format-only item set shared by the native table slots. @param key - Accepted number-format key. @returns Whether selected boxes changed. */
+  private ApplyNumberFormat(key: number): boolean {
+    const items = new SfxItemSet(this.wrtShell.GetDoc().GetAttrPool(), [
+      [RES_BOXATR_FORMAT, RES_BOXATR_FORMAT],
+    ]);
+    try {
+      items.Put(new SwTableBoxNumFormat(key));
+      return this.wrtShell.SetTableBoxFormulaAttrs(items);
+    } finally {
+      items.Dispose();
+    }
+  }
+
   /** Exchanges the explicit common box format and cached value with the native Numbers dialog. @returns Whether the selected cells were updated. */
   private async ExecuteNumberFormatDialog(): Promise<boolean> {
     const shell = this.wrtShell;
@@ -742,9 +818,7 @@ export class SwTableShell {
         oneArea: false,
       });
       if (result === undefined || doc !== shell.GetDoc()) return false;
-      items.ClearItem();
-      items.Put(new SwTableBoxNumFormat(result));
-      return shell.SetTableBoxFormulaAttrs(items);
+      return this.ApplyNumberFormat(result);
     } finally {
       items.Dispose();
     }

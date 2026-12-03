@@ -617,6 +617,7 @@ export class SwDocShell extends SfxObjectShell {
     persist: (document: SwDoc, medium: SfxMedium) => Promise<void> | void,
   ): Promise<void> {
     this.EnsureOpen();
+    this.GetWrtShell()?.EndAllTableBoxEdit();
     const generation = this.GetContentGeneration();
     const destination = acquireSfxMedium(medium);
     destination.SetOperation("export", "pending", generation);
@@ -704,6 +705,7 @@ export class SwDocShell extends SfxObjectShell {
     persist: (document: SwDoc, medium: SfxMedium) => Promise<SwPrimarySaveEvidence>,
     replaceMedium: boolean,
   ): Promise<void> {
+    this.GetWrtShell()?.EndAllTableBoxEdit();
     const document = this.document;
     const previousMedium = this.medium;
     const generation = this.GetContentGeneration();
