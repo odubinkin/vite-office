@@ -4,7 +4,7 @@ title: "Implement Writer search and replace core and browser UI"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 158
+revision: 159
 origin:
   system: "manual"
 depends_on:
@@ -711,6 +711,14 @@ comments:
       The page count format follows the original shared SwDocStatFieldType numbering state updated by a Page count. Repeated stories project the count for the physical occurrence without changing the single story's model anchor. The range calculation preserves the native rule for a trailing blank page before a numbering restart. Documented the shared range-numbering fallback and the original First Author timestamp gate in WRITER-831 and WRITER-832.
 
       Verification: ran the seven focused Writer suites WriterFieldInsertion, WriterCommandToolbar, WriterSearchRanges, odt-statistics-fields, odt-page-number-fields, odt-doc-info-fields and newfrm with one worker. All 43 cases passed. Ported the insertion and reformatting assertions of tdf125104 with supported Roman numbering. That test's Page Style picker and ordinal/Devanagari variants still depend on the unconnected native numbering UI and formatter coverage. Added physically repeated footer range and ODF metadata regressions. Production build, generated Writer resources, module boundaries, source topology and provenance, JSDoc, file size, scoped ESLint and Prettier, Writer inventory and AgentPlane routing passed. AgentPlane doctor reports the existing managed shim warning and no errors. Refreshed the local Graphify index through the existing Python environment. No full test run.
+  -
+    author: "CODER"
+    body: |-
+      Writer Page Style numbering checkpoint. The Page tab now resets from and submits the original combined SID_ATTR_PAGE (SvxPageItem). PageDescToItemSet, ItemSetToPageDesc and native ChgPageDesc transfer the numbering type through the registered descriptor and existing SwUndoPageDesc action. The original orientation and page usage carried by an accepted item remain in the same exchange. The regular page-descriptor notification refreshes formatted fields.
+
+      The represented numbering examples retain their native list order. The core numbering provider uses the existing NativeNumberSupplier and NumberText path for ordinal and spelled-out formats, native digit substitution and the pinned Devanagari letter series. Extended ODF identifiers round-trip through the existing XML numbering converter. Source and runtime registry records identify the supported portion without promoting parity for the remaining native numbering families or UNO enumeration services.
+
+      Ported the full input sequence of sw/qa/uitest/writer_tests6/tdf125104_change_page_numbering_to_1st_2nd_3rd.py through the mounted Page Style dialog. The regression verifies ordinal display, reopening and cancelling, Devanagari letters and digits, undo/redo and an ODT round-trip. The final focused scenario passed after retaining the supplier like the source provider. The ten related Writer suites passed 27 cases and the seven shared suites passed 104 cases. Production build, module boundaries, Writer resources, JSDoc, size, source topology and provenance, shared inventory, scoped lint and policy routing passed. AgentPlane doctor reported its existing hook-shim compatibility warning and no errors. No full suite was run.
 
 events:
   -
@@ -1677,9 +1685,19 @@ events:
       The page count format follows the original shared SwDocStatFieldType numbering state updated by a Page count. Repeated stories project the count for the physical occurrence without changing the single story's model anchor. The range calculation preserves the native rule for a trailing blank page before a numbering restart. Documented the shared range-numbering fallback and the original First Author timestamp gate in WRITER-831 and WRITER-832.
 
       Verification: ran the seven focused Writer suites WriterFieldInsertion, WriterCommandToolbar, WriterSearchRanges, odt-statistics-fields, odt-page-number-fields, odt-doc-info-fields and newfrm with one worker. All 43 cases passed. Ported the insertion and reformatting assertions of tdf125104 with supported Roman numbering. That test's Page Style picker and ordinal/Devanagari variants still depend on the unconnected native numbering UI and formatter coverage. Added physically repeated footer range and ODF metadata regressions. Production build, generated Writer resources, module boundaries, source topology and provenance, JSDoc, file size, scoped ESLint and Prettier, Writer inventory and AgentPlane routing passed. AgentPlane doctor reports the existing managed shim warning and no errors. Refreshed the local Graphify index through the existing Python environment. No full test run.
+  -
+    type: "comment"
+    at: "2026-12-03T05:13:39.337Z"
+    author: "CODER"
+    body: |-
+      Writer Page Style numbering checkpoint. The Page tab now resets from and submits the original combined SID_ATTR_PAGE (SvxPageItem). PageDescToItemSet, ItemSetToPageDesc and native ChgPageDesc transfer the numbering type through the registered descriptor and existing SwUndoPageDesc action. The original orientation and page usage carried by an accepted item remain in the same exchange. The regular page-descriptor notification refreshes formatted fields.
+
+      The represented numbering examples retain their native list order. The core numbering provider uses the existing NativeNumberSupplier and NumberText path for ordinal and spelled-out formats, native digit substitution and the pinned Devanagari letter series. Extended ODF identifiers round-trip through the existing XML numbering converter. Source and runtime registry records identify the supported portion without promoting parity for the remaining native numbering families or UNO enumeration services.
+
+      Ported the full input sequence of sw/qa/uitest/writer_tests6/tdf125104_change_page_numbering_to_1st_2nd_3rd.py through the mounted Page Style dialog. The regression verifies ordinal display, reopening and cancelling, Devanagari letters and digits, undo/redo and an ODT round-trip. The final focused scenario passed after retaining the supplier like the source provider. The ten related Writer suites passed 27 cases and the seven shared suites passed 104 cases. Production build, module boundaries, Writer resources, JSDoc, size, source topology and provenance, shared inventory, scoped lint and policy routing passed. AgentPlane doctor reported its existing hook-shim compatibility warning and no errors. No full suite was run.
 
 doc_version: 3
-doc_updated_at: "2026-12-03T04:58:03.489Z"
+doc_updated_at: "2026-12-03T05:13:39.337Z"
 doc_updated_by: "CODER"
 description: "Implement the approved coherent Writer search-and-replace feature from pinned LibreOffice sources: real shared search engine and options, native paragraph/cursor traversal and replacement/history contracts, view-owned search state and dispatch, Find toolbar and Find and Replace dialog with generated upstream command placement and shortcuts. Preserve source semantics and explicit unsupported boundaries; never substitute DOM text search or browser RegExp for ICU contracts. Work only on writer in vite-office-writer; local upstream reading approved, no network or merges. Keep active until approved scope is verified."
 sections:

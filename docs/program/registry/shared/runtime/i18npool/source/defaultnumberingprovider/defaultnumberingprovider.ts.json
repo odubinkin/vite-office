@@ -18,21 +18,25 @@
       "evidence": [
         "apps/office/src/i18npool/source/defaultnumberingprovider/defaultnumberingprovider.ts",
         "apps/office/src/sw/source/filter/xml/native-none-numbering.test.ts",
-        "i18npool/source/defaultnumberingprovider/defaultnumberingprovider.cxx"
+        "i18npool/source/defaultnumberingprovider/defaultnumberingprovider.cxx",
+        "apps/office/src/sw/browser/presentation/WriterPageNumberFormat.test.tsx#updates inserted page numbers"
       ],
-      "justification": "Formats the original decimal-zero numbering types and resolves the original two- through five-digit numbering identifiers for ODF import and export. Locale-dependent numbering identifier families and unused UNO enumeration methods remain outside this slice.",
+      "justification": "Formats decimal-zero, Latin, Roman, Devanagari alphabetic, Arabic and Devanagari digit, and native NumberText formats. Resolves the represented extended numbering identifiers for ODF import and export. The remaining numbering families and the unused UNO enumeration services remain outside this slice.",
       "knownViolations": [],
       "localSymbols": [
         "formatArabicZero",
         "getNumberingIdentifier",
-        "findNumberingType"
+        "findNumberingType",
+        "formatLatinNumber",
+        "formatNativeNumbering"
       ],
       "sourceResponsibility": "unverified",
       "upstreamFile": "i18npool/source/defaultnumberingprovider/defaultnumberingprovider.cxx",
       "upstreamSymbols": [
         "lcl_formatArabicZero",
         "DefaultNumberingProvider::getNumberingIdentifier",
-        "DefaultNumberingProvider::getNumberingType"
+        "DefaultNumberingProvider::getNumberingType",
+        "DefaultNumberingProvider::makeNumberingString"
       ]
     }
   }

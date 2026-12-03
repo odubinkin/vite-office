@@ -15,7 +15,7 @@ import {
 } from "../../../inc/hintids";
 import { writerColorFromPrimitive } from "../../core/attr/swatrset";
 import type { SwPaM } from "../../core/crsr/pam";
-import { SvxPageItem, type SvxPageUsage } from "../../../../svx/inc/pageitem";
+import { SvxPageItem, SvxPageUsage } from "../../../../svx/inc/pageitem";
 import {
   SvxBoxInfoItem,
   SvxBoxInfoItemValidFlags,
@@ -36,7 +36,11 @@ import { FN_PARAM_FTN_INFO } from "../../../inc/cmdid";
 import { SwPageFootnoteInfoItem } from "./uiitems";
 import { ItemSetToPageStories, PageDescToStoryItemSet } from "./uitool.hdft";
 import type { SwPageStoryFormatChange } from "../../core/layout/pagedesc.hdft";
-import { applyPageRegisterReference, type SwPageDesc } from "../../core/layout/pagedesc";
+import {
+  applyPageRegisterReference,
+  type SwPageDesc,
+  type UseOnPage,
+} from "../../core/layout/pagedesc";
 import type { SwEditShell } from "../../core/edit/edatmisc";
 
 /** Projects the visible imported highlight as the Character dialog background. @param input - Owned Writer Character input set. @returns Nothing. */
@@ -123,6 +127,7 @@ export function PageDescToItemSet(descriptor: SwPageDesc): SfxItemSet {
   const page = new SvxPageItem(SID_ATTR_PAGE);
   page.SetPageUsage(Number(descriptor.GetUseOn()) as SvxPageUsage);
   page.SetLandscape(descriptor.GetLandscape());
+  page.SetNumType(descriptor.GetNumType().GetNumberingType());
   items.Put(page, true);
   items.MergeRange(SID_ATTR_BORDER_INNER, SID_ATTR_BORDER_INNER);
   const borders = new SvxBoxInfoItem(SID_ATTR_BORDER_INNER);
@@ -155,9 +160,17 @@ export function ItemSetToPageDesc(
     frames.ClearItem(SID_SWREGISTER_MODE);
     frames.ClearItem(SID_SWREGISTER_COLLECTION);
     frames.ClearItem(FN_PARAM_FTN_INFO);
+    frames.ClearItem(SID_ATTR_PAGE);
     descriptor.GetMaster().SetFormatAttrSet(frames);
   } finally {
     frames.Dispose();
+  }
+  const page = items.GetItemIfSet(SID_ATTR_PAGE, false);
+  if (page instanceof SvxPageItem) {
+    if (page.GetPageUsage() !== SvxPageUsage.NONE)
+      descriptor.SetUseOn(Number(page.GetPageUsage()) as UseOnPage);
+    descriptor.SetLandscape(page.IsLandscape());
+    descriptor.SetNumType(page.GetNumType());
   }
   const footnote = items.GetItemIfSet(FN_PARAM_FTN_INFO, false);
   if (footnote instanceof SwPageFootnoteInfoItem)
