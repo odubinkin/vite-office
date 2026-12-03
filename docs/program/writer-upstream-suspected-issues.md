@@ -7310,3 +7310,16 @@ applies. Writer preserves the source allocation.
 
 - [Original row allocation](../../vendor/libreoffice-reference/sw/source/core/table/swnewtable.cxx#L1279)
 - [Original split count clamp](../../vendor/libreoffice-reference/sw/source/core/table/swnewtable.cxx#L1134)
+
+### WRITER-847 — Format controls stay visible when converting a table to text
+
+The shared conversion dialog hides the table-insertion options and the equal
+column width control in the Table to Text direction. The separate Format and
+Formatting groups remain visible and can change the selected autoformat. The
+Table to Text command consumes only the delimiter, so these choices have no
+effect on the resulting paragraphs. Writer preserves this behavior for the
+represented format controls.
+
+- [Reverse conversion dialog visibility](../../vendor/libreoffice-reference/sw/source/ui/table/convert.cxx#L147)
+- [Separate Format and Formatting groups](../../vendor/libreoffice-reference/sw/uiconfig/swriter/ui/converttexttable.ui#L430)
+- [Reverse conversion dispatch](../../vendor/libreoffice-reference/sw/source/uibase/shells/basesh.cxx#L1265)

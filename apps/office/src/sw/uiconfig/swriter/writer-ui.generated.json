@@ -84,6 +84,7 @@
     "mergeCells": ".uno:MergeCells",
     "splitCell": ".uno:SplitCell",
     "convertTextToTable": ".uno:ConvertTextToTable",
+    "convertTableToText": ".uno:ConvertTableToText",
     "insertFormula": ".uno:InsertFormula",
     "insertTable": ".uno:InsertTable",
     "insertRowDialog": ".uno:InsertRowDialog",
@@ -1281,6 +1282,18 @@
       "showsDialog": true,
       "shortcuts": [],
       "slotId": 20531
+    },
+    ".uno:ConvertTableToText": {
+      "browserOwned": false,
+      "argumentSchema": ["Delimiter:SfxStringItem"],
+      "capabilityId": "CAP-0137",
+      "controlLabel": "Table to Text",
+      "label": "Table to Text",
+      "placements": ["sw/uiconfig/swriter/menubar/menubar.xml"],
+      "semantics": "action",
+      "showsDialog": true,
+      "shortcuts": [],
+      "slotId": 20532
     },
     ".uno:InsertFormula": {
       "browserOwned": false,
@@ -3795,6 +3808,11 @@
     {
       "classification": "supported-upstream",
       "commandUrl": ".uno:ConvertTextToTable",
+      "sources": ["sw/uiconfig/swriter/menubar/menubar.xml"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:ConvertTableToText",
       "sources": ["sw/uiconfig/swriter/menubar/menubar.xml"]
     },
     {
@@ -7232,14 +7250,6 @@
     },
     {
       "classification": "X",
-      "context": [".uno:TableMenu", ".uno:TableConvertMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:ConvertTableToText",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
       "context": [".uno:TableMenu"],
       "entryKind": "command",
       "sourceUrl": ".uno:TableSort",
@@ -10116,7 +10126,8 @@
           {
             "id": ".uno:TableConvertMenu",
             "items": [
-              { "commandUrl": ".uno:ConvertTextToTable", "kind": "command", "visible": true }
+              { "commandUrl": ".uno:ConvertTextToTable", "kind": "command", "visible": true },
+              { "commandUrl": ".uno:ConvertTableToText", "kind": "command", "visible": true }
             ],
             "kind": "menu",
             "label": "Convert"
@@ -12384,12 +12395,6 @@
         "context": [".uno:TableMenu"],
         "entryKind": "command",
         "sourceUrl": ".uno:AutoFormat"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:TableMenu", ".uno:TableConvertMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:ConvertTableToText"
       },
       {
         "classification": "X",

@@ -1,5 +1,7 @@
 /** @fileoverview Owns represented body table insertion from native edtab.cxx. */
 import { SwEditShell as SwNumberingEditShell } from "./edatmisc";
+import { IsInFootnoteSection } from "../docnode/ndtbl-table-to-text";
+import { SwUndoTableToText } from "../undo/untbl-table-to-text";
 import { IsTextToTableRange } from "../docnode/ndtbl-convert";
 import { SwUndoTextToTable } from "../undo/untbl-text-to-table";
 import { SwUndoInsTable } from "../undo/untbl";
@@ -105,6 +107,35 @@ export abstract class SwEditShell extends SwNumberingEditShell {
     try {
       return this.ApplyAction(
         new SwUndoTextToTable(before, delimiter.charAt(0), options, columnPositions),
+      );
+    } finally {
+      before.pendingCharacterItems.Dispose();
+    }
+  }
+
+  /** Reports the editable table context admitted by the Writer conversion slot. @returns Whether the active table may be flattened. */
+  public IsTableToTextAvailable(): boolean {
+    const table = this.IsCursorInTable();
+    return (
+      table !== undefined &&
+      !this.GetViewOptions().IsReadonly() &&
+      !this.HasReadonlySel() &&
+      !IsInFootnoteSection(table) &&
+      (this.IsTableMode() || !this.GetCursor().IsMultiSelection())
+    );
+  }
+
+  /** Converts the actual enclosing table through native node and undo ownership. @param delimiter - Original UTF-16 separator. @returns Whether converted. */
+  public TableToText(delimiter: string): boolean {
+    const table = this.IsCursorInTable();
+    if (!table || !delimiter || !this.IsTableToTextAvailable()) return false;
+    const before = this.CaptureCursorState();
+    try {
+      return this.RunNotificationTransaction(
+        /** Ends table-selection mode and publishes the converted document atomically. @returns Whether converted. */ () => {
+          if (this.IsTableMode()) this.ClearMark();
+          return this.ApplyAction(new SwUndoTableToText(table, delimiter.charAt(0), before));
+        },
       );
     } finally {
       before.pendingCharacterItems.Dispose();

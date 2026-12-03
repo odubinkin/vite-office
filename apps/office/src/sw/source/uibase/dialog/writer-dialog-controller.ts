@@ -264,7 +264,7 @@ export type WriterDialogRequest =
   | Readonly<{ kind: "insert-row-column"; commandUrl: string; column: boolean }>
   | Readonly<{ kind: "split-cells"; commandUrl: string; input: WriterSplitCellsInput }>
   | Readonly<{ kind: "split-cells-error"; commandUrl: string }>
-  | Readonly<{ kind: "convert-text-to-table"; commandUrl: string }>
+  | Readonly<{ kind: "convert-text-to-table" | "convert-table-to-text"; commandUrl: string }>
   | Readonly<{ kind: "table-number-format"; commandUrl: string; input: SwNumFormatDialogInput }>
   | WriterParagraphDialogRequest
   | Readonly<{
@@ -612,11 +612,15 @@ export class WriterDialogController {
       : undefined;
   }
 
-  /** Requests the Text to Table conversion input through Sfx. @returns Accepted original conversion values. */
-  public async RequestTextToTable(): Promise<SwConvertTableResult | undefined> {
+  /** Requests the shared native table conversion dialog. @param toTable - Native direction. @returns Accepted conversion values. */
+  public async RequestConvertTextTable(
+    toTable: boolean,
+  ): Promise<SwConvertTableResult | undefined> {
     const completion = await this.controller.Request({
-      kind: "convert-text-to-table",
-      commandUrl: WRITER_COMMAND_IDS.convertTextToTable,
+      kind: toTable ? "convert-text-to-table" : "convert-table-to-text",
+      commandUrl: toTable
+        ? WRITER_COMMAND_IDS.convertTextToTable
+        : WRITER_COMMAND_IDS.convertTableToText,
     });
     return completion.kind === "accepted" && "delimiter" in completion.result
       ? completion.result

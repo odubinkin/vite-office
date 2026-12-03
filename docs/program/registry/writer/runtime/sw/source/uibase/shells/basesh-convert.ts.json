@@ -19,18 +19,21 @@
         "apps/office/src/sw/source/uibase/shells/basesh-convert.ts",
         "apps/office/src/sw/browser/presentation/native-text-to-table.test.tsx",
         "vendor/libreoffice-reference/sw/source/uibase/shells/basesh.cxx",
-        "vendor/libreoffice-reference/sw/qa/uitest/table/textToTable.py"
+        "vendor/libreoffice-reference/sw/qa/uitest/table/textToTable.py",
+        "apps/office/src/sw/browser/presentation/native-table-to-text.test.tsx",
+        "vendor/libreoffice-reference/sw/qa/uitest/table/tableToText.py"
       ],
-      "justification": "Dispatches admitted text selection through the original Sfx arguments or dialog, then delegates conversion to the editing shell. Reverse conversion, the full native table-autoformat catalog, tracked-change acceptance and exact non-horizontal or unavailable device layout remain open.",
+      "justification": "Dispatches admitted text selection through the original Sfx arguments or dialog, then delegates conversion to the editing shell. The full native table-autoformat catalog, tracked-change acceptance during text-to-table conversion and exact non-horizontal or unavailable device layout remain open. Uses the same native conversion dialog in both directions. Reverse conversion hides the insertion options and equal-width control, normalizes Tabs to a literal tab, and dispatches only the delimiter (WRITER-847).",
       "knownViolations": [],
       "localSymbols": [
-        "createWriterTextToTableSlot",
+        "createWriterTableConversionSlots",
         "GetTextToTableValues"
       ],
       "sourceResponsibility": "aligned",
       "upstreamFile": "sw/source/uibase/shells/basesh.cxx",
       "upstreamSymbols": [
-        "FN_CONVERT_TEXT_TO_TABLE"
+        "FN_CONVERT_TEXT_TO_TABLE",
+        "FN_CONVERT_TABLE_TO_TEXT"
       ]
     }
   }

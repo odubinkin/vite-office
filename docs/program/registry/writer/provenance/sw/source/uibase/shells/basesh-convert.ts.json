@@ -7,26 +7,32 @@
     "status": "mapped",
     "upstreamPath": "sw/source/uibase/shells/basesh.cxx",
     "localSymbols": [
-      "createWriterTextToTableSlot",
+      "createWriterTableConversionSlots",
       "GetTextToTableValues"
     ],
     "upstreamSymbols": [
-      "FN_CONVERT_TEXT_TO_TABLE"
+      "FN_CONVERT_TEXT_TO_TABLE",
+      "FN_CONVERT_TABLE_TO_TEXT"
     ],
     "preservedResponsibilities": [
-      "Dispatches admitted text selection through the original Sfx arguments or dialog, then delegates conversion to the editing shell."
+      "Dispatches admitted text selection through the original Sfx arguments or dialog, then delegates conversion to the editing shell.",
+      "Uses the same native conversion dialog in both directions. Reverse conversion hides the insertion options and equal-width control, normalizes Tabs to a literal tab, and dispatches only the delimiter (WRITER-847)."
     ],
     "omittedResponsibilities": [
-      "Reverse conversion, the full native table-autoformat catalog, tracked-change acceptance and exact non-horizontal or unavailable device layout remain open."
+      "The full native table-autoformat catalog, tracked-change acceptance during text-to-table conversion and exact non-horizontal or unavailable device layout remain open."
     ],
     "evidence": {
       "local": [
         {
           "path": "apps/office/src/sw/source/uibase/shells/basesh-convert.ts",
-          "marker": "createWriterTextToTableSlot"
+          "marker": "createWriterTableConversionSlots"
         },
         {
           "path": "apps/office/src/sw/browser/presentation/native-text-to-table.test.tsx",
+          "marker": "@fileoverview"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-table-to-text.test.tsx",
           "marker": "@fileoverview"
         }
       ],
@@ -34,6 +40,10 @@
         {
           "path": "sw/source/uibase/shells/basesh.cxx",
           "marker": "FN_CONVERT_TEXT_TO_TABLE"
+        },
+        {
+          "path": "sw/source/uibase/shells/basesh.cxx",
+          "marker": "FN_CONVERT_TABLE_TO_TEXT"
         }
       ]
     },

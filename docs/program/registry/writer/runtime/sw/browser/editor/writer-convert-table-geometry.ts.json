@@ -21,7 +21,7 @@
         "vendor/libreoffice-reference/sw/source/core/docnode/ndtbl.cxx",
         "vendor/libreoffice-reference/sw/qa/uitest/table/textToTable.py"
       ],
-      "justification": "Supplies the original one-line tab-position input via browser text range and print-area geometry. Reverse conversion, the full native table-autoformat catalog, tracked-change acceptance and exact non-horizontal or unavailable device layout remain open.",
+      "justification": "Supplies the original one-line tab-position input via browser text range and print-area geometry. The full native table-autoformat catalog, tracked-change acceptance during text-to-table conversion and exact non-horizontal or unavailable device layout remain open.",
       "knownViolations": [],
       "localSymbols": [
         "MeasureWriterTextTableTabs"

@@ -86,6 +86,7 @@ const specs: readonly CommandSpec[] = [
   { commandUrl: ".uno:MergeCells" },
   { commandUrl: ".uno:SplitCell", showsDialog: true },
   { commandUrl: ".uno:ConvertTextToTable", showsDialog: true },
+  { commandUrl: ".uno:ConvertTableToText", showsDialog: true },
   { commandUrl: ".uno:InsertFormula" },
   { commandUrl: ".uno:InsertTable", showsDialog: true },
   { commandUrl: ".uno:InsertRowDialog", showsDialog: true },
@@ -300,6 +301,7 @@ const commandAliases = {
   mergeCells: ".uno:MergeCells",
   splitCell: ".uno:SplitCell",
   convertTextToTable: ".uno:ConvertTextToTable",
+  convertTableToText: ".uno:ConvertTableToText",
   insertFormula: ".uno:InsertFormula",
   insertTable: ".uno:InsertTable",
   insertRowDialog: ".uno:InsertRowDialog",
@@ -464,6 +466,7 @@ const commandCapabilities: Readonly<Record<string, `CAP-${string}`>> = {
   ".uno:MergeCells": "CAP-0137",
   ".uno:SplitCell": "CAP-0137",
   ".uno:ConvertTextToTable": "CAP-0137",
+  ".uno:ConvertTableToText": "CAP-0137",
   ".uno:InsertFormula": "CAP-0137",
   ".uno:InsertTable": "CAP-0137",
   ".uno:InsertRowDialog": "CAP-0137",
@@ -731,7 +734,6 @@ const sdiTexts = remainingTexts.slice(resourcePaths.length, resourcePaths.length
 const macroTexts = remainingTexts.slice(resourcePaths.length + sdiPaths.length);
 const macros = parseMacros(macroTexts);
 const upstreamIconFiles = new Set(await readdir(`${upstreamRoot}/icon-themes/sifr_dark_svg/cmd`));
-
 const commands = Object.fromEntries(
   specs.map(
     /** Generates one supported command resource. @param spec - Supported command specification. @returns URL and resource pair. */ (
@@ -810,7 +812,6 @@ const commands = Object.fromEntries(
     },
   ),
 );
-
 const sourceToCommand = new Map(
   specs
     .filter(
@@ -842,7 +843,6 @@ const resourceGraphs = Object.fromEntries(
     ],
   ),
 );
-
 const menuPath = resourcePaths[0];
 const menuGraph = resourceGraphs[menuPath];
 if (menuGraph === undefined) throw new Error("Generated Writer menubar graph is missing.");

@@ -15,10 +15,11 @@
       "SwConvertTableDlg::SwConvertTableDlg"
     ],
     "preservedResponsibilities": [
-      "Preserves application-wide separator memory and converts the original controls to native character and insertion options."
+      "Preserves application-wide separator memory and converts the original controls to native character and insertion options.",
+      "Uses the same native conversion dialog in both directions. Reverse conversion hides the insertion options and equal-width control, normalizes Tabs to a literal tab, and dispatches only the delimiter (WRITER-847)."
     ],
     "omittedResponsibilities": [
-      "Reverse conversion, the full native table-autoformat catalog, tracked-change acceptance and exact non-horizontal or unavailable device layout remain open."
+      "The full native table-autoformat catalog, tracked-change acceptance during text-to-table conversion and exact non-horizontal or unavailable device layout remain open."
     ],
     "evidence": {
       "local": [
@@ -28,6 +29,10 @@
         },
         {
           "path": "apps/office/src/sw/browser/presentation/native-text-to-table.test.tsx",
+          "marker": "@fileoverview"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-table-to-text.test.tsx",
           "marker": "@fileoverview"
         }
       ],

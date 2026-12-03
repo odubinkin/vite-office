@@ -20,7 +20,7 @@
       "Uses actual section endpoints and original text nodes, balances rows and applies table widths, boundary attributes and repeat flags."
     ],
     "omittedResponsibilities": [
-      "Reverse conversion, the full native table-autoformat catalog, tracked-change acceptance and exact non-horizontal or unavailable device layout remain open."
+      "The full native table-autoformat catalog, tracked-change acceptance during text-to-table conversion and exact non-horizontal or unavailable device layout remain open."
     ],
     "evidence": {
       "local": [

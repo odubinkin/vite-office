@@ -132,9 +132,11 @@ export function WriterDialogPresenter({
           }
         />
       )}
-      {request?.request.kind === "convert-text-to-table" && (
+      {(request?.request.kind === "convert-text-to-table" ||
+        request?.request.kind === "convert-table-to-text") && (
         <WriterConvertTextTableDialog
           key={request.id}
+          toTable={request.request.kind === "convert-text-to-table"}
           onClose={
             /** Completes native conversion input and returns to the document. @param result - Accepted input. @returns Nothing. */ (
               result,

@@ -27,23 +27,25 @@ export function GetConvertTableSeparatorState(): SwConvertTableSeparatorState {
   return separatorState;
 }
 
-/** Saves the accepted control state and maps it to the native delimiter and flags. @param state - Selected delimiter controls. @param header - Original Header checkbox. @param repeats - Native effective repeat count. @param dontSplit - Native layout option. @param border - Native represented border style. @returns Original delimiter and insertion options. */
+/** Saves the accepted control state and maps it to the native delimiter and flags. @param state - Selected delimiter controls. @param header - Original Header checkbox. @param repeats - Native effective repeat count. @param dontSplit - Native layout option. @param border - Native represented border style. @param toTable - Whether the native equal-width control is visible. @returns Original delimiter and insertion options. */
 export function GetConvertTableValues(
   state: SwConvertTableSeparatorState,
   header: boolean,
   repeats: number,
   dontSplit: boolean,
   border: boolean,
+  toTable = true,
 ): SwConvertTableResult {
   const other = state.other.charAt(0);
+  const equalColumnWidths = !toTable || state.equalColumnWidths;
   separatorState = {
     separator: state.separator,
     equalColumnWidths:
-      state.separator === "tabs" ? state.equalColumnWidths : separatorState.equalColumnWidths,
+      state.separator === "tabs" ? equalColumnWidths : separatorState.equalColumnWidths,
     other: state.separator === "other" ? other : separatorState.other,
   };
   const delimiters = {
-    tabs: state.equalColumnWidths ? "\t" : "\v",
+    tabs: equalColumnWidths ? "\t" : "\v",
     semicolons: ";",
     paragraph: "\n",
     other: other || "\n",

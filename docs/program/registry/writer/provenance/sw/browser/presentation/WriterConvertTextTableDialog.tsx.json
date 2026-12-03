@@ -7,7 +7,8 @@
     "status": "local-only",
     "rationale": "Uses HTML inputs for the original separator and options groups and the currently represented table styles.",
     "responsibilities": [
-      "Uses HTML inputs for the original separator and options groups and the currently represented table styles."
+      "Uses HTML inputs for the original separator and options groups and the currently represented table styles.",
+      "Uses the same native conversion dialog in both directions. Reverse conversion hides the insertion options and equal-width control, normalizes Tabs to a literal tab, and dispatches only the delimiter (WRITER-847)."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -21,6 +22,10 @@
         },
         {
           "path": "apps/office/src/sw/browser/presentation/native-text-to-table.test.tsx",
+          "marker": "@fileoverview"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-table-to-text.test.tsx",
           "marker": "@fileoverview"
         }
       ]

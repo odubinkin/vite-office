@@ -17,7 +17,7 @@
       "Uses numeric range boundaries and native history for text splits, separators, marks and page attributes. Drops only filler cells and restores the original selection on undo."
     ],
     "omittedResponsibilities": [
-      "Reverse conversion, the full native table-autoformat catalog, tracked-change acceptance and exact non-horizontal or unavailable device layout remain open."
+      "The full native table-autoformat catalog, tracked-change acceptance during text-to-table conversion and exact non-horizontal or unavailable device layout remain open."
     ],
     "evidence": {
       "local": [

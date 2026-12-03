@@ -47,24 +47,31 @@ function GetTextToTableValues(items: readonly SfxPoolItem[]): SwConvertTableResu
   };
 }
 
-/** Registers the original BaseShell native conversion slot across Writer selection shells. @returns Actual dispatcher handler. */
-export function createWriterTextToTableSlot(): WriterSlotHandler<WriterViewCommandTarget> {
-  return {
-    id: WRITER_COMMAND_IDS.convertTextToTable,
-    capabilityId: "CAP-0137",
-    /** Reads live native text-only selection admission. @param context - Active Writer view. @returns Whether conversion is enabled. */
-    isEnabled: (context) => context.GetWrtShell().IsTextToTableAvailable(),
-    /** Applies native typed arguments or opens the original conversion dialog. @param context - Active Writer view. @param items - Request items. @returns Whether converted. */
-    execute: async (context, items) => {
-      const shell = context.GetWrtShell(),
-        document = shell.GetDoc();
-      const input =
-        GetTextToTableValues(items) ?? (await context.GetDialogController().RequestTextToTable());
-      return (
-        input !== undefined &&
-        shell.GetDoc() === document &&
-        shell.TextToTable(input.options, input.delimiter, input.columnPositions)
-      );
-    },
-  };
+/** Binds the original BaseShell conversion slots across Writer selection shells. @returns Both dispatcher handlers. */
+export function createWriterTableConversionSlots(): readonly WriterSlotHandler<WriterViewCommandTarget>[] {
+  return [true, false].map(
+    /** Exposes one native conversion direction. @param toTable - Whether to convert text to a table. @returns The native dispatcher handler. */ (
+      toTable,
+    ) => ({
+      id: toTable ? WRITER_COMMAND_IDS.convertTextToTable : WRITER_COMMAND_IDS.convertTableToText,
+      capabilityId: "CAP-0137",
+      /** Determines whether the current native selection can be converted. @param context - Active Writer view. @returns Whether conversion is enabled. */
+      isEnabled: (context) =>
+        toTable
+          ? context.GetWrtShell().IsTextToTableAvailable()
+          : context.GetWrtShell().IsTableToTextAvailable(),
+      /** Applies typed input or awaits the original conversion dialog. @param context - Active Writer view. @param items - Request items. @returns Whether converted. */
+      execute: async (context, items) => {
+        const shell = context.GetWrtShell(),
+          document = shell.GetDoc();
+        const input =
+          GetTextToTableValues(items) ??
+          (await context.GetDialogController().RequestConvertTextTable(toTable));
+        if (!input || shell.GetDoc() !== document) return false;
+        return toTable
+          ? shell.TextToTable(input.options, input.delimiter, input.columnPositions)
+          : shell.TableToText(input.delimiter);
+      },
+    }),
+  );
 }

@@ -6,7 +6,7 @@ import { SwInsertTableFlags, type SwInsertTableOptions } from "../../../inc/itab
 import { lcl_SetDfltBoxAttr, lcl_transferTableBreaks } from "./ndtbl";
 import { RES_BREAK, RES_FRAMEDIR, RES_PAGEDESC } from "../../../inc/hintids";
 import { SwFormatPageDesc } from "../attr/fmtpdsc";
-import { SwStartNodeType } from "../../../inc/ndtyp";
+import { IsInFootnoteSection } from "./ndtbl-table-to-text";
 import type { SwPaM } from "../crsr/pam";
 import type { SwDoc } from "../doc/doc";
 import { SwTextNode } from "../txtnode/ndtxt";
@@ -21,10 +21,7 @@ export function IsTextToTableRange(doc: SwDoc, range: SwPaM): boolean {
   const section = start.StartOfSectionNode();
   if (start.GetNodes() !== doc.GetNodes() || end.GetNodes() !== doc.GetNodes()) return false;
   if (section !== end.StartOfSectionNode()) return false;
-  for (let parent = section; ; parent = parent.StartOfSectionNode()) {
-    if (parent.GetStartNodeType() === SwStartNodeType.SwFootnoteStartNode) return false;
-    if (parent.StartOfSectionNode() === parent) break;
-  }
+  if (IsInFootnoteSection(start)) return false;
   for (let i = start.GetIndex(); i <= end.GetIndex(); ++i)
     if (!(doc.GetNodes().at(i) instanceof SwTextNode)) return false;
   return true;

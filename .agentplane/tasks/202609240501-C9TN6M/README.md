@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 371
+revision: 372
 origin:
   system: "manual"
 depends_on:
@@ -87,6 +87,17 @@ comments:
       - Ported the two native textToTable.py scenarios and the testTdf156348 leading-tab/ranged-format case. The six feature tests also exercise partial selection and restored bookmark coordinates, ragged rows, ODT reopen, and DOM-to-core tab measurements.
       - 128 focused Writer cases in 13 modules and five resource model tests passed with the local LibreOffice reference hidden, along with the production build and static build smoke. Restored the reference and verified Writer resource freshness, source tree/provenance and Writer inventory parity. Calc resource freshness, scoped lint and format, module boundaries, JSDoc, file-size and routing passed. Doctor reported the existing managed-shim readiness warning. Refreshed the Writer Graphify index. No full test suite was run.
       - The reverse conversion command, full native table-autoformat catalog and tracked-change acceptance during conversion are still open. The browser falls back to equal widths when native one-line horizontal device geometry is unavailable.
+  -
+    author: "CODER"
+    body: |-
+      Writer Table to Text checkpoint.
+
+      - Connected the pinned ConvertTableToText menu slot through the shared BaseShell conversion path and native Delimiter argument. The native dialog remembers delimiters across both directions, hides the insertion options and equal-width control in reverse, and returns literal Tabs in reverse.
+      - The node conversion visits nested tables before their parents in source order, unwraps actual sections, joins consecutive cell boundaries using native text operations, and transfers original break and page style. SwUndoTableToText retains detached structural nodes and reverses delimiter joins using the original text owners, restores marks, cell formatting and the native selection, and reruns conversion on redo.
+      - Ported all four tableToText.py separator modes, tdf51352 nested-table undo/redo, and the TableToText and undo portions of tdf147938. The seven feature cases also cover multi-paragraph cells, disabled undo recording, retained character formatting, bookmark coordinates, table selection and a native ODT round trip.
+      - WRITER-847 records the pinned dialog’s visible format controls in the reverse direction and the delimiter-only effect of acceptance.
+      - 146 targeted Writer cases in 14 modules and five UI resource tests passed with the local LibreOffice reference hidden. The production build and static smoke also passed. Restored the reference and verified source tree, provenance, Writer resources and inventory parity. Calc resource freshness, scoped formatting and ESLint, dependencies, file size, JSDoc, routing and doctor passed with the existing managed-hook warning. Refreshed Graphify. No full test suite ran.
+      - Native DDE, chart-detachment hooks, complete content metadata and redline merge-flag reconstruction remain unrepresented. The represented tracked range coordinates are preserved.
 
 events:
   -
@@ -166,9 +177,22 @@ events:
       - Ported the two native textToTable.py scenarios and the testTdf156348 leading-tab/ranged-format case. The six feature tests also exercise partial selection and restored bookmark coordinates, ragged rows, ODT reopen, and DOM-to-core tab measurements.
       - 128 focused Writer cases in 13 modules and five resource model tests passed with the local LibreOffice reference hidden, along with the production build and static build smoke. Restored the reference and verified Writer resource freshness, source tree/provenance and Writer inventory parity. Calc resource freshness, scoped lint and format, module boundaries, JSDoc, file-size and routing passed. Doctor reported the existing managed-shim readiness warning. Refreshed the Writer Graphify index. No full test suite was run.
       - The reverse conversion command, full native table-autoformat catalog and tracked-change acceptance during conversion are still open. The browser falls back to equal widths when native one-line horizontal device geometry is unavailable.
+  -
+    type: "comment"
+    at: "2026-12-03T10:16:48.823Z"
+    author: "CODER"
+    body: |-
+      Writer Table to Text checkpoint.
+
+      - Connected the pinned ConvertTableToText menu slot through the shared BaseShell conversion path and native Delimiter argument. The native dialog remembers delimiters across both directions, hides the insertion options and equal-width control in reverse, and returns literal Tabs in reverse.
+      - The node conversion visits nested tables before their parents in source order, unwraps actual sections, joins consecutive cell boundaries using native text operations, and transfers original break and page style. SwUndoTableToText retains detached structural nodes and reverses delimiter joins using the original text owners, restores marks, cell formatting and the native selection, and reruns conversion on redo.
+      - Ported all four tableToText.py separator modes, tdf51352 nested-table undo/redo, and the TableToText and undo portions of tdf147938. The seven feature cases also cover multi-paragraph cells, disabled undo recording, retained character formatting, bookmark coordinates, table selection and a native ODT round trip.
+      - WRITER-847 records the pinned dialog’s visible format controls in the reverse direction and the delimiter-only effect of acceptance.
+      - 146 targeted Writer cases in 14 modules and five UI resource tests passed with the local LibreOffice reference hidden. The production build and static smoke also passed. Restored the reference and verified source tree, provenance, Writer resources and inventory parity. Calc resource freshness, scoped formatting and ESLint, dependencies, file size, JSDoc, routing and doctor passed with the existing managed-hook warning. Refreshed Graphify. No full test suite ran.
+      - Native DDE, chart-detachment hooks, complete content metadata and redline merge-flag reconstruction remain unrepresented. The represented tracked range coordinates are preserved.
 
 doc_version: 3
-doc_updated_at: "2026-12-03T10:03:13.432Z"
+doc_updated_at: "2026-12-03T10:16:48.823Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:

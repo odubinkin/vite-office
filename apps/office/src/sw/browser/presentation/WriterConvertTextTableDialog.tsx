@@ -14,12 +14,16 @@ const choices: readonly (readonly [SwTableTextSeparator, string])[] = [
   ["paragraph", "Paragraph"],
   ["other", "Other:"],
 ];
-const title = "Convert Text to Table";
 
 /** Presents the source delimiter, table options and represented format controls. @param props - Native dialog continuation. @returns Conversion dialog. */
 export function WriterConvertTextTableDialog({
   onClose,
-}: Readonly<{ onClose: (result?: SwConvertTableResult) => void }>): React.JSX.Element {
+  toTable,
+}: Readonly<{
+  toTable: boolean;
+  onClose: (result?: SwConvertTableResult) => void;
+}>): React.JSX.Element {
+  const title = toTable ? "Convert Text to Table" : "Convert Table to Text";
   const initial = GetConvertTableSeparatorState();
   const group = useId();
   const [separator, setSeparator] = useState(initial.separator);
@@ -34,7 +38,10 @@ export function WriterConvertTextTableDialog({
   const [help, setHelp] = useState(false);
   const count = Number(repeatRows);
   const valid =
-    !header || !repeatHeader || (Number.isInteger(count) && count >= 1 && count <= 1000);
+    !toTable ||
+    !header ||
+    !repeatHeader ||
+    (Number.isInteger(count) && count >= 1 && count <= 1000);
   const useBorder = style === "default" && border;
   /** Dismisses input without altering the native separator preference. @returns Nothing. */
   function cancel(): void {
@@ -74,6 +81,7 @@ export function WriterConvertTextTableDialog({
                   repeatHeader ? count : 0,
                   dontSplit,
                   useBorder,
+                  toTable,
                 ),
               );
           }
@@ -81,7 +89,7 @@ export function WriterConvertTextTableDialog({
       >
         <WriterDialogHeader title={title} onClose={cancel} />
         <div className="writer-dialog-content">
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className={toTable ? "grid gap-3 sm:grid-cols-2" : "grid gap-3"}>
             <fieldset className="grid gap-2 rounded border p-3">
               <legend className="px-1 font-bold">Separate Text At</legend>
               {choices.map(
@@ -120,79 +128,83 @@ export function WriterConvertTextTableDialog({
                   </div>
                 ),
               )}
-              <label className="flex items-center gap-2 text-sm">
-                <input
-                  type="checkbox"
-                  disabled={separator !== "tabs"}
-                  checked={separator !== "tabs" || equalColumnWidths}
-                  onChange={
-                    /** Keeps the original tab-column option. @param event - Checkbox event. @returns Nothing. */ (
-                      event,
-                    ) => setEqualColumnWidths(event.currentTarget.checked)
-                  }
-                />
-                Equal width for all columns
-              </label>
+              {toTable && (
+                <label className="flex items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    disabled={separator !== "tabs"}
+                    checked={separator !== "tabs" || equalColumnWidths}
+                    onChange={
+                      /** Keeps the original tab-column option. @param event - Checkbox event. @returns Nothing. */ (
+                        event,
+                      ) => setEqualColumnWidths(event.currentTarget.checked)
+                    }
+                  />
+                  Equal width for all columns
+                </label>
+              )}
             </fieldset>
-            <fieldset className="grid content-start gap-2 rounded border p-3 text-sm">
-              <legend className="px-1 font-bold">Options</legend>
-              <label className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  checked={header}
-                  onChange={
-                    /** Sets the table header option. @param event - Checkbox event. @returns Nothing. */ (
-                      event,
-                    ) => setHeader(event.currentTarget.checked)
-                  }
-                />
-                Header
-              </label>
-              <label className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  disabled={!header}
-                  checked={repeatHeader}
-                  onChange={
-                    /** Sets header repetition. @param event - Checkbox event. @returns Nothing. */ (
-                      event,
-                    ) => setRepeatHeader(event.currentTarget.checked)
-                  }
-                />
-                Repeat header
-              </label>
-              <label className="flex items-center gap-2">
-                The first
-                <input
-                  type="number"
-                  aria-label="Header rows"
-                  min={1}
-                  max={1000}
-                  step={1}
-                  value={repeatRows}
-                  className="w-20 rounded border px-2 py-1"
-                  disabled={!header || !repeatHeader}
-                  onChange={
-                    /** Edits the native repeat-header spin value. @param event - Count event. @returns Nothing. */ (
-                      event,
-                    ) => setRepeatRows(event.currentTarget.value)
-                  }
-                />
-                rows
-              </label>
-              <label className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  checked={dontSplit}
-                  onChange={
-                    /** Inverts the native SplitLayout flag. @param event - Checkbox event. @returns Nothing. */ (
-                      event,
-                    ) => setDontSplit(event.currentTarget.checked)
-                  }
-                />
-                Don't split table
-              </label>
-            </fieldset>
+            {toTable && (
+              <fieldset className="grid content-start gap-2 rounded border p-3 text-sm">
+                <legend className="px-1 font-bold">Options</legend>
+                <label className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={header}
+                    onChange={
+                      /** Sets the table header option. @param event - Checkbox event. @returns Nothing. */ (
+                        event,
+                      ) => setHeader(event.currentTarget.checked)
+                    }
+                  />
+                  Header
+                </label>
+                <label className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    disabled={!header}
+                    checked={repeatHeader}
+                    onChange={
+                      /** Sets header repetition. @param event - Checkbox event. @returns Nothing. */ (
+                        event,
+                      ) => setRepeatHeader(event.currentTarget.checked)
+                    }
+                  />
+                  Repeat header
+                </label>
+                <label className="flex items-center gap-2">
+                  The first
+                  <input
+                    type="number"
+                    aria-label="Header rows"
+                    min={1}
+                    max={1000}
+                    step={1}
+                    value={repeatRows}
+                    className="w-20 rounded border px-2 py-1"
+                    disabled={!header || !repeatHeader}
+                    onChange={
+                      /** Edits the native repeat-header spin value. @param event - Count event. @returns Nothing. */ (
+                        event,
+                      ) => setRepeatRows(event.currentTarget.value)
+                    }
+                  />
+                  rows
+                </label>
+                <label className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={dontSplit}
+                    onChange={
+                      /** Inverts the native SplitLayout flag. @param event - Checkbox event. @returns Nothing. */ (
+                        event,
+                      ) => setDontSplit(event.currentTarget.checked)
+                    }
+                  />
+                  Don't split table
+                </label>
+              </fieldset>
+            )}
           </div>
           <fieldset className="grid gap-2 rounded border p-3 text-sm">
             <legend className="px-1 font-bold">Format</legend>
@@ -230,7 +242,9 @@ export function WriterConvertTextTableDialog({
           </fieldset>
           {help && (
             <p role="note" className="text-sm">
-              Converts the selected text into a table using the selected column marker.
+              {toTable
+                ? "Converts the selected text into a table using the selected column marker."
+                : "Separates the table cells with the selected character or a paragraph break."}
             </p>
           )}
         </div>

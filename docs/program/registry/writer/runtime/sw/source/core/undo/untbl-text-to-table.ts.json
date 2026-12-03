@@ -21,7 +21,7 @@
         "vendor/libreoffice-reference/sw/source/core/undo/untbl.cxx",
         "vendor/libreoffice-reference/sw/qa/uitest/table/textToTable.py"
       ],
-      "justification": "Uses numeric range boundaries and native history for text splits, separators, marks and page attributes. Drops only filler cells and restores the original selection on undo. Reverse conversion, the full native table-autoformat catalog, tracked-change acceptance and exact non-horizontal or unavailable device layout remain open.",
+      "justification": "Uses numeric range boundaries and native history for text splits, separators, marks and page attributes. Drops only filler cells and restores the original selection on undo. The full native table-autoformat catalog, tracked-change acceptance during text-to-table conversion and exact non-horizontal or unavailable device layout remain open.",
       "knownViolations": [],
       "localSymbols": [
         "SwUndoTextToTable"
