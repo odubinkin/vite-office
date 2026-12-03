@@ -1,0 +1,35 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/browser/workflows/calc-dimension-workflow.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "spreadsheet-view-geometry",
+    "capabilityIds": [
+      "CAP-f5b522ed-46a5-4877-aad1-25ccf7b339c3"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/browser/workflows/calc-dimension-workflow.ts",
+        "apps/office/src/sc/browser/presentation/calc-optimal-size.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/view/cellsh3.cxx"
+      ],
+      "justification": "Dispatches the five native dimension slots and opens the original metric dialog when sizing arguments are absent.",
+      "knownViolations": [],
+      "localSymbols": [
+        "createCalcDimensionSlots"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/ui/view/cellsh3.cxx",
+      "upstreamSymbols": [
+        "ScCellShell::Execute"
+      ]
+    }
+  }
+}

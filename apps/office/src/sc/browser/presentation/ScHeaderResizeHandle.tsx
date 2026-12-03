@@ -2,6 +2,7 @@
 import { useState, type PointerEvent as ReactPointerEvent } from "react";
 import { useWindowTracking } from "../../../vcl/browser/use-window-tracking";
 import { browserPointerStyle } from "../../../vcl/browser/pointer";
+import { HDR_SIZE_OPTIMUM } from "../../source/ui/inc/hdrcont";
 import { PointerStyle } from "../../../vcl/ptrstyle";
 
 /** Original header geometry operations supplied by the document controller. */
@@ -103,6 +104,14 @@ export function ScHeaderResizeHandle({
           cursor: browserPointerStyle(width ? PointerStyle.HSizeBar : PointerStyle.VSizeBar),
         }}
         onPointerDown={start}
+        onDoubleClick={
+          /** Fits the original header range without changing selection. @param event - Double click at the boundary. @returns Nothing. */
+          (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            if (!disabled) sizing.SetEntrySize(width, index, HDR_SIZE_OPTIMUM);
+          }
+        }
         onClick={
           /** A resize target never changes the source selection. @param event - Synthesized click. @returns Nothing. */ (
             event,

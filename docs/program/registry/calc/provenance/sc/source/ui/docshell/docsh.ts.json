@@ -50,7 +50,8 @@
       "Exposes the scenario operation through the existing document-shell owner.",
       "Exposes scenario creation on the existing document-shell boundary.",
       "Exposes scenario property modification on the original document shell.",
-      "Publishes history changes after the worksheet view restores the active tab."
+      "Publishes history changes after the worksheet view restores the active tab.",
+      "Supplies the workbook reference device for measuring display text."
     ],
     "omittedResponsibilities": [
       "The browser handles input identity and primary persistence through its existing file workflows."
@@ -156,6 +157,14 @@
         {
           "path": "apps/office/src/sc/source/ui/docshell/docsh.ts",
           "marker": "Redo"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docsh.ts",
+          "marker": "GetSizeDevice"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-optimal-size.test.tsx",
+          "marker": "ports testcommand_SetOptimalColumnWidth"
         }
       ],
       "upstream": [
@@ -222,6 +231,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/undo/undotab.cxx",
           "marker": "ScUndoDeleteTab::Redo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/sizedev.cxx",
+          "marker": "ScSizeDeviceProvider::ScSizeDeviceProvider"
         }
       ]
     }

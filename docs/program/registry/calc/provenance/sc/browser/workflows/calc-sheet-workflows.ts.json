@@ -25,7 +25,8 @@
       "Registers Show Changes with the existing sheet modal lifecycle, command admission and closure.",
       "Formats text using the shared modal command slots and the native active worksheet or edit view owner.",
       "Registers native worksheet and edit hyperlink commands with the Calc dispatcher and modal lifecycle.",
-      "Registers the native hyperlink and character insertion routes in the sheet workflow stack."
+      "Registers the native hyperlink and character insertion routes in the sheet workflow stack.",
+      "Registers dimension commands on the existing Calc sheet workflow target and shares dialog availability."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -124,6 +125,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-character-map.test.tsx",
           "marker": "inserts a toolbar favorite into the active rich selection"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-workflows.ts",
+          "marker": "createCalcDimensionSlots"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-optimal-size.test.tsx",
+          "marker": "ports testcommand_SetOptimalColumnWidth"
         }
       ],
       "upstream": [
@@ -134,6 +143,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/sdi/cellsh.sdi",
           "marker": "SID_CHARMAP"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh3.cxx",
+          "marker": "ScCellShell::Execute"
         }
       ]
     }

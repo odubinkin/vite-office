@@ -1,0 +1,241 @@
+/** @fileoverview Optimal worksheet geometry over the native cell formatter, marks and size device. */
+import type { SvxHorJustifyItem } from "../../../../editeng/source/items/justifyitem";
+import { SvxCellHorJustify } from "../../../../editeng/inc/svxenum";
+import { text } from "../../../../i18nlangtag/source/isolang/isolang.tables";
+import type { SfxBoolItem } from "../../../../svl/source/items/cenumitm";
+import type { ScRotateValueItem } from "../../../inc/attrib";
+import type { SvxMarginItem } from "../../../../svx/source/items/algitem";
+import { Font } from "../../../../vcl/source/font/font";
+import type { ScDocument } from "../../../inc/document";
+import { ScAddress } from "../../../inc/address";
+import { MAX_ROW_HEIGHT, STD_COL_WIDTH, STD_EXTRA_WIDTH } from "../../../inc/global";
+import type { ScMarkData } from "../../../inc/markdata";
+import { RowHeightContext } from "../../../inc/rowheightcontext";
+import {
+  ATTR_HOR_JUSTIFY,
+  ATTR_FONT_HEIGHT,
+  ATTR_STACKED,
+  ATTR_ROTATE_VALUE,
+  ATTR_CJK_FONT_HEIGHT,
+  ATTR_CTL_FONT_HEIGHT,
+  ATTR_INDENT,
+  ATTR_LINEBREAK,
+  ATTR_MARGIN,
+  ATTR_MERGE,
+  ATTR_MERGE_FLAG,
+} from "../../../inc/scitems";
+import type { ScIndentItem } from "../../core/data/attrib.values";
+import type { ScLineBreakCell, ScMergeAttr, ScMergeFlagAttr } from "../../core/data/attrib";
+import { lcl_GetAttribHeight } from "../../core/data/column2";
+import { ScHorizontalCellIterator } from "../../core/data/dociter";
+import { ScCellFormat } from "../../core/tool/cellform";
+import type { XlsxReferenceDevice } from "../../filter/oox/unitconverter";
+import type { ScDocShell } from "../docshell/docsh";
+
+/** Gets the width of the marked cells in one column using the current font device. @param shell - Workbook owner. @param marks - Native marks. @param col - Column. @param tab - Sheet. @param showFormulas - Measure formula expressions when visible. @returns Width before the additional padding, in twips. */
+export function GetOptimalColWidth(
+  shell: ScDocShell,
+  marks: ScMarkData,
+  col: number,
+  tab: number,
+  showFormulas: boolean,
+): number {
+  const fallback = STD_COL_WIDTH - STD_EXTRA_WIDTH;
+  const device = shell.GetSizeDevice();
+  const doc = shell.GetDocument();
+  const table = doc.FetchTable(tab);
+  if (!device || !table || col >= table.GetAllocatedColumnsCount()) return fallback;
+
+  const area = marks.IsMultiMarked() ? marks.GetMultiMarkArea() : null;
+  const first = area?.aStart.Row() ?? 0;
+  const last = area?.aEnd.Row() ?? doc.MaxRow();
+  const cells = new ScHorizontalCellIterator(doc, tab, col, first, col, last);
+  const column: [number] = [col];
+  const row: [number] = [first];
+  const font = new Font();
+  const address = new ScAddress(col, first, tab);
+  let largest = 0;
+  let cell;
+  while ((cell = cells.GetNext(column, row))) {
+    if (area && !marks.IsCellMarked(col, row[0])) continue;
+    address.SetRow(row[0]);
+    const pattern = doc.GetPattern(address);
+    if (!pattern) continue;
+    if (
+      (pattern.GetItem(ATTR_MERGE_FLAG) as ScMergeFlagAttr).IsHorOverlapped() ||
+      (pattern.GetItem(ATTR_MERGE) as ScMergeAttr).GetColMerge() > 1
+    )
+      continue;
+    const condition = doc.GetCondResult(address);
+    const alignment = (
+      (condition?.GetItemIfSet(ATTR_HOR_JUSTIFY) ??
+        pattern.GetItem(ATTR_HOR_JUSTIFY)) as SvxHorJustifyItem
+    ).GetValue();
+    if (
+      alignment === SvxCellHorJustify.Block ||
+      (
+        (condition?.GetItemIfSet(ATTR_LINEBREAK) ??
+          pattern.GetItem(ATTR_LINEBREAK)) as ScLineBreakCell
+      ).GetValue()
+    )
+      continue;
+    pattern.fillFontOnly(font, null, null, condition ?? null, null, doc.GetScriptType(address));
+    const output =
+      showFormulas && cell.getFormula()
+        ? ScCellFormat.GetString(cell, 0, [null], null, doc, true, true)
+        : ScCellFormat.GetOutputString(doc, address, cell);
+    try {
+      const margin = pattern.GetItem(ATTR_MARGIN) as SvxMarginItem;
+      const indent =
+        alignment === SvxCellHorJustify.Left
+          ? (pattern.GetItem(ATTR_INDENT) as ScIndentItem).GetValue()
+          : 0;
+      for (const line of text(output).split("\n")) {
+        if (!line) continue;
+        const width =
+          device.measureTextWidth(font, line) +
+          margin.GetLeftMargin() +
+          margin.GetRightMargin() +
+          indent;
+        if (Number.isFinite(width)) largest = Math.max(largest, width);
+      }
+    } finally {
+      output.dispose();
+    }
+  }
+  return largest > 0
+    ? Math.floor(Math.min(32767, largest + 2 * device.screenPixelTwips))
+    : fallback;
+}
+
+/** Measures each line with the same Canvas-backed font device used for column widths. @param value - One paragraph. @param width - Available twips. @param font - Display font. @param device - Platform output device. @returns Wrapped line count. */
+function CountWrappedLines(
+  value: string,
+  width: number,
+  font: Font,
+  device: XlsxReferenceDevice,
+): number {
+  let count = 1;
+  let pending = "";
+  const words = new Intl.Segmenter(undefined, { granularity: "word" });
+  const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+  for (const { segment } of words.segment(value)) {
+    if (pending && device.measureTextWidth(font, pending + segment) > width) {
+      count++;
+      pending = "";
+      if (!segment.trim()) continue;
+    }
+    if (device.measureTextWidth(font, segment) <= width) pending += segment;
+    else
+      for (const { segment: cluster } of graphemes.segment(segment)) {
+        if (pending && device.measureTextWidth(font, pending + cluster) > width) {
+          count++;
+          pending = "";
+        }
+        pending += cluster;
+      }
+  }
+  return count;
+}
+
+/** Recomputes row geometry and follows the original filtered-row show rule. @param shell - Workbook owner. @param tab - Sheet. @param first - First row. @param last - Last row. @param extra - Extra twips. @returns Nothing. */
+export function SetOptimalRowHeight(
+  shell: ScDocShell,
+  tab: number,
+  first: number,
+  last: number,
+  extra: number,
+): void {
+  const doc = shell.GetDocument();
+  const device = shell.GetSizeDevice();
+  const pixelsPerTwip = 1 / (device?.screenPixelTwips ?? 15);
+  const font = new Font();
+  const context = new RowHeightContext(
+    doc.MaxRow(),
+    pixelsPerTwip,
+    pixelsPerTwip,
+    1,
+    1,
+    device ?? null,
+    /** Uses source display text and the workbook font device for lines requiring layout. @param address - Cell address. @param cell - Borrowed contents. @param pattern - Cell formatting. @returns Required row height. */
+    (address, cell, pattern) => {
+      if (
+        (pattern.GetItem(ATTR_MERGE_FLAG) as ScMergeFlagAttr).IsVerOverlapped() ||
+        (pattern.GetItem(ATTR_MERGE) as ScMergeAttr).GetRowMerge() > 1
+      )
+        return 0;
+      const margin = pattern.GetItem(ATTR_MARGIN) as SvxMarginItem;
+      const alignment = (pattern.GetItem(ATTR_HOR_JUSTIFY) as SvxHorJustifyItem).GetValue();
+      const wraps =
+        alignment === SvxCellHorJustify.Block ||
+        (pattern.GetItem(ATTR_LINEBREAK) as ScLineBreakCell).GetValue();
+      const stacked = (pattern.GetItem(ATTR_STACKED) as SfxBoolItem).GetValue();
+      const angle =
+        ((pattern.GetItem(ATTR_ROTATE_VALUE) as ScRotateValueItem).GetValue() * Math.PI) / 18000;
+      const script = doc.GetScriptType(address);
+      pattern.fillFontOnly(font, null, null, doc.GetCondResult(address) ?? null, null, script);
+      const baseline = Math.max(
+        lcl_GetAttribHeight(pattern, ATTR_FONT_HEIGHT, 0),
+        lcl_GetAttribHeight(pattern, ATTR_CJK_FONT_HEIGHT, 0),
+        lcl_GetAttribHeight(pattern, ATTR_CTL_FONT_HEIGHT, 0),
+      );
+      const output = ScCellFormat.GetOutputString(doc, address, cell);
+      try {
+        const value = text(output);
+        if (!value) return 0;
+        const lines = value.split("\n");
+        const horizontalMargin = margin.GetLeftMargin() + margin.GetRightMargin();
+        const merge = pattern.GetItem(ATTR_MERGE) as ScMergeAttr;
+        let available = -horizontalMargin;
+        for (let col = address.Col(); col < address.Col() + Math.max(1, merge.GetColMerge()); col++)
+          available += doc.GetColWidth(col, tab);
+        const width = Math.max(1, available);
+        let longest = 0;
+        let count = 0;
+        for (const line of lines) {
+          const advance = device?.measureTextWidth(font, line) ?? 0;
+          longest = Math.max(longest, advance);
+          count += stacked
+            ? Math.max(1, Array.from(line).length)
+            : wraps && device
+              ? CountWrappedLines(line, width, font, device)
+              : 1;
+        }
+        const verticalMargin = margin.GetTopMargin() + margin.GetBottomMargin();
+        const natural = (baseline - verticalMargin) * count;
+        return Math.min(
+          MAX_ROW_HEIGHT,
+          Math.ceil(
+            natural * Math.abs(Math.cos(angle)) +
+              longest * Math.abs(Math.sin(angle)) +
+              verticalMargin,
+          ),
+        );
+      } finally {
+        output.dispose();
+      }
+    },
+  );
+  context.setForceAutoSize(true);
+  context.setExtraHeight(extra);
+  doc.FetchTable(tab)?.SetOptimalHeight(context, first, last, true);
+  const end: [number] = [first];
+  if (doc.RowFiltered(first, tab, undefined, end) || end[0] < last)
+    ShowFilteredRows(doc, tab, first, last, true);
+}
+
+/** Original ShowFilteredRows skips actual filter runs when manually resizing or hiding. @param doc - Actual document. @param tab - Sheet. @param first - First row. @param last - Last row. @param show - Visibility. @returns Nothing. */
+export function ShowFilteredRows(
+  doc: ScDocument,
+  tab: number,
+  first: number,
+  last: number,
+  show: boolean,
+): void {
+  const end: [number] = [first];
+  do {
+    if (!doc.RowFiltered(first, tab, undefined, end))
+      doc.ShowRows(first, Math.min(end[0], last), tab, show);
+    first = end[0] + 1;
+  } while (first <= last);
+}

@@ -1,0 +1,172 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-f5b522ed-46a5-4877-aad1-25ccf7b339c3",
+    "capabilityId": "CAP-f5b522ed-46a5-4877-aad1-25ccf7b339c3",
+    "suite": "calc",
+    "subsystem": "spreadsheet-view-geometry",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Optimal worksheet row height and column width from Calc commands and header boundaries",
+    "assertions": [
+      "Format menus open source optimal metric dialogs with axis-specific padding defaults.",
+      "Native typed properties and the direct width slot size selected worksheets and ranges.",
+      "Header double-click reaches the native sizing sentinel and geometry history.",
+      "Existing dimension visibility and cursor movement follow native sizing and hide rules."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "The workbook uses its Canvas-backed reference device and Intl segmentation for browser font advances and wrapping."
+    },
+    "gaps": [
+      "Native printer metrics and complete EditEngine line layout, including complex character runs, are unverified."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/hdrcont.cxx",
+          "marker": "ScHeaderControl::MouseButtonDown"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/optimalcolwidthdialog.ui",
+          "marker": "OptimalColWidthDialog"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh3.cxx",
+          "marker": "ScCellShell::Execute"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh3.cxx",
+          "marker": "ScCellShell::Execute"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/rowheightcontext.cxx",
+          "marker": "RowHeightContext::RowHeightContext"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table1.cxx",
+          "marker": "ScTable::SetOptimalHeight"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/sizedev.cxx",
+          "marker": "ScSizeDeviceProvider::ScSizeDeviceProvider"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh3.cxx",
+          "marker": "FID_COL_OPT_WIDTH"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/column2.cxx",
+          "marker": "ScColumn::GetOptimalColWidth"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfunc.cxx",
+          "marker": "ScViewFunc::SetWidthOrHeight"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/uicalc/uicalc2.cxx",
+          "marker": "testcommand_SetOptimalColumnWidth"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/uicalc/uicalc2.cxx",
+          "marker": "testTdf131073"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/calc_tests9/tdf126673_optimal_row_height_with_line_break.py",
+          "marker": "test_tdf126673_auto_fit_row_height"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/optimalrowheightdialog.ui",
+          "marker": "OptimalRowHeightDialog"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/optimalcolwidthdialog.ui",
+          "marker": "OptimalColWidthDialog"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScHeaderResizeHandle.tsx",
+          "marker": "HDR_SIZE_OPTIMUM"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScMetricInputDlg.tsx",
+          "marker": "OptimalColWidthDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-dimension-workflow.ts",
+          "marker": "createCalcDimensionSlots"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-workflows.ts",
+          "marker": "createCalcDimensionSlots"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/rowheightcontext.ts",
+          "marker": "measureCell"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table1.ts",
+          "marker": "context.measureCell"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docsh.ts",
+          "marker": "GetSizeDevice"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/cellsh3.optimal.ts",
+          "marker": "ExecuteOptimalSize"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfunc.optimal.ts",
+          "marker": "GetOptimalColWidth"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfunc.ts",
+          "marker": "GetOptimalColWidth"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-optimal-size.test.tsx",
+          "marker": "ports testcommand_SetOptimalColumnWidth"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-optimal-size.test.tsx",
+          "marker": "lays out explicit line breaks"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-optimal-size.test.tsx",
+          "marker": "ports tdf131073"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScHeaderResizeHandle.test.tsx",
+          "marker": "on double-click"
+        }
+      ],
+      "docs": [
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-965"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-state",
+    "atomicOperation": "calc-optimal-dimensions",
+    "scopeLimitations": [
+      "Default worksheet view and browser size device."
+    ]
+  }
+}

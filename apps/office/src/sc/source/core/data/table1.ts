@@ -12,7 +12,7 @@ import type { ScColumn } from "../../../inc/column";
 import type { ScTable } from "../../../inc/table";
 import type { ScDocument } from "../../../inc/document";
 import type { RefUpdateContext } from "../../../inc/refupdatecontext";
-import { ScRange } from "../../../inc/address";
+import { ScAddress, ScRange } from "../../../inc/address";
 import { type ScLinkMode, UpdateRefMode } from "../../../inc/global";
 import { CRFlags } from "../../../inc/global";
 import type { OUStringConstReference } from "../../../../sal/inc/rtl/ustring";
@@ -434,7 +434,7 @@ export function SetOptimalHeight(
   for (let col = 0; col <= Math.min(this["aCol"].length, this["rDocument"].MaxCol()); col++)
     for (let row = first; row <= last;) {
       const pattern = this.GetColumnData(col).GetPatternRange(start, end, row) as ScPatternAttr;
-      if (!supportsStandardRowHeight(pattern)) return false;
+      if (!context.measureCell && !supportsStandardRowHeight(pattern)) return false;
       patterns.push({ first: row, last: Math.min(last, end[0]), pattern });
       row = end[0] + 1;
     }
@@ -450,6 +450,21 @@ export function SetOptimalHeight(
         stop = Math.min(run.last, old.mnRow2);
       if (height > old.maValue) heights.SetValue(row, stop, height);
       row = stop + 1;
+    }
+  }
+  if (context.measureCell) {
+    const doc = this.GetDoc();
+    const tab = this["nTab"];
+    const cells = new ScHorizontalCellIterator(doc, tab, 0, first, doc.MaxCol(), last);
+    const col: [number] = [0];
+    const row: [number] = [first];
+    let cell;
+    while ((cell = cells.GetNext(col, row))) {
+      const address = new ScAddress(col[0], row[0], tab);
+      const pattern = doc.GetPattern(address);
+      if (!pattern) continue;
+      const height = context.measureCell(address, cell, pattern);
+      if (height > heights.GetValue(row[0])) heights.SetValue(row[0], Math.min(height, 0xffff));
     }
   }
   return SetOptimalHeightsToRows(

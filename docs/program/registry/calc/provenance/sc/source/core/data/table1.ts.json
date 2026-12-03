@@ -31,7 +31,8 @@
       "Changes the sheet tab color by value and invalidates the stream only when the color changes.",
       "Allocates a conditional format key from the native list maximum and transfers ownership.",
       "Visits allocated formula columns across the sheet during reference movement.",
-      "Admits the original sheet data start for nonempty cells, visible attributes and notes."
+      "Admits the original sheet data start for nonempty cells, visible attributes and notes.",
+      "Combines sparse measured cell heights with compressed font attribute maxima before updating row geometry."
     ],
     "omittedResponsibilities": [
       "Only the consumed responsibilities are represented; full original constructors, UNO/property-map graph, VCL/device/layout and native dialogs remain unverified."
@@ -73,6 +74,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-sheet-delete.test.tsx",
           "marker": "confirms visible formatting, skips protected marked sheets and accepts the typed protected target"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table1.ts",
+          "marker": "context.measureCell"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-optimal-size.test.tsx",
+          "marker": "ports testcommand_SetOptimalColumnWidth"
         }
       ],
       "upstream": [
@@ -103,6 +112,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/table1.cxx",
           "marker": "ScTable::GetDataStart"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table1.cxx",
+          "marker": "ScTable::SetOptimalHeight"
         }
       ]
     }

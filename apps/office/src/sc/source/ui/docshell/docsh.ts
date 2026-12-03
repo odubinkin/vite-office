@@ -183,6 +183,10 @@ export class ScDocShell extends SfxObjectShell {
     }
     document.GetStyleSheetPool()?.LoadStandardCellStyles();
   }
+  /** Borrows the workbook font device used for worksheet sizes. @returns Device when supplied by the platform. */
+  GetSizeDevice(): XlsxReferenceDevice | undefined {
+    return this.xlsxReferenceDevice;
+  }
   /** Creates an accessor for the actual current document. @returns Document model accessor. */
   GetDocumentModelAccessor(): DocumentModelAccessor {
     return new DocumentModelAccessor(this.document);

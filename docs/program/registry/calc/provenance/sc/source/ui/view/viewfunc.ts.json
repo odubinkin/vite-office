@@ -60,7 +60,8 @@
       "Coordinates the original single and grouped native insertion and append operations in the worksheet view.",
       "Uses the opposite active direction for every selected worksheet and one native Undo list action.",
       "Clears view paste flags through the existing native Delete Contents owner.",
-      "Uses the cursor cell when unmarked and retains the original sheet selection otherwise."
+      "Uses the cursor cell when unmarked and retains the original sheet selection otherwise.",
+      "Applies measured geometry over selected sheets and ranges with original visibility handling, cursor movement and size history."
     ],
     "omittedResponsibilities": [
       "Full native services and device/widget parity remain unported; shared item ownership uses existing JS lifetime rules."
@@ -206,6 +207,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-transliteration.test.tsx",
           "marker": "ports the textCase worksheet matrix"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfunc.ts",
+          "marker": "GetOptimalColWidth"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-optimal-size.test.tsx",
+          "marker": "ports testcommand_SetOptimalColumnWidth"
         }
       ],
       "upstream": [
@@ -276,6 +285,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx",
           "marker": "ScViewFunc::TransliterateText"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfunc.cxx",
+          "marker": "ScViewFunc::SetWidthOrHeight"
         }
       ]
     }

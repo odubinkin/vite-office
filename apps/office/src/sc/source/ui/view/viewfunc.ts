@@ -52,6 +52,7 @@ import {
   type RunMergeCellsDialog,
 } from "./viewfun2";
 import { ScViewUtil } from "./viewutil";
+import { ViewOption } from "../../core/tool/viewopti";
 import { ScTabView } from "./tabview3";
 import type { ScDocShell } from "../docshell/docsh";
 import { HasAttrFlags, InsertDeleteFlags, ScScenarioFlags, ScSizeMode } from "../../../inc/global";
@@ -59,6 +60,7 @@ import { ScPatternAttr, type ScPatternStyleReference } from "../../../inc/patatt
 import { ScUndoSelectionStyle } from "../undo/undoblk";
 import { createDeleteContentsUndoDoc } from "../docshell/docfuncutil";
 import type { TransliterationFlags } from "../../../../i18nutil/inc/transliteration";
+import { GetOptimalColWidth, SetOptimalRowHeight, ShowFilteredRows } from "./viewfunc.optimal";
 import { ScMarkData } from "../../../inc/markdata";
 import { ScRange, ScAddress } from "../../../inc/address";
 import { ScEditableTester } from "../docshell/editable";
@@ -72,21 +74,6 @@ import { text, unicode } from "../../../../i18nlangtag/source/isolang/isolang.ta
 import { OUString, type OUStringConstReference } from "../../../../sal/inc/rtl/ustring";
 import type { ColRowSpan } from "../../../inc/columnspanset";
 import type { ScViewData } from "../inc/viewdata";
-/** Original ShowFilteredRows skips actual filter runs when manually resizing or hiding. @param doc - Actual document. @param tab - Sheet. @param first - First row. @param last - Last row. @param show - Visibility. @returns Nothing. */
-function ShowFilteredRows(
-  doc: ScDocument,
-  tab: number,
-  first: number,
-  last: number,
-  show: boolean,
-): void {
-  const end: [number] = [first];
-  do {
-    if (!doc.RowFiltered(first, tab, undefined, end))
-      doc.ShowRows(first, Math.min(end[0], last), tab, show);
-    first = end[0] + 1;
-  } while (first <= last);
-}
 /** Restricts only an exact whole-sheet simple mark, preserving the source ignored clipping result. @param marks - Copied view marks. @param doc - Actual document. @returns Nothing. */
 function ShrinkToDataArea(marks: ScMarkData, doc: ScDocument): void {
   if (!marks.IsMarked()) return;
@@ -842,7 +829,7 @@ export class ScViewFunc extends ScTabView {
     );
     marks.MarkToSimple();
   }
-  /** Original explicit row/column geometry; device-dependent optimal sizing remains unported. @param width - Column axis. @param ranges - Inclusive source spans. @param mode - DIRECT,SHOW or ORIGINAL. @param twips - UInt16 size. @param record - Record actual geometry document. @param suppliedMarks - Original redo marks. @returns Nothing. */
+  /** Original explicit row and column geometry, including optimal sizing. @param width - Column axis. @param ranges - Inclusive source spans. @param mode - Direct, show, original or optimal mode. @param twips - UInt16 size. @param record - Record actual geometry document. @param suppliedMarks - Original redo marks. @returns Nothing. */
   SetWidthOrHeight(
     width: boolean,
     ranges: readonly ColRowSpan[],
@@ -855,14 +842,16 @@ export class ScViewFunc extends ScTabView {
     if (
       mode !== ScSizeMode.SC_SIZE_DIRECT &&
       mode !== ScSizeMode.SC_SIZE_SHOW &&
-      mode !== ScSizeMode.SC_SIZE_ORIGINAL
+      mode !== ScSizeMode.SC_SIZE_ORIGINAL &&
+      mode !== ScSizeMode.SC_SIZE_OPTIMAL
     )
-      throw new Error("Only explicit geometry is implemented");
+      throw new Error("Unsupported Calc geometry mode");
     const marks = new ScMarkData(suppliedMarks ?? this.data.GetMarkData()),
       doc = this.shell.GetDocument(),
       first = (ranges[0] as ColRowSpan).mnStart,
       last = (ranges[ranges.length - 1] as ColRowSpan).mnEnd,
       currentTab = this.data.GetTabNumber();
+    if (mode === ScSizeMode.SC_SIZE_OPTIMAL) marks.MarkToMulti();
     twips &= 0xffff;
     let undo: ScDocument | undefined;
     if (record) {
@@ -883,17 +872,25 @@ export class ScViewFunc extends ScTabView {
           undo,
         );
     }
+    const showFormulas = this.data.GetOptions().GetOption(ViewOption.FORMULAS);
     const show = twips > 0 || mode !== ScSizeMode.SC_SIZE_DIRECT;
     let hiddenCursor = false;
     for (const tab of marks.GetSelectedTabs())
       for (const range of ranges) {
         if (width) {
           for (let column = range.mnStart; column <= range.mnEnd; column++) {
-            if (twips) doc.SetColWidth(column, tab, twips);
-            doc.ShowCol(column, tab, show);
+            const optimal = mode === ScSizeMode.SC_SIZE_OPTIMAL;
+            const wasHidden = optimal && doc.ColHidden(column, tab);
+            const size = optimal
+              ? (twips + GetOptimalColWidth(this.shell, marks, column, tab, showFormulas)) & 0xffff
+              : twips;
+            if (size) doc.SetColWidth(column, tab, size);
+            doc.ShowCol(column, tab, show && !wasHidden);
             if (!show && column === this.data.GetCurX() && tab === currentTab) hiddenCursor = true;
           }
-        } else if (mode === ScSizeMode.SC_SIZE_DIRECT) {
+        } else if (mode === ScSizeMode.SC_SIZE_OPTIMAL)
+          SetOptimalRowHeight(this.shell, tab, range.mnStart, range.mnEnd, twips);
+        else if (mode === ScSizeMode.SC_SIZE_DIRECT) {
           if (twips) {
             doc.SetRowHeightRange(range.mnStart, range.mnEnd, tab, twips);
             doc.SetManualHeight(range.mnStart, range.mnEnd, tab, true);
@@ -935,6 +932,7 @@ export class ScViewFunc extends ScTabView {
         const old = this.data.GetCurY();
         this.data.SetCurY(this.SkipCursorVertical(Math.min(old + 1, doc.MaxRow()), old, 1));
       }
+      this.Unmark();
     }
     this.shell.SetDocumentModified();
   }

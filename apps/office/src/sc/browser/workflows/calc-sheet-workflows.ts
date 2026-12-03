@@ -21,10 +21,8 @@ import {
 } from "./calc-delete-contents-workflow";
 import { CalcShowChangesWorkflow, createCalcShowChangesSlot } from "./calc-show-changes-workflow";
 import { CalcMergeWorkflow, createCalcMergeSlots } from "./calc-merge-workflow";
-import { STD_COL_WIDTH, MAX_COL_WIDTH, MAX_ROW_HEIGHT, ScInputMode } from "../../inc/global";
+import { ScInputMode } from "../../inc/global";
 import { ScMetricInputDlg } from "../../source/ui/miscdlgs/mtrindlg";
-import { ScOptionsUtil } from "../../source/core/tool/optutil";
-import { FieldUnit } from "../../../tools/inc/fldunit";
 import { CalcSheetProtectionWorkflow } from "./calc-sheet-protection-workflow";
 import { SfxDialogController } from "../../../sfx2/source/dialog/basedlgs";
 import { SfxInterface } from "../../../sfx2/source/control/objface";
@@ -110,6 +108,7 @@ export type CreateNamesRequest =
   | { readonly kind: "invalid" };
 /** Source response to orientation or replacement. */
 export type CreateNamesResult = CreateNameFlags | Exclude<CreateNameAnswer, "cancel">;
+import { createCalcDimensionSlots } from "./calc-dimension-workflow";
 /** Session-owned native Go to Sheet request and asynchronous result application. */
 export class CalcSheetWorkflows {
   readonly options: CalcOptionsWorkflow;
@@ -332,31 +331,7 @@ export class CalcSheetWorkflows {
               ) => target.conditionals.ExecuteRequest(kind, request),
           }),
         ),
-        ...(
-          [
-            [".uno:ColumnWidth", 26290, true],
-            [".uno:RowHeight", 26286, false],
-          ] as const
-        ).map(
-          /** Binds the original axis command. @param entry - Source identity. @returns Slot. */ ([
-            commandUrl,
-            slotId,
-            width,
-          ]) => ({
-            commandUrl,
-            slotId,
-            label: width ? "Width" : "Height",
-            getState:
-              /** Excludes simultaneous metric dialogs. @param target - Owner. @returns Availability. */ (
-                target: CalcSheetWorkflows,
-              ) => ({ enabled: !target.HasSheetDialog() }),
-            execute:
-              /** Routes the actual dimension. @param target - Owner. @param request - Source request. @returns Completion. */ (
-                target: CalcSheetWorkflows,
-                request: SfxRequest,
-              ) => target.Dimension(request, width),
-          }),
-        ),
+        ...createCalcDimensionSlots(),
         ...(
           [
             [".uno:HideColumn", 26292, false, true],
@@ -514,33 +489,6 @@ export class CalcSheetWorkflows {
       } finally {
         target.dispose();
       }
-    }
-  }
-  /** Original typed arguments execute immediately;no-argument commands wait for the actual metric dialog. @param request - Native request. @param width - Column versus row dimension. @returns Completion. */
-  private async Dimension(request: SfxRequest, width: boolean): Promise<void> {
-    if (!this.controller.Commit()) return;
-    if (
-      width
-        ? this.controller.ExecuteColumnWidth(request)
-        : this.controller.ExecuteRowHeight(request)
-    )
-      return;
-    const data = this.controller.viewData,
-      dialog = new ScMetricInputDlg(
-        width ? "ColWidthDialog" : "RowHeightDialog",
-        width
-          ? data.GetDocument().GetColWidth(data.GetCurX(), data.GetTabNumber())
-          : data.GetDocument().GetRowHeight(data.GetCurY(), data.GetTabNumber()),
-        width ? STD_COL_WIDTH : data.GetDocument().GetSheetOptimalMinRowHeight(data.GetTabNumber()),
-        ScOptionsUtil.IsMetricSystem() ? FieldUnit.CM : FieldUnit.INCH,
-        2,
-        width ? MAX_COL_WIDTH : MAX_ROW_HEIGHT,
-        2,
-      ),
-      result = await this.metricDialogs.Request(dialog);
-    if (result.kind === "accepted") {
-      if (width) this.controller.CompleteColumnWidth(result.result);
-      else this.controller.CompleteRowHeight(result.result);
     }
   }
   /** Opens the source reference dialog. @returns Whether a name was added. */
@@ -727,7 +675,7 @@ export class CalcSheetWorkflows {
     if (!this.HasSheetDialog()) void confirmCalcScenarioDeletion(this, this.dispatcher, name);
   }
   /** Checks whether the sheet workflows already own a modal. @returns Active modal state. */
-  private HasSheetDialog(): boolean {
+  HasSheetDialog(): boolean {
     return Boolean(
       this.showChanges.IsOpen() ||
       this.tabDialogs.GetSnapshot() ||

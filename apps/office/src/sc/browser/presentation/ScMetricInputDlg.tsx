@@ -20,9 +20,12 @@ export function ScMetricInputDlg({
   onCancel,
   onSubmit,
 }: ScMetricInputDlgProps): React.JSX.Element {
-  const width = model.dialogName === "ColWidthDialog",
-    title = width ? "Column Width" : "Row Height",
-    label = width ? "Width" : "Height",
+  const width =
+      model.dialogName === "ColWidthDialog" || model.dialogName === "OptimalColWidthDialog",
+    optimal = model.dialogName.startsWith("Optimal"),
+    dimension = width ? "Column Width" : "Row Height",
+    title = optimal ? "Optimal " + dimension : dimension,
+    label = optimal ? "Add" : width ? "Width" : "Height",
     scale = 10 ** model.decimals,
     increment = model.value.normalize(1n);
   const decimal = getSystemDecimalSeparator(),
@@ -108,9 +111,13 @@ export function ScMetricInputDlg({
                 aria-valuetext={text}
                 aria-label={label}
                 aria-description={
-                  width
-                    ? "Enter the column width that you want to use."
-                    : "Enter the row height that you want to use."
+                  optimal
+                    ? width
+                      ? "Defines additional spacing between the longest entry in a column and the vertical column borders."
+                      : "Sets additional spacing between the largest character in a row and the cell boundaries."
+                    : width
+                      ? "Enter the column width that you want to use."
+                      : "Enter the row height that you want to use."
                 }
                 className="min-w-0 flex-1 px-3 py-2 font-normal outline-none focus:ring-2 focus:ring-inset focus:ring-indigo-500"
                 value={text}

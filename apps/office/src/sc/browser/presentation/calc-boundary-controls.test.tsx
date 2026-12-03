@@ -18,6 +18,7 @@ import { DispatchBorderItem } from "../../../svx/source/tbxctrls/tbcontrl";
 import { SfxRequest } from "../../../sfx2/source/control/request";
 import { SfxUInt16Item } from "../../../svl/source/items/intitem";
 import type { CommandDispatchResult } from "../../../sfx2/source/control/dispatch";
+import { ScRange } from "../../inc/address";
 import { ScInputMode } from "../../inc/global";
 afterEach(cleanup);
 it("paints no borders for empty windows and assigns internal right/bottom seams once", /** paints no borders for empty windows and assigns internal right/bottom seams once. @returns Observed test result. */ () => {
@@ -124,6 +125,9 @@ it("routes actual typed and dialog row dimensions and declines invalid uncommitt
     expect(s.sheetWorkflows.metricDialogs.GetSnapshot()).toBeUndefined();
     c.Cancel();
     d.Execute(".uno:HideRow");
+    expect(c.viewData.GetCurY()).toBe(1);
+    expect(c.viewData.GetMarkData().IsMarked()).toBe(false);
+    c.viewData.GetMarkData().SetMarkArea(new ScRange(0, 0, 0, 0, 1, 0));
     d.Execute(".uno:ShowRow");
     expect(c.shell.GetDocument().RowHidden(0, 0)).toBe(false);
   } finally {

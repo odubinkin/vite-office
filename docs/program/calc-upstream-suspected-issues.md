@@ -9295,3 +9295,14 @@ while the [edit shell only binds the direct modes](../../vendor/libreoffice-refe
 The command can change the stored cell while a modified draft at the
 same address remains visible. [The input handler ignores that refresh](../../vendor/libreoffice-reference/sc/source/ui/app/inputhdl.cxx#L4435),
 so subsequently accepting the draft can replace the converted value.
+
+## CALC-965: The typed Optimal Row Height slot keeps remembered padding in different units
+
+The typed row-height command converts its hundredths-of-a-millimeter
+argument to twips for sizing but writes the original argument to
+`ScGlobal::nLastRowHeightExtra`. The metric dialog reads that field as
+twips and stores live dialog results in twips. The corresponding column
+slot stores the converted twips. Calc preserves the mismatch.
+
+- [Original typed row-height and dialog paths](../../vendor/libreoffice-reference/sc/source/ui/view/cellsh3.cxx#L645)
+- [Original typed column-width path](../../vendor/libreoffice-reference/sc/source/ui/view/cellsh3.cxx#L750)
