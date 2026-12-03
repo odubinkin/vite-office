@@ -1,5 +1,7 @@
 /** @fileoverview Implements the single browser/DOM adapter for Writer's platform-neutral SwEditWin. */
 
+import type { WriterParagraphProjection } from "../presentation/writer-view-projection";
+import { RES_TXTATR_FIELD } from "../../inc/hintids";
 import { GetRedlineMerge } from "../../source/core/text/redlnitr";
 import { BrowserWriterFrameCreation } from "./browser-writer-frame-creation";
 import type React from "react";
@@ -199,6 +201,25 @@ export class BrowserWriterEditWindow {
       this.tableFrames.clear();
       unsubscribeSelection();
     };
+  }
+
+  /** Refreshes the snapshot when layout expanded fields after the last projection. @param paragraphs - Current projected text nodes. @returns Nothing. */
+  public RefreshFieldPortions(paragraphs: readonly WriterParagraphProjection[]): void {
+    const nodes = this.editWindow.GetDoc().GetNodes();
+    for (const paragraph of paragraphs) {
+      for (const { field } of paragraph.runs) {
+        if (!field) continue;
+        const hint = nodes
+          .at(field.nodeIndex)
+          ?.GetTextNode()
+          ?.GetpSwpHints()
+          ?.GetTextAttrForCharAt(field.offset, RES_TXTATR_FIELD);
+        if (hint && hint.GetAttr().GetField().Expand() !== field.expansion) {
+          this.editWindow.GetView().GetViewFrame().GetDispatcher().Invalidate("view");
+          return;
+        }
+      }
+    }
   }
 
   /** Restores shell-owned cursor state into the DOM projection. @param selection - Current cursor projection. @returns Whether restoration succeeded. */

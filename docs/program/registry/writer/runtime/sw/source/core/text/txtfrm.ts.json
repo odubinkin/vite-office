@@ -72,6 +72,7 @@
         "MapModelToViewPos",
         "SetPara",
         "createSwParaPortion",
+        "linkTextFrameFollows",
         "CheckDirection"
       ],
       "sourceResponsibility": "unverified",

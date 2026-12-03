@@ -17,6 +17,8 @@ import { readOdtDocument } from "../../source/filter/xml/swxml";
 import { SwFormatPageDesc } from "../../source/core/attr/fmtpdsc";
 import { createWriterDocumentSession } from "../composition/writer-module";
 import { SEARCH_OPTIONS_KEY } from "../storage/writer-search-options-store";
+import { getWriterDomPosition, getWriterTextCaretPoint } from "../editor/writer-selection";
+import { CH_TXTATR_BREAKWORD } from "../../inc/hintids";
 import { WriterWorkbench } from "./writer-view";
 
 it("drops out-of-range format output and handles the raw Page Style presence criterion", /** Exercises the two dialog routes and a native slot without a paragraph Which mapping. @returns Nothing. */ () => {
@@ -498,6 +500,67 @@ it("searches field-hidden paragraphs only when the View command reveals them", /
     fireEvent.click(dialog.getByRole("button", { name: "Replace All" }));
     expect(document.paragraphs[0]?.GetText()).toContain("needle hidden");
     expect(document.paragraphs[1]?.GetText()).toBe("found visible");
+  } finally {
+    workbench.unmount();
+    session.Close();
+  }
+});
+
+it("displays calculated Writer field portions at their model positions", /** Checks imported values, layout-dependent page numbers and caret mapping beside a field. @returns Nothing. */ () => {
+  const title = "Rendered native fields";
+  const { office, text, ooow, style, fo } = ODF_NAMESPACES;
+  const { document } = importWriterXml(
+    `<office:document-styles xmlns:office="${office}" xmlns:text="${text}" xmlns:style="${style}">
+      <office:master-styles>
+        <style:master-page style:name="Standard">
+          <style:header><text:p>Header <text:page-number/></text:p></style:header>
+        </style:master-page>
+      </office:master-styles>
+    </office:document-styles>`,
+    `<office:document-content xmlns:office="${office}" xmlns:text="${text}" xmlns:ooow="${ooow}" xmlns:style="${style}" xmlns:fo="${fo}">
+      <office:automatic-styles>
+        <style:style style:name="NextPage" style:family="paragraph">
+          <style:paragraph-properties fo:break-before="page"/>
+        </style:style>
+      </office:automatic-styles>
+      <office:body><office:text>
+        <text:p>A<text:conditional-text text:condition="ooow:TRUE" text:string-value-if-true="Expanded" text:string-value-if-false="Fallback" />B</text:p>
+        <text:p text:style-name="NextPage">Page <text:page-number/>.</text:p>
+      </office:text></office:body>
+    </office:document-content>`,
+    { title },
+  );
+  const session = createWriterDocumentSession();
+  session.docShell.ReplaceDocument(document, session.docShell.GetDocumentState(), {
+    kind: "untitled",
+    name: title,
+  });
+  const workbench = render(<WriterWorkbench isActive view={session.view} />);
+  try {
+    const page = within(screen.getByRole("document", { name: "Page 1" }));
+    const expanded = page.getByText("Expanded");
+    expect(expanded).toBeVisible();
+    expect(expanded.closest("[data-writer-field]")).toHaveAttribute("contenteditable", "false");
+    const paragraph = expanded.closest<HTMLElement>("[data-writer-paragraph-id]");
+    assert(paragraph);
+    const caret = getWriterTextCaretPoint(paragraph, 2);
+    expect(getWriterDomPosition(caret.node, caret.offset)?.offset).toBe(2);
+    expect(document.paragraphs[0]?.GetText()).toBe(`A${CH_TXTATR_BREAKWORD}B`);
+    const second = within(screen.getByRole("document", { name: "Page 2" }));
+    const firstHeader = screen.getByRole("document", { name: "Page 1" }).querySelector("header");
+    const secondHeader = screen.getByRole("document", { name: "Page 2" }).querySelector("header");
+    assert(firstHeader && secondHeader);
+    expect(within(firstHeader).getByText("1")).toBeVisible();
+    expect(within(secondHeader).getByText("2")).toBeVisible();
+    expect(second.getAllByText("2")).toHaveLength(2);
+
+    fireEvent.keyDown(window, { key: "h", ctrlKey: true });
+    const dialog = within(screen.getByRole("dialog", { name: "Find and Replace" }));
+    fireEvent.change(dialog.getByLabelText("Find"), { target: { value: "B" } });
+    fireEvent.click(dialog.getByRole("button", { name: "Find All" }));
+    const match = session.view.GetWrtShell().GetCursor();
+    expect(match.Start().GetContentIndex()).toBe(2);
+    expect(match.End().GetContentIndex()).toBe(3);
   } finally {
     workbench.unmount();
     session.Close();

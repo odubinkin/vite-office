@@ -49,6 +49,7 @@ import {
   RES_CHRATR_OVERLINE,
   RES_CHRATR_EMPHASIS_MARK,
   RES_CHRATR_UNDERLINE,
+  RES_TXTATR_FIELD,
   RES_TXTATR_INETFMT,
   RES_CHRATR_COLOR,
   RES_CHRATR_FONT,
@@ -196,6 +197,7 @@ export interface WriterTextLineProjection {
 
 /** One immutable display portion; no filter or transfer record participates in rendering. */
 export interface WriterTextPortion extends WriterInlineFlyProjection {
+  readonly field?: Readonly<{ nodeIndex: number; offset: number; expansion: string }>;
   readonly attributes: Readonly<
     WriterFontPaint & {
       bold: boolean;
@@ -855,7 +857,8 @@ function projectTextPortions(
   for (let start = 0; start < node.Len();) {
     iterator.Seek(start);
     const inlineFly = projectInlineFly(node, start);
-    const end = inlineFly ? start + 1 : iterator.GetNextAttr(),
+    const field = node.GetpSwpHints()?.GetTextAttrForCharAt(start, RES_TXTATR_FIELD);
+    const end = inlineFly || field ? start + 1 : iterator.GetNextAttr(),
       font = handler.ReadItem(RES_CHRATR_FONT) as SvxFontItem;
     const inet = node.GetTextAttrAt(start, RES_TXTATR_INETFMT, GetTextAttrMode.Default)?.GetAttr();
     const link = inet instanceof SwFormatINetFormat ? inet.GetHyperlink() : undefined;
@@ -888,6 +891,13 @@ function projectTextPortions(
         startOffset: start,
         text: node.GetText().slice(start, end),
         ...inlineFly,
+        ...(field && {
+          field: Object.freeze({
+            nodeIndex: node.GetIndex(),
+            offset: start,
+            expansion: field.GetAttr().GetField().Expand(),
+          }),
+        }),
         attributes: Object.freeze({
           bold: (handler.ReadItem(RES_CHRATR_WEIGHT) as SvxWeightItem).GetBoolValue(),
           italic: (handler.ReadItem(RES_CHRATR_POSTURE) as SvxPostureItem).GetBoolValue(),

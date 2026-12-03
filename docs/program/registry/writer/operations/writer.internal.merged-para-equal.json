@@ -1,0 +1,12 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "writer.internal.merged-para-equal",
+    "modulePath": "apps/office/src/sw/source/core/layout/newfrm-comparison.ts",
+    "symbol": "mergedParaEqual",
+    "classification": "upstream-mechanism",
+    "capabilityId": "CAP-0111",
+    "description": "Compares merged paragraph extents and native text owners before reusing formatted frames and cursor measurements."
+  }
+}

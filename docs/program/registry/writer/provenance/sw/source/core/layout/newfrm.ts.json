@@ -452,7 +452,7 @@
       "SwRootFrame",
       "SwRootFrameSnapshot",
       "DestroyImpl",
-      "linkTextFrameFollows",
+      "IsVirtPageNum",
       "BindRootFormat",
       "SetCursorTextFrames",
       "IsCursorTextGeometryCurrent",

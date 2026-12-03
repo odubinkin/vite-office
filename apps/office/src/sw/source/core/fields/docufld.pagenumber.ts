@@ -3,13 +3,19 @@ import { SvxNumType } from "../../../../editeng/inc/svxenum";
 import { SvxNumberType } from "../../../../editeng/source/items/numitem";
 import type { SwField } from "../../../inc/fldbas";
 import type { SwDoc } from "../doc/doc";
-import type { SwRootFrame } from "../layout/newfrm";
+import type { SwPageFrame, SwRootFrame } from "../layout/newfrm";
 
 /** Original internal page-number selection. */
 export enum SwPageNumSubType {
   Random,
   Next,
   Previous,
+}
+
+/** Numbering state of one physical occurrence of a page number field. */
+interface PageNumberLayout {
+  readonly numbering: SvxNumType;
+  readonly virtual: boolean;
 }
 
 /** Native PageNumber system field type. */
@@ -25,20 +31,22 @@ export class SwPageNumberFieldType {
     return this.document;
   }
 
-  /** Resolves the original next/previous bounds and page-style numbering format. @param format - Field number style. @param offset - Relative offset. @param page - Current virtual number. @param maximum - Number of physical pages. @param userText - Continuation text. @returns Presentation. */
+  /** Resolves the original next/previous bounds and page-style numbering format. @param format - Field number style. @param offset - Relative offset. @param page - Current virtual number. @param maximum - Number of physical pages. @param userText - Continuation text. @param layout - Optional physical occurrence settings. @returns Presentation. */
   public Expand(
     format: SvxNumType,
     offset: number,
     page: number,
     maximum: number,
     userText: string,
+    layout?: PageNumberLayout,
   ): string {
-    const numbering = format === SvxNumType.SVX_NUM_PAGEDESC ? this.numbering : format;
+    const numbering =
+      format === SvxNumType.SVX_NUM_PAGEDESC ? (layout?.numbering ?? this.numbering) : format;
     const number = page + offset;
     if (
       number < 0 ||
       numbering === SvxNumType.SVX_NUM_NUMBER_NONE ||
-      (!this.virtual && number > maximum)
+      (!(layout?.virtual ?? this.virtual) && number > maximum)
     )
       return "";
     if (numbering === SvxNumType.SVX_NUM_CHAR_SPECIAL) return userText;
@@ -48,10 +56,7 @@ export class SwPageNumberFieldType {
   /** Updates the system defaults and original field cache from the real layout frame. @param layout - Formatted root. @returns Nothing. */
   public UpdateFields(layout: SwRootFrame): void {
     const pages = layout.GetFormattedPages();
-    const virtual = pages.some(
-      /** A real restart makes automatic page bounds virtual. @param page - Formatted physical page. @returns Whether it starts a virtual range. */
-      (page) => page.numberRestart === true,
-    );
+    const virtual = layout.IsVirtPageNum();
     for (const node of this.document.GetNodes().entries()) {
       const paragraph = node.GetTextNode();
       const fields = paragraph?.GetpSwpHints()?.GetPageNumberFields();
@@ -129,8 +134,8 @@ export class SwPageNumberField implements SwField<SwPageNumberField> {
     return this.expansion ?? this.ExpandImpl();
   }
 
-  /** Tests the adjacent page first when an authored adjustment modifies next or previous. @returns Native expansion. */
-  private ExpandImpl(): string {
+  /** Tests the adjacent page first when an authored adjustment modifies next or previous. @param page - Virtual page number. @param maximum - Physical page count. @param layout - Optional occurrence settings. @returns Native expansion. */
+  private ExpandImpl(page = this.page, maximum = this.maximum, layout?: PageNumberLayout): string {
     const adjacent =
       this.subtype === SwPageNumSubType.Next
         ? 1
@@ -140,10 +145,21 @@ export class SwPageNumberField implements SwField<SwPageNumberField> {
     if (
       adjacent &&
       adjacent !== this.offset &&
-      !this.type.Expand(this.format, adjacent, this.page, this.maximum, this.userText)
+      !this.type.Expand(this.format, adjacent, page, maximum, this.userText, layout)
     )
       return "";
-    return this.type.Expand(this.format, this.offset, this.page, this.maximum, this.userText);
+    return this.type.Expand(this.format, this.offset, page, maximum, this.userText, layout);
+  }
+
+  /** Expands this field in a page story without replacing the shared model cache. @param page - Physical story occurrence. @param root - Its current root layout. @returns Formatted page number or continuation. */
+  public ExpandAtPage(page: SwPageFrame, root: SwRootFrame): string {
+    const numbering =
+      this.type.GetDoc().FindPageDesc(page.descriptor.name)?.GetNumType().GetNumberingType() ??
+      SvxNumType.SVX_NUM_ARABIC;
+    return this.ExpandImpl(page.number, root.GetPageNum(), {
+      numbering,
+      virtual: root.IsVirtPageNum(),
+    });
   }
 
   /** Copies the field with its original formatted cache. @returns Independent field. */

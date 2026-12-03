@@ -71,6 +71,8 @@ export function measureWriterCursorTextLines(element: HTMLElement): readonly SwT
 /** Measures one frame-level portion, including the full box shared by the characters of rotated text. @param text - Rendered text node for the source position. @returns Actual inline box, if any. */
 function measureDevicePortion(text: Text): DOMRect | undefined {
   const element = text.parentElement;
+  if (element?.hasAttribute("data-writer-field-marker"))
+    return element.closest("[data-writer-field]")?.getBoundingClientRect();
   if (element?.hasAttribute("data-writer-inline-fly-marker"))
     return element.closest("[data-writer-inline-text-frame]")?.getBoundingClientRect();
   return element

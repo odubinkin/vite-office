@@ -123,6 +123,7 @@ export interface SwRootFrameSnapshot {
   readonly revision: number;
   readonly pages: readonly SwPageFrame[];
   readonly lineNumbers: readonly (readonly (readonly SwLineNumberMark[])[])[];
+  readonly virtualPageNumbers: boolean;
 }
 
 export type { SwCursorTextFrameMeasurement } from "../text/txtfrm";
@@ -288,6 +289,11 @@ export class SwRootFrame extends SwLayoutFrame {
   /** Reads the physical page count owned by the current layout. @returns Page count. */
   public GetPageNum(): number {
     return this.GetFormattedPages().length;
+  }
+
+  /** Indicates when this root uses virtual page numbering. @returns Whether a page restarts numbering. */
+  public IsVirtPageNum(): boolean {
+    return this.lastDocument === this.getDocument() && this.snapshot?.virtualPageNumbers === true;
   }
 
   /** Finds the first body frame and counts its virtual numbering range. @param node - Original count field anchor. @returns Layout range size or undefined before formatting. */
@@ -537,6 +543,10 @@ export class SwRootFrame extends SwLayoutFrame {
         pages,
         lineNumbers,
         tableFrames: Object.freeze(tableFrames),
+        virtualPageNumbers: pages.some(
+          /** Detects a virtual numbering restart. @param page - Formatted physical page. @returns Whether numbering restarts. */
+          (page) => page.numberRestart === true,
+        ),
       });
       document.getIDocumentFieldsAccess().GetDocStatFieldType().UpdateRangeFields(this);
       document.getIDocumentFieldsAccess().GetPageNumberFieldType().UpdateFields(this);

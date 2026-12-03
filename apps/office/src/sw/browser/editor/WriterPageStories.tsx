@@ -8,9 +8,10 @@ import type {
   BoundTextFrames,
 } from "../../source/core/layout/flycnt";
 import type { SwPageStory } from "../../source/core/layout/hffrm";
-import type { SwPageFrame } from "../../source/core/layout/newfrm";
+import type { SwPageFrame, SwRootFrame } from "../../source/core/layout/newfrm";
 import type { SwTextNode } from "../../source/core/txtnode/ndtxt";
 import type { WriterParagraphProjection } from "../presentation/writer-view-projection";
+import { WriterPageFieldContext } from "./writer-page-field-context";
 import { WriterEditableParagraph } from "./WriterEditableParagraph";
 import { WriterEditableTable } from "./WriterEditableTable";
 import { WriterFloatingGraphic } from "./WriterFloatingGraphic";
@@ -19,6 +20,7 @@ import { WriterFloatingGraphic } from "./WriterFloatingGraphic";
 export function WriterPageStories({
   document,
   page,
+  root,
   stories,
   retainParagraphElement,
   paragraphs,
@@ -28,6 +30,7 @@ export function WriterPageStories({
 }: Readonly<{
   document: SwDoc;
   page: SwPageFrame;
+  root: SwRootFrame;
   stories: readonly SwPageStory[];
   retainParagraphElement: (id: string, element: HTMLElement | null) => void;
   paragraphs: ReadonlyMap<number, WriterParagraphProjection>;
@@ -73,59 +76,60 @@ export function WriterPageStories({
       const Tag = story.header ? "header" : "footer";
       const kind = story.header ? "header" : "footer";
       return (
-        <Tag
-          key={kind}
-          data-writer-page-story={kind}
-          contentEditable={false}
-          style={{
-            position: "absolute",
-            top: story.top / 15,
-            left: story.left / 15,
-            width: story.width / 15,
-            display: "flow-root",
-            pointerEvents: "none",
-          }}
-        >
-          {document.nodes.GetSectionContent(story.start, true).map(
-            /** Uses existing browser paint for actual story paragraphs and tables. @param block - Connected story node. @param index - Section offset. @returns Story content. */
-            (block, index) => {
-              if (block instanceof SwTableNode)
-                return (
-                  <WriterEditableTable
-                    key={block.GetIndex()}
-                    table={block.GetTable()}
-                    availableWidth={story.width}
-                    paragraphs={paragraphs}
-                    readOnly
-                    retainParagraphElement={retainParagraphElement}
-                    renderAnchoredFrames={
-                      /** Uses actual table-cell width for embedded graphics. @param nodeIndex - Anchor node. @param width - Cell print width. @returns Graphic fragments. */
-                      (nodeIndex, width) => {
-                        const node = document.nodes.entries()[nodeIndex]?.GetTextNode();
-                        return node ? objects(node, story, width) : null;
+        <WriterPageFieldContext.Provider key={kind} value={{ document, page, root }}>
+          <Tag
+            data-writer-page-story={kind}
+            contentEditable={false}
+            style={{
+              position: "absolute",
+              top: story.top / 15,
+              left: story.left / 15,
+              width: story.width / 15,
+              display: "flow-root",
+              pointerEvents: "none",
+            }}
+          >
+            {document.nodes.GetSectionContent(story.start, true).map(
+              /** Uses existing browser paint for actual story paragraphs and tables. @param block - Connected story node. @param index - Section offset. @returns Story content. */
+              (block, index) => {
+                if (block instanceof SwTableNode)
+                  return (
+                    <WriterEditableTable
+                      key={block.GetIndex()}
+                      table={block.GetTable()}
+                      availableWidth={story.width}
+                      paragraphs={paragraphs}
+                      readOnly
+                      retainParagraphElement={retainParagraphElement}
+                      renderAnchoredFrames={
+                        /** Uses actual table-cell width for embedded graphics. @param nodeIndex - Anchor node. @param width - Cell print width. @returns Graphic fragments. */
+                        (nodeIndex, width) => {
+                          const node = document.nodes.entries()[nodeIndex]?.GetTextNode();
+                          return node ? objects(node, story, width) : null;
+                        }
                       }
-                    }
-                  />
+                    />
+                  );
+                const paragraph = paragraphs.get(block.GetIndex());
+                if (!paragraph || paragraph.mergedContinuation) return null;
+                return (
+                  <div key={paragraph.id}>
+                    {objects(block, story, story.width)}
+                    <WriterEditableParagraph
+                      index={index}
+                      isActive={false}
+                      inlineFrameWidth={story.width}
+                      listMarker={paragraph.listMarker}
+                      paragraph={paragraph}
+                      readOnly
+                      retainElement={retainParagraphElement}
+                    />
+                  </div>
                 );
-              const paragraph = paragraphs.get(block.GetIndex());
-              if (!paragraph || paragraph.mergedContinuation) return null;
-              return (
-                <div key={paragraph.id}>
-                  {objects(block, story, story.width)}
-                  <WriterEditableParagraph
-                    index={index}
-                    isActive={false}
-                    inlineFrameWidth={story.width}
-                    listMarker={paragraph.listMarker}
-                    paragraph={paragraph}
-                    readOnly
-                    retainElement={retainParagraphElement}
-                  />
-                </div>
-              );
-            },
-          )}
-        </Tag>
+              },
+            )}
+          </Tag>
+        </WriterPageFieldContext.Provider>
       );
     },
   );

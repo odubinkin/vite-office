@@ -233,20 +233,17 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
     }),
   );
   const lineInfo = props.lineNumberInfo ?? new SwLineNumberInfo().QueryValue();
-  const layout = props.editWindow
-    .GetView()
-    .GetWrtShell()
-    .GetLayout()
-    .Format(
-      measurements,
-      props.pageDescriptors === undefined
-        ? props.pageDescriptor
-        : { descriptors: props.pageDescriptors, initialName: props.pageDescriptor.name },
-      props.paragraphSpacingSettings,
-      { ...lineInfo, paintLineNumbers: props.showLineNumbers ?? lineInfo.paintLineNumbers },
-      measurementRevision,
-      tableMeasurements,
-    );
+  const root = shell.GetLayout();
+  const layout = root.Format(
+    measurements,
+    props.pageDescriptors === undefined
+      ? props.pageDescriptor
+      : { descriptors: props.pageDescriptors, initialName: props.pageDescriptor.name },
+    props.paragraphSpacingSettings,
+    { ...lineInfo, paintLineNumbers: props.showLineNumbers ?? lineInfo.paintLineNumbers },
+    measurementRevision,
+    tableMeasurements,
+  );
   const pages = layout.pages;
   const placedFlies = new Set<BoundTextFrame["format"]>();
   for (const page of pages)
@@ -259,8 +256,9 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
   );
   const search = props.editWindow.GetView().GetSearch();
   useLayoutEffect(
-    /** Publishes the currently represented page-story roots at the device boundary. @returns Cleanup. */ () =>
-      search.RegisterPageStories(
+    /** Publishes formatted values and represented page stories. @returns Cleanup. */ () => {
+      controller.RefreshFieldPortions(props.textNodes ?? props.paragraphs);
+      return search.RegisterPageStories(
         new Set(
           pageStories
             .flat()
@@ -270,7 +268,8 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
               ) => story.start,
             ),
         ),
-      ),
+      );
+    },
   );
   const paragraphById = new Map(
     props.paragraphs.map(
@@ -840,6 +839,7 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
                   <WriterPageStories
                     document={document}
                     page={page}
+                    root={root}
                     stories={pageStories[pageIndex] ?? []}
                     retainParagraphElement={
                       /** Registers the actual page occurrence for browser selection. @param id - Native paragraph ID. @param element - Mounted paragraph or removal. @returns Nothing. */ (

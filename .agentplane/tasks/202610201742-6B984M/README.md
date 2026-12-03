@@ -4,7 +4,7 @@ title: "Implement Writer search and replace core and browser UI"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 153
+revision: 154
 origin:
   system: "manual"
 depends_on:
@@ -667,6 +667,16 @@ comments:
       - Command: npx playwright test --config apps/office/playwright.config.ts --project writer --workers 1 writer-search.spec.ts -g 'restores editor focus and undoes all replacements together'
       - Result: environment blocked before the test executed. Evidence: .graphify/writer-hidden-paragraph-browser.log, missing local Playwright Chromium headless shell. Mounted React coverage ran in the targeted suite.
       - This is a checkpoint under the active search task. No full-suite test run was performed per the current user instruction.
+  -
+    author: "CODER"
+    body: |-
+      Verified checkpoint: render the current native expansion of ordinary Writer fields through the existing text-portion projection, measure the expanded display while retaining one original marker in document/caret coordinates, and refresh expansions after formatting. Repeated header/footer page number fields expand against their own physical frame and its root's virtual numbering mode without overwriting the shared occurrence cache. Pinned references: sw/source/core/text/txtfld.cxx (SwTextFormatter::NewFieldPortion), sw/source/core/inc/rootfrm.hxx (SwRootFrame::IsVirtPageNum), sw/source/core/fields/docufld.cxx and the existing port of testWhitespace in odt-page-number-fields.test.ts. Field Names execution, confirmation and name strings remain a separate unfinished part of the Writer goal. No new suspected upstream defect was observed.
+
+      - Command: npm run test:writer -- --maxWorkers 1 WriterSearchRanges writer-selection odt-page-number-fields odt-page-stories WriterSearchRedlines WriterSearchPreferences odt-hidden-paragraph newfrm.test
+      - Result: pass, 59 tests in 8 files. Evidence: .graphify/writer-field-portions-tests-final.log. Scope: mounted conditional field expansion, one-unit caret and search coordinates beside it, computed body and repeated header page numbers, native layout, redlines, hidden paragraphs and pinned ODF round trips.
+      - Commands: npm run build; npm run check:writer-resources; npm run check:dependencies; npm run check:source-tree; npm run check:source-provenance; npm run check:docs; npm run check:file-size; scoped ESLint and Prettier; git diff --check; ap doctor; node .agentplane/policy/check-routing.mjs. Result: pass. Existing bundle and hook-shim warnings remain.
+      - Command: npm run inventory:parity:writer. Result: pass, zero semantic violations. Evidence: .graphify/writer-field-portions-parity.log. Restored missing merged-text runtime properties from existing provenance, aligned the recorded follow-link owner with its declaration, and registered the existing merged-extent comparison required by the inventory. No parity status promoted.
+      - Targeted verification only, as requested. The parent remains active.
 
 events:
   -
@@ -1579,9 +1589,21 @@ events:
       - Command: npx playwright test --config apps/office/playwright.config.ts --project writer --workers 1 writer-search.spec.ts -g 'restores editor focus and undoes all replacements together'
       - Result: environment blocked before the test executed. Evidence: .graphify/writer-hidden-paragraph-browser.log, missing local Playwright Chromium headless shell. Mounted React coverage ran in the targeted suite.
       - This is a checkpoint under the active search task. No full-suite test run was performed per the current user instruction.
+  -
+    type: "comment"
+    at: "2026-12-03T03:56:09.581Z"
+    author: "CODER"
+    body: |-
+      Verified checkpoint: render the current native expansion of ordinary Writer fields through the existing text-portion projection, measure the expanded display while retaining one original marker in document/caret coordinates, and refresh expansions after formatting. Repeated header/footer page number fields expand against their own physical frame and its root's virtual numbering mode without overwriting the shared occurrence cache. Pinned references: sw/source/core/text/txtfld.cxx (SwTextFormatter::NewFieldPortion), sw/source/core/inc/rootfrm.hxx (SwRootFrame::IsVirtPageNum), sw/source/core/fields/docufld.cxx and the existing port of testWhitespace in odt-page-number-fields.test.ts. Field Names execution, confirmation and name strings remain a separate unfinished part of the Writer goal. No new suspected upstream defect was observed.
+
+      - Command: npm run test:writer -- --maxWorkers 1 WriterSearchRanges writer-selection odt-page-number-fields odt-page-stories WriterSearchRedlines WriterSearchPreferences odt-hidden-paragraph newfrm.test
+      - Result: pass, 59 tests in 8 files. Evidence: .graphify/writer-field-portions-tests-final.log. Scope: mounted conditional field expansion, one-unit caret and search coordinates beside it, computed body and repeated header page numbers, native layout, redlines, hidden paragraphs and pinned ODF round trips.
+      - Commands: npm run build; npm run check:writer-resources; npm run check:dependencies; npm run check:source-tree; npm run check:source-provenance; npm run check:docs; npm run check:file-size; scoped ESLint and Prettier; git diff --check; ap doctor; node .agentplane/policy/check-routing.mjs. Result: pass. Existing bundle and hook-shim warnings remain.
+      - Command: npm run inventory:parity:writer. Result: pass, zero semantic violations. Evidence: .graphify/writer-field-portions-parity.log. Restored missing merged-text runtime properties from existing provenance, aligned the recorded follow-link owner with its declaration, and registered the existing merged-extent comparison required by the inventory. No parity status promoted.
+      - Targeted verification only, as requested. The parent remains active.
 
 doc_version: 3
-doc_updated_at: "2026-12-03T03:44:33.149Z"
+doc_updated_at: "2026-12-03T03:56:09.581Z"
 doc_updated_by: "CODER"
 description: "Implement the approved coherent Writer search-and-replace feature from pinned LibreOffice sources: real shared search engine and options, native paragraph/cursor traversal and replacement/history contracts, view-owned search state and dispatch, Find toolbar and Find and Replace dialog with generated upstream command placement and shortcuts. Preserve source semantics and explicit unsupported boundaries; never substitute DOM text search or browser RegExp for ICU contracts. Work only on writer in vite-office-writer; local upstream reading approved, no network or merges. Keep active until approved scope is verified."
 sections:
