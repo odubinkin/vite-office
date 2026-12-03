@@ -28,7 +28,8 @@
       "CAP-28eb6471-6554-4eec-8449-ab3cdb57df11",
       "CAP-b1aaeed5-a8f2-42ee-89e7-44902ca6a414",
       "CAP-ce50981d-b84d-4331-9dfa-413b213bebc4",
-      "CAP-1c289a93-9679-4ef2-b8e7-bddd400b6fb8"
+      "CAP-1c289a93-9679-4ef2-b8e7-bddd400b6fb8",
+      "CAP-123c796e-6078-454a-b9b7-d422eb4d044c"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -57,9 +58,10 @@
         "apps/office/src/sc/browser/presentation/calc-change-comment.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-style-example.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-function-wizard.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-links.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-links.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-external-data.test.tsx"
       ],
-      "justification": "Mounts existing Calc sheet modal presenters for active Sfx dialog requests. Mounts the native Character dialog for the active Calc selection request. Passes the actual selected edit transfer formats to the Calc Paste Special dialog. Projects the active Calc hyperlink request into the workbench dialog surface. Opens the shared character picker for the typed Calc modal request. Hosts the native workbook password requests beside sheet protection in the Calc modal lifecycle. Hosts the original comment request in the existing Calc modal lifecycle. Presents the original shared Sfx naming modal in Calc. Hosts the original Calc modeless formula child in the worksheet's shared reference dialog surface. Mounts the original link list as a modal bound to the current workbook.",
+      "justification": "Mounts existing Calc sheet modal presenters for active Sfx dialog requests. Mounts the native Character dialog for the active Calc selection request. Passes the actual selected edit transfer formats to the Calc Paste Special dialog. Projects the active Calc hyperlink request into the workbench dialog surface. Opens the shared character picker for the typed Calc modal request. Hosts the native workbook password requests beside sheet protection in the Calc modal lifecycle. Hosts the original comment request in the existing Calc modal lifecycle. Presents the original shared Sfx naming modal in Calc. Hosts the original Calc modeless formula child in the worksheet's shared reference dialog surface. Mounts the original link list as a modal bound to the current workbook. Mounts the requested worksheet External Data dialog.",
       "knownViolations": [],
       "localSymbols": [
         "CalcSheetDialogs"

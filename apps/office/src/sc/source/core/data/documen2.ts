@@ -12,6 +12,7 @@ import type { SvNumberFormatter } from "../../../../svl/source/numbers/zforlist"
 import type { ScDocument } from "./document";
 import { ScTable } from "../../../inc/table";
 import { HasDataStart } from "./table1";
+import { ScValidationDataList } from "./validat.list";
 import { GetNextTablePosition } from "./table1.next-position";
 import { SC_TABSTART_NONE } from "../../../inc/address";
 import { ScMarkData } from "../../../inc/markdata";
@@ -53,8 +54,16 @@ export function DisposeAttributes(this: ScDocument): void {
 
 /** Original clipboard initialization for represented scalar documents;options are actual value copies. @param this - Clipboard. @param source - Source owner. @returns Nothing. */
 export function InitClipPtrs(this: ScDocument, source: ScDocument): void {
+  this["pValidationList"]?.Dispose();
+  this["pValidationList"] = undefined;
   this.Clear();
   this.SharePooledResources(source);
+  const validation = source.GetValidationList();
+  if (validation) {
+    const list = new ScValidationDataList();
+    list.Assign(this, [...validation]);
+    this["pValidationList"] = list;
+  }
   this.SetDocOptions(source.GetDocOptions());
   this.SetViewOptions(source.GetViewOptions());
 }

@@ -23,7 +23,8 @@
       "CAP-102d54da-155f-41d1-8318-62583ec0fc2f",
       "CAP-2f0fdf21-5247-4038-b7ba-f9f68193b117",
       "CAP-9472e100-044c-462b-876a-12b92f0776eb",
-      "CAP-1c289a93-9679-4ef2-b8e7-bddd400b6fb8"
+      "CAP-1c289a93-9679-4ef2-b8e7-bddd400b6fb8",
+      "CAP-123c796e-6078-454a-b9b7-d422eb4d044c"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -45,9 +46,10 @@
         "apps/office/src/sc/browser/presentation/calc-matrix-entry.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-cut.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-fill-simple.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-links.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-links.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-external-data.test.tsx"
       ],
-      "justification": "Projects native Undo and Redo into the active browser sheet, cursor and mark state after the document action runs. Browser viewport and input state remain with the existing Calc view controller. Reflects automatic outline history on the active worksheet, including the source redo selection. Refreshes the worksheet after native array-formula history. Projects native cut and paste history block selection in the live browser view. Projects native fill block selection after history and applies Repeat to the currently marked area. Refreshes the current worksheet view and Navigator after unlink history.",
+      "justification": "Projects native Undo and Redo into the active browser sheet, cursor and mark state after the document action runs. Browser viewport and input state remain with the existing Calc view controller. Reflects automatic outline history on the active worksheet, including the source redo selection. Refreshes the worksheet after native array-formula history. Projects native cut and paste history block selection in the live browser view. Projects native fill block selection after history and applies Repeat to the currently marked area. Refreshes the current worksheet view and Navigator after unlink history. Refreshes the Calc view after the original independent link registration and cell history.",
       "knownViolations": [],
       "localSymbols": [
         "History",

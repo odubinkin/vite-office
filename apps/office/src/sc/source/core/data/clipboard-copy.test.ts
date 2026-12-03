@@ -436,10 +436,8 @@ it("preserves native clipboard no-op guards and explicit unported admission boun
   clip.ResetClip(foreign, 0);
   clip.SetClipArea(range);
   clip.SetValue(new ScAddress(), 7);
-  expect(
-    /** Real distinct formatters require the actual unported merge implementation. @returns Nothing. */ () =>
-      doc.CopyFromClip(range, marks, InsertDeleteFlags.CONTENTS, null, clip),
-  ).toThrow("Foreign number-formatter");
+  doc.CopyFromClip(range, marks, InsertDeleteFlags.CONTENTS, null, clip);
+  expect(doc.GetValue(new ScAddress())).toBe(7);
   expect(doc.GetAutoCalc()).toBe(true);
   clip.ResetClip(doc, 0);
   clip.SetClipArea(range);

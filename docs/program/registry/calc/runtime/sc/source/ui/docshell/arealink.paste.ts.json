@@ -1,0 +1,35 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/docshell/arealink.paste.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "external-area-links",
+    "capabilityIds": [
+      "CAP-123c796e-6078-454a-b9b7-d422eb4d044c"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/docshell/arealink.paste.ts",
+        "apps/office/src/sc/browser/presentation/calc-external-data.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/docshell/arealink.cxx"
+      ],
+      "justification": "Applies the native non-inserting clipboard transfer and captures cell history.",
+      "knownViolations": [],
+      "localSymbols": [
+        "PasteAreaLink"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/ui/docshell/arealink.cxx",
+      "upstreamSymbols": [
+        "ScAreaLink::Refresh"
+      ]
+    }
+  }
+}

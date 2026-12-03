@@ -42,6 +42,7 @@ import { ScSelEntryDlg } from "./dbgui/ScSelEntryDlg";
 import { ScStandardFilterDialogHost } from "./dbgui/ScFilterDlg";
 import { ScAutoFilterHeaderDlg } from "./ScAutoFilterHeaderDlg";
 import { ScDeleteContentsDlg } from "./ScDeleteContentsDlg";
+import { ScLinkedAreaDialog } from "./ScLinkedAreaDialog";
 import { ScLinksDialog } from "./ScLinksDialog";
 import { ScMergeCellsDialog } from "./ScMergeCellsDialog";
 
@@ -128,9 +129,27 @@ export function CalcSheetDialogs({
   const character = useCalcDialog(characterDialogs);
   const links = sheetWorkflows.controller.links;
   const externalLinks = useCalcDialog(links.dialogs);
+  const externalData = useCalcDialog(links.externalData.dialogs);
   return (
     <>
       <ScAutoFilterHeaderDlg workflow={sheetWorkflows.autoFilter} />
+      {externalData && (
+        <ScLinkedAreaDialog
+          key={externalData.id}
+          load={
+            /** Loads the chosen source document in the detached shell. @param file - Native file selection. @returns Source details. */
+            (file) => links.externalData.Load(externalData.id, file)
+          }
+          onAccept={
+            /** Populates the native link from original names. @param names - Selected source names. @returns Whether inserted. */
+            (names) => links.externalData.Apply(externalData.id, names)
+          }
+          onCancel={
+            /** Releases the native source picker and shell. @returns Nothing. */
+            () => links.externalData.Close()
+          }
+        />
+      )}
       {externalLinks && (
         <ScLinksDialog
           key={externalLinks.id}

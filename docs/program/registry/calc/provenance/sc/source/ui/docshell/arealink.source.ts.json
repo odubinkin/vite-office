@@ -1,0 +1,45 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/docshell/arealink.source.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "FindExtRange"
+    ],
+    "upstreamPath": "sc/source/ui/docshell/arealink.cxx",
+    "upstreamSymbols": [
+      "ScAreaLink::FindExtRange"
+    ],
+    "preservedResponsibilities": [
+      "Resolves native global names, named database areas and addresses and computes their combined placement."
+    ],
+    "omittedResponsibilities": [
+      "Desktop window, device and wiring services are covered by the current browser adapter when available."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/arealink.source.ts",
+          "marker": "FindExtRange"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-external-data.test.tsx",
+          "marker": "loads ODS named ranges in native order"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/arealink.cxx",
+          "marker": "ScAreaLink::FindExtRange"
+        }
+      ]
+    },
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/ui/docshell/arealink.source.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the source responsibilities in the owning Calc package within authored size limits."
+    }
+  }
+}

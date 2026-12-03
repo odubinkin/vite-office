@@ -61,6 +61,8 @@ import { SfxStyleFamily } from "../../../../svl/inc/style-values";
 import type { ScDocument } from "../../../inc/document";
 import { ScInterpreterContext } from "../../../inc/interpretercontext";
 import { ScGlobal } from "../../../inc/global";
+import { MigrateToDocument } from "./patattr.migrate";
+
 /** Original automatic-font color modes from patattr.hxx,co-located with the represented native owner. */
 export enum ScAutoFontColorMode {
   Raw,
@@ -819,21 +821,9 @@ export class ScPatternAttr {
     this.InvalidateCacheFor(which);
     this.maLocalSfxItemSet.ClearItem(which);
   }
-  /** Original MigrateToDocument branch without a style/format-exchange/validation service owner. Actual direct SET items move to the destination helper;the native absent-validation-list branch resets its index. @param destination - Actual target document. @param source - Actual source document. @returns Canonical owned migrated pattern. */
+  /** Original MigrateToDocument transfer of the source style, direct items, validation and number-format keys. @param destination - Actual target document. @param source - Actual source document. @returns Canonical owned migrated pattern. */
   MigrateToDocument(destination: ScDocument, source: ScDocument): CellAttributeHolder {
-    if (destination !== source && this.pStyle !== null)
-      throw new Error("Foreign cell-style migration requires native style-pool copying");
-    const next = new ScPatternAttr(destination.getCellAttributeHelper()),
-      items = next.GetItemSetWritable();
-    if (destination !== source) next.SetStyleSheet(null);
-    for (let which = ATTR_PATTERN_START; which <= ATTR_PATTERN_END; ++which) {
-      if (this.maLocalSfxItemSet.GetItemState(which, false) !== SfxItemState.SET) continue;
-      const item = this.maLocalSfxItemSet.GetItemIfSet(which, false) as SfxPoolItem;
-      // No validation-list or format-exchange owner exists in this admitted document slice.
-      // This is the native absent-list/no-exchange branch,not a fabricated service.
-      items.Put(which === 153 ? new SfxUInt32Item(153, 0) : item);
-    }
-    return new CellAttributeHolder(next, true);
+    return MigrateToDocument(this, destination, source);
   }
   /** Original validity check treats mixed selection items as invalid. @returns Both number-format fields are valid. */
   HasValidNumberFormat(): boolean {

@@ -714,7 +714,7 @@ export class CalcSheetWorkflows {
   /** Checks whether the sheet workflows already own a modal. @returns Active modal state. */
   HasSheetDialog(): boolean {
     return Boolean(
-      this.controller.links.dialogs.GetSnapshot() ||
+      this.controller.links.IsOpen() ||
       this.showChanges.IsOpen() ||
       this.changeComment.IsOpen() ||
       this.styleExample.dialogs.GetSnapshot() ||

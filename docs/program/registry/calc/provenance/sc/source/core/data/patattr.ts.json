@@ -47,7 +47,8 @@
       "J0Z0KF font-item checkpoint ports original ScPatternAttr::fillFontOnly null-OutputDevice export path and GetDxfFont, exact script WhichId selection and the actual ScDxfFont optional aggregate. Real document pool, SfxItemSet conditional/table/direct precedence and VCL font setters are used. All effects/language are read before destination mutation; null-device scale is ignored as upstream, font color remains untouched and transparency is forced true. DXF defaults stay disengaged while explicit false/zero and parent SET attributes remain present; its font pointer is borrowed and Color copied. Seven original testFormats font assertions are replayed at the real pattern boundary, not claimed as full imported-workbook QA. Actual main/DOM-free Worker routes real cell items through the font, XclFontData and existing XML/ZIP export. Full OutputDevice mapping/metrics, root/default palette/font record/table/workbook/filter/UI integration remain unported or unqualified. The actual source owner remains in patattr.ts without an additional production shard.",
       "Sparse character-item transfer retains only explicitly present edit attributes for native imported text spans.",
       "Checks original visible background, border, line and shadow pattern attributes.",
-      "Reassociates registered patterns with the recreated pool style and preserves direct attributes."
+      "Reassociates registered patterns with the recreated pool style and preserves direct attributes.",
+      "Routes native foreign pattern migration to the existing cell-attribute owner."
     ],
     "omittedResponsibilities": [
       "ScGlobal initialized style defaults,style resolution,document pool/attribute-array integration,font/number/rendering caches,hash optimization and complete Calc formatting remain unported."
@@ -121,6 +122,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-style-example.test.tsx",
           "marker": "creates a cell style from cursor attributes"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/patattr.ts",
+          "marker": "MigrateToDocument"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-external-data.test.tsx",
+          "marker": "loads ODS named ranges in native order"
         }
       ],
       "upstream": [
@@ -151,6 +160,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/patattr.cxx",
           "marker": "CellAttributeHelper::UpdateAllStyleSheets"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/patattr.cxx",
+          "marker": "ScPatternAttr::MigrateToDocument"
         }
       ]
     }

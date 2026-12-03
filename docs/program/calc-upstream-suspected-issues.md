@@ -9650,3 +9650,11 @@ Showing A2 before the same fill clears A3. Calc preserves both branches.
 - [Destination-wide deletion and filtering](../../vendor/libreoffice-reference/sc/source/core/data/table4.cxx#L2228)
 - [Empty source skips content writes](../../vendor/libreoffice-reference/sc/source/core/data/table4.cxx#L2367)
 - [Mounted directional fill regression](../../apps/office/src/sc/browser/presentation/calc-fill-simple.test.tsx)
+
+## CALC-997: Merging a full number-format locale block can publish an unallocated key
+
+The native formatter computes the next locale-relative format key and warns
+when the locale block has no space. It still records the changed key in the
+exchange table. Calc preserves that ordering for clients of the exchange table.
+
+- [Original formatter merge](../../vendor/libreoffice-reference/svl/source/numbers/zforlist.cxx#L3871)

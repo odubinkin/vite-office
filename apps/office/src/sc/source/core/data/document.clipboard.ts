@@ -23,7 +23,7 @@ export function getMarkedTableRange(doc: ScDocument, marks: ScMarkData): [number
   }
   return [first, last];
 }
-/** Original nested formatter-merge scope on the actual document. Only the genuine same-formatter branch is admitted;foreign formatter merging has no dummy exchange map. */
+/** Original nested formatter-merge scope on the actual document. */
 export class NumFmtMergeHandler {
   /** Runs original formatter queries before their identity check. @param doc - Actual destination. @param source - Clipboard source. @returns Scope. */
   constructor(
@@ -32,7 +32,10 @@ export class NumFmtMergeHandler {
   ) {
     const own = doc.GetFormatTable(),
       other = source.GetFormatTable();
-    if (other !== own) throw Error("Foreign number-formatter merging is not implemented");
+    if (other !== own) {
+      const exchange = own.MergeFormatter(other);
+      if (exchange.size) doc["pFormatExchangeList"] = exchange;
+    }
   }
   /** Original destructor clears the borrowed exchange-table pointer. @returns Nothing. */
   Dispose(): void {

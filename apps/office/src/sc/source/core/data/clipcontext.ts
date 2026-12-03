@@ -23,6 +23,7 @@ export function IsClipboardPasteMask(flags: InsertDeleteFlags): boolean {
     InsertDeleteFlags.STRING |
     InsertDeleteFlags.FORMULA;
   return (
+    flags === InsertDeleteFlags.ALL ||
     flags === InsertDeleteFlags.ATTRIB ||
     content === InsertDeleteFlags.CONTENTS ||
     content === (InsertDeleteFlags.CONTENTS & ~InsertDeleteFlags.FORMULA) ||
@@ -83,10 +84,7 @@ export class CopyFromClipContext extends ClipContextBase {
     private readonly mbSkipEmptyCells: boolean,
   ) {
     super(mrDestDoc);
-    if (
-      !IsClipboardPasteMask(mnInsertFlag) &&
-      !(mbAsLink && mnInsertFlag === InsertDeleteFlags.ALL)
-    )
+    if (!IsClipboardPasteMask(mnInsertFlag))
       throw new Error("Nondefault clipboard paste context is not implemented");
   }
   /** Original sheet span setter. @param first - First sheet. @param last - Last sheet. @returns Nothing. */

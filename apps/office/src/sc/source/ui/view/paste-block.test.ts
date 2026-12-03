@@ -116,7 +116,7 @@ it("rejects native fill bounds and unavailable input families before changing ce
   ).toThrow("rich-edit EnterBlock");
   shell.Close();
 });
-it("pastes cursor and expanded selections through real snapshots and balances history on actual foreign-formatter failure", /** Source bounds,resource identity and actual clipboard geometry are retained. @returns Nothing. */ () => {
+it("pastes cursor and expanded selections through real snapshots and balances history when pasting from another workbook", /** Source bounds,resource identity and actual clipboard geometry are retained. @returns Nothing. */ () => {
   const shell = new ScDocShell(),
     view = new ScTabViewShell(shell),
     doc = shell.GetDocument(),
@@ -134,10 +134,7 @@ it("pastes cursor and expanded selections through real snapshots and balances hi
   const other = new ScDocument();
   other.InsertTab(0, unicode("Foreign"));
   const foreign = clipboard(other);
-  expect(
-    /** Real independent formatter identity triggers the native unavailable merge path. @returns Nothing. */ () =>
-      view.PasteFromClip(F.CONTENTS, foreign),
-  ).toThrow("Foreign number-formatter");
+  expect(view.PasteFromClip(F.CONTENTS, foreign)).toBe(true);
   expect(shell.GetUndoManager().GetListActionDepth()).toBe(0);
   foreign.Dispose();
   other.Dispose();

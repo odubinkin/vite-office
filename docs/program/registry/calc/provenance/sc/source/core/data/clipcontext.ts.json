@@ -27,7 +27,8 @@
       "Native single-row pattern preparation retains borrowed ScPatternAttr pointers independently of owned cell values and text metadata;vector resize preserves retained pointers,initializes newly grown slots to null and discards truncated slots without disposing the source patterns. The original get/set bounds assertions remain explicit browser errors.",
       "Selective Paste admits the original scalar flags and distinguishes date and time by the stored source number format.",
       "Admits the original default multi-source paste mask after formula insertion is removed.",
-      "Installs the original absolute reference before scalar admission in the single-row path."
+      "Installs the original absolute reference before scalar admission in the single-row path.",
+      "Admits the original complete clipboard mask used by external areas."
     ],
     "omittedResponsibilities": [
       "Task76 document/table paste orchestration,source general sparse-sheet copy,UndoToDocument/paste history and EnterBlock/UI are pending. Rich text,notes,sparklines,drawings,3D/matrix,nondefault paste and complete formatter/layout services remain outside this admitted slice."
@@ -65,6 +66,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-paste-link.test.tsx",
           "marker": "ports tdf90101"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/clipcontext.ts",
+          "marker": "IsClipboardPasteMask"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-external-data.test.tsx",
+          "marker": "loads ODS named ranges in native order"
         }
       ],
       "upstream": [
@@ -91,6 +100,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/clipcontext.cxx",
           "marker": "CopyFromClipContext::setSingleCell"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/clipcontext.cxx",
+          "marker": "CopyFromClipContext::CopyFromClipContext"
         }
       ]
     }

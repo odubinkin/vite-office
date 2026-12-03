@@ -29,7 +29,8 @@
       "Hosts the original comment request in the existing Calc modal lifecycle.",
       "Presents the original shared Sfx naming modal in Calc.",
       "Hosts the original Calc modeless formula child in the worksheet's shared reference dialog surface.",
-      "Mounts the original link list as a modal bound to the current workbook."
+      "Mounts the original link list as a modal bound to the current workbook.",
+      "Mounts the requested worksheet External Data dialog."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -164,6 +165,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-links.test.tsx",
           "marker": "breaks and restores ODS area link registrations"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcSheetDialogs.tsx",
+          "marker": "ScLinkedAreaDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-external-data.test.tsx",
+          "marker": "loads ODS named ranges in native order"
         }
       ],
       "upstream": [

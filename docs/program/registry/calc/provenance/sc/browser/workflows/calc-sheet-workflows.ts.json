@@ -33,7 +33,8 @@
       "Installs style-by-example commands alongside ordinary cell formatting.",
       "Routes the original slot through the same Calc document shell and exclusive modeless dialog admission.",
       "Owns the original Functions deck command state with the active Calc frame and existing sheet dialog admission.",
-      "Includes Edit Links in the worksheet modal owner admission."
+      "Includes Edit Links in the worksheet modal owner admission.",
+      "Includes the linked area workflow in Calc modal admission."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -196,6 +197,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-links.test.tsx",
           "marker": "breaks and restores ODS area link registrations"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-workflows.ts",
+          "marker": "links.IsOpen()"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-external-data.test.tsx",
+          "marker": "loads ODS named ranges in native order"
         }
       ],
       "upstream": [

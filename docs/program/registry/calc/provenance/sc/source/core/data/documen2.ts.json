@@ -40,7 +40,8 @@
       "J0Z0KF calculation-policy checkpoint: actual interpreter global ScCalcConfig lazy owner, document value construction/assignment and interpreter global-then-document merge feed original ScGlobal::ConvertStringToValue. Actual context forwards formatter recognition and null date. Literal operands and shared-string/string-formula references now convert with native policies. Production interpretation releases actual config string ownership even on exceptions. Normal-build mutation guards have no upstream release behavior; no fake debug/thread service is installed. The existing selected-line-style body moves unchanged into document.frame for file-size compliance. The original ucalc testFuncParam six-policy/five-string matrix is asserted through real compiled formula cells. Rich-edit ScEditUtil extraction, complete formatter/interpreter services, full WorkbookGlobals/model properties/filter/UI and compiled native differential parity remain unverified; historical broad confidence flags are not promoted.",
       "Combines sheet data start admission with the printable drawing objects supplied by the document owner.",
       "Forwards cursor queries to the active sheet with native note and missing sheet behavior.",
-      "Copies marks and converts them to multi marks before handing traversal to the current sheet."
+      "Copies marks and converts them to multi marks before handing traversal to the current sheet.",
+      "Copies source validation definitions with their existing keys into the temporary clipboard."
     ],
     "omittedResponsibilities": [
       "Reference devices and Asian layout settings remain outside the no-layout editor slice."
@@ -134,6 +135,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-input-traversal.test.tsx",
           "marker": "ports the forward and backward tdf123052 protected worksheet positions"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen2.ts",
+          "marker": "InitClipPtrs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-external-data.test.tsx",
+          "marker": "loads ODS named ranges in native order"
         }
       ],
       "upstream": [
@@ -208,6 +217,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
           "marker": "ScDocument::GetNextPos"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen2.cxx",
+          "marker": "ScDocument::InitClipPtrs"
         }
       ]
     }
