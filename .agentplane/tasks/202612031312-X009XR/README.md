@@ -1,10 +1,11 @@
 ---
 id: "202612031312-X009XR"
 title: "Connect Calc Insert Sheet From File and linked sheet import"
-status: "DOING"
+result_summary: "Connected Calc Insert Sheet From File, sheet transfer, original import undo and redo, and persistent native sheet links."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on:
@@ -45,11 +46,16 @@ quality_review:
     - "output/calc-next/sheet-source-provenance.log"
   findings:
     - "Mounted import preserves selected sheet order and the source formula and geometry owners. The tdf157897 transfer regression verifies repeat print ranges."
-commit: null
+commit:
+  hash: "30d0268743a23a7983505b2a2a61fb47d4093c0a"
+  message: "✨ X009XR calc: connect native sheet import and linked sheets"
 comments:
   -
     author: "CODER"
     body: "Start: continue direct-mode task in current checkout."
+  -
+    author: "CODER"
+    body: "Verified: 37 distinct affected Calc cases, static checks and pinned source provenance."
 events:
   -
     type: "status"
@@ -64,8 +70,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "37 distinct affected Calc cases passed across the full targeted run and final retest. Verified native file insertion, sheet transfer with formulas and source caches, history, unlink, ODS and Worker state. Static checks and pinned provenance passed."
+  -
+    type: "status"
+    at: "2026-12-03T13:40:31.663Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 37 distinct affected Calc cases, static checks and pinned source provenance."
 doc_version: 3
-doc_updated_at: "2026-12-03T13:39:12.796Z"
+doc_updated_at: "2026-12-03T13:40:31.664Z"
 doc_updated_by: "CODER"
 description: "Connect the native Insert Sheet From File slot and dialog branch, detached file loading, cross-document sheet payload and source links, and native import history."
 sections:
