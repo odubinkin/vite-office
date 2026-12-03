@@ -5,6 +5,7 @@ import { ScTabViewShell } from "../inc/tabvwsh";
 import { ScColBar, ScRowBar } from "../inc/colrowba";
 import { HDR_SIZE_OPTIMUM } from "../inc/hdrcont";
 import { ScRange } from "../../../inc/address";
+import { STD_COL_WIDTH } from "../../../inc/global";
 import { unicode } from "../../../../i18nlangtag/source/isolang/isolang.tables";
 
 for (const width of [true, false]) {
@@ -30,10 +31,13 @@ for (const width of [true, false]) {
     bar.SetEntrySize(0, 4096);
     expect(bar.GetEntrySize(0)).toBe(0);
     expect(width ? doc.GetColWidth(0, 0, false) : doc.GetRowHeight(0, 0, false)).toBe(1920);
-    expect(
-      /** The original optimum sentinel reaches the existing explicit unported device branch. @returns Nothing. */ () =>
-        bar.SetEntrySize(0, HDR_SIZE_OPTIMUM),
-    ).toThrow("explicit geometry");
+    bar.SetEntrySize(0, HDR_SIZE_OPTIMUM);
+    expect(width ? doc.GetColWidth(0, 0, false) : doc.GetRowHeight(0, 0, false)).toBe(
+      width ? STD_COL_WIDTH : doc.GetSheetOptimalMinRowHeight(0),
+    );
+    expect(shell.Undo()).toBe(true);
+    expect(bar.GetEntrySize(0)).toBe(0);
+    expect(width ? doc.GetColWidth(0, 0, false) : doc.GetRowHeight(0, 0, false)).toBe(1920);
     shell.GetUndoManager().Clear();
   });
 

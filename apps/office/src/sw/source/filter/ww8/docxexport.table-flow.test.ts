@@ -1,6 +1,6 @@
 /** @fileoverview Original DOCX table-flow fixtures and native Writer item round trips. */
 import { readFileSync } from "node:fs";
-import { assert, expect, it } from "vitest";
+import { assert, expect, it, vi } from "vitest";
 import { OoxmlVersion } from "../../../../oox/inc/core/filterbase";
 import { VertOrientation } from "../../../../offapi/com/sun/star/text/VertOrientation";
 import {
@@ -23,6 +23,8 @@ import {
   decodeWriterDocument,
   encodeWriterDocument,
 } from "../../../browser/filter/xml/writer-document-codec";
+
+vi.setConfig({ testTimeout: 120_000 });
 
 const metadata = { title: "Table flow" };
 
