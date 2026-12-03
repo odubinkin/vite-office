@@ -1,10 +1,11 @@
 ---
 id: "202612030633-2H4MJJ"
 title: "Connect Calc filtered rectangular clipboard copy and paste"
-status: "DOING"
+result_summary: "Calc copies rectangular source ranges with filtered rows and pastes through the original visible-row ranges, confirmations and native history."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -45,11 +46,16 @@ quality_review:
     - "output/calc-next/2H4MJJ-provenance.log"
   findings:
     - "69 focused scenarios passed across seven files, and Chromium used the actual Calc AutoFilter, system clipboard, Paste and Undo/Redo controls. All scoped source and pinned provenance checks passed."
-commit: null
+commit:
+  hash: "7628690068a636d2bcbc19049affe8d4f1af3f7c"
+  message: "✨ 2H4MJJ calc: connect filtered worksheet clipboard ranges"
 comments:
   -
     author: "CODER"
     body: "Start: Port the pinned filtered rectangular clipboard source and destination behavior through the represented browser commands."
+  -
+    author: "CODER"
+    body: "Verified: 69 targeted tests, actual Chromium AutoFilter clipboard and history, typecheck, provenance and scoped checks passed."
 events:
   -
     type: "status"
@@ -64,8 +70,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "69 distinct targeted clipboard cases passed after updating one obsolete unsupported-branch expectation. Chromium real AutoFilter clipboard, history, typecheck and scoped provenance checks passed."
+  -
+    type: "status"
+    at: "2026-12-03T06:46:13.574Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 69 targeted tests, actual Chromium AutoFilter clipboard and history, typecheck, provenance and scoped checks passed."
 doc_version: 3
-doc_updated_at: "2026-12-03T06:44:44.882Z"
+doc_updated_at: "2026-12-03T06:46:13.574Z"
 doc_updated_by: "CODER"
 description: "Use native filtered row segments and destination marks in Calc Copy, Paste and Paste Special, with transpose, confirmations and history."
 sections:
