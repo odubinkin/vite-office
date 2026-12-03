@@ -4,7 +4,7 @@ title: "Connect Calc External Data insertion to native area links"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 5
+revision: 8
 origin:
   system: "manual"
 depends_on:
@@ -22,11 +22,29 @@ plan_approval:
   updated_by: "ORCHESTRATOR"
   note: null
 verification:
-  state: "pending"
-  updated_at: null
-  updated_by: null
-  note: null
+  state: "ok"
+  updated_at: "2026-12-03T13:08:16.528Z"
+  updated_by: "CODER"
+  note: "53 targeted Calc tests and 32 shared formatter tests passed. Verified native External Data insertion, numeric formats, history and persistence. Typecheck, formatting, lint, JSDoc, module boundaries, authored size and pinned provenance passed."
   attempts: 0
+quality_review:
+  state: "pass"
+  updated_at: "2026-12-03T13:08:36.850Z"
+  updated_by: "EVALUATOR"
+  note: "The approved initial area-link insertion slice is exercised through the native slot, source readers, cross-workbook clipboard and independent history."
+  evaluated_sha: "389862ad00154421f63ce2b1ea6bc8f759001790"
+  blueprint_digest: "5e2c034b375745ec53257621fc93d5252c91f712591180d618e27036df3c2e35"
+  evidence_refs:
+    - ".agentplane/tasks/202612031246-2ASG80/README.md"
+    - ".agentplane/tasks/202612031246-2ASG80/quality/20261203-130836850-recovery-context/quality-report.json"
+    - ".agentplane/tasks/202612031246-2ASG80/quality/20261203-130836850-recovery-context/evaluator-prompt.md"
+    - ".agentplane/tasks/202612031246-2ASG80/quality/20261203-130836850-recovery-context/evaluator-opinion.md"
+    - ".agentplane/tasks/202612031246-2ASG80/blueprint/resolved-snapshot.json"
+    - "output/calc-next/area-source-targeted.log"
+    - "output/calc-next/area-source-shared-tests.log"
+    - "output/calc-next/area-source-provenance.log"
+  findings:
+    - "Mounted regressions verify all three file types, named and CSV source selection, number format collisions and original clipboard and link persistence."
 commit: null
 comments:
   -
@@ -40,8 +58,14 @@ events:
     from: "TODO"
     to: "DOING"
     note: "Start: continue direct-mode task in current checkout."
+  -
+    type: "verify"
+    at: "2026-12-03T13:08:16.528Z"
+    author: "CODER"
+    state: "ok"
+    note: "53 targeted Calc tests and 32 shared formatter tests passed. Verified native External Data insertion, numeric formats, history and persistence. Typecheck, formatting, lint, JSDoc, module boundaries, authored size and pinned provenance passed."
 doc_version: 3
-doc_updated_at: "2026-12-03T12:47:56.940Z"
+doc_updated_at: "2026-12-03T13:08:16.595Z"
 doc_updated_by: "CODER"
 description: "Port the External Data dialog, detached local ODS XLSX and CSV source loading, native source range discovery and resolution, first link insertion without cell shifts, clipboard data and attribute transfer, and separate native insertion and update history."
 sections:
@@ -59,11 +83,46 @@ sections:
     3. Run focused Calc source, clipboard and Links tests. Run office typecheck, scoped lint, formatting and JSDoc, module boundaries, size and provenance checks.
   Verification: |-
     <!-- BEGIN VERIFICATION RESULTS -->
+    ### 2026-12-03T13:08:16.528Z — VERIFY — ok
+
+    By: CODER
+
+    Note: 53 targeted Calc tests and 32 shared formatter tests passed. Verified native External Data insertion, numeric formats, history and persistence. Typecheck, formatting, lint, JSDoc, module boundaries, authored size and pinned provenance passed.
+    Attempts: 0
+
+    VerifyStepsRef: doc_version=3, doc_updated_at=2026-12-03T13:08:15.783Z, excerpt_hash=sha256:946e18b311cf40893f8da485087e6a8b4c2976bfde77bca245d874059527dc3b
+
+    Details:
+
+    BlueprintSnapshotRef:
+    - state: current
+    - path: /Users/odubinkin/Projects/vite-office-calc/.agentplane/tasks/202612031246-2ASG80/blueprint/resolved-snapshot.json
+    - old_digest: 5e2c034b375745ec53257621fc93d5252c91f712591180d618e27036df3c2e35
+    - current_digest: 5e2c034b375745ec53257621fc93d5252c91f712591180d618e27036df3c2e35
+    - route_changed: no
+    - safe_command: agentplane blueprint snapshot 202612031246-2ASG80
+
+    DecisionContextRef:
+    - operator_action: run_exact_argv
+    - can_execute_now: true
+    - safe_command: agentplane task verify-show 202612031246-2ASG80
+    - diagnostic_command: none
+    - source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+    - freshness: route=computed_local remote=remote_skipped
+    - repeat_allowed: false
+    - repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+    - risks: none
+
     <!-- END VERIFICATION RESULTS -->
   Rollback Plan: |-
     - Revert task-related commit(s).
     - Re-run required checks to confirm rollback safety.
-  Findings: ""
+  Findings: |-
+    - Command `../../node_modules/.bin/vitest run --config ../../output/calc-next/XDPBX1-vitest.config.ts src/sc/browser/presentation/calc-external-data.test.tsx src/sc/browser/presentation/calc-links.test.tsx src/sc/source/filter/xml/ods-area-links.test.ts src/sc/source/core/data/clipboard-copy.test.ts src/sc/source/core/data/clipboard-attribute-copy.test.ts src/sc/source/core/data/clipboard-context.test.ts src/sc/source/ui/view/paste-block.test.ts src/sc/source/ui/docshell/docsh.csv-encoding.test.ts --maxWorkers=1 --testTimeout=90000 --reporter=verbose` from `apps/office`. Result pass. Evidence 53 Calc cases including actual ODS, XLSX and CSV selection, native CSV regression tdf114995, ordered names, separator row, custom number format key conflict, independent data and registration history, and ODS and Worker state.
+    - Command `../../node_modules/.bin/vitest run --config vitest.shared.config.ts src/svl/source/numbers/zforlist.test.ts --maxWorkers=1 --testTimeout=90000 --reporter=verbose` from `apps/office`. Result pass. Evidence 32 shared formatter cases.
+    - Commands `npm run typecheck --workspace @vite-office/office -- --incremental`, `npm run check:dependencies`, `npm run check:file-size`, scoped ESLint, Prettier, JSDoc, and `git diff --check`. Result pass. Evidence 22 authored source paths and 3,571 scanned runtime sources.
+    - Commands `node_modules/.bin/tsx output/calc-next/area-source-provenance.ts` and `node_modules/.bin/tsx output/calc-next/area-source-semantics.ts`. Result pass. Evidence 18 scoped provenance modules and 38 resolved capability markers.
+    - Browser file acquisition preserves a relative filename. External Data supports initial copy to a cursor or equal-size marked range. Repeat refresh, resizing that shifts cells, Change Source and interval scheduling are outside this slice. Recorded CALC-997 for the original formatter locale overflow branch.
 id_source: "generated"
 ---
 ## Summary
@@ -90,6 +149,36 @@ Connect original SID_EXTERNAL_SOURCE, ScLinkedAreaDlg and the native first-inser
 ## Verification
 
 <!-- BEGIN VERIFICATION RESULTS -->
+### 2026-12-03T13:08:16.528Z — VERIFY — ok
+
+By: CODER
+
+Note: 53 targeted Calc tests and 32 shared formatter tests passed. Verified native External Data insertion, numeric formats, history and persistence. Typecheck, formatting, lint, JSDoc, module boundaries, authored size and pinned provenance passed.
+Attempts: 0
+
+VerifyStepsRef: doc_version=3, doc_updated_at=2026-12-03T13:08:15.783Z, excerpt_hash=sha256:946e18b311cf40893f8da485087e6a8b4c2976bfde77bca245d874059527dc3b
+
+Details:
+
+BlueprintSnapshotRef:
+- state: current
+- path: /Users/odubinkin/Projects/vite-office-calc/.agentplane/tasks/202612031246-2ASG80/blueprint/resolved-snapshot.json
+- old_digest: 5e2c034b375745ec53257621fc93d5252c91f712591180d618e27036df3c2e35
+- current_digest: 5e2c034b375745ec53257621fc93d5252c91f712591180d618e27036df3c2e35
+- route_changed: no
+- safe_command: agentplane blueprint snapshot 202612031246-2ASG80
+
+DecisionContextRef:
+- operator_action: run_exact_argv
+- can_execute_now: true
+- safe_command: agentplane task verify-show 202612031246-2ASG80
+- diagnostic_command: none
+- source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+- freshness: route=computed_local remote=remote_skipped
+- repeat_allowed: false
+- repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+- risks: none
+
 <!-- END VERIFICATION RESULTS -->
 
 ## Rollback Plan
@@ -98,3 +187,9 @@ Connect original SID_EXTERNAL_SOURCE, ScLinkedAreaDlg and the native first-inser
 - Re-run required checks to confirm rollback safety.
 
 ## Findings
+
+- Command `../../node_modules/.bin/vitest run --config ../../output/calc-next/XDPBX1-vitest.config.ts src/sc/browser/presentation/calc-external-data.test.tsx src/sc/browser/presentation/calc-links.test.tsx src/sc/source/filter/xml/ods-area-links.test.ts src/sc/source/core/data/clipboard-copy.test.ts src/sc/source/core/data/clipboard-attribute-copy.test.ts src/sc/source/core/data/clipboard-context.test.ts src/sc/source/ui/view/paste-block.test.ts src/sc/source/ui/docshell/docsh.csv-encoding.test.ts --maxWorkers=1 --testTimeout=90000 --reporter=verbose` from `apps/office`. Result pass. Evidence 53 Calc cases including actual ODS, XLSX and CSV selection, native CSV regression tdf114995, ordered names, separator row, custom number format key conflict, independent data and registration history, and ODS and Worker state.
+- Command `../../node_modules/.bin/vitest run --config vitest.shared.config.ts src/svl/source/numbers/zforlist.test.ts --maxWorkers=1 --testTimeout=90000 --reporter=verbose` from `apps/office`. Result pass. Evidence 32 shared formatter cases.
+- Commands `npm run typecheck --workspace @vite-office/office -- --incremental`, `npm run check:dependencies`, `npm run check:file-size`, scoped ESLint, Prettier, JSDoc, and `git diff --check`. Result pass. Evidence 22 authored source paths and 3,571 scanned runtime sources.
+- Commands `node_modules/.bin/tsx output/calc-next/area-source-provenance.ts` and `node_modules/.bin/tsx output/calc-next/area-source-semantics.ts`. Result pass. Evidence 18 scoped provenance modules and 38 resolved capability markers.
+- Browser file acquisition preserves a relative filename. External Data supports initial copy to a cursor or equal-size marked range. Repeat refresh, resizing that shifts cells, Change Source and interval scheduling are outside this slice. Recorded CALC-997 for the original formatter locale overflow branch.
