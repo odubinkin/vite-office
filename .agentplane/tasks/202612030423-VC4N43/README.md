@@ -4,7 +4,7 @@ title: "Connect Calc matrix formula entry and history"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 6
+revision: 8
 origin:
   system: "manual"
 depends_on: []
@@ -19,11 +19,28 @@ plan_approval:
   updated_by: "ORCHESTRATOR"
   note: null
 verification:
-  state: "pending"
-  updated_at: null
-  updated_by: null
-  note: null
+  state: "ok"
+  updated_at: "2026-12-03T04:41:04.250Z"
+  updated_by: "CODER"
+  note: "39 targeted Calc tests passed. Chromium verified inline and formula-line matrix entry, undo, inferred result areas and an occupied spill blocker. Typecheck, lint, format, JSDoc, boundaries, file size and 19 production provenance records passed."
   attempts: 0
+quality_review:
+  state: "pass"
+  updated_at: "2026-12-03T04:41:22.253Z"
+  updated_by: "EVALUATOR"
+  note: "Static array entry follows the original input mode, worksheet selection, initial spill rules, live master/member storage and native history."
+  evaluated_sha: "eb2bd963299b25d8f02568f1ed23b09a19ec67f3"
+  blueprint_digest: "d8a52a24248c475c04a618cd5db763b87efe56a10891eccad373b141ba69467e"
+  evidence_refs:
+    - ".agentplane/tasks/202612030423-VC4N43/README.md"
+    - ".agentplane/tasks/202612030423-VC4N43/quality/20261203-044122253-recovery-context/quality-report.json"
+    - ".agentplane/tasks/202612030423-VC4N43/quality/20261203-044122253-recovery-context/evaluator-prompt.md"
+    - ".agentplane/tasks/202612030423-VC4N43/quality/20261203-044122253-recovery-context/evaluator-opinion.md"
+    - ".agentplane/tasks/202612030423-VC4N43/blueprint/resolved-snapshot.json"
+    - "39 focused Calc tests and Chromium from both editor surfaces, including undo and a preserved spill blocker."
+    - "Typecheck, scoped static quality, capability evidence and 19 production provenance records passed."
+  findings:
+    - "The pinned grouped history and redo spill arguments are preserved as CALC-968 and CALC-969."
 commit: null
 comments:
   -
@@ -37,8 +54,14 @@ events:
     from: "TODO"
     to: "DOING"
     note: "Start: connect live matrix entry through the native input and worksheet operation."
+  -
+    type: "verify"
+    at: "2026-12-03T04:41:04.250Z"
+    author: "CODER"
+    state: "ok"
+    note: "39 targeted Calc tests passed. Chromium verified inline and formula-line matrix entry, undo, inferred result areas and an occupied spill blocker. Typecheck, lint, format, JSDoc, boundaries, file size and 19 production provenance records passed."
 doc_version: 3
-doc_updated_at: "2026-12-03T04:40:20.626Z"
+doc_updated_at: "2026-12-03T04:41:05.394Z"
 doc_updated_by: "CODER"
 description: "Connect the native matrix input mode in the grid and input line to Calc formula evaluation and matrix storage. Port source explicit and inferred matrix areas, initial spill checking, grouped worksheet and edit admission, native history, and the unmodified formula conversion regression. Verify the keyboard workflow and ODS persistence."
 sections:
@@ -56,6 +79,36 @@ sections:
     3. Run typecheck, scoped lint/format/JSDoc, module boundaries, file size and scoped provenance/registry checks.
   Verification: |-
     <!-- BEGIN VERIFICATION RESULTS -->
+    ### 2026-12-03T04:41:04.250Z — VERIFY — ok
+
+    By: CODER
+
+    Note: 39 targeted Calc tests passed. Chromium verified inline and formula-line matrix entry, undo, inferred result areas and an occupied spill blocker. Typecheck, lint, format, JSDoc, boundaries, file size and 19 production provenance records passed.
+    Attempts: 0
+
+    VerifyStepsRef: doc_version=3, doc_updated_at=2026-12-03T04:40:20.626Z, excerpt_hash=sha256:b170901be241c8e4f6796aca7119efd4df1c8a7c850978e699cbd54287133240
+
+    Details:
+
+    BlueprintSnapshotRef:
+    - state: current
+    - path: /Users/odubinkin/Projects/vite-office-calc/.agentplane/tasks/202612030423-VC4N43/blueprint/resolved-snapshot.json
+    - old_digest: d8a52a24248c475c04a618cd5db763b87efe56a10891eccad373b141ba69467e
+    - current_digest: d8a52a24248c475c04a618cd5db763b87efe56a10891eccad373b141ba69467e
+    - route_changed: no
+    - safe_command: agentplane blueprint snapshot 202612030423-VC4N43
+
+    DecisionContextRef:
+    - operator_action: run_exact_argv
+    - can_execute_now: true
+    - safe_command: agentplane task verify-show 202612030423-VC4N43
+    - diagnostic_command: none
+    - source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+    - freshness: route=computed_local remote=remote_skipped
+    - repeat_allowed: false
+    - repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+    - risks: none
+
     <!-- END VERIFICATION RESULTS -->
   Rollback Plan: |-
     - Revert task-related commit(s).
@@ -96,6 +149,36 @@ Port the native matrix input mode, EnterMatrix view and document operation, live
 ## Verification
 
 <!-- BEGIN VERIFICATION RESULTS -->
+### 2026-12-03T04:41:04.250Z — VERIFY — ok
+
+By: CODER
+
+Note: 39 targeted Calc tests passed. Chromium verified inline and formula-line matrix entry, undo, inferred result areas and an occupied spill blocker. Typecheck, lint, format, JSDoc, boundaries, file size and 19 production provenance records passed.
+Attempts: 0
+
+VerifyStepsRef: doc_version=3, doc_updated_at=2026-12-03T04:40:20.626Z, excerpt_hash=sha256:b170901be241c8e4f6796aca7119efd4df1c8a7c850978e699cbd54287133240
+
+Details:
+
+BlueprintSnapshotRef:
+- state: current
+- path: /Users/odubinkin/Projects/vite-office-calc/.agentplane/tasks/202612030423-VC4N43/blueprint/resolved-snapshot.json
+- old_digest: d8a52a24248c475c04a618cd5db763b87efe56a10891eccad373b141ba69467e
+- current_digest: d8a52a24248c475c04a618cd5db763b87efe56a10891eccad373b141ba69467e
+- route_changed: no
+- safe_command: agentplane blueprint snapshot 202612030423-VC4N43
+
+DecisionContextRef:
+- operator_action: run_exact_argv
+- can_execute_now: true
+- safe_command: agentplane task verify-show 202612030423-VC4N43
+- diagnostic_command: none
+- source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+- freshness: route=computed_local remote=remote_skipped
+- repeat_allowed: false
+- repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+- risks: none
+
 <!-- END VERIFICATION RESULTS -->
 
 ## Rollback Plan
