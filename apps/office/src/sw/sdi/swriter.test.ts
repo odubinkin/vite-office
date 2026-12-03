@@ -67,9 +67,13 @@ describe("generated Writer slots", /** Exercises generated SDI identities and or
       ".uno:Navigator",
       ".uno:InsertTable",
       ".uno:InsertPagebreak",
+      ".uno:InsertFieldCtrl",
       ".uno:HyperlinkDialog",
       ".uno:InsertBookmark",
+      ".uno:InsertReferenceField",
       ".uno:InsertAnnotation",
+      ".uno:ShowTrackedChanges",
+      ".uno:TrackChanges",
     ]);
   });
 

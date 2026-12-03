@@ -571,20 +571,19 @@ it.each(["Undo", "Redo"] as const)(
     expect(node.HasAnyContentIndex()).toBe(false);
   },
 );
-it("rejects unrepresented dummy deletion/search before modifying real text or registered ranges", /** The native flag fixture exercises admission boundaries, not field formatting or expansion. @returns Nothing. */ () => {
+it("finds text beside an unrepresented dummy and rejects deleting it through replacement", /** Checks default search handling and replacement admission for the native dummy flag. @returns Nothing. */ () => {
   const doc = new SwDoc(),
     node = doc.paragraphs[0] as SwTextNode;
   node.SetText("a\u0001cdef");
   node.GetOrCreateSwpHints().Insert(new DummyFlag(1));
   const selected = range(node, 1, 2),
+    match = range(node, 0, 0),
     region = range(node, 0, node.Len()),
     options = new SearchOptions2();
   options.searchString.assign(new OUString(new Uint8Array([99, 0])));
   try {
-    expect(
-      /** Native model search cannot expand an unrepresented field. @returns Found flag. */ () =>
-        FindTextImpl(selected, options, new TextSearch(options), false, region),
-    ).toThrow("field/dummy-character search is not implemented");
+    expect(FindTextImpl(match, options, new TextSearch(options), false, region)).toBe(true);
+    expect([match.Start().GetContentIndex(), match.End().GetContentIndex()]).toEqual([2, 3]);
     expect(
       /** Document replacement checks structured hints before history mutation. @returns Changed flag. */ () =>
         doc.GetDocumentContentOperationsManager().ReplaceRange(selected, "x"),
@@ -607,6 +606,7 @@ it("rejects unrepresented dummy deletion/search before modifying real text or re
     }
   } finally {
     selected.Dispose();
+    match.Dispose();
     region.Dispose();
   }
 });
