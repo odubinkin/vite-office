@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "task_id": "202612030739-RGGE33",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-03T07:49:38.132Z",
+  "verdict": "pass",
+  "summary": "Native tracked change comment dispatch, dialog travel and persistence verified for loaded Calc workbooks.",
+  "evaluated_sha": "5064f5d2152089733cb778c2cf75dd74ce34c524",
+  "blueprint_digest": "b2d57e7f761bbcae1a8d0c0ffc14652c3d84b8266dddb5bceee969a3f565bb3d",
+  "findings": [
+    "Focused source and mounted tests show original lookup, comment commit, native cancel behavior and ODS space handling."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612030739-RGGE33/README.md",
+    "output/calc-next/RGGE33-final-tests.log",
+    "output/calc-next/RGGE33-travel-final.log",
+    "output/calc-next/RGGE33-provenance.log"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
