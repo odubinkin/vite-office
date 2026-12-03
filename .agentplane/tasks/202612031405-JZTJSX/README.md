@@ -4,7 +4,7 @@ title: "Integrate December 3 Writer and Calc branch updates"
 status: "DOING"
 priority: "high"
 owner: "CODER"
-revision: 10
+revision: 13
 origin:
   system: "manual"
 depends_on: []
@@ -39,7 +39,7 @@ events:
     to: "DOING"
     note: "Start: continue direct-mode task in current checkout."
 doc_version: 3
-doc_updated_at: "2026-12-03T14:50:53.549Z"
+doc_updated_at: "2026-12-03T16:10:43.476Z"
 doc_updated_by: "CODER"
 description: "Execute the user's ten-step synchronization across the main, writer and calc checkouts, including authorized fetches and pushes, merge conflict resolution, focused checks, the full verifier and necessary repairs, and notes on any suspected LibreOffice upstream defects."
 sections:
@@ -63,6 +63,18 @@ sections:
     - Observation: The unrestricted formatter exhausted its default Node heap and Playwright's default Chromium cache lacked the required binary. The registry also exposed missing startup provenance, missing or stale Calc capability evidence, and Vite asset imports in the Node registry command.
       Impact: These failures prevented the verification chain from reaching application coverage and the browser suites on the first attempt.
       Resolution: Exclude generated Graphify output from formatting, run with a larger Node heap, reuse the matching Chromium from the repository-local cache, and repair evidence and registry CLI loading with the existing asset loader.
+
+    - Observation: The first complete Chromium run executed 693 scenarios. It recorded 633 initial passes and 60 failures. Under the existing last-edited restore, a workspace title and an Open dialog record can share the same accessible name.
+      Impact: Unscoped file locators, stale toolbar and selection expectations, and several native fixture deadlines hid the actual integrated behavior.
+      Resolution: Scope stored document actions to the Open dialog, check controls against pinned native command ownership, and give only the measured native fixture paths enough time. Preserve the initial results and the targeted replay separately.
+
+    - Observation: The previous global coverage campaign recorded widespread incomplete coverage. The unchanged i18nlangtag implementation pointer still has executable statements with no runtime importer. A current Istanbul diagnostic measured zero of nineteen statements covered for that owner.
+      Impact: A green application test suite alone cannot clear the configured global 100 percent threshold.
+      Resolution: The user approved publication only if this global threshold is the remaining failure. Preserve the threshold and complete functional testing before publishing.
+
+    - Observation: The fresh Chromium replay passed 59 of the 60 initially failing scenarios. Its remaining case matched the worksheet title and the Open record at once. A separate Chromium run of the corrected protection scenario passed.
+      Impact: All 693 browser scenarios have passing evidence across the full run and targeted rechecks.
+      Resolution: Retain the reports under the task-local ignored log directory. Inventory coverage passed 131 tests at all four 100 percent thresholds. Tooling passed 197 tests, and type, resource, module, source, provenance and build checks passed.
 id_source: "generated"
 ---
 ## Summary
@@ -103,3 +115,15 @@ Pending integration.
 - Observation: The unrestricted formatter exhausted its default Node heap and Playwright's default Chromium cache lacked the required binary. The registry also exposed missing startup provenance, missing or stale Calc capability evidence, and Vite asset imports in the Node registry command.
   Impact: These failures prevented the verification chain from reaching application coverage and the browser suites on the first attempt.
   Resolution: Exclude generated Graphify output from formatting, run with a larger Node heap, reuse the matching Chromium from the repository-local cache, and repair evidence and registry CLI loading with the existing asset loader.
+
+- Observation: The first complete Chromium run executed 693 scenarios. It recorded 633 initial passes and 60 failures. Under the existing last-edited restore, a workspace title and an Open dialog record can share the same accessible name.
+  Impact: Unscoped file locators, stale toolbar and selection expectations, and several native fixture deadlines hid the actual integrated behavior.
+  Resolution: Scope stored document actions to the Open dialog, check controls against pinned native command ownership, and give only the measured native fixture paths enough time. Preserve the initial results and the targeted replay separately.
+
+- Observation: The previous global coverage campaign recorded widespread incomplete coverage. The unchanged i18nlangtag implementation pointer still has executable statements with no runtime importer. A current Istanbul diagnostic measured zero of nineteen statements covered for that owner.
+  Impact: A green application test suite alone cannot clear the configured global 100 percent threshold.
+  Resolution: The user approved publication only if this global threshold is the remaining failure. Preserve the threshold and complete functional testing before publishing.
+
+- Observation: The fresh Chromium replay passed 59 of the 60 initially failing scenarios. Its remaining case matched the worksheet title and the Open record at once. A separate Chromium run of the corrected protection scenario passed.
+  Impact: All 693 browser scenarios have passing evidence across the full run and targeted rechecks.
+  Resolution: Retain the reports under the task-local ignored log directory. Inventory coverage passed 131 tests at all four 100 percent thresholds. Tooling passed 197 tests, and type, resource, module, source, provenance and build checks passed.
