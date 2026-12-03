@@ -10,7 +10,7 @@ import type {
 import type { SwFieldDlgWrapper } from "../../source/uibase/fldui/fldwrap";
 import { WriterCrossReferencesPage } from "./WriterCrossReferencesPage";
 import { WriterDialogHeader } from "./WriterDialogHeader";
-import { WriterInputListEditPage } from "./WriterFieldsDialog";
+import { WriterDocumentFieldEditPage, WriterInputListEditPage } from "./WriterFieldsDialog";
 
 /** Hosts the native field page and controls for moving among fields of the same type. @param props - Current field, travel state and modal actions. @returns Edit Fields dialog. */
 export function WriterEditFieldDialog({
@@ -114,6 +114,13 @@ export function WriterEditFieldDialog({
             active
             onClose={onClose}
             edit={{ initial: input.value, onSubmit: accept, renderActions }}
+          />
+        ) : input.page === "document" ? (
+          <WriterDocumentFieldEditPage
+            owner={owner}
+            initial={input.value}
+            onSubmit={accept}
+            renderActions={renderActions}
           />
         ) : (
           <WriterInputListEditPage

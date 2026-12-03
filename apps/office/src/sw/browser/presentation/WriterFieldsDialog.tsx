@@ -21,6 +21,7 @@ import {
   SwFieldTypesEnum as Type,
   type SwInsertFieldData,
 } from "../../source/uibase/fldui/fldmgr";
+import type { SwDocumentFieldEditData } from "../../source/uibase/fldui/flddok";
 import type { SwFieldDialogPage, SwFieldDlgWrapper } from "../../source/uibase/fldui/fldwrap";
 import { WriterCrossReferencesPage } from "./WriterCrossReferencesPage";
 import { WriterDialogHeader } from "./WriterDialogHeader";
@@ -366,9 +367,11 @@ function FieldPage({
         types={types}
         onType={setType}
         owner={owner}
-        insertLabel={localization.GetText("writer.fields.insert", "Insert")}
-        closeLabel={localization.GetText("writer.fields.close", "Close")}
-        onClose={onClose}
+        insertActions={{
+          insertLabel: localization.GetText("writer.fields.insert", "Insert"),
+          closeLabel: localization.GetText("writer.fields.close", "Close"),
+          onClose,
+        }}
       />
     </div>
   );
@@ -381,25 +384,31 @@ function FieldOptions({
   types,
   owner,
   onType,
-  insertLabel,
-  closeLabel,
-  onClose,
+  insertActions,
+  edit,
 }: Readonly<{
   page: SwFieldDialogPage;
   type: number;
   types: readonly Choice[];
   owner: SwFieldDlgWrapper;
-  onType: (value: number) => void;
-  insertLabel: string;
-  closeLabel: string;
-  onClose: () => void;
+  onType?: (value: number) => void;
+  insertActions?: Readonly<{ insertLabel: string; closeLabel: string; onClose: () => void }>;
+  edit?: Readonly<{
+    initial: SwDocumentFieldEditData;
+    onSubmit: (value: WriterFieldEditPage) => void;
+    renderActions: (value: WriterFieldEditPage) => React.JSX.Element;
+  }>;
 }>): React.JSX.Element {
   const [draft, setDraft] = useState<FieldDraft>({
     name: "",
-    content: "",
+    content: edit?.initial.content ?? "",
     otherwise: "",
-    level: 1,
-    offset: 0,
+    level: edit && type === Type.Chapter ? Number(edit.initial.content) : 1,
+    offset:
+      edit && (type === Type.Date || type === Type.Time)
+        ? Number(edit.initial.content) / (type === Type.Date ? 1440 : 1)
+        : 0,
+    ...(edit && { subtype: edit.initial.subtype, format: edit.initial.format }),
     fixed: false,
     list: { name: "", items: [] },
   });
@@ -418,7 +427,8 @@ function FieldOptions({
   const clock = document && (type === Type.Date || type === Type.Time);
   const date = type === Type.Date;
   const heading = document && type === Type.Chapter;
-  const pages = document && type === Type.PageNumber;
+  const continuationType = type === Type.PreviousPage || type === Type.NextPage;
+  const pages = document && (type === Type.PageNumber || continuationType);
   const stats = document && type === Type.DocumentStatistics;
   const stamped = docInfo && (type === Info.Create || type === Info.Change || type === Info.Print);
   const placeholder = page === "functions" && type === Type.JumpEdit;
@@ -432,7 +442,7 @@ function FieldOptions({
         [0, `${clockName} (fixed)`],
         [1, clockName],
       ]
-    : pages
+    : pages && !edit
       ? pageNumbers
       : stats
         ? statistics
@@ -440,8 +450,8 @@ function FieldOptions({
           ? stampFormats
           : [];
   const subtype = draft.subtype ?? selections[0]?.[0] ?? 0;
-  const continuation = pages && subtype !== Type.PageNumber;
-  const formats: readonly Choice[] = clock
+  const continuation = pages && (edit ? continuationType : subtype !== Type.PageNumber);
+  const choices: readonly Choice[] = clock
     ? clockFormats(owner, date)
     : continuation
       ? [...pageFormats, [Numbering.SVX_NUM_CHAR_SPECIAL, "Text"]]
@@ -456,8 +466,47 @@ function FieldOptions({
               : docInfo && type === Info.Edit
                 ? clockFormats(owner, false)
                 : [];
-  const format = draft.format ?? formats[0]?.[0] ?? 0;
+  const format = draft.format ?? choices[0]?.[0] ?? 0;
+  const formats = [...(edit && heading ? chapterFormats.slice(0, 4) : choices)];
+  if (
+    edit &&
+    !formats.some(
+      /** Checks whether the format is a regular page choice. @param choice - Native format option. @returns Whether available. */ ([
+        id,
+      ]) => id === format,
+    )
+  ) {
+    const entry = clock ? owner.shell.GetDoc().GetNumberFormatter().GetEntry(format) : undefined;
+    formats.push([
+      format,
+      entry
+        ? text(entry.GetFormatstring())
+        : heading && format === SwChapterFormat.NumberNoPrePostAndTitle
+          ? "Heading number without separator and contents"
+          : format === Numbering.SVX_NUM_NUMBER_NONE
+            ? "None"
+            : String(format),
+    ]);
+  }
   const pageText = continuation && format === Numbering.SVX_NUM_CHAR_SPECIAL;
+
+  const documentEditPage =
+    edit &&
+    ({
+      page: "document",
+      value: {
+        type: edit.initial.type,
+        subtype,
+        format,
+        content: clock
+          ? String(draft.offset * (date ? 1440 : 1))
+          : heading
+            ? String(draft.level)
+            : pages
+              ? draft.content
+              : "",
+      },
+    } as const);
 
   /** Encodes the controls with SwFieldPage's original parameter split. @returns Parameters for SwFieldMgr. */
   function parameters(): SwInsertFieldData {
@@ -487,147 +536,184 @@ function FieldOptions({
 
   return (
     <form
-      className="grid gap-3"
+      className={edit ? "writer-dialog-form" : "grid gap-3"}
       onSubmit={
-        /** Inserts at the live cursor and leaves the notebook open. @param event - Form submission. @returns Nothing. */ (
+        /** Sends the page values to the attached-field editor or the live cursor. @param event - Form submission. @returns Nothing. */ (
           event,
         ) => {
           event.preventDefault();
-          owner.Insert(parameters());
+          if (edit && documentEditPage) edit.onSubmit(documentEditPage);
+          else owner.Insert(parameters());
         }
       }
     >
-      <div className="grid grid-cols-3 gap-2">
-        <FieldChoices label="Type" value={type} choices={types} onChange={onType} />
-        <FieldChoices
-          label="Select"
-          value={subtype}
-          choices={selections}
-          onChange={
-            /** Resets dependent controls when the selected subtype changes. @param value - New subtype. @returns Nothing. */ (
-              value,
-            ) => change({ subtype: value, format: undefined, offset: 0, content: "" })
-          }
-        />
-        <FieldChoices
-          label="Format"
-          value={format}
-          choices={formats}
-          onChange={
-            /** Chooses the native formatting key. @param value - Selected format. @returns Nothing. */ (
-              value,
-            ) => change({ format: value })
-          }
-        />
+      <div className={edit ? "writer-dialog-content" : "grid gap-3"}>
+        <div className="grid grid-cols-3 gap-2">
+          <FieldChoices
+            label="Type"
+            value={type}
+            choices={types}
+            {...(onType && { onChange: onType })}
+          />
+          <FieldChoices
+            label="Select"
+            value={subtype}
+            choices={selections}
+            onChange={
+              /** Resets dependent controls when the selected subtype changes. @param value - New subtype. @returns Nothing. */ (
+                value,
+              ) =>
+                change(
+                  edit
+                    ? { subtype: value }
+                    : { subtype: value, format: undefined, offset: 0, content: "" },
+                )
+            }
+          />
+          <FieldChoices
+            label="Format"
+            value={format}
+            choices={formats}
+            onChange={
+              /** Chooses the native formatting key. @param value - Selected format. @returns Nothing. */ (
+                value,
+              ) => change({ format: value })
+            }
+          />
+        </div>
+        {docInfo && (
+          <label className="flex gap-2">
+            <input
+              type="checkbox"
+              checked={draft.fixed}
+              onChange={
+                /** Toggles fixed document information. @param event - Checkbox change. @returns Nothing. */ (
+                  event,
+                ) => change({ fixed: event.currentTarget.checked })
+              }
+            />
+            Fixed content
+          </label>
+        )}
+        {heading && (
+          <label className="flex items-center gap-2">
+            Up to level:
+            <select
+              className={framed}
+              value={draft.level}
+              onChange={
+                /** Updates the heading depth limit. @param event - Level selection. @returns Nothing. */ (
+                  event,
+                ) => change({ level: Number(event.currentTarget.value) })
+              }
+            >
+              {Array.from(
+                { length: 10 },
+                /** Displays an original outline level. @param entry - Array slot. @param index - Zero-based level. @returns Level option. */ (
+                  _,
+                  index,
+                ) => (
+                  <option key={index} value={index + 1}>
+                    {index + 1}
+                  </option>
+                ),
+              )}
+            </select>
+          </label>
+        )}
+        {(clock || (pages && !edit && !pageText)) && (
+          <label className="flex items-center gap-2">
+            {clock ? (date ? "Offset in days" : "Offset in minutes") : "Value"}
+            <input
+              className={framed}
+              type="number"
+              min={clock ? (date ? -2147483648 : -1440) : -32768}
+              max={clock ? (date ? 2147483647 : 1440) : 32767}
+              value={draft.offset}
+              onChange={
+                /** Updates the date, time or page number offset. @param event - Number input change. @returns Nothing. */ (
+                  event,
+                ) => change({ offset: Number(event.currentTarget.value) })
+              }
+            />
+          </label>
+        )}
+        {list && (
+          <InputList
+            value={draft.list}
+            onChange={
+              /** Updates the authored input list. @param value - Current list draft. @returns Nothing. */ (
+                value,
+              ) => change({ list: value })
+            }
+          />
+        )}
+        {(placeholder || conditional || hiddenParagraph || hiddenText) && (
+          <label className="grid gap-1">
+            {placeholder ? "Placeholder" : "Condition"}
+            <input
+              className={framed}
+              value={draft.name}
+              onChange={
+                /** Updates the condition or placeholder text. @param event - Input change. @returns Nothing. */ (
+                  event,
+                ) => change({ name: event.currentTarget.value })
+              }
+            />
+          </label>
+        )}
+        {(placeholder || conditional || hiddenText || pageText || (pages && edit)) && (
+          <label className="grid gap-1">
+            {conditional
+              ? "Then"
+              : placeholder
+                ? "Reference"
+                : hiddenText
+                  ? "Hidden text"
+                  : edit && type === Type.PageNumber
+                    ? "Offset"
+                    : "Value"}
+            <input
+              className={framed}
+              value={draft.content}
+              onChange={
+                /** Updates the current field's value. @param event - Input change. @returns Nothing. */ (
+                  event,
+                ) => change({ content: event.currentTarget.value })
+              }
+            />
+          </label>
+        )}
+        {conditional && (
+          <label className="grid gap-1">
+            Else
+            <input
+              className={framed}
+              value={draft.otherwise}
+              onChange={
+                /** Updates the false branch of a conditional field. @param event - Input change. @returns Nothing. */ (
+                  event,
+                ) => change({ otherwise: event.currentTarget.value })
+              }
+            />
+          </label>
+        )}
       </div>
-      {docInfo && (
-        <label className="flex gap-2">
-          <input
-            type="checkbox"
-            checked={draft.fixed}
-            onChange={
-              /** Toggles fixed document information. @param event - Checkbox change. @returns Nothing. */ (
-                event,
-              ) => change({ fixed: event.currentTarget.checked })
-            }
-          />
-          Fixed content
-        </label>
-      )}
-      {heading && (
-        <label className="flex items-center gap-2">
-          Up to level:
-          <input
-            className={framed}
-            type="number"
-            min={1}
-            max={10}
-            value={draft.level}
-            onChange={
-              /** Updates the heading depth limit. @param event - Number input change. @returns Nothing. */ (
-                event,
-              ) => change({ level: Number(event.currentTarget.value) })
-            }
-          />
-        </label>
-      )}
-      {(clock || (pages && !pageText)) && (
-        <label className="flex items-center gap-2">
-          {clock ? (date ? "Offset in days" : "Offset in minutes") : "Value"}
-          <input
-            className={framed}
-            type="number"
-            min={clock ? (date ? -2147483648 : -1440) : -32768}
-            max={clock ? (date ? 2147483647 : 1440) : 32767}
-            value={draft.offset}
-            onChange={
-              /** Updates the date, time or page number offset. @param event - Number input change. @returns Nothing. */ (
-                event,
-              ) => change({ offset: Number(event.currentTarget.value) })
-            }
-          />
-        </label>
-      )}
-      {list && (
-        <InputList
-          value={draft.list}
-          onChange={
-            /** Updates the authored input list. @param value - Current list draft. @returns Nothing. */ (
-              value,
-            ) => change({ list: value })
-          }
-        />
-      )}
-      {(placeholder || conditional || hiddenParagraph || hiddenText) && (
-        <label className="grid gap-1">
-          {placeholder ? "Placeholder" : "Condition"}
-          <input
-            className={framed}
-            value={draft.name}
-            onChange={
-              /** Updates the condition or placeholder text. @param event - Input change. @returns Nothing. */ (
-                event,
-              ) => change({ name: event.currentTarget.value })
-            }
-          />
-        </label>
-      )}
-      {(placeholder || conditional || hiddenText || pageText) && (
-        <label className="grid gap-1">
-          {conditional ? "Then" : placeholder ? "Reference" : hiddenText ? "Hidden text" : "Value"}
-          <input
-            className={framed}
-            value={draft.content}
-            onChange={
-              /** Updates the current field's value. @param event - Input change. @returns Nothing. */ (
-                event,
-              ) => change({ content: event.currentTarget.value })
-            }
-          />
-        </label>
-      )}
-      {conditional && (
-        <label className="grid gap-1">
-          Else
-          <input
-            className={framed}
-            value={draft.otherwise}
-            onChange={
-              /** Updates the false branch of a conditional field. @param event - Input change. @returns Nothing. */ (
-                event,
-              ) => change({ otherwise: event.currentTarget.value })
-            }
-          />
-        </label>
-      )}
-      <div className="writer-dialog-actions">
-        <button className="writer-dialog-primary disabled:opacity-50" disabled={!owner.CanInsert()}>
-          {insertLabel}
-        </button>
-        <button type="button" className={button} onClick={onClose}>
-          {closeLabel}
-        </button>
-      </div>
+      {edit && documentEditPage
+        ? edit.renderActions(documentEditPage)
+        : insertActions && (
+            <div className="writer-dialog-actions">
+              <button
+                className="writer-dialog-primary disabled:opacity-50"
+                disabled={!owner.CanInsert()}
+              >
+                {insertActions.insertLabel}
+              </button>
+              <button type="button" className={button} onClick={insertActions.onClose}>
+                {insertActions.closeLabel}
+              </button>
+            </div>
+          )}
     </form>
   );
 }
@@ -753,6 +839,41 @@ export function WriterFieldsDialog({
         )}
       </div>
     </section>
+  );
+}
+
+/** Presents the attached Document field in the same page as insertion, limited to its current type. @param props - Current field and edit actions. @returns Edit Fields page. */
+export function WriterDocumentFieldEditPage({
+  owner,
+  initial,
+  onSubmit,
+  renderActions,
+}: Readonly<{
+  owner: SwFieldDlgWrapper;
+  initial: SwDocumentFieldEditData;
+  onSubmit: (value: WriterFieldEditPage) => void;
+  renderActions: (value: WriterFieldEditPage) => React.JSX.Element;
+}>): React.JSX.Element {
+  const name =
+    initial.type === Type.PageNumber
+      ? "Page number"
+      : initial.type === Type.PreviousPage
+        ? "Previous page"
+        : initial.type === Type.NextPage
+          ? "Next page"
+          : (documentTypes.find(
+              /** Finds the displayed name of the attached field type. @param choice - Document field entry. @returns Whether it matches. */ ([
+                id,
+              ]) => id === initial.type,
+            )?.[1] ?? "");
+  return (
+    <FieldOptions
+      page="document"
+      type={initial.type}
+      types={[[initial.type, name]]}
+      owner={owner}
+      edit={{ initial, onSubmit, renderActions }}
+    />
   );
 }
 

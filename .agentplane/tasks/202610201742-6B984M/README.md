@@ -4,7 +4,7 @@ title: "Implement Writer search and replace core and browser UI"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 162
+revision: 163
 origin:
   system: "manual"
 depends_on:
@@ -734,6 +734,11 @@ comments:
     body: |-
       Verified checkpoint: opened the native Edit Fields modal for attached GetRef fields, reusing the Cross-references page. It restores the native source, format and target identity, including a missing target. User acceptance updates the original marker through the document field manager and recomputes its presentation on edit and undo/redo. The shared modal also hosts Input list fields and applies the current draft before previous/next travel to the same native field type. The view lifetime guard prevents late completion after shell teardown. WRITER-835 records why accepting an unchanged selected sequence can create an undo action. Additional reference source families, formats and full mixed-story travel order remain open.
       The final targeted Vitest run passed 18 tests in seven files, including selection by caption, unchanged sequence acceptance, missing target initialization, same-type travel past an intervening field, cancellation and undo/redo. Build, generated resources (three tests), dependency boundaries, source tree, corrected source provenance, Writer inventory, documentation and size checks, scoped ESLint and Prettier, policy routing and staged diff check passed. AgentPlane doctor reported no errors and the existing hook readiness warning. No full suite run or parent-task closure.
+  -
+    author: "CODER"
+    body: |-
+      Verified checkpoint: Edit Fields now hosts the existing Document page for Heading, date/time, statistics, and current/previous/next page fields. It initializes the selected format and native parameters from the attached field and applies changes at the same marker through the existing native history. Fixed dates keep the stored serial, and date/time offsets travel in native minutes. Ported tdf143483 using the pinned ODT: the four Heading formats appear in order using Next, and the six original UNO paragraph strings and undo count are retained. Added regressions for date/time travel, statistic subtype/format edits, and page continuation update order. WRITER-836 and WRITER-837 record retained original field-manager behavior. Document information, other field families and the full number-format chooser remain open.
+      Targeted Vitest passed 19 tests across seven files. The statistic regression also passed in isolation on the final source. Production build, three resource tests, module boundaries, source tree, source provenance, Writer inventory, JSDoc, file size, scoped ESLint and Prettier, AgentPlane doctor, policy routing and diff checks passed. Doctor reported zero errors and its existing hook readiness warning. This is an open-task checkpoint.
 
 events:
   -
@@ -1731,9 +1736,16 @@ events:
     body: |-
       Verified checkpoint: opened the native Edit Fields modal for attached GetRef fields, reusing the Cross-references page. It restores the native source, format and target identity, including a missing target. User acceptance updates the original marker through the document field manager and recomputes its presentation on edit and undo/redo. The shared modal also hosts Input list fields and applies the current draft before previous/next travel to the same native field type. The view lifetime guard prevents late completion after shell teardown. WRITER-835 records why accepting an unchanged selected sequence can create an undo action. Additional reference source families, formats and full mixed-story travel order remain open.
       The final targeted Vitest run passed 18 tests in seven files, including selection by caption, unchanged sequence acceptance, missing target initialization, same-type travel past an intervening field, cancellation and undo/redo. Build, generated resources (three tests), dependency boundaries, source tree, corrected source provenance, Writer inventory, documentation and size checks, scoped ESLint and Prettier, policy routing and staged diff check passed. AgentPlane doctor reported no errors and the existing hook readiness warning. No full suite run or parent-task closure.
+  -
+    type: "comment"
+    at: "2026-12-03T06:29:47.275Z"
+    author: "CODER"
+    body: |-
+      Verified checkpoint: Edit Fields now hosts the existing Document page for Heading, date/time, statistics, and current/previous/next page fields. It initializes the selected format and native parameters from the attached field and applies changes at the same marker through the existing native history. Fixed dates keep the stored serial, and date/time offsets travel in native minutes. Ported tdf143483 using the pinned ODT: the four Heading formats appear in order using Next, and the six original UNO paragraph strings and undo count are retained. Added regressions for date/time travel, statistic subtype/format edits, and page continuation update order. WRITER-836 and WRITER-837 record retained original field-manager behavior. Document information, other field families and the full number-format chooser remain open.
+      Targeted Vitest passed 19 tests across seven files. The statistic regression also passed in isolation on the final source. Production build, three resource tests, module boundaries, source tree, source provenance, Writer inventory, JSDoc, file size, scoped ESLint and Prettier, AgentPlane doctor, policy routing and diff checks passed. Doctor reported zero errors and its existing hook readiness warning. This is an open-task checkpoint.
 
 doc_version: 3
-doc_updated_at: "2026-12-03T06:19:01.690Z"
+doc_updated_at: "2026-12-03T06:29:47.275Z"
 doc_updated_by: "CODER"
 description: "Implement the approved coherent Writer search-and-replace feature from pinned LibreOffice sources: real shared search engine and options, native paragraph/cursor traversal and replacement/history contracts, view-owned search state and dispatch, Find toolbar and Find and Replace dialog with generated upstream command placement and shortcuts. Preserve source semantics and explicit unsupported boundaries; never substitute DOM text search or browser RegExp for ICU contracts. Work only on writer in vite-office-writer; local upstream reading approved, no network or merges. Keep active until approved scope is verified."
 sections:

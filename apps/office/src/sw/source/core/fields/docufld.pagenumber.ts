@@ -88,7 +88,7 @@ export class SwPageNumberField implements SwField<SwPageNumberField> {
     private readonly subtype: SwPageNumSubType,
     private readonly format: SvxNumType,
     private readonly offset: number,
-    private readonly userText: string,
+    private userText: string,
     private expansion?: string,
   ) {}
 
@@ -115,6 +115,11 @@ export class SwPageNumberField implements SwField<SwPageNumberField> {
   /** Reads the continuation's authored text. @returns User text. */
   public GetUserString(): string {
     return this.userText;
+  }
+
+  /** Stores the native authored continuation text. @param value - Original user string. @returns Nothing. */
+  public SetUserString(value: string): void {
+    this.userText = value;
   }
 
   /** Reads the occurrence cache for Worker transfer. @returns Layout presentation if available. */

@@ -7188,3 +7188,26 @@ behavior when the original sequence is present and selected.
 
 - [Original sequence edit modification condition](../../vendor/libreoffice-reference/sw/source/ui/fldui/fldref.cxx#L1193)
 - [Original document field update and undo](../../vendor/libreoffice-reference/sw/source/core/doc/DocumentFieldsManager.cxx#L513)
+
+### WRITER-836 — Editing page continuation text writes to the field being replaced
+
+The field manager copies the attached field before applying edits. For next
+and previous page fields using the Text format, the new user string is
+written to the current field instead of the copy. Accepting the edit thus
+retains the old text on the replacement, and undo restores the edited text
+from the recorded original. Writer preserves that mutation order.
+
+- [Original field copy](../../vendor/libreoffice-reference/sw/source/ui/fldui/fldpage.cxx#L178)
+- [Original continuation edit branches](../../vendor/libreoffice-reference/sw/source/uibase/fldui/fldmgr.cxx#L1665)
+- [Original undo snapshot and field replacement](../../vendor/libreoffice-reference/sw/source/core/doc/DocumentFieldsManager.cxx#L513)
+
+### WRITER-837 — Page-number updates interpret the None format ID as Page Style
+
+The page field manager remaps a submitted format when its numeric ID plus
+two equals `SVX_NUM_PAGEDESC`. The matching ID is also the published
+`NUMBER_NONE` type. Consequently, an update that submits that ID produces
+a field that follows the page style. Writer retains the mapping for updates
+that carry this stored format ID.
+
+- [Original page format remapping](../../vendor/libreoffice-reference/sw/source/uibase/fldui/fldmgr.cxx#L1665)
+- [Numbering type identities](../../vendor/libreoffice-reference/offapi/com/sun/star/style/NumberingType.idl)

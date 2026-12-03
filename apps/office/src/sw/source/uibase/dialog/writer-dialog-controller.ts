@@ -10,6 +10,7 @@ import type { RndStdIds } from "../../../../svx/inc/swframetypes";
 import type { SwFramePageInput } from "../../ui/frmdlg/frmpage";
 import type { SwWrapPageInput } from "../../ui/frmdlg/wrap";
 import type { WriterPageDescriptorValue } from "../../core/layout/pagedesc";
+import type { SwDocumentFieldEditData } from "../fldui/flddok";
 import type { SwReferenceFieldEditData } from "../fldui/fldref";
 import type { WriterParagraphFormatValue } from "../shells/textsh1";
 
@@ -91,7 +92,8 @@ interface WriterRedlineCommentRequest {
 /** Page values of the attached field before and after editing. */
 export type WriterFieldEditPage =
   | Readonly<{ page: "dropdown"; value: WriterFieldEditResult }>
-  | Readonly<{ page: "reference"; value: SwReferenceFieldEditData }>;
+  | Readonly<{ page: "reference"; value: SwReferenceFieldEditData }>
+  | Readonly<{ page: "document"; value: SwDocumentFieldEditData }>;
 
 /** Current field page and availability of the native travel buttons. */
 export type WriterFieldEditInput = WriterFieldEditPage &

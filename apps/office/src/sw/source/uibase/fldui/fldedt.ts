@@ -10,18 +10,28 @@ import type {
   WriterFieldEditPage,
 } from "../dialog/writer-dialog-controller";
 import type { SwWrtShell } from "../wrtsh/wrtsh1";
+import {
+  GetDocumentFieldEditData,
+  IsDocumentField,
+  MakeDocumentFieldEdit,
+  type SwDocumentField,
+} from "./flddok";
 import { DB_DELIM, splitFieldList } from "./fldmgr";
 
 /** Native attached field attribute visited by the editor. */
 type FieldHint = SwTextField<SwTextFieldValue>;
 
 /** Represented field types with a modal page. */
-type EditableField = SwDropDownField | SwGetRefField;
+type EditableField = SwDropDownField | SwGetRefField | SwDocumentField;
 
 /** Resolves the attached field supported by the modal editor. @param hint - Cursor field. @returns Represented field value. */
 function GetEditableField(hint: FieldHint | undefined): EditableField | undefined {
   const field = hint?.GetAttr().GetField();
-  return field instanceof SwDropDownField || field instanceof SwGetRefField ? field : undefined;
+  return field instanceof SwDropDownField ||
+    field instanceof SwGetRefField ||
+    IsDocumentField(field)
+    ? field
+    : undefined;
 }
 
 /** Determines whether the current ordinary field has an Edit Fields page. @param shell - Active editing shell. @returns Whether supported. */
@@ -69,6 +79,8 @@ function GetFieldNeighbors(
 
 /** Converts edited page values to a copy of the original field when native acceptance applies. @param field - Attached value. @param page - Edited controls. @returns Replacement or absence for an unchanged edit. */
 function MakeFieldEdit(field: EditableField, page: WriterFieldEditPage): EditableField | undefined {
+  if (page.page === "document")
+    return IsDocumentField(field) ? MakeDocumentFieldEdit(field, page.value) : undefined;
   if (field instanceof SwDropDownField && page.page === "dropdown") {
     const original = field.GetData();
     const { name, items } = page.value;
@@ -127,7 +139,9 @@ export async function EditAttachedField(
       const accepted = await dialogs.RequestFieldEdit(
         field instanceof SwGetRefField
           ? { ...travel, page: "reference", value: field.GetData() }
-          : { ...travel, page: "dropdown", value: field.GetData() },
+          : field instanceof SwDropDownField
+            ? { ...travel, page: "dropdown", value: field.GetData() }
+            : { ...travel, page: "document", value: GetDocumentFieldEditData(field) },
       );
       if (
         !accepted ||
@@ -139,12 +153,14 @@ export async function EditAttachedField(
         hint.GetAttr().GetField() !== field
       )
         break;
-      const replacement = accepted.field && MakeFieldEdit(field, accepted.field);
-      if (replacement) {
+      if (accepted.field) {
         const marker = hint;
+        const page = accepted.field;
         changed =
           document.RunModelTransaction(
             /** Recalculates the attached field and records undo with the original marker. @returns Whether changed. */ () => {
+              const replacement = MakeFieldEdit(field, page);
+              if (!replacement) return false;
               const updated = document
                 .getIDocumentFieldsAccess()
                 .UpdateField(marker, replacement, shell.GetLayout());
