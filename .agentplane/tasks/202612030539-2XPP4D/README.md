@@ -1,10 +1,11 @@
 ---
 id: "202612030539-2XPP4D"
 title: "Connect Calc clipboard paste to disjoint destination ranges"
-status: "DOING"
+result_summary: "Single-source clipboard paste now fills disjoint worksheet ranges through native selection, confirmation, undo and spill owners."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -43,11 +44,16 @@ quality_review:
     - "output/calc-next/2XPP4D-provenance.log"
   findings:
     - "Exact range tiling, overwrite admission, one native undo entry, retained source status and grouped history behavior, and post-paste spill recovery are covered by tests and Chromium."
-commit: null
+commit:
+  hash: "06487fc96a532517a09ab32b2d7ba7c8c4fa3141"
+  message: "✨ 2XPP4D calc: paste into disjoint worksheet ranges"
 comments:
   -
     author: "CODER"
     body: "Start: connect the pinned multi-range destination path to worksheet clipboard."
+  -
+    author: "CODER"
+    body: "Verified: 43 targeted tests, Chromium disjoint paste and history, and pinned source checks."
 events:
   -
     type: "status"
@@ -62,8 +68,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "43 targeted tests in four suites, real browser disjoint paste and history, typecheck, static checks and pinned source mappings passed."
+  -
+    type: "status"
+    at: "2026-12-03T06:09:36.712Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 43 targeted tests, Chromium disjoint paste and history, and pinned source checks."
 doc_version: 3
-doc_updated_at: "2026-12-03T06:05:22.544Z"
+doc_updated_at: "2026-12-03T06:09:36.717Z"
 doc_updated_by: "CODER"
 description: "Connect the original single-source PasteFromClipToMultiRanges branch to Calc owned paste and Paste Special. Reuse range admission, clipboard copy, overwrite confirmation, block history and spill reconciliation."
 sections:
