@@ -21,9 +21,10 @@
         "vendor/libreoffice-reference/sw/source/uibase/app/docsh2.cxx",
         "vendor/libreoffice-reference/sw/qa/uitest/trackedChanges/trackedChanges.py#test_accept_all_deletes_all_redlines",
         "vendor/libreoffice-reference/sw/qa/uitest/trackedChanges/trackedChanges.py#test_reject_all_deletes_all_redlines",
-        "vendor/libreoffice-reference/sw/qa/uitest/table/tdf146145.py#test_tdf155344"
+        "vendor/libreoffice-reference/sw/qa/uitest/table/tdf146145.py#test_tdf155344",
+        "apps/office/src/sw/browser/presentation/native-review-stored-redlines.test.tsx"
       ],
-      "justification": "Dispatches native whole-document review through the document shell, temporarily exposes hidden structural deletions, and restores visibility after the original undo transaction. Structural nontext spans and stored deletion sections, moved changes and recording protection remain open.",
+      "justification": "Dispatches native whole-document review through the document shell, temporarily exposes hidden structural deletions, and restores visibility after the original undo transaction. Structural nontext saved ranges, moved changes and recording protection remain open. Shows stored text ranges before capturing the whole-document review group.",
       "knownViolations": [],
       "localSymbols": [
         "createWriterDocRedlineSlots",

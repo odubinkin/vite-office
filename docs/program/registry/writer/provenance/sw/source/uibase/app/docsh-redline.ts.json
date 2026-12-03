@@ -16,10 +16,11 @@
       "AcceptAllRedline"
     ],
     "preservedResponsibilities": [
-      "Dispatches native whole-document review through the document shell, temporarily exposes hidden structural deletions, and restores visibility after the original undo transaction."
+      "Dispatches native whole-document review through the document shell, temporarily exposes hidden structural deletions, and restores visibility after the original undo transaction.",
+      "Shows stored text ranges before capturing the whole-document review group."
     ],
     "omittedResponsibilities": [
-      "Structural nontext spans and stored deletion sections, moved changes and recording protection remain open."
+      "Structural nontext saved ranges, moved changes and recording protection remain open."
     ],
     "evidence": {
       "local": [
@@ -29,6 +30,10 @@
         },
         {
           "path": "apps/office/src/sw/browser/presentation/native-review-all-redlines.test.tsx",
+          "marker": "@fileoverview"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-review-stored-redlines.test.tsx",
           "marker": "@fileoverview"
         }
       ],

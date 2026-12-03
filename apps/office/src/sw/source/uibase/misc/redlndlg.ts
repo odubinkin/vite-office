@@ -5,6 +5,7 @@ import { CollectTableRedlines } from "../../core/doc/DocumentRedlineManager-tabl
 import {
   HasIndependentRedlineOverlaps,
   ResolveRedlineReviewRange,
+  ShowRedlinesForReview,
 } from "../../core/doc/DocumentRedlineManager-review";
 import { GetStructuralRowRedline } from "../../core/table/swtable-redline";
 import { SwUndoReviewRedlines } from "../../core/undo/unredln-review";
@@ -120,7 +121,10 @@ export class SwRedlineAcceptChild {
     const doc = this.shell.GetDoc();
     if (!this.open || this.document === doc) return;
     this.document = doc;
+    const docShell = this.shell.GetDocShell();
+    const wasModified = docShell.IsModified();
     this.shell.GetLayout().SetHideRedlines(false);
+    if (!wasModified && docShell.IsModified()) docShell.ResetModified();
   }
 
   /** Builds the original list from registered entries, nesting table redlines and stored layers. @returns Rows in document order. */
@@ -280,8 +284,8 @@ export class SwRedlineAcceptChild {
   /** Reviews the requested dialog rows in tree order, with one undo action. @param rows - Active tree entries. @param accept - Whether to accept. @param direct - Review selected entries only. @returns Whether applied. */
   public Review(rows: readonly SwRedlineDialogRow[], accept: boolean, direct: boolean): boolean {
     if (!this.CanReview(rows, accept, direct)) return false;
-    const changes = this.shell.GetDoc().GetIDocumentRedlineAccess().GetRedlineTable().entries();
-    const reconcile = HasIndependentRedlineOverlaps(changes);
+    const manager = this.shell.GetDoc().GetIDocumentRedlineAccess();
+    const reconcile = HasIndependentRedlineOverlaps(manager.GetRedlineTable().entries());
     const ranges = rows.flatMap(
       /** Expands the listed rows in their current order. @param row - Original change row. @returns Review ranges in tree order. */ (
         row,
@@ -302,13 +306,19 @@ export class SwRedlineAcceptChild {
           },
         ),
     );
-    const before = this.shell.CaptureCursorState();
-    try {
-      return this.shell.ApplyAction(
-        new SwUndoReviewRedlines(ranges, accept, before, "dialog", rows.length),
-      );
-    } finally {
-      before.pendingCharacterItems.Dispose();
-    }
+    return this.shell.RunNotificationTransaction(
+      /** Shows the listed saved records before making a single original undo entry. @returns Whether reviewed. */ () => {
+        const live = ShowRedlinesForReview(manager, ranges, accept);
+        if (!live.length) return false;
+        const before = this.shell.CaptureCursorState();
+        try {
+          return this.shell.ApplyAction(
+            new SwUndoReviewRedlines(live, accept, before, "dialog", rows.length),
+          );
+        } finally {
+          before.pendingCharacterItems.Dispose();
+        }
+      },
+    );
   }
 }

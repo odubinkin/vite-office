@@ -102,10 +102,37 @@ export class DocumentRedlineManager {
     this.meRedlineFlags = flags;
   }
 
-  /** Shows represented saved deletions in their original redline table order. @returns Nothing. */
-  ShowChanges(): void {
+  /** Runs the native Show pass with recording and history suspended. @param requested - Selected records, or the whole table by default. @returns Whether any saved text was shown. */
+  ShowChanges(requested?: ReadonlySet<SwRangeRedline>): boolean {
     const ranges = this.redlines.entries();
-    for (const [index, range] of ranges.entries()) range.MoveFromSection(ranges, index);
+    const pending = ranges.filter(
+      /** Collects live sections for the original visibility pass. @param range - Native change. @returns Whether it can be shown. */
+      (range) => (!requested || requested.has(range)) && range.CanMoveFromSection(),
+    );
+    if (!pending.length) return false;
+    const doc = pending[0]?.GetPoint().GetNode().GetDoc();
+    if (!doc) return false;
+    const flags = this.GetRedlineFlags();
+    const undo = doc.GetUndoManager();
+    const recording = undo.DoesUndo();
+    return doc.RunModelTransaction(
+      /** Shows the admitted sections in the indexed table order. @returns Whether the document changed. */ () => {
+        this.SetRedlineFlags(flags | RedlineFlags.Ignore);
+        undo.DoUndo(false);
+        try {
+          let changed = false;
+          for (const range of pending) {
+            const index = ranges.indexOf(range);
+            if (index >= 0 && range.MoveFromSection(ranges, index)) changed = true;
+          }
+          if (changed) doc.NotifyModelChange({ kind: "redline-table-changed" });
+          return changed;
+        } finally {
+          this.SetRedlineFlags(flags);
+          undo.DoUndo(recording);
+        }
+      },
+    );
   }
 
   /** Runs the native save visibility transition and restores the represented ranges. @param document - Actual Writer document. @param write - Synchronous XML export. @returns Export result. */

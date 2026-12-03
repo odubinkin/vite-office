@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 380
+revision: 381
 origin:
   system: "manual"
 depends_on:
@@ -182,6 +182,17 @@ comments:
       - The exact upstream tdf52391 fixture passes. The independently constructed coverage exercises partial selection, previous styles and attributes, original text runs, Undo/Redo, underlying text layers, numbering, and a saved inline deletion payload. WRITER-852 documents the original no-payload fallback. WRITER-855 documents the upstream author lookup loop observed with an invalid synthetic author ID. The lookup remains source-equivalent.
       - The related reference-absent run passed 263 tests across 14 modules. Final reference-absent feature rerun passed eight tests, including one new case relative to that broader run. One pinned fixture and five Writer resource cases passed after restoring the reference, for 270 distinct targeted cases. Static build smoke, tool type checking and application build type checking, scoped formatting and lint, JSDoc, file size, module boundaries, routing, Writer source tree, provenance, inventory parity, and Graphify passed. The existing AgentPlane managed hook warning remains visible in doctor. No full suite ran.
       - The whole runtime audit remains open. Moved changes, review of stored deletion sections, recording protection, and the automatic-format review variant remain outside the represented operations.
+  -
+    author: "CODER"
+    body: |-
+      Writer saved text change review checkpoint.
+
+      - Supports original saved text sections through Show Tracked Changes, Manage Changes activation, selected review, and document-wide review. Querying availability does not mutate the model. The native Show pass reveals admitted ranges in table order with recording and undo suspended, before capturing the existing review action.
+      - Stored section movement retains direct character attributes, whole-paragraph hard attributes and endpoint collections according to the original CutImpl and MoveRange cases. Modeless activation preserves a clean document. Reviewing remains one undo step and restores the original redline identity in its visible representation.
+      - Seven added cases cover accept and reject, saved sections sharing an insertion point, actual graph decoding, preserved formatting and paragraph collection, clipped selections, and ordinary visibility state. Included the existing tdf107292 ODT scene and redline anchor fixtures. WRITER-856 records the native length-limit abort observed in the source, outside the represented browser length range.
+      - Passed 158 targeted Writer tests without the LibreOffice reference, 21 separate ODT and anchor fixture checks, and five resource tests. The seven new cases passed again after the final TypeScript assertion correction. Scoped formatting and ESLint, JSDoc, build type checking, tool type checking, file size, module boundaries, routing, static build smoke, Writer source tree, provenance and inventory parity passed. The existing AgentPlane hook readiness warning remains visible in doctor. No full suite ran.
+      - Saved nontext sections, moved changes and review of unsupported structural endpoints remain outside the represented scope. The general parity audit remains open, and the user requested pausing the goal after this checkpoint.
+      Graphify refreshed successfully using the installed Python 3.14 environment.
 
 events:
   -
@@ -374,9 +385,22 @@ events:
       - The exact upstream tdf52391 fixture passes. The independently constructed coverage exercises partial selection, previous styles and attributes, original text runs, Undo/Redo, underlying text layers, numbering, and a saved inline deletion payload. WRITER-852 documents the original no-payload fallback. WRITER-855 documents the upstream author lookup loop observed with an invalid synthetic author ID. The lookup remains source-equivalent.
       - The related reference-absent run passed 263 tests across 14 modules. Final reference-absent feature rerun passed eight tests, including one new case relative to that broader run. One pinned fixture and five Writer resource cases passed after restoring the reference, for 270 distinct targeted cases. Static build smoke, tool type checking and application build type checking, scoped formatting and lint, JSDoc, file size, module boundaries, routing, Writer source tree, provenance, inventory parity, and Graphify passed. The existing AgentPlane managed hook warning remains visible in doctor. No full suite ran.
       - The whole runtime audit remains open. Moved changes, review of stored deletion sections, recording protection, and the automatic-format review variant remain outside the represented operations.
+  -
+    type: "comment"
+    at: "2026-12-03T14:00:18.311Z"
+    author: "CODER"
+    body: |-
+      Writer saved text change review checkpoint.
+
+      - Supports original saved text sections through Show Tracked Changes, Manage Changes activation, selected review, and document-wide review. Querying availability does not mutate the model. The native Show pass reveals admitted ranges in table order with recording and undo suspended, before capturing the existing review action.
+      - Stored section movement retains direct character attributes, whole-paragraph hard attributes and endpoint collections according to the original CutImpl and MoveRange cases. Modeless activation preserves a clean document. Reviewing remains one undo step and restores the original redline identity in its visible representation.
+      - Seven added cases cover accept and reject, saved sections sharing an insertion point, actual graph decoding, preserved formatting and paragraph collection, clipped selections, and ordinary visibility state. Included the existing tdf107292 ODT scene and redline anchor fixtures. WRITER-856 records the native length-limit abort observed in the source, outside the represented browser length range.
+      - Passed 158 targeted Writer tests without the LibreOffice reference, 21 separate ODT and anchor fixture checks, and five resource tests. The seven new cases passed again after the final TypeScript assertion correction. Scoped formatting and ESLint, JSDoc, build type checking, tool type checking, file size, module boundaries, routing, static build smoke, Writer source tree, provenance and inventory parity passed. The existing AgentPlane hook readiness warning remains visible in doctor. No full suite ran.
+      - Saved nontext sections, moved changes and review of unsupported structural endpoints remain outside the represented scope. The general parity audit remains open, and the user requested pausing the goal after this checkpoint.
+      Graphify refreshed successfully using the installed Python 3.14 environment.
 
 doc_version: 3
-doc_updated_at: "2026-12-03T13:45:02.943Z"
+doc_updated_at: "2026-12-03T14:00:18.311Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:

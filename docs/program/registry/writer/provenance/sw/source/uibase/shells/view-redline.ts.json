@@ -19,7 +19,8 @@
     "preservedResponsibilities": [
       "Connects the four native view slots, including typed direct change IDs and optional next-change navigation, to the review range and Writer history.",
       "Passes selected native table boxes to review and retains typed ID dispatch.",
-      "Binds the native Record toggle and typed boolean argument independently of change visibility."
+      "Binds the native Record toggle and typed boolean argument independently of change visibility.",
+      "Forces saved text visible before capturing the original review undo action, including selected ranges."
     ],
     "omittedResponsibilities": [
       "Recording structural changes, review of layered and moved changes, format rejection, comprehensive overlap resolution and the review dialog remain open."
@@ -40,6 +41,10 @@
         },
         {
           "path": "apps/office/src/sw/browser/presentation/native-record-text-redlines.test.tsx",
+          "marker": "@fileoverview"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-review-stored-redlines.test.tsx",
           "marker": "@fileoverview"
         }
       ],

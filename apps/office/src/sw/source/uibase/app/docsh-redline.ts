@@ -56,14 +56,18 @@ function AcceptAllRedline(owner: SwDocShell, accept: boolean): boolean {
                 const table = change.GetPoint().GetNode().FindTableNode()?.GetTable();
                 return table !== undefined && HasDeletedRowOrCell(table);
               },
-            ),
-        before = shell.CaptureCursorState();
+            );
       try {
+        if (access.ShowChanges() && !CanReviewAllRedlines(access, accept)) return false;
         if (shown) layout.SetHideRedlines(false);
-        return shell.ApplyAction(new SwUndoReviewRedlines([], accept, before, "document"));
+        const before = shell.CaptureCursorState();
+        try {
+          return shell.ApplyAction(new SwUndoReviewRedlines([], accept, before, "document"));
+        } finally {
+          before.pendingCharacterItems.Dispose();
+        }
       } finally {
         if (shown) layout.SetHideRedlines(true);
-        before.pendingCharacterItems.Dispose();
       }
     },
   );

@@ -8,7 +8,10 @@ import {
   type WriterSlotHandler,
   type WriterViewCommandTarget,
 } from "../../../sdi/swriter";
-import { CollectRedlineReview } from "../../core/doc/DocumentRedlineManager-review";
+import {
+  CollectRedlineReview,
+  ShowRedlinesForReview,
+} from "../../core/doc/DocumentRedlineManager-review";
 import { SwUndoReviewRedlines } from "../../core/undo/unredln-review";
 import { MoveRedline } from "../wrtsh/move-redline";
 
@@ -41,28 +44,31 @@ export function createWriterRedlineReviewSlots(): WriterSlotHandler<WriterViewCo
       execute(context, args) {
         const shell = context.GetWrtShell();
         if (shell.GetViewOptions().IsReadonly()) return false;
+        const manager = shell.GetDoc().GetIDocumentRedlineAccess();
         const ranges = CollectRedlineReview(
-          shell.GetDoc().GetIDocumentRedlineAccess(),
+          manager,
           shell.getShellCursor(),
           accept,
           GetChangeTrackingId(id, args),
           shell.IsTableMode() ? shell.GetTableSel() : undefined,
         );
         if (!ranges.length) return false;
-        const before = shell.CaptureCursorState();
-        try {
-          return shell.RunNotificationTransaction(
-            /** Applies one native review operation before optional navigation. @returns Whether reviewed. */ () => {
+        return shell.RunNotificationTransaction(
+          /** Shows saved text before capturing native review history. @returns Whether reviewed. */ () => {
+            const live = ShowRedlinesForReview(manager, ranges, accept);
+            if (!live.length) return false;
+            const before = shell.CaptureCursorState();
+            try {
               const changed = shell.ApplyAction(
-                new SwUndoReviewRedlines(ranges, accept, before, shell.IsTableMode()),
+                new SwUndoReviewRedlines(live, accept, before, shell.IsTableMode()),
               );
               if (changed && next) MoveRedline(shell, true);
               return changed;
-            },
-          );
-        } finally {
-          before.pendingCharacterItems.Dispose();
-        }
+            } finally {
+              before.pendingCharacterItems.Dispose();
+            }
+          },
+        );
       },
       /** Checks actual writable review ranges for default dispatch. @param context - Writer view. @param args - Optional dispatch arguments. @returns Whether a change can be reviewed. */
       isEnabled(context, args) {

@@ -237,9 +237,16 @@ export class SwRootFrame extends SwLayoutFrame {
   /** Switches the shared layout visibility of tracked changes. @param hide - Whether to hide deleted text. @returns Nothing. */
   public SetHideRedlines(hide: boolean): void {
     const document = this.getDocument();
-    if (!document.GetIDocumentRedlineAccess().SetHideRedlines(hide)) return;
-    this.Invalidate();
-    document.NotifyModelChange({ kind: "redline-show-changed" });
+    const access = document.GetIDocumentRedlineAccess();
+    document.RunModelTransaction(
+      /** Updates visibility and exposes any stored redline content in the original Show pass. @returns Nothing. */ () => {
+        const visibilityChanged = access.SetHideRedlines(hide);
+        const shown = !hide && access.ShowChanges();
+        if (!visibilityChanged && !shown) return;
+        this.Invalidate();
+        document.NotifyModelChange({ kind: "redline-show-changed" });
+      },
+    );
   }
   /** Preserves the existing browser document-shell replacement boundary with an original derived root format. @param document - Current native document. @returns Nothing. */
   private BindRootFormat(document: SwDoc): void {

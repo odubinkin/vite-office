@@ -1,6 +1,6 @@
 /** @fileoverview Resolves native acceptance and rejection ranges in the Writer redline table. */
 import { RedlineType } from "../../../../svx/inc/ctredlin";
-import type { SwPaM, SwPosition } from "../crsr/pam";
+import { SwPosition, type SwPaM } from "../crsr/pam";
 import { IsProtectedContent } from "../crsr/trvltbl";
 import { GetTextChangesOnly } from "../table/swtable-redline";
 import type { SwTableBox } from "../table/swtable";
@@ -20,6 +20,7 @@ export interface SwRedlineReviewRange {
   readonly last: SwUndoCursorPosition;
   readonly removeText: boolean;
   readonly structural: boolean;
+  readonly stored?: boolean;
   readonly rejectFormatting?: boolean;
   readonly formatLayer?: "outer" | "inner";
   readonly mode?: SwRedlineReviewMode;
@@ -56,7 +57,10 @@ export function CollectRedlineReview(
   } else if (textSelection) {
     candidates = table.filter(
       /** Finds native changes intersecting the selected content. @param change - Original change. @returns Whether it intersects. */
-      (change) => change.Start().compare(end) < 0 && start.compare(change.End()) < 0,
+      (change) =>
+        change.Start().compare(end) < 0 &&
+        (start.compare(change.End()) < 0 ||
+          (change.GetContentIdx() !== undefined && start.compare(change.Start()) === 0)),
     );
   } else {
     const direct = manager.GetRedline(start),
@@ -64,6 +68,10 @@ export function CollectRedlineReview(
     candidates = direct ? [direct] : box ? CollectTableRedlines(table, box) : [];
   }
   const result: SwRedlineReviewRange[] = [];
+  const exposeStored = candidates.some(
+    /** Saved text can shift the original selection during the Show pass. @param change - Candidate change. @returns Whether saved text must be exposed. */
+    (change) => change.GetContentIdx() !== undefined,
+  );
   for (const change of candidates) {
     const first = textSelection && change.Start().compare(start) < 0 ? start : change.Start(),
       last = textSelection && change.End().compare(end) > 0 ? end : change.End();
@@ -72,7 +80,7 @@ export function CollectRedlineReview(
       accept,
       first,
       last,
-      false,
+      exposeStored,
       textSelection || cells !== undefined ? "range" : "direct",
     );
     if (!review) return [];
@@ -154,6 +162,7 @@ export function ResolveRedlineReviewRange(
     first = change.Start();
     last = change.End();
   }
+  const stored = change.GetContentIdx() !== undefined;
   if (
     (type !== RedlineType.Insert && type !== RedlineType.Delete && !formatting) ||
     data.GetMovedID() ||
@@ -161,15 +170,22 @@ export function ResolveRedlineReviewRange(
       type === RedlineType.Delete &&
       !accept &&
       !SupportsReviewStack(change)) ||
-    change.GetContentIdx() ||
+    (stored &&
+      (!change.CanMoveFromSection(true) ||
+        !(
+          type === RedlineType.Insert ||
+          type === RedlineType.Delete ||
+          (type === RedlineType.Format && lowerType === RedlineType.Delete)
+        ))) ||
     change.IsDeleteLastPara() ||
-    ((!formatting || removeText) && (!change.HasMark() || first.compare(last) >= 0)) ||
+    (!stored && (!formatting || removeText) && (!change.HasMark() || first.compare(last) >= 0)) ||
     !IsReviewableTextRange(first, last)
   )
     return undefined;
   const entries = first.GetNode().GetDoc().GetIDocumentRedlineAccess().GetRedlineTable().entries();
   if (
     removeText &&
+    !stored &&
     !reconcileOverlaps &&
     entries.some(
       /** Checks independent stored ranges against this physical change. @param other - Existing redline. @returns Whether the ranges intersect. */
@@ -184,6 +200,7 @@ export function ResolveRedlineReviewRange(
     last: { node: last.GetNode() as SwTextNode, offset: last.GetContentIndex() },
     removeText,
     structural,
+    stored,
     rejectFormatting:
       (!accept && !formatLayer && !removeText && (formatting || !!data.GetExtraData())) ||
       (!accept && formatLayer === "outer") ||
@@ -192,6 +209,59 @@ export function ResolveRedlineReviewRange(
     mode,
     reconcileOverlaps,
   };
+}
+
+/** Shows stored review records and resolves their real body intervals without changing a prior partial selection. @param manager - Document redline owner. @param ranges - Preflight decisions. @param accept - Review direction. @returns Live review ranges for the undo group. */
+export function ShowRedlinesForReview(
+  manager: DocumentRedlineManager,
+  ranges: readonly SwRedlineReviewRange[],
+  accept: boolean,
+): readonly SwRedlineReviewRange[] {
+  const stored = new Set<SwRangeRedline>();
+  for (const range of ranges) if (range.stored) stored.add(range.change);
+  if (!stored.size) return ranges;
+  const bounds = ranges.map(
+    /** Keeps only clipped boundaries registered during expansion. @param range - Original draft decision. @returns Optional tracked endpoints. */
+    (range) => {
+      const { change, first, last } = range;
+      return {
+        first:
+          first.node === change.Start().GetNode() &&
+          first.offset === change.Start().GetContentIndex()
+            ? undefined
+            : new SwPosition(first.node, first.offset, "redline", "before"),
+        last:
+          last.node === change.End().GetNode() && last.offset === change.End().GetContentIndex()
+            ? undefined
+            : new SwPosition(last.node, last.offset, "redline", "after"),
+      };
+    },
+  );
+  try {
+    manager.ShowChanges(stored);
+    const reconcile = HasIndependentRedlineOverlaps(manager.GetRedlineTable().entries());
+    const ready: SwRedlineReviewRange[] = [];
+    for (const [index, requested] of ranges.entries()) {
+      const change = requested.change,
+        limits = bounds[index];
+      const range = ResolveRedlineReviewRange(
+        change,
+        accept,
+        limits?.first ?? change.Start(),
+        limits?.last ?? change.End(),
+        reconcile,
+        requested.mode,
+      );
+      if (!range || range.stored) return [];
+      ready.push(range);
+    }
+    return ready;
+  } finally {
+    for (const range of bounds) {
+      range.first?.Dispose();
+      range.last?.Dispose();
+    }
+  }
 }
 
 /** Checks successive native layers that a bulk rejection may expose. @param change - Original deletion range. @returns Whether all exposed layers are represented. */

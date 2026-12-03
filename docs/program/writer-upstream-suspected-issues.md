@@ -7419,3 +7419,15 @@ authored changes through the author table.
 
 - [Original fallback lookup](../../vendor/libreoffice-reference/sw/source/uibase/app/swmodul1.cxx#L425)
 - [Original author interning](../../vendor/libreoffice-reference/sw/source/uibase/app/swmodul1.cxx#L471)
+
+### WRITER-856 — Showing a saved deletion can abort when its destination is full
+
+The native text cut checks the destination node's remaining signed
+length before inserting a saved fragment. If it cannot fit, it calls
+`abort()`. The nearby FIXME identifies `SwRangeRedline::Show` as the
+path expected to encounter that failure. The browser move uses JavaScript
+text storage, and the native oversized-node failure remains outside
+the represented length range.
+
+- [Original text cut and capacity check](../../vendor/libreoffice-reference/sw/source/core/txtnode/ndtxt.cxx#L2611)
+- [Original saved redline move](../../vendor/libreoffice-reference/sw/source/core/doc/docredln.cxx#L2155)

@@ -650,6 +650,11 @@ export class SwDocShell extends SfxObjectShell {
     this.Dispose();
   }
 
+  /** Restores a clean shell after a native visibility transition. @returns Nothing. */
+  public ResetModified(): void {
+    this.SetModified(false);
+  }
+
   /** Publishes direct object-shell modified transitions. @param modified - Next flag. @param contentChanged - Whether the browser race generation advances. @returns Whether state changed. */
   protected override SetModified(modified = true, contentChanged = false): boolean {
     const previousModified = this.IsModified();

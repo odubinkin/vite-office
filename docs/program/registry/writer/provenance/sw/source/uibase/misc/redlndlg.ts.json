@@ -22,10 +22,11 @@
     ],
     "preservedResponsibilities": [
       "Owns the modeless Writer change list, structural and stacked entries, initial selection, native multi-selection ring and original displayed-list batch review.",
-      "Uses the original direct-review mode for selected entries and list-review mode for filtered decisions over stacked changes."
+      "Uses the original direct-review mode for selected entries and list-review mode for filtered decisions over stacked changes.",
+      "Shows saved text before list decisions and preserves a clean document when the modeless child attaches."
     ],
     "omittedResponsibilities": [
-      "Moved and stored redline review, recording protection, and the automatic-format review variant remain outside the represented review slice."
+      "Moved redline review, saved nontext sections, recording protection, and the automatic-format review variant remain outside the represented review slice."
     ],
     "evidence": {
       "local": [
@@ -39,6 +40,10 @@
         },
         {
           "path": "apps/office/src/sw/browser/presentation/native-review-format-redlines.test.tsx",
+          "marker": "@fileoverview"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-review-stored-redlines.test.tsx",
           "marker": "@fileoverview"
         }
       ],

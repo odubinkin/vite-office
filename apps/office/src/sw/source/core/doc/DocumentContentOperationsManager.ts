@@ -603,7 +603,13 @@ export class DocumentContentOperationsManager {
     )
       throw new Error("Writer ALLFLYS move requires complete text nodes within one section.");
     const offset = position.GetContentIndex();
-    if (first === last) return this.MoveTextBoundary(first, target, offset);
+    const copyFirstStyle = target.Len() === 0 || (first !== last && offset === 0);
+    const firstStyle = copyFirstStyle ? first.GetTextFormatColl() : undefined;
+    if (first === last) {
+      const inserted = this.MoveTextBoundary(first, target, offset);
+      if (firstStyle) target.ChgFormatColl(firstStyle, false);
+      return inserted;
+    }
     const split = position.clone();
     try {
       const trailing = this.SplitNode(split);
@@ -617,6 +623,7 @@ export class DocumentContentOperationsManager {
         }
       }
       this.MoveTextBoundary(first, target, offset).Dispose();
+      if (firstStyle) target.ChgFormatColl(firstStyle, false);
       const lastStyle = last.Len() ? last.GetTextFormatColl() : undefined;
       const inserted = this.MoveTextBoundary(last, trailing, 0);
       if (lastStyle) trailing.ChgFormatColl(lastStyle, false);
@@ -629,6 +636,7 @@ export class DocumentContentOperationsManager {
   /** Transfers one consumed boundary paragraph and reattaches its node-only anchors. @param source - Saved endpoint paragraph. @param target - Connected destination. @param offset - Insertion offset. @returns Position after inserted text. */
   private MoveTextBoundary(source: SwTextNode, target: SwTextNode, offset: number): SwPosition {
     const length = source.Len();
+    if (length) this.TransferCutAttributes(source, target);
     const restore = source.SaveRedlineContentIndices(0, length, true);
     const paragraphAnchors = [...this.document.GetSpzFrameFormats()].filter(
       /** Captures native paragraph anchors which have no registered character index. @param format - Original floating format. @returns Whether it belongs to the consumed node. */
@@ -654,6 +662,34 @@ export class DocumentContentOperationsManager {
       attachment.Dispose();
     }
     return new SwPosition(target, offset + length);
+  }
+
+  /** Applies CutImpl's whole-paragraph or character-only hard attribute transfer. @param source - Consumed saved paragraph. @param target - Existing destination paragraph. @returns Nothing. */
+  private TransferCutAttributes(source: SwTextNode, target: SwTextNode): void {
+    const direct = source.GetpSwAttrSet();
+    if (!direct?.Count()) return;
+
+    const targetDirect = target.GetpSwAttrSet();
+    const parent = targetDirect?.GetParent();
+    const hasDirect = targetDirect?.entries().some(
+      /** Checks for a substantive hard attribute other than the page break or page style. @param item - Direct item. @returns Whether it limits the cut to character formatting. */
+      (item) =>
+        item.Which() !== RES_PAGEDESC &&
+        item.Which() !== RES_BREAK &&
+        parent?.Get(item.Which(), true) !== item,
+    );
+    if (target.Len() || hasDirect) {
+      // Existing range hints take priority over converted paragraph-wide character items.
+      source.FormatToTextAttr(source);
+      return;
+    }
+    const attributes = direct.Clone();
+    try {
+      attributes.ClearItem(RES_PARATR_LIST_LEVEL);
+      target.SetAttr(attributes);
+    } finally {
+      attributes.Dispose();
+    }
   }
 
   /** Resolves and validates one same-node text range. @param range - Candidate range. @param operation - Error context. @returns Ordered text range. */

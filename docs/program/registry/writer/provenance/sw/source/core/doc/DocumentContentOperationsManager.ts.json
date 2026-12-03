@@ -76,6 +76,10 @@
         {
           "path": "apps/office/src/sw/source/filter/ww8/docxexport.drawing.test.ts",
           "marker": "n783638"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-review-stored-redlines.test.tsx",
+          "marker": "@fileoverview"
         }
       ],
       "upstream": [
@@ -155,7 +159,8 @@
       "S3HW1E HTML54: original DeleteSection is composed over real section start/end indices, DelBookmarks, GetCorrPosition, global PaMCorrAbs and DelNodes. Current node removal invalidates actual named numbering rules, removes outline membership and current text-frame clients/follow/sibling chains, removes list membership before borrowed-node-index correction, then destroys represented hint/page-description/modify and table/row/box owners backwards before the array erase. Native SwContentIndexReg destructor assertion rejects remaining live content indices instead of guessing a text destination. The HTML caption DeleteSection wrapper delegates to the actual manager; original caption callers restore their raw importer cursor before deleting its saved section. Real UI stacks and UNO cursors receive the original structural successor, contained marks are deleted and table deletion does not impose the older history helper following-text restriction. Original formatter/list/mark/cursor/native ownership remains on actual document nodes. Current text-frame teardown binds native Cut to the already represented sibling unlink and actual frame destruction; unrepresented merged-redline/footnote/accessibility/geometric resize/paint branches, fly/redline/transparent-section objects, recursive fly destruction temporary entries, chapter-field propagation and full native destructor/ABI behavior are not certified. Browser node-removed publication is retained as the existing revision/layout boundary. Full table/caption token orchestration, table materialization/layout, RTF direction export and final current-model/filter/UI audit remain required; whole modules/contracts/defaults/behavior remain unverified.",
       "The represented contiguous caption text range delegates to actual SwNodes movement with stable node and text positions.",
       "Creates a Standard paragraph at the original successor when the merge's append position is a table structural end.",
-      "V4DQJW as-character graphic checkpoint. Raster insertion uses the native NoText fly section with both floating and as-character anchors."
+      "V4DQJW as-character graphic checkpoint. Raster insertion uses the native NoText fly section with both floating and as-character anchors.",
+      "Applies CutImpl hard character or paragraph attributes and the original leading and trailing collection rules when materializing saved redline text."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/core/doc/DocumentContentOperationsManager.cxx",

@@ -397,12 +397,19 @@ export class SwRangeRedline extends SwPaM {
     section.GetNodes().GetDoc().GetDocumentContentOperationsManager().DeleteSection(section);
   }
 
-  /** Restores a saved text deletion through the document's range move. @param ranges - Ordered redline table. @param index - This redline's table position. @returns Nothing. */
-  MoveFromSection(ranges: readonly SwRangeRedline[], index: number): void {
+  /** Checks the saved section without changing its native owner. @param requireText - Whether review requires a nonempty document interval. @returns Whether the represented content can be shown. */
+  CanMoveFromSection(requireText = false): boolean {
+    const content = this.GetSectionText();
+    return (
+      !!content && (!requireText || content.source !== content.last || content.source.Len() !== 0)
+    );
+  }
+
+  /** Resolves the saved text endpoints and their insertion target. @returns Connected text nodes or absence. */
+  private GetSectionText() {
     const section = this.GetContentStart();
-    const point = this.GetPoint();
-    const target = point.GetNode().GetTextNode();
-    if (!section || !target || this.HasMark() || this.deleteLastPara) return;
+    const target = this.GetPoint().GetNode().GetTextNode();
+    if (!section || !target || this.HasMark() || this.deleteLastPara) return undefined;
     const nodes = section.GetNodes();
     const content = nodes.entries().slice(section.GetIndex() + 1, section.EndOfSectionIndex());
     const source = content[0]?.GetTextNode();
@@ -410,12 +417,23 @@ export class SwRangeRedline extends SwPaM {
     if (
       !source ||
       !last ||
+      target.StartOfSectionNode() === section ||
       content.some(
         /** Structural redline restoration requires the corresponding node moves. @param node - Saved section child. @returns Whether text-only movement cannot consume it. */
         (node) => !node.IsTextNode() || node.StartOfSectionNode() !== section,
       )
     )
-      return;
+      return undefined;
+    return { section, target, source, last };
+  }
+
+  /** Restores saved redline text through the original range move. @param ranges - Ordered redline table. @param index - This redline's table position. @returns Whether saved text was restored. */
+  MoveFromSection(ranges: readonly SwRangeRedline[], index: number): boolean {
+    const content = this.GetSectionText();
+    if (!content) return false;
+    const { section, target, source, last } = content;
+    const nodes = section.GetNodes();
+    const point = this.GetPoint();
     const document = nodes.GetDoc();
     const before: SwPosition[] = [];
     const behind: SwPosition[] = [];
@@ -459,6 +477,7 @@ export class SwRangeRedline extends SwPaM {
     this.m_pContentNode?.Dispose();
     this.m_pContentNode = undefined;
     operations.DeleteSection(section);
+    return true;
   }
 
   /** Releases retained positions before document nodes are destroyed. @returns Nothing. */
