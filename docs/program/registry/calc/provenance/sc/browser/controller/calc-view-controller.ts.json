@@ -72,7 +72,8 @@
       "Repeats the source derivation against the current worksheet and marks.",
       "Projects matrix marks to the existing selection owner while preserving the active cell.",
       "Repeats the source array formula at the actual current selection.",
-      "Owns the browser frame child alongside the shared native input handler and view data."
+      "Owns the browser frame child alongside the shared native input handler and view data.",
+      "Admits simple fill through the existing Calc repeat command owner."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -315,6 +316,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-input-mode.test.tsx",
           "marker": "toggles the original Formula Bar child"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-view-controller.ts",
+          "marker": "RepeatUndoAction"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-fill-simple.test.tsx",
+          "marker": "ports tdf54197 adjacent Ctrl+D"
         }
       ],
       "upstream": [

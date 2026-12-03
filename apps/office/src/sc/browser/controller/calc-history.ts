@@ -11,6 +11,7 @@ import { ScUndoMakeScenario } from "../../source/ui/undo/undotab.scenario";
 import { ScUndoUseScenario } from "../../source/ui/undo/undoblk.scenario";
 import { ScUndoCopyQuery } from "../../source/ui/undo/undodat.copyquery";
 import { ScUndoAutoFilter, ScUndoQuery } from "../../source/ui/undo/undodat.filter";
+import { ScUndoAutoFill } from "../../source/ui/undo/undoblk.autofill";
 import { ScUndoCut } from "../../source/ui/undo/undoblk.cut";
 import { ScUndoEnterMatrix } from "../../source/ui/undo/undoblk.matrix";
 import { ScUndoAutoOutline, ScUndoDBData, ScUndoOutline } from "../../source/ui/undo/undodat";
@@ -65,7 +66,11 @@ export function History(this: CalcViewController, redo: boolean): boolean {
   if (cursorAction instanceof ScUndoOutline || cursorAction instanceof ScUndoAutoOutline)
     cursorAction.RestoreView(this.GetViewShell(), redo);
   if (cursorAction instanceof UndoFormulaToValue) cursorAction.RestoreView(this.GetViewShell());
-  if (cursorAction instanceof ScUndoCut || cursorAction instanceof ScUndoPaste) {
+  if (
+    cursorAction instanceof ScUndoAutoFill ||
+    cursorAction instanceof ScUndoCut ||
+    cursorAction instanceof ScUndoPaste
+  ) {
     cursorAction.RestoreView(this.GetViewShell());
     this.SyncSheetView();
     return true;
@@ -141,8 +146,8 @@ export function History(this: CalcViewController, redo: boolean): boolean {
   return true;
 }
 
-/** Queries or repeats the original individual or grouped sheet flip. @param controller - Active workbook. @param execute - Runs the stored actions if true. @returns Whether this action can repeat. */
-export function RepeatSheetLayout(controller: CalcViewController, execute = false): boolean {
+/** Queries or repeats native history actions on the active Calc view. @param controller - Active workbook. @param execute - Runs the stored actions if true. @returns Whether this action can repeat. */
+export function RepeatUndoAction(controller: CalcViewController, execute = false): boolean {
   const action = controller.shell.GetUndoManager().GetRepeatAction();
   const entries =
     action instanceof SfxListUndoAction
@@ -155,9 +160,9 @@ export function RepeatSheetLayout(controller: CalcViewController, execute = fals
   if (
     !entries.length ||
     !entries.every(
-      /** Admits only the sheet flip action. @param entry - Stored action. @returns Whether repeatable. */ (
+      /** Admits native repeatable actions on this view. @param entry - Stored action. @returns Whether repeatable. */ (
         entry,
-      ) => entry instanceof ScUndoLayoutRTL,
+      ) => entry instanceof ScUndoLayoutRTL || entry instanceof ScUndoAutoFill,
     )
   )
     return false;

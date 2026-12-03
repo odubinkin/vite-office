@@ -22,6 +22,7 @@ import { BrowserSfxDispatcher } from "../../../framework/browser/dispatch/browse
 import { connectCalcAuditingShell } from "../controller/calc-audit-mode";
 import { CalcViewController } from "../controller/calc-view-controller";
 import { createCalcCalculationInterface } from "../../sdi/docsh";
+import { createCalcFillInterface } from "../../sdi/cellsh.fill";
 import { createCalcInputWindowInterface } from "../../sdi/tabvwsh.input-window";
 import { createCalcWorksheetAidInterface } from "../../sdi/tabvwsh.visual-aids";
 import { createCalcInterface } from "../../sdi/scalc";
@@ -85,6 +86,12 @@ export function createCalcSession(
     createSfxShell(controller, createCalcCalculationInterface()),
     createSfxShell(controller, createCalcWorksheetAidInterface()),
     createSfxShell(controller, createCalcInputWindowInterface()),
+    createSfxShell(
+      controller,
+      createCalcFillInterface(
+        generated.commands[".uno:FillDown"].shortcuts.map(normalizeCommandShortcut),
+      ),
+    ),
     createCalcSidebarShell(
       sheetWorkflows.sidebar,
       controller,

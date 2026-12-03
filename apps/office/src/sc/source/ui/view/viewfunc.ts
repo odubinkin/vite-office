@@ -1,4 +1,5 @@
 /** @fileoverview Consumed native ScViewFunc selection formatting,frame operations and explicit sheet geometry;device/rich-edit/alternate-view services remain unported. */
+import { FillSimple } from "./viewfun2";
 import type { EditTextObject } from "../../../../editeng/inc/editobj";
 import { ScCellValue } from "../../../inc/cellvalue";
 import { ScUndoEnterData } from "../inc/undocell";
@@ -55,7 +56,13 @@ import { ScViewUtil } from "./viewutil";
 import { ViewOption } from "../../core/tool/viewopti";
 import { ScTabView } from "./tabview3";
 import type { ScDocShell } from "../docshell/docsh";
-import { HasAttrFlags, InsertDeleteFlags, ScScenarioFlags, ScSizeMode } from "../../../inc/global";
+import {
+  type FillDir,
+  HasAttrFlags,
+  InsertDeleteFlags,
+  ScScenarioFlags,
+  ScSizeMode,
+} from "../../../inc/global";
 import { ScPatternAttr, type ScPatternStyleReference } from "../../../inc/patattr";
 import { ScUndoSelectionStyle } from "../undo/undoblk";
 import { createDeleteContentsUndoDoc } from "../docshell/docfuncutil";
@@ -147,6 +154,11 @@ function checkFormula(
 
 /** Native view-function layer owns the cursor-versus-mark deletion decision. */
 export class ScViewFunc extends ScTabView {
+  /** Runs the original worksheet fill and refreshes document-backed views. @param direction - Native fill direction. @returns Whether accepted. */
+  FillSimple(direction: FillDir): boolean {
+    return FillSimple(this.data, this.shell, direction);
+  }
+
   /** Borrows actual source view/document owners. @param data - View. @param shell - Document shell. @param module - Actual active input reference receiver. @returns View functions. */
   constructor(
     private readonly data: ScViewData,

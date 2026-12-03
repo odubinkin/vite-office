@@ -1,12 +1,19 @@
 /** @fileoverview Original documen3.cxx document grammar projection and copy-reference traversal;with exact range-name lookup. */
 import { Color, COL_AUTO } from "../../../../tools/inc/color";
-import { ScAddress, type ScRange } from "../../../inc/address";
+import { ScAddress, ScRange } from "../../../inc/address";
 import type { ScRangeList } from "../../../inc/rangelst";
 import type { ScRangeData } from "../tool/rangenam";
 import type { ScDocument } from "../../../inc/document";
 import type { ScTableProtection } from "./tabprotection";
+import { FillSimple as FillTableSimple } from "./table4";
 import type { RefUpdateContext } from "../../../inc/refupdatecontext";
-import { CellType, ScLinkMode, type ScScenarioFlags, UpdateRefMode } from "../../../inc/global";
+import {
+  CellType,
+  FillDir,
+  ScLinkMode,
+  type ScScenarioFlags,
+  UpdateRefMode,
+} from "../../../inc/global";
 import { FormulaGrammar, type AddressConvention } from "../../../../formula/inc/grammar";
 import { OUString, type OUStringConstReference } from "../../../../sal/inc/rtl/ustring";
 import { OUStringBuffer } from "../../../../sal/inc/rtl/ustrbuf";
@@ -559,4 +566,48 @@ export function GetFormulaEntries(this: ScDocument): ScFormulaEntry[] {
       CollectHeaderLabels(this, ranges.at(i).GetRange(0), labels);
   for (const name of labels) entries.push({ name, type: ScFormulaEntryType.Header });
   return entries;
+}
+
+/** Fills the marked sheets with the native simple fill command. @param this - Workbook. @param source - Source edge strip. @param marks - Selected sheets and original mark area. @param count - Extent outside source. @param direction - Native direction. @returns Nothing. */
+export function Fill(
+  this: ScDocument,
+  source: ScRange,
+  marks: ScMarkData,
+  count: number,
+  direction: FillDir,
+): void {
+  const range = new ScRange(source);
+  switch (direction) {
+    case FillDir.FILL_TO_BOTTOM:
+      range.aStart.IncRow(1);
+      range.aEnd.IncRow(count);
+      break;
+    case FillDir.FILL_TO_RIGHT:
+      range.aStart.IncCol(1);
+      range.aEnd.IncCol(count);
+      break;
+    case FillDir.FILL_TO_TOP:
+      range.aStart.IncRow(-count);
+      range.aEnd.IncRow(-1);
+      break;
+    case FillDir.FILL_TO_LEFT:
+      range.aStart.IncCol(-count);
+      range.aEnd.IncCol(-1);
+      break;
+  }
+
+  const marked = marks.GetMarkArea();
+  for (const tab of marks) {
+    if (tab >= this.GetTableCount()) break;
+    const table = this.FetchTable(tab);
+    if (!table) continue;
+    if (count > 0) FillTableSimple(table, tab, source, range, direction);
+    this.RefreshAutoFilter(
+      marked.aStart.Col(),
+      marked.aStart.Row(),
+      marked.aEnd.Col(),
+      marked.aEnd.Row(),
+      tab,
+    );
+  }
 }

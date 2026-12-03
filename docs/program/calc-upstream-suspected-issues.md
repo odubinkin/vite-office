@@ -9637,3 +9637,16 @@ arguments. Calc preserves the token query and tree traversal.
 - [Original FAP token construction](../../vendor/libreoffice-reference/formula/source/core/api/FormulaCompiler.cxx#L2001)
 - [Original jump opcode parameter count](../../vendor/libreoffice-reference/formula/source/core/api/token.cxx#L96)
 - [Original Structure tree traversal](../../vendor/libreoffice-reference/formula/source/ui/dlg/formula.cxx#L592)
+
+## CALC-996: A hidden destination row changes how Fill Down handles an empty source
+
+The original simple fill clears the destination area in advance when there are
+zero hidden rows and columns. A hidden row or column switches to individual
+writes. In the individual-write branch, an empty source skips the content
+write and still applies the source pattern to visible targets. With empty A1,
+hidden A2 and value 19 in A3, filling down over A1:A3 keeps 19 in upstream.
+Showing A2 before the same fill clears A3. Calc preserves both branches.
+
+- [Destination-wide deletion and filtering](../../vendor/libreoffice-reference/sc/source/core/data/table4.cxx#L2228)
+- [Empty source skips content writes](../../vendor/libreoffice-reference/sc/source/core/data/table4.cxx#L2367)
+- [Mounted directional fill regression](../../apps/office/src/sc/browser/presentation/calc-fill-simple.test.tsx)

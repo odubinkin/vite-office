@@ -20,7 +20,8 @@
       "Reconciles the native active sheet and repeat target with browser command history and selection.",
       "Reflects automatic outline history on the active worksheet, including the source redo selection.",
       "Refreshes the worksheet after native array-formula history.",
-      "Projects native cut and paste history block selection in the live browser view."
+      "Projects native cut and paste history block selection in the live browser view.",
+      "Projects native fill block selection after history and applies Repeat to the currently marked area."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -74,7 +75,7 @@
         },
         {
           "path": "apps/office/src/sc/browser/controller/calc-history.ts",
-          "marker": "RepeatSheetLayout"
+          "marker": "RepeatUndoAction"
         },
         {
           "path": "apps/office/src/sc/browser/presentation/calc-sheet-direction.test.tsx",
@@ -103,6 +104,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-cut.test.tsx",
           "marker": "moves a complete matrix and preserves the two native cut"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-fill-simple.test.tsx",
+          "marker": "ports tdf54197 adjacent Ctrl+D"
         }
       ],
       "upstream": [

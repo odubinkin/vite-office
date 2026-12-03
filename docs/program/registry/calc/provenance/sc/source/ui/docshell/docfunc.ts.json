@@ -56,7 +56,8 @@
       "Dispatches the original document function through the concrete transliteration operation.",
       "Dispatches array entry through the original concrete document operation.",
       "Dispatches compiled clipboard formulas through the native matrix entry operation.",
-      "Installs the existing workbook protection record, verifies it on unlock, records history and marks the document modified."
+      "Installs the existing workbook protection record, verifies it on unlock, records history and marks the document modified.",
+      "Delegates the sheet fill to the native document operation."
     ],
     "omittedResponsibilities": [
       "Full native services and device/widget parity remain unported; shared item ownership uses existing JS lifetime rules."
@@ -194,6 +195,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-workbook-protection.test.tsx",
           "marker": "ports protectSpreadsheet.py"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docfunc.ts",
+          "marker": "FillSimple"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-fill-simple.test.tsx",
+          "marker": "ports tdf54197 adjacent Ctrl+D"
         }
       ],
       "upstream": [
@@ -260,6 +269,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx",
           "marker": "ScDocFunc::ProtectDocument"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx",
+          "marker": "bool ScDocFunc::FillSimple("
         }
       ]
     }

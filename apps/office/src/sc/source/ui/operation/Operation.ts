@@ -12,6 +12,7 @@ export enum OperationType {
   ReplaceNoteText = 13,
   ChangeIndent = 26,
   EnterMatrix = 28,
+  FillSimple = 30,
   MergeCells = 33,
   ConvertFormulaToValue = 35,
 }

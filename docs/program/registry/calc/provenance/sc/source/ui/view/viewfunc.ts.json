@@ -64,7 +64,8 @@
       "Applies measured geometry over selected sheets and ranges with original visibility handling, cursor movement and size history.",
       "Exposes normal source array entry through the native worksheet view function.",
       "Allows single-cell matrix input at an unmarked worksheet cursor while preserving selection restrictions.",
-      "Forwards native protect and unprotect view operations to the document function."
+      "Forwards native protect and unprotect view operations to the document function.",
+      "Applies the original cursor or mark through the worksheet view."
     ],
     "omittedResponsibilities": [
       "Full native services and device/widget parity remain unported; shared item ownership uses existing JS lifetime rules."
@@ -242,6 +243,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-workbook-protection.test.tsx",
           "marker": "ports protectSpreadsheet.py"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfunc.ts",
+          "marker": "FillSimple"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-fill-simple.test.tsx",
+          "marker": "ports tdf54197 adjacent Ctrl+D"
         }
       ],
       "upstream": [
@@ -328,6 +337,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfunc.cxx",
           "marker": "ScViewFunc::ProtectDoc"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx",
+          "marker": "void ScViewFunc::FillSimple("
         }
       ]
     }

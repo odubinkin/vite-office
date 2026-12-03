@@ -1,0 +1,35 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/core/data/table4.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "directional-fill",
+    "capabilityIds": [
+      "CAP-9472e100-044c-462b-876a-12b92f0776eb"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/core/data/table4.ts",
+        "apps/office/src/sc/browser/presentation/calc-fill-simple.test.tsx",
+        "vendor/libreoffice-reference/sc/source/core/data/table4.cxx"
+      ],
+      "justification": "Copies complete source patterns and cell values over the visible fill-axis runs with native blank-source and formula behavior.",
+      "knownViolations": [],
+      "localSymbols": [
+        "FillSimple"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/core/data/table4.cxx",
+      "upstreamSymbols": [
+        "void ScTable::FillSeries("
+      ]
+    }
+  }
+}

@@ -62,10 +62,11 @@ import {
 } from "../undo/undotab";
 import type { ScDocShell } from "./docsh";
 import type { ScMarkData } from "../../../inc/markdata";
-import { HasAttrFlags, InsertDeleteFlags } from "../../../inc/global";
+import { type FillDir, HasAttrFlags, InsertDeleteFlags } from "../../../inc/global";
 import { DeleteContentOperation } from "../operation/DeleteContentOperation";
 import { DeleteCellOperation } from "../operation/DeleteCellOperation";
 import { MergeCellsOperation } from "../operation/MergeCellsOperation";
+import { FillSimpleOperation } from "../operation/FillSimpleOperation";
 import { ScCellMergeOption } from "../view/cellmergeoption";
 import { ScDocument, ScDocumentMode } from "../../../inc/document";
 import { ScMF } from "../../../inc/attrib";
@@ -73,6 +74,11 @@ import { ATTR_MERGE } from "../../../inc/scitems";
 import { ScPatternAttr } from "../../../inc/patattr";
 /** Native document-function owner delegates to concrete original operation classes. */
 export class ScDocFunc {
+  /** Dispatches the source directional fill operation. @param range - Selected area. @param marks - Optional selected sheets. @param direction - Native direction. @param api - Silent API request. @returns Whether filled. */
+  FillSimple(range: ScRange, marks: ScMarkData | null, direction: FillDir, api: boolean): boolean {
+    return new FillSimpleOperation(this, this.shell, range, marks, direction, api).run();
+  }
+
   /** Deletes one existing sheet and records the native tab undo operation. @param tab - Sheet to remove. @param record - Whether to retain history. @returns Whether deleted. */
   DeleteTable(tab: number, record = true): boolean {
     const doc = this.shell.GetDocument();

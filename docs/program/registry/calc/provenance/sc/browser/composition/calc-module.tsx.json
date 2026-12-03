@@ -22,7 +22,8 @@
       "Installs both worksheet display slots and opens the persisted application profiles.",
       "Routes the original AutoFilter header selection path to the existing checklist popup host.",
       "Connects native Sidebar and function insertion slots to the active Calc frame and current sheet workflow.",
-      "Registers the original formula bar visibility and focus slots in the active browser frame."
+      "Registers the original formula bar visibility and focus slots in the active browser frame.",
+      "Registers the original native worksheet commands and resource-derived Ctrl+D accelerator."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -105,6 +106,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-input-mode.test.tsx",
           "marker": "toggles the original Formula Bar child"
+        },
+        {
+          "path": "apps/office/src/sc/browser/composition/calc-module.tsx",
+          "marker": "createCalcFillInterface"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-fill-simple.test.tsx",
+          "marker": "ports tdf54197 adjacent Ctrl+D"
         }
       ]
     }

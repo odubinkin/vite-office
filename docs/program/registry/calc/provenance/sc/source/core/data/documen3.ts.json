@@ -34,7 +34,8 @@
       "Traverses workbook reference owners in move mode and updates stored Detective operation positions.",
       "Dispatches grouping to the worksheet owning the source formula rectangle.",
       "Preserves validation precedence and the original ordinary text fallback.",
-      "Collects workbook names, named database ranges and original text from row and column labels."
+      "Collects workbook names, named database ranges and original text from row and column labels.",
+      "Applies the source edge and directional extent only on selected sheets and refreshes AutoFilter."
     ],
     "omittedResponsibilities": [
       "Non-copy reference engines, full document copy/paste undo orchestration and absent native service families remain unported."
@@ -96,6 +97,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-formula-autoinput.test.tsx",
           "marker": "ports tdf142031"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen3.ts",
+          "marker": "Fill"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-fill-simple.test.tsx",
+          "marker": "ports tdf54197 adjacent Ctrl+D"
         }
       ],
       "upstream": [
@@ -126,6 +135,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/documen3.cxx",
           "marker": "ScDocument::GetFormulaEntries"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen3.cxx",
+          "marker": "void ScDocument::Fill("
         }
       ]
     }
