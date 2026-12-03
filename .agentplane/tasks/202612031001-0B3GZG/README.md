@@ -1,10 +1,11 @@
 ---
 id: "202612031001-0B3GZG"
 title: "Connect the Calc Functions sidebar and native function insertion"
-status: "DOING"
+result_summary: "Connected the native Calc Functions sidebar and the editor function insertion command."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 7
+revision: 8
 origin:
   system: "manual"
 depends_on:
@@ -46,11 +47,16 @@ quality_review:
     - "output/calc-next/0B3GZG-chromium.log"
   findings:
     - "The native catalog, required argument stop rule and independent parenthesis tracking are preserved for represented functions. Chromium covers document focus and selection in both editors."
-commit: null
+commit:
+  hash: "01b5fe80fd6985db7e68c319335fa85916cdbb52"
+  message: "✨ 0B3GZG calc: connect the Functions sidebar and native insertion"
 comments:
   -
     author: "CODER"
     body: "Start: connect native Function List sidebar and function template insertion."
+  -
+    author: "CODER"
+    body: "Verified: 110 focused tests, Chromium in both editors, and repository checks passed."
 events:
   -
     type: "status"
@@ -65,8 +71,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "110 targeted Calc and shared tests passed. Chromium verified both edit surfaces, menu and deck activation, exact placeholder selection, keyboard search and focus. Typecheck, lint, format, JSDoc, boundaries, file size, provenance and diff checks passed."
+  -
+    type: "status"
+    at: "2026-12-03T10:16:12.803Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 110 focused tests, Chromium in both editors, and repository checks passed."
 doc_version: 3
-doc_updated_at: "2026-12-03T10:14:57.364Z"
+doc_updated_at: "2026-12-03T10:16:12.803Z"
 doc_updated_by: "CODER"
 description: "Expose the existing Calc function catalog in the pinned Functions sidebar. Connect the View menu and deck rail, native search, favorites and recent functions, and SID_INS_FUNCTION argument placeholder insertion into the active editor."
 sections:
