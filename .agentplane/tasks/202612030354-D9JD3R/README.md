@@ -4,7 +4,7 @@ title: "Connect Calc automatic worksheet outlines"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 6
+revision: 8
 origin:
   system: "manual"
 depends_on: []
@@ -19,11 +19,28 @@ plan_approval:
   updated_by: "ORCHESTRATOR"
   note: null
 verification:
-  state: "pending"
-  updated_at: null
-  updated_by: null
-  note: null
+  state: "ok"
+  updated_at: "2026-12-03T04:03:45.254Z"
+  updated_by: "CODER"
+  note: "26 targeted tests in six Calc modules passed. Chromium exercised formula-driven row and column grouping and the generated controls. ODS round-trip, history, static checks and scoped registry evidence passed."
   attempts: 0
+quality_review:
+  state: "pass"
+  updated_at: "2026-12-03T04:03:59.879Z"
+  updated_by: "EVALUATOR"
+  note: "The original AutoOutline menu path uses the current Calc marks, formula references, native groups, visibility, and worksheet history."
+  evaluated_sha: "1d8430b161ce87805d56c7b6dca2fa7c0a05e6ea"
+  blueprint_digest: "6d48ca6efbf2780924f4367992e6cbca0130f79cf1c484f2af1af031d1b65580"
+  evidence_refs:
+    - ".agentplane/tasks/202612030354-D9JD3R/README.md"
+    - ".agentplane/tasks/202612030354-D9JD3R/quality/20261203-040359879-recovery-context/quality-report.json"
+    - ".agentplane/tasks/202612030354-D9JD3R/quality/20261203-040359879-recovery-context/evaluator-prompt.md"
+    - ".agentplane/tasks/202612030354-D9JD3R/quality/20261203-040359879-recovery-context/evaluator-opinion.md"
+    - ".agentplane/tasks/202612030354-D9JD3R/blueprint/resolved-snapshot.json"
+    - "26 scoped tests including formula reduction, existing outlines, ODS round-trip, undo, redo and repeat."
+    - "Chromium displayed and collapsed generated groups. Types, lint, formatting, JSDoc, module boundaries, file size and scoped registry checks passed."
+  findings:
+    - "The first successful group on a summary row or column matches source behavior and is documented as CALC-966."
 commit: null
 comments:
   -
@@ -37,8 +54,14 @@ events:
     from: "TODO"
     to: "DOING"
     note: "Start: connect the native formula-derived Calc outline and history command."
+  -
+    type: "verify"
+    at: "2026-12-03T04:03:45.254Z"
+    author: "CODER"
+    state: "ok"
+    note: "26 targeted tests in six Calc modules passed. Chromium exercised formula-driven row and column grouping and the generated controls. ODS round-trip, history, static checks and scoped registry evidence passed."
 doc_version: 3
-doc_updated_at: "2026-12-03T04:03:26.974Z"
+doc_updated_at: "2026-12-03T04:03:45.430Z"
 doc_updated_by: "CODER"
 description: "Connect the source Data AutoOutline command to the native worksheet outline, formula-reference, geometry and history owners. Port original auto-outline derivation, selected boundaries, replacement and undo/redo. Verify the menu and persisted outline with targeted tests."
 sections:
@@ -56,6 +79,36 @@ sections:
     3. Run typecheck, scoped ESLint, Prettier, JSDoc, module boundaries, file size and registry verification.
   Verification: |-
     <!-- BEGIN VERIFICATION RESULTS -->
+    ### 2026-12-03T04:03:45.254Z — VERIFY — ok
+
+    By: CODER
+
+    Note: 26 targeted tests in six Calc modules passed. Chromium exercised formula-driven row and column grouping and the generated controls. ODS round-trip, history, static checks and scoped registry evidence passed.
+    Attempts: 0
+
+    VerifyStepsRef: doc_version=3, doc_updated_at=2026-12-03T04:03:26.974Z, excerpt_hash=sha256:9f2b7d2e73f4fcbc3c0bc339cb6b277da6ef1ca3e0d1bd03ffde8ef8e21c688d
+
+    Details:
+
+    BlueprintSnapshotRef:
+    - state: current
+    - path: /Users/odubinkin/Projects/vite-office-calc/.agentplane/tasks/202612030354-D9JD3R/blueprint/resolved-snapshot.json
+    - old_digest: 6d48ca6efbf2780924f4367992e6cbca0130f79cf1c484f2af1af031d1b65580
+    - current_digest: 6d48ca6efbf2780924f4367992e6cbca0130f79cf1c484f2af1af031d1b65580
+    - route_changed: no
+    - safe_command: agentplane blueprint snapshot 202612030354-D9JD3R
+
+    DecisionContextRef:
+    - operator_action: run_exact_argv
+    - can_execute_now: true
+    - safe_command: agentplane task verify-show 202612030354-D9JD3R
+    - diagnostic_command: none
+    - source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+    - freshness: route=computed_local remote=remote_skipped
+    - repeat_allowed: false
+    - repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+    - risks: none
+
     <!-- END VERIFICATION RESULTS -->
   Rollback Plan: |-
     - Revert task-related commit(s).
@@ -94,6 +147,36 @@ Port the formula-reference reduction and sparse native table derivation for row 
 ## Verification
 
 <!-- BEGIN VERIFICATION RESULTS -->
+### 2026-12-03T04:03:45.254Z — VERIFY — ok
+
+By: CODER
+
+Note: 26 targeted tests in six Calc modules passed. Chromium exercised formula-driven row and column grouping and the generated controls. ODS round-trip, history, static checks and scoped registry evidence passed.
+Attempts: 0
+
+VerifyStepsRef: doc_version=3, doc_updated_at=2026-12-03T04:03:26.974Z, excerpt_hash=sha256:9f2b7d2e73f4fcbc3c0bc339cb6b277da6ef1ca3e0d1bd03ffde8ef8e21c688d
+
+Details:
+
+BlueprintSnapshotRef:
+- state: current
+- path: /Users/odubinkin/Projects/vite-office-calc/.agentplane/tasks/202612030354-D9JD3R/blueprint/resolved-snapshot.json
+- old_digest: 6d48ca6efbf2780924f4367992e6cbca0130f79cf1c484f2af1af031d1b65580
+- current_digest: 6d48ca6efbf2780924f4367992e6cbca0130f79cf1c484f2af1af031d1b65580
+- route_changed: no
+- safe_command: agentplane blueprint snapshot 202612030354-D9JD3R
+
+DecisionContextRef:
+- operator_action: run_exact_argv
+- can_execute_now: true
+- safe_command: agentplane task verify-show 202612030354-D9JD3R
+- diagnostic_command: none
+- source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+- freshness: route=computed_local remote=remote_skipped
+- repeat_allowed: false
+- repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+- risks: none
+
 <!-- END VERIFICATION RESULTS -->
 
 ## Rollback Plan
