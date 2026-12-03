@@ -20,7 +20,7 @@
       "rationale": "The browser system clipboard retains its existing workbook identity and separate portable text representation."
     },
     "gaps": [
-      "Desktop clipboard formats, link and arithmetic options, and matrix transpose are outside the represented clipboard profile."
+      "Desktop clipboard formats, link operations, and matrix transpose are outside the represented clipboard profile."
     ],
     "upstream": {
       "implementation": [

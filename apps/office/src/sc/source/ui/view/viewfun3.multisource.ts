@@ -1,13 +1,14 @@
 /** @fileoverview Original Calc paste of sparse aligned clipboard source blocks. */
 import { ScAddress, ScRange } from "../../../inc/address";
 import { ScDocument, ScDocumentMode } from "../../../inc/document";
-import { InsertDeleteFlags as F } from "../../../inc/global";
+import { InsertDeleteFlags as F, ScPasteFunc } from "../../../inc/global";
 import { scPasteResourcesEnglish as R } from "../../../inc/globstr";
 import { ScMarkData } from "../../../inc/markdata";
 import { ScRangeList } from "../../../inc/rangelst";
 import { TransposeClip } from "../../core/data/document.transpose";
 import { ScEditableTester } from "../inc/editable";
 import { ScUndoPaste, ScUndoPasteOptions } from "../undo/undoblk";
+import { CreateMixDocument, MixDocument } from "../../core/data/document.mix";
 import { AdjustBlockHeight } from "./viewfun2";
 import type { ScViewFunc } from "./viewfunc";
 import { ScViewUtil } from "./viewutil";
@@ -63,7 +64,7 @@ export function GetMultiSourcePasteTarget(
   return { position, range, marks };
 }
 
-/** Applies the original packed paste and its single native history action. @param this - Worksheet. @param flags - Actual insertion mask. @param clip - Aligned source clipboard. @param skipEmpty - Keeps destination cells opposite empty source cells. @param transpose - Original transpose option. @param undoFlags - Normalized snapshot mask. @returns Whether the clipboard was applied. */
+/** Applies the original packed paste and its single native history action. @param this - Worksheet. @param flags - Actual insertion mask. @param clip - Aligned source clipboard. @param skipEmpty - Keeps destination cells opposite empty source cells. @param transpose - Original transpose option. @param undoFlags - Normalized snapshot mask. @param operation - Native arithmetic command. @returns Whether the clipboard was applied. */
 export function PasteMultiRangesFromClip(
   this: ScViewFunc,
   flags: F,
@@ -71,6 +72,7 @@ export function PasteMultiRangesFromClip(
   skipEmpty: boolean,
   transpose: boolean,
   undoFlags: F,
+  operation = ScPasteFunc.NONE,
 ): boolean {
   const target = GetMultiSourcePasteTarget(this, clip, transpose);
   if (!target) return false;
@@ -81,6 +83,7 @@ export function PasteMultiRangesFromClip(
   let transformed: ScDocument | undefined;
   let undo: ScDocument | undefined;
   let owned = false;
+  let mix: ScDocument | undefined;
   try {
     if (transpose) {
       transformed = new ScDocument(ScDocumentMode.SCDOCMODE_CLIP);
@@ -94,11 +97,14 @@ export function PasteMultiRangesFromClip(
       range.aStart.Col() === 0 && range.aEnd.Col() === doc.MaxCol(),
     );
     doc.CopyToDocument(range, undoFlags, false, undo, marks);
+    mix = CreateMixDocument(doc, flags, operation, [range], marks);
     this.MarkRange(range, false);
     doc.CopyMultiRangeFromClip(position, marks, flags, transformed ?? clip, false, skipEmpty);
+    if (mix) MixDocument(doc, range, operation, skipEmpty, mix);
     AdjustBlockHeight(doc, marks, range.aStart.Row(), range.aEnd.Row());
 
     const options = new ScUndoPasteOptions();
+    options.nFunction = operation;
     options.bSkipEmptyCells = skipEmpty;
     options.bTranspose = transpose;
     manager.EnterListAction("Copy");
@@ -124,6 +130,7 @@ export function PasteMultiRangesFromClip(
     shell.SetDocumentModified();
     return true;
   } finally {
+    mix?.Dispose();
     transformed?.Dispose();
     if (!owned) undo?.Dispose();
   }

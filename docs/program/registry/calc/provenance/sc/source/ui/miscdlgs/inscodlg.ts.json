@@ -14,7 +14,8 @@
       "ShortCutHdl"
     ],
     "preservedResponsibilities": [
-      "Models the original Paste Special content selection, registry defaults and four clipboard quick presets."
+      "Models the original Paste Special content selection, registry defaults and four clipboard quick presets.",
+      "Retains the native None default and numeric operation identity."
     ],
     "omittedResponsibilities": [
       "Installation registry persistence and the nonrepresented drawing, link, arithmetic and shift modes remain outside this slice."
@@ -28,6 +29,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-cell-clipboard.test.tsx",
           "marker": "ports tdf69450"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/miscdlgs/inscodlg.ts",
+          "marker": "operation: ScPasteFunc.NONE"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-arithmetic-paste.test.tsx",
+          "marker": "ports testMixData"
         }
       ],
       "upstream": [
@@ -42,6 +51,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/qa/uitest/pasteSpecial/tdf69450.py",
           "marker": "test_tdf69450"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/miscdlgs/inscodlg.cxx",
+          "marker": "ScInsertContentsDlg::GetFormulaCmdBits"
         }
       ]
     }

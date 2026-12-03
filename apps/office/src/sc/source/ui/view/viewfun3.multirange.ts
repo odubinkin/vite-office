@@ -2,11 +2,12 @@
 import { ScDocument, ScDocumentMode } from "../../../inc/document";
 import { ScRangeList } from "../../../inc/rangelst";
 import { ScMarkData } from "../../../inc/markdata";
-import { InsertDeleteFlags as F } from "../../../inc/global";
+import { InsertDeleteFlags as F, ScPasteFunc } from "../../../inc/global";
 import { scPasteResourcesEnglish as R } from "../../../inc/globstr";
 import { ScEditableTester } from "../inc/editable";
 import { ScUndoPaste, ScUndoPasteOptions } from "../undo/undoblk";
 import type { ScViewFunc } from "./viewfunc";
+import { CreateMixDocument, MixDocument } from "../../core/data/document.mix";
 import { AdjustBlockHeight } from "./viewfun2";
 import { CheckDestRanges } from "./cliputil.ranges";
 
@@ -53,7 +54,7 @@ export function GetMultiRangePasteTargets(
   return { marks, ranges };
 }
 
-/** Replays a single copied range at each destination and records one native paste action. @param this - Worksheet view. @param flags - Clipboard payload mask. @param clip - Actual clipboard. @param skipEmpty - Preserves destination cells under empty source cells. @param transpose - Whether transpose was requested. @param undoFlags - Normalized clipboard snapshot mask. @returns Original return value, false even after a successful edit. */
+/** Replays a single copied range at each destination and records one native paste action. @param this - Worksheet view. @param flags - Clipboard payload mask. @param clip - Actual clipboard. @param skipEmpty - Preserves destination cells under empty source cells. @param transpose - Whether transpose was requested. @param undoFlags - Normalized clipboard snapshot mask. @param operation - Native arithmetic command. @returns Original return value, false even after a successful edit. */
 export function PasteFromClipToMultiRanges(
   this: ScViewFunc,
   flags: F,
@@ -61,6 +62,7 @@ export function PasteFromClipToMultiRanges(
   skipEmpty: boolean,
   transpose: boolean,
   undoFlags: F,
+  operation = ScPasteFunc.NONE,
 ): false {
   const targets = GetMultiRangePasteTargets(this, clip, transpose);
   if (!targets) return false;
@@ -70,16 +72,21 @@ export function PasteFromClipToMultiRanges(
   const manager = shell.GetUndoManager();
   const undo = new ScDocument(ScDocumentMode.SCDOCMODE_UNDO);
   let owned = false;
+  let mix: ScDocument | undefined;
   try {
     undo.InitUndoSelected(doc, marks);
     for (const range of ranges) doc.CopyToDocument(range, undoFlags, false, undo, marks);
+    mix = CreateMixDocument(doc, flags, operation, ranges, marks);
     for (const range of ranges)
       doc.CopyFromClip(range, marks, flags, null, clip, false, false, true, skipEmpty);
+
+    if (mix) for (const range of ranges) MixDocument(doc, range, operation, skipEmpty, mix);
 
     for (const span of marks.GetMarkedRowSpans())
       AdjustBlockHeight(doc, marks, span.mnStart, span.mnEnd);
 
     const options = new ScUndoPasteOptions();
+    options.nFunction = operation;
     options.bSkipEmptyCells = skipEmpty;
     manager.EnterListAction("Copy");
     try {
@@ -104,6 +111,7 @@ export function PasteFromClipToMultiRanges(
     shell.SetDocumentModified();
     return false;
   } finally {
+    mix?.Dispose();
     if (!owned) undo.Dispose();
   }
 }

@@ -85,6 +85,7 @@ interface OwnedTransfer extends Transfer {
 interface OwnedPasteOptions {
   readonly flags?: InsertDeleteFlags;
   readonly transpose?: boolean;
+  readonly operation?: ScPasteFunc;
   readonly skipEmpty?: boolean;
 }
 
@@ -752,11 +753,13 @@ export class CalcClipboardWorkflow {
       flags: accepted ? selection.flags : this.special.flags,
       skipEmpty: selection.skipEmpty,
       transpose: selection.transpose,
+      operation: accepted ? selection.operation : this.special.operation,
     };
     return accepted
       ? {
           flags: GetInsContentsCmdBits(selection),
           transpose: selection.transpose,
+          operation: selection.operation,
           skipEmpty: selection.skipEmpty,
         }
       : undefined;
@@ -815,6 +818,7 @@ export class CalcClipboardWorkflow {
     {
       flags = calcCellClipboardFlags,
       transpose = false,
+      operation = ScPasteFunc.NONE,
       skipEmpty = false,
     }: OwnedPasteOptions = {},
   ): Promise<boolean> {
@@ -824,23 +828,25 @@ export class CalcClipboardWorkflow {
       const target = GetMultiSourcePasteTarget(this.controller.GetViewShell(), clip, transpose);
       if (!target) return false;
       if (
+        operation === ScPasteFunc.NONE &&
         flags & InsertDeleteFlags.CONTENTS &&
         HasOccupiedDestination(doc, target.marks, new ScRangeList(target.range)) &&
         (!(await this.ConfirmReplacement()) || !current())
       )
         return false;
-      return this.PasteDocument(clip, flags, transpose, skipEmpty);
+      return this.PasteDocument(clip, flags, transpose, skipEmpty, operation);
     }
     if (data.GetMarkData().IsMultiMarked()) {
       const targets = GetMultiRangePasteTargets(this.controller.GetViewShell(), clip, transpose);
       if (!targets) return false;
       if (
+        operation === ScPasteFunc.NONE &&
         flags & InsertDeleteFlags.CONTENTS &&
         HasOccupiedDestination(doc, targets.marks, targets.ranges) &&
         (!(await this.ConfirmReplacement()) || !current())
       )
         return false;
-      return this.PasteDocument(clip, flags, transpose, skipEmpty);
+      return this.PasteDocument(clip, flags, transpose, skipEmpty, operation);
     }
     if (data.SelectionForbidsPaste(clip)) return false;
     const target = GetSingleRangePasteTarget(data, clip, transpose);
@@ -851,13 +857,21 @@ export class CalcClipboardWorkflow {
       return false;
     }
     if (
+      operation === ScPasteFunc.NONE &&
       flags & InsertDeleteFlags.CONTENTS &&
       HasOccupiedDestination(doc, target.marks, new ScRangeList(target.range)) &&
       (!(await this.ConfirmReplacement()) || !current())
     )
       return false;
 
-    return this.PasteDocument(clip, flags, transpose, skipEmpty, target.needsConfirmation);
+    return this.PasteDocument(
+      clip,
+      flags,
+      transpose,
+      skipEmpty,
+      operation,
+      target.needsConfirmation,
+    );
   }
 
   /** Collects a native confirmation and the application input preference. @param kind - Active warning. @returns Whether to proceed. */
@@ -876,12 +890,13 @@ export class CalcClipboardWorkflow {
     return response.result.accepted;
   }
 
-  /** Pastes a native clip and publishes the resulting selection. @param clip - Actual clipboard document. @param flags - Original insertion mask. @param transpose - Original transpose flag. @param skipEmpty - Original skip-empty option. @param largerConfirmed - Whether the larger selection question was accepted. @returns Whether pasted. */
+  /** Pastes a native clip and publishes the resulting selection. @param clip - Actual clipboard document. @param flags - Original insertion mask. @param transpose - Original transpose flag. @param skipEmpty - Original skip-empty option. @param operation - Native paste arithmetic. @param largerConfirmed - Whether the larger selection question was accepted. @returns Whether pasted. */
   private PasteDocument(
     clip: ScDocument,
     flags: InsertDeleteFlags,
     transpose: boolean,
     skipEmpty: boolean,
+    operation: ScPasteFunc,
     largerConfirmed = false,
   ): boolean {
     const { shell } = this.controller;
@@ -891,7 +906,7 @@ export class CalcClipboardWorkflow {
       .PasteFromClip(
         flags,
         clip,
-        ScPasteFunc.NONE,
+        operation,
         skipEmpty,
         transpose,
         false,

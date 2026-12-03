@@ -9502,3 +9502,23 @@ Calc retains the scope of both source operations.
 
 - [Overlap query over selected tabs](../../vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx#L1007)
 - [The unmerge iterator is bound to the start sheet](../../vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx#L1401)
+
+## CALC-983: Arithmetic paste can change filtered destination rows
+
+Rectangular paste sends only visible target runs to the native clipboard
+copy. Its later arithmetic phase still mixes the entire display range
+with the original destination snapshot. A number in a filtered row
+therefore mixes with its unchanged value. Add doubles that number.
+Calc retains these separate copy and arithmetic ranges.
+
+- [Clipboard copy uses the filtered destination list](../../vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx#L1498)
+- [Arithmetic uses the complete display range](../../vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx#L1530)
+
+## CALC-984: Empty destination operands use different ordering for formulas and numbers
+
+With a blank original destination in an allocated snapshot column, numeric subtraction computes zero
+minus the pasted number. The formula case builds the pasted formula
+as its left operand and zero as its right operand. Calc preserves that
+ordering for the other noncommutative operation as well.
+
+- [Empty source branch in the native mix handler](../../vendor/libreoffice-reference/sc/source/core/data/column3.cxx#L1872)

@@ -1,4 +1,5 @@
 /** @fileoverview Original table2.cxx default-content clipboard dispatch over real contiguous columns. */
+import { MixData as MixColumnData } from "./column3.mix";
 import { ScOutlineTable } from "./olinetab";
 import { CopyCaptionsToTable } from "./table2.copydata";
 import type { EditTextObject } from "../../../../editeng/inc/editobj";
@@ -6,7 +7,7 @@ import type { SfxHintId } from "../../../../svl/inc/hint";
 import type { SharedStringConstReference } from "../../../../svl/inc/sharedstring";
 import { ScRangeList } from "../../../inc/rangelst";
 import { ScRange } from "../../../inc/address";
-import { CRFlags, HasAttrFlags, STD_COL_WIDTH } from "../../../inc/global";
+import { CRFlags, HasAttrFlags, STD_COL_WIDTH, type ScPasteFunc } from "../../../inc/global";
 import { ScMultiSelIter } from "../../../inc/markmulti";
 import { ScMF } from "../../../inc/attrib";
 import { ScAttrEntry } from "../../../inc/attarray";
@@ -916,4 +917,23 @@ export function SetRowHeightRange(
     row = run.mnRow2 + 1;
   }
   return false;
+}
+
+/** Original table-level mix dispatch only visits columns allocated by the original snapshot. @param this - Destination sheet. @param left - First column. @param top - First row. @param right - Last column. @param bottom - Last row. @param operation - Native arithmetic operation. @param skipEmpty - Native mix flag. @param snapshot - Original sheet contents. @returns Nothing. */
+export function MixData(
+  this: ScTable,
+  left: number,
+  top: number,
+  right: number,
+  bottom: number,
+  operation: ScPasteFunc,
+  skipEmpty: boolean,
+  snapshot: ScTable,
+): void {
+  const lastColumn = Math.min(right, snapshot.GetAllocatedColumnsCount() - 1);
+  for (let col = left; col <= lastColumn; ++col) {
+    const source = snapshot.FetchColumn(col);
+    if (source)
+      MixColumnData(this.CreateColumnIfNotExists(col), source, top, bottom, operation, skipEmpty);
+  }
 }

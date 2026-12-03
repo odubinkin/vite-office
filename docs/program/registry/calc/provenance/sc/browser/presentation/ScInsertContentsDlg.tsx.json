@@ -7,7 +7,8 @@
     "status": "local-only",
     "rationale": "Projects the source Paste Special groups and quick presets through native HTML form controls in Calc.",
     "responsibilities": [
-      "Projects the source Paste Special groups and quick presets through native HTML form controls in Calc."
+      "Projects the source Paste Special groups and quick presets through native HTML form controls in Calc.",
+      "Connects the native Operations radio group to the dialog selection."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -22,6 +23,20 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-cell-clipboard.test.tsx",
           "marker": "applies a preset draft"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScInsertContentsDlg.tsx",
+          "marker": "ScPasteFunc.DIV"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-arithmetic-paste.test.tsx",
+          "marker": "ports testMixData"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/miscdlgs/inscodlg.cxx",
+          "marker": "ScInsertContentsDlg::SetFormulaCmdBits"
         }
       ]
     }

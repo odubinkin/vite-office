@@ -1,5 +1,5 @@
 /** @fileoverview Paste Special content and preset state from inscodlg.cxx and Common.xcs. */
-import { InsertDeleteFlags as F } from "../../../inc/global";
+import { InsertDeleteFlags as F, ScPasteFunc } from "../../../inc/global";
 
 /** The represented original Paste Special options. */
 export interface ScInsertContentsState {
@@ -7,6 +7,7 @@ export interface ScInsertContentsState {
   readonly flags: F;
   readonly skipEmpty: boolean;
   readonly transpose: boolean;
+  readonly operation: ScPasteFunc;
 }
 
 /** The dialog returns its option state even when it is closed without pasting. */
@@ -23,6 +24,7 @@ export const defaultPasteSpecial: ScInsertContentsState = {
   flags: values,
   skipEmpty: false,
   transpose: false,
+  operation: ScPasteFunc.NONE,
 };
 
 /** Original preset labels and the options they replace. */

@@ -7,6 +7,7 @@ import { HasAttrFlags, InsertDeleteFlags as F, ScPasteFunc, InsCellCmd } from ".
 import { scPasteResourcesEnglish as R } from "../../../inc/globstr";
 import { ScEditableTester } from "../inc/editable";
 import { IsClipboardPasteMask } from "../../../inc/clipcontext";
+import { CreateMixDocument, MixDocument } from "../../core/data/document.mix";
 import { TransposeClip } from "../../core/data/document.transpose";
 import { ScRefUndoData } from "../undo/refundo";
 import { ScUndoPaste, ScUndoPasteOptions } from "../undo/undoblk";
@@ -17,7 +18,7 @@ import { GetSingleRangePasteTarget } from "./viewfun3.target";
 import { ScDocAttrIterator } from "../../../inc/dociter";
 import { ATTR_MERGE, ATTR_MERGE_FLAG } from "../../../inc/scitems";
 import type { ScMergeAttr, ScMergeFlagAttr } from "../../../inc/attrib";
-/** Original default-content PasteFromClip through real marks,clipboard,snapshots and history. Enabled Undo and the active normal view are current construction invariants;no fake native service supplies those defaults. Physical paint/OLE/UNO publication is projected by the shell's browser notification. @param this - Actual view. @param flags - Native paste flags. @param clip - Actual clipboard or null. @param operation - Native defaultNONE. @param skipEmpty - Native defaultfalse. @param transpose - Native defaultfalse. @param asLink - Native defaultfalse. @param move - Native defaultINS_NONE. @param undoExtra - Native defaultNONE. @param allowDialogs - Native defaultfalse. @param largerConfirmed - Browser continuation after the native larger-clipboard question. @returns Whether pasted. */
+/** Original default-content PasteFromClip through real marks,clipboard,snapshots and history. Enabled Undo and the active normal view are current construction invariants;no fake native service supplies those defaults. Physical paint/OLE/UNO publication is projected by the shell's browser notification. @param this - Actual view. @param flags - Native paste flags. @param clip - Actual clipboard or null. @param operation - Optional arithmetic operation. @param skipEmpty - Native defaultfalse. @param transpose - Native defaultfalse. @param asLink - Native defaultfalse. @param move - Native defaultINS_NONE. @param undoExtra - Native defaultNONE. @param allowDialogs - Native defaultfalse. @param largerConfirmed - Browser continuation after the native larger-clipboard question. @returns Whether pasted. */
 export function PasteFromClip(
   this: ScViewFunc,
   flags: F,
@@ -37,7 +38,6 @@ export function PasteFromClip(
   if (
     !IsClipboardPasteMask(flags) ||
     (undoExtra !== F.NONE && undoExtra !== F.ATTRIB) ||
-    operation !== ScPasteFunc.NONE ||
     asLink ||
     move !== InsCellCmd.INS_NONE ||
     allowDialogs
@@ -50,9 +50,25 @@ export function PasteFromClip(
   const contents = flags & F.CONTENTS ? F.CONTENTS : F.NONE;
   const undoFlags = (contents | formats | F.NOCAPTIONS) as F;
   if (parameter.isMultiRange())
-    return PasteMultiRangesFromClip.call(this, flags, clip, skipEmpty, transpose, undoFlags);
+    return PasteMultiRangesFromClip.call(
+      this,
+      flags,
+      clip,
+      skipEmpty,
+      transpose,
+      undoFlags,
+      operation,
+    );
   if (data.GetMarkData().IsMultiMarked())
-    return PasteFromClipToMultiRanges.call(this, flags, clip, skipEmpty, transpose, undoFlags);
+    return PasteFromClipToMultiRanges.call(
+      this,
+      flags,
+      clip,
+      skipEmpty,
+      transpose,
+      undoFlags,
+      operation,
+    );
   if (parameter.mbCutMode) {
     if (
       transpose ||
@@ -71,7 +87,16 @@ export function PasteFromClip(
       return false;
   }
   if (!transpose)
-    return PastePrepared.call(this, flags, clip, skipEmpty, false, undoFlags, largerConfirmed);
+    return PastePrepared.call(
+      this,
+      flags,
+      clip,
+      skipEmpty,
+      false,
+      undoFlags,
+      largerConfirmed,
+      operation,
+    );
 
   const range = parameter.getWholeRange();
   const columns = range.aEnd.Col() - range.aStart.Col();
@@ -91,13 +116,14 @@ export function PasteFromClip(
       true,
       undoFlags,
       largerConfirmed,
+      operation,
     );
   } finally {
     transformed.Dispose();
   }
 }
 
-/** Applies the source-ready clipboard through the original paste transaction. @param this - Active view. @param flags - Native insertion flags. @param clip - Prepared clipboard. @param skipEmpty - Preserve destination cells under empty source cells. @param transpose - Original transposition flag for Undo. @param undoFlags - Normalized clipboard snapshot mask. @param largerConfirmed - Whether the host accepted a larger source. @returns Whether pasted. */
+/** Applies the source-ready clipboard through the original paste transaction. @param this - Active view. @param flags - Native insertion flags. @param clip - Prepared clipboard. @param skipEmpty - Preserve destination cells under empty source cells. @param transpose - Original transposition flag for Undo. @param undoFlags - Normalized clipboard snapshot mask. @param largerConfirmed - Whether the host accepted a larger source. @param operation - Native arithmetic command. @returns Whether pasted. */
 function PastePrepared(
   this: ScViewFunc,
   flags: F,
@@ -106,6 +132,7 @@ function PastePrepared(
   transpose: boolean,
   undoFlags: F,
   largerConfirmed: boolean,
+  operation: ScPasteFunc,
 ): boolean {
   const target = GetSingleRangePasteTarget(this.GetViewData(), clip);
   if (!target) return false;
@@ -160,6 +187,7 @@ function PastePrepared(
   const cut = clip.GetClipParam().mbCutMode;
   const referenceUndo = cut ? new ScRefUndoData(doc) : null;
   let actionOwnsUndo = false;
+  let mix: ScDocument | undefined;
   manager.EnterListAction(cut ? "Move" : "Copy");
   try {
     if (clipOver) {
@@ -205,9 +233,11 @@ function PastePrepared(
       false,
       undo,
     );
+    mix = CreateMixDocument(doc, flags, operation, user);
     this.DoneBlockMode();
     this.InitOwnBlockMode(user);
     marks.SetMarkArea(user);
+    const keepEmpty = operation === ScPasteFunc.NONE && skipEmpty;
     doc.CopyFromClip(
       user,
       filteredMark,
@@ -217,16 +247,18 @@ function PastePrepared(
       true,
       false,
       cut,
-      skipEmpty,
+      keepEmpty,
       destinations,
     );
+    if (mix) MixDocument(doc, user, operation, keepEmpty, mix);
     referenceUndo?.CaptureMovedReferences(doc);
     const refreshedCol: [number] = [endCol],
       refreshedRow: [number] = [endRow];
     doc.ExtendMergeSel(startCol, startRow, refreshedCol, refreshedRow, filteredMark, true);
     AdjustBlockHeight(doc, marks, startRow, refreshedRow[0]);
     const options = new ScUndoPasteOptions();
-    options.bSkipEmptyCells = skipEmpty;
+    options.nFunction = operation;
+    options.bSkipEmptyCells = keepEmpty;
     options.bTranspose = transpose;
     const action = new ScUndoPaste(
       shell,
@@ -244,6 +276,7 @@ function PastePrepared(
     manager.AddUndoAction(action);
     actionOwnsUndo = true;
   } finally {
+    mix?.Dispose();
     if (!actionOwnsUndo) {
       undo.Dispose();
       referenceUndo?.Dispose();

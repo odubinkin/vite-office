@@ -1,7 +1,7 @@
 /** @fileoverview Browser rendering of the original Calc Paste Special groups. */
 import { useState } from "react";
 import { DialogHeader } from "../../../framework/browser/presentation/DialogHeader";
-import { InsertDeleteFlags as F } from "../../inc/global";
+import { InsertDeleteFlags as F, ScPasteFunc } from "../../inc/global";
 import {
   pasteSpecialPresets,
   type ScInsertContentsResponse,
@@ -204,18 +204,28 @@ export function ScInsertContentsDlg({ initial, onRespond }: Props): React.JSX.El
           </fieldset>
           <fieldset className={fieldClass}>
             <legend>Operations</legend>
-            {["None", "Add", "Subtract", "Multiply", "Divide"].map(
-              /** Renders one label for the source entry. @param label - Source entry. @param index - Entry index. @returns Rendered element. */ (
+            {(
+              [
+                [ScPasteFunc.NONE, "None"],
+                [ScPasteFunc.ADD, "Add"],
+                [ScPasteFunc.SUB, "Subtract"],
+                [ScPasteFunc.MUL, "Multiply"],
+                [ScPasteFunc.DIV, "Divide"],
+              ] as const
+            ).map(
+              /** Renders the native operation choice. @param choice - Mode and label. @returns Radio control. */ ([
+                operation,
                 label,
-                index,
-              ) => (
-                <label key={label} className={labelClass}>
+              ]) => (
+                <label key={operation} className={labelClass}>
                   <input
                     type="radio"
                     name="operation"
-                    checked={index === 0}
-                    readOnly
-                    disabled={index !== 0}
+                    checked={state.operation === operation}
+                    onChange={
+                      /** Selects the original paste function. @returns Nothing. */ () =>
+                        setState({ ...state, operation })
+                    }
                   />
                   {label}
                 </label>

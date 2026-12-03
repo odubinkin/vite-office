@@ -23,7 +23,8 @@
       "Dispatches a single-range clipboard with disjoint destination marks to the original native branch.",
       "Selects the native multi-source route before checking for disjoint destination marks.",
       "Copies fitted and filtered browser destination ranges through the original paste and grouped history owners.",
-      "Records the original active-sheet unmerge and the subsequent paste in one native list action."
+      "Records the original active-sheet unmerge and the subsequent paste in one native list action.",
+      "Mixes the complete rectangular destination into grouped native history."
     ],
     "omittedResponsibilities": [
       "Cut, multi-range, filtered, merged-source and positive matrix paste, nondefault Paste Special modes, global undo enablement, alternate views, drawings and desktop OLE/UNO/window services remain unported."
@@ -97,6 +98,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-merged-clipboard.test.tsx",
           "marker": "pastes a copied merge"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun3.ts",
+          "marker": "MixDocument(doc, user"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-arithmetic-paste.test.tsx",
+          "marker": "ports testMixData"
         }
       ],
       "upstream": [
@@ -107,6 +116,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx",
           "marker": "lcl_SelHasAttrib"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx",
+          "marker": "rDoc.MixDocument( aUserRange"
         }
       ]
     }

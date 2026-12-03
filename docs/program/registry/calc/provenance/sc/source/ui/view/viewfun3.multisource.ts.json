@@ -13,7 +13,8 @@
       "ScViewFunc::PasteMultiRangesFromClip"
     ],
     "preservedResponsibilities": [
-      "Resets the destination to compact clipboard dimensions and uses the original matrix, history and row-height owners."
+      "Resets the destination to compact clipboard dimensions and uses the original matrix, history and row-height owners.",
+      "Runs arithmetic on the compacted disjoint source destination."
     ],
     "omittedResponsibilities": [
       "Broader desktop or alternate view services are outside the represented default Calc browser and shared editing scope."
@@ -27,6 +28,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-disjoint-copy.test.tsx",
           "marker": "packs row-wise source blocks"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun3.multisource.ts",
+          "marker": "MixDocument(doc, range"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-arithmetic-paste.test.tsx",
+          "marker": "ports testMixData"
         }
       ],
       "upstream": [

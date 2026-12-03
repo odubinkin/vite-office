@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "clipboard-source",
     "capabilityIds": [
-      "CAP-63e53a7d-3829-4bac-aa51-5e5946e77575"
+      "CAP-63e53a7d-3829-4bac-aa51-5e5946e77575",
+      "CAP-1f94f963-3789-4cc7-b49b-3047a2b78802"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -18,9 +19,10 @@
       "evidence": [
         "apps/office/src/sc/source/ui/view/viewfun3.multisource.ts",
         "apps/office/src/sc/browser/presentation/calc-disjoint-copy.test.tsx",
-        "vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx"
+        "vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx",
+        "apps/office/src/sc/browser/presentation/calc-arithmetic-paste.test.tsx"
       ],
-      "justification": "Resets the destination to compact clipboard dimensions and uses the original matrix, history and row-height owners.",
+      "justification": "Resets the destination to compact clipboard dimensions and uses the original matrix, history and row-height owners. Runs arithmetic on the compacted disjoint source destination.",
       "knownViolations": [],
       "localSymbols": [
         "PasteMultiRangesFromClip"
