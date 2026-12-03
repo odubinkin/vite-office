@@ -1,10 +1,11 @@
 ---
 id: "202612031342-3SSYK6"
 title: "Connect Calc linked sheet Update and Change Source"
-status: "DOING"
+result_summary: "Connected Calc linked-sheet Update and Change Source with results-only transfers and native refresh history."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on:
@@ -45,11 +46,16 @@ quality_review:
     - "output/calc-next/refresh-provenance.log"
   findings:
     - "Mounted tests cover tdf157897, multiline value-link results, source mismatch, missing-sheet errors, undo and redo, and source metadata on export."
-commit: null
+commit:
+  hash: "2191385ce96cec06468c862c0a977897147799b5"
+  message: "✨ 3SSYK6 calc: connect linked-sheet refresh and change source"
 comments:
   -
     author: "CODER"
     body: "Start: continue direct-mode task in current checkout."
+  -
+    author: "CODER"
+    body: "Verified: 44 affected Calc cases, native print-range history, static checks and pinned provenance."
 events:
   -
     type: "status"
@@ -64,8 +70,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "44 targeted Calc scenarios, the CALC-999 retest, and all scoped static and pinned provenance checks passed. Verified native linked-sheet Update, Change Source, history, and persistent settings."
+  -
+    type: "status"
+    at: "2026-12-03T13:55:19.526Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 44 affected Calc cases, native print-range history, static checks and pinned provenance."
 doc_version: 3
-doc_updated_at: "2026-12-03T13:53:41.274Z"
+doc_updated_at: "2026-12-03T13:55:19.527Z"
 doc_updated_by: "CODER"
 description: "Enable native linked-sheet actions in Edit Links, use browser-mediated source reopening, port original table-link refresh for both link modes, and record native refresh history and persisted changes."
 sections:
