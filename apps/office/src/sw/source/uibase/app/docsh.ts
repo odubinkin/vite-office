@@ -774,6 +774,7 @@ function isContentMutationHint(hint: SwModelHint): boolean {
     hint.kind === "attribute-set-changed" ||
     hint.kind === "format-inheritance-changed" ||
     hint.kind === "node-content-changed" ||
+    hint.kind === "redline-table-changed" ||
     hint.kind === "node-inserted" ||
     hint.kind === "node-removed" ||
     (hint.kind === "numbering-changed" &&

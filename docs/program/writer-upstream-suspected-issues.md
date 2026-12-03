@@ -7323,3 +7323,16 @@ represented format controls.
 - [Reverse conversion dialog visibility](../../vendor/libreoffice-reference/sw/source/ui/table/convert.cxx#L147)
 - [Separate Format and Formatting groups](../../vendor/libreoffice-reference/sw/uiconfig/swriter/ui/converttexttable.ui#L430)
 - [Reverse conversion dispatch](../../vendor/libreoffice-reference/sw/source/uibase/shells/basesh.cxx#L1265)
+
+### WRITER-848 — Accepting an empty tracked cell can remove the entire column
+
+The tracked-column finalization hook calls the document's physical column
+deletion as soon as the cell associated with an accepted deletion becomes
+empty and its `HasTextChangesOnly` flag is false. It returns before checking
+any other row in the column. The view groups matching changes when it
+recognizes a structural column change from the cursor, but an explicit
+change ID takes the direct redline path. The core hook has a TODO for the
+missing check of the other cells.
+
+- [Original structural deletion finalization](../../vendor/libreoffice-reference/sw/source/core/doc/DocumentRedlineManager.cxx#L468)
+- [Original cursor-based grouping and direct acceptance](../../vendor/libreoffice-reference/sw/source/uibase/uiview/view2.cxx#L1017)

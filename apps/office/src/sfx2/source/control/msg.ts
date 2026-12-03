@@ -22,7 +22,7 @@ export interface SfxSlotDefinition<Context, Result = unknown> {
   readonly commandUrl: string;
   readonly debugLabel?: string;
   readonly execute?: (context: Context, request: SfxRequest) => Result;
-  readonly getState?: (context: Context) => SfxSlotState;
+  readonly getState?: (context: Context, request?: SfxRequest) => SfxSlotState;
   readonly label: string;
   readonly presentation?: CommandPresentation;
   readonly shortcuts?: readonly string[];
@@ -72,8 +72,8 @@ export class SfxSlot<Context = unknown, Result = unknown> {
     return this.definition.execute(context, request);
   }
 
-  /** Queries this slot through its owning shell state callback. @param context - Shell context. @returns Slot state. */
-  public GetState(context: Context): SfxSlotState {
-    return this.definition.getState?.(context) ?? { enabled: true };
+  /** Queries this slot through its owning shell state callback. @param context - Shell context. @param request - Optional typed request being dispatched. @returns Slot state. */
+  public GetState(context: Context, request?: SfxRequest): SfxSlotState {
+    return this.definition.getState?.(context, request) ?? { enabled: true };
   }
 }

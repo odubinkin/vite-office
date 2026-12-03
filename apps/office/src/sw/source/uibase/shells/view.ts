@@ -2,6 +2,7 @@
 
 import { createWriterTableConversionSlots } from "./basesh-convert";
 import { createWriterFieldUpdateSlots } from "./basesh";
+import { createWriterRedlineReviewSlots, GetChangeTrackingId } from "./view-redline";
 import { GetCurrRedline, MoveRedline } from "../wrtsh/move-redline";
 import { EditRedlineComment } from "./textfld-redline";
 import type { SfxInterface } from "../../../../sfx2/source/control/objface";
@@ -28,17 +29,6 @@ import type { WriterExecuteSearchArguments, WriterSearchSlotItem } from "../uivi
 import { SvxULSpaceItem } from "../../../../editeng/inc/ulspitem";
 import { IsNavigationElement } from "../ribbar/workctrl";
 import { SID_ATTR_PARA_ULSPACE } from "../../../../editeng/inc/editids";
-
-/** Reads the original ChangeTrackingId slot argument. @param command - Request slot. @param args - Native request items. @returns Explicit tracked-change ID. */
-function GetChangeTrackingId(command: string, args: readonly unknown[]): number | undefined {
-  const slot = getWriterSlotId(command);
-  const item = args.find(
-    /** Admits the original unsigned item by its slot identity. @param candidate - Request item. @returns Whether it carries the source ID. */
-    (candidate): candidate is SfxUInt32Item =>
-      candidate instanceof SfxUInt32Item && candidate.Which() === slot,
-  );
-  return item?.GetValue();
-}
 
 /** Dedicated view command shell owning Writer view and chrome registration. */
 export class SwViewCommandShell {
@@ -429,6 +419,7 @@ export function createWriterViewCommandRegistry(
           !context.GetLayout().IsHideRedlines(),
         ),
     },
+    ...createWriterRedlineReviewSlots(),
     ...([false, true] as const).map<WriterSlotHandler<WriterViewCommandTarget>>(
       /** Creates both native tracked-change travel slots. @param forward - Navigation direction. @returns Slot handler. */
       (forward) => ({

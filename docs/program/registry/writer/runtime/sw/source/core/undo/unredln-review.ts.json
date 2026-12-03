@@ -1,0 +1,38 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/core/undo/unredln-review.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "editing-view",
+    "capabilityIds": [
+      "CAP-0104"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/sw/source/core/undo/unredln-review.ts",
+        "apps/office/src/sw/browser/presentation/native-review-redlines.test.tsx",
+        "vendor/libreoffice-reference/sw/source/core/undo/unredln.cxx",
+        "vendor/libreoffice-reference/sw/qa/uitest/trackedChanges/trackedChanges.py"
+      ],
+      "justification": "Uses original redline ownership, reversible text deletion and native section joins, and retains the unreviewed redline remainders around a partial selection. Structural table tracking, layered and moved changes, format rejection, comprehensive overlap resolution and the review dialog remain outside the connected direct text-review path.",
+      "knownViolations": [],
+      "localSymbols": [
+        "SwUndoReviewRedlines",
+        "SwUndoRedline"
+      ],
+      "sourceResponsibility": "aligned",
+      "upstreamFile": "sw/source/core/undo/unredln.cxx",
+      "upstreamSymbols": [
+        "SwUndoAcceptRedline::RedoRedlineImpl",
+        "SwUndoRejectRedline::RedoRedlineImpl"
+      ]
+    }
+  }
+}

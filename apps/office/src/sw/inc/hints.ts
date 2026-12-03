@@ -128,6 +128,7 @@ export type SwAtomicModelHint =
   | Readonly<{ kind: "line-number-info-changed" }>
   | Readonly<{ kind: "mark-changed" }>
   | Readonly<{ kind: "redline-show-changed" }>
+  | Readonly<{ kind: "redline-table-changed" }>
   | Readonly<{
       kind: "format-inheritance-changed";
       formatId: string;

@@ -20,7 +20,7 @@ export interface WriterSlotHandler<Context> {
   readonly getStateValue?: (context: Context) => unknown;
   readonly id: string;
   readonly isChecked?: (context: Context) => boolean;
-  readonly isEnabled?: (context: Context) => boolean;
+  readonly isEnabled?: (context: Context, arguments_?: readonly SfxPoolItem[]) => boolean;
   readonly isMixed?: (context: Context) => boolean;
 }
 
@@ -45,10 +45,11 @@ export function createWriterInterface<Context>(
                 execute: (context, request) => execute(context, request.GetArgs(), request),
               }),
           getState:
-            /** Queries shell-owned slot state. @param context - Shell context. @returns Slot state. */ (
+            /** Queries shell-owned slot state. @param context - Shell context. @param request - Optional typed slot request. @returns Slot state. */ (
               context,
+              request,
             ) => ({
-              enabled: handler.isEnabled?.(context) ?? true,
+              enabled: handler.isEnabled?.(context, request?.GetArgs()) ?? true,
               ...(handler.isChecked === undefined ? {} : { checked: handler.isChecked(context) }),
               ...(handler.isMixed === undefined ? {} : { mixed: handler.isMixed(context) }),
               ...(handler.getStateValue === undefined

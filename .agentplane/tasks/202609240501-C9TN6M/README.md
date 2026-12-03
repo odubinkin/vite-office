@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 373
+revision: 374
 origin:
   system: "manual"
 depends_on:
@@ -108,6 +108,16 @@ comments:
       - Ported the two tdf115572 formatting scenarios. Eight focused cases also exercise signed row-span promotion, original nested nodes and marks, protected expansion, complete deletion, and undo/redo after insertion has recreated the table.
       - 117 Writer cases across 18 related modules, five resource-model tests, and the static production build passed with the LibreOffice reference unavailable. A final feature check passed all eight cases after the cursor and shell-boundary adjustments. TypeScript, scoped ESLint and Prettier, JSDoc, file size, module boundaries, routing, Writer resource freshness, provenance, source tree, Writer inventory parity and doctor passed. Doctor retained the existing managed-hook warning. No full test suite ran.
       - Tracked structural deletion, legacy table models, formula reference rewriting and chart notifications remain open.
+  -
+    author: "CODER"
+    body: |-
+      Writer direct text change review checkpoint.
+
+      - Connected the original Accept, Reject, Accept and Move to Next, and Reject and Move to Next slots, including pinned menubar and context placements. Explicit native change IDs participate in request admission independently of cursor-controlled menu state.
+      - The native review range resolver distinguishes accept from reject for inserted and deleted text, clips selection intersections, and disallows unsupported structural or overlapping destructive ranges. The undo action retains original redline ownership, preserves both residual ranges with their metadata, and delegates physical text removals and paragraph joins to native Writer delete history. The new redline-table notification marks metadata-only reviews as serializable content mutations.
+      - Ported the previous/next direct-review sequence from trackedChanges.py over existing text changes. Ten feature cases cover insertion and deletion decisions, menu dispatch, typed change IDs, selection clipping, next navigation, one history action for multiple changes, repeated Undo/Redo and paragraph join.
+      - 972 cases across seven targeted Writer modules, 37 cases across six shared dispatch modules, and static build smoke passed without the LibreOffice reference. After restoration, 26 targeted Writer fixture cases, five Writer resource tests, generator freshness, source tree, provenance and Writer inventory parity passed. Scoped ESLint and Prettier, types, JSDoc, file size, dependency boundaries, routing and doctor passed with the existing managed hook warning. No full suite ran.
+      - WRITER-848 records the pinned core column finalization's early removal once an individual cell is empty. Structural tracked changes, layered and moved changes, format rejection, comprehensive overlap handling, whole-paragraph style transfer and the review dialog remain open.
 
 events:
   -
@@ -212,9 +222,21 @@ events:
       - Ported the two tdf115572 formatting scenarios. Eight focused cases also exercise signed row-span promotion, original nested nodes and marks, protected expansion, complete deletion, and undo/redo after insertion has recreated the table.
       - 117 Writer cases across 18 related modules, five resource-model tests, and the static production build passed with the LibreOffice reference unavailable. A final feature check passed all eight cases after the cursor and shell-boundary adjustments. TypeScript, scoped ESLint and Prettier, JSDoc, file size, module boundaries, routing, Writer resource freshness, provenance, source tree, Writer inventory parity and doctor passed. Doctor retained the existing managed-hook warning. No full test suite ran.
       - Tracked structural deletion, legacy table models, formula reference rewriting and chart notifications remain open.
+  -
+    type: "comment"
+    at: "2026-12-03T10:44:09.813Z"
+    author: "CODER"
+    body: |-
+      Writer direct text change review checkpoint.
+
+      - Connected the original Accept, Reject, Accept and Move to Next, and Reject and Move to Next slots, including pinned menubar and context placements. Explicit native change IDs participate in request admission independently of cursor-controlled menu state.
+      - The native review range resolver distinguishes accept from reject for inserted and deleted text, clips selection intersections, and disallows unsupported structural or overlapping destructive ranges. The undo action retains original redline ownership, preserves both residual ranges with their metadata, and delegates physical text removals and paragraph joins to native Writer delete history. The new redline-table notification marks metadata-only reviews as serializable content mutations.
+      - Ported the previous/next direct-review sequence from trackedChanges.py over existing text changes. Ten feature cases cover insertion and deletion decisions, menu dispatch, typed change IDs, selection clipping, next navigation, one history action for multiple changes, repeated Undo/Redo and paragraph join.
+      - 972 cases across seven targeted Writer modules, 37 cases across six shared dispatch modules, and static build smoke passed without the LibreOffice reference. After restoration, 26 targeted Writer fixture cases, five Writer resource tests, generator freshness, source tree, provenance and Writer inventory parity passed. Scoped ESLint and Prettier, types, JSDoc, file size, dependency boundaries, routing and doctor passed with the existing managed hook warning. No full suite ran.
+      - WRITER-848 records the pinned core column finalization's early removal once an individual cell is empty. Structural tracked changes, layered and moved changes, format rejection, comprehensive overlap handling, whole-paragraph style transfer and the review dialog remain open.
 
 doc_version: 3
-doc_updated_at: "2026-12-03T10:32:20.081Z"
+doc_updated_at: "2026-12-03T10:44:09.813Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:
