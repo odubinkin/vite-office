@@ -1,10 +1,11 @@
 ---
 id: "202612030459-JDNRZG"
 title: "Connect Calc partial-matrix clipboard copy and paste"
-status: "DOING"
+result_summary: "Calc copy, paste and Paste Special now handle selections overlapping matrix formulas."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -42,11 +43,16 @@ quality_review:
     - "output/calc-next/JDNRZG-provenance.log"
   findings:
     - "The original selection and expanded ranges are preserved where needed, actual relative tokens reconstruct origins, and values-only special paste uses the captured cells. Source repeat asymmetry is documented."
-commit: null
+commit:
+  hash: "0f8e9f73f61609a98115cb4643c179beead2aaeb"
+  message: "✨ JDNRZG calc: connect matrix overlap to clipboard commands"
 comments:
   -
     author: "CODER"
     body: "Start: connect native partial matrix clipboard ranges to the worksheet copy and paste workflows."
+  -
+    author: "CODER"
+    body: "Verified: 136 targeted tests, real Chromium matrix clipboard transfers and Paste Special, scoped source checks and evidence."
 events:
   -
     type: "status"
@@ -61,8 +67,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "136 targeted tests across 18 suites passed after obsolete matrix rejection expectations were migrated. Chromium verified system clipboard copy/paste, relative formulas, Undo/Redo and Paste Special. Typecheck, lint/format/JSDoc, module and size gates, and pinned provenance passed."
+  -
+    type: "status"
+    at: "2026-12-03T05:17:18.461Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 136 targeted tests, real Chromium matrix clipboard transfers and Paste Special, scoped source checks and evidence."
 doc_version: 3
-doc_updated_at: "2026-12-03T05:15:14.827Z"
+doc_updated_at: "2026-12-03T05:17:18.463Z"
 doc_updated_by: "CODER"
 description: "Connect the existing ScClipParam matrix-range metadata to worksheet copy, ordinary owned paste, the Paste Special dialog, and history. Follow the pinned ScViewFunc and ScClipUtil behavior for source and destination fragments and reuse native cell and range services."
 sections:
