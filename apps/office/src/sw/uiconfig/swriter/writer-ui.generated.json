@@ -151,6 +151,7 @@
     "tableRowHeight": ".uno:TableRowHeight",
     "tableColumnWidth": ".uno:TableColumWidth",
     "tableAlignment": ".uno:TableAlignment",
+    "tableNumberFormatDialog": ".uno:TableNumberFormatDialog",
     "tableLeftSpace": ".uno:TableLeftSpace",
     "tableRightSpace": ".uno:TableRightSpace",
     "setRowHeight": ".uno:SetRowHeight",
@@ -2891,6 +2892,22 @@
       "shortcuts": [],
       "slotId": 20508
     },
+    ".uno:TableNumberFormatDialog": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0137",
+      "controlLabel": "Number Format",
+      "label": "Number Format",
+      "iconName": "lc_tablenumberformatdialog.svg",
+      "placements": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
+      ],
+      "semantics": "action",
+      "showsDialog": true,
+      "shortcuts": [],
+      "slotId": 20445
+    },
     ".uno:CellVertTop": {
       "browserOwned": false,
       "argumentSchema": [],
@@ -4300,6 +4317,14 @@
       "sources": [
         "sw/uiconfig/swriter/menubar/menubar.xml",
         "sw/uiconfig/swriter/popupmenu/table.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:TableNumberFormatDialog",
+      "sources": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
       ]
     },
     {
@@ -6912,14 +6937,6 @@
       "classification": "X",
       "context": [".uno:TableMenu"],
       "entryKind": "command",
-      "sourceUrl": ".uno:TableNumberFormatDialog",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:TableMenu"],
-      "entryKind": "command",
       "sourceUrl": ".uno:TableNumberRecognition",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
@@ -9232,14 +9249,6 @@
       "classification": "X",
       "context": [],
       "entryKind": "command",
-      "sourceUrl": ".uno:TableNumberFormatDialog",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
       "sourceUrl": ".uno:InsertCaptionDialog",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
@@ -9932,6 +9941,8 @@
           { "commandUrl": ".uno:Protect", "kind": "command", "visible": true },
           { "commandUrl": ".uno:UnsetCellsReadOnly", "kind": "command", "visible": true },
           { "kind": "separator" },
+          { "commandUrl": ".uno:TableNumberFormatDialog", "kind": "command", "visible": true },
+          { "kind": "separator" },
           { "commandUrl": ".uno:HeadingRowsRepeat", "kind": "command", "visible": true },
           { "commandUrl": ".uno:RowSplit", "kind": "command", "visible": true },
           { "kind": "separator" },
@@ -10329,6 +10340,8 @@
       { "commandUrl": ".uno:CellVertTop", "kind": "command", "visible": true },
       { "commandUrl": ".uno:CellVertCenter", "kind": "command", "visible": true },
       { "commandUrl": ".uno:CellVertBottom", "kind": "command", "visible": true },
+      { "kind": "separator" },
+      { "commandUrl": ".uno:TableNumberFormatDialog", "kind": "command", "visible": true },
       { "kind": "separator" },
       { "commandUrl": ".uno:Protect", "kind": "command", "visible": true },
       { "commandUrl": ".uno:UnsetCellsReadOnly", "kind": "command", "visible": true },
@@ -12208,12 +12221,6 @@
         "classification": "X",
         "context": [".uno:TableMenu"],
         "entryKind": "command",
-        "sourceUrl": ".uno:TableNumberFormatDialog"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:TableMenu"],
-        "entryKind": "command",
         "sourceUrl": ".uno:TableNumberRecognition"
       },
       {
@@ -13895,12 +13902,6 @@
         "context": [],
         "entryKind": "command",
         "sourceUrl": ".uno:NumberFormatDate"
-      },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
-        "sourceUrl": ".uno:TableNumberFormatDialog"
       },
       {
         "classification": "X",

@@ -167,7 +167,7 @@ export class SwView {
         this.Invalidate("document", "history", "selection"),
     );
     this.viewCommandShell = new SwViewCommandShell(this);
-    this.tableShell = new SwTableShell(this.wrtShell);
+    this.tableShell = new SwTableShell(this.wrtShell, this.dialogController);
     this.frameShell = new SwFlyCommandShell(this.wrtShell, "frame", this.dialogController);
     this.graphicShell = new SwFlyCommandShell(this.wrtShell, "graphic", this.dialogController);
     this.wrtShellSubscription = this.wrtShell.Subscribe(

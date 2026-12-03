@@ -31,6 +31,7 @@ interface Props {
     readonly code: string;
     readonly language: number;
     readonly useAllCategories: boolean;
+    readonly unset?: boolean;
   };
   readonly fixedCategory?: number;
   readonly automatic?: {
@@ -65,6 +66,7 @@ export function NumberFormatTabPage({
       : type === T.DATETIME
         ? T.DATE
         : type;
+  const unset = Boolean(initial.unset && !edit);
   const category = fixedCategory ?? categoryOverride ?? initialCategory;
   const categories =
     fixedCategory === undefined
@@ -269,7 +271,8 @@ export function NumberFormatTabPage({
             Locale
             <select
               className={fieldClass + " w-full"}
-              value={automatic?.selected ? "automatic" : language}
+              disabled={unset}
+              value={unset ? "" : automatic?.selected ? "automatic" : language}
               onChange={
                 /** Remaps the format picture to the selected locale. @param event - Browser control event. @returns Nothing. */ (
                   event,
@@ -285,6 +288,7 @@ export function NumberFormatTabPage({
                 }
               }
             >
+              {unset && <option value="" hidden />}
               {automatic && <option value="automatic">Automatic</option>}
               {!locales.some(
                 /** Keeps the active locale available in the list. @param entry - Original row data. @returns Whether a locale matches. */ ({
@@ -314,7 +318,10 @@ export function NumberFormatTabPage({
           </output>
         </div>
       </div>
-      <fieldset className="grid gap-2 rounded border border-slate-200 p-3 text-sm sm:grid-cols-2">
+      <fieldset
+        disabled={unset}
+        className="grid gap-2 rounded border border-slate-200 p-3 text-sm sm:grid-cols-2"
+      >
         <legend className="px-1 font-medium">Options</legend>
         <DigitField
           label={type === T.FRACTION ? "Denominator places" : "Decimal places"}

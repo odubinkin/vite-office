@@ -1,0 +1,51 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "status": "mapped",
+    "localPath": "apps/office/src/sw/source/core/undo/untbl.numformat.ts",
+    "upstreamPath": "sw/source/core/undo/untbl.cxx",
+    "localSymbols": [
+      "SwUndoTableNumFormat"
+    ],
+    "upstreamSymbols": [
+      "SwUndoTableNumFormat::SwUndoTableNumFormat",
+      "SwUndoTableNumFormat::UndoImpl",
+      "SwUndoTableNumFormat::RedoImpl"
+    ],
+    "preservedResponsibilities": [
+      "Restores the original cell format and admitted paragraph history and replays the original item-presence rules."
+    ],
+    "omittedResponsibilities": [
+      "Redline reconstruction and the clear-format path used by automatic numeric recognition."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sw/source/core/undo/untbl.numformat.ts",
+      "rationale": "Separates the native table number-format responsibility while retaining its original Writer core boundary.",
+      "stackNecessity": "responsibility-split"
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/core/undo/untbl.numformat.ts",
+          "marker": "SwUndoTableNumFormat"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/undo/untbl.cxx",
+          "marker": "SwUndoTableNumFormat::SwUndoTableNumFormat"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/undo/untbl.cxx",
+          "marker": "SwUndoTableNumFormat::UndoImpl"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/undo/untbl.cxx",
+          "marker": "SwUndoTableNumFormat::RedoImpl"
+        }
+      ]
+    }
+  }
+}

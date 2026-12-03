@@ -4,7 +4,7 @@ title: "Implement Writer search and replace core and browser UI"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 165
+revision: 166
 origin:
   system: "manual"
 depends_on:
@@ -767,6 +767,22 @@ comments:
       - Command: npm run build; npm run check:writer-resources; npm run check:source-provenance; npm run check:source-tree; npm run check:docs; npm run check:dependencies; npm run check:file-size; npm run inventory:parity:calc; npm run inventory:parity:writer; npm run inventory:parity:shared; scoped ESLint and Prettier; git diff --check; ap doctor; node .agentplane/policy/check-routing.mjs.
       - Result: pass. Scope: production bundle, Writer UI resources, changed source and registry evidence, project gates. AgentPlane doctor retains its existing hook readiness warning.
       - Scope boundary: Writer table and variable field number-format entry points are outside this checkpoint. Full test suites were not run. The parent remains in direct execution.
+  -
+    author: "CODER"
+    body: |-
+      Writer UI checkpoint — Format Number for table cells
+
+      Connects the pinned Table and table-context menu command to the shared CUI Numbers page. The table shell distinguishes absent and mixed box formats from explicit keys, supplies the cell preview, and applies the changed key over the writable native cell selection. Box format notifications parse and retain numeric values and update the visible text. The native cell history stores the original item set and paragraph attributes and groups the selected cells as one undo action. ODT uses the same box attributes. WRITER-841 records and regression-tests the original format-only redo behavior that removes a formula.
+
+      - Command: npm run test:writer -- --maxWorkers 1 --testTimeout 120000 WriterTableNumberFormatDialog odt-table-formula native-box-frame-format WriterDocInfoPage WriterFieldDialog native-insert-table-command native-table-sidebar-slots odt-table-roundtrip.
+      - Result: pass, 51 tests across 9 files. Scope: ported Writer insertTableDialog.py entry-point scenario, default format with no output, selected-row application, undo/redo, original formula redo behavior, ODT round trip, field formatting and table consumers.
+      - Command: npm run test:writer -- --maxWorkers 1 --testTimeout 120000 WriterTableNumberFormatDialog native-format-attribute-notify native-box-frame-format-history native-table-itemset-restore.
+      - Result: pass, 30 tests across 7 files on the final implementation. Scope: adjacent box notification, history and table item-set paths.
+      - Command: from apps/office, ../../node_modules/.bin/vitest run --config ../../.graphify/writer-numfmt-calc.config.ts --maxWorkers 1 --testTimeout 120000 calc-format-cells.
+      - Result: pass, 17 tests. Scope: Calc consumer of the shared Numbers page. Uses the existing ignored test configuration for the vendor resource symlink.
+      - Command: npm run build; npm run check:writer-resources; npm run check:source-provenance; npm run check:source-tree; npm run check:docs; npm run check:dependencies; npm run check:file-size; npm run inventory:parity:writer; scoped ESLint and Prettier; git diff --check; ap doctor; node .agentplane/policy/check-routing.mjs.
+      - Result: pass. Scope: production bundle, resource generation, provenance, registry and static checks. AgentPlane doctor retained the existing hook readiness warning.
+      - Remaining source scope: automatic number recognition and alignment preference, and complete redline record and restoration during numeric text conversion. The parent remains in direct execution. Full suites were not run.
 
 events:
   -
@@ -1803,9 +1819,27 @@ events:
       - Command: npm run build; npm run check:writer-resources; npm run check:source-provenance; npm run check:source-tree; npm run check:docs; npm run check:dependencies; npm run check:file-size; npm run inventory:parity:calc; npm run inventory:parity:writer; npm run inventory:parity:shared; scoped ESLint and Prettier; git diff --check; ap doctor; node .agentplane/policy/check-routing.mjs.
       - Result: pass. Scope: production bundle, Writer UI resources, changed source and registry evidence, project gates. AgentPlane doctor retains its existing hook readiness warning.
       - Scope boundary: Writer table and variable field number-format entry points are outside this checkpoint. Full test suites were not run. The parent remains in direct execution.
+  -
+    type: "comment"
+    at: "2026-12-03T07:13:36.118Z"
+    author: "CODER"
+    body: |-
+      Writer UI checkpoint — Format Number for table cells
+
+      Connects the pinned Table and table-context menu command to the shared CUI Numbers page. The table shell distinguishes absent and mixed box formats from explicit keys, supplies the cell preview, and applies the changed key over the writable native cell selection. Box format notifications parse and retain numeric values and update the visible text. The native cell history stores the original item set and paragraph attributes and groups the selected cells as one undo action. ODT uses the same box attributes. WRITER-841 records and regression-tests the original format-only redo behavior that removes a formula.
+
+      - Command: npm run test:writer -- --maxWorkers 1 --testTimeout 120000 WriterTableNumberFormatDialog odt-table-formula native-box-frame-format WriterDocInfoPage WriterFieldDialog native-insert-table-command native-table-sidebar-slots odt-table-roundtrip.
+      - Result: pass, 51 tests across 9 files. Scope: ported Writer insertTableDialog.py entry-point scenario, default format with no output, selected-row application, undo/redo, original formula redo behavior, ODT round trip, field formatting and table consumers.
+      - Command: npm run test:writer -- --maxWorkers 1 --testTimeout 120000 WriterTableNumberFormatDialog native-format-attribute-notify native-box-frame-format-history native-table-itemset-restore.
+      - Result: pass, 30 tests across 7 files on the final implementation. Scope: adjacent box notification, history and table item-set paths.
+      - Command: from apps/office, ../../node_modules/.bin/vitest run --config ../../.graphify/writer-numfmt-calc.config.ts --maxWorkers 1 --testTimeout 120000 calc-format-cells.
+      - Result: pass, 17 tests. Scope: Calc consumer of the shared Numbers page. Uses the existing ignored test configuration for the vendor resource symlink.
+      - Command: npm run build; npm run check:writer-resources; npm run check:source-provenance; npm run check:source-tree; npm run check:docs; npm run check:dependencies; npm run check:file-size; npm run inventory:parity:writer; scoped ESLint and Prettier; git diff --check; ap doctor; node .agentplane/policy/check-routing.mjs.
+      - Result: pass. Scope: production bundle, resource generation, provenance, registry and static checks. AgentPlane doctor retained the existing hook readiness warning.
+      - Remaining source scope: automatic number recognition and alignment preference, and complete redline record and restoration during numeric text conversion. The parent remains in direct execution. Full suites were not run.
 
 doc_version: 3
-doc_updated_at: "2026-12-03T06:59:16.630Z"
+doc_updated_at: "2026-12-03T07:13:36.118Z"
 doc_updated_by: "CODER"
 description: "Implement the approved coherent Writer search-and-replace feature from pinned LibreOffice sources: real shared search engine and options, native paragraph/cursor traversal and replacement/history contracts, view-owned search state and dispatch, Find toolbar and Find and Replace dialog with generated upstream command placement and shortcuts. Preserve source semantics and explicit unsupported boundaries; never substitute DOM text search or browser RegExp for ICU contracts. Work only on writer in vite-office-writer; local upstream reading approved, no network or merges. Keep active until approved scope is verified."
 sections:

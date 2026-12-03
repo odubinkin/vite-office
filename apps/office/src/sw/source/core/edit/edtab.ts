@@ -5,6 +5,11 @@ import { SwTextNode } from "../txtnode/ndtxt";
 import type { SwTable, SwTableBoxFormat } from "../table/swtable";
 import type { SwInsertTableOptions } from "../../../inc/itabenum";
 import type { SwFrameFormat } from "../layout/atrfrm";
+import type { SfxItemSet } from "../../../../svl/source/items/itemset";
+import { SetTableBoxFormulaAttrs } from "../docnode/ndtbl.numformat";
+import { FindNumTextNode } from "../table/swtable.numformat";
+import { IsProtectedContent, IsProtectedRange } from "../crsr/trvltbl";
+import type { SwTableBox } from "../table/swtable";
 
 /** Source-owned table operations extend the existing editing shell's native numbering methods. */
 export abstract class SwEditShell extends SwNumberingEditShell {
@@ -12,6 +17,70 @@ export abstract class SwEditShell extends SwNumberingEditShell {
   public SetTableName(format: SwFrameFormat, name: string): void {
     this.GetDoc().SetTableName(format, name);
   }
+  /** Finds the original table selection or the cell at the shell cursor. @returns Selected cells in their native order. */
+  public GetTableBoxSelection(): readonly SwTableBox[] {
+    const selected = this.GetTableCrs();
+    if (selected) return selected.GetSelectedBoxes();
+    const box = this.GetCursor().GetPoint().GetNode().GetTableBox();
+    return box ? [box] : [];
+  }
+
+  /** Reads explicit common cell items, invalidating mixed values. @param items - Output set with the requested cell ranges. @returns Whether items were supplied. */
+  public GetTableBoxFormulaAttrs(items: SfxItemSet): boolean {
+    for (const [index, box] of this.GetTableBoxSelection().entries()) {
+      const format = box.GetFrameFormat().GetAttrSet();
+      if (index === 0) items.PutSet(format);
+      else items.MergeValues(format);
+    }
+    return items.Count() !== 0;
+  }
+
+  /** Reads the existing cell text for the Numbers preview. @returns Current numeric paragraph text or an empty string. */
+  public GetTableBoxText(): string {
+    const box = this.GetCursor().GetPoint().GetNode().GetTableBox();
+    return !this.IsTableMode() && box ? (FindNumTextNode(box)?.GetText() ?? "") : "";
+  }
+
+  /** Checks the original shell and all selected cells are writable. @returns Whether the selection admits cell formatting. */
+  public CanSetTableBoxFormulaAttrs(): boolean {
+    if (this.GetViewOptions().IsReadonly() || IsProtectedRange(this.getShellCursor())) return false;
+    const boxes = this.GetTableBoxSelection();
+    return (
+      boxes.length !== 0 &&
+      boxes.every(
+        /** Checks the content and frame protection of this box. @param box - Original table box. @returns Whether editable. */ (
+          box,
+        ) => {
+          const node = box.GetContentNodes()[0];
+          return node !== undefined && !IsProtectedContent(node);
+        },
+      )
+    );
+  }
+
+  /** Applies the number formats as the original grouped table edit. @param items - Explicit box items. @returns Whether applied. */
+  public SetTableBoxFormulaAttrs(items: SfxItemSet): boolean {
+    if (!this.CanSetTableBoxFormulaAttrs()) return false;
+    const doc = this.GetDoc();
+    const boxes = this.GetTableBoxSelection();
+    return this.RunNotificationTransaction(
+      /** Brackets updates to the selected boxes with a single notification. @returns Whether applied. */ () =>
+        doc.RunModelTransaction(
+          /** Groups the original cell actions under native undo. @returns Whether applied. */ () => {
+            const undo = doc.GetUndoManager();
+            undo.StartUndo("Number Format");
+            try {
+              const cursor = this.CaptureCursorState();
+              for (const box of boxes) SetTableBoxFormulaAttrs(box, items, cursor);
+              return true;
+            } finally {
+              undo.EndUndo();
+            }
+          },
+        ),
+    );
+  }
+
   /** Uses the existing native paragraph split history. @returns Whether split. */
   public abstract SplitNode(): boolean;
   /** Inserts before the current body node, splitting nonzero content positions and grouping history. @param options - Native insertion flags. @param rows - Unsigned row count. @param columns - Unsigned column count. @param name - Requested table name. @param boxFormat - Represented browser autoformat attributes. @returns Created table or absent for unsupported context. */

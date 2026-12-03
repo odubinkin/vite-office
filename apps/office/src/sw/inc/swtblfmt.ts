@@ -1,11 +1,18 @@
 /** @fileoverview Owns Writer row frame item sets from swtblfmt.hxx and aTableLineSetRange. */
-import { SwClient, SwIterator } from "./calbck";
+import { SwClient, SwIterator, type SwModify, LegacyModifyHint } from "./calbck";
 
 import { SwFrameFormat } from "../source/core/layout/atrfrm";
 import type { SwAttrPool } from "../source/core/attr/swatrset";
 import { SwTableBox } from "../source/core/table/swtable";
-import { SwTableBoxFormula } from "../source/core/attr/cellatr";
-import { RES_BOXATR_FORMULA } from "./hintids";
+import {
+  SwTableBoxFormula,
+  SwTableBoxNumFormat,
+  SwTableBoxValue,
+  getSwDefaultTextFormat,
+} from "../source/core/attr/cellatr";
+import { RES_BOXATR_FORMAT, RES_BOXATR_FORMULA, RES_BOXATR_VALUE } from "./hintids";
+import { AttrSetChangeHint, type SwModelHint } from "./hints";
+import { BoxAttributeChanged } from "../source/core/table/swtable.numformat";
 /** Native row frame format shares a document-owned item set among registered clients. */
 export class SwTableLineFormat extends SwFrameFormat {
   /** Creates the native row format with exact pinned row WhichId ranges. @param pool - Document pool. @param derivedFrom - Default frame parent. @returns Nothing. */
@@ -73,6 +80,47 @@ export class SwTableBoxFormat extends SwFrameFormat {
   protected override SetModifyAtAttr(): void {
     const formula = this.GetAttrSet().GetItemIfSet(RES_BOXATR_FORMULA, false);
     if (formula instanceof SwTableBoxFormula) formula.ChgDefinedIn(this);
+  }
+  /** Converts numeric cell content from the original format and value notification. @param source - Native notifier. @param hint - Format notification. @returns Nothing. */
+  public override SwClientNotify(source: SwModify, hint: SwModelHint): void {
+    if (!this.IsModifyLocked() && source === this) {
+      const changes = hint instanceof AttrSetChangeHint ? hint.m_pNew?.GetChgSet() : undefined;
+      const legacy = hint instanceof LegacyModifyHint ? hint.m_pNew : undefined;
+      const format =
+        changes?.GetItemIfSet(RES_BOXATR_FORMAT, false) ??
+        (legacy instanceof SwTableBoxNumFormat ? legacy : undefined);
+      const formula =
+        changes?.GetItemIfSet(RES_BOXATR_FORMULA, false) ??
+        (legacy instanceof SwTableBoxFormula ? legacy : undefined);
+      const value =
+        changes?.GetItemIfSet(RES_BOXATR_VALUE, false) ??
+        (legacy instanceof SwTableBoxValue ? legacy : undefined);
+      if (format || formula || value) {
+        const box = this.GetTableBox();
+        if (box) {
+          const current = this.GetAttrSet().Get(RES_BOXATR_FORMAT) as SwTableBoxNumFormat;
+          const previous =
+            hint instanceof AttrSetChangeHint
+              ? hint.m_pOld?.GetChgSet().Get(RES_BOXATR_FORMAT)
+              : hint instanceof LegacyModifyHint
+                ? hint.m_pOld
+                : undefined;
+          const oldKey =
+            value && !this.GetDoc().GetNumberFormatter().IsTextFormat(current.GetValue())
+              ? getSwDefaultTextFormat()
+              : format instanceof SwTableBoxNumFormat && previous instanceof SwTableBoxNumFormat
+                ? previous.GetValue()
+                : current.GetValue();
+          BoxAttributeChanged(
+            box,
+            oldKey,
+            current.GetValue(),
+            formula instanceof SwTableBoxFormula,
+          );
+        }
+      }
+    }
+    super.SwClientNotify(source, hint);
   }
   /** Reads the first original box client as the native iterator does. @returns Original box or absent. */
   public GetTableBox(): SwTableBox | undefined {

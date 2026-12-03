@@ -46,6 +46,11 @@ import { SfxStringItem } from "../../../../svl/source/items/stritem";
 import { SfxInt32Item, SfxUInt32Item, SfxUInt16Item } from "../../../../svl/source/items/intitem";
 import { SwTableFUNC } from "../table/tablemgr";
 import type { SfxPoolItem } from "../../../../svl/source/items/poolitem";
+import { LANGUAGE_DONTKNOW } from "../../../../i18nlangtag/inc/lang";
+import { SvNumFormatType } from "../../../../svl/inc/zforlist";
+import { RES_BOXATR_FORMAT, RES_BOXATR_VALUE } from "../../../inc/hintids";
+import { SwTableBoxNumFormat, SwTableBoxValue } from "../../core/attr/cellatr";
+import type { WriterDialogController } from "../dialog/writer-dialog-controller";
 import { importBoxProperties } from "../../filter/xml/xmlimpit";
 
 /** Represented table-property inputs in native twips; original model owners remain in the shell. */
@@ -331,11 +336,22 @@ function ApplyExplicitTableProperties(shell: SwFEShell, value: SwTableProperties
 /** Native table context owns represented row insertion slots and state. */
 export class SwTableShell {
   private readonly commandShell: SfxShell;
-  /** Creates a table slot owner over the actual frame-editing shell. @param wrtShell - Native editing shell. @returns Nothing. */
-  public constructor(private readonly wrtShell: SwWrtShell) {
+  /** Creates a table slot owner over the actual frame-editing shell. @param wrtShell - Native editing shell. @param dialogs - View-owned modal requests. @returns Nothing. */
+  public constructor(
+    private readonly wrtShell: SwWrtShell,
+    private readonly dialogs?: WriterDialogController,
+  ) {
     this.commandShell = createSfxShell(
       this,
       createWriterInterface([
+        {
+          id: WRITER_COMMAND_IDS.tableNumberFormatDialog,
+          capabilityId: "CAP-0137",
+          /** Opens the native table number format request. @returns Whether a format was applied. */
+          execute: () => this.ExecuteNumberFormatDialog(),
+          /** Checks the active selection's write state. @returns Whether available. */
+          isEnabled: () => this.dialogs !== undefined && this.wrtShell.CanSetTableBoxFormulaAttrs(),
+        },
         ...(
           [
             [WRITER_COMMAND_IDS.cellVertTop, VertOrientation.NONE],
@@ -691,6 +707,47 @@ export class SwTableShell {
         }
       },
     );
+  }
+
+  /** Exchanges the explicit common box format and cached value with the native Numbers dialog. @returns Whether the selected cells were updated. */
+  private async ExecuteNumberFormatDialog(): Promise<boolean> {
+    const shell = this.wrtShell;
+    if (!this.dialogs || !shell.CanSetTableBoxFormulaAttrs()) return false;
+    const doc = shell.GetDoc();
+    const formatter = doc.GetNumberFormatter();
+    const items = new SfxItemSet(doc.GetAttrPool(), [
+      [RES_BOXATR_FORMAT, RES_BOXATR_FORMAT],
+      [RES_BOXATR_VALUE, RES_BOXATR_VALUE],
+    ]);
+    try {
+      shell.GetTableBoxFormulaAttrs(items);
+      const format = items.GetItemIfSet(RES_BOXATR_FORMAT);
+      const value = items.Get(RES_BOXATR_VALUE) as SwTableBoxValue;
+      const key = format instanceof SwTableBoxNumFormat ? format.GetValue() : undefined;
+      const point = shell.GetCursor().GetPoint();
+      const language =
+        point.GetNode().GetTextNode()?.GetLang(point.GetContentIndex()) ?? LANGUAGE_DONTKNOW;
+      const standard = key === undefined ? undefined : formatter.GetEntry(key);
+      const result = await this.dialogs.RequestTableNumberFormat({
+        formatter,
+        category: standard?.GetMaskedType() ?? SvNumFormatType.ALL,
+        language:
+          standard?.GetLanguage() ??
+          formatter.GetEntry(formatter.GetStandardIndex(language))?.GetLanguage() ??
+          language,
+        ...(key !== undefined && { standard: key }),
+        sample: items.GetItemIfSet(RES_BOXATR_VALUE)
+          ? value.GetValue()
+          : shell.GetTableBoxText() || value.GetValue(),
+        oneArea: false,
+      });
+      if (result === undefined || doc !== shell.GetDoc()) return false;
+      items.ClearItem();
+      items.Put(new SwTableBoxNumFormat(result));
+      return shell.SetTableBoxFormulaAttrs(items);
+    } finally {
+      items.Dispose();
+    }
   }
 
   /** Returns the native dispatcher shell. @returns Command shell. */

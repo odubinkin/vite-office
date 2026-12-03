@@ -13,6 +13,7 @@ import type { WriterPageDescriptorValue } from "../../core/layout/pagedesc";
 import type { SwDocInfoFieldEditData } from "../fldui/flddinf";
 import type { SwDocumentFieldEditData } from "../fldui/flddok";
 import type { SwReferenceFieldEditData } from "../fldui/fldref";
+import type { SwNumFormatDialogInput } from "../utlui/numfmtlb";
 import type { WriterParagraphFormatValue } from "../shells/textsh1";
 
 /** Hyperlink child-window request initialized entirely by the Writer shell. */
@@ -259,6 +260,7 @@ export type WriterDialogRequest =
   | Readonly<{ kind: "go-to-page"; commandUrl: string; current: number; count: number }>
   | WriterPageDialogRequest
   | Readonly<{ kind: "edit-field"; commandUrl: string; input: WriterFieldEditInput }>
+  | Readonly<{ kind: "table-number-format"; commandUrl: string; input: SwNumFormatDialogInput }>
   | WriterParagraphDialogRequest
   | Readonly<{
       kind: "character-style";
@@ -298,6 +300,7 @@ export type WriterDialogResult =
   | WriterBookmarkDialogResult
   | WriterBreakDialogResult
   | Readonly<{ page: number }>
+  | Readonly<{ format: number }>
   | WriterPageDialogResult
   | WriterParagraphDialogResult
   | WriterFieldEditSubmission
@@ -562,6 +565,20 @@ export class WriterDialogController {
     });
     return completion.kind === "accepted"
       ? (completion.result as WriterFieldEditSubmission)
+      : undefined;
+  }
+
+  /** Opens the table shell's native number format dialog. @param input - Actual cell format and preview value. @returns Accepted format key, if changed. */
+  public async RequestTableNumberFormat(
+    input: SwNumFormatDialogInput,
+  ): Promise<number | undefined> {
+    const completion = await this.controller.Request({
+      kind: "table-number-format",
+      commandUrl: WRITER_COMMAND_IDS.tableNumberFormatDialog,
+      input,
+    });
+    return completion.kind === "accepted" && "format" in completion.result
+      ? completion.result.format
       : undefined;
   }
 

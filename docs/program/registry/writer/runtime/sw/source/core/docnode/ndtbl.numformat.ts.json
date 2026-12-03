@@ -1,0 +1,35 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/core/docnode/ndtbl.numformat.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "document-core",
+    "capabilityIds": [
+      "CAP-0137"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/sw/source/core/docnode/ndtbl.numformat.ts#SetTableBoxFormulaAttrs",
+        "apps/office/src/sw/browser/presentation/WriterTableNumberFormatDialog.test.tsx",
+        "vendor/libreoffice-reference/sw/source/core/docnode/ndtbl.cxx#SwDoc::SetTableBoxFormulaAttrs"
+      ],
+      "justification": "Records the original cell-number history before applying the box item set and resolving mutually exclusive formula and value inputs.",
+      "knownViolations": [],
+      "localSymbols": [
+        "SetTableBoxFormulaAttrs"
+      ],
+      "sourceResponsibility": "unverified",
+      "upstreamFile": "sw/source/core/docnode/ndtbl.cxx",
+      "upstreamSymbols": [
+        "SwDoc::SetTableBoxFormulaAttrs"
+      ]
+    }
+  }
+}

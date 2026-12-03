@@ -11,6 +11,7 @@ import type {
 } from "../../source/uibase/dialog/writer-dialog-controller";
 import type { FieldUnit } from "../../../tools/inc/fldunit";
 import { WriterFieldsDialog } from "./WriterFieldsDialog";
+import { WriterFormatNumberDialog } from "./WriterFormatNumberDialog";
 import { WriterEditFieldDialog } from "./WriterEditFieldDialog";
 import type { SwFieldDlgWrapper } from "../../source/uibase/fldui/fldwrap";
 import { WriterWordCountDialog } from "./WriterWordCount";
@@ -90,6 +91,21 @@ export function WriterDialogPresenter({
           onClose={
             /** Cancels the field editor and restores document focus. @returns Nothing. */ () => {
               controller.Cancel(request.id);
+              focusDocument();
+            }
+          }
+        />
+      )}
+      {request?.request.kind === "table-number-format" && (
+        <WriterFormatNumberDialog
+          key={request.id}
+          input={request.request.input}
+          onClose={
+            /** Returns the table's changed number-format key and restores document focus. @param format - Accepted format key. @returns Nothing. */ (
+              format,
+            ) => {
+              if (format === undefined) controller.Cancel(request.id);
+              else controller.Complete(request.id, { format });
               focusDocument();
             }
           }

@@ -20,35 +20,37 @@ export function WriterFormatNumberDialog({
   onClose,
 }: Readonly<{
   input: SwNumFormatDialogInput;
-  invoker: RefObject<HTMLSelectElement | null>;
-  automaticLanguage: boolean;
+  invoker?: RefObject<HTMLElement | null>;
+  automaticLanguage?: boolean;
   onClose: (format: number | undefined, automatic: boolean) => void;
 }>): React.JSX.Element {
   const local = useBrowserLocalization();
   const title = local.GetText("writer.number-format.title", "Format Number");
   const dialog = useRef<HTMLDialogElement>(null);
-  const [automatic, setAutomatic] = useState(automaticLanguage);
+  const [automatic, setAutomatic] = useState(automaticLanguage ?? false);
   const [edit, setEdit] = useState<NumberFormatDraft>();
   const [numbers] = useState(
     /** Opens the native shell for this modal's formatter and preview. @returns Owned shell. */ () =>
       new SvxNumberFormatShell(input.formatter, input.sample),
   );
-  const standard = input.formatter.GetEntry(input.standard);
+  const standard =
+    input.standard === undefined ? undefined : input.formatter.GetEntry(input.standard);
   const initial = {
     code: standard ? text(standard.GetFormatstring()) : "",
     language: input.language,
-    useAllCategories: false,
+    useAllCategories: standard === undefined,
+    unset: standard === undefined,
   };
   const category =
     input.category === SvNumFormatType.DATETIME ? SvNumFormatType.DATE : input.category;
   useLayoutEffect(
     /** Shows the nested native modal and releases format additions if it is cancelled. @returns Shell cleanup. */ () => {
       const modal = dialog.current;
-      const fieldList = invoker.current;
+      const fieldList = invoker?.current;
       if (modal && !modal.open) {
         if (typeof modal.showModal === "function") modal.showModal();
         else modal.open = true;
-        modal.querySelector("select")?.focus();
+        modal.querySelector(standard === undefined ? "input" : "select")?.focus();
       }
       return /** Releases the shell and restores the field control. @returns Nothing. */ () => {
         numbers.Dispose();
@@ -59,12 +61,15 @@ export function WriterFormatNumberDialog({
           );
       };
     },
-    [invoker, numbers],
+    [invoker, numbers, standard],
   );
 
   /** Restores the list's standard format on cancellation as in SwNumFormatBase. @returns Nothing. */
   function cancel(): void {
-    onClose(input.standard, automaticLanguage);
+    onClose(
+      automaticLanguage === undefined ? undefined : input.standard,
+      automaticLanguage ?? false,
+    );
   }
 
   /** Commits the native edit and returns only a changed key, as the shared CUI page does. @returns Nothing. */
@@ -135,7 +140,9 @@ export function WriterFormatNumberDialog({
             numbers={numbers}
             initial={initial}
             {...(input.oneArea && { fixedCategory: category })}
-            automatic={{ language: input.language, selected: automatic, onChange: setAutomatic }}
+            {...(automaticLanguage !== undefined && {
+              automatic: { language: input.language, selected: automatic, onChange: setAutomatic },
+            })}
             edit={edit}
             setEdit={setEdit}
           />

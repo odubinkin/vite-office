@@ -1,0 +1,41 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "status": "mapped",
+    "localPath": "apps/office/src/sw/source/core/docnode/ndtbl.numformat.ts",
+    "upstreamPath": "sw/source/core/docnode/ndtbl.cxx",
+    "localSymbols": [
+      "SetTableBoxFormulaAttrs"
+    ],
+    "upstreamSymbols": [
+      "SwDoc::SetTableBoxFormulaAttrs"
+    ],
+    "preservedResponsibilities": [
+      "Records the original cell-number history before applying the box item set and resolving mutually exclusive formula and value inputs."
+    ],
+    "omittedResponsibilities": [
+      "Automatic numeric recognition when leaving a table box."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sw/source/core/docnode/ndtbl.numformat.ts",
+      "rationale": "Separates the native table number-format responsibility while retaining its original Writer core boundary.",
+      "stackNecessity": "responsibility-split"
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/core/docnode/ndtbl.numformat.ts",
+          "marker": "SetTableBoxFormulaAttrs"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/docnode/ndtbl.cxx",
+          "marker": "SwDoc::SetTableBoxFormulaAttrs"
+        }
+      ]
+    }
+  }
+}

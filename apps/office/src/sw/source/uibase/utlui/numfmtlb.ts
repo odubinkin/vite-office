@@ -15,8 +15,8 @@ export interface SwNumFormatDialogInput {
   readonly formatter: SvNumberFormatter;
   readonly category: number;
   readonly language: number;
-  readonly standard: number;
-  readonly sample: number;
+  readonly standard?: number;
+  readonly sample: number | string;
   readonly oneArea: boolean;
 }
 

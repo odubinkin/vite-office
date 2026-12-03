@@ -42,6 +42,7 @@ import { SwGetExpField, SwSetExpField } from "../fields/expfld";
 import { SwUserField } from "../fields/usrfld";
 import { SwDateTimeField } from "../fields/flddat";
 import { SwJumpEditField } from "../fields/docufld.jumpedit";
+import { Color } from "../../../../tools/inc/color";
 import { Point } from "../../../../tools/inc/gen";
 import type { SwTable, SwTableBoxFormat, SwTableLineFormatValue } from "./swtable";
 
@@ -51,6 +52,29 @@ export class SwTableBox extends SwClient {
   private startNode: SwTableBoxStartNode | null;
   private upper: SwTableLine | null;
   private mnRowSpan = 1;
+  private numberFormatColor: Color | undefined;
+  private userColor: Color | undefined;
+
+  /** Borrows the prior formatter color while changing numeric presentation. @returns Formatter color, if set. */
+  public GetSaveNumFormatColor(): Color | undefined {
+    return this.numberFormatColor;
+  }
+
+  /** Saves the current formatter output color. @param value - New color. @returns Nothing. */
+  public SetSaveNumFormatColor(value: Readonly<Color> | undefined): void {
+    this.numberFormatColor = value ? new Color(value) : undefined;
+  }
+
+  /** Borrows the user color hidden by the formatter. @returns User color, if set. */
+  public GetSaveUserColor(): Color | undefined {
+    return this.userColor;
+  }
+
+  /** Saves the original user color. @param value - User color. @returns Nothing. */
+  public SetSaveUserColor(value: Readonly<Color> | undefined): void {
+    this.userColor = value ? new Color(value) : undefined;
+  }
+
   /** Native leaf or anonymous-box constructor: a line count reserves capacity without creating lines or a text section. @param format - Actual box format. @param startOrLines - Real cell start, or native anonymous-box line capacity. @param upper - Actual containing row. @returns Nothing. */
   public constructor(
     format: SwNativeTableBoxFormat,

@@ -7246,3 +7246,15 @@ selection in this case and restores the standard format on Cancel.
 
 - [Original field format dialog exchange](../../vendor/libreoffice-reference/sw/source/uibase/utlui/numfmtlb.cxx#L394)
 - [Original Numbers page change test](../../vendor/libreoffice-reference/cui/source/tabpages/numfmt.cxx#L667)
+
+### WRITER-841 — Redoing a format-only table cell edit clears the original formula
+
+The first application of a number-format-only item set keeps the cell formula
+and cached numeric value. The redo action resets each of the formula, format
+and value items that was absent from the submitted set. For a format-only
+edit, the formula is therefore lost on redo, and the format notification can
+parse the displayed number to restore the value. Writer preserves this
+sequence.
+
+- [Original application of the box item set](../../vendor/libreoffice-reference/sw/source/core/docnode/ndtbl.cxx#L4499)
+- [Original table number format redo](../../vendor/libreoffice-reference/sw/source/core/undo/untbl.cxx#L2268)

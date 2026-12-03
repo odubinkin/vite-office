@@ -8,7 +8,8 @@
     "suite": "writer",
     "subsystem": "browser-presentation",
     "capabilityIds": [
-      "CAP-0111"
+      "CAP-0111",
+      "CAP-0137"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -18,9 +19,10 @@
       "evidence": [
         "apps/office/src/sw/browser/presentation/WriterFormatNumberDialog.tsx#WriterFormatNumberDialog",
         "apps/office/src/sw/browser/presentation/WriterDocInfoPage.test.tsx",
-        "vendor/libreoffice-reference/sw/source/ui/chrdlg/tblnumfm.cxx#SwNumFormatDlg::SwNumFormatDlg"
+        "vendor/libreoffice-reference/sw/source/ui/chrdlg/tblnumfm.cxx#SwNumFormatDlg::SwNumFormatDlg",
+        "apps/office/src/sw/browser/presentation/WriterTableNumberFormatDialog.test.tsx"
       ],
-      "justification": "Hosts the shared Numbers page for Writer fields and forwards its accepted format, locale selection and format-shell changes.",
+      "justification": "Hosts the shared Numbers page for Writer fields and table cells and forwards the accepted number-format and locale output.",
       "knownViolations": [],
       "localSymbols": [
         "WriterFormatNumberDialog"
