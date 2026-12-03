@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "task_id": "202612030612-5217RZ",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-03T06:30:32.106Z",
+  "verdict": "pass",
+  "summary": "Packed disjoint sources use the pinned Calc copy, transpose and history contracts through the browser clipboard.",
+  "evaluated_sha": "8f831cafa3481740eace3c98536f233efee99a1c",
+  "blueprint_digest": "b627b23c6d6fbd0268c00123d61933cf9033fec77eb508b4542a84eed86e50ee",
+  "findings": [
+    "53 focused tests passed and Chromium exercised Copy, packed Paste and grouped Undo/Redo using the actual clipboard. Scoped registry and source checks passed. CALC-261, CALC-976 and CALC-977 record retained edge behavior."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612030612-5217RZ/README.md",
+    "output/calc-next/5217RZ-targeted.log",
+    "output/calc-next/5217RZ-browser.log",
+    "output/calc-next/5217RZ-provenance.log"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
