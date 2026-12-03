@@ -1,10 +1,11 @@
 ---
 id: "202612030647-41CD9F"
 title: "Connect merged Calc clipboard rectangles and transpose history"
-status: "DOING"
+result_summary: "Calc pastes merged rectangular clipboard data and transposes merge spans with native overlapping destination history."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -44,11 +45,16 @@ quality_review:
     - "output/calc-next/41CD9F-provenance.log"
   findings:
     - "52 focused scenarios passed, including both pinned filtered and unfiltered merge-transpose fixtures. Chromium proved the system clipboard identity, swapped merge direction, and Undo/Redo using toolbar controls."
-commit: null
+commit:
+  hash: "f4773ca25d253d803b6c8941c2b7aa306e54d4ab"
+  message: "✨ 41CD9F calc: connect merged clipboard and transpose"
 comments:
   -
     author: "CODER"
     body: "Start: Connect represented native merged clipboard rectangles, transposition and worksheet history."
+  -
+    author: "CODER"
+    body: "Verified: 52 targeted tests, real Chromium merged clipboard and history, typecheck and pinned provenance passed."
 events:
   -
     type: "status"
@@ -63,8 +69,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "52 targeted tests, actual Chromium merged clipboard and history, typecheck, lint, file size, and pinned registry and provenance checks passed."
+  -
+    type: "status"
+    at: "2026-12-03T06:54:27.172Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 52 targeted tests, real Chromium merged clipboard and history, typecheck and pinned provenance passed."
 doc_version: 3
-doc_updated_at: "2026-12-03T06:53:08.550Z"
+doc_updated_at: "2026-12-03T06:54:27.173Z"
 doc_updated_by: "CODER"
 description: "Port rectangular clipboard overlap handling, merge attribute transposition, and native grouped Undo through Calc Copy and Paste Special."
 sections:
