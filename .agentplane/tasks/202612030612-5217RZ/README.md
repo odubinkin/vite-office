@@ -1,10 +1,11 @@
 ---
 id: "202612030612-5217RZ"
 title: "Connect Calc disjoint source clipboard copy and paste"
-status: "DOING"
+result_summary: "Calc copies aligned disjoint source blocks and packs them through regular or special paste with native history."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -44,11 +45,16 @@ quality_review:
     - "output/calc-next/5217RZ-provenance.log"
   findings:
     - "53 focused tests passed and Chromium exercised Copy, packed Paste and grouped Undo/Redo using the actual clipboard. Scoped registry and source checks passed. CALC-261, CALC-976 and CALC-977 record retained edge behavior."
-commit: null
+commit:
+  hash: "8f831cafa3481740eace3c98536f233efee99a1c"
+  message: "✨ 5217RZ calc: pack disjoint clipboard source blocks"
 comments:
   -
     author: "CODER"
     body: "Start: bind aligned source areas to the original Calc multi-range clipboard workflow."
+  -
+    author: "CODER"
+    body: "Verified: 53 targeted tests, real Chromium clipboard and history, typecheck and scoped source registry checks passed."
 events:
   -
     type: "status"
@@ -63,8 +69,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "53 focused clipboard tests passed on one worker. Chromium passed real clipboard identity, packed paste and grouped Undo/Redo. Typecheck, source checks and pinned registry evidence passed."
+  -
+    type: "status"
+    at: "2026-12-03T06:32:05.654Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 53 targeted tests, real Chromium clipboard and history, typecheck and scoped source registry checks passed."
 doc_version: 3
-doc_updated_at: "2026-12-03T06:30:23.128Z"
+doc_updated_at: "2026-12-03T06:32:05.655Z"
 doc_updated_by: "CODER"
 description: "Connect the existing ScClipParam row/column range metadata to native disjoint source Copy, regular paste, Paste Special, transpose, reference adjustments, spill reconciliation and block history. Preserve pinned clipboard transfer and source-only admission details."
 sections:
