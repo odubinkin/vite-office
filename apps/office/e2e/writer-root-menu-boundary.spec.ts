@@ -20,7 +20,7 @@ for (const key of ["Home", "End"] as const) {
     await expect(view).toHaveAttribute("aria-expanded", "false");
     await expect(page.getByRole("menu")).toHaveCount(1);
     const item = page.getByRole("menuitem", {
-      name: key === "Home" ? "New Document" : "Line Numbering…",
+      name: key === "Home" ? "New Document" : "Word Count",
       exact: true,
     });
     await expect(item).toBeFocused();
