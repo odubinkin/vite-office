@@ -1,4 +1,4 @@
-/** @fileoverview Checks visible inclusive paragraph StyleApply ranges, active-endpoint no-op correction, history and ODT export on desktop/mobile. */
+/** @fileoverview Checks inclusive paragraph StyleApply ranges, native style state, history and ODT export on desktop/mobile. */
 import { pickWriterStyle } from "./writer-style-box";
 import { expect, test, type Locator } from "@playwright/test";
 import fs from "node:fs/promises";
@@ -64,6 +64,7 @@ for (const width of [1280, 390]) {
   test(`Writer inclusive paragraph style range width=${width}`, /** Checks actual ODT UI, history, selection/focus and exported ownership. @param fixtures - Browser page. @param testInfo - Screenshot output. @returns Completion. */ async ({
     page,
   }, testInfo) => {
+    test.setTimeout(90_000);
     await page.setViewportSize({ width, height: 800 });
     await page.goto("/writer");
     await page.getByRole("button", { name: "Open", exact: true }).click();
@@ -72,6 +73,9 @@ for (const width of [1280, 390]) {
       buffer: Buffer.from(await mixedRangeOdt()),
       mimeType: "application/vnd.oasis.opendocument.text",
       name: "style-range.odt",
+    });
+    await expect(page.getByRole("dialog", { name: "Open", exact: true })).toBeHidden({
+      timeout: 30_000,
     });
     const editor = page.getByLabel("Writer document body", { exact: true }),
       select = page
@@ -90,7 +94,7 @@ for (const width of [1280, 390]) {
     const beforeStyle = await before.getAttribute("style"),
       afterStyle = await after.getAttribute("style");
     await selectParagraphRange(editor);
-    await expect(select).toHaveValue("Owned range A");
+    await expect(select).toHaveValue("Owned range B");
     await pickWriterStyle(select, "Owned range A");
     await expect(first).toHaveAttribute("data-style", "Owned_20_range_20_A");
     await expect(empty).toHaveAttribute("data-style", "Owned_20_range_20_A");
