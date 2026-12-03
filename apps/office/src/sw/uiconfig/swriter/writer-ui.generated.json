@@ -159,6 +159,7 @@
     "scrollToNext": ".uno:ScrollToNext",
     "toggleVerticalRuler": ".uno:VRuler",
     "toggleSidebar": ".uno:Sidebar",
+    "fieldNames": ".uno:Fieldnames",
     "showHiddenParagraphs": ".uno:ShowHiddenParagraphs",
     "showTrackedChanges": ".uno:ShowTrackedChanges",
     "nextTrackedChange": ".uno:NextTrackedChange",
@@ -259,6 +260,7 @@
     { "capabilityId": "CAP-0104", "commandUrl": ".uno:VRuler" },
     { "capabilityId": "CAP-0104", "commandUrl": ".uno:Sidebar" },
     { "capabilityId": "CAP-0112", "commandUrl": ".uno:DesignerDialog" },
+    { "capabilityId": "CAP-0104", "commandUrl": ".uno:Fieldnames" },
     { "capabilityId": "CAP-0104", "commandUrl": ".uno:ShowHiddenParagraphs" },
     { "capabilityId": "CAP-0104", "commandUrl": ".uno:ShowTrackedChanges" },
     { "capabilityId": "CAP-0104", "commandUrl": ".uno:NextTrackedChange" },
@@ -1503,6 +1505,19 @@
       "showsDialog": false,
       "shortcuts": ["Ctrl+F5", "Meta+F5"],
       "slotId": 10336
+    },
+    ".uno:Fieldnames": {
+      "browserOwned": false,
+      "argumentSchema": ["Fieldnames:boolean"],
+      "capabilityId": "CAP-0104",
+      "controlLabel": "Field Names",
+      "label": "Field Names",
+      "iconName": "lc_fieldnames.svg",
+      "placements": ["sw/uiconfig/swriter/menubar/menubar.xml"],
+      "semantics": "check",
+      "showsDialog": false,
+      "shortcuts": ["Ctrl+F9", "Meta+F9"],
+      "slotId": 20226
     },
     ".uno:ShowHiddenParagraphs": {
       "browserOwned": false,
@@ -3376,6 +3391,11 @@
     },
     {
       "classification": "supported-upstream",
+      "commandUrl": ".uno:Fieldnames",
+      "sources": ["sw/uiconfig/swriter/menubar/menubar.xml"]
+    },
+    {
+      "classification": "supported-upstream",
       "commandUrl": ".uno:ShowHiddenParagraphs",
       "sources": ["sw/uiconfig/swriter/menubar/menubar.xml"]
     },
@@ -4774,14 +4794,6 @@
       "context": [".uno:ViewMenu"],
       "entryKind": "command",
       "sourceUrl": ".uno:Marks",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:ViewMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:Fieldnames",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
     },
@@ -9413,6 +9425,7 @@
           { "commandUrl": ".uno:ShowAnnotations", "kind": "command", "visible": true },
           { "commandUrl": ".uno:ShowResolvedAnnotations", "kind": "command", "visible": true },
           { "kind": "separator" },
+          { "commandUrl": ".uno:Fieldnames", "kind": "command", "visible": true },
           { "commandUrl": ".uno:ShowHiddenParagraphs", "kind": "command", "visible": true },
           { "kind": "separator" },
           { "commandUrl": ".uno:Sidebar", "kind": "command", "visible": true },
@@ -10572,12 +10585,6 @@
         "context": [".uno:ViewMenu"],
         "entryKind": "command",
         "sourceUrl": ".uno:Marks"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:ViewMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:Fieldnames"
       },
       {
         "classification": "X",

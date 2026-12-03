@@ -115,6 +115,7 @@ export interface WriterViewCommandTarget {
   readonly ToggleHorizontalRuler: () => void;
   readonly ToggleBaselineGrid: () => void;
   readonly SetShowHiddenPara: (visible: boolean) => void;
+  readonly SetFieldName: (visible: boolean) => Promise<boolean>;
   readonly ToggleNavigator: () => void;
   readonly GetMoveType: () => import("../source/uibase/ribbar/workctrl").SwNavigationElement;
   readonly SetMoveType: (

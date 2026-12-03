@@ -20,6 +20,7 @@ export class SwMasterUsrPref {
   private m_bIsVScrollMetricSet = false;
   private metricModified = false;
   private showHiddenPara = false;
+  private fieldName = false;
   private contentModified = false;
   private baselineGridVisible = false;
   private baselineGridModified = false;
@@ -111,6 +112,16 @@ export class SwMasterUsrPref {
   SetShowHiddenPara(visible: boolean, noModify = false): void {
     if (visible === this.showHiddenPara) return;
     this.showHiddenPara = visible;
+    if (!noModify) this.contentModified = true;
+  }
+  /** Reads the native Display/FieldCode property. @returns Whether the view displays field codes. */
+  IsFieldName(): boolean {
+    return this.fieldName;
+  }
+  /** Sets the native content preference. @param visible - Field-code display mode. @param noModify - Configuration read. @returns Nothing. */
+  SetFieldName(visible: boolean, noModify = false): void {
+    if (visible === this.fieldName) return;
+    this.fieldName = visible;
     if (!noModify) this.contentModified = true;
   }
   /** Reads the native content configuration dirty state. @returns Whether persistence is needed. */

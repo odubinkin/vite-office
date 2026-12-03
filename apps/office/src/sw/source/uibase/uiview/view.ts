@@ -24,6 +24,7 @@ import { SwDocShell } from "../app/docsh";
 import {
   WriterDialogController,
   type WriterCommentDeleteConfiguration,
+  type WriterFieldNameConfiguration,
 } from "../dialog/writer-dialog-controller";
 import { SwPostItMgr } from "../docvw/PostItMgr";
 import { SwEditWin } from "../docvw/edtwin";
@@ -97,7 +98,7 @@ export class SwView {
   private readonly layout: SwRootFrame;
   private readonly wrtShellSubscription: () => void;
 
-  /** Creates one persistent view over a persistent document shell. @param docShell - Owning Writer document shell. @param module - Actual module metric preferences and open-view enumeration. @param searchOptions - User search configuration. @param createRegex - Browser regular-expression compiler. @param commentDeleteConfiguration - Shared comment deletion query preference. @param navigatorConfiguration - Writer Navigator preference provider. @returns Nothing. */
+  /** Creates one persistent view over a persistent document shell. @param docShell - Owning Writer document shell. @param module - Actual module metric preferences and open-view enumeration. @param searchOptions - User search configuration. @param createRegex - Browser regular-expression compiler. @param commentDeleteConfiguration - Shared comment deletion query preference. @param navigatorConfiguration - Writer Navigator preference provider. @param fieldNameConfiguration - Common Field Names query preference. @returns Nothing. */
   public constructor(
     private readonly docShell: SwDocShell,
     private readonly module: SwModule = SwModule.get(),
@@ -105,6 +106,7 @@ export class SwView {
     createRegex?: RegexMatcherFactory,
     commentDeleteConfiguration?: WriterCommentDeleteConfiguration,
     navigatorConfiguration?: NavigatorConfiguration,
+    private readonly fieldNameConfiguration?: WriterFieldNameConfiguration,
   ) {
     const pref = module.GetUsrPref(false);
     this.horizontalRuler.SetUnit(pref.GetHScrollMetric());
@@ -118,6 +120,7 @@ export class SwView {
       /** Invalidates view-option slot state. @returns Nothing. */ () => this.Invalidate("view"),
       pref.IsBaselineGridVisible(),
       pref.IsShowHiddenPara(),
+      pref.IsFieldName(),
     );
     this.wrtShell = new SwWrtShell(
       docShell,
@@ -498,6 +501,24 @@ export class SwView {
   public SetShowHiddenPara(visible: boolean): void {
     this.module.GetUsrPref(false).SetShowHiddenPara(visible);
     this.viewOptions.SetShowHiddenPara(visible);
+  }
+
+  /** Enables Field Names after the native query or disables it immediately. @param visible - Requested field-code mode. @returns Whether the request was applied. */
+  public async SetFieldName(visible: boolean): Promise<boolean> {
+    const pending = this.dialogController.GetSnapshot();
+    if (pending?.request.kind === "field-names") {
+      if (visible) return false;
+      this.dialogController.Cancel(pending.id);
+    }
+    const configuration = this.fieldNameConfiguration;
+    if (visible && (configuration?.GetQueryShowFieldName() ?? true)) {
+      const answer = await this.dialogController.RequestFieldNames();
+      if (answer?.dontShowAgain) configuration?.SetQueryShowFieldName(false);
+      if (!answer?.confirmed) return false;
+    }
+    this.module.GetUsrPref(false).SetFieldName(visible);
+    this.viewOptions.SetFieldName(visible);
+    return true;
   }
 
   /** Returns vertical-ruler command state. @returns Visibility. */

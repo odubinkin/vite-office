@@ -16,6 +16,7 @@ import { importWriterXml } from "../../source/filter/xml/xmlimp";
 import { readOdtDocument } from "../../source/filter/xml/swxml";
 import { SwFormatPageDesc } from "../../source/core/attr/fmtpdsc";
 import { createWriterDocumentSession } from "../composition/writer-module";
+import { WRITER_CONTENT_PREFERENCES_KEY } from "../storage/writer-layout-preferences-store";
 import { SEARCH_OPTIONS_KEY } from "../storage/writer-search-options-store";
 import { getWriterDomPosition, getWriterTextCaretPoint } from "../editor/writer-selection";
 import { CH_TXTATR_BREAKWORD } from "../../inc/hintids";
@@ -554,6 +555,20 @@ it("displays calculated Writer field portions at their model positions", /** Che
     expect(within(secondHeader).getByText("2")).toBeVisible();
     expect(second.getAllByText("2")).toHaveLength(2);
 
+    act(
+      /** Switches projection to field names for the same ordinary and repeated fields. @returns Nothing. */ () => {
+        session.view.GetWrtShell().GetViewOptions().SetFieldName(true);
+      },
+    );
+    expect(page.getByText(/Conditional text.*Expanded : Fallback/u)).toBeVisible();
+    expect(within(firstHeader).getByText("Page number")).toBeVisible();
+    expect(within(secondHeader).getByText("Page number")).toBeVisible();
+    act(
+      /** Restores the expanded field values before testing search coordinates. @returns Nothing. */ () => {
+        session.view.GetWrtShell().GetViewOptions().SetFieldName(false);
+      },
+    );
+
     fireEvent.keyDown(window, { key: "h", ctrlKey: true });
     const dialog = within(screen.getByRole("dialog", { name: "Find and Replace" }));
     fireEvent.change(dialog.getByLabelText("Find"), { target: { value: "B" } });
@@ -564,5 +579,94 @@ it("displays calculated Writer field portions at their model positions", /** Che
   } finally {
     workbench.unmount();
     session.Close();
+  }
+});
+
+it("toggles Field Names and relayouts the original hidden fly paragraph", /** Ports the display sequence from testFlyHiddenParagraph and checks the native confirmation and preferences. @returns Completion. */ async () => {
+  const fixture = readFileSync(
+    "../../vendor/libreoffice-reference/sw/qa/extras/layout/data/fly_hidden_paragraph.fodt",
+    "utf8",
+  )
+    .replace("<office:document ", "<office:document-content ")
+    .replace("</office:document>", "</office:document-content>");
+  const queryKey = "org.openoffice.Office.Common/Misc/QueryShowFieldName";
+  localStorage.removeItem(queryKey);
+  localStorage.removeItem(WRITER_CONTENT_PREFERENCES_KEY);
+  const title = "Field Names";
+  const { document } = importWriterXml(undefined, fixture, { title });
+  const session = createWriterDocumentSession();
+  session.docShell.ReplaceDocument(document, session.docShell.GetDocumentState(), {
+    kind: "untitled",
+    name: title,
+  });
+  const workbench = render(
+    <WriterWorkbench isActive view={session.view} services={session.services} />,
+  );
+  const command = WRITER_COMMAND_IDS.fieldNames;
+  const slot = getWriterSlotId(command);
+  const page = within(screen.getByRole("document", { name: "Page 1" }));
+  const generation = session.docShell.GetContentGeneration();
+  try {
+    expect(page.queryByText("Hidden Paragraph")).toBeNull();
+    fireEvent.click(screen.getByRole("menuitem", { name: "View" }));
+    const item = screen.getByRole("menuitemcheckbox", { name: "Field Names" });
+    expect(item).toHaveAttribute("aria-checked", "false");
+    fireEvent.click(item);
+    let query = within(screen.getByRole("dialog", { name: "You activated Field Names" }));
+    expect(query.getByText("Do you want to activate Field Names?")).toBeVisible();
+    expect(query.getByRole("button", { name: "No" })).toHaveFocus();
+    fireEvent.click(query.getByRole("button", { name: "No" }));
+    expect(session.view.QueryState(command).checked).toBe(false);
+
+    fireEvent.keyDown(window, { key: "F9", ctrlKey: true });
+    query = within(screen.getByRole("dialog", { name: "You activated Field Names" }));
+    fireEvent.click(query.getByRole("button", { name: "Yes" }));
+    expect(await page.findByText("Hidden Paragraph")).toBeVisible();
+    expect(session.view.QueryState(command).checked).toBe(true);
+    expect(
+      JSON.parse(String(localStorage.getItem(WRITER_CONTENT_PREFERENCES_KEY)))["Display/FieldCode"],
+    ).toBe(true);
+
+    await act(
+      /** Turns field codes off with the native SfxBoolItem. @returns Completion. */ async () => {
+        const result = session.view
+          .GetViewFrame()
+          .GetDispatcher()
+          .ExecuteRequest(new SfxRequest(slot, [new SfxBoolItem(slot, false)]));
+        if (result.status === "executed") await result.value;
+      },
+    );
+    expect(page.queryByText("Hidden Paragraph")).toBeNull();
+
+    fireEvent.keyDown(window, { key: "F9", ctrlKey: true });
+    query = within(screen.getByRole("dialog", { name: "You activated Field Names" }));
+    fireEvent.click(query.getByRole("checkbox", { name: "Do not show again" }));
+    await act(
+      /** Completes the negative answer and records the independent checkbox preference. @returns Completion. */ async () => {
+        fireEvent.click(query.getByRole("button", { name: "No" }));
+      },
+    );
+    expect(localStorage.getItem(queryKey)).toBe("false");
+    expect(session.view.QueryState(command).checked).toBe(false);
+
+    await act(
+      /** Uses the UNO argument after suppressing the query. @returns Completion. */ async () => {
+        const result = session.view.Execute(command, { Fieldnames: true });
+        if (result.status === "executed") await result.value;
+      },
+    );
+    expect(page.getByText("Hidden Paragraph")).toBeVisible();
+    expect(screen.queryByRole("dialog", { name: "You activated Field Names" })).toBeNull();
+    expect(session.docShell.GetContentGeneration()).toBe(generation);
+  } finally {
+    await act(
+      /** Resets the shared settings to the test suite's defaults. @returns Completion. */ async () => {
+        await session.view.SetFieldName(false);
+      },
+    );
+    workbench.unmount();
+    session.Close();
+    localStorage.removeItem(queryKey);
+    localStorage.removeItem(WRITER_CONTENT_PREFERENCES_KEY);
   }
 });

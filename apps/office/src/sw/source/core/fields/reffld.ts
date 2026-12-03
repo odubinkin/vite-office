@@ -158,6 +158,11 @@ export class SwGetRefField implements SwField<SwGetRefField> {
     return this.type;
   }
 
+  /** Returns the native field name shown by Field Names. @returns Field code. */
+  public GetFieldName(): string {
+    return this.data.name ? " " + this.data.name : this.Expand();
+  }
+
   /** Supplies the original cached expansion. @returns Presentation. */
   public Expand(): string {
     return this.m_sText;

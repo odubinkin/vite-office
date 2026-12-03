@@ -129,6 +129,13 @@ export class SwPageNumberField implements SwField<SwPageNumberField> {
     this.expansion = this.ExpandImpl();
   }
 
+  /** Returns the native field name shown by Field Names. @returns Field code. */
+  public GetFieldName(): string {
+    if (this.subtype === SwPageNumSubType.Next) return "Next page";
+    if (this.subtype === SwPageNumSubType.Previous) return "Previous page";
+    return "Page number";
+  }
+
   /** Returns the layout occurrence or the native no-layout expansion. @returns Field presentation. */
   public Expand(): string {
     return this.expansion ?? this.ExpandImpl();

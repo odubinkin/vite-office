@@ -500,7 +500,7 @@ export function WriterTextPortionProjection({
 }>): React.ReactNode {
   const story = useContext(WriterPageFieldContext);
   const field =
-    story && run.field
+    story && run.field && !run.field.named
       ? story.document
           .GetNodes()
           .at(run.field.nodeIndex)

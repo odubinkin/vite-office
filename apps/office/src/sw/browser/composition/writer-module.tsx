@@ -96,6 +96,28 @@ export interface WriterDocumentSession {
 /** Native bulk comment query setting, false by default. */
 const QUERY_DELETE_ALL_COMMENTS = "org.openoffice.Office.Common/Misc/QueryDeleteAllComments";
 
+/** Native field-code warning preference, true by default. */
+const QUERY_SHOW_FIELD_NAME = "org.openoffice.Office.Common/Misc/QueryShowFieldName";
+
+/** Reads a Common/Misc boolean preference. @param key - Native property path. @param fallback - Schema default. @returns Whether to show a query. */
+function readQueryPreference(key: string, fallback: boolean): boolean {
+  try {
+    const value = globalThis.localStorage.getItem(key);
+    return value === "true" || (value !== "false" && fallback);
+  } catch {
+    return fallback;
+  }
+}
+
+/** Stores a Common/Misc boolean preference. @param key - Native property path. @param value - Query visibility. @returns Nothing. */
+function writeQueryPreference(key: string, value: boolean): void {
+  try {
+    globalThis.localStorage.setItem(key, String(value));
+  } catch {
+    // An unavailable preference store does not change the chosen dialog response.
+  }
+}
+
 /** Creates the production browser adapters without leaking them into document or Writer shell code. @returns Injected session services. */
 export function createWriterBrowserSessionServices(): WriterSessionServices {
   return {
@@ -107,21 +129,16 @@ export function createWriterBrowserSessionServices(): WriterSessionServices {
           navigatorConfiguration: new WriterNavigatorConfigurationStore(globalThis.localStorage),
           commentDeleteConfiguration: {
             /** Reads the original shared query setting. @returns Whether to confirm deletion. */
-            GetQueryDeleteAllComments() {
-              try {
-                return globalThis.localStorage.getItem(QUERY_DELETE_ALL_COMMENTS) === "true";
-              } catch {
-                return false;
-              }
-            },
+            GetQueryDeleteAllComments: () => readQueryPreference(QUERY_DELETE_ALL_COMMENTS, false),
             /** Updates the original shared query setting. @param value - Whether to confirm deletion. @returns Nothing. */
-            SetQueryDeleteAllComments(value) {
-              try {
-                globalThis.localStorage.setItem(QUERY_DELETE_ALL_COMMENTS, String(value));
-              } catch {
-                // An unavailable preference store does not change the chosen dialog response.
-              }
-            },
+            SetQueryDeleteAllComments: (value) =>
+              writeQueryPreference(QUERY_DELETE_ALL_COMMENTS, value),
+          },
+          fieldNameConfiguration: {
+            /** Reads the original field-code query setting. @returns Whether to confirm entering the mode. */
+            GetQueryShowFieldName: () => readQueryPreference(QUERY_SHOW_FIELD_NAME, true),
+            /** Updates the original field-code query setting. @param value - Whether to confirm entering the mode. @returns Nothing. */
+            SetQueryShowFieldName: (value) => writeQueryPreference(QUERY_SHOW_FIELD_NAME, value),
           },
         }),
     copyRichText,
@@ -197,6 +214,7 @@ export function createWriterDocumentSession(
     createBrowserRegexMatcher,
     services.commentDeleteConfiguration,
     services.navigatorConfiguration,
+    services.fieldNameConfiguration,
   );
   const fileDialogs = new WriterFileDialogController();
   const sessionServices = { ...services, fileDialogs };

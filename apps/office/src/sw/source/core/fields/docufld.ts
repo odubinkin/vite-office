@@ -151,6 +151,21 @@ export class SwDocStatField implements SwField<SwDocStatField> {
     return this.type.Expand(this.subtype, this.format, this.virtualPages);
   }
 
+  /** Returns the native field name for field-code display. @returns Display name. */
+  public GetFieldName(): string {
+    const subtype = [
+      "Pages",
+      "Pages in page numbering range",
+      "Paragraphs",
+      "Words",
+      "Characters",
+      "Tables",
+      "Image",
+      "OLE objects",
+    ][this.subtype];
+    return subtype === undefined ? "Statistics" : `Statistics: ${subtype}`;
+  }
+
   /** Copies the original values. @returns Independent field. */
   public Copy(): SwDocStatField {
     return new SwDocStatField(this.type, this.subtype, this.format, this.virtualPages);
@@ -475,6 +490,24 @@ export class SwDocInfoField implements SwField<SwDocInfoField> {
     return this.format;
   }
 
+  /** Resolves the native document-information subtype or custom property name. @returns Field code. */
+  public GetFieldName(): string {
+    const kind = this.subtype & SwDocInfoSubType.LowerMask;
+    const subtypes = [
+      "Title",
+      "Subject",
+      "Keywords",
+      "Comments",
+      "Created",
+      "Modified",
+      "Last printed",
+      "Revision number",
+      "Total editing time",
+    ];
+    const name = kind === SwDocInfoSubType.Custom ? this.name : (subtypes[kind] ?? "");
+    return `DocInformation:${name}${this.IsFixed() ? " (fixed)" : ""}`;
+  }
+
   /** Returns the native custom property name. @returns Name. */
   public GetName(): string {
     return this.name;
@@ -620,6 +653,11 @@ export class SwPostItField {
     this.textObject = textObject?.Clone();
   }
 
+  /** Returns the native annotation field type name. @returns Field name. */
+  public GetFieldName(): string {
+    return "Note";
+  }
+
   /** Reads the original owner type. @returns Document field type. */
   GetTyp(): SwPostItFieldType {
     return this.type;
@@ -760,6 +798,14 @@ export class SwHiddenTextField implements SwField<SwHiddenTextField> {
     return this.data.condition;
   }
 
+  /** Returns the native field name for field-code display. @returns Display name. */
+  public GetFieldName(): string {
+    const { conditional, condition, trueContent, falseContent } = this.data;
+    return conditional
+      ? `Conditional text ${condition} ${trueContent} : ${falseContent}`
+      : `Hidden text ${condition} ${trueContent}`;
+  }
+
   /** Stores the original inverse of the calculated boolean. @param hidden - Native field flag. @returns Nothing. */
   public SetValue(hidden: boolean): void {
     this.hidden = hidden;
@@ -858,6 +904,11 @@ export class SwHiddenParaField implements SwField<SwHiddenParaField> {
   /** Updates the original cached visibility. @param hidden - Calculated state. @returns Nothing. */
   public SetHidden(hidden: boolean): void {
     this.hidden = hidden;
+  }
+
+  /** Returns the native field name for field-code display. @returns Display name. */
+  public GetFieldName(): string {
+    return "Hidden Paragraph";
   }
 
   /** Hidden paragraph fields always have an empty presentation. @returns Empty text. */

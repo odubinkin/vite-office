@@ -79,6 +79,18 @@ it("updates named string and numeric fields in document order", /** Verifies var
   const { document } = importWriterXml(styles, content, metadata);
   try {
     document.getIDocumentFieldsAccess().UpdateExpFields();
+    const setter = document.paragraphs[0];
+    expect(
+      setter?.GetpSwpHints()?.GetOrdinaryFields()[0]?.GetAttr().GetField().GetFieldName(setter),
+    ).toBe("Set variable amount = base*2");
+    expect(
+      document.paragraphs[4]
+        ?.GetpSwpHints()
+        ?.GetOrdinaryFields()[0]
+        ?.GetAttr()
+        .GetField()
+        .GetFieldName(),
+    ).toBe("Insert Formula amount+base");
     const archive = await DocumentArchive.open(await writeOdtDocument(document, metadata));
     const xml = new DOMParser().parseFromString(
       await archive.readTextEntry("content.xml"),

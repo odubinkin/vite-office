@@ -14,7 +14,10 @@ import { parseWriterClipboardPaste } from "../filter/html/swhtml";
 import { createWriterTransferDocument } from "../editor/writer-clipboard-events";
 import type { WriterClipboardSelection } from "../../source/uibase/dochdl/swdtflvr";
 import { SwDocShell } from "../../source/uibase/app/docsh";
-import type { WriterCommentDeleteConfiguration } from "../../source/uibase/dialog/writer-dialog-controller";
+import type {
+  WriterCommentDeleteConfiguration,
+  WriterFieldNameConfiguration,
+} from "../../source/uibase/dialog/writer-dialog-controller";
 import type { SwWrtShell } from "../../source/uibase/wrtsh/wrtsh1";
 import type { NavigatorConfiguration } from "../../source/uibase/utlui/navicfg";
 import { createWriterInterface } from "../../sdi/swriter";
@@ -26,6 +29,7 @@ export interface WriterSessionServices {
   readonly searchOptions?: SearchOptionsConfiguration;
   readonly navigatorConfiguration?: NavigatorConfiguration;
   readonly commentDeleteConfiguration?: WriterCommentDeleteConfiguration;
+  readonly fieldNameConfiguration?: WriterFieldNameConfiguration;
   readonly copyRichText: (selection: WriterClipboardSelection) => Promise<void>;
   readonly documentOpen: DocumentOpenPort;
   readonly documentExport: DocumentExportPort;

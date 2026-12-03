@@ -275,13 +275,15 @@ export function WriterDialogPresenter({
           }
         />
       )}
-      {request?.request.kind !== "delete-comments" ? null : (
-        <WriterDeleteCommentsQuery
+      {(request?.request.kind === "delete-comments" || request?.request.kind === "field-names") && (
+        <WriterConfirmationQuery
           key={request.id}
-          author={request.request.author}
+          request={request.request}
           onAnswer={
-            /** Returns both the native query response and checkbox state. @param confirmed - Whether Yes was chosen. @param dontShowAgain - Common preference override. @returns Nothing. */
-            (confirmed, dontShowAgain) => {
+            /** Returns both the native query response and checkbox state. @param confirmed - Whether Yes was chosen. @param dontShowAgain - Common preference override. @returns Nothing. */ (
+              confirmed,
+              dontShowAgain,
+            ) => {
               controller.Complete(request.id, { confirmed, dontShowAgain });
               focusDocument();
             }
@@ -403,12 +405,15 @@ export function WriterDialogPresenter({
   );
 }
 
-/** Presents the pinned CUI query structure for Writer comment deletion. @param props - Author filter and answer receiver. @returns Modal question. */
-function WriterDeleteCommentsQuery({
-  author,
+/** Presents the pinned CUI confirmation dialog for Writer commands. @param props - Requested query and answer receiver. @returns Modal question. */
+function WriterConfirmationQuery({
+  request,
   onAnswer,
 }: Readonly<{
-  author: string | undefined;
+  request: Extract<
+    NonNullable<WriterDialogSnapshot>["request"],
+    { kind: "delete-comments" | "field-names" }
+  >;
   onAnswer: (confirmed: boolean, dontShowAgain: boolean) => void;
 }>): React.JSX.Element {
   const localization = useBrowserLocalization();
@@ -417,9 +422,19 @@ function WriterDeleteCommentsQuery({
   const dialog = useRef<HTMLDialogElement>(null);
   const no = useRef<HTMLButtonElement>(null);
   const dontShow = useRef<HTMLInputElement>(null);
-  const title = localization.GetText("writer.comments.confirmDeleteTitle", "Confirm delete");
-  const description =
-    author === undefined
+  const isFieldNames = request.kind === "field-names";
+  const title = isFieldNames
+    ? localization.GetText("writer.fields.queryTitle", "You activated Field Names")
+    : localization.GetText("writer.comments.confirmDeleteTitle", "Confirm delete");
+  const description = isFieldNames
+    ? localization.GetText(
+        "writer.fields.queryText",
+        "This will show the names of fields not as they appear in the final document but with their internal identifiers.",
+      )
+    : undefined;
+  const question = isFieldNames
+    ? localization.GetText("writer.fields.queryQuestion", "Do you want to activate Field Names?")
+    : request.author === undefined
       ? localization.GetText(
           "writer.comments.confirmDeleteAll",
           "Are you sure you want to delete all comments?",
@@ -431,7 +446,8 @@ function WriterDeleteCommentsQuery({
           )
           .replace(
             "%AUTHOR",
-            /** Substitutes the author name literally. @returns Annotation author. */ () => author,
+            /** Substitutes the author name literally. @returns Annotation author. */ () =>
+              request.author ?? "",
           );
   useLayoutEffect(
     /** Opens the platform modal and places focus on No. @returns Nothing. */ () => {
@@ -472,9 +488,10 @@ function WriterDeleteCommentsQuery({
           <h2 id={titleId} className="font-semibold">
             {title}
           </h2>
-          <p id={descriptionId} className="mt-2 text-sm">
-            {description}
-          </p>
+          <div id={descriptionId} className="mt-2 space-y-2 text-sm">
+            {description && <p>{description}</p>}
+            <p>{question}</p>
+          </div>
           <label className="mt-4 flex items-center gap-2 text-sm">
             <input type="checkbox" ref={dontShow} />
             {localization.GetText("cui.query-dialog.dont-show-again", "Do not show again")}
@@ -485,14 +502,14 @@ function WriterDeleteCommentsQuery({
         <button
           type="button"
           ref={no}
-          onClick={/** Declines deletion. @returns Nothing. */ () => answer(false)}
+          onClick={/** Declines the query. @returns Nothing. */ () => answer(false)}
         >
           {localization.GetText("cui.query-dialog.no", "No")}
         </button>
         <button
           type="button"
-          className="writer-dialog-danger"
-          onClick={/** Accepts deletion. @returns Nothing. */ () => answer(true)}
+          className={isFieldNames ? "writer-dialog-primary" : "writer-dialog-danger"}
+          onClick={/** Accepts the query. @returns Nothing. */ () => answer(true)}
         >
           {localization.GetText("cui.query-dialog.yes", "Yes")}
         </button>

@@ -7,6 +7,7 @@ export const WRITER_BASELINE_GRID_PREFERENCES_KEY = "org.openoffice.Office.Write
 /** Original Writer content configuration subtree. */
 export const WRITER_CONTENT_PREFERENCES_KEY = "org.openoffice.Office.Writer/Content";
 const hiddenParagraphProperty = "NonprintingCharacter/HiddenParagraph";
+const fieldCodeProperty = "Display/FieldCode";
 /** Native int32 metric properties of the layout subtree. */
 const propertyNames = [
   "Other/MeasureUnit",
@@ -45,8 +46,11 @@ export class WriterLayoutPreferenceStore {
         values[key] = value;
     }
     preferences.LoadMetricProperties(values);
-    const showHiddenPara = this.ReadRecord(WRITER_CONTENT_PREFERENCES_KEY)[hiddenParagraphProperty];
+    const content = this.ReadRecord(WRITER_CONTENT_PREFERENCES_KEY);
+    const showHiddenPara = content[hiddenParagraphProperty];
+    const fieldCode = content[fieldCodeProperty];
     if (typeof showHiddenPara === "boolean") preferences.SetShowHiddenPara(showHiddenPara, true);
+    if (typeof fieldCode === "boolean") preferences.SetFieldName(fieldCode, true);
     const baseline = this.ReadRecord(WRITER_BASELINE_GRID_PREFERENCES_KEY).VisibleGrid;
     if (typeof baseline === "boolean") preferences.SetBaselineGridVisible(baseline, true);
   }
@@ -55,6 +59,7 @@ export class WriterLayoutPreferenceStore {
     if (preferences.IsContentModified()) {
       const record = this.ReadRecord(WRITER_CONTENT_PREFERENCES_KEY);
       record[hiddenParagraphProperty] = preferences.IsShowHiddenPara();
+      record[fieldCodeProperty] = preferences.IsFieldName();
       this.storage.setItem(WRITER_CONTENT_PREFERENCES_KEY, JSON.stringify(record));
       preferences.ClearContentModified();
     }

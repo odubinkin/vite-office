@@ -4,7 +4,7 @@ title: "Implement Writer search and replace core and browser UI"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 154
+revision: 155
 origin:
   system: "manual"
 depends_on:
@@ -677,6 +677,15 @@ comments:
       - Commands: npm run build; npm run check:writer-resources; npm run check:dependencies; npm run check:source-tree; npm run check:source-provenance; npm run check:docs; npm run check:file-size; scoped ESLint and Prettier; git diff --check; ap doctor; node .agentplane/policy/check-routing.mjs. Result: pass. Existing bundle and hook-shim warnings remain.
       - Command: npm run inventory:parity:writer. Result: pass, zero semantic violations. Evidence: .graphify/writer-field-portions-parity.log. Restored missing merged-text runtime properties from existing provenance, aligned the recorded follow-link owner with its declaration, and registered the existing merged-extent comparison required by the inventory. No parity status promoted.
       - Targeted verification only, as requested. The parent remains active.
+  -
+    author: "CODER"
+    body: |-
+      Verified checkpoint: Connect .uno:Fieldnames and FN_VIEW_FIELDNAME to the upstream View menu position, Ctrl/Meta+F9, and native checked/value/boolean-argument contract. Use the existing confirmation presenter with the pinned CUI title, explanatory text, question, focused No, and the independent Common/Misc/QueryShowFieldName checkbox preference. Save the current display mode under Writer/Content/Display/FieldCode. The text formatter requests names instead of expansions for represented ordinary fields, including layout-dependent page-number fields in repeated page stories. Field names expose existing paragraph hide fields without changing document content. Pinned references: sw/source/uibase/uiview/view0.cxx, sw/source/core/text/txtfld.cxx, sw/source/core/fields/fldbas.cxx, include/svtools/confirmationdlg.hxx, cui/uiconfig/ui/querydialog.ui, and testFlyHiddenParagraph in sw/qa/extras/layout/layout.cxx. The regression uses the pinned FODT and verifies hidden/visible fly content and dispatch transitions in the mounted editor. English field-name strings use the pinned source resources. Native multipage splitting of individual expanded field portions remains outside current device layout coverage.
+
+      - Command: npm run test:writer -- --maxWorkers 1 WriterSearchRanges WriterMenuBar WriterCommentsSidebar WriterSearchPreferences WriterSearchRedlines writer-layout-preferences-store odt-hidden-paragraph odt-page-stories odt-reference-fields odt-hidden-text-fields odt-statistics-fields odt-doc-info-fields odt-date-time-fields odt-page-number-fields odt-chapter-fields odt-choice-fields odt-variable-fields odt-sequence-fields
+      - Result: pass, 109 tests in 18 files. Evidence: .graphify/writer-fieldnames-tests-final.log. Scope: mounted menu, shortcut and dialog, pinned fly visibility, named field values and page stories, original cursor coordinates, field exports and the affected preferences and search paths.
+      - Commands: npm run build; npm run check:writer-resources; npm run check:dependencies; npm run check:source-tree; npm run check:source-provenance; npm run check:docs; npm run check:file-size; scoped ESLint and Prettier; git diff --check; ap doctor; node .agentplane/policy/check-routing.mjs; npm run inventory:parity:writer. Result: pass. Existing bundle and hook-shim warnings remain. Writer inventory reports zero semantic violations. No intentional upstream divergence was introduced in supported command execution or defaults and no new suspected upstream issue was observed.
+      - This is a checkpoint under the active Writer search task. Only targeted tests ran.
 
 events:
   -
@@ -1601,9 +1610,20 @@ events:
       - Commands: npm run build; npm run check:writer-resources; npm run check:dependencies; npm run check:source-tree; npm run check:source-provenance; npm run check:docs; npm run check:file-size; scoped ESLint and Prettier; git diff --check; ap doctor; node .agentplane/policy/check-routing.mjs. Result: pass. Existing bundle and hook-shim warnings remain.
       - Command: npm run inventory:parity:writer. Result: pass, zero semantic violations. Evidence: .graphify/writer-field-portions-parity.log. Restored missing merged-text runtime properties from existing provenance, aligned the recorded follow-link owner with its declaration, and registered the existing merged-extent comparison required by the inventory. No parity status promoted.
       - Targeted verification only, as requested. The parent remains active.
+  -
+    type: "comment"
+    at: "2026-12-03T04:06:59.853Z"
+    author: "CODER"
+    body: |-
+      Verified checkpoint: Connect .uno:Fieldnames and FN_VIEW_FIELDNAME to the upstream View menu position, Ctrl/Meta+F9, and native checked/value/boolean-argument contract. Use the existing confirmation presenter with the pinned CUI title, explanatory text, question, focused No, and the independent Common/Misc/QueryShowFieldName checkbox preference. Save the current display mode under Writer/Content/Display/FieldCode. The text formatter requests names instead of expansions for represented ordinary fields, including layout-dependent page-number fields in repeated page stories. Field names expose existing paragraph hide fields without changing document content. Pinned references: sw/source/uibase/uiview/view0.cxx, sw/source/core/text/txtfld.cxx, sw/source/core/fields/fldbas.cxx, include/svtools/confirmationdlg.hxx, cui/uiconfig/ui/querydialog.ui, and testFlyHiddenParagraph in sw/qa/extras/layout/layout.cxx. The regression uses the pinned FODT and verifies hidden/visible fly content and dispatch transitions in the mounted editor. English field-name strings use the pinned source resources. Native multipage splitting of individual expanded field portions remains outside current device layout coverage.
+
+      - Command: npm run test:writer -- --maxWorkers 1 WriterSearchRanges WriterMenuBar WriterCommentsSidebar WriterSearchPreferences WriterSearchRedlines writer-layout-preferences-store odt-hidden-paragraph odt-page-stories odt-reference-fields odt-hidden-text-fields odt-statistics-fields odt-doc-info-fields odt-date-time-fields odt-page-number-fields odt-chapter-fields odt-choice-fields odt-variable-fields odt-sequence-fields
+      - Result: pass, 109 tests in 18 files. Evidence: .graphify/writer-fieldnames-tests-final.log. Scope: mounted menu, shortcut and dialog, pinned fly visibility, named field values and page stories, original cursor coordinates, field exports and the affected preferences and search paths.
+      - Commands: npm run build; npm run check:writer-resources; npm run check:dependencies; npm run check:source-tree; npm run check:source-provenance; npm run check:docs; npm run check:file-size; scoped ESLint and Prettier; git diff --check; ap doctor; node .agentplane/policy/check-routing.mjs; npm run inventory:parity:writer. Result: pass. Existing bundle and hook-shim warnings remain. Writer inventory reports zero semantic violations. No intentional upstream divergence was introduced in supported command execution or defaults and no new suspected upstream issue was observed.
+      - This is a checkpoint under the active Writer search task. Only targeted tests ran.
 
 doc_version: 3
-doc_updated_at: "2026-12-03T03:56:09.581Z"
+doc_updated_at: "2026-12-03T04:06:59.853Z"
 doc_updated_by: "CODER"
 description: "Implement the approved coherent Writer search-and-replace feature from pinned LibreOffice sources: real shared search engine and options, native paragraph/cursor traversal and replacement/history contracts, view-owned search state and dispatch, Find toolbar and Find and Replace dialog with generated upstream command placement and shortcuts. Preserve source semantics and explicit unsupported boundaries; never substitute DOM text search or browser RegExp for ICU contracts. Work only on writer in vite-office-writer; local upstream reading approved, no network or merges. Keep active until approved scope is verified."
 sections:

@@ -334,6 +334,33 @@ export function createWriterViewCommandRegistry(
       isEnabled: (): boolean => target.CanShowStylesSidebar(),
     },
     {
+      id: WRITER_COMMAND_IDS.fieldNames,
+      capabilityId: "CAP-0104",
+      /** Applies FN_VIEW_FIELDNAME or its explicit native boolean. @param context - Active view. @param args - Native request items. @returns Whether the mode was applied. */
+      execute(context, args) {
+        const slot = getWriterSlotId(WRITER_COMMAND_IDS.fieldNames);
+        const state = args.find(
+          /** Finds the slot's native optional boolean. @param item - Request item. @returns Whether it belongs to the slot. */
+          (item): item is SfxBoolItem => item instanceof SfxBoolItem && item.Which() === slot,
+        );
+        const value = getWriterCommandArguments<{ Fieldnames?: boolean }>(args)?.Fieldnames;
+        return context.SetFieldName(
+          state?.GetValue() ??
+            (typeof value === "boolean"
+              ? value
+              : !context.GetWrtShell().GetViewOptions().IsFieldName()),
+        );
+      },
+      /** Reads Field Names mode for the native View menu check. @param context - Active view. @returns Checked state. */
+      isChecked: (context) => context.GetWrtShell().GetViewOptions().IsFieldName(),
+      /** Publishes the boolean state to Sfx clients. @param context - Active view. @returns Native slot item. */
+      getStateValue: (context) =>
+        new SfxBoolItem(
+          getWriterSlotId(WRITER_COMMAND_IDS.fieldNames),
+          context.GetWrtShell().GetViewOptions().IsFieldName(),
+        ),
+    },
+    {
       id: WRITER_COMMAND_IDS.showHiddenParagraphs,
       capabilityId: "CAP-0104",
       /** Applies FN_VIEW_HIDDEN_PARA as a toggle or explicit visibility. @param context - Active view. @param args - Native request items. @returns Nothing. */

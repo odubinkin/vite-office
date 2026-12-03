@@ -148,14 +148,17 @@ it("persists the native hidden paragraph preference in Writer Content", /** Chec
   expect(preferences.IsShowHiddenPara()).toBe(false);
 
   preferences.SetShowHiddenPara(true);
+  preferences.SetFieldName(true);
   store.Save(preferences);
   expect(JSON.parse(String(localStorage.getItem(WRITER_CONTENT_PREFERENCES_KEY)))).toEqual({
     future: true,
     [property]: true,
+    ["Display/FieldCode"]: true,
   });
 
   const reopened = new SwMasterUsrPref();
   store.Load(reopened);
   expect(reopened.IsShowHiddenPara()).toBe(true);
+  expect(reopened.IsFieldName()).toBe(true);
   expect(reopened.IsContentModified()).toBe(false);
 });

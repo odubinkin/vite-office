@@ -83,6 +83,7 @@ import type { SwDoc } from "../../source/core/doc/doc";
 import type { SwLineNumberInfoValue } from "../../inc/lineinfo";
 import type { SfxObjectShellState } from "../../../sfx2/source/doc/objsh";
 import type { SfxMediumOperationStatus } from "../../../sfx2/source/doc/docfile";
+import type { WriterFieldPortion } from "../editor/writer-page-field-context";
 import type { WriterCursorSelection } from "../editor/writer-selection-types";
 import type { WriterParagraphAlignment } from "../../source/core/txtnode/ndtxt";
 import { SwTextNode } from "../../source/core/txtnode/ndtxt";
@@ -197,7 +198,7 @@ export interface WriterTextLineProjection {
 
 /** One immutable display portion; no filter or transfer record participates in rendering. */
 export interface WriterTextPortion extends WriterInlineFlyProjection {
-  readonly field?: Readonly<{ nodeIndex: number; offset: number; expansion: string }>;
+  readonly field?: WriterFieldPortion;
   readonly attributes: Readonly<
     WriterFontPaint & {
       bold: boolean;
@@ -334,7 +335,8 @@ export class WriterViewProjection {
       .get("TABS_RELATIVE_TO_INDENT");
     const bodyNodes = document.paragraphs;
     const bodyNodeSet = new Set(bodyNodes);
-    const hideParagraphs = !viewOptions?.IsShowHiddenPara() && !viewOptions?.IsFieldName();
+    const showFieldNames = viewOptions?.IsFieldName() ?? false;
+    const hideParagraphs = !viewOptions?.IsShowHiddenPara() && !showFieldNames;
     const hiddenBodyFallback = hideParagraphs ? FindHiddenBodyFallback(document) : undefined;
     const nodes = document.nodes.entries().filter(
       /** Selects connected text owners across body and cell sections. @param node - Actual node. @returns Whether text. */
@@ -541,7 +543,10 @@ export class WriterViewProjection {
           IsHiddenByParaField(node, merged)
             ? { hiddenByParaField: true }
             : {}),
-          runs: projectShownRedlines(node, projectTextPortions(node, hyphenation.hyphen)),
+          runs: projectShownRedlines(
+            node,
+            projectTextPortions(node, hyphenation.hyphen, showFieldNames),
+          ),
           style: node.GetParagraphStyle(),
           styleDisplayName: node.GetTextFormatColl().GetName(),
           text: node.GetText(),
@@ -637,7 +642,7 @@ export class WriterViewProjection {
         paraSpaceMax: document.GetDocumentSettingManager().get("PARA_SPACE_MAX"),
         paraSpaceMaxAtPages: document.GetDocumentSettingManager().get("PARA_SPACE_MAX_AT_PAGES"),
         ...(viewOptions?.IsShowHiddenPara() ? { showHiddenPara: true } : {}),
-        ...(viewOptions?.IsFieldName() ? { fieldName: true } : {}),
+        ...(showFieldNames ? { fieldName: true } : {}),
       }),
     });
   }
@@ -835,10 +840,11 @@ function getHyphenationLanguage(node: SwTextNode, start: number): string {
   }
 }
 
-/** Projects native item stacks at text boundaries into immutable platform display values. @param node - Actual body or cell owner. @param autoHyphenation - Active paragraph hyphenation. @returns Frozen display portions. */
+/** Projects native item stacks at text boundaries into immutable platform display values. @param node - Actual body or cell owner. @param autoHyphenation - Active paragraph hyphenation. @param showFieldNames - Whether the view displays field codes. @returns Frozen display portions. */
 function projectTextPortions(
   node: SwTextNode,
   autoHyphenation: boolean,
+  showFieldNames: boolean,
 ): readonly WriterTextPortion[] {
   const iterator = new SwAttrIter(node),
     portions: WriterTextPortion[] = [];
@@ -857,7 +863,8 @@ function projectTextPortions(
   for (let start = 0; start < node.Len();) {
     iterator.Seek(start);
     const inlineFly = projectInlineFly(node, start);
-    const field = node.GetpSwpHints()?.GetTextAttrForCharAt(start, RES_TXTATR_FIELD);
+    const hint = node.GetpSwpHints()?.GetTextAttrForCharAt(start, RES_TXTATR_FIELD);
+    const field = hint?.GetAttr().GetField();
     const end = inlineFly || field ? start + 1 : iterator.GetNextAttr(),
       font = handler.ReadItem(RES_CHRATR_FONT) as SvxFontItem;
     const inet = node.GetTextAttrAt(start, RES_TXTATR_INETFMT, GetTextAttrMode.Default)?.GetAttr();
@@ -895,7 +902,8 @@ function projectTextPortions(
           field: Object.freeze({
             nodeIndex: node.GetIndex(),
             offset: start,
-            expansion: field.GetAttr().GetField().Expand(),
+            named: showFieldNames,
+            expansion: showFieldNames ? field.GetFieldName(node) : field.Expand(),
           }),
         }),
         attributes: Object.freeze({

@@ -135,13 +135,13 @@ export function WriterWorkbench({
     presentationStore.GetSnapshot,
     presentationStore.GetSnapshot,
   );
-  const showHiddenPara = snapshot.paragraphSpacingSettings.showHiddenPara;
+  const { showHiddenPara, fieldName } = snapshot.paragraphSpacingSettings;
   useEffect(
     /** Persists view preferences outside the document. @returns Nothing. */
     () => {
       services?.layoutPreferences?.Save(view.GetModule().GetUsrPref(false));
     },
-    [services, snapshot.isBaselineGridVisible, showHiddenPara, view],
+    [services, snapshot.isBaselineGridVisible, showHiddenPara, fieldName, view],
   );
   const searchOwner = view.GetSearch();
   const searchFeedback = useSyncExternalStore(

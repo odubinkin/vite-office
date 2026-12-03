@@ -62,6 +62,11 @@ export class SwDropDownField implements SwField<SwDropDownField> {
     return { ...this.data, items: [...this.items], selectedItem: this.selectedItem };
   }
 
+  /** Returns the native field name shown by Field Names. @returns Field code. */
+  public GetFieldName(): string {
+    return "Input list";
+  }
+
   /** Expands the selected item, first item or original ten-space fill. @returns Field presentation. */
   public Expand(): string {
     return this.selectedItem || this.items[0] || "          ";

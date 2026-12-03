@@ -208,7 +208,7 @@ export class BrowserWriterEditWindow {
     const nodes = this.editWindow.GetDoc().GetNodes();
     for (const paragraph of paragraphs) {
       for (const { field } of paragraph.runs) {
-        if (!field) continue;
+        if (!field || field.named) continue;
         const hint = nodes
           .at(field.nodeIndex)
           ?.GetTextNode()

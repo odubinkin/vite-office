@@ -51,6 +51,11 @@ export class SwUserField implements SwField<SwUserField> {
     return this.type;
   }
 
+  /** Returns the native field name shown by Field Names. @returns Field code. */
+  public GetFieldName(): string {
+    return `User Field ${this.type.name} = ${this.type.content}`;
+  }
+
   /** Uses the shared field master for the current presentation. @returns User field text. */
   public Expand(): string {
     if (!this.visible) return "";

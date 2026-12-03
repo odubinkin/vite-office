@@ -202,8 +202,14 @@ export interface WriterCommentDeleteConfiguration {
   SetQueryDeleteAllComments(value: boolean): void;
 }
 
-/** Answer and checkbox value returned by the bulk comment confirmation. */
-interface WriterCommentDeleteResult {
+/** Setting in Office.Common/Misc that controls the Field Names query. */
+export interface WriterFieldNameConfiguration {
+  GetQueryShowFieldName(): boolean;
+  SetQueryShowFieldName(value: boolean): void;
+}
+
+/** Answer and checkbox value returned by a CUI confirmation. */
+interface WriterQueryResult {
   readonly confirmed: boolean;
   readonly dontShowAgain: boolean;
 }
@@ -238,6 +244,7 @@ export type WriterDialogRequest =
       template: WriterParagraphStyleTemplateRequest;
     }>
   | Readonly<{ kind: "delete-comments"; commandUrl: string; author?: string }>
+  | Readonly<{ kind: "field-names"; commandUrl: string }>
   | Readonly<{
       kind: "character";
       mode: "annotation" | "standard";
@@ -266,7 +273,7 @@ export type WriterDialogResult =
   | Readonly<{ page: number }>
   | WriterPageDialogResult
   | WriterParagraphDialogResult
-  | WriterCommentDeleteResult
+  | WriterQueryResult
   | WriterRedlineCommentResult
   | WriterFramePropertiesResult
   | Readonly<{ attributes: SfxItemSet }>;
@@ -497,18 +504,23 @@ export class WriterDialogController {
   }
 
   /** Opens Writer's configured query before deleting several comments. @param author - Author filter, if supplied. @returns Query answer, if completed. */
-  public async RequestDeleteComments(
-    author?: string,
-  ): Promise<WriterCommentDeleteResult | undefined> {
+  public async RequestDeleteComments(author?: string): Promise<WriterQueryResult | undefined> {
     const completion = await this.controller.Request({
       kind: "delete-comments",
       commandUrl:
         author === undefined ? WRITER_COMMAND_IDS.deleteAllNotes : WRITER_COMMAND_IDS.deleteAuthor,
       ...(author !== undefined && { author }),
     });
-    return completion.kind === "accepted"
-      ? (completion.result as WriterCommentDeleteResult)
-      : undefined;
+    return completion.kind === "accepted" ? (completion.result as WriterQueryResult) : undefined;
+  }
+
+  /** Schedules the native query before entering Field Names mode. @returns Open query's answer. */
+  public async RequestFieldNames(): Promise<WriterQueryResult | undefined> {
+    const completion = await this.controller.Request({
+      kind: "field-names",
+      commandUrl: WRITER_COMMAND_IDS.fieldNames,
+    });
+    return completion.kind === "accepted" ? (completion.result as WriterQueryResult) : undefined;
   }
 
   /** Completes the matching request. @param id - Request identity. @param result - Accepted fields. @returns Whether it matched. */
