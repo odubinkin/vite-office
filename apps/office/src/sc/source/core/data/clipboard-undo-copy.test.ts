@@ -251,7 +251,7 @@ it("copies and restores a real long formula group with native bulk teardown and 
   doc.Dispose();
 }, 20000);
 
-it("keeps matrix cloning and multiline result storage at genuine unported owner boundaries", /** Actual formula metadata and string results reach their native copy alternatives. @returns Nothing. */ () => {
+it("clones matrix metadata while retaining the multiline result storage boundary", /** Actual formula metadata and string results reach their native copy alternatives. @returns Nothing. */ () => {
   const doc = document(),
     source = column(doc, 0),
     target = column(doc, 1),
@@ -263,17 +263,17 @@ it("keeps matrix cloning and multiline result storage at genuine unported owner 
     new ScFormulaCell(doc, new ScAddress(0, 0, 0), tokens, grammar, ScMatrixMode.Formula),
   );
   target.SetValue(0, 9);
-  expect(
-    /** The native matrix-copy services are unported. @returns Nothing. */ () =>
-      source.CopyToColumn(context, 0, 0, InsertDeleteFlags.CONTENTS, false, target),
-  ).toThrow("Matrix");
+  source.GetFormulaCell(0)?.SetMatColsRows(1, 1);
+  source.CopyToColumn(context, 0, 0, InsertDeleteFlags.CONTENTS, false, target);
+  expect(target.GetFormulaCell(0)?.GetMatrixFlag()).toBe(ScMatrixMode.Formula);
+  expect(target.GetFormulaCell(0)?.GetMatColsRows()).toEqual([1, 1]);
   source.SetFormula(1, unicode('="a\nb"'), grammar);
   target.SetValue(1, 8);
   expect(
     /** The native rich result alternative requires EditText storage. @returns Nothing. */ () =>
       source.CopyToColumn(context, 1, 1, InsertDeleteFlags.STRING, false, target),
   ).toThrow("Multiline");
-  expect(target.GetValue(0)).toBe(9);
+  expect(target.GetValue(0)).toBe(1);
   expect(target.GetValue(1)).toBe(8);
   doc.Dispose();
 });

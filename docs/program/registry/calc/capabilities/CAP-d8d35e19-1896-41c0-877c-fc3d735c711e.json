@@ -1,0 +1,172 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-d8d35e19-1896-41c0-877c-fc3d735c711e",
+    "capabilityId": "CAP-d8d35e19-1896-41c0-877c-fc3d735c711e",
+    "suite": "calc",
+    "subsystem": "array-formula-clipboard",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc copies and pastes worksheet selections overlapping array formulas",
+    "assertions": [
+      "Partial selections with a matrix origin paste real matrix formula cells and translate relative references.",
+      "Ordinary paste excludes non-origin fragments and narrows one rectangular remainder when possible.",
+      "Paste Special uses the original clipboard selection's values without array expansion.",
+      "Origin expansion checks destination fragments and occupied cells and records grouped undo and token-based redo."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Browser clipboard identity chooses a native Calc clipboard document; existing workbook and dialog owners carry the source operation semantics."
+    },
+    "gaps": [
+      "Multi-range clipboard flows, desktop transfer formats, and dynamic-array master entry are outside this single-sheet matrix clipboard slice."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cliputil.cxx",
+          "marker": "ScClipUtil::PasteFromClipboard"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/column3.cxx",
+          "marker": "CopyCellsFromClipHandler"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/column.cxx",
+          "marker": "CopyByCloneHandler"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::CopyStaticToDocument"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx",
+          "marker": "ScDocFunc::EnterMatrix"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/operation/EnterMatrixOperation.cxx",
+          "marker": "EnterMatrixOperation::runImplementation"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undoblk.cxx",
+          "marker": "ScUndoEnterMatrix::Redo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cliputil.cxx",
+          "marker": "ScClipUtil::PasteFromClipboard"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx",
+          "marker": "lcl_DetectMatrixOverlap"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx",
+          "marker": "ScViewFunc::CopyToClipSingleRange"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/uicalc/uicalc2.cxx",
+          "marker": "testTdf166791_PasteArrayOriginCell"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/uicalc/uicalc2.cxx",
+          "marker": "testTdf166791_PasteSpecialArrayOriginCell"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/uicalc/uicalc2.cxx",
+          "marker": "testTdf166791_PasteArrayOriginCellRefShifting"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/clipparam.hxx",
+          "marker": "maOriginMatrixRanges"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-clipboard-workflow.ts",
+          "marker": "PasteOwnedTransfer"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/column3.clip.ts",
+          "marker": "CopyFormula"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/column3.ts",
+          "marker": "cloneFormulaCell"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.static-copy.ts",
+          "marker": "CopyStaticToDocument"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docfunc.ts",
+          "marker": "EnterMatrix"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/operation/EnterMatrixOperation.ts",
+          "marker": "this.tokens"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undoblk.matrix.ts",
+          "marker": "this.tokens"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/cliputil.matrix.ts",
+          "marker": "PasteOriginMatrices"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun3.matrix-copy.ts",
+          "marker": "CreateMatrixCopyParam"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun3.transfer.ts",
+          "marker": "CreateMatrixCopyParam"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-clipboard.test.tsx",
+          "marker": "ports testTdf166791_PasteArrayOriginCellRefShifting"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-clipboard.test.tsx",
+          "marker": "ports the non-origin cases"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-clipboard.test.tsx",
+          "marker": "ports testTdf166791_PasteSpecialArrayOriginCell"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-clipboard.test.tsx",
+          "marker": "rejects partial destination matrices"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-clipboard.test.tsx",
+          "marker": "retains non-matrix cells"
+        }
+      ],
+      "docs": [
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-971"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-state",
+    "atomicOperation": "calc-matrix-clipboard",
+    "scopeLimitations": [
+      "Single-range worksheet copy and in-workbook owned clipboard paste, in the current Calc browser scope."
+    ]
+  }
+}

@@ -1,4 +1,4 @@
-/** @fileoverview Source Calc clipboard document and plain text transfer for scalar sheet selections. */
+/** @fileoverview Source Calc clipboard document and plain text transfer for worksheet selections. */
 import { text } from "../../../../i18nlangtag/source/isolang/isolang.tables";
 import { ScAddress, ScRange } from "../../../inc/address";
 import { ScHorizontalCellIterator } from "../../../inc/dociter";
@@ -10,6 +10,7 @@ import { ScAsciiOptions } from "../dbgui/asciiopt";
 import { ScImportExport } from "../docshell/impex";
 import type { ScViewData } from "../inc/viewdata";
 import { ScMarkType } from "../inc/viewdata";
+import { CreateMatrixCopyParam, RestoreMatrixCopyRange } from "./viewfun3.matrix-copy";
 
 /** Native flags represented by the default clipboard cell copy. */
 export const calcCellClipboardFlags = (InsertDeleteFlags.CONTENTS |
@@ -23,6 +24,8 @@ export function CopyToClipSingleRange(view: ScViewData, cut = false): ScDocument
   const tab = view.CurrentTabForData();
   range.aStart.SetTab(tab);
   range.aEnd.SetTab(tab);
+  const parameter = CreateMatrixCopyParam(doc, range, view.GetMarkData(), cut);
+  const copyRange = parameter.getWholeRange();
   const clip = new ScDocument(ScDocumentMode.SCDOCMODE_CLIP);
   try {
     clip.ResetClip(doc, tab);
@@ -30,24 +33,26 @@ export function CopyToClipSingleRange(view: ScViewData, cut = false): ScDocument
       const cells = new ScHorizontalCellIterator(
         doc,
         tab,
-        range.aStart.Col(),
-        range.aStart.Row(),
-        range.aEnd.Col(),
-        range.aEnd.Row(),
+        copyRange.aStart.Col(),
+        copyRange.aStart.Row(),
+        copyRange.aEnd.Col(),
+        copyRange.aEnd.Row(),
       );
       const col: [number] = [0],
         row: [number] = [0];
-      const dirty: ScFormulaCell[] = [];
+      const formulas: ScFormulaCell[] = [];
       for (let cell = cells.GetNext(col, row); cell; cell = cells.GetNext(col, row)) {
         const formula = cell.getFormula();
-        if (formula?.GetDirty()) dirty.push(formula);
+        if (formula) formulas.push(formula);
       }
       // Formula interpretation can resize a spill range. Finish traversal before doing it.
-      for (const formula of dirty) if (formula.GetDirty()) formula.Interpret();
+      for (const formula of formulas) if (formula.GetDirty()) formula.Interpret();
+      for (const formula of formulas) formula.GetErrCode();
     }
-    doc.CopyToDocument(range, calcCellClipboardFlags, false, clip);
-    if (doc.IsTabProtected(tab)) clip.FetchTable(tab)?.RemoveProtected(range);
-    clip.SetClipArea(range, cut);
+    doc.CopyToDocument(copyRange, calcCellClipboardFlags, false, clip);
+    if (doc.IsTabProtected(tab)) clip.FetchTable(tab)?.RemoveProtected(copyRange);
+    RestoreMatrixCopyRange(parameter);
+    clip.SetClipParam(parameter);
     return clip;
   } catch (error) {
     clip.Dispose();

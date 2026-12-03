@@ -131,7 +131,7 @@
         },
         {
           "path": "apps/office/src/sc/source/core/data/column3.ts",
-          "marker": "destination.IsUndo()"
+          "marker": "destination.IsClipboard()"
         },
         {
           "path": "apps/office/src/sc/source/core/data/document.matrix.ts",

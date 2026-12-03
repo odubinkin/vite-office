@@ -13,7 +13,8 @@
       "ScUndoEnterMatrix::Redo"
     ],
     "preservedResponsibilities": [
-      "Restores the source snapshot and reproduces the recorded range and active-tab redo behavior."
+      "Restores the source snapshot and reproduces the recorded range and active-tab redo behavior.",
+      "Clones the relative tokens for redo so worksheet coordinates survive clipboard replacement."
     ],
     "omittedResponsibilities": [
       "Broader desktop or alternate view services are outside the represented default Calc browser and shared editing scope."
@@ -27,6 +28,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-matrix-entry.test.tsx",
           "marker": "commits a formula-line array"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undoblk.matrix.ts",
+          "marker": "this.tokens"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-clipboard.test.tsx",
+          "marker": "ports testTdf166791_PasteArrayOriginCellRefShifting"
         }
       ],
       "upstream": [

@@ -2,6 +2,7 @@
 import type { Grammar } from "../../../../formula/inc/grammar";
 import type { OUStringConstReference } from "../../../../sal/inc/rtl/ustring";
 import { ScDocument, ScDocumentMode } from "../../../inc/document";
+import type { ScTokenArray } from "../../../inc/tokenarray";
 import type { ScRange } from "../../../inc/address";
 import type { ScMarkData } from "../../../inc/markdata";
 import type { ScDocShell } from "../docshell/docsh";
@@ -11,7 +12,7 @@ import { Operation, OperationType } from "./Operation";
 
 /** Applies the original explicit array formula operation. */
 export class EnterMatrixOperation extends Operation {
-  /** Binds the document and source formula. @param shell - Workbook owner. @param range - Target block. @param marks - Selected sheets. @param formula - Formula source. @param grammar - Document grammar. @param checkForSpill - Whether the caller inferred the area. @returns Operation. */
+  /** Binds the document and source formula. @param shell - Workbook owner. @param range - Target block. @param marks - Selected sheets. @param formula - Formula source. @param grammar - Document grammar. @param checkForSpill - Whether the caller inferred the area. @param tokens - Compiled clipboard code. @returns Operation. */
   constructor(
     private readonly shell: ScDocShell,
     private readonly range: ScRange,
@@ -19,6 +20,7 @@ export class EnterMatrixOperation extends Operation {
     private readonly formula: OUStringConstReference,
     private readonly grammar: Grammar,
     private readonly checkForSpill: boolean,
+    private readonly tokens?: ScTokenArray,
   ) {
     super(OperationType.EnterMatrix, true, false);
   }
@@ -55,6 +57,7 @@ export class EnterMatrixOperation extends Operation {
           this.formula,
           this.grammar,
           this.checkForSpill,
+          this.tokens,
         )
       ) {
         undo.Dispose();
@@ -67,7 +70,7 @@ export class EnterMatrixOperation extends Operation {
 
     this.shell
       .GetUndoManager()
-      .AddUndoAction(new ScUndoEnterMatrix(this.range, undo, this.formula));
+      .AddUndoAction(new ScUndoEnterMatrix(this.range, undo, this.formula, this.tokens));
     this.shell.SetDocumentModified();
     return true;
   }

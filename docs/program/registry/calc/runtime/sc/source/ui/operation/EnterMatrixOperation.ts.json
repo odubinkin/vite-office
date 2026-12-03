@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "spreadsheet-view-geometry",
     "capabilityIds": [
-      "CAP-102d54da-155f-41d1-8318-62583ec0fc2f"
+      "CAP-102d54da-155f-41d1-8318-62583ec0fc2f",
+      "CAP-d8d35e19-1896-41c0-877c-fc3d735c711e"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -18,9 +19,10 @@
       "evidence": [
         "apps/office/src/sc/source/ui/operation/EnterMatrixOperation.ts",
         "apps/office/src/sc/browser/presentation/calc-matrix-entry.test.tsx",
-        "vendor/libreoffice-reference/sc/source/ui/operation/EnterMatrixOperation.cxx"
+        "vendor/libreoffice-reference/sc/source/ui/operation/EnterMatrixOperation.cxx",
+        "apps/office/src/sc/browser/presentation/calc-matrix-clipboard.test.tsx"
       ],
-      "justification": "Validates the target rectangle and selected sheets, owns the original undo snapshot and performs matrix insertion.",
+      "justification": "Validates the target rectangle and selected sheets, owns the original undo snapshot and performs matrix insertion. Passes source code to matrix insertion and records it with the original history action.",
       "knownViolations": [],
       "localSymbols": [
         "EnterMatrixOperation"

@@ -9366,3 +9366,13 @@ Calc retains both source predicates.
 
 - [Blocker ownership test](../../vendor/libreoffice-reference/sc/source/core/data/documen4.cxx#L317)
 - [Collapse reference deletion](../../vendor/libreoffice-reference/sc/source/ui/docshell/docsh5.cxx#L558)
+
+## CALC-971: Repeating a pasted matrix origin uses the empty formula string
+
+Pasting an array origin passes compiled tokens and an empty formula
+string to matrix entry. History keeps both and uses the tokens on redo.
+Repeat instead calls the view with only the recorded empty string.
+Calc retains the source dispatch for both operations.
+
+- [Clipboard origin entry](../../vendor/libreoffice-reference/sc/source/ui/view/cliputil.cxx#L319)
+- [Matrix redo and repeat](../../vendor/libreoffice-reference/sc/source/ui/undo/undoblk.cxx#L2072)

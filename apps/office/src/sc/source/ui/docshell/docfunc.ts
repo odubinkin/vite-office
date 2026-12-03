@@ -44,6 +44,7 @@ import { EnterMatrixOperation } from "../operation/EnterMatrixOperation";
 import { SetFormulaOperation } from "../operation/SetFormulaOperation";
 import type { ScFormulaCell } from "../../../inc/formulacell";
 import { RowHeightContext } from "../../../inc/rowheightcontext";
+import type { ScTokenArray } from "../../../inc/tokenarray";
 import { ScRange, type ScAddress } from "../../../inc/address";
 import { ChangeIndentOperation } from "../operation/ChangeIndentOperation";
 import type { ScTableProtection } from "../../core/data/tabprotection";
@@ -257,13 +258,14 @@ export class ScDocFunc {
   /** Borrows the actual shell. @param shell - Document owner. @returns Function owner. */
   constructor(private readonly shell: ScDocShell) {}
 
-  /** Runs the native array entry operation over the marked worksheet block. @param range - Original selection. @param marks - Selected worksheets. @param formula - Input formula. @param grammar - Source grammar. @param checkForSpill - Whether the area was inferred. @returns Whether the operation wrote an array. */
+  /** Runs the native array entry operation over the marked worksheet block. @param range - Original selection. @param marks - Selected worksheets. @param formula - Input formula. @param grammar - Source grammar. @param checkForSpill - Whether the area was inferred. @param tokens - Compiled code from the source clipboard. @returns Whether the operation wrote an array. */
   EnterMatrix(
     range: ScRange,
     marks: ScMarkData,
     formula: OUStringConstReference,
     grammar: Grammar,
     checkForSpill: boolean,
+    tokens?: ScTokenArray,
   ): boolean {
     return new EnterMatrixOperation(
       this.shell,
@@ -272,6 +274,7 @@ export class ScDocFunc {
       formula,
       grammar,
       checkForSpill,
+      tokens,
     ).run();
   }
 

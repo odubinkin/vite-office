@@ -1,0 +1,35 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/core/data/document.static-copy.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "array-formula-clipboard",
+    "capabilityIds": [
+      "CAP-d8d35e19-1896-41c0-877c-fc3d735c711e"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/core/data/document.static-copy.ts",
+        "apps/office/src/sc/browser/presentation/calc-matrix-clipboard.test.tsx",
+        "vendor/libreoffice-reference/sc/source/core/data/document.cxx"
+      ],
+      "justification": "Creates a static clipboard from the selected cached values, text and associated number formats.",
+      "knownViolations": [],
+      "localSymbols": [
+        "CopyStaticToDocument"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/core/data/document.cxx",
+      "upstreamSymbols": [
+        "ScDocument::CopyStaticToDocument"
+      ]
+    }
+  }
+}

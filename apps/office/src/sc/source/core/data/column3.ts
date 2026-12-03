@@ -55,7 +55,6 @@ import { InsertDeleteFlags, ScCloneFlags } from "../../../inc/global";
 import type { ScDocument } from "../../../inc/document";
 import { assignBlockPosition } from "./column3.clip";
 import type { SharedStringPool } from "../../../../svl/inc/sharedstringpool";
-import { ScMatrixMode } from "../../../inc/formulacell";
 import { SharedFormulaUtil } from "../../../inc/sharedformula";
 import { FormulaError } from "../../../../formula/inc/errorcodes";
 import type { EditTextObject } from "../../../../editeng/inc/editobj";
@@ -333,18 +332,12 @@ export class CopyByCloneHandler implements BlockFunction {
   private cloneFormulaCell(row: number, source: ScFormulaCell): void {
     if (this.mnCopyFlags & InsertDeleteFlags.FORMULA) {
       const destination = this.mrDestCol.GetDoc();
-      if (
-        source.GetMatrixFlag() !== ScMatrixMode.NONE &&
-        !destination.IsUndo() &&
-        !this.source.GetDoc().IsUndo()
-      )
-        throw new Error("Matrix document copying is not implemented");
       const cell = new ScFormulaCell(
         source,
         this.mrDestCol.GetDoc(),
         new ScAddress(this.mrDestCol.GetCol(), row, this.mrDestCol.GetTab()),
       );
-      cell.SetDirtyVar();
+      if (!destination.IsClipboard()) cell.SetDirtyVar();
       this.mrDestCol.SetFormulaCell(
         this.maDestPos,
         row,

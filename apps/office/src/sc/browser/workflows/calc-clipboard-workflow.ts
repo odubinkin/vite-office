@@ -19,6 +19,12 @@ import {
   type ScInsertContentsState,
 } from "../../source/ui/miscdlgs/inscodlg";
 import {
+  CreateMatrixPasteSpecialClip,
+  CreateNonMatrixPasteClip,
+  PasteOriginMatrices,
+  PrepareOriginMatrixPaste,
+} from "../../source/ui/view/cliputil.matrix";
+import {
   ApplyImportedNumberFormats,
   calcCellClipboardFlags,
   ClipboardTextOptions,
@@ -588,7 +594,7 @@ export class CalcClipboardWorkflow {
               ? request
               : undefined;
         if ((kind === "special" && !chosen) || !current()) return false;
-        return await this.PasteOwned(owned.clip, doc, current, chosen);
+        return await this.PasteOwnedTransfer(owned.clip, doc, current, chosen);
       }
       if (kind === "owned" || !transfer.plainText) return false;
       if (kind === "special") {
@@ -743,6 +749,47 @@ export class CalcClipboardWorkflow {
           skipEmpty: selection.skipEmpty,
         }
       : undefined;
+  }
+
+  /** Routes the owned matrix clipboard through the original normal or special paste path. @param clip - Owned data. @param doc - Active workbook. @param current - Checks the initiating view after a modal. @param options - Explicit Paste Special options. @returns Whether pasted. */
+  private async PasteOwnedTransfer(
+    clip: ScDocument,
+    doc: ScDocument,
+    current: () => boolean,
+    options?: OwnedPasteOptions,
+  ): Promise<boolean> {
+    if (options) {
+      const values = CreateMatrixPasteSpecialClip(clip);
+      try {
+        return await this.PasteOwned(values ?? clip, doc, current, options);
+      } finally {
+        values?.Dispose();
+      }
+    }
+    const parameter = clip.GetClipParam();
+    if (!parameter.maOriginMatrixRanges.empty()) {
+      const view = this.controller.GetViewShell();
+      const plan = PrepareOriginMatrixPaste(view, clip);
+      if (!plan || (plan.replaceContents && (!(await this.ConfirmReplacement()) || !current())))
+        return false;
+      const pasted = PasteOriginMatrices(view, this.controller.shell, clip, plan);
+      if (pasted) this.controller.SyncSheetView();
+      return pasted;
+    }
+    if (
+      !parameter.maMatrixRanges.empty() &&
+      parameter.maRanges.size() === 1 &&
+      parameter.maRanges.front().equals(parameter.maOriginalRange)
+    ) {
+      const remainder = CreateNonMatrixPasteClip(clip, parameter.maOriginalRange);
+      if (!remainder) return false;
+      try {
+        return await this.PasteOwned(remainder, doc, current, { skipEmpty: true });
+      } finally {
+        remainder.Dispose();
+      }
+    }
+    return this.PasteOwned(clip, doc, current);
   }
 
   /** Implements the native confirmation sequence for internal paste. @param clip - In-workbook clipboard. @param doc - Active document. @param current - Revalidates the initiating view after a modal. @param native - Native clip-only options. @returns Whether pasted. */

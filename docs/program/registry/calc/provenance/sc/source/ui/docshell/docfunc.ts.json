@@ -54,7 +54,8 @@
       "Applies the actual direction on each sheet and records the native operation without changing sheet protection.",
       "Dispatches source typed numeric cell writes through SetValueOperation.",
       "Dispatches the original document function through the concrete transliteration operation.",
-      "Dispatches array entry through the original concrete document operation."
+      "Dispatches array entry through the original concrete document operation.",
+      "Dispatches compiled clipboard formulas through the native matrix entry operation."
     ],
     "omittedResponsibilities": [
       "Full native services and device/widget parity remain unported; shared item ownership uses existing JS lifetime rules."
@@ -176,6 +177,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-matrix-entry.test.tsx",
           "marker": "commits a formula-line array"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docfunc.ts",
+          "marker": "EnterMatrix"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-clipboard.test.tsx",
+          "marker": "ports testTdf166791_PasteArrayOriginCellRefShifting"
         }
       ],
       "upstream": [

@@ -5,7 +5,7 @@ import type { ScColumn } from "../../../inc/column";
 import { IsDateCell, type CopyFromClipContext } from "../../../inc/clipcontext";
 import { FormulaError } from "../../../../formula/inc/errorcodes";
 import { InsertDeleteFlags } from "../../../inc/global";
-import { ScFormulaCell, ScMatrixMode } from "../../../inc/formulacell";
+import { ScFormulaCell } from "../../../inc/formulacell";
 import { SingleCellListening } from "../../../inc/types";
 import { ParseBlock, type BlockFunction, type CellStoreNode } from "../../../inc/mtvfunctions";
 import {
@@ -122,8 +122,6 @@ export class CopyCellsFromClipHandler implements BlockFunction {
     const doc = this.destination.GetDoc();
     const position = new ScAddress(this.mnCol, row, this.mnTab);
     if (flags & InsertDeleteFlags.FORMULA) {
-      if (source.GetMatrixFlag() !== ScMatrixMode.NONE)
-        throw new Error("Matrix clipboard copying is not implemented");
       this.destination.SetFormulaCell(
         this.maDestBlockPos,
         row,

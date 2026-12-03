@@ -4,6 +4,7 @@ import type { OUStringConstReference } from "../../../../sal/inc/rtl/ustring";
 import { ScRange } from "../../../inc/address";
 import type { ScDocument } from "../../../inc/document";
 import { InsertDeleteFlags } from "../../../inc/global";
+import type { ScTokenArray } from "../../../inc/tokenarray";
 import { ScMarkData } from "../../../inc/markdata";
 import type { ScDocShell } from "../docshell/docsh";
 import type { ScTabViewShell } from "../view/tabvwsh4";
@@ -16,16 +17,19 @@ export const matrixUndoFlags = InsertDeleteFlags.ALL & ~InsertDeleteFlags.NOTE;
 export class ScUndoEnterMatrix extends ScSimpleUndo {
   private readonly range: ScRange;
   private readonly formula: string;
+  private readonly tokens: ScTokenArray | undefined;
 
-  /** Keeps the saved block and an independent copy of the input. @param area - Original area. @param undo - Owned native undo document. @param formula - Original formula. @returns History action. */
+  /** Keeps the saved block and an independent copy of the input. @param area - Original area. @param undo - Owned native undo document. @param formula - Original formula. @param tokens - Optional original compiled code. @returns History action. */
   constructor(
     area: ScRange,
     private readonly undo: ScDocument,
     formula: OUStringConstReference,
+    tokens?: ScTokenArray,
   ) {
     super();
     this.range = new ScRange(area);
     this.formula = text(formula);
+    this.tokens = tokens?.Clone();
   }
 
   /** Reinstates saved cells without clearing their notes. @param shell - Workbook owner. @returns Nothing. */
@@ -46,7 +50,7 @@ export class ScUndoEnterMatrix extends ScSimpleUndo {
     marks.SetMarkArea(this.range);
     const formula = unicode(this.formula);
     try {
-      doc.InsertMatrixFormula(this.range, marks, formula, doc.GetGrammar());
+      doc.InsertMatrixFormula(this.range, marks, formula, doc.GetGrammar(), false, this.tokens);
     } finally {
       formula.dispose();
     }
@@ -70,5 +74,6 @@ export class ScUndoEnterMatrix extends ScSimpleUndo {
   /** Releases the owned snapshot. @returns Nothing. */
   override Dispose(): void {
     this.undo.Dispose();
+    this.tokens?.Clear();
   }
 }
