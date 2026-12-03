@@ -18,10 +18,11 @@
       "Uses original redline ownership, reversible text deletion and native section joins, and retains the unreviewed redline remainders around a partial selection.",
       "Composes structural marker and physical section history with the original range operations.",
       "Reattaches the same surviving ranges on redo so a later review resolves their native identity.",
-      "Reviews whole-document changes from the end of the live table with a single cursor and undo group, reconciling independent overlaps and retaining both original and revealed change identities."
+      "Reviews whole-document changes from the end of the live table with a single cursor and undo group, reconciling independent overlaps and retaining both original and revealed change identities.",
+      "Groups formatting reset and prior-attribute application with native review, preserving the original and remaining stacked identities."
     ],
     "omittedResponsibilities": [
-      "Review of unsupported layers and moved changes, format rejection, and structural and stored-section overlap resolution remain open."
+      "Review of unsupported layers and moved changes and structural and stored-section overlap resolution remain open."
     ],
     "evidence": {
       "local": [
@@ -43,6 +44,10 @@
         },
         {
           "path": "apps/office/src/sw/browser/presentation/native-review-all-redlines.test.tsx",
+          "marker": "@fileoverview"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-review-format-redlines.test.tsx",
           "marker": "@fileoverview"
         }
       ],

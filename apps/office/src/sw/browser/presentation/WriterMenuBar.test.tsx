@@ -834,7 +834,6 @@ describe("WriterMenuBar" /** Groups Writer menu and clipboard integration tests.
     workbench.unmount();
     session.view.Close();
   });
-
   it("implements roving, popup, submenu, typeahead, escape, and outside-click menu semantics" /** Verifies the primary menu keyboard and dismissal interactions. @returns Nothing. */, function navigatesWriterMenus(): void {
     render(<App />);
     const file = screen.getByRole("menuitem", { name: "File" });

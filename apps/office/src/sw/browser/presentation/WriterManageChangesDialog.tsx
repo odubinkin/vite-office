@@ -255,7 +255,7 @@ export function WriterManageChangesDialog({
           }) => row,
         )
       : selected;
-    if (!owner.Review(targets, accept)) return;
+    if (!owner.Review(targets, accept, !all)) return;
     setContextRow(undefined);
     const after = new Set(owner.GetRows().map(rowKey));
     const index = visible.findIndex(
@@ -586,7 +586,7 @@ export function WriterManageChangesDialog({
           <div className="writer-dialog-actions !px-0">
             <button
               type="button"
-              disabled={!owner.CanReview(selected, true)}
+              disabled={!owner.CanReview(selected, true, true)}
               onClick={
                 /** Accepts the selected visible rows. @returns Nothing. */ () =>
                   review(true, false)
@@ -596,7 +596,7 @@ export function WriterManageChangesDialog({
             </button>
             <button
               type="button"
-              disabled={!owner.CanReview(selected, false)}
+              disabled={!owner.CanReview(selected, false, true)}
               onClick={
                 /** Rejects the selected visible rows. @returns Nothing. */ () =>
                   review(false, false)
@@ -606,7 +606,7 @@ export function WriterManageChangesDialog({
             </button>
             <button
               type="button"
-              disabled={!owner.CanReview(all, true)}
+              disabled={!owner.CanReview(all, true, false)}
               onClick={
                 /** Accepts all rows currently listed. @returns Nothing. */ () => review(true, true)
               }
@@ -615,7 +615,7 @@ export function WriterManageChangesDialog({
             </button>
             <button
               type="button"
-              disabled={!owner.CanReview(all, false)}
+              disabled={!owner.CanReview(all, false, false)}
               onClick={
                 /** Rejects all rows currently listed. @returns Nothing. */ () =>
                   review(false, true)

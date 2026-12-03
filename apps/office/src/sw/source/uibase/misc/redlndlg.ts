@@ -252,8 +252,8 @@ export class SwRedlineAcceptChild {
     }
   }
 
-  /** Tests live range admission for the requested decision. @param rows - Top-level dialog rows. @param accept - Whether to accept. @returns Whether every selected range is supported. */
-  public CanReview(rows: readonly SwRedlineDialogRow[], accept: boolean): boolean {
+  /** Tests live range admission for the requested decision. @param rows - Top-level dialog rows. @param accept - Whether to accept. @param direct - Review selected entries only. @returns Whether every selected range is supported. */
+  public CanReview(rows: readonly SwRedlineDialogRow[], accept: boolean, direct: boolean): boolean {
     if (!rows.length || this.shell.GetViewOptions().IsReadonly()) return false;
     const changes = this.shell.GetDoc().GetIDocumentRedlineAccess().GetRedlineTable().entries();
     return rows.every(
@@ -265,14 +265,21 @@ export class SwRedlineAcceptChild {
             entry,
           ) =>
             changes.includes(entry) &&
-            !!ResolveRedlineReviewRange(entry, accept, entry.Start(), entry.End(), true, false),
+            !!ResolveRedlineReviewRange(
+              entry,
+              accept,
+              entry.Start(),
+              entry.End(),
+              true,
+              direct ? "direct" : "list",
+            ),
         ),
     );
   }
 
-  /** Reviews the requested dialog rows in tree order, with one undo action. @param rows - Active tree entries. @param accept - Whether to accept. @returns Whether applied. */
-  public Review(rows: readonly SwRedlineDialogRow[], accept: boolean): boolean {
-    if (!this.CanReview(rows, accept)) return false;
+  /** Reviews the requested dialog rows in tree order, with one undo action. @param rows - Active tree entries. @param accept - Whether to accept. @param direct - Review selected entries only. @returns Whether applied. */
+  public Review(rows: readonly SwRedlineDialogRow[], accept: boolean, direct: boolean): boolean {
+    if (!this.CanReview(rows, accept, direct)) return false;
     const changes = this.shell.GetDoc().GetIDocumentRedlineAccess().GetRedlineTable().entries();
     const reconcile = HasIndependentRedlineOverlaps(changes);
     const ranges = rows.flatMap(
@@ -289,7 +296,7 @@ export class SwRedlineAcceptChild {
               entry.Start(),
               entry.End(),
               reconcile,
-              false,
+              direct ? "direct" : "list",
             );
             return range ? [range] : [];
           },

@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 379
+revision: 380
 origin:
   system: "manual"
 depends_on:
@@ -172,6 +172,16 @@ comments:
       - Ported the initial selection, native decisions, layered deletion, and grouped row assertions. Added filter, context comment, date and multi-range behavior coverage. WRITER-853 records the two-click nested rejection sequence and WRITER-854 records the retained date in Since Saving.
       - Verification passed for 72 targeted Writer cases without the LibreOffice reference, plus two separately run pinned fixtures and five Writer resource tests. The existing Writer menu keyboard test now expects the previously shipped Fields placement and its repaired traversal passed again. Static build smoke, scoped Prettier and ESLint, TypeScript, JSDoc, file size, module boundaries, routing, Writer source tree, provenance and inventory parity passed. Doctor reported the existing managed hook readiness warning. Graphify refreshed with the existing Python 3.14 environment. No full suite ran.
       - The broad runtime audit remains open. Format rejection, recording protection, moved and stored redline review, and the automatic-format review variant remain outside the represented dialog operations.
+  -
+    author: "CODER"
+    body: |-
+      Writer formatting change review checkpoint.
+
+      - Connected rejected Format, FmtColl and ParagraphFormat records through direct review, Manage Changes and the document slots. The original marked format range loses direct attributes before any available previous-format payload is restored. Paragraph rejection resets paragraph and frame items and removes numbering. The saved style payload respects the original trailing paragraph boundary.
+      - The native review paths distinguish selected outer-layer review from the filtered-list treatment of an underlying insertion or deletion. Native limit checks and grouped history cover formatting, previous metadata, ranges, paragraph collection, and numbering.
+      - The exact upstream tdf52391 fixture passes. The independently constructed coverage exercises partial selection, previous styles and attributes, original text runs, Undo/Redo, underlying text layers, numbering, and a saved inline deletion payload. WRITER-852 documents the original no-payload fallback. WRITER-855 documents the upstream author lookup loop observed with an invalid synthetic author ID. The lookup remains source-equivalent.
+      - The related reference-absent run passed 263 tests across 14 modules. Final reference-absent feature rerun passed eight tests, including one new case relative to that broader run. One pinned fixture and five Writer resource cases passed after restoring the reference, for 270 distinct targeted cases. Static build smoke, tool type checking and application build type checking, scoped formatting and lint, JSDoc, file size, module boundaries, routing, Writer source tree, provenance, inventory parity, and Graphify passed. The existing AgentPlane managed hook warning remains visible in doctor. No full suite ran.
+      - The whole runtime audit remains open. Moved changes, review of stored deletion sections, recording protection, and the automatic-format review variant remain outside the represented operations.
 
 events:
   -
@@ -352,9 +362,21 @@ events:
       - Ported the initial selection, native decisions, layered deletion, and grouped row assertions. Added filter, context comment, date and multi-range behavior coverage. WRITER-853 records the two-click nested rejection sequence and WRITER-854 records the retained date in Since Saving.
       - Verification passed for 72 targeted Writer cases without the LibreOffice reference, plus two separately run pinned fixtures and five Writer resource tests. The existing Writer menu keyboard test now expects the previously shipped Fields placement and its repaired traversal passed again. Static build smoke, scoped Prettier and ESLint, TypeScript, JSDoc, file size, module boundaries, routing, Writer source tree, provenance and inventory parity passed. Doctor reported the existing managed hook readiness warning. Graphify refreshed with the existing Python 3.14 environment. No full suite ran.
       - The broad runtime audit remains open. Format rejection, recording protection, moved and stored redline review, and the automatic-format review variant remain outside the represented dialog operations.
+  -
+    type: "comment"
+    at: "2026-12-03T13:45:02.943Z"
+    author: "CODER"
+    body: |-
+      Writer formatting change review checkpoint.
+
+      - Connected rejected Format, FmtColl and ParagraphFormat records through direct review, Manage Changes and the document slots. The original marked format range loses direct attributes before any available previous-format payload is restored. Paragraph rejection resets paragraph and frame items and removes numbering. The saved style payload respects the original trailing paragraph boundary.
+      - The native review paths distinguish selected outer-layer review from the filtered-list treatment of an underlying insertion or deletion. Native limit checks and grouped history cover formatting, previous metadata, ranges, paragraph collection, and numbering.
+      - The exact upstream tdf52391 fixture passes. The independently constructed coverage exercises partial selection, previous styles and attributes, original text runs, Undo/Redo, underlying text layers, numbering, and a saved inline deletion payload. WRITER-852 documents the original no-payload fallback. WRITER-855 documents the upstream author lookup loop observed with an invalid synthetic author ID. The lookup remains source-equivalent.
+      - The related reference-absent run passed 263 tests across 14 modules. Final reference-absent feature rerun passed eight tests, including one new case relative to that broader run. One pinned fixture and five Writer resource cases passed after restoring the reference, for 270 distinct targeted cases. Static build smoke, tool type checking and application build type checking, scoped formatting and lint, JSDoc, file size, module boundaries, routing, Writer source tree, provenance, inventory parity, and Graphify passed. The existing AgentPlane managed hook warning remains visible in doctor. No full suite ran.
+      - The whole runtime audit remains open. Moved changes, review of stored deletion sections, recording protection, and the automatic-format review variant remain outside the represented operations.
 
 doc_version: 3
-doc_updated_at: "2026-12-03T13:30:01.691Z"
+doc_updated_at: "2026-12-03T13:45:02.943Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:

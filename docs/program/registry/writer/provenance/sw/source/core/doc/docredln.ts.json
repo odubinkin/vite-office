@@ -47,6 +47,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterRedlineAnchors.test.tsx",
           "marker": "preserves the model anchor and deleted text"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-review-format-redlines.test.tsx",
+          "marker": "@fileoverview"
         }
       ],
       "upstream": [
@@ -101,7 +105,8 @@
       "The original process-wide SwModule author table is shared with the filter through the Writer core module boundary.",
       "Retains the original previous-format items through an owned automatic-style handle.",
       "Copies and removes represented inline deletions in separate passes and restores them through the native range owner.",
-      "Restores saved deletions spanning text paragraphs through MoveRange with ALLFLYS and retains floating anchor ownership."
+      "Restores saved deletions spanning text paragraphs through MoveRange with ALLFLYS and retains floating anchor ownership.",
+      "Applies the retained previous-format items and named or pooled collections while preserving the native trailing paragraph boundary."
     ],
     "omittedResponsibilities": [
       "Desktop edit tracking, redline undo and complex show/hide transitions."

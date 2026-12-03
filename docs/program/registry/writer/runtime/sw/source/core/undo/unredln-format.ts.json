@@ -1,0 +1,35 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/core/undo/unredln-format.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "editing-view",
+    "capabilityIds": [
+      "CAP-0104"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/sw/browser/presentation/native-review-format-redlines.test.tsx",
+        "vendor/libreoffice-reference/sw/source/core/undo/unredln.cxx",
+        "vendor/libreoffice-reference/sw/qa/extras/uiwriter/uiwriter2.cxx#testTdf52391"
+      ],
+      "justification": "Keeps previous paragraph collections, registered direct attributes and text hints for one reversible formatting decision inside the original redline history group. Native private history entries for unrepresented attributes and protected or nontext endpoints remain outside the represented action.",
+      "knownViolations": [],
+      "localSymbols": [
+        "SwUndoRejectRedlineFormat"
+      ],
+      "sourceResponsibility": "aligned",
+      "upstreamFile": "sw/source/core/undo/unredln.cxx",
+      "upstreamSymbols": [
+        "SwUndoRejectRedline::RedoRedlineImpl"
+      ]
+    }
+  }
+}

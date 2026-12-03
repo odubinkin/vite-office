@@ -19,7 +19,7 @@
       "Dispatches native whole-document review through the document shell, temporarily exposes hidden structural deletions, and restores visibility after the original undo transaction."
     ],
     "omittedResponsibilities": [
-      "Structural nontext spans and stored deletion sections, moved changes, formatting rejection and recording protection remain open."
+      "Structural nontext spans and stored deletion sections, moved changes and recording protection remain open."
     ],
     "evidence": {
       "local": [

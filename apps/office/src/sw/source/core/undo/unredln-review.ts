@@ -9,6 +9,7 @@ import {
 } from "../doc/DocumentRedlineManager-review";
 import { sw_GetJoinFlags } from "../doc/docedt";
 import { SwUndoRedlineEntries } from "./unredln-entries";
+import { SwUndoRejectRedlineFormat } from "./unredln-format";
 import { SwUndoReviewOverlaps } from "./unredln-overlap";
 import { SwUndoTableReview } from "./unredln-table";
 import { SwUndoDelete } from "./undel";
@@ -23,6 +24,7 @@ import {
 /** Owns the original review range and the native inner deletion, if any. */
 class SwUndoRedline extends SwUndo {
   private readonly original: SwRedlineSaveData;
+  private readonly formatting: SwUndoRejectRedlineFormat | undefined;
   private readonly deletion: SwUndoDelete | undefined;
   private readonly textCaret: SwUndoCursorState["point"];
   private caret: SwUndoCursorState["point"];
@@ -44,6 +46,7 @@ class SwUndoRedline extends SwUndo {
     );
     this.textCaret = first;
     this.pending = before.pendingCharacterItems.Clone();
+    if (span.rejectFormatting) this.formatting = new SwUndoRejectRedlineFormat(change);
     if (span.removeText) {
       if (span.reconcileOverlaps) this.overlaps = new SwUndoReviewOverlaps();
       const start = new SwPosition(first.node, first.offset),
@@ -96,6 +99,7 @@ class SwUndoRedline extends SwUndo {
     this.overlaps?.RemoveSurvivingRanges();
     this.deletion?.UndoWithContext(context);
     this.overlaps?.Restore();
+    this.formatting?.Undo();
     this.original.Restore();
   }
 
@@ -123,20 +127,25 @@ class SwUndoRedline extends SwUndo {
             change.GetRedlineData().Clone(),
         );
       }
-      const data = change.GetRedlineData(),
-        next = data.GetNext();
-      if (!this.span.removeText && data.GetType() === RedlineType.Delete && next)
+      const data = change.GetRedlineData();
+      const retainOuter = this.span.formatLayer === "inner";
+      const retainInner =
+        this.span.formatLayer === "outer" ||
+        (!this.span.removeText && data.GetType() === RedlineType.Delete);
+      const remainingData = retainOuter ? data : retainInner ? data.GetNext() : undefined;
+      if (remainingData)
         this.remainders.Insert(
           table,
           index,
           start,
           end,
-          /** Exposes the previous native change after rejection of the deletion. @returns Original lower layer. */ () =>
-            next.Clone(),
+          /** Retains the native remaining layer after a hierarchical decision. @returns Retained metadata. */
+          () => remainingData.Clone(!retainOuter),
         );
       const flags = manager.GetRedlineFlags();
       try {
         manager.SetRedlineFlags(flags & ~(RedlineFlags.On | RedlineFlags.Ignore));
+        this.formatting?.Redo();
         if (this.overlaps && this.deletion) {
           const deletion = this.deletion;
           this.overlaps.Delete(
@@ -181,6 +190,7 @@ class SwUndoRedline extends SwUndo {
     this.pending.Dispose();
     this.tableReview?.Dispose();
     this.deletion?.Dispose();
+    this.formatting?.Dispose();
     this.original.Dispose();
     super.Dispose();
   }
@@ -254,6 +264,7 @@ export class SwUndoReviewRedlines extends SwUndo {
             last.Start(),
             last.End(),
             true,
+            "document",
           );
           if (!range) break;
           this.Review({ ...range, reconcileOverlaps }, model);
@@ -268,7 +279,7 @@ export class SwUndoReviewRedlines extends SwUndo {
             change.Start(),
             change.End(),
             requested.reconcileOverlaps,
-            false,
+            requested.mode,
           );
           if (range) this.Review(range, model);
         }

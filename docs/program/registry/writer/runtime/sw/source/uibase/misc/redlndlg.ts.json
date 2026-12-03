@@ -19,9 +19,10 @@
         "apps/office/src/sw/browser/presentation/WriterManageChangesDialog.test.tsx",
         "vendor/libreoffice-reference/sw/source/uibase/misc/redlndlg.cxx",
         "vendor/libreoffice-reference/sw/qa/uitest/trackedChanges/tdf167128.py#test_tdf167128",
-        "vendor/libreoffice-reference/sw/qa/uitest/trackedChanges/trackedChanges.py"
+        "vendor/libreoffice-reference/sw/qa/uitest/trackedChanges/trackedChanges.py",
+        "apps/office/src/sw/browser/presentation/native-review-format-redlines.test.tsx"
       ],
-      "justification": "Owns the modeless Writer change list, structural and stacked entries, initial selection, native multi-selection ring and original displayed-list batch review. Formatting rejection, moved and stored redline review, recording protection, and the automatic-format review variant remain outside the represented review slice.",
+      "justification": "Owns the modeless Writer change list, structural and stacked entries, initial selection, native multi-selection ring and original displayed-list batch review. Moved and stored redline review, recording protection, and the automatic-format review variant remain outside the represented review slice. Uses the original direct-review mode for selected entries and list-review mode for filtered decisions over stacked changes.",
       "knownViolations": [],
       "localSymbols": [
         "SwRedlineAcceptChild",

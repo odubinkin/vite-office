@@ -1,4 +1,6 @@
 /** @fileoverview Native Writer redline data, range and ordered table from docredln.cxx. */
+import { getTextFormatCollNodes, InsertPoolItem } from "./docfmt";
+import { SwPoolFormatId, WRITER_PARAGRAPH_STYLE_POOL } from "../../../inc/poolfmt";
 import { RedlineType } from "../../../../svx/inc/ctredlin";
 import { SwMoveFlags } from "../../../inc/IDocumentContentOperations";
 import { SwStartNodeType } from "../../../inc/ndtyp";
@@ -45,8 +47,13 @@ export function GetRedlineAuthor(index: number): string {
 export class SwRedlineExtraData_FormatColl {
   private readonly pSet: SfxItemSet;
 
-  /** Copies the native style handle. @param items - Interned previous character formatting. @returns The initialized SwRedlineExtraData_FormatColl instance. */
-  constructor(items: SfxItemSet) {
+  /** Copies the native style handle. @param items - Interned previous formatting. @param formatName - Original collection name. @param poolId - Original pool identity. @param formatAll - Whether to retain the last paragraph mark. @returns Previous-format data. */
+  constructor(
+    items: SfxItemSet,
+    private readonly formatName = "",
+    private readonly poolId = SwPoolFormatId.UNKNOWN,
+    private readonly formatAll = true,
+  ) {
     this.pSet = acquireStyleHandle(items);
   }
 
@@ -57,7 +64,65 @@ export class SwRedlineExtraData_FormatColl {
 
   /** Copies the original extra data. @returns Another owner of the previous-format handle. */
   CreateNew(): SwRedlineExtraData_FormatColl {
-    return new SwRedlineExtraData_FormatColl(this.pSet);
+    return new SwRedlineExtraData_FormatColl(
+      this.pSet,
+      this.formatName,
+      this.poolId,
+      this.formatAll,
+    );
+  }
+
+  /** Restores the original collection and direct items on the native rejection range. @param original - Original redline interval with recording suppressed. @returns Nothing. */
+  Reject(original: SwPaM): void {
+    const doc = original.Start().GetNode().GetDoc();
+    const start = original.Start(),
+      end = original.End();
+    const tail = new SwPosition(end);
+    try {
+      if (
+        (!this.formatAll || end.GetContentIndex() === 0) &&
+        end.GetNodeIndex() > start.GetNodeIndex()
+      ) {
+        const previous = end
+          .GetNode()
+          .GetNodes()
+          .at(end.GetNodeIndex() - 1)
+          .GetTextNode();
+        if (previous) tail.Assign(previous, previous.Len());
+      }
+      const range = new SwPaM(tail, start);
+      try {
+        const definition =
+          this.poolId === SwPoolFormatId.UNKNOWN
+            ? undefined
+            : WRITER_PARAGRAPH_STYLE_POOL.find(
+                /** Resolves the retained native collection pool identity. @param candidate - Built-in paragraph collection. @returns Whether it matches. */
+                (candidate) => candidate.poolId === this.poolId,
+              );
+        const collection = definition
+          ? doc.GetTextFormatColl(definition.id)
+          : this.poolId === SwPoolFormatId.UNKNOWN && this.formatName
+            ? doc.FindTextFormatCollByName(this.formatName)
+            : undefined;
+        if (collection)
+          for (const node of getTextFormatCollNodes(doc, range)) node.ChgFormatColl(collection);
+        for (const item of this.pSet.entries()) InsertPoolItem(doc, range, item);
+      } finally {
+        range.Dispose();
+      }
+    } finally {
+      tail.Dispose();
+    }
+  }
+
+  /** Compares the original collection, end-mark policy and previous direct formatting. @param other - Candidate previous-format data. @returns Whether the payloads can combine. */
+  Equals(other: SwRedlineExtraData_FormatColl): boolean {
+    return (
+      this.formatName === other.formatName &&
+      this.poolId === other.poolId &&
+      this.formatAll === other.formatAll &&
+      this.pSet.Equals(other.pSet, true)
+    );
   }
 
   /** Releases the native automatic style handle. @returns Nothing. */
@@ -147,21 +212,19 @@ export class SwRedlineData {
       delta >= -Time.nanoSecPerMinute &&
       delta <= Time.nanoSecPerMinute &&
       (next && otherNext ? next.CanCombine(otherNext) : next === otherNext) &&
-      (extra && otherExtra
-        ? extra.GetItemSet().Equals(otherExtra.GetItemSet(), true)
-        : extra === otherExtra)
+      (extra && otherExtra ? extra.Equals(otherExtra) : extra === otherExtra)
     );
   }
 
-  /** Copies the original change stack and its owned format data. @returns Independent redline metadata. */
-  Clone(): SwRedlineData {
+  /** Copies original change data and its owned format data. @param includeLayers - Whether to keep older layers. @returns Independent redline metadata. */
+  Clone(includeLayers = true): SwRedlineData {
     const copy = new SwRedlineData(
       this.m_eType,
       this.m_nAuthor,
       this.m_aStamp,
       this.m_nMovedID,
       this.m_sComment,
-      this.m_pNext?.Clone(),
+      includeLayers ? this.m_pNext?.Clone() : undefined,
     );
     if (this.m_pExtraData) copy.SetExtraData(this.m_pExtraData);
     return copy;

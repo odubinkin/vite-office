@@ -7378,8 +7378,8 @@ The native rejection branch for a character formatting redline first
 resets direct attributes over the recorded range. It applies stored
 previous formatting when that payload exists. The source FIXME notes
 that when earlier direct formatting was unavailable from ODF, rejecting
-the change can lose those original attributes. This observation concerns
-the native rejection branch.
+the change can lose those original attributes. The browser review
+uses the same reset and previous-format application sequence.
 
 - [Original format redline rejection](../../vendor/libreoffice-reference/sw/source/core/doc/DocumentRedlineManager.cxx#L948)
 ### WRITER-853 — Reject All in Manage Changes can leave an older stacked change
@@ -7406,3 +7406,16 @@ the retained-input comparison.
 - [Original date cutoff and filter defaults](../../vendor/libreoffice-reference/svx/source/dialog/ctredlin.cxx#L184)
 - [Original date condition handler](../../vendor/libreoffice-reference/svx/source/dialog/ctredlin.cxx#L785)
 - [Original Calc saved-action check](../../vendor/libreoffice-reference/sc/source/ui/view/viewutil.cxx#L192)
+
+### WRITER-855 — Redline author fallback can loop on a missing table index
+
+An author lookup retries while the requested index is beyond the current
+author table. It inserts the same fallback name, `nn`, at every retry.
+Insertion looks up an existing equal name first, so the table can stop
+growing while the condition remains true. This can occur when a
+redline references a missing author more than one slot beyond the end.
+Writer preserves the source lookup. The review tests register their
+authored changes through the author table.
+
+- [Original fallback lookup](../../vendor/libreoffice-reference/sw/source/uibase/app/swmodul1.cxx#L425)
+- [Original author interning](../../vendor/libreoffice-reference/sw/source/uibase/app/swmodul1.cxx#L471)

@@ -21,10 +21,11 @@
       "SwRedlineAcceptDlg::CallAcceptReject"
     ],
     "preservedResponsibilities": [
-      "Owns the modeless Writer change list, structural and stacked entries, initial selection, native multi-selection ring and original displayed-list batch review."
+      "Owns the modeless Writer change list, structural and stacked entries, initial selection, native multi-selection ring and original displayed-list batch review.",
+      "Uses the original direct-review mode for selected entries and list-review mode for filtered decisions over stacked changes."
     ],
     "omittedResponsibilities": [
-      "Formatting rejection, moved and stored redline review, recording protection, and the automatic-format review variant remain outside the represented review slice."
+      "Moved and stored redline review, recording protection, and the automatic-format review variant remain outside the represented review slice."
     ],
     "evidence": {
       "local": [
@@ -35,6 +36,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterManageChangesDialog.test.tsx",
           "marker": "ports tdf167128"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-review-format-redlines.test.tsx",
+          "marker": "@fileoverview"
         }
       ],
       "upstream": [
