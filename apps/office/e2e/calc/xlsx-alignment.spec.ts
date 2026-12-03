@@ -117,6 +117,10 @@ test("Calc keeps legacy worksheet protection in the saved document and ODS downl
   );
   await page.goto("/calc");
   const open = page.getByRole("button", { name: "Open", exact: true });
+  const dialog = page.getByRole("dialog", { name: "Open", exact: true });
+  const title = page
+    .getByRole("heading", { level: 1 })
+    .getByRole("button", { name: "Legacy sheet", exact: true });
   await open.click();
   await page.getByRole("tab", { name: "On computer" }).click();
   await page
@@ -127,16 +131,14 @@ test("Calc keeps legacy worksheet protection in the saved document and ODS downl
       name: "Legacy sheet.xlsx",
       mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     });
-  await expect(page.getByText("Legacy sheet", { exact: true })).toBeVisible();
-  await expect(page.getByRole("dialog")).toBeHidden();
+  await expect(title).toBeVisible();
+  await expect(dialog).toBeHidden();
 
   await page.reload();
   await open.click();
-  await page
-    .getByRole("dialog", { name: "Open", exact: true })
-    .getByRole("button", { name: "Legacy sheet", exact: true })
-    .click();
-  await expect(page.getByText("Legacy sheet", { exact: true })).toBeVisible();
+  await dialog.getByRole("button", { name: "Legacy sheet", exact: true }).click();
+  await expect(dialog).toBeHidden();
+  await expect(title).toBeVisible();
   const download = page.waitForEvent("download");
   await page.getByRole("menuitem", { name: "File" }).click();
   await page.getByRole("menuitem", { name: "Export…" }).click();
