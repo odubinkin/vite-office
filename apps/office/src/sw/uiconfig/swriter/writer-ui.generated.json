@@ -82,6 +82,8 @@
     "replaceSet": ".uno:ReplaceSet",
     "repeatSearch": ".uno:RepeatSearch",
     "insertTable": ".uno:InsertTable",
+    "insertRowDialog": ".uno:InsertRowDialog",
+    "insertColumnDialog": ".uno:InsertColumnDialog",
     "insertRowsBefore": ".uno:InsertRowsBefore",
     "insertRowsAfter": ".uno:InsertRowsAfter",
     "insertColumnsBefore": ".uno:InsertColumnsBefore",
@@ -1235,6 +1237,36 @@
       "showsDialog": true,
       "shortcuts": ["Ctrl+F12", "Meta+F12"],
       "slotId": 20330
+    },
+    ".uno:InsertRowDialog": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0137",
+      "controlLabel": "Rows",
+      "label": "Rows",
+      "placements": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/table.xml"
+      ],
+      "semantics": "action",
+      "showsDialog": true,
+      "shortcuts": [],
+      "slotId": 20543
+    },
+    ".uno:InsertColumnDialog": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0137",
+      "controlLabel": "Columns",
+      "label": "Columns",
+      "placements": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/table.xml"
+      ],
+      "semantics": "action",
+      "showsDialog": true,
+      "shortcuts": [],
+      "slotId": 20542
     },
     ".uno:InsertRowsBefore": {
       "browserOwned": false,
@@ -3666,6 +3698,22 @@
       "sources": [
         "sw/uiconfig/swriter/menubar/menubar.xml",
         "sw/uiconfig/swriter/toolbar/standardbar.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:InsertRowDialog",
+      "sources": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/table.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:InsertColumnDialog",
+      "sources": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/table.xml"
       ]
     },
     {
@@ -7006,22 +7054,6 @@
     },
     {
       "classification": "X",
-      "context": [".uno:TableMenu", ".uno:TableInsertMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:InsertRowDialog",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:TableMenu", ".uno:TableInsertMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:InsertColumnDialog",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
       "context": [".uno:TableMenu", ".uno:TableDeleteMenu"],
       "entryKind": "command",
       "sourceUrl": ".uno:DeleteRows",
@@ -8878,22 +8910,6 @@
     },
     {
       "classification": "X",
-      "context": [".uno:TableInsertMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:InsertRowDialog",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/table.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:TableInsertMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:InsertColumnDialog",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/table.xml"
-    },
-    {
-      "classification": "X",
       "context": [".uno:TableDeleteMenu"],
       "entryKind": "command",
       "sourceUrl": ".uno:DeleteRows",
@@ -10019,9 +10035,11 @@
             "items": [
               { "commandUrl": ".uno:InsertRowsBefore", "kind": "command", "visible": true },
               { "commandUrl": ".uno:InsertRowsAfter", "kind": "command", "visible": true },
+              { "commandUrl": ".uno:InsertRowDialog", "kind": "command", "visible": true },
               { "kind": "separator" },
               { "commandUrl": ".uno:InsertColumnsBefore", "kind": "command", "visible": true },
-              { "commandUrl": ".uno:InsertColumnsAfter", "kind": "command", "visible": true }
+              { "commandUrl": ".uno:InsertColumnsAfter", "kind": "command", "visible": true },
+              { "commandUrl": ".uno:InsertColumnDialog", "kind": "command", "visible": true }
             ],
             "kind": "menu",
             "label": "Insert"
@@ -10176,9 +10194,11 @@
         "items": [
           { "commandUrl": ".uno:InsertRowsBefore", "kind": "command", "visible": true },
           { "commandUrl": ".uno:InsertRowsAfter", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:InsertRowDialog", "kind": "command", "visible": true },
           { "kind": "separator" },
           { "commandUrl": ".uno:InsertColumnsBefore", "kind": "command", "visible": true },
-          { "commandUrl": ".uno:InsertColumnsAfter", "kind": "command", "visible": true }
+          { "commandUrl": ".uno:InsertColumnsAfter", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:InsertColumnDialog", "kind": "command", "visible": true }
         ],
         "kind": "menu",
         "label": "Insert"
@@ -12272,18 +12292,6 @@
       },
       {
         "classification": "X",
-        "context": [".uno:TableMenu", ".uno:TableInsertMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:InsertRowDialog"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:TableMenu", ".uno:TableInsertMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:InsertColumnDialog"
-      },
-      {
-        "classification": "X",
         "context": [".uno:TableMenu", ".uno:TableDeleteMenu"],
         "entryKind": "command",
         "sourceUrl": ".uno:DeleteRows"
@@ -13623,18 +13631,6 @@
         "context": [],
         "entryKind": "command",
         "sourceUrl": ".uno:SplitCell"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:TableInsertMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:InsertRowDialog"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:TableInsertMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:InsertColumnDialog"
       },
       {
         "classification": "X",

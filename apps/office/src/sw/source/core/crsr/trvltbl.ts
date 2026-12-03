@@ -171,6 +171,23 @@ export abstract class SwCursorShell extends SwViewShell {
   private stackCursor: SwCursor | undefined;
   private tableBoxContent: SwTableBox | undefined;
   private autoUpdateCells = true;
+  private repeatedHeadlineBox: SwTableBox | undefined;
+
+  /** Identifies a caret in a physical repeat of its canonical table headline. @returns Whether the current cursor is in a repeated headline. */
+  public IsInRepeatedHeadline(): boolean {
+    return (
+      !this.IsTableMode() &&
+      this.repeatedHeadlineBox !== undefined &&
+      this.cursor.GetPoint().GetNode().GetTableBox() === this.repeatedHeadlineBox
+    );
+  }
+
+  /** Records the current physical occurrence supplied by the layout interaction. @param repeated - Whether the point is in a follow headline. @returns Nothing. */
+  protected SetInRepeatedHeadline(repeated: boolean): void {
+    this.repeatedHeadlineBox = repeated
+      ? (this.cursor.GetPoint().GetNode().GetTableBox() ?? undefined)
+      : undefined;
+  }
 
   /** Enables the native shell's cell-content update mode independently of recognition settings. @param enabled - Whether leaving an edited cell checks its contents. @returns Nothing. */
   public SetAutoUpdateCells(enabled: boolean): void {

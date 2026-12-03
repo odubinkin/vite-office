@@ -11,6 +11,7 @@ import type {
 } from "../../source/uibase/dialog/writer-dialog-controller";
 import type { FieldUnit } from "../../../tools/inc/fldunit";
 import { WriterFieldsDialog } from "./WriterFieldsDialog";
+import { WriterInsertRowColumnDialog } from "./WriterInsertRowColumnDialog";
 import { WriterFormatNumberDialog } from "./WriterFormatNumberDialog";
 import { WriterEditFieldDialog } from "./WriterEditFieldDialog";
 import type { SwFieldDlgWrapper } from "../../source/uibase/fldui/fldwrap";
@@ -91,6 +92,21 @@ export function WriterDialogPresenter({
           onClose={
             /** Cancels the field editor and restores document focus. @returns Nothing. */ () => {
               controller.Cancel(request.id);
+              focusDocument();
+            }
+          }
+        />
+      )}
+      {request?.request.kind === "insert-row-column" && (
+        <WriterInsertRowColumnDialog
+          key={request.id}
+          column={request.request.column}
+          onClose={
+            /** Completes insertion and returns focus to the Writer document. @param result - Dialog output. @returns Nothing. */ (
+              result,
+            ) => {
+              if (result === undefined) controller.Cancel(request.id);
+              else controller.Complete(request.id, result);
               focusDocument();
             }
           }

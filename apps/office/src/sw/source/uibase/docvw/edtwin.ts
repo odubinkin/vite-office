@@ -380,7 +380,13 @@ export class SwEditWin {
     const position = this.ResolvePosition(hit);
     if (position === undefined) return false;
     try {
-      if (!this.m_rView.GetWrtShell().TestCurrPam(position)) this.SetSelection({ point: hit });
+      const shell = this.m_rView.GetWrtShell();
+      if (
+        !shell.TestCurrPam(position) ||
+        (hit.inRepeatedHeadline !== undefined &&
+          hit.inRepeatedHeadline !== shell.IsInRepeatedHeadline())
+      )
+        this.SetSelection({ point: hit });
       return true;
     } finally {
       position.Dispose();
@@ -423,6 +429,7 @@ export class SwEditWin {
             selection.point.inRepeatedHeadline === true ||
               selection.mark?.inRepeatedHeadline === true,
             inFrontOfLabel,
+            selection.point.inRepeatedHeadline === true,
           );
       return true;
     } finally {

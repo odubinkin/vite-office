@@ -1,5 +1,7 @@
 /** @fileoverview Applies represented table dialog attributes through native ItemSetToTableParam ownership from tabsh.cxx. */
 import { SvxIndentValue } from "../../../../editeng/inc/lrspitem";
+import { SfxCallMode } from "../../../../sfx2/source/control/bindings";
+import { SfxRequest } from "../../../../sfx2/source/control/request";
 import { createSfxShell, type SfxShell } from "../../../../sfx2/source/control/shell";
 import { createWriterInterface, getWriterSlotId } from "../../../sdi/swriter";
 import { WRITER_COMMAND_IDS } from "../../../uiconfig/swriter/menubar/menubar-commands";
@@ -39,11 +41,17 @@ import {
   FN_TABLE_REP,
   FN_PARAM_TABLE_NAME,
   FN_PARAM_TABLE_HEADLINE,
+  FN_PARAM_INSERT_AFTER,
   FN_TABLE_SET_VERT_ALIGN,
 } from "../../../inc/cmdid";
 import { SwPtrItem } from "../utlui/uiitems";
 import { SfxStringItem } from "../../../../svl/source/items/stritem";
-import { SfxInt32Item, SfxUInt32Item, SfxUInt16Item } from "../../../../svl/source/items/intitem";
+import {
+  SfxInt16Item,
+  SfxInt32Item,
+  SfxUInt32Item,
+  SfxUInt16Item,
+} from "../../../../svl/source/items/intitem";
 import { SwTableFUNC } from "../table/tablemgr";
 import type { SfxPoolItem } from "../../../../svl/source/items/poolitem";
 import { unicode } from "../../../../i18nlangtag/source/isolang/isolang.tables";
@@ -531,36 +539,60 @@ export class SwTableShell {
             this.wrtShell.IsCursorInTable() !== undefined &&
             !this.wrtShell.GetViewOptions().IsReadonly(),
         },
+        ...[WRITER_COMMAND_IDS.insertRowDialog, WRITER_COMMAND_IDS.insertColumnDialog].map(
+          /** Routes explicit insertion dialog commands to the active table shell. @param id - Native slot. @returns Handler. */ (
+            id,
+          ) => ({
+            id,
+            capabilityId: "CAP-0137" as const,
+            /** Opens the original modal. @returns Whether insertion succeeded. */
+            execute: () => this.ExecuteInsertDialog(id === WRITER_COMMAND_IDS.insertColumnDialog),
+            /** Admits a writable table and the original row headline restriction. @returns Whether available. */
+            isEnabled: () =>
+              this.dialogs !== undefined &&
+              this.CanInsert() &&
+              (id === WRITER_COMMAND_IDS.insertColumnDialog ||
+                !this.wrtShell.IsInRepeatedHeadline()),
+          }),
+        ),
+        ...(
+          [
+            [WRITER_COMMAND_IDS.insertRowsBefore, false, false],
+            [WRITER_COMMAND_IDS.insertRowsAfter, true, false],
+            [WRITER_COMMAND_IDS.insertColumnsBefore, false, true],
+            [WRITER_COMMAND_IDS.insertColumnsAfter, true, true],
+          ] as const
+        ).map(
+          /** Binds the native quick insertion slots. @param slot - Slot, direction and column mode. @returns Slot handler. */ ([
+            id,
+            after,
+            column,
+          ]) => ({
+            id,
+            capabilityId: "CAP-0137" as const,
+            /** Consumes the native invocation. @param _context - Slot owner. @param _items - Request items. @param request - Original invocation. @returns Whether inserted. */
+            execute: (_context: unknown, _items: readonly SfxPoolItem[], request: SfxRequest) =>
+              this.Execute(after, column, request),
+            /** Applies the native row-after state restriction. @returns Whether available. */
+            isEnabled: () =>
+              this.CanInsert() &&
+              (id !== WRITER_COMMAND_IDS.insertRowsAfter || !this.wrtShell.IsInRepeatedHeadline()),
+          }),
+        ),
         ...[
-          WRITER_COMMAND_IDS.insertRowsBefore,
-          WRITER_COMMAND_IDS.insertRowsAfter,
-          WRITER_COMMAND_IDS.insertColumnsBefore,
-          WRITER_COMMAND_IDS.insertColumnsAfter,
           WRITER_COMMAND_IDS.entireCell,
           WRITER_COMMAND_IDS.entireRow,
           WRITER_COMMAND_IDS.entireColumn,
           WRITER_COMMAND_IDS.selectTable,
         ].map(
-          /** Binds native insertion and selection slots. @param id - Generated command. @returns Slot handler. */
-          (id) => ({
+          /** Binds native cell, row, column and whole-table selection. @param id - Slot. @returns Slot handler. */ (
+            id,
+          ) => ({
             id,
             capabilityId: "CAP-0137" as const,
-            /** Executes the native table command. @returns Whether inserted. */
-            execute: () =>
-              [
-                WRITER_COMMAND_IDS.entireCell,
-                WRITER_COMMAND_IDS.entireRow,
-                WRITER_COMMAND_IDS.entireColumn,
-                WRITER_COMMAND_IDS.selectTable,
-              ].includes(id)
-                ? this.Select(id)
-                : this.Execute(
-                    id === WRITER_COMMAND_IDS.insertRowsAfter ||
-                      id === WRITER_COMMAND_IDS.insertColumnsAfter,
-                    id === WRITER_COMMAND_IDS.insertColumnsBefore ||
-                      id === WRITER_COMMAND_IDS.insertColumnsAfter,
-                  ),
-            /** Reads current native table state. @returns Whether available. */
+            /** Selects the represented table scope. @returns Whether selected. */
+            execute: () => this.Select(id),
+            /** Requires a table under the caret. @returns Whether available. */
             isEnabled: () => this.wrtShell.IsCursorInTable() !== undefined,
           }),
         ),
@@ -840,8 +872,61 @@ export class SwTableShell {
       },
     );
   }
-  /** Derives native count from actual selected row/column coordinates. @param behind - Trailing edge. @param columnMode - Native column command. @returns Whether inserted. */
-  public Execute(behind: boolean, columnMode = false): boolean {
+  /** Checks insertion admission on the live table context. @returns Whether insertion is available. */
+  private CanInsert(): boolean {
+    return (
+      this.wrtShell.IsCursorInTable() !== undefined && !this.wrtShell.GetViewOptions().IsReadonly()
+    );
+  }
+
+  /** Accepts the native modal and reuses the insertion slots' count and direction arguments. @param column - Column mode. @returns Whether inserted. */
+  private async ExecuteInsertDialog(column: boolean): Promise<boolean> {
+    if (!this.dialogs || !this.CanInsert() || (!column && this.wrtShell.IsInRepeatedHeadline()))
+      return false;
+    const document = this.wrtShell.GetDoc();
+    const result = await this.dialogs.RequestInsertRowColumn(column);
+    if (!result || this.wrtShell.GetDoc() !== document || !this.CanInsert()) return false;
+    const slot = getWriterSlotId(
+      column ? WRITER_COMMAND_IDS.insertColumnsAfter : WRITER_COMMAND_IDS.insertRowsAfter,
+    );
+    const request = new SfxRequest(
+      slot,
+      [new SfxUInt16Item(slot, result.count), new SfxBoolItem(FN_PARAM_INSERT_AFTER, result.after)],
+      SfxCallMode.SYNCHRON | SfxCallMode.RECORD,
+    );
+    const insertion = this.wrtShell
+      .GetView()
+      .GetViewFrame()
+      .GetDispatcher()
+      .ExecuteRequest(request);
+    return insertion.status === "executed" && insertion.value === true;
+  }
+
+  /** Derives the count from native request items or the selected row/column coordinates. @param behind - Trailing edge for implicit insertions. @param columnMode - Native column command. @param request - Slot request containing optional count and direction. @returns Whether inserted. */
+  public Execute(
+    behind: boolean,
+    columnMode = false,
+    request?: SfxRequest,
+  ): boolean | Promise<boolean> {
+    if (!this.CanInsert()) return false;
+    const items = request?.GetArgs() ?? [];
+    const countItem = items.find(
+      /** Locates the slot-owned count. @param item - Native argument. @returns Whether this is the count. */ (
+        item,
+      ) => item.Which() === request?.GetSlot(),
+    );
+    if (countItem instanceof SfxInt16Item || countItem instanceof SfxUInt16Item) {
+      const count = countItem.GetValue() & 0xffff;
+      const after = items.find(
+        /** Locates the insertion direction. @param item - Native argument. @returns Whether this is the direction. */ (
+          item,
+        ) => item.Which() === FN_PARAM_INSERT_AFTER,
+      );
+      return count
+        ? this.Insert(count, after instanceof SfxBoolItem ? after.GetValue() : true, columnMode)
+        : this.dialogs !== undefined && this.ExecuteInsertDialog(columnMode);
+    }
+    if (request?.IsAPI()) return this.dialogs !== undefined && this.ExecuteInsertDialog(columnMode);
     const table = this.wrtShell.IsCursorInTable()?.GetTable();
     if (table === undefined) return false;
     const boxes = this.wrtShell.GetTableSel(),
@@ -853,11 +938,36 @@ export class SwTableShell {
             (box, column) => (boxes.includes(box) ? [columnMode ? column : index] : []),
           ),
       );
-    return (
-      selected.length !== 0 &&
-      (columnMode
-        ? this.wrtShell.InsertCol(Math.max(...selected) - Math.min(...selected) + 1, behind)
-        : this.wrtShell.InsertRow(Math.max(...selected) - Math.min(...selected) + 1, behind))
+    return selected.length !== 0
+      ? this.Insert(Math.max(...selected) - Math.min(...selected) + 1, behind, columnMode)
+      : this.dialogs !== undefined && this.ExecuteInsertDialog(columnMode);
+  }
+
+  /** Keeps the original inner border state in the same undo group as insertion. @param count - Number of rows or columns. @param after - Whether to insert after selection. @param column - Column mode. @returns Whether inserted. */
+  private Insert(count: number, after: boolean, column: boolean): boolean {
+    const shell = this.wrtShell;
+    if (!column && shell.IsInRepeatedHeadline()) return false;
+    return shell.RunNotificationTransaction(
+      /** Captures and restores the original inner border around structural insertion. @returns Whether inserted. */ () => {
+        const before = TableParamToItemSet(shell);
+        const borders = new SfxItemSet(before.GetPool(), [
+          [SID_ATTR_BORDER_INNER, SID_ATTR_BORDER_INNER],
+        ]);
+        const undo = shell.GetDoc().GetUndoManager();
+        undo.StartUndo(column ? "Insert Columns" : "Insert Rows");
+        try {
+          const inserted = column ? shell.InsertCol(count, after) : shell.InsertRow(count, after);
+          if (inserted) {
+            borders.Put(before.Get(SID_ATTR_BORDER_INNER));
+            ItemSetToTableParam(shell, borders);
+          }
+          return inserted;
+        } finally {
+          undo.EndUndo();
+          borders.Dispose();
+          before.Dispose();
+        }
+      },
     );
   }
 }

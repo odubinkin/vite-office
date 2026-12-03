@@ -1,0 +1,35 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/browser/presentation/WriterInsertRowColumnDialog.tsx",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "browser-presentation",
+    "capabilityIds": [
+      "CAP-0137"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sw/browser/presentation/WriterInsertRowColumnDialog.tsx#WriterInsertRowColumnDialog",
+        "apps/office/src/sw/browser/presentation/native-insert-row-column-dialog.test.tsx",
+        "vendor/libreoffice-reference/cui/uiconfig/ui/insertrowcolumn.ui",
+        "vendor/libreoffice-reference/cui/source/dialogs/insrc.cxx#SvxInsRowColDlg::SvxInsRowColDlg",
+        "vendor/libreoffice-reference/sw/source/uibase/shells/tabsh.cxx#SwTableShell::Execute"
+      ],
+      "justification": "Presents the original Insert and Position groups, count limits and mode-specific defaults and returns the accepted count and direction to the table shell.",
+      "knownViolations": [],
+      "localSymbols": [
+        "WriterInsertRowColumnDialog"
+      ],
+      "sourceResponsibility": "browser-owned",
+      "upstreamFile": null,
+      "upstreamSymbols": []
+    }
+  }
+}

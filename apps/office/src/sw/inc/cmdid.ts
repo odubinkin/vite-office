@@ -11,6 +11,8 @@ export const FN_PARAM_3 = 21162 as const;
 export const FN_PARAM_7 = 21166 as const;
 /** Page Style footnote area item, FN_PARAM +23. */
 export const FN_PARAM_FTN_INFO = 21123 as const;
+/** Native direction argument for table insertion, FN_PARAM +29. */
+export const FN_PARAM_INSERT_AFTER = 21129 as const;
 /** Changed table name, FN_PARAM +44. */
 export const FN_PARAM_TABLE_NAME = 21144 as const;
 /** Changed repeated headline count, FN_PARAM +50. */

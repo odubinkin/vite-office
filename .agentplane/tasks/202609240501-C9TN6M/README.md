@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 365
+revision: 366
 origin:
   system: "manual"
 depends_on:
@@ -29,6 +29,16 @@ comments:
   -
     author: "CODER"
     body: "Start: audit the complete implemented runtime against pinned source and close only on operation-level evidence."
+  -
+    author: "CODER"
+    body: |-
+      Writer table insertion UI checkpoint.
+
+      - Connected Insert Rows and Insert Columns in the pinned Table > Insert and table popup placements. The dialog follows CUI insertrowcolumn.ui and SvxInsRowColDlg for counts, defaults and placement labels. Accept dispatches a synchronous recorded SfxRequest with the original count and FN_PARAM_INSERT_AFTER items. Count-less API requests open the original dialog. Writable state and row insertion restrictions distinguish a repeated headline from the source row.
+      - Quick and counted insertion reuse the document operations and restore the native inner border item in the insertion history group. Ported the four tdf115573 character-formatting cases. The focused tests also cover modal defaults, limits, cancellation, typed requests, native command availability and one-step history.
+      - 94 related Writer tests in 11 files and 3 Writer resource model tests passed. Production build, Writer parity registry, source provenance and tree, JSDoc, module boundaries, file size, scoped ESLint and Prettier, policy routing and git diff checks passed. AgentPlane doctor passed with its existing hook shim warning. Graphify refreshed. Per the active Writer goal, no full test suite was run during this checkpoint.
+      - The Help button uses the existing browser pattern of in-dialog help. This checkpoint leaves native Help service integration and the broader parity review open.
+
 events:
   -
     type: "status"
@@ -37,8 +47,20 @@ events:
     from: "TODO"
     to: "DOING"
     note: "Start: audit the complete implemented runtime against pinned source and close only on operation-level evidence."
+  -
+    type: "comment"
+    at: "2026-12-03T08:02:13.087Z"
+    author: "CODER"
+    body: |-
+      Writer table insertion UI checkpoint.
+
+      - Connected Insert Rows and Insert Columns in the pinned Table > Insert and table popup placements. The dialog follows CUI insertrowcolumn.ui and SvxInsRowColDlg for counts, defaults and placement labels. Accept dispatches a synchronous recorded SfxRequest with the original count and FN_PARAM_INSERT_AFTER items. Count-less API requests open the original dialog. Writable state and row insertion restrictions distinguish a repeated headline from the source row.
+      - Quick and counted insertion reuse the document operations and restore the native inner border item in the insertion history group. Ported the four tdf115573 character-formatting cases. The focused tests also cover modal defaults, limits, cancellation, typed requests, native command availability and one-step history.
+      - 94 related Writer tests in 11 files and 3 Writer resource model tests passed. Production build, Writer parity registry, source provenance and tree, JSDoc, module boundaries, file size, scoped ESLint and Prettier, policy routing and git diff checks passed. AgentPlane doctor passed with its existing hook shim warning. Graphify refreshed. Per the active Writer goal, no full test suite was run during this checkpoint.
+      - The Help button uses the existing browser pattern of in-dialog help. This checkpoint leaves native Help service integration and the broader parity review open.
+
 doc_version: 3
-doc_updated_at: "2026-10-14T07:33:47.786Z"
+doc_updated_at: "2026-12-03T08:02:13.087Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:

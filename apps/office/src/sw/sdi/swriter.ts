@@ -1,6 +1,7 @@
 /** @fileoverview Exposes bounded Writer slot identities generated from pinned SDI/HRC sources. */
 
 import { SfxInterface } from "../../sfx2/source/control/objface";
+import type { SfxRequest } from "../../sfx2/source/control/request";
 import type { SfxSlotDefinition } from "../../sfx2/source/control/msg";
 import { SfxUnoAnyItem } from "../../sfx2/source/view/frame";
 import { type SfxPoolItem } from "../../svl/source/items/poolitem";
@@ -11,7 +12,11 @@ import generated from "../uiconfig/swriter/writer-ui.generated.json" with { type
 /** Shell-owned Execute/GetState declaration before generated slot metadata is attached. */
 export interface WriterSlotHandler<Context> {
   readonly capabilityId?: `CAP-${string}`;
-  readonly execute?: (context: Context, arguments_: readonly SfxPoolItem[]) => unknown;
+  readonly execute?: (
+    context: Context,
+    arguments_: readonly SfxPoolItem[],
+    request: SfxRequest,
+  ) => unknown;
   readonly getStateValue?: (context: Context) => unknown;
   readonly id: string;
   readonly isChecked?: (context: Context) => boolean;
@@ -37,7 +42,7 @@ export function createWriterInterface<Context>(
             ? {}
             : {
                 /** Executes through SfxRequest items. @param context - Shell context. @param request - Request. @returns Handler result. */
-                execute: (context, request) => execute(context, request.GetArgs()),
+                execute: (context, request) => execute(context, request.GetArgs(), request),
               }),
           getState:
             /** Queries shell-owned slot state. @param context - Shell context. @returns Slot state. */ (

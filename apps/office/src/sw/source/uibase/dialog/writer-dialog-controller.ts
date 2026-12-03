@@ -260,6 +260,7 @@ export type WriterDialogRequest =
   | Readonly<{ kind: "go-to-page"; commandUrl: string; current: number; count: number }>
   | WriterPageDialogRequest
   | Readonly<{ kind: "edit-field"; commandUrl: string; input: WriterFieldEditInput }>
+  | Readonly<{ kind: "insert-row-column"; commandUrl: string; column: boolean }>
   | Readonly<{ kind: "table-number-format"; commandUrl: string; input: SwNumFormatDialogInput }>
   | WriterParagraphDialogRequest
   | Readonly<{
@@ -293,12 +294,19 @@ export interface WriterRedlineCommentResult {
   readonly text: string;
 }
 
+/** Native Insert Rows or Columns dialog output. */
+export interface WriterInsertRowColumnResult {
+  readonly count: number;
+  readonly after: boolean;
+}
+
 /** Every accepted result supported by the Writer dialog presenter. */
 export type WriterDialogResult =
   | Readonly<{ name: string }>
   | WriterHyperlinkDialogResult
   | WriterBookmarkDialogResult
   | WriterBreakDialogResult
+  | WriterInsertRowColumnResult
   | Readonly<{ page: number }>
   | Readonly<{ format: number }>
   | WriterPageDialogResult
@@ -565,6 +573,22 @@ export class WriterDialogController {
     });
     return completion.kind === "accepted"
       ? (completion.result as WriterFieldEditSubmission)
+      : undefined;
+  }
+
+  /** Opens the native Insert Rows or Columns dialog. @param column - Column mode. @returns Accepted count and direction. */
+  public async RequestInsertRowColumn(
+    column: boolean,
+  ): Promise<WriterInsertRowColumnResult | undefined> {
+    const completion = await this.controller.Request({
+      kind: "insert-row-column",
+      commandUrl: column
+        ? WRITER_COMMAND_IDS.insertColumnDialog
+        : WRITER_COMMAND_IDS.insertRowDialog,
+      column,
+    });
+    return completion.kind === "accepted" && "after" in completion.result
+      ? completion.result
       : undefined;
   }
 
