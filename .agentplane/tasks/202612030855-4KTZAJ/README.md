@@ -1,10 +1,11 @@
 ---
 id: "202612030855-4KTZAJ"
 title: "Connect Calc formula completion and argument tips"
-status: "DOING"
+result_summary: "Connected native formula AutoInput, recent and workbook candidates, named range completion, function signatures and active-argument tips."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -44,11 +45,16 @@ quality_review:
     - "output/calc-next/4KTZAJ-chromium.log"
   findings:
     - "The supported English names use pinned descriptors, original priority and workbook candidate scope. Native grammar output, ODS grammar round trips, scalar AutoInput, manual F9 preview and reference editing passed targeted regression checks."
-commit: null
+commit:
+  hash: "e472fce7323770a96b5529f8610fc062ce36f816"
+  message: "✨ 4KTZAJ calc: connect formula completion and argument tips"
 comments:
   -
     author: "CODER"
     body: "Start: wire native formula suggestions, candidate navigation and signature tips to Calc input."
+  -
+    author: "CODER"
+    body: "Verified: formula completion and argument quick help are connected in both Calc editors. 79 focused tests, Chromium and repository checks passed."
 events:
   -
     type: "status"
@@ -63,8 +69,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "79 targeted tests passed across 18 files. Chromium passed worksheet and formula-line completion, recent candidate travel, native parentheses, argument placement and accented names. Typecheck, scoped lint, format, JSDoc, module boundaries, file sizes, source provenance and diff checks passed."
+  -
+    type: "status"
+    at: "2026-12-03T09:27:14.606Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: formula completion and argument quick help are connected in both Calc editors. 79 focused tests, Chromium and repository checks passed."
 doc_version: 3
-doc_updated_at: "2026-12-03T09:25:42.075Z"
+doc_updated_at: "2026-12-03T09:27:14.607Z"
 doc_updated_by: "CODER"
 description: "Connect supported Calc opcode and workbook names to the original function completion and signature tips in the shared browser input handler."
 sections:
