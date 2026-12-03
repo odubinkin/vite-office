@@ -1,10 +1,11 @@
 ---
 id: "202612030754-9ZBGFP"
 title: "Connect Calc cell styles by example"
-status: "DOING"
+result_summary: "Connected native Calc cell style creation, replacement and update from selection."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -44,11 +45,16 @@ quality_review:
     - "output/calc-next/9ZBGFP-provenance.log"
   findings:
     - "25 focused checks cover naming, original cursor attributes, reuse and overwrite, protected sheets, mixed selection, Undo/Redo and ODS."
-commit: null
+commit:
+  hash: "bf1a0c798fae618fddc7b747a1ec575a94c32e3c"
+  message: "✨ 9ZBGFP calc: connect cell styles by example"
 comments:
   -
     author: "CODER"
     body: "Start: connect the source Calc cell style by example commands and shared Sfx dialog."
+  -
+    author: "CODER"
+    body: "Verified: 25 focused Calc and shared Sfx tests cover both style-by-example slots, style association, protection, Undo/Redo and ODS."
 events:
   -
     type: "status"
@@ -63,8 +69,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "25 focused tests passed across Calc and shared Sfx. Mounted Calc verifies both menu slots, overwrite, mixed selection history, Undo/Redo and ODS. Typecheck, scoped lint, format, JSDoc, boundaries, size, registry and diff passed."
+  -
+    type: "status"
+    at: "2026-12-03T08:06:11.868Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 25 focused Calc and shared Sfx tests cover both style-by-example slots, style association, protection, Undo/Redo and ODS."
 doc_version: 3
-doc_updated_at: "2026-12-03T08:05:04.740Z"
+doc_updated_at: "2026-12-03T08:06:11.869Z"
 doc_updated_by: "CODER"
 description: "Connect native New Style from Selection and Update Selected Style to Calc selection attributes, shared Sfx dialog, style associations and undo history."
 sections:
