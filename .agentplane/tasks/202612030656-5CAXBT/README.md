@@ -1,10 +1,11 @@
 ---
 id: "202612030656-5CAXBT"
 title: "Connect Calc Paste Special arithmetic"
-status: "DOING"
+result_summary: "Calc connects all four Paste Special arithmetic operations to native clipboard snapshots, formula tokens and worksheet history."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -44,11 +45,16 @@ quality_review:
     - "output/calc-next/5CAXBT-provenance.log"
   findings:
     - "56 targeted tests and actual Chromium clipboard arithmetic, option retention, and grouped worksheet history passed. Typecheck and pinned provenance checks passed."
-commit: null
+commit:
+  hash: "9a5261778facd6f7a27c531565f7c094aadf65ac"
+  message: "✨ 5CAXBT calc: connect Paste Special arithmetic"
 comments:
   -
     author: "CODER"
     body: "Start: Port pinned arithmetic clipboard and wire the existing Paste Special operation controls."
+  -
+    author: "CODER"
+    body: "Verified: 56 focused scenarios, real Chromium arithmetic clipboard with Undo and Redo, typecheck and scoped provenance passed."
 events:
   -
     type: "status"
@@ -63,8 +69,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "56 targeted scenarios and Chromium system clipboard arithmetic, history and dialog state passed. Typecheck, static and pinned evidence checks passed."
+  -
+    type: "status"
+    at: "2026-12-03T07:07:01.542Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 56 focused scenarios, real Chromium arithmetic clipboard with Undo and Redo, typecheck and scoped provenance passed."
 doc_version: 3
-doc_updated_at: "2026-12-03T07:04:57.302Z"
+doc_updated_at: "2026-12-03T07:07:01.543Z"
 doc_updated_by: "CODER"
 description: "Port the native document, table and column arithmetic paste, and connect four Operations controls, clipboard routes and grouped history."
 sections:
