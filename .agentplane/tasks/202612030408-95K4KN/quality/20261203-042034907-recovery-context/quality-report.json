@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612030408-95K4KN",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-03T04:20:34.907Z",
+  "verdict": "pass",
+  "summary": "The original Calc array selection command and block edit guards use native formula masters, matrix references, selected ranges and undo.",
+  "evaluated_sha": "c563211856a6f83fc66e32718e958e5b256bcc3e",
+  "blueprint_digest": "915fbfe79a14279740fbd1178990022a5574d5f4d7cd1b58e8c36fadc3e3530b",
+  "findings": [
+    "The source marked-block offset distinction is retained and recorded in CALC-967. The command keeps the active cell and the saved document state."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612030408-95K4KN/README.md",
+    "37 targeted Calc tests and five shared keymapping tests, plus the final matrix selection integration recheck.",
+    "Chromium imported the upstream matrix.ods and selected B1:B10 from B3 using both the Edit menu and Ctrl+/."
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Direct dynamic spill reference replacement and Ctrl+Shift+Enter matrix creation are separate input operations."
+  ]
+}
