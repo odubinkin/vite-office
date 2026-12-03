@@ -1,10 +1,11 @@
 ---
 id: "202612030445-RDPV9T"
 title: "Connect Calc matrix spill reconciliation to worksheet edits"
-status: "DOING"
+result_summary: "Worksheet edits and history now reconcile blocked and expanded matrix formulas."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -41,11 +42,16 @@ quality_review:
     - "output/calc-next/RDPV9T-provenance.log"
   findings:
     - "Deleting a blocker rebuilds actual matrix reference cells, typing into a reference collapses the output, and undo/redo reproduce both states. Static marked input remains fixed."
-commit: null
+commit:
+  hash: "ad89e746f97dcadd0db8b363d6744ea3273268cd"
+  message: "✨ RDPV9T calc: reconcile matrix spills after worksheet edits"
 comments:
   -
     author: "CODER"
     body: "Start: connect original Calc spill recovery and collapse to worksheet changes."
+  -
+    author: "CODER"
+    body: "Verified: 91 targeted tests, Chromium worksheet editing and history, scoped checks and pinned provenance."
 events:
   -
     type: "status"
@@ -60,8 +66,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "91 targeted tests passed across 15 files. Chromium confirmed blocker deletion, member edits and Undo/Redo. Typecheck, scoped lint/format/JSDoc, module boundaries, file size, source provenance and registry checks passed."
+  -
+    type: "status"
+    at: "2026-12-03T04:58:04.292Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 91 targeted tests, Chromium worksheet editing and history, scoped checks and pinned provenance."
 doc_version: 3
-doc_updated_at: "2026-12-03T04:56:20.871Z"
+doc_updated_at: "2026-12-03T04:58:04.293Z"
 doc_updated_by: "CODER"
 description: "Port the source spill and expanded-array tracking, guarded matrix resizing and shell reconciliation. Apply it to normal worksheet input, deletion and history. Recover blocked arrays, collapse on writes into members and retain explicit static array dimensions during ordinary recalc. Verify browser editing, original spill regressions and undo/redo."
 sections:
